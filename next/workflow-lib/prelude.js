@@ -881,12 +881,27 @@ const S_STORY_UNIT = {
       },
       "description": "Contract ids."
     },
+    "bc_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+    },
     "acs": {
       "type": "array",
       "items": {
         "type": "string"
       },
       "description": "Acceptance criteria."
+    },
+    "conventions": {
+      "type": "string",
+      "description": "Absolute path of the project's conventions.md; empty when the project has none."
+    },
+    "demo_dir": {
+      "type": "string",
+      "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
     },
     "criticality": {
       "type": "string",
@@ -1009,7 +1024,10 @@ const S_STORY_UNIT = {
     "head",
     "story_path",
     "bcs",
+    "bc_paths",
     "acs",
+    "conventions",
+    "demo_dir",
     "criticality",
     "kind",
     "tests_agent",
@@ -2221,12 +2239,27 @@ const S_SURVEY = {
             },
             "description": "Contract ids."
           },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
           "acs": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
           },
           "criticality": {
             "type": "string",
@@ -2349,7 +2382,10 @@ const S_SURVEY = {
           "head",
           "story_path",
           "bcs",
+          "bc_paths",
           "acs",
+          "conventions",
+          "demo_dir",
           "criticality",
           "kind",
           "tests_agent",
@@ -2855,12 +2891,27 @@ const S_WAVE_GATE = {
             },
             "description": "Contract ids."
           },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
           "acs": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
           },
           "criticality": {
             "type": "string",
@@ -2983,7 +3034,10 @@ const S_WAVE_GATE = {
           "head",
           "story_path",
           "bcs",
+          "bc_paths",
           "acs",
+          "conventions",
+          "demo_dir",
           "criticality",
           "kind",
           "tests_agent",
@@ -3084,12 +3138,27 @@ const S_WAVE_GATE = {
             },
             "description": "Contract ids."
           },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
           "acs": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
           },
           "criticality": {
             "type": "string",
@@ -3212,7 +3281,10 @@ const S_WAVE_GATE = {
           "head",
           "story_path",
           "bcs",
+          "bc_paths",
           "acs",
+          "conventions",
+          "demo_dir",
           "criticality",
           "kind",
           "tests_agent",

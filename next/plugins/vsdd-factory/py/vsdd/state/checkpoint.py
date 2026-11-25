@@ -1,16 +1,18 @@
-"""The body of ``vsdd checkpoint`` (commands/checkpoint.md; plan survey.md
-3.2, decisions D1, D8, D9, D18, D19).
+"""The body of ``vsdd checkpoint`` (commands/checkpoint.md; plans survey.md
+3.2 and survey-2.md 3.2, decisions D1, D4, D5, D8, D18, D19).
 
-Built for the ``story`` workflow. The checkpoint closes the run's stories as
-far as their positions reach, stops their products, flushes, and — in
+Built for the ``story`` workflow. For each story of the run the checkpoint
+asks :func:`vsdd.state.unit_outcome.assess` what the run's records and
+evidence support, opens at most one decision per story — through
+``vsdd.state.packets`` — and writes one ``closure_update``: the position, the
+stage entries with their own commits, the verdict when there is one,
+``flaky``, and the decision pointer (D4). A delivered story closes with its
+evidence dropped. The run then stops its products, flushes and — in
 ``finally`` — writes the agent count and releases the lock, whatever
 happened. ``--outcome failed`` closes the run as failed; every other word
 changes nothing, and an unknown word is exit 2. A run whose ``ended`` is set
 writes nothing: the relay retries a lost answer, and a taken-over run must
 not be touched a second time.
-
-Until the second part maps step records, stage entries come from positions
-(D9), with ``position()``'s own mapping; both are provisional.
 """
 
 from __future__ import annotations
@@ -23,11 +25,6 @@ _BUILT_WORKFLOW = "story"
 
 #: ``--outcome`` words that only confirm the computed status (plan D1).
 _INERT_OUTCOMES = ("done", "partial", "blocked", "needs_human")
-
-#: The stage entry each position records, until the second part replaces the
-#: mapping with the one of step records (D9).
-_STAGE_OF_POSITION = {"red": "tests", "green": "implement", "reviewed": "review", "evidenced": "evidence"}
-_POSITION_ORDER = ("ready", "red", "green", "reviewed", "evidenced", "delivered")
 
 
 def run_checkpoint(inv, args) -> tuple[dict, int]:
@@ -70,7 +67,7 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
         return {
             "ok": True,
             "error": "",
-            "status": "done" if stories and all(delivered) else "partial",
+            "status": _status(outcome, stories, delivered, root, cycle_id),
             "progress": False,
             "decisions": [],
             "next": _route_next(root),
@@ -78,6 +75,7 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
 
     errors: list[str] = []
     closure_changed = False
+    opened_decisions: list[dict] = []
     push_gap = ""
     try:
         # The product stops, every close and the flush are faults, not escapes:
@@ -97,8 +95,10 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
                 except Exception as exc:
                     errors.append(f"the product of {story} could not be stopped: {exc}")
             try:
-                changed = _close_story(root, cycle_id, story, outcome)
+                changed, opened = _apply_assessment(root, cycle_id, story, run_id)
                 closure_changed = closure_changed or changed
+                if opened is not None:
+                    opened_decisions.append(opened)
             except Exception as exc:
                 errors.append(f"the closure of {story} could not be written: {exc}")
         try:
@@ -117,15 +117,15 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
     if push_gap:
         errors.append(push_gap)
 
-    progress = _had_steps(root, run_id) or closure_changed
+    progress = _had_steps(root, run_id) or closure_changed or bool(opened_decisions)
     delivered = [_delivered(root, cycle_id, story) for story in stories]
-    status = "failed" if outcome == "failed" else ("done" if stories and all(delivered) else "partial")
+    status = _status(outcome, stories, delivered, root, cycle_id)
     output = {
         "ok": not errors,
         "error": "; ".join(errors),
         "status": status,
         "progress": progress,
-        "decisions": [],
+        "decisions": opened_decisions,
         "next": _route_next(root),  # next is computed after the release
     }
     return output, (0 if not errors else 1)
@@ -134,48 +134,164 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
 # ---------------------------------------------------------------- the body ---
 
 
-def _close_story(root, cycle_id: str, story: str, outcome: str) -> bool:
-    """Stage entries for the positions reached and not yet recorded (D9); on
-    a delivered story the close fields and the ``deliver`` stage only. The
-    ``closed`` field is the ISO stamp of this checkpoint, as the record
-    family's ``closed`` is a stamp (records/closure.md)."""
-    from .cycles import closure_read, closure_update
-    from .story_unit import position
+def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool, dict | None]:
+    """Assess the story, open its decision, write one ``closure_update``.
+
+    Returns ``(changed, opened)``: whether the closure's stages or state
+    changed, and the decision row opened. A closure already ``closed`` is
+    assessed no more — plan 3.2 assesses only stories that are not closed —
+    and only its evidence drop is retried, so a killed checkpoint that runs
+    again does not move the closed stamp. The stage entries are written only
+    when new or when the ``sha`` changed, so ``at`` says when that commit
+    reached the stage. A delivered story closes and its evidence is dropped
+    (records/evidence.md).
+    """
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle_id, "story", story) or {}
+    if str(closure.get("state", "") or "") == "closed":
+        from .gate_evidence import evidence_drop
+
+        evidence_drop(root, story)  # idempotent: the earlier drop may be the kill
+        return False, None
+
+    from . import packets, unit_outcome
+    from .cycles import closure_update
+    from .gate_evidence import evidence_drop
     from .store import now as now_stamp
 
-    closure = closure_read(root, cycle_id, "story", story)
-    where = position(root, cycle_id, story)
-    delivery = (closure or {}).get("delivery") or {}
-    merged = str(delivery.get("merged_sha", "") or "")
+    assessed = unit_outcome.assess(root, run=run_id, cycle=cycle_id, story=story)
+    before = _stages_repr(root, cycle_id, story)
+
+    opened = None
+    if assessed["decision"]:
+        packets.open_decision(
+            root, cycle=cycle_id, story=story, decision=assessed["decision"], run=run_id
+        )
+        decision = assessed["decision"]
+        opened = {
+            "id": str(decision["id"]),
+            "kind": str(decision["kind"]),
+            "summary": str(decision["summary"]),
+        }
+        _notify_channel(root, opened, run_id)
+
     stamp = now_stamp()
+    deliver_sha = _deliver_sha(root, cycle_id, story, assessed)
 
     def mutate(record: dict) -> None:
+        record["position"] = assessed["position"]
         stages = record.setdefault("stages", {})
-        if merged:
+        for stage, entry in assessed["stages"].items():
+            stored = stages.get(stage)
+            if (
+                isinstance(stored, dict)
+                and stored.get("state", "") == "done"
+                and str(stored.get("sha", "") or "") == str(entry["sha"])
+            ):
+                continue  # not new, same commit: the stored entry keeps its at
+            stages[stage] = {
+                "state": "done",
+                "sha": str(entry["sha"]),
+                "artifacts": [str(item) for item in entry["artifacts"]],
+                "at": stamp,
+            }
+        if assessed["verdict"] is not None:
+            # The closure form of a fresh verdict; a story with no counted
+            # pass keeps the stored verdict (PL4-4), however it reads.
+            record["verdict"] = assessed["verdict"]
+        if assessed["flaky"]:
+            stored_flaky = [str(item) for item in (record.get("flaky") or [])]
+            record["flaky"] = stored_flaky + [
+                item for item in assessed["flaky"] if item not in stored_flaky
+            ]
+        # D4, computed by assess: the decision opened now, or the pointer the
+        # run's records do not undo, or empty when the run acted on it.
+        record["decision"] = assessed["pointer"]
+        if deliver_sha:
             record["state"] = "closed"
             record["position"] = "delivered"
             record["closed"] = stamp
-            deliver = stages.get("deliver")
-            if not isinstance(deliver, dict) or deliver.get("state") != "done":
-                stages["deliver"] = {
-                    "state": "done",
-                    "head": merged,
-                    "merged_sha": merged,
-                    "outcome": outcome or "done",
-                }
-            return
-        reached = _POSITION_ORDER.index(where) if where in _POSITION_ORDER else 0
-        head = _head_of(root, story)
-        for pos in _POSITION_ORDER[1 : reached + 1]:
-            stage = _STAGE_OF_POSITION[pos]
-            entry = stages.get(stage)
-            if isinstance(entry, dict) and entry.get("state") == "done":
-                continue  # not yet recorded means recorded here only once
-            stages[stage] = {"state": "done", "head": head}
 
-    before = repr(sorted(((closure or {}).get("stages") or {}).items()))
-    updated = closure_update(root, cycle_id, "story", story, mutate)
-    return repr(sorted(updated.get("stages", {}).items())) != before
+    closure_update(root, cycle_id, "story", story, mutate)
+    if deliver_sha:
+        evidence_drop(root, story)  # the unit closed; the evidence drops after
+    changed = _stages_repr(root, cycle_id, story) != before or deliver_sha != ""
+    return changed, opened
+
+
+def _deliver_sha(root, cycle_id: str, story: str, assessed: dict) -> str:
+    """The ``merged_sha`` when the story was delivered; empty otherwise."""
+    from .cycles import closure_read
+    from .story_unit import DELIVER_STAGE
+
+    closure = closure_read(root, cycle_id, "story", story) or {}
+    merged = (closure.get("delivery") or {}).get("merged_sha") or ""
+    return str(merged) if merged and DELIVER_STAGE in assessed["stages"] else ""
+
+
+def _notify_channel(root, opened: dict, run_id: str) -> None:
+    """Nothing is sent at slice depth: a set channel is logged as
+    ``notify.failed``, never silent (PL4-18; ORDER.md section 7)."""
+    from ..config import ConfigError, load
+    from ..events import EventLog, events_dir_for
+    from .runs import run_read
+
+    session = str((run_read(root, run_id) or {}).get("session", "") or "unknown")
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        channel = str((config.data.get("notify") or {}).get("channel", "none") or "none")
+    except (ConfigError, OSError, AttributeError):
+        return
+    if channel == "none":
+        return
+    EventLog(events_dir_for(root), session).log(
+        "notify.failed",
+        severity="warn",
+        decision=opened.get("id", ""),
+        channel=channel,
+        detail="the notify channels are not built yet; the decision waits in the open",
+    )
+
+
+def _stages_repr(root, cycle_id: str, story: str) -> str:
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle_id, "story", story) or {}
+    return repr(sorted((closure.get("stages") or {}).items()))
+
+
+def _status(outcome: str, stories, delivered, root, cycle_id: str) -> str:
+    """First match: ``failed`` with ``--outcome failed``; ``done`` when every
+    story of the run is delivered; ``blocked`` when an undelivered story's
+    closure names an open decision; else ``partial``."""
+    if outcome == "failed":
+        return "failed"
+    if stories and all(delivered):
+        return "done"
+    for story, is_delivered in zip(stories, delivered):
+        if is_delivered:
+            continue
+        if _open_pointer(root, cycle_id, story):
+            return "blocked"
+    return "partial"
+
+
+def _open_pointer(root, cycle_id: str, story: str) -> bool:
+    """Whether the story closure's ``decision`` names an open decision. A
+    closure that cannot be read is the story-loop's fault to report, not a
+    crash (finding S3R-survey-1)."""
+    from .cycles import closure_read
+    from .decisions import decision_status
+
+    try:
+        closure = closure_read(root, cycle_id, "story", story) or {}
+        ident = str(closure.get("decision", "") or "")
+        if not ident:
+            return False
+        return decision_status(root, f"{ident}@{cycle_id}") == "open"
+    except Exception:
+        return False
 
 
 def _delivered(root, cycle_id: str, story: str) -> bool:
@@ -186,16 +302,6 @@ def _delivered(root, cycle_id: str, story: str) -> bool:
         return bool(closure and (closure.get("delivery") or {}).get("merged_sha"))
     except Exception:  # an unreadable closure is not a delivered one
         return False
-
-
-def _head_of(root, story: str) -> str:
-    from .store import git as run_git
-    from .worktrees import story_path
-
-    try:
-        return run_git(story_path(root, story), "rev-parse", "HEAD")
-    except Exception:
-        return ""
 
 
 def _had_steps(root, run_id: str) -> bool:

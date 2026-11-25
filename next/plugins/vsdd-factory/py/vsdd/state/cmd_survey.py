@@ -27,10 +27,25 @@ def _configure(parser) -> None:
 
 def _run(inv, args) -> Reply:
     output, code = _survey.run_survey(inv, args)
+    # A pending answer is the gates' own object, not a survey (plan
+    # survey-2.md 3.1, D2): the clerk re-runs the retry line and the survey
+    # schema gains no field for it.
+    if output.get("state") == "pending" and output.get("ok") is True:
+        problems = _pending_violations(output)
+        if problems:
+            raise Refuse("the pending object fails its schema: " + "; ".join(problems))
+        return Reply.of(output, code)
     problems = _violations(output)
     if problems:
         raise Refuse("the survey object fails its schema: " + "; ".join(problems))
     return Reply.of(output, code)
+
+
+def _pending_violations(output: dict) -> list[str]:
+    from ..schema import validate
+    from .store import _registry, schema_of
+
+    return [str(problem) for problem in validate(output, schema_of("pending-output"), _registry())]
 
 
 def _violations(output: dict) -> list[str]:

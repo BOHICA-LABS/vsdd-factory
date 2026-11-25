@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from ..hooks.writes import write_targets, write_unknown
+from ..hooks.writes import shell_command_targets, write_targets
 
 __all__: list[str] = []
 
@@ -24,28 +24,22 @@ def check(ctx, cfg):
     """Every path the call writes, held to the evidence the story has. The
     per-story lookups (the kind's red gate, the red record) are taken once
     per story: forty written paths are not forty record reads
-    (S4R-rules-19). A write the parse cannot read — a writer behind an
-    opaque segment — is judged as the edit it could be, where a frozen test
-    or product source could be the target (S4R-rules-7)."""
+    (S4R-rules-19). By decision ORCH-8 the rule blocks only the writes whose
+    targets it reads, in the plain forms an agent writes; a command it
+    cannot read passes, silently — the green and red gates are the
+    guarantee."""
     facts: dict[str, tuple] = {}
     for path in _targets(ctx):
         block = _one_path(ctx, path, facts)
         if block is not None:
             return block
-    if ctx.tool == "Bash":
-        command = ctx.command
-        if command is not None:
-            for segment in command.segments:
-                if not write_targets(segment) and write_unknown(segment):
-                    block = _unreadable(ctx, segment, facts)
-                    if block is not None:
-                        return block
     return None
 
 
 def _targets(ctx):
     """The absolute paths this call writes: the file tool's target, or every
-    shell write of every segment (decision D5)."""
+    shell write of every segment — each read target, and the readable
+    command string of a ``sh -c``/``bash -c`` (decision D5, ORCH-8)."""
     if ctx.tool != "Bash":
         target = ctx.target
         return (target,) if target is not None else ()
@@ -54,104 +48,9 @@ def _targets(ctx):
         return ()
     found: list[Path] = []
     for segment in command.segments:
-        for path in write_targets(segment):
+        for path in write_targets(segment) + shell_command_targets(segment):
             found.append(Path(path))
     return found
-
-
-def _unreadable(ctx, segment, facts):
-    """The verdict for a write whose target the parse cannot give: the edit
-    it could be, judged at the segment's own directory (S4R-rules-7). A
-    segment whose text holds a cd — a subshell, a ``sh -c`` — runs somewhere
-    its own directory does not name, so its write is judged in an unknown
-    place: any story of the governing project may be the target
-    (step4-rules-fix-3-C1-9)."""
-    story = ctx.story_at(segment.where)
-    if not story:
-        if not _unstuck(segment):
-            return None  # the rule applies inside a story only
-        story = _frozen_story(ctx, facts)
-        if not story:
-            return None
-    known = facts.get(story)
-    if known is None:
-        known = (_has_red_gate(ctx, story), _red_record(ctx, story))
-        facts[story] = known
-    has_red_gate, record = known
-    if not has_red_gate:
-        return None
-    where = segment.where or "a place the command's cd chooses"
-    if record is None:
-        if "source:before-red" in _grants(ctx):
-            return None
-        return _block(
-            "no_red_evidence",
-            f"a write the parse cannot read (in {where}) could make product "
-            f"source in story {story}, and no passing red record exists yet.",
-            f"Run vsdd gate red --story {story}; run the write by itself, "
-            "plainly, so the rule can read it.",
-        )
-    if "tests:frozen" in _grants(ctx):
-        return None
-    return _block(
-        "red_test_frozen",
-        f"a write the parse cannot read (in {where}) could change a test "
-        f"frozen by the red record of story {story}; the red gate measured "
-        "these tests, and another builder changing them voids the evidence.",
-        "Run the write by itself, plainly, so the rule can read it; return "
-        "blocked with data.test_defects to change a frozen test.",
-    )
-
-
-def _unstuck(segment) -> bool:
-    """Whether the segment's own text moves it elsewhere: a ``cd``,
-    ``pushd`` or ``popd`` word, or a directory the parse cannot give at
-    all (step4-rules-fix-3-C1-9)."""
-    if not segment.where:
-        return True
-    return any(
-        word in ("cd", "pushd", "popd") for word in (segment.text or "").split()
-    )
-
-
-def _frozen_story(ctx, facts):
-    """A story of the governing project whose passing red record froze
-    tests: the story a write in an unknown place could hit, taken once per
-    call (step4-rules-fix-3-C1-9)."""
-    known = facts.get(__frozen_key)
-    if known is None:
-        known = _frozen_stories(ctx)
-        facts[__frozen_key] = known
-    return known[0] if known else None
-
-
-__frozen_key = " the stories of the project with frozen tests"
-
-
-def _frozen_stories(ctx) -> tuple[str, ...]:
-    from ..state import gate_evidence
-    from ..state.store import root_of
-
-    project = ctx.project
-    if project is None:
-        return ()
-    try:
-        base = root_of(project) / ".factory" / "local" / "evidence"
-        if not base.is_dir():
-            return ()
-        found = []
-        for directory in sorted(base.iterdir()):
-            if not directory.is_dir():
-                continue
-            try:
-                record = gate_evidence.evidence(project, "red", directory.name)
-            except Exception:
-                continue
-            if record and record.get("passed") and record.get("frozen"):
-                found.append(directory.name)
-        return tuple(found)
-    except Exception:
-        return ()
 
 
 def _one_path(ctx, path: Path, facts: dict | None = None):

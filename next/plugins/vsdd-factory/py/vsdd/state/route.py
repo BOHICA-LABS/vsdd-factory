@@ -32,7 +32,12 @@ def next_step(root) -> dict:
         )
     config = _config(root)
     if config is None:
-        return _guard()
+        # S3B-survey-2: the real state is a broken configuration, not an
+        # unbuilt route row — the answer names the fault and the file.
+        return _human(
+            f"the configuration does not load: {_config_fault(root)}; "
+            "fix .factory/factory.toml before anything runs"
+        )
     try:
         layout = config.data["project"]["layout"]
     except (KeyError, TypeError):
@@ -109,6 +114,23 @@ def _config(root):
         return load(root / ".factory" / "factory.toml")
     except Exception:
         return None
+
+
+def _config_fault(root) -> str:
+    """Why the configuration does not load, for the route's answer
+    (finding S3B-survey-2): the ConfigError's own line, or the reason the
+    file cannot be read."""
+    from ..config import ConfigError, load
+
+    try:
+        load(root / ".factory" / "factory.toml")
+    except ConfigError as exc:
+        return str(exc)
+    except OSError as exc:
+        return f"the file cannot be read ({exc.strerror or exc})"
+    except Exception as exc:
+        return str(exc)
+    return "the file cannot be read"
 
 
 def _request_queued(root) -> bool:

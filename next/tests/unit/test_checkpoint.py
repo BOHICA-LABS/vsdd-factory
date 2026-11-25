@@ -89,7 +89,7 @@ def test_checkpoint_closes_delivered_story(tmp_path):
     closure = closure_read(root, "c-1", "story", STORY)
     assert closure["state"] == "closed" and closure["position"] == "delivered"
     assert closure["stages"]["deliver"]["state"] == "done"
-    assert closure["stages"]["deliver"]["merged_sha"] == head
+    assert closure["stages"]["deliver"]["sha"] == head  # survey-2: entries carry sha
     # The close mark is the checkpoint's ISO stamp, as every closed stamp in
     # the record family is (finding S3R-survey-19).
     assert isinstance(closure["closed"], str) and closure["closed"].endswith("Z")
@@ -113,7 +113,7 @@ def test_checkpoint_undelivered_is_partial(tmp_path):
     assert data["status"] == "partial" and data["progress"] is True
     closure = closure_read(root, "c-1", "story", STORY)
     assert closure["stages"]["tests"]["state"] == "done"  # the position's stage (D9)
-    assert closure["stages"]["tests"]["head"] == head
+    assert closure["stages"]["tests"]["sha"] == head  # survey-2: the entry's commit
     assert run_read(root, run_id)["ended"]
 
 

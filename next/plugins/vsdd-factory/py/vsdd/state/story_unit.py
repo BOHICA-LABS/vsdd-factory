@@ -1,15 +1,19 @@
 """The story unit and the story's position (topics/story-life.md, topics/
-story-script.md; plan survey.md 3.5, decisions D6, D14, D15, D16).
+story-script.md; plans survey.md 3.5 and survey-2.md 3.3).
 
 The position is computed from records and git, never from what a script
-reports: the last position of ``topics/story-life.md`` whose condition holds
-for the story and for every position before it. ``delivered`` is read from
-the closure alone, before any evidence is touched — delivery removes the
-worktree, and the evidence lookup answers ``None`` without one.
+reports: :func:`ladder` lays one rung per row of ``STAGES`` over the evidence
+and the tool's verdict, and :func:`position` reads the last rung that still
+holds. ``delivered`` is read from the closure alone, before any evidence is
+touched — delivery removes the worktree, and the evidence lookup answers
+``None`` without one.
 
 The unit carries the fields the story script reads as ``K.*``, resolved from
 the story's ``[[story-kind]]`` row: the agents and methods of its tests and
-implement stages and whether the kind has a red gate.
+implement stages and whether the kind has a red gate. The tool owns the paths
+the methods need — ``bc_paths``, ``conventions``, ``demo_dir`` (S5P-N1,
+S5P-N11) — and the verdict's book-keeping: ``waived``, ``guidance``,
+``rounds_used`` and ``blocked`` (P3OPS-09).
 """
 
 from __future__ import annotations
@@ -17,15 +21,39 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .store import root_of
+from .store import root_of, safe_segment
 
 __all__ = ["story_kind", "kind_has_red_gate"]  # the facade lists only state-api names
 
 _POSITIONS = ("ready", "red", "green", "reviewed", "evidenced", "delivered")
 
+#: ``(position, stage entry, gate)`` for every rung of the ladder, in order.
+#: The one definition of a story's stage names (step-4 ORDER.md, rule 1):
+#: the survey, the checkpoint and the re-measure read them here.
+STAGES = (
+    ("red", "tests", "red"),
+    ("green", "implement", "green"),
+    ("reviewed", "review", "review"),
+    ("evidenced", "evidence", "demo"),
+    ("delivered", "deliver", None),
+)
+
+#: The stage entry each gate's evidence writes, the ladder's inverse, and the
+#: gateless last row (``deliver``), which the close writes. The re-measure, the
+#: checkpoint and the delivered assessment read the stage names from these and
+#: nowhere else (step-4 ORDER.md, rule 1).
+STAGE_FOR = {gate: stage for _position, stage, gate in STAGES if gate is not None}
+DELIVER_STAGE = next(stage for _position, stage, gate in STAGES if gate is None)
+
+#: The kinds whose ``<kind>.<story>`` decisions belong to one unit (plan
+#: survey-2.md 3.3): the one tuple; the survey's decision check and the
+#: failed-runs count build their id lists from it.
+UNIT_DECISION_KINDS = ("spec-gap", "blocked", "finding")
+
 _AC_RE = re.compile(r"^#{2,6}\s+(AC-\d+)\b")
 
 _REVIEW_RULES_REL = ".factory/specs/architecture/review-rules.md"
+_CONVENTIONS_REL = ".factory/specs/architecture/conventions.md"
 
 
 def _load_config(root: Path):
@@ -74,39 +102,110 @@ def kind_has_red_gate(kind: str) -> bool:
     return bool(_kind_row(kind).get("red_gate", False))
 
 
-def position(root, cycle: str, story: str) -> str:
-    """The story's position, by the ladder of ``topics/story-life.md``.
+# ---------------------------------------------------------------- the ladder ---
 
-    ``delivered`` whenever the closure holds ``delivery.merged_sha`` (D6):
-    delivery removes the worktree and the evidence lookup answers ``None``
-    without one. A kind with no red gate is at ``red`` at once, and a story
-    whose ``demo`` is false is ``evidenced`` without demo evidence.
+
+def ladder(root, cycle: str, story: str) -> list[dict]:
+    """One rung per row of :data:`STAGES`:
+    ``{position, stage, gate, needed, holds, sha, record}``.
+
+    ``record`` is ``evidence(root, gate, story)`` — for ``review`` G3's
+    ``covering`` — and ``sha`` its ``sha`` (the covering verdict's ``head``).
+    A rung is not needed, and holds, for ``red`` when the kind has no red gate
+    and for ``evidenced`` when the story's ``demo`` is false. With
+    ``delivery.merged_sha`` set every rung holds and no evidence is read.
+    Raises what ``evidence`` raises: a corrupt record stops the caller loudly
+    (a silent rung would rerun finished stages).
     """
     root = root_of(root)
     from .cycles import closure_read
 
     closure = closure_read(root, cycle, "story", story) or {}
-    if (closure.get("delivery") or {}).get("merged_sha"):
-        return "delivered"
-    from . import worktrees
+    delivery = closure.get("delivery") or {}
+    merged = str(delivery.get("merged_sha", "") or "")
+    meta, _rel = _story_meta(root, story)
+    has_red = kind_has_red_gate(story_kind(root, story))
+    demo = bool(meta.get("demo", False))
+    rungs: list[dict] = []
+    for pos, stage, gate in STAGES:
+        if gate is None:  # delivered: read from the closure alone
+            rungs.append(
+                {
+                    "position": pos,
+                    "stage": stage,
+                    "gate": None,
+                    "needed": True,
+                    "holds": bool(merged),
+                    "sha": merged,
+                    "record": None,
+                }
+            )
+            continue
+        needed = has_red if gate == "red" else (demo if pos == "evidenced" else True)
+        if merged:
+            rungs.append(
+                {
+                    "position": pos,
+                    "stage": stage,
+                    "gate": gate,
+                    "needed": needed,
+                    "holds": True,
+                    "sha": "",
+                    "record": None,
+                }
+            )
+            continue
+        if not needed:  # not needed, and holds: no evidence is read for it
+            rungs.append(
+                {
+                    "position": pos,
+                    "stage": stage,
+                    "gate": gate,
+                    "needed": False,
+                    "holds": True,
+                    "sha": "",
+                    "record": None,
+                }
+            )
+            continue
+        record = _gate(root, gate, story)
+        sha_field = "head" if pos == "reviewed" else "sha"
+        rungs.append(
+            {
+                "position": pos,
+                "stage": stage,
+                "gate": gate,
+                "needed": needed,
+                "holds": record is not None,
+                "sha": str((record or {}).get(sha_field, "") or ""),
+                "record": record,
+            }
+        )
+    return rungs
 
-    tree = worktrees.story_path(root, story)
-    base = (closure.get("delivery") or {}).get("base", "")
-    if not base or not (tree / ".git").exists():
-        return "ready"
-    kind = story_kind(root, story)
-    if kind_has_red_gate(kind):
-        if _gate(root, "red", story) is None:
-            return "ready"
-    if _gate(root, "green", story) is None:
-        return "red"
-    if _gate(root, "review", story) is None:
-        return "green"
-    meta, _ = _story_meta(root, story)
-    if meta.get("demo"):
-        if _gate(root, "demo", story) is None:
-            return "reviewed"
-    return "evidenced"
+
+def position(root, cycle: str, story: str) -> str:
+    """The story's position, by the ladder of ``topics/story-life.md``:
+    ``delivered``; else the position of the last rung before the first that
+    does not hold; else ``ready``."""
+    seen = "ready"
+    for rung in ladder(root, cycle, story):
+        if not rung["holds"]:
+            return seen
+        seen = rung["position"]
+    return seen
+
+
+def tool_verdict(root, story: str) -> dict:
+    """The tool's verdict about the story — ``vsdd.state.verdict``, through
+    S1's facade, always an object. Reached nowhere else in this unit; a
+    missing facade name raises."""
+    import vsdd.state as _state
+
+    fn = getattr(_state, "verdict", None)
+    if fn is None:
+        raise RuntimeError("vsdd.state.verdict is missing from the state facade")
+    return fn(root, story)
 
 
 def _gate(root: Path, gate: str, story: str):
@@ -119,12 +218,74 @@ def _gate(root: Path, gate: str, story: str):
     return evidence(root, gate, story)
 
 
+# ---------------------------------------------------------------- decisions ---
+
+
+def unit_decisions(root, cycle: str, story: str) -> dict:
+    """The story's decisions: ``{blocking, guidance, owed_pass}``.
+
+    The unit's decisions are the cycle's ``spec-gap.<s>``, ``blocked.<s>``
+    and ``finding.<s>``. ``blocking`` is ``{id, kind, status, reason, note,
+    settled}`` of the one the closure's ``decision`` names, else of the first
+    that is ``open``, else ``None``. When it is ``revise`` (a person's
+    ``direct``), ``guidance`` is its note and ``owed_pass`` is true.
+    """
+    root = root_of(root)
+    from .cycles import closure_read
+    from .decisions import decision_status, decisions_list
+
+    wanted = tuple(f"{kind}.{story}" for kind in UNIT_DECISION_KINDS)
+    records: dict[str, dict] = {}
+    for qualified, record in decisions_list(root, cycle=cycle):
+        ident = qualified.split("@", 1)[0]
+        if ident in wanted:
+            records[ident] = record
+    closure = closure_read(root, cycle, "story", story) or {}
+    named = str(closure.get("decision", "") or "")
+
+    order = [ident for ident in (named,) if ident in records]
+    order += [ident for ident in wanted if ident in records and ident != named]
+    blocking = None
+    for ident in order:
+        record = records[ident]
+        status = decision_status(root, f"{ident}@{cycle}")
+        # The closure's pointer nominates whatever its status; without it the
+        # first open decision waits, and a rejected one refuses too — running
+        # a descoped story would be wrong (D6).
+        if blocking is None and (named == ident or status in ("open", "rejected")):
+            blocking = {
+                "id": ident,
+                "kind": str(record.get("kind", "") or ""),
+                "status": status,
+                "reason": str(record.get("reason", "") or ""),
+                "note": str(record.get("note", "") or ""),
+                "settled": str(record.get("settled", "") or ""),
+            }
+        if named == ident:
+            break
+    revise = blocking is not None and blocking["status"] == "revise"
+    return {
+        "blocking": blocking,
+        "guidance": blocking["note"] if revise else "",
+        "owed_pass": revise,
+    }
+
+
+def _passes_cap(root: Path) -> int:
+    """The story's convergence cap: verdicts' one reader of
+    ``convergence.passes`` (step-4 ORDER.md, rule 1)."""
+    from . import verdicts
+
+    return verdicts._config_cap(root)
+
+
 # ------------------------------------------------------------------ build ---
 
 
 def build(root, cycle: str, story: str) -> dict:
     """The story unit, valid against ``story-unit.schema.json``."""
     root = root_of(root)
+    from . import verdicts
     from .cycles import closure_read
 
     closure = closure_read(root, cycle, "story", story) or {}
@@ -145,9 +306,15 @@ def build(root, cycle: str, story: str) -> dict:
     else:
         head = str(delivery.get("merged_sha", "") or delivery.get("head", ""))
         dirty = False
-    verdict = closure.get("verdict") or {}
-    passes = verdict.get("passes", 0)
     green = _gate(root, "green", story) or {}
+    decisions = unit_decisions(root, cycle, story)
+    blocking = decisions["blocking"]
+    rounds = verdicts.rounds_used(root, story)
+    if decisions["owed_pass"]:
+        # A direct grants exactly one more round: the counter is capped at
+        # cap - 1, so the granted pass fits the convergence arithmetic
+        # (P3OPS-09, plan survey-2.md 3.3).
+        rounds = min(rounds, max(_passes_cap(root) - 1, 0))
     unit = {
         "id": story,
         "position": position(root, cycle, story),
@@ -158,7 +325,10 @@ def build(root, cycle: str, story: str) -> dict:
         "head": head,
         "story_path": str(root / rel) if rel else "",
         "bcs": [str(item) for item in (meta.get("contracts") or [])],
+        "bc_paths": [_bc_path(root, str(item)) for item in (meta.get("contracts") or [])],
         "acs": acs(_body(root, rel)),
+        "conventions": _conventions(root),
+        "demo_dir": demo_dir(root, cycle, story),
         "criticality": str(meta.get("criticality", "")),
         "kind": kind,
         "tests_agent": str(row.get("tests_agent", "") or ""),
@@ -171,16 +341,20 @@ def build(root, cycle: str, story: str) -> dict:
         "security": bool(meta.get("security", False)),
         "ui": bool(meta.get("ui", False)),
         "demo_required": bool(meta.get("demo", False)),
-        "waived": [],
-        "guidance": "",
+        "waived": verdicts.waivers(root, story),
+        "guidance": decisions["guidance"],
         "deferred": [],
         "diff_patch": str(green.get("diff_patch", "") or ""),
         "test_output": _test_output(root, green),
         "review_rules": _review_rules(root),
         "dirty": dirty,
         "open_pr": "",
-        "rounds_used": passes if isinstance(passes, int) and not isinstance(passes, bool) else 0,
-        "blocked": {"kind": "", "decision": "", "open": False},
+        "rounds_used": rounds,
+        "blocked": {
+            "kind": blocking["kind"] if blocking else "",
+            "decision": blocking["id"] if blocking else "",
+            "open": bool(blocking and blocking["status"] == "open"),
+        },
         "fixes": [str(meta["source"])] if meta.get("source") else [],
     }
     _validate(unit)
@@ -242,6 +416,23 @@ def _review_rules(root: Path) -> str:
     return str(path) if path.is_file() else ""
 
 
+def _conventions(root: Path) -> str:
+    path = root / _CONVENTIONS_REL
+    return str(path) if path.is_file() else ""
+
+
+def _bc_path(root: Path, ident: str) -> str:
+    """The absolute project path of one contract id (S1's ``path_for``);
+    empty when the id does not derive to a project file."""
+    from .artifacts import path_for
+
+    derived = path_for(ident)
+    if derived is None:
+        return ""
+    _kind, rel = derived
+    return str(root / rel)
+
+
 def _validate(unit: dict) -> None:
     from ..schema import validate
     from .store import schema_of
@@ -252,3 +443,10 @@ def _validate(unit: dict) -> None:
             "story unit fails story-unit.schema.json: "
             + "; ".join(str(problem) for problem in problems[:5])
         )
+
+
+def demo_dir(root, cycle: str, story: str) -> str:
+    """The absolute demo-evidence directory of one story,
+    ``.factory/demo/<cycle>/<story>`` — the one builder of that path
+    (S5P-N1); the demo gate reads the directory it names."""
+    return str(root_of(root) / ".factory" / "demo" / safe_segment(cycle) / safe_segment(story))

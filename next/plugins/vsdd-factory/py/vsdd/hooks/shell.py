@@ -7,7 +7,8 @@ the directory a rule tests — the segment's own ``git -C``/``vsdd -C``, the
 ``cd`` before it, or ``cwd`` — and ``""`` when unknowable: a target spelled
 with an expansion or a glob is not guessed. ``opaque`` marks the constructs
 the parser does not enter: a substitution, a subshell, a here-document,
-``eval``, ``sh -c`` and ``xargs``; a rule sees such a segment whole. An
+``eval``, a shell interpreter running a command string (``sh -c`` and its
+family), and ``xargs``; a rule sees such a segment whole. An
 arithmetic span (``$((...))``) is not one of them — it evaluates, it runs
 nothing — while it is plain arithmetic: it closes with ``))``, its inner
 parentheses balance, and it holds only arithmetic characters. ``$((cmd) )``
@@ -36,7 +37,8 @@ import re
 from dataclasses import dataclass
 
 __all__ = ["Redirect", "Segment", "Command", "parse", "GIT_GLOBAL_VALUE_OPTIONS",
-           "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS"]
+           "GIT_FREE_TEXT_OPTIONS", "free_text_value_words", "HEREDOC_SHELL_READERS",
+           "shell_command_string", "cut_heredocs"]
 
 # No "\r": a carriage return is an ordinary word character in sh, bash, dash
 # and zsh, so it cannot end a word or start a comment
@@ -222,6 +224,15 @@ def _lex(text: str) -> list[tuple[str, object]]:
             tokens.append(("op", char))
             index += 1
             continue
+        if char == "(" and text.startswith("((", index):
+            # An arithmetic command is one word, not a subshell of parens: its
+            # inner << shifts, and no later real here-document's body is
+            # given to it (ORCH-10).
+            end = _arithmetic_command_end(text, index)
+            if end is not None:
+                tokens.append(("word", _Word(text[index:end])))
+                index = end
+                continue
         if char in "()":
             tokens.append(("op", char))
             index += 1
@@ -544,9 +555,15 @@ def _span_substitution(text: str, start: int) -> int:
 def _cut_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
     """Replace here-document bodies with nothing, so their lines are never
     read as commands; return the cleaned text and the ``(delimiter, body)``
-    pairs in order of appearance. The caller hangs a body back on the segment
-    whose reader runs it (a shell interpreter; step4-rules-fix-3-C1-2) — the
-    body of ``cat``, ``tee`` or ``git commit -F -`` is data and stays out."""
+    pairs in order of appearance. The opener's own line keeps its text — a
+    redirect, a pipe or a joiner after the delimiter word runs there, so it
+    stays in the parse (step4-rules-fix-3-C2-1) — and the bodies begin after
+    that line's newline, in opener order when one line has several openers.
+    The caller hangs a body back on the segment whose reader runs it (a
+    shell interpreter; step4-rules-fix-3-C1-2) — the body of ``cat``,
+    ``tee`` or ``git commit -F -`` is data and stays out. A ``#`` only
+    comments at the start of a word (step4-rules-fix-4-C2-1), a here-string
+    (``<<<``) and an arithmetic span open no here-document (ORCH-10)."""
     if "<<" not in text:
         return text, []
     pieces: list[str] = []
@@ -563,23 +580,153 @@ def _cut_heredocs(text: str) -> tuple[str, list[tuple[str, str]]]:
             pieces.append(text[index:close])
             index = close
             continue
-        if char == "<" and text.startswith("<<", index) and _heredoc_starts_op(text, index):
-            delimiter, after = _heredoc_delimiter(text, index)
-            if delimiter is not None:
-                end = _heredoc_end(text, after, delimiter)
-                pieces.append(text[index:after])
-                # Everything to the terminator's own newline is body; the
-                # command text keeps its line break.
-                body_start = text.find("\n", after)
-                body = (text[body_start + 1 : end] if 0 <= body_start < end
-                        else "")
-                bodies.append((delimiter, body.rstrip("\n")))
-                pieces.append("\n" if end < size and text[end] != "\n" else "")
+        if char == "#" and _starts_comment(text, index):
+            # A comment runs to its newline, as the lexer reads it: an
+            # apostrophe or a << inside it quotes and opens nothing
+            # (step4-rules-fix-4-C1-3). Mid-word (a#b, x#1, ${#x}) the # is
+            # an ordinary character of the word, and sh, bash and dash run
+            # what follows it (step4-rules-fix-4-C2-1).
+            end = text.find("\n", index)
+            index = size if end < 0 else end
+            continue
+        if char == "$" and text.startswith("$((", index):
+            # An arithmetic span evaluates, it opens nothing: the span's
+            # characters pass through whole, its << shifting
+            # (ORCH-10).
+            end = _span_substitution(text, index)
+            pieces.append(text[index:end])
+            index = end
+            continue
+        if char == "(" and text.startswith("((", index):
+            end = _arithmetic_command_end(text, index)
+            if end is not None:
+                pieces.append(text[index:end])
                 index = end
+                continue
+        if char == "<" and text.startswith("<<<", index):
+            # A here-string feeds one word: no < of it opens a
+            # here-document (ORCH-10).
+            pieces.append("<<<")
+            index += 3
+            continue
+        if char == "<" and text.startswith("<<", index) and _heredoc_starts_op(text, index):
+            openers = _line_openers(text, index)
+            if openers:
+                index = _carry_bodies(text, openers, pieces, bodies)
                 continue
         pieces.append(char)
         index += 1
     return "".join(pieces), bodies
+
+
+def cut_heredocs(text: str) -> str:
+    """The text with its here-document bodies cut out — the reader the
+    substitution-span matcher in rules/merge_guard.py shares, so a message's
+    own punctuation is not read as span syntax
+    (step4-rules-fix-4-C1-3)."""
+    cleaned, _bodies = _cut_heredocs(text)
+    return cleaned
+
+
+def _line_openers(text: str, index: int) -> list[tuple[int, str, int]]:
+    """The here-document openers of the line the one at ``index`` opens, in
+    order: ``(start, delimiter, after)`` each. Quotes on the line are read
+    as quoting, so a ``<<`` inside them is no opener. Empty when the opener
+    at ``index`` itself has no delimiter word: the line is then read as the
+    ordinary characters it is."""
+    delimiter, after = _heredoc_delimiter(text, index)
+    if delimiter is None:
+        return []
+    line_end = text.find("\n", index)
+    if line_end < 0:
+        line_end = len(text)
+    found: list[tuple[int, str, int]] = [(index, delimiter, after)]
+    position = after
+    while position < line_end:
+        char = text[position]
+        if char in "'\"":
+            position = _matching_quote(text, position, char)
+            continue
+        if char == "#" and _starts_comment(text, position):
+            break  # the rest of the line comments: no more openers
+        if char == "$" and text.startswith("$((", position):
+            position = _span_substitution(text, position)
+            continue
+        if char == "(" and text.startswith("((", position):
+            end = _arithmetic_command_end(text, position)
+            if end is not None:
+                position = end
+                continue
+        if (char == "<" and text.startswith("<<", position)
+                and _heredoc_starts_op(text, position)):
+            more, past = _heredoc_delimiter(text, position)
+            if more is not None:
+                found.append((position, more, past))
+            position = past if more is not None else position + 2
+            continue
+        position += 1
+    return found
+
+
+def _starts_comment(text: str, index: int) -> bool:
+    """Whether the ``#`` at ``index`` starts a comment, as the lexer reads
+    one: at the start of a word — the text's beginning, or after a blank, a
+    newline or an operator. Mid-word (``a#b``, ``x#1``, ``${#x}``, an URL's
+    anchor) it is an ordinary character of the word, and sh, bash and dash
+    run what follows it (step4-rules-fix-4-C2-1)."""
+    return index == 0 or text[index - 1] in _WORD_END
+
+
+def _arithmetic_command_end(text: str, index: int) -> int | None:
+    """The index past the ``))`` that closes the arithmetic command
+    ``((...))`` opening at ``index``, or ``None``: the span must close with a
+    balanced ``))`` on the same line, holding no quote, backslash or
+    backslash escape whose extent could hide that closer. Whatever names,
+    ``${...}`` spans, ``$#`` or ``[..]`` subscripts it holds is arithmetic
+    still (``(( ${#a} << 1 ))``, ``(( a[0] << 1 ))``); its ``<<`` shifts and
+    opens no here-document (ORCH-10). A ``$(`` or a backtick runs a
+    substitution inside the span, so the span is read as the characters it
+    is and a ``<<`` there is judged where it lies."""
+    depth = 0
+    position, size = index, len(text)
+    while position < size:
+        char = text[position]
+        if char in "'\"`\\\n":
+            return None
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                inner = text[index + 2 : position - 1]
+                if "$(" in inner or not _parentheses_balance(inner):
+                    return None
+                return position + 1
+        position += 1
+    return None
+
+
+def _carry_bodies(text: str, openers: list[tuple[int, str, int]],
+                  pieces: list[str], bodies: list[tuple[str, str]]) -> int:
+    """Keep the openers' whole line in the cleaned text and cut each body
+    after the line's newline, in opener order; the index past the last body
+    comes back. A line with no newline (the text's last) carries no body."""
+    start = openers[0][0]
+    line_end = text.find("\n", openers[-1][2])
+    if line_end < 0:
+        pieces.append(text[start:])
+        bodies.extend((delimiter, "") for _s, delimiter, _a in openers)
+        return len(text)
+    pieces.append(text[start : line_end + 1])
+    cursor = line_end + 1
+    for order, (_start, delimiter, after) in enumerate(openers):
+        # The first body is searched from the opener itself; each later one
+        # from the line the body before it ended on.
+        search_from = after if order == 0 else cursor - 1
+        end = _heredoc_end(text, search_from, delimiter)
+        bodies.append((delimiter, text[cursor:end].rstrip("\n")))
+        cursor = end
+    return cursor
 
 
 def _matching_quote(text: str, index: int, quote: str) -> int:
@@ -700,11 +847,10 @@ def _parse(text: str, cwd: str) -> Command:
         groups.append((joiner, current, False))
 
     # Build the segments and thread `where` through them: `cd` moves the
-    # later segments; `git -C` and `vsdd -C` name their own segment's spot. A
-    # CDPATH set in an earlier segment sends a relative `cd` who knows where.
+    # later segments; `git -C` and `vsdd -C` name their own segment's spot.
     where_now = os.path.abspath(cwd) if cwd else ""
-    cdpath = False
     segments: list[Segment] = []
+    fed = ""
     for joiner, group, subshell in groups:
         if subshell:
             # The segment carries the text the subshell stands for — its own
@@ -730,13 +876,15 @@ def _parse(text: str, cwd: str) -> Command:
                 Segment(inner, joiner, (), "", (), (),
                         "" if moves else where_now, True)
             )
+            fed = inner
             continue
-        segment, hop = _build_segment(joiner, group, where_now, pending, cdpath)
+        segment, hop, held = _build_segment(joiner, group, where_now, pending, fed)
         segments.append(segment)
         if hop is not None:
             where_now = hop
-        if _sets_cdpath(segment):
-            cdpath = True
+        fed = " ".join(segment.args)
+        if held:
+            fed = f"{fed} {held}".strip()
     opaque = any(segment.opaque for segment in segments)
     return Command(text=text, segments=tuple(segments), opaque=opaque)
 
@@ -773,7 +921,8 @@ _RESERVED_WORDS = frozenset(
 
 
 def _build_segment(joiner: str, tokens: list[object], where: str,
-                   pending: list[tuple[str, str]], cdpath: bool) -> tuple[Segment, str | None]:
+                   pending: list[tuple[str, str]], fed: str = "",
+                   ) -> tuple[Segment, str | None, str]:
     """Assignments, program, arguments and redirects of one simple command.
     Leading reserved words (``then``, ``!``) are stripped, so a compound
     command's parts are judged by their real program; a ``for`` or ``case``
@@ -781,9 +930,12 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
     word — the program, an assignment value, a redirect target — makes the
     segment opaque. Here-document opacity is the segment's own: the segment
     holding the ``<<`` reads its body from ``pending``, and a shell reader
-    carries the body in its text (step4-rules-fix-3-C1-2). Returns the segment
-    and the ``where`` a ``cd`` in it imposes on the later segments (``None``:
-    the segment moves nothing)."""
+    carries the body in its text (step4-rules-fix-3-C1-2). A shell that reads
+    what the pipe before it fed — no ``-c``, no script operand — is opaque
+    and carries the fed text as its own
+    (step4-rules-fix-3-C2-2). Returns the segment, the ``where`` a ``cd`` in
+    it imposes on the later segments (``None``: the segment moves nothing),
+    and the here-document body it consumed."""
     text_parts: list[str] = []
     assignments: list[tuple[str, str]] = []
     program = ""
@@ -874,21 +1026,27 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
         if hop is not None:
             where = hop
     opaque = opaque or header or _own_opacity(program, args)
-    if opaque:
-        held = " ".join(body for _name, body in bodies if body)
-        reader = os.path.basename(program) in HEREDOC_SHELL_READERS
-        if held and reader:
-            # The here-document feeds a shell interpreter: its body is the
-            # commands the segment runs, so the text carries it
-            # (step4-rules-fix-3-C1-2).
-            text_parts.append(held)
+    held = " ".join(body for _name, body in bodies if body)
+    reader = os.path.basename(program) in HEREDOC_SHELL_READERS
+    if not opaque and joiner == "|" and reader and _reads_stdin(args):
+        # A shell that reads the pipe before it, with no -c and no script
+        # operand, runs the text fed to it: opaque, its text carrying that
+        # text (step4-rules-fix-3-C2-2).
+        opaque = True
+        if fed:
+            text_parts.append(fed)
+    if opaque and held and reader:
+        # The here-document feeds a shell interpreter: its body is the
+        # commands the segment runs, so the text carries it
+        # (step4-rules-fix-3-C1-2).
+        text_parts.append(held)
     # A cd moves the later segments. A bare cd goes home, and a cd whose
     # target is an expansion, a tilde or `-` moves somewhere unknowable: both
     # leave "" rather than a wrong fact. The directory-stack builtins move
     # where their stack decides: also "".
     move: str | None = None
     if program == "cd":
-        move = _cd_target(arg_words, where, cdpath)
+        move = _cd_target(arg_words, where)
     elif program in ("pushd", "popd"):
         move = ""
     if body_group:
@@ -906,17 +1064,8 @@ def _build_segment(joiner: str, tokens: list[object], where: str,
             opaque=opaque,
         ),
         move,
+        held,
     )
-
-
-def _sets_cdpath(segment: Segment) -> bool:
-    """Whether the segment sets CDPATH, so a later relative ``cd`` may reach
-    any of its directories (step4-rules-fix-3-C1-5)."""
-    if any(name == "CDPATH" for name, _value in segment.assignments):
-        return True
-    if os.path.basename(segment.program) in ("export", "set"):
-        return any(arg.startswith("CDPATH=") for arg in segment.args)
-    return False
 
 
 def _chdir_target(pair: tuple[str, str], where: str) -> str:
@@ -1025,8 +1174,11 @@ def _is_redirect(op: str) -> bool:
 
 
 def _own_opacity(program: str, args: tuple[str, ...] | list[str]) -> bool:
-    """The constructs the parser does not enter (plan 3.6): ``eval`` and
-    ``sh -c``. Globs, plain expansions and arithmetic (``$((...))``: it
+    """The constructs the parser does not enter (plan 3.6): ``eval``, and a
+    shell interpreter running a command string — ``sh -c`` and every
+    spelling of the family (``bash -c``, ``bash -lc``, ``sh -ec``, ...;
+    step4-rules-fix-3-C2-2), whose segment carries the command string as its
+    text. Globs, plain expansions and arithmetic (``$((...))``: it
     evaluates, it runs nothing — :class:`_Word`) are not opaque; they only
     make a ``where`` unknowable. A substitution is none of these: it rides
     each word's own ``subst`` flag (set in :func:`_read_word`, which knows
@@ -1035,7 +1187,37 @@ def _own_opacity(program: str, args: tuple[str, ...] | list[str]) -> bool:
     not unsee a substitution in it (S3R-hook-runner-C2-1)."""
     if program in _OPAQUE_PROGRAMS:
         return True
-    return program == "sh" and "-c" in args
+    return (os.path.basename(program) in HEREDOC_SHELL_READERS
+            and shell_command_string(args) is not None)
+
+
+def shell_command_string(args: tuple[str, ...] | list[str]) -> str | None:
+    """The command string of a shell call whose options carry ``c`` — the
+    first operand, when an option before it is one of ``-c``, ``-ec``,
+    ``-lc``, ``-xc`` (step4-rules-fix-3-C2-2); ``None`` when there is none:
+    no c-carrying option. A ``--`` before the first operand ends the
+    options; when a c-carrying option was given, the operand after it is
+    still the command string, for sh, bash, dash and zsh all run it —
+    without a c-carrying option the operand is a script's name
+    (step4-rules-fix-4-C1-4)."""
+    carries = False
+    for word in args:
+        if word == "--":
+            if carries:
+                continue
+            return None
+        if word.startswith("-") and len(word) > 1:
+            if "c" in word[1:]:
+                carries = True
+            continue
+        return word if carries else None
+    return None
+
+
+def _reads_stdin(args: tuple[str, ...] | list[str]) -> bool:
+    """Whether the shell call reads its standard input: every word is an
+    option — no ``-c``, and no script operand (step4-rules-fix-3-C2-2)."""
+    return all(word.startswith("-") and len(word) > 1 for word in args)
 
 
 #: Git's global options that take a separate value, for finding the
@@ -1055,7 +1237,10 @@ GIT_FREE_TEXT_OPTIONS = ("-m", "--message", "-F", "--file")
 
 def free_text_value_words(args) -> set[int]:
     """The indexes of ``args`` whose word is a free-text option's value:
-    separate (``-m x``) or attached (``-mx``, ``--message=x``)."""
+    separate (``-m x``), attached (``-mx``, ``--message=x``), or the word
+    after a short bundle whose first ``m`` or ``F`` letter takes it
+    (``-am x``, ``-qam x``, ``-sm x``, ``-vF x``;
+    S4R-rules-C1-1)."""
     values: set[int] = set()
     free_next = False
     for index, word in enumerate(args):
@@ -1066,19 +1251,35 @@ def free_text_value_words(args) -> set[int]:
         if word in GIT_FREE_TEXT_OPTIONS:
             free_next = True
             continue
-        if _free_text_attached(word):
-            values.add(index)
+        position = _free_text_bundle(word)
+        if position is None:
+            continue
+        if position < len(word):
+            values.add(index)  # the value rides the word: -mx, -qamx
+        else:
+            free_next = True  # the value is the next word: -am, -sm, -qam
     return values
 
 
-def _free_text_attached(word: str) -> bool:
-    """An option and its free-text value as one word: ``-mx``, ``--message=x``."""
-    if word.startswith("--message=") or word.startswith("--file="):
-        return True
-    return (
-        word.startswith("-") and not word.startswith("--") and len(word) > 2
-        and word[1] in "mF"
-    )
+def _free_text_bundle(word: str) -> int | None:
+    """Where the free-text value of ``word`` starts: inside the word
+    (``-mx``, ``--message=x``), just past it (``-am``, ``-sm``, ``-vF``),
+    or ``None`` when the word carries no free-text option. The first ``m``
+    or ``F`` letter of a short bundle takes the rest of the word as its
+    value, or else the next word; a separator ends the bundled letters."""
+    if word.startswith("--message="):
+        return len("--message=")
+    if word.startswith("--file="):
+        return len("--file=")
+    if not word.startswith("-") or word.startswith("--"):
+        return None
+    for position in range(1, len(word)):
+        letter = word[position]
+        if letter in ("m", "F"):
+            return position + 1
+        if not letter.isalpha():
+            return None
+    return None
 
 
 def _global_args(words: list[_Word]) -> list[_Word]:
@@ -1125,14 +1326,15 @@ def _minus_c(words: list[_Word], current: str) -> str | None:
     return at if seen else None
 
 
-def _cd_target(words: list[_Word], where: str, cdpath: bool = False) -> str:
+def _cd_target(words: list[_Word], where: str) -> str:
     """The directory a ``cd`` imposes on the later segments: its first operand
     resolved against ``where``. Options (``-L``, ``-P``, ``-e``, ``-@``) are
     skipped, and ``--`` ends them; a bare ``cd`` or an option-only ``cd`` goes
     home, which is `""` here, as is any unknowable target. An absolute operand
-    that does not exist at parse time, and any relative one under a CDPATH an
-    earlier segment set, name no place the parse can promise
-    (step4-rules-fix-3-C1-5)."""
+    that does not exist at parse time names no place the parse can promise
+    (step4-rules-fix-3-C1-5). A relative target resolves against ``where``,
+    which keeps a git call behind it at the place the parse can see; the
+    CDPATH spellings are package H5's."""
     end_of_options = False
     for word in words:
         if not end_of_options and word.text == "--":
@@ -1141,9 +1343,6 @@ def _cd_target(words: list[_Word], where: str, cdpath: bool = False) -> str:
         if not end_of_options and word.text.startswith("-") and len(word.text) > 1:
             continue  # an option; the operand comes later
         resolved = _resolve(word, where)
-        if resolved and cdpath and not resolved.startswith("/"):
-            # CDPATH may steer a relative cd anywhere the variable names.
-            return ""
         if (resolved and word.text.startswith("/")
                 and not os.path.isdir(resolved)):
             # An absolute name that is not a directory now is not a place the

@@ -1,0 +1,362 @@
+"""What one run's records and evidence say of a story (plan survey-2.md 3.5,
+topics/human-stops.md "Which decision a blocked step becomes").
+
+:func:`assess` maps the run's step records, the evidence and the tool's
+verdict onto stage entries with their own commits, the closure's verdict and
+``flaky``, and at most one decision per story — the checkpoint applies what
+it returns and nothing here writes. A "final record" is, per ``step.name``,
+the run's record with the highest ``step.attempt``; no name is parsed.
+Results the script makes itself (``gate``, ``agent_budget``, ``spike_limit``,
+"no usable result") are never stored, so row 2 of the decision mapping reads
+only kinds an agent sets, and failure is read from progress (decision D5).
+"""
+
+from __future__ import annotations
+
+from .store import root_of
+
+__all__: list[str] = []  # the facade lists only state-api names
+
+#: Row 2's map: a blocked step record's kind to the decision it opens
+#: (topics/human-stops.md). Kinds ``gate``, ``conflict``, ``other`` and
+#: ``agent_budget`` open nothing (row 5), and a ``failed`` record: the next
+#: run retries, and the second failure opens ``stuck`` by row 4.
+_BLOCK_KINDS = {
+    "spec_gap": ("spec-gap", ""),
+    "reviewer_blocked": ("blocked", "reviewer"),
+    "environment": ("blocked", "environment"),
+}
+
+
+def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) -> dict:
+    """The story's outcome for the checkpoint: ``{position, stages, verdict,
+    flaky, decision, pointer, progress, failed_runs}``. Nothing here writes."""
+    root = root_of(root)
+    from . import story_unit, verdicts
+    from .cycles import closure_read
+    from .store import now as now_stamp
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    stored_stages = closure.get("stages") or {}
+    held = str(closure.get("decision", "") or "")
+    run_records = _records(root, run, story)
+    stamp = now or now_stamp()
+    merged = (closure.get("delivery") or {}).get("merged_sha") or ""
+    blocking = story_unit.unit_decisions(root, cycle, story)["blocking"]
+
+    if merged:
+        stages = _delivered_stages(root, story, run_records, closure, str(merged))
+        decision = None  # row 1: a delivered story opens none
+        progress = _progress(stages, stored_stages)
+    else:
+        stages = _stage_entries(root, cycle, story, run_records, closure)
+        progress = _progress(stages, stored_stages)
+        decision = _decision(root, cycle, story, run, run_records, stamp, progress, blocking)
+
+    row_two_three = decision is not None and decision["reason"] != "stuck"
+    if progress or row_two_three:
+        failed_runs_count = 0
+    else:
+        failed_runs_count = failed_runs(root, cycle, story, run, stamp)
+
+    return {
+        "position": story_unit.position(root, cycle, story),
+        "stages": stages,
+        "verdict": verdicts.summary(root, story),
+        "flaky": _flaky(root, story, run_records),
+        "decision": decision,
+        "pointer": _pointer(held, decision, blocking, run_records),
+        "progress": progress,
+        "failed_runs": failed_runs_count,
+    }
+
+
+def _pointer(held: str, decision: dict | None, blocking: dict | None, run_records) -> str:
+    """The closure's next ``decision`` (D4): the decision this assessment
+    opens; else the held one while it is a settled ``revise`` whose granted
+    pass has not run; else the stored pointer when the run stored no step
+    record at all (a run that died early undoes nothing); else empty."""
+    if decision is not None:
+        return str(decision["id"])
+    a_pass_ran = any(
+        isinstance((record.get("step") or {}).get("pass"), int) for record in run_records
+    )
+    if blocking is not None and blocking["status"] == "revise" and not a_pass_ran:
+        return held
+    if not run_records:
+        return held
+    return ""
+
+
+def failed_runs(root, cycle: str, story: str, run: str, now: str) -> int:
+    """The runless streak: over the runs whose ``stories`` hold the story and
+    which began after the newest ``settled`` time of the unit's decisions,
+    newest first, this run included — the number before the first in whose
+    time (``start`` to ``ended``, or ``now``) a stored stage entry has its
+    ``at``. A clone without run records starts the count again."""
+    from .cycles import closure_read
+    from .decisions import decisions_list
+    from .runs import run_read, runs_list
+    from .story_unit import UNIT_DECISION_KINDS
+
+    newest_settled = ""
+    wanted = tuple(f"{kind}.{story}" for kind in UNIT_DECISION_KINDS)
+    for qualified, record in decisions_list(root, cycle=cycle):
+        if qualified.split("@", 1)[0] not in wanted:
+            continue
+        settled = str(record.get("settled", "") or "")
+        if settled > newest_settled:
+            newest_settled = settled
+    stamps = _entry_stamps(root, cycle, story)
+    candidates = [
+        record
+        for record in runs_list(root)
+        if story in [str(item) for item in record.get("stories", [])]
+        and (not newest_settled or str(record.get("start", "")) > newest_settled)
+    ]
+    if all(record.get("id", "") != run for record in candidates):
+        mine = run_read(root, run)
+        if mine is not None:
+            candidates.append(mine)
+    candidates.sort(key=lambda record: (record.get("start", ""), record.get("id", "")))
+    count = 0
+    for record in reversed(candidates):
+        start = str(record.get("start", ""))
+        end = str(record.get("ended", "") or "") or now
+        if any(start <= stamp <= end for stamp in stamps):
+            break
+        count += 1
+    return count
+
+
+# ------------------------------------------------------------- stage entries ---
+
+
+def _delivered_stages(root, story: str, run_records, closure, merged: str) -> dict:
+    """A delivered story: ``deliver`` at ``merged_sha``, and ``review`` at the
+    tool verdict's head when it is converged. The worktree is gone, so
+    nothing that would need evidence is written; the checkpoint keeps the
+    stored entries it does not replace."""
+    from . import story_unit
+
+    stages = {
+        story_unit.DELIVER_STAGE: {
+            "state": "done",
+            "sha": merged,
+            "artifacts": _artifacts(
+                run_records, story_unit.DELIVER_STAGE, merged, closure,
+                story_unit.DELIVER_STAGE,
+            ),
+        }
+    }
+    verdict = story_unit.tool_verdict(root, story)
+    if verdict.get("outcome") == "converged" and verdict.get("head"):
+        sha = str(verdict["head"])
+        stages[story_unit.STAGE_FOR["review"]] = {
+            "state": "done",
+            "sha": sha,
+            "artifacts": _artifacts(
+                run_records, "review", sha, closure, story_unit.STAGE_FOR["review"]
+            ),
+        }
+    return stages
+
+
+def _stage_entries(root, cycle: str, story: str, run_records, closure) -> dict:
+    """One entry per needed rung that holds, with the rung's commit."""
+    from . import story_unit
+
+    stages = {}
+    for rung in story_unit.ladder(root, cycle, story):
+        if not (rung["needed"] and rung["holds"]):
+            continue
+        gate, sha = rung["gate"], rung["sha"]
+        stages[rung["stage"]] = {
+            "state": "done",
+            "sha": sha,
+            "artifacts": _artifacts(run_records, gate, sha, closure, rung["stage"]),
+        }
+    return stages
+
+
+# -------------------------------------------------------------- the decision ---
+
+
+def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progress: bool,
+              blocking: dict | None):
+    """At most one decision per story, by the row order of the plan's 3.5."""
+    from . import story_unit
+
+    row = _row_blocked_record(run_records)
+    if row is not None:
+        kind, reason, summary, detail = row
+        return _decision_row(kind, f"{kind}.{story}", reason, summary, detail)
+
+    verdict = story_unit.tool_verdict(root, story)
+    if verdict.get("outcome") == "blocked":
+        held_revise = (blocking or {}).get("status") == "revise"
+        a_pass_ran = any(
+            isinstance((record.get("step") or {}).get("pass"), int)
+            for record in run_records
+        )
+        if not (held_revise and not a_pass_ran):  # D4: the person's direct stands
+            reason = str(verdict.get("reason", "") or "")
+            mapped = {
+                "spec_gap": ("spec-gap", "", "the review found a specification gap"),
+                "reviewer_blocked": ("blocked", "reviewer", "a reviewer returned blocked"),
+                "cap": ("finding", "", "the review loop ended blocked at the cap"),
+            }.get(reason)
+            if mapped is not None:
+                kind, blocked_reason, summary = mapped
+                return _decision_row(
+                    kind, f"{kind}.{story}", blocked_reason, summary,
+                    f"the review verdict is blocked: {reason}",
+                )
+
+    if not progress:  # with progress the count is 0 and row 4 cannot fire
+        count = failed_runs(root, cycle, story, run, stamp)
+        if count >= _stuck_limit(root):
+            return _decision_row(
+                "blocked", f"blocked.{story}", "stuck",
+                f"{count} runs without a stage entry and without a decision",
+                f"the story is at {story_unit.position(root, cycle, story)!r} "
+                f"after {count} runs without progress",
+            )
+    return None  # row 5: the next run retries
+
+
+def _row_blocked_record(run_records):
+    """Row 2: the first final record that is ``blocked`` with a kind an agent
+    set, or ``needs_spike``, as ``(kind, reason, summary, detail)``;
+    ``None`` when none is."""
+    finals: dict[str, dict] = {}
+    for record in run_records:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held["step"].get("attempt", 0)):
+            finals[name] = record
+    for record in run_records:
+        if not any(record is held for held in finals.values()):
+            continue
+        status = record.get("status", "")
+        step_name = str((record.get("step") or {}).get("name", ""))
+        blocked = record.get("blocked") or {}
+        blocked_kind = str(blocked.get("kind", "") or "")
+        summary = str(record.get("summary", "") or "")
+        if status == "blocked" and blocked_kind in _BLOCK_KINDS:
+            kind, reason = _BLOCK_KINDS[blocked_kind]
+            return kind, reason, summary, f"step {step_name}: {blocked.get('reason', '')}"
+        if status == "needs_spike":
+            return "blocked", "spike_limit", summary, f"step {step_name}: a spike is owed"
+    return None
+
+
+def _decision_row(kind: str, ident: str, reason: str, summary: str, detail: str) -> dict:
+    """``{kind, id, reason, summary, detail, open}``: ``open`` because the
+    checkpoint opens the decision the row names."""
+    return {"kind": kind, "id": ident, "reason": reason, "summary": summary,
+            "detail": detail, "open": True}
+
+
+def _stuck_limit(root) -> int:
+    """``limits.failed_runs_before_stuck`` (2 by default)."""
+    from ..config import load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        value = (getattr(config, "data", {}).get("limits") or {}).get(
+            "failed_runs_before_stuck", 2
+        )
+    except Exception:
+        return 2
+    return value if isinstance(value, int) and value > 0 else 2
+
+
+# ------------------------------------------------------------------ helpers ---
+
+
+def _records(root, run: str, story: str) -> list[dict]:
+    """The run's step records of the story, in stored order."""
+    from .steps import steps_list
+
+    return steps_list(root, run, workflow="story", subject=story)
+
+
+def _artifacts(run_records, gate: str, sha: str, closure, stage: str) -> list[str]:
+    """The artifacts of the run's done step records that carry a passing gate
+    entry of ``gate`` at ``sha`` (a re-freeze is named ``red``); the stored
+    entry's artifacts when none does."""
+    artifacts: list[str] = []
+    for record in run_records:
+        if record.get("status", "") != "done":
+            continue
+        for entry in record.get("gates") or []:
+            if (
+                isinstance(entry, dict)
+                and entry.get("passed") is True
+                and str(entry.get("sha", "")) == sha
+                and str(entry.get("gate", "")) == gate
+            ):
+                for item in record.get("artifacts") or []:
+                    if item not in artifacts:
+                        artifacts.append(str(item))
+    if not artifacts:
+        stored = (closure.get("stages") or {}).get(stage)
+        if isinstance(stored, dict):
+            return [str(item) for item in (stored.get("artifacts") or [])]
+    return artifacts
+
+
+def _flaky(root, story: str, run_records) -> list[str]:
+    """That of the green record covering the head, then of each passing
+    ``green`` entry in the run's step records — deduplicated. A lookup that
+    cannot answer (an unknown base, say) contributes nothing: the flaky list
+    is incidental, never worth a fault."""
+    from .gate_evidence import evidence
+    from .store import StoreRefused
+
+    flaky: list[str] = []
+    try:
+        covering = evidence(root, "green", story) or {}
+    except StoreRefused:
+        covering = {}
+    for item in covering.get("flaky") or []:
+        if item not in flaky:
+            flaky.append(str(item))
+    for record in run_records:
+        for entry in record.get("gates") or []:
+            if (
+                isinstance(entry, dict)
+                and entry.get("passed") is True
+                and str(entry.get("gate", "")) == "green"
+            ):
+                for item in entry.get("flaky") or []:
+                    if item not in flaky:
+                        flaky.append(str(item))
+    return flaky
+
+
+def _progress(stages: dict, stored_stages: dict) -> bool:
+    """An entry of ``stages`` is new or has a new sha."""
+    for stage, entry in stages.items():
+        stored = stored_stages.get(stage)
+        if not isinstance(stored, dict):
+            return True
+        if stored.get("state", "") != "done" or str(stored.get("sha", "")) != str(
+            entry["sha"]
+        ):
+            return True
+    return False
+
+
+def _entry_stamps(root, cycle: str, story: str) -> list[str]:
+    """Every ``at`` of the story closure's stored stage entries."""
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    stamps = []
+    for entry in (closure.get("stages") or {}).values():
+        if isinstance(entry, dict) and entry.get("at"):
+            stamps.append(str(entry["at"]))
+    return sorted(stamps)

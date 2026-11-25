@@ -142,3 +142,17 @@ def test_unbuilt_state_is_loud(tmp_path):
     root = make_story_project(tmp_path / "closed")
     closure_update(root, "c-1", "wave", "w1", lambda record: record.update({"state": "closed"}))
     assert next_step(root)["args"]["reason"] == NOT_BUILT
+
+
+def test_row_configuration_does_not_load(tmp_path):
+    """S3B-survey-2: a factory.toml that does not load is a configuration
+    fault by name, not 'a route row that is not built yet'."""
+    root = make_story_project(tmp_path)
+    (root / ".factory" / "factory.toml").write_text("[commands\nbroken", encoding="utf-8")
+    next_move = next_step(root)
+    assert next_move["kind"] == "human"
+    assert next_move["command"] == ""
+    reason = next_move["args"]["reason"]
+    assert "the configuration does not load" in reason
+    assert ".factory/factory.toml" in reason
+    assert NOT_BUILT not in reason

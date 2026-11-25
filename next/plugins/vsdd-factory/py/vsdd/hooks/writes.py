@@ -5,7 +5,9 @@ paths a ``Bash`` segment would create, truncate or destroy, so ``tests-first``
 judges ``sed -i`` like the edit it stands for. It returns absolute paths and
 never raises; a target it cannot resolve is left out, because the gate behind
 it (the green gate needs a red record and unchanged frozen files) still holds
-for what was missed (decision D5).
+for what was missed (decision D5). By decision ORCH-8 the rule blocks only
+a write whose target it reads, in the plain forms an agent writes, and
+passes what it cannot read: the green and red gates are the guarantee.
 
 Words that expand at run time — ``$``, a backtick — name no guessable file and
 are left out; glob words (``*``, ``?`, ``[``) are expanded with :mod:`glob`,
@@ -18,9 +20,12 @@ from __future__ import annotations
 import glob as _glob
 import os
 
-from .shell import Segment, free_text_value_words
+from .shell import (
+    GIT_GLOBAL_VALUE_OPTIONS, HEREDOC_SHELL_READERS, Segment,
+    free_text_value_words, parse, shell_command_string,
+)
 
-__all__ = ["write_targets", "write_unknown"]
+__all__ = ["write_targets", "shell_command_targets"]
 
 _GLOB_MARKS = ("*", "?", "[")
 _MAX_EXPANDED = 200
@@ -37,14 +42,8 @@ _VALUE_OPTIONS = {
     "sed": ("-e", "--expression", "-f", "--file"),
     "perl": ("-e", "-E"),
     "touch": ("-r", "--reference", "-d", "--date", "-t"),
+    "git": ("-s", "--source"),
 }
-
-#: Programs whose segments a rule cannot always read: an opaque segment
-#: whose text names one carries a write whose target the parse does not
-#: give (:func:`write_unknown`).
-_WRITER_PROGRAMS = frozenset(
-    {"sed", "perl", "tee", "rm", "touch", "truncate", "cp", "mv", "ln", "dd"}
-)
 
 #: Perl's short options that eat the rest of the word as their value
 #: (``-Mmodule``, ``-Fpattern``, ``-Idir``), for the bundled-``-i`` reading.
@@ -64,54 +63,33 @@ def write_targets(seg: Segment) -> tuple[str, ...]:
         return ()
 
 
-def write_unknown(seg: Segment) -> bool:
-    """Whether the segment carries a write the parser cannot read: an opaque
-    segment whose text names a writer program, a segment that delegates to a
-    writer (``flock lk sed -i …``, ``find . -exec sed -i …``), or a writer
-    whose path operand holds an expansion (``sed -i … $F``). Such a write is
-    the edit it could be, wherever a protected file could be the target; the
-    caller judges it conservatively, since the targets above are the
-    readable ones (step4-rules-fix-3-C1-9). A git call's free-text values
-    are message text, not writes: a heredoc commit message naming ``rm``
-    writes nothing."""
-    if seg.program == "git":
-        args = list(seg.args)
-        values = free_text_value_words(args)
-        words = ["git"]
-        words.extend(word for index, word in enumerate(args) if index not in values)
-        return _unknown_writer_words(words)
-    if not seg.opaque:
-        program = os.path.basename(seg.program) if seg.program else ""
-        if not program:
-            return False
-        if program in _WRITER_PROGRAMS:
-            return _expansion_operand(program, list(seg.args))
-        # The program itself writes nothing, but a word of the call may
-        # delegate a write to one (step4-rules-fix-3-C1-9).
-        return _delegates_write(seg.args)
-    text = seg.text or ""
-    words = [word.strip("\"'`$(){};,") for word in text.split()]
-    return _unknown_writer_words(words)
+def shell_command_targets(seg: Segment) -> tuple[str, ...]:
+    """The write targets inside the command string of a shell call that runs
+    one — ``sh -c 'cmd'``, ``bash -ec 'cmd'`` — read as the command it runs
+    when that string is itself a plain readable command, and nothing when it
+    is not (decision ORCH-8, step4-rules-fix-3-C2-2). A nested command
+    string never reaches here: the inner parse is opaque then, and the
+    function returns before it would recurse."""
+    try:
+        return tuple(_shell_command_targets(seg))
+    except Exception:
+        return ()
 
 
-def _unknown_writer_words(words) -> bool:
-    """Whether one of ``words`` names a writer program whole."""
-    return any(os.path.basename(word) in _WRITER_PROGRAMS for word in words)
-
-
-def _delegates_write(args) -> bool:
-    return _unknown_writer_words(list(args))
-
-
-def _expansion_operand(program: str, args: list[str]) -> bool:
-    """Whether one of a writer's path operands holds an expansion, so the
-    write lands where the parse cannot name (step4-rules-fix-3-C1-9)."""
-    trimmed = list(args)
-    if program == "perl":
-        trimmed = _without_bundled_value(trimmed, "eE")
-    trimmed = _without_option_value(trimmed, _VALUE_OPTIONS.get(program, ()))
-    return any("$" in word or "`" in word for word in _operands(trimmed))
-
+def _shell_command_targets(seg: Segment) -> list[str]:
+    program = os.path.basename(seg.program) if seg.program else ""
+    if program not in HEREDOC_SHELL_READERS:
+        return []
+    command_string = shell_command_string(list(seg.args))
+    if not command_string:
+        return []
+    inner = parse(command_string, seg.where)
+    if inner.opaque:
+        return []  # the string is not a plain readable command: pass
+    found: list[str] = []
+    for nested in inner.segments:
+        found.extend(write_targets(nested))
+    return found
 
 def _targets(seg: Segment) -> list[str]:
     found: list[str] = []
@@ -128,6 +106,9 @@ def _targets(seg: Segment) -> list[str]:
         for arg in args:
             if arg.startswith("of="):
                 _add(found, arg[3:], where)
+        return _clean(found)
+    if program == "git":
+        _git_targets(found, args, where)
         return _clean(found)
     if program in ("cp", "mv", "ln"):
         _copy_like(found, program, args, where)
@@ -161,6 +142,69 @@ def _targets(seg: Segment) -> list[str]:
         for operand in operands:
             _add(found, operand, where)
     return _clean(found)
+
+
+def _git_targets(found: list[str], args: list[str], where: str) -> None:
+    """The paths a git call writes: ``git rm`` and ``git mv`` by their
+    operands, and a ``git checkout`` or ``git restore`` of a path
+    (decision ORCH-8). A branch checkout, ``git add``, ``git commit`` and
+    the free-text values of a message write nothing the rule reads."""
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg in GIT_GLOBAL_VALUE_OPTIONS and index + 1 < len(args):
+            index += 2  # a global option and its separate value
+            continue
+        if arg.startswith("-") and len(arg) > 1:
+            index += 1
+            continue
+        break
+    rest = args[index:]
+    if not rest:
+        return
+    verb, tail = rest[0], rest[1:]
+    if verb == "rm":
+        for operand in _operands(_without_option_value(tail, _VALUE_OPTIONS["git"])):
+            _add(found, operand, where)
+        return
+    if verb == "mv":
+        _copy_like(found, "mv", _without_option_value(tail, ()), where)
+        return
+    if verb in ("checkout", "restore"):
+        _checkout_targets(found, verb, tail, where)
+
+
+def _checkout_targets(found: list[str], verb: str, tail: list[str], where: str) -> None:
+    """The paths a ``git checkout`` or ``git restore`` writes. A ``--`` puts
+    the pathspec after it; without one, an operand that names a file or a
+    directory on disk now is the path it restores, and any other operand is
+    read as the branch it checks out. ``restore``'s ``-s``/``--source``
+    takes the tree the paths come from, never a path of its own."""
+    trimmed = _without_option_value(tail, _VALUE_OPTIONS["git"])
+    if "--" in trimmed:
+        marker = trimmed.index("--")
+        paths = trimmed[marker + 1:]
+    elif verb == "restore":
+        paths = trimmed
+    else:
+        paths = [word for word in trimmed if _names_path(word, where)]
+    for operand in _operands(paths):
+        _add(found, operand, where)
+
+
+def _names_path(word: str, where: str) -> bool:
+    """Whether ``word`` names a file or a directory at parse time, so a
+    ``git checkout`` of it restores the file instead of checking out a
+    branch by the same name."""
+    if not word or word.startswith("-"):
+        return False
+    text = word if word.startswith("/") else (
+        os.path.join(where, word) if where else ""
+    )
+    try:
+        return bool(text) and os.path.exists(text)
+    except OSError:
+        return False
 
 
 # --- one path word -------------------------------------------------------------

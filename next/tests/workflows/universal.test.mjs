@@ -63,7 +63,8 @@ const THE_AGENT = (prompt, opts) => doneResult(prompt, opts)
 // a survey's units array is typed by [[schema:story-unit]], so a test unit is a full unit.
 const storyUnit = (id, extra = {}) => ({
   id, position: 'ready', worktree: '/p/.wt/' + id, tree: '/p/.wt/' + id, branch: 'feature/' + id,
-  base: 'b', head: '', story_path: 'stories/' + id + '.md', bcs: [], acs: [], criticality: 'high',
+  base: 'b', head: '', story_path: 'stories/' + id + '.md', bcs: [], bc_paths: [], acs: [],
+  conventions: '', demo_dir: '', criticality: 'high',
   kind: 'feature', tests_agent: 'test-writer', tests_method: 'failing-tests', impl_agent: 'implementer',
   impl_method: 'tdd', red_gate: true, repo: '', security: false, ui: false,
   demo_required: false, waived: [], guidance: '', deferred: [], diff_patch: '', test_output: '',

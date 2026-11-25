@@ -218,39 +218,61 @@ def test_bash_writes(tmp_path):
 
 
 def test_unreadable_write_is_the_edit_it_could_be(tmp_path):
-    """A write the parse cannot read — a writer behind an opaque segment —
-    is the edit it could be (S4R-rules-7): like a source write before red,
-    like a frozen-test write after it; the same write read plainly passes
-    after red as the source edit it is."""
+    """The command string of ``sh -c``/``bash -c`` is read when it is itself
+    a plain readable command (decision ORCH-8, step4-rules-fix-3-C2-2): a
+    frozen-test target is held after red, a source target before red. A
+    string the rule cannot read passes, silently — the green and red gates
+    are the guarantee."""
     p = rule_projects.story_project(tmp_path)
     implementer = "vsdd-factory:implementer"
-    opaque = 'sh -c "sed -i s/a/b/ src/lib.rs"'
+    readable = 'sh -c "sed -i s/a/b/ src/lib.rs"'
+    readable_bash = "bash -ec 'sed -i s/a/b/ src/lib.rs'"
     split = 'env -S "sed -i s/a/b/ src/lib.rs"'
+    opaque_string = 'sh -c "sed -i s/a/b/ $TARGET"'
 
-    # Before red the unreadable write could be product source, through sh -c
-    # and through env -S alike.
-    for command in (opaque, split):
+    # Before red the readable command strings are read: product source.
+    for command in (readable, readable_bash):
         code, err = call(p, implementer, command=command)
         assert code == 10, (command, err)
         assert "no_red_evidence" in err, (command, err)
-    # The test writer's before-red grant reads through the opacity.
-    code, err = call(p, "vsdd-factory:test-writer", command=opaque)
+    # The test writer's before-red grant covers the same read.
+    code, err = call(p, "vsdd-factory:test-writer", command=readable)
     assert code == 0, err
+    # A string that is not plainly readable passes, silently.
+    for command in (split, opaque_string,
+                    'sh -c "sed -i s/a/b/ $(pick a file)"'):
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
 
     rule_projects.freeze(p.root, ["tests/test_sample.py"])
     rule_projects.red(p)
 
-    # After red the unreadable write could be a frozen test.
-    for command in (opaque, split):
+    # After red, a readable string that writes the frozen test is held.
+    for command in ('sh -c "echo x > tests/test_sample.py"',
+                    "bash -c 'sed -i s/a/b/ tests/test_sample.py'",
+                    'sh -c "cp other.py tests/test_sample.py"'):
         code, err = call(p, implementer, command=command)
         assert code == 10, (command, err)
         assert "red_test_frozen" in err, (command, err)
-    # Read plainly, the same sed on unfrozen source passes as ever.
-    code, err = call(p, implementer, command="sed -i 's/a/b/' src/lib.rs")
-    assert code == 0, err
-    # A read-only opaque segment is no write at all.
-    code, err = call(p, implementer, command='sh -c "grep -c a src/lib.rs"')
-    assert code == 0, err
+    # The readable source write passes as ever, as do the unreadable ones.
+    for command in (readable, readable_bash, split, opaque_string):
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+
+
+def test_an_opaque_command_string_passes_before_red(tmp_path):
+    """A command string the rule cannot read passes, silently:
+    ``sh -c 'echo $(date) > src/x.py'`` is the case the ``if inner.opaque``
+    branch of shell_command_targets decides (decision ORCH-8,
+    step4-rules-fix-4-C1-2)."""
+    p = rule_projects.story_project(tmp_path)
+    implementer = "vsdd-factory:implementer"
+    for command in (
+        "sh -c 'echo $(date) > src/x.py'",
+        'sh -c "sh -c \'echo x > src/x.py\'"',
+    ):
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
 
 
 def test_not_applied(tmp_path):    # A story whose kind has no red gate, a write outside any story worktree,
@@ -287,22 +309,28 @@ def test_not_applied(tmp_path):    # A story whose kind has no red gate, a write
                 cwd=spike)[0] == 0
 
 
-def test_delegated_writers_are_the_edits_they_could_be(tmp_path):
-    """A writer behind a wrapper, a find or a loop is the write it could be
-    (step4-rules-fix-3-C1-9): after red it could change a frozen test, and
-    before red it could make product source. The heredoc message that only
-    names writers is no write."""
+def test_read_only_mentions_of_writers_pass(tmp_path):
+    """A command the rule reads that mentions a writer without writing is no
+    write: it passes after red and before red alike (decision ORCH-8,
+    step4-rules-fix-3-C2-3). ``git mv`` and ``git rm`` are judged by their
+    operands, so moving or removing product source after red is the
+    implementer's ordinary work."""
     p = rule_projects.story_project(tmp_path)
     implementer = "vsdd-factory:implementer"
-    frozen_cmd = "sed -i 's/a/b/' tests/test_sample.py"
-
-    before_red = (
-        "flock lock.file sed -i 's/a/b/' src/lib.rs",
-        "caffeinate -i sed -i 's/a/b/' src/lib.rs",
-        "script -q /dev/null perl -pi -e 's/a/b/' src/lib.rs",
-        "find src -exec perl -pi -e 's/a/b/' {} +",
+    read_only = (
+        "grep -rn rm src",
+        "grep -rw sed tests",
+        "which sed",
+        "python3 -c 'print(1)' touch",
     )
-    for command in before_red:
+    for command in read_only:
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+
+    # Before red, git rm and git mv of product source are the writes their
+    # operands name.
+    for command in ("git mv src/module.py src/module2.py",
+                    "git rm -q src/module.py"):
         code, err = call(p, implementer, command=command)
         assert code == 10, (command, err)
         assert "no_red_evidence" in err, (command, err)
@@ -310,17 +338,21 @@ def test_delegated_writers_are_the_edits_they_could_be(tmp_path):
     rule_projects.freeze(p.root, ["tests/test_sample.py"])
     rule_projects.red(p, frozen=["tests/test_sample.py"])
 
-    after_red = (
-        "flock lock.file sed -i 's/a/b/' tests/test_sample.py",
-        "caffeinate -i sed -i 's/a/b/' tests/test_sample.py",
-        "script -q /dev/null perl -pi -e 's/a/b/' tests/test_sample.py",
-        "find tests -exec sed -i 's/a/b/' {} +",
-        "for f in tests/*.py; do sed -i 's/a/b/' \"$f\"; done",
-        "F=tests/test_sample.py; sed -i 's/a/b/' $F",
-        # through a read wrapper the parser does not enter
-        "flock lock.file " + frozen_cmd,
-    )
-    for command in after_red:
+    for command in read_only:
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+    for command in ("git mv src/module.py src/module2.py",
+                    "git rm -q src/module.py",
+                    "git checkout -- src/lib.rs",
+                    "git restore src/lib.rs"):
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+    # The same verbs on a frozen test are the writes they stand for.
+    for command in ("git rm -q tests/test_sample.py",
+                    "git mv tests/test_sample.py tests/test_other.py",
+                    "git checkout -- tests/test_sample.py",
+                    "git restore tests/test_sample.py",
+                    "git checkout tests/test_sample.py"):
         code, err = call(p, implementer, command=command)
         assert code == 10, (command, err)
         assert "red_test_frozen" in err, (command, err)
@@ -330,10 +362,43 @@ def test_delegated_writers_are_the_edits_they_could_be(tmp_path):
     assert code == 0, (message, err)
 
 
-def test_a_write_behind_a_cd_is_judged_in_an_unknown_place(tmp_path):
-    """An opaque segment whose text holds a cd runs somewhere its own
-    directory does not name: the write is judged against the stories of the
-    governing project (step4-rules-fix-3-C1-9)."""
+def test_heredoc_opener_line_keeps_its_tail(tmp_path):
+    """A redirect, a pipe or a joiner after a here-document opener runs
+    there (step4-rules-fix-3-C2-1): a frozen test overwritten through it is
+    held after red, a source write before red is held, and after red the
+    implementer's ``cat <<'EOF' > src`` is the ordinary write it is."""
+    p = rule_projects.story_project(tmp_path)
+    implementer = "vsdd-factory:implementer"
+    onto_frozen = "cat <<'EOF' > tests/test_sample.py\nx\nEOF"
+    through_tee = "cat <<'EOF' | tee tests/test_sample.py\nx\nEOF"
+
+    # Before red, a source write through the opener line is read.
+    code, err = call(p, implementer,
+                     command="cat <<'EOF' > src/late_module.py\nx\nEOF")
+    assert code == 10, err
+    assert "no_red_evidence" in err, err
+
+    rule_projects.freeze(p.root, ["tests/test_sample.py"])
+    rule_projects.red(p, frozen=["tests/test_sample.py"])
+
+    for command in (onto_frozen, through_tee):
+        code, err = call(p, implementer, command=command)
+        assert code == 10, (command, err)
+        assert "red_test_frozen" in err, (command, err)
+    code, err = call(p, implementer,
+                     command="cat <<'EOF' > src/late_module.py\nx\nEOF")
+    assert code == 0, err
+    # The reverse order of the redirect and the opener reads the same.
+    code, err = call(p, implementer,
+                     command="cat > src/late_module.py <<'EOF'\nx\nEOF")
+    assert code == 0, err
+
+
+def test_a_write_behind_a_cd_passes_unread(tmp_path):
+    """A write behind a cd the parse cannot follow passes, silently
+    (decision ORCH-8): the rule blocks what it positively reads, and the
+    green and red gates catch whatever else changes a frozen test or makes
+    product source. The same write read plainly is still held."""
     p = rule_projects.story_project(tmp_path)
     implementer = "vsdd-factory:implementer"
     rule_projects.freeze(p.root, ["tests/test_sample.py"])
@@ -341,16 +406,27 @@ def test_a_write_behind_a_cd_is_judged_in_an_unknown_place(tmp_path):
 
     for command in (
         f"(cd {p.worktree} && sed -i 's/a/b/' tests/test_sample.py)",
-        f"sh -c 'cd {p.worktree} && sed -i s/a/b/ tests/test_sample.py'",
-        # aimed outside the project, it is an unknown place still: the rule
-        # cannot tell, and a cd-hidden write blocks
         f"(cd {p.root.parent / 'untouched'} && sed -i 's/a/b/' notes.txt)",
+        "for f in tests/*.py; do sed -i 's/a/b/' \"$f\"; done",
+        "find tests -exec sed -i 's/a/b/' {} +",
     ):
         code, err = call(p, implementer, command=command, cwd=p.root)
-        assert code == 10, (command, err)
-        assert "red_test_frozen" in err, (command, err)
-    # The escapement is the plain, readable write: it is judged for what it
-    # writes, and an unfrozen path passes.
+        assert code == 0, (command, err)
+    # A ``cd`` inside the command string is threaded by the parse, so the
+    # string is readable to the end: its frozen-test target is held.
+    code, err = call(
+        p, implementer,
+        command=f"sh -c 'cd {p.worktree} && sed -i s/a/b/ tests/test_sample.py'",
+        cwd=p.root,
+    )
+    assert code == 10, err
+    assert "red_test_frozen" in err, err
+    # The plain, readable write is judged for what it writes.
+    code, err = call(
+        p, implementer, command="sed -i 's/a/b/' tests/test_sample.py"
+    )
+    assert code == 10, err
+    assert "red_test_frozen" in err, err
     code, err = call(p, implementer, command="sed -i 's/a/b/' notes.txt")
     assert code == 0, err
 
@@ -364,3 +440,85 @@ def test_unreadable_kind_is_strict(tmp_path):
     code, err = call(p, "vsdd-factory:implementer", file_path=source)
     assert code == 10, err
     assert "no_red_evidence" in err, err
+
+
+def test_ordinary_reader_commands_pass_before_and_after_red(tmp_path):
+    """The ordinary read-only commands pass in a story worktree, before and
+    after red alike — the five the fourth confirmation measured blocked
+    included (step4-rules-fix-4-C2-4, decision ORCH-8)."""
+    p = rule_projects.story_project(tmp_path)
+    implementer = "vsdd-factory:implementer"
+    commands = (
+        "grep -E 'git push|git pull' src",
+        "grep -rn 'git push; git pull' .",
+        "rg -n 'git checkout|git switch' src tests",
+        'python3 -c "print(\'a\'); print(\'use git to push\')"',
+        'python3 -c "import sys; print(\'run git push origin develop\')"',
+        "rg -n todo src",
+        "ls src",
+        "cat src/main.rs",
+        "wc -l src/main.rs",
+        "head -5 src/main.rs",
+        "python -m pytest -q",
+        "uv run pytest -q",
+        'python3 -c "print(1)"',
+        "find . -name '*.rs'",
+        "printf '%s\\n' hello",
+        "echo done reading",
+    )
+    for command in commands:  # before red
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+    rule_projects.red(p)
+    for command in commands:  # after red
+        code, err = call(p, implementer, command=command)
+        assert code == 0, (command, err)
+
+
+def test_mid_word_hash_hides_no_write(tmp_path):
+    """A ``#`` inside a word after a here-document opener is no comment
+    (step4-rules-fix-4-C2-1): the write behind it is still read — a frozen
+    test after red, product source before red."""
+    p = rule_projects.story_project(tmp_path)
+    implementer = "vsdd-factory:implementer"
+    heredoc = "cat <<'EOF' > notes.md\nbody\nEOF\n"
+
+    # Before red, the source write behind the mid-word # is read.
+    for command in (
+        heredoc + "echo v#1 > src/lib.rs",
+        heredoc + "echo ${#x} > src/lib.rs",
+    ):
+        code, err = call(p, implementer, command=command)
+        assert code == 10, (command, err)
+        assert "no_red_evidence" in err, (command, err)
+    # A tests-class write passes while no record freezes it yet.
+    code, err = call(p, implementer,
+                     command=heredoc + "echo v#1 > tests/test_sample.py")
+    assert code == 0, err
+
+    rule_projects.freeze(p.root, ["tests/test_sample.py"])
+    rule_projects.red(p, frozen=["tests/test_sample.py"])
+
+    for command in (
+        heredoc + "echo v#1 > tests/test_sample.py",
+        heredoc + "echo ${#x} > tests/test_sample.py",
+    ):
+        code, err = call(p, implementer, command=command)
+        assert code == 10, (command, err)
+        assert "red_test_frozen" in err, (command, err)
+
+
+def test_an_arithmetic_command_hides_no_write(tmp_path):
+    """ORCH-10: an arithmetic command holding a ``${...}`` span, ``$#`` or an
+    array subscript opens no here-document — the frozen-test write on the
+    next line is still read after red."""
+    p = rule_projects.story_project(tmp_path)
+    implementer = "vsdd-factory:implementer"
+    rule_projects.freeze(p.root, ["tests/test_sample.py"])
+    rule_projects.red(p, frozen=["tests/test_sample.py"])
+
+    for first in ("(( ${#a} << 1 ))", "(( a[0] << 1 ))", "(( $# << 1 ))"):
+        command = f"{first}\necho x > tests/test_sample.py"
+        code, err = call(p, implementer, command=command)
+        assert code == 10, (command, err)
+        assert "red_test_frozen" in err, (command, err)

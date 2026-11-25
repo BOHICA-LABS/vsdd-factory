@@ -10,9 +10,12 @@
   "bcs": [
     "BC-9.02.001"
   ],
+  "bc_paths": [],
   "acs": [
     "AC-1"
   ],
+  "conventions": "",
+  "demo_dir": "",
   "criticality": "high",
   "kind": "feature",
   "tests_agent": "test-writer",

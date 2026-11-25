@@ -180,7 +180,10 @@ def _remote_head(root: Path, branch: str) -> str:
                 f"upstream with: git branch --set-upstream-to=<remote>/{branch} {branch}",
             )
         remote = remotes[0]
-    _git(root, "fetch", remote, f"{want}:refs/remotes/{remote}/{branch}")
+    # The leading plus: a remote branch a person force-pushed must wind the
+    # tracking ref back, or the fetch refuses non-fast-forward and the head
+    # reads stale (finding D33-33). The person's own branch is not moved.
+    _git(root, "fetch", remote, f"+{want}:refs/remotes/{remote}/{branch}")
     return _git(root, "rev-parse", f"refs/remotes/{remote}/{branch}")
 
 

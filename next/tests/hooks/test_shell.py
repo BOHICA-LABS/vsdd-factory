@@ -457,3 +457,158 @@ def test_leading_reserved_words_strip():
     negated = parse("! git push", "/base")
     assert negated.segments[0].program == "git"
     assert negated.segments[0].args == ("push",)
+
+
+def test_heredoc_opener_line_keeps_its_tail():
+    """step4-rules-fix-3-C2-1: the opener's own line keeps its text — a
+    redirect, a pipe and the segments joined after the delimiter survive
+    the cut, and the body still reaches the segment that reads it."""
+    redirected = parse("cat <<'EOF' > out.txt\nbody\nEOF\necho done", "/base")
+    assert [s.program for s in redirected.segments] == ["cat", "echo"]
+    assert redirected.segments[0].redirects == (
+        Redirect("<<", "EOF"), Redirect(">", "out.txt"))
+
+    piped = parse("cat <<'EOF' | tee a.txt\nbody\nEOF", "/base")
+    assert [s.program for s in piped.segments] == ["cat", "tee"]
+    assert piped.segments[1].args == ("a.txt",)
+    assert piped.segments[1].joiner == "|"
+
+    joined = parse("cat <<'EOF' && git commit -m x\nbody\nEOF", "/base")
+    assert [s.program for s in joined.segments] == ["cat", "git"]
+    assert joined.segments[1].args == ("commit", "-m", "x")
+
+    sequenced = parse("cat <<'EOF'; rm x\nbody\nEOF", "/base")
+    assert [s.program for s in sequenced.segments] == ["cat", "rm"]
+
+    # Two openers on one line: a shell reader carries both bodies in order;
+    # a data reader's text stays its own.
+    twin = parse("sh <<A <<B\nfirst\nA\nsecond\nB", "/base")
+    text = twin.segments[0].text
+    assert "first" in text and "second" in text
+    assert text.index("first") < text.index("second")
+    data = parse("paste <<A <<B\nfirst\nA\nsecond\nB", "/base")
+    assert data.segments[0].text == "paste"
+
+    # A reverse spelling of the redirect reads the same.
+    reversed_form = parse("cat > out.txt <<'EOF'\nbody\nEOF", "/base")
+    assert Redirect(">", "out.txt") in reversed_form.segments[0].redirects
+
+
+def test_comments_shelter_the_lines_after_them():
+    """step4-rules-fix-4-C1-3: a ``#`` comments to its newline, so an
+    apostrophe in a comment opens no quote and a ``<<`` in one opens no
+    here-document — the lines after the comment parse as themselves."""
+    command = parse("# let's go\ncat <<'EOF'\nrm x\nEOF\necho done", "/base")
+    programs = [s.program for s in command.segments]
+    assert programs == ["cat", "echo"]
+
+    fed = parse("# feed it with <<X later\ngit push origin develop", "/base")
+    assert [s.program for s in fed.segments] == ["git"]
+
+    # A commented <<X on the opener's line opens nothing: the scan stops at
+    # the comment, so the lines after the body keep parsing.
+    tail = parse("cat <<'EOF' # then <<X\nbody\nEOF\necho after", "/base")
+    assert [s.program for s in tail.segments] == ["cat", "echo"]
+
+
+def test_file_option_with_a_short_value_rides_its_word():
+    """step4-rules-fix-4-C1-4: ``--file=x`` carries its value inside the
+    word, so the word after it is no free text."""
+    from vsdd.hooks.shell import free_text_value_words
+
+    assert free_text_value_words(["--file=x", "$V"]) == {0}
+    assert free_text_value_words(["--message=x", "$V"]) == {0}
+    assert free_text_value_words(["--file=note.txt", "$V"]) == {0}
+
+
+def test_here_string_and_arithmetic_shift_open_no_heredoc():
+    """ORCH-10: a here-string (``<<<``) and a ``<<`` inside an arithmetic
+    expansion or an arithmetic command open no here-document — the lines
+    after them keep their segments, and a real here-document still cuts
+    after either."""
+    for text in (
+        'grep -q x <<< "$v"\necho done',
+        "echo $((1<<3))\necho done",
+        "y=$((y<<1))\necho done",
+        "((1<<3))\necho done",
+    ):
+        command = parse(text, "/base")
+        assert [s.program for s in command.segments][-1] == "echo", text
+
+    after_string = parse('grep -q x <<< "$v"\ncat <<EOF\nbody\nEOF\necho done', "/base")
+    assert [s.program for s in after_string.segments] == ["grep", "cat", "echo"]
+
+    after_math = parse("echo $((1<<3))\ncat <<EOF\nbody\nEOF\necho done", "/base")
+    assert [s.program for s in after_math.segments] == ["echo", "cat", "echo"]
+
+
+def test_arithmetic_command_with_a_nonplain_interior_opens_no_heredoc():
+    """ORCH-10: an arithmetic command holding a ``${...}`` span, ``$#`` or an
+    array subscript closes a balanced ``))`` on its line all the same, so its
+    ``<<`` still shifts and the lines after it keep their segments; the
+    lexer reads the span as one word, so a real here-document after it keeps
+    its body."""
+    for text in (
+        "(( ${#a} << 1 ))\necho done",
+        "(( a[0] << 1 ))\necho done",
+        "(( $# << 1 ))\necho done",
+        "echo $(( ${#a} << 1 ))\necho done",
+    ):
+        command = parse(text, "/base")
+        assert [s.program for s in command.segments][-1] == "echo", text
+
+    after = parse(
+        "(( x << 1 ))\ncat <<EOF > notes.md\nrun git push origin develop later\nEOF\necho done",
+        "/base")
+    assert [s.program for s in after.segments] == ["(( x << 1 ))", "cat", "echo"], \
+        [s.text for s in after.segments]
+
+    # The skips hold on an opener's own line too: the span there opens no
+    # here-document, so the body is cut for its own opener and the lines
+    # after it parse.
+    on_opener = parse("cat <<EOF > n.md $(( ${#a} << 1 ))\nbody\nEOF\necho done", "/base")
+    assert [s.program for s in on_opener.segments] == ["cat", "echo"]
+    shifted = parse("cat <<EOF > n.md; (( x << 1 ))\nbody\nEOF\necho done", "/base")
+    assert [s.program for s in shifted.segments] == ["cat", "(( x << 1 ))", "echo"]
+
+    # A substitution inside the span runs code: the span is read as the
+    # characters it is, so a real opener in it is still found.
+    substituted = parse("(( $(cat <<E)\nbody\nE\n))\necho done", "/base")
+    programs = [s.program for s in substituted.segments]
+    assert programs[-1] == "echo" and "body" not in programs, programs
+
+
+def test_mid_word_hash_is_no_comment_in_the_heredoc_cut():
+    """step4-rules-fix-4-C2-1: a ``#`` inside a word (``a#b``, ``x#1``,
+    ``${#x}``, an URL's anchor) is no comment — once the command holds a
+    here-document, the rest of its line keeps parsing — while a word-start
+    comment still shelters the lines after it."""
+    from vsdd.hooks.shell import _cut_heredocs
+
+    cleaned, bodies = _cut_heredocs(
+        "cat <<'EOF' > notes.md\nbody\nEOF\n"
+        "curl -s https://example.com/a#b; git push origin develop")
+    assert "git push origin develop" in cleaned, cleaned
+    assert bodies  # the here-document is still cut
+
+    cleaned, _bodies = _cut_heredocs(
+        "cat <<'EOF' > notes.md\nbody\nEOF\n"
+        "git add -A && git commit -m wip#2 && git push origin HEAD:develop")
+    assert "git push origin HEAD:develop" in cleaned, cleaned
+
+    cleaned, bodies = _cut_heredocs(
+        "git commit -m x#1 <<'EOF' && git push origin HEAD:develop\nbody\nEOF")
+    assert "git push origin HEAD:develop" in cleaned, cleaned
+    assert bodies  # the opener on the same line still opens
+
+    for tail in ("echo v#1 > tests/test_sample.py", "echo ${#x} > tests/test_sample.py"):
+        cleaned, _bodies = _cut_heredocs(f"cat <<'EOF' > notes.md\nbody\nEOF\n{tail}")
+        assert "tests/test_sample.py" in cleaned, (tail, cleaned)
+
+    command = parse(
+        "cat <<'EOF' > notes.md\nbody\nEOF\n"
+        "curl -s https://example.com/a#b; git push origin develop", "/base")
+    assert [s.program for s in command.segments] == ["cat", "curl", "git"]
+
+    sheltered, _bodies = _cut_heredocs("# feed it with <<X later\ngit push origin develop")
+    assert sheltered == "\ngit push origin develop"

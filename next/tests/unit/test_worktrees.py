@@ -101,6 +101,30 @@ def test_target_head_local_and_pr(tmp_path):
     _git(root, "update-ref", "refs/remotes/gitea/develop", head)  # pretend no fetch happened
     assert target_head(root, config)[1] == _git(root, "rev-parse", "develop")
 
+    # The person's own integration branch is where it was after the call,
+    # checked out (D33-33) ...
+    before = _git(root, "rev-parse", "develop")
+    assert target_head(root, config)[1]
+    assert _git(root, "rev-parse", "develop") == before
+    # ... and not checked out.
+    _git(root, "checkout", "-q", "--detach", "HEAD")
+    try:
+        assert target_head(root, config)[1] == before
+        assert _git(root, "rev-parse", "develop") == before
+    finally:
+        _git(root, "checkout", "-q", "develop")
+
+    # A remote branch forced back: the fetch winds the tracking ref with it
+    # (the leading + of the refspec), so target_head answers the rewind
+    # (finding D33-33) instead of refusing a non-fast-forward fetch. The
+    # tracking ref is one ahead of the forced-back remote here — the push and
+    # the fetches above left it at the advanced commit — so only the '+' can
+    # move it.
+    assert _git(root, "rev-parse", "refs/remotes/gitea/develop") != head
+    _remote = tmp_path / "gitea.git"
+    run_git(_remote, "update-ref", "refs/heads/develop", head)  # force pushed back
+    assert target_head(root, config)[1] == head
+
     # An upstream whose ref is not the branch: refused, naming the command,
     # which corrects the upstream when it is run (decision D33-13).
     _git(root, "branch", "aside", head)

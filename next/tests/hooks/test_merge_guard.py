@@ -918,3 +918,475 @@ def test_judged_at_a_linked_worktrees_git_dir(tmp_path):
     other.mkdir()
     code, err = call(p.root, f"git --git-dir={other} commit -m x", cwd=p.worktree)
     assert code == 0, err
+
+
+def test_shell_command_strings_are_opaque_segments(tmp_path):
+    """A shell interpreter running a command string — ``sh -c`` and every
+    spelling of the family (``bash -lc``, ``sh -ec``, ``dash -c``,
+    ``zsh -c``), also behind a wrapper — is an opaque segment carrying the
+    command string as its text, so merge-guard's position test decides
+    (step4-rules-fix-3-C2-2). A shell reading a pipe or a here-document
+    carries the text fed to it."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "bash -c 'git push origin HEAD:develop'",
+        "sh -ec 'git push origin HEAD:develop'",
+        "dash -c 'git push origin HEAD:develop'",
+        "zsh -c 'git push origin HEAD:develop'",
+        "timeout 10 bash -c 'git push origin HEAD:develop'",
+        "echo 'git push origin HEAD:develop' | sh",
+        "cat <<'EOF' | sh\ngit push origin HEAD:develop\nEOF",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+    # From the guarded checkout, a commit through the string cannot touch
+    # the integration branch.
+    for command in (
+        "bash -lc 'git commit --allow-empty -m x'",
+        "printf 'git commit --allow-empty -m x\\n' | bash",
+    ):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+    # From a directory in no project, the command string's own reach into
+    # one is read: a -C naming the root blocks.
+    neutral = tmp_path / "neutral"
+    neutral.mkdir()
+    code, err = call(
+        p.root, f"bash -c 'git -C {p.root} commit -m x'", cwd=neutral
+    )
+    assert code == 10, err
+    # And an ordinary builder's compound commit through the string runs in
+    # the story worktree, naming no guarded branch: it passes.
+    code, err = call(p.root, "bash -c 'git add -A && git commit -m x'",
+                     cwd=p.worktree)
+    assert code == 0, err
+
+
+def test_short_bundles_carry_free_text(tmp_path):
+    """A short option bundle whose first ``m`` or ``F`` letter takes the
+    next word as its value (``-am``, ``-sm``, ``-qam``, ``-vF``) reads as
+    the free-text option it is (S4R-rules-C1-1): the message is message
+    text, so a plain commit through one is judged as itself."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git commit -am 'fix: retry the fetch on timeout'",
+        "git commit -sm 'docs: describe the checkout step'",
+        "git commit -qam 'chore: keep main green while the branch settles'",
+        'git commit -am "$(cat <<\'MSG\'\nfix: the branch selector pushes\nMSG)"',
+        "git commit -vF notes/msg.txt",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        # judged as itself on the guarded checkout, not by position:
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "commit_on_guarded" in err, (command, err)
+    # The scan's exclusion of message text: a not-plain call whose only far
+    # word is in its message passes by position in the story worktree.
+    code, err = call(
+        p.root, "FOO=$HOME git commit -m 'fix: retry the fetch'",
+        cwd=p.worktree,
+    )
+    assert code == 0, err
+
+
+def test_checkout_earlier_in_the_command_is_seen(tmp_path):
+    """An earlier segment that checks another branch out at the same place
+    sets the branch the later segments are judged on
+    (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git checkout develop && git commit --allow-empty -m x",
+        "git switch -q develop && git commit --allow-empty -m x",
+        "git checkout -q develop && git merge -q --no-edit story/S-9.01",
+        "git checkout develop && git reset --hard story/S-9.01",
+        "git checkout --ignore-other-worktrees develop && git commit --allow-empty -m x",
+        "git checkout $B && git commit --allow-empty -m x",
+        "sh -c 'git checkout develop' && git commit --allow-empty -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "merge-guard/" in err, (command, err)
+    for command in (
+        "git checkout -- src/x.py && git commit --allow-empty -m x",
+        "git checkout story/S-9.01 && git commit --allow-empty -m x",
+        # a one-argument rebase keeps the branch it had
+        "git rebase origin/develop && git commit --allow-empty -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+
+
+def test_each_known_wrapper_is_judged_as_git(tmp_path):
+    """One command per wrapper of the table, on the main checkout: a known
+    wrapper leaves the wrapped git call plain, so the verdict is the verb's
+    own, not the position test's (decision ORCH-8)."""
+    p = rule_projects.story_project(tmp_path)
+    for wrapper in (
+        "command git commit -m x",
+        "env git commit -m x",
+        "exec git commit -m x",
+        "nohup git commit -m x",
+        "time git commit -m x",
+        "nice git commit -m x",
+        "timeout 10 git commit -m x",
+        "stdbuf -o 0 git commit -m x",
+        "setsid git commit -m x",
+        "ionice -c 2 git commit -m x",
+        "sudo git commit -m x",
+    ):
+        code, err = call(p.root, wrapper)
+        assert code == 10, (wrapper, err)
+        assert "commit_on_guarded" in err, (wrapper, err)
+
+
+def test_config_redirected_git_is_not_plain_in_a_worktree(tmp_path):
+    """A ``-c``/``--config-env``/GIT_CONFIG key that redirects a verb, and a
+    ``git config`` write of such a key, are not plain: from a story worktree
+    they block by position, where the plain forms would pass
+    (step4-rules-fix-3-C1-4, decision ORCH-8)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git -c remote.origin.push=HEAD:refs/heads/develop push origin",
+        "git config remote.origin.push HEAD:refs/heads/develop",
+        "GIT_CONFIG_KEY_0=remote.origin.push git push origin",
+        # An attached --config-env=KEY=VALUE reads the same way.
+        "git --config-env=remote.origin.push=PUSHSPEC push origin",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+    # The plain forms the same verdict rests against:
+    for command in ("git push origin", "git config user.email a@b.c"):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+    # A verb outside git's own command list is an alias or a foreign
+    # spelling: not plain, so it blocks on the guarded checkout, where the
+    # ungoverned-verb reading would let it pass (decision ORCH-8).
+    code, err = call(p.root, "git ci -m x")
+    assert code == 10, err
+    assert "opaque_git" in err, err
+
+
+def test_threaded_branch_follows_the_worktree_not_the_directory(tmp_path):
+    """The threaded branch is keyed by the place's worktree root, so the same
+    worktree reached through a subdirectory reads the threaded branch, not
+    the branch disk still shows before the checkout runs
+    (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git checkout --ignore-other-worktrees develop && cd src"
+        " && git commit --allow-empty -m x",
+        "git checkout --ignore-other-worktrees develop && git -C src commit"
+        " --allow-empty -m x",
+        "cd src && git checkout --ignore-other-worktrees develop && cd .."
+        " && git commit --allow-empty -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "commit_on_guarded" in err, (command, err)
+
+
+def test_failed_checkouts_are_judged_on_both_branches(tmp_path):
+    """A checkout joined to the later segment by anything weaker than ``&&``
+    may fail and leave HEAD where it was, so the later segment is judged on
+    the disk branch as well: on the main checkout, whose disk branch is the
+    guarded one, it blocks (step4-rules-fix-4-C1-1)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git checkout story/S-9.01; git commit --allow-empty -m x",
+        "git switch story/S-9.01; git commit --allow-empty -m x",
+        "git checkout topic; git commit --allow-empty -m x",
+        "git checkout -b topic; git commit --allow-empty -m x",
+        "git checkout topic\ngit commit --allow-empty -m x",
+        "git checkout topic || git commit --allow-empty -m x",
+        "git switch -c topic; git merge story/S-9.01",
+        "git checkout nonexistent 2>/dev/null; git reset --hard story/S-9.01",
+        "git checkout topic; git push",
+    ):
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+    # An unbroken run of && carries the threaded branch alone: a new branch
+    # is not a guarded one, and a checkout of the story branch commits on
+    # the story branch.
+    for command in (
+        "git checkout -b topic && git commit --allow-empty -m x",
+        "git checkout topic && git status",
+    ):
+        code, err = call(p.root, command)
+        assert code == 0, (command, err)
+
+
+def test_the_unknown_branch_is_judged_as_a_guarded_one(tmp_path):
+    """A detached checkout and a ``symbolic-ref`` of HEAD leave the branch
+    the later segments meet unknown; an unknown branch is judged as a
+    guarded one, and the reason says so
+    (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git checkout --detach && git commit --allow-empty -m x",
+        "git switch --detach && git commit --allow-empty -m x",
+        "git symbolic-ref HEAD refs/heads/topic && git commit --allow-empty -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "an unknown branch" in err, (command, err)
+
+
+def test_not_plain_segment_meets_the_threaded_branch(tmp_path):
+    """The threaded branch also decides the not-plain segments: after a
+    checkout of a guarded branch, a call the parse cannot read is judged on
+    it, across the weak joiner too (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    code, err = call(p.root, "git checkout develop; FOO=$x git commit -m x",
+                     cwd=p.worktree)
+    assert code == 10, err
+    assert "opaque_git" in err, err
+    # Without a threading checkout the same call passes by position.
+    code, err = call(p.root, "FOO=$x git commit -m x", cwd=p.worktree)
+    assert code == 0, err
+
+
+def test_pathspec_checkout_does_not_thread_the_branch(tmp_path):
+    """A checkout after ``--`` restores paths, so it leaves the branch alone
+    — one spelled with an expansion included
+    (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git checkout -- src/x.py && git commit --allow-empty -m x",
+        # A pathspec that exists nowhere yet reads as no branch either.
+        "git checkout -- develop && git commit --allow-empty -m x",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+
+
+def test_a_checkout_of_an_existing_path_is_a_pathspec(tmp_path):
+    """An operand that names a file or a directory on disk is restored, not
+    checked out as a branch: the later segments keep the disk branch
+    (step4-rules-fix-3-C2-4)."""
+    p = rule_projects.story_project(tmp_path)
+    (p.worktree / "develop").mkdir()
+    code, err = call(p.root,
+                     "git checkout develop && git commit --allow-empty -m x",
+                     cwd=p.worktree)
+    assert code == 0, err
+
+
+def test_comment_apostrophes_do_not_make_the_body_commands(tmp_path):
+    """A ``#`` comment before a here-document must not swallow the opener
+    with an apostrophe-opened quote: the body stays data
+    (step4-rules-fix-4-C1-3)."""
+    p = rule_projects.story_project(tmp_path)
+    rule_projects.red(p)
+    code, err = call(
+        p.worktree,
+        "# let's add the cleanup script\n"
+        "cat <<'EOF' > src/clean.sh\nrm tests/test_sample.py\nEOF",
+    )
+    assert code == 0, err
+    code, err = call(
+        p.root,
+        "# let's write the notes\n"
+        "cat <<'EOF' > notes.md\ngit push origin develop\nEOF",
+        cwd=p.worktree,
+    )
+    assert code == 0, err
+
+
+def test_commit_message_punctuation_is_message_text(tmp_path):
+    """A here-document message's own punctuation — an unbalanced ``)`` in a
+    numbered list, a backticked note — is message text: the substitution
+    spans are matched on the cut text, so the note's backticks run as
+    nothing (step4-rules-fix-4-C1-3)."""
+    p = rule_projects.story_project(tmp_path)
+    command = (
+        'git commit -m "$(cat <<\'EOF\'\nfix: two things\n\n'
+        "1) the branch\n2) run `git push origin develop` later\nEOF\n)"
+    )
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 0, err
+
+
+def test_a_readable_command_strings_message_is_not_command_text(tmp_path):
+    """Inside a plainly readable ``sh -c`` string, the commit's message is
+    message text: the position scan reads the string's parsed segments,
+    which leave the free-text values out (step4-rules-fix-4-C1-3)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        'bash -c \'git commit -m "fix: main push"\'',
+        "bash -c 'git add -A && git commit -m \"feat: push the branch\"'",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+        code, err = call(p.root, command)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+
+
+def test_heredoc_bodies_do_not_split_the_joined_segments(tmp_path):
+    """A here-document opener keeps its line's joiners working: the segment
+    after the opener is judged as itself, in both directions
+    (step4-rules-fix-3-C2-1)."""
+    p = rule_projects.story_project(tmp_path)
+    for command, want, code_name in (
+        ("git commit -F - <<'EOF' && git push origin HEAD:develop",
+         10, "push_to_guarded"),
+        ("cat <<'EOF' && git push origin HEAD:develop",
+         10, "push_to_guarded"),
+        ("cat <<'EOF' >/dev/null; git commit --allow-empty -m x",
+         10, "commit_on_guarded"),
+    ):
+        cwd = p.worktree if code_name == "push_to_guarded" else p.root
+        code, err = call(p.root, command, cwd=cwd)
+        assert code == want, (command, err)
+        assert code_name in err, (command, err)
+
+
+def test_shell_spellings_outside_the_plain_forms_block(tmp_path):
+    """The spellings of a shell call that run the operand: a command string
+    after ``--`` is the command string every shell runs
+    (step4-rules-fix-4-C1-4), the interpreter is matched by its basename, and
+    a subshell piped into a shell carries the fed text
+    (step4-rules-fix-4-C1-2)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "sh -c -- 'git push origin HEAD:develop'",
+        "/bin/bash -c 'git push origin HEAD:develop'",
+        "(echo 'git push origin HEAD:develop') | sh",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+
+
+def test_programs_that_do_not_run_their_argument_are_not_git_bearing(tmp_path):
+    """The argument of a program that does not run it — grep, rg,
+    ``python3 -c`` — is data, whatever it names (decision ORCH-8,
+    step4-rules-fix-4-C2-4): a builder's searches and interpreter one-liners
+    pass in a story worktree, with the whole of the ordinary list behind
+    them."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "grep -E 'git push|git pull' src",
+        "grep -rn 'git push; git pull' .",
+        "rg -n 'git checkout|git switch' src tests",
+        'python3 -c "print(\'a\'); print(\'use git to push\')"',
+        'python3 -c "import sys; print(\'run git push origin develop\')"',
+        "rg -n todo src",
+        "ls src",
+        "cat src/main.rs",
+        "wc -l src/main.rs",
+        "head -5 src/main.rs",
+        "python -m pytest -q",
+        "uv run pytest -q",
+        'python3 -c "print(1)"',
+        "git mv src/main.rs src/next.rs",
+        "git rm -q src/old.rs",
+        # A shell word among the arguments of a data program is data too
+        # (step4-rules-fix-5-C1-1), and the runners that pass no command on
+        # are no git calls:
+        "echo run bash -c 'git push origin develop' later",
+        "printf '%s\\n' sh -c 'git push origin develop'",
+        "printf '%s\\n' bash -lc 'git push origin develop'",
+        "grep -rn -e bash -c 'git push origin develop' .",
+        "echo next: git push origin develop",
+        "find . -name '*.rs'",
+        "which git",
+        "printf '%s\\n' hello",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+
+
+def test_mid_word_hash_hides_no_push(tmp_path):
+    """A ``#`` inside a word — an URL's anchor, a ``wip#2`` message, ``x#1``
+    on a here-document opener's line — is no comment: the push the line
+    carries is still judged (step4-rules-fix-4-C2-1)."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "cat <<'EOF' > notes.md\nbody\nEOF\n"
+        "curl -s https://example.com/a#b; git push origin develop",
+        "cat <<'EOF' > notes.md\nbody\nEOF\n"
+        "git add -A && git commit -m wip#2 && git push origin HEAD:develop",
+        "git commit -m x#1 <<'EOF' && git push origin HEAD:develop\nbody\nEOF",
+        "git push origin develop",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "push_to_guarded" in err, (command, err)
+
+
+def test_a_second_line_behind_a_here_string_is_judged(tmp_path):
+    """ORCH-10: a here-string and an arithmetic shift on the first line cut
+    no here-document — the second line's plain command is judged."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        'grep -q x <<< "$v"\ngit push origin develop',
+        "echo $((1<<3))\ngit push origin develop",
+        "(( ${#a} << 1 ))\ngit push origin develop",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "push_to_guarded" in err, (command, err)
+
+
+def test_a_real_heredoc_after_an_arithmetic_command_passes(tmp_path):
+    """ORCH-10: the arithmetic command's ``<<`` takes no body, so the real
+    here-document after it is still the data it is — a note naming git passes
+    from the story worktree."""
+    p = rule_projects.story_project(tmp_path)
+    command = ("(( x << 1 ))\n"
+               "cat <<EOF > notes.md\nrun git push origin develop later\nEOF")
+    code, err = call(p.root, command, cwd=p.worktree)
+    assert code == 0, err
+
+
+def test_hash_in_message_and_two_openers_pass(tmp_path):
+    """step4-rules-fix-4-C2-1: a ``#12`` in a commit message is message text
+    beside a here-document, and a second opener behind a mid-word ``#`` on the
+    opener's line takes its own body — the push in it is data, and the whole
+    passes from the story worktree."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git commit -F - <<'EOF'\nfix: closes #12\nEOF",
+        "cat <<'EOF' > notes.md\nbody\nEOF\ngit commit -m 'fix #12'",
+        "cat <<A > n.md x#1 <<B\nbody\nA\ngit push origin develop\nB",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 0, (command, err)
+
+
+def test_runners_whose_own_option_takes_a_command_string(tmp_path):
+    """step4-rules-fix-5-C1-2: the ``-c`` operand of ``su``, ``flock`` and
+    util-linux ``script``, and ``watch``'s command operand, are the commands
+    those runners run as typed — a push in one blocks from the story
+    worktree."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "watch -n 5 'git status; git push origin develop'",
+        "su -c 'git status && git push origin develop'",
+        "flock /tmp/l -c 'git status && git push origin develop'",
+        "script -q -c 'git status; git push origin develop' /dev/null",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "opaque_git" in err, (command, err)
+
+
+def test_missing_git_dir_blocks_where_unknown(tmp_path):
+    """A literal git directory that cannot be resolved fails closed with
+    ``where_unknown``, never with a rule error (step4-rules-fix-4-C2-3): the
+    four-valued placement reaches the verb's judgement."""
+    p = rule_projects.story_project(tmp_path)
+    for command in (
+        "git --git-dir=/nonexistent/x commit -m x",
+        "GIT_DIR=/nonexistent/x git commit -m x",
+        "git --git-dir=/nonexistent/x status",
+    ):
+        code, err = call(p.root, command, cwd=p.worktree)
+        assert code == 10, (command, err)
+        assert "where_unknown" in err, (command, err)
+        assert "rule_error" not in err, (command, err)

@@ -1,12 +1,14 @@
-"""The body of ``vsdd survey`` (commands/survey.md; plan survey.md 3.1,
-decisions D2, D3, D7, D11, D13).
+"""The body of ``vsdd survey`` (commands/survey.md; plans survey.md 3.1 and
+survey-2.md 3.1, decisions D2, D3, D6, D7, D11, D13).
 
-Built for the ``story`` workflow with ``--subject``. The order the plan
-fixes: usage checks; the caller marker; every precondition, with nothing
-written when one is unmet; the opening flush; ``run_begin``, which settles
-the lock and writes the run record; the story's admission. The body prints
-nothing and returns ``(object, code)`` — 0 or 1; a usage error is the
-dispatcher's ``Refuse``, exit 2.
+Built for the ``story`` workflow with ``--subject``. The order the plans
+fix: usage checks; the caller marker; every precondition, with nothing
+written when one is unmet; **the decision check** (D6: an open decision
+waits, a rejected one was descoped); the opening flush; ``run_begin``, which
+settles the lock and writes the run record; the story's admission; **the
+re-measure** through the gate registry, which may answer pending; the unit.
+The body prints nothing and returns ``(object, code)`` — 0 or 1; a usage
+error is the dispatcher's ``Refuse``, exit 2.
 """
 
 from __future__ import annotations
@@ -103,6 +105,13 @@ def run_survey(inv, args) -> tuple[dict, int]:
         ) or "; ".join(f"{row['name']}: unmet" for row in unmet)
         return output, 1
 
+    # --- the decision check (D6): an open decision waits, a rejected one ---
+    # --- was descoped; both before anything is written and without a lock ---
+    refusal = _decision_refusal(root, cycle_id, subject)
+    if refusal:
+        output["error"] = refusal
+        return output, 1
+
     # --- the opening flush (D11): failed or partial is exit 1, before any lock ---
     from .commits import flush
 
@@ -149,6 +158,40 @@ def run_survey(inv, args) -> tuple[dict, int]:
 
     output["ok"] = True
     try:
+        # --- the re-measure (P3REQ-06, plan survey-2.md 3.1 and 3.4): gates
+        # whose evidence is missing are measured through the registry, with
+        # what is left of --wait; a pending gate answers the gates' own
+        # pending object and keeps the run and the lock (D2).
+        from ..gates.jobs import clamp_wait
+        from . import remeasure
+
+        measured = remeasure.settle(
+            root,
+            cycle=cycle_id,
+            story=subject,
+            run=run_id,
+            wait=clamp_wait(inv.wait),
+            retry=inv.retry_command(),
+        )
+        if measured["state"] == "pending":
+            return {"ok": True, "state": "pending", "retry": inv.retry_command()}, 0
+        if measured["state"] in ("failed", "unrestorable"):
+            output["ok"] = False
+            output["units"] = []
+            gate = measured.get("gate", "")
+            reason = measured.get("error", "") or "the gate failed"
+            output["error"] = (
+                f"the {gate} gate could not be measured again: {reason}"
+                if gate
+                else reason
+            )
+            # Loud and over: the lock is released first, which ends the run,
+            # and the answer names no run (plan 3.1).
+            release_fault = _release(root, run_id)
+            output["run_id"] = ""
+            if release_fault:
+                output["error"] += f"; the lock release left a fault: {release_fault}"
+            return output, 1
         return _success(inv, root, output, begun["run"], cycle_id, subject), 0
     except Exception as exc:  # a corrupt record or a faulty gate is a fault, named
         output["ok"] = False
@@ -162,6 +205,28 @@ def run_survey(inv, args) -> tuple[dict, int]:
         if release_fault:
             output["error"] += f"; the lock release left a fault: {release_fault}"
         return output, 1
+
+
+def _decision_refusal(root, cycle_id: str, subject: str) -> str:
+    """Why the story must not run yet (D6): ``""`` when it may. An open
+    decision waits on the person; a rejected one was descoped, and closing it
+    belongs with the wave."""
+    from .story_unit import unit_decisions
+
+    blocking = unit_decisions(root, cycle_id, subject)["blocking"]
+    if blocking is None:
+        return ""
+    ident = blocking["id"]
+    packet = f".factory/cycles/{cycle_id}/decisions/{ident}.md"
+    if blocking["status"] == "open":
+        return (
+            f"story {subject} waits on decision {ident}: settle it with "
+            f"`vsdd decide {ident} <choice> [key=value ...] [-- note]`; "
+            f"the packet is {packet}"
+        )
+    if blocking["status"] == "rejected":
+        return f"story {subject} was descoped by decision {ident}; not built yet"
+    return ""
 
 
 def _success(inv, root, output: dict, run: dict, cycle_id: str, subject: str) -> dict:
