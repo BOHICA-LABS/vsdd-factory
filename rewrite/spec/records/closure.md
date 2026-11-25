@@ -34,6 +34,15 @@ validation; no command writes the record file itself.
   `vsdd gate plan --story` or `vsdd story new-fix`.
 - The stage entries are in the order the stages finished, which is what lets `revise` clear "from the review
   stage onward" without a list of stages.
+- A delivered story's record holds, before `review` and `deliver`, a `tests` entry and an `implement`
+  entry (decision D35): `tests` at the commit of the red or re-freeze record, and `implement` at the commit
+  of the green record, that the evidence lookup gives for the delivered head
+  ([[topic:evidence-lookup]]). The checkpoint that closes the story writes them from the evidence it then
+  drops ([[command:checkpoint]]). A kind with no red gate has no `tests` entry ([[table:story-kinds]]).
+  Where the clone that closes the story holds no such record, an entry an earlier checkpoint stored stays
+  and none is invented. The two are commit ids the record attests to: after a squash merge in local mode
+  the story branch is deleted, so they need not be reachable. A project that wants the commits kept sets
+  `delivery.merge_strategy = "merge"`.
 - A story's record carries `closed` when it is closed: the ISO stamp of the checkpoint that closed it, like
   every stamp in the record family — not a boolean. (The cycle record's `closed` is the cycle's close
   date, written by the release checkpoint.)

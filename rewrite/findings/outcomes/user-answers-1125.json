@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UA-1",
+  "outcome": "fixed",
+  "what_was_done": "Decision D34 recorded. tables/config-keys.toml: spikes.per_step and spikes.per_run are typed 'integer (0 or more)' and each has a meaning that says 0 is legal. config/spikes.md gains the section 'Zero': with per_step at 0 no workflow step is served a spike, with per_run at 0 no agent is; the wrapper ends the step blocked with spike_limit and vsdd spike open, the backstop, refuses the two entrances an agent uses (--step, --question-file); a spike a person starts through the spike workflow, named or not, is not counted against either key, and per_day, max_open and the time box still bound it. Plans: story-workflow.md D18, path 11, section 1 and the test (the script sets no spike limit of its own; the scenario runs at the survey's limit of 0, and the body assigns neither spike limit); first-run.md 3.1 (the loader sets five keys, the two spike limits at 0 among them: the overlay has no factory.toml by the plan's D2, so the loader sets them), D2, and sections 2, 7 and 8 (the first-run unit makes the one code change: config.py accepts 0 for the two keys and still no negative, with test_spike_limits_accept_zero; a sanctioned edit of a state-core file); ORDER.md section 3, rule 4 of section 4, 8.2, 8.3 question 1 and 8.4 (the two old entries are replaced by that request). Two points found on the way are in ORDER.md 8.4 for the ledger, neither on the slice: B4a's runStories() hands a child a spike share of at least 1 even under per_run = 0, so a runner starts only to be refused; S6 builds vsdd spike open at 0 as config/spikes.md says. Not changed, outside this round's files: schemas/config.schema.json still types the two keys as a bare integer.",
+  "where": "rewrite/spec/config/spikes.md"
+ },
+ {
+  "id": "UA-2",
+  "outcome": "fixed",
+  "what_was_done": "Decision D35 recorded. records/closure.md: a delivered story's record holds, before review and deliver, the tests entry at the commit of the red or re-freeze record and the implement entry at the commit of the green record that the evidence lookup gives for the delivered head; the checkpoint that closes the story writes them from the evidence it then drops; a kind with no red gate has no tests entry; where the closing clone holds no such record a stored entry stays and none is invented; they are commit ids the record attests to, which need not be reachable after a squash merge, and delivery.merge_strategy = \"merge\" keeps the commits. The same in the schema's description and notes; commands/checkpoint.md says the checkpoint writes them; packaging/e2e-story-tier.md makes it one of the tier's assertions. The source is the stored evidence, not the closing run's step records as first proposed: a takeover starts a new run, so a story whose run was killed after green would otherwise be closed with no entry. Plans: ORDER.md 8.1 row 8 is an unconditional request to a fix run of the step 4 survey-2 unit, with its three tests, needed before stage A of step 6 (section 5 row 9); first-run.md tests_first keeps its reading of the local step records as the proof of order and also asserts that the closure's tests and implement stages are at the last passing red and green shas, the first being the second or its ancestor, with a broken-fact case; D4 and section 4 follow. 8.3 question 2 is one line. The story branch is still deleted after a local merge, which D35 records.",
+  "where": "rewrite/spec/records/closure.md"
+ },
+ {
+  "id": "UA-3",
+  "outcome": "fixed",
+  "what_was_done": "Decision D36 recorded as adopted in principle, in the narrow form. Decided: a step result from a script that is not a shipped one is not counted, so an improvised script cannot produce a deliverable story, while a person's own ad-hoc workflows keep working. Not decided: how the tool tells which script a step belongs to (a probe first, of whether a hook can know) and where the refusal sits. Nothing is designed: no rule, no record field, no package. ORDER.md 8.3 question 3 is one line (answered, waits for the mirror, named_workflow_ran stands), 8.4 has one line for the ledger, the inline_script row of section 7 points at the decision, and story-workflow.md section 1 lists it as left for later.",
+  "where": "rewrite/spec/decisions-later.md"
+ },
+ {
+  "id": "UA-4",
+  "outcome": "fixed",
+  "what_was_done": "Decision D37 recorded with the user's words and the four-part reading. ORDER.md: stage R of section 2 runs cheap and then roster, both approved; section 7 says cheap is run first as the faster proof of the path, roster follows once it has passed with no further word from the person, a rerun of either after a fix needs none inside its cap over all attempts, and costs are reported after the fact; the caps and the note that they are soft are kept; 8.3 question 4 is one line. first-run.md 3.5 points to that passage and no longer says 'run it once'; D14 and 3.7 say that the driver starts no attempt by itself, in place of 'the person's act'. packaging/e2e-story-tier.md does not say who approves a roster-tier run, so nothing changed there for this answer.",
+  "where": "rewrite/plans/step-6/ORDER.md"
+ },
+ {
+  "id": "UA-5",
+  "outcome": "fixed",
+  "what_was_done": "The three answers are recorded under D33 in decisions-later.md with the user's words. (1) config/team.md: a clone that joins uses the project's hooks.rules.auto-allow.scope as it stands and, in 1.0, its person is not asked. (2) topics/team-use.md, the Delivery choice: in 1.0 the host module serves GitHub and no other host; a project on another host runs the factory with one person in local delivery mode, since pr mode refuses a host the module cannot serve (T-DELIVERY) and team use needs pr mode (T-SWITCH). (3) packaging/build-plan.md: E3, E4 and the team proof M5 are the gate for cutover, the team proof may run at the same time as the other two, and a fifth order rule makes CO2 need M5 (the registry's depends_on for CO2 still lists E3 and E4; the rule holds over the brief, as that file already says). packaging/cutover-steps.md names the three proofs. packaging/proof-team.md, 'What it gates': cutover waits for the proof, when it has passed, and the documents describe team use without the condition. topics/team-use.md and config/team.md: 1.0 ships with team use proven and offered. Still to correct, in two files outside this round's write list: packaging/proof-greenfield.md says team use 'has its own proof ..., which cutover does not wait for', and packaging/proof-brownfield.md says 'Cutover waits for E3 and E4.' The ledger entry D33-18 still calls the second host an open question.",
+  "where": "rewrite/spec/packaging/build-plan.md"
+ },
+ {
+  "id": "UA-6",
+  "outcome": "fixed",
+  "what_was_done": "The confirmation is recorded under D31 in decisions-later.md with the user's words, and with the three other flag defaults that stand (flags.removal is human; F1 to F6 are built before the proofs; the flagged-story run is not added to CI). config/flags.md said the two halves in two places (a person writes [flags], and a story may carry flag_exempt or be put behind a flag the setting does not require); the section on require now opens with one sentence that says both: the shipped default is one of the four values, a person changes it for the project in one line of [flags], and a single story departs from the project's value in either direction.",
+  "where": "rewrite/spec/decisions-later.md"
+ }
+]

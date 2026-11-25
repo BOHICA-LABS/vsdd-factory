@@ -17,8 +17,9 @@ write its state. Keys, types and defaults: [[table:team-config-keys]]. The check
 ## Who writes it
 
 A person, like the rest of `factory.toml`. Code never fills either key, so the cases in which code writes
-the file stay three ([[topic:project-configuration]]). `setup` shows the line to add once the team
-proof has passed ([[packaging:proof-team]]); until then nothing a person is shown offers it.
+the file stay three ([[topic:project-configuration]]). `setup` shows the line to add. That passage is
+written when the team proof passes, and cutover waits for the proof, so 1.0 ships with it
+([[packaging:proof-team]]).
 
 ## On and off
 
@@ -45,6 +46,10 @@ and claims what it has in flight in the same way (T-SOLO).
 
 This table is the one list of what stays on a machine; T-LOCAL is the check that keeps it there, and
 that refuses a `factory.toml` holding a path that works on one machine only.
+
+The answer to decision D4 is one of the shared keys. A clone that joins uses the project's
+`hooks.rules.auto-allow.scope` as it stands: `setup` shows it with the other shared settings and, in 1.0,
+does not ask the person who joins ([[config:hooks]], [[rule:auto-allow]]).
 
 The hook runner already announces a change to a gate-bearing section that arrives from another clone
 ([[record:config-fingerprint]]); `[team]` joins that list.

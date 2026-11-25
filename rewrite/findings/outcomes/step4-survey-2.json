@@ -1,0 +1,56 @@
+[
+  {
+    "id": "P3REQ-06",
+    "outcome": "fixed",
+    "what_was_done": "The story survey measures a needed gate again through the gate registry after admission: vsdd.state.remeasure.settle calls the registered gate function with what is left of --wait (jobs.clamp_wait) and the survey's retry line, inside the gate's own job attach. While a job runs the survey answers {ok, state: pending, retry} (validated against pending-output.schema.json, so the survey schema gains no field) and keeps the run and the lock; a gate that ran and failed ends the run loudly at exit 1 with the lock released. A stage whose entry is not done at the head, a kind or story without that gate, and an unregistered gate are left to the agents; the position says what is left. Red is not re-measured away from the head: red evidence lost at an earlier commit on the branch answers unrestorable (D3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/remeasure.py, survey.py, cmd_survey.py; tests/unit/test_remeasure.py, tests/unit/test_survey_decisions.py (test_survey_pending_keeps_run_and_lock, test_survey_wait_zero_is_pending_at_once, test_survey_remeasure_failure_releases_lock)"
+  },
+  {
+    "id": "VSA-09",
+    "outcome": "fixed",
+    "what_was_done": "The last delivery state is delivery.state in the story closure, written by delivery with its run, detail and needs_person; the checkpoint reads it: a delivery state that is not merged opens nothing the first time (row 5) and the stuck packet carries the last state with its detail and, for a refusal, needs_person. Paths in the packet are project-relative (D33-21).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py, unit_outcome.py, packets.py (_stuck_extra); tests/unit/test_unit_outcome.py::test_other_delivery_states_open_nothing, tests/unit/test_packets.py::test_stuck_packet_names_delivery"
+  },
+  {
+    "id": "P3COV-06",
+    "outcome": "left-for-builder",
+    "what_was_done": "Decisions and their packets are built (packets.render, packets.open_decision, the checkpoint's decision rows and the decision.check of the story round trip). Sending the notification is not at slice depth: a configured notify channel is logged as the event notify.failed at the moment the checkpoint opens a decision, and the channels themselves (github-issue, command) wait for S3 when the build widens (PL4-18, ORDER.md section 7).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py, checkpoint.py::_notify_channel; tests/unit/test_checkpoint_mapping.py::test_checkpoint_set_notify_channel_is_logged_not_sent"
+  },
+  {
+    "id": "P3OPS-09",
+    "outcome": "fixed",
+    "what_was_done": "The survey's half: the story unit's waived is G3's verdicts.waivers (the one builder), guidance is the note of the decision the closure names when it reads revise, and rounds_used is G3's rounds_used capped at convergence.passes - 1 while a direct stands, because direct grants exactly one more round. The unit's blocked carries {kind, decision, open} of the blocking decision, so a survey after a settled decision runs on and carries the guidance.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (unit_decisions, build); tests/unit/test_survey_decisions.py (test_unit_waived_is_g3s_list, test_unit_guidance_and_owed_pass, test_survey_refuses_descoped)"
+  },
+  {
+    "id": "S5P-N1",
+    "outcome": "fixed",
+    "what_was_done": "The tool's half: the story unit carries the paths the methods need - conventions (absolute path of .factory/specs/architecture/conventions.md, empty when the project has none, like review_rules) and demo_dir (absolute .factory/demo/<cycle>/<story>, not created by the survey). Schema story-unit.schema.json gained the three required properties (with bc_paths), tools/build.py regenerated the prelude and the stamped toys, and the fixtures and the universal harness literal carry them. W2 passes them to the steps when it is built.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py, next/plugins/vsdd-factory/schemas/story-unit.schema.json; tests/unit/test_survey_decisions.py::test_unit_paths"
+  },
+  {
+    "id": "S5P-N11",
+    "outcome": "fixed",
+    "what_was_done": "The unit carries bc_paths: the absolute project path of each id in bcs, in the same order, derived by S1's artifacts.path_for; an id that derives to no project file leaves an empty path in its place. No reviewer needs a shell to resolve a contract id. W2's where text is the consumer when that plan is built.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py; tests/unit/test_survey_decisions.py::test_unit_paths"
+  },
+  {
+    "id": "D33-21",
+    "outcome": "fixed",
+    "what_was_done": "Packet text is project-relative: the stuck packet scrubs the project root from delivery detail (a checkout reads as 'the main checkout') and names the packet's own path relative to the root; the survey's decision-refusal line names the packet as .factory/cycles/<cycle>/decisions/<id>.md. The closure stage entries the checkpoint writes carry sha, artifacts and at - no machine-local paths. A command's own output stays absolute.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py, survey.py, checkpoint.py; tests/unit/test_packets.py::test_stuck_packet_names_delivery, tests/unit/test_checkpoint.py (asserts the tracked closure carries no absolute root)"
+  },
+  {
+    "id": "D33-33",
+    "outcome": "fixed",
+    "what_was_done": "target_head's pr-mode fetch writes the refspec with the leading plus (+refs/heads/<branch>:refs/remotes/<remote>/<branch>), so a remote branch that was force-pushed back winds the tracking ref and target_head answers the rewind instead of refusing a non-fast-forward fetch; the person's integration branch is untouched, checked out or not.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py; tests/unit/test_worktrees.py::test_target_head_local_and_pr (the checkout-preserved and force-back assertions)"
+  },
+  {
+    "id": "S3B-survey-2",
+    "outcome": "fixed",
+    "what_was_done": "When factory.toml does not load, route.next_step answers 'the configuration does not load: <the ConfigError's own line>; fix .factory/factory.toml before anything runs' instead of 'a route row that is not built yet'. A test breaks factory.toml and asserts the reason names the fault and the file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_config_fault); tests/unit/test_route.py::test_row_configuration_does_not_load"
+  }
+]

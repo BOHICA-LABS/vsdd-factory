@@ -709,3 +709,25 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **Checks on a quiet tree at 07:16:** 30 of 30, 1,326 tests passed with 1 skipped, both node suites, spec
   lint clean. Snapshot `rewrite-next-1125-0716.tar.gz`. `survey-2` and the last `rules` round were launched
   together at 07:18.
+
+## 2026-11-25, 07:20 to 13:25: commits, the user's answers, step 4 nearly built
+
+- **First commits since the foundations, and the first push (08:46).** `7f1c91a4` (`rewrite/`) and
+  `db0d655c` (`next/`) hold the state checked at 07:16; `rewrite/v1` is on the remote. A fresh clone of
+  `db0d655c` passed every check (the latency test failed once under load and passes alone). Found while
+  committing: the sample project's `.factory/factory.toml` was never tracked (`ORCH-9`, force-added).
+- **The user answered the open questions one by one** (decisions D34 to D37 and additions under D31 and
+  D33, in `rewrite/spec/decisions-later.md`): a spike limit of 0 is legal; a delivered story's closure
+  records its red and green commits; only a shipped workflow script may deliver a story (mirrored, then
+  adopted; probe round 6 comes before its design); the roster-tier run is approved and cost is not the
+  constraint; every clone inherits the project's auto-approval setting in 1.0; GitHub only for team
+  delivery in 1.0; the two-clone proof gates cutover; `high-risk` is the flag default. Three items went to
+  `rewrite/BACKLOG.md`. Applied to the design and the step 6 plans by the round `user-answers-1125`.
+- **`rules` (H5, H7): rounds four and five.** Round four applied `ORCH-8` (a text rule blocks what it can
+  positively read; tests-first passes the rest because the gates measure it) and fixed five findings;
+  round five is a short closing round of four fixes. Unusual spellings are assigned to H5.
+- **`survey-2` built and confirmed (13:01).**
+- **Checks on the code tree at 13:02 to 13:22:** 30 of 30, 1,420 tests passed with 1 skipped, both node
+  suites, the latency test alone in 1.5 seconds, spec lint clean. Snapshot `rewrite-next-1125-1317.tar.gz`.
+- **Launched at 13:18:** `delivery`, step 5 (`agents`) and a `survey-2` follow-up for D35. Also running:
+  the widening plan (`rewrite/workflows/widen-plan.js`) and probe round 6.

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "S4B-survey-2-1",
+    "origin": "slice step 4, survey-2, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/story-life.md",
+    "problem": "The red position's condition says 'a passing red or re-freeze record exists on a commit between the base and the head', but a red record can be produced only at the commit it was recorded for. After the red evidence is lost (a fresh clone, or the record overwritten) and the branch has advanced, no command can satisfy the position's condition: the survey answers 'unrestorable' naming the commit (state re-measure D3) until a build measures red at a recorded commit.",
+    "proposed_resolution": "G2, when it widens: teach the red gate (or the survey) to measure red at the commit the closure's tests entry names, for example through a detached worktree at that commit; until then the story-life topic could carry the one-line caveat the survey's answer implements.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4B-survey-2-2",
+    "origin": "slice step 4, survey-2, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/human-stops.md",
+    "problem": "The mapping paragraph maps a blocked step's kinds, but the run records carry no time and results the script makes itself (gate, agent_budget, spike_limit, 'no usable result') are never stored. The second failure of a story that only spends its budget (no new stage entry and no decision, twice) is therefore detected from progress counts, not from stored records, and the count begins after the newest settled time of the story's own decisions. The topic does not say how the second failure is recognised.",
+    "proposed_resolution": "One sentence in the mapping paragraph: 'a unit failed in two runs' is read as two runs without a new stage entry and without a decision, counted from the newest settlement of the unit's decisions.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4B-survey-2-3",
+    "origin": "slice step 4, survey-2, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json",
+    "problem": "bc_paths of a contract id that derives to no project file is the empty string in its order position, and a step that naively opens every path would fail on it. The schema does not say the empty member is possible.",
+    "proposed_resolution": "W2's where text skips empty members, or the schema description says 'empty when the id derives to no project file'; the artifact registry's coverage is a spec-steward question.",
+    "on_slice_path": false
+  }
+]

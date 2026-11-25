@@ -4,7 +4,7 @@ A session starting cold, or one that has just compacted, reads this file first. 
 remembered. The full dated history of how the work got here is in `rewrite/LOG.md`; this file holds only
 what is needed to continue.
 
-Last updated: 2026-11-25 07:18: step 4 has `gates` and `verdicts` built, `rules` in its last round and `survey-2` being built; steps 5 and 6 are planned and the probe gate passed.
+Last updated: 2026-11-25 13:18: step 4 has four of five units built and `delivery` in build; step 5 is in build; the user answered the open questions (D34 to D37); the widening is being planned and probe round 6 is running.
 
 ## Resume in one breath
 
@@ -12,23 +12,27 @@ vsdd-factory is being rewritten from scratch as version 1.0 on branch `rewrite/v
 plugin with JavaScript workflows, a standard-library Python tool and hook runner started through `uv`, and
 every agent and skill rewritten. The design is in `rewrite/spec/` (one small file per thing; 86 build
 packages). Working code is under `next/`. The current milestone is the thin slice: one story delivered on
-the sample project through the real platform. Of its 6 steps, steps 1 to 3 are built and closed; step 4 is
-being built: of its five units, `gates` and `verdicts` are built and confirmed, `rules` is in its last
-round, `survey-2` is being built, and `delivery` follows; step 5 is planned, with its corrections in
-`rewrite/plans/step-5/ORDER.md`; step 6 is planned and its probe round passed. Two decisions the user adopted on
+the sample project through the real platform. Of its 6 steps, steps 1 to 3 are built and closed; step 4 has
+four of its five units built and the last, `delivery`, being built; step 5 (the agent and method files) is
+being built beside it; step 6 is planned, its probe gate passed, and it is built when 4 and 5 report. The
+widening to all 86 packages is being planned in parallel, with builds in isolated git worktrees. Two decisions the user adopted on
 2026-11-24 are in the design and are built after the slice: feature flags (D31) and team use (D33).
 
 ## In flight when this was written
 
-Two workflows are running in the background of the session that launched them (the same session, after its
+Six workflows are running in the background of the session that launched them (the same session, after its
 second compaction). A workflow keeps running through a compaction of that session and reports back with a
 notification. It cannot be resumed from a new session; there, see which outputs exist on disk and relaunch
 what is missing from the saved script with the same `args`.
 
 | Workflow | Task id | Script and args | Done when | When it reports |
 |---|---|---|---|---|
-| Step 4, stage B: `survey-2` (the second part of S3). Launched 07:18 on 2026-11-25, beside the round below (a departure from `ORDER.md`, which has it wait for `rules`; each is told what the other changes) | `w9dxokz40` | `rewrite/workflows/slice-build-unit.js`, `{step: 4, key: "survey-2"}`; title, packages, `concurrent` and `notes` as saved in the session scratchpad, `launch/stage-b-args.json`, and in the launch call of the session transcript. The notes carry what stage A built, `D33-21`, `D33-33`, `S3B-survey-2` and what the story workflow's plan relies on | `rewrite/findings/outcomes/` holds `step4-survey-2.json`, `-fix.json` and `-confirm.json` | Next action 1 |
-| Step 4, `rules` (H5, H7): the fourth and last round. It applies decision `ORCH-8` (a rule over command text blocks what it can positively read; tests-first passes what it cannot read, because the green and red gates measure it; merge-guard keeps blocking an unreadable git command where position does not show it harmless) and takes five findings on the path of an ordinary run: the here-document parser bug (blocker), ordinary commands falsely blocked, `git commit -am`, `bash -c`, and a checkout of a guarded branch followed by a commit. Its confirmation is told what counts. Launched 07:18 on 2026-11-25 | `woio9h8nm` | `rewrite/workflows/slice-fix-open.js`, `{name: "step4-rules-fix-4"}`; args saved in the session scratchpad, `launch/rules-fix-4-args.json` | `rewrite/findings/outcomes/` holds `step4-rules-fix-4.json` and `-confirm.json` | Save the result. No fifth round: a blocker or major it leaves that is an ordinary command blocked or a plain direct command passing goes into the `notes` of the `delivery` build as a fix it must not build on, and is fixed by a small round after `survey-2` reports; anything else is triaged to H5 under `ORCH-7` |
+| Step 4, stage C: `delivery` (G4a), the last unit of step 4. Launched 13:18 on 2026-11-25 | `w62ja65ld` | `rewrite/workflows/slice-build-unit.js`, `{step: 4, key: "delivery"}`; args saved in the session scratchpad, `launch/delivery-args.json` | `rewrite/findings/outcomes/` holds `step4-delivery.json`, `-fix.json` and `-confirm.json` | Next action 1 |
+| Step 5: `agents`, the ten agent files and fifteen method files. Launched 13:18, beside `delivery` | `wu6aciz2x` | `rewrite/workflows/slice-build-unit.js`, `{step: 5, key: "agents"}`; args in the scratchpad, `launch/agents-args.json`; `rewrite/plans/step-5/ORDER.md` holds the corrections | `rewrite/findings/outcomes/` holds `step5-agents.json`, `-fix.json` and `-confirm.json` | Next action 1 |
+| Step 4, `survey-2` follow-up: the checkpoint writes the `tests` and `implement` entries of a delivered story (decision D35; `PL6-16`), and four minors. Launched 13:18 | `wuri346z5` | `rewrite/workflows/slice-fix-open.js`, `{name: "step4-survey-2-fix-3"}`; args in the scratchpad, `launch/survey-2-fix-3-args.json` | `rewrite/findings/outcomes/` holds `step4-survey-2-fix-3.json` and `-confirm.json` | Save the result; triage what it leaves to S3; it is a precondition of the `story-workflow` build |
+| Step 4, `rules` (H5, H7): a short closing round of four fixes after the fourth round (reported 10:37 on 2026-11-25; its result is in `rewrite/findings/results/step4-rules-fix-4.json`). The four: an argument of `grep`, `rg`, `echo` or `python3 -c` is never read as a command (ordinary commands were blocked); `#` in the middle of a word is not a comment (a regression that hid what followed); a here-string or an arithmetic shift is not a here-document opener (`ORCH-10`); and a crash on a git directory that does not exist. Launched 10:38 | `wnh21030m` | `rewrite/workflows/slice-fix-open.js`, `{name: "step4-rules-fix-5"}`; findings saved in the session scratchpad, `launch/rules-fix-5-findings.json` | `rewrite/findings/outcomes/` holds `step4-rules-fix-5.json` and `-confirm.json` | Save the result. Whatever it leaves is triaged: an ordinary command still blocked goes into the notes of the step 6 `first-run` unit as a known limit to avoid in the story and is fixed with H5; anything else goes to H5. No further round on this unit before the first run |
+| The widening plan: how the rest of 1.0 is built after and beside the slice. Three Fable planners (waves and units for all 86 packages, with a wave 1 that starts while the slice finishes; building units in isolated git worktrees and merging them; the unit plan template and review checklist from what the slice taught), one Opus review that carries the git procedure out in a scratch clone, one Fable integrator. Launched 12:16. Writes only `rewrite/plans/widen/` | `w3kdn3h71` | `rewrite/workflows/widen-plan.js`, no args | `rewrite/plans/widen/` holds `ORDER.md`, `ORCHESTRATION.md`, `UNIT-TEMPLATE.md`, `REVIEW-CHECKLIST.md`, `REVIEW.md` and `RESOLUTIONS.md` | Save the result as `rewrite/findings/results/widen-plan.json`; run the probes it lists; write the scripts it names (`widen-build-unit.js`, `widen-fix-open.js`); launch the planning of wave 1's units; tell the user its questions |
+| Platform probes, round 6: can a hook tell which workflow script a step belongs to (what a step's payload carries, whether the platform's run record exists in time, an inline script against a named one, a nested workflow, the refusal one layer down, and ways an improvised script could pass)? Sonnet probes, Opus checks and reruns the main leg. Launched 12:21 | `w3uiptz3m` | `rewrite/workflows/slice-probes-6.js`, no args | `rewrite/spike/probes-round-6/` holds `RESULTS.md` and `CHECK.md` | Save the result as `rewrite/findings/results/probes-round-6.json`; run the spec checks; then write the decision into the design with `rewrite/workflows/design-decision.js` (the decision text is under "Standing rules from the user"; its number is the one `rewrite/spec/decisions-later.md` gave it in the round `user-answers-1125`; `read_first` names the probe's `CHECK.md`) |
 
 When any workflow reports: copy its result to `rewrite/findings/results/<name>.json` (the notification
 gives the output file; the result is its `result` key), run `python3 rewrite/tools/findings.py build`, and
@@ -51,8 +55,10 @@ read `still_open`.
 | Step 3 as a whole | Built. Checked on a quiet tree at 23:40: `tools/build.py --check` clean, 30 of 30 checks, 1,039 tests passed with 1 skipped (`tests/hooks/test_latency.py` among them), 27 workflow harness tests, spec lint clean. Snapshot `rewrite-next-1124-2341.tar.gz` | |
 | Step 4 `gates` (G2) | Built and confirmed (reported 02:57 on 2026-11-25): its review raised 21 findings (1 blocker, 11 major) and its first confirmation 3 more; all 24 are confirmed fixed. Nothing blocker or major open. A third round on test support (reported 04:36) made the sample's test runner collect plain test functions and keep its report on an import error, and made `gate_project.py` build on the fixed `story_ready` and assert the project's delivery mode and path classes (`ORCH-5`). Two edge cases of the runner (a module that exits or skips at import) are left for the step 6 `first-run` unit. Two step 3 tests of the survey's provisional story position (`test_position_ladder`, `test_position_reviewed_from_closure_verdict`) fail now that real gates are registered: `survey-2` updates them, as `ORDER.md` section 4 gives it | `rewrite/findings/results/step4-gates.json`, `step4-gates-fix-3.json` |
 | Step 4 `verdicts` (G3) | Built and confirmed (reported 03:35 on 2026-11-25): its review raised 16 findings (8 major) and its confirmations 5 more; nothing blocker or major is open. Three minors are left for later packages: the replay's round count on a clone with no local records (`S4R-verdicts-15`, for M3 with S3 and G3), one conformance case and a step-name lint. `acs()` in `story_unit.py` is now the one reader of acceptance criteria; `survey-2` keeps it (`ORDER.md` section 4 has the row) | `rewrite/findings/results/step4-verdicts.json` |
-| Step 4 `rules` (H5, H7) | Built: its review raised 27 findings (16 major) and three rounds of confirmation 42 more; 62 are confirmed fixed. `tests-first`, `step-results` and the grounding check have nothing blocker or major open that is not in the last round. The third round (reported 07:05 on 2026-11-25) rebuilt `merge-guard` to pass a git command only on a positive reading, made the hook runner inert outside a factory project (`ORCH-6`) and repaired the twelve step 3 tests; its confirmation ran about 165 commands against real git and left twelve findings, five of them on the path of an ordinary run (in the round above) and seven unusual spellings assigned to H5 | `rewrite/findings/results/step4-rules.json`, `step4-rules-fix-3.json` |
+| Step 4 `rules` (H5, H7) | Built: its review raised 27 findings (16 major) and three rounds of confirmation 42 more; 62 are confirmed fixed. `tests-first`, `step-results` and the grounding check have nothing blocker or major open that is not in the last round. The third round (reported 07:05 on 2026-11-25) rebuilt `merge-guard` to pass a git command only on a positive reading, made the hook runner inert outside a factory project (`ORCH-6`) and repaired the twelve step 3 tests; its confirmation ran about 165 commands against real git and left twelve findings, five of them on the path of an ordinary run and seven unusual spellings assigned to H5. The fourth round (reported 10:37) applied `ORCH-8` and fixed those five; its confirmations left eight more, of which four touch ordinary commands (in the round above) and the rest are assigned to H5. Whether `merge-guard` should stop guessing about commands it cannot read at all is to be settled with the user together with `ORCH-7` | `rewrite/findings/results/step4-rules.json`, `step4-rules-fix-3.json`, `step4-rules-fix-4.json` |
 | Step 4 stage A as a whole | Checked on a quiet tree at 07:16 on 2026-11-25, with the five `rules` findings above still open: `tools/build.py --check` clean, 30 of 30 checks, 1,326 tests passed with 1 skipped, 27 workflow harness tests and 26 conformance tests, `tests/hooks/test_latency.py` alone in 1.5 seconds, spec lint clean. Snapshot `rewrite-next-1125-0716.tar.gz` | |
+| The user's answers of 2026-11-25 | In the design and the step 6 plans: decisions D34 (a spike limit of 0), D35 (the closure records the red and green commits), D36 (only a shipped workflow script delivers a story; adopted, design pending probe round 6) and D37 (speed and quality over cost; the roster-tier run approved), with the team-use answers under D33 and the flag default under D31. Two code changes follow from them: `config.py` accepts 0 for the two spike keys (made by the step 6 `first-run` unit) and the checkpoint writes the `tests` and `implement` entries of a delivered story (the round `step4-survey-2-fix-3`) | `rewrite/spec/decisions-later.md`, `rewrite/findings/results/user-answers-1125.json` |
+| Step 4 `survey-2` (S3, second part) | Built and confirmed (reported 13:01 on 2026-11-25): its review raised 12 findings (3 major) and its confirmations 6 more; nothing blocker or major open. Two minors and decision D35 go to a short follow-up round; two builder findings are assigned (G2, W2) | `rewrite/findings/results/step4-survey-2.json` |
 | Step 4 plans | Five plans (`gates`, `verdicts`, `rules`, `survey-2`, `delivery`), corrected twice: for their seam review and for the probe results | `rewrite/plans/step-4/` |
 | Step 6 plans | Two plans (`story-workflow` for W2; `first-run` for the `story-ready` fixture and the driver of the first headless run), reviewed by a walk of one story through the plans of steps 3 to 6 and the built code (16 findings: 1 blocker, 4 major), corrected. `ORDER.md` gives the build order, the exact command of the first run, the changes asked of the step 4 and 5 builds (section 8.1), the probe round (8.2), the questions for the person (8.3) and the ledger entries its build records (8.4) | `rewrite/plans/step-6/`, `rewrite/findings/results/step6-plan.json` |
 | Step 5 plan | One plan for ten agent files and fifteen method files, corrected for the probe results | `rewrite/plans/step-5/` |
@@ -69,18 +75,17 @@ fixing), and every open one has an owner. Latest snapshot: `rewrite-next-1125-07
 
 ## Next actions, in order
 
-1. **When `survey-2` reports:** save its result (`rewrite/findings/results/step4-survey-2.json`, as
-   `{logs, result}`), rebuild the ledger, give its builder's own findings (`S4B-survey-2-<n>`) owners, and
-   send anything blocker or major still open to a `slice-fix-open` round (two passes; a further round only
-   for a blocker or major; otherwise triage to the owning package as left-for-builder with a concrete
-   resolution, in an outcome file and a triage file named `orchestrator-<unit>.json`). Record the outcomes
-   the plans claim for older findings (`rewrite/plans/step-4/ORDER.md` section 7, "Ledger"). When it and
-   the `rules` round have both reported with nothing blocker or major open on the path of an ordinary run:
-   run every check on a quiet machine (`tools/build.py`, `tools/check.py`, the whole pytest suite, both
-   node suites, `tools/build.py --check`; `tests/hooks/test_latency.py` again by itself), take a snapshot,
-   and launch two builds at the same time, each named in the other's `concurrent`: stage C, `delivery`
-   (G4a; `D33-21`'s delivery half in its notes), and step 5, `agents` (next action 5). Keys, titles and
-   packages: `rewrite/plans/step-4/ORDER.md` section 1.
+1. **When `delivery`, `agents` and the `survey-2` follow-up have reported:** for each, save its result
+   (`rewrite/findings/results/<unit>.json`, as `{logs, result}`), rebuild the ledger, give its builder's own
+   findings owners, and send anything blocker or major still open to a `slice-fix-open` round (two passes; a
+   further round only for a blocker or major on the path of an ordinary run; otherwise triage to the owning
+   package as left-for-builder with a concrete resolution). Record the outcomes the plans claim for older
+   findings. When all three and the `rules` closing round have nothing blocker or major open: run every
+   check on a quiet tree, commit (see "Commits"), take a snapshot, and launch step 6 (next action 6).
+   **Pending from the check started at 13:02 on 2026-11-25:** the tree as it stood then (snapshot
+   `rewrite-next-1125-1317.tar.gz`, taken before the three launches) is committed from that snapshot with
+   `scratchpad/launch/commit_snapshot.sh` when the check reports clean; a failure in it is routed to the
+   owning unit first.
 2. (Done at 01:44 on 2026-11-25: probe round 5 is applied. The platform record, items 50 to 55 in
    `rewrite/spec/topics/platform-proven-3.md`, says what the evidence shows, and the step 6 plans carry the
    answers. Its evidence extract is in `rewrite/spike/probes-round-5/step-transcripts/`. Only `PR5-1` stays
@@ -133,8 +138,9 @@ The authoritative order for the slice is the section "The thin slice" in
   effort reviews. Set model and effort explicitly on every workflow step.
 - **Workflows:** always use a workflow when one applies. This is a standing opt-in; do not ask first.
   The session guideline is under ten agents per workflow, so run several workflows instead of one large one.
-- **Git:** commit or push only when asked. No AI attribution in commit messages, and that includes the
-  session trailer the harness suggests. Never `--no-verify`. Never force-push `main`.
+- **Git:** commit locally at each step boundary (the user's yes of 2026-11-25); push only when asked. No AI
+  attribution in commit messages, and that includes the session trailer the harness suggests. Never
+  `--no-verify`. Never force-push `main`.
 - **Scope:** full rewrite as 1.0; every capability of the old system ports; macOS and Linux only; Python
   through `uv`, standard library only at run time; as low touch as possible; research spikes reachable by a
   person, an agent, a skill and a workflow; brownfield (existing code, and features after a finished build).
@@ -164,6 +170,21 @@ The authoritative order for the slice is the section "The thin slice" in
   session transcript in full.
 - **The user asks for a mirror before a new capability is designed:** restate what was asked, say what the
   design has today, ask the questions whose answers change the design, and start only after the answer.
+- **Only a shipped workflow script can deliver a story (adopted 2026-11-25; mirrored, then "adopt
+  recommendations").** If the model, or anyone, runs an improvised script that dispatches the factory's
+  agents, the tool accepts nothing from that run; a person's own ad-hoc workflows keep working. The three
+  answers: (1) refuse early: `vsdd survey` refuses to open a run unless it is called from a shipped script,
+  with a message naming the right command; storing results with a mark and ignoring them later is added
+  only as a backstop if the probe shows the early check can be got around. (2) "Shipped" means a script in
+  the installed plugin, matched byte for byte; project-registered scripts are item 3 of
+  `rewrite/BACKLOG.md`. (3) It is locked like the other integrity rules, with no override in 1.0. It is
+  designed after probe round 6 says whether a hook can tell which script a step belongs to, and built
+  after the first run.
+- **Speed and quality over cost (2026-11-25):** "we dnt have to worry to much about cost at this point, we
+  need to get this done (and done correctlly) as fast as we can, while still delivering on quality and
+  testing". So: run independent units and planning in parallel wherever the tree allows, plan the next
+  stage while the current one builds, and do not hold work back or ask on grounds of cost. The independent
+  review, the confirmation after each fix and the checks on a quiet tree stay.
 - **Findings:** everything found by review or by building gets a recorded outcome. Nothing is dropped.
 - **Resume:** the rewrite and the product must both survive compaction and a cold start.
 - The user adopted every recommendation in the blueprint's decisions D1 to D30 (`rewrite/spec/decisions.md`),
@@ -172,16 +193,34 @@ The authoritative order for the slice is the section "The thin slice" in
 
 ## Commits
 
-Two local commits exist on `rewrite/v1`, both approved by the user, neither pushed:
-`2a23827b` (the first snapshot of `rewrite/`) and `486b6835` (`next/` foundations and the rewrite-mode root
-`CLAUDE.md`). Everything since is uncommitted: about 180 changed or new paths under `rewrite/` and `next/`.
+The user said on 2026-11-25: "yes commit locally and push our branch to the repo." The assistant reads that
+as: commit locally at each step boundary from now on, without asking again; the push was asked for once and
+was made; a later push is made when the user asks.
 
-Because so much is uncommitted while several agents write to the tree, snapshot archives of `rewrite/`,
-`next/` (without the virtual environment) and the root `CLAUDE.md` are saved in
+Four commits are on `rewrite/v1`, and the branch is on the remote (`origin/rewrite/v1`, first pushed
+2026-11-25 08:46; the repository is public):
+
+- `2a23827b` and `486b6835`: the first snapshot of `rewrite/` and the `next/` foundations.
+- `7f1c91a4` (`rewrite/`) and `db0d655c` (`next/`): the state that passed every check on a quiet tree at
+  07:16 on 2026-11-25, built from the snapshot archive of that moment, so that the commit is a checked state
+  and not the half-edited tree of the units then in flight. A clone of `db0d655c` is run through every
+  check to show the commit is complete by itself; the result is in `rewrite/LOG.md`.
+
+How to commit at a step boundary: when nothing is running and every check has passed, `git add -A rewrite
+next` and two commits in the style of the last two (`docs(rewrite): ...`, `feat(next): ...`), with no
+attribution line and no session trailer. If units are in flight, commit the last checked snapshot instead,
+with `scratchpad/launch/commit_snapshot.sh` as the model (a temporary index over the extracted archive,
+`commit-tree`, `update-ref`, then `git read-tree HEAD`; the working tree is never touched).
+
+Two things found while committing: the sample project's `.factory/factory.toml` was never tracked, because
+the sample's own `.gitignore` ignores `.factory/` (it is force-added now; `ORCH-9`); and two scratch git
+repositories inside the round-4 probe evidence were turned into plain folders, their hook scripts kept.
+
+Snapshot archives of `rewrite/`, `next/` (without the virtual environment) and the root `CLAUDE.md` are still
+taken before each stage of builds, as a net against an agent's mistake between commits, in
 `/private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/snapshots/`,
-named `rewrite-next-<month day>-<hour minute>.tar.gz`. The latest is `rewrite-next-1125-0716.tar.gz`. They
-are a safety net against an agent's mistake only: a reboot can clear that folder. Take a new one before each
-stage of builds:
+named `rewrite-next-<month day>-<hour minute>.tar.gz`. The latest is `rewrite-next-1125-1317.tar.gz`. A
+reboot can clear that folder.
 
 ```
 SNAP=/private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/snapshots
@@ -194,27 +233,35 @@ Every builder is told never to use git to discard or restore files.
 
 Nothing here blocks the next actions. Each default stands until the user says otherwise.
 
-1. **Local commits.** May the assistant commit locally at each step boundary? Asked several times, not yet
-   answered, so no further commit has been made. A yes would protect the work and let builds run in
-   isolated worktrees.
+1. (Answered on 2026-11-25: yes to local commits at step boundaries, and the branch is pushed. See
+   "Commits".)
 2. **The Bash sandbox.** With Claude Code's Bash sandbox on, every write under `.git/worktrees/` is refused,
    so the factory cannot commit or create a story worktree. Working assumption, recommended by the
    assistant: the factory requires the sandbox off for the sessions that run it, `doctor` and the first
    survey say so loudly, and a later probe looks for an allowance that works. The first story run is made
    with the sandbox off.
-3. **Team use (D33), three questions.** Should each person who joins be asked for their own machine which
-   tool calls the plugin approves by itself (D4 was answered once per project)? The assistant recommends
-   yes. Is a team on a Git host other than the one whose command-line tool pull-request mode uses in scope
-   for 1.0? The assistant recommends no, with the host operations behind one module (`D33-18`). Does cutover
-   wait for the two-clone proof? As designed it does not; the assistant recommends making it a gate.
+3. **Team use (D33), three questions**, being answered one by one on 2026-11-25. (1) Answered: for 1.0
+   every clone inherits the project's answer to D4 silently; asking each person is item 1 of
+   `rewrite/BACKLOG.md` ("lets add this to the backlog. for now, lets do Inherit silently for this first
+   release while we discuss if there is a need for asking each person."). The design already inherits, so
+   nothing changes; a line under D33 in `rewrite/spec/decisions-later.md` records it when the answers are
+   applied. (2) Answered ("adopt recommended"): GitHub only in 1.0, with the host operations behind one
+   module (`D33-18`); other hosts are item 2 of `rewrite/BACKLOG.md`. (3) Answered ("adopt recommended"):
+   **the two-clone proof is a gate for cutover**, beside E3 and E4, so 1.0 ships with team use proven and
+   offered. To apply: `rewrite/spec/packaging/build-plan.md` ("E3 and E4 are the gate for cutover"),
+   `packaging/cutover-steps.md` and `packaging/proof-team.md` (its last section says cutover waits for E3
+   and E4 only).
 4. **Team use, six limits the design chose:** with team use on, no run starts without a successful fetch (no
    offline runs); team use needs pull-request delivery with CI required; it cannot be turned on in a
    multi-repository hub yet; a fork-only workflow is not supported; the state branch must accept direct,
    unsigned pushes; git 2.34 or later.
-5. **Feature flags, four defaults:** `flags.require` defaults to `high-risk` (the assistant asked the user to
-   confirm this one; `existing` would flag every feature story on an existing product); `flags.removal`
-   defaults to `human`; F1 to F6 are built before the proofs, so they are on the path to cutover; the
-   flagged-story run is not added to CI.
+5. **Feature flags.** Answered on 2026-11-25: the default of `flags.require` is `high-risk`, confirmed with
+   the words "yes, as long as we can change the defualt and then do over rides from the defaults, etc im
+   good with it". The design already gives both: a project sets any of the four values (`marked`,
+   `high-risk`, `existing`, `all`) in one line, and a story is taken out with `flag_exempt` and a reason or
+   put in by naming a `flag`, which the person sees when approving the plan. The other three defaults stand
+   unasked: `flags.removal` is `human`; F1 to F6 are built before the proofs; the flagged-story run is not
+   added to CI.
 6. **Step 4, four defaults for the slice:** until governed delivery (G4b) is built, local delivery refuses a
    story that touches a dependency manifest or `CHANGELOG.md`; a project with `delivery.merge = "human"`
    cannot deliver until G4b; after a local merge the story branch is deleted, so with a squash merge the
@@ -224,16 +271,32 @@ Nothing here blocks the next actions. Each default stands until the user says ot
    is still open; the heartbeat is built. The assistant changed the plan for old findings: they are closed
    in code as each package is built. The user was told and has not objected.
 
-8. **Step 6, four questions** (`rewrite/plans/step-6/ORDER.md` section 8.3), each with the default that
-   stands: (a) may `spikes.per_run = 0` become a valid setting meaning "this project runs no spikes"?
-   Default: no change; `story.js` sets its own spike limit to zero until the spike packages are built.
-   (b) Should a delivered story keep a durable record of its red and green commits (in the closure, or a
-   kept ref), since a squash merge makes them unreachable? Default: no; this extends item 6. (c) Should
-   the product refuse, by a hook rule, a `Workflow` call that carries an inline script, so that an
-   interactive run is known to be the shipped script? It is a new capability, to be mirrored first.
-   Default: no rule. (d) Spending on the real platform: the probe round costs under a dollar and the
-   first run at the cheap tier one to three dollars; the assistant runs both. The roster-tier run (six to
-   fifteen dollars expected) waits for the user's word.
+8. **Step 6, four questions**, being answered one by one on 2026-11-25. Answered so far, each with the
+   words "adopt recommendation" / "adopt as recommended"; **none is applied yet**, they are applied together
+   once the list is through (one `spec-fix-open` round for the spec and plans, and the code changes in the
+   notes of the unit named):
+   - (a) **`0` is a legal value for `spikes.per_step` and `spikes.per_run`**, meaning agents in that
+     project start no spikes; a person still can. To apply: the minimum in `config.py` and the key table
+     (S1; in the `first-run` build's notes, with a test); the `story-ready` fixture sets both to 0;
+     `story-workflow.md` D18 loses the script's own zeroing line.
+   - (b) **A delivered story's closure records the commit its red gate passed at and the commit its green
+     gate passed at** (option A); the story branch is still deleted after a local merge, which also
+     settles that question of item 6. To apply: row 8 of `rewrite/plans/step-6/ORDER.md` section 8.1
+     (`survey-2`'s `assess` writes the `tests` and `implement` stage entries of a delivered story at those
+     commits), as a follow-up to `survey-2`; `first-run`'s `tests_first` check may then read the closure.
+   - (c) **The tool counts only step results that come from a shipped workflow script** (option B, the
+     narrow form), so that an improvised script cannot produce a deliverable story, while the person's own
+     ad-hoc workflows keep working. It is a new capability: the assistant mirrors it back with its design
+     questions after this list, designs nothing before the answer, and builds it after the first run. One
+     question needs a probe: can a hook tell which script a step belongs to?
+   - (d) **The full-price (roster tier) run of the first story is approved**, with the words: "adopt,
+     though we dnt have to worry to much about cost at this point, we need to get this done (and done
+     correctlly) as fast as we can, while still delivering on quality and testing". The assistant reads
+     that as: a rerun after a fix needs no further approval, inside the plan's total cap, and costs are
+     reported after the fact; and, for the whole rewrite, as the standing rule now listed under "Standing
+     rules from the user".
+   The list is through (items 3 and 5 hold the team-use and feature-flag answers). The answers are applied
+   by the round `user-answers-1125` (spec and plans) and by code changes named in next action 1.
 
 9. **A guard at the ref for the integration branch** (`ORCH-7`). `merge-guard` reads the text of a tool
    call. However strictly it reads, it cannot see git run by a script, by make or by an interpreter, so it
@@ -346,6 +409,7 @@ Decisions the assistant made and told the user, recorded in the ledger:
 | Path | Contents |
 |---|---|
 | `rewrite/STATE.md` | This record |
+| `rewrite/BACKLOG.md` | What the user put off until after 1.0, with what 1.0 does in the meantime |
 | `rewrite/LOG.md` | The dated history, in two parts: up to the first compaction, and what reported on 2026-11-24 |
 | `rewrite/WARMUP.md` | The prompt that reloads a session after compaction or from cold |
 | `rewrite/spec/` | The design; `README.md`, `conventions.md`, `decisions.md`, `decisions-later.md`, `platform.md`, `packaging/build-plan.md` are the places to start |

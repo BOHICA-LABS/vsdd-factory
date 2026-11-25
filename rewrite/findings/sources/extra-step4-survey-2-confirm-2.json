@@ -1,0 +1,11 @@
+[
+ {
+  "id": "S4R-survey-2-C2-1",
+  "origin": "slice step 4, survey-2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_stuck_extra: the 'Delivery said:' and 'A person is needed:' lines)",
+  "problem": "_stuck_extra clips the delivery detail by bytes before it scrubs machine paths: _scrub(_clip_bytes(str(delivery['detail'])), root). The closure schema puts no length cap on delivery.detail. When the 1,200-byte cut lands inside the project root path, the leftover prefix no longer matches _scrub's root string, and a machine-local absolute path fragment goes into the tracked packet (D33-21). render scrubs every decided line again, but the full root no longer appears in the clipped text, so that second scrub cannot catch it. needs_person goes through the same clip-then-scrub order. Probe: a refused delivery whose detail is 375 three-byte characters, then ' at <root>/.worktrees/_integration', so the cut falls 75 bytes into the root. The rendered stuck packet carries '/private/var/folders/.../T/pytest-of-<user>/ …'. On a developer machine that is '/Users/<user>/...'. The byte clip this fix added fires on multi-byte details well under 1,200 characters, which makes the leak easier to reach than under the earlier character clip.",
+  "proposed_resolution": "Scrub before clipping, as _failing_gate_lines already does: lines.append(f\"Delivery said: {_clip_bytes(_scrub(str(delivery['detail']), root))}\"), and the same for needs_person. Add a test to test_packets.py: a refused delivery whose multi-byte detail puts the project root across the 1,200-byte cut. Assert that str(root)[:20] is not in the packet and that the detail's scrubbed relative path, or its clip marker, is.",
+  "on_slice_path": true
+ }
+]

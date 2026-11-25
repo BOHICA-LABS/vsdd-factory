@@ -102,7 +102,10 @@ that the one that runs is on one clone.
 - **Who.** The person as git would stamp a commit there, and the clone, in the claim, the decision, the
   delivery and every state commit. No authority is checked. ([[topic:team-records]])
 - **Delivery.** Pull requests and CI only, for stories and for what a release puts on a shared branch.
-  ([[topic:team-delivery]])
+  In 1.0 the delivery's host module serves GitHub and no other host, so team use is for a repository on
+  GitHub. A project on another host runs the factory with one person, in local delivery mode: `pr` mode
+  refuses a host the module cannot serve (T-DELIVERY), and team use cannot be turned on without `pr`
+  mode (T-SWITCH). ([[topic:team-delivery]])
 - **Hand commits.** Noticed on the integration branch and on a story branch, listed, made items the
   review must check, never rewritten or reverted; with team use on or off. ([[topic:team-delivery]])
 - **Versions and settings.** The `schema` number refuses an unknown state format; `team.min_plugin`
@@ -114,7 +117,8 @@ that the one that runs is on one clone.
 - **One clone.** With `team.enabled` false nothing here runs but the checks that the head of
   [[table:team-checks]] lists, with the reason for each. ([[config:team]])
 - **The proof.** Scenarios on two clones of one bare repository, and one run through the platform.
-  Team use is offered to people only once it passes. ([[packaging:proof-team]])
+  Team use is offered to people only once it passes, and cutover waits for it, so 1.0 ships with team
+  use proven and offered. ([[packaging:proof-team]])
 - **The thin slice.** What the units being built now must not assume is in the ledger as `D33-<n>`, one
   entry for each owning package; none changes what the slice does on one machine
   ([[packaging:build-plan]]).

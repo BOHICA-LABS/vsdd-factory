@@ -1,0 +1,14 @@
+[
+ {
+  "id": "S4B-survey-2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G2 when it widens: teach the red gate, or the survey, to measure red at the commit the closure's tests entry names (decision D35 now records that commit), for example through a detached worktree at that commit, so that red evidence lost on a fresh clone can be restored. Until then the survey answers unrestorable and names the commit, as built.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; rewrite/spec/commands/gate-red.md"
+ },
+ {
+  "id": "S4B-survey-2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2 (the story workflow of step 6), given in its launch notes: the step text skips an empty member of bc_paths, and the schema description of bc_paths says a member is empty when the contract id derives to no project file. The step 5 method files are told the same in their launch notes.",
+  "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/workflows/story.js"
+ }
+]

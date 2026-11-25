@@ -1,0 +1,12 @@
+[
+ {
+  "id": "S4R-survey-2-5b",
+  "files": [
+   "commands/gate-demo.md"
+  ],
+  "packages": [
+   "G2"
+  ],
+  "on_slice_path": true
+ }
+]

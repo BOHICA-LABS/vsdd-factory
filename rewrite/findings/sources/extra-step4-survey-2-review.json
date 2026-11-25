@@ -1,0 +1,110 @@
+[
+  {
+    "id": "S4R-survey-2-1",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (_apply_assessment, the decision pointer); next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (assess, 'pointer')",
+    "problem": "D4 is not built as planned. Plan 3.5 promises that assess returns 'pointer: the closure's next decision (D4)'. D4 says the checkpoint sets the pointer to the decision it opened or kept, leaves it when the run stored no step record, and clears it otherwise. The code's assess returns the pointer already stored (closure.get('decision')). The checkpoint ignores it and clears the pointer whenever the run stored any step record, including when the unit holds a decision settled revise (direct or not-a-gap) and no pass ran, which is exactly when row 3 is skipped and the decision is kept. I reproduced this in a scratch probe: the checkpoint opens finding.<s>; the person runs 'direct -- try once more'; survey 2 carries the guidance; run 2 stores a fix step record and no review pass; checkpoint 2 writes decision ''. Survey 3 then shows guidance '', blocked {} and rounds_used no longer capped at passes - 1. The next checkpoint reopens finding.<s> before the pass the direct granted has run. No test holds D4's other branch either: when 'leave the pointer if the run stored no records' is changed to 'always clear', all 32 tests in test_checkpoint_mapping, test_checkpoint and test_survey_decisions still pass.",
+    "proposed_resolution": "Compute the next pointer in assess, as 3.5 promises. If a decision opened, use its id. Else, if the unit's blocking decision is settled revise and no record in this run carries step.pass, keep that id (the kept direct). Else, if the run stored no step record for the story, keep the stored pointer. Else use ''. The checkpoint writes assessed['pointer'] and nothing else. Add test_checkpoint_keeps_direct_without_pass (the probe scenario: the pointer stays and the next survey still carries guidance and owed_pass) and test_checkpoint_leaves_pointer_without_records.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-2",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_checkpoint_mapping.py; next/tests/unit/test_unit_outcome.py (test_entry_untouched_when_sha_unchanged); next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (mutate)",
+    "problem": "No test holds the rule that the checkpoint leaves an unchanged stage entry, and its 'at', alone. D5's failure count depends on that rule. When the 'continue' in mutate is replaced so that every checkpoint rewrites each entry with a new 'at', all 34 tests in test_checkpoint_mapping, test_checkpoint and test_unit_outcome still pass. With that change, every run whose story already has a stage entry looks like progress to failed_runs, because a stage entry's 'at' now falls inside every run, so 'stuck' never opens. test_entry_untouched_when_sha_unchanged checks only assess's progress flag, not the checkpoint's write. In test_checkpoint_first_failure_partial_second_stuck the story has no stage entry at all.",
+    "proposed_resolution": "Add a checkpoint-level test. Record red at the head and checkpoint run 1, so the tests entry is written with its 'at'. Survey and checkpoint run 2 with no progress. Assert that tests.at is unchanged. Survey and checkpoint run 3 and assert that blocked.<s> (stuck) opens.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-3",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_worktrees.py (test_target_head_local_and_pr, the force-back block)",
+    "problem": "D33-33 is marked fixed. The '+' is in the refspec, but the test said to cover it cannot fail without it. Before the fetch, the force-back block resets refs/remotes/gitea/develop to `head` ('stale again'), and it moves the remote's develop to that same `head`. The fetch therefore has nothing to update and is never non-fast-forward. With the '+' removed (run on a scratch copy), the test passes. A probe that leaves out the 'stale again' line, so the tracking ref is at the advanced commit and the remote is forced back behind it, passes with the fix and fails without it ('git fetch gitea ...' refused, WorktreeError).",
+    "proposed_resolution": "Delete the `_git(root, \"update-ref\", \"refs/remotes/gitea/develop\", head)  # stale again` line, so the tracking ref is at the advanced commit the earlier calls fetched when the remote is forced back. Optionally assert before the rewind that the tracking ref is not at `head`.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4R-survey-2-4",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (run_checkpoint loop, _apply_assessment); rewrite/spec/commands/checkpoint.md",
+    "problem": "Plan 3.2 says the checkpoint assesses each story of the run 'whose closure is not closed'. The code assesses and closes every story, closed or not. When a checkpoint is killed after closure_update and run again on the still-live run, the story is closed a second time: 'closed' moves to the new stamp (a probe showed 15:12:16Z become 15:12:17Z) and changed reads true. The new checkpoint.md paragraph contradicts itself: it says 'each undelivered story of the run is assessed', then says what is done 'for a delivered story'.",
+    "proposed_resolution": "Skip the assessment for a closure whose state is closed. Only retry evidence_drop, which is idempotent, so a close that was killed before the drop still finishes. Write the spec sentence the same way: each story whose closure is not closed is assessed, and a delivered one is closed.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-5",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/remeasure.py (_MEASURED, _unrestorable_red, _needed); unit_outcome.py (_delivered_stages, failed_runs); checkpoint.py (_deliver_sha); story_unit.py (_passes_cap, demo_dir)",
+    "problem": "Several facts are written in two places. ORDER.md rule 1 says a story's stage names are defined in story_unit.STAGES and nowhere else, and plan 3.3 says the same. Yet remeasure has its own (gate, stage) table _MEASURED and the literal 'tests'; unit_outcome writes 'deliver' and 'review'; checkpoint tests for 'deliver'. remeasure._needed copies the ladder's rule for which rungs are needed instead of reading ladder()['needed']. story_unit._passes_cap copies verdicts._config_cap. The demo directory path is built in both story_unit.build and gate_demo. The tuple of the unit's decision ids is written in both unit_decisions and failed_runs.",
+    "proposed_resolution": "Derive the measured pairs from STAGES, for example [(gate, stage) for _p, stage, gate in STAGES if gate not in (None, 'review')]. Take the stage names in unit_outcome and checkpoint from STAGES. Read 'needed' from ladder(). Use the verdicts cap reader. Build demo_dir through one helper that gate_demo also uses. Keep the decision-id tuple in story_unit only.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-6",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_choices)",
+    "problem": "A packet's choice lines ignore the decision's reason. Every blocked packet, including stuck, reviewer and spike_limit, lists 'vsdd decide blocked.<s> skip [-- note]'. settle_decision refuses that choice with bad_choice unless the reason is environment, because Choice.reasons is ('environment',). So the packet offers a person a command that fails.",
+    "proposed_resolution": "Pass the decision's reason into _choices and leave out any choice whose reasons are set and do not include that reason. Add a test that a stuck packet does not list skip and an environment packet does.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-7",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_failing_gate_lines, _summary_line)",
+    "problem": "D33-21 is only partly applied in the packet. The delivery detail and the step reason pass through _scrub. The stuck packet's failing gate lines do not: they quote failures[0] or the gate's own 'error', which can name a job log under .factory/local/ or an absolute worktree path. The summary line, which quotes a step record's summary, is not scrubbed either. All of this text lands in the tracked packet under .factory/cycles/.",
+    "proposed_resolution": "Apply _scrub to every gate line and to the summary headline. Extend test_stuck_packet_names_delivery with a failing gate entry whose error names <root>/.factory/local/jobs/x.log, and assert that str(root) does not appear in the packet.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-8",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md (checkout_dirty bullet); rewrite/spec/commands/checkpoint.md",
+    "problem": "VSA-09 is marked fixed, but the sentence the finding was raised against is still in the spec. story-deliver.md says 'the checkpoint treats it as a blocked step of kind other', and relay outputs are not stored as step records. No spec file names the closure's delivery.state, detail and needs_person as what the checkpoint reads. The new checkpoint.md paragraph does not mention them, and the code reads them only for the stuck packet.",
+    "proposed_resolution": "Add one sentence to checkpoint.md: a delivery state other than merged opens nothing (row 5), and the stuck packet quotes the closure's delivery.state with its detail and, for refused, needs_person. Correct the checkout_dirty bullet in story-deliver.md, or record that half as left for G4a instead of fixed.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-9",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_decisions.py (test_unit_paths, test_survey_wait_zero_is_pending_at_once); test_packets.py (test_render_each_kind_within_cap); test_ladder.py (test_reviewed_from_stored_passes); test_checkpoint_mapping.py",
+    "problem": "Some tests claim more than they check. The last block of test_unit_paths says 'An id that derives to no project file leaves an empty path' but asserts the known id again. test_render_each_kind_within_cap never reaches the cut loop: with the while loop replaced by 'while False' all 5 packet tests pass. The checkpoint's joining of flaky with the stored list is not tested: replacing it with the run's list alone passes all 21 tests. test_reviewed_from_stored_passes reads the current run's pass, not an earlier run's as the plan names, and carries an unused local function 'delivered'. test_survey_wait_zero_is_pending_at_once asserts no time bound, though the plan says 'answers within seconds'.",
+    "proposed_resolution": "Add a contract id of an unknown shape to the story and assert '' in its place. Add a packet test with long single lines (findings with long keys and paths) so the loop must cut. Add a two-checkpoint flaky test. Store the pass under an earlier, ended run. Time the --wait 0 call and assert it returns in a few seconds.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-survey-2-10",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_finding_evidence, _stuck_extra); checkpoint.py (_apply_assessment order)",
+    "problem": "The packet budget does not cover every line. 'Uncovered items:', 'Waived before:' and 'Delivery said:' are each one line that joins every item, so _fit never cuts them, and the while loop cuts only the evidence list, never the stuck lines in 'What is decided'. A packet over records' 12,000-byte cap makes decision_open raise over_cap. Because the decision is opened before closure_update, the checkpoint then also skips writing the run's stage entries, and it records only 'the closure of <s> could not be written'.",
+    "proposed_resolution": "Cut the joined lists (show the first N items and '(and M more)'), and clip delivery detail to a fixed length. Write the closure update first and open the decision after it, or catch over_cap and open a packet clipped to the cap, so the stage entries are never lost because of a packet.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4R-survey-2-11",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (build); checkpoint.py (_notify_channel, _apply_assessment)",
+    "problem": "Small leftovers. In build, 'verdict = closure.get(\"verdict\") or {}' is never used. _notify_channel imports root_of and never uses it, and it logs notify.failed under the session 'unknown', while decision.opened in the same checkpoint is logged under the run's session. The checkpoint calls unit_outcome's private _records from another module.",
+    "proposed_resolution": "Delete the unused assignment and import. Log notify.failed under the run's session, as open_decision does. Expose 'had_records' from assess, or a public helper, instead of calling _records.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4R-survey-2-12",
+    "origin": "slice step 4, survey-2, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md (the new story paragraph)",
+    "problem": "The spec says that when red evidence at an earlier commit is gone 'the survey answers `unrestorable` naming that commit'. The survey answers no such state. It ends the run like any gate it could not measure (ok false, exit 1, the lock released) with the error 'the red gate could not be measured again: red evidence for <s> at <sha12> is missing ...'. 'unrestorable' is only remeasure.settle's internal state.",
+    "proposed_resolution": "Write it as the code does: the survey ends the run at exit 1 with an error naming that commit, as for a gate it could not measure.",
+    "on_slice_path": false
+  }
+]

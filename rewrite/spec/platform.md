@@ -6,33 +6,34 @@ sources: [BLUEPRINT.md#10]
 
 # Platform facts: proven and not yet proven
 
-Everything below is documented by the platform or assumed by a design. Five rounds of probes have been run
-against it with the spike plugin (rounds 1-4 on 2026-11-23/24 on 2.1.331, round 5 on 2026-11-25 on 2.1.332;
-macOS, headless, `--plugin-dir`; recorded in `rewrite/STATE.md`). Package [[package:B8]] tests each item
-that is still open before the packages that depend on it. Every settled item, its result, the permission
-mode and the evidence are in [[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to
-49, round 4) and [[topic:platform-proven-3]] (50 to 55, round 5); the table below is the index.
-Slice-deciding items: 6, 10, 27 to 31, 34, plus 32, 35, 13's missing-launcher case, and the standing
-CLAUDE.md observation (all round 3).
+Everything below is platform-documented or design-assumed. Six rounds of probes have been run
+against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-6: 2026-11-25, 2.1.332;
+macOS, headless, `--plugin-dir`; recorded in `rewrite/STATE.md`). Package [[package:B8]] tests each open item
+before the packages that depend on it. Every settled item, its result, mode and evidence are in
+[[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to
+49, round 4), [[topic:platform-proven-3]] (50 to 55, round 5) and [[topic:platform-proven-4]] (56 to 61,
+round 6); the table below is the index.
+Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
+CLAUDE.md observation (round 3).
 
 | Item | State | Result in one line |
 |---|---|---|
 | 1 step result in the hook | Proven | Whole result in `tool_input`; a block makes the agent return again |
 | 2 typed decision command | Proven | Expansion event carries name and args; block ends the prompt, reporting `is_error: false` (item 46) |
-| 3 refused stop | Partly | Holds a text-returning agent, not a step with a schema result; block the result call instead |
+| 3 refused stop | Partly | Holds a text-returning agent, not a schema step; block the result call instead |
 | 4 skill starts a workflow | Proven | Headless, invoked by a person; never on the model's own judgment |
 | 5 plugin bin on PATH | Proven | Main session, dispatched agent, workflow step; person-typed `! vsdd` covered by the shim |
-| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); a leading `sleep` is refused by a guard; what happens past the timeout is item 43 |
+| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); a leading `sleep` is guard-refused; what happens past the timeout is item 43 |
 | 7 hook permission approval | Proven | Default mode, main session, agent, step; wave count is E3's |
 | 8 tool lists | Proven | Steps strip Agent; schema results survive a Bash-only list |
-| 9 hooks fire for MCP tools and WebFetch | Proven | Catch-all PreToolUse fired for `mcp__tiny__ping` in all three contexts and for WebFetch; named regex and alternation matchers fire in the main session (rerun C9); WebFetch upgrades http to https, so a plain-http loopback fixture is unreachable (PR3-4) |
-| 10 MCP tool lists | Proven | An agent listing `mcp__tiny__ping` called it from a dispatch and a step, and the main session called it with no tool list; a nonexistent spelling is dropped silently (the visible-count is the agent's own account) |
-| 11 agent frontmatter | Proven | `isolation: worktree` honoured for dispatches, ignored for steps; `omitClaudeMd` removes the injected CLAUDE.md (user-level shown; project-file leg untested); forked skills name plugin agents |
+| 9 hooks fire for MCP tools and WebFetch | Proven | Catch-all PreToolUse fired for `mcp__tiny__ping` in all three contexts and for WebFetch; named regex and alternation matchers fire in the main session (rerun C9); WebFetch upgrades http to https: a plain-http loopback fixture is unreachable (PR3-4) |
+| 10 MCP tool lists | Proven | An agent listing `mcp__tiny__ping` called it from a dispatch and a step, and the main session called it with no tool list; a nonexistent spelling is dropped silently (visible-count is the agent's own account) |
+| 11 agent frontmatter | Proven | `isolation: worktree` honoured for dispatches, ignored for steps; `omitClaudeMd` removes the injected CLAUDE.md (user-level shown; project leg untested); forked skills name plugin agents |
 | 12 compaction hooks inside a step | Open | Needs a compaction; see the block below |
-| 13 missing hook launcher | Settled | Fail-open: exit 127 surfaced as a non-blocking hook error and did not block; prompt-expansion and PreToolUse legs not exercised; the self-guarding launcher is load-bearing (PR3-2) |
+| 13 missing hook launcher | Settled | Fail-open: exit 127 surfaced as a non-blocking hook error and did not block; prompt-expansion and PreToolUse legs unexercised; the self-guarding launcher is load-bearing (PR3-2) |
 | 14 search tools and git exclude | Proven | `Grep` skipped the excluded directory |
 | 15 hook working directory | Proven | Payload cwd is the worktree for an isolated agent |
-| 16 worktree commands and the state mount | Partly | One clean isolated dispatch left a mounted `.factory` worktree intact; a dispatch whose worktree is kept is untested; the compaction-timing leg is open |
+| 16 worktree commands and the state mount | Partly | One clean isolated dispatch left a mounted `.factory` worktree intact; a kept-worktree dispatch is untested; the compaction-timing leg is open |
 | 17 fixed cost of an agent start | Measured | About 2.7-3.4k tokens with an explicit tool list, about 19k without |
 | 18 survey tier override | Open | Needs the product; see the block below |
 | 19 packaging assumptions N2-N8 | Open | Needs the installer; see the block below |
@@ -42,8 +43,8 @@ CLAUDE.md observation (all round 3).
 | 23 JUnit report detection | Open | Needs `vsdd init`; see the block below |
 | 24 PDF and diagram engines | Open | First T5 task; see the block below |
 | 25 scheduled headless commands | Open | Needs the scheduler recipe; see the block below |
-| 26 step inherits agent effort | Open | Unprobed, not relied on: every step is dispatched with its effort, which its payloads carry (item 53) |
-| 50-55 round-5 probes | Proven | Typed command, no skill; isolation flags; bare tool names; a step's refusal; dispatched effort; budget stop; session records |
+| 26 step inherits agent effort | Open | Moot: every step is dispatched with its effort, which its payloads carry (item 53) |
+| 50-61 rounds 5-6 probes | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records; run-id tie; record at run end; inline/scriptPath/nested-child routes; exit-2 refusal |
 | 27 hook rewrite through updatedInput | Proven | Bash rewritten in main, dispatch and step, and a `StructuredOutput` field, in auto mode; the default mode is item 38; nested slot is the honoured spelling |
 | 28 session id inside steps | Proven | Every hook event, step events included, carries the main session's id |
 | 29 platform process among ancestors | Partly | On macOS with no sandbox, a Bash call in a step finds the session's `claude` as its nearest `claude` ancestor; hook, sandbox-on and Linux legs untested |
@@ -69,10 +70,11 @@ CLAUDE.md observation (all round 3).
 | 49 inline Workflow script | Proven | The tool accepts a `script`; a typed skill does not guarantee the named workflow runs |
 
 Where a probe did not land as assumed, the deviation is a finding in `rewrite/findings/sources/`:
-`extra-probes.json` (PR3-1 the temp-tree CLAUDE.md gap, PR3-2 fail-open launchers, PR3-3 rewrite with `ask`
-headless in auto mode, PR3-4 WebFetch and localhost), `extra-probes-4.json` (PR4-1 the sandbox against git,
-PR4-2 the call past its timeout, PR4-3 the inline Workflow script) and `extra-probes-5.json` (PR5-1 the
-budget stop); each names the fallback the design already carries.
+`extra-probes.json` (PR3-1 the temp-tree CLAUDE.md gap, PR3-2 fail-open launchers, PR3-3 `ask` in auto
+mode, PR3-4 WebFetch and localhost), `extra-probes-4.json` (PR4-1 sandbox vs git,
+PR4-2 the past-timeout call, PR4-3 the inline script), `extra-probes-5.json` (PR5-1 the
+budget stop) and `extra-probes-6.json` (PR6-1 to PR6-3, round 6); each names the fallback the design
+already carries.
 
 ## Headless runs: what the first one (step 6) must set
 
@@ -81,7 +83,7 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 25 and every probe harness:
 
 - **`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`** (item 47): `0`, or more than the longest run, in the driver's
-  environment; without it the run is stopped ten minutes after the last turn and leaves no result.
+  environment; without it the run is stopped ten minutes after the last turn, leaving no result.
 - **The Bash sandbox off** (item 41), unless an allowance for `.git/worktrees/` is shown
   ([[packaging:sandbox-needs]]): with it on the survey, every builder's commit and delivery are refused.
 - **A block is not an error** (item 46): the driver tests `num_turns == 0` and the result text.
@@ -89,7 +91,7 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
   plugin's file.
 - **A step's refusal** (item 52) is not in `permission_denials`: the driver reads the step transcripts.
 - **A budget stop** (item 54) has no `result` key, and the cap is soft: the driver reads the run record,
-  `completed` with the whole result or `killed` with its step lost.
+  `completed` with the result, or `killed` with the running step's result lost.
 
 ## Items still open
 

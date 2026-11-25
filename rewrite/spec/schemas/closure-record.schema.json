@@ -16,7 +16,7 @@
     "position": {"type": "string", "description": "For a story: one of the positions of topic:story-life."},
     "stages": {
       "type": "object",
-      "description": "One entry per stage, in the order the stages finished.",
+      "description": "One entry per stage, in the order the stages finished. A delivered story's record holds the tests and implement entries beside review and deliver (decision D35; see x-notes).",
       "additionalProperties": {
         "type": "object",
         "properties": {
@@ -86,6 +86,8 @@
     }
   },
   "x-notes": [
+    "A delivered story's stages hold, before review and deliver, the tests entry at the commit of the red or re-freeze record and the implement entry at the commit of the green record that the evidence lookup gives for the delivered head. The checkpoint that closes the story writes them (decision D35); a kind with no red gate has no tests entry.",
+    "The sha of a delivered story's tests and implement entries is a commit id the record attests to: after a squash merge the story branch is deleted and the commit need not be reachable.",
     "Beyond the common shape: the plan's closure record also holds waves; a wave's record holds its stories and its gate rounds; verify.json holds the checks per round and the properties proven; a story's record, a wave's and verify.json also hold flaky; the baseline record is a closure record with a baseline object.",
     "The baseline object holds: the integration head it was measured on; any earlier release tag; the suite result with the identities of the tests that failed; the lint and format findings; the mutation score per module; the scanner findings in existing dependencies; the recovered or imported contract ids; and whether the project has a suite, a JUnit report and CI."
   ],

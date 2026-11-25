@@ -60,9 +60,11 @@ imported or already released ([[record:baseline]]).
 | `existing` | It is a `feature` or `port` story and the product exists. |
 | `all` | It is a `feature` or `port` story. |
 
-A story the setting requires may carry `flag_exempt` with a reason instead of a flag
-([[artifact:flag]]). Under every value the story-writer may put a story behind a flag that the setting
-does not require.
+The shipped default is one of the four values ([[table:flag-config-keys]]): a person changes it for the
+project in one line of `[flags]`, and a single story departs from the project's value in either
+direction. A story the setting requires may carry `flag_exempt` with a
+reason instead of a flag ([[artifact:flag]]). Under every value the story-writer may put a story behind a
+flag that the setting does not require.
 
 ## Patterns
 

@@ -24,9 +24,19 @@ The rule reads the tool call's text and decides in two steps; it does not enumer
 
 A segment ([[topic:rule-model]]) is *git-bearing* when one of its words, after quote removal, is `git`
 or ends in `/git` — for an opaque segment, when its text, which carries what the segment stands for,
-holds `git` as a word; a parsed segment whose argument is a command string of its own (a `find -exec`
-or `sh -c` payload carrying a shell joiner) is read the same way, its words running as typed. A
-segment that is not git-bearing is not judged: `grep -rn "git push" .` is not a git call.
+holds `git` as a word; a parsed segment whose arguments hold a command string its program runs — a
+shell word (`sh`, `bash`, `dash`, `zsh`, `ksh`) followed by a `c`-carrying option among them
+(`sh -c '…'`, `script -q /dev/null sh -c '…'`, `find … -exec sh -c '…' …`) — is read the same way, the
+string's words running as typed. `echo`, `printf`, `grep`, `egrep`, `fgrep`, `rg`, `cat`, `ls`, `wc`,
+`head`, `tail` and `which` are data programs: no command string is read and no git word is counted
+among their arguments, for they run nothing an argument names (`echo run bash -c 'git push origin
+develop' later` and `echo next: git push origin develop` pass; step4-rules-fix-5-C1-1). The command
+strings of the runners that do run one are read where their own grammar takes them: the `-c` operand
+of `su`, `flock` and util-linux `script`, and `watch`'s command operand
+(step4-rules-fix-5-C1-2). The argument of any other program that does not run it — the quoted pattern
+of `grep` or `rg`, the code of `python3 -c` — is data, whatever joiners it holds
+(decision ORCH-8, step4-rules-fix-4-C2-4). A segment that is not git-bearing is not judged:
+`grep -rn "git push" .` is not a git call.
 
 A git-bearing segment is *plain* when its program is git itself, reached directly or through a wrapper
 whose option grammar the parser's wrapper table knows; every global option before the verb is in the
@@ -45,7 +55,9 @@ one — the last `--git-dir` given, the project found from that directory (symli
 checkout's root for `<root>/.git` and for `<root>/.git/worktrees/<name>`, and HEAD read from that
 directory itself — else the segment's own directory, which every `-C` threads in order (the last
 standing) and a wrapper's `--chdir` sets; a `--chroot` leaves the directory unknowable. A
-substitution inside a free-text value runs as its own command and is judged under the same rules. A
+substitution inside a free-text value runs as its own command and is judged under the same rules, the
+value's here-document bodies cut out before the substitution spans are matched
+(step4-rules-fix-4-C1-3). A
 segment whose own directory is in no factory project is still judged when one of those names a place
 inside one.
 
@@ -61,7 +73,28 @@ factory project blocks when its text itself carries a reach into one: a `-C`, a 
 `timeout 60 git commit -m x` passes in a story worktree and blocks where the integration branch is
 checked out; `timeout 60 git push origin develop` blocks everywhere. A here-document a shell
 interpreter (`sh`, `bash`, `dash`, `zsh`, `ksh`) reads is the commands themselves and rides the
-segment's text; the body `cat`, `tee` or `git commit -F -` reads is data and does not. An export, a
+segment's text; the body `cat`, `tee` or `git commit -F -` reads is data and does not. The body is cut
+after an opener — `<<` or `<<-` followed by a delimiter word: a here-string (`<<<`) and a `<<` inside
+an arithmetic expansion or an arithmetic command open nothing, and a `#` comments only at the start of
+a word, so the line an `a#b`, `x#1` or `${#x}` sits on keeps its commands and redirects
+(ORCH-10, step4-rules-fix-4-C2-1). A shell
+interpreter running a command string — `sh -c` and every spelling of its family (`bash -lc`, `sh -ec`,
+`dash -c`, `zsh -c`), also behind a wrapper — is an opaque segment that carries the command string as
+its text, and a shell that reads a pipe or a here-document, with no `-c` and no script operand, is
+opaque carrying the text fed to it; the position test decides for both, as for any git-bearing segment
+the parse cannot read — and its scan reads a plainly readable command string's own parsed segments,
+the free-text values left out (step4-rules-fix-4-C1-3). A shell command string is read through for
+`tests-first` only when it is itself
+a plain readable command (decision ORCH-8). The branch a plain segment is judged on is threaded through
+the command: a `checkout` or `switch` in an earlier segment that names a branch sets what the later
+segments at the same place meet — the place keyed by its worktree root, so one worktree met through its
+root or through a subdirectory shares the branch — and the branch carries only across an unbroken run of
+`&&`, for a checkout that fails leaves HEAD where it was; across a `;`, a newline, `||`, `|` or `&` the
+later segment is judged on the disk branch as well, and blocks when either branch is guarded or unknown.
+A name that is not literal, a detached checkout and a `symbolic-ref` of `HEAD` leave the branch unknown,
+an unknown branch is judged as a guarded one and named so in the reason, and a two-argument `rebase` is
+judged by its own row above, which is what names the branch it rewrites
+(step4-rules-fix-3-C2-4, step4-rules-fix-4-C1-1). An export, a
 declaration or a bare assignment of `GIT_DIR` or `GIT_WORK_TREE` before a program that is not that
 segment's own git call — and an opaque segment whose text names either — makes every later
 git-bearing segment `where_unknown`, which blocks. A git call in a `{ ... }` body — a function

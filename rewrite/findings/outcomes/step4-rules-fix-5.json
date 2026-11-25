@@ -1,0 +1,26 @@
+[
+  {
+    "id": "step4-rules-fix-4-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Replaced the joiner test (_is_command_string: any argument holding ;, |, &&, || or a backtick read as a command string) with a reading by program: _command_strings returns the operand of a shell word (sh, bash, dash, zsh, ksh) followed by a c-carrying option among the arguments (sh -c, script -q /dev/null sh -c, caffeinate -i sh -c, find -exec sh -c), via shell_command_string; xargs runs its words on an opaque segment's text. The quoted argument of grep, rg, echo, printf, python3 -c or any program that does not run it is never split, whatever it holds. Added the five measured blockers as passing cases from the story worktree, one passing case each for rg, ls, cat, wc, head, python -m pytest -q, uv run, python3 -c, git mv and git rm under merge-guard, and the whole read-only list before and after red under tests-first. Spec rules/merge-guard.md now states the program-runs-it rule.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _command_strings); next/tests/hooks/test_merge_guard.py::test_programs_that_do_not_run_their_argument_are_not_git_bearing; next/tests/hooks/test_tests_first.py::test_ordinary_reader_commands_pass_before_and_after_red; rewrite/spec/rules/merge-guard.md"
+  },
+  {
+    "id": "step4-rules-fix-4-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Both _cut_herdos sites (the main scan of _cut_heredocs and the intra-line walk of _line_openers) now treat a # as a comment only where _lex does: at index 0 or after a character of _WORD_END (blank, newline, operator), via the new _starts_comment. A mid-word # (a#b, x#1, wip#2, ${#x}, an URL anchor) is an ordinary character, so the rest of the line keeps its commands and redirects; a word-start comment still shelters what follows. Added the four merge-guard forms as blocked cases (anchor push, wip#2 push, x#1 on the opener line, plain push control) and the tests-first writes behind v#1 and ${#x} (frozen test after red, product source before red), plus the parser rows and a passing heredoc message holding #12.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers, _starts_comment); next/tests/hooks/test_shell.py::test_mid_word_hash_is_no_comment_in_the_heredoc_cut; next/tests/hooks/test_merge_guard.py::test_mid_word_hash_hides_no_push; next/tests/hooks/test_tests_first.py::test_mid_word_hash_hides_no_write"
+  },
+  {
+    "id": "ORCH-10",
+    "outcome": "fixed",
+    "what_was_done": "An opener is now << or <<- followed by a delimiter word and never a <<< and never a << inside arithmetic: _cut_heredocs consumes <<< as the operator it is, jumps a $(( ... )) span whole (matching parens and quotes), and jumps a (( ... )) span when the inner text is plainly arithmetic (_arithmetic_command_end: arithmetic characters only, no quote, no newline, no substitution, parens balanced); _line_openers makes the same skips on an opener's own line. A real here-document still cuts after either form. Added the test_shell rows (second line's segment kept after a here-string and after an arithmetic shift and command; a real heredoc still cut after both) and one merge-guard case whose hidden second line is a push that must block.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers, _arithmetic_command_end); next/tests/hooks/test_shell.py::test_here_string_and_arithmetic_shift_open_no_heredoc; next/tests/hooks/test_merge_guard.py::test_a_second_line_behind_a_here_string_is_judged"
+  },
+  {
+    "id": "step4-rules-fix-4-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "_placement returns the four-slot tuple (\"\", \"\", True, \"\") for an unresolvable git directory, so _git's unpacking no longer raises and the verdict is where_unknown with the fix line, not merge-guard/rule_error. Added git --git-dir=<missing> commit, GIT_DIR=<missing> git commit and git --git-dir=<missing> status from the story worktree as cases that block where_unknown, each asserted not to be a rule error.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_placement); next/tests/hooks/test_merge_guard.py::test_missing_git_dir_blocks_where_unknown"
+  }
+]

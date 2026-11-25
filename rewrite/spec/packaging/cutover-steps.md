@@ -2,13 +2,15 @@
 kind: packaging
 id: cutover-steps
 package: CO2
-sources: [packaging.md#the-repository-and-the-marketplace, BLUEPRINT.md#2.3, BLUEPRINT.md#9.6]
+sources: [packaging.md#the-repository-and-the-marketplace, BLUEPRINT.md#2.3, BLUEPRINT.md#9.6, decisions.md#D33]
 ---
 
 # Cutover of the repository and the marketplace
 
-Steps X0 to X8. Package CO2 depends on everything above and on E3 and E4 passed
-([[package:CO2]], [[packaging:proof-greenfield]], [[packaging:proof-brownfield]]).
+Steps X0 to X8. Package CO2 depends on everything above and on three proofs passed: E3, E4 and the team
+proof M5 ([[package:CO2]], [[packaging:proof-greenfield]], [[packaging:proof-brownfield]],
+[[packaging:proof-team]]). The team proof is a gate by decision D33, so that 1.0 ships with team use
+proven and offered; when it has passed is stated in its own file.
 
 | Step | Who | What |
 |---|---|---|

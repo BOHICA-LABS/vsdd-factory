@@ -20,8 +20,10 @@ Left for when the build widens:
   files. Today that repair ends the run (path 8).
 - `direct` after a cap as one guided fix and one pass (P3OPS-09: B4a with G3; today D12); D16.
 - `gated()` with `each` (CL-R3: B4a with W6). `--repo`: passed on; the survey refuses it today.
-- Spikes: nothing can serve one yet (A3, S6, H8), so the script sets its own limit to zero (D18).
-- A product rule against an inline `Workflow` script (the person's question, ORDER-6).
+- Spikes: nothing can serve one yet (A3, S6, H8); the first run's fixture sets both spike limits to
+  0, and the script sets none (D18).
+- Counting only the step results of a shipped script (decision D36): mirrored to the person before it
+  is designed, built after the first run.
 
 ## 2. Files
 
@@ -149,7 +151,8 @@ returns 3.3; as a child it returns at once. Paths 1 to 4, 7 and 9 are the skelet
     `deliver-<r+1>`. `review_stale`: no repair; items and patch are the delivery data's (D17). After
     `limits.delivery_rounds` rounds: `end('blocked')`. `awaiting_merge`: `end('needs_human')`.
 11. **A step returns `blocked`.** `end('blocked', its summary)`, no `--outcome failed`. A reviewer:
-    `reviewer_blocked`. A fixer: D10. A spike request: `blocked`, `spike_limit` from `step()` (D18).
+    `reviewer_blocked`. A fixer: D10. A spike request at a limit of 0: `blocked`, `spike_limit` from
+    `step()` (D18).
 12. **No JSON, or moved to the background.** The clerk follows D11's text. Survey: 3.3. Deliver: path
     10; the next run re-attaches. Close: asked once more, then `status: "failed"` and a summary saying
     the lock may still be held.
@@ -192,7 +195,8 @@ task (D6); D11's two background sentences in the clerk file; `demo` reading the 
 from the task.
 
 first-run.md: the session settings of 3.1; `named_workflow_ran`; `VSDD_TEST_TIER`, which comes back as
-`config.tier_override` and which `tier_applied` asserts on the survey clerk's captured result (D20).
+`config.tier_override` and which `tier_applied` asserts on the survey clerk's captured result (D20);
+the fixture's two spike limits of 0 (D18).
 
 ## 5. Design decisions
 
@@ -248,11 +252,12 @@ first-run.md: the session settings of 3.1; `named_workflow_ran`; `VSDD_TEST_TIER
   `review_stale` is reviewed at the script's own `head`, because delivery data names none; a head
   moved by anything but a step of the script is never covered, and the run ends `blocked` after
   `limits.delivery_rounds`. No step on the slice moves it.
-- D18. **No spike on the slice.** After `applyLimits` the script sets `RUN.limits.spikes_per_run = 0`,
-  with a comment naming A3, S6 and H8: a `needs_spike` result then ends `blocked`, `spike_limit` in
+- D18. **The script sets no spike limit of its own.** It takes `spikes_per_step` and `spikes_per_run`
+  from the survey, as for any project. 0 is a legal value of both (decision D34), and the first run's
+  fixture sets both (first-run.md 3.1): a `needs_spike` result then ends `blocked`, `spike_limit` in
   `step()` and never reaches `runSpike()`, whose agent type has no file (agents.md D20; what `agent()`
-  does then is unproven). A fixture cannot do it: `config.py` refuses 0 for `spikes.per_run`. The line
-  and its test go with those packages.
+  does then is unproven). With a limit above 0 the script would reach it: A3, S6 and H8 close that
+  (ORDER-6, 8.4).
 - D19. **The result names each loop's verdict** (`verdicts`). Delivery merges on the verdict G3
   rebuilds from the stored records, so the script and the tool meet only there; what the script acted
   on can now be compared with that rebuild, in the cross test and in a real run.
@@ -320,7 +325,8 @@ or, a clerk's, lacks D11's text. Tests:
   `the test unit has the schema's keys`; `the close command, exactly`;
   `the result fits the shipped schema`; `the status is the checkpoint's`;
   `a child runs no survey and no checkpoint`; `typed text and an object start the same run`;
-  `a bad story id starts no agent`; `a spike request ends blocked, whatever the survey's limit`;
+  `a bad story id starts no agent`; `a spike request ends blocked at the survey's limit of 0` (and
+  the body assigns neither spike limit);
   `a survey with no unit closes the run`; `the story budget binds a standalone run`.
 - **The loud one**: `an unknown limit key ends the run failed, names the key and still closes`.
 - `test_story_workflow.py`: `test_story_scenarios_pass_in_node` (fails with node's output, or no `node`).

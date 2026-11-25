@@ -1,0 +1,28 @@
+[
+ {
+  "id": "D33-18",
+  "files": [
+   "commands/story-deliver.md",
+   "topics/governed-delivery.md",
+   "topics/team-delivery.md",
+   "topics/team-use.md",
+   "commands/doctor.md",
+   "tables/team-checks.toml"
+  ],
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PL6-16",
+  "files": [
+   "records/closure.md",
+   "commands/checkpoint.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ }
+]

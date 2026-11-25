@@ -1,0 +1,26 @@
+[
+  {
+    "id": "PR6-1",
+    "origin": "platform probes, round 6",
+    "severity": "major",
+    "where": "rewrite/spec/topics/platform-proven-4.md items 56-57; rewrite/spike/probes-round-6/RESULTS.md A2; amends the reading of rewrite/spec/topics/platform-proven-3.md item 55",
+    "problem": "The run record workflows/wf_<id>.json that item 55 describes does not exist during a workflow run: in every leg it first appears at the run's end (leg A: absent at the first call of the first step, at the first call of the second step and at the last hook event; file time = run end). Anything that reads the record during a run - a survey gate running inside a step, a driver polling progress, a resume check that assumes mid-run state - finds no file. The records that do exist in time are the saved script copy workflows/scripts/<meta.name>-<run id>.js and the step-transcript directory subagents/workflows/<run id>/, both written when the platform processes the Workflow call, before any step starts.",
+    "proposed_resolution": "The delivery gate ties a step to its run by the transcript-directory route (the one directory under subagents/workflows/ that holds agent-<agent_id>.jsonl) and compares the byte content of workflows/scripts/*-<run id>.js against the plugin's shipped workflow file; the run record is treated as end-of-run state, read by the driver after the session, never by a hook mid-run. Round-6 item 57 records the timing; the in-hook comparison costs 0.5-4 ms per call."
+  },
+  {
+    "id": "PR6-2",
+    "origin": "platform probes, round 6",
+    "severity": "major",
+    "where": "rewrite/spec/topics/platform-proven-4.md items 58 and 61; rewrite/spike/probes-round-6/RESULTS.md B and E; constrains the early-refusal design the round was run for",
+    "problem": "The comparison a hook can run is text-only and route-blind, and the platform itself invites a route it cannot cover in time. The Workflow tool rejects a scriptPath outside what the tool returned or the readable directories, but accepts a copy the model wrote in the project: a byte-identical copy of the shipped workflow file passed as scriptPath runs, its run record is byte-equal to the shipped file at run end, and scriptPath runs save no copy under workflows/scripts/ - so during the run a disk-artifact hook has no script text to compare at all. meta.name (which becomes workflowName) and the call's name argument are both caller-controlled. Byte equality is therefore the whole guarantee a hook can give: whoever holds the shipped text can re-run it through a different invocation route, and the hook cannot tell the routes apart at run end.",
+    "proposed_resolution": "State the guarantee exactly as 'this run's script text is byte-identical to a file the plugin ships' and gate on it for named and inline runs (where the saved copy is present from the launch); for a scriptPath run, which leaves nothing to compare mid-run, the survey's early form degrades to the store-and-mark fallback (refuse or mark at end of run, when the record settles the text), and the mark that a mid-run hook stores names the run id so the driver can reconcile the two layers. Items 58 and 61 carry the facts."
+  },
+  {
+    "id": "PR6-3",
+    "origin": "platform probes, round 6",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-4.md item 59; rewrite/spike/probes-round-6/RESULTS.md C",
+    "problem": "A nested workflow() child creates no run record, no saved script copy and no subagents directory of its own: the child's steps are recorded in the parent's run record and transcript directory, with the child's own script text appearing nowhere on disk in the session folder. A hook's comparison therefore attributes a child step to the parent's shipped file - it can never confirm the child's own file, and a design that keyed 'the file whose agent() dispatched this step' would refuse or miscredit legitimate nested steps.",
+    "proposed_resolution": "Accept parent-file attribution for nested steps: the gate's property becomes 'the step's run text is byte-identical to a shipped file', which holds for children of shipped parents too. No vsdd 1.0 workflow nests today; when one does, the child's identity must ride in the step's payload (prompt or args), not be derived from records."
+  }
+]

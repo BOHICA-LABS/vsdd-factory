@@ -1,0 +1,14 @@
+[
+ {
+  "id": "UA-5",
+  "outcome": "fixed",
+  "what_was_done": "The orchestrating session made the two files the round could not write say what the confirmation gave: proof-greenfield.md and proof-brownfield.md now point to packaging:cutover-steps for what cutover waits for, and no longer say that cutover does not wait for the team proof. With the round's own edits, D33's three answers are in the design.",
+  "where": "rewrite/spec/packaging/proof-greenfield.md; rewrite/spec/packaging/proof-brownfield.md"
+ },
+ {
+  "id": "user-answers-1125-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The orchestrating session removed the two restatements of the cutover gate from build-plan.md: item 6 no longer calls M5 the third gate, and the paragraph after item 7 is a pointer to packaging:cutover-steps and packaging:proof-team. The fifth order rule stays, because CO2's generated brief lists only E3 and E4.",
+  "where": "rewrite/spec/packaging/build-plan.md"
+ }
+]

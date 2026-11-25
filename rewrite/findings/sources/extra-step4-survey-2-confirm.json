@@ -1,0 +1,11 @@
+[
+  {
+    "id": "S4R-survey-2-C1-1",
+    "origin": "slice step 4, survey-2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "The over-budget fallback added for S4R-survey-2-10 cuts the packet's tail: `packet.encode('utf-8')[:_PACKET_BUDGET]`. The tail is the '## How to decide' section with every 'vsdd decide' line. The budget loop shortens only the evidence list. A stuck packet's 'What is decided' block is never shortened: up to five failing-gate lines (step-record failures are capped at 400 characters), the delivery detail and needs_person (1200 characters each, and the closure schema puts no cap on them). _clip also counts characters while the budget counts bytes. In a probe with multi-byte (CJK) gate failures and delivery fields of a size the closure accepts, render returned a 10,999-byte packet whose last line is needs_person text: no '## How to decide' and no decide line. The person reading the tracked packet cannot see how to settle it.",
+    "proposed_resolution": "Keep the head and the '## How to decide' section whole. Assemble the choice section first and fit the 'What is decided' and evidence blocks into the bytes left over: cut the stuck block's failing-gate lines with '(and N more)' and clip the delivery detail and needs_person by bytes. Clip the body only as a last resort, never the choice lines. Add a test that renders a stuck packet with multi-byte gate failures and delivery fields, and assert that it stays at or under 11,000 bytes and still contains 'vsdd decide blocked.<s>'.",
+    "on_slice_path": true
+  }
+]

@@ -38,7 +38,8 @@ is finished. E3's last step and E4 are the proof that it does, and they are why 
 projects, which are all brownfield, is not gated on a greenfield run alone ([[packaging:proof-greenfield]],
 [[packaging:cutover-projects]]).
 
-Delivered by package E4, which depends on E3, W9, W12 and S5 ([[package:E4]]). Cutover waits for E3 and E4.
+Delivered by package E4, which depends on E3, W9, W12 and S5 ([[package:E4]]). What cutover waits for
+is in [[packaging:cutover-steps]].
 
 Decision D33, built when the build widens: a repository with a remote also receives commits made by
 hand. That case is proved in [[packaging:proof-team]], in its scenarios of commits made by hand, and none

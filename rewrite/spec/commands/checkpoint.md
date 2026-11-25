@@ -32,6 +32,25 @@ Digest computation for the decisions it opens: "`vsdd checkpoint` computes the d
 decided (the specification file set for `spec`, the commit for `release`), over the files exactly as they
 are" ([[topic:digests]], [[record:decision]]).
 
+For `story`, each story of the run whose closure is not yet `closed` is assessed from the run's step
+records, the evidence and the tool's verdict — a closure already `closed`, left by a checkpoint killed
+before its evidence drop, has only that idempotent drop retried. The stage entries the rungs support
+carry the commit each stage reached and the step records' artifacts; for a delivered story the checkpoint
+also writes the `tests` and `implement` entries that [[record:closure]] defines, read from the story's
+evidence before it is dropped (decision D35); the closure verdict is the
+recomputed one when a pass is stored and stays as stored when none is; `flaky` accumulates; and at most
+one decision per story is opened, by the mapping of [[topic:human-stops]] — a blocked step by its kind,
+the tool verdict's outcome, and `stuck` after `limits.failed_runs_before_stuck` runs without a stage
+entry or a decision. A last delivery `state` that is not `merged` opens nothing by itself, and the
+`stuck` packet quotes that state with its `detail` and, for a refusal, `needs_person`. One
+`closure_update` then
+writes the position, the stage entries (only when new or at a new commit, so `at` dates the commit), the
+verdict, `flaky` and the decision pointer, and for a delivered story `state: closed` and `closed`, after
+which the story's evidence is dropped. `status` is `failed` with `--outcome failed`, `done` when every
+story of the run is delivered, `blocked` when an undelivered story's closure names an open decision, else
+`partial`; `decisions` lists what this call opened; a configured [[config:notify]] channel is logged as
+`notify.failed`, never silent, until the channels are built.
+
 ## Who may call it
 
 `clerk`; the main session for the `brief` variant.

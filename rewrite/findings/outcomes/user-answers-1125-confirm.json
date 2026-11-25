@@ -1,0 +1,8 @@
+[
+  {
+    "id": "UA-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Done in decisions-later.md (D33, three answers with the user's words), build-plan.md (E3, E4 and M5 gate cutover; fifth order rule), cutover-steps.md (three proofs), proof-team.md ('What it gates'), topics/team-use.md (GitHub only in 1.0; another host runs with one person in local mode, which T-DELIVERY and T-SWITCH bear out) and config/team.md (a joining clone uses hooks.rules.auto-allow.scope as it stands and is not asked). Still wrong: packaging/proof-greenfield.md line 32 says team use 'has its own proof ([[packaging:proof-team]]), which cutover does not wait for', which contradicts answer (3), and its line 11 gives the gate as 'cutover waits for both'. packaging/proof-brownfield.md line 41 still says 'Cutover waits for E3 and E4.' Neither file was outside the round's permitted files: the task forbids only next/, plugins/, crates/, rewrite/history, tools, spike, STATE, BACKLOG, LOG, other plans and package briefs. The ledger outcome of D33-18, which by-package/G4a.md shows the G4a builder, still says that whether 1.0 supports a second host is an open question for the person; answer (2) settled it. The sentence that the team proof 'depends on neither, and neither depends on it' is now in both build-plan.md and proof-team.md.",
+    "where": "rewrite/spec/packaging/proof-greenfield.md; rewrite/spec/packaging/proof-brownfield.md; ledger entry D33-18"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "user-answers-1125-C2-1",
+    "origin": "user-answers-1125, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/build-plan.md (item 6 of the order of work, line 51; the paragraph after item 7, lines 60 to 63)",
+    "problem": "build-plan.md says three times that cutover waits for the team proof M5. Item 6 says 'M5 is the proof of team use itself and the third gate for cutover'. The paragraph after item 7 says 'E3, E4 and the team proof M5 are the gate for cutover, so 1.0 ships with team use proven and offered (decision D33)'. The fifth rule says 'CO2 also needs M5 passed, beside E3 and E4'. The gate's home is packaging/cutover-steps.md (CO2's file, line 10), and proof-team.md ('What it gates') states it again. Spec rule 1 says another file links to a fact and does not restate it. The earlier rounds added the item 6 phrase and the fifth rule. This round rewrote the paragraph after item 7 and kept its restatement.",
+    "proposed_resolution": "In build-plan.md, drop 'and the third gate for cutover' from item 6, so it reads 'M5 is the proof of team use itself: when it passes it writes the passage ...'. Make the paragraph after item 7 a pointer: 'What cutover waits for, and its steps X0 to X8, are in [[packaging:cutover-steps]]; when the team proof has passed, and when it may run, is in its own file ([[packaging:proof-team]], \"What it gates\").' Keep the fifth rule as it is: it exists because CO2's generated brief lists only E3 and E4. Change nothing else in the file.",
+    "on_slice_path": false
+  }
+]

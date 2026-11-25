@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S4R-survey-2-1",
+    "outcome": "fixed",
+    "what_was_done": "assess computes the next pointer (unit_outcome._pointer): the id of the decision the assessment opens; else the held id while the blocking decision is settled revise (direct or not-a-gap) and no record of this run carries step.pass; else the held id when the run stored no step record at all; else empty. The checkpoint no longer recomputes or guesses: it writes assessed['pointer'] in the one closure_update, and its private call of unit_outcome._records is gone with it. The D4 'leave the pointer' branch is held by two new tests, and both fail with an always-clear mutant (verified by mutating the code and re-running).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_pointer), checkpoint.py (_apply_assessment); next/tests/unit/test_checkpoint_mapping.py::test_checkpoint_keeps_direct_without_pass, test_checkpoint_leaves_pointer_without_records"
+  },
+  {
+    "id": "S4R-survey-2-2",
+    "outcome": "fixed",
+    "what_was_done": "New checkpoint-level test: checkpoint run 1 writes the tests entry; run 2 (no progress, a second-solution sleep because stamps are whole seconds) must leave the entry's 'at' exactly as stored and report progress false; run 3 then finds two stalled runs and opens blocked.<s> with status 'blocked'. Verified to fail with a mutant that re-stamps every stage entry on every checkpoint (all entries rewritten, at moved).",
+    "where": "next/tests/unit/test_checkpoint_mapping.py::test_stage_at_stands_until_progress_and_stuck_opens"
+  },
+  {
+    "id": "S4R-survey-2-3",
+    "outcome": "fixed",
+    "what_was_done": "The 'stale again' update-ref line is deleted, so the tracking ref stands at the advanced commit when the remote is forced back behind it, and the test now asserts the tracking ref is not at `head` before the rewind. Discrimination verified: with the leading '+' removed from worktrees' fetch refspec (scratch mutation, then restored) the test fails with the non-fast-forward WorktreeError.",
+    "where": "next/tests/unit/test_worktrees.py::test_target_head_local_and_pr"
+  },
+  {
+    "id": "S4R-survey-2-4",
+    "outcome": "fixed",
+    "what_was_done": "_apply_assessment reads the closure first: a closure already 'closed' is assessed no more and only the idempotent evidence_drop is retried, so a killed checkpoint that runs again cannot move the closed stamp. commands/checkpoint.md now says 'each story of the run whose closure is not yet closed' and names the retried drop.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (_apply_assessment); rewrite/spec/commands/checkpoint.md"
+  },
+  {
+    "id": "S4R-survey-2-5",
+    "outcome": "fixed",
+    "what_was_done": "Stage names derive from STAGES: story_unit gains STAGE_FOR (gate -> stage), DELIVER_STAGE and UNIT_DECISION_KINDS, and remeasure, unit_outcome's delivered stages, the checkpoint's deliver lookup and both decision-id tuples read them. remeasure walks the ladder's rungs instead of its own _MEASURED table and its _needed copy is gone — the ladder's needed rule is the one. story_unit._passes_cap delegates to verdicts._config_cap, and the demo_dir path is built by the new story_unit.demo_dir alone among survey-2's files; the one remaining call site, gate_demo.py's identical construction, is the gates unit's file, so its one-line switch to story_unit.demo_dir is left to that owner.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py, remeasure.py, unit_outcome.py, checkpoint.py"
+  },
+  {
+    "id": "S4R-survey-2-6",
+    "outcome": "fixed",
+    "what_was_done": "_choices leaves out choices whose reasons exclude the decision's reason, so the stuck packet offers retry/direct/descope and only an environment packet offers skip — every line the packet shows settles. The new test renders the stuck and environment packets, settles 'skip' against a real environment decision, and asserts settle_decision refuses 'skip' for the stuck one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_choices); next/tests/unit/test_packets.py::test_choices_follow_the_reason"
+  },
+  {
+    "id": "S4R-survey-2-7",
+    "outcome": "fixed",
+    "what_was_done": "The stuck packet's failing gate lines and the summary headline pass through _scrub before they enter the tracked packet (the delivery detail was already scrubbed); a job log under .factory/local/ or an absolute worktree path comes out project-relative. test_stuck_packet_names_delivery now feeds a gate error naming <root>/.factory/local/jobs/x.log and asserts the root string appears nowhere in the packet.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_failing_gate_lines, _summary_line call in render); next/tests/unit/test_packets.py::test_stuck_packet_names_delivery"
+  },
+  {
+    "id": "S4R-survey-2-8",
+    "outcome": "fixed",
+    "what_was_done": "commands/checkpoint.md now states that a last delivery state that is not merged opens nothing by itself and that the stuck packet quotes the state with its detail and, for a refusal, needs_person. commands/story-deliver.md's checkout_dirty row no longer claims the checkpoint treats it as a blocked step of kind other; it points at the closure's delivery state as what the checkpoint reads.",
+    "where": "rewrite/spec/commands/checkpoint.md, rewrite/spec/commands/story-deliver.md"
+  },
+  {
+    "id": "S4R-survey-2-9",
+    "outcome": "fixed",
+    "what_was_done": "test_unit_paths adds a second contract id of a shape no kind derives (SHAPELESS) and asserts the empty path in order. The packet cut loop is exercised by test_render_clips_a_single_fat_line, which builds a 40,000-character evidence line — without the clipping the packet crosses the budget. The flaky join is held over two checkpoints (test_checkpoint_joins_flaky_over_two_checkpoints: dropping the join fails it). test_reviewed_from_stored_passes now stores the pass under an earlier run that is ended before the ladder is read, and its unused inner function is gone. The --wait 0 test asserts the pending answer arrives within 30 s, a bound a regression that waits on the job would break.",
+    "where": "next/tests/unit/test_survey_decisions.py (::test_unit_paths, ::test_survey_wait_zero_is_pending_at_once); next/tests/unit/test_packets.py (::test_render_clips_a_single_fat_line); next/tests/unit/test_ladder.py::test_reviewed_from_stored_passes; next/tests/unit/test_checkpoint_mapping.py::test_checkpoint_joins_flaky_over_two_checkpoints"
+  },
+  {
+    "id": "S4R-survey-2-10",
+    "outcome": "fixed",
+    "what_was_done": "Every evidence line is clipped (packets._clip, 1,200 characters, cut named), so 'Uncovered items', 'Waived before', the delivery detail and a step's reason can no longer be one uncut line; the summary stays within its 160-character cap and is scrubbed; and after the cut loop a packet still over 11,000 bytes is clipped to the budget, so decision_open cannot raise over_cap — the closure and the run's stage entries are written either way. The clip test's fat line fails the old code's budget.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_clip, _fit, render); next/tests/unit/test_packets.py::test_render_clips_a_single_fat_line"
+  },
+  {
+    "id": "S4R-survey-2-11",
+    "outcome": "fixed",
+    "what_was_done": "build's unused 'verdict' variable is deleted; _notify_channel no longer imports root_of, logs under the run's own session (read from the run record) instead of 'unknown'; and the checkpoint's call of unit_outcome's private _records is gone outright — the D4 pointer work made it redundant, since assess already knows whether the run stored records.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (build), checkpoint.py (_notify_channel, _apply_assessment)"
+  },
+  {
+    "id": "S4R-survey-2-12",
+    "outcome": "fixed",
+    "what_was_done": "commands/survey.md describes the unrestorable red case as the code behaves: the run ends at exit 1, the lock released, with ok: false and an error naming that commit; 'answers unrestorable' (remeasure's internal state word) is no longer the survey's described output.",
+    "where": "rewrite/spec/commands/survey.md"
+  }
+]

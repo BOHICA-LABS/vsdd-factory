@@ -48,19 +48,21 @@ stage registry, and the route function and the preconditions are part of S3 ([[p
    the story tier of E2. None of them needs a package of item 7: `vsdd doctor` (T1) prints its team
    lines from a function M6 delivers, and takes them when it is built. They come before the proofs for
    the same reason as the flag packages, and neither E3 nor E4 depends on them: both proofs run on one
-   clone. M5 is the proof of team use itself, and until it passes neither `setup` nor the user documents
-   of item 7 offer team use ([[packaging:proof-team]]).
+   clone. M5 is the proof of team use itself: when it passes it writes the
+   passage of `setup` that offers team use, and the user documents of item 7 are written after it and
+   describe team use ([[packaging:proof-team]]).
 7. Operator tools, proofs, documents, release and cutover: T1, T3, T5, E1 to E4, D2, D3, R1, CO1, CO2
    ([[package:T1]], [[package:T3]], [[package:T5]], [[package:E1]], [[package:E2]], [[package:E3]],
    [[package:E4]], [[package:D2]], [[package:D3]], [[package:R1]], [[package:CO1]], [[package:CO2]]).
    The blueprint gives no order among these beyond each package's own dependencies, and a package here that
    an earlier one depends on is built before it: T1 before K1 ([[package:K1]]).
 
-E3 and E4 are the gate for cutover; the cutover steps are X0 to X8 ([[packaging:cutover-steps]]).
+What cutover waits for, and its steps X0 to X8, are in [[packaging:cutover-steps]]; when the team proof
+has passed, and when it may run, is in its own file ([[packaging:proof-team]], "What it gates").
 
 ## Rules the order follows
 
-The package briefs give each package's dependencies as the plan's tables wrote them. Four rules add to
+The package briefs give each package's dependencies as the plan's tables wrote them. Five rules add to
 them, and where a brief and a rule differ the rule holds:
 
 - **A workflow needs every agent its script names.** So W2 and W3 also need A2b (the architect arbitrates),
@@ -76,6 +78,8 @@ them, and where a brief and a rule differ the rule holds:
 - **E1 is built in two parts.** The sample project, its JUnit runner, the fixture overlays and their
   loader come first and need only B3 and S1 ([[packaging:sample-project]]). The probe runner and the
   smoke probes follow when H1 to H9, W1 and A6b exist. E2 needs only the first part.
+- **Cutover needs the team proof.** CO2 also needs M5 passed, beside E3 and E4 ([[package:CO2]],
+  [[packaging:proof-team]]).
 
 While packages are still missing, the roster lint checks that nothing on disk is absent from the roster;
 its other half, that nothing in the roster is absent from disk, is switched on when E1's second part is

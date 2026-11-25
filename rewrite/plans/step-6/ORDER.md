@@ -4,7 +4,8 @@ Step 6 of the thin slice is W2, then the `story-ready` fixture and its loader, t
 story, headless (`rewrite/spec/packaging/build-plan.md`, "The thin slice"). It is built as two units,
 each from one plan in this directory, each by one run of `rewrite/workflows/slice-build-unit.js`. The
 plans were corrected against `REVIEW.md` (findings PL6-1 to PL6-16); where a plan and the review differ,
-the plan holds. What was decided for each finding is in `RESOLUTIONS.md`.
+the plan holds. What was decided for each finding is in `RESOLUTIONS.md`; D34 and D35 (8.3) replace
+its PL6-2 and PL6-16.
 
 Every builder and reviewer reads this file. Paths are under `next/` unless they start with `rewrite/` or
 `~`; `P` is `plugins/vsdd-factory`, `E` is `tests/e2e`, `U` is `tests/unit`. "ORDER-4" is
@@ -28,7 +29,7 @@ other key when both are in flight.
 | 0 | nothing is built | Section 5 holds, and every check of section 6 passes on a quiet machine |
 | A | `story-workflow` and `first-run`, at the same time | Stage 0 holds |
 | P | The probes of section 8.2 | Run and checked on 2026-11-25: the gate passed, and the answers (items 50 to 55) are in `first-run.md` and section 7 |
-| R | The first run (section 7) | Both units have reported, stage P has passed and its answers are applied |
+| R | The first run (section 7): `cheap`, then `roster` once `cheap` has passed; both approved (decision D37) | Both units have reported, stage P has passed and its answers are applied |
 
 "Reported" is the meaning of steps 3 and 4: the whole run returned (build, review, fixes, confirmation)
 with no blocker or major finding open.
@@ -47,11 +48,12 @@ the real survey, gates, delivery and checkpoint.
 | Unit | Creates | Edits, and nothing else in the file |
 |---|---|---|
 | `story-workflow` | `P/workflows/story.js`; `tests/workflows/story_scenario.mjs`, `tests/workflows/story.test.mjs`; `tests/lint/test_story_workflow.py` | `workflow-lib/prelude.js`: the prompt string of `relay()` (then `tools/build.py` restamps the toys and `story.js`). `tests/workflows/toys/toy-steps.js`: deleted. `tests/workflows/universal.test.mjs`: lines that name `toy-steps`, if any. `P/workflows/.gitkeep`: removed |
-| `first-run` | `E/__init__.py`, `E/fixtures/__init__.py`, `E/probes/__init__.py`; `E/fixtures/load.py`; `E/fixtures/story-ready/` (five files); `E/probe.py`, `E/probes/story.py`, `E/run.py`; `U/e2e_scripted.py`, `U/fixtures/e2e/fake_claude.py`, `U/test_e2e_fixture.py`, `U/test_e2e_probe.py` | `U/story_ready.py`: the three record-writing functions become one call of `make_ready`. `E/sample-project/.factory/factory.toml`: a `[hooks]` block. `E/sample-project/README.md`: the planned story goes. `E/sample-project/.gitignore`: three cache directories |
+| `first-run` | `E/__init__.py`, `E/fixtures/__init__.py`, `E/probes/__init__.py`; `E/fixtures/load.py`; `E/fixtures/story-ready/` (five files); `E/probe.py`, `E/probes/story.py`, `E/run.py`; `U/e2e_scripted.py`, `U/fixtures/e2e/fake_claude.py`, `U/test_e2e_fixture.py`, `U/test_e2e_probe.py` | `U/story_ready.py`: the three record-writing functions become one call of `make_ready`. `E/sample-project/.factory/factory.toml`: a `[hooks]` block. `E/sample-project/README.md`: the planned story goes. `E/sample-project/.gitignore`: three cache directories. `P/py/vsdd/config.py`: `spikes.per_step` and `spikes.per_run` take 0 and still no negative; `U/test_config.py`: one test of that (decision D34) |
 
-No unit edits a schema, `roster.toml`, `harness.mjs`, an agent or method file, `tools/`, `pyproject.toml`,
-`P/py/`, or anything under `rewrite/`. A builder that finds an interface of steps 3 to 5 missing or
-different stops and reports; it is never worked around with a second copy or a narrower test.
+No unit edits a schema, `roster.toml`, `harness.mjs`, an agent or method file, `tools/`,
+`pyproject.toml`, `P/py/` but `first-run`'s two minimums in `config.py`, or anything under `rewrite/`.
+A builder that finds an interface of steps 3 to 5 missing or different stops and reports; it is never
+worked around with a second copy or a narrower test.
 
 ## 4. Rules that cross the two units
 
@@ -70,10 +72,11 @@ of the plan that differs from this section.
    step itself runs at the clerk tier under any override, because the override is its answer. That one
    call, and no other, is exempt in `story-workflow`'s `contract` and in `first-run`'s `tier_applied`.
    The override is asserted where the survey printed it: the survey clerk's captured result.
-4. **Spikes.** Nothing on the slice can serve one. `story.js` sets `RUN.limits.spikes_per_run = 0`
-   after `applyLimits`, so a spike request ends `blocked`, `spike_limit`. The fixture sets three
-   configuration keys and no spike limit (`config.py` refuses 0). The driver's diagnosis names the
-   cause `spike_limit` from a step record whose status is `needs_spike`.
+4. **Spikes.** Nothing on the slice can serve one, and 0 is a legal spike limit (decision D34). The
+   fixture sets `spikes.per_step = 0` and `spikes.per_run = 0`, and `first-run` makes `config.py`
+   accept them. `story.js` takes its limits from the survey and sets none itself, so a spike request
+   ends `blocked`, `spike_limit`. The driver's diagnosis names the cause `spike_limit` from a step
+   record whose status is `needs_spike`.
 5. **The result.** `story.js` returns `status` (standalone: the checkpoint's), `subject`, `merged_sha`,
    `agents` and `verdicts`, one entry per review loop. The driver reads `status` for `run_closed` and
    prints `verdicts` in a diagnosis; it compares no summary text.
@@ -108,9 +111,10 @@ checks of section 6 pass.
 | 6 | step 5 `agents` | `review-story-diff` takes each finding's `owner` from the task when the task names one (PL6-1) | `story-workflow` |
 | 7 | step 5 `agents` | `clerk.md` holds, word for word: "If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says." (PL6-8) | `story-workflow` |
 | 8 | step 5 `agents` | Universal tests 3 and 6 reach workflow files by listing the directories, never by the name `toy-steps` | `story-workflow` (it deletes the toy) |
+| 9 | step 4 `survey-2` | The checkpoint that closes a delivered story writes its `tests` and `implement` stage entries (8.1 row 8; decision D35) | `first-run` (`tests_first`, the scripted delivery) |
 
 The exact changes asked of the step 4 and step 5 builds are in section 8.1. If row 5, 6 or 7 does not
-hold when `story-workflow` starts, its builder stops and reports.
+hold when `story-workflow` starts, or row 9 when `first-run` starts, that builder stops and reports.
 
 ## 6. The checks
 
@@ -140,7 +144,7 @@ uv run --no-sync python -B tools/build.py --check
 ## 7. The first run
 
 **Before it.** Both units reported; section 6 clean; the probes of section 8.2 run and their answers
-applied; the person's answer to question 4 of section 8.3, or its default.
+applied.
 
 **The command**, from a terminal outside any sandbox, with `claude` signed in:
 
@@ -172,8 +176,10 @@ Both isolation flags stay on and `Skill` stays out of the tool list (items 50 an
 | `roster` | add `--tier roster` | 6 to 15 dollars | 30 dollars | 60 dollars | 120 minutes |
 
 The figures are estimates: round 4 paid 29 cents for eight trivial steps at the cheap tier, and no
-story has been delivered yet. `report.json` holds what was measured. Run `roster` once, after `cheap`
-has passed, and only with the person's word (section 8.3, question 4).
+story has been delivered yet. `report.json` holds what was measured. Run `cheap` first, the faster
+proof of the path; `roster` follows once it has passed, with no further word from the person. A rerun
+of either after a fix needs none, inside its cap over all attempts. Costs are reported after the fact
+(decision D37).
 
 Both caps are soft (item 54): what is in flight is charged past a cap (2.7 times a 2-cent cap in the
 probe), so one attempt's overshoot can take a session past its cap and the run past its total.
@@ -187,8 +193,9 @@ probe), so one attempt's overshoot can take a session past its cap and the run p
 - `project/` is on `main`, clean, one commit past the base: `S-1.01: Add median() to tally.stats`,
   with the trailer `Factory-Story: S-1.01`, changing only files under `tally/` and `tests/`. The
   sample's test, lint and format commands pass there, and the oracle passes.
-- The story closure is `closed` at position `delivered`; the lock is free; no story worktree or
-  branch is left; the cycle holds the `brief` and `spec` decisions only.
+- The story closure is `closed` at position `delivered` and holds its `tests` and `implement`
+  entries; the lock is free; no story worktree or branch is left; the cycle holds the `brief` and
+  `spec` decisions only.
 - The platform's run record ended `completed` with `result.status` `done` and one `verdicts` entry,
   `converged`.
 
@@ -206,12 +213,12 @@ directory is kept. Look first at what the cause names:
 | `blocked_before_first_turn` | `attempt-n/result.json`, the `result` text | A hook stopped the typed command; `num_turns` is 0 and `is_error` is false (item 46) |
 | `budget_stop` | `attempt-n/stderr.txt`; the run record's `status` | The session reports `error_max_budget_usd`: exit 1, no `result` key, `errors` naming the cap (item 54). Run record `completed` with the whole result: the cap was passed after the workflow ended. `killed`, with `error` "Workflow aborted", `result: null` and a step left in `progress`: it was passed during that step, and standard error says "Budget limit reached ...; stopping background agents." The step is named; its result may be in `attempt-n/hooks/` with no `PostToolUse`. Resume with `--dir` and `--total`: the spend is past the cap, so refusal 8 refuses the default |
 | `no_workflow` | `result.json`: `result`, `permission_denials` | The main session never called `Workflow`: the typed command was not made, or a tool was denied (probe leg A) |
-| `inline_script` | `attempt-n/platform/workflows/wf_*.json`, the `script` key | The main session passed its own script (item 49). Run again; if it repeats, question 3 of section 8.3 |
+| `inline_script` | `attempt-n/platform/workflows/wf_*.json`, the `script` key | The main session passed its own script (item 49). Run again; decision D36 is not built yet |
 | `hooks_not_live` | The survey's `error` in the step list | "no caller marker": the plugin's hooks did not load. Run again with `--user-settings` |
 | `denied` | The failed `session_ended` check; the step transcripts in `attempt-n/platform/` | A tool call was refused in the default mode. A step's refusal is never in `permission_denials` (item 52): it is read from the step's transcript, and the diagnosis names the agent, the tool and the input that the tool list of `first-run.md` 3.5 did not admit |
 | `ceiling`, `timeout` | `attempt-n/stderr.txt`; the last step in the run record | The ten-minute stop (item 47) or the driver's own limit; the step that was running is named |
 | `tier_not_applied` | The survey clerk's payload in `attempt-n/hooks/` | `config.tier_override` is empty: `VSDD_TEST_TIER` did not reach the survey (item 18). The run cost roster prices |
-| `spike_limit` | The step record with status `needs_spike`, its `spike_request` | A step asked for an experiment; none can be served yet. The checkpoint opened `blocked.S-1.01` |
+| `spike_limit` | The step record with status `needs_spike`, its `spike_request` | A step asked for an experiment; the fixture's limit is 0. The checkpoint opened `blocked.S-1.01` |
 | `workflow_<status>` | The run record's steps and `result.verdicts`; then `project/.factory/local/runs/<run>/`; then the last `block` and `error` events | The script ended on its own: a gate that still fails, a review at its cap, a delivery refused (`delivery.detail` says which row) |
 
 Then fix what the run found, in the code and in the spec, and run the same command with
@@ -224,7 +231,7 @@ The driver never starts an attempt by itself, and refuses one that could take th
 
 None of these plans was edited. Each change goes into the `notes` of the build named, or, where that
 unit has already reported, into a fix run of it. Rows 1 to 3 are needed before step 4's stage A; rows 4
-to 8 before `story-workflow` starts.
+to 8 before stage A of this step.
 
 | # | Plan, section | The change | Finding |
 |---|---|---|---|
@@ -235,7 +242,7 @@ to 8 before `story-workflow` starts.
 | 5 | `agents.md`, section 4, `review-story-diff` | The owner rule becomes: "`owner` as the task says; when the task names none, `test-writer` for category `test` or `coverage`, else `implementer` (for scope `spec`, the spec's owner)." | PL6-1 |
 | 6 | `agents.md`, section 3 (the clerk) and section 7 item 3 | In place of "M3's background sentence" the clerk file carries the two sentences of row 7 in section 5, word for word, and the test checks those. This is what `probes-4-apply-C2-3` asks, in the words the relay prompt uses | PL6-8 |
 | 7 | `agents.md`, section 7 item 4 | Tests 3 and 6 of `universal.test.mjs` apply their assertions to every file the test already lists (the toys and `workflows/`), and never name `toy-steps`. The toy uses the closings `story.js` uses: a fix step of a later loop closes with `gate green --since <sha>`, a second evidence step is `evidence-<n>`, the survey relay carries `--wait 540` | W2's plan, section 2 |
-| 8 | `survey-2.md`, 3.5, `stages` for a delivered story | Only if the person answers yes to question 2 of section 8.3: `assess` also writes the `tests` and `implement` entries of a delivered story, each at the `sha` of the run's passing `red` and `green` gate entry. No evidence is needed for it | PL6-16 |
+| 8 | `survey-2.md`, 3.5, `stages` for a delivered story; a fix run of `survey-2` | Decided (D35; spec `records/closure.md`). `assess` also writes a delivered story's `tests` and `implement` entries, before `review`, at the `sha` of the red (or re-freeze) record and of the green record that the rule of `gate_evidence.evidence` gives for `delivery.head`, `delivery.base` and `delivery.patch_id`. It reads the stored evidence, dropped only afterwards, with no worktree. No red gate: no `tests`. No record: the stored entry stays. Tests: delivered in one run; a first run killed after green and a second that delivers; a re-freeze after the first green | PL6-16 |
 
 Not asked, though the review offered it: making `changed_files` and `test_output` required on a green
 result in `gate-result.schema.json` (PL6-10). W2 reads a missing list as an unusable result, so the
@@ -279,35 +286,21 @@ items 50 to 55. Legs A1 to A3 passed as specified, so no fallback of the table i
 and B add is in `first-run.md` 3.6 and 3.7 and in section 7.
 
 Not probed, because the plans no longer need it: `agent()` with an agent type that has no file
-(`story.js` never reaches `runSpike()`); `--no-session-persistence` (never passed).
+(at the fixture's spike limit of 0 `story.js` never reaches `runSpike()`); `--no-session-persistence`
+(never passed).
 
 Settled by the first run itself: item 18 (`VSDD_TEST_TIER` reaching `vsdd survey` in a step's Bash
 call) and item 22's first figure.
 
 ### 8.3 Questions for the person
 
-Each default stands until the person says otherwise; none blocks stage A.
+All four were answered on 2026-11-25, as decisions in `rewrite/spec/decisions-later.md`.
 
-1. **Spikes while nothing can serve one** (PL6-2). `story.js` sets its own spike limit to zero until
-   the spike-runner (A3), `vsdd spike` (S6) and the spike-bounds rule (H8) are built, because
-   `config.py` refuses `spikes.per_run = 0`. Should 0 become a valid setting, meaning "this project
-   runs no spikes"? **Default:** no change to the configuration; the script's line stands and goes
-   with those three packages.
-2. **A durable record of test-first order** (PL6-16; extends "Waiting on the user" item 6 in
-   `rewrite/STATE.md`). After a squash delivery inside one run, the closure holds only the `review`
-   and `deliver` stages and the story's commits are unreachable. The first run proves the order from
-   the run's local step records and from loose objects, read at once. A clone, or this machine later,
-   cannot. Should the checkpoint record the red and green commits in the closure (row 8 of 8.1), or
-   delivery keep a ref? **Default:** neither; the run is made as planned.
-3. **An inline `Workflow` script in an interactive session.** Only a headless driver can tell which
-   script ran (item 49). A hook rule that refuses a `Workflow` call carrying `script` would cover
-   interactive runs, and could block a person's own ad-hoc workflows in a factory project. It is a new
-   capability, to be mirrored before anyone designs it. **Default:** no rule.
-4. **Spending on the real platform.** The probe round costs under a dollar; the first run at the cheap
-   tier is capped at 6 dollars a session and 12 over all attempts. **Default:** the orchestrating
-   session runs both, as next action 6 of `rewrite/STATE.md` says. The roster tier (capped at 30 and
-   60 dollars) is run only after the person says so. The first run needs a shell outside the Bash
-   sandbox; if the orchestrating session cannot get one, the person runs the one command of section 7.
+1. Spikes while nothing can serve one (PL6-2): D34; rule 4 of section 4.
+2. A durable record of test-first order (PL6-16): D35; row 8 of 8.1. The story branch is still deleted.
+3. An inline `Workflow` script in an interactive session: D36, in principle. It waits for the mirror,
+   nothing is designed, and `named_workflow_ran` stands.
+4. Spending on the real platform: D37; section 7.
 
 The defaults already recorded in `rewrite/STATE.md` stand for this step: the sandbox is required off;
 local delivery refuses a story that touches a dependency manifest or `CHANGELOG.md` (the fixture's
@@ -322,8 +315,13 @@ PR4C-16, PR4C-17, PR5-1.
 
 New findings, each left for the package named:
 
-- A3, with S6 and H8: remove `RUN.limits.spikes_per_run = 0` and its test from `story.js`, and add the
-  spike probe to E2 (S5P-N7; `story-workflow.md` D18).
+- S1 (`config.py`), made by `first-run` (section 3; D34): the two spike limits take 0. With A3, S6
+  and H8 the fixture's zero limits go and E2 gains the spike probe (S5P-N7); until then a story in a
+  project with spike limits above 0 reaches `runSpike()`, whose agent has no file (W2's D18).
+- B4a (`runStories()`): a child's share of the run's spikes is at least 1 even under
+  `spikes.per_run = 0`, so a spike runner starts only for `vsdd spike open` to refuse it; the share
+  must be 0 then. S6: `vsdd spike open` at 0, as spec `config/spikes.md` says.
+- D36, after the first run and the mirror; first a probe: can a hook tell which script a step is of?
 - B4a, C1: the story result carries `agents` and `spikes` beside the schema's `counts` (D15).
 - B4a with G3: a full review with `rounds_used` at the cap ends `blocked`, `cap` with no pass until
   `direct` grants one (D16; P3OPS-09).
@@ -336,8 +334,6 @@ New findings, each left for the package named:
   refuses a recording older than the head (PL6-12).
 - C1, G2, H7: a green result's `changed_files` and `test_output` are optional in the schema and
   unchecked by the `step-results` rule (PL6-10).
-- S1 (`config.py`): `spikes.per_step` and `spikes.per_run` are typed "at least 1" where the spec's
-  table gives no minimum; question 1 decides.
 - E2: `holdout_wall` becomes a counted check with a holdout overlay and H2 (PL6-11). Agent starts are
   counted from captured payloads until H9's `agent.start` exists.
 - B8: a refused `Read`, `Write` or `Edit` in a step (item 52 saw Bash only); a large step's overshoot
@@ -349,4 +345,4 @@ fix goes to the kind's implement agent, that the standalone status is the checkp
 result carries `verdicts`; `packaging/tests-e2e.md` lists `Skill` and `--no-session-persistence`, which
 the first run does not pass, and reads the event log for agent starts.
 
-`rewrite/STATE.md`: the node check line of section 6; the platform items of 8.2; the four questions.
+`rewrite/STATE.md`: the node check line of section 6; the platform items of 8.2; the four answers.

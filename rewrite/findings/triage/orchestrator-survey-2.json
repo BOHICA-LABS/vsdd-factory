@@ -1,0 +1,54 @@
+[
+ {
+  "id": "S4B-survey-2-1",
+  "files": [
+   "commands/gate-red.md"
+  ],
+  "packages": [
+   "G2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S4B-survey-2-3",
+  "files": [
+   "schemas/story-unit.schema.json",
+   "workflows/story.md"
+  ],
+  "packages": [
+   "W2",
+   "C1"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S4B-survey-2-2",
+  "files": [
+   "commands/checkpoint.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S4R-survey-2-C1-1",
+  "files": [
+   "topics/human-stops.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S4R-survey-2-C2-1",
+  "files": [
+   "topics/human-stops.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ }
+]

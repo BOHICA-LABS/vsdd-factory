@@ -1,0 +1,10 @@
+# Backlog: decided for later, or to be discussed after 1.0
+
+Items the user put off. Each says what 1.0 does in the meantime. Nothing here is built or designed until
+the user takes it up; a new capability is mirrored back first.
+
+| # | Item | What 1.0 does | Raised | The user's words |
+|---|---|---|---|---|
+| 1 | **Ask each person who joins a team what the plugin may approve on their own machine.** Today the answer to D4 (which routine tool calls the plugin approves by itself) is given once at project setup and stored in the shared `factory.toml`. The proposal: each person is asked once when they join; the answer applies to their clone only and is stored locally; the project's setting is the most anyone may choose | Every clone inherits the project's setting silently | 2026-11-25, team use (D33), question 1 | "lets add this to the backlog. for now, lets do Inherit silently for this first release while we discuss if there is a need for asking each person." |
+| 2 | **Team delivery on a Git host other than GitHub** (GitLab, Bitbucket, Azure DevOps, a self-hosted Gitea). Team use delivers through pull requests with CI, which the factory does through GitHub's command-line tool. The host-specific operations sit behind one module (`D33-18`), so another host is that module, its test stand-in and its proof | GitHub only. A project on another host can use the factory with one person, or in local delivery mode; sync, claims and hand-off are plain git and work with any remote | 2026-11-25, team use (D33), question 2 | "adopt recommended" (the recommendation: GitHub only in 1.0, others to the backlog) |
+| 3 | **Project-registered workflow scripts.** 1.0 delivers a story only from a run of a workflow script that ships in the installed plugin, matched byte for byte. The proposal: a project may register workflow scripts of its own that count as well | Only the plugin's own scripts count. A person who wants a different flow changes the plugin's script | 2026-11-25, the shipped-script decision, question 2 | "adopt recommendations" (the recommendation: only the plugin's scripts in 1.0; project-registered scripts to the backlog) |

@@ -319,15 +319,17 @@ meaning = "Runs in which a unit failed without a human-decidable reason."
 
 [[config_key]]
 key = "spikes.per_step"
-type = "integer"
+type = "integer (0 or more)"
 default = "2"
 owner = "pipeline and hooks"
+meaning = "Spikes one workflow step may be served. 0 is legal and means none (decision D34; config:spikes)."
 
 [[config_key]]
 key = "spikes.per_run"
-type = "integer"
+type = "integer (0 or more)"
 default = "6"
 owner = "pipeline and hooks"
+meaning = "Spikes agents may be served in one run. 0 is legal and means agents start none (decision D34; config:spikes)."
 
 [[config_key]]
 key = "spikes.per_day"

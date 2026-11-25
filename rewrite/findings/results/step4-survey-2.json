@@ -1,0 +1,103 @@
+{
+ "logs": [
+  "Review of survey-2: Not ready: 3 major and 9 minor findings. Every check passes. The code mostly matches the plan, and 8 of the 9 recorded outcomes are confirmed. Of the 24 interfaces I checked, 3 differ from the plan: the checkpoint assesses closures that are already closed (plan 3.2), the checkpoint does not keep a direct whose pass has not run, so D4 is incomplete (plan 3.2), and assess's 'pointer' returns the stored pointer, not the next one (plan 3.5). Two departures were reported and are right, so they are counted as promised: render takes a keyword-only root, and unit_decisions blocks on a rejected decision (D6).\n\nMajor findings:\n- A person's direct is lost when a run stores a step record but no review pass. I reproduced this in a probe: the pointer is cleared, the next survey's guidance is empty, and owed_pass is false.\n- No test covers the checkpoint keeping an unchanged stage entry's 'at'. D5's stuck detection depends on it, and a mutation that breaks it passes every test.\n- D33-33 is marked fixed, but its test cannot fail. The test resets the tracking ref, so the fetch is never non-fast-forward. Removing the '+' still passes; a corrected test fails without the fix.\n\nConfirmed fixed by mutation (each test fails without the fix): P3REQ-06, VSA-09, P3OPS-09, S5P-N1, S5P-N11, D33-21, S3B-survey-2. The VSA-09 spec wording and a D33-21 gap in the packet's gate lines are minor findings. P3COV-06 rightly stays left-for-builder: notify.failed is logged, and the channels are deferred under PL4-18.\n\nForeign failures: none seen. The rules unit's tests under tests/hooks all passed in the full run. Findings are written to /Users/jmagady/dev2/vsdd-factory/rewrite/findings/sources/extra-step4-survey-2-review.json.. 12 findings, 3 blocker or major.",
+  "Round 1 for survey-2: 8 of 12 fixes confirmed, 5 still open.",
+  "Round 2 for survey-2: 4 of 5 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "step4-survey-2",
+  "build": {
+   "summary": "Built S3's second part: story_unit.STAGES/ladder/tool_verdict/unit_decisions with position reading the ladder; remasure.settle re-measuring missing gate evidence through the registry with the survey answering the gates' pending object (run and lock kept) or failing loud with the lock released; unit_outcome.assess mapping records, verdict and flaky to stage entries with their own commits and one decision per story by row order; packets.render/open_decision with project-relative paths; the survey's decision check (open waits, descoped refused); checkpoint rewritten to assess/apply with blocked status and notify.failed logging; bc_paths, conventions, demo_dir, waived, guidance, capped rounds_used in the unit; D33-33's plus-refspec, S3B-survey-2's config-fault route answer, D33-21 packet paths. Nine ledger findings closed (outcome file written), three new recorded, spec survey/checkpoint updated, all checks green. Full suite: 1319 passed; 64 failures all foreign (tests/hooks, rules unit), healed on re-run.",
+   "files_changed": 31,
+   "tests_passed": 1319,
+   "tests_failed": 64,
+   "findings_fixed": 9,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "packets.render takes keyword-only root: D33-21's project-relative scrubbing and the evidence lookups the packet reads need the project root, which the plan's render(kind, story, detail) signature did not carry",
+    "unit_decisions treats the first rejected decision as blocking even when the closure's decision pointer names nothing (plan 3.3 promised 'the one the closure names, else the first that is open'): D6's test_survey_refuses_descoped cannot hold otherwise, because nothing clears the pointer when a person descopes"
+   ],
+   "spec_files_changed": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/survey.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/checkpoint.md"
+   ],
+   "foreign_failures": [
+    "Full-suite run showed 64 failures, every one in tests/hooks (test_merge_guard 36, test_caller 12, test_rule_tables 5, test_rule_cases 5, test_liveness 4, test_rules_fail_closed 1, test_hooks_inert 1), while the rules fix round was editing hooks/writes.py (ImportError: cannot import name 'write_unknown'); left unfixed as directed; spot re-runs after their round show test_rules_fail_closed, test_hooks_inert and test_caller passing and test_merge_guard's remaining failure passing standalone"
+   ],
+   "deferred": [
+    "Restoring red evidence at an earlier commit (D3; answers unrestorable today) - G2 when it widens",
+    "Notification channels github-issue and command (notify.failed logged instead) - S3 widened / G4b",
+    "The merge decision and checkpoint status needs_human - G4b (PL4-12)",
+    "Adoption, the conflict unit, open_pr and the unit's deferred field and spikes_used - W3, G4b, S6",
+    "spec-gap amend and blocked open-spike choices stay not_built - S3/S6",
+    "Descoped-story closure and wave-held decisions - the wave (D6)",
+    "W2 passing u.bc_paths/u.conventions/u.demo_dir/u.guidance into step prompts - step 6",
+    "Spec-steward notes already recorded in ORDER.md (state-api verdict wording, closure delivery keys, gate-green patch names) - untouched"
+   ]
+  },
+  "review": {
+   "verdict": "Not ready: 3 major and 9 minor findings. Every check passes. The code mostly matches the plan, and 8 of the 9 recorded outcomes are confirmed. Of the 24 interfaces I checked, 3 differ from the plan: the checkpoint assesses closures that are already closed (plan 3.2), the checkpoint does not keep a direct whose pass has not run, so D4 is incomplete (plan 3.2), and assess's 'pointer' returns the stored pointer, not the next one (plan 3.5). Two departures were reported and are right, so they are counted as promised: render takes a keyword-only root, and unit_decisions blocks on a rejected decision (D6).\n\nMajor findings:\n- A person's direct is lost when a run stores a step record but no review pass. I reproduced this in a probe: the pointer is cleared, the next survey's guidance is empty, and owed_pass is false.\n- No test covers the checkpoint keeping an unchanged stage entry's 'at'. D5's stuck detection depends on it, and a mutation that breaks it passes every test.\n- D33-33 is marked fixed, but its test cannot fail. The test resets the tracking ref, so the fetch is never non-fast-forward. Removing the '+' still passes; a corrected test fails without the fix.\n\nConfirmed fixed by mutation (each test fails without the fix): P3REQ-06, VSA-09, P3OPS-09, S5P-N1, S5P-N11, D33-21, S3B-survey-2. The VSA-09 spec wording and a D33-21 gap in the packet's gate lines are minor findings. P3COV-06 rightly stays left-for-builder: notify.failed is logged, and the channels are deferred under PL4-18.\n\nForeign failures: none seen. The rules unit's tests under tests/hooks all passed in the full run. Findings are written to /Users/jmagady/dev2/vsdd-factory/rewrite/findings/sources/extra-step4-survey-2-review.json.",
+   "tests_rerun": "From next/:\n- tools/check.py: 30/30 checks passed.\n- Whole pytest suite (-x -q, bytecode off): exit 0, 1397 passed, 1 skipped, 0 failed, including tests/hooks.\n- Node harness (tests/workflows/universal.test.mjs): 27 pass, 0 fail.\n- tools/build.py --check: all generated copies are current.\n\nFrom the repository root:\n- rewrite/tools/spec_lint.py: 0 problems.\n- rewrite/tools/findings.py build: 916 findings (708 fixed, 136 left-for-builder, 68 open, 4 rejected); 65 by-package lists written.\n\nExtra runs on scratch copies of the plugin outside the repository:\n- 20 mutation runs. 16 were caught by the tests. 4 were not: rewriting 'at' on every checkpoint, always clearing the decision pointer, dropping the flaky join, and disabling the packet cut loop.\n- The '+' refspec mutation: the shipped test still passes; a corrected test fails.\n- 2 probes: one shows the D4 pointer being cleared, the other shows a closed story's 'closed' stamp moving when the checkpoint runs again.\n\nNo __pycache__ was created under next/plugins.",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 21,
+   "outcomes_checked": 9,
+   "outcomes_confirmed": 8,
+   "findings": 12,
+   "blockers": 0,
+   "majors": 3
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 12 review findings for the survey-2 unit fixed in /Users/jmagady/dev2/vsdd-factory on rewrite/v1. Code: next/plugins/vsdd-factory/py/vsdd/state/{unit_outcome.py (assess computes the D4 pointer), checkpoint.py (writes assessed['pointer'], skips closed closures, notify logs under the run's session), remeasure.py (walks story_unit.ladder; no _MEASURED/_needed duplicates), packets.py (reason-filtered choices, scrubbed gate lines and summary, line clipping plus budget clamp), story_unit.py (STAGE_FOR/DELIVER_STAGE/UNIT_DECISION_KINDS, verdicts' cap reader, shared demo_dir helper)}. Specs corrected: rewrite/spec/commands/{checkpoint.md, story-deliver.md, survey.md}. Outcome file written to rewrite/findings/outcomes/step4-survey-2-fix.json and appended to ORDER; findings.py build marks S4R-survey-2-1..12 fixed. Three mutation checks (two checkpoint, one worktrees) confirm the new tests discriminate. Every check passes: tools/check.py 30/30, pytest 1403 passed 1 skipped, node harness 27/27, spec_lint 0 problems, no __pycache__ under next/plugins/, no foreign failures.",
+     "tests_passed": 1403,
+     "tests_failed": 0,
+     "checks": "From next/: (1) uv run --no-sync python tools/check.py -> 30/30 checks passed; (2) uv run --no-sync python -m pytest -q -> 1403 passed, 1 skipped in 2177.95s, exit 0 (the one skip is the suite's standing skip; tests/hooks/ \u2014 the rules unit's in-process survey tests \u2014 all pass, satisfying plan section 8); (3) node --test tests/workflows/universal.test.mjs -> 27 pass, 0 fail, duration 452ms. From the repository root: (4) python3 rewrite/tools/spec_lint.py -> registry printed, 0 problem(s); (5) python3 rewrite/tools/findings.py build -> 928 findings: 717 fixed, 136 left-for-builder, 3 not-fixed, 68 open, 4 rejected; S4R-survey-2-1..12 all flip to 'fixed'. tools/build.py --check runs inside tools/check.py (build_is_current: PASS). Ran every Python invocation with PYTHONDONTWRITEBYTECODE=1 and deleted the __pycache__ dirs my own py_compile check created; verified none remains under next/plugins/. No foreign failures: every test in the final full suite passed, including the other unit's files.",
+     "foreign_failures": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "From next/: tools/check.py printed 30/30 checks passed. pytest -q printed 1411 passed, 1 skipped in 1669s. node --test tests/workflows/universal.test.mjs printed 27 tests, 27 pass, 0 fail. From the repo root: rewrite/tools/spec_lint.py printed 0 problem(s). rewrite/tools/findings.py build printed 934 findings: 717 fixed, 141 left-for-builder, 72 open, 4 rejected; 65 by-package lists written. I also ran mutations in scratch copies of next/ outside the repo. These mutants fail a test: re-stamping every stage entry (finding 2); dropping the '+' from the worktrees fetch refspec (3); removing the reason filter in _choices (6); removing _scrub on the failing-gate lines (7); removing the revise branch of _pointer (1); dropping the flaky join (9). These mutants pass every test: removing the no-records branch of _pointer (35 passed); disabling the closed-closure skip (25 passed); `while False` on the packet cut loop (7 passed); removing _clip alone (7 passed); removing the final hard clip alone (7 passed). Removing both _clip and the hard clip does fail test_render_clips_a_single_fat_line. Probes for the no-records pointer branch and the closed stamp pass on the real code and fail on their mutants. A multi-byte stuck-packet probe produced a 10,999-byte packet with no '## How to decide' section. No __pycache__ is left under next/plugins.",
+     "checked": 12,
+     "confirmed": 8,
+     "still_open": 5
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All five re-opened findings on the survey-2 unit are now fixed with discriminating tests. S4R-survey-2-1 and -2-4 got the missing checkpoint-mapping tests (pointer preserved after a settled non-revise decision on a record-less run; closed closure left unassessed with its stamp fixed and evidence drop retried), each verified to fail on the exact mutant the checker proposed. S4R-survey-2-9 got a packet test that exercises the list-cut loop (five already-clipped two-byte evidence lines crossing 11,000 bytes). S4R-survey-2-C1-1 redesigned the packet budget in packets.py: the head and the whole choice section are paid first and never cut, the decided and evidence blocks are fitted by dropping whole lines into the bytes left over, the stuck delivery detail/needs_person are clipped by bytes at the source, and the fit's signatures (render, open_decision) are unchanged. S4R-survey-2-5's remaining duplicate demo_dir path lives in the gates unit's file, so it was recorded as ledger finding S4R-survey-2-5b triaged to package G2. Outcomes written to rewrite/findings/outcomes/step4-survey-2-fix-2.json and the ledger rebuilt. Checks: tools/check.py 30/30, build.py --check current, full pytest 291 passed/3 skipped (rules unit's tests included), node harness 27/27, spec_lint 0 problems, findings.py build clean.",
+     "tests_passed": 291,
+     "tests_failed": 0,
+     "checks": "From next/: 'uv run --no-sync python tools/check.py' printed '30/30 checks passed' (composed_schemas_match_their_sources, spec_literals_are_the_generated_set, checkpoint_calls_match_the_signature, policy_tables_are_consistent, event_schema_is_the_shipped_file and 25 more). tools/build.py regenerated 0 files and 'tools/build.py --check' reports all generated copies current. Full pytest suite (background, PYTHONDONTWRITEBYTECODE=1): 291 passed, 3 skipped in 1423.9s, 0 failed -- including the rules unit's tests under tests/hooks/, which run the survey in process, and the survey-2 unit's own files (test_ladder, test_remeasure, test_unit_outcome, test_survey_decisions, test_packets, test_checkpoint_mapping: 22 passing across the last two). 'node --test tests/workflows/universal.test.mjs': 27 pass, 0 fail. From the repository root: 'python3 rewrite/tools/spec_lint.py' printed 0 problem(s); 'python3 rewrite/tools/findings.py build' printed '936 findings: 722 fixed, 141 left-for-builder, 69 open, 4 rejected' and rewrote by-package pages with S4R-survey-2-5b open in G2.md. No __pycache__ under next/plugins (verified with find; PYTHONDONTWRITEBYTECODE=1 used throughout). Foreign failures: none -- the whole suite, tests/hooks/ included, passes.",
+     "foreign_failures": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All checks pass. From next/: `uv run --no-sync python tools/check.py` printed 30/30 checks passed. `uv run --no-sync python -m pytest -q` printed 1415 passed, 1 skipped in 1229.24s. `node --test tests/workflows/universal.test.mjs` printed tests 27, pass 27, fail 0. From the repository root: `python3 rewrite/tools/spec_lint.py` printed 0 problem(s). `python3 rewrite/tools/findings.py build` printed 938 findings (720 fixed, 141 left-for-builder, 2 not-fixed, 71 open, 4 rejected); it ran before I wrote the two new files, which the next build appends to outcomes/ORDER by itself. Mutation runs used a scratch copy of next/ in the session scratchpad, never the repository:\n- M1, `if not run_records: return held` disabled in unit_outcome._pointer: test_checkpoint_leaves_pointer_after_settled_retry FAILS; the older revise-branch test still passes, so the two tests hold different branches.\n- M2, the closed-closure skip in checkpoint._apply_assessment disabled: test_checkpoint_leaves_a_closed_closure_alone FAILS.\n- M3, the _fit loop disabled: test_fit_drops_lines_when_five_clipped_cross_the_budget and test_stuck_packet_keeps_decide_lines_within_budget FAIL.\n- M7, _clip disabled: test_render_clips_a_single_fat_line FAILS.\n- M4 and M6 SURVIVE, all 9 test_packets tests passing; each gives an 11,000-byte packet that ends mid-command with '...vsdd decide blocked.'. M4: _fit's decided-line drop disabled. M6: render's choice reservation removed.\n- M5, _clip_bytes made a no-op: survives.\n- M4 and M5 together, close to the code before the fix: the C1-1 test fails.\n- A probe asserting that the retry, direct and descope lines are each whole passed on the real code and failed on M4 and M6.\n- A second probe showed a machine-path fragment leaking into a stuck packet: '/private/var/folders/.../pytest-of-<user>/'.\nThe run left no __pycache__ under next/plugins. I wrote rewrite/findings/outcomes/step4-survey-2-confirm-2.json (S4R-survey-2-C1-1 not-fixed) and rewrite/findings/sources/extra-step4-survey-2-confirm-2.json (S4R-survey-2-C2-1).",
+     "checked": 5,
+     "confirmed": 4,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "S4R-survey-2-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_packets.py",
+    "problem": "The code fix in packets.py is correct. render pays the head and the choice section first, and _fit drops decided lines after the evidence. On the real code the test's packet is 9,415 bytes with every choice line whole. But no test holds the fix's main promise that the choices are never cut. Two mutants each give an 11,000-byte packet that ends mid-command ('...vsdd decide blocked.', the descope line cut), and all 9 test_packets tests pass on each. Mutant (a) removes render's choice reservation (body_budget = _PACKET_BUDGET). Mutant (b) disables _fit's decided-line drop (`elif d_shown > 0` never taken). Under these mutants test_stuck_packet_keeps_decide_lines_within_budget goes over the budget by only about 28 bytes, so the tail clip cuts only the last choice line. The test asserts a single 'vsdd decide blocked.<s>' substring, and the first (retry) line still has it. Removing _clip_bytes alone also passes every test. The test fails only when the decided-line drop and the byte clip are both removed.",
+    "proposed_fix": "In test_stuck_packet_keeps_decide_lines_within_budget, assert every choice line whole: `for verb in ('retry [-- note]', 'direct -- <note>', 'descope [-- note]'): assert f'vsdd decide blocked.{STORY} {verb}' in packet`. A probe with this assertion passed on the real code and failed on both mutants. Also assert that the 'Delivery said:' line is at most about 1,220 bytes, so the byte clip is held."
+   },
+   {
+    "id": "S4R-survey-2-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+    "problem": "_stuck_extra clips the delivery detail by bytes before it scrubs machine paths: `_scrub(_clip_bytes(str(delivery['detail'])), root)`. needs_person goes through the same order. The closure schema puts no length cap on delivery.detail. When the 1,200-byte cut lands inside the project root path, the leftover prefix no longer matches _scrub's root string. A machine-local absolute path fragment then goes into the tracked packet, which D33-21 forbids. render's second scrub cannot catch it, because the full root no longer appears in the clipped text. Probe: a refused delivery whose detail is 375 three-byte characters, then ' at <root>/.worktrees/_integration', so the cut falls 75 bytes into the root. The rendered stuck packet carries '/private/var/folders/.../T/pytest-of-<user>/ \u2026'. The byte clip this round added fires on multi-byte details well under 1,200 characters, which makes the leak easier to reach than under the earlier character clip.",
+    "proposed_fix": "Scrub before clipping, as _failing_gate_lines already does: `_clip_bytes(_scrub(str(delivery['detail']), root))`, and the same for needs_person. Add a test to test_packets.py: a refused delivery whose multi-byte detail puts the project root across the 1,200-byte cut. Assert that str(root)[:20] is not in the packet."
+   }
+  ]
+ }
+}

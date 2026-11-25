@@ -34,5 +34,23 @@
   "problem": "The two rules that read Bash text were being pushed to treat every command they cannot read as the violation it could be. That cannot be made complete (each confirmation found more spellings) and it blocks ordinary work: grep -rn rm src, which sed, git mv and a commit message in a here-document were all blocked. For tests-first the stance is also unnecessary: the guarantee is measured, not parsed. The green gate fails on any frozen test that changed since the latest red or re-freeze record, by file hash, and the red gate fails when the new tests do not fail, so an edit by any route is caught before delivery.",
   "proposed_resolution": "Decision of the orchestrating session, told to the user: a rule over command text blocks what it can positively read as a violation, and the guarantee is measured elsewhere. tests-first blocks a write whose target it reads as a frozen test, or as product source before red, in the plain forms an agent writes (a redirect, tee, sed -i, perl -pi, cp, mv, rm, touch, git checkout or restore of a path, the same through a known wrapper or cd); a command it cannot read passes, and rules/tests-first.md says that the green and red gates are the guarantee. merge-guard has no measured backstop yet (ORCH-7), so it keeps blocking a git-bearing command it cannot read wherever position does not show it harmless; spellings beyond the plain forms are left for H5 and lose their weight if the guard at the ref is adopted.",
   "on_slice_path": true
+ },
+ {
+  "id": "ORCH-9",
+  "origin": "orchestrating session, while making the first commit since the foundations",
+  "severity": "major",
+  "where": "next/tests/e2e/sample-project/.gitignore; next/tests/e2e/sample-project/.factory/factory.toml; rewrite/spec/packaging/sample-project.md; rewrite/spec/packaging/ci.md",
+  "problem": "The sample project's own .gitignore ignores .factory/, as a real project's does, so the sample's .factory/factory.toml, which its own header says is checked in, was never tracked: every test that reads the sample's configuration passed only on the machine where the file happened to exist. More generally, since the foundations nothing had been committed, so no check had ever run from a clean clone.",
+  "proposed_resolution": "Done by the orchestrating session: the file is force-added, and a clone of the commit is run through every check. For B7 (CI) and B6 (lint): add a check that every file the tests read under tests/e2e/sample-project is tracked (git ls-files against the files the loader and the gate project copy), and run the unit job from a fresh checkout so that an untracked fixture fails it.",
+  "on_slice_path": true
+ },
+ {
+  "id": "ORCH-10",
+  "origin": "orchestrating session, from the H5 list of the fourth rules confirmation (step4-rules-fix-4-C2-5)",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "problem": "A here-string (<<<) and an arithmetic shift (<< inside $(( )) or (( ))) are read as a here-document opener, and every later line of the command is then cut from the parse as if it were a here-document body. grep -q x <<< \"$v\" is an ordinary bash form; any command written on a later line of the same call is hidden from both rules. The last confirmation measured it and called it worth fixing early (it is listed in step4-rules-fix-4-C2-5).",
+  "proposed_resolution": "An opener is << or <<- followed by a delimiter word, and never <<< and never a << inside an arithmetic expansion or command. Add test_shell rows: a here-string followed by a second line keeps the second line's segment; an arithmetic shift does the same; a real here-document still works after either. Add one merge-guard and one tests-first case in which the hidden second line is a blocked plain command.",
+  "on_slice_path": true
  }
 ]

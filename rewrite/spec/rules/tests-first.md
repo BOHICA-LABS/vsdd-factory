@@ -93,6 +93,20 @@ The case tables also hold the `Bash` forms: `sed -i` on a source file before red
 (blocked), a redirect into a frozen test by the implementer (blocked), and the same `sed -i` after red
 (allowed).
 
+## What the rule reads in a Bash call (decision ORCH-8)
+
+The rule blocks only what it can positively read as a violation, and passes, silently, every command it
+cannot read: treating each command it cannot read as the violation it could be cannot be made complete
+and blocks ordinary work, while the guarantee here is measured, not parsed. What it reads is a write
+whose target it sees — a redirect (also after a here-document opener), `tee`, `sed -i`, `perl -pi`,
+`cp`, `mv`, `rm`, `touch`, `dd`'s `of=`, `git checkout` or `git restore` of a path, and `git rm`/`git
+mv` by their operands — held as a frozen test after red or as product source before red, through a
+wrapper the parser's wrapper table knows, after a `cd` its parse threads, and inside the command string
+of `sh -c`/`bash -c` when that string is itself a plain readable command. The guarantee is the gates:
+the green gate fails on any frozen test whose content changed since the latest red or re-freeze record,
+by file hash ([[command:gate-green]]), and the red gate fails when the new tests do not fail
+([[command:gate-red]]), so an edit by any route is caught before delivery.
+
 ## Wave order needs no hook of its own
 
 The old `validate-wave-gate-prerequisite` blocked a dispatch for a later wave while an earlier wave's

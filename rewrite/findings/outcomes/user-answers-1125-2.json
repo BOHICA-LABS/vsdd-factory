@@ -1,0 +1,38 @@
+[
+ {
+  "id": "UA-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Two of its three parts are done. (a) The ledger outcome of D33-18 is recorded below: decided, 1.0 builds the GitHub implementation of the host module only. (b) The sentence that the team proof depends on neither E3 nor E4, and neither on it, is now in packaging/proof-team.md alone ('What it gates'); packaging/build-plan.md links to that section instead of repeating it. (c) Not done: packaging/proof-greenfield.md and packaging/proof-brownfield.md still give the old cutover gate. Both files are outside this round's write list, which names its files and ends 'Nothing else'; the check that called them not off limits was shown only the list of forbidden folders, not that list. One question for the orchestrating session: may these two files be corrected? The text, ready to apply: proof-greenfield.md lines 10 to 11 become 'Step 4 of the rewrite plan, the proof on a small project, is the story tier ([[packaging:e2e-story-tier]]) plus two proofs; what cutover waits for is in [[packaging:cutover-steps]].'; its last sentence becomes 'Team use has its own proof ([[packaging:proof-team]]), which cutover also waits for ([[packaging:cutover-steps]]).'; proof-brownfield.md line 41 becomes 'Delivered by package E4, which depends on E3, W9, W12 and S5 ([[package:E4]]). Cutover waits for E3, E4 and the team proof ([[packaging:cutover-steps]]).' No other file of the spec states the old gate (searched for 'cutover waits', 'does not wait', 'E3 and E4' and 'gate for cutover').",
+  "where": "rewrite/spec/packaging/proof-greenfield.md; rewrite/spec/packaging/proof-brownfield.md"
+ },
+ {
+  "id": "D33-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "G4a builds pr mode behind the one host module when the build widens, with one implementation, for GitHub. The question the earlier outcome left open is decided (decision D33, answer 2 of 2026-11-25, in rewrite/spec/decisions-later.md; spec topics/team-use.md, 'Delivery'): 1.0 serves GitHub and no other host, and no second implementation is built for 1.0. A project on another host runs the factory with one person in local delivery mode, since pr mode refuses a host the module cannot serve (T-DELIVERY) and team use cannot be turned on without pr mode (T-SWITCH). Other hosts are item 2 of rewrite/BACKLOG.md. The rest of the proposed resolution stands: nothing else in the tool calls or names the vendor's tool, and no configuration key names the module or a host.",
+  "where": "rewrite/spec/topics/team-use.md"
+ },
+ {
+  "id": "user-answers-1125-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "first-run.md, section 8, last paragraph: the prohibition is two clauses, 'edit anything under `P/` but `P/py/vsdd/config.py`; edit `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`', so the second list can no longer be read as exceptions. It says what ORDER.md section 3 and rule 8 say. Nothing else in the section changed; the plan is 28,665 bytes, under its 28 KB limit, and keeps its eight sections.",
+  "where": "rewrite/plans/step-6/first-run.md"
+ },
+ {
+  "id": "user-answers-1125-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The two stale ledger outcomes are replaced by the entries for PL6-16 and PL6-2 below, and rewrite/findings/triage/user-answers-1125.json names S3 alone for PL6-16, so it leaves G4a's list. ORDER.md 8.4 is not changed: the outcomes are recorded now, so there is nothing left for it to ask for.",
+  "where": "rewrite/findings/outcomes/user-answers-1125-2.json"
+ },
+ {
+  "id": "PL6-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "Decided by D35 (rewrite/spec/decisions-later.md): yes, in the closure. The checkpoint that closes a delivered story writes its tests and implement stage entries, before review, at the sha of the red (or re-freeze) record and of the green record that the evidence lookup gives for delivery.head, delivery.base and delivery.patch_id. It reads the stored evidence and drops it only afterwards (spec records/closure.md, commands/checkpoint.md). The source is the stored evidence, not the run's passing gate entries as the earlier outcome said: a takeover starts a new run, so a story whose first run was killed after green would otherwise be closed with no entry. A kind with no red gate has no tests entry; where the closing clone holds no such record, a stored entry stays and none is invented. Left for S3: a fix run of the step 4 survey-2 unit builds it with its three tests (rewrite/plans/step-6/ORDER.md 8.1 row 8), and it must hold before stage A of step 6 (section 5 row 9). G4a has nothing to do: delivery does not change, and the story branch is still deleted after a local merge.",
+  "where": "rewrite/spec/records/closure.md"
+ },
+ {
+  "id": "PL6-2",
+  "outcome": "fixed",
+  "what_was_done": "Replaced by D34 (rewrite/spec/decisions-later.md; spec config/spikes.md): 0 is a legal value of spikes.per_step and spikes.per_run. The earlier outcome's alternative (b) is withdrawn: story.js sets no spike limit of its own and takes both from the survey (story-workflow.md D18). The first-run unit changes config.py so that the two keys take 0 and still no negative, with test_spike_limits_accept_zero, and its loader sets both keys to 0 in the fixture's project (first-run.md sections 2 and 3.1; ORDER.md section 3 and rule 4 of section 4). The diagnosis still names the cause spike_limit. The config.py change is recorded for S1 when first-run reports (ORDER.md 8.4).",
+  "where": "rewrite/plans/step-6/"
+ }
+]

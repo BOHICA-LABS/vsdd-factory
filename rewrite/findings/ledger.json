@@ -992,9 +992,9 @@
   "outcome": {
    "id": "P3COV-06",
    "outcome": "left-for-builder",
-   "what_was_done": "Notification when a decision opens: not at slice depth (no scheduled runs, no checkpoint). The notify channel keys exist in SPECS; the behaviour waits for S3.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/config.py (SPECS notify); package S3",
-   "recorded_in": "step3-state-core.json"
+   "what_was_done": "Decisions and their packets are built (packets.render, packets.open_decision, the checkpoint's decision rows and the decision.check of the story round trip). Sending the notification is not at slice depth: a configured notify channel is logged as the event notify.failed at the moment the checkpoint opens a decision, and the channels themselves (github-issue, command) wait for S3 when the build widens (PL4-18, ORDER.md section 7).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py, checkpoint.py::_notify_channel; tests/unit/test_checkpoint_mapping.py::test_checkpoint_set_notify_channel_is_logged_not_sent",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -1542,9 +1542,9 @@
   "outcome": {
    "id": "P3OPS-09",
    "outcome": "fixed",
-   "what_was_done": "The tool's half: the verdict applies the settled waivers of finding.<subject> to every pass and reads reviewed when nothing else is open. Implemented in vsdd.state.verdicts.waivers (waive and waive-coverage choices) and the loop inputs of rebuild; conformance cases l14-waived, l16-waived-coverage, r08-waive-after-cap; unit test test_waivers_from_settled_decision. The direct-after-cap guidance and brief() halves stay with B4a, W2 and S3.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (waivers, _rebuild); next/tests/conformance/cases/l14-waived.json, l16-waived-coverage.json, r08-waive-after-cap.json; next/tests/unit/test_verdicts.py::test_waivers_from_settled_decision",
-   "recorded_in": "step4-verdicts.json"
+   "what_was_done": "The survey's half: the story unit's waived is G3's verdicts.waivers (the one builder), guidance is the note of the decision the closure names when it reads revise, and rounds_used is G3's rounds_used capped at convergence.passes - 1 while a direct stands, because direct grants exactly one more round. The unit's blocked carries {kind, decision, open} of the blocking decision, so a survey after a settled decision runs on and carries the guidance.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (unit_decisions, build); tests/unit/test_survey_decisions.py (test_unit_waived_is_g3s_list, test_unit_guidance_and_owed_pass, test_survey_refuses_descoped)",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -2236,13 +2236,13 @@
    "S3"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "P3REQ-06",
-   "outcome": "not-fixed",
-   "what_was_done": "Reset from left-for-builder at review (S3R-jobs-19): the design is not settled - topics/long-commands.md does not list the survey, commands/survey.md has no pending answer - so the finding stays active for S3's second part. What the jobs unit delivered regardless: attach takes no command-line input, is keyed by (command, subject, commit), returns the pending answer to any caller and serves a result once, so the survey can re-attach unchanged once the spec amendment lands.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (attach); next/tests/unit/test_jobs.py::test_collected_result_is_not_served_again",
-   "recorded_in": "step3-jobs-fix.json"
+   "outcome": "fixed",
+   "what_was_done": "The story survey measures a needed gate again through the gate registry after admission: vsdd.state.remeasure.settle calls the registered gate function with what is left of --wait (jobs.clamp_wait) and the survey's retry line, inside the gate's own job attach. While a job runs the survey answers {ok, state: pending, retry} (validated against pending-output.schema.json, so the survey schema gains no field) and keeps the run and the lock; a gate that ran and failed ends the run loudly at exit 1 with the lock released. A stage whose entry is not done at the head, a kind or story without that gate, and an unregistered gate are left to the agents; the position says what is left. Red is not re-measured away from the head: red evidence lost at an earlier commit on the branch answers unrestorable (D3).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/remeasure.py, survey.py, cmd_survey.py; tests/unit/test_remeasure.py, tests/unit/test_survey_decisions.py (test_survey_pending_keeps_run_and_lock, test_survey_wait_zero_is_pending_at_once, test_survey_remeasure_failure_releases_lock)",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -5286,7 +5286,14 @@
    "S3"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "VSA-09",
+   "outcome": "fixed",
+   "what_was_done": "The last delivery state is delivery.state in the story closure, written by delivery with its run, detail and needs_person; the checkpoint reads it: a delivery state that is not merged opens nothing the first time (row 5) and the stuck packet carries the last state with its detail and, for a refusal, needs_person. Paths in the packet are project-relative (D33-21).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py, unit_outcome.py, packets.py (_stuck_extra); tests/unit/test_unit_outcome.py::test_other_delivery_states_open_nothing, tests/unit/test_packets.py::test_stuck_packet_names_delivery",
+   "recorded_in": "step4-survey-2.json"
+  }
  },
  {
   "id": "VSA-10",
@@ -9526,7 +9533,8 @@
    "commands/story-deliver.md",
    "tables/team-checks.toml",
    "topics/governed-delivery.md",
-   "topics/team-delivery.md"
+   "topics/team-delivery.md",
+   "topics/team-use.md"
   ],
   "problem": "Delivery in pr mode is specified through one vendor's command-line tool, which the design, the wall table, a hook rule, the doctor and the list of hosts all name. Git has no notion of a pull request, so some host-specific step is unavoidable; but decision D33 makes pr mode the only delivery a team has, and under it nothing a program reads may depend on the name of a Git host. As specified, a team whose repository is on another host has no delivery at all, and finds out at its first delivery.",
   "proposed_resolution": "G4a puts the operations on the host (find or open the pull request of a branch; read its state, merged head and checks; merge it at a named head; close it; and answer whether it can serve a given remote) behind one module with one implementation. Nothing else in the tool calls or names the vendor's tool; the rules and the doctor ask that module what to guard and what to check. No configuration key names the module or a host: the tool asks the module whether it can serve the remote, and T-SWITCH, T-DELIVERY and the doctor refuse or report when it cannot. vsdd release uses the same module (D33-27). Whether a second implementation is built for 1.0 is a question for the person.",
@@ -9538,9 +9546,9 @@
   "outcome": {
    "id": "D33-18",
    "outcome": "left-for-builder",
-   "what_was_done": "G4a builds pr mode behind that module when the build widens. Not decided here: whether 1.0 supports a second host; it is an open question of decision D33 for the person.",
-   "where": "rewrite/spec/commands/story-deliver.md",
-   "recorded_in": "d33.json"
+   "what_was_done": "G4a builds pr mode behind the one host module when the build widens, with one implementation, for GitHub. The question the earlier outcome left open is decided (decision D33, answer 2 of 2026-11-25, in rewrite/spec/decisions-later.md; spec topics/team-use.md, 'Delivery'): 1.0 serves GitHub and no other host, and no second implementation is built for 1.0. A project on another host runs the factory with one person in local delivery mode, since pr mode refuses a host the module cannot serve (T-DELIVERY) and team use cannot be turned on without pr mode (T-SWITCH). Other hosts are item 2 of rewrite/BACKLOG.md. The rest of the proposed resolution stands: nothing else in the tool calls or names the vendor's tool, and no configuration key names the module or a host.",
+   "where": "rewrite/spec/topics/team-use.md",
+   "recorded_in": "user-answers-1125-2.json"
   }
  },
  {
@@ -9621,13 +9629,13 @@
    "S3"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "D33-21",
-   "outcome": "left-for-builder",
-   "what_was_done": "Half-built, recorded again after review: done \u2014 the tracked records the survey unit writes (closure delivery.branch/base, delivery.run, admitted_by, stage entries) carry no machine-local path, asserted in both cited tests (test_admit_writes_closure_run_branch_worktree, test_checkpoint_closes_delivered_story). Remainder, with the owning package: delivery.detail texts and the packets of blocked decisions \u2014 G4a.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py, checkpoint.py, story_unit.py; rewrite/findings/outcomes/step3-survey-fix.json",
-   "recorded_in": "step3-survey-fix.json"
+   "outcome": "fixed",
+   "what_was_done": "Packet text is project-relative: the stuck packet scrubs the project root from delivery detail (a checkout reads as 'the main checkout') and names the packet's own path relative to the root; the survey's decision-refusal line names the packet as .factory/cycles/<cycle>/decisions/<id>.md. The closure stage entries the checkpoint writes carry sha, artifacts and at - no machine-local paths. A command's own output stays absolute.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py, survey.py, checkpoint.py; tests/unit/test_packets.py::test_stuck_packet_names_delivery, tests/unit/test_checkpoint.py (asserts the tracked closure carries no absolute root)",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -9962,13 +9970,13 @@
    "S3"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "D33-33",
-   "outcome": "left-for-builder",
-   "what_was_done": "For S3's owner when pr mode is built with G4a: the leading + and the two assertions. The slice runs local mode only and never reaches this fetch.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
-   "recorded_in": "d33.json"
+   "outcome": "fixed",
+   "what_was_done": "target_head's pr-mode fetch writes the refspec with the leading plus (+refs/heads/<branch>:refs/remotes/<remote>/<branch>), so a remote branch that was force-pushed back winds the tracking ref and target_head answers the rewind instead of refusing a non-fast-forward fetch; the person's integration branch is untouched, checked out or not.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py; tests/unit/test_worktrees.py::test_target_head_local_and_pr (the checkout-preserved and force-back assertions)",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -11296,13 +11304,49 @@
    "H5"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "ORCH-8",
-   "outcome": "left-for-builder",
-   "what_was_done": "Decided by the orchestrating session and told to the user on 2026-11-25; applied to tests-first and merge-guard by the round step4-rules-fix-4, which records what it built. The stance is written into rules/tests-first.md and rules/merge-guard.md by that round.",
-   "where": "rewrite/spec/rules/tests-first.md; rewrite/spec/rules/merge-guard.md",
-   "recorded_in": "orchestrator-rules-2.json"
+   "outcome": "fixed",
+   "what_was_done": "The two remaining open points are closed. (1) git ci -m x on the main checkout is a blocked case: with the GIT_COMMANDS membership check it blocks opaque_git, and sabotaging the check to 'if False:' lets the unknown verb pass as ungoverned, so the test fails without the check. (2) git --config-env=remote.origin.push=PUSHSPEC push origin from the story worktree is a blocked case; sabotaging the attached --config-env= branch of _config_directed makes it pass, so the test fails without the branch. The 'delegated write' and 'unknown write' blocking this decision ordered removed (writes.write_unknown and _delegates_write as tests-first used them) is confirmed gone: a grep over next/ finds neither name nor any delegation machinery, the removal having been done in the step4-rules-fix-4 round with its tests rewritten, and rewrite/spec/rules/tests-first.md states the stance in its decision-ORCH-8 paragraph with [[command:gate-green]] and [[command:gate-red]] links; rewrite/tools/spec_lint.py passes.",
+   "where": "next/tests/hooks/test_merge_guard.py::test_config_redirected_git_is_not_plain_in_a_worktree; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_plain, _config_directed); rewrite/spec/rules/tests-first.md",
+   "recorded_in": "step4-rules-fix-4-2.json"
+  }
+ },
+ {
+  "id": "ORCH-9",
+  "origin": "orchestrating session, while making the first commit since the foundations",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/sample-project/.gitignore; next/tests/e2e/sample-project/.factory/factory.toml; rewrite/spec/packaging/sample-project.md; rewrite/spec/packaging/ci.md",
+  "sections": [],
+  "spec_files": [
+   "packaging/ci.md",
+   "packaging/sample-project.md"
+  ],
+  "problem": "The sample project's own .gitignore ignores .factory/, as a real project's does, so the sample's .factory/factory.toml, which its own header says is checked in, was never tracked: every test that reads the sample's configuration passed only on the machine where the file happened to exist. More generally, since the foundations nothing had been committed, so no check had ever run from a clean clone.",
+  "proposed_resolution": "Done by the orchestrating session: the file is force-added, and a clone of the commit is run through every check. For B7 (CI) and B6 (lint): add a check that every file the tests read under tests/e2e/sample-project is tracked (git ls-files against the files the loader and the gate project copy), and run the unit job from a fresh checkout so that an untracked fixture fails it.",
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-10",
+  "origin": "orchestrating session, from the H5 list of the fourth rules confirmation (step4-rules-fix-4-C2-5)",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A here-string (<<<) and an arithmetic shift (<< inside $(( )) or (( ))) are read as a here-document opener, and every later line of the command is then cut from the parse as if it were a here-document body. grep -q x <<< \"$v\" is an ordinary bash form; any command written on a later line of the same call is hidden from both rules. The last confirmation measured it and called it worth fixing early (it is listed in step4-rules-fix-4-C2-5).",
+  "proposed_resolution": "An opener is << or <<- followed by a delimiter word, and never <<< and never a << inside an arithmetic expansion or command. Add test_shell rows: a here-string followed by a second line keeps the second line's segment; an arithmetic shift does the same; a real here-document still works after either. Add one merge-guard and one tests-first case in which the hidden second line is a blocked plain command.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-10",
+   "outcome": "fixed",
+   "what_was_done": "The three open parts. (1) _arithmetic_command_end no longer demands arithmetic characters only: a (( that closes with a balanced )) on the same line, holding no quote, backslash, backtick or newline, is an arithmetic command whatever names, ${...} spans, $# or [..] subscripts it holds, in both scans (_cut_heredocs and _line_openers), so (( ${#a} << 1 )), (( a[0] << 1 )) and (( $# << 1 )) open no here-document and the lines after them are judged. A $( or backtick inside the span still declines it, so a real opener inside a substitution is read where it lies. (2) The lexer now reads a plainly arithmetic ((...)) as one word token instead of parens ops, so no << op of an arithmetic command reaches _consume_bodies and the next real here-document keeps its body: (( x << 1 )) followed by cat <<EOF > notes.md no longer blocks; the notes body stays data. (3) Tests: three tests-first cases after red (( ${#a} << 1 ), (( a[0] << 1 ), (( $# << 1 ), each followed by the frozen-test write, all blocking red_test_frozen); (( ${#a} << 1 )) followed by git push origin develop as a blocked merge-guard case; the notes here-document after (( x << 1 )) as a passing merge-guard case; test_shell rows for (( ${#a} << 1 )), (( a[0] << 1 )), (( $# << 1 )), echo $(( ${#a} << 1 )), the real here-document after (( x << 1 )), and each opener-line skip ($(( and (( on an opener's line), plus a substitution-inside-the-span row. The redundant opener-line <<< branch in _line_openers is dropped. Each new test fails without its own half (sabotage: the strict character reading, the lexer branch removed).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_arithmetic_command_end, _lex, _line_openers); next/tests/hooks/test_shell.py::test_arithmetic_command_with_a_nonplain_interior_opens_no_heredoc; next/tests/hooks/test_tests_first.py::test_an_arithmetic_command_hides_no_write; next/tests/hooks/test_merge_guard.py::test_a_second_line_behind_a_here_string_is_judged, ::test_a_real_heredoc_after_an_arithmetic_command_passes",
+   "recorded_in": "step4-rules-fix-5-2.json"
   }
  },
  {
@@ -12613,6 +12657,52 @@
    "E2"
   ],
   "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "PR6-1",
+  "origin": "platform probes, round 6",
+  "severity": "major",
+  "on_slice_path": null,
+  "where": "rewrite/spec/topics/platform-proven-4.md items 56-57; rewrite/spike/probes-round-6/RESULTS.md A2; amends the reading of rewrite/spec/topics/platform-proven-3.md item 55",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-3.md",
+   "topics/platform-proven-4.md"
+  ],
+  "problem": "The run record workflows/wf_<id>.json that item 55 describes does not exist during a workflow run: in every leg it first appears at the run's end (leg A: absent at the first call of the first step, at the first call of the second step and at the last hook event; file time = run end). Anything that reads the record during a run - a survey gate running inside a step, a driver polling progress, a resume check that assumes mid-run state - finds no file. The records that do exist in time are the saved script copy workflows/scripts/<meta.name>-<run id>.js and the step-transcript directory subagents/workflows/<run id>/, both written when the platform processes the Workflow call, before any step starts.",
+  "proposed_resolution": "The delivery gate ties a step to its run by the transcript-directory route (the one directory under subagents/workflows/ that holds agent-<agent_id>.jsonl) and compares the byte content of workflows/scripts/*-<run id>.js against the plugin's shipped workflow file; the run record is treated as end-of-run state, read by the driver after the session, never by a hook mid-run. Round-6 item 57 records the timing; the in-hook comparison costs 0.5-4 ms per call.",
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR6-2",
+  "origin": "platform probes, round 6",
+  "severity": "major",
+  "on_slice_path": null,
+  "where": "rewrite/spec/topics/platform-proven-4.md items 58 and 61; rewrite/spike/probes-round-6/RESULTS.md B and E; constrains the early-refusal design the round was run for",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-4.md"
+  ],
+  "problem": "The comparison a hook can run is text-only and route-blind, and the platform itself invites a route it cannot cover in time. The Workflow tool rejects a scriptPath outside what the tool returned or the readable directories, but accepts a copy the model wrote in the project: a byte-identical copy of the shipped workflow file passed as scriptPath runs, its run record is byte-equal to the shipped file at run end, and scriptPath runs save no copy under workflows/scripts/ - so during the run a disk-artifact hook has no script text to compare at all. meta.name (which becomes workflowName) and the call's name argument are both caller-controlled. Byte equality is therefore the whole guarantee a hook can give: whoever holds the shipped text can re-run it through a different invocation route, and the hook cannot tell the routes apart at run end.",
+  "proposed_resolution": "State the guarantee exactly as 'this run's script text is byte-identical to a file the plugin ships' and gate on it for named and inline runs (where the saved copy is present from the launch); for a scriptPath run, which leaves nothing to compare mid-run, the survey's early form degrades to the store-and-mark fallback (refuse or mark at end of run, when the record settles the text), and the mark that a mid-run hook stores names the run id so the driver can reconcile the two layers. Items 58 and 61 carry the facts.",
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR6-3",
+  "origin": "platform probes, round 6",
+  "severity": "minor",
+  "on_slice_path": null,
+  "where": "rewrite/spec/topics/platform-proven-4.md item 59; rewrite/spike/probes-round-6/RESULTS.md C",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-4.md"
+  ],
+  "problem": "A nested workflow() child creates no run record, no saved script copy and no subagents directory of its own: the child's steps are recorded in the parent's run record and transcript directory, with the child's own script text appearing nowhere on disk in the session folder. A hook's comparison therefore attributes a child step to the parent's shipped file - it can never confirm the child's own file, and a design that keyed 'the file whose agent() dispatched this step' would refuse or miscredit legitimate nested steps.",
+  "proposed_resolution": "Accept parent-file attribution for nested steps: the gate's property becomes 'the step's run text is byte-identical to a shipped file', which holds for children of shipped parents too. No vsdd 1.0 workflow nests today; when one does, the child's identity must ride in the step's payload (prompt or args), not be derived from records.",
+  "triaged": false,
   "status": "open"
  },
  {
@@ -16995,13 +17085,13 @@
    "S3"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "S3B-survey-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the second part of S3 (step 4 unit survey-2), which rewrites the survey: when factory.toml does not load, route.next_step's answer names the configuration fault and the file, in place of the guard's 'a route row that is not built yet'; one test that breaks factory.toml and asserts the reason names it. Given to that unit in its launch notes.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py; next/tests/unit/test_route.py",
-   "recorded_in": "orchestrator-survey.json"
+   "outcome": "fixed",
+   "what_was_done": "When factory.toml does not load, route.next_step answers 'the configuration does not load: <the ConfigError's own line>; fix .factory/factory.toml before anything runs' instead of 'a route row that is not built yet'. A test breaks factory.toml and asserts the reason names the fault and the file.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (_config_fault); tests/unit/test_route.py::test_row_configuration_does_not_load",
+   "recorded_in": "step4-survey-2.json"
   }
  },
  {
@@ -17716,13 +17806,13 @@
    "H5"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S4R-rules-C1-1",
-   "outcome": "not-fixed",
-   "what_was_done": "The -m/-F/--message/--file forms are fixed: the measured heredoc messages (branch, fetch, checkout, main) and the cat-here-document-then-commit form pass in the story worktree, and $(git push origin develop) inside a message still blocks. Breaking _plain_readable or _value_substitutions in a scratch copy fails the new tests. Two parts are still wrong. (1) A free-text value is recognised only after a bare -m or -F, or attached as -mX, --message= or --file= (free_text_value_words). A short-option bundle ending in m is not read, so its value is command text. Measured in the story worktree, each blocked opaque_git while real git commits on the story branch: git commit -am \"$(cat <<'EOF'\\nfix: retry the fetch\\nEOF\\n)\", git commit -sm \"$(cat <<'EOF'\\ndocs: describe the checkout step\\nEOF\\n)\", git commit -qam \"... keep main green ...\", and git add -A && git commit -am \"$(cat <<'EOF'\\nchore: branch cleanup\\nEOF\\n)\". git commit -am is an ordinary builder form. (2) No test decides that free-text values stay out of the position test's scan: making _segment_chunks keep them fails none of test_merge_guard (34 passed), because every tested heredoc message is upgraded to the plain path first. The behaviour is right today (FOO=$HOME git commit -m 'fix: retry the fetch' passes in the worktree) but unguarded.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (free_text_value_words, _free_text_attached); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_free_text_attached, _impure, _segment_chunks); next/tests/hooks/test_merge_guard.py",
-   "recorded_in": "step4-rules-fix-3-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "free_text_value_words (the one table in shell.py) now recognises a short bundle whose first m or F letter takes the rest of the word, or else the next word, as its free-text value (_free_text_bundle): -am, -qam, -sm, -vF are read like -m, separate or attached. merge-guard's _impure now consults that one table instead of its private spelling list (_free_text_attached removed). Added -am, -sm and -qam messages, plain and heredoc, naming fetch, checkout, branch, main and push, as passing story-worktree cases that also show commit_on_guarded on the main checkout, and the not-plain FOO=$HOME git commit -m 'fix: retry the fetch' case whose only far word rides the message.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (free_text_value_words, _free_text_bundle); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_impure); next/tests/hooks/test_merge_guard.py::test_short_bundles_carry_free_text",
+   "recorded_in": "step4-rules-fix-4.json"
   }
  },
  {
@@ -17871,7 +17961,14 @@
    "H5"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-3-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "_cut_heredocs now keeps the opener's whole line in the cleaned text and cuts each body after that line's newline, in opener order when one line carries several openers (new _line_openers and _carry_bodies in shell.py). The redirect in cat <<'EOF' > tests/test_sample.py, the pipe in cat <<'EOF' | tee tests/test_sample.py, and every segment joined to the opener's line with && or ; now parse as themselves. Added test_shell rows (test_heredoc_opener_line_keeps_its_tail) asserting the redirect, the pipe, the && segment, the ; segment, the reverse redirect spelling and the multi-opener line survive; added the tests-first cases (frozen test overwritten after red through the redirect and the pipe: blocked; source write through the opener line before red: blocked; the implementer's cat <<'EOF' > src after red passes) and the merge-guard cases (git commit -F - <<'EOF' && git push origin HEAD:develop and cat <<'EOF' && git push origin HEAD:develop from the worktree: blocked; on the main checkout cat <<'EOF' >/dev/null; git commit: blocked).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers, _carry_bodies); next/tests/hooks/test_shell.py::test_heredoc_opener_line_keeps_its_tail; next/tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail; next/tests/hooks/test_merge_guard.py::test_shell_command_strings_are_opaque_segments",
+   "recorded_in": "step4-rules-fix-4.json"
+  }
  },
  {
   "id": "step4-rules-fix-3-C2-2",
@@ -17890,7 +17987,14 @@
    "H5"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-3-C2-2",
+   "outcome": "fixed",
+   "what_was_done": "_own_opacity now marks a segment opaque when its program's basename is sh, bash, dash, zsh or ksh and an option before the first operand carries c (new shell_command_string: -c, -ec, -lc, -xc), the command string riding as the segment's text; a shell with a pipe joiner, no -c and no script operand (_reads_stdin) is opaque and carries the text the pipe fed it, threaded through _parse. merge-guard's position test then decides. Added the blocked cases (bash -c, sh -ec, dash -c, zsh -c, timeout 10 bash -c, echo | sh, cat <<'EOF' | sh pushing develop from the worktree; bash -lc and printf | bash committing on the main checkout; bash -c 'git -C <root> commit' from a directory in no project) and bash -c 'git add -A && git commit -m x' in the story worktree as passing. For tests-first, by ORCH-8, the command string of sh -c/bash -c is read when it is itself plain and readable (shell_command_targets), with cases both ways.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_own_opacity, shell_command_string, _reads_stdin, _parse); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (shell_command_targets); next/tests/hooks/test_merge_guard.py::test_shell_command_strings_are_opaque_segments; next/tests/hooks/test_tests_first.py::test_unreadable_write_is_the_edit_it_could_be",
+   "recorded_in": "step4-rules-fix-4.json"
+  }
  },
  {
   "id": "step4-rules-fix-3-C2-3",
@@ -17909,7 +18013,14 @@
    "H5"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-3-C2-3",
+   "outcome": "fixed",
+   "what_was_done": "Applied decision ORCH-8 to tests-first: removed write_unknown and _delegates_write and the _expansion_operand/_unknown_writer_words machinery from writes.py, and removed the _unreadable/_unstuck/_frozen_story/_frozen_stories path from tests_first.py, with the tests that pinned them rewritten. The rule now blocks only a write whose target it reads: write_targets gained a git branch judging git rm and git mv by their operands and git checkout/git restore of a path (with --, by the pathspec; without, an operand that names a file on disk), and a new shell_command_targets reads the command string of sh -c/bash -c when it is itself a plain readable command. Every command the finding listed as wrongly blocked is a passing case after red and before red (grep -rn rm src, grep -rw sed tests, which sed, python3 -c 'print(1)' touch, git mv src/module.py src/module2.py, git rm -q src/module.py), the blocked plain forms have cases (redirect, tee, sed -i, cp, rm, git rm/git mv/git checkout/git restore onto a frozen test; source before red), and rewrite/spec/rules/tests-first.md states the stance in a new paragraph.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py; next/tests/hooks/test_tests_first.py::test_read_only_mentions_of_writers_pass, ::test_unreadable_write_is_the_edit_it_could_be, ::test_heredoc_opener_line_keeps_its_tail; rewrite/spec/rules/tests-first.md",
+   "recorded_in": "step4-rules-fix-4.json"
+  }
  },
  {
   "id": "step4-rules-fix-3-C2-4",
@@ -17928,7 +18039,14 @@
    "H5"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "step4-rules-fix-3-C2-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Add git checkout -d && git commit as a blocked worktree case, and read switch -d the same way with a case. Remove the empty-key guard. Keep None in _label, with a weak-joiner case whose reason names the unknown branch.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_thread_heads, _label)",
+   "recorded_in": "orchestrator-rules-3.json"
+  }
  },
  {
   "id": "step4-rules-fix-3-C2-5",
@@ -18270,6 +18388,268 @@
    "what_was_done": "Added story-worktree cases that only the position test's own clauses decide: sh -c 'git -C <root> commit -m x' and env -S 'git --git-dir=<root>/.git commit -m x' for the redirect clause, sh -c 'git log develop' and echo $(git log develop) for the guarded-name clause, each asserting the fix line runs the git command by itself, plainly, from the story worktree and names vsdd story deliver and vsdd release.",
    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_harmless_or_block clauses exercised); next/tests/hooks/test_merge_guard.py (test_unreadable_calls_name_their_reach_in_the_worktree)",
    "recorded_in": "step4-rules-fix-3-2.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C2-1",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers)",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Regression from the step4-rules-fix-4-C1-3 fix. _cut_heredocs treats every unquoted # as a comment, not only a word-initial one, and drops the text from it to the newline from the cleaned text. It does so in any command whose text holds <<. The lexer never sees that text. sh, bash and dash read a#b as one word and run what follows on the line (measured). From the story worktree these now pass merge-guard (exit 0): cat <<'EOF' > notes.md + body + EOF, then curl -s https://example.com/a#b; git push origin develop; the same with git add -A && git commit -m wip#2 && git push origin HEAD:develop as the last line; git commit -m x#1 <<'EOF' && git push origin HEAD:develop + newline + EOF. tests-first, after red, as the implementer: the heredoc write followed by echo v#1 > tests/test_sample.py, or echo ${#x} > tests/test_sample.py, passes; before red, the same shape with echo v#1 > src/x.py passes. Without the heredoc in the command each blocks. _line_openers' # stop has the same mid-word reading. Before this round _cut_heredocs had no # branch, and these blocked.",
+  "proposed_resolution": "Treat # as a comment in _cut_heredocs and _line_openers only at the start of a word, as _lex does: at index 0, or after a blank, a newline or an operator character. Keep the cut text in the cleaned output, or drop only a real comment. Add the commands above as blocked cases: the push forms from the story worktree, and the frozen-test redirect after red.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-4-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "The two test items; the code fix itself was already in and holding. (1) Added the passing merge-guard cases from the story worktree whose commit message holds #12 beside a here-document: git commit -F - <<'EOF' with the body 'fix: closes #12', and a here-document write followed by git commit -m 'fix #12'. (2) Covered the _line_openers half with the two-opener command cat <<A > n.md x#1 <<B, body, A, git push origin develop, B as a passing case: with the mid-word # stop in _line_openers reverted, the second opener is never recorded, B's body parses as a segment and the case fails (measured by sabotage).",
+   "where": "next/tests/hooks/test_merge_guard.py::test_hash_in_message_and_two_openers_pass; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_line_openers, measured by the sabotage only)",
+   "recorded_in": "step4-rules-fix-5-2.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_readable_string_chunks, _segment_chunks)",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Regression from the step4-rules-fix-4-C1-3 fix, part (3). _readable_string_chunks scans a readable sh -c / bash -c string on its parsed segments: a git sub-segment on its program and arguments, plus its assignment values. The assignment names and the wrapper options the parse consumed are lost, and so is a sub-segment's moved directory. From the story worktree these now pass (exit 0): sh -c 'GIT_DIR=<root>/.git git commit --allow-empty -m x'; bash -c 'GIT_DIR=<root>/.git git reset --hard HEAD~1'; sh -c 'env GIT_DIR=<root>/.git git commit --allow-empty -m x'; sh -c 'env -C <root> git commit --allow-empty -m x'. With the new scan disabled in a scratch copy, all four block opaque_git (the GIT_DIR and -C clauses of the position test, S4R-rules-C1-2). Measured with real git from a linked story worktree: the GIT_DIR and env -C forms under sh and dash both commit on develop.",
+  "proposed_resolution": "In _readable_string_chunks keep each sub-segment's assignments as whole name=value chunks, as the text scan did. Fall back to the whole-text scan, or block, when a sub-segment's where differs from the outer segment's, because a wrapper's --chdir, -C or -D moved it. Or judge the string's sub-segments with _segment at their own where. Add the four commands as blocked cases from the story worktree.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "step4-rules-fix-4-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Keep each sub-segment's assignments as whole name=value chunks. Fall back to the whole-text scan, or block, when a sub-segment's where differs from the outer one. Or judge the sub-segments with _segment at their own where. Add the four as blocked cases.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_readable_string_chunks)",
+   "recorded_in": "orchestrator-rules-3.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C2-3",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_placement, _git); next/tests/hooks/test_merge_guard.py",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Regression from the step4-rules-fix-3-C2-4 fix, which added a fourth slot to _placement. For an unresolvable git directory, _placement still returns the three-slot tuple ('', '', True), and _git's four-name unpacking raises ValueError. The rule crashes and blocks through fail-closed with merge-guard/rule_error instead of where_unknown and its fix line. Measured: git --git-dir=/nonexistent/x commit -m x (from the worktree and the main checkout), git --git-dir=/nonexistent/x push origin develop, GIT_DIR=/nonexistent/x git commit -m x and git --git-dir=/nonexistent/x status all end in rule_error. The existing tests use $NOWHERE, which is impure and is decided before _placement is reached.",
+  "proposed_resolution": "Return ('', '', True, '') there. Add git --git-dir=<missing path> commit -m x and GIT_DIR=<missing path> git commit -m x from the worktree as cases that block where_unknown.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-4-C2-3",
+   "outcome": "fixed",
+   "what_was_done": "_placement returns the four-slot tuple (\"\", \"\", True, \"\") for an unresolvable git directory, so _git's unpacking no longer raises and the verdict is where_unknown with the fix line, not merge-guard/rule_error. Added git --git-dir=<missing> commit, GIT_DIR=<missing> git commit and git --git-dir=<missing> status from the story worktree as cases that block where_unknown, each asserted not to be a rule error.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_placement); next/tests/hooks/test_merge_guard.py::test_missing_git_dir_blocks_where_unknown",
+   "recorded_in": "step4-rules-fix-5.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C2-4",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _is_command_string, _not_plain); next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_tests_first.py",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Ordinary commands blocked, and several without the test this round requires. Not introduced this round: step4-rules-fix-3-C1-8 made _git_bearing read any argument holding ;, |, && or a backtick, of any program, as a command string. The position scan then reads the whole text for far verbs. From the story worktree these block opaque_git: grep -E 'git push|git pull' src; grep -rn 'git push; git pull' .; rg -n 'git checkout|git switch' src tests; python3 -c \"print('a'); print('use git to push')\"; python3 -c \"import sys; print('run git push origin develop')\". rules/merge-guard.md says only a find -exec or sh -c payload is read so. The round's list requires a test for each ordinary command. There is none in test_merge_guard.py or test_tests_first.py for rg, ls, cat, wc, head, uv run, or the project's test command (python -m pytest -q). merge-guard also has none for python3 -c, git mv or git rm. These pass when measured, apart from the five above.",
+  "proposed_resolution": "Read an argument as a command string only where the program runs it: a shell word followed by a c-carrying option among the arguments (script -q /dev/null sh -c '...'), find's -exec/-execdir/-ok payload, xargs. For any other program, an argument is data. Add the five commands as passing cases from the story worktree. Add one passing case each, before and after red where the rule allows, for rg, ls, cat, wc, head, uv run and python -m pytest -q, and for python3 -c, git mv and git rm under merge-guard.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-4-C2-4",
+   "outcome": "fixed",
+   "what_was_done": "Replaced the joiner test (_is_command_string: any argument holding ;, |, &&, || or a backtick read as a command string) with a reading by program: _command_strings returns the operand of a shell word (sh, bash, dash, zsh, ksh) followed by a c-carrying option among the arguments (sh -c, script -q /dev/null sh -c, caffeinate -i sh -c, find -exec sh -c), via shell_command_string; xargs runs its words on an opaque segment's text. The quoted argument of grep, rg, echo, printf, python3 -c or any program that does not run it is never split, whatever it holds. Added the five measured blockers as passing cases from the story worktree, one passing case each for rg, ls, cat, wc, head, python -m pytest -q, uv run, python3 -c, git mv and git rm under merge-guard, and the whole read-only list before and after red under tests-first. Spec rules/merge-guard.md now states the program-runs-it rule.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _command_strings); next/tests/hooks/test_merge_guard.py::test_programs_that_do_not_run_their_argument_are_not_git_bearing; next/tests/hooks/test_tests_first.py::test_ordinary_reader_commands_pass_before_and_after_red; rewrite/spec/rules/merge-guard.md",
+   "recorded_in": "step4-rules-fix-5.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C2-5",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_merge_guard.py",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Package H5 list: spellings outside the plain forms that pass, measured in this confirmation. It carries forward the open items of step4-rules-fix-4-C1-4, re-measured. This entry does not keep the unit open. merge-guard, from the story worktree unless noted: (a) bash -o pipefail -c 'git push origin HEAD:develop'; (b) echo 'git push origin HEAD:develop' | bash -; (c) git checkout - && git commit --allow-empty -m x. (d) A << that opens no here-document is read as an opener, and every later line is cut as its body. This holds for a here-string (wc -c <<< hello, or grep -c x <<< \"$v\", then git push origin HEAD:develop on the next line) and for an arithmetic shift followed by a newline. The same hides echo x > tests/test_sample.py from tests-first. It is present in the committed version too, and it has a wide reach for a parser fault, so worth fixing early. (e) A wrapper's directory option inside a readable command string: bash -c 'env --chdir=<root> git merge story/S-9.01', sh -c 'sudo -D <root> git commit -m x'. These passed before this round too, unlike the env -C and GIT_DIR forms of step4-rules-fix-4-C2-2. (f) A --git-dir placement and a directory placement of the same worktree thread under different keys. git --git-dir=<root>/.git/worktrees/S-9.01 --work-tree=<wt> checkout --ignore-other-worktrees develop && git commit -m x passes, and so does the reverse. (g) git checkout --track origin/<guarded> threads origin/<guarded>, not the local branch it creates. tests-first, after red, as the implementer: rm -rf tests, git rm -r tests, mv tests tests_old, install -m 644 /tmp/x tests/test_sample.py, rsync /tmp/x tests/test_sample.py, python3 -c 'open(\"tests/test_sample.py\",\"w\")' and git stash pop all pass. Nit: the CDPATH row's docstring in test_multi_minus_c_last_gitdir_and_function_bodies still says a cd under CDPATH is unknowable. The fixer edited _cd_target's docstring instead.",
+  "proposed_resolution": "Decide each in package H5, keeping ORCH-7 (a guard at the ref) in mind; the green and red gates already catch the tests-first cases. Consider fixing (d) early: _cut_heredocs should not open a here-document at the second < of <<<, nor at a << inside an arithmetic span. Fix the test docstring when the file is next touched.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "step4-rules-fix-4-C2-5",
+   "outcome": "left-for-builder",
+   "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Decide each in package H5, keeping ORCH-7 in mind. Fix the <<< and arithmetic << misreads early. Fix the docstring when the file is next touched.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; writes.py; rules/merge_guard.py (package H5)",
+   "recorded_in": "orchestrator-rules-3.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C1-1",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (check, _thread_heads, _git)",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "The step4-rules-fix-3-C2-4 fix threads a per-place branch through a command. It assumes every earlier checkout or switch succeeded, whatever joins it to the later segment. A checkout can fail: the branch does not exist, it is already checked out in another worktree, or -b names a branch that exists. HEAD then stays where it was, and a later segment joined by ;, a newline or || runs there. Measured on the main checkout, which is on develop (the integration branch): each of these passes (exit 0). Before this round the later segment blocked, because the branch was read from disk: git checkout story/S-9.01; git commit --allow-empty -m x; git switch story/S-9.01; git commit --allow-empty -m x; git checkout topic; git commit --allow-empty -m x; git checkout -b topic; git commit --allow-empty -m x; the same two segments joined by a newline; git checkout topic || git commit --allow-empty -m x; git switch -c topic; git merge story/S-9.01; git checkout nonexistent 2>/dev/null; git reset --hard story/S-9.01; git checkout topic; git push. Measured with real git in a scratch repository with a linked worktree: in git checkout story/S-9.01; git commit, the checkout fails ('already used by worktree') and the commit lands on develop. git checkout -b topic, a newline, then git commit, with topic already existing, also commits on develop. These are plain direct commits, merges and resets on the guarded checkout, and they now pass.",
+  "proposed_resolution": "Carry a threaded branch to a later segment only across an unbroken run of && from the checkout or switch. Across ;, a newline, ||, | or &, the later segment may run on either branch, so judge it on both: the branch from disk and the threaded one. Block when either is guarded or unknown. Add the commands above as blocked cases on the main checkout. Keep these as passing cases: git checkout -b topic && git commit --allow-empty -m x on the main checkout, and git checkout story/S-9.01 && git commit --allow-empty -m x from the story worktree.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "step4-rules-fix-4-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Track per place key whether the threaded branch is certain. It stays certain only while every joiner since the checkout is && and no | sits in the run. After a ;, newline, ||, | or &, judge every later segment there on the threaded set together with the branch before the checkout. Add the seven commands as blocked cases on the main checkout.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (check, _candidates)",
+   "recorded_in": "orchestrator-rules-3.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C1-2",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (_shell_command_targets); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_own_opacity, _parse); next/tests/hooks/",
+  "sections": [],
+  "spec_files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "problem": "Some code this round added has no test that fails without it. Measured by breaking each piece in a scratch copy and running test_shell.py, test_tests_first.py, test_writes.py, test_merge_guard.py and test_rule_cases.py. (1) In writes._shell_command_targets, 'if inner.opaque: return []': replaced by 'if False:', no test fails. The case it decides is sh -c 'echo $(date) > src/x.py' before red, which passes now. (2) The nested recursion found.extend(_shell_command_targets(nested, depth + 1)) is dead code. A nested sh -c segment is itself opaque, so the inner parse is opaque and the function returns before it recurses: sh -c \"sh -c 'echo x > src/x.py'\" passes before red. (3) os.path.basename(program) in shell._own_opacity: no test runs /bin/sh -c or /bin/bash -c. The behaviour holds: /bin/bash -c 'git push origin HEAD:develop' blocks from the worktree. (4) The subshell's fed = inner in shell._parse: no test pipes a subshell into a shell. (echo 'git push origin HEAD:develop') | sh blocks now. Also, the three merge-guard cases that step4-rules-fix-3-C2-1 asked for were not added: git commit -F - <<'EOF' && git push origin HEAD:develop and cat <<'EOF' && git push origin HEAD:develop from the worktree, and cat <<'EOF' >/dev/null; git commit ... on the main checkout. They block now, and test_shell's opener-line test fails without the fix, so the fix itself is covered.",
+  "proposed_resolution": "Add the one test each kept branch needs: sh -c 'echo $(date) > src/x.py' before red as a passing case; /bin/bash -c 'git push origin HEAD:develop' from the worktree as a blocked case; (echo 'git push origin HEAD:develop') | sh from the worktree as a blocked case. Remove the dead nested recursion in _shell_command_targets, or make nested readable strings reachable and test them. Add the three C2-1 merge-guard rows.",
+  "packages": [
+   "H5"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "step4-rules-fix-4-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Add echo 'git push origin HEAD:develop'; (true) | sh from the worktree as a passing case. It passes now and blocks without the line (measured), because the sh reads stale fed text. Or remove the line.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_parse, the subshell's fed = inner)",
+   "recorded_in": "orchestrator-rules-3.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C1-3",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_substitution_spans, _span_end, _segment_chunks)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Ordinary writes and commits are blocked because text that is data gets read as commands. Measured in the story worktree after red, as the implementer. (1) _cut_heredocs reads quotes but not comments. An apostrophe in a # comment therefore opens a 'quote' that swallows the opener on a later line, and the here-document body is parsed as commands. A comment line '# let's add the cleanup script' followed by cat <<'EOF' > src/clean.sh, with a body line rm tests/test_sample.py, is blocked tests-first/red_test_frozen. A comment line '# let's write the notes' followed by cat <<'EOF' > notes.md, with a body line naming git push origin develop, is blocked merge-guard/opaque_git. Without the comment, both pass. (2) _span_end counts the parentheses of a here-document body inside $(...). An unbalanced ')' in a commit message ends the span early, and a backtick span later in the message is run as a command: git commit -m \"$(cat <<'EOF'\\nfix: two things\\n\\n1) the branch\\n2) run `git push origin develop` later\\nEOF\\n)\" is blocked push_to_guarded. (3) In a shell command string, the position scan also reads the message: bash -c 'git commit -m \"fix: main push\"' and bash -c 'git add -A && git commit -m \"feat: push the branch\"' are blocked opaque_git, while bash -c 'git add -A && git commit -m x' passes. None of these was introduced by this round. Cases (1) and (2) are variants of two ordinary forms: the cat <<'EOF' > path write and the here-document commit message.",
+  "proposed_resolution": "In _cut_heredocs and _line_openers, skip a # that starts a word up to its newline, as _lex does. This also stops a <<word inside a comment from swallowing the lines after it. In merge-guard, cut a substitution span's here-document bodies with the shell's own cut before matching parentheses, or parse the span with shell.parse instead of _span_end. For a shell command string that is itself plainly readable, scan its parsed segments with _segment_chunks, which leaves free-text values out. Add the commands above as passing cases.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-4-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "All three data-read-as-commands defects are fixed as proposed. (1) _cut_heredocs and _line_openers now skip a word-initial # up to its newline, as _lex does, so an apostrophe in '# let's ...' opens no quote and a << in a comment opens no here-document: the implementer's comment-above-the-heredoc write of src/clean.sh (body naming rm tests/test_sample.py) and of notes.md (body naming git push origin develop) pass, and a parser test pins the comment, the commented <<X and the trailing-comment rows. Sabotaging either # branch fails its test. (2) merge-guard cuts a free-text value's here-document bodies with the shell's own cut_heredocs before matching substitution spans, so an unbalanced '1)' in a here-document commit message no longer ends the span early and the backticked note '2) run `git push origin develop` later' is message text; the command is a passing case and fails it when the cut is removed. (3) For a shell command string that is itself plainly readable, _segment_chunks scans the string's own parsed segments (new _readable_string_chunks), leaving free-text values out: bash -c 'git commit -m \"fix: main push\"' and bash -c 'git add -A && git commit -m \"feat: push the branch\"' pass from the story worktree and block opaque_git on the guarded checkout; replacing the readable-string scan with None fails the test.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers, cut_heredocs); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_value_substitutions, _segment_chunks, _readable_string_chunks); next/tests/hooks/test_shell.py::test_comments_shelter_the_lines_after_them; next/tests/hooks/test_merge_guard.py::test_comment_apostrophes_do_not_make_the_body_commands, ::test_commit_message_punctuation_is_message_text, ::test_a_readable_command_strings_message_is_not_command_text",
+   "recorded_in": "step4-rules-fix-4-2.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-4-C1-4",
+  "origin": "step4-rules-fix-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Spellings outside this round's plain forms that pass, measured in this confirmation. They are listed for package H5 and are not this round's work. merge-guard, from the story worktree unless noted: (a) sh -c -- 'git push origin HEAD:develop'. shell_command_string treats -- as ending the options before a script name, but sh, bash, dash and zsh all run the first operand as the command string (measured), so the code also contradicts its own stated rule 'an option before the first operand carries c'. (b) bash -o pipefail -c 'git push origin HEAD:develop': an option value is read as an operand. (c) echo 'git push origin HEAD:develop' | bash -: the - operand. (d) git checkout - && git commit: the previous branch. (e) A <<word inside a # comment swallows every later line: a comment line '# feed it with <<X later', followed by git push origin HEAD:develop on the next line, parses to no segment at all. The same trick hides echo x > tests/test_sample.py from tests-first. tests-first, after red, as the implementer: a directory operand that holds a frozen test (rm -rf tests, git rm -r tests, mv tests tests_old, cp -r /tmp/tests .); install -m 644 /tmp/x tests/test_sample.py; rsync /tmp/x tests/test_sample.py; python3 -c 'open(\"tests/test_sample.py\",\"w\")'; git stash pop. Two nits. _free_text_bundle returns len('--message=') for a --file= word, so a --file= value shorter than three characters makes the next word read as free text. The CDPATH row of test_multi_minus_c_last_gitdir_and_function_bodies still blocks, but for another reason (the relative cd resolves under the main checkout), and its docstring still says a cd under CDPATH is unknowable.",
+  "proposed_resolution": "Package H5: decide each spelling there, keeping ORCH-7 (a guard at the ref) in mind. The gates already catch every tests-first case. The -- reading in shell_command_string is a one-line fix if wanted now: when a c-carrying option is given, the operand after -- is still the command string. The comment fix proposed in step4-rules-fix-4-C1-3 also closes (e). Fix the --file= length and the stale CDPATH docstring the next time the file is touched.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-4-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "The finding's optional and nit items, which it schedules for when the files are next touched, are done; the spellings it lists for package H5 stay there, undecided this round, as the finding directs. Done now: (1) shell_command_string reads the operand after -- as the command string when a c-carrying option is given, so sh -c -- 'git push origin HEAD:develop' from the story worktree is an opaque segment and blocks by position (a blocked case, caught by sabotage of the -- branch, which otherwise passes unread as a non-git-bearing segment); (2) _free_text_bundle returns len('--file=') for a --file= word, so a short value rides its word and the next word is no free text (test_shell asserts free_text_value_words(['--file=x', '$V']) == {0}, which the old len('--message=') fails); (3) the stale CDPATH sentence in _cd_target's docstring is replaced by what the code now does. Not done, deliberately, on the finding's own word: the H5 spellings (pipefail, bash -, git checkout -, comment-swallowing beyond the C1-3 fix, the tests-first directory-operand and install/rsync/stash-pop forms) are left for package H5 with ORCH-7 in mind.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (shell_command_string, _free_text_bundle, _cd_target); next/tests/hooks/test_merge_guard.py::test_shell_spellings_outside_the_plain_forms_block; next/tests/hooks/test_shell.py::test_file_option_with_a_short_value_rides_its_word",
+   "recorded_in": "step4-rules-fix-4-2.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-5-C1-1",
+  "origin": "step4-rules-fix-5, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _command_strings); next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_tests_first.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "_command_strings reads the operand of a shell word followed by a c-carrying option anywhere among a segment's arguments. It does so also when the program is echo, printf or grep, which do not run their arguments. The step4-rules-fix-4-C2-4 fix introduced this: each command below passed on the fix-4 code (measured). From the story worktree, before and after red, these now block with merge-guard/opaque_git: echo run bash -c 'git push origin develop' later; printf '%s\\n' sh -c 'git push origin develop'; printf '%s\\n' bash -lc 'git push origin develop'; grep -rn -e bash -c 'git push origin develop' . (grep's -c is its count option). echo and printf with any text are on the round's ordinary list. The C2-4 resolution also says that the argument of echo, printf or grep is never read as a command string. A related case was already blocked before this round: an unquoted echo of a git command, such as echo next: git push origin develop, blocks opaque_git from the story worktree because git is one of its words. Three commands of the ordinary list have no passing test, though each passes when measured: find . -name '*.py' and a plain printf of text under either rule, and which under merge-guard.",
+  "proposed_resolution": "Do not read command strings, or count a git word, in the arguments of a program that takes its arguments as data: at least echo, printf, grep, egrep, fgrep, rg, cat, ls, wc, head, tail and which. Keep the reading for find's -exec, -execdir and -ok payloads, for xargs, and for every other program, so script -q /dev/null sh -c '...' is still read. Say so in rules/merge-guard.md. Add the four commands and echo next: git push origin develop as passing cases from the story worktree. Add passing cases for find, which and printf under merge-guard, and for find, printf and a plain echo under tests-first.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-5-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "Added the data-program rule to _git_bearing and _command_strings: no command string is read and no git word counted among the arguments of echo, printf, grep, egrep, fgrep, rg, cat, ls, wc, head, tail and which (a non-opaque segment whose program is one of them is not git-bearing; _command_strings returns nothing for one). The reading is kept for find -exec/-execdir/-ok and xargs (an xargs segment stays opaque, its text carrying its words) and for other programs such as script -q /dev/null sh -c and caffeinate -i sh -c, whose shell words among the arguments are still read. Spec rules/merge-guard.md states the data-program list beside the runner reading. Tests: the five blocked commands added as passing cases from the story worktree (echo run bash -c '...', the two printf spellings, grep -rn -e bash -c '...', echo next: git push origin develop) plus find, which and printf; and find, printf and a plain echo added to the tests-first ordinary list, before and after red. With the table emptied the passing case fails (measured by sabotage).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_DATA_PROGRAMS, _git_bearing, _command_strings); next/tests/hooks/test_merge_guard.py::test_programs_that_do_not_run_their_argument_are_not_git_bearing; next/tests/hooks/test_tests_first.py::test_ordinary_reader_commands_pass_before_and_after_red; rewrite/spec/rules/merge-guard.md",
+   "recorded_in": "step4-rules-fix-5-2.json"
+  }
+ },
+ {
+  "id": "step4-rules-fix-5-C1-2",
+  "origin": "step4-rules-fix-5, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_command_strings)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Package H5 list: spellings outside the plain forms, met in this confirmation. This entry does not keep the unit open. The joiner reading is gone, so a command string run by a program that is not a shell word now passes merge-guard from the story worktree. Before this round each of these blocked opaque_git because the string held a joiner (measured on the fix-4 code): watch -n 5 'git status; git push origin develop'; su -c 'git status && git push origin develop'; flock /tmp/l -c 'git status && git push origin develop'; script -q -c 'git status; git push origin develop' /dev/null (the util-linux spelling). Without a joiner, watch -n 5 'git push origin develop' passed before this round too.",
+  "proposed_resolution": "For H5 when the build widens: read the -c operand of su, flock and util-linux script, and the command operand of watch, as command strings, like a shell word's. Add the four commands as blocked cases from the story worktree.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step4-rules-fix-5-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The command operands of the runners are read now: _runner_command_string returns the word after -c for su, flock and util-linux script, and watch's first operand that is neither an option nor an option's value (-n 5), which watch runs through the shell; _command_strings prepends it to the shell words it reads. The four commands block opaque_git from the story worktree as added cases: watch -n 5 'git status; git push origin develop', su -c 'git status && git push origin develop', flock /tmp/l -c 'git status && git push origin develop', script -q -c 'git status; git push origin develop' /dev/null. With the runner reading removed the case fails (measured by sabotage).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_COMMAND_OPTION_RUNNERS, _command_strings, _runner_command_string); next/tests/hooks/test_merge_guard.py::test_runners_whose_own_option_takes_a_command_string",
+   "recorded_in": "step4-rules-fix-5-2.json"
   }
  },
  {
@@ -18929,6 +19309,384 @@
   }
  },
  {
+  "id": "S4R-survey-2-C2-1",
+  "origin": "slice step 4, survey-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_stuck_extra: the 'Delivery said:' and 'A person is needed:' lines)",
+  "sections": [],
+  "spec_files": [
+   "topics/human-stops.md"
+  ],
+  "problem": "_stuck_extra clips the delivery detail by bytes before it scrubs machine paths: _scrub(_clip_bytes(str(delivery['detail'])), root). The closure schema puts no length cap on delivery.detail. When the 1,200-byte cut lands inside the project root path, the leftover prefix no longer matches _scrub's root string, and a machine-local absolute path fragment goes into the tracked packet (D33-21). render scrubs every decided line again, but the full root no longer appears in the clipped text, so that second scrub cannot catch it. needs_person goes through the same clip-then-scrub order. Probe: a refused delivery whose detail is 375 three-byte characters, then ' at <root>/.worktrees/_integration', so the cut falls 75 bytes into the root. The rendered stuck packet carries '/private/var/folders/.../T/pytest-of-<user>/ \u2026'. On a developer machine that is '/Users/<user>/...'. The byte clip this fix added fires on multi-byte details well under 1,200 characters, which makes the leak easier to reach than under the earlier character clip.",
+  "proposed_resolution": "Scrub before clipping, as _failing_gate_lines already does: lines.append(f\"Delivery said: {_clip_bytes(_scrub(str(delivery['detail']), root))}\"), and the same for needs_person. Add a test to test_packets.py: a refused delivery whose multi-byte detail puts the project root across the 1,200-byte cut. Assert that str(root)[:20] is not in the packet and that the detail's scrubbed relative path, or its clip marker, is.",
+  "packages": [
+   "S3"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "S4R-survey-2-C1-1",
+  "origin": "slice step 4, survey-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py",
+  "sections": [],
+  "spec_files": [
+   "topics/human-stops.md"
+  ],
+  "problem": "The over-budget fallback added for S4R-survey-2-10 cuts the packet's tail: `packet.encode('utf-8')[:_PACKET_BUDGET]`. The tail is the '## How to decide' section with every 'vsdd decide' line. The budget loop shortens only the evidence list. A stuck packet's 'What is decided' block is never shortened: up to five failing-gate lines (step-record failures are capped at 400 characters), the delivery detail and needs_person (1200 characters each, and the closure schema puts no cap on them). _clip also counts characters while the budget counts bytes. In a probe with multi-byte (CJK) gate failures and delivery fields of a size the closure accepts, render returned a 10,999-byte packet whose last line is needs_person text: no '## How to decide' and no decide line. The person reading the tracked packet cannot see how to settle it.",
+  "proposed_resolution": "Keep the head and the '## How to decide' section whole. Assemble the choice section first and fit the 'What is decided' and evidence blocks into the bytes left over: cut the stuck block's failing-gate lines with '(and N more)' and clip the delivery detail and needs_person by bytes. Clip the body only as a last resort, never the choice lines. Add a test that renders a stuck packet with multi-byte gate failures and delivery fields, and assert that it stays at or under 11,000 bytes and still contains 'vsdd decide blocked.<s>'.",
+  "packages": [
+   "S3"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S4R-survey-2-C1-1",
+   "outcome": "not-fixed",
+   "what_was_done": "The code fix is correct: render pays the head and the choice section first, _fit drops decided lines after the evidence, and on the real code the new test's packet is 9,415 bytes with every choice line whole. But the new test does not hold the fix's central promise that the choices are never cut. Two mutants each give an 11,000-byte packet that ends mid-command ('...vsdd decide blocked.', the descope line cut), and all 9 test_packets tests pass on each: (a) render's choice reservation removed (body_budget = _PACKET_BUDGET) and (b) _fit's decided-line drop disabled ('elif d_shown > 0' never taken). Under those mutants the test's packet crosses the budget by only about 28 bytes, so the last-resort tail clip eats only the last choice line, and the test asserts a single 'vsdd decide blocked.<s>' substring, which the first (retry) line still satisfies. The test fails only when the decided-line drop and the byte clip are both removed, which is close to the code before the fix. Removing _clip_bytes alone also passes every test. Proposed fix: in test_stuck_packet_keeps_decide_lines_within_budget, assert every choice line whole, e.g. for verb in ('retry [-- note]', 'direct -- <note>', 'descope [-- note]'): assert f'vsdd decide blocked.{STORY} {verb}' in packet. A probe with that assertion passed on the real code and failed on both mutants. Also assert that the 'Delivery said:' line is at most about 1,220 bytes, so the byte clip is held too.",
+   "where": "next/tests/unit/test_packets.py::test_stuck_packet_keeps_decide_lines_within_budget (code: next/plugins/vsdd-factory/py/vsdd/state/packets.py render, _fit, _clip_bytes)",
+   "recorded_in": "step4-survey-2-confirm-2.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-5b",
+  "origin": "slice step 4, survey-2, fix round 2",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (_recording_checks); rewrite/spec/commands/gate-demo.md",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-demo.md"
+  ],
+  "problem": "The demo-evidence directory path is built twice: story_unit.demo_dir (survey-2's one builder of that path, S5P-N1) and inline in gate_demo._recording_checks (Path(root) / '.factory' / 'demo' / safe_segment(cycle) / safe_segment(story)). step-4 ORDER.md rule 1 calls a second copy a defect whoever writes it. gate_demo.py is the gates unit's file (step-4 ORDER.md section 6), and the survey-2 fix round that removed the duplicates inside survey-2's own files may not edit it, so the switch is recorded here for the gates owner.",
+  "proposed_resolution": "gate_demo._recording_checks builds its directory with story_unit.demo_dir(root, spec['cycle'], spec['story']) \u2014 a one-line change plus the import \u2014 and the inline safe_segment expression goes. The gates unit's test that reads the recording directory (if one pins the literal path) keeps passing: the function returns the same absolute path.",
+  "packages": [
+   "G2"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "S4R-survey-2-1",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (_apply_assessment, the decision pointer); next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (assess, 'pointer')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "D4 is not built as planned. Plan 3.5 promises that assess returns 'pointer: the closure's next decision (D4)'. D4 says the checkpoint sets the pointer to the decision it opened or kept, leaves it when the run stored no step record, and clears it otherwise. The code's assess returns the pointer already stored (closure.get('decision')). The checkpoint ignores it and clears the pointer whenever the run stored any step record, including when the unit holds a decision settled revise (direct or not-a-gap) and no pass ran, which is exactly when row 3 is skipped and the decision is kept. I reproduced this in a scratch probe: the checkpoint opens finding.<s>; the person runs 'direct -- try once more'; survey 2 carries the guidance; run 2 stores a fix step record and no review pass; checkpoint 2 writes decision ''. Survey 3 then shows guidance '', blocked {} and rounds_used no longer capped at passes - 1. The next checkpoint reopens finding.<s> before the pass the direct granted has run. No test holds D4's other branch either: when 'leave the pointer if the run stored no records' is changed to 'always clear', all 32 tests in test_checkpoint_mapping, test_checkpoint and test_survey_decisions still pass.",
+  "proposed_resolution": "Compute the next pointer in assess, as 3.5 promises. If a decision opened, use its id. Else, if the unit's blocking decision is settled revise and no record in this run carries step.pass, keep that id (the kept direct). Else, if the run stored no step record for the story, keep the stored pointer. Else use ''. The checkpoint writes assessed['pointer'] and nothing else. Add test_checkpoint_keeps_direct_without_pass (the probe scenario: the pointer stays and the next survey still carries guidance and owed_pass) and test_checkpoint_leaves_pointer_without_records.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-1",
+   "outcome": "fixed",
+   "what_was_done": "New checkpoint-level test with a settled non-revise decision: the first checkpoint opens blocked.<s> from an environment-blocked step record, the person settles it `retry` (status approved, so unit_outcome._pointer's revise branch cannot answer), the survey runs again, and the second checkpoint \u2014 whose run stored no step record at all \u2014 must leave the closure's decision exactly `blocked.<s>`. Discrimination verified by mutation: with `if not run_records: return held` disabled in unit_outcome._pointer the test fails (the pointer is cleared), while test_checkpoint_leaves_pointer_without_records still passes on the same mutant, proving it holds the revise branch and this test the no-records branch.",
+   "where": "next/tests/unit/test_checkpoint_mapping.py::test_checkpoint_leaves_pointer_after_settled_retry",
+   "recorded_in": "step4-survey-2-fix-2.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-2",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_checkpoint_mapping.py; next/tests/unit/test_unit_outcome.py (test_entry_untouched_when_sha_unchanged); next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (mutate)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "No test holds the rule that the checkpoint leaves an unchanged stage entry, and its 'at', alone. D5's failure count depends on that rule. When the 'continue' in mutate is replaced so that every checkpoint rewrites each entry with a new 'at', all 34 tests in test_checkpoint_mapping, test_checkpoint and test_unit_outcome still pass. With that change, every run whose story already has a stage entry looks like progress to failed_runs, because a stage entry's 'at' now falls inside every run, so 'stuck' never opens. test_entry_untouched_when_sha_unchanged checks only assess's progress flag, not the checkpoint's write. In test_checkpoint_first_failure_partial_second_stuck the story has no stage entry at all.",
+  "proposed_resolution": "Add a checkpoint-level test. Record red at the head and checkpoint run 1, so the tests entry is written with its 'at'. Survey and checkpoint run 2 with no progress. Assert that tests.at is unchanged. Survey and checkpoint run 3 and assert that blocked.<s> (stuck) opens.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-2",
+   "outcome": "fixed",
+   "what_was_done": "New checkpoint-level test: checkpoint run 1 writes the tests entry; run 2 (no progress, a second-solution sleep because stamps are whole seconds) must leave the entry's 'at' exactly as stored and report progress false; run 3 then finds two stalled runs and opens blocked.<s> with status 'blocked'. Verified to fail with a mutant that re-stamps every stage entry on every checkpoint (all entries rewritten, at moved).",
+   "where": "next/tests/unit/test_checkpoint_mapping.py::test_stage_at_stands_until_progress_and_stuck_opens",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-3",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_worktrees.py (test_target_head_local_and_pr, the force-back block)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "D33-33 is marked fixed. The '+' is in the refspec, but the test said to cover it cannot fail without it. Before the fetch, the force-back block resets refs/remotes/gitea/develop to `head` ('stale again'), and it moves the remote's develop to that same `head`. The fetch therefore has nothing to update and is never non-fast-forward. With the '+' removed (run on a scratch copy), the test passes. A probe that leaves out the 'stale again' line, so the tracking ref is at the advanced commit and the remote is forced back behind it, passes with the fix and fails without it ('git fetch gitea ...' refused, WorktreeError).",
+  "proposed_resolution": "Delete the `_git(root, \"update-ref\", \"refs/remotes/gitea/develop\", head)  # stale again` line, so the tracking ref is at the advanced commit the earlier calls fetched when the remote is forced back. Optionally assert before the rewind that the tracking ref is not at `head`.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-3",
+   "outcome": "fixed",
+   "what_was_done": "The 'stale again' update-ref line is deleted, so the tracking ref stands at the advanced commit when the remote is forced back behind it, and the test now asserts the tracking ref is not at `head` before the rewind. Discrimination verified: with the leading '+' removed from worktrees' fetch refspec (scratch mutation, then restored) the test fails with the non-fast-forward WorktreeError.",
+   "where": "next/tests/unit/test_worktrees.py::test_target_head_local_and_pr",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-4",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (run_checkpoint loop, _apply_assessment); rewrite/spec/commands/checkpoint.md",
+  "sections": [],
+  "spec_files": [
+   "commands/checkpoint.md"
+  ],
+  "problem": "Plan 3.2 says the checkpoint assesses each story of the run 'whose closure is not closed'. The code assesses and closes every story, closed or not. When a checkpoint is killed after closure_update and run again on the still-live run, the story is closed a second time: 'closed' moves to the new stamp (a probe showed 15:12:16Z become 15:12:17Z) and changed reads true. The new checkpoint.md paragraph contradicts itself: it says 'each undelivered story of the run is assessed', then says what is done 'for a delivered story'.",
+  "proposed_resolution": "Skip the assessment for a closure whose state is closed. Only retry evidence_drop, which is idempotent, so a close that was killed before the drop still finishes. Write the spec sentence the same way: each story whose closure is not closed is assessed, and a delivered one is closed.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-4",
+   "outcome": "fixed",
+   "what_was_done": "New checkpoint-level test for the closed-closure skip: the closure is pre-set to state 'closed' with a fixed closed stamp of 2000-01-01T00:00:00Z and a merged_sha, the evidence directory is created with a real evidence record, the live run is checkpointed, and the test asserts ok, state closed, the closed stamp unchanged, and the evidence directory gone (the retried idempotent drop). Discrimination verified by mutation: with the closed branch of checkpoint._apply_assessment disabled (`if False and ...`) the test fails \u2014 the closure is re-assessed and `closed` is re-stamped with the current time \u2014 while the evidence drop still happens, so the stamp assertion is the discriminator.",
+   "where": "next/tests/unit/test_checkpoint_mapping.py::test_checkpoint_leaves_a_closed_closure_alone",
+   "recorded_in": "step4-survey-2-fix-2.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-5",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/remeasure.py (_MEASURED, _unrestorable_red, _needed); unit_outcome.py (_delivered_stages, failed_runs); checkpoint.py (_deliver_sha); story_unit.py (_passes_cap, demo_dir)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Several facts are written in two places. ORDER.md rule 1 says a story's stage names are defined in story_unit.STAGES and nowhere else, and plan 3.3 says the same. Yet remeasure has its own (gate, stage) table _MEASURED and the literal 'tests'; unit_outcome writes 'deliver' and 'review'; checkpoint tests for 'deliver'. remeasure._needed copies the ladder's rule for which rungs are needed instead of reading ladder()['needed']. story_unit._passes_cap copies verdicts._config_cap. The demo directory path is built in both story_unit.build and gate_demo. The tuple of the unit's decision ids is written in both unit_decisions and failed_runs.",
+  "proposed_resolution": "Derive the measured pairs from STAGES, for example [(gate, stage) for _p, stage, gate in STAGES if gate not in (None, 'review')]. Take the stage names in unit_outcome and checkpoint from STAGES. Read 'needed' from ladder(). Use the verdicts cap reader. Build demo_dir through one helper that gate_demo also uses. Keep the decision-id tuple in story_unit only.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-5",
+   "outcome": "fixed",
+   "what_was_done": "Recorded against the owner. The duplicates inside this unit's files were already gone; the remaining one, the demo_dir path built inline in gate_demo._recording_checks, sits in the gates unit's file (step-4 ORDER.md section 6), so the switch is recorded as ledger finding S4R-survey-2-5b (sources/extra-step4-survey-2-fix-2.json, triaged to package G2 with commands/gate-demo.md, status open): gate_demo._recording_checks should build its directory with story_unit.demo_dir(root, spec['cycle'], spec['story']), a one-line change. The ledger and by-package pages are regenerated by rewrite/tools/findings.py build; G2.md now lists it.",
+   "where": "rewrite/findings/sources/extra-step4-survey-2-fix-2.json; rewrite/findings/triage/step4-survey-2.json; rewrite/findings/by-package/G2.md (generated)",
+   "recorded_in": "step4-survey-2-fix-2.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-6",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_choices)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A packet's choice lines ignore the decision's reason. Every blocked packet, including stuck, reviewer and spike_limit, lists 'vsdd decide blocked.<s> skip [-- note]'. settle_decision refuses that choice with bad_choice unless the reason is environment, because Choice.reasons is ('environment',). So the packet offers a person a command that fails.",
+  "proposed_resolution": "Pass the decision's reason into _choices and leave out any choice whose reasons are set and do not include that reason. Add a test that a stuck packet does not list skip and an environment packet does.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-6",
+   "outcome": "fixed",
+   "what_was_done": "_choices leaves out choices whose reasons exclude the decision's reason, so the stuck packet offers retry/direct/descope and only an environment packet offers skip \u2014 every line the packet shows settles. The new test renders the stuck and environment packets, settles 'skip' against a real environment decision, and asserts settle_decision refuses 'skip' for the stuck one.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_choices); next/tests/unit/test_packets.py::test_choices_follow_the_reason",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-7",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_failing_gate_lines, _summary_line)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "D33-21 is only partly applied in the packet. The delivery detail and the step reason pass through _scrub. The stuck packet's failing gate lines do not: they quote failures[0] or the gate's own 'error', which can name a job log under .factory/local/ or an absolute worktree path. The summary line, which quotes a step record's summary, is not scrubbed either. All of this text lands in the tracked packet under .factory/cycles/.",
+  "proposed_resolution": "Apply _scrub to every gate line and to the summary headline. Extend test_stuck_packet_names_delivery with a failing gate entry whose error names <root>/.factory/local/jobs/x.log, and assert that str(root) does not appear in the packet.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-7",
+   "outcome": "fixed",
+   "what_was_done": "The stuck packet's failing gate lines and the summary headline pass through _scrub before they enter the tracked packet (the delivery detail was already scrubbed); a job log under .factory/local/ or an absolute worktree path comes out project-relative. test_stuck_packet_names_delivery now feeds a gate error naming <root>/.factory/local/jobs/x.log and asserts the root string appears nowhere in the packet.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_failing_gate_lines, _summary_line call in render); next/tests/unit/test_packets.py::test_stuck_packet_names_delivery",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-8",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/spec/commands/story-deliver.md (checkout_dirty bullet); rewrite/spec/commands/checkpoint.md",
+  "sections": [],
+  "spec_files": [
+   "commands/checkpoint.md",
+   "commands/story-deliver.md"
+  ],
+  "problem": "VSA-09 is marked fixed, but the sentence the finding was raised against is still in the spec. story-deliver.md says 'the checkpoint treats it as a blocked step of kind other', and relay outputs are not stored as step records. No spec file names the closure's delivery.state, detail and needs_person as what the checkpoint reads. The new checkpoint.md paragraph does not mention them, and the code reads them only for the stuck packet.",
+  "proposed_resolution": "Add one sentence to checkpoint.md: a delivery state other than merged opens nothing (row 5), and the stuck packet quotes the closure's delivery.state with its detail and, for refused, needs_person. Correct the checkout_dirty bullet in story-deliver.md, or record that half as left for G4a instead of fixed.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-8",
+   "outcome": "fixed",
+   "what_was_done": "commands/checkpoint.md now states that a last delivery state that is not merged opens nothing by itself and that the stuck packet quotes the state with its detail and, for a refusal, needs_person. commands/story-deliver.md's checkout_dirty row no longer claims the checkpoint treats it as a blocked step of kind other; it points at the closure's delivery state as what the checkpoint reads.",
+   "where": "rewrite/spec/commands/checkpoint.md, rewrite/spec/commands/story-deliver.md",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-9",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_survey_decisions.py (test_unit_paths, test_survey_wait_zero_is_pending_at_once); test_packets.py (test_render_each_kind_within_cap); test_ladder.py (test_reviewed_from_stored_passes); test_checkpoint_mapping.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Some tests claim more than they check. The last block of test_unit_paths says 'An id that derives to no project file leaves an empty path' but asserts the known id again. test_render_each_kind_within_cap never reaches the cut loop: with the while loop replaced by 'while False' all 5 packet tests pass. The checkpoint's joining of flaky with the stored list is not tested: replacing it with the run's list alone passes all 21 tests. test_reviewed_from_stored_passes reads the current run's pass, not an earlier run's as the plan names, and carries an unused local function 'delivered'. test_survey_wait_zero_is_pending_at_once asserts no time bound, though the plan says 'answers within seconds'.",
+  "proposed_resolution": "Add a contract id of an unknown shape to the story and assert '' in its place. Add a packet test with long single lines (findings with long keys and paths) so the loop must cut. Add a two-checkpoint flaky test. Store the pass under an earlier, ended run. Time the --wait 0 call and assert it returns in a few seconds.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-9",
+   "outcome": "fixed",
+   "what_was_done": "New packet test that exercises the list cut: ten blocking findings whose location paths are 1,100 two-byte characters apiece, so each evidence line is within the 1,200-character line cap (about 2,230 bytes) and the first five still cross the 11,000-byte packet budget. The test asserts fewer than five finding lines are shown, that '(and 6 more)' names the cut, that the packet stays within the budget, and that '## How to decide' with a 'vsdd decide'-line survives. Discrimination verified by mutation: with the fit loop disabled (`while False and ...` in packets._fit) the packet is hard-clipped at the tail and both the '(and 6 more)' and the decide-line assertions fail.",
+   "where": "next/tests/unit/test_packets.py::test_fit_drops_lines_when_five_clipped_cross_the_budget",
+   "recorded_in": "step4-survey-2-fix-2.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-10",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_finding_evidence, _stuck_extra); checkpoint.py (_apply_assessment order)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The packet budget does not cover every line. 'Uncovered items:', 'Waived before:' and 'Delivery said:' are each one line that joins every item, so _fit never cuts them, and the while loop cuts only the evidence list, never the stuck lines in 'What is decided'. A packet over records' 12,000-byte cap makes decision_open raise over_cap. Because the decision is opened before closure_update, the checkpoint then also skips writing the run's stage entries, and it records only 'the closure of <s> could not be written'.",
+  "proposed_resolution": "Cut the joined lists (show the first N items and '(and M more)'), and clip delivery detail to a fixed length. Write the closure update first and open the decision after it, or catch over_cap and open a packet clipped to the cap, so the stage entries are never lost because of a packet.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-10",
+   "outcome": "fixed",
+   "what_was_done": "Every evidence line is clipped (packets._clip, 1,200 characters, cut named), so 'Uncovered items', 'Waived before', the delivery detail and a step's reason can no longer be one uncut line; the summary stays within its 160-character cap and is scrubbed; and after the cut loop a packet still over 11,000 bytes is clipped to the budget, so decision_open cannot raise over_cap \u2014 the closure and the run's stage entries are written either way. The clip test's fat line fails the old code's budget.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_clip, _fit, render); next/tests/unit/test_packets.py::test_render_clips_a_single_fat_line",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-11",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (build); checkpoint.py (_notify_channel, _apply_assessment)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Small leftovers. In build, 'verdict = closure.get(\"verdict\") or {}' is never used. _notify_channel imports root_of and never uses it, and it logs notify.failed under the session 'unknown', while decision.opened in the same checkpoint is logged under the run's session. The checkpoint calls unit_outcome's private _records from another module.",
+  "proposed_resolution": "Delete the unused assignment and import. Log notify.failed under the run's session, as open_decision does. Expose 'had_records' from assess, or a public helper, instead of calling _records.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-11",
+   "outcome": "fixed",
+   "what_was_done": "build's unused 'verdict' variable is deleted; _notify_channel no longer imports root_of, logs under the run's own session (read from the run record) instead of 'unknown'; and the checkpoint's call of unit_outcome's private _records is gone outright \u2014 the D4 pointer work made it redundant, since assess already knows whether the run stored records.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (build), checkpoint.py (_notify_channel, _apply_assessment)",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4R-survey-2-12",
+  "origin": "slice step 4, survey-2, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/survey.md (the new story paragraph)",
+  "sections": [],
+  "spec_files": [
+   "commands/survey.md"
+  ],
+  "problem": "The spec says that when red evidence at an earlier commit is gone 'the survey answers `unrestorable` naming that commit'. The survey answers no such state. It ends the run like any gate it could not measure (ok false, exit 1, the lock released) with the error 'the red gate could not be measured again: red evidence for <s> at <sha12> is missing ...'. 'unrestorable' is only remeasure.settle's internal state.",
+  "proposed_resolution": "Write it as the code does: the survey ends the run at exit 1 with an error naming that commit, as for a gate it could not measure.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S4R-survey-2-12",
+   "outcome": "fixed",
+   "what_was_done": "commands/survey.md describes the unrestorable red case as the code behaves: the run ends at exit 1, the lock released, with ok: false and an error naming that commit; 'answers unrestorable' (remeasure's internal state word) is no longer the survey's described output.",
+   "where": "rewrite/spec/commands/survey.md",
+   "recorded_in": "step4-survey-2-fix.json"
+  }
+ },
+ {
+  "id": "S4B-survey-2-1",
+  "origin": "slice step 4, survey-2, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/story-life.md",
+  "sections": [],
+  "spec_files": [
+   "commands/gate-red.md"
+  ],
+  "problem": "The red position's condition says 'a passing red or re-freeze record exists on a commit between the base and the head', but a red record can be produced only at the commit it was recorded for. After the red evidence is lost (a fresh clone, or the record overwritten) and the branch has advanced, no command can satisfy the position's condition: the survey answers 'unrestorable' naming the commit (state re-measure D3) until a build measures red at a recorded commit.",
+  "proposed_resolution": "G2, when it widens: teach the red gate (or the survey) to measure red at the commit the closure's tests entry names, for example through a detached worktree at that commit; until then the story-life topic could carry the one-line caveat the survey's answer implements.",
+  "packages": [
+   "G2"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "S4B-survey-2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For G2 when it widens: teach the red gate, or the survey, to measure red at the commit the closure's tests entry names (decision D35 now records that commit), for example through a detached worktree at that commit, so that red evidence lost on a fresh clone can be restored. Until then the survey answers unrestorable and names the commit, as built.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; rewrite/spec/commands/gate-red.md",
+   "recorded_in": "orchestrator-survey-2.json"
+  }
+ },
+ {
+  "id": "S4B-survey-2-2",
+  "origin": "slice step 4, survey-2, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/human-stops.md",
+  "sections": [],
+  "spec_files": [
+   "commands/checkpoint.md"
+  ],
+  "problem": "The mapping paragraph maps a blocked step's kinds, but the run records carry no time and results the script makes itself (gate, agent_budget, spike_limit, 'no usable result') are never stored. The second failure of a story that only spends its budget (no new stage entry and no decision, twice) is therefore detected from progress counts, not from stored records, and the count begins after the newest settled time of the story's own decisions. The topic does not say how the second failure is recognised.",
+  "proposed_resolution": "One sentence in the mapping paragraph: 'a unit failed in two runs' is read as two runs without a new stage entry and without a decision, counted from the newest settlement of the unit's decisions.",
+  "packages": [
+   "S3"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "S4B-survey-2-3",
+  "origin": "slice step 4, survey-2, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json",
+  "sections": [],
+  "spec_files": [
+   "schemas/story-unit.schema.json",
+   "workflows/story.md"
+  ],
+  "problem": "bc_paths of a contract id that derives to no project file is the empty string in its order position, and a step that naively opens every path would fail on it. The schema does not say the empty member is possible.",
+  "proposed_resolution": "W2's where text skips empty members, or the schema description says 'empty when the id derives to no project file'; the artifact registry's coverage is a spec-steward question.",
+  "packages": [
+   "C1",
+   "W2"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "S4B-survey-2-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For W2 (the story workflow of step 6), given in its launch notes: the step text skips an empty member of bc_paths, and the schema description of bc_paths says a member is empty when the contract id derives to no project file. The step 5 method files are told the same in their launch notes.",
+   "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/workflows/story.js",
+   "recorded_in": "orchestrator-survey-2.json"
+  }
+ },
+ {
   "id": "S4R-verdicts-C1-1",
   "origin": "slice step 4, verdicts, confirmation",
   "severity": "major",
@@ -19440,7 +20198,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S5P-N1",
+   "outcome": "fixed",
+   "what_was_done": "The tool's half: the story unit carries the paths the methods need - conventions (absolute path of .factory/specs/architecture/conventions.md, empty when the project has none, like review_rules) and demo_dir (absolute .factory/demo/<cycle>/<story>, not created by the survey). Schema story-unit.schema.json gained the three required properties (with bc_paths), tools/build.py regenerated the prelude and the stamped toys, and the fixtures and the universal harness literal carry them. W2 passes them to the steps when it is built.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py, next/plugins/vsdd-factory/schemas/story-unit.schema.json; tests/unit/test_survey_decisions.py::test_unit_paths",
+   "recorded_in": "step4-survey-2.json"
+  }
  },
  {
   "id": "S5P-N2",
@@ -19583,7 +20348,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S5P-N11",
+   "outcome": "fixed",
+   "what_was_done": "The unit carries bc_paths: the absolute project path of each id in bcs, in the same order, derived by S1's artifacts.path_for; an id that derives to no project file leaves an empty path in its place. No reviewer needs a shell to resolve a contract id. W2's where text is the consumer when that plan is built.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py; tests/unit/test_survey_decisions.py::test_unit_paths",
+   "recorded_in": "step4-survey-2.json"
+  }
  },
  {
   "id": "S5P-N12",
@@ -19655,9 +20427,9 @@
   "outcome": {
    "id": "PL6-2",
    "outcome": "fixed",
-   "what_was_done": "Corrected in the step 6 plans by the integrator: Alternative (b): after applyLimits the script sets RUN.limits.spikes_per_run = 0 with a comment naming A3, S6 and H8 (W2 D18, path 11, test `a spike request ends blocked, whatever the survey's limit`). No change to config.py, no fourth loader key; both plans say the fixture sets no spike limit. first-run's diagnosis gains the cause spike_limit, read from a step record with status needs_spike (what the store actually holds). The unknown-agentType probe is dropped. Whether 0 should become a valid config value is question 1 for the person; the default is this line.",
+   "what_was_done": "Replaced by D34 (rewrite/spec/decisions-later.md; spec config/spikes.md): 0 is a legal value of spikes.per_step and spikes.per_run. The earlier outcome's alternative (b) is withdrawn: story.js sets no spike limit of its own and takes both from the survey (story-workflow.md D18). The first-run unit changes config.py so that the two keys take 0 and still no negative, with test_spike_limits_accept_zero, and its loader sets both keys to 0 in the fixture's project (first-run.md sections 2 and 3.1; ORDER.md section 3 and rule 4 of section 4). The diagnosis still names the cause spike_limit. The config.py change is recorded for S1 when first-run reports (ORDER.md 8.4).",
    "where": "rewrite/plans/step-6/",
-   "recorded_in": "step6-plan.json"
+   "recorded_in": "user-answers-1125-2.json"
   }
  },
  {
@@ -20015,13 +20787,12 @@
   "where": "rewrite/plans/step-6/first-run.md; rewrite/plans/step-4/survey-2.md; rewrite/plans/step-4/delivery.md",
   "sections": [],
   "spec_files": [
-   "packaging/e2e-story-tier.md",
-   "workflows/story.md"
+   "commands/checkpoint.md",
+   "records/closure.md"
   ],
   "problem": "For a story delivered within one run, the checkpoint writes only the review and deliver stage entries and then drops the evidence, and the squash merge deletes the branch. Only the local step records and unreachable loose objects, read at once after the session, show that the tests came first. A clone, or the same machine later on, cannot show it.",
   "proposed_resolution": "This is first-run's question for the person, extending STATE waiting item 6. Until it is answered, run as planned. If the answer is to keep a record, survey-2's assess writes the tests and implement entries for a delivered story from the run's passing red and green step entries, which needs no evidence.",
   "packages": [
-   "G4a",
    "S3"
   ],
   "triaged": true,
@@ -20029,9 +20800,71 @@
   "outcome": {
    "id": "PL6-16",
    "outcome": "left-for-builder",
-   "what_was_done": "Waiting on the person, with a default that stands: Question 2 in ORDER.md 8.3, extending 'Waiting on the user' item 6 of rewrite/STATE.md: should a delivered story keep a durable record of its red and green commits (in the closure, or a kept ref)? Default: no; the first run proves the order from local step records and loose objects, read at once (first-run D4, tests_first). If yes, ORDER.md 8.1 row 8 has survey-2's assess write the tests and implement entries for a delivered story from the run's passing gate entries.",
-   "where": "rewrite/plans/step-6/ORDER.md section 8.3",
-   "recorded_in": "step6-plan.json"
+   "what_was_done": "Decided by D35 (rewrite/spec/decisions-later.md): yes, in the closure. The checkpoint that closes a delivered story writes its tests and implement stage entries, before review, at the sha of the red (or re-freeze) record and of the green record that the evidence lookup gives for delivery.head, delivery.base and delivery.patch_id. It reads the stored evidence and drops it only afterwards (spec records/closure.md, commands/checkpoint.md). The source is the stored evidence, not the run's passing gate entries as the earlier outcome said: a takeover starts a new run, so a story whose first run was killed after green would otherwise be closed with no entry. A kind with no red gate has no tests entry; where the closing clone holds no such record, a stored entry stays and none is invented. Left for S3: a fix run of the step 4 survey-2 unit builds it with its three tests (rewrite/plans/step-6/ORDER.md 8.1 row 8), and it must hold before stage A of step 6 (section 5 row 9). G4a has nothing to do: delivery does not change, and the story branch is still deleted after a local merge.",
+   "where": "rewrite/spec/records/closure.md",
+   "recorded_in": "user-answers-1125-2.json"
+  }
+ },
+ {
+  "id": "user-answers-1125-C2-1",
+  "origin": "user-answers-1125, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/packaging/build-plan.md (item 6 of the order of work, line 51; the paragraph after item 7, lines 60 to 63)",
+  "sections": [],
+  "spec_files": [
+   "packaging/build-plan.md"
+  ],
+  "problem": "build-plan.md says three times that cutover waits for the team proof M5. Item 6 says 'M5 is the proof of team use itself and the third gate for cutover'. The paragraph after item 7 says 'E3, E4 and the team proof M5 are the gate for cutover, so 1.0 ships with team use proven and offered (decision D33)'. The fifth rule says 'CO2 also needs M5 passed, beside E3 and E4'. The gate's home is packaging/cutover-steps.md (CO2's file, line 10), and proof-team.md ('What it gates') states it again. Spec rule 1 says another file links to a fact and does not restate it. The earlier rounds added the item 6 phrase and the fifth rule. This round rewrote the paragraph after item 7 and kept its restatement.",
+  "proposed_resolution": "In build-plan.md, drop 'and the third gate for cutover' from item 6, so it reads 'M5 is the proof of team use itself: when it passes it writes the passage ...'. Make the paragraph after item 7 a pointer: 'What cutover waits for, and its steps X0 to X8, are in [[packaging:cutover-steps]]; when the team proof has passed, and when it may run, is in its own file ([[packaging:proof-team]], \"What it gates\").' Keep the fifth rule as it is: it exists because CO2's generated brief lists only E3 and E4. Change nothing else in the file.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "user-answers-1125-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "The orchestrating session removed the two restatements of the cutover gate from build-plan.md: item 6 no longer calls M5 the third gate, and the paragraph after item 7 is a pointer to packaging:cutover-steps and packaging:proof-team. The fifth order rule stays, because CO2's generated brief lists only E3 and E4.",
+   "where": "rewrite/spec/packaging/build-plan.md",
+   "recorded_in": "orchestrator-user-answers.json"
+  }
+ },
+ {
+  "id": "user-answers-1125-C1-1",
+  "origin": "user-answers-1125, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/plans/step-6/first-run.md, section 8 (the last paragraph)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The round rewrote the first-run builder's prohibition as 'edit `P/` beyond `config.py`, `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. Before, it read 'edit `P/`, `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. The new wording can be read as a list of exceptions, which would let the builder edit workflow-lib/ (rule 8 of ORDER-6 gives the prelude to story-workflow alone), tests/workflows/, tools/, pyproject.toml and rewrite/. ORDER.md section 3 forbids all of these. The plan is read by a slice builder.",
+  "proposed_resolution": "Write it as two clauses: 'edit anything under `P/` but `P/py/vsdd/config.py`; edit `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. Change nothing else in the section.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "user-answers-1125-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "first-run.md, section 8, last paragraph: the prohibition is two clauses, 'edit anything under `P/` but `P/py/vsdd/config.py`; edit `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`', so the second list can no longer be read as exceptions. It says what ORDER.md section 3 and rule 8 say. Nothing else in the section changed; the plan is 28,665 bytes, under its 28 KB limit, and keeps its eight sections.",
+   "where": "rewrite/plans/step-6/first-run.md",
+   "recorded_in": "user-answers-1125-2.json"
+  }
+ },
+ {
+  "id": "user-answers-1125-C1-2",
+  "origin": "user-answers-1125, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/findings: ledger entries PL6-16 (shown in by-package/S3.md and by-package/G4a.md) and PL6-2",
+  "sections": [],
+  "spec_files": [],
+  "problem": "D35 sets where a delivered closure's tests and implement entries come from: the stored evidence at delivery.head, read by the checkpoint that closes the story (records/closure.md; ORDER.md 8.1 row 8). The ledger outcome of PL6-16 is shown as left-for-builder in by-package/S3.md and by-package/G4a.md. It still says the question waits on the person with the default 'no', and that on a yes assess writes the entries 'from the run's passing gate entries'. The round rejected that source because a takeover starts a new run. The survey-2 fix run that makes row 8 must finish before step 6's stage A, and it reads S3's list. PL6-2's outcome also still says the script sets RUN.limits.spikes_per_run = 0 and that config.py is unchanged, which D34 reverses. No outcome file records either change, and ORDER.md 8.4 does not ask for one.",
+  "proposed_resolution": "Record outcomes. PL6-16: left-for-builder, S3 only. Text: 'Decided by D35: the checkpoint that closes a delivered story writes the tests and implement entries from the stored evidence at delivery.head, delivery.base and delivery.patch_id (records/closure.md); a fix run of survey-2 makes it (ORDER-6 8.1 row 8). G4a has nothing to do.' PL6-2: fixed. Text: 'Replaced by D34: 0 is legal; first-run changes config.py and its loader sets both spike limits to 0; story.js sets no spike limit (story-workflow.md D18).'",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "user-answers-1125-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The two stale ledger outcomes are replaced by the entries for PL6-16 and PL6-2 below, and rewrite/findings/triage/user-answers-1125.json names S3 alone for PL6-16, so it leaves G4a's list. ORDER.md 8.4 is not changed: the outcomes are recorded now, so there is nothing left for it to ask for.",
+   "where": "rewrite/findings/outcomes/user-answers-1125-2.json",
+   "recorded_in": "user-answers-1125-2.json"
   }
  },
  {

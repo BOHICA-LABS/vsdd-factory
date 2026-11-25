@@ -1,0 +1,32 @@
+[
+ {
+  "id": "step4-rules-fix-4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Track per place key whether the threaded branch is certain. It stays certain only while every joiner since the checkout is && and no | sits in the run. After a ;, newline, ||, | or &, judge every later segment there on the threaded set together with the branch before the checkout. Add the seven commands as blocked cases on the main checkout.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (check, _candidates)"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Add git checkout -d && git commit as a blocked worktree case, and read switch -d the same way with a case. Remove the empty-key guard. Keep None in _label, with a weak-joiner case whose reason names the unknown branch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_thread_heads, _label)"
+ },
+ {
+  "id": "step4-rules-fix-4-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Add echo 'git push origin HEAD:develop'; (true) | sh from the worktree as a passing case. It passes now and blocks without the line (measured), because the sh reads stale fed text. Or remove the line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_parse, the subshell's fed = inner)"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Keep each sub-segment's assignments as whole name=value chunks. Fall back to the whole-text scan, or block, when a sub-segment's where differs from the outer one. Or judge the sub-segments with _segment at their own where. Add the four as blocked cases.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_readable_string_chunks)"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens, by decisions ORCH-8 and ORCH-7: it is outside the plain forms an agent writes directly on the slice's path, the rule's limit is stated in rules/merge-guard.md, and whether merge-guard keeps guessing about commands it cannot read is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution with its measured commands as test cases: Decide each in package H5, keeping ORCH-7 in mind. Fix the <<< and arithmetic << misreads early. Fix the docstring when the file is next touched.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; writes.py; rules/merge_guard.py (package H5)"
+ }
+]

@@ -105,8 +105,10 @@ out nowhere; and moved by a person between step 1 and step 2.
 - `review_stale`: "the story's patch changed since the converged review";
 - `refused`: something under "What it refuses" does not hold, named in `error`;
 - `checkout_dirty`: local mode only, as above. The workflow ends `blocked` with the `error` line as its
-  summary, and the checkpoint treats it as a blocked step of kind `other` ([[topic:human-stops]]): no
-  decision opens the first time, and running the story again once the checkout is clean delivers it.
+  summary, and no decision opens the first time ([[topic:human-stops]]): the checkpoint reads the
+  closure's last delivery `state` with its `detail` and `needs_person`, the `stuck` packet quotes them
+  when the story stops making progress, and running the story again once the checkout is clean delivers
+  it.
 
 `ok` says whether the command ran and reached a state the script can act on: `merged`, `awaiting_merge`,
 `ci_failed`, `conflict` and `review_stale` are `ok: true` (each starts the delivery repair loop's next

@@ -33,6 +33,19 @@ Only then does it commit any pending state, open a run record, take the run lock
 and diff patches the units need." "If a precondition is unmet no lock is taken and the script returns at
 once with the reason and `next`."
 
+For `story`, between the preconditions and the flush, the command checks the story's decisions: a story
+whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
+line and the packet path, and a story a decision descoped is refused too; nothing is written and no lock
+is taken. After admission, a gate whose evidence no longer covers the head and whose stage the closure
+records as done at the head is measured again through the gate registry, with what is left of `--wait`:
+while the gate's job runs the survey answers `{"ok": true, "state": "pending", "retry": <command>}`
+(the pending object, not the survey schema) and keeps the run and the lock, so the clerk re-runs the
+command; a gate that could not be measured ends the run at exit 1 with the gate's error, the lock
+released. Red cannot be measured again away from the head: when the closure says the tests were done at
+an earlier commit still on the branch and its red record is gone, the run ends at exit 1, the lock
+released, with `ok: false` and an error naming that commit — a build that measures red at a recorded
+commit can lift it.
+
 Adoption. A remote story branch whose pull request carries the story trailer and whose tracked state shows
 the story undelivered in the open cycle is adoptable: "the survey fetches it and continues the delivery from
 the open pull request"; otherwise the unit is reported blocked with kind `conflict`.

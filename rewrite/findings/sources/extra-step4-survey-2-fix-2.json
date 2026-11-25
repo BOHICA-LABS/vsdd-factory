@@ -1,0 +1,11 @@
+[
+ {
+  "id": "S4R-survey-2-5b",
+  "origin": "slice step 4, survey-2, fix round 2",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (_recording_checks); rewrite/spec/commands/gate-demo.md",
+  "problem": "The demo-evidence directory path is built twice: story_unit.demo_dir (survey-2's one builder of that path, S5P-N1) and inline in gate_demo._recording_checks (Path(root) / '.factory' / 'demo' / safe_segment(cycle) / safe_segment(story)). step-4 ORDER.md rule 1 calls a second copy a defect whoever writes it. gate_demo.py is the gates unit's file (step-4 ORDER.md section 6), and the survey-2 fix round that removed the duplicates inside survey-2's own files may not edit it, so the switch is recorded here for the gates owner.",
+  "proposed_resolution": "gate_demo._recording_checks builds its directory with story_unit.demo_dir(root, spec['cycle'], spec['story']) — a one-line change plus the import — and the inline safe_segment expression goes. The gates unit's test that reads the recording directory (if one pins the literal path) keeps passing: the function returns the same absolute path."
+ }
+]

@@ -193,11 +193,15 @@ write to the other's unit. It runs on demand and before a release, not on every 
 
 ## What it gates
 
-A person is offered team use in two places: the passage of the `setup` skill that shows the line to
-add ([[skill:setup]]), and the user documents. Package M5 writes the first, and only when this proof
-passes; the documents packages come after M5 in the order of work and describe team use only if it has
-passed ([[packaging:build-plan]]). Before that nothing a person reads names `[team]`. Cutover still
-waits for E3 and E4 only ([[packaging:cutover-steps]]).
+Cutover. Package CO2 waits for this proof, beside E3 and E4, so 1.0 ships with team use proven and
+offered (decision D33; [[packaging:cutover-steps]]). The proof has passed when every scenario above
+passes in CI and the one run through the platform has ended as its section says. It may run at the same
+time as E3 and E4: it depends on neither, and neither depends on it.
+
+What a person is offered. Team use is offered in two places: the passage of the `setup` skill that shows
+the line to add ([[skill:setup]]), and the user documents. Package M5 writes the first, and only when
+this proof passes; the documents packages come after M5 in the order of work and describe team use
+([[packaging:build-plan]]). Nothing a person reads names `[team]` before the proof has passed.
 
 Delivered by package M5, which depends on M1 to M4 and M6, B5, K1, the first part of E1 and the story
 tier of E2 ([[package:M5]]).

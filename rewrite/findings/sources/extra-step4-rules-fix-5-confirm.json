@@ -1,0 +1,20 @@
+[
+  {
+    "id": "step4-rules-fix-5-C1-1",
+    "origin": "step4-rules-fix-5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _command_strings); next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_tests_first.py",
+    "problem": "_command_strings reads the operand of a shell word followed by a c-carrying option anywhere among a segment's arguments. It does so also when the program is echo, printf or grep, which do not run their arguments. The step4-rules-fix-4-C2-4 fix introduced this: each command below passed on the fix-4 code (measured). From the story worktree, before and after red, these now block with merge-guard/opaque_git: echo run bash -c 'git push origin develop' later; printf '%s\\n' sh -c 'git push origin develop'; printf '%s\\n' bash -lc 'git push origin develop'; grep -rn -e bash -c 'git push origin develop' . (grep's -c is its count option). echo and printf with any text are on the round's ordinary list. The C2-4 resolution also says that the argument of echo, printf or grep is never read as a command string. A related case was already blocked before this round: an unquoted echo of a git command, such as echo next: git push origin develop, blocks opaque_git from the story worktree because git is one of its words. Three commands of the ordinary list have no passing test, though each passes when measured: find . -name '*.py' and a plain printf of text under either rule, and which under merge-guard.",
+    "proposed_resolution": "Do not read command strings, or count a git word, in the arguments of a program that takes its arguments as data: at least echo, printf, grep, egrep, fgrep, rg, cat, ls, wc, head, tail and which. Keep the reading for find's -exec, -execdir and -ok payloads, for xargs, and for every other program, so script -q /dev/null sh -c '...' is still read. Say so in rules/merge-guard.md. Add the four commands and echo next: git push origin develop as passing cases from the story worktree. Add passing cases for find, which and printf under merge-guard, and for find, printf and a plain echo under tests-first.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-5-C1-2",
+    "origin": "step4-rules-fix-5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_command_strings)",
+    "problem": "Package H5 list: spellings outside the plain forms, met in this confirmation. This entry does not keep the unit open. The joiner reading is gone, so a command string run by a program that is not a shell word now passes merge-guard from the story worktree. Before this round each of these blocked opaque_git because the string held a joiner (measured on the fix-4 code): watch -n 5 'git status; git push origin develop'; su -c 'git status && git push origin develop'; flock /tmp/l -c 'git status && git push origin develop'; script -q -c 'git status; git push origin develop' /dev/null (the util-linux spelling). Without a joiner, watch -n 5 'git push origin develop' passed before this round too.",
+    "proposed_resolution": "For H5 when the build widens: read the -c operand of su, flock and util-linux script, and the command operand of watch, as command strings, like a shell word's. Add the four commands as blocked cases from the story worktree.",
+    "on_slice_path": true
+  }
+]

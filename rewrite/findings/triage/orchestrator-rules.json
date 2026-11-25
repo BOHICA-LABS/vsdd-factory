@@ -257,5 +257,82 @@
    "H5"
   ],
   "on_slice_path": true
+ },
+ {
+  "id": "step4-rules-fix-4-C1-1",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "step4-rules-fix-4-C1-2",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "step4-rules-fix-4-C2-1",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "step4-rules-fix-4-C2-3",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "step4-rules-fix-4-C2-4",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "step4-rules-fix-4-C2-5",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
  }
 ]

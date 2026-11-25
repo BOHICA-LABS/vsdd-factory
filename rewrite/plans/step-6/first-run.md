@@ -10,8 +10,8 @@ Paths are under `next/` unless they start with `rewrite/`. `E/` is `tests/e2e/`,
 Built now: the `story-ready` overlay as data (a manifest, one contract, one epic, the story "add
 `median()`" and an oracle no agent sees); the loader, which builds a ready project from it through the
 real `init` and the stores; the probe form; the story probe; and `E/run.py story`, the one command
-that loads, starts `claude -p`, waits, checks and diagnoses. The real run is made by the orchestrator
-or the person, outside any sandbox, after the probes of ORDER-6; never by the builder.
+that loads, starts `claude -p`, waits, checks and diagnoses. The real run is never the builder's
+(ORDER-6, rule 9).
 
 Left for when the build widens, each one more probe of the form of 3.3: the three kills (`Probe` gains
 `interrupt(evidence) -> bool`; 3.7 already resumes and counts starts per attempt); the eleven-minute
@@ -42,6 +42,9 @@ Shared, and all this unit changes in them:
   "Planned story" goes and the layout line names no function, so the file cannot go stale at
   delivery. `.gitignore` gains `.pytest_cache/`, `.ruff_cache/` and `.mypy_cache/`: gates and delivery
   need a clean worktree, and M3 tells a builder to commit everything.
+- `P/py/vsdd/config.py`, `U/test_config.py` (step 3): `spikes.per_step` and `spikes.per_run` take 0;
+  `test_spike_limits_accept_zero` (0 reaches `prelude_limits()`; `-1` is refused). A sanctioned edit
+  of a state-core file (spec D34; ORDER-6, section 3).
 
 ## 3. Interfaces this unit provides
 
@@ -61,10 +64,10 @@ Order (`load(overlay, directory, *, local) -> dict`; raises `LoadRefused` or `Lo
 1. `sh E/make_sample_repo.sh -n <directory>`: the sample without `.factory/`, one commit on `main`, a local
    identity, signing off, no remote: that is what `--local` means.
 2. `vsdd init` in process, as `U/_repo.run_init` does; the answer must be `state: ready`.
-3. `.factory/factory.toml` becomes the sample's own, with three keys set by `set_key(text, section, key,
+3. `.factory/factory.toml` becomes the sample's own, with five keys set by `set_key(text, section, key,
    literal)`, which replaces the one line of that key in that section and fails unless there is exactly
-   one: `delivery.mode = "local"`, `delivery.ci = "none"`, `state.push = false` (VSA-15). `config.load`
-   must load the result.
+   one: `delivery.mode = "local"`, `delivery.ci = "none"`, `state.push = false` (VSA-15), and
+   `spikes.per_step = 0`, `spikes.per_run = 0` (spec D34). `config.load` must load the result.
 4. The overlay's `factory/**` is copied onto `.factory/`; a target that exists is a failure.
 5. `make_ready(root, cycle=<id>, title=<title>, waves=<waves>)`.
 6. Post-checks, each a failure by name: `artifacts.check_paths` finds nothing; `spec_approved` holds;
@@ -132,7 +135,7 @@ plugin source (ORDER-6, rule 7). `collect(run_dir)` only collects, for `--assert
 [--claude BIN] [--claude-home H]`
 
 Exit 0: every counted check passed. Exit 1: the session or a check failed. Exit 2: refused to start.
-One run of the command is one attempt: the driver never starts a second by itself (D14).
+One run of the command is one attempt (D14).
 
 Without `--dir` the run directory is new: `~/.cache/vsdd-factory/e2e/story-<UTC stamp>-<4 hex>/` (D5). It
 holds `run.json` (tier, budget, the `claude` version, the attempts and their cost), `plugin/` (a copy of
@@ -179,7 +182,7 @@ recorded.
 
 Models. The default is `cheap`: every step after the survey on `sonnet` at `low`, through the override
 the survey returns. `--tier roster` adds that `xhigh` and each alias are accepted, and gives item 22
-its first figure; run it once, after `cheap` has passed. Expected cost: ORDER-6, section 7.
+its first figure. When each is run (spec D37) and what it costs: ORDER-6, section 7.
 
 ### 3.6 The checks
 
@@ -196,7 +199,7 @@ is printed in a diagnosis, never compared. `H` is the closure's `delivery.head`,
 | `caps` (lean) | `vsdd validate` finds nothing; every record is within its store's cap constant, every event line within `MAX_LINE_BYTES`. A state file no cap claims is listed |
 | `holdout_wall` (reported, not counted: D13) | No call of a `builder`-tier agent names a path under `.factory/holdout`: Bash, Edit, Write from the payloads; Read, Grep, Glob from `tool_use` entries in the transcripts' `assistant` records |
 | `run_closed` (low touch) | The run record's `result.status` is `done`; the last `vsdd` run has ended; no lock entry; the cycle's decisions are `brief` and `spec` only; no `.worktrees/S-1.01`, no branch `story/S-1.01` |
-| `tests_first` (enforceable) | `R`, the earliest passing `red` entry in the step records' `gates`, is a strict ancestor of `G`, the earliest passing `green` entry, and `G` is `H` or its ancestor; `base..R` changes a `paths.tests` file, `R..G` a `paths.source` file; R's `step.recorded` line precedes G's |
+| `tests_first` (enforceable) | `R`, the earliest passing `red` entry in the step records' `gates`, is a strict ancestor of `G`, the earliest passing `green` entry, and `G` is `H` or its ancestor; `base..R` changes a `paths.tests` file, `R..G` a `paths.source` file; R's `step.recorded` line precedes G's. Spec D35: the closure's `tests` and `implement` stages are at the last passing `red` and `green` shas, the first the second or its ancestor |
 | `merged_is_reviewed` (enforceable) | The verdict is `converged`; the `review` stage is at `H`, or at a commit with H's patch id; the last stored review result has that `reviewed_sha`; the tree of `M` equals the tree of `H`; the `pr.merged` line names `H` |
 | `closure_delivered` | The story closure has `state: closed`, `position: delivered`, `delivery.state: merged`; `M` is the head of `main`; `.factory` has nothing uncommitted |
 | `integration_holds_change` | `main` is the base plus one commit, its message `S-1.01: <title>`, a blank line, `Factory-Story: S-1.01`; it changes only files under `tally/` and `tests/`, `tally/stats.py` among them; the checkout is clean at `M`; the configured `test`, `lint` and `format_check` exit 0 there with `UV_OFFLINE=1`; `oracle.py` exits 0 |
@@ -220,7 +223,7 @@ and is printed: `completed` with its `result`, or `killed` with the step left in
 input are named); `ceiling` (standard error names the ten-minute stop); `timeout`; `tier_not_applied`;
 `spike_limit` (a step record with status `needs_spike`; W2 D18); `workflow_<status>`.
 
-The run directory is always kept. Resume is the person's: the same command with
+The run directory is always kept. Resume is by hand: the same command with
 `--dir <run directory>`. `run.json` gives the tier (another is refused), nothing is loaded again, the
 plugin copy is reused unless `--refresh-plugin`, and `attempt-<n+1>` starts a new session with the
 same prompt. The survey takes the run over; the checks then run over all attempts.
@@ -235,34 +238,31 @@ validate` and `vsdd lock release --force`; `E/make_sample_repo.sh -n`; the roste
 
 Step 4: gates.md 3.1 to 3.3 (the gate commands; a `gates` entry `{gate, passed, sha}`;
 `junit.read_report`); rules.md 3.4 (a result stored with `agent_type`; `step.recorded` with the
-identity); survey-2.md 3.2, 3.5 (a delivered closure: `state: closed`, `position`, the `review` and
-`deliver` stages, `verdict`); delivery.md 3.2 to 3.5 (`delivery.head`, `merged_sha`, `state`, `detail`;
+identity); survey-2.md 3.2, 3.5 (a delivered closure: `state: closed`, `position`, the `tests`,
+`implement`, `review` and `deliver` stages, `verdict`); delivery.md 3.2 to 3.5 (`delivery.head`,
+`merged_sha`, `state`, `detail`;
 the message; `pr.merged`; `needs_person`; worktree and branch removed); `U/story_progress.py`,
 `U/delivery_fixtures.py`.
 
 Step 5: agents.md section 2 (each agent file's `tools` line; `failing-tests` names tests `ac<N>`; M5).
 
-W2 (`story-workflow.md`). 3.1: `/vsdd-factory:story <id>` as the whole prompt starts the built
-`P/workflows/story.js` with the typed text as `args` (items 31, 50: no `Skill`); no skill and no hook
-on `Workflow` is built, and the proof that the shipped script ran is `named_workflow_ran`, worded there
-as here. 3.4:
-standalone, the first step relays `vsdd survey story --subject <id> --wait 540 --json` and
-the last `vsdd checkpoint story --run <id> --json`, after a failure too. 3.3: the result has `status`
-(the checkpoint's), `subject`, `merged_sha`, `agents` and `verdicts`. D20: every step but the first
-survey takes the survey's `tier_override`. D18: the script serves no spike, so the fixture sets no
-spike limit.
+W2 (`story-workflow.md`): rules 1 to 5 of ORDER-6, section 4, which are W2's 3.1, 3.3, D18 and D20;
+from 3.1 also that the typed text reaches the built `P/workflows/story.js` as `args` (items 31, 50: no
+`Skill`). 3.4: standalone, the first step relays `vsdd survey story --subject <id> --wait 540 --json`
+and the last `vsdd checkpoint story --run <id> --json`, after a failure too.
 
 ## 5. Design decisions
 
 - D1. **One description of a ready project: `make_ready`.** The loader owns the record-writing steps
   and `story_ready.py` calls them, as its docstring promises: steps 3 and 4 test the loader's recipe.
 - D2. **The overlay has no `factory.toml`**, though the spec gives it one: the sample ships its
-  configuration and a second copy would drift. The loader sets the three keys a remote decides.
+  configuration and a second copy would drift. The loader sets the three keys a remote decides and
+  both spike limits.
 - D3. **Records are made, not copied**, though the spec lists them as overlay files: hand-written
   record JSON rots (step 4 `ORDER.md`, rule 5).
 - D4. **The fixture keeps the shipped `merge_strategy = "squash"`.** The branch is then deleted and `R`,
   `G`, `H` are unreachable but still objects: the checks run at once, and a missing one fails by name.
-  Nothing durable shows the test-first order later: the person's question (ORDER-6, section 8).
+  The closure keeps the durable record (spec D35).
 - D5. **The run directory is under `$HOME`**: probes ran there and under Claude Code's own temp tree
   only (PR3-1). D6. **The session runs a copy of the plugin**: builders editing `next/` cannot change
   a run or its resume.
@@ -283,7 +283,7 @@ spike limit.
 - D12. **A check that cannot measure fails**; the oracle is outside the project.
 - D13. **`holdout_wall` is reported, not counted** ("not applicable: the overlay has no holdout and H2
   is not built"): counted, it would pass on nothing, or fail for a rule nothing enforces yet.
-- D14. **An attempt is the person's act, and spend is bounded over all attempts**: `--max-budget-usd`
+- D14. **The driver starts no attempt by itself, and spend is bounded over all attempts**: `--max-budget-usd`
   caps one session, refusal 8 the run directory. Both are soft (item 54): after a budget stop a
   resume at the same cap needs `--total`.
 
@@ -314,7 +314,7 @@ result, payloads, and a run record and step transcripts of the shape of 3.3, as 
 - `test_survey_admits_the_fixture_story`: the real survey's unit is `feature` with four criteria, and
   with `VSDD_TEST_TIER` in its environment the answer carries the override.
 - `test_spec_digest_is_computed_not_stored`: editing the contract makes `spec_approved` false.
-- `test_loader_local_sets_mode_ci_push`; `test_loader_refuses_without_local`;
+- `test_loader_sets_its_five_keys`; `test_loader_refuses_without_local`;
   `test_loader_refuses_nonempty_repo_and_unsafe_directories`; `test_loader_failure_is_loud` (a story
   naming a missing contract exits 1 naming the step).
 - `test_story_touches_nothing_delivery_refuses`: `needs_person` is empty for the reference change.
@@ -334,11 +334,11 @@ result, payloads, and a run record and step transcripts of the shape of 3.3, as 
 - `test_budget_stop_shapes`: both shapes of 3.7, no `result` key: exit 1, `budget_stop`, the record
   printed, `--total` in the resume line.
 - `test_each_check_fails_when_its_fact_is_broken`: one broken fact per counted check (green before
-  red; a second commit on `main`; an open closure; an oversize record; thirteen starts; a `rule.error`
-  line; a denial; a step's refused call in a transcript, each form of item 52, with no denial
-  (`denied` names agent, tool and input; a hook's `reject` passes); an agent with no transcript; no
-  payload; two run records in one session; for `tier_applied` a survey payload
-  without the override, an `opus` agent under `cheap` and an `xhigh` payload under `cheap`).
+  red; a closure with no `tests` entry; a second commit on `main`; an open closure; an oversize
+  record; thirteen starts; a `rule.error` line; a denial; a step's refused call in a transcript, each
+  form of item 52, with no denial (`denied` names agent, tool and input; a hook's `reject` passes); an
+  agent with no transcript; no payload; two run records in one session; for `tier_applied` a survey
+  payload without the override, an `opus` agent under `cheap` and an `xhigh` payload under `cheap`).
 - `test_tier_check_exempts_the_first_survey_step` (`--tier opus:low`, the survey agent on `sonnet`);
   `test_holdout_wall_is_reported_not_counted` (a builder reading `.factory/holdout`: `ok` stays true).
 - `test_timeout_kills_and_resume_continues`: the first call starts one attempt only; the second loads
@@ -349,16 +349,17 @@ result, payloads, and a run record and step transcripts of the shape of 3.3, as 
 
 ## 8. Order of work
 
-Before the builder starts: steps 3, 4 and 5 are built and reported, the survey unit's fix of
-`story_ready.py` among them (ORDER-6, section 5). The real run needs W2 too, and the probes.
+Before the builder starts: steps 3, 4 and 5 are built and reported, with rows 1, 2 and 9 of ORDER-6,
+section 5.
 
-1. The three sample edits; `make_ready` and the change to `story_ready.py`; the whole pytest suite passes.
+1. `config.py` and its test; the three sample edits; `make_ready` and the change to `story_ready.py`;
+   the whole pytest suite passes.
 2. The overlay, `load.py`, `oracle.py`; the fixture tests but the scripted one.
 3. `e2e_scripted.py` and `test_scripted_delivery_passes_the_real_gates`.
 4. `probe.py`, `probes/story.py`, `run.py`, `fake_claude.py`; the driver tests.
 5. Every check of ORDER-6, section 6.
 
-The builder must not: start a real `claude` session; edit a file of steps 3 to 5 other than
-`U/story_ready.py`; edit `P/`, `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or
-`rewrite/`; commit, branch or push. An interface that differs from section 4 is reported, not worked
-around.
+The builder must not: start a real `claude` session; edit a file of steps 3 to 5 that section 2
+does not name; edit anything under `P/` but `P/py/vsdd/config.py`; edit `workflow-lib/`,
+`tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`; commit, branch or push. An interface
+that differs from section 4 is reported, not worked around.

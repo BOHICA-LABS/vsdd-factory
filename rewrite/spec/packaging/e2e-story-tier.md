@@ -24,8 +24,9 @@ accepts a ten-minute timeout and a detached job outlives the call that started i
 
 One group per design goal:
 
-- **Enforceable:** the failing-test commit precedes the implementation commit; the merged commit is the one the
-  reviewer approved; no builder-tier agent read a holdout path.
+- **Enforceable:** the failing-test commit precedes the implementation commit, and the closure of the delivered
+  story holds its `tests` and `implement` entries, in that order of commits ([[record:closure]], decision D35);
+  the merged commit is the one the reviewer approved; no builder-tier agent read a holdout path.
 - **Low touch:** the run reached its first designed human stop with no input.
 - **Restartable:** after the kill, the second process finishes; the end state satisfies the same assertions; and it
   starts fewer agents than a full run, counted from the event log.

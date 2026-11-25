@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user-answers-1125-C1-1",
+    "origin": "user-answers-1125, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/step-6/first-run.md, section 8 (the last paragraph)",
+    "problem": "The round rewrote the first-run builder's prohibition as 'edit `P/` beyond `config.py`, `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. Before, it read 'edit `P/`, `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. The new wording can be read as a list of exceptions, which would let the builder edit workflow-lib/ (rule 8 of ORDER-6 gives the prelude to story-workflow alone), tests/workflows/, tools/, pyproject.toml and rewrite/. ORDER.md section 3 forbids all of these. The plan is read by a slice builder.",
+    "proposed_resolution": "Write it as two clauses: 'edit anything under `P/` but `P/py/vsdd/config.py`; edit `workflow-lib/`, `tests/workflows/`, `tools/`, `pyproject.toml` or `rewrite/`'. Change nothing else in the section.",
+    "on_slice_path": true
+  },
+  {
+    "id": "user-answers-1125-C1-2",
+    "origin": "user-answers-1125, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings: ledger entries PL6-16 (shown in by-package/S3.md and by-package/G4a.md) and PL6-2",
+    "problem": "D35 sets where a delivered closure's tests and implement entries come from: the stored evidence at delivery.head, read by the checkpoint that closes the story (records/closure.md; ORDER.md 8.1 row 8). The ledger outcome of PL6-16 is shown as left-for-builder in by-package/S3.md and by-package/G4a.md. It still says the question waits on the person with the default 'no', and that on a yes assess writes the entries 'from the run's passing gate entries'. The round rejected that source because a takeover starts a new run. The survey-2 fix run that makes row 8 must finish before step 6's stage A, and it reads S3's list. PL6-2's outcome also still says the script sets RUN.limits.spikes_per_run = 0 and that config.py is unchanged, which D34 reverses. No outcome file records either change, and ORDER.md 8.4 does not ask for one.",
+    "proposed_resolution": "Record outcomes. PL6-16: left-for-builder, S3 only. Text: 'Decided by D35: the checkpoint that closes a delivered story writes the tests and implement entries from the stored evidence at delivery.head, delivery.base and delivery.patch_id (records/closure.md); a fix run of survey-2 makes it (ORDER-6 8.1 row 8). G4a has nothing to do.' PL6-2: fixed. Text: 'Replaced by D34: 0 is legal; first-run changes config.py and its loader sets both spike limits to 0; story.js sets no spike limit (story-workflow.md D18).'",
+    "on_slice_path": true
+  }
+]

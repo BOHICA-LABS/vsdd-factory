@@ -1,0 +1,8 @@
+[
+ {
+  "id": "S4R-survey-2-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The code fix is correct: render pays the head and the choice section first, _fit drops decided lines after the evidence, and on the real code the new test's packet is 9,415 bytes with every choice line whole. But the new test does not hold the fix's central promise that the choices are never cut. Two mutants each give an 11,000-byte packet that ends mid-command ('...vsdd decide blocked.', the descope line cut), and all 9 test_packets tests pass on each: (a) render's choice reservation removed (body_budget = _PACKET_BUDGET) and (b) _fit's decided-line drop disabled ('elif d_shown > 0' never taken). Under those mutants the test's packet crosses the budget by only about 28 bytes, so the last-resort tail clip eats only the last choice line, and the test asserts a single 'vsdd decide blocked.<s>' substring, which the first (retry) line still satisfies. The test fails only when the decided-line drop and the byte clip are both removed, which is close to the code before the fix. Removing _clip_bytes alone also passes every test. Proposed fix: in test_stuck_packet_keeps_decide_lines_within_budget, assert every choice line whole, e.g. for verb in ('retry [-- note]', 'direct -- <note>', 'descope [-- note]'): assert f'vsdd decide blocked.{STORY} {verb}' in packet. A probe with that assertion passed on the real code and failed on both mutants. Also assert that the 'Delivery said:' line is at most about 1,220 bytes, so the byte clip is held too.",
+  "where": "next/tests/unit/test_packets.py::test_stuck_packet_keeps_decide_lines_within_budget (code: next/plugins/vsdd-factory/py/vsdd/state/packets.py render, _fit, _clip_bytes)"
+ }
+]

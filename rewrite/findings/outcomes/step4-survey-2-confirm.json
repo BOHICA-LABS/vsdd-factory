@@ -1,0 +1,26 @@
+[
+  {
+    "id": "S4R-survey-2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: unit_outcome._pointer computes D4 and the checkpoint writes assessed['pointer']; test_checkpoint_keeps_direct_without_pass fails when the revise branch is removed. But D4's 'leave the pointer when the run stored no step record' branch is still untested: deleting `if not run_records: return held` passes test_checkpoint_mapping, test_unit_outcome and test_survey_decisions (35 passed). test_checkpoint_leaves_pointer_without_records holds a settled direct (status revise), so the revise branch answers first and the no-records branch is never reached. A probe that does reach it (blocked.<s> opened, settled retry, a second run that stores no record, checkpoint, pointer still blocked.<s>) passes on the real code and fails on the mutant. Add that test, with a settled non-revise decision such as retry.",
+    "where": "next/tests/unit/test_checkpoint_mapping.py"
+  },
+  {
+    "id": "S4R-survey-2-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The closed-skip is in _apply_assessment and checkpoint.md matches it, but no test fails without it: with the condition changed to `if False:` all 25 tests in test_checkpoint_mapping and test_checkpoint pass. test_checkpoint_delivered_closes_drops_evidence_keeps_verdict starts from an open closure, so it never reaches the skip. A probe (a closure already closed with closed='2000-01-01T00:00:00Z' and merged_sha set, checkpoint the live run, assert the stamp is unchanged) passes on the real code and fails on the mutant. Add that test and also assert that the evidence is dropped.",
+    "where": "next/tests/unit/test_checkpoint_mapping.py"
+  },
+  {
+    "id": "S4R-survey-2-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in this unit's files: the stage names come from STAGES/STAGE_FOR/DELIVER_STAGE, remeasure walks ladder() instead of copying the needed rule, there is one UNIT_DECISION_KINDS tuple, and _passes_cap delegates to verdicts._config_cap. But the demo_dir path is still built twice: story_unit.demo_dir() and gate_demo._recording_checks (`Path(root) / '.factory' / 'demo' / safe_segment(cycle) / safe_segment(story)`). ORDER rule 1 calls a second copy a defect whoever writes it. gate_demo.py belongs to the gates unit (ORDER.md section 6), so the one-line switch to story_unit.demo_dir must be routed to that owner. Nothing in the ledger records it yet.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py"
+  },
+  {
+    "id": "S4R-survey-2-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Four of the five parts hold: test_unit_paths now covers an unknown-shape id, the flaky join is tested over two checkpoints (dropping it fails), test_reviewed_from_stored_passes uses an earlier ended run, and --wait 0 has a 30 s bound. The packet cut loop is still never exercised: with `while False and shown > 1:` all 7 test_packets tests pass. test_render_clips_a_single_fat_line tests _clip, which brings the one line down to 1200 characters so the loop never runs. Removing _clip alone also passes, because the final hard clip covers for it. Add a test whose first five evidence lines, already clipped, still cross 11,000 bytes, e.g. ten blocking findings each with a 1,100-character two-byte location path. Assert that the packet shows fewer than five lines with the matching '(and N more)' and keeps its decide line.",
+    "where": "next/tests/unit/test_packets.py"
+  }
+]

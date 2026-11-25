@@ -1,0 +1,8 @@
+[
+  {
+    "id": "UA-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) and (b) hold. (a) The D33-18 outcome in user-answers-1125-2.json is left-for-builder for G4a and is shown in by-package/G4a.md. It says 1.0 builds the GitHub implementation of the host module only, and that matches decisions-later.md (D33, answer 2), topics/team-use.md ('Delivery'), T-SWITCH, T-DELIVERY and item 2 of rewrite/BACKLOG.md. (b) 'it depends on neither, and neither depends on it' now appears only in packaging/proof-team.md ('What it gates'), and build-plan.md links to that section. Part (c) is still wrong. packaging/proof-greenfield.md line 11 gives the gate as 'cutover waits for both', and lines 31 to 32 say team use has its own proof 'which cutover does not wait for'; both contradict cutover-steps.md line 10 and D33 answer 3. packaging/proof-brownfield.md line 41 still says 'Cutover waits for E3 and E4.' The corrector left both files alone, citing its write list. Neither file is on the thin slice path. Its ready text for proof-brownfield.md would restate the gate rather than link to it (spec rule 1). The fix: give the next corrector both files. In proof-greenfield.md, lines 10 to 11 become the corrector's text ('... plus two proofs; what cutover waits for is in [[packaging:cutover-steps]].'), and lines 31 to 32 become 'Decision D33, built when the build widens: this proof runs on one clone. Team use has its own proof ([[packaging:proof-team]]).' In proof-brownfield.md, line 41 becomes 'Delivered by package E4, which depends on E3, W9, W12 and S5 ([[package:E4]]). What cutover waits for is in [[packaging:cutover-steps]].'",
+    "where": "rewrite/spec/packaging/proof-greenfield.md; rewrite/spec/packaging/proof-brownfield.md"
+  }
+]

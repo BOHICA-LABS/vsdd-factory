@@ -1,0 +1,47 @@
+[
+  {
+    "id": "step4-rules-fix-4-C2-1",
+    "origin": "step4-rules-fix-4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs, _line_openers)",
+    "problem": "Regression from the step4-rules-fix-4-C1-3 fix. _cut_heredocs treats every unquoted # as a comment, not only a word-initial one, and drops the text from it to the newline from the cleaned text. It does so in any command whose text holds <<. The lexer never sees that text. sh, bash and dash read a#b as one word and run what follows on the line (measured). From the story worktree these now pass merge-guard (exit 0): cat <<'EOF' > notes.md + body + EOF, then curl -s https://example.com/a#b; git push origin develop; the same with git add -A && git commit -m wip#2 && git push origin HEAD:develop as the last line; git commit -m x#1 <<'EOF' && git push origin HEAD:develop + newline + EOF. tests-first, after red, as the implementer: the heredoc write followed by echo v#1 > tests/test_sample.py, or echo ${#x} > tests/test_sample.py, passes; before red, the same shape with echo v#1 > src/x.py passes. Without the heredoc in the command each blocks. _line_openers' # stop has the same mid-word reading. Before this round _cut_heredocs had no # branch, and these blocked.",
+    "proposed_resolution": "Treat # as a comment in _cut_heredocs and _line_openers only at the start of a word, as _lex does: at index 0, or after a blank, a newline or an operator character. Keep the cut text in the cleaned output, or drop only a real comment. Add the commands above as blocked cases: the push forms from the story worktree, and the frozen-test redirect after red.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-4-C2-2",
+    "origin": "step4-rules-fix-4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_readable_string_chunks, _segment_chunks)",
+    "problem": "Regression from the step4-rules-fix-4-C1-3 fix, part (3). _readable_string_chunks scans a readable sh -c / bash -c string on its parsed segments: a git sub-segment on its program and arguments, plus its assignment values. The assignment names and the wrapper options the parse consumed are lost, and so is a sub-segment's moved directory. From the story worktree these now pass (exit 0): sh -c 'GIT_DIR=<root>/.git git commit --allow-empty -m x'; bash -c 'GIT_DIR=<root>/.git git reset --hard HEAD~1'; sh -c 'env GIT_DIR=<root>/.git git commit --allow-empty -m x'; sh -c 'env -C <root> git commit --allow-empty -m x'. With the new scan disabled in a scratch copy, all four block opaque_git (the GIT_DIR and -C clauses of the position test, S4R-rules-C1-2). Measured with real git from a linked story worktree: the GIT_DIR and env -C forms under sh and dash both commit on develop.",
+    "proposed_resolution": "In _readable_string_chunks keep each sub-segment's assignments as whole name=value chunks, as the text scan did. Fall back to the whole-text scan, or block, when a sub-segment's where differs from the outer segment's, because a wrapper's --chdir, -C or -D moved it. Or judge the string's sub-segments with _segment at their own where. Add the four commands as blocked cases from the story worktree.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-4-C2-3",
+    "origin": "step4-rules-fix-4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_placement, _git); next/tests/hooks/test_merge_guard.py",
+    "problem": "Regression from the step4-rules-fix-3-C2-4 fix, which added a fourth slot to _placement. For an unresolvable git directory, _placement still returns the three-slot tuple ('', '', True), and _git's four-name unpacking raises ValueError. The rule crashes and blocks through fail-closed with merge-guard/rule_error instead of where_unknown and its fix line. Measured: git --git-dir=/nonexistent/x commit -m x (from the worktree and the main checkout), git --git-dir=/nonexistent/x push origin develop, GIT_DIR=/nonexistent/x git commit -m x and git --git-dir=/nonexistent/x status all end in rule_error. The existing tests use $NOWHERE, which is impure and is decided before _placement is reached.",
+    "proposed_resolution": "Return ('', '', True, '') there. Add git --git-dir=<missing path> commit -m x and GIT_DIR=<missing path> git commit -m x from the worktree as cases that block where_unknown.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-4-C2-4",
+    "origin": "step4-rules-fix-4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing, _is_command_string, _not_plain); next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_tests_first.py",
+    "problem": "Ordinary commands blocked, and several without the test this round requires. Not introduced this round: step4-rules-fix-3-C1-8 made _git_bearing read any argument holding ;, |, && or a backtick, of any program, as a command string. The position scan then reads the whole text for far verbs. From the story worktree these block opaque_git: grep -E 'git push|git pull' src; grep -rn 'git push; git pull' .; rg -n 'git checkout|git switch' src tests; python3 -c \"print('a'); print('use git to push')\"; python3 -c \"import sys; print('run git push origin develop')\". rules/merge-guard.md says only a find -exec or sh -c payload is read so. The round's list requires a test for each ordinary command. There is none in test_merge_guard.py or test_tests_first.py for rg, ls, cat, wc, head, uv run, or the project's test command (python -m pytest -q). merge-guard also has none for python3 -c, git mv or git rm. These pass when measured, apart from the five above.",
+    "proposed_resolution": "Read an argument as a command string only where the program runs it: a shell word followed by a c-carrying option among the arguments (script -q /dev/null sh -c '...'), find's -exec/-execdir/-ok payload, xargs. For any other program, an argument is data. Add the five commands as passing cases from the story worktree. Add one passing case each, before and after red where the rule allows, for rg, ls, cat, wc, head, uv run and python -m pytest -q, and for python3 -c, git mv and git rm under merge-guard.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-4-C2-5",
+    "origin": "step4-rules-fix-4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py; next/plugins/vsdd-factory/py/vsdd/hooks/writes.py; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py; next/tests/hooks/test_merge_guard.py",
+    "problem": "Package H5 list: spellings outside the plain forms that pass, measured in this confirmation. It carries forward the open items of step4-rules-fix-4-C1-4, re-measured. This entry does not keep the unit open. merge-guard, from the story worktree unless noted: (a) bash -o pipefail -c 'git push origin HEAD:develop'; (b) echo 'git push origin HEAD:develop' | bash -; (c) git checkout - && git commit --allow-empty -m x. (d) A << that opens no here-document is read as an opener, and every later line is cut as its body. This holds for a here-string (wc -c <<< hello, or grep -c x <<< \"$v\", then git push origin HEAD:develop on the next line) and for an arithmetic shift followed by a newline. The same hides echo x > tests/test_sample.py from tests-first. It is present in the committed version too, and it has a wide reach for a parser fault, so worth fixing early. (e) A wrapper's directory option inside a readable command string: bash -c 'env --chdir=<root> git merge story/S-9.01', sh -c 'sudo -D <root> git commit -m x'. These passed before this round too, unlike the env -C and GIT_DIR forms of step4-rules-fix-4-C2-2. (f) A --git-dir placement and a directory placement of the same worktree thread under different keys. git --git-dir=<root>/.git/worktrees/S-9.01 --work-tree=<wt> checkout --ignore-other-worktrees develop && git commit -m x passes, and so does the reverse. (g) git checkout --track origin/<guarded> threads origin/<guarded>, not the local branch it creates. tests-first, after red, as the implementer: rm -rf tests, git rm -r tests, mv tests tests_old, install -m 644 /tmp/x tests/test_sample.py, rsync /tmp/x tests/test_sample.py, python3 -c 'open(\"tests/test_sample.py\",\"w\")' and git stash pop all pass. Nit: the CDPATH row's docstring in test_multi_minus_c_last_gitdir_and_function_bodies still says a cd under CDPATH is unknowable. The fixer edited _cd_target's docstring instead.",
+    "proposed_resolution": "Decide each in package H5, keeping ORCH-7 (a guard at the ref) in mind; the green and red gates already catch the tests-first cases. Consider fixing (d) early: _cut_heredocs should not open a here-document at the second < of <<<, nor at a << inside an arithmetic span. Fix the test docstring when the file is next touched.",
+    "on_slice_path": false
+  }
+]
