@@ -1,0 +1,416 @@
+"""The local-mode git of delivery (plan delivery.md 3.5, D5, D6, D10).
+
+Git that can run a project's hooks (the merge commit, the commit of a clean
+merge-in, the fast-forward in a person's checkout) goes through
+:func:`hook_git` — ``ctx.run`` in the product environment under the job's
+time limit. Every other git call goes through the built
+:mod:`vsdd.state.gitrun`. The intent file (D5) sits at
+``.factory/local/delivery/<story>.json``, present from the merge commit
+until the event after the record (S4R-delivery-C1-2), and is what a killed
+delivery adopts on the next call.
+
+Paths that reach a tracked record are project-relative (D33-21): the
+integration worktree is ``.worktrees/_integration`` and the main checkout is
+named "the main checkout", never by its absolute path.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import shlex
+from pathlib import Path
+
+from ..state import gitrun
+from ..state.store import root_of
+
+__all__ = ["LOCK", "TRAILER"]
+
+#: The trailer a delivery commit carries, naming its story (AU-P2-13: the
+#: one constant; the message builder and the adoption check both use it).
+TRAILER = "Factory-Story"
+
+#: The delivery file lock, around the merge, the move and the merge-in (D11).
+LOCK = "deliver.lock"
+
+
+def _point(name: str) -> None:
+    """The kill seam of the tests (plan section 7): replaced by a raiser,
+    a delivery dies at ``merged``, ``intent``, ``moved`` or ``recorded``."""
+
+
+# ---------------------------------------------------------------- the paths ---
+
+
+def intent_path(root, story: str) -> Path:
+    """``.factory/local/delivery/<story>.json`` — the intent (D5)."""
+    return root_of(root) / ".factory" / "local" / "delivery" / f"{story}.json"
+
+
+def relative(root, path) -> str:
+    """``path`` relative to the project root; the main checkout by its name.
+
+    The comparison is resolved on both sides (S4R-delivery-11): a symlinked
+    project root would otherwise name the main checkout ``.``."""
+    root = Path(root)
+    path = Path(path)
+    try:
+        resolved = path.resolve()
+    except OSError:  # pragma: no cover - an unresolvable path is its text
+        resolved = path
+    if resolved == _resolve(root):
+        return "the main checkout"
+    try:
+        return resolved.relative_to(_resolve(root)).as_posix()
+    except ValueError:  # outside the project: only the output sees it
+        return path.as_posix()
+
+
+def _resolve(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:  # pragma: no cover
+        return path
+
+
+def without_root(root, text: str) -> str:
+    """``text`` with this project's absolute path gone, resolved and as given
+    (S4R-delivery-11, D33-21): git's own lines name git dirs and lock files
+    absolutely, and a stored detail carries no path of this machine."""
+    root = Path(root)
+    for form in dict.fromkeys([str(root).rstrip("/"), _resolve(root).as_posix().rstrip("/")]):
+        if not form or form == "/":
+            continue
+        text = text.replace(f"{form}/", "").replace(form, "")
+    return text
+
+
+_ABSOLUTE_TOKEN = re.compile(r"(?<![\w/@.~-])/(?:[\w.@+-]+/)*[\w.@+-]+")
+
+
+def for_record(root, text: str) -> str:
+    """The tracked form of an output text (D33-21): this project's absolute
+    path gone, and any checkout outside the project named without its
+    absolute path — only the command's own output may stay absolute
+    (S4R-delivery-11). The absolute paths such a text still names are the
+    tool's own: a holder of the target branch that lies outside the project,
+    which git's ``worktree list`` reports absolutely."""
+    text = without_root(root, text)
+
+    def basename_only(match: re.Match) -> str:
+        token = match.group(0).rstrip("/")
+        return f"a checkout outside the project ({token.rsplit('/', 1)[-1]})"
+
+    return _ABSOLUTE_TOKEN.sub(basename_only, text)
+
+
+def checkout_message(root, story: str, checkout: Path) -> str:
+    """The ``checkout_dirty`` error (plan 3.2); the checkout named project-
+    relatively or as the main checkout (D33-21)."""
+    return (
+        f"the merge of {story} would overwrite uncommitted changes in "
+        f"{relative(root, checkout)}: commit or stash them there, then run the story again"
+    )
+
+
+# -------------------------------------------------------- git through hooks ---
+
+
+def hook_git(ctx, cwd, *args: str) -> tuple[int, str]:
+    """Run one git command where a project's hook may run (D6): ``ctx.run``
+    with shell-quoted arguments and a pinned locale, in the product
+    environment, under the job's time limit. Returns the exit code and the
+    last output line. What git and its hooks printed is appended to the job
+    log (S4R-delivery-7): row 13 names that log, and ``ctx.run`` sends the
+    output to its own truncated file, so the log would otherwise hold only
+    the command line and the exit code."""
+    command = " ".join(["git", *(shlex.quote(str(one)) for one in args)])
+    output = Path(ctx.root) / ".factory" / "local" / "tmp" / f"{ctx.key}.git.out"
+    result = ctx.run(command, cwd=Path(cwd), env={"LC_ALL": "C", "GIT_TERMINAL_PROMPT": "0"},
+                     output=output)
+    text = output_text(ctx)
+    if text.strip():
+        _log_lines(ctx.log, text)
+    lines = [one for one in text.splitlines() if one.strip()]
+    return result.returncode, (lines[-1] if lines else "")
+
+
+def output_text(ctx) -> str:
+    """The whole output of the last ``hook_git`` call (S4R-delivery-10): the
+    file ``ctx.run`` wrote, truncated afresh by every call."""
+    output = Path(ctx.root) / ".factory" / "local" / "tmp" / f"{ctx.key}.git.out"
+    try:
+        return output.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def sandbox_in(ctx, line: str) -> bool:
+    """Whether the sandbox marker is in this call's output (S4R-delivery-10):
+    the last line and the whole output are searched — the marker need not sit
+    on the last line."""
+    return "operation not permitted" in f"{line}\n{output_text(ctx)}".lower()
+
+
+def _log_lines(log, text: str) -> None:
+    if log is None:
+        return
+    try:
+        with open(Path(log), "ab") as handle:
+            handle.write(text.encode("utf-8"))
+    except OSError:
+        pass  # a log write never fails a delivery
+
+
+def hooks_of(tree) -> list[str]:
+    """The project's hook scripts a delivery commit can run in ``tree``
+    (ORDER.md rule 7): those of ``pre-commit``, ``prepare-commit-msg`` and
+    ``commit-msg`` that are executable files of the worktree's hooks
+    directory, in that order. Empty means plain ``git``."""
+    names: list[str] = []
+    try:
+        raw = gitrun.git(tree, "rev-parse", "--git-path", "hooks").strip()
+    except gitrun.GitError:
+        return names
+    hooks_dir = Path(raw if Path(raw).is_absolute() else Path(tree) / raw)
+    for name in ("pre-commit", "prepare-commit-msg", "commit-msg"):
+        path = hooks_dir / name
+        if path.is_file() and os.access(path, os.X_OK):
+            names.append(name)
+    return names
+
+
+def merge_story(ctx, tree, strategy: str, head: str) -> tuple[int, str]:
+    """Bring the story commit ``head`` into the integration worktree, without
+    committing (D6): ``--squash``, or ``--no-ff --no-commit`` so both
+    strategies run ``pre-commit`` and ``commit-msg`` and neither runs
+    ``pre-merge-commit`` (platform item 45). Conflicts leave the merge in
+    progress; the caller asks the worktree."""
+    if strategy == "squash":
+        return hook_git(ctx, tree, "merge", "--squash", head)
+    return hook_git(ctx, tree, "merge", "--no-ff", "--no-commit", head)
+
+
+def commit_staged(ctx, tree, story: str, title: str) -> tuple[int, str]:
+    """Commit the staged merge with the story's own message: ``<id>: <title>``,
+    a blank line and the ``Factory-Story`` trailer, and nothing else (D6) —
+    no squashed message and no attribution is carried over. Hooks and signing
+    run as the person configured them."""
+    text = f"{story}: {title}\n\n{TRAILER}: {story}\n"
+    path = Path(ctx.root) / ".factory" / "local" / "tmp" / f"{ctx.key}.message"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return hook_git(ctx, tree, "commit", "-F", str(path))
+
+
+def merge_in(ctx, story_tree, old: str, story: str, title: str) -> tuple[bool, str, str]:
+    """The conflict merge-in (D10): ``git merge --no-ff --no-commit <old>``
+    in the story worktree, which leaves the conflicts as markers with the
+    merge in progress for the repair step to conclude. A clean direction is
+    committed by the tool; a commit git refuses there is aborted. Returns
+    ``(in_progress, detail_head, error)``: the merge waits (the caller writes
+    that it is in progress and names the files), or the clean direction's
+    detail, or the refusal text.
+
+    A non-zero merge exit is the merge in progress only when git says so —
+    MERGE_HEAD set or unresolved entries (S4R-delivery-10); any other refusal
+    (the sandbox, an untracked file in the way) is a refusal naming its
+    cause, never a phantom "in progress"."""
+    code, line = hook_git(ctx, story_tree, "merge", "--no-ff", "--no-commit", old)
+    if code != 0:
+        if sandbox_in(ctx, line):
+            return False, "", sandbox_refusal(ctx, line, tree=None)
+        if merge_in_progress(story_tree):
+            return True, "", ""
+        return False, "", merge_refused(ctx, who_refused(line, story_tree), Path(story_tree), line)
+    code, line = commit_staged(ctx, story_tree, story, title)
+    if code == 0:
+        return False, "the integration branch's head was merged in and committed", ""
+    error = sandbox_refusal(ctx, line, tree=None) if sandbox_in(
+        ctx, line
+    ) else merge_refused(ctx, who_refused(line, story_tree), Path(story_tree), line)
+    _abort(ctx, story_tree)
+    return False, "", error
+
+
+def merge_in_progress(tree) -> bool:
+    """Git's own signs of a merge going on in ``tree``: MERGE_HEAD set, or
+    unresolved entries in the index."""
+    try:
+        raw = gitrun.git(tree, "rev-parse", "--git-path", "MERGE_HEAD").strip()
+    except gitrun.GitError:
+        return unmerged(tree)
+    path = Path(raw if Path(raw).is_absolute() else Path(tree) / raw)
+    return path.is_file() or unmerged(tree)
+
+
+def unmerged(tree) -> bool:
+    """Whether ``tree`` holds unresolved merge entries."""
+    try:
+        return bool(gitrun.git(tree, "diff", "--name-only", "--diff-filter=U").strip())
+    except gitrun.GitError:
+        return False
+
+
+def _abort(ctx, story_tree) -> None:
+    try:
+        hook_git(ctx, story_tree, "merge", "--abort")
+    except Exception:  # noqa: BLE001 - an abort that fails is the next call's state
+        pass
+
+
+def who_refused(line: str, tree) -> str:
+    """``git hook <names>`` when the worktree carries executable hooks, else
+    plain ``git`` (ORDER.md rule 7)."""
+    names = hooks_of(tree)
+    return f"git hook {', '.join(names)}" if names else "git"
+
+
+def sandbox_refusal(ctx, line: str, tree) -> str:
+    """The row-13 refusal whose cause is the Bash sandbox (D7, ORDER.md
+    rule 7): the word ``sandbox``, git's own line and the log, and nothing
+    undone."""
+    where = f" in {relative(Path(ctx.root), tree)}" if tree is not None else ""
+    return (
+        f"the sandbox refused the merge commit{where}: {line}; "
+        f"log: {relative(Path(ctx.root), ctx.log)}"
+    )
+
+
+def merge_refused(ctx, who: str, tree, line: str) -> str:
+    """The row-13 refusal: ``<git hook <names> or git> refused the merge
+    commit in <path>: <last line>; log: <job log>``."""
+    return (
+        f"{who} refused the merge commit in {relative(Path(ctx.root), tree)}: {line}; "
+        f"log: {relative(Path(ctx.root), ctx.log)}"
+    )
+
+
+NO_CHANGES_MARKS = ("nothing to commit", "no changes added")
+
+
+# --------------------------------------------------------- the branch move ---
+
+
+def move_branch(ctx, branch: str, old: str, new: str) -> tuple[str, str]:
+    """Steps 2 to 4 of the local mode (commands/story-deliver.md; D6, VSA-10).
+
+    The target branch moves from the head that was read and from no other.
+    With the branch checked out in a worktree the tool runs ``git merge
+    --ff-only <new>`` there through the hooks' path; otherwise it is the one
+    ``git update-ref refs/heads/<branch> <new> <old>``, whose ``<old>``
+    argument is the only guard — it moves nothing but a branch sitting at
+    ``old`` (S4R-delivery-9). Returns ``("moved", "")``;
+    ``("stale", <head now>)`` when the branch is not at ``old``, nothing
+    changed; or ``("dirty", <the checkout_dirty error>)`` when git refused
+    the fast-forward and the branch still sits at ``old``. G6 calls it.
+    """
+    root = Path(ctx.root)
+    holder = _worktree_holding(root, branch)
+    if holder is None:
+        # S4R-delivery-9: the update-ref's last argument is the guard itself
+        # — it moves nothing but a branch sitting at ``old``. There is no
+        # cheaper pre-check in front of it: a move answered by a pre-check
+        # would never exercise the verifier, and only the pair of them
+        # together is the promised guarantee.
+        try:
+            gitrun.git(root, "update-ref", f"refs/heads/{branch}", new, old)
+        except gitrun.GitError:
+            return "stale", _branch_head(root, branch)
+        return "moved", ""
+    code, line = hook_git(ctx, holder, "merge", "--ff-only", new)
+    now = _branch_head(root, branch)
+    if code == 0:
+        return "moved", ""
+    if now and now != old:
+        return "stale", now
+    if sandbox_in(ctx, line):
+        # D7: a git write of delivery the sandbox refused is named as such; the
+        # caller answers refused, and nothing has moved.
+        return "dirty", sandbox_refusal(ctx, line, holder)
+    return "dirty", checkout_message(root, ctx.args.get("story", ""), holder)
+
+
+def _branch_head(root, branch: str) -> str:
+    try:
+        return gitrun.git(root, "rev-parse", f"refs/heads/{branch}")
+    except gitrun.GitError:
+        return ""
+
+
+def _worktree_holding(root: Path, branch: str) -> Path | None:
+    """The worktree that has ``branch`` checked out, or ``None``."""
+    try:
+        raw = gitrun.git(root, "worktree", "list", "--porcelain")
+    except gitrun.GitError:
+        return None
+    path: Path | None = None
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("worktree "):
+            path = Path(line[len("worktree "):])
+        elif line.startswith("branch ") and path is not None:
+            if line[len("branch "):] == f"refs/heads/{branch}":
+                return path
+            path = None
+    return None
+
+
+# ------------------------------------------------------------ the intent (D5) ---
+
+
+def write_intent(root, story: str, fields: dict) -> None:
+    path = intent_path(root, story)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(fields, sort_keys=True).encode("utf-8")
+    from ..state.store import write_via_tmp
+
+    write_via_tmp(path, data)
+
+
+def read_intent(root, story: str) -> dict | None:
+    from ..state.store import read_record
+
+    return read_record(intent_path(root, story))
+
+
+def drop_intent(root, story: str) -> None:
+    try:
+        intent_path(root, story).unlink()
+    except OSError:
+        pass
+
+
+def carries_trailer(root, commit: str, story: str) -> bool:
+    """Whether ``commit``'s message carries the story's trailer line."""
+    try:
+        body = gitrun.git(root, "show", "-s", "--format=%B", commit)
+    except gitrun.GitError:
+        return False
+    return f"{TRAILER}: {story}" in body.splitlines()
+
+
+def trailer_commit(root, base: str, branch: str, story: str) -> str:
+    """D5's second route: the newest commit of ``<base>..<branch>`` whose
+    trailer names ``story``; empty when there is none."""
+    span = f"{base}..{branch}" if base else branch
+    try:
+        commits = gitrun.git(root, "rev-list", span).splitlines()
+    except gitrun.GitError:
+        return ""
+    for commit in commits:
+        if carries_trailer(root, commit, story):
+            return commit
+    return ""
+
+
+def lock_wait(ctx) -> float:
+    """The delivery lock's wait (D11): what the job has left, at most 900 s."""
+    return min(max(float(ctx.remaining()), 0.0), 900.0)
+
+
+def lock_seconds(wait: float) -> int:
+    """The whole seconds the lock wait is reported with."""
+    return max(math.ceil(wait), 0)

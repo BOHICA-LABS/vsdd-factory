@@ -180,5 +180,124 @@ class TestHandLiteralGuard(unittest.TestCase):
         self.assertTrue(any("ghost.schema.json" in p and "not shipped" in p for p in problems), problems)
 
 
+class TestAgentStamping(unittest.TestCase):
+    """The stamped agent texts: reviewer status by roster tier (D6), and the
+    clerk and spike-runner variants out of their single sources (D5, SL1-53)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory(prefix="vsdd-stamptest-")
+        self.addCleanup(self._tmp.cleanup)
+        self.agents = Path(self._tmp.name) / "agents"
+        self.agents.mkdir()
+
+    def write_agent(self, name: str, model: str, color: str, tools: str) -> Path:
+        path = self.agents / f"{name}.md"
+        path.write_text(
+            "---\n"
+            f"name: {name}\n"
+            f"description: Agent {name} for the stamping test.\n"
+            f"model: {model}\n"
+            "effort: xhigh\n"
+            f"tools: {tools}\n"
+            f"color: {color}\n"
+            "omitClaudeMd: true\n"
+            "---\n\n"
+            "You are the agent under test.\n\n"
+            "## Rules\n- One rule.\n\n"
+            "## Inputs\n- The method name.\n\n"
+            "## Method\nYour task's first line names your method.\n\n"
+            "## Result\nThe role fields.\n",
+            encoding="utf-8",
+        )
+        return path
+
+    def stamp(self) -> None:
+        problems: list[str] = []
+        drifted: list[str] = []
+        original = build_mod.AGENTS_DIR
+        build_mod.AGENTS_DIR = self.agents
+        try:
+            build_mod._stamp_agents(problems, drifted, check_only=False)
+        finally:
+            build_mod.AGENTS_DIR = original
+        self.assertEqual(problems, [])
+        self.assertEqual(drifted, [str(self.agents / f"{n}.md") for n in self.stamped_names()])
+
+    def stamped_names(self) -> list[str]:
+        return sorted(p.stem for p in self.agents.glob("*.md"))
+
+    def test_a_rostered_reviewer_gets_both_regions(self):
+        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput")
+        self.stamp()
+        text = path.read_text()
+        self.assertIn(build_mod.SEVERITY_MARKERS[0], text)
+        self.assertIn(build_mod.SEVERITY_MARKERS[1], text)
+        self.assertIn(build_mod.KEYRULE_MARKERS[0], text)
+        self.assertIn(build_mod.KEYRULE_MARKERS[1], text)
+
+    def test_the_stamped_regions_carry_their_sources_byte_for_byte(self):
+        # Presence of the markers is not enough: the region contents are the sources
+        # themselves, with no hand copy between them.
+        path = self.write_agent("adversary", "opus", "red", "Read, Write, Agent, StructuredOutput")
+        self.stamp()
+        text = path.read_text()
+
+        def region(markers):
+            return text.split(markers[0], 1)[1].split(markers[1], 1)[0]
+
+        self.assertEqual(region(build_mod.SEVERITY_MARKERS).strip("\n"), (NEXT / "workflow-lib" / "severity.md").read_text().strip())
+        self.assertEqual(region(build_mod.KEYRULE_MARKERS).strip("\n"), (NEXT / "workflow-lib" / "finding-key.md").read_text().strip())
+
+    def test_a_reviewer_is_stamped_by_tier_off_the_reviewer_model(self):
+        # D6: the roster's tier decides reviewer status. With an opus fixture the tier
+        # rule and the model fallback agree, so a sonnet-model reviewer is the fixture
+        # that separates them: stamped by tier, missed by the model fallback.
+        path = self.write_agent("adversary", "sonnet", "red", "Read, Write, Agent, StructuredOutput")
+        self.stamp()
+        self.assertIn(build_mod.SEVERITY_MARKERS[0], path.read_text())
+
+    def test_a_builder_gets_neither_region(self):
+        path = self.write_agent("test-writer", "sonnet", "green", "Read, Write, Bash, Agent, StructuredOutput")
+        self.stamp()
+        text = path.read_text()
+        self.assertNotIn(build_mod.SEVERITY_MARKERS[0], text)
+        self.assertNotIn(build_mod.KEYRULE_MARKERS[0], text)
+        self.assertIn(build_mod.SHARED_MARKERS[0], text)
+
+    def test_the_clerks_block_equals_its_source(self):
+        # agent-shared-clerk.md is the clerk block's single source (D5): what
+        # the build stamps equals the file, bytes for bytes.
+        path = self.write_agent("clerk", "sonnet", "yellow", "Bash, StructuredOutput")
+        self.stamp()
+        stamped = path.read_text()
+        between = stamped.split(build_mod.SHARED_MARKERS[0], 1)[1].split(build_mod.SHARED_MARKERS[1], 1)[0]
+        source = (NEXT / "workflow-lib" / "agent-shared-clerk.md").read_text().rstrip("\n")
+        self.assertEqual(between.strip("\n"), source)
+
+    def test_the_spike_runners_block_is_the_shared_block_less_one_bullet(self):
+        path = self.write_agent("spike-runner", "fable", "blue", "Read, Write, Bash, StructuredOutput")
+        self.stamp()
+        stamped = path.read_text()
+        between = stamped.split(build_mod.SHARED_MARKERS[0], 1)[1].split(build_mod.SHARED_MARKERS[1], 1)[0]
+        full = (NEXT / "workflow-lib" / "agent-shared.md").read_text().rstrip("\n")
+        # The expected block: the shared block with the first bullet of
+        # "When you cannot proceed" (its wrapped continuations included) gone.
+        lines = full.splitlines()
+        head = lines.index("## When you cannot proceed")
+        first = next(n for n in range(head + 1, len(lines)) if lines[n].startswith("- "))
+        last = first + 1
+        while last < len(lines) and lines[last].startswith("  "):
+            last += 1
+        expected = "\n".join(lines[:first] + lines[last:]).rstrip("\n")
+        self.assertEqual(between.strip("\n"), expected)
+        # Exactly the dispatch bullet is gone; the rest of the section stays.
+        self.assertNotIn("dispatch `vsdd-factory:spike-runner`", between)
+        self.assertIn("## When you cannot proceed", between)
+        self.assertIn("A missing input, or a problem you could not fix in two attempts", between)
+        # And the full block really carries the bullet the spike-runner lacks.
+        self.assertIn("dispatch `vsdd-factory:spike-runner`", full)
+        self.assertNotEqual(between.strip("\n"), build_mod._reviewer_variant("clerk"))
+
+
 if __name__ == "__main__":
     unittest.main()

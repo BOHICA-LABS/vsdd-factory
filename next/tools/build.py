@@ -48,11 +48,6 @@ SHARED_MARKERS = ("<!-- >>> stamped:shared -->", "<!-- <<< stamped:shared -->")
 SEVERITY_MARKERS = ("<!-- >>> stamped:severity -->", "<!-- <<< stamped:severity -->")
 KEYRULE_MARKERS = ("<!-- >>> stamped:keyrule -->", "<!-- <<< stamped:keyrule -->")
 
-FINDING_KEY_RULE = (
-    "The finding key is `<category>:<path>:<symbol or clause>`: stable, so the same defect carries "
-    "the same key in every pass."
-)
-
 
 def _marker_problems(text: str, markers: tuple[str, str], label: str) -> list[str]:
     """Exactly one opening and one closing marker, opening before closing."""
@@ -336,33 +331,41 @@ def _frontmatter_field(text: str, field: str) -> str:
     return ""
 
 
+def _spike_runner_variant(shared: str) -> str:
+    """The shared block less the first bullet of ``When you cannot proceed``.
+
+    The spike-runner omits the dispatch bullet, because a spike cannot start a
+    spike (agents-skills.md 2.7). The bullet is the first ``- `` line after the
+    heading and its wrapped continuations, which are indented.
+    """
+    lines = shared.splitlines()
+    try:
+        heading = lines.index("## When you cannot proceed")
+    except ValueError as exc:
+        raise MarkerProblem("the shared block has no '## When you cannot proceed' heading") from exc
+    first = next((n for n in range(heading + 1, len(lines)) if lines[n].startswith("- ")), None)
+    if first is None:
+        raise MarkerProblem("the shared block's '## When you cannot proceed' carries no bullet")
+    last = first + 1
+    while last < len(lines) and lines[last].startswith("  "):
+        last += 1
+    return "\n".join(lines[:first] + lines[last:]).rstrip("\n")
+
+
 def _reviewer_variant(name: str) -> str:
     """The shared-block variant an agent receives (agents-skills.md 2.7).
 
-    The clerk carries a two-line block of its own; the spike-runner omits the
-    dispatch bullet, because a spike cannot start a spike; every other agent
-    gets the full block.
+    The clerk carries the two-line block of ``agent-shared-clerk.md``; the
+    spike-runner's is the shared block less one bullet; every other agent gets
+    the full block. ``finding-key.md`` is the key rule's single source, with no
+    fallback constant to drift from it (SL1-53, D5).
     """
     if name == "clerk":
-        return (
-            "## Ground rules\n"
-            "- The spec is the authority. If it is wrong or silent, say so in your result. Do not work around it.\n"
-            "- Run exactly the command you were given and return its output. Do not interpret, repair or summarise it."
-        )
+        return (NEXT / "workflow-lib" / "agent-shared-clerk.md").read_text().rstrip("\n")
+    shared = (NEXT / "workflow-lib" / "agent-shared.md").read_text()
     if name == "spike-runner":
-        return (
-            "## Ground rules\n"
-            "- The spec is the authority. If it is wrong or silent, say so in your result. Do not work around it.\n"
-            "- Report only what you checked. Name the command you ran or the file you read. If a check did not run, say so.\n"
-            "- Done means on disk. Write your work, and commit code, before you return. Your result points to it.\n"
-            "- Stay in your role. If a fix belongs to another role, describe it in your result and leave it.\n"
-            "- Use the paths you were given, as given. Do not build a path into the state directory yourself.\n"
-            "- If a hook blocks a tool call, read its reason and follow it. Do not reach the same effect another way.\n"
-            "\n"
-            "## When you cannot proceed\n"
-            "- A missing input, or a problem you could not fix in two attempts: stop and return blocked, with what you tried."
-        )
-    return (NEXT / "workflow-lib" / "agent-shared.md").read_text().rstrip("\n")
+        return _spike_runner_variant(shared)
+    return shared.rstrip("\n")
 
 
 def is_reviewer(name: str, roster: dict, text: str = "") -> bool:
@@ -392,8 +395,7 @@ def _stamp_agents(problems: list[str], drifted: list[str], check_only: bool) -> 
     roster = tomllib.loads(ROSTER.read_text())
     agents = roster.get("agents", {})
     severity = (NEXT / "workflow-lib" / "severity.md").read_text()
-    keyrule_src = NEXT / "workflow-lib" / "finding-key.md"
-    keyrule = keyrule_src.read_text().rstrip("\n") if keyrule_src.is_file() else FINDING_KEY_RULE
+    keyrule = (NEXT / "workflow-lib" / "finding-key.md").read_text().rstrip("\n")
     agent_files = sorted(AGENTS_DIR.glob("*.md")) if AGENTS_DIR.is_dir() else []
     for path in agent_files:
         text = path.read_text()

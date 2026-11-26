@@ -293,11 +293,11 @@ def load_roster(path: Path = ROSTER) -> dict:
 
 
 def _stamping_sources() -> dict:
-    """The stamped texts, read once; the same fallback build.py uses."""
+    """The stamped texts, read once; build.py reads the same files with no fallback."""
     keyrule = NEXT / "workflow-lib" / "finding-key.md"
     return {
         "severity": (NEXT / "workflow-lib" / "severity.md").read_text(),
-        "keyrule": keyrule.read_text().rstrip("\n") if keyrule.is_file() else build_mod.FINDING_KEY_RULE,
+        "keyrule": keyrule.read_text().rstrip("\n"),
     }
 
 
@@ -938,6 +938,22 @@ class TestAgentLint(unittest.TestCase):
         )
         path = self.write_agent(self.agent_text(tools=f'"Read, Write, Agent, {both}"'))
         self.assertEqual(agent_problems(path, self.roster, self.lib), [])
+
+    def test_an_unknown_mcp_server_is_rejected(self) -> None:
+        # Plan 7 item 2 (D8): a spelling section 2 allows, of a server that is neither
+        # bundled nor a project-side server, must fail the lint.
+        path = self.write_agent(self.agent_text(tools='"Read, mcp__ghost-server__scrape"'))
+        problems = agent_problems(path, self.roster, self.lib)
+        self.assertTrue(any("ghost-server" in p for p in problems), problems)
+
+    def test_a_plugin_spelling_of_an_unbundled_server_is_rejected(self) -> None:
+        # Storybook's tools are accepted in the user-registration spelling only: the
+        # plugin_vsdd-factory_ form names a server the plugin does not bundle.
+        path = self.write_agent(
+            self.agent_text(tools='"Read, Agent, mcp__plugin_vsdd-factory_storybook__preview-stories"')
+        )
+        problems = agent_problems(path, self.roster, self.lib)
+        self.assertTrue(any("does not bundle" in p for p in problems), problems)
 
     def test_one_spelling_without_the_other_is_rejected(self) -> None:
         path = self.write_agent(self.agent_text(tools='"Read, mcp__context7__query-docs"'))

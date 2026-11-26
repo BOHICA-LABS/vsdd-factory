@@ -7,7 +7,9 @@ evidence support, opens at most one decision per story — through
 ``vsdd.state.packets`` — and writes one ``closure_update``: the position, the
 stage entries with their own commits, the verdict when there is one,
 ``flaky``, and the decision pointer (D4). A delivered story closes with its
-evidence dropped. The run then stops its products, flushes and — in
+tests and implement entries at its passing red and green records (D35) and
+its evidence dropped; a record the lookup cannot give leaves the entry out
+and the answer says so. The run then stops its products, flushes and — in
 ``finally`` — writes the agent count and releases the lock, whatever
 happened. ``--outcome failed`` closes the run as failed; every other word
 changes nothing, and an unknown word is exit 2. A run whose ``ended`` is set
@@ -95,10 +97,11 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
                 except Exception as exc:
                     errors.append(f"the product of {story} could not be stopped: {exc}")
             try:
-                changed, opened = _apply_assessment(root, cycle_id, story, run_id)
+                changed, opened, notes = _apply_assessment(root, cycle_id, story, run_id)
                 closure_changed = closure_changed or changed
                 if opened is not None:
                     opened_decisions.append(opened)
+                errors.extend(notes)
             except Exception as exc:
                 errors.append(f"the closure of {story} could not be written: {exc}")
         try:
@@ -134,16 +137,19 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
 # ---------------------------------------------------------------- the body ---
 
 
-def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool, dict | None]:
+def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool, dict | None, list[str]]:
     """Assess the story, open its decision, write one ``closure_update``.
 
-    Returns ``(changed, opened)``: whether the closure's stages or state
-    changed, and the decision row opened. A closure already ``closed`` is
+    Returns ``(changed, opened, notes)``: whether the closure's stages or
+    state changed, the decision row opened, and the loud notes — a delivered
+    story whose D35 record is missing closed without the entry, and the
+    answer says so. A closure already ``closed`` is
     assessed no more — plan 3.2 assesses only stories that are not closed —
     and only its evidence drop is retried, so a killed checkpoint that runs
     again does not move the closed stamp. The stage entries are written only
     when new or when the ``sha`` changed, so ``at`` says when that commit
-    reached the stage. A delivered story closes and its evidence is dropped
+    reached the stage, and an entry already written keeps its commit and its
+    ``at``. A delivered story closes and its evidence is dropped
     (records/evidence.md).
     """
     from .cycles import closure_read
@@ -153,7 +159,7 @@ def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[boo
         from .gate_evidence import evidence_drop
 
         evidence_drop(root, story)  # idempotent: the earlier drop may be the kill
-        return False, None
+        return False, None, []
 
     from . import packets, unit_outcome
     from .cycles import closure_update
@@ -217,7 +223,7 @@ def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[boo
     if deliver_sha:
         evidence_drop(root, story)  # the unit closed; the evidence drops after
     changed = _stages_repr(root, cycle_id, story) != before or deliver_sha != ""
-    return changed, opened
+    return changed, opened, [f"LOUD: {note}" for note in assessed.get("notes", [])]
 
 
 def _deliver_sha(root, cycle_id: str, story: str, assessed: dict) -> str:

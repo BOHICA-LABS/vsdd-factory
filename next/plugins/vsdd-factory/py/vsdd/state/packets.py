@@ -197,10 +197,12 @@ def _decided(kind: str, story: str, detail: dict, root) -> list[str]:
 def _stuck_extra(root, story: str) -> list[str]:
     """For ``stuck``: the position, the closure's last delivery state with its
     detail and needs_person, and the failing gate lines (VSA-09). Machine
-    paths are scrubbed out of the tracked packet (D33-21), the delivery
-    detail and needs_person are clipped by bytes (S4R-survey-2-C1-1) and the
-    gate lines are character-clipped (S4R-survey-2-10). The gate lines come
-    last: the fit cuts them, with "(and N more)", before the delivery facts."""
+    paths are scrubbed out of the tracked packet (D33-21) — before the byte
+    clip, so no cut can carry a fragment of one in (S4R-survey-2-C2-1) — the
+    delivery detail and needs_person are clipped by bytes (S4R-survey-2-C1-1)
+    and the gate lines are character-clipped (S4R-survey-2-10). The gate lines
+    come last: the fit cuts them, with "(and N more)", before the delivery
+    facts."""
     from .cycles import closure_find
 
     closure = closure_find(root, "story", story) or {}
@@ -210,9 +212,14 @@ def _stuck_extra(root, story: str) -> list[str]:
     if state:
         lines.append(f"Last delivery state: {state}.")
         if delivery.get("detail"):
-            lines.append(f"Delivery said: {_scrub(_clip_bytes(str(delivery['detail'])), root)}")
+            # Scrub before the byte clip (S4R-survey-2-C2-1): a cut landing
+            # inside the project root's path would leave a prefix _scrub no
+            # longer matches, and a machine path fragment into the packet.
+            lines.append(f"Delivery said: {_clip_bytes(_scrub(str(delivery['detail']), root))}")
         if state == "refused" and delivery.get("needs_person"):
-            lines.append(f"A person is needed: {_clip_bytes(str(delivery['needs_person']))}.")
+            lines.append(
+                f"A person is needed: {_clip_bytes(_scrub(str(delivery['needs_person']), root))}."
+            )
     failing = _failing_gate_lines(root, story)
     if failing:
         lines.append("Failing gates:")

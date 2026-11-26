@@ -10,8 +10,8 @@ from pathlib import Path
 
 from ..policy import load as load_policy
 from ..state.gate_evidence import evidence, evidence_dir, evidence_read, evidence_write
-from ..state.store import StoreRefused, root_of, safe_segment
-from ..state.story_unit import kind_has_red_gate, story_kind
+from ..state.store import StoreRefused, root_of
+from ..state.story_unit import demo_dir, kind_has_red_gate, story_kind
 from .gatelib import (
     Refused,
     WorkFailed,
@@ -221,7 +221,7 @@ def _recording_checks(root, spec: dict, criteria_of_story: list[str]) -> list[st
     criterion of the story with one script and a transcript; every
     ``AC-<k>`` file names a criterion of the story, and every screenshot is
     an ``AC-<k>.png`` of one; sizes within the row's caps."""
-    directory = Path(root) / ".factory" / "demo" / safe_segment(spec["cycle"]) / safe_segment(spec["story"])
+    directory = Path(demo_dir(root, spec["cycle"], spec["story"]))
     failures: list[str] = []
     if not directory.is_dir():
         return [f"the demo evidence directory is missing: {directory}"]

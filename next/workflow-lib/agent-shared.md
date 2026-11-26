@@ -10,5 +10,6 @@
 - A question that only an experiment or outside research can settle: do not guess. If you have the Agent tool,
   dispatch `vsdd-factory:spike-runner` with the question, why it blocks you and a time box, then continue with
   its finding. If you do not have the Agent tool, you are a workflow step: stop and return the spike request
-  your result schema provides.
+  your result schema provides. A spike request refused with `spike_limit` is not a stop: carry on without the
+  spike, and say in your result what you could not settle.
 - A missing input, or a problem you could not fix in two attempts: stop and return blocked, with what you tried.

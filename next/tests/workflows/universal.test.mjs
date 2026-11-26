@@ -29,6 +29,19 @@ const workflowFiles = () => {
 // Any agent, answered by the smallest object its schema allows.
 const smallest = (prompt, opts) => (opts.schema ? minimal(opts.schema) : '')
 
+// The restoration condition of plan 7.4 and PL5-18: once agents/ holds a file for
+// every name the generated ROLE table lists, the checks test 3 and test 6 narrow
+// while the roster is partly filled widen to every workflow file again.
+const fullRoster = (() => {
+  const prelude = fs.readFileSync(path.join(ROOT, 'workflow-lib', 'prelude.js'), 'utf8')
+  const match = /const ROLE = (\{[\s\S]*?\n\});/.exec(prelude)
+  assert.ok(match, 'the generated ROLE table was not found in the prelude')
+  const names = Object.keys(JSON.parse(match[1]))
+  const agentsDir = path.join(PLUGIN, 'agents')
+  const files = fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : []
+  return names.every((n) => files.includes(`${n}.md`))
+})()
+
 const DONE_GATE = (subject) => ({ ok: true, gate: 'green', subject, passed: true, sha: 'h1', evidence: 'e', failures: [] })
 
 // The method the prompt's first line carries; the step identity repeats it.
@@ -196,14 +209,18 @@ test('2 and 3. phase titles match meta, the name matches the file, and every age
       assert.ok(titles.includes(phase), `${file}: phase "${phase}" is not in meta.phases`)
     }
     // Once <plugin>/agents/ is populated (package A1), a roster name without an agent
-    // file is a defect: the interim ROLE-table check must grow into the real one.
+    // file is a defect: the interim ROLE-table check must grow into the real one. The
+    // file check holds for the plugin's own workflows and for the toys that declare
+    // `steps: 'story-path'`, whose every call the shipped slice must serve (S5P-N6);
+    // it widens to every toy once every ROLE name has an agent file (fullRoster).
     const agentsDir = path.join(PLUGIN, 'agents')
     const agentFiles = fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : []
+    const needsAgentFiles = fullRoster || meta.steps === 'story-path' || file.startsWith(path.join(PLUGIN, 'workflows') + path.sep)
     for (const call of run.calls) {
       if (call.agentType.startsWith('vsdd-factory:')) {
         const name = call.agentType.slice('vsdd-factory:'.length)
         assert.ok(roleHas(name), `${file}: agentType ${name} is not in the roster`)
-        if (agentFiles.length) {
+        if (agentFiles.length && needsAgentFiles) {
           assert.ok(
             agentFiles.includes(`${name}.md`),
             `${file}: agentType ${name} has no agents/${name}.md file`,
@@ -288,16 +305,72 @@ test('5. the other answers, and a spike asked for every time: still under the ca
 // ----------------------------------------------------------------- 6
 
 test('6. every non-clerk step prompt begins with its method line', async () => {
-  const run = await runWorkflow('toy-build', {
-    args: { request: 'r' },
-    agents: { '*': THE_AGENT },
-    workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },
-  })
-  assert.equal(run.error, null, String(run.error))
-  for (const call of run.calls) {
-    const isClerk = call.agentType === 'vsdd-factory:clerk'
-    if (!isClerk) {
-      assert.match(call.prompt, /^Method: /, `${call.label}: the prompt does not begin with the method`)
+  for (const file of workflowFiles()) {
+    const source = fs.readFileSync(file, 'utf8')
+    const meta = readMeta(source)
+    // identityStub answers the survey with ok: true, so a workflow that stops at
+    // its first relay (a survey failure) fails the non-clerk assertion below,
+    // and every step's prompt really reaches the deep assertions.
+    const run = await runWorkflow(path.basename(file, '.js'), {
+      args: { story: 'S-1.01', request: 'r' },
+      agents: { '*': identityStub },
+      workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },
+    })
+    assert.equal(run.error, null, `${file}: ${run.error}`)
+    // The deep assertions hold for the plugin's own workflows and for the toys
+    // that declare `steps: 'story-path'`, whose calls the shipped slice must
+    // serve whole (S5P-N6); they widen to every toy once every ROLE name has an
+    // agent file (fullRoster).
+    const deep = fullRoster || meta.steps === 'story-path' || file.startsWith(path.join(PLUGIN, 'workflows') + path.sep)
+    if (deep) {
+      assert.ok(
+        run.calls.some((c) => c.agentType !== 'vsdd-factory:clerk'),
+        `${file}: every call was the clerk's; the run stopped at its survey relay, so the deep assertions can never fail`,
+      )
+    }
+    const agentsDir = path.join(PLUGIN, 'agents')
+    const methodsDir = path.join(PLUGIN, 'methods')
+    for (const call of run.calls) {
+      const isClerk = call.agentType === 'vsdd-factory:clerk'
+      if (!isClerk) {
+        assert.match(call.prompt, /^Method: /, `${call.label}: the prompt does not begin with the method`)
+      }
+      if (!deep) continue
+      const name = call.agentType.slice('vsdd-factory:'.length)
+      assert.ok(
+        fs.existsSync(path.join(agentsDir, `${name}.md`)),
+        `${call.label}: agents/${name}.md does not exist`,
+      )
+      const method = /^Method: (\S+)\./m.exec(call.prompt)?.[1]
+      if (!isClerk) {
+        const methodFile = path.join(methodsDir, `${method}.md`)
+        assert.ok(fs.existsSync(methodFile), `${call.label}: methods/${method}.md does not exist`)
+        const agentText = fs.readFileSync(path.join(agentsDir, `${name}.md`), 'utf8')
+        const methodSection = agentText.split('## Method', 2)[1]?.split(/\n## /, 1)[0] || ''
+        assert.ok(
+          methodSection.includes(`\`${method}\``),
+          `${call.label}: agents/${name}.md does not list the method \`${method}\``,
+        )
+        const wanted = (call.schema?.properties?.data?.required || [])
+        if (wanted.length) {
+          const resultSection =
+            fs.readFileSync(methodFile, 'utf8').split('## Result', 2)[1] || ''
+          for (const field of wanted) {
+            assert.ok(
+              resultSection.includes(`\`${field}\``),
+              `${call.label}: methods/${method}.md does not name \`data.${field}\` in its Result`,
+            )
+          }
+        }
+        const gateName = /Finish by running[^]*?\bgate ([a-z]+)/.exec(call.prompt)?.[1]
+        if (gateName) {
+          const finishSection = fs.readFileSync(methodFile, 'utf8').split('## Finish', 2)[1]?.split(/\n## /, 1)[0] || ''
+          assert.ok(
+            finishSection.includes(`gate ${gateName}`),
+            `${call.label}: methods/${method}.md does not name gate ${gateName} in its Finish`,
+          )
+        }
+      }
     }
   }
 })

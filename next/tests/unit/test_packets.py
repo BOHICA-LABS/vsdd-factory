@@ -269,3 +269,44 @@ def test_stuck_packet_keeps_decide_lines_within_budget(tmp_path):
     assert "Failing gates:" in packet
     assert f"green at {head[:12]}" in packet  # at least one gate line too
     assert "Last delivery state: refused." in packet
+    # S4R-survey-2-C1-1: every choice line whole, by its verb — a tail clip
+    # that eats any of the three decide lines must fail this test.
+    for verb in ("retry [-- note]", "direct -- <note>", "descope [-- note]"):
+        assert f"vsdd decide blocked.{STORY} {verb}" in packet
+    # And the byte clip of the delivery detail is held: the line the packet
+    # shows is the clip's 1,200 bytes, the marker and the label besides.
+    for line in packet.splitlines():
+        if line.startswith("Delivery said:"):
+            assert len(line.encode("utf-8")) <= 1_220, line
+            break
+    else:
+        raise AssertionError("the 'Delivery said:' line is missing")
+
+
+def test_stuck_delivery_detail_scrubbed_before_clipped(tmp_path):
+    """Finding S4R-survey-2-C2-1: the delivery detail and needs_person are
+    scrubbed of machine paths before their byte clip, so a cut landing inside
+    the project root's path cannot leave a fragment of an absolute path of
+    this machine in the tracked packet (D33-21)."""
+    root, run_id = _ready(tmp_path)
+    head = story_progress.head(root)
+    # Multi-byte text first, so the 1,200-byte cut falls inside the root's
+    # path: clip-then-scrub would leave a prefix _scrub no longer matches.
+    # Both fields carry it: the detail, and needs_person the same shape.
+    story_progress.delivery(
+        root, state="refused", sha=head, run=run_id,
+        detail="拒" * 375 + " at " + str(root) + "/.worktrees/_integration",
+        needs_person="独" * 375 + " at " + str(root) + "/.factory",
+    )
+    row = _row(kind="blocked", id=f"blocked.{STORY}", reason="stuck",
+               summary="2 runs without progress", detail="2 runs without progress")
+    _summary, packet = render("blocked", STORY, row, root=root)
+    assert str(root)[:20] not in packet  # no fragment of the absolute path
+    assert ".worktrees/_integration" in packet  # the scrubbed relative form
+    assert "Delivery said:" in packet
+    for line in packet.splitlines():
+        if line.startswith("A person is needed:"):
+            assert ".factory" in line or line.endswith("….")  # scrubbed, or the clip marker
+            break
+    else:
+        raise AssertionError("the 'A person is needed:' line is missing")

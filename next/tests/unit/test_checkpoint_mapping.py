@@ -140,27 +140,29 @@ def test_checkpoint_delivered_closes_drops_evidence_keeps_verdict(tmp_path):
     root = make_story_project(tmp_path)
     survey = _survey(root)
     run_id = survey["run_id"]
-    head = "a" * 40
+    head = story_progress.head(root)
     stored = {"outcome": "converged", "passes": 2, "head": head, "rounds_used": 2}
     from vsdd.state.cycles import closure_update
 
+    story_progress.evidence(root, "red")  # D35: the close reads these before
+    story_progress.evidence(root, "green")  # it drops them
     closure_update(
         root, CYCLE, "story", STORY,
         lambda record: record.update(
             {
                 "verdict": dict(stored),
                 "delivery": {**(record.get("delivery") or {}),
-                             "merged_sha": head, "base": "b" * 40},
+                             "merged_sha": head, "head": head},
             }
         ),
     )
-    evidence_dir(root, STORY).mkdir(parents=True, exist_ok=True)
-    story_progress.evidence(root, "green", sha="a" * 40)  # a real record, then the drop
     code, data, _err = _checkpoint(root, run_id, "--subject", STORY)
     assert code == 0 and data["status"] == "done", data
     closure = closure_read(root, CYCLE, "story", STORY)
     assert closure["state"] == "closed" and closure["position"] == "delivered"
     assert closure["stages"]["deliver"]["sha"] == head
+    assert closure["stages"]["tests"]["sha"] == head  # the D35 entries, written
+    assert closure["stages"]["implement"]["sha"] == head  # from the dropped evidence
     assert closure["verdict"] == stored  # a stored verdict survives the close
     assert not evidence_dir(root, STORY).exists()  # the evidence drops
 
@@ -397,3 +399,125 @@ def test_checkpoint_leaves_a_closed_closure_alone(tmp_path):
     assert closure["state"] == "closed"
     assert closure["closed"] == closed_stamp  # the stamp is not moved again
     assert not evidence_dir(root, STORY).exists()  # the retried drop ran
+
+
+def test_checkpoint_delivered_writes_tests_and_implement_entries(tmp_path, monkeypatch):
+    """D35 (finding PL6-16): the checkpoint that closes a delivered story
+    writes the tests and implement entries at the red and green commits —
+    the red commit an ancestor of the green one — before review, and a second
+    checkpoint leaves the closure file byte for byte the same."""
+    root = make_story_project(tmp_path)
+    survey = _survey(root)
+    run_id = survey["run_id"]
+    red_sha = story_progress.commit(root, {"tests/helpers.py": "x"}, "the tests commit")
+    story_progress.evidence(root, "red")
+    green_sha = story_progress.commit(root, {"src/one.py": "x"}, "the implement commit")
+    story_progress.evidence(root, "green")
+
+    from vsdd.state.store import git as run_git
+    from vsdd.state.worktrees import story_path
+
+    run_git(story_path(root, STORY), "merge-base", "--is-ancestor", red_sha, green_sha)
+    from vsdd.state.cycles import closure_update
+
+    closure_update(
+        root, CYCLE, "story", STORY,
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": green_sha, "head": green_sha}
+        ),
+    )
+    import shutil
+
+    shutil.rmtree(story_path(root, STORY))  # delivery removed the worktree
+    from vsdd.state import story_unit
+
+    monkeypatch.setattr(
+        story_unit, "tool_verdict",
+        lambda root_, story_: {"outcome": "converged", "head": "c" * 40},
+    )
+    code, data, _err = _checkpoint(root, run_id, "--subject", STORY)
+    assert code == 0 and data["status"] == "done", data
+    closure = closure_read(root, CYCLE, "story", STORY)
+    stages = closure["stages"]
+    assert list(stages) == ["tests", "implement", "review", "deliver"]
+    assert stages["tests"]["sha"] == red_sha
+    assert stages["implement"]["sha"] == green_sha
+    assert stages["review"]["sha"] == "c" * 40
+    assert stages["deliver"]["sha"] == green_sha
+    assert stages["tests"]["at"] and stages["implement"]["at"]
+
+    record_path = root / ".factory" / "cycles" / CYCLE / "units" / f"story.{STORY}.json"
+    before = record_path.read_bytes()
+    second = _survey(root)
+    code, data, _err = _checkpoint(root, second["run_id"], "--subject", STORY)
+    assert code == 0 and data["ok"] is True, data
+    assert record_path.read_bytes() == before  # a second checkpoint changes nothing
+
+
+def test_checkpoint_delivered_keeps_a_written_entry_at(tmp_path):
+    """D35: an entry already written keeps its commit and its at — the close
+    of a story whose tests entry an earlier checkpoint stored re-stamps only
+    the entries that are new (implement here), never the kept one."""
+    root = make_story_project(tmp_path)
+    first = _survey(root)
+    story_progress.commit(root, {"tests/helpers.py": "x"}, "the tests commit")
+    story_progress.evidence(root, "red")
+    code, data, _err = _checkpoint(root, first["run_id"])
+    assert code == 0 and data["status"] == "partial", data
+    closure = closure_read(root, CYCLE, "story", STORY)
+    at1 = closure["stages"]["tests"]["at"]
+    sha1 = closure["stages"]["tests"]["sha"]
+    assert at1
+
+    green_sha = story_progress.commit(root, {"src/one.py": "x"}, "the implement commit")
+    story_progress.evidence(root, "green")
+    from vsdd.state.cycles import closure_update
+
+    closure_update(
+        root, CYCLE, "story", STORY,
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": green_sha, "head": green_sha}
+        ),
+    )
+    import time
+
+    time.sleep(1.05)  # whole-second stamps: a re-stamp would move the at
+    second = _survey(root)
+    code, data, _err = _checkpoint(root, second["run_id"], "--subject", STORY)
+    assert code == 0, data
+    closure = closure_read(root, CYCLE, "story", STORY)
+    assert closure["state"] == "closed"
+    assert closure["stages"]["tests"]["at"] == at1  # kept: the entry stands
+    assert closure["stages"]["tests"]["sha"] == sha1
+    assert closure["stages"]["implement"]["sha"] == green_sha
+    assert closure["stages"]["implement"]["at"]
+
+
+def test_checkpoint_delivered_without_green_record_says_so(tmp_path):
+    """D35: no green record for a delivered story, no invented implement
+    entry — the checkpoint's answer says so loudly, and the close stands."""
+    root = make_story_project(tmp_path)
+    survey = _survey(root)
+    run_id = survey["run_id"]
+    red_sha = story_progress.head(root)
+    story_progress.evidence(root, "red")
+    green_sha = story_progress.commit(root, {"src/one.py": "x"}, "the implement commit")
+    story_progress.evidence(root, "green")
+    (evidence_dir(root, STORY) / f"green.{green_sha[:12]}.json").unlink()
+    from vsdd.state.cycles import closure_update
+
+    closure_update(
+        root, CYCLE, "story", STORY,
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": green_sha, "head": green_sha}
+        ),
+    )
+    code, data, _err = _checkpoint(root, run_id, "--subject", STORY)
+    assert code == 1 and data["ok"] is False, data
+    assert "LOUD" in data["error"] and "implement entry" in data["error"]
+    assert data["status"] == "done"
+    closure = closure_read(root, CYCLE, "story", STORY)
+    assert closure["state"] == "closed"  # the close still happened
+    assert closure["stages"]["tests"]["sha"] == red_sha  # the red record was there
+    assert "implement" not in closure["stages"]  # nothing is invented
+    assert closure["stages"]["deliver"]["sha"] == green_sha

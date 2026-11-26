@@ -1,0 +1,25 @@
+# proofs
+
+## When
+The `implement` step of a harness story. Per property id, the harness under `paths.harness` that builds and runs with the configured commands.
+
+## Inputs
+The story path; the worktree path; the property identifiers; the thresholds from project configuration; the harness globs and commands, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only; no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
+
+## Steps
+1. Read the story and each property id; read the clause of the spec each property pins.
+2. Per property id, write the harness under `paths.harness` that builds with the configured commands and measures the property.
+3. Run the configured build, test and lint commands; they pass. Commit.
+
+## Do not
+- Weaken a property to make it hold.
+- Edit product source or a frozen test.
+
+## Finish
+- Commit everything: a story gate measures a clean worktree at its head.
+- Run the closing command as given (`gate green`); again while it prints state `pending`.
+- If the call is moved to the background, run the same command again: it re-attaches to the job already running and is not a second copy; do not wait for or read the background task.
+- On `passed: false` act on `failures`, commit and run again, twice at most; return the last output.
+
+## Result
+`step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data` holds `test_defects`, `[]`. `harnesses` (property, path) and any `not_buildable` with its reason go in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.

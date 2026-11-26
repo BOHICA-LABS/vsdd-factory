@@ -1,0 +1,28 @@
+# fix-findings
+
+## When
+The `fix-<implement agent>-l<n>-p<k>` step of a review loop, and the `repair-<n>` step after a failed delivery. Per blocking finding: reproduce, root cause, smallest change, suite, commit. For a kind with no red gate, fix inside your own write scope; there are no re-frozen tests.
+
+## Inputs
+The story path; the worktree path; the blocking findings with their keys; up to ten advisory findings; for a repair, the delivery state and detail; the contract paths (`bc_paths`: skip an empty member). Project commands run as `cd <worktree> && ...`, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only; no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
+
+## Steps
+1. Per blocking finding: reproduce it, find the root cause, make the smallest change that fixes it, run the suite, commit; or dispute it, with evidence in `note`.
+2. Make failing re-frozen tests pass.
+3. Take an advisory finding where it is cheap.
+4. A fix story with no findings given: the frozen regression tests are the target, as `tdd` works, minus the red gate.
+5. A repair: `ci_failed`, reproduce from the detail and fix. `conflict`, resolve every marker in the worktree, `git add`, `git commit`, never abort; `blocked`, kind `conflict`, only when a marker is left and you cannot resolve it. When the delivery detail says the tool concluded the merge, there is no marker to resolve: run the green gate.
+
+## Do not
+- Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage.
+- Omit a key: a missing `resolutions` entry reads as fixed.
+- Merge, rebase, push or branch (enforced).
+
+## Finish
+- Commit everything: a story gate measures a clean worktree at its head.
+- Run the closing command as given (`gate green`); again while it prints state `pending`.
+- If the call is moved to the background, run the same command again: it re-attaches to the job already running and is not a second copy; do not wait for or read the background task.
+- On `passed: false` act on `failures`, commit and run again, twice at most; return the last output.
+
+## Result
+`step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data` holds `resolutions`: one entry per key, `fixed` with the commit or `disputed` with evidence in `note` (an implement-stage step instead carries `test_defects`, `[]` when there are none). Other facts go in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.

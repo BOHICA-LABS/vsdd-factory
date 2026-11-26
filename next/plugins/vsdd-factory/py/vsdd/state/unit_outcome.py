@@ -30,7 +30,10 @@ _BLOCK_KINDS = {
 
 def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) -> dict:
     """The story's outcome for the checkpoint: ``{position, stages, verdict,
-    flaky, decision, pointer, progress, failed_runs}``. Nothing here writes."""
+    flaky, decision, pointer, progress, failed_runs, notes}``. Nothing here
+    writes. ``notes`` names a D35 entry a delivered story's evidence present
+    but incomplete cannot give — the checkpoint repeats it loudly; where the
+    story holds no records of the gate at all, the close is quiet."""
     root = root_of(root)
     from . import story_unit, verdicts
     from .cycles import closure_read
@@ -45,11 +48,12 @@ def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) ->
     blocking = story_unit.unit_decisions(root, cycle, story)["blocking"]
 
     if merged:
-        stages = _delivered_stages(root, story, run_records, closure, str(merged))
+        stages, notes = _delivered_stages(root, story, run_records, closure, str(merged))
         decision = None  # row 1: a delivered story opens none
         progress = _progress(stages, stored_stages)
     else:
         stages = _stage_entries(root, cycle, story, run_records, closure)
+        notes: list[str] = []
         progress = _progress(stages, stored_stages)
         decision = _decision(root, cycle, story, run, run_records, stamp, progress, blocking)
 
@@ -68,6 +72,7 @@ def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) ->
         "pointer": _pointer(held, decision, blocking, run_records),
         "progress": progress,
         "failed_runs": failed_runs_count,
+        "notes": notes,
     }
 
 
@@ -132,23 +137,51 @@ def failed_runs(root, cycle: str, story: str, run: str, now: str) -> int:
 # ------------------------------------------------------------- stage entries ---
 
 
-def _delivered_stages(root, story: str, run_records, closure, merged: str) -> dict:
-    """A delivered story: ``deliver`` at ``merged_sha``, and ``review`` at the
-    tool verdict's head when it is converged. The worktree is gone, so
-    nothing that would need evidence is written; the checkpoint keeps the
-    stored entries it does not replace."""
+def _delivered_stages(root, story: str, run_records, closure, merged: str) -> tuple[dict, list[str]]:
+    """A delivered story's stage entries, and the loud notes for what could
+    not be written: ``tests`` at the commit of the passing red or re-freeze
+    record and ``implement`` at the commit of the passing green record that
+    the delivered lookup gives (decision D35) — the checkpoint drops that
+    evidence after the close — then ``review`` at the tool verdict's head
+    when it is converged, and ``deliver`` at ``merged_sha``. A kind with no
+    red gate has no ``tests`` entry; where the lookup answers nothing, the
+    entry is left out, the note says so and no commit is invented — the
+    worktree is gone by the close, and an entry an earlier checkpoint stored
+    keeps its commit and its ``at``."""
     from . import story_unit
 
-    stages = {
-        story_unit.DELIVER_STAGE: {
+    delivery = closure.get("delivery") or {}
+    stages: dict = {}
+    notes: list[str] = []
+    if story_unit.kind_has_red_gate(story_unit.story_kind(root, story)):
+        stage = story_unit.STAGE_FOR["red"]
+        record, problem = _delivered_record(root, "red", story, delivery)
+        if record is None:
+            if problem:  # quiet when no record of the gate exists at all
+                notes.append(
+                    f"the delivered story {story} carries no {stage} entry: {problem}"
+                )
+        else:
+            sha = str(record.get("sha", ""))
+            stages[stage] = {
+                "state": "done",
+                "sha": sha,
+                "artifacts": _artifacts(run_records, "red", sha, closure, stage),
+            }
+    stage = story_unit.STAGE_FOR["green"]
+    record, problem = _delivered_record(root, "green", story, delivery)
+    if record is None:
+        if problem:  # quiet when no record of the gate exists at all
+            notes.append(
+                f"the delivered story {story} carries no {stage} entry: {problem}"
+            )
+    else:
+        sha = str(record.get("sha", ""))
+        stages[stage] = {
             "state": "done",
-            "sha": merged,
-            "artifacts": _artifacts(
-                run_records, story_unit.DELIVER_STAGE, merged, closure,
-                story_unit.DELIVER_STAGE,
-            ),
+            "sha": sha,
+            "artifacts": _artifacts(run_records, "green", sha, closure, stage),
         }
-    }
     verdict = story_unit.tool_verdict(root, story)
     if verdict.get("outcome") == "converged" and verdict.get("head"):
         sha = str(verdict["head"])
@@ -159,7 +192,57 @@ def _delivered_stages(root, story: str, run_records, closure, merged: str) -> di
                 run_records, "review", sha, closure, story_unit.STAGE_FOR["review"]
             ),
         }
-    return stages
+    stages[story_unit.DELIVER_STAGE] = {
+        "state": "done",
+        "sha": merged,
+        "artifacts": _artifacts(
+            run_records, story_unit.DELIVER_STAGE, merged, closure,
+            story_unit.DELIVER_STAGE,
+        ),
+    }
+    return stages, notes
+
+
+def _delivered_record(root, gate: str, story: str, delivery: dict) -> tuple[dict | None, str]:
+    """The stored record a delivered story's D35 entry is written at, with the
+    reason when there is none. Delivery has removed the worktree, so the
+    lookup reads the subject's stored records against the delivery's own
+    facts and touches no git (the commits need not be reachable). The records
+    come read and ordered from ``gate_evidence._evidence_records`` — the one
+    reader of evidence records, newest last by ``(seq, at, file name)`` —
+    only the selection is this module's, because it is the worktree-free one:
+    ``red`` the latest passing or re-freeze record — the subject's evidence
+    directory holds the story branch's records alone, so the latest is the
+    branch's last since its base; ``green`` the passing record at the
+    delivered head (``delivery.head``), else the one carrying the delivery's
+    patch id. A corrupt record rises loudly, like every lookup.
+
+    The reason is empty — quiet — when the subject holds no evidence at all:
+    a clone that closes the story without the evidence keeps the entries an
+    earlier checkpoint stored and none is invented ([[record:closure]]). A
+    reason names a record lost while the story's evidence is otherwise
+    present: that is the loud case."""
+    from .gate_evidence import _evidence_records
+
+    found = _evidence_records(root, story, gate)
+    if not found and not _evidence_records(root, story):
+        return None, ""  # no evidence of any gate: quiet
+    if gate == "red":
+        for record in reversed(found):
+            if record.get("passed") or record.get("refreeze"):
+                return record, ""
+        return None, "no passing red record remains for the story"
+    head = str(delivery.get("head", "") or "")
+    if head:
+        for record in reversed(found):
+            if record.get("passed") and str(record.get("sha", "")) == head:
+                return record, ""
+    mark = str(delivery.get("patch_id", "") or "")
+    if mark:
+        for record in reversed(found):
+            if record.get("passed") and str(record.get("patch_id", "") or "") == mark:
+                return record, ""
+    return None, "no passing green record at the delivered head or with its patch id"
 
 
 def _stage_entries(root, cycle: str, story: str, run_records, closure) -> dict:

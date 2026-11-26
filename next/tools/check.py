@@ -810,6 +810,18 @@ def agent_texts_are_stamped_variants_of_one_source() -> None:
     expect("## Ground rules" in shared.read_text(), "the shared block must open its ground rules")
     for row in ("critical", "high", "medium", "low"):
         expect(row in severity.read_text(), f"the severity table is missing the {row} row")
+    # The other two stamped texts have one source each (SL1-53, D5): the clerk's
+    # two-line block, and the finding key rule reviewers carry.
+    clerk_block = NEXT / "workflow-lib" / "agent-shared-clerk.md"
+    keyrule = NEXT / "workflow-lib" / "finding-key.md"
+    expect(clerk_block.is_file(), "workflow-lib must ship agent-shared-clerk.md, the clerk's block")
+    expect(keyrule.is_file(), "workflow-lib must ship finding-key.md, the reviewers' key rule")
+    if clerk_block.is_file():
+        text = clerk_block.read_text()
+        expect(text.startswith("## Ground rules"), "the clerk's block must open its ground rules")
+        expect("Do not interpret, repair or summarise" in text, "the clerk's block carries its one command rule")
+    if keyrule.is_file():
+        expect("`<category>:<path>:<symbol or clause>`" in keyrule.read_text(), "the key rule names the key's shape")
 
 
 # ---------------------------------------------------------------------------
