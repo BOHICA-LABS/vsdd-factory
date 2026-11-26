@@ -6,5 +6,5 @@
   "agent_type": "workflow-subagent",
   "cwd": "{root}",
   "permission_mode": "auto",
-  "tool_input": {"command": "vsdd survey"}
+  "tool_input": {"command": "vsdd status"}
 }

@@ -66,8 +66,9 @@ def _bash(project, command, *, session=SESSION, agent=AGENT, cwd=None):
 def _step(project, run_id, *, session=SESSION, agent=AGENT):
     """A StructuredOutput step result with the identity a real step sends
     (S4R-rules-12): the fields of the step-result schema's step object, and
-    the result's required keys, so the step-results rule stores it instead of
-    refusing it as ``bad_identity``."""
+    the result's required keys. ``_fire`` runs no rule by default
+    (``entries=()``); the identity is kept whole so that a case which passes
+    the step-results row gets a payload the rule stores."""
     payload = helpers.payload("PreToolUse/output-structured.json")
     payload["cwd"] = str(project)
     payload["tool_input"] = {
@@ -114,7 +115,11 @@ def _seen(project):
     return run_store.parse_time(entries[0]["seen"])
 
 
-def _fire(project, payload, *, entries=None):
+def _fire(project, payload, *, entries=()):
+    """One hook call in process. About no rule, unless the case says
+    otherwise: the default runs no rule (`entries=()`), so a newly registered
+    gate row cannot turn these duty tests red (wave 1, seam 1, N1) — the
+    liveness duties are wired with no rule and run either way."""
     return helpers.run_hook(payload, "gate" if payload["hook_event_name"] == "PreToolUse" else "notify",
                             entries=entries, env=base_env(project))
 
@@ -133,10 +138,12 @@ def _launched_events(project):
 def test_lock_refresh(locked_run):
     project, run_id = locked_run
 
-    # An agent's vsdd call carrying --run moves seen:
+    # An agent's vsdd call carrying --run moves seen. The command names a
+    # read-group subcommand (`vsdd status --run <id>`), so a registered gate
+    # row judges it granted for the callers the tests send (wave 1, N1):
     _age_seen(project)
     before = _seen(project)
-    code, out, err = _fire(project, _bash(project, f"vsdd gate --run {run_id}"))
+    code, out, err = _fire(project, _bash(project, f"vsdd status --run {run_id}"))
     assert code == 0, err
     assert _seen(project) > before
 
@@ -166,7 +173,7 @@ def test_lock_refresh(locked_run):
     # The main session's call (no agent_id) never refreshes:
     _age_seen(project)
     before = _seen(project)
-    code, out, err = _fire(project, _bash(project, f"vsdd gate --run {run_id}", agent=None))
+    code, out, err = _fire(project, _bash(project, f"vsdd status --run {run_id}", agent=None))
     assert code == 0, err
     assert _seen(project) == before
 
@@ -184,7 +191,7 @@ def test_lock_refresh(locked_run):
     before = _seen(project)
     code, out, err = _fire(
         project,
-        _bash(project, f"vsdd gate --run {run_id}"),
+        _bash(project, f"vsdd status --run {run_id}"),
         entries=(helpers_rule_blocking(),),
     )
     assert code == 10
@@ -211,16 +218,16 @@ def test_lock_refresh_belongs_by_run_and_story(locked_run):
         return before
 
     # Another session's vsdd call carrying --run moves seen:
-    before = fire_age(f"vsdd gate --run {run_id}")
+    before = fire_age(f"vsdd status --run {run_id}")
     assert _seen(project) > before
 
     # The --run=<id> spelling too:
-    before = fire_age(f"vsdd gate --run={run_id}")
+    before = fire_age(f"vsdd status --run={run_id}")
     assert _seen(project) > before
 
     # A vsdd call made by path: the program's basename decides, as the
     # caller-mark duty reads it (S3R-hook-runner-b-9):
-    before = fire_age(f"./vsdd gate --run {run_id}")
+    before = fire_age(f"./vsdd status --run {run_id}")
     assert _seen(project) > before
 
     # Another session's step result whose step.run is the run moves seen:
@@ -242,7 +249,7 @@ def test_lock_refresh_belongs_by_run_and_story(locked_run):
     assert _seen(project) > before
 
     # A call naming another run id does not:
-    before = fire_age("vsdd gate --run r-stranger")
+    before = fire_age("vsdd status --run r-stranger")
     assert _seen(project) == before
 
 

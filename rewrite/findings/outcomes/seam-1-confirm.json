@@ -1,0 +1,14 @@
+[
+  {
+    "id": "SEAM1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Two tests of test_caller.py still send an ungranted `vsdd survey` as the main session through the full registry (run_hook with no entries=): test_marker_written_in_the_minus_c_project (line 884, `vsdd -C <second> survey`) and test_leading_assignment_is_not_a_vsdd_call (line 895, `FOO=1 vsdd survey`). The main row grants read, author and operator, and survey is in pipeline. Measured in a scratch copy with a gate-guard stand-in row that reads a vsdd call as gate-guard's plan 3.2 and D2 say (a leading -C <dir> dropped, the grant read from walls.toml [callers] by the caller's row): both fail `assert code == 0` with `[gate-guard/not_granted ...]`. Every other test of the four N1 files passes with that row. gate-guard.md section 8 tells its builder to return `blocked` when test_caller.py fails on a gate-guard/ code, so gate-guard cannot be built on this seam as it stands. Fix: both tests are about the marker duty and no rule, so pass entries=() to helpers.run_hook in each.",
+    "where": "next/tests/hooks/test_caller.py"
+  },
+  {
+    "id": "SEAM1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "1. The block is not checked as 'exactly that <rule>/<code>'. test_ordinary_commands_run_unblocked asserts `f\"{rule}/{code}\" in err`, which is a substring test (lines 203-204). Measured in a scratch copy with a gate-guard stand-in that blocks a planted entry `vsdd survey` with `[gate-guard/not_granted b-...]`: a [[corpus_block]] with code `not_gr` passes, one with rule `guard` passes, and one with no `reason` key passes. 2. Sources: `echo done reading`, from the ordinary list of test_tests_first.py::test_ordinary_reader_commands_pass_before_and_after_red, is missing. The transcripts' `sh <projd>/probe.sh RUN3A` and `RUN3CTRL` ran in the probe's project but are written `sh {tmp}/probe.sh ...` where they should be `{root}`. The two `git -C <wt> add -A && git -C <wt> commit -m leg5|check5` ran with cwd at the project root but are entered with where = \"worktree\" where they should be \"root\". With all three corrected, the corpus test still passes today, both on the shipped registry and with the stand-in.",
+    "where": "next/tests/hooks/test_ordinary_commands.py; next/tests/hooks/cases/ordinary-commands.toml"
+  }
+]

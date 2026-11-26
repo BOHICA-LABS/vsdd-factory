@@ -41,6 +41,27 @@ expect  = { outcome = "block", rule = "read-walls", code = "class_denied" }
 launcher = true                          # also run through sh py/launch.sh and assert exit 2 and stderr
 ```
 
+## The corpus of ordinary commands
+
+The ordinary commands of a builder session stand in
+`tests/hooks/cases/ordinary-commands.toml`, one `[[entry]]` per command with `name` (unique),
+`command`, `where` (`root` or `worktree` — the call's cwd) and `caller` (an agent_type; `""` is the
+main session, whose payload carries no `agent_type` and no `agent_id`). Four placeholders may stand
+in `command`: `{root}`, `{wt}`, `{plugin}`, `{tmp}`. The one loader is
+`tests.hooks.test_ordinary_commands.corpus(...)`, which replaces every placeholder for which an
+argument is given, `plugin` defaulting to the shipped plugin directory and `tmp` to the system
+temporary directory; `{root}` and `{wt}` are left as written when not given.
+
+One test runs each entry, as its own caller, through the real hook runner with the full registry,
+in one surveyed story with red evidence, and expects no block. An expected block is a
+`[[corpus_block]]` table with `name`, `code` and `reason` — exactly those keys — standing in the
+`cases/<rule>.toml` of the rule that blocks — for a rule whose case table is fenced, in the corpus
+file itself under a `rule` key. The block tags of the run must be exactly the `<rule>/<code>` pairs
+the entry's tables name, no shorter tag and no other rule. A rule unit runs an entry as other
+callers in its own tests. No entry carries a
+person-only form. A rule row added to the registry needs no edit of the corpus test: an entry it
+rightly blocks gains a `[[corpus_block]]` in the rule's own file.
+
 ## The layers
 
 | Layer | What it does |

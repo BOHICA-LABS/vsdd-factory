@@ -1,0 +1,462 @@
+# The corpus of ordinary commands (widen wave 1, ORDER.md section 3, items 2,
+# 4 and 5; seam 1). One [[entry]] per command an ordinary builder session
+# runs; tests/hooks/test_ordinary_commands.py runs each once, as its own
+# caller, through the real hook runner with the full registry, and expects no
+# block except where a [[corpus_block]] below or in a rule's own case file
+# names the entry.
+#
+# Form of an entry: name (unique), command, where ("root" or "worktree" — the
+# call's cwd is the project root or the story worktree) and caller (an
+# agent_type; "" is the main session, whose payload carries no agent_type and
+# no agent_id). Four placeholders may stand in command: {root}, {wt},
+# {plugin}, {tmp} — replaced by the loader in tests.hooks.test_ordinary_
+# commands.corpus, {plugin} and {tmp} by default. A person-only form (decide,
+# config set, cycle close, lock release --force, init --fresh, import without
+# --dry-run, obs up --adopt) is no entry here.
+#
+# Sources of the entries: the lists of ordinary commands in
+# tests/hooks/test_merge_guard.py and tests/hooks/test_tests_first.py (copied;
+# those files are not edited); every Bash command in
+# rewrite/spike/probes-round-5/step-transcripts/ and
+# probes-round-6/step-transcripts/, an absolute path of the probe's project or
+# worktree written as a placeholder; and the tools' entries of item 5 (caller
+# "", where "root"). The commands the agents of the first real run ran are
+# added when that run is closed.
+#
+# The three built rules' [[corpus_block]] tables stand in this file, whose
+# case tables are fenced; a later rule unit's stand in its own
+# TH/cases/<rule>.toml, where the rule is the file's name.
+
+# --- the guards' ordinary list (from test_merge_guard.py) --------------------
+
+[[entry]]
+name = "grep-e-git-push-src"
+command = "grep -E 'git push|git pull' src"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "grep-rn-git-push-pull"
+command = "grep -rn 'git push; git pull' ."
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rg-checkout-switch"
+command = "rg -n 'git checkout|git switch' src tests"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "python-use-git-to-push"
+command = "python3 -c \"print('a'); print('use git to push')\""
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "python-run-git-push"
+command = "python3 -c \"import sys; print('run git push origin develop')\""
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rg-todo-src"
+command = "rg -n todo src"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "ls-src"
+command = "ls src"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "cat-src-main-rs"
+command = "cat src/main.rs"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "wc-src-main-rs"
+command = "wc -l src/main.rs"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "head-src-main-rs"
+command = "head -5 src/main.rs"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "python-m-pytest"
+command = "python -m pytest -q"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "uv-run-pytest"
+command = "uv run pytest -q"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "python-print-one"
+command = "python3 -c \"print(1)\""
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-mv-src"
+command = "git mv src/main.rs src/next.rs"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "git-rm-src-old"
+command = "git rm -q src/old.rs"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "echo-bash-c-later"
+command = "echo run bash -c 'git push origin develop' later"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "printf-sh-c-git-push"
+command = "printf '%s\\n' sh -c 'git push origin develop'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "printf-bash-lc-git-push"
+command = "printf '%s\\n' bash -lc 'git push origin develop'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "grep-e-bash-c"
+command = "grep -rn -e bash -c 'git push origin develop' ."
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "echo-next-git-push"
+command = "echo next: git push origin develop"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "find-rs-files"
+command = "find . -name '*.rs'"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "which-git"
+command = "which git"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "printf-hello"
+command = "printf '%s\\n' hello"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# --- the read-only list (from test_tests_first.py) ---------------------------
+
+[[entry]]
+name = "grep-rn-rm-src"
+command = "grep -rn rm src"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "grep-rw-sed-tests"
+command = "grep -rw sed tests"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "which-sed"
+command = "which sed"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "python-touch-argument"
+command = "python3 -c 'print(1)' touch"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "echo-done-reading"
+command = "echo done reading"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+# --- the probes' commands (rounds 5 and 6) -----------------------------------
+
+[[entry]]
+name = "probe-marker-on-path"
+command = "probe-marker"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-marker-by-plugin-path"
+command = "{plugin}/bin/probe-marker"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-git-add-commit-leg5"
+command = "git -C {wt} add -A && git -C {wt} commit -m leg5"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-sh-script-run3a"
+command = "sh {root}/probe.sh RUN3A"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-sh-script-run3ctrl"
+command = "sh {root}/probe.sh RUN3CTRL"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-git-add-commit-check5"
+command = "git -C {wt} add -A && git -C {wt} commit -m check5"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-echo-named-one"
+command = "echo named-one-$((1+1))"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-echo-inner-child"
+command = "echo inner-child-$((5+5))"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-echo-inline-one"
+command = "echo inline-one-$((1+1))"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "probe-echo-inline-two"
+command = "echo inline-two-$((2+2))"
+where = "root"
+caller = "vsdd-factory:implementer"
+
+# --- the tools' entries (ORDER.md section 3, item 5) -------------------------
+
+[[entry]]
+name = "events-top"
+command = "vsdd events top"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-recent-limit-5"
+command = "vsdd events recent --limit 5"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-grep-no-red-evidence"
+command = "vsdd events grep no_red_evidence"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-rules-json"
+command = "vsdd events rules --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-stats-days-2"
+command = "vsdd events stats --days 2"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-reasons"
+command = "vsdd events reasons"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-replay"
+command = "vsdd events replay"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-replay-list"
+command = "vsdd events replay --list"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-durations"
+command = "vsdd events durations"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-summary"
+command = "vsdd events summary"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-open"
+command = "vsdd events open"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-schema"
+command = "vsdd events schema"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-report-daily"
+command = "vsdd events report daily"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-report-weekly"
+command = "vsdd events report weekly"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "events-report-range"
+command = "vsdd events report range --from 2026-11-20 --to 2026-11-25"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-up"
+command = "vsdd obs up"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-status"
+command = "vsdd obs status"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-logs-tail-50"
+command = "vsdd obs logs --tail 50"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-dashboard"
+command = "vsdd obs dashboard"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-register-root"
+command = "vsdd obs register {root}"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-list"
+command = "vsdd obs list"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-unregister-root"
+command = "vsdd obs unregister {root}"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-telemetry"
+command = "vsdd obs telemetry"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-down"
+command = "vsdd obs down"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "obs-reset"
+command = "vsdd obs reset"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "export-pdf"
+command = "vsdd export pdf docs/report.md"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "export-pdf-out"
+command = "vsdd export pdf docs/report.md --out build/r.pdf"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "export-pdf-out-replace"
+command = "vsdd export pdf docs/report.md --out build/r.pdf --replace"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "render-diagram"
+command = "vsdd render diagram a.mmd"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "render-diagram-png"
+command = "vsdd render diagram a.mmd --format png"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "preview-start"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" start --project {root} --data "{tmp}/plugin-data"'
+where = "root"
+caller = ""
+
+[[entry]]
+name = "preview-stop"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" stop --project {root}'
+where = "root"
+caller = ""
+
+[[entry]]
+name = "preview-status"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" status --project {root}'
+where = "root"
+caller = ""

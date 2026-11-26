@@ -24,6 +24,10 @@ Directories and what they test:
   exit 0 and no output. These run on Linux and macOS, on the Python floor and on the newest stable CPython.
 - `tests/hooks/` latency — twenty launches of the hook entry in an uninitialised project. Fails if the median exceeds
   400 ms; warns above 150 ms. Every tool call pays this cost.
+- `tests/cross/` — the promises of a wave, one test per crossed pair: the consumer's cross test
+  against the provider's code, first run when the consumer is stacked above the provider. A plain
+  `pytest` run collects the directory; a unit's own run leaves it out with
+  `--ignore-glob='tests/cross/*'`.
 
 The frontmatter reader is a small subset parser that ships in the plugin. A differential test parses every
 frontmatter block in the plugin (agents, skills, templates), and every artifact frontmatter block in the fixture

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "seam-1-C2-1",
+    "origin": "seam-1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/README.md",
+    "problem": "Caused by the fix of seam-1-C1-2. The fix edits next/tests/hooks/cases/README.md: it adds a paragraph naming ordinary-commands.toml and [[corpus_block]]. No seam-1 line of rewrite/plans/widen/wave-1/paths.txt names that file. The seam-1 lines are ordinary-commands.toml, test_ordinary_commands.py, tests/cross/__init__.py, test_hooks_wiring.py, pyproject.toml, test_caller.py, fixture_cases/probe.toml, payloads/PreToolUse/bash-vsdd.json and test_liveness.py. The README is not a generated file, not a spec file and not a record file, and the paths.txt header says a path outside these lines is a finding. `git status --porcelain` shows ` M next/tests/hooks/cases/README.md`. The edit itself is right: it is documentation only, and the confirmed finding seam-1-C1-2 asked for it. Only the scope record is missing the line, so `rewrite/tools/unit.sh scope` would report the file as a slip when seam-1 is closed.",
+    "proposed_resolution": "When seam-1 is closed, the orchestrating session adds the line `seam-1  hunk next/tests/hooks/cases/README.md` to rewrite/plans/widen/wave-1/paths.txt, beside the other seam-1 hunks. The reason is that the corpus paragraph documents the file seam-1 owns, as seam-1-C1-2 asked. Nothing changes in next/. Check: `rewrite/tools/unit.sh scope` run over seam-1 reports no path outside its lines. Without the new line it names next/tests/hooks/cases/README.md.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

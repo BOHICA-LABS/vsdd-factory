@@ -33,6 +33,52 @@ def build_check():
     )
 
 
+#: The core duties wired with no rule (HD2, the registry's own `_DUTIES`
+#: restated, that name being the registry's private one): the three events,
+#: and the two PreToolUse atoms the core's wiring names. They are the core's
+#: and not a rule row's, so the test writes them out and checks each against
+#: the registry's public tables (EVENTS, TOOL_ATOMS) below.
+DUTY_EVENTS = ("SessionStart", "PreToolUse", "SessionEnd")
+DUTY_ATOMS = ("Bash", "StructuredOutput")
+
+
+def _wired_events() -> set[str]:
+    """The events the shipped wiring holds: every event a core duty or a rule
+    row names (the rule of registry.wiring, stated apart here so a new row or
+    duty is caught without an edit to this test)."""
+    known = {event.name for event in registry.EVENTS}
+    named = set(DUTY_EVENTS)
+    assert named <= known, sorted(named - known)
+    named |= {event for row in registry.RULES for event, _atoms in row.on}
+    return named
+
+
+def _pre_tool_atoms() -> list[str]:
+    """The atoms the shipped ``PreToolUse`` matcher must hold, in TOOL_ATOMS
+    order: every atom some rule row names — a row naming a text that is no
+    atom's own fails, as the generator does — plus the core duties' atoms.
+    A ``PreToolUse`` row naming no atom wires every atom (the generator's
+    every-tool branch), so the whole atom list is expected then."""
+    named: set[str] = set(DUTY_ATOMS)
+    assert set(DUTY_ATOMS) <= set(registry.TOOL_ATOMS), sorted(set(DUTY_ATOMS))
+    every_tool = False
+    for row in registry.RULES:
+        for event, atoms in row.on:
+            if event != "PreToolUse":
+                continue
+            if not atoms:
+                every_tool = True
+                continue
+            for atom in atoms:
+                assert atom in registry.TOOL_ATOMS, (
+                    f"{row.id}: {atom!r} names no atom of TOOL_ATOMS"
+                )
+                named.add(atom)
+    if every_tool:
+        return list(registry.TOOL_ATOMS)
+    return [atom for atom in registry.TOOL_ATOMS if atom in named]
+
+
 def _copy_tree(tmp: Path) -> Path:
     """A minimal `next/`-shaped tree for the drift check: build.py and
     everything it reads, and nothing that another unit may be rewriting."""
@@ -87,20 +133,23 @@ def test_shape():
     hooks = document["hooks"]
 
     # At this depth: the duties, and the lock liveness of hook-runner-b:
-    # SessionEnd wired in notify mode beside the two PreToolUse atoms.
-    assert set(hooks) == {"SessionStart", "PreToolUse", "SessionEnd"}
+    # SessionEnd wired in notify mode beside the two PreToolUse atoms. The
+    # set is computed from the registry, so a new rule row needs no edit here.
+    assert set(hooks) == _wired_events()
 
     for event, wires in hooks.items():
+        mode = next(e for e in registry.EVENTS if e.name == event).mode
         for wire in wires:
             for handler in wire["hooks"]:
                 timeout = handler.get("timeout", 0)
                 assert isinstance(timeout, int) and timeout <= 60
-                if registry._EVENT_BY_NAME[event].mode == "gate":
+                if mode == "gate":
                     assert handler.get("onFailure") == "block"
 
     pre_tool = hooks["PreToolUse"][0]
-    # The marker and liveness atoms, plus the three rule rows', in TOOL_ATOMS order.
-    assert pre_tool["matcher"] == "Bash|Edit|Write|MultiEdit|NotebookEdit|StructuredOutput"
+    # The marker and liveness atoms, plus every rule row's, in TOOL_ATOMS
+    # order: computed from the registry, so a new rule row needs no edit here.
+    assert pre_tool["matcher"] == "|".join(_pre_tool_atoms())
     assert pre_tool["hooks"][0]["timeout"] == 10
     assert pre_tool["hooks"][0]["onFailure"] == "block"
 

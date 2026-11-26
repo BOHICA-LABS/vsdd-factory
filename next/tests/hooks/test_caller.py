@@ -11,7 +11,7 @@ import pytest
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env, bash_call, read_events
-from vsdd.hooks import caller
+from vsdd.hooks import caller, registry
 from vsdd.hooks.emit import DecisionlessRewrite
 from vsdd.hooks.model import RuleEntry
 from vsdd.schema import load_registry, validate
@@ -20,6 +20,13 @@ NEXT = helpers.NEXT
 REGISTRY = load_registry(NEXT / "plugins" / "vsdd-factory" / "schemas")
 
 VSDD_CALL = "vsdd survey"
+
+
+def shipped_row(identifier: str) -> RuleEntry:
+    """The shipped row of one rule id, so a test that needs one rule judged
+    runs the rule the registry really carries, whatever else is registered."""
+    rows = {row.id: row for row in registry.RULES}
+    return rows[identifier]
 
 
 def rule_on(pair, **overrides) -> RuleEntry:
@@ -36,8 +43,11 @@ def rule_on(pair, **overrides) -> RuleEntry:
 
 
 def run_gate(project, command=VSDD_CALL, env_extra=None):
+    """One gate call of the marker duty, with no rule: these tests are about
+    no rule, so `entries=()` keeps a newly registered gate row from turning
+    them red (wave 1, N1)."""
     env = base_env(project, env_extra or {})
-    return helpers.run_hook(bash_call(project, command), "gate", env=env)
+    return helpers.run_hook(bash_call(project, command), "gate", entries=(), env=env)
 
 
 def test_marker_and_prefix(tmp_path):
@@ -80,7 +90,7 @@ def test_new_key_per_call_and_other_fields_kept(tmp_path):
 
     # Other input fields are kept whole (only the command gains the prefix):
     payload = bash_call(project, VSDD_CALL, tool_input={"command": VSDD_CALL, "timeout": 30})
-    code, out, err = helpers.run_hook(payload, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=base_env(project))
     rendered = json.loads(out)["hookSpecificOutput"]
     third_command = rendered["updatedInput"]["command"]
     key_in_command = third_command.split(" ")[0][len("VSDD_CALLER="):]
@@ -98,7 +108,7 @@ def test_minus_c_honoured(tmp_path):
     # The -C directory picks the project the same way the tool must (plan 3.5):
     env = base_env(project)
     payload = bash_call(project, f"vsdd -C {nested} survey")
-    code, out, err = helpers.run_hook(payload, "gate", env=env)
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=env)
     assert code == 0
     marker = json.loads(helpers.root_markers(project)[0].read_text())
     assert marker["cwd"] == str(project)  # the payload cwd, not -C
@@ -121,16 +131,16 @@ def test_decision_pairing(tmp_path):
     agent = bash_call(project, VSDD_CALL)
     agent["agent_id"] = "agent-3"
     agent["agent_type"] = "vsdd-factory:implementer"
-    code, out, err = helpers.run_hook(agent, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(agent, "gate", entries=(), env=base_env(project))
     assert decision_of(out)["permissionDecision"] == "allow"
 
     # Automatic mode: allow.
     auto = bash_call(project, VSDD_CALL, permission_mode="auto")
-    code, out, err = helpers.run_hook(auto, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(auto, "gate", entries=(), env=base_env(project))
     assert decision_of(out)["permissionDecision"] == "allow"
 
     bypass = bash_call(project, VSDD_CALL, permission_mode="bypassPermissions")
-    code, out, err = helpers.run_hook(bypass, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(bypass, "gate", entries=(), env=base_env(project))
     assert decision_of(out)["permissionDecision"] == "allow"
 
     # A StructuredOutput call: allow even in the default mode.
@@ -138,7 +148,7 @@ def test_decision_pairing(tmp_path):
     structured["permission_mode"] = "default"
     structured["tool_input"] = {"command": "whatever", "result": {}}
     # StructuredOutput is not a Bash call: no rewrite, no decision.
-    code, out, err = helpers.run_hook(structured, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(structured, "gate", entries=(), env=base_env(project))
     assert code == 0 and out == ""
 
     # HD8 (C2-1, step3-hook-runner-fix-3-C1-1): a command holding a
@@ -159,7 +169,7 @@ def test_decision_pairing(tmp_path):
         agent = bash_call(project, command)
         agent["agent_id"] = "agent-5"
         agent["agent_type"] = "vsdd-factory:implementer"
-        code, out, err = helpers.run_hook(agent, "gate", env=base_env(project))
+        code, out, err = helpers.run_hook(agent, "gate", entries=(), env=base_env(project))
         assert code == 0 and out == "", (command, out, err)
     assert len(helpers.root_markers(project)) == marked  # none of these marked
 
@@ -397,7 +407,7 @@ def test_refused_bypass_forms_pass_unmarked_through_the_runner(tmp_path):
         payload = bash_call(project, command)
         payload["agent_id"] = "agent-7"
         payload["agent_type"] = "vsdd-factory:implementer"
-        code, out, err = helpers.run_hook(payload, "gate", env=base_env(project))
+        code, out, err = helpers.run_hook(payload, "gate", entries=(), env=base_env(project))
         assert code == 0, (command, err)
         assert out == "", (command, out)  # no decision, no updatedInput
     assert helpers.root_markers(project) == []  # and no marker file
@@ -406,13 +416,16 @@ def test_refused_bypass_forms_pass_unmarked_through_the_runner(tmp_path):
 def test_fd_hugged_push_is_blocked_by_merge_guard(tmp_path):
     """The caller check leaves the fd-hugged push unmarked and unapproved,
     and merge-guard now stands between it and the exit (S4R-rules-12): the
-    same text blocks with the push code."""
+    same text blocks with the push code. The shipped merge-guard row runs,
+    so the test is about the rule and no other."""
     project = helpers.make_project(tmp_path)
     command = "10>/dev/null git push --force origin main"
     payload = bash_call(project, command)
     payload["agent_id"] = "agent-7"
     payload["agent_type"] = "vsdd-factory:implementer"
-    code, out, err = helpers.run_hook(payload, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(
+        payload, "gate", entries=(shipped_row("merge-guard"),), env=base_env(project)
+    )
     assert code == 10, (command, err)
     assert "push_to_guarded" in err, (command, err)
     assert helpers.root_markers(project) == []  # unmarked still
@@ -700,7 +713,7 @@ def test_no_marker(tmp_path):
     # A blocked call: no marker either.
     env = base_env(project)
     payload = bash_call(project, "VSDD_CALLER=forged vsdd survey")
-    code, out, err = helpers.run_hook(payload, "gate", env=env)
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=env)
     assert code == 10
     assert helpers.root_markers(project) == []
 
@@ -710,7 +723,7 @@ def test_no_marker(tmp_path):
     env = base_env(project)
     env["VSDD_FACTORY_ROOT"] = str(outside)
     payload = bash_call(outside, VSDD_CALL)
-    code, out, err = helpers.run_hook(payload, "gate", env=env)
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=env)
     assert code == 0 and out == ""  # unmarked, undecorated
     assert helpers.root_markers(outside) == []
     assert helpers.root_markers(project) == []
@@ -720,7 +733,7 @@ def test_typed_caller_blocked(tmp_path):
     project = helpers.make_project(tmp_path)
     env = base_env(project)
     payload = bash_call(project, "VSDD_CALLER=forged vsdd survey")
-    code, out, err = helpers.run_hook(payload, "gate", env=env)
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=env)
     assert code == 10
     assert "caller_forged" in err and "runner" in err
 
@@ -728,11 +741,14 @@ def test_typed_caller_blocked(tmp_path):
 def test_typed_caller_blocked_through_launcher(tmp_path):
     from tests.hooks._helpers import INTERPRETERS
 
+    # The launcher runs the whole registered table, so the command names a
+    # vsdd subcommand the wall table grants every caller (wave 1, N1): the
+    # block under test is the runner's own, which fires before any rule.
     project = helpers.make_project(tmp_path / "proj")
     stdin_text = json.dumps({
         "hook_event_name": "PreToolUse",
         "tool_name": "Bash",
-        "tool_input": {"command": "VSDD_CALLER=forged vsdd survey"},
+        "tool_input": {"command": "VSDD_CALLER=forged vsdd status"},
         "session_id": "s1",
         "cwd": str(project),
     })
@@ -866,7 +882,7 @@ def test_marker_written_in_the_minus_c_project(tmp_path):
     second_tmp.mkdir()
     second = helpers.make_project(second_tmp)
     payload = bash_call(first, f"vsdd -C {second} survey")
-    code, out, err = helpers.run_hook(payload, "gate", env=base_env(first))
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=base_env(first))
     assert code == 0, err
     assert helpers.root_markers(second) != []  # marked there
     assert helpers.root_markers(first) == []  # and nowhere else
@@ -877,7 +893,7 @@ def test_leading_assignment_is_not_a_vsdd_call(tmp_path):
     it passes unmarked — no marker, no decision riding a rewrite."""
     project = helpers.make_project(tmp_path)
     payload = bash_call(project, "FOO=1 vsdd survey")
-    code, out, err = helpers.run_hook(payload, "gate", env=base_env(project))
+    code, out, err = helpers.run_hook(payload, "gate", entries=(), env=base_env(project))
     assert code == 0 and out == "", (out, err)
     assert helpers.root_markers(project) == []
 

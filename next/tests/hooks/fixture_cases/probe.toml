@@ -3,6 +3,9 @@
 # through the real launcher. Payload names are relative to tests/hooks/payloads/;
 # `set` applies dotted overrides. `expect.outcome` is allow or block; a block
 # names the rule and code. Recorded payloads replace these at E2.
+# The vsdd payload names `vsdd status`, a read-group subcommand the wall table
+# grants every caller: the launcher cases run the whole registered table, and a
+# newly registered gate row must not turn them red (wave 1, seam 1, N1).
 
 [[case]]
 name = "main session echo passes untouched"
@@ -17,7 +20,7 @@ expect = { outcome = "allow", rewritten = true }
 [[case]]
 name = "a typed VSDD_CALLER assignment blocks"
 payload = "PreToolUse/bash-vsdd.json"
-set = { "tool_input.command" = "VSDD_CALLER=forged vsdd survey" }
+set = { "tool_input.command" = "VSDD_CALLER=forged vsdd status" }
 expect = { outcome = "block", rule = "runner", code = "caller_forged" }
 launcher = true
 

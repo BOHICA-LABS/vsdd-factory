@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SEAM1-3",
+    "outcome": "fixed",
+    "what_was_done": "N1 finished. helpers.run_hook takes entries=() in test_marker_written_in_the_minus_c_project (vsdd -C <second> survey) and in test_leading_assignment_is_not_a_vsdd_call (FOO=1 vsdd survey); the commands and assertions stand as written, and both tests are about the marker duty and no rule. Proved both ways in a scratch copy with a gate-guard stand-in row planted in the registry (built to gate-guard plan 3.2 and D2: a vsdd segment of the Bash command, a leading -C <dir> dropped, the grant read from walls.toml [callers] by the caller's row, Block(not_granted) otherwise; hooks.json regenerated): with the fix, all 28 tests of test_caller.py pass; with entries=() dropped again, both tests fail assert code == 0 with [ggg-stand-in/not_granted b-...], reproducing the confirmation's measurement. The other tests of the four N1 files also pass with the stand-in row (test_liveness, probe.toml, bash-vsdd.json unchanged this round).",
+    "where": "next/tests/hooks/test_caller.py (test_marker_written_in_the_minus_c_project, test_leading_assignment_is_not_a_vsdd_call)"
+  },
+  {
+    "id": "SEAM1-2",
+    "outcome": "fixed",
+    "what_was_done": "1. 'Exactly that <rule>/<code>' is built: test_ordinary_commands_run_unblocked reads the block tags with re.findall(r\"\\[([a-z0-9-]+)/([a-z0-9_]+) b-[0-9a-f]+\\]\", err) and asserts their set of (rule, code) pairs equals the set the entry's [[corpus_block]] tables name — no shorter tag, no other rule. expected_blocks() now requires exactly the keys name, code and reason (plus rule in the corpus file itself, whose tables are fenced) and fails naming the file and table otherwise. In the scratch copy with the gate-guard stand-in row and a planted entry vsdd survey as the main session: the correct table (rule ggg-stand-in, code not_granted) passes; code not_gr fails; rule ggg-stand fails; a table without reason fails with 'ordinary-commands.toml: [[corpus_block]] \\'proof-survey-main\\' must carry exactly [code, name, reason, rule], not [code, name, rule]'. 2. Sources corrected in ordinary-commands.toml: the entry echo done reading added (worktree, vsdd-factory:implementer) from the ordinary list of test_tests_first.py::test_ordinary_reader_commands_pass_before_and_after_red; the two probe.sh entries written sh {root}/probe.sh RUN3A and RUN3CTRL (the transcripts' cwd is the probe's project); probe-git-add-commit-leg5 and -check5 set where = \"root\" (their transcripts' cwd is the project root). The corpus test passes with all three corrected, both on the shipped registry and with the stand-in row.",
+    "where": "next/tests/hooks/test_ordinary_commands.py (expected_blocks, test_ordinary_commands_run_unblocked); next/tests/hooks/cases/ordinary-commands.toml (echo-done-reading, probe-sh-script-run3a, probe-sh-script-run3ctrl, probe-git-add-commit-leg5, probe-git-add-commit-check5)"
+  },
+  {
+    "id": "seam-1-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_hooks_wiring.py, _pre_tool_atoms returns list(registry.TOOL_ATOMS) when any PreToolUse row of registry.RULES names no atom (the generator's every-tool branch), and requires atom in registry.TOOL_ATOMS with the row id in the message — _covering_atom is dropped. The duties are taken from public names only: the test writes out the three duty events and the two duty atoms as its own constants (DUTY_EVENTS, DUTY_ATOMS — they are the core's, not a row's, and registry.py is session-rules' file) and checks the events against registry.EVENTS and the atoms against registry.TOOL_ATOMS; the reads of registry._DUTIES are gone, and so is the read of registry._EVENT_BY_NAME in test_shape, replaced by a lookup through registry.EVENTS. Proved in the scratch copy: with an every-tool row (id every-tool-probe) planted and hooks.json regenerated, test_shape passes — and fails again when the every-tool branch is disabled; with a row naming the atom mcp__tavily__search planted, test_shape fails 'loose-atom: \\'mcp__tavily__search\\' names no atom of TOOL_ATOMS', where the dropped _covering_atom demonstrably accepted the name via the mcp group atom.",
+    "where": "next/tests/lint/test_hooks_wiring.py (_wired_events, _pre_tool_atoms, DUTY_EVENTS/DUTY_ATOMS, test_shape)"
+  },
+  {
+    "id": "seam-1-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Documentation only. cases/README.md gains a paragraph naming ordinary-commands.toml as the corpus of ordinary commands ([[entry]] tables run by ../test_ordinary_commands.py; rewrite/spec/topics/rule-testing.md), and the [[corpus_block]] table a rule's own <rule>.toml may carry — name, code and reason, with the corpus file itself carrying the built rules' tables under a rule key. The _step docstring in test_liveness.py now says _fire runs no rule by default (entries=()) and that the identity is kept whole so a case passing the step-results row gets a storable payload, instead of claiming the rule stores it from _step alone.",
+    "where": "next/tests/hooks/cases/README.md; next/tests/hooks/test_liveness.py (_step docstring)"
+  }
+]

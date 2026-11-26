@@ -19,7 +19,7 @@ package = false
 [tool.pytest.ini_options]
 # Tests import the shipped package directly (packaging.md 2.6).
 pythonpath = ["plugins/vsdd-factory/py"]
-testpaths = ["tests/unit", "tests/hooks", "tests/lint", "tests/conformance"]
+testpaths = ["tests/unit", "tests/hooks", "tests/lint", "tests/conformance", "tests/cross"]
 # The sample project has its own unittest suite with its own fixtures; it is
 # exercised by the end-to-end tier, not by this one. The e2e tier itself stays
 # collectable for explicit runs: pytest tests/e2e -m e2e.

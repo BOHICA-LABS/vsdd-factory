@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SEAM1-0",
+    "outcome": "fixed",
+    "what_was_done": "Created next/tests/cross/__init__.py (empty, like the other tier packages) and added \"tests/cross\" to testpaths in next/pyproject.toml. Nothing else in the file changed. A plain pytest run collects the cross tier; the prescribed unit run leaves it out with --ignore-glob='tests/cross/*'. No cross test exists yet (item 0 is only the home), so the pytest line is unchanged.",
+    "where": "next/tests/cross/__init__.py; next/pyproject.toml (testpaths)"
+  },
+  {
+    "id": "SEAM1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_shape now computes what it expects from the registry: _wired_events() derives the wired event set (registry._DUTIES plus every row's events of registry.RULES) and _pre_tool_atoms() derives the PreToolUse matcher as the TOOL_ATOMS atoms, in order, that some row names or covers, plus the duties' atoms. The hardcoded matcher 'Bash|Edit|Write|MultiEdit|NotebookEdit|StructuredOutput' and the hardcoded event set {'SessionStart','PreToolUse','SessionEnd'} are gone; DESIGN_MATCHER stays as the bound on the atom list itself. A row naming a tool no atom covers (no atom equal to it, none whose whole-name match selects it) fails _pre_tool_atoms' assertion; a new rule row needs no edit of the test. The synthetic-row tests (fixture entries) were already computed and stayed as they were.",
+    "where": "next/tests/lint/test_hooks_wiring.py (test_shape and two new helpers)"
+  },
+  {
+    "id": "SEAM1-2",
+    "outcome": "fixed",
+    "what_was_done": "Built next/tests/hooks/cases/ordinary-commands.toml and next/tests/hooks/test_ordinary_commands.py per items 4 and 5. 70 entries: the 23-command ordinary list of test_merge_guard.py, the 4-command read-only list of test_tests_first.py (both copied, the files unedited), the 10 distinct Bash commands of the round-5 and round-6 probe transcripts with the probe's absolute project/worktree/plugin/temp paths written as {root}/{wt}/{plugin}/{tmp}, and the 33 tools' entries of item 5. test_ordinary_commands.py runs each entry once, as its own caller, through the real hook runner with the full registry (entries=None), in one surveyed story with red evidence built with rule_projects.story_project + red; every entry passes unblocked today, so the corpus file holds no [[corpus_block]] yet (none of the three built rules blocks an entry); when one does, the test demands exactly that <rule>/<code>.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked"
+  },
+  {
+    "id": "SEAM1-3",
+    "outcome": "fixed",
+    "what_was_done": "N1. test_caller.py: run_gate passes entries=() (marker, rewrite and decision-pairing tests are about no rule); test_decision_pairing's direct calls, the bypass-form runner loop, test_no_marker, test_typed_caller_blocked, test_minus_c_honoured and the timeout-field call all pass entries=(); test_fd_hugged_push_is_blocked_by_merge_guard passes the shipped merge-guard row looked up by id in registry.RULES (no fixture row); the forged-caller launcher test sends 'VSDD_CALLER=forged vsdd status'; VSDD_CALL and the ALLOWED_CALLS/REFUSED_CALLS/LEDGER_BYPASS_FORMS texts are unchanged. probe.toml: the forged case's set names 'VSDD_CALLER=forged vsdd status', and payloads/PreToolUse/bash-vsdd.json now carries 'vsdd status' (status is in the read group, which every caller row holds), so the launcher cases and test_rule_cases run green under any added gate row. test_liveness.py: _fire defaults to entries=() and every vsdd case names 'vsdd status --run <id>' ('--run=', './vsdd' forms included; r-stranger too). No assertion weakened: the forged block and the liveness duties run with entries=(), proved by the still-green tests; each changed test fails on its own break. The explicit-rule cases (blocking rule, quarantine, story event, Permit pairings) keep their entries.",
+    "where": "next/tests/hooks/test_caller.py; next/tests/hooks/fixture_cases/probe.toml; next/tests/hooks/payloads/PreToolUse/bash-vsdd.json; next/tests/hooks/test_liveness.py"
+  },
+  {
+    "id": "SEAM1-4",
+    "outcome": "fixed",
+    "what_was_done": "The corpus form is exactly as specified: an array of [[entry]] tables (never [[case]]), keys name/command/where/caller all required, name unique, where in {root, worktree}; the loader tests.hooks.test_ordinary_commands.corpus(*, root=None, wt=None, plugin=None, tmp=None) returns the entries in file order, each a new dict of the four keys, replacing only the placeholders it is given arguments for, plugin defaulting to str(runner_helpers.PLUGIN) and tmp to the resolved tempfile.gettempdir(), {root} and {wt} left as written; corpus() with no argument is a valid call and is exercised. Expected blocks are [[corpus_block]] tables with name/code/reason read from every TH/cases/*.toml (rule from the table's own rule key or the file's stem); one naming no entry fails the test. The person-only forms (decide, config set, cycle close, lock release --force, init --fresh, import without --dry-run, obs up --adopt) are checked absent per entry. Proved to bite: a planted wrong [[corpus_block]] fails the run.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (form); next/tests/hooks/test_ordinary_commands.py (corpus, expected_blocks, test_entries_are_unique_and_whole, test_loader_leaves_placeholders_as_written, test_loader_returns_fresh_dicts)"
+  },
+  {
+    "id": "SEAM1-5",
+    "outcome": "fixed",
+    "what_was_done": "All 33 tools' entries stand in the corpus with caller = \"\" and where = \"root\": the twelve O1 events commands, the three O2 report commands, the ten O6 obs commands without --adopt, the five export/render commands and the three preview node commands exactly as the item spells them, with the {plugin}/{root}/{tmp} placeholders in the obs, preview and register/unregister commands.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (entries events-top through preview-status)"
+  }
+]
