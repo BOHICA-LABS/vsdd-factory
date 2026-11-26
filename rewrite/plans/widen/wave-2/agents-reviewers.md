@@ -3,8 +3,8 @@
 Packages A6a, A6b (`SP/packages/A6a.md`, `A6b.md`). Spec: the six files `SP/agents/<reviewer>.md`;
 `SP/topics/{agent-file,method-files,tool-sets,convergence,holdout-findings,walled-findings}.md`;
 `SP/tables/{methods,step-methods}.toml`; `SP/workflows/*.md`; `SP/skills/review.md`;
-`SP/rules/step-results.md`. Base: trunk `f8db295b` with seam 1 (`49c010cb`). Neither seam 1 nor the
-uncommitted step 6 files touch `P/agents`, `P/methods` or the agent lint: planned against the commit.
+`SP/rules/step-results.md`. Base: trunk `f8db295b` with seam 1 (`49c010cb`); step 6 (`4ee27b22`) touches
+neither `P/agents` nor `P/methods` nor the agent lint.
 Builds on `rewrite/plans/step-5/agents.md`. `P` = `next/plugins/vsdd-factory`, `SP` = `rewrite/spec`,
 `TL` = `next/tests/lint`, `X` = `next/tests/cross`, `AF` = `TL/test_agent_files.py`. **After:** seam 2;
 `agents-product`. `RA` = `RESOLUTIONS-agents.md` beside this file: the rulings SA to SF the six agent
@@ -148,7 +148,8 @@ word, but that `ui-review` writes "`head` is empty: you run no git." for the `he
 - R9. "When the step's schema is sweep data (a maintenance sweep): `data` holds `sweep`, the sweep's name
 from the task, `findings`, and `fixable`, the keys of the findings a mechanical change fixes."
 - R10. "Start the product: `vsdd -C <project dir> env start --subject <subject> --json`, as the whole
-command of its own Bash call, gives the `url`; `ok` false means `blocked`, with its `error` and `log`."
+command of its own Bash call, gives the `url`; `ok` false, or `ready` false, means `blocked`, with its
+`error` or the `log` it names." (P-READY: `ORDER.md` 6.1; t4.)
 In `## Finish`: "Stop it the same way: `vsdd -C <project dir> env stop`."
 
 ### 3.3 The methods
@@ -310,8 +311,7 @@ browser, `not_checkable`. Unexpected input: a path with a space is used as given
 
 ## 6. Findings
 
-None assigned: no entry in the triage file of wave 2, no list for A6a or A6b in `by-package/`, nothing
-handed on in `../wave-1/ORDER.md` section 9. Followed: `L2-c2-b6-fix-1`. Written by the unit:
+None assigned (the wave 2 triage; `by-package/`; `../wave-1/ORDER.md` 9). Followed: `L2-c2-b6-fix-1`. Written by the unit:
 `toy-build.js` (B5; D10); the sentence for W11 (section 2). `stamping_sources` and D3 are no findings
 of this unit (`RA`).
 
@@ -325,7 +325,7 @@ extended included.
 | t1 `test_frame` | The six: the frame of 3.1 in order, word for word where shipped, at most eight Rules bullets; `agent_problems` gives `[]` | Move `## Severity` below `## Inputs`; drop "A method not in this list" |
 | t2 `test_methods_listed` | Each of the six lists exactly its methods; each has a file | Drop `review-wave` from `adversary.md` |
 | t3 `test_tools` | Each `tools` value is quoted and is its sets written out; by the wall row, `Write` only with a `write` grant, `Bash` only with a `vsdd` key, `Agent` only with the spike runner in `dispatch`, and each then present | Add `Grep` to the evaluator; give the scenario-reviewer `Write` |
-| t4 `test_method_frame` | The twelve: title, headings in order, the reviewer stop sentence, R1 in the owner's `AF.ID_FORM` (`glob`, `path`; `none`: neither sentence); the ten new at most 100 lines; the quoted sentences of 3.3; `<id>.md` against `[holdout-scenario].glob`; `env stop` in two `## Finish` | Add the id sentence to `holdout-eval.md`; delete a quoted sentence |
+| t4 `test_method_frame` | The twelve: title, headings in order, the reviewer stop sentence, R1 in the owner's `AF.ID_FORM` (`glob`, `path`; `none`: neither sentence); the ten new at most 100 lines; the quoted sentences of 3.3; `<id>.md` against `[holdout-scenario].glob`; R10 whole and `env stop` in `## Finish`, in two | Add the id sentence to `holdout-eval.md`; delete a quoted sentence |
 | t5 `test_result_names_the_data` | Each `required` name of `review-data` or `holdout-data`, read from `P/schemas/`, is in backticks in the `## Result` of each method returning it; `sweep`, `findings`, `fixable` in `pattern-sweep.md` | Drop `claim_checks` from `ui-review.md` |
 | t6 `test_commands_fit_the_row` | Each backticked `vsdd` command in the six and the twelve is registered and in a `[callers]` group its agent's row holds; an agent without `Bash` names none. First: `vsdd -C <project dir> path <id>` in an evaluator's text is reported | Add that command to `holdout-eval.md` |
 | t7 `test_report_sentence` | R5 is in the eight methods with a lens and no other, with each key of `[review-report].frontmatter` and its `max_bytes` | Write `sha` for `commit` |

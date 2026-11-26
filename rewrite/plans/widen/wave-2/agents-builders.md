@@ -4,9 +4,9 @@ Brief `rewrite/spec/packages/A4.md`. Implements `SP/agents/{implementer,test-wri
 with `SP/topics/{agent-file,tool-sets,gates,story-script}.md`,
 `SP/tables/{methods,step-methods,config-keys}.toml`, `SP/commands/gate-{red,green,release}.md`.
 Base: trunk `f8db295b` with seam 1 (`49c010cb`). Builds on `rewrite/plans/step-5/agents.md`: the frame
-of its section 2 and M1 to M5, as the base's files and lint hold them. The checkout's uncommitted work
-touches none of this unit's files; what a step is given is taken from `SP/topics/story-script.md`, not
-from the uncommitted `story.js`.
+of its section 2 and M1 to M5, as the base's files and lint hold them. Step 6 (`4ee27b22`) touches
+none of this unit's files; what a step is given is `SP/topics/story-script.md`'s, which the built
+`story.js` follows.
 
 Abbreviations: `ORDER.md`'s (`P`, `T`, `SP` = `rewrite/spec`); `M` = `P/methods`; `AG` = `P/agents`;
 `af` = `T/lint/test_agent_files.py`; `tb` = `T/lint/test_agents_builders.py`, `tb::x` its test `test_x`;

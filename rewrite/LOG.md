@@ -895,3 +895,98 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21 folders named `*pytest-of-*` are in `~/.claude/projects/`, written by the stand-in `claude` of the
   driver's tests before it had its guard; recorded for the user.
 
+### 2026-11-26 13:30: step 6 committed; the first real story run started
+
+- Every check on the main checkout, 12:48 to 13:26 under a load average of 100 to 220: build check
+  clean, 30 of 30 checks, pytest 1,606 passed and 1 skipped in 37 minutes 34 seconds, node 102 and 26,
+  spec lint clean, section coverage as before, no `__pycache__` under the plugin. The latency test read
+  123 ms against its 120 ms limit, and 222, 317 and 164 ms in three more readings: load, as in steps 3
+  and 4. The loader smoke check printed `ok: true`.
+- Committed by path after a scan of what was staged (`rewrite/tools/scan_staged.py`, new: keys, account
+  fields, the committer's own address read from git's configuration, the two markers): `77ed400f`
+  (`rewrite/`, 232 files) and `4ee27b22` (`next/`, 37 files), both signed. The probe evidence of round 8
+  was checked once more for transcripts (none: its `.jsonl` files are hook logs).
+- **The first real run found its first defect before it started (`E2RUN-1`):** the documented command
+  dies on an import, because `run.py` as a script does not put `next/` on its import path and no test
+  runs the command line. The cheap-tier run was started at 13:30 with `PYTHONPATH=.`; the fix and its
+  test go into the round after the run.
+- Wave 2 planning: `agents` (13:10), `state` (13:23) and `tools` (13:28) reported; `rules` and `gates`
+  are integrating.
+
+### 2026-11-26 13:37: wave 2's planning groups all reported; the close launched
+
+- `gates` (13:31: 27 seam findings, 6 blockers) and `rules` (13:34: 20, 3 blockers) reported after
+  `agents` (21, 3), `state` (25, 2) and `tools` (25, none). Every finding is decided in its group's
+  `RESOLUTIONS-<group>.md`; 28 plans, each under 28,000 bytes.
+- The close was launched with twelve notes (`rewrite/plans/widen/launch/plan-close-wave2.json`). The
+  stub harness of the unit scripts does not fit `widen-plan-close.js` (it threw on the stub's return), so
+  the launch was not dry-run; the arguments have the shape of wave 1's close.
+
+### 2026-11-26 13:45: the first real story run, attempt 1, and why it failed
+
+- Made at 13:29 with `PYTHONPATH=.` (`E2RUN-1`), cheap tier: 442 seconds, 84 cents, 7 agent starts, the
+  driver's exit 1. Passed: `named_workflow_ran` (the shipped script, byte for byte), `hooks_healthy`,
+  `tier_applied`, `agent_budget`, `caps`, `tests_first`, `closure_delivered`,
+  `integration_holds_change`. Failed: `session_ended` (one refusal), `run_closed` (the run record's
+  result is `failed`), `merged_is_reviewed` (no `pr.merged` line).
+- What happened, from the journal and the captured hook payloads: every agent's first bare `vsdd` call
+  ended 127. The survey clerk, the test-writer and the implementer searched for the binary and called
+  `<plugin>/bin/vsdd` by its path, so the survey, the red gate (8 new failing tests) and the green gate
+  (15 tests) ran and passed, and the adversary's one pass was clean. The delivery clerk and two closing
+  clerks did not find it; the script ended `failed`. The main session then ran `story deliver` and
+  `checkpoint story` itself, by the path, under the workflow's run id: the merge was made and the story
+  closed. It verified by hand (one command blocked by merge-guard as `where_unknown`) and wrote a memory
+  note in its project's folder of the user's Claude Code home.
+- The cause, found with three sessions of two turns each (9 cents) in a scratch directory under
+  `~/.cache/vsdd-factory/e2e/pathcheck-20261126T194002Z/`: with this session's variables inherited, a
+  `--plugin-dir` plugin's `bin/` is not on the Bash tool's path (the run's plugin copy: not found; the
+  round 5 probe plugin: not found); with every `CLAUDECODE` and `CLAUDE_*` variable removed, the probe
+  plugin's tool is found and the path holds `<plugin>/bin`. Round 5 found the tool because its sessions
+  were started from a step's shell; which variable does it is for probe round 9.
+- Seven ledger entries, `E2RUN-1` to `-7`; `E2RUN-5` (no `pr.merged` for a delivery called without a
+  session) is `delivery-pr`'s. The second run was started at 13:43 with the variables removed.
+
+### 2026-11-26 13:52: the second real story run delivered the story; two fix rounds launched
+
+- Run 2 (13:43 to 13:47, cheap tier, a fresh run directory, started with every `CLAUDECODE` and
+  `CLAUDE_*` variable removed and `PYTHONPATH=.`): 251 seconds, 40 cents, 6 agent starts (survey, tests,
+  implement, one adversary pass, deliver, close), 2 turns of the main session, no refusal, no improvised
+  call. Passed: `named_workflow_ran`, `hooks_healthy`, `tier_applied`, `agent_budget`, `caps`,
+  `run_closed`, `tests_first`, `merged_is_reviewed`, `closure_delivered`, `integration_holds_change`.
+  Failed: `session_ended`, on a payload with no permission mode: the real `SessionStart` and
+  `SessionEnd` payloads carry none and `hooks/_meta.json` is no payload, while all 24 `PreToolUse`
+  payloads say `default` (`E2RUN-8`). So items 18 and 22 of the platform record have their first real
+  readings (the tier reached every step; 40 cents for a delivered story at the cheap tier).
+- The user asked, between the runs, how 1.0 handles the old levels 0 to 4. Answered first for the
+  autonomy ladder and then, on their correction, for the readiness levels of the factory's artifacts
+  (the old `artifact-detection` skill): in 1.0 there are no levels; the survey computes the next
+  workflow from recorded state through the route table, and existing documents are taken in by the
+  `intake` stage of `spec` through its `sources` argument.
+- Two `slice-fix-open` rounds were launched in the main checkout at 13:52, each told what the other
+  writes: `step6-first-run-fix-3` (the driver: 13 findings) and `step6-story-path-fix` (`E2RUN-3`,
+  `TOY-1`). Their findings are summaries that point at the ledger entries, to keep the launch
+  arguments small.
+
+### 2026-11-26 13:54: `session-rules` reported, was sealed and stacked on the new trunk
+
+- The build run of `session-rules` (H9, H1) returned after two fix passes with four findings left, none
+  a blocker or a major on the path of ordinary use; they have owners in wave 2 (pending records). One
+  was a missing line in `wave-1/paths.txt` for the unit's entries in the corpus of ordinary commands.
+- Sealed as `33e62456`. `unit.sh stack seam-1 session-rules` replayed seam 1 on `4ee27b22` (now
+  `c092097e`) and the unit on it (`47278467`) with no conflict; the quick check of the top is green. So
+  the hook core's additions and step 6's story script meet without a clash in the generated files.
+
+### 2026-11-26 14:54: wave 2's planning closed; the scratchpad lost two folders
+
+- The close returned at 14:50: an Opus review across the five groups (19 findings, no blocker, 4
+  majors: seam 2's task as assembled would turn its own check red; the importer and the baseline
+  disagreed on where imported contract ids live; `env start` answering ready false while three methods
+  block only on ok false; the story-path rule applied in three forms) and a Fable integrator that
+  decided all 52 open findings (48 fixed, 1 rejected, 3 for a person), rewrote `wave-2/ORDER.md`, wrote
+  `paths.txt` (601 rules, no path with two owners) and `RESOLUTIONS.md`, corrected 26 of 28 plans and
+  wrote the plan of a twenty-ninth unit, `survey-story`. `triage/widen-wave3.json` (54 entries) written.
+- The session scratchpad's `launch/` and `checks/` folders were found removed at 14:53 (no restart; an
+  agent's cleanup). The launch arguments had been copied into the repository at 06:45, so nothing
+  needed is lost. The orchestrating session's working files moved to `U/.orch/`.
+- Load average 300 at 14:53 with two fix rounds in the main checkout and seven unit runs.
+

@@ -181,6 +181,7 @@ session-rules  hunk rewrite/spec/topics/caller-identity.md
 session-rules  hunk rewrite/spec/topics/hook-failure.md
 session-rules  hunk rewrite/spec/topics/event-log.md
 session-rules  hunk rewrite/spec/tables/event-types.toml
+session-rules  hunk next/tests/hooks/cases/ordinary-commands.toml
 
 walls-write  own  next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
 walls-write  own  next/plugins/vsdd-factory/py/vsdd/hooks/paths.py

@@ -146,9 +146,9 @@ compared without a leading number and a trailing ` (Recommended)`.
 - `factory.toml`: `detection.detect_and_render(root, auto_allow).text` plus `[caps] waived`, paths
   under the state directory. `.gitignore`, `notes.json` as `init`'s.
 - `BL.create(W, "import", head=<the integration branch's commit>, release_tag=<fact 4 on the
-  release branch, or "">)` alone writes the closure's `baseline`. Then `closure_update(W,
-  "_standing", "import", "", ...)` sets `state: "closed"`, `closed: now`, `proven` and
-  `contracts`, the ids imported as draft.
+  release branch, or "">, contracts=<the ids imported as draft>)` alone writes the closure's
+  `baseline` and pages the ids (a closure's cap). Then `closure_update(W,
+  "_standing", "import", "", ...)` sets `state: "closed"`, `closed: now` and `proven`, no more.
 - A done story: `closure_update(W, "_standing", "story", id, ...)`: `state: "closed"`, `closed: now`,
   `admitted_by: "import"`, `delivery = {"state": "merged", "merged_sha": <head>, "at": now}`.
 - `decision_open(W, cycle="_standing", kind="spec", packet=<`# spec`, a blank line, a one-line
@@ -308,8 +308,7 @@ split at NUL; one of another form stops the run, exit 2 (A6).
 - **`AU-S2-11`** is `lint`'s; its pointer in `SP/commands/import.md` goes with part 1 above.
 - **Written by this unit:** F1 (S2a) a `spec` record cannot hold `files` within its cap. F2 (S2b)
   `SP/topics/state-commits.md` calls flush the one writer of state commits; its message form is
-  private. F3 (S1) a waived file may grow. F4 (G7) the imported contract ids are the closure
-  key `contracts`. F5 (B3)
+  private. F3 (S1) a waived file may grow. F4: withdrawn (`BL.create` pages the ids). F5 (B3)
   `SP/packaging/tests-python.md`: "cut from a real project". F6 (`close-out`) one more private
   frontmatter writer.
 
@@ -332,7 +331,7 @@ template's; `C` runs `P/bin/vsdd`.
 | P5 | `check_paths` errors after an import are the report's `nonconforming`; no left-out file exists | Write a `frontmatter_invalid` file |
 | P6 | 0, 1, 60, 61 stories in flight: 0, 1, 1, 2 requests, in epic order | Cut at 61 |
 | P7 | The input rows of 5.1; `build_plan` never raises | Decode strictly |
-| A1 | 3.4 through `closure_read`, `BL.read`, `story_done`, `accepted_records`, `proven_properties`, `spec_approved`, `requests_queued` | Empty `merged_sha` |
+| A1 | 3.4 through `closure_read`, `BL.read` (the ids: its `.contracts`), `story_done`, `accepted_records`, `proven_properties`, `spec_approved`, `requests_queued` | Empty `merged_sha` |
 | A2 | `.gitignore`, `notes.json` equal a real `init`'s; subject and trailer keys a real flush's | Drop a trailer |
 | A3 | The tip's parent is the tag; no old path; a flush is `clean`; an edit then flushes | Commit the records apart |
 | A4 (6) | Each gap: before the switch `detect` is `legacy`, the mount unchanged; the next run `finished`, the tree an unkilled run's | Reset first |
@@ -351,7 +350,7 @@ template's; `C` runs `P/bin/vsdd`.
 ## 8. Order of work, and what the builder returns
 
 Before the builder starts: the four wave 1 units, `baseline` and `flags-core` on the stack, the
-plan corrected for them, the three hunks of section 2 answered. Steps: (1) `U/importer_layouts.py` with `EXPECTED`,
+plan corrected for them. Steps: (1) `U/importer_layouts.py` with `EXPECTED`,
 from `SP/topics/importer.md`, before any code; (2) `rules.toml`, `rules.py`, `oldfm.py`, `emit.py`
 with `R`; (3) `plan.py` with `P`; (4) `apply.py`, `report.py` with `A`; (5) `cmd_import.py` with `C`;
 (6) the spec files; (7) `uv run --no-sync pytest tests/unit/test_importer_*.py

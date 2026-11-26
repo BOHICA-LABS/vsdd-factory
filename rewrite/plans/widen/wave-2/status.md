@@ -18,7 +18,7 @@ for an unmounted clone; the refusal that names a `/clear` (D39, answer 18).
 
 **1.2 Already there** (read at the base). What section 4 lists; `notes.json` as init writes it,
 `{"notes": []}`; the core's session-start notices and fallback briefing; the launcher's legacy
-line. No status, briefing, note or driver code.
+line.
 
 **1.3 Left out, and to whom.**
 
@@ -54,7 +54,7 @@ line. No status, briefing, note or driver code.
 `TH/payloads/SessionStart/status-*.json`. `S/status.py` of `../ORDER.md` is not created (D1).
 New `S/` modules but `SR`: `__all__ = []`.
 
-**Extended** (additions only; no existing test changes).
+**Extended** (additions, but `_release`'s call, accepted in `ORDER.md` 1, and the push hunk).
 
 | File | Added |
 |---|---|
@@ -65,6 +65,7 @@ New `S/` modules but `SR`: `__all__ = []`.
 | `S/steps.py` (`verdicts-rest`'s; sanctioned) | In `store_step`, the same branch before the second `run_not_live` raise |
 | `P/schemas/run-record.schema.json` | Optional `ended_by` and `push` (3.8); a valid fixture |
 | `P/py/find-root.sh`, `launch.sh` | `find_unmounted`; `print_unmounted_line` and one `elif` in the `-z "$FACTORY_ROOT"` block (3.7) |
+| `S/commits.py`, `U/test_records_locks_push.py` (`records-locks`') | `ORDER.md` 9 |
 
 **Generated.** `P/hooks/hooks.json` by `tools/build.py` (`--check` clean). The three schema names
 belong in `NON_PRELUDE_SCHEMAS` (seam 2).
@@ -79,7 +80,7 @@ text, not edits: `topics/hooks-inert.md` and `state-directory.md` (S1), whose `u
 "On `SessionStart` the launcher prints one fixed line naming `/vsdd-factory:setup`; `vsdd status`
 answers with it"; `topics/rule-model.md`: "until H9's briefing exists" becomes "beside it".
 
-**Not touched.** `H/{main,model,emit}.py`; `C/dispatch.py`; `S/{route,cycles,commits}.py` (flush's
+**Not touched.** `H/{main,model,emit}.py`; `C/dispatch.py`; `S/{route,cycles}.py`; `commits.flush` (its
 `notes` row keeps `schema: None`: a finding); `R/purity_advice.py`. **Test
 support.** `U/_repo.py::make_project`, `U/state_fixtures.py`, `U/_fresh_repo.py`,
 `TH/runner_helpers.py` (`entries=()` where no rule is tested, else this rule's row).
@@ -221,8 +222,7 @@ open_only, named_only)`, entries with `worktree`, `branch`, `recorded`. `init-de
 
 **Inside the wave** (`RS` 5). Below this unit, met through real code: `survey-plan`
 (`FR.Row`, `FR.Ctx`: `tr::push`) and `team-core` (`mount.remote_holders`, its S1:
-`tl::agrees`). Hunks: `verdicts-rest`'s `S/steps.py`; in `launch.sh` `lint`'s watchdog and this
-unit's `elif` are separate.
+`tl::agrees`). Hunks: `verdicts-rest`'s `S/steps.py`.
 
 **One home.** Read, never retyped: the route; `lock_is_stale`; `story_done`;
 `state.retain_runs_days`, `spikes.retain_days`, `jobs.RETAIN_DAYS`; `max_files` from the registry
@@ -264,7 +264,6 @@ repair is judged by `detect`, never by an exit code. The Bash sandbox refuses wr
   on another branch is `failed`, with the terminal remedy.
 - **D12.** `question` is the packet's third line (`packets.render`: `# <id>`, blank, summary), cut
   at 120; else "see the packet".
-- **D13.** The unmounted line is `P3OPS-23`'s (question 1).
 
 **5.1 Cannot measure, unexpected input.**
 
@@ -317,10 +316,10 @@ through `main_checkout` and `read_branch`, and git refuses a dirty tree. All clo
 | `P3OPS-23` | The line on `SessionStart` only, by built-ins: 3.7, `tl::line` | `fixed` |
 | `P3REQ-13` | 1, the launcher's line: 3.7. 2, `vsdd status` reports it: D3, `tm::conditions`. 3, the sentences of `hooks-inert.md` and `state-directory.md`: section 2's finding for S1 | `left-for-builder`: "Built here: 1, 2; remainder for S1: 3" |
 | `PR7-3` | 1, the lock: D10, 3.8, `tx::refusal`. 2, `topics/run-lock.md`, `records/run.md`. 3, the verdict, `records/workflow-launch.md`: `origin-verdict` (3) | `left-for-builder`: "Built here: 1, 2; remainder for P4: 3" |
+| `WR-records-locks-6`, `-7`, `-C2-1` | The push hunk and its tests: `ORDER.md` 9 | `fixed` |
 
-Handed by wave 1: retention through `run_removable` (5.3); the remedy `status
---fix` (1.4 row 3); the 40-item warning (`counts`). Not taken, each a row of 3.3 for a later
-unit (`RS` 6): `P3OPS-10` part 3, SP-F1. WSR-2 is not built: `artifacts-rule` builds
+Not taken, each a row of 3.3 for a later unit: `P3OPS-10` part 3 and HC-3 (`survey-story`);
+SP-F1 (`survey-build`). WSR-2 is not built: `artifacts-rule` builds
 `Ctx.new_content` at the same time. `left-for-builder`, for H9 in `close-out`: "`purity-advice`
 reads `ctx.new_content` for `Edit` and `MultiEdit`".
 
@@ -349,6 +348,7 @@ The break follows the last semicolon. The environment is the template's; one pro
 | `tb::lines` | Each line of D6 present when true, absent when not: 29, 31 minutes, an ended session; a failed flush through the real `compaction` rule; the ceiling; always print |
 | `tb::crash`, `::table` | The fallback; the ties; `fail="closed"` |
 | `tl::line`, `::agrees` | 3.7 under `sh` and `dash`: loose and packed, local, `origin` and a remote `shared`; no ref, modes `gate` and `notify`, 5.1's row: nothing; the tie; call it in every mode |
+| The push tests of `ORDER.md` 9 | As it words them | As there |
 | `tx::refusal`, `::refresh` | `SessionEnd` with `clear` through the runner, then a `StructuredOutput` through `step-results` and `vsdd gate red --run`: both name the clear, and `vsdd status` answers; reason `other`: the old text; store every reason |
 
 ## 8. Order of work, and what the builder returns
@@ -360,10 +360,9 @@ and fixtures, `tools/build.py`;
 --no-sync pytest tests/unit/test_status_*.py tests/hooks/test_status_*.py
 tests/unit/test_schema_fixtures.py tests/unit/test_state_facade.py tests/hooks/test_liveness.py
 --ignore-glob='tests/cross/*'`. Not touched: section 2's list, the fence, any existing line of a
-story-path file. The return: the template's seven items.
+story-path file but `_release`'s call. The return: the template's seven items.
 
 **Open questions.** 1 (the user): D24 said silent "except one migration line"; `P3OPS-23` adds a
 second, for an unmounted clone. Default: built; a no removes 3.7 and `tl`. 2 (probe): plain
 standard output at `SessionStart` reaches the model from a plugin hook; a no makes
-both lines the JSON form of `print_down_briefing`. Paths beyond `../ORDER.md`'s
-row: asked in the return.
+both lines the JSON form of `print_down_briefing`.

@@ -3,9 +3,8 @@
 Wave 2; packages A5 and A1; briefs `rewrite/spec/packages/{A5,A1}.md`. Spec files
 (`R` = `rewrite/spec`): `R/agents/{demo-recorder,devops,technical-writer,clerk}.md`,
 `R/topics/{agent-file,agent-shared-block}.md`, `R/tables/severity.toml`. Base: trunk `f8db295b` with
-seam 1 (`49c010cb`), read there. Two uncommitted files of the checkout are cited:
-`T/unit/story_ready.py`, as the base holds it, and the first run's story fixture under
-`E/fixtures/` (kind `feature`, `demo: false`). "The frame" is `rewrite/plans/step-5/agents.md`
+seam 1 (`49c010cb`), read there. Cited as built (trunk `4ee27b22`): `T/unit/story_ready.py`
+and the first run's story fixture under `E/fixtures/` (kind `feature`, `demo: false`). "The frame" is `rewrite/plans/step-5/agents.md`
 section 2 with `step-5/ORDER.md` section 3. Paths as in `ORDER.md`; `M`, `A` = `P/methods`,
 `P/agents`; `AF`, `RL` = `T/lint/{test_agent_files,test_roster_lint}.py`; tests `L`, `U`, `X` =
 `T/lint/test_agents_support_files.py`, `T/unit/test_agents_support_story.py`,
@@ -57,8 +56,8 @@ technical-writer at `root` and as devops at `worktree`.
 ## 2. Files
 
 **New.** `M/{ci,toolchain,observability,docs-drift,claude-md,release-notes}.md`; `L`; `U`; `X`.
-**Extended.** `A/devops.md`, `A/technical-writer.md` (3.3); `M/demo.md`, `M/repo-setup.md`, one
-sentence each (c1, c2). None is on the first run's path. `TH/cases/ordinary-commands.toml`
+**Extended.** `A/devops.md`, `A/technical-writer.md` (3.3); `M/demo.md` (c1, c4), `M/repo-setup.md`
+(c2): added sentences. None is on the first run's path. `TH/cases/ordinary-commands.toml`
 (additive: `RA`): the two entries of 1.4, named `agents-support-<n>`; one the base blocks is
 reported with the rule's tag, not added. No existing test changes. **Generated.** The stamped
 regions of the two agent files, by `tools/build.py`.
@@ -176,7 +175,8 @@ path, the lists empty on a stop; `M/docs.md`'s stop sentence.
 - c1, in step 2 of `M/demo.md`: "A terminal script may start from `assets/demo/AC.tape` and a
 browser script from `assets/demo/AC.spec.ts`, PD: Read it, fill every placeholder, and Write
 your copy into the evidence directory." c2, in step 2 of `M/repo-setup.md`: "Where the story
-lists a task runner, start from `assets/scaffold/justfile` PD."
+lists a task runner, start from `assets/scaffold/justfile` PD." c4, ending step 1 of
+`M/demo.md`: P-READY's sentence (`ORDER.md` 6.1).
 
 **3.3 The agent files.** `A/devops.md`: `Your methods:` lists `repo-setup`, `ci`, `toolchain`,
 `observability`, `fix-findings`; the description is "Builds chore stories: project scaffold, CI,
@@ -331,13 +331,13 @@ Not this unit's: `P3BLD-24` (A5's list) is brief edits, the orchestrating sessio
 | `L::quoted` | Row 14 over every agent file on disk, with the shipped reader; the fixture line passes quoted and raises `FrontmatterError` bare | Unquote `A/demo-recorder.md`'s tools line |
 | `L::paths` | Each `paths.<class>` the nine name is an unsuffixed `write` class of the agent's row in `walls.toml` (`_` for `-`); row 16's fixture fails | `paths.ci` to `paths.source` in `M/ci.md` |
 | `L::assets` | Each `assets/` path the nine cite exists under `P/assets/`; c1 to c3 name the four files; row 16's fixture fails | `AC.tape` to `AC.tap` in `M/demo.md` |
-| `L::pinned` | p1 to p15, c1 to c3 (PD read from `AF`), each in the file and section 3.2 gives | Delete p7 |
+| `L::pinned` | p1 to p15, c1 to c4 (PD read from `AF`), each in the file and section 3.2 gives | Delete p7 |
 | `L::commands` | Row 9, over the backticked spans that begin `vsdd `, `gate ` or `git ` | Add `` `vsdd obs up` `` to `M/observability.md` |
 | `U::served` (seven cases) | Rows 1 to 7, through the real survey and `AF.listed_methods` | Delete `M/ci.md` |
 | `U::unknown` | Row 13: the survey names the method; the same check finds no file, no listing | Add the name to `A/devops.md` |
 | `X::sweep_fields` | The shipped schema's three properties, its `findings` a list of `finding.schema.json`; each property and `required` name in backticks in the Result | Rename `fixable` in the method |
 
-No count or threshold is computed here. Environment: `L` and `X` read shipped files and write
+Environment: `L` and `X` read shipped files and write
 nothing; `U` builds under `tmp_path` through `story_ready`, starts no process of its own, and
 writes story files valid under `catalogue` 3.1 (`id` and `title` quoted). No test reads
 `rewrite/spec`, commits or waits. `X` is not run.
@@ -347,7 +347,7 @@ writes story files valid under `catalogue` 3.1 (`id` and `title` quoted). No tes
 **Before.** On the base: seam 2 with SA, and `export`; the plan corrected for what wave 1 built.
 
 **Steps.** (1) Write `L` and `U`; see them fail. (2) The six. (3) The two agent files, then
-`tools/build.py`. (4) c1, c2; the corpus entries. (5) The spec files, then `RL`. (6) `X`. (7) From
+`tools/build.py`. (4) c1, c2, c4; the corpus entries. (5) The spec files, then `RL`. (6) `X`. (7) From
 `next/`: `uv run --no-sync python -B -m pytest -q -p no:cacheprovider` over `L`, `U`, `AF`, `RL`,
 `tests/lint/test_build.py`, `tests/hooks/test_ordinary_commands.py`; from the root `python3 -B
 rewrite/tools/spec_lint.py`; then the checks of `ORCHESTRATION.md` 3.

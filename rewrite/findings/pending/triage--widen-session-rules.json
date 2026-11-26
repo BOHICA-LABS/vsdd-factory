@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WR-session-rules-10",
+  "unit": "status"
+ },
+ {
+  "id": "WR-session-rules-C1-1",
+  "unit": "status"
+ },
+ {
+  "id": "WR-session-rules-C2-1",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-session-rules-2",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-session-rules-1",
+  "unit": "ci"
+ },
+ {
+  "id": "WSR-2",
+  "unit": "status"
+ },
+ {
+  "id": "WSR-3",
+  "unit": "rules-order"
+ }
+]

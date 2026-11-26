@@ -1,0 +1,98 @@
+{
+ "name": "step6-first-run-fix-3",
+ "about": "The driver of the first headless story run and its checks (step 6 of the thin slice, packages E1 and E2): next/tests/e2e/run.py, probe.py, probes/story.py, fixtures/load.py, with their tests next/tests/unit/test_e2e_probe.py, test_e2e_fixture.py, e2e_scripted.py and the stand-in next/tests/unit/fixtures/e2e/fake_claude.py. The unit is built and committed (4ee27b22). On 2026-11-26 the orchestrating session made the first two real runs at the cheap tier. Run 1 failed for two reasons that are the driver's own (the documented command cannot start; the session inherits the launching session's variables, which keeps the plugin's bin directory off the path) and showed what the diagnosis and the checks miss. Run 2, with both worked round by hand, delivered the story through the shipped script with ten of eleven counted checks passing; the eleventh is a check that cannot pass on the real platform. This round makes the documented command pass a real run by itself and closes the seven minors the unit's second confirmation left. The two run directories are kept as evidence and are read-only for you: ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (run 1) and story-20261126-194311-759d (run 2); their reports are rewrite/findings/results/first-run-cheap-1.json and first-run-cheap-2.json. Use the real payload and run-record shapes in them to make the stand-in true to the platform; copy no session id, path of a person's home or cost figure into a committed file unchanged.",
+ "others": "One other round is writing in this same working tree while you work: step6-story-path-fix, which changes next/workflow-lib/prelude.js (the relay text), next/workflow-lib/agent-shared.md and with it the stamped agent files under next/plugins/vsdd-factory/agents/, next/plugins/vsdd-factory/workflows/story.js, next/tests/workflows/ (the toys, story.test.mjs, story_scenario.mjs, universal.test.mjs), next/tests/lint/test_agent_files.py and rewrite/spec/topics/agent-shared-block.md. Do not edit those files. tools/build.py --check, tests/lint and the node suites can fail in them while that round is mid-change: those failures are foreign; say so and go on. That round makes the story script end at once, with result.status failed and a summary that names vsdd_not_on_path, when the survey's relay reports that the tool is not on the path: your diagnosis needs no special case for it beyond printing the run record's own result.summary for a workflow_<status> cause. Units of the widening are built in worktrees outside this checkout; you touch none of them. This machine is loaded: a full pytest run takes 35 to 40 minutes, so run your own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. No builder, fixer or confirmer starts a real claude session: the real runs are the orchestrating session's. Python runs with -B. tests/hooks/test_latency.py fails under this machine's load and is not yours.",
+ "findings": [
+  {
+   "id": "E2RUN-1",
+   "severity": "blocker",
+   "file": "next/tests/e2e/run.py (the import block); next/tests/unit/test_e2e_probe.py",
+   "problem": "The documented command `cd next && uv run --no-sync python -B tests/e2e/run.py story` dies with ModuleNotFoundError: No module named 'tests', because run.py as a script puts only the plugin's py directory on sys.path; no test runs the command line as a subprocess. The full statement, with what was measured, is the ledger entry E2RUN-1 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Put next/ on sys.path when run as a script, and test the documented command line as a subprocess with a clean PYTHONPATH (--help exits 0). The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-2",
+   "severity": "blocker",
+   "file": "next/tests/e2e/probe.py (run_attempt: the environment the session gets); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py",
+   "problem": "A session the driver starts inherits the launching Claude Code session's own variables (CLAUDECODE and the CLAUDE_* family), and with them the plugin's bin directory is not on the path of the session's Bash tool, so `vsdd` is found by no step; measured three ways. The full statement, with what was measured, is the ledger entry E2RUN-2 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "run_attempt removes those variables from the environment it hands to claude (keeping what a person sets on purpose and what the driver sets itself), records the removed names in command.json, and a test with the stand-in shows none of them arrives. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-8",
+   "severity": "major",
+   "file": "next/tests/e2e/probe.py (check session_ended, near line 371; the reader of attempt-<n>/hooks/); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py",
+   "problem": "session_ended demands permission_mode == 'default' of every captured payload, but real SessionStart and SessionEnd payloads carry no such field and hooks/_meta.json is no payload, so the check failed the second real run, in which the other ten counted checks passed. The full statement, with what was measured, is the ledger entry E2RUN-8 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Judge only payloads that carry the field; never read _meta.json as a payload; give the stand-in SessionStart and SessionEnd payloads with the real keys. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-4",
+   "severity": "major",
+   "file": "next/tests/e2e/probes/story.py; next/tests/e2e/run.py (the diagnosis); next/tests/unit/test_e2e_probe.py",
+   "problem": "In the first real run the main session delivered the story itself after the workflow had ended failed, and closure_delivered and integration_holds_change passed on it: no check says who delivered. The full statement, with what was measured, is the ledger entry E2RUN-4 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task. YOUR PART is the driver's check only (the sentence of the entry that begins 'For the driver now'); the refusal inside the tool is decision D36's and is not built here.",
+   "proposed_fix": "A counted check delivered_by_the_script, and the cause improvised_delivery with the main session's own vsdd calls listed. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-6",
+   "severity": "minor",
+   "file": "next/tests/e2e/run.py and probe.py (the order of causes; the step list); next/tests/unit/test_e2e_probe.py",
+   "problem": "The driver named the cause `denied` for a refusal of something the main session did after the workflow had returned, while what ended the run was the workflow's own failed result; and the step list prints six empty entries ' (, , )'. The full statement, with what was measured, is the ledger entry E2RUN-6 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task. YOUR PART is (1) and (2); (3) is rules-order's and is not yours.",
+   "proposed_fix": "Name the run record's own ending first, with result.summary, and the rest as 'also:' lines; drop or explain the empty step entries. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-7",
+   "severity": "minor",
+   "file": "next/tests/e2e/run.py (the report; the refusals before an attempt in an existing run directory); rewrite/spec/packaging/e2e-story-tier.md",
+   "problem": "A run leaves a session folder, and may leave memory notes, under the person's Claude Code home that the report does not name, and a later attempt in the same run directory loads those notes; the report also says nothing of how many hook calls were slow. The full statement, with what was measured, is the ledger entry E2RUN-7 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "The report names what the run left outside its directory and the count of runner.slow lines; an attempt in an existing run directory warns loudly or refuses when the slug's memory folder holds files. The driver deletes nothing under the person's home. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "S6R-first-run-4",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py; next/tests/e2e/run.py (main)",
+   "problem": "The late refusals on the retry after an improvised launch have no test: replacing them with an empty list leaves every test passing. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-14",
+   "severity": "minor",
+   "file": "next/tests/e2e/probes/story.py (_stored_gates, check_tests_first); next/tests/unit/test_e2e_probe.py",
+   "problem": "A stored gate entry with no step.recorded line sorts first, so the true last green can silently drop out and the wrong cause is named. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-15",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py; next/tests/e2e/run.py (_project_state_sections)",
+   "problem": "The diagnosis's limit to open decisions is untested: printing every decision as open leaves the test passing. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-24",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py",
+   "problem": "The claude_version assertion proves nothing, because the run record is seeded with the value the stand-in prints. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-26",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py; next/tests/e2e/probes/story.py (check_integration_holds_change)",
+   "problem": "The blank-line leg of the commit message check is untested. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-C1-2",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py (test_the_driver_never_sets_a_config_dir, test_fake_claude_refuses_the_real_home)",
+   "problem": "Two driver tests still read the person's real ~/.claude/projects (collect() copies stale fake folders from it), and the guard test runs the stand-in against the real HOME; no test may read or write the person's home. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  },
+  {
+   "id": "S6R-first-run-C2-1",
+   "severity": "minor",
+   "file": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts)",
+   "problem": "collect() raises UnicodeDecodeError on a captured hook payload cut inside a multibyte character. The full statement is in rewrite/findings/results/step6-first-run.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the break it names."
+  }
+ ]
+}

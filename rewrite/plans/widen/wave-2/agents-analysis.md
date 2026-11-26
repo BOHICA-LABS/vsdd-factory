@@ -7,9 +7,8 @@ Brief: `SP/packages/A3.md`. Spec:
 `SP/workflows/{ingest,discover,maintain,release,spike}.md`; `SP/skills/{research,retro}.md`.
 
 Paths as `../ORDER.md`; also `A` = `P/agents`, `M` = `P/methods`, `L` = `T/lint`, `SP` = `rewrite/spec`,
-`AF` = `L/test_agent_files.py`. **Base:** trunk `f8db295b` with seam 1 (`49c010cb`). Of the
-checkout's uncommitted files only `workflow-lib/prelude.js` is read, and its change is outside
-`runSpike()`: the plan is against the commit. **Builds on** `rewrite/plans/step-5/agents.md` section 2
+`AF` = `L/test_agent_files.py`. **Base:** trunk `f8db295b` with seam 1 (`49c010cb`). Step 6
+(`4ee27b22`) changed `workflow-lib/prelude.js` outside `runSpike()` only. **Builds on** `rewrite/plans/step-5/agents.md` section 2
 and its `ORDER.md` section 3: the frame, M1 and M4, as the ten shipped files hold them. **After:**
 seam 2, and four units of wave 1, planned against as promises and corrected before the cut:
 `registers-spikes` 3.1 (the spike commands; the reply keys `state`, `ledger_id`, `entry`, `finding`,
@@ -273,7 +272,8 @@ names another directory, which changes `registers-spikes`' `--json-file`.
 `commands/new.md` has agents derive the path of what they write.
 - **D3.** `pass` is the method's word: `broad`, `deepen`, `synthesis`, `port`, `disposition`.
 - **D4. The citation form:** `` `<path>:<line>` `` or `` `<path>:<first>-<last>` ``, the path relative
-to the codebase root as git prints it, in one pair of backticks, so a space in a name is kept.
+to the codebase root exactly as `git ls-files -z` gives it, never in git's quoted form, in one
+pair of backticks, so a space or a non-ASCII letter in a name is kept.
 - **D5. `data`** holds the given schema's fields and a field a script reads (`RA` SB): `modules`;
 `resolutions`; `superseded`, which the checkpoint retires and no schema types yet (`stepSchema`
 leaves `data` open: prelude 3417). The counts and lists of the agent rows are `summary` lines.

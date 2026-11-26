@@ -5,8 +5,8 @@ Brief: `rewrite/spec/packages/S1.md`. Spec (`SP` = `rewrite/spec`):
 team-config-keys}.toml`, `topics/{project-configuration,rule-tuning}.md`, `config/{flags,team}.md`.
 Base: trunk `f8db295b` with seam 1 (`49c010cb`). Builds on `rewrite/plans/step-3/state-core.md`.
 Promises planned against: `../wave-1/{catalogue,gate-guard,cycles}.md`; inside the wave, `RS` =
-`RESOLUTIONS-state.md`, section 2. One exception to the base:
-`INT0` and the two `spikes` rows are read from the uncommitted checkout (`step-6/first-run.md`).
+`RESOLUTIONS-state.md`, section 2. Built since the base (trunk `4ee27b22`): `INT0` and the two
+`spikes` rows (`step-6/first-run.md`).
 Paths as in `../ORDER.md`; `CE` = `V/config_edit.py`, `CS` = `S/cmd_config_set.py`, `SCH` =
 `P/schemas/config.schema.json`, `PAR` = `U/config_schema_parity.py`, `FT` =
 `<root>/.factory/factory.toml`.
@@ -187,8 +187,8 @@ caps of the artifact registry (T19). Promised, not in the base, each a need:
   `gate-guard/person_only`; `config --json` granted. Cross test X1.
 - Seam 2: `config.schema.json` in the name list of `tools/check.py` and in `NON_PRELUDE_SCHEMAS` of
   `tools/build.py`.
-- `first-run`: `INT0`, with `spikes.per_step` and `per_run` of that kind; on a base without it
-  the plan is corrected before the unit is cut.
+- `first-run`, built (`V/config.py` at `4ee27b22`): `INT0`, with `spikes.per_step` and `per_run`
+  of that kind.
 
 Nothing is needed of a unit of wave 2.
 

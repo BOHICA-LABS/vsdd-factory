@@ -81,8 +81,8 @@ a join with team use on and one line of the preflight not `ok`, line by line (`j
 - **Not touched.** `_branch_tip`, `_fields`, `mount_state`; `S/{gitrun,worktrees,store}.py`;
   `C/dispatch.py`; the hook core; `tools/`; S1's and M1's spec files: a need there is a finding.
 
-**Asked of the close** (`RS` 5): `S/remotes.py`, `S/mount.py`, hunk H with `RL`'s case,
-`i:other_remote`; `records-locks` as After; `D33-12` part 5.
+**Granted** (`paths.txt`): these hunks, `D33-12` part 5's two files; `records-locks` is After.
+`status`, above this unit, has the rest of `_push` and its tests (`ORDER.md` 9).
 
 **Test support.** `U/_team_repo.py`, on `_repo.make_project(remote=True)` and `ID`'s
 `_fresh_repo.{cli,tool,launcher}`, which build no second clone: `team(tmp_path, *, enabled,
@@ -322,13 +322,13 @@ All are closed.
   `commands/init.md`, Syntax, gains `[--remote <name>] [--label <text>]` and loses `ID`'s R2
   sentence; `topics/state-directory.md`, the last condition, gains "or
   `refs/remotes/<remote>/factory-artifacts` for a remote the repository's configuration names".
-  `fixed` if the close grants those edits; else `left-for-builder`, remainder for S1: 5.
+  `fixed`: the close granted those edits.
 - **`D33-14`.** (1) `team.enabled` read unmounted, (2) on: preflight, mount, record, `--label`,
   (4) no person-only flag: `j:join`, `j:refusals`. (3) Else today's mount and the notice:
   `j:notice`. (5) The Syntax line. Outcome as `D33-12`.
 - **`D33-22`**, the function half. (1) One function, a line a check: `p:*`. (2) Callers: `init`
-  here; the sync, `status`, `doctor`: `team-sync`. (3) Doctor's own lines: `doctor`.
-  `left-for-builder`: "Built here: 1, `init`'s call; remainder for M1: 2; for T1: 3".
+  here; the sync, `status`, `doctor`: `team-sync`. (3) Doctor's own lines: `team-sync` too.
+  `left-for-builder`: "Built here: 1, `init`'s call; remainder for M1: 2, 3".
 - **`d33-fix-2-C2-3`.** (1) T-HISTORY names what a new record starts with, (3) T-PUSH links to it:
   `SP/tables/sync-checks.toml`, M1's, in the finding's words. (2) `records/clone.md` and the
   schema cut to one line, (5) the join writes the mounted head: `j:join`. (4) Proof scenario 17:

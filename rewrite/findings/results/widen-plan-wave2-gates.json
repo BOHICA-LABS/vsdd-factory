@@ -1,0 +1,609 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "2",
+  "group": "gates",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "gate-plan",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/gate-plan.md",
+    "summary": "Plan for package G5 (27,950 bytes, eight sections): `gate spec`, `gate plan` (with `--story` admission on a fast route), `plan schedule` (one job) and `feature route --delta-file`. Planned against trunk f8db295b with seam 1; `catalogue`, `cycles` and `records-locks` are taken as promises. All four commands print gate-result-shaped objects, because `step-result.gates` accepts nothing else and the built `step-results` rule matches a relayed pass by gate, subject, sha and passed. Three things the orchestrating session must settle before the unit is cut: (1) `evidence_write` at the base refuses every gate but red, green, demo and review, so the unit needs one change in `S/gate_evidence.py` (verdicts-rest's file); (2) the baseline check needs `gatelib._base_cases` made public (baseline's file); (3) ORDER.md gives the unit `G/{gate_spec,gate_plan,schedule}.py and commands`, and the plan also needs `planlib.py`, `feature_route.py`, `cmd_plan.py`, `cmd_feature.py`. Until (1) and (2) are met the commands answer `ok: false`, never a pass. No file of another unit is edited. All four assigned findings end left-for-builder with their remainders named; seven new findings (GP-1 to GP-7) go to G2, W6, S2a, A2b, B4a, C1 and close-out.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_spec.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_plan.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_plan.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_feature.py",
+     "next/plugins/vsdd-factory/schemas/route-data.schema.json",
+     "next/tests/unit/fixtures/schemas/route-data/*",
+     "next/tests/unit/gate_plan_project.py",
+     "next/tests/unit/test_gate_plan_lib.py",
+     "next/tests/unit/test_gate_plan_spec.py",
+     "next/tests/unit/test_gate_plan_checks.py",
+     "next/tests/unit/test_gate_plan_admit.py",
+     "next/tests/unit/test_gate_plan_route.py",
+     "next/tests/unit/test_gate_plan_schedule.py",
+     "next/tests/unit/test_gate_plan_cli.py",
+     "next/tests/cross/test_survey_plan__gate_plan.py",
+     "next/tests/cross/test_verdicts_rest__gate_plan.py",
+     "next/tests/cross/test_baseline__gate_plan.py",
+     "next/tests/cross/test_schemas__gate_plan.py",
+     "next/tests/cross/test_gate_guard__gate_plan.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/schemas/route-data.schema.json"
+    ],
+    "findings_planned": 4,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: the spec names a 'story size limit' and gives no number. The plan builds 13 points per story (the old system's bound) and 10 estimated files for the trivial route, as code constants. Other numbers, or making them [limits] keys (config-set's file), would change two lines."
+    ]
+   },
+   {
+    "unit": "baseline",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/baseline.md",
+    "summary": "Plan written (27,958 bytes, eight sections) for unit `baseline` (G7: `gate ingest` and the baseline record; G2: the baseline comparison, the flaky rerun, red at a recorded commit). Planned against trunk f8db295b with seam 1 (read in the seam-1 worktree), not the checkout's uncommitted step 6 files; it calls no wave 1 promise (every S/ function it uses is in the base), and must be cut above seam 2 because it adds a schema. Core of the design: (1) the baseline is a summary in the closure `cycles/_standing/units/<ingest|import>.json` plus page closure records `<name>.<part>-<NNN>.json` holding 16-hex identity digests, 400 a page, because the closure cap is 16,000 bytes and flush refuses any unclaimed tracked file under cycles/ (S/commits.py is not this unit's); (2) each part (tests, lint, format, scan) has a mode none < exit < ids that only rises, and any caller measures a missing part through `take` at the commit its work starts from, so the green gate takes parts itself at the story's base and waits for no survey; (3) two pure rules, `judge_tests` and `judge_findings`, are the one definition for green now and for the wave and release gates later; a baseline test counts as inherited only if it also fails in the story's base report, so a test an earlier story fixed stops being inherited with no bookkeeping; (4) `vsdd gate ingest` counts coverage in the calling process each call (citations in `.factory/analysis/codebase/*.md` over source-class files at the integration head) and measures the baseline in a job keyed by the head; (5) every change to gatelib.py, gate_red.py and gate_demo.py is insertion-only, because the story run executes them and the first real run has not been made. Seven findings are planned: two end `fixed` (AU-P2-06, S4B-delivery-2), five end `left-for-builder` with their remainders named (P3OPS-11, P3OPS-12, P3REQ-04, S4B-survey-2-1, AU-P2-03). Verified by experiment in a mktemp repository: detached-worktree diff, status and HEAD; `git describe` and `rev-parse --verify` exit codes; `ls-tree -z` with a space and a non-ASCII name; a full page is 13,843 bytes. What is left for this unit after planning: the seam review must settle three needs that ORDER.md section 6 does not list (config-set's three report keys, the citation form in agents-analysis' ingest-deepen method, importer and survey-plan writing and taking the baseline through this unit's functions), the user must answer one question (the ingest coverage share has no key and no number in the design), paths.txt must grant the paths beyond the ORDER row (cmd_gate_ingest.py, the schema and its fixtures, the builder and test files, the cross test), and then the unit is built and reviewed. No surface is left open: the three texts it reads (analysis citations, SARIF, cycle.json's baseline name) each have a closed grammar.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_ingest.py",
+     "next/plugins/vsdd-factory/schemas/baseline.schema.json",
+     "next/tests/unit/fixtures/schemas/baseline/",
+     "next/tests/unit/fixtures/sarif/",
+     "next/tests/unit/baseline_project.py",
+     "next/tests/unit/test_baseline_record.py",
+     "next/tests/unit/test_baseline_compare.py",
+     "next/tests/unit/test_baseline_findings.py",
+     "next/tests/unit/test_baseline_ingest.py",
+     "next/tests/unit/test_baseline_green.py",
+     "next/tests/unit/test_baseline_red_at.py",
+     "next/tests/unit/test_baseline_demo.py",
+     "next/tests/cross/test_config_set__baseline.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/schemas/baseline.schema.json (a new shipped schema: needs seam 2's name sets in tools/check.py and tools/build.py; belongs in NON_PRELUDE_SCHEMAS)",
+     "next/tests/unit/fixtures/schemas/baseline/ (the fixture tree test_schema_fixtures.py holds every shipped schema to)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (story-path code: insertion-only hunks h1 to h5)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py (story-path code: one keyword, one inserted branch, one new function)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (story-path code: one inserted fallback branch)",
+     "next/tests/cross/test_config_set__baseline.py (cross test, not run in the unit's own runs)"
+    ],
+    "findings_planned": 7,
+    "findings_deferred": 5,
+    "open_questions": [
+     "The ingest gate's pass test is 'cited source files at or over the configured share', but the design names no configuration key and no number. Default that stands in the plan: a constant 0.8 in gate_ingest.py, not configurable. A yes to making it configurable adds a key (proposed `ingest.coverage_min`) to config-set's loader, schema and key table; a different number changes only the constant and its worked examples."
+    ]
+   },
+   {
+    "unit": "gate-wave",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/gate-wave.md",
+    "summary": "Plan for `vsdd gate wave` (G6a, with wave-checks) is written: 27,963 bytes, all eight sections, planned against trunk f8db295b with seam 1 (which changes nothing under gates/), not the checkout's uncommitted files. The plan does not fit the ORDER row as it stands on three points the planning close must settle: (1) the row says After \"-\", but the unit must be cut above `catalogue` (wave 1: `artifacts.next_id`, `load_artifact` for an HS id) and above an `evidence_write` that accepts gate `wave` \u2014 at the base it refuses every gate but red, green, demo, review, so no pass of this unit can be recorded (need N3, listed nowhere; owner of state/gate_evidence.py is verdicts-rest, or seam 2); (2) it asks for two files beyond the row, gates/treejob_lanes.py and gates/fixstories.py; (3) the baseline and gate-plan signatures (N1, N2) are my proposals, since neither spec file gives one \u2014 the seam review has to fix them. Design in brief: the command half refuses, settles, lists pending, serves a passing record and adds stories, needs, the rotation sample and fix units; the detached worker sets .worktrees/_integration to the head under the delivery lock, runs a check table (build, suite, lint; other units add rows) and writes evidence, the diff patch and one gate round in the wave closure. \"In parallel inside the tool\" is built as lanes by tree, all inside one process group, because JobContext.run tracks only one group. One assigned finding (S3B-survey-1) is planned as fixed; the unit writes six findings for S3, G1, G4a, S2c, C1 and two stale spec sentences. Tool facts were run in mktemp directories; nothing was written outside the plan file.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/treejob_lanes.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+     "next/tests/unit/wave_project.py",
+     "next/tests/unit/test_gate_wave_cli.py",
+     "next/tests/unit/test_gate_wave_settle.py",
+     "next/tests/unit/test_gate_wave_rot.py",
+     "next/tests/unit/test_gate_wave_job.py",
+     "next/tests/unit/test_gate_wave_tree.py",
+     "next/tests/unit/test_gate_wave_fix.py",
+     "next/tests/cross/test_gate_plan__gate_wave.py",
+     "next/tests/cross/test_baseline__gate_wave.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (the wave check table CHECKS between '# >>> wave checks' and '# <<< wave checks': wave-checks adds three rows, flags-jobs one later)",
+     "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (not written by this unit: its owner must make evidence_write accept gate 'wave', need N3)"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe: a wave gate result larger than 48,500 bytes (about thirty stories, since stories carries a full story unit each) is beyond what platform item 82 proved for a step's payload. A yes changes nothing; a no means stories must carry ids only, which is a change to C1's wave-gate-data schema and to wave.js"
+    ]
+   },
+   {
+    "unit": "wave-checks",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/wave-checks.md",
+    "summary": "Plan for the second half of package G6a (27,994 bytes, all eight sections): a new package next/plugins/vsdd-factory/py/vsdd/gates/checks/ holding the wave gate's three measured checks beyond suite, lint and build (mutation, fidelity, ui) as plain rows (name, due, run) for the check table gate-wave builds, plus one result builder, one finding builder, one command check, the first reader of the module map and a reader of mutation reports. No command, record, schema, event or edit of an existing file under next/, so it does not wait for seam 2 and touches nothing the story run executes. Planned against trunk f8db295b (seam-1 holds the cited files unchanged; the checkout's uncommitted config.py differs only in the spikes rows). The spec was silent on four things the plan had to decide: the row form (D1, to be fixed by the planning close), how a mutation command reports a score (D4: a {report} placeholder and the mutation-testing-elements JSON form, verified against the published schema), which modules are judged (D3: those the wave's range touched, by the baseline record's own sentence) and when clone fidelity is due (D9). Every failure carries a finding that judge() holds blocking or a spec gap, because a failed gate with no finding would read as a clean pass in converge(). What is left after this plan, before the unit can be cut: (1) the planning close must fix the row form and tell this plan the name of gate-wave's test builder for the cross test; (2) config-set must add commands.fidelity (finding P3COV-04) or the fidelity check refuses every wave that holds a service-clone story; (3) baseline should call mutation.scores rather than define a second measure; (4) agents-builders' method files mutation and clone-fidelity must state the command contract; (5) one question for the user on brownfield modules. Five findings (WC-1 to WC-5) are written by the builder for other packages: the config-key text, the fidelity key, [[component]] commands that no gate reads, leftover _tmp worktrees and tmp files nobody prunes, and report forms outside the grammar. No ledger finding is assigned to the unit.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/ui.py",
+     "next/tests/unit/wave_checks_project.py",
+     "next/tests/unit/test_wave_checks_rows.py",
+     "next/tests/unit/test_wave_checks_mutation.py",
+     "next/tests/unit/test_wave_checks_report.py",
+     "next/tests/unit/test_wave_checks_modules.py",
+     "next/tests/unit/test_wave_checks_commands.py",
+     "next/tests/cross/test_gate_wave__wave_checks.py",
+     "next/tests/cross/test_config_set__wave_checks.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: by the spec's sentence (thresholds apply to the modules the cycle touched), one changed line in an inherited module that is under its kill rate fails a brownfield wave gate until the whole module reaches the rate. Should a touched module instead fail only when its rate is also under its baseline score? Default built: the spec's sentence. A yes changes one comparison and adds a need of the baseline unit's mutation scores per module."
+    ]
+   },
+   {
+    "unit": "delivery-pr",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/delivery-pr.md",
+    "summary": "Plan for package G4a written (27,967 bytes, eight sections). The unit builds pr mode of `vsdd story deliver` as a branch added after row 3 of the built local delivery: the target's remote, a host the module serves, the story branch pushed under its own name with the push judged by a fetch, the pull request opened or adopted by its body trailer, the CI wait, the merge at the reviewed head under the delivery lock, adoption of a merge already made, and resumption after a kill at every write. It also builds the one host module (GitHub through gh, D33-18), the gh test double at next/tests/doubles/gh, \"bring the story branch up to date\" in two forms, the derived fact of P3REQ-03, and three slice findings. Planned against trunk f8db295b with seam 1; no need of a unit built at the same time and no cross test. Three things to know. (1) VSA-01 as worded cannot hold: an experiment showed that after the base is recorded anew `verdicts.covering` no longer covers the rebased head, and a red record's patch id can never equal the head's. The plan therefore keeps a rebase only when every commit keeps its patch, has delivery write the red record again at the rebased commit and carry the verdict itself, changes no reader under state/, and writes finding G3-1 for verdicts-rest. (2) The rebase form is reachable only when a pull request conflicts yet its commits replay unchanged; whether to keep it is put to the user, and it is the last, separable build step. (3) gh's flags and JSON field names were read from gh 2.104.0's own help, but the values the real host returns are proven only against the double: a probe is asked for. One planner experiment (a push through an insteadOf address) was refused by the shell and not run; only the test fixture rests on it. The plans of the other wave 2 units that exist on disk were not read.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/delivery/host.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+     "next/tests/doubles/__init__.py",
+     "next/tests/doubles/gh/__init__.py",
+     "next/tests/doubles/gh/gh",
+     "next/tests/doubles/gh/gh_double.py",
+     "next/tests/doubles/gh/control.py",
+     "next/tests/unit/delivery_pr_fixtures.py",
+     "next/tests/unit/test_delivery_pr_host.py",
+     "next/tests/unit/test_delivery_pr_flow.py",
+     "next/tests/unit/test_delivery_pr_update.py",
+     "next/tests/unit/test_delivery_pr_cmd.py",
+     "next/tests/unit/test_delivery_pr_findings.py",
+     "next/tests/unit/test_delivery_pr_double.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (a hunk asked for, not taken: adds remote_of beside _remote_head; no wave 2 unit owns the file, survey-build owns it in wave 3)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/host.py (owned here; doctor, cut after this unit, adds its branch-protection function as a named hunk)",
+     "next/tests/doubles/gh/gh_double.py (owned here; doctor adds one HANDLERS row for its question)",
+     "next/tests/unit/test_delivery_checks.py (the slice's delivery test file: two tests change their expected row)"
+    ],
+    "findings_planned": 7,
+    "findings_deferred": 4,
+    "open_questions": [
+     "Probe P-GH (platform behaviour nobody has shown): on one scratch GitHub repository, record the JSON of gh pr list for an open, a conflicting and a merged pull request, gh pr checks --json with no, pending, failed and passed checks, and gh pr merge --match-head-commit with a stale head. If they match the plan, the tables stand; if not, only the mapping tables of host.py and the double change, not the design. ORDER.md 9.6 says no proof runs against real GitHub, so without this probe pr mode is proven against the double alone.",
+     "For the user: keep the rebase form of 'bring the story branch up to date'? The spec describes it in five files, but it is reached only when a pull request conflicts and its commits still replay unchanged, which a real conflict hardly allows. Default: built as the spec says, as the last separable step. 'No' removes that step, the lease push and every forced push from the tool, and conflicts are always settled by merging the target into the story branch.",
+     "For the user: does 'GitHub only in 1.0' include GitHub Enterprise hosts? Default: github.com only; any other host name is refused in pr mode and the project uses local delivery.",
+     "For the orchestrating session, not the user: the unit needs a sanctioned hunk in next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (add remote_of), a file no wave 2 unit owns; or team-core's reading of the remote must cover a product branch."
+    ]
+   },
+   {
+    "unit": "verdicts-rest",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/verdicts-rest.md",
+    "summary": "Plan for package G3's widening, written to the path above (27,885 bytes, the template's eight sections), against trunk commit f8db295b; seam 1 changes none of the unit's files and the uncommitted prelude.js does not differ in judge, converge or holdoutFindings. The unit builds: (1) the tool's verdict at the spec, plan, wave and release perimeters from one table, PERIMETERS, in state/verdicts.py, with every story default unchanged; (2) holdout_findings in Python with a new conformance kind `holdout` and a differential test against the prelude (JS toFixed rounds .125 to 0.13, Python's format to 0.12, so the copy uses Decimal half-up); (3) walled findings: store_step stops refusing them, a waiver may name a walled key, and state/evaluations.py writes the holdout evaluation file with its schema; (4) `vsdd review show` and `vsdd review prepare` in state/cmd_review.py; (5) the red evidence lookup by patch id over the story branch's commits, verified with git 2.50.1 in a temp directory: after a rebase only the rebased counterpart of the red commit matches, the head does not. Findings: S4R-verdicts-15 built in four of five parts by deriving `used` from the arbitration record's pass (remainder to M3 with S3); S4B-verdicts-1 fixed by two records cases; S4B-delivery-1 fixed if the edit of topics/evidence-lookup.md is sanctioned. Four things are not in ORDER.md section 6 and are returned as needs: gate-wave's measured rounds, item sources for spec and plan, the removal of the rule's own walled block by rules-order, and seam 2 for the new schema. Cut for the 28 KB limit and handed on in the plan: `review show` prints this clone's step records only (no reading of evaluation files, no closure-only path), and an evaluation over its 24,000-byte cap is refused, not split.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+     "next/plugins/vsdd-factory/schemas/holdout-evaluation.schema.json",
+     "next/tests/unit/fixtures/schemas/holdout-evaluation/valid_full.json",
+     "next/tests/unit/fixtures/schemas/holdout-evaluation/invalid_scores.json",
+     "next/tests/unit/fixtures/schemas/holdout-evaluation/invalid_scores.expect.txt",
+     "next/tests/unit/verdicts_rest_fixtures.py",
+     "next/tests/unit/test_verdicts_rest_perim.py",
+     "next/tests/unit/test_verdicts_rest_walled.py",
+     "next/tests/unit/test_verdicts_rest_eval.py",
+     "next/tests/unit/test_verdicts_rest_review.py",
+     "next/tests/unit/test_verdicts_rest_red.py",
+     "next/tests/cross/test_gate_wave__verdicts_rest.py",
+     "next/tests/conformance/cases/h01-*.json to h05-*.json",
+     "next/tests/conformance/cases/r23-*.json to r30-*.json"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (ITEM_SOURCES and ROUND_SOURCES are row tables: survey-plan or gate-plan, flags-story, hand-commits add rows as named hunks)",
+     "next/plugins/vsdd-factory/schemas/holdout-evaluation.schema.json (a new shipped schema: needs seam 2's name sets in next/tools/check.py and next/tools/build.py, which this unit does not edit)",
+     "next/plugins/vsdd-factory/py/vsdd/state/steps.py (story-path code: one refusal branch and its helper removed, one public alias added)",
+     "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (story-path code: one added pass after the red loop)",
+     "next/tests/unit/test_state_steps.py (hunk: lines 72 to 88)",
+     "next/tests/unit/test_verdicts.py (hunk: test_public_verdict_hides_walled)"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the planning close: N1 (gate-wave's review_rounds) and N2 (item sources for spec and plan) are in no row of ORDER.md section 6. Until they are promised, the wave, release, spec and plan verdicts read failed/no_result with a problems line. Do gate-wave and survey-plan or gate-plan take them as promises, or does a wave 3 unit wire them?",
+     "For the planning close: may this unit's builder edit other packages' spec files (topics/evidence-lookup.md of S2a; rules/step-results.md item 6, topics/state-api.md, records/step.md)? If not, S4B-delivery-1 ends left-for-builder and the replacement sentences go out as findings VR-1 and VR-5.",
+     "Design gap for S3's owner: the walled findings of one unit can exceed the evaluation file's 24,000-byte cap. Should the checkpoint split them across <unit>-<n>.json files, should the cap rise, or should the run stop for a person? The plan refuses with over_cap meanwhile.",
+     "Cost to measure, not a platform probe: after a history rewrite the red lookup walks up to 30 commits at about 25 ms each on this machine, inside the tests-first hook, until a new red or re-freeze record exists. Is up to about 0.75 s inside the hook's latency budget (wave-1 ORDER.md section 7, rule 9), or should RED_WALK be lower?",
+     "Cut to hold the 28 KB limit and handed to survey-build in section 1.3: `review show --include-walled` does not read the evaluation files, so on a clone without step records it answers exit 1. commands/review-show.md says the full form is printed from the evaluation file. Is that hand-over accepted, or should this unit's plan be allowed the extra text to build it?",
+     "For wf-spec and survey-plan: the plan fixes only the rule that the scenario loop of `spec` carries a subject different from the specification loop's review units; the subject's name is theirs to choose."
+    ]
+   },
+   {
+    "unit": "jobs-rest",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/jobs-rest.md",
+    "summary": "Plan for G1's remainder, written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/jobs-rest.md (27,877 bytes, eight sections). Planned against trunk f8db295b with seam 1; G1's files are identical in the checkout. The unit waits for the first real run (it rewrites the start of `env`, story-path code) and must be cut above seam 2 (it ships two schemas). What it builds: (1) `env start` as one loop under one rule: start calls of a subject are serialised by the settle lock, taken before the product lock is probed, so a held product lock is always a product's; products are stopped only through `stop_products` by the record's nonce; `_held_answer`, `_wait_for_running`, `_launch` are deleted. This closes step3-jobs-fix-4-C2-1 and -C2-2 by construction, with a twelve-process stress test. (2) A readiness look: `ready` and `log` join the answer; measured by `curl` exit 0 on the url (shipped Python may not open a socket), with a pre-launch look that passes over a port that already answers; 15 s bound; without curl the base's 2 s watch. The watch becomes event-driven, which is how the load-sensitive test (WP-25, test_start_retries_on_the_next_port) is rewritten with a stub curl. (3) A 256 KB log cap, cut in place (`cut_log`), by the worker, its JobContext, and prune. (4) Shipped schemas job-record and env-result with fixtures; closed; validated at run time in env's one record reader. Verified by experiment in mktemp dirs: flock on an unlinked inode gives two holders (hence `take_lock` compares inodes), truncate under an O_APPEND writer, curl exit codes with a proxy set. Spec edits: commands/env-start.md and records/job.md (sentences given); C1's two schema stubs become a finding. PR4-2 stays left-for-builder (E2's eleven-minute gate, the method sentence and lint, the Linux leg). Four findings the builder writes (JR-1..4) carry known limits. No need of a unit built at the same time; no cross test. wave-2/paths.txt does not exist yet: the paths under files_owned/files_extended are what the unit asks for.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py",
+     "next/plugins/vsdd-factory/schemas/job-record.schema.json",
+     "next/plugins/vsdd-factory/schemas/env-result.schema.json",
+     "next/tests/unit/fixtures/schemas/job-record/valid_job-queued.json",
+     "next/tests/unit/fixtures/schemas/job-record/valid_product-running.json",
+     "next/tests/unit/fixtures/schemas/job-record/valid_minimal.json",
+     "next/tests/unit/fixtures/schemas/job-record/invalid_product-port.json",
+     "next/tests/unit/fixtures/schemas/job-record/invalid_product-port.expect.txt",
+     "next/tests/unit/fixtures/schemas/env-result/valid_started.json",
+     "next/tests/unit/fixtures/schemas/env-result/valid_refused.json",
+     "next/tests/unit/fixtures/schemas/env-result/invalid_no-ready.json",
+     "next/tests/unit/fixtures/schemas/env-result/invalid_no-ready.expect.txt",
+     "next/tests/unit/test_jobs_rest_loop.py",
+     "next/tests/unit/test_jobs_rest_ready.py",
+     "next/tests/unit/test_jobs_rest_log.py",
+     "next/tests/unit/test_jobs_rest_schema.py",
+     "next/tests/unit/test_jobs_rest_stress.py",
+     "next/tests/unit/test_jobs_rest_cli.py",
+     "next/tests/unit/_jobs_rest.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 4,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Probe: do curl's exit codes (0 for any HTTP answer, 7 for a closed port, with -q -s -o /dev/null --max-time 2 --noproxy '*') hold on Linux as shown on macOS with curl 8.5.0? The unit's ready::real_curl test on the first Linux run of next.yml shows it. Yes: nothing changes. No: PROBE_ARGS or the one line 'exit 0 answers' changes, not the design.",
+     "For the user: readiness of a started product is asked of curl with no configuration (ready: false and a log line when curl is missing). Should a project be able to name its own readiness command (a new key commands.ready)? Default built: no new key. A yes adds a row to the configuration schema (config-set) and one branch in env._answers."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/REVIEW-gates.md",
+   "verdict": "The seven plans do not fit together as written: there are 6 blockers, 10 majors and 11 minors. The blockers: (1) evidence_write accepts only red/green/demo/review, and the store's owner, verdicts-rest, does not widen it, though gate-plan and gate-wave need it; (2) wave-checks and gate-wave plan different check-table rows, and nobody adds the three rows; (3) gate-wave calls baseline.apply, which baseline does not provide; (4) gate-wave calls schedule.move_stories, which gate-plan does not provide; (5) across groups, survey-plan needs the estimate stored and gate calls made with subject \"\", and gate-plan does neither; (6) across groups, importer writes a baseline object that baseline's schema reads as corrupt. The units' own files are disjoint. Once the close settles these, gate-plan, baseline, gate-wave, delivery-pr and verdicts-rest can be built at the same time; wave-checks must come after gate-wave, and jobs-rest waits for the first real run.",
+   "findings": 27,
+   "blockers": 6,
+   "majors": 10
+  },
+  "integrated": {
+   "summary": "All 27 findings decided; seven plans corrected (each under 28,000 bytes, eight sections); /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/RESOLUTIONS-gates.md holds promises P1-P13, the cross tests, rule R1 and the close's lines. Seam 2 carries GATES; wave-checks is rebuilt to gate-wave's treejob.Check, After it; verdicts-rest now waits for the first real run; jobs-rest takes ORCH-12 (os.waitid is absent on macOS Python 3.11/3.12: measured).",
+   "units": [
+    {
+     "unit": "gate-plan",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_spec.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_plan.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_plan.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_feature.py",
+      "next/plugins/vsdd-factory/schemas/route-data.schema.json",
+      "next/tests/unit/fixtures/schemas/route-data/",
+      "next/tests/unit/gate_plan_project.py",
+      "next/tests/unit/test_gate_plan_lib.py",
+      "next/tests/unit/test_gate_plan_spec.py",
+      "next/tests/unit/test_gate_plan_checks.py",
+      "next/tests/unit/test_gate_plan_admit.py",
+      "next/tests/unit/test_gate_plan_route.py",
+      "next/tests/unit/test_gate_plan_schedule.py",
+      "next/tests/unit/test_gate_plan_cli.py",
+      "next/tests/cross/test_verdicts_rest__gate_plan.py",
+      "next/tests/cross/test_baseline__gate_plan.py",
+      "next/tests/cross/test_delivery_pr__gate_plan.py",
+      "next/tests/cross/test_wave_checks__gate_plan.py",
+      "next/tests/cross/test_schemas__gate_plan.py",
+      "next/tests/cross/test_gate_guard__gate_plan.py",
+      "rewrite/spec/commands/gate-spec.md",
+      "rewrite/spec/commands/gate-plan.md",
+      "rewrite/spec/commands/plan-schedule.md",
+      "rewrite/spec/commands/feature-route.md",
+      "rewrite/spec/schemas/route-data.schema.json"
+     ],
+     "findings_claimed": [
+      "P3SEAM-01",
+      "P3REQ-02",
+      "CL-R1",
+      "CL-R3"
+     ],
+     "shared_rows": [
+      "dispatcher (found by cmd_*.py): commands gate spec, gate plan, plan schedule, feature route",
+      "state/gate_evidence.py register_gate: spec, plan",
+      "state/gate_evidence.py GATES (seam 2): needs spec, plan, route",
+      "tools/check.py and tools/build.py schema name sets (seam 2): route-data, outside the prelude",
+      "tests/hooks/cases/ordinary-commands.toml (seam 2 adds): gate spec --only architecture; plan schedule --run --wait 540; gate plan --story --run; feature route --run --delta-file --wait 540",
+      "plan closure record: keys waves and moved",
+      "feature closure record: key delta; cycle.json: route",
+      "state/verdicts.py ITEM_SOURCES (rows shipped by verdicts-rest): name gate_spec.items and gate_plan.items"
+     ],
+     "edits": []
+    },
+    {
+     "unit": "baseline",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_ingest.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+      "next/plugins/vsdd-factory/schemas/baseline.schema.json",
+      "next/tests/unit/fixtures/schemas/baseline/",
+      "next/tests/unit/fixtures/sarif/",
+      "next/tests/unit/baseline_project.py",
+      "next/tests/unit/test_baseline_record.py",
+      "next/tests/unit/test_baseline_compare.py",
+      "next/tests/unit/test_baseline_findings.py",
+      "next/tests/unit/test_baseline_ingest.py",
+      "next/tests/unit/test_baseline_green.py",
+      "next/tests/unit/test_baseline_red_at.py",
+      "next/tests/unit/test_baseline_demo.py",
+      "next/tests/cross/test_config_set__baseline.py",
+      "rewrite/spec/records/baseline.md",
+      "rewrite/spec/commands/gate-ingest.md",
+      "rewrite/spec/commands/gate-green.md",
+      "rewrite/spec/commands/gate-red.md",
+      "rewrite/spec/commands/gate-demo.md"
+     ],
+     "findings_claimed": [
+      "P3OPS-11",
+      "P3OPS-12",
+      "P3REQ-04",
+      "S4B-survey-2-1",
+      "AU-P2-03",
+      "AU-P2-06",
+      "S4B-delivery-2"
+     ],
+     "shared_rows": [
+      "dispatcher (found by cmd_*.py): command gate ingest",
+      "state/gate_evidence.py register_gate: ingest",
+      "state/gate_evidence.py GATES (seam 2): needs ingest",
+      "tools/check.py and tools/build.py schema name sets (seam 2): baseline, outside the prelude",
+      "tests/hooks/cases/ordinary-commands.toml (seam 2 adds): gate ingest --run --wait 540",
+      "cycles/_standing/units: closure records of workflow baseline-page, subject <name>-<part>-<NNN>",
+      "gates/baseline.py PARTS: rows tests, lint, format, scan (gate-release adds mutation); SOURCES: rows ingest, import (release adds its row)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (own file, story-path): insertion-only hunks h1 to h5; measure gains at=''",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py (own file, story-path): measure gains at=''; an inserted if at: branch; new work_at",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (own file, story-path): _green_cases falls back to green.<head12>.xml before its raise"
+     ]
+    },
+    {
+     "unit": "gate-wave",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/treejob_lanes.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+      "next/tests/unit/wave_project.py",
+      "next/tests/unit/test_gate_wave_cli.py",
+      "next/tests/unit/test_gate_wave_settle.py",
+      "next/tests/unit/test_gate_wave_rot.py",
+      "next/tests/unit/test_gate_wave_job.py",
+      "next/tests/unit/test_gate_wave_tree.py",
+      "next/tests/unit/test_gate_wave_fix.py",
+      "next/tests/cross/test_gate_plan__gate_wave.py",
+      "next/tests/cross/test_baseline__gate_wave.py",
+      "rewrite/spec/commands/gate-wave.md"
+     ],
+     "findings_claimed": [
+      "S3B-survey-1"
+     ],
+     "shared_rows": [
+      "dispatcher (found by cmd_*.py): command gate wave",
+      "state/gate_evidence.py register_gate: wave",
+      "state/gate_evidence.py GATES (seam 2): needs wave",
+      "gates/gate_wave.py CHECKS (the wave check table, between the markers): rows build, suite, lint",
+      "tests/hooks/cases/ordinary-commands.toml (seam 2 adds): gate wave --wave --run --settle --wait 540 --json",
+      "wave closure record: stages gate-r<k> = {state, sha, at, run, round, stories, failed, needs, findings}; flaky; delivery.base, delivery.branch",
+      "state/verdicts.py ROUND_SOURCES (row shipped by verdicts-rest): names gate_wave.review_rounds"
+     ],
+     "edits": []
+    },
+    {
+     "unit": "wave-checks",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/ui.py",
+      "next/tests/unit/wave_checks_project.py",
+      "next/tests/unit/test_wave_checks_rows.py",
+      "next/tests/unit/test_wave_checks_mutation.py",
+      "next/tests/unit/test_wave_checks_report.py",
+      "next/tests/unit/test_wave_checks_modules.py",
+      "next/tests/unit/test_wave_checks_commands.py",
+      "next/tests/unit/test_wave_checks_gate.py",
+      "next/tests/cross/test_config_set__wave_checks.py"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [
+      "gates/gate_wave.py CHECKS: rows mutation, fidelity, ui, each (\"<name>\", \"vsdd.gates.checks.<name>:CHECK\"), after lint"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (gate-wave's): three row lines between # >>> wave checks and # <<< wave checks",
+      "rewrite/spec/commands/gate-wave.md (gate-wave's): one section, Mutation, clone fidelity and the UI check, after What it does"
+     ]
+    },
+    {
+     "unit": "delivery-pr",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/delivery/host.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_deliver.py",
+      "next/tests/doubles/__init__.py",
+      "next/tests/doubles/gh/gh",
+      "next/tests/doubles/gh/gh_double.py",
+      "next/tests/doubles/gh/control.py",
+      "next/tests/doubles/gh/__init__.py",
+      "next/tests/unit/delivery_pr_fixtures.py",
+      "next/tests/unit/test_delivery_pr_host.py",
+      "next/tests/unit/test_delivery_pr_flow.py",
+      "next/tests/unit/test_delivery_pr_update.py",
+      "next/tests/unit/test_delivery_pr_cmd.py",
+      "next/tests/unit/test_delivery_pr_findings.py",
+      "next/tests/unit/test_delivery_pr_double.py",
+      "next/tests/cross/test_team_core__delivery_pr.py",
+      "next/tests/cross/test_verdicts_rest__delivery_pr.py",
+      "rewrite/spec/commands/story-deliver.md"
+     ],
+     "findings_claimed": [
+      "D33-18",
+      "D33-17",
+      "VSA-01",
+      "P3REQ-03",
+      "S4R-delivery-15",
+      "S4R-delivery-C1-2"
+     ],
+     "shared_rows": [
+      "story closure record: delivery keys pr, pushed, rebased",
+      "events: pr.created, pr.merged",
+      "no dispatcher row: story deliver exists; no hunk in state/worktrees.py"
+     ],
+     "edits": [
+      "next/tests/unit/test_delivery_checks.py (the slice's): test_refuses_pr_mode_and_rebase_strategy and test_refusal_order_names_the_first expect P4a",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (own file, story-path): a pr branch in _after_run after row 3; keywords url='' on _events_and_flush and _cleaned, pr='' on _remember_merged and _merged_answer; public wrappers record, stale_output, merged_answer",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (own file, story-path): added delivery_mode, ci_required, the P-row builders, review_state_pr",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_deliver.py (own file, story-path): limit_seconds in pr mode"
+     ]
+    },
+    {
+     "unit": "verdicts-rest",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/evaluations.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py",
+      "next/plugins/vsdd-factory/schemas/holdout-evaluation.schema.json",
+      "next/tests/unit/fixtures/schemas/holdout-evaluation/",
+      "next/tests/unit/verdicts_rest_fixtures.py",
+      "next/tests/unit/test_verdicts_rest_perim.py",
+      "next/tests/unit/test_verdicts_rest_walled.py",
+      "next/tests/unit/test_verdicts_rest_eval.py",
+      "next/tests/unit/test_verdicts_rest_review.py",
+      "next/tests/unit/test_verdicts_rest_red.py",
+      "next/tests/cross/test_gate_wave__verdicts_rest.py",
+      "next/tests/cross/test_gate_plan__verdicts_rest.py",
+      "next/tests/conformance/test_conformance.py",
+      "next/tests/conformance/conformance.test.mjs",
+      "next/tests/conformance/cases/h01-*.json to h05-*.json",
+      "next/tests/conformance/cases/r23-*.json to r30-*.json",
+      "rewrite/spec/topics/verdicts.md",
+      "rewrite/spec/commands/review-show.md",
+      "rewrite/spec/commands/review-prepare.md",
+      "rewrite/spec/packaging/tests-conformance.md"
+     ],
+     "findings_claimed": [
+      "S4R-verdicts-15",
+      "S4B-verdicts-1",
+      "S4B-delivery-1"
+     ],
+     "shared_rows": [
+      "dispatcher (found by cmd_*.py): commands review show, review prepare",
+      "tools/check.py and tools/build.py schema name sets (seam 2): holdout-evaluation, outside the prelude",
+      "state/verdicts.py PERIMETERS: rows story, spec, plan, wave, release",
+      "state/verdicts.py ITEM_SOURCES: rows story (verdicts.story_items), spec (gate_spec.items), plan (gate_plan.items)",
+      "state/verdicts.py ROUND_SOURCES: rows wave (gate_wave.review_rounds), release (gate_release.review_rounds)",
+      "tests/conformance/test_conformance.py SPEC_ROWS: the two holdout rows, moved from DEFERRED_TO_G6A",
+      "tests/hooks/cases/ordinary-commands.toml (seam 2 adds): review show S-9.01; review prepare code S-9.01",
+      "state/gate_evidence.py: GATES is seam 2's and is kept; RED_WALK added"
+     ],
+     "edits": [
+      "next/tests/unit/test_state_steps.py (the slice's): lines 72 to 88, three refusals become stored records",
+      "next/tests/unit/test_verdicts.py (the slice's): test_public_verdict_hides_walled stores through store_step",
+      "rewrite/spec/topics/evidence-lookup.md (S2a's): the VR-5 sentence, only if paths.txt sanctions it",
+      "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (own file, story-path): _classify gains workflows; an arbitration entry keeps its pass; rebuilt answers through _result; the comment in _rebuild replaced",
+      "next/plugins/vsdd-factory/py/vsdd/state/steps.py (own file, story-path): store_step's holdout refusal and its helper removed; under_holdout added; status's branch kept",
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (own file, story-path): one pass after the red loop, _branch_patch_ids",
+      "next/plugins/vsdd-factory/py/vsdd/state/convergence.py (own file): holdout_findings, _fixed2 added"
+     ]
+    },
+    {
+     "unit": "jobs-rest",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
+      "next/plugins/vsdd-factory/schemas/job-record.schema.json",
+      "next/plugins/vsdd-factory/schemas/env-result.schema.json",
+      "next/tests/unit/fixtures/schemas/job-record/",
+      "next/tests/unit/fixtures/schemas/env-result/",
+      "next/tests/unit/_jobs_rest.py",
+      "next/tests/unit/test_jobs_rest_loop.py",
+      "next/tests/unit/test_jobs_rest_ready.py",
+      "next/tests/unit/test_jobs_rest_log.py",
+      "next/tests/unit/test_jobs_rest_schema.py",
+      "next/tests/unit/test_jobs_rest_stress.py",
+      "next/tests/unit/test_jobs_rest_cli.py",
+      "next/tests/unit/test_jobs_rest_kill.py",
+      "rewrite/spec/commands/env-start.md",
+      "rewrite/spec/records/job.md",
+      "rewrite/spec/topics/long-commands.md"
+     ],
+     "findings_claimed": [
+      "step3-jobs-fix-4-C2-1",
+      "step3-jobs-fix-4-C2-2",
+      "PR4-2",
+      "ORCH-12"
+     ],
+     "shared_rows": [
+      "tools/check.py and tools/build.py schema name sets (seam 2): job-record, env-result, outside the prelude"
+     ],
+     "edits": [
+      "next/tests/unit/test_env.py (the slice's): eight tests naming _held_answer or _launch removed with their helpers; an autouse fixture; test_start_records_caller_and_port expects six keys; test_start_retries_on_the_next_port rewritten",
+      "next/tests/unit/test_cmd_env.py (the slice's): the same fixture; test_cli_env_commands, test_start_refusal_another_start_still_settling, test_start_refusals_are_all_named_in_the_spec changed",
+      "next/plugins/vsdd-factory/py/vsdd/gates/env.py (own file, story-path): start, _launch_locked, _answer rewritten; _held_answer, _wait_for_running, _launch deleted",
+      "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (own file, story-path): added LOG_CAP, cut_log, take_lock, keywords on stop_products and JobContext, three branches in prune; the deadline branch of JobContext.run rewritten (ORCH-12)"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "gate-plan->survey-plan: registered gates spec, plan (subject ignored); plan answer metrics.estimate={stories,waves,agents}; closure waves; cycle.json route; feature closure key delta",
+    "baseline->importer: baseline.create(project,'import',*,head,release_tag='',contracts=(),replace=False)->dict, no git; ->survey units: read(project,name)->Baseline|None, gate ingest, take_job(project,name,commit,*,wait=None,retry,session_id=None)",
+    "verdicts-rest->rules-order: steps.under_holdout(path)->bool, verdicts.is_walled(agent_type, finding)->bool, walled_key(key)->str",
+    "delivery-pr->doctor: host.serves(address)->Repo|None, plain_run(cwd,*,timeout=20.0), HostError, remote.address(root,remote)->str; ->rules-bash: host.MERGE_ARGV. jobs-rest->doctor: env.probe_tool()"
+   ],
+   "needs_other_groups": [
+    "seam 2: gate_evidence.GATES (eleven gates, review, route); this group's corpus entries; five schema names",
+    "survey-plan: surveys.feature.INTENTS; surveys.plan.plan_scope(root, cycle)->str",
+    "team-core: remotes.branch_remote(root, branch)->Choice(branch,status,remote,message), .ok for upstream|single",
+    "config-set: commands.{lint_report,format_report,scan_report,fidelity}: str, default ''",
+    "importer: its contract ids go to baseline.create(contracts=)",
+    "agents-analysis: ingest-deepen cites paths unquoted"
+   ],
+   "new_shared_names": [
+    "gate_evidence.GATES: state/gate_evidence.py (seam 2)",
+    "treejob.{Check,Cmd,Ran,Scope,Outcome,finding,load,run_checks}: gates/treejob.py",
+    "gate_wave.{CHECKS,DESIGN_CHECKS,review_rounds}: gates/gate_wave.py",
+    "schedule.{wave_scenarios,move_stories}; gate_spec.items; gate_plan.items: gates/",
+    "baseline.{create,read,load,take_job,judge_tests,judge_findings,read_sarif,PARTS}; gatelib.base_cases: gates/",
+    "checks.modules.{read,module_of}; checks.command_row; mutation.scores: gates/checks/",
+    "host.MERGE_ARGV; checks.ci_required: delivery/. verdicts.{PERIMETERS,ITEM_SOURCES,is_walled}; steps.under_holdout; evaluations.evaluation_write: state/. jobs.{cut_log,take_lock}; env.probe_tool: gates/"
+   ],
+   "needs_inside_wave": [
+    "P4 gate-wave<-gate-plan: schedule.move_stories(project, cycle, wave, stories)->str; wave_scenarios(project, cycle, wave)->list[str]",
+    "P3 gate-wave<-baseline: load(project, cycle); judge_tests(part, first, second=None, *, reference=None, own=frozenset()); judge_findings(part, *, exit_code, now); read_sarif(path, tree); gatelib.base_cases(ctx, spec, report_rel, outputs)",
+    "P7 verdicts-rest<-gate-wave: gate_wave.review_rounds(project, subject)->list[dict]",
+    "P8 verdicts-rest<-gate-plan: gate_spec.items, gate_plan.items(project, workflow, subject)->list[str]|None",
+    "P9 delivery-pr<-verdicts-rest: evidence(project,'red',story) by patch id after record_base",
+    "P11-13 gate-plan<-delivery-pr: checks.ci_required(root, config)->bool; <-baseline: gatelib.base_cases; <-wave-checks: checks.modules.read(root). P2: wave-checks After gate-wave"
+   ],
+   "open_findings": [
+    "WG2-gates-1: seam 2 must carry GATES",
+    "WG2-gates-6: importer 3.4 still sets a closure key",
+    "WG2-gates-12: ORDER.md wait list, paths.txt",
+    "WG2-gates-20: topics/gates.md sentence",
+    "WG2-gates-23: ledger takers",
+    "WG2-gates-26: agents-analysis D4",
+    "WG2-gates-27: paths.txt, After rows"
+   ],
+   "open_questions": [
+    "User: gate-plan's limits (13 points, 10 files); gate ingest's share (0.8 or a key); wave-checks' brownfield mutation rule; delivery-pr's rebase form and GitHub Enterprise; jobs-rest's commands.ready; an issue as a notification (no host operation)",
+    "Probes: gh JSON on a scratch GitHub repository (P-GH); a wave result over 48,500 bytes; curl exit codes on Linux"
+   ]
+  }
+ }
+}

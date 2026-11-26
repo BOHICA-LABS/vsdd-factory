@@ -1,0 +1,755 @@
+# Wave 2: exact ownership, read by rewrite/tools/unit.sh scope (format: rewrite/tools/unit_scope.py).
+#   <key> own  <glob>   only this unit writes the path
+#   <key> hunk <glob>   a sanctioned edit in a file another unit or the slice owns
+#   *     any  <glob>   a generated file any unit may change through its generator
+# `*` also matches `/`. A unit may always write its own record files under rewrite/findings/.
+# New test files are named for the unit (test_<key>_*.py), so no two units create the same one.
+# Written at the planning close of wave 2 (wave-2/ORDER.md) from the twenty-nine plans: each unit's
+# own files, each sanctioned hunk, its cross tests (the consumer owns the file), and its spec files.
+# From here on a path outside these lines is a finding; a unit that had to change one names the
+# hunk in its return, so that the line is added before the seal (ORDER.md 7, rule 3).
+# A unit's spec files are `hunk` lines, as in wave 1. A spec file two units of the wave edit is
+# edited in stack order, the second cut After the first: commands/survey.md, commands/checkpoint.md
+# and tables/routes.toml (survey-plan, then survey-story); topics/status-report.md (status, then
+# survey-story); commands/gate-wave.md (gate-wave, then wave-checks).
+# What each other hunk is: wave-2/ORDER.md, sections 1 (story-path statements, fenced tests),
+# 3 (seam 2), 6.2 (rows), 8 (files two units change, in stack order) and 9 (handed findings).
+
+*  any  next/plugins/vsdd-factory/hooks/hooks.json
+# The workflow manifest, once origin-manifest has built it: a unit that changes a workflow script
+# builds and commits it.
+*  any  next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
+
+# Seam 2 (ORDER.md section 3), below every unit of the wave but delivery-pr.
+seam-2  own  next/tests/lint/test_seam_2_*.py
+seam-2  own  next/tests/unit/test_seam_2_*.py
+# Items 1 to 3: the name sets, DESIGN_SCHEMAS, the relayed tuple; one test of test_build.py.
+seam-2  hunk next/tools/build.py
+seam-2  hunk next/tools/check.py
+seam-2  hunk next/tests/lint/test_build.py
+# Item 4: GATES and the one changed condition of evidence_write; the description of `gate`.
+seam-2  hunk next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py
+seam-2  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
+# Item 5: the agent tables. Item 6: eight corpus entries, seam-2-1 to seam-2-8.
+seam-2  hunk next/tests/lint/test_agent_files.py
+seam-2  hunk next/tests/hooks/cases/ordinary-commands.toml
+
+# ---------------------------------------------------------------- state group
+
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/discover.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/spike.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/notify_worker.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_checkpoint_brief.py
+survey-plan  own  next/tests/unit/survey_plan_project.py
+survey-plan  own  next/tests/unit/test_survey_plan_*.py
+survey-plan  own  next/tests/cross/test_gate_plan__survey_plan*.py
+survey-plan  own  next/tests/cross/test_baseline__survey_plan*.py
+survey-plan  own  next/tests/cross/test_importer__survey_plan*.py
+survey-plan  own  next/tests/cross/test_team_core__survey_plan*.py
+# One `if workflow in FRAMES` branch at the top of each body; in the second also a branch in
+# _notify_channel and the alias notify_channel.
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py
+# R1, the one changed statement (ORDER.md 1): the _request_queued guard becomes routes.before_rows.
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+# Additions: three options; ROWS, COMMON, one elif; the alias blocked_row.
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/preconditions.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py
+# test_unbuilt_state_is_loud; test_survey_unbuilt_is_exit_2_with_whole_object; the C2-1 tests.
+survey-plan  hunk next/tests/unit/test_route.py
+survey-plan  hunk next/tests/unit/test_survey.py
+survey-plan  hunk next/tests/unit/test_unit_outcome.py
+survey-plan  hunk next/tests/unit/test_checkpoint_mapping.py
+survey-plan  hunk rewrite/spec/commands/survey.md
+survey-plan  hunk rewrite/spec/commands/checkpoint.md
+survey-plan  hunk rewrite/spec/commands/checkpoint-brief.md
+survey-plan  hunk rewrite/spec/tables/preconditions.toml
+survey-plan  hunk rewrite/spec/tables/routes.toml
+
+# After the first real run; After survey-plan, status and hook-core.
+survey-story  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py
+survey-story  own  next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py
+survey-story  own  next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py
+survey-story  own  next/tests/unit/test_survey_story_*.py
+# The settle hunk of wave-1/ORDER.md 9: built=False goes; settlement_wants before, settlement_sync after.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+# Two lines opening _decision_refusal, three in the unmet-precondition return; _push_gap's one call.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py
+# R2 to R4, below survey-plan's R1.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+# The function hold; two rows between the markers of status's table.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+# The not_built cases; the cases R2 to R4 serve.
+survey-story  hunk next/tests/unit/test_state_decisions.py
+survey-story  hunk next/tests/unit/test_cycles_settlement.py
+survey-story  hunk next/tests/unit/test_route.py
+survey-story  hunk rewrite/spec/topics/decisions.md
+survey-story  hunk rewrite/spec/commands/decide.md
+survey-story  hunk rewrite/spec/tables/decision-kinds.toml
+survey-story  hunk rewrite/spec/tables/routes.toml
+survey-story  hunk rewrite/spec/commands/survey.md
+survey-story  hunk rewrite/spec/commands/checkpoint.md
+survey-story  hunk rewrite/spec/topics/status-report.md
+
+status  own  next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/status_fix.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/notes.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/driver.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_status*.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_note*.py
+status  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_driver*.py
+# A row of survey-plan's checkpoint table (ORDER.md 6.2, R3), in survey-plan's directory.
+status  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py
+status  own  next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py
+status  own  next/plugins/vsdd-factory/schemas/status.schema.json
+status  own  next/plugins/vsdd-factory/schemas/notes.schema.json
+status  own  next/plugins/vsdd-factory/schemas/driver-flag.schema.json
+status  own  next/tests/unit/fixtures/schemas/status/*
+status  own  next/tests/unit/fixtures/schemas/notes/*
+status  own  next/tests/unit/fixtures/schemas/driver-flag/*
+status  own  next/tests/unit/test_status_*.py
+status  own  next/tests/hooks/test_status_*.py
+status  own  next/tests/hooks/payloads/SessionStart/status-*.json
+status  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# The one changed statement (ORDER.md 1): _release passes reason to lock_release.
+status  hunk next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py
+# Keywords with today's default; ended_message; a branch in run_require; a branch in store_step
+# before the second run_not_live raise (verdicts-rest keeps it).
+status  hunk next/plugins/vsdd-factory/py/vsdd/state/locks.py
+status  hunk next/plugins/vsdd-factory/py/vsdd/state/runs.py
+status  hunk next/plugins/vsdd-factory/py/vsdd/state/steps.py
+# ORDER.md 9: one `except GitError` in _push, git_fault gone, the docstring of _rc_push_command;
+# the four push:: tests and the branch assertion of never_raises. Above team-core's hunk H.
+status  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+status  hunk next/tests/unit/test_records_locks_push.py
+# Optional ended_by and push, and a valid fixture.
+status  hunk next/plugins/vsdd-factory/schemas/run-record.schema.json
+status  hunk next/tests/unit/fixtures/schemas/run-record/*
+# find_unmounted; print_unmounted_line and one elif.
+status  hunk next/plugins/vsdd-factory/py/find-root.sh
+status  hunk next/plugins/vsdd-factory/py/launch.sh
+status  hunk rewrite/spec/topics/briefing.md
+status  hunk rewrite/spec/topics/status-report.md
+status  hunk rewrite/spec/topics/run-lock.md
+status  hunk rewrite/spec/commands/status.md
+status  hunk rewrite/spec/commands/note.md
+status  hunk rewrite/spec/commands/driver-*.md
+status  hunk rewrite/spec/records/notes.md
+status  hunk rewrite/spec/records/driver-flag.md
+status  hunk rewrite/spec/records/run.md
+status  hunk rewrite/spec/rules/session-briefing.md
+status  hunk rewrite/spec/schemas/status.schema.json
+status  hunk rewrite/spec/schemas/notes.schema.json
+status  hunk rewrite/spec/schemas/driver-flag.schema.json
+
+# The dispatcher, the entry script and the facade are config-set's this wave (no edit planned).
+config-set  own  next/plugins/vsdd-factory/py/vsdd/config.py
+config-set  own  next/plugins/vsdd-factory/py/vsdd/config_edit.py
+config-set  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_config.py
+config-set  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py
+config-set  own  next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
+config-set  own  next/plugins/vsdd-factory/py/cli.py
+config-set  own  next/plugins/vsdd-factory/py/vsdd/state/__init__.py
+config-set  own  next/plugins/vsdd-factory/schemas/config.schema.json
+config-set  own  next/tests/unit/fixtures/schemas/config/*
+config-set  own  next/tests/unit/config_schema_parity.py
+config-set  own  next/tests/unit/test_config_keys.py
+config-set  own  next/tests/unit/test_config_set_*.py
+config-set  own  next/tests/cross/test_gate_guard__config_set*.py
+config-set  hunk rewrite/spec/commands/config-set.md
+config-set  hunk rewrite/spec/schemas/config.schema.json
+config-set  hunk rewrite/spec/tables/config-keys.toml
+config-set  hunk rewrite/spec/tables/limits.toml
+config-set  hunk rewrite/spec/topics/project-configuration.md
+
+importer  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_import*.py
+importer  own  next/plugins/vsdd-factory/py/vsdd/state/imports/*
+importer  own  next/tests/unit/importer_layouts.py
+importer  own  next/tests/unit/test_importer_*.py
+importer  own  next/tests/cross/test_baseline__importer*.py
+# One line in [story.frontmatter]: aliases, after flags-core's keys.
+importer  hunk next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml
+# The pinned story-key count to 24 (after flags-core's 23) and the pin of aliases.
+importer  hunk next/tests/unit/test_policy.py
+# One entry: vsdd import --dry-run.
+importer  hunk next/tests/hooks/cases/ordinary-commands.toml
+importer  hunk rewrite/spec/topics/importer.md
+importer  hunk rewrite/spec/commands/import.md
+
+schemas  own  next/plugins/vsdd-factory/schemas/delta-data.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/outline-data.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/module-map-data.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/score-data.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/sweep-data.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/release-result.schema.json
+schemas  own  next/plugins/vsdd-factory/schemas/repos-split-result.schema.json
+schemas  own  next/tests/unit/fixtures/schemas/delta-data/*
+schemas  own  next/tests/unit/fixtures/schemas/outline-data/*
+schemas  own  next/tests/unit/fixtures/schemas/module-map-data/*
+schemas  own  next/tests/unit/fixtures/schemas/score-data/*
+schemas  own  next/tests/unit/fixtures/schemas/sweep-data/*
+schemas  own  next/tests/unit/fixtures/schemas/release-result/*
+schemas  own  next/tests/unit/fixtures/schemas/repos-split-result/*
+schemas  own  next/tests/unit/test_schemas_widen.py
+# The five shipped schemas only this unit edits in wave 2, and new fixtures beside the slice's:
+# survey.config's two members; two descriptions; ref and proven (ORDER.md 9).
+schemas  hunk next/plugins/vsdd-factory/schemas/survey.schema.json
+schemas  hunk next/plugins/vsdd-factory/schemas/step-result.schema.json
+schemas  hunk next/plugins/vsdd-factory/schemas/story-unit.schema.json
+schemas  hunk next/plugins/vsdd-factory/schemas/decision-record.schema.json
+schemas  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
+schemas  hunk next/tests/unit/fixtures/schemas/survey/*
+schemas  hunk next/tests/unit/fixtures/schemas/story-unit/*
+schemas  hunk next/tests/unit/fixtures/schemas/decision-record/*
+schemas  hunk next/tests/unit/fixtures/schemas/closure-record/*
+# Generated by tools/build.py only: the schema block of the prelude and the stamped regions.
+schemas  hunk next/workflow-lib/prelude.js
+schemas  hunk next/tests/workflows/toys/*.js
+schemas  hunk next/plugins/vsdd-factory/workflows/*.js
+schemas  hunk rewrite/spec/schemas/delta-data.schema.json
+schemas  hunk rewrite/spec/schemas/outline-data.schema.json
+schemas  hunk rewrite/spec/schemas/module-map-data.schema.json
+schemas  hunk rewrite/spec/schemas/score-data.schema.json
+schemas  hunk rewrite/spec/schemas/sweep-data.schema.json
+schemas  hunk rewrite/spec/schemas/release-result.schema.json
+schemas  hunk rewrite/spec/schemas/repos-split-result.schema.json
+schemas  hunk rewrite/spec/topics/result-schemas.md
+
+team-core  own  next/plugins/vsdd-factory/py/vsdd/state/clone.py
+team-core  own  next/plugins/vsdd-factory/py/vsdd/state/remotes.py
+team-core  own  next/plugins/vsdd-factory/py/vsdd/state/preflight.py
+team-core  own  next/plugins/vsdd-factory/schemas/clone.schema.json
+team-core  own  next/tests/unit/fixtures/schemas/clone/*
+team-core  own  next/tests/unit/_team_repo.py
+team-core  own  next/tests/unit/test_team_core_*.py
+team-core  own  next/tests/cross/test_config_set__team_core*.py
+team-core  own  next/tests/cross/test_hook_core__team_core*.py
+# One row, last in SPECS (additive).
+team-core  hunk next/plugins/vsdd-factory/py/vsdd/config.py
+# remote_holders, track_remote, one operand in detect; the insertions t1 to t8.
+team-core  hunk next/plugins/vsdd-factory/py/vsdd/state/mount.py
+team-core  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+# Hunk H in push (the early answer state "team") and the [team] case of push_paths: nothing else
+# of either file, which status takes above (ORDER.md 9).
+team-core  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+team-core  hunk next/tests/unit/test_records_locks_push.py
+# other_remote now mounts.
+team-core  hunk next/tests/unit/test_init.py
+team-core  hunk rewrite/spec/records/clone.md
+team-core  hunk rewrite/spec/schemas/clone.schema.json
+team-core  hunk rewrite/spec/tables/team-checks.toml
+team-core  hunk rewrite/spec/tables/team-config-keys.toml
+team-core  hunk rewrite/spec/config/team.md
+# D33-12 and D33-14, part 5: the Syntax line of init; the last condition of the state directory.
+team-core  hunk rewrite/spec/commands/init.md
+team-core  hunk rewrite/spec/topics/state-directory.md
+
+flags-core  own  next/plugins/vsdd-factory/py/vsdd/flags/__init__.py
+flags-core  own  next/plugins/vsdd-factory/py/vsdd/flags/settings.py
+flags-core  own  next/plugins/vsdd-factory/py/vsdd/flags/records.py
+flags-core  own  next/plugins/vsdd-factory/py/vsdd/flags/scanner.py
+flags-core  own  next/plugins/vsdd-factory/templates/flag.md
+flags-core  own  next/tests/unit/flags_project.py
+flags-core  own  next/tests/unit/test_flags_core_*.py
+flags-core  own  next/tests/cross/test_config_set__flags_core*.py
+flags-core  own  next/tests/cross/test_artifacts_rule__flags_core*.py
+# The [flag] rows, four story keys, [toolchain].max_bytes, the [deferred-item] writer, the header;
+# one [reveals] row; a clause on three writer cells. Changed cells are named hunks, not rows.
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/policy/classes.toml
+# Kind.stem, STEMS, percent_stem, key_of_stem, the stem branches; git_bytes.
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/gitrun.py
+# FROZEN_KINDS["flag"] and a branch first in artifact_locked.
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+# Three rows of STATUS_ROWS; one branch in stamp where the id and the path are made, above the
+# lock line that artifacts-rule replaced.
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+# Four statements, data["flags"] above _check_placeholders(data): a named hunk, not additive rows.
+flags-core  hunk next/plugins/vsdd-factory/py/vsdd/config.py
+# The pinned story-key count to 23 and the pins of its four keys; flag where a test enumerates kinds.
+flags-core  hunk next/tests/unit/test_policy.py
+flags-core  hunk next/tests/unit/test_catalogue_*.py
+flags-core  hunk rewrite/spec/artifacts/flag.md
+flags-core  hunk rewrite/spec/config/flags.md
+flags-core  hunk rewrite/spec/tables/flag-config-keys.toml
+
+# ---------------------------------------------------------------- rules group
+
+# The hook core is hook-core's this wave; five units add one row each to its registry.
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/emit.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/caller.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/policy.py
+hook-core  own  next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+hook-core  own  next/tests/lint/test_hooks_wiring.py
+hook-core  own  next/tests/hooks/runner_helpers.py
+hook-core  own  next/plugins/vsdd-factory/schemas/config-fingerprint.schema.json
+hook-core  own  next/tests/unit/fixtures/schemas/config-fingerprint/*
+hook-core  own  next/tests/hooks/test_hook_core_*.py
+hook-core  own  next/tests/unit/test_hook_core_*.py
+hook-core  own  next/tests/hooks/payloads/UserPromptExpansion/hook-core-*.json
+hook-core  own  next/tests/cross/test_config_set__hook_core*.py
+hook-core  own  next/tests/cross/test_gate_guard__hook_core*.py
+hook-core  own  next/tests/cross/test_auto_allow__hook_core*.py
+hook-core  own  next/tests/cross/test_observe__hook_core*.py
+# events_dir_of, EventLog.days, redact_values; the changed statement of EventLog.read (ORDER.md 1).
+hook-core  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+# Only when observe is on the stack below this unit (ORDER.md 8): KNOWN_UNDOCUMENTED emptied, the
+# expected-failure mark gone. Else observe, whose file it is, makes the change when stacked above.
+hook-core  hunk next/tests/unit/test_observe_event_types.py
+hook-core  hunk rewrite/spec/records/config-fingerprint.md
+hook-core  hunk rewrite/spec/schemas/config-fingerprint.schema.json
+hook-core  hunk rewrite/spec/records/caller-marker.md
+hook-core  hunk rewrite/spec/topics/caller-identity.md
+hook-core  hunk rewrite/spec/topics/rule-model.md
+hook-core  hunk rewrite/spec/topics/hook-runner.md
+hook-core  hunk rewrite/spec/topics/event-log.md
+hook-core  hunk rewrite/spec/tables/event-types.toml
+hook-core  hunk rewrite/spec/tables/environment.toml
+
+# After the first real run; After hook-core.
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/hooks/shell.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/rules/decisions.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+rules-order  own  next/plugins/vsdd-factory/py/vsdd/grounding.py
+rules-order  own  next/tests/hooks/test_rules_order_*.py
+rules-order  own  next/tests/hooks/cases/decisions.toml
+rules-order  own  next/tests/hooks/payloads/UserPromptExpansion/decide.json
+rules-order  own  next/tests/cross/test_hook_core__rules_order*.py
+rules-order  own  next/tests/cross/test_status__rules_order*.py
+rules-order  own  next/tests/cross/test_verdicts_rest__rules_order*.py
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# stage_method(root, story, agent) added.
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/state/story_unit.py
+# Where it answers method_grant_unread: the grant holds when stage_method equals grant.method.
+rules-order  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+# m1 to m3 flipped; the docstring of test_unread_commands_pass, and a case that now blocks.
+rules-order  hunk next/tests/hooks/cases/write-scopes.toml
+rules-order  hunk next/tests/hooks/test_walls_write_*.py
+# Eight entries, rules-order-*.
+rules-order  hunk next/tests/hooks/cases/ordinary-commands.toml
+# The fixture open-decision; case_mode(payload); the edited lines of the two built rules' tests.
+rules-order  hunk next/tests/hooks/rule_projects.py
+rules-order  hunk next/tests/hooks/test_rule_tables.py
+rules-order  hunk next/tests/hooks/test_merge_guard.py
+rules-order  hunk next/tests/hooks/test_tests_first.py
+rules-order  hunk rewrite/spec/rules/merge-guard.md
+rules-order  hunk rewrite/spec/rules/tests-first.md
+rules-order  hunk rewrite/spec/rules/decisions.md
+rules-order  hunk rewrite/spec/rules/step-results.md
+rules-order  hunk rewrite/spec/rules/write-scopes.md
+
+artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
+artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/hooks/edits.py
+artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py
+artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+artifacts-rule  own  next/tests/unit/test_artifacts_rule_*.py
+artifacts-rule  own  next/tests/hooks/test_artifacts_rule_*.py
+artifacts-rule  own  next/tests/hooks/artifacts_rule_support.py
+artifacts-rule  own  next/tests/hooks/cases/artifacts.toml
+artifacts-rule  own  next/tests/hooks/payloads/PreToolUse/artifacts-rule-*.json
+artifacts-rule  own  next/tests/cross/test_hook_core__artifacts_rule*.py
+artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# In stamp, the lock rule becomes artifact_lock.write_lock; nothing else.
+artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+artifacts-rule  hunk rewrite/spec/rules/artifacts.md
+artifacts-rule  hunk rewrite/spec/commands/validate.md
+
+spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
+spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py
+spike-bounds  own  next/plugins/vsdd-factory/schemas/spike-admission.schema.json
+spike-bounds  own  next/tests/unit/fixtures/schemas/spike-admission/*
+spike-bounds  own  next/tests/hooks/test_spike_bounds_*.py
+spike-bounds  own  next/tests/hooks/cases/spike-bounds.toml
+spike-bounds  own  next/tests/cross/test_hook_core__spike_bounds*.py
+spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# own_roots, linked_worktree_of; one added branch in _classify.
+spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+# _spike_block and its call go; a spike row's read_deny joined with admissions.read_deny(ctx).
+spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+# walls-read's T21 becomes test_spike_row_by_its_row.
+spike-bounds  hunk next/tests/hooks/test_walls_read_*.py
+# Three entries, spike-bounds-*.
+spike-bounds  hunk next/tests/hooks/cases/ordinary-commands.toml
+spike-bounds  hunk rewrite/spec/rules/spike-bounds.md
+spike-bounds  hunk rewrite/spec/records/spike-admission.md
+spike-bounds  hunk rewrite/spec/schemas/spike-admission.schema.json
+
+rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/rules/secrets.py
+rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/hooks/webcalls.py
+rules-secrets  own  next/tests/hooks/test_rules_secrets_*.py
+rules-secrets  own  next/tests/hooks/cases/secrets.toml
+rules-secrets  own  next/tests/hooks/payloads/PreToolUse/rules-secrets-*.json
+rules-secrets  own  next/tests/cross/test_hook_core__rules_secrets*.py
+# The secrets row; the auto-allow row changed in place: WebFetch, WebSearch and the two MCP atoms.
+rules-secrets  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# The rows web, loopback, loopback-browser; their cases flip from none to allow; test_ties.
+rules-secrets  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+rules-secrets  hunk next/tests/hooks/cases/auto-allow.toml
+rules-secrets  hunk next/tests/hooks/test_auto_allow_inputs.py
+# Six entries, rules-secrets-*.
+rules-secrets  hunk next/tests/hooks/cases/ordinary-commands.toml
+rules-secrets  hunk rewrite/spec/rules/secrets.md
+rules-secrets  hunk rewrite/spec/rules/auto-allow.md
+
+# ---------------------------------------------------------------- gates group
+
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/schedule.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_spec*.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_plan*.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_plan*.py
+gate-plan  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_feature*.py
+gate-plan  own  next/plugins/vsdd-factory/schemas/route-data.schema.json
+gate-plan  own  next/tests/unit/fixtures/schemas/route-data/*
+gate-plan  own  next/tests/unit/gate_plan_project.py
+gate-plan  own  next/tests/unit/test_gate_plan_*.py
+gate-plan  own  next/tests/cross/test_verdicts_rest__gate_plan*.py
+gate-plan  own  next/tests/cross/test_baseline__gate_plan*.py
+gate-plan  own  next/tests/cross/test_delivery_pr__gate_plan*.py
+gate-plan  own  next/tests/cross/test_wave_checks__gate_plan*.py
+gate-plan  own  next/tests/cross/test_schemas__gate_plan*.py
+gate-plan  own  next/tests/cross/test_gate_guard__gate_plan*.py
+gate-plan  hunk rewrite/spec/commands/gate-spec.md
+gate-plan  hunk rewrite/spec/commands/gate-plan.md
+gate-plan  hunk rewrite/spec/commands/plan-schedule.md
+gate-plan  hunk rewrite/spec/commands/feature-route.md
+gate-plan  hunk rewrite/spec/schemas/route-data.schema.json
+
+# The story gates are baseline's this wave: insertions only (ORDER.md 1).
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_ingest*.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_green.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/junit.py
+baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py
+baseline  own  next/plugins/vsdd-factory/schemas/baseline.schema.json
+baseline  own  next/tests/unit/fixtures/schemas/baseline/*
+baseline  own  next/tests/unit/fixtures/sarif/*
+baseline  own  next/tests/unit/baseline_project.py
+baseline  own  next/tests/unit/test_baseline_*.py
+baseline  own  next/tests/cross/test_config_set__baseline*.py
+baseline  hunk rewrite/spec/records/baseline.md
+baseline  hunk rewrite/spec/commands/gate-ingest.md
+baseline  hunk rewrite/spec/commands/gate-green.md
+baseline  hunk rewrite/spec/commands/gate-red.md
+baseline  hunk rewrite/spec/commands/gate-demo.md
+
+gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave*.py
+gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/treejob_lanes.py
+gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+gate-wave  own  next/tests/unit/wave_project.py
+gate-wave  own  next/tests/unit/test_gate_wave_*.py
+gate-wave  own  next/tests/cross/test_gate_plan__gate_wave*.py
+gate-wave  own  next/tests/cross/test_baseline__gate_wave*.py
+gate-wave  hunk rewrite/spec/commands/gate-wave.md
+
+# After gate-wave.
+wave-checks  own  next/plugins/vsdd-factory/py/vsdd/gates/checks/*
+wave-checks  own  next/tests/unit/wave_checks_project.py
+wave-checks  own  next/tests/unit/test_wave_checks_*.py
+wave-checks  own  next/tests/cross/test_config_set__wave_checks*.py
+# Three row lines between `# >>> wave checks` and `# <<< wave checks`; one section of the spec file.
+wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+wave-checks  hunk rewrite/spec/commands/gate-wave.md
+
+# D/ is delivery-pr's this wave: added lines and keywords with today's default (ORDER.md 1).
+delivery-pr  own  next/plugins/vsdd-factory/py/vsdd/delivery/*
+delivery-pr  own  next/tests/doubles/*
+delivery-pr  own  next/tests/unit/delivery_pr_fixtures.py
+delivery-pr  own  next/tests/unit/test_delivery_pr_*.py
+delivery-pr  own  next/tests/cross/test_team_core__delivery_pr*.py
+delivery-pr  own  next/tests/cross/test_verdicts_rest__delivery_pr*.py
+# test_refuses_pr_mode_and_rebase_strategy and test_refusal_order_names_the_first expect P4a.
+delivery-pr  hunk next/tests/unit/test_delivery_checks.py
+delivery-pr  hunk rewrite/spec/commands/story-deliver.md
+
+# After the first real run.
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/evaluations.py
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_review*.py
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/convergence.py
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/steps.py
+verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py
+verdicts-rest  own  next/plugins/vsdd-factory/schemas/holdout-evaluation.schema.json
+verdicts-rest  own  next/tests/unit/fixtures/schemas/holdout-evaluation/*
+verdicts-rest  own  next/tests/unit/verdicts_rest_fixtures.py
+verdicts-rest  own  next/tests/unit/test_verdicts_rest_*.py
+verdicts-rest  own  next/tests/cross/test_gate_wave__verdicts_rest*.py
+verdicts-rest  own  next/tests/cross/test_gate_plan__verdicts_rest*.py
+verdicts-rest  own  next/tests/conformance/*
+# Lines 72 to 88: three refusals become stored records; test_public_verdict_hides_walled.
+verdicts-rest  hunk next/tests/unit/test_state_steps.py
+verdicts-rest  hunk next/tests/unit/test_verdicts.py
+verdicts-rest  hunk rewrite/spec/topics/verdicts.md
+verdicts-rest  hunk rewrite/spec/commands/review-show.md
+verdicts-rest  hunk rewrite/spec/commands/review-prepare.md
+verdicts-rest  hunk rewrite/spec/packaging/tests-conformance.md
+# VR-5, one sentence on the red lookup by patch id (S2a's file; sanctioned at the close).
+verdicts-rest  hunk rewrite/spec/topics/evidence-lookup.md
+
+# After the first real run; After doctor.
+jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
+jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py
+jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/gates/env.py
+jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_env*.py
+jobs-rest  own  next/plugins/vsdd-factory/schemas/job-record.schema.json
+jobs-rest  own  next/plugins/vsdd-factory/schemas/env-result.schema.json
+jobs-rest  own  next/tests/unit/fixtures/schemas/job-record/*
+jobs-rest  own  next/tests/unit/fixtures/schemas/env-result/*
+jobs-rest  own  next/tests/unit/_jobs_rest.py
+jobs-rest  own  next/tests/unit/test_jobs_rest_*.py
+# R-CURL (ORDER.md 6.2): the module, and one row of doctor's table.
+jobs-rest  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_jobs.py
+jobs-rest  hunk next/plugins/vsdd-factory/py/vsdd/doctor/table.py
+# The eight tests that name _held_answer or _launch go; the fixture; three tests changed.
+jobs-rest  hunk next/tests/unit/test_env.py
+jobs-rest  hunk next/tests/unit/test_cmd_env.py
+jobs-rest  hunk rewrite/spec/commands/env-start.md
+jobs-rest  hunk rewrite/spec/records/job.md
+jobs-rest  hunk rewrite/spec/topics/long-commands.md
+
+# ---------------------------------------------------------------- tools group
+
+doctor  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_doctor*.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/__init__.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/table.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/report.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/proc.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_hooks.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/shim.py
+doctor  own  next/plugins/vsdd-factory/py/vsdd/doctor/shim.sh
+doctor  own  next/tests/unit/_doctor_support.py
+doctor  own  next/tests/unit/test_doctor_*.py
+doctor  own  next/tests/hooks/test_doctor_*.py
+# The keyword environ=None on plain_run; tool_status and protection.
+doctor  hunk next/plugins/vsdd-factory/py/vsdd/delivery/host.py
+# One HANDLERS row, ("api",); control.set_api(dir, answers).
+doctor  hunk next/tests/doubles/gh/gh_double.py
+doctor  hunk next/tests/doubles/gh/control.py
+doctor  hunk rewrite/spec/commands/doctor.md
+doctor  hunk rewrite/spec/packaging/sandbox-needs.md
+doctor  hunk rewrite/spec/packaging/terminal-shim.md
+
+# tools/check.py but its schema lists (seam 2); the lint files other units do not own.
+lint  own  next/tools/check.py
+lint  own  next/tests/lint/shipped_lint.py
+lint  own  next/tests/lint/checks.toml
+lint  own  next/tests/lint/dead-words.toml
+lint  own  next/tests/lint/test_lint_*.py
+lint  own  next/tests/lint/test_check.py
+# Five public aliases and reference_problems; E1 and E2 only (the agent tables are seam 2's).
+lint  own  next/tests/lint/test_roster_lint.py
+lint  own  next/tests/lint/test_agent_files.py
+# The step `Lint suite` goes; T7 and its example E3.
+lint  hunk next/.github/workflows/ci.yml
+lint  hunk next/tests/lint/test_ci_workflow.py
+# Lines 26 to 31: the two sets read from the code (GG-3).
+lint  hunk next/tests/unit/test_policy.py
+# The two browser hosts, only under SL1-42 part 2.
+lint  hunk next/plugins/vsdd-factory/.claude-plugin/plugin.json
+lint  hunk rewrite/spec/packaging/check-command.md
+lint  hunk rewrite/spec/packaging/rewrite-layout.md
+lint  hunk rewrite/spec/packaging/repo-layout.md
+lint  hunk rewrite/spec/packaging/plugin-manifest.md
+lint  hunk rewrite/spec/packaging/tests-lint.md
+lint  hunk rewrite/spec/tables/lint-checks.toml
+lint  hunk rewrite/spec/topics/hook-launcher.md
+
+# After the first real run; After doctor. No hunk in workflow-lib/prelude.js: on "differ" the
+# fence's owner changes it before the unit is cut.
+origin-manifest  own  next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py
+origin-manifest  own  next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
+origin-manifest  own  next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py
+origin-manifest  own  next/.gitattributes
+origin-manifest  own  next/tests/unit/origin_manifest_tree.py
+origin-manifest  own  next/tests/unit/test_origin_manifest_*.py
+origin-manifest  own  next/tests/lint/test_origin_manifest_*.py
+# The seventh product: workflow_manifest_product, MANIFEST_TMP, three statements in build().
+origin-manifest  hunk next/tools/build.py
+# One row: origin.install (ORDER.md 6.2, R6).
+origin-manifest  hunk next/plugins/vsdd-factory/py/vsdd/doctor/table.py
+origin-manifest  hunk rewrite/spec/packaging/workflow-manifest.md
+
+# ---------------------------------------------------------------- agents group
+# No agent unit has a line for next/tests/lint/test_agent_files.py. A stamped region of an agent
+# file is written by tools/build.py.
+
+agents-product  own  next/plugins/vsdd-factory/agents/product-owner.md
+agents-product  own  next/plugins/vsdd-factory/agents/ux-designer.md
+agents-product  own  next/plugins/vsdd-factory/methods/domain-spec.md
+agents-product  own  next/plugins/vsdd-factory/methods/requirements.md
+agents-product  own  next/plugins/vsdd-factory/methods/holdout-scenarios.md
+agents-product  own  next/plugins/vsdd-factory/methods/spec-delta.md
+agents-product  own  next/plugins/vsdd-factory/methods/recover-contracts.md
+agents-product  own  next/plugins/vsdd-factory/methods/brief.md
+agents-product  own  next/plugins/vsdd-factory/methods/intake.md
+agents-product  own  next/plugins/vsdd-factory/methods/score-ideas.md
+agents-product  own  next/plugins/vsdd-factory/methods/ux-spec.md
+agents-product  own  next/plugins/vsdd-factory/methods/design-system.md
+agents-product  own  next/plugins/vsdd-factory/methods/design-variants.md
+agents-product  own  next/tests/lint/test_agents_product_*.py
+agents-product  own  next/tests/cross/test_walls_read__agents_product*.py
+agents-product  own  next/tests/cross/test_schemas__agents_product*.py
+agents-product  hunk rewrite/spec/agents/product-owner.md
+agents-product  hunk rewrite/spec/agents/ux-designer.md
+
+agents-analysis  own  next/plugins/vsdd-factory/agents/codebase-analyzer.md
+agents-analysis  own  next/plugins/vsdd-factory/agents/researcher.md
+agents-analysis  own  next/plugins/vsdd-factory/agents/spike-runner.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/ingest-broad.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/ingest-deepen.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/ingest-synthesis.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/port-analysis.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/disposition.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/research.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/market-intel.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/discovery.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/risk-sweep.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/retrospective.md
+agents-analysis  own  next/plugins/vsdd-factory/methods/spike.md
+agents-analysis  own  next/tests/lint/test_agents_analysis_*.py
+agents-analysis  own  next/tests/hooks/test_agents_analysis_*.py
+agents-analysis  own  next/tests/cross/test_spike_bounds__agents_analysis*.py
+agents-analysis  own  next/tests/cross/test_baseline__agents_analysis*.py
+agents-analysis  own  next/tests/cross/test_schemas__agents_analysis*.py
+# Three entries, agents-analysis-*.
+agents-analysis  hunk next/tests/hooks/cases/ordinary-commands.toml
+agents-analysis  hunk rewrite/spec/agents/codebase-analyzer.md
+agents-analysis  hunk rewrite/spec/agents/researcher.md
+agents-analysis  hunk rewrite/spec/agents/spike-runner.md
+agents-analysis  hunk rewrite/spec/topics/research-and-browser-tools.md
+
+agents-architect  own  next/plugins/vsdd-factory/agents/story-writer.md
+agents-architect  own  next/plugins/vsdd-factory/methods/architecture.md
+agents-architect  own  next/plugins/vsdd-factory/methods/decision-record.md
+agents-architect  own  next/plugins/vsdd-factory/methods/verification-properties.md
+agents-architect  own  next/plugins/vsdd-factory/methods/feasibility.md
+agents-architect  own  next/plugins/vsdd-factory/methods/clone-assessment.md
+agents-architect  own  next/plugins/vsdd-factory/methods/port-assessment.md
+agents-architect  own  next/plugins/vsdd-factory/methods/verification-assessment.md
+agents-architect  own  next/plugins/vsdd-factory/methods/data-model.md
+agents-architect  own  next/plugins/vsdd-factory/methods/conventions.md
+agents-architect  own  next/plugins/vsdd-factory/methods/delta-analysis.md
+agents-architect  own  next/plugins/vsdd-factory/methods/multi-repo-synthesis.md
+agents-architect  own  next/plugins/vsdd-factory/methods/diagram.md
+agents-architect  own  next/plugins/vsdd-factory/methods/decompose.md
+agents-architect  own  next/plugins/vsdd-factory/methods/story.md
+agents-architect  own  next/tests/lint/test_agents_architect_*.py
+agents-architect  own  next/tests/hooks/test_agents_architect_*.py
+agents-architect  own  next/tests/cross/test_schemas__agents_architect*.py
+# Additions only: four rules, an Inputs sentence, the fifteen-method list, a Result sentence, the
+# builders' closing line.
+agents-architect  hunk next/plugins/vsdd-factory/agents/architect.md
+# Its entries, agents-architect-*.
+agents-architect  hunk next/tests/hooks/cases/ordinary-commands.toml
+agents-architect  hunk rewrite/spec/agents/architect.md
+agents-architect  hunk rewrite/spec/agents/story-writer.md
+
+agents-builders  own  next/plugins/vsdd-factory/methods/ui-tests.md
+agents-builders  own  next/plugins/vsdd-factory/methods/e2e-tests.md
+agents-builders  own  next/plugins/vsdd-factory/methods/ui-implementation.md
+agents-builders  own  next/plugins/vsdd-factory/methods/data-migration.md
+agents-builders  own  next/plugins/vsdd-factory/methods/sdk-generation.md
+agents-builders  own  next/plugins/vsdd-factory/methods/fuzzing.md
+agents-builders  own  next/plugins/vsdd-factory/methods/mutation.md
+agents-builders  own  next/plugins/vsdd-factory/methods/security-scan.md
+agents-builders  own  next/plugins/vsdd-factory/methods/performance.md
+agents-builders  own  next/plugins/vsdd-factory/methods/clone-fidelity.md
+agents-builders  own  next/tests/lint/test_agents_builders*.py
+# The names after `Your methods:`; one Steps line and the missing-command sentence of proofs.
+agents-builders  hunk next/plugins/vsdd-factory/agents/test-writer.md
+agents-builders  hunk next/plugins/vsdd-factory/agents/implementer.md
+agents-builders  hunk next/plugins/vsdd-factory/agents/verifier.md
+agents-builders  hunk next/plugins/vsdd-factory/methods/proofs.md
+agents-builders  hunk rewrite/spec/agents/test-writer.md
+agents-builders  hunk rewrite/spec/agents/implementer.md
+agents-builders  hunk rewrite/spec/agents/verifier.md
+
+agents-support  own  next/plugins/vsdd-factory/methods/ci.md
+agents-support  own  next/plugins/vsdd-factory/methods/toolchain.md
+agents-support  own  next/plugins/vsdd-factory/methods/observability.md
+agents-support  own  next/plugins/vsdd-factory/methods/docs-drift.md
+agents-support  own  next/plugins/vsdd-factory/methods/claude-md.md
+agents-support  own  next/plugins/vsdd-factory/methods/release-notes.md
+agents-support  own  next/tests/lint/test_agents_support_*.py
+agents-support  own  next/tests/unit/test_agents_support_*.py
+agents-support  own  next/tests/cross/test_schemas__agents_support*.py
+# Method lists, descriptions, one rule; in demo.md c1 (step 2) and c4, P-READY's sentence (step 1);
+# in repo-setup.md c2.
+agents-support  hunk next/plugins/vsdd-factory/agents/devops.md
+agents-support  hunk next/plugins/vsdd-factory/agents/technical-writer.md
+agents-support  hunk next/plugins/vsdd-factory/methods/demo.md
+agents-support  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+# Two entries, agents-support-*.
+agents-support  hunk next/tests/hooks/cases/ordinary-commands.toml
+agents-support  hunk rewrite/spec/topics/agent-file.md
+agents-support  hunk rewrite/spec/agents/devops.md
+agents-support  hunk rewrite/spec/agents/technical-writer.md
+agents-support  hunk rewrite/spec/agents/demo-recorder.md
+
+agents-reviewers  own  next/plugins/vsdd-factory/agents/code-reviewer.md
+agents-reviewers  own  next/plugins/vsdd-factory/agents/holdout-evaluator.md
+agents-reviewers  own  next/plugins/vsdd-factory/agents/scenario-reviewer.md
+agents-reviewers  own  next/plugins/vsdd-factory/agents/ui-reviewer.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-specs.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-stories.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-wave.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-system.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-extraction.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-diff.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/pattern-sweep.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/holdout-eval.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/review-scenarios.md
+agents-reviewers  own  next/plugins/vsdd-factory/methods/ui-review.md
+agents-reviewers  own  next/tests/lint/test_agents_reviewers_*.py
+agents-reviewers  own  next/tests/cross/test_gate_guard__agents_reviewers*.py
+agents-reviewers  own  next/tests/cross/test_schemas__agents_reviewers*.py
+# The method list becomes seven; one Inputs sentence, one Result sentence; a When line and steps.
+agents-reviewers  hunk next/plugins/vsdd-factory/agents/adversary.md
+agents-reviewers  hunk next/plugins/vsdd-factory/agents/security-reviewer.md
+agents-reviewers  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+agents-reviewers  hunk next/plugins/vsdd-factory/methods/security-review.md
+agents-reviewers  hunk rewrite/spec/agents/holdout-evaluator.md
+agents-reviewers  hunk rewrite/spec/agents/ui-reviewer.md
+agents-reviewers  hunk rewrite/spec/agents/code-reviewer.md
+agents-reviewers  hunk rewrite/spec/agents/adversary.md
+agents-reviewers  hunk rewrite/spec/agents/scenario-reviewer.md
+agents-reviewers  hunk rewrite/spec/agents/security-reviewer.md

@@ -101,7 +101,7 @@ check)  # check <key> quick|full: exit 1 on any red; a green full check of a sea
     else echo "FAIL $name: see $out/$name.txt"; bad="$bad $name"; fi
   }
   run build uv run --no-sync python tools/build.py --check
-  run check uv run --no-sync python tools/check.py
+  run check uv run --no-sync python tools/check.py static  # the word: check-command.md, from the unit lint on; before it the base ignores it
   run node node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs
   if [ "$depth" = full ]; then
     # The latency test is read alone on a quiet machine at a wave's close, never under a window's load.

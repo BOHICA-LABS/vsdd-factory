@@ -1,0 +1,39 @@
+{
+ "wave": 2,
+ "groups": [
+  {
+   "group": "state",
+   "result_file": "rewrite/findings/results/widen-plan-wave2-state.json"
+  },
+  {
+   "group": "rules",
+   "result_file": "rewrite/findings/results/widen-plan-wave2-rules.json"
+  },
+  {
+   "group": "gates",
+   "result_file": "rewrite/findings/results/widen-plan-wave2-gates.json"
+  },
+  {
+   "group": "agents",
+   "result_file": "rewrite/findings/results/widen-plan-wave2-agents.json"
+  },
+  {
+   "group": "tools",
+   "result_file": "rewrite/findings/results/widen-plan-wave2-tools.json"
+  }
+ ],
+ "notes": [
+  "The trunk has moved since the planners started. Step 6 of the slice is built and committed: rewrite/v1 is at 4ee27b22 (next/) on 77ed400f (rewrite/), above f8db295b, which every plan of this wave was written against. What the two commits add under next/: plugins/vsdd-factory/workflows/story.js, the relay string of workflow-lib/prelude.js with the restamped toys, tests/workflows/story.test.mjs and story_scenario.mjs, tests/lint/test_story_workflow.py, tests/e2e/ (the story-ready fixture, its loader, the driver and its checks), tests/unit/test_e2e_*.py with their fixtures, and spikes.per_step and spikes.per_run accepting 0 in config.py. tests/workflows/toys/toy-steps.js is gone. A plan that names one of these as absent or as 'being built' is corrected to name it as built; nothing else in the plans changes for it.",
+  "The first real story run is in progress (the cheap tier; started 2026-11-26 13:29) and has not passed yet. So the units that wait for it still wait: rules-order, jobs-rest, origin-manifest, verdicts-rest (by the gates group's own resolution) and the story-path part the state group cut out of survey-plan (RESOLUTIONS-state.md section 4). Give that cut-out part a unit key and a row in the wave's ORDER.md, after the first real run, with its paths in paths.txt; if the master ORDER.md needs a new row for it, write the row's text into RESOLUTIONS.md under 'For the orchestrating session' instead of adding it yourself.",
+  "Where wave 1 stands, which decides when a wave 2 unit can be cut: seam 1 is on the stack; records-locks is closed and sealed; init-detect, catalogue and walls-write are built and in a third and last fix round; registers-spikes, session-rules, gate-guard, auto-allow and cycles are being built; registers-ideas, observe, export, ci, preview and walls-read are not cut yet. A wave 2 plan stays written against the wave 1 promise; the orchestrating session corrects it for what the wave 1 unit built when it cuts the wave 2 unit. Do not hold a plan open for that.",
+  "Handed to wave 2 by the wave 1 builds since the planners started. Take each into the plan of the unit named, as a finding that plan fixes, and into wave-2/paths.txt where it needs a path: (a) ORCH-12 (major, G1; the runner's KILL at a deadline) is jobs-rest's; the gates integrator has it, and measured that os.waitid is absent on macOS Python 3.11 and 3.12, so the form of the fix is the plan's, not the ledger entry's first proposal. (b) WR-records-locks-6, WR-records-locks-7 and WR-records-locks-C2-1 (minors, S2b; the state push's fault handling as one handler, and three tests) are status's, with a named hunk in next/plugins/vsdd-factory/py/vsdd/state/commits.py and next/tests/unit/test_records_locks_push.py; their full texts are in rewrite/findings/pending/outcomes--orchestrator-widen-records-locks.json. (c) WB-records-locks-1 (minor, C1) is schemas': decision-record.schema.json gains ref and closure-record.schema.json gains proven, both schemas staying open. (d) For rules-order (H5): WR-walls-write-11 (the second _FILE_TOOLS tuple in rules/tests_first.py beside paths.FILE_TOOLS), WR-walls-write-F2-2 (the writer table of the one shell reader lacks install, rsync, tar -C, curl -o, wget -O, patch and git -C <dir> naming the state directory: ledger entry WW-6) and WB-walls-write-2 (the @<method> grants, the plan's WW-3); their texts are in rewrite/findings/results/widen-walls-write.json. These units' record files enter the ledger when the units land, so the ids are not in rewrite/findings/ledger.json yet: cite them by id all the same.",
+  "As built by wave 1, where a wave 2 plan codes against a promise: catalogue.STATUS_ROWS rows are (kinds, name, predicate) with predicate(root, entry, ctx) -> bool, ctx being the call's catalogue.Context (story_done(id), accepted(), spec_files(), spec_approved()); wave-1/ORDER.md section 9 and catalogue.md 3.2 say so since today. init-detect built mount.state_remotes, mount.is_state_mount and mount.rc_push_command(remote) as promised.",
+  "A defect in a fenced file that three groups reported: next/tests/workflows/toys/toy-build.js names the method 'evaluate' for the holdout evaluator, and the method table has 'holdout-eval', so universal test 6 fails once the twentieth agent file is on the stack. The file is inside the fence (the hand-written prelude, the toys and tests/workflows are step 6's and the orchestrating session's). Decided: the orchestrating session has it fixed on the trunk in the fix round that follows the first real run, before any agent unit is stacked. No unit of the wave takes it; record it in RESOLUTIONS.md under 'For the orchestrating session' with the exact line to change.",
+  "For the orchestrating session, to be listed under that heading in RESOLUTIONS.md and not given to a unit: rewrite/tools/unit.sh (its check command) and rewrite/plans/widen/ORCHESTRATION.md section 3 name `check.py static` before lint is stacked (the tools group's finding); every row a group asks to add to the master ORDER.md or to rewrite/plans/widen/SHARED-FILES.md and additive-files.txt.",
+  "Seam 2 stands below every unit of the wave that adds a schema, and by the groups' resolutions it also makes next/tests/lint/test_agent_files.py total for twenty agents and carries the gates set. Write its task as wave-1/ORDER.md section 3 writes seam 1's: numbered items, each with the file, the change and the test that holds it, so that one widen-fix-open run can build it in a worktree cut from the stack's top.",
+  "Questions for the user go on one list in RESOLUTIONS.md, 'For the user', each with the default the plan builds and the unit that carries it. None of them holds a unit up: every one is built on its default. The orchestrating session puts the list to the user after this close. Decision D39 (rewrite/spec/decisions-later-2.md) already answers the questions of wave 1's planning: do not ask one of those again.",
+  "Probes go on one list in RESOLUTIONS.md, 'Probes owed before a unit is cut', each with the unit that waits for it and what a yes and a no change; the orchestrating session runs them as probe round 9. Platform items 67 to 83 (rewrite/spec/topics/platform-proven-5.md and platform-proven-6.md) are what rounds 7 and 8 showed: where one of them answers a plan's question, correct the plan and do not list the probe. Not within reach, so recorded as open with the unit built on documentation and answering 'unmeasured' for a shape it does not know: a Linux machine; a scratch GitHub repository with two logins (doctor's branch-protection shapes).",
+  "The spec files no package implements (conventions.md, topics/state-api.md, topics/spec-lock.md, topics/artifact-rules.md, retired.toml, decisions.md and the like) are the orchestrating session's: list each text a plan wants there under one heading in RESOLUTIONS.md, 'The spec pass', word for word, and it is applied in one round before the units are cut.",
+  "The fix rounds of wave 1 showed two things a plan of this wave should carry in its section 7 or 8: a builder waits for the whole suite inside its turn (the launch notes say how), and a unit that changes a file outside its lines in paths.txt names the hunk in its return so that the line is added before the seal. No plan needs editing for either; check only that no plan tells a builder to start the suite and report while it runs."
+ ]
+}

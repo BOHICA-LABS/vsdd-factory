@@ -1,0 +1,116 @@
+[
+ {
+  "id": "E2RUN-1",
+  "origin": "the orchestrating session, starting the first real story run on 2026-11-26",
+  "severity": "blocker",
+  "where": "next/tests/e2e/run.py (the import block at the top); rewrite/plans/step-6/ORDER.md section 7; next/tests/unit/test_e2e_probe.py",
+  "problem": "The documented command of the first run cannot start. `cd next && uv run --no-sync python -B tests/e2e/run.py story` (and `--help`) dies with `ModuleNotFoundError: No module named 'tests'`: run as a script, run.py puts only plugins/vsdd-factory/py on sys.path (`if __package__ in (None, \"\")`) and then imports `tests.e2e.fixtures.load` and `tests.e2e.probe`, which need next/ on the path. Every test calls main() in-process under pytest, where next/ is importable, so none sees it; the loader (tests/e2e/fixtures/load.py), run the same way, works because it inserts its own paths. With `PYTHONPATH=.` the command starts.",
+  "proposed_resolution": "In run.py, when run as a script, put next/ (PROBE_MODULE.parent.parent) on sys.path beside the plugin's py directory, before the `tests.` imports. Add a test that runs the documented command line as a subprocess from next/ with a clean PYTHONPATH (`python -B tests/e2e/run.py --help` exits 0 and prints the usage; the same for `tests/e2e/fixtures/load.py --help` if it has one), so the command a person types is the thing tested. Its break: the path insertion removed.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-2",
+  "origin": "the first real story run, cheap tier, attempt 1 (2026-11-26 13:29 to 13:37; 442 seconds, 84 cents, 7 agent starts), and three small headless sessions made to find the cause (9 cents)",
+  "severity": "blocker",
+  "where": "next/tests/e2e/probe.py (run_attempt: the environment the session is started with); rewrite/spec/platform.md and topics/platform-proven-6.md (a new item)",
+  "problem": "In the first real run `vsdd` was on the path of no Bash call, in the main session or in any step: every agent's first bare `vsdd ...` call ended 127. The cause is the environment the driver hands to `claude`. A headless session started from inside another Claude Code session inherits that session's own variables (among them CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_CHILD_SESSION, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_PID, CLAUDE_EFFORT, CLAUDE_CODE_EXECPATH, CLAUDE_CODE_BRIDGE_SESSION_ID, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_AUTO_MODE_SERVER, CLAUDE_CODE_MAX_OUTPUT_TOKENS, CLAUDE_CODE_MAX_THINKING_TOKENS), and with them a --plugin-dir plugin's bin/ is not put on the path of the session's Bash tool. Measured on 2.1.332 with the run's own flags, in a scratch directory: (a) the run's plugin copy, environment inherited: `which -a vsdd` finds nothing, 35 path entries, none of the plugin; (b) the round 5 probe plugin, inherited: `probe-marker` not found, 35 entries; (c) the round 5 probe plugin with every variable named CLAUDECODE or CLAUDE_* removed: `probe-marker` found at <plugin>/bin, 32 entries and the plugin's bin. Which of the variables does it is not measured. A person starting the driver from a plain terminal has none of them; the orchestrating session, an agent or a CI job started under a session has them all. They also carry the outer session's token limits and effort into the run. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "run_attempt builds the session's environment from the caller's by removing the variables a running Claude Code session exports to its children: CLAUDECODE and every CLAUDE_* name except the ones a person sets on purpose (CLAUDE_CONFIG_DIR and the provider switches such as CLAUDE_CODE_USE_BEDROCK and CLAUDE_CODE_USE_VERTEX) and the ones the driver sets itself. The removed names are written to command.json. A refusal before the first attempt (with the other early refusals) runs `claude` nowhere: instead the driver's own test covers it: the stand-in claude records its environment, and with the session variables set in the driver's environment none of them reaches the stand-in while PATH, HOME and CLAUDE_CONFIG_DIR do. Break: pass os.environ unchanged. The platform record gains an item (the orchestrating session writes it; probe round 9 finds which variable) and packaging/e2e-story-tier.md says the driver starts its sessions without them.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-3",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "where": "next/workflow-lib/prelude.js (the relay text of a clerk step); next/workflow-lib/agent-shared.md (stamped into every agent file); next/plugins/vsdd-factory/workflows/story.js (what it does with an unusable survey); rewrite/spec/topics/agent-shared-block.md",
+  "problem": "When `vsdd` was not on the path, each agent went its own way. The survey clerk, the test-writer and the implementer searched the file system (which -a, ls of ~/.local/bin, /opt/homebrew/bin, find under the run directory), found <plugin>/bin/vsdd and called it by that path; the gates then ran and passed. The delivery clerk repeated the bare call twice and gave up; the two closing clerks searched elsewhere and gave up. The workflow ended `failed` with 'The checkpoint did not answer for run ...; the run lock may still be held', after a full build and review, with the story undelivered and the run open. Nothing told any agent what to do when the tool is missing, so a broken environment was met step by step with improvisation, and the failure surfaced at the last step in words that do not name the cause. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "One rule, stated once and carried to every agent: `vsdd` is called by its bare name; when the call ends 127 (the program is not found) the agent does not search for it and does not call it by another path: a clerk step returns ok false with the error `vsdd_not_on_path`, any other step returns blocked, kind environment, naming it. The relay text of the prelude and the shared block carry the sentence (with the spec's copy in topics/agent-shared-block.md kept word for word); story.js, on a survey whose error is `vsdd_not_on_path`, ends the run at once with a summary that names the cause and the remedy (the plugin's bin directory is not on the path of this session's Bash: start Claude Code from a plain terminal, or without another session's CLAUDE* variables), and never dispatches a builder. Tests: a scenario in story.test.mjs where the survey relay answers `vsdd_not_on_path` (the result's status and summary; no step after the survey); the lint that holds the sentence in every agent file. Decided by the orchestrating session and told to the user: hunting for the binary is refused because it makes a broken environment look like a working one for half the run.",
+  "packages": [
+   "W2",
+   "B4a",
+   "A1"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-4",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "where": "the main session of a story run; rewrite/spec/topics/script-origin.md and script-origin-routes.md (decision D36); next/tests/e2e/probes/story.py",
+  "problem": "After the workflow returned `failed`, the main session delivered the story itself: it found <plugin>/bin/vsdd, ran `vsdd -C <project> story deliver --story S-1.01 --run <the workflow's run id> --wait 540 --json`, then `vsdd checkpoint --json` and `vsdd checkpoint story --run <id> --json`, checked the result by hand and wrote itself a memory note recommending the absolute path. The tool accepted all of it: the merge was made (a80bc6a), the closure is `closed` at `delivered`, the lock is free. So the story was delivered by improvisation outside the shipped script, under the workflow's own run id, and the driver's checks closure_delivered and integration_holds_change passed on it. This is the case decision D36 is for (only a shipped workflow script delivers a story), which is designed and not built: its refusal of the run commands outside a step of a shipped script is what stops it. Until then no check of the driver says who delivered. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "For D36's builders (origin-refusals, wave 4, and origin-proof, wave 5): this run is the real case the refusals must stop; add it to the proof's legs as recorded here (the main session calling story deliver and checkpoint story with a live run's id after the script ended failed). For the driver now (E2, the fix round after this run): a counted check `delivered_by_the_script`: the passing delivery belongs to a step of the run record (a `deliver-*` step that ended done with a merged_sha equal to the closure's), and the run record's result.status is done; a delivery with no such step fails the check with the cause `improvised_delivery`, and the diagnosis lists the main session's own vsdd calls from the captured payloads.",
+  "packages": [
+   "P2",
+   "P3",
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-5",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the pr.merged event); next/plugins/vsdd-factory/py/vsdd/events.py (a line needs a non-empty session_id); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (job.started, job.done)",
+  "problem": "The delivery the main session made left no line in the event log. project/.factory/local/jobs/ holds the delivery job 973be459cc95b55c with its result (ok true, state merged, merged_sha a80bc6a) and its log (the fast-forward), while the event log of the day holds job.started and job.done for the two gate jobs only and no pr.merged at all. The gates were called by agents, whose calls carry a session; the delivery was called with no caller marker (the command was not one the hook approves), and an event line needs a non-empty session_id. So a merge onto the integration branch can be made with no pr.merged event: by a person at a terminal as well, which is a supported way to run `vsdd story deliver`. The driver's merged_is_reviewed then answers 'not measurable', and anything that audits deliveries from the event log misses this one. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "A delivery writes its events whoever calls it: the event writer takes a call with no session under the launcher's form (the events module already allows a line whose session_id is null for the launcher), or under a fixed name for a terminal call, and job.started, job.done and pr.merged are written for it. Test: story deliver run with no caller marker and no session in the environment leaves exactly one pr.merged line naming the merged commit. Break: the session requirement back. For G4a's unit delivery-pr (wave 2), with G1 for the job events.",
+  "packages": [
+   "G4a",
+   "G1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "E2RUN-6",
+  "origin": "the first real story run, attempt 1",
+  "severity": "minor",
+  "where": "next/tests/e2e/run.py and probe.py (the diagnosis; the checks' order of causes); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "problem": "Three things in what the driver printed. (1) The cause it named was `denied`, for one refusal of the main session's own after-the-fact command (`P=<project>; cd $P && git log --oneline -3 && git status --short ...`, blocked by merge-guard as where_unknown, twice in the event log), while what ended the run was the workflow's own `failed` result; `workflow_failed`, with the script's summary, is the cause a person needs first, and a refusal of something the main session did after the workflow returned is not what stopped the run. (2) The step list printed six empty entries ' (, , )' before the named steps. (3) The blocked command is read-only (git log, git status behind a cd to a variable): the class the wave 2 plan of rules-order already takes ('read verbs not judged'); this is a real case of it from a real session. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "(1) and (2) for E2, in the fix round after this run: order the causes so that the run record's own ending (workflow_<status>, with result.summary) is named before a main-session refusal that happened after the workflow returned, and print 'also:' lines for the rest; drop empty step entries, or print what they are. Tests in test_e2e_probe.py with a scripted run of this shape. (3) for rules-order (H5): add this command to the corpus of ordinary commands as one that must pass.",
+  "packages": [
+   "E2",
+   "H5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-7",
+  "origin": "the first real story run, attempt 1",
+  "severity": "minor",
+  "where": "next/tests/e2e/run.py (what a run leaves outside its directory); packaging/e2e-story-tier.md",
+  "problem": "A run leaves files in the person's Claude Code home that nothing reports: the session's folder under ~/.claude/projects/<slug of the run's project>/, and in this run a memory note the main session wrote there (memory/vsdd-binary-not-on-path.md and a line in memory/MEMORY.md). A later attempt in the same run directory (--dir) loads that memory, so one attempt's improvised workaround steers the next. The event log also counted 22 runner.slow lines in 57 hook calls under this machine's load (load average 150 to 220), which nothing in the report shows. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "The report names what the run left outside its directory (the projects folder of the run's slug and any memory files in it) and the count of runner.slow lines; before an attempt in an existing run directory the driver refuses, or warns loudly, when the slug's memory folder holds files, naming them, so that a person removes them or passes a flag to keep them. The driver never deletes anything under the person's Claude Code home by itself.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-8",
+  "origin": "the second real story run, cheap tier (2026-11-26 13:43 to 13:47; 251 seconds, 40 cents, 6 agent starts, 2 turns of the main session), made with the environment cleaned by hand",
+  "severity": "major",
+  "where": "next/tests/e2e/probe.py (check session_ended, the permission_mode loop near line 371; the reader of attempt-<n>/hooks/); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py",
+  "problem": "With `vsdd` on the path the shipped script delivered the story end to end and ten of the eleven counted checks passed (named_workflow_ran, hooks_healthy, tier_applied, agent_budget, caps, run_closed, tests_first, merged_is_reviewed, closure_delivered, integration_holds_change; no refusal, no improvised call). The eleventh, session_ended, failed with 'a payload with permission_mode None (the run is default-mode)', and it can never pass on the real platform: the check demands permission_mode == 'default' of every captured payload, and three files under attempt-1/hooks/ have no such field: the SessionStart payload (keys session_id, transcript_path, cwd, hook_event_name, source), the SessionEnd payload (session_id, transcript_path, cwd, prompt_id, hook_event_name, reason) and hooks/_meta.json, which is the capture's own header and no payload. All 24 PreToolUse payloads say 'default'. The stand-in claude's payloads do not have the real shapes, so no test saw it. Evidence: ~/.cache/vsdd-factory/e2e/story-20261126-194311-759d/attempt-1/hooks/ and report.json; saved as rewrite/findings/results/first-run-cheap-2.json.",
+  "proposed_resolution": "session_ended judges the permission mode of the payloads that carry one: it fails on a payload whose permission_mode is present and is not 'default', fails when no tool payload carries the field at all, and never reads _meta.json as a payload (one reader of captured payloads for every check, which skips the header file). The stand-in claude writes SessionStart and SessionEnd payloads with exactly the real keys (copy the two shapes from the run directory, values replaced), and a test runs a passing scripted run through them. Break: the old loop.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "TOY-1",
+  "origin": "three planning groups of wave 2 (agents-product, agents-analysis, the agents seam review), 2026-11-26; inside the fence, so the orchestrating session's to have fixed",
+  "severity": "major",
+  "where": "next/tests/workflows/toys/toy-build.js (the Scenarios step near line 3803: method: 'evaluate'); next/tests/workflows/universal.test.mjs (test 6)",
+  "problem": "The toy workflow toy-build.js gives the holdout evaluator's step the method 'evaluate'. The method table (rewrite/spec/tables/methods.toml and the prelude's table) has no such method: the holdout evaluator's method is 'holdout-eval'. Universal test 6 applies its method assertions to every toy only once agents/ holds a file for every roster name (fullRoster), so the wrong name is not seen today and turns the stack red when the twentieth agent file is stacked in wave 2.",
+  "proposed_resolution": "Name the method 'holdout-eval' in toy-build.js (in the hand-written part; run tools/build.py afterwards if the toy holds stamped regions, and build.py --check must stay clean). Make the defect visible now and not only under fullRoster: a test in tests/workflows that every `method:` a toy names is a row of the method table, whatever the roster holds. Break: 'evaluate' back.",
+  "packages": [
+   "B5"
+  ],
+  "on_slice_path": false
+ }
+]

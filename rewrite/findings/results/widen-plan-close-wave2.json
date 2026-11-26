@@ -1,0 +1,599 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "2",
+  "groups": [
+   "state",
+   "rules",
+   "gates",
+   "agents",
+   "tools"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/REVIEW-cross-groups.md",
+   "verdict": "The five groups fit together once the close writes seam 2's task (section 6 of the report) and settles four interfaces. 0 blockers, 4 majors, 15 minors. All but two of the needs the groups name of each other are met by a plan of this wave or of wave 1, in the same signature (33 crossing interfaces checked). Units' own files are disjoint across groups. The new commands collide with none, and every word they need is already in the right [callers] group of walls.toml. The majors:\n- Seam 2's task, assembled from four groups' asks, would turn its own check red (the relayed check reads two unshipped files) and leave two of the design's 51 schema names unlisted.\n- importer still writes the imported contract ids as a closure key, though baseline now pages them because a closure is capped at 16,000 bytes and this repository holds about 2,000 contracts.\n- jobs-rest makes `env start` answer ok:true, ready:false, but the demo and holdout/ui-review methods block only on ok:false.\n- The story-path rule is applied in three forms, so it is not settled which of hook-core, status, survey-plan and seam 2 wait for the first real run.\nThe report also holds the findings checked against the triage, the silent failures, the lists for RESOLUTIONS.md (orchestrating session, probes for round 9, user questions, spec pass), the survey-story row, and the build order across the wave.",
+   "findings": 19,
+   "blockers": 0,
+   "majors": 4
+  },
+  "integrated": {
+   "summary": "Wave 2's planning is closed. All 19 findings of the cross review and the 33 findings the five groups left open are decided: 48 fixed, 1 rejected (WG2-rules-11, as its group decided), 3 need a person (two probes, one user question). One line each is in rewrite/plans/widen/wave-2/RESOLUTIONS.md, with the lists the orchestrating session acts on: its own items (11), the spec pass (12 texts), the probes owed (round 9: 15, plus what is out of reach) and 23 questions for the user, each built on its default.\n\nWhat changed in the order of work:\n- Seam 2 has a task of six items (wave-2/ORDER.md 3) and stands below every unit of the wave but delivery-pr.\n- A twenty-ninth unit, survey-story, holds the story-path part cut out of survey-plan. I wrote its plan (survey-story.md, eight sections, 17 KB) from RESOLUTIONS-state.md section 4; it also takes HC-3. It has had no group review: read it against the built survey-plan and status before it is cut. Its master ORDER.md row is given as text in RESOLUTIONS.md section 3, not added.\n- Five units wait for the first real run and its fix round: rules-order, jobs-rest, origin-manifest, verdicts-rest, survey-story. No agent unit goes on the stack before that fix round.\n- One story-path rule (ORDER.md 1): four changed statements are listed and accepted, each held by a named test that passes unchanged (hook-core's five, status's _release call, survey-plan's R1, seam 2's condition in evidence_write). hook-core is not held for the run, so artifacts-rule, spike-bounds, rules-secrets, flags-core and importer are not either.\n- hook-core no longer waits for observe; jobs-rest and origin-manifest come After doctor.\n\nBeyond the cross review's proposals:\n- Seam 2 must also change tests/lint/test_build.py::test_mapping_without_a_shipped_file_is_an_error, which asserts the two-sided mapping check today; without it the seam's own check is red. Its new test files are named for the seam (test_seam_2_*.py).\n- The main checkout's uncommitted first-run fix already changes toy-build.js to 'holdout-eval' and adds VSDD_NOT_ON_PATH_RULE with a test to test_agent_files.py, plus one Rules bullet in every agent file. Seam 2 item 5 keeps both; the agent plans that pin a bullet count are corrected at their cut (ORDER.md 7 rule 8).\n- I granted two spec hunks the plans left conditional: team-core's D33-12 part 5 (commands/init.md, topics/state-directory.md) and verdicts-rest's VR-5 sentence in topics/evidence-lookup.md, so VR-5 left the spec pass.\n- schemas' open question on the five untyped data fields became user question 23.\n\nRecord written: wave-2/ORDER.md rewritten (fence and story-path rule, 29 units, seam 2, promises P1 to P30 and P-READY with signatures and cross tests, rows R1 to R8 and R-CURL, Afters, nine rules, stages and stack, handed findings with full texts); wave-2/paths.txt new, 601 rules, checked by script (parses as unit_scope.py reads it, no path with two owners, every file the group returns name is covered); 26 of the 28 plans corrected, all under 28,000 bytes with eight sections. Every plan was within about 30 bytes of the cap, so where an addition did not fit, its full text is in ORDER.md (6.1 P-READY, 6.2 R-CURL, section 9) and the plan cites it; a builder reads the wave's ORDER.md with its plan. No plan tells a builder to start the suite and report while it runs.\n\nMaster ORDER.md: only After cells, the wait list of section 3 and the wave 2 rows of section 6 changed; no unit changed wave.\n\nWave 3 triage: 54 entries. Not assigned, because their takers are in wave 4 or later: P3REQ-05, D33-27, P3OPS-22, D33-15, the remainder of S4R-verdicts-15. No open finding lacks packages.\n\nNot done here, because this close may not write the files: SHARED-FILES.md, additive-files.txt, the triage file and ledger, unit.sh, ORCHESTRATION.md, REVIEW-CHECKLIST.md, resolve_generated.py, PACKAGES.md (all in RESOLUTIONS.md section 3).",
+   "resolutions": [
+    {
+     "id": "WC2-1",
+     "outcome": "fixed",
+     "what_was_done": "wave-2/ORDER.md 3 is seam 2's task, items 1 to 6, each with file, change, test and break. (1) LITERAL_NAMES gains 7 names, NON_PRELUDE_SCHEMAS 14 (work-claim and workflow-launch among them); _mapping_problems one-sided; added beyond the review: tests/lint/test_build.py::test_mapping_without_a_shipped_file_is_an_error pins the two-sided form and becomes its opposite. (2) check.DESIGN_SCHEMAS, 51 names; schemas_are_the_single_source holds shipped <= DESIGN_SCHEMAS. (3) The relayed tuple gains its two names and skips an unshipped one. (4) GATES (13 names) in evidence_write; the schema description. (5) The agent tables of test_agent_files.py per RA SA a-h with SA-i's worked cases, built on the file the base holds. (6) Eight corpus entries with callers, where=root and run id r-1. New tests are named test_seam_2_*.py. paths.txt has nine seam-2 lines. SHARED-FILES (count 51, owner of workflow-launch) is listed for the orchestrating session."
+    },
+    {
+     "id": "WC2-2",
+     "outcome": "fixed",
+     "what_was_done": "importer 3.4: BL.create(W, \"import\", head=..., release_tag=..., contracts=<ids imported as draft>) writes the baseline and pages the ids; the closure_update sets state, closed and proven only. A1 reads the ids through BL.read(...).contracts; finding F4 withdrawn. RS P4, P6 and the X/test_baseline__importer.py line of RS 3 corrected; ORDER.md 6.1 states P5 and P6 in baseline 3.2's signature."
+    },
+    {
+     "id": "WC2-3",
+     "outcome": "fixed",
+     "what_was_done": "Promise P-READY (ORDER.md 6.1): the three methods hold \"`ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.\" agents-reviewers R10 carries it (t4 pins R10 whole); agents-support adds c4 to step 1 of methods/demo.md (L::pinned); jobs-rest's Changed promises names the three methods as callers and its new cli::callers holds the sentence in each file on disk."
+    },
+    {
+     "id": "WC2-4",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 1 has one rule and the list: hook-core's five statements, status's _release call, survey-plan's R1, seam 2's condition in evidence_write, each with the story-path test that passes unchanged. Insertions and keywords with today's default are named as accepted additions. hook-core, status and survey-plan cite it; hook-core no longer says the unit may be held."
+    },
+    {
+     "id": "WC2-5",
+     "outcome": "fixed",
+     "what_was_done": "hook-core drops its After on observe. Its hunk in tests/unit/test_observe_event_types.py applies only when observe is below it at the cut; else observe, whose file it is, writes the test with no exemption when cut above hook-core, or drops the exemptions in the round that stacks it there (ORDER.md 8; hook-core sections 2 and 8)."
+    },
+    {
+     "id": "WC2-6",
+     "outcome": "fixed",
+     "what_was_done": "status takes WR-records-locks-6, -7 and -C2-1 as findings it fixes (rows in its sections 2, 6 and 7 citing ORDER.md 9, which holds the hunk in _push and the five tests with breaks). team-core keeps hunk H and the [team] case of push_paths and says where the rest went. Both have hunk lines in paths.txt, status above team-core. status is 27,963 bytes."
+    },
+    {
+     "id": "WC2-7",
+     "outcome": "fixed",
+     "what_was_done": "HC-3's taker is survey-story: S/status_rule_errors.py and one row of status's table (three or more rule.error events of one rule in the two newest daily files give the problem rule_errors and a briefing line). hook-core 1.3 and section 6 and status section 6 name the taker; the ledger entry is listed for the orchestrating session."
+    },
+    {
+     "id": "WC2-8",
+     "outcome": "fixed",
+     "what_was_done": "team-core's outcome for D33-22 reads \"remainder for M1: 2, 3\"; doctor's team.pending line stays the placeholder until team-sync (ORDER.md 6.2 R6)."
+    },
+    {
+     "id": "WC2-9",
+     "outcome": "fixed",
+     "what_was_done": "jobs-rest takes JR-4 as Row R-CURL (ORDER.md 6.2): py/vsdd/doctor/checks_jobs.py with Check(\"machine.curl\", \"machine\", \"vsdd.doctor.checks_jobs:curl\"), warn when env.probe_tool() is None, never fail; test cli::doctor_curl. jobs-rest is After doctor (master ORDER.md), owns the module, has a hunk line for doctor/table.py; doctor 3.2 and section 6 name it."
+    },
+    {
+     "id": "WC2-10",
+     "outcome": "fixed",
+     "what_was_done": "agents-analysis D4: the path relative to the codebase root exactly as `git ls-files -z` gives it, never in git's quoted form. ORDER.md 6.1 P28 with X/test_baseline__agents_analysis.py."
+    },
+    {
+     "id": "WC2-11",
+     "outcome": "fixed",
+     "what_was_done": "(1), (2) P4 and P5 of ORDER.md 6.1 are in baseline's words; RS P3 and P6 corrected. (3) gate-plan 5.4 checks severity against surveys.feature.SEVERITIES; survey-plan drops plan_ready from what it promises gate-plan. (4) survey-plan D8 drops the evidence of each gate the frame measured under the gate's own name: spec, plan, ingest."
+    },
+    {
+     "id": "WC2-12",
+     "outcome": "fixed",
+     "what_was_done": "delivery-pr 1.3 reads \"two functions and one keyword (3.4), one handler row and one control function (3.6)\"; paths.txt has doctor's three hunks; ORDER.md 6.3 names them."
+    },
+    {
+     "id": "WC2-13",
+     "outcome": "fixed",
+     "what_was_done": "schemas' sentence for result-schemas.md gains \"except a field a script reads, which stays in `data` and is named in the method's Result until a schema types it (S5P-N2 part 3)\"; its D8, 1.3 and open question 1 name all five fields; the question went to the user list (question 23)."
+    },
+    {
+     "id": "WC2-14",
+     "outcome": "fixed",
+     "what_was_done": "origin-manifest edits nothing of the hand-written prelude: on \"differ\" it sets ASCII_ONLY and returns the need, or finds the change on its base when probe round 9 ran the probe first. The four places are named by their text. paths.txt has no such hunk; the change is listed for the orchestrating session."
+    },
+    {
+     "id": "WC2-15",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 7 rules 4 to 7: no new ruff finding; the lint contract of lint.md 3.2 with dead-words.toml; a failure lint, doctor's selftest or observe's T14 finds in another unit's file is that unit's fix round, reported and not edited; a break names no real command. agents-architect's L7 break is `vsdd nosuch`; lint cites the rule."
+    },
+    {
+     "id": "WC2-16",
+     "outcome": "fixed",
+     "what_was_done": "survey-plan 5.1 gains the row: an absent or mistyped data key a packet row reads gives the line \"the <step> step returned no <field>\", never an empty section; T17 holds it."
+    },
+    {
+     "id": "WC2-17",
+     "outcome": "fixed",
+     "what_was_done": "The markers form: RS 2's sentence names only FR/ for \"one new module, no edit\" and says a row of status's table is a module and one line between the markers; ORDER.md 6.2 R5. S/status_report.py on the additive list is for the orchestrating session."
+    },
+    {
+     "id": "WC2-18",
+     "outcome": "fixed",
+     "what_was_done": "Accepted as planned: two readers of a story's method, tied by gate-plan's T3. GP-7 is in ORDER.md 9 for close-out with the fold (PL.impl_method calls story_unit.stage_method); the ledger entry is for the orchestrating session."
+    },
+    {
+     "id": "WC2-19",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 5 has the table. delivery-pr records S4R-delivery-C2-1 left-for-builder for close-out; D33-1 gains config-set's part; D36-14 moves to origin-manifest and doctor writes no outcome; XF2 is partial in doctor (T1's line) and lint (B0's sentence); P3BLD-24 agents-product partial; S5P-N7 agents-analysis (A3) and spike-bounds (H8); PR4-2 part 3 built by agents-support, said in jobs-rest's outcome; the handed findings are in status, schemas and rules-order. The triage file is the orchestrating session's."
+    },
+    {
+     "id": "WG2-state-11",
+     "outcome": "fixed",
+     "what_was_done": "artifacts-rule D4 already places a kind with a stem cell by kind.id_of(rel) (RR WG2-rules-6); ORDER.md 6.1 states both sides as P13."
+    },
+    {
+     "id": "WG2-state-16",
+     "outcome": "fixed",
+     "what_was_done": "gate-plan imports surveys.feature.INTENTS and now SEVERITIES (5.4) and takes delta or full from plan_scope; P3 of ORDER.md 6.1; X/test_schemas__gate_plan.py ties the three."
+    },
+    {
+     "id": "WG2-state-23",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt names every row and hunk (flags-core's changed cells in the three policy tables, both hunks of store_step, the corpus entries). For the orchestrating session: ordinary-commands.toml, doctor/table.py and status_report.py join additive-files.txt; the two policy tables stay out."
+    },
+    {
+     "id": "WG2-rules-7",
+     "outcome": "fixed",
+     "what_was_done": "A hunk line for the corpus file for each unit that adds entries (ORDER.md 6.2 R4); the additive list is for the orchestrating session."
+    },
+    {
+     "id": "WG2-rules-8",
+     "outcome": "fixed",
+     "what_was_done": "The limit is in ORDER.md 7 and the hand-on to rules-bash in ORDER.md 9; the sentence for the H/shell.py row of SHARED-FILES.md and the H2 ledger entry are listed for the orchestrating session."
+    },
+    {
+     "id": "WG2-rules-9",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 6 and 8 and the After cells of the master ORDER.md: rules-order After hook-core, with status and verdicts-rest by promise (P29, P30); artifacts-rule After walls-write; rules-secrets After auto-allow. Not taken: hook-core After observe (WC2-5)."
+    },
+    {
+     "id": "WG2-rules-11",
+     "outcome": "rejected",
+     "what_was_done": "As the group decided: a project root whose .git is a file is not a layout the product runs in."
+    },
+    {
+     "id": "WG2-rules-14",
+     "outcome": "fixed",
+     "what_was_done": "rules-secrets has hunk lines for hooks/registry.py, rules/auto_allow.py, cases/auto-allow.toml, test_auto_allow_inputs.py and spec rules/auto-allow.md; ORDER.md 6.2 R1 says the auto-allow row is changed in place; its section 8 reads \"granted\"."
+    },
+    {
+     "id": "WG2-rules-17",
+     "outcome": "needs-a-person",
+     "what_was_done": "Probe 1 of round 9, before spike-bounds is cut: does an Agent-tool dispatch with isolation: worktree run in a linked worktree under <project>/.claude/worktrees/?"
+    },
+    {
+     "id": "WG2-rules-19",
+     "outcome": "fixed",
+     "what_was_done": "hook-core's five changed statements are accepted in ORDER.md 1 (WC2-4); the unit is not held for the first real run."
+    },
+    {
+     "id": "WG2-gates-1",
+     "outcome": "fixed",
+     "what_was_done": "Seam 2, item 4, carries GATES (WC2-1)."
+    },
+    {
+     "id": "WG2-gates-6",
+     "outcome": "fixed",
+     "what_was_done": "importer 3.4 passes the ids to BL.create (WC2-2)."
+    },
+    {
+     "id": "WG2-gates-12",
+     "outcome": "fixed",
+     "what_was_done": "verdicts-rest is among the units that wait for the first real run, in the master ORDER.md (section 3 and its After cell) and wave-2/ORDER.md 1; its lines are in paths.txt."
+    },
+    {
+     "id": "WG2-gates-20",
+     "outcome": "fixed",
+     "what_was_done": "GP-8's sentence for topics/gates.md is item 1 of the spec pass; route is in GATES."
+    },
+    {
+     "id": "WG2-gates-23",
+     "outcome": "fixed",
+     "what_was_done": "The takers are in ORDER.md 9 (close-out, gate-release, survey-build, rules-bash); the ledger entries are listed for the orchestrating session."
+    },
+    {
+     "id": "WG2-gates-26",
+     "outcome": "fixed",
+     "what_was_done": "agents-analysis D4 (WC2-10)."
+    },
+    {
+     "id": "WG2-gates-27",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt has each gate unit's files and hunks; ORDER.md 2 and the master ORDER.md 4 have the After cells; seam 2 adds the group's corpus entries."
+    },
+    {
+     "id": "WG2-agents-1",
+     "outcome": "fixed",
+     "what_was_done": "Seam 2, item 5; lint edits only E1 and E2 of test_agent_files.py; no agent unit has a line for it."
+    },
+    {
+     "id": "WG2-agents-2",
+     "outcome": "fixed",
+     "what_was_done": "Seam 2, item 5 (e) and (f): ID_FORM with its tie test, the stop sentence by tier; lint dropped E3, E4 and its T28, T29 (RT WG2-tools-8)."
+    },
+    {
+     "id": "WG2-agents-3",
+     "outcome": "fixed",
+     "what_was_done": "Decided by the orchestrating session: the fence's owner changes toy-build.js line 3803 (method 'evaluate' to 'holdout-eval') in the fix round after the first real run; the exact line is in RESOLUTIONS.md section 3 item 1 (the uncommitted tree already carries it); ORDER.md 8 keeps agent units off the stack until then."
+    },
+    {
+     "id": "WG2-agents-5",
+     "outcome": "fixed",
+     "what_was_done": "The After cells of RA SD are in the master ORDER.md 4 and wave-2/ORDER.md 2; the needs in ORDER.md 6.3."
+    },
+    {
+     "id": "WG2-agents-6",
+     "outcome": "fixed",
+     "what_was_done": "schemas' sentence (WC2-13); survey-plan's packet rows read data.feasibility.issues and data.recommended and say so when a key is absent (WC2-16); P26."
+    },
+    {
+     "id": "WG2-agents-11",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt: test_agent_files.py is lint's, with a hunk line for seam 2; no agent unit has a line for it."
+    },
+    {
+     "id": "WG2-agents-12",
+     "outcome": "fixed",
+     "what_was_done": "AF.section is seam 2's (item 5 g); lint publishes grant_parts and stamping_sources (RT WG2-tools-8)."
+    },
+    {
+     "id": "WG2-agents-13",
+     "outcome": "fixed",
+     "what_was_done": "Hunk lines for the corpus file for agents-analysis, agents-support and agents-architect; the additive list is for the orchestrating session."
+    },
+    {
+     "id": "WG2-agents-14",
+     "outcome": "fixed",
+     "what_was_done": "The spec hunks of RA 3.7 are in paths.txt, no agent spec file twice: research-and-browser-tools.md is agents-analysis', agent-file.md agents-support's."
+    },
+    {
+     "id": "WG2-agents-19",
+     "outcome": "needs-a-person",
+     "what_was_done": "Probe 2 of round 9: does a sandboxed Bash child read a file the Write tool made under /tmp? A no changes both D7s and three commands of other units."
+    },
+    {
+     "id": "WG2-tools-6",
+     "outcome": "fixed",
+     "what_was_done": "In the plan; workflow-scripts.toml into WHOLLY_GENERATED (resolve_generated.py, proto) and the Generated text row of SHARED-FILES.md are listed for the orchestrating session; paths.txt has the manifest as a generated file any unit may rebuild."
+    },
+    {
+     "id": "WG2-tools-7",
+     "outcome": "fixed",
+     "what_was_done": "prelude (3) comes After origin-manifest in the master ORDER.md 4; the SHARED-FILES.md row is listed for the orchestrating session."
+    },
+    {
+     "id": "WG2-tools-12",
+     "outcome": "fixed",
+     "what_was_done": "In lint's plan; the sentence for ORCHESTRATION.md 3 (a break copy is a git clone --local or a detached worktree) is listed for the orchestrating session."
+    },
+    {
+     "id": "WG2-tools-14",
+     "outcome": "fixed",
+     "what_was_done": "The row-adders of doctor's table are ORDER.md 6.2 R6 and R-CURL; JR-4 is jobs-rest's (WC2-9); the words for the hub-state row of the master ORDER.md are listed for the orchestrating session."
+    },
+    {
+     "id": "WG2-tools-18",
+     "outcome": "needs-a-person",
+     "what_was_done": "User question 21: L-SIZE's 3 MB total will be crossed by a workflow unit of wave 3 or 4; default: the cap stands and that unit reports."
+    },
+    {
+     "id": "WG2-tools-25",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt has the three tools units' lines, the Afters are in the master ORDER.md 4; the additive list is for the orchestrating session."
+    }
+   ],
+   "units_moved": [
+    "No unit changed its wave. In rewrite/plans/widen/ORDER.md only what waits for what changed.",
+    "Section 3, wave 2 row: seam 2 is below every unit but delivery-pr, not only below a unit that adds a schema.",
+    "verdicts-rest: joins the units that wait for the first real run (section 3 and its After cell). The sentence now also names origin-manifest and says no agent unit of wave 2 goes on the stack before that run's fix round.",
+    "survey-plan: After gains registers-ideas.",
+    "status: After gains cycles, records-locks, catalogue, init-detect; inside the wave team-core, survey-plan.",
+    "importer: After gains records-locks; inside the wave baseline, flags-core.",
+    "artifacts-rule: After gains walls-write. spike-bounds: gate-guard, session-rules. rules-secrets: auto-allow.",
+    "doctor: After gains export and team-core (delivery-pr stays).",
+    "gate-wave: After catalogue. wave-checks: After gate-wave.",
+    "jobs-rest and origin-manifest: After gains doctor.",
+    "team-core: After gains records-locks. flags-core: records-locks; inside the wave config-set, artifacts-rule.",
+    "rules-order: After gains hook-core.",
+    "agents-product: catalogue, export, gate-guard, gate-plan. agents-analysis: registers-spikes, catalogue, walls-write, gate-guard. agents-architect: catalogue, gate-guard, walls-write, walls-read, gate-plan, agents-product, agents-builders, agents-support. agents-support: export. agents-reviewers: agents-product. lint: catalogue, gate-guard, ci, observe, preview, export.",
+    "prelude (wave 3): After origin-manifest, because both write the hand-written tools/build.py.",
+    "Section 6, wave 2 rows: flags-core, wave-checks, rules-order, importer, status, doctor and the agent units are After; the rest points at wave-2/ORDER.md 6.",
+    "Not changed: hook-core's After stays session-rules alone (no observe). No row was added: survey-story's row is given as text in wave-2/RESOLUTIONS.md section 3 item 5, with the counts (29 units in wave 2, 95 in all)."
+   ],
+   "needs_inside_wave": [
+    "P1 Promise, seam 2 -> every gate unit: gate_evidence.GATES (13 names); evidence_write refuses a gate not in it. Seam 2's own test.",
+    "P2 Promise, gate-plan -> survey-plan: register_gate(\"spec\"|\"plan\", fn), fn(root, subject, run, wait=, retry=), subject ignored; the survey calls under FR.GATE_SUBJECTS = {spec: \"spec\", plan: \"plan\", ingest: \"\"}; a measured plan answer has metrics.estimate = {stories, waves, agents}; plan schedule writes waves to closure(cycle, \"plan\", \"\"); feature route writes cycle.json.route, delta in closure(cycle, \"feature\", \"\"), run_set(amendment=True) on standard. Cross test next/tests/cross/test_gate_plan__survey_plan.py",
+    "P3 Promise, survey-plan -> gate-plan, schemas: surveys.feature.INTENTS and SEVERITIES (the one home; gate-plan checks a delta file against both); surveys.plan.plan_scope(root, cycle) -> str. plan_ready is promised to nobody. Cross tests test_gate_plan__survey_plan.py, test_schemas__gate_plan.py",
+    "P4 Promise, baseline -> survey-plan: BL.read(project, name) -> Baseline | None, BaselineError; gate ingest called under \"\", recording under ingest, which the ingest checkpoint drops; a page is closure(_standing, \"baseline-page\", \"<name>-<part>-<NNN>\") with state baseline-page. Cross test test_baseline__survey_plan.py",
+    "P5 After, importer on baseline: BL.create(project, name, *, head, release_tag=\"\", contracts=(), replace=False) -> dict, no git; the ids paged, read back as BL.read(root, \"import\").contracts; the import closure holds state, closed, proven and no key contracts. Cross test test_baseline__importer.py",
+    "P6 Promise, importer -> survey-plan: after vsdd import the standing import closure is closed with baseline and proven, spec@_standing approved (settled_by import), requests queued; tests.unit.importer_layouts. Cross test test_importer__survey_plan.py",
+    "P7 Promise, team-core -> survey-plan, status: with team.enabled true commits.push makes no git call and answers ok true, pushed false, state \"team\", error \"\". Cross test test_team_core__survey_plan.py",
+    "P8 Promise, team-core -> delivery-pr (doctor After): remotes.branch_remote(root, branch) -> Choice(branch, status, remote, message), .ok for upstream and single; raises GitError. Cross test test_team_core__delivery_pr.py",
+    "P9 Promise, config-set -> team-core: properties.team of config.schema.json is exactly enabled (boolean) and min_plugin (string), closed; PAR.problems([\"team\"]) == []; config.leaf(\"team.enabled\") is a leaf. Cross test test_config_set__team_core.py",
+    "P10 After, flags-core on config-set: the schema's flags node from tables/flag-config-keys.toml; kill_switch_seconds minimum 0; PAR.problems(sections, *, samples=ST.samples()). Cross test test_config_set__flags_core.py",
+    "P11 Promise, config-set -> hook-core: the schema's top-level properties are exactly fingerprint.SECTIONS (18) and NOT_FINGERPRINTED (9). Cross test test_config_set__hook_core.py",
+    "P12 Promise, config-set -> baseline, wave-checks: commands.{lint_report,format_report,scan_report,fidelity}, strings, default \"\". Cross tests test_config_set__baseline.py, test_config_set__wave_checks.py",
+    "P13 After, flags-core on artifacts-rule: FROZEN_KINDS[\"flag\"], Kind.stem, Kind.id_of(rel); artifacts-rule places a stem kind by kind.id_of(rel), and catalogue.stamp's lock line is artifact_lock.write_lock(project, rel). Cross test test_artifacts_rule__flags_core.py",
+    "P14 Promise, hook-core <-> artifacts-rule: Ctx.new_content returns edits.result(self.tool, self.tool_input, self.target), cached; only ModuleNotFoundError named vsdd.hooks.edits is ContextUnavailable; edits.result raises only EditUnreadable. Cross test test_hook_core__artifacts_rule.py",
+    "P15 Promise, hook-core -> spike-bounds: own_worktrees: tuple[Path, ...] | None on the object Ctx.project and Ctx.project_at(path) return; None unless the caller's row is the spike row. Cross test test_hook_core__spike_bounds.py",
+    "P16 Promise, hook-core -> rules-secrets: events.redact_values(value, secrets); Ctx.log masks the environment's secret values (8 characters or more, raw and URL-quoted) before a command is cut. Cross test test_hook_core__rules_secrets.py",
+    "P17 Row/Promise, hook-core -> team-core, status, doctor: [team] fingerprinted from the start; main.events_dir_of(environ, root) kept over events.events_dir_of. Cross test test_hook_core__team_core.py",
+    "P18 Promise, baseline -> gate-wave: baseline.load, judge_tests, judge_findings, read_sarif, sarif_relative, gatelib.base_cases, with the terms of a wave of RG P3. Cross test test_baseline__gate_wave.py",
+    "P19 Promise, gate-plan -> gate-wave: schedule.move_stories(project, cycle, wave, stories) -> str; wave_scenarios(project, cycle, wave) -> list[str]. Cross test test_gate_plan__gate_wave.py",
+    "P20 Promise, gate-wave -> verdicts-rest: gate_wave.review_rounds(project, subject) -> list[dict]. Cross test test_gate_wave__verdicts_rest.py",
+    "P21 Promise, gate-plan -> verdicts-rest: gate_spec.items and gate_plan.items(project, workflow, subject) -> list[str] | None. Cross test test_gate_plan__verdicts_rest.py",
+    "P22 Promise, verdicts-rest -> gate-plan, delivery-pr: rule R1 (who may see walled text); evidence(project, \"red\", story) also matches by patch id over base..head. Cross tests test_verdicts_rest__gate_plan.py, test_verdicts_rest__delivery_pr.py",
+    "P23 Promise, delivery-pr -> gate-plan, baseline: delivery.checks.ci_required(root, config) -> bool. Cross test test_delivery_pr__gate_plan.py",
+    "P24 Promise, baseline -> gate-plan: gatelib.base_cases(ctx, spec, report_rel, outputs) -> dict. Cross test test_baseline__gate_plan.py",
+    "P25 Promise, wave-checks -> gate-plan: gates.checks.modules.read(root) -> tuple[Module, ...], module_of, ModuleMapError; modules.toml written by the architecture method. Cross test test_wave_checks__gate_plan.py",
+    "P26 Promise, schemas -> gate-plan and five agent units: the seven schemas, every property required; a field a script reads stays in data until a schema types it. Cross tests test_schemas__gate_plan.py, test_schemas__agents_{product,analysis,architect,support,reviewers}.py",
+    "P27 Promise, spike-bounds <-> agents-analysis: the runner's opening (Read methods/spike.md; Write /tmp/vsdd-spike-question-<six letters>.json; vsdd spike open --question-file <path> --json). Cross test test_spike_bounds__agents_analysis.py",
+    "P28 Promise, agents-analysis -> baseline: the citation form, the path exactly as git ls-files -z gives it. Cross test test_baseline__agents_analysis.py",
+    "P29 Promise, status -> rules-order: state.driver.driver_read(project) -> dict (state, at, session), raising StoreCorrupt. Cross test test_status__rules_order.py",
+    "P30 Promise, verdicts-rest -> rules-order: verdicts.is_walled(agent_type, finding) -> bool, walled_key(key) -> str, steps.under_holdout(path) -> bool. Cross test test_verdicts_rest__rules_order.py",
+    "P-READY Promise, jobs-rest -> agents-support (demo), agents-reviewers (holdout-eval, ui-review): env start answers ok true, exit 0, ready false for a product that never answered; the three methods hold \"`ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.\" Held by jobs-rest cli::callers, agents-reviewers t4, agents-support L::pinned.",
+    "Rows R1 to R8: rule rows in hooks/registry.py (five units; rules-secrets changes the auto-allow row in place); gate_wave.CHECKS (wave-checks); the checkpoint table (status's row_push_record); the corpus (seam 2 and seven units, entries named <unit>-<n>); status's SECTIONS (survey-story); doctor's CHECKS (origin-manifest's origin.install); the three policy tables (flags-core, importer); V/config.py (team-core's row, flags-core's hunk).",
+    "R-CURL Row, jobs-rest in doctor's table: Check(\"machine.curl\", \"machine\", \"vsdd.doctor.checks_jobs:curl\"), warn when env.probe_tool() is None; test cli::doctor_curl.",
+    "After: wave-checks on gate-wave; flags-core on config-set and artifacts-rule; importer on baseline and flags-core; status on team-core and survey-plan; doctor on team-core and delivery-pr; agents-product and agents-architect on gate-plan; agents-architect and agents-reviewers on agents-product; agents-architect on agents-builders and agents-support; rules-order on hook-core; jobs-rest and origin-manifest on doctor; survey-story on survey-plan, status and hook-core.",
+    "After the first real run and its fix round: rules-order, jobs-rest, origin-manifest, verdicts-rest, survey-story; no agent unit goes on the stack before that fix round."
+   ],
+   "wave_seam": "Seam 2: one widen-fix-open run in the worktree seam-2, cut from the stack's top (trunk 4ee27b22 with seam 1 and whatever of wave 1 is stacked); it waits for no wave 1 unit and stands below every unit of wave 2 but delivery-pr. Its own check must be green (tools/build.py --check, tools/check.py, the suite without tests/cross). Full text: rewrite/plans/widen/wave-2/ORDER.md section 3.\n\n1. The build's name sets (next/tools/build.py): LITERAL_NAMES gains delta-data (S_DELTA_DATA), outline-data (S_OUTLINE_DATA), module-map-data (S_MODULE_MAP_DATA), score-data (S_SCORE_DATA), sweep-data (S_SWEEP_DATA), release-result (S_RELEASE), repos-split-result (S_REPOS_SPLIT); NON_PRELUDE_SCHEMAS gains baseline, clone, config, config-fingerprint, driver-flag, env-result, holdout-evaluation, job-record, notes, route-data, spike-admission, status, work-claim, workflow-launch. _mapping_problems becomes one-sided (a mapped, unshipped name is no problem; a shipped file in neither set, or a name in both, is). tests/lint/test_build.py::test_mapping_without_a_shipped_file_is_an_error becomes its opposite. New test tests/lint/test_seam_2_schema_names.py. Break: drop workflow-launch; two-sided again.\n\n2. The check's one list (next/tools/check.py): DESIGN_SCHEMAS, a frozenset of the 51 names; schemas_are_the_single_source holds shipped <= DESIGN_SCHEMAS. A test holds the list to the file names of rewrite/spec/schemas/ (it joins CI-F2's list). Break: a stray schema passes.\n\n3. The relayed outputs: the tuple of relayed_outputs_require_every_property gains release-result and repos-split-result, and a name with no shipped file is skipped. Break: drop the skip.\n\n4. The public gate list (py/vsdd/state/gate_evidence.py): GATES = (\"red\", \"green\", \"demo\", \"spec\", \"plan\", \"wave\", \"release\", \"ingest\", \"contracts\", \"integration\", \"sweep\", \"review\", \"route\"); in evidence_write, `gate not in (\"red\", \"green\", \"demo\", \"review\")` becomes `gate not in GATES` (the one changed story-path statement). The gate description of schemas/evidence-record.schema.json names the thirteen. New test tests/unit/test_seam_2_gate_list.py. Break: drop \"route\"; accept any string.\n\n5. The agent tables of next/tests/lint/test_agent_files.py, per RESOLUTIONS-agents.md SA a to h: AGENT_METHODS as tables/methods.toml inverted (20 agents, 77 methods); one-sided file checks replacing the exact-set test; AGENT_TOOL_SETS for twenty rows; listed_methods reading [a-z0-9-]+; ID_FORM (path, glob, none) with its tie test; the stop sentence by tier; new public names section, ID_FORM, MCP_DEEP, PLUGIN_DIR_PHRASE, SPIKE_STOP_SENTENCE; everything else kept, including the VSDD_NOT_ON_PATH_RULE the first-run fix round adds. Tests: SA-i's worked cases, each failing with its one sentence removed. lint then edits only E1 and E2; no agent unit edits the file.\n\n6. Eight corpus entries appended to next/tests/hooks/cases/ordinary-commands.toml, where = root, run id r-1: seam-2-1 `vsdd gate spec --only architecture` (architect); seam-2-2 `vsdd plan schedule --run r-1 --wait 540` (clerk); seam-2-3 `vsdd gate plan --story S-1.02 --run r-1` (story-writer); seam-2-4 `vsdd feature route --run r-1 --delta-file {tmp}/delta.json --wait 540` (architect); seam-2-5 `vsdd gate wave --wave W-01 --run r-1 --settle --wait 540 --json` (clerk); seam-2-6 `vsdd gate ingest --run r-1 --wait 540` (clerk); seam-2-7 `vsdd review show S-9.01` (main); seam-2-8 `vsdd review prepare code S-9.01` (main). An entry the base blocks is reported with its tag, not added.\n\nNot seam 2's: the toy-build.js line (the fence's owner), the per-method rows of the 62 new methods, other units' corpus entries.",
+   "plan_files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/paths.txt",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/RESOLUTIONS.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/RESOLUTIONS-state.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/survey-story.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/importer.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/delivery-pr.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/team-core.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/hook-core.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/doctor.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/jobs-rest.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-reviewers.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-support.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-analysis.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-architect.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-builders.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-product.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/spike-bounds.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/schemas.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/config-set.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/flags-core.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/gate-plan.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/survey-plan.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/status.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/rules-order.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/origin-manifest.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/lint.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/wave-checks.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/verdicts-rest.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/rules-secrets.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/artifacts-rule.md"
+   ],
+   "next_triage": [
+    {
+     "id": "P3OPS-07",
+     "unit": "survey-build"
+    },
+    {
+     "id": "P3REQ-07",
+     "unit": "survey-build"
+    },
+    {
+     "id": "P3REQ-12",
+     "unit": "survey-build"
+    },
+    {
+     "id": "P3REQ-04",
+     "unit": "survey-build"
+    },
+    {
+     "id": "S4B-survey-2-1",
+     "unit": "survey-build"
+    },
+    {
+     "id": "D33-26",
+     "unit": "survey-build"
+    },
+    {
+     "id": "AU-S2-07",
+     "unit": "survey-build"
+    },
+    {
+     "id": "P3OPS-13",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-3",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-4",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-6",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-19",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-22",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-29",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-31",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D36-17",
+     "unit": "team-sync"
+    },
+    {
+     "id": "d33-fix-2-C2-3",
+     "unit": "team-sync"
+    },
+    {
+     "id": "D33-24",
+     "unit": "team-harness"
+    },
+    {
+     "id": "P3OPS-25",
+     "unit": "rules-bash"
+    },
+    {
+     "id": "D33-18",
+     "unit": "rules-bash"
+    },
+    {
+     "id": "SL1-22",
+     "unit": "prelude"
+    },
+    {
+     "id": "L2-catchup-fix-2",
+     "unit": "prelude"
+    },
+    {
+     "id": "L2-catchup-fix-1",
+     "unit": "prelude"
+    },
+    {
+     "id": "S6B-story-workflow-2",
+     "unit": "prelude"
+    },
+    {
+     "id": "probes-4-apply-C2-3",
+     "unit": "prelude"
+    },
+    {
+     "id": "CL-R3",
+     "unit": "prelude"
+    },
+    {
+     "id": "P3REQ-09",
+     "unit": "prelude"
+    },
+    {
+     "id": "P3REQ-11",
+     "unit": "prelude"
+    },
+    {
+     "id": "D33-32",
+     "unit": "prelude"
+    },
+    {
+     "id": "D36-5",
+     "unit": "prelude"
+    },
+    {
+     "id": "P3OPS-14",
+     "unit": "story-rest"
+    },
+    {
+     "id": "S5P-N7",
+     "unit": "story-rest"
+    },
+    {
+     "id": "AU-P2-03",
+     "unit": "story-rest"
+    },
+    {
+     "id": "AU-S2-01",
+     "unit": "story-rest"
+    },
+    {
+     "id": "P3SEAM-18",
+     "unit": "wf-spike-discover"
+    },
+    {
+     "id": "P3COV-12",
+     "unit": "skills-control"
+    },
+    {
+     "id": "P3COV-13",
+     "unit": "skills-control"
+    },
+    {
+     "id": "ORCH-7",
+     "unit": "skills-control"
+    },
+    {
+     "id": "D33-30",
+     "unit": "skills-control"
+    },
+    {
+     "id": "PR3-1",
+     "unit": "skills-control"
+    },
+    {
+     "id": "P3COV-09",
+     "unit": "skills-tools"
+    },
+    {
+     "id": "d31-fix-2-C1-2",
+     "unit": "flags-story"
+    },
+    {
+     "id": "D31-8",
+     "unit": "flags-story"
+    },
+    {
+     "id": "D31-9",
+     "unit": "flags-story"
+    },
+    {
+     "id": "D31-11",
+     "unit": "flags-story"
+    },
+    {
+     "id": "D36-1",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-2",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-3",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-4",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-6",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-7",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "D36-21",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "PR7-3",
+     "unit": "origin-verdict"
+    },
+    {
+     "id": "P3COV-04",
+     "unit": "gate-release"
+    }
+   ],
+   "needs_owner": [
+    "No open or left-for-builder finding in rewrite/findings/ledger.json lacks packages today, so none is listed for that reason.",
+    "P3BLD-24 (left-for-builder, minor; packages A2a, A5, B4a, H7): it has packages, and agents-product records its A2a part in wave 2, but the remainder is edits of the generated package briefs (an S3 dependency for H7; which brief owns the [reveals] generation; the shared block claimed by both A1 and B4a; T5's delivery of assets/). Only the orchestrating session can make them, through the blueprint tables or gen_packages.py. No wave 3 unit takes it.",
+    "Findings the wave 2 plans write that have no ledger id yet and whose taker the close named, for the orchestrating session to enter when the units land: HC-3 (hook-core writes it; survey-story builds it), JR-4 (jobs-rest), GP-7 (close-out), HC-2 (close-out), BL-1 (gate-release), BL-2 and SP-F1 and SP-F4 (survey-build), FC-6 (flags-plan), AS-2 (prelude), AA-1 (wf-ingest), AA-3 (skills-tools), RO-3 and doctor's F3 (skills-control), the H2 entry of rules-secrets (rules-bash).",
+    "Left out of the wave 3 triage because their takers are in wave 4 or later, though a package of wave 3 is among their packages: P3REQ-05 (multi-repository ingest: the hub), D33-27 (the pr form of the release: release), P3OPS-22 (a disputed wave fix: wf-wave), D33-15 (the stuck count across clones: team-records), and the remainder of S4R-verdicts-15 (team-records with S3)."
+   ]
+  }
+ }
+}

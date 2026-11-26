@@ -1,6 +1,6 @@
 #!/bin/bash
 # Every check on the main checkout, each one's output in its own file; a summary line per check.
-OUT=/private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/checks
+OUT=/Users/jmagady/dev2/vsdd-factory-units/.check/main
 R=/Users/jmagady/dev2/vsdd-factory
 cd "$R/next" || exit 2
 mkdir -p "$OUT"

@@ -1,0 +1,303 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "2",
+  "group": "tools",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "doctor",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/doctor.md",
+    "summary": "Plan for all of T1 written (27,989 bytes, eight sections). `vsdd doctor [--json]` is one ordered table of checks (machine, project, the eight sandbox needs, hook liveness and the gates' selftest, delivery mode and branch protection in `pr` mode) plus `--install-shim` and the terminal shim. Later units add a module and one row (origin-manifest, team-sync, origin-report). Planned against trunk f8db295b with seam-1 (49c010cb); the uncommitted checkout was not read. Wave 1 code is taken as promises (session-rules 3.4, init-detect 3.1-3.3, export 3.3, gate-guard W3). delivery-pr's host module and `gh` double are not visible, so the protection check is planned against the spec and D33-18 and must be corrected for the names delivery-pr built before the unit is cut. Tool facts were run in scratch directories; two changed the design: `git update-index --refresh` does not take the index lock (the plan uses `--force-write-index`), and `claude --version` on PATH printed 2.1.332 inside a 2.1.331 session (the plan reads the session's version from the environment first, as a probe question). GitHub's answer shapes for the protection question come from documentation only, not a run. Of six findings, PR4-1 and PR4C-06 are planned as fixed; ORCH-7, D36-14, P3COV-12 and P3COV-13 are left-for-builder with the remainder named. Two requests go to the planning close: `export` joins this unit's After, and `doctor/table.py` goes on the additive list.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/cli/cmd_doctor.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/__init__.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/table.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/report.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_hooks.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/shim.sh",
+     "next/tests/unit/_doctor_support.py",
+     "next/tests/unit/test_doctor_table.py",
+     "next/tests/unit/test_doctor_cli.py",
+     "next/tests/unit/test_doctor_machine.py",
+     "next/tests/unit/test_doctor_project.py",
+     "next/tests/unit/test_doctor_sandbox.py",
+     "next/tests/unit/test_doctor_delivery.py",
+     "next/tests/unit/test_doctor_shim.py",
+     "next/tests/hooks/test_doctor_hooks.py",
+     "next/tests/cross/test_gate_guard__doctor.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/doctor/table.py (owner doctor; origin-manifest (2), team-sync (3), origin-report (4) each add one row between the markers; asked onto additive-files.txt)",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/<host module> (owner delivery-pr; doctor adds a named hunk)",
+     "next/tests/doubles/gh (owner delivery-pr; doctor adds a named hunk)"
+    ],
+    "findings_planned": 6,
+    "findings_deferred": 4,
+    "open_questions": [
+     "Q1 (probe, needs a scratch GitHub repository with two logins, one an administrator): what the protection calls return for no rule, a ruleset requiring a pull request with and without a bypass, classic protection, an organisation ruleset, and a branch name with a slash. A yes: as planned. A no: rows of D10 change, not the design; meanwhile an unlisted shape answers `unmeasured`",
+     "Q2 (probe, platform): is CLAUDE_CODE_EXECPATH set and ending in the running version in a Bash child of a main session, a workflow step, a sandboxed call, on Linux and for an npm install? Seen once here (2.1.331 in the variable while `claude --version` on PATH printed 2.1.332). A no drops the session source and the line reports the `claude` on PATH",
+     "Q3 (probe, platform): do empty `attribution.commit` and `attribution.pr` remove both trailers on the tested version, and does the project-local settings file win over the shared and user files? A no changes D6's predicate and the fix text",
+     "Q4 (for the user): P3COV-13's other alternative, `setup` offering to create the remote and protect its branches, is a new capability and is not built; the plan builds the report line only"
+    ]
+   },
+   {
+    "unit": "lint",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/lint.md",
+    "summary": "Plan written (27,982 bytes, eight sections) against trunk f8db295b with seam 1 (49c010cb); only WF/story.js was read from the uncommitted checkout, for the step-name forms spec/workflows/story.md promises. The unit turns next/tools/check.py into the one command of check-command.md (no word: static, unit, workflows; `static`: registry, ruff, lint suite; `e2e-smoke` refused with exit 2 until E1), and builds the lint checks not yet built as pure functions in a new next/tests/lint/shipped_lint.py: L-SKILL, L-BUDGET total, L-XREF and L-DEAD over every shipped file, L-METHOD tie and reach, L-TEMPLATE citations, L-SIZE, L-DOC changelog half, the open clauses of L-POLICY and L-MCP, L-PY ruff, plus the step-name lint of S4B-verdicts-2 and a homes table for all 18 check ids. Every check is one-sided behind one switch (COMPLETE = False) that lint-close turns on. Things the orchestrating session should know: (1) ruff finds 53 errors in 36 files at seam 1, several in fenced or other units' files, so ruff is built with a tolerated count table (RUFF_KNOWN) that only lint-close empties; (2) the no-argument form of check.py changes meaning, so rewrite/tools/unit.sh:104 and ORCHESTRATION.md 3 must name `check.py static` before this unit is stacked (the base ignores the word, so the change is safe on both sides); (3) the unit needs six wave 1 units and seam 2 below it although ORDER.md lists no After; (4) test_agent_files.py is hard-coded for ten agents and fifteen methods (AGENT_TOOL_SETS KeyError, REVIEWER_METHODS), so the six agent units cannot land until seam 2 or this unit makes it total: the plan builds it (E3, E4) unless the close gives it to seam 2; (5) L-SIZE's 3 MB cap will be crossed before the build ends (1.12 MB today with no workflow script; story.js alone is 125 KB of twelve). wave-2/paths.txt does not exist yet: the paths asked for are the files_owned and files_extended lists plus spec hunks in packaging/{check-command,rewrite-layout,repo-layout,plugin-manifest,tests-lint}.md, tables/lint-checks.toml and topics/hook-launcher.md.",
+    "files_owned": [
+     "next/tests/lint/shipped_lint.py",
+     "next/tests/lint/checks.toml",
+     "next/tests/lint/dead-words.toml",
+     "next/tests/lint/test_lint_check_cmd.py",
+     "next/tests/lint/test_lint_skill.py",
+     "next/tests/lint/test_lint_xref.py",
+     "next/tests/lint/test_lint_method.py",
+     "next/tests/lint/test_lint_tree.py",
+     "next/tests/lint/test_lint_steps.py",
+     "next/tests/lint/test_lint_homes.py",
+     "next/tests/lint/test_lint_agent_tables.py"
+    ],
+    "shared_files": [
+     "next/tools/check.py",
+     "next/tests/lint/test_agent_files.py",
+     "next/tests/lint/test_roster_lint.py",
+     "next/.github/workflows/ci.yml",
+     "next/tests/lint/test_ci_workflow.py",
+     "next/tests/unit/test_policy.py"
+    ],
+    "findings_planned": 14,
+    "findings_deferred": 2,
+    "open_questions": [
+     "For the user: L-SIZE's 3 MB cap will be crossed before the build ends (plugin 1.12 MB at seam 1 with no workflow script; story.js is 125 KB and the design has twelve scripts; shipped Python is 1.0 MB at slice depth). Default built: the cap as written, so the unit that crosses it sees L-SIZE fail and reports it. Another number changes one constant and two spec sentences.",
+     "For the planning close: does seam 2 or `lint` make tests/lint/test_agent_files.py total for the 20 agents (AGENT_TOOL_SETS rows, no fixed counts, no KeyError, derived reviewer predicates)? The six agent units must stand above whichever does; the plan builds it in `lint` unless told otherwise.",
+     "For the planning close and the orchestrating session: `lint` needs catalogue, gate-guard, ci, observe, preview, export and seam 2 below it, and rewrite/tools/unit.sh must call `check.py static` before it is stacked; ORDER.md lists no After for the unit."
+    ]
+   },
+   {
+    "unit": "origin-manifest",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/origin-manifest.md",
+    "summary": "Plan for package P1 (decision D36, the reference) written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/origin-manifest.md: 27,974 bytes, the template's eight sections, 24 tests each with its break. Planned against trunk f8db295b with seam 1 (49c010cb), and against step 6's promise that workflows/story.js is on the base (the uncommitted checkout holds it; no cited code differs there).\n\nWhat the unit builds: (1) first, the D36-16 probe, as a recipe the builder runs from a scratch directory outside the repository: a plugin workflow stamped with the real prelude (both characters beyond ASCII, at a shipped script's 110 KB), hashed in a PostToolUse hook against its file; (2) a shipped, read-only module vsdd/hooks/workflow_manifest.py holding every rule of the manifest (names, digests, text refusals, render, reader, the O-INSTALL function); (3) the seventh product in tools/build.py as an additive hunk (three functions, three statements in build()): the manifest written atomically after the stamping, the four text refusals plus equal-bytes and bad-name, drift under --check naming the scripts, git's answer for the text attribute; (4) next/.gitattributes; (5) one row in doctor's check table.\n\nWhere this unit will be when the running workflows finish, and what is left: it is planned, not built. It cannot be cut until the first real run is committed (it hashes what that run ran and edits a file of step 6). Before the cut the plan must be corrected for what doctor built (the row form), and the planning close must give it its paths. Its first build step is the probe; a 'differ' result stops the builder and needs four prelude lines changed by the prelude's owner. Both ledger findings end left-for-builder by design: D36-5 because two sentences are in B4a's spec file; D36-16 because the Linux leg and the conformance row are P3's.\n\nVerified by experiment (git 2.50.1, Python 3.11.7, mktemp directories): a .gitattributes in next/ governs paths relative to itself (unset before and after cutover); check-attr -z output; rev-parse outside a work tree (exit 128); the CRLF remedy works, and two sentences of the spec about git status and git checkout hold only for an aged index entry (the plan corrects them). Found in the base code: tools/build.py reads workflows with read_text(), so a non-UTF-8 script is a traceback today and a CRLF script passes the stamping unseen; the plan's pre-pass and byte checks close both.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml",
+     "next/.gitattributes",
+     "next/tests/unit/origin_manifest_tree.py",
+     "next/tests/unit/test_origin_manifest_reader.py",
+     "next/tests/unit/test_origin_manifest_install.py",
+     "next/tests/lint/test_origin_manifest_build.py"
+    ],
+    "shared_files": [
+     "next/tools/build.py (owner prelude (3) by SHARED-FILES; this unit's hunk is ORDER.md's 'one product': three new functions, three statements in build(), item 6 of the docstring; seam 2's name sets untouched)",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated text: every unit that adds or changes workflows/*.js runs tools/build.py and commits it; never merged)",
+     "next/.gitattributes (additive: origin-verdict adds a -text line for fixtures whose digest a test compares)",
+     "doctor's check table (doctor owns it; this unit adds one row)"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Q1, for the user: the D36-16 probe must also run on Linux, and no Linux machine with Claude Code logged in is within reach (decision D39, answer 15). Yes (a container on this machine with your credentials, or a CI secret): both legs run in the unit's first step. No (the plan's default): macOS alone sets ASCII_ONLY, Linux waits for origin-proof in wave 5, and until then a genuine run on Linux could be refused as not_shipped, never wrongly admitted",
+     "Q2, probe (the unit's first step): does a PostToolUse hook get the whole launched text, with the digest of the file, for a 110 KB plugin script that holds the middle dot and the long dash? Yes: the refusals stay as written. No, digests differ: the build refuses characters beyond ASCII and the prelude's owner changes four lines before the unit is cut again. No, the text is absent or cut short: O-LAUNCH cannot hold at shipped size, which goes to the user before origin-verdict (P4) is planned",
+     "Q3, probe (origin-proof's conformance row, 'not yet seen'): does Claude Code read CLAUDE_CODE_SKIP_PROMPT_HISTORY=0 as set? Yes: the doctor line (printed for any non-empty value) is right. No: the line's grammar gains the values that mean off"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/REVIEW-tools.md",
+   "verdict": "The three units fit together once the close settles a few things: no blocker, 9 majors, 16 minors. They write disjoint files, and lint and origin-manifest meet only through build.build(check_only=True), whose signature both keep. The O-INSTALL row needs one owner and one form. Today each plan hands the row (and D36-14's cases at the command) to the other, depending on which unit is cut first, and the two row shapes differ in status, line id, JSON and environment. Three majors cross into other groups and must be decided before the cut: doctor against delivery-pr's host module and double as that plan gives them; two homes for \"the remote of a branch\" (team-core's branch_remote, delivery-pr's remote_of); and what the six agent units need in test_agent_files.py, which lint's plan does not hold. Four more majors: ruff's tolerated table counts over all of next/, so unrelated changes in tests turn static red; the manifest is not wholly generated for resolve_generated.py, so syncs would stop on it; tools/build.py belongs to prelude (3), which has no After on origin-manifest; and L-SH never lints doctor's shim.sh.",
+   "findings": 25,
+   "blockers": 0,
+   "majors": 9
+  },
+  "integrated": {
+   "summary": "All 25 findings of REVIEW-tools.md are decided and the three plans corrected in place; rewrite/plans/widen/wave-2/RESOLUTIONS-tools.md has one line per finding, the list for the close, the open questions in full and what the size cap cost. Sizes: doctor 27,994, lint 27,984, origin-manifest 27,986 bytes, eight sections each. Outcomes: 22 fixed (3 in another form than proposed: -15 a real-loader test instead of a cross test, -17 by the review's second form, -23 through session-rules' main.events_dir_of), -14 fixed in part, -18 needs a person, -25 is the close's list. Main decisions: origin-manifest owns the O-INSTALL row, V/doctor/checks_origin.py and D36-14's eight cases, After doctor; doctor's hunks fit delivery-pr's host module and double; one home for a branch's remote (remotes.branch_remote); ruff only over shipped Python and tools/ (measured: 10 findings); seam 2 takes the agent tables, lint keeps E1/E2; shell_sources is computed. The plans were at the cap, so detail was compressed (listed in RESOLUTIONS); the bounded-run form of -17 was dropped for size.",
+   "units": [
+    {
+     "unit": "doctor",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/cli/cmd_doctor.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/__init__.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/report.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_project.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_sandbox.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_hooks.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_delivery.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/shim.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/shim.sh",
+      "next/tests/unit/_doctor_support.py",
+      "next/tests/unit/test_doctor_table.py",
+      "next/tests/unit/test_doctor_cli.py",
+      "next/tests/unit/test_doctor_machine.py",
+      "next/tests/unit/test_doctor_project.py",
+      "next/tests/unit/test_doctor_sandbox.py",
+      "next/tests/unit/test_doctor_delivery.py",
+      "next/tests/unit/test_doctor_shim.py",
+      "next/tests/hooks/test_doctor_hooks.py",
+      "rewrite/spec/commands/doctor.md (spec, its package's)",
+      "rewrite/spec/packaging/sandbox-needs.md (spec)",
+      "rewrite/spec/packaging/terminal-shim.md (spec)"
+     ],
+     "findings_claimed": [
+      "PR4-1",
+      "PR4C-06",
+      "ORCH-7",
+      "D36-14",
+      "P3COV-12",
+      "P3COV-13",
+      "XF2"
+     ],
+     "shared_rows": [
+      "dispatcher (py/vsdd/cli): the command `doctor` [--json] [--install-shim], needs=\"none\", found as cmd_doctor.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py (new; asked onto additive-files.txt): its own rows machine.uv, machine.python, machine.git, machine.host-tool, machine.claude, machine.node, machine.docker, machine.shim, machine.attribution, project.state, project.config, project.events, project.detect, project.storybook, project.test-report, sandbox.needs, hooks.live, hooks.selftest, delivery.mode, delivery.branches, team.pending",
+      "next/tests/doubles/gh/gh_double.py: one HANDLERS row (\"api\",)",
+      "no row in any policy table (doctor is already in [callers].operator of walls.toml)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/delivery/host.py: keyword environ=None on plain_run; new tool_status(cwd, *, environ, timeout=10.0) and protection(cwd, repo, branch, *, environ, timeout=10.0)",
+      "next/tests/doubles/gh/gh_double.py: the (\"api\",) handler answering `api -i <path>` from the state",
+      "next/tests/doubles/gh/control.py: set_api(dir, answers)"
+     ]
+    },
+    {
+     "unit": "lint",
+     "files": [
+      "next/tools/check.py (but its schema name sets)",
+      "next/tests/lint/shipped_lint.py",
+      "next/tests/lint/checks.toml",
+      "next/tests/lint/dead-words.toml",
+      "next/tests/lint/test_lint_check_cmd.py",
+      "next/tests/lint/test_lint_skill.py",
+      "next/tests/lint/test_lint_xref.py",
+      "next/tests/lint/test_lint_method.py",
+      "next/tests/lint/test_lint_tree.py",
+      "next/tests/lint/test_lint_steps.py",
+      "next/tests/lint/test_lint_homes.py",
+      "next/tests/lint/test_roster_lint.py (its file by SHARED-FILES: five public aliases, reference_problems strip)",
+      "next/tests/lint/test_agent_files.py (its file by SHARED-FILES: E1 and E2 only; the agent tables are seam 2's)",
+      "rewrite/spec/packaging/check-command.md (spec)",
+      "rewrite/spec/packaging/rewrite-layout.md (spec)",
+      "rewrite/spec/packaging/repo-layout.md (spec)",
+      "rewrite/spec/packaging/plugin-manifest.md (spec)",
+      "rewrite/spec/packaging/tests-lint.md (spec)",
+      "rewrite/spec/tables/lint-checks.toml (spec)",
+      "rewrite/spec/topics/hook-launcher.md (spec)"
+     ],
+     "findings_claimed": [
+      "SL1-15",
+      "SL1-39",
+      "SL1-16",
+      "SL1-45",
+      "SL1-32",
+      "SL1-35",
+      "SL1-38",
+      "SL1-42",
+      "SL1-43",
+      "SL1-44",
+      "layer-2a-fix-3-C1-1",
+      "AU-S2-09",
+      "AU-S2-11",
+      "S4B-verdicts-2",
+      "GG-3",
+      "OBS-5",
+      "CI-F1",
+      "CI-F2",
+      "CI-F4",
+      "XF2"
+     ],
+     "shared_rows": [
+      "next/tools/check.py: no new registered check; shell_sources() becomes every shipped *.sh and every file of bin/; main() takes the words static and e2e-smoke",
+      "no command, no policy-table row, no row in an additive file"
+     ],
+     "edits": [
+      "next/.github/workflows/ci.yml: the step `Lint suite` deleted",
+      "next/tests/lint/test_ci_workflow.py: T7 and its example E3 count `tools/check.py static` as the one run of tests/lint",
+      "next/tests/unit/test_policy.py: lines 26 to 31, the two sets read from the code (GG-3)",
+      "next/plugins/vsdd-factory/.claude-plugin/plugin.json: the two browser hosts, only under SL1-42 part 2 (with MANIFEST_HOSTS in check.py)"
+     ]
+    },
+    {
+     "unit": "origin-manifest",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow_manifest.py",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml (generated by tools/build.py, committed)",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py",
+      "next/.gitattributes",
+      "next/tests/unit/origin_manifest_tree.py",
+      "next/tests/unit/test_origin_manifest_reader.py",
+      "next/tests/unit/test_origin_manifest_install.py",
+      "next/tests/lint/test_origin_manifest_build.py",
+      "rewrite/spec/packaging/workflow-manifest.md (spec)"
+     ],
+     "findings_claimed": [
+      "D36-5",
+      "D36-16",
+      "D36-14"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py: Check(\"origin.install\", \"origin\", \"vsdd.doctor.checks_origin:install\")",
+      "next/tools/build.py: the seventh product, workflow-scripts.toml",
+      "no command, no policy-table row"
+     ],
+     "edits": [
+      "next/tools/build.py: workflow_manifest_product, MANIFEST_TMP, _undecodable_workflows, three statements in build(), docstring item 6",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py: one row",
+      "next/workflow-lib/prelude.js: contingent, only if the D36-16 probe says differ: lines 1 and 11 (the dash in comments to --), lines 3486 and 3556 (the middle dot in label strings to -), then tools/build.py restamps"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "doctor: vsdd.doctor.table: Check(id, section, run, needs=\"none\"), Line(id, status, summary, fix=\"\", data={}); a line id is the row's or <row id>.<x>, x matching [a-z0-9][a-z0-9.-]*; Env has environ, plugin_root, config, root, deadline. Row-adders: team-sync (team rows, every D33-22 line), hub-state (delivery.hub), origin-report (origin.report), jobs-rest or close-out (machine.curl)",
+    "doctor: checks_machine.claude_version(environ) -> dict with version",
+    "lint: every shipped file meets lint.md 3.2 (L-DEAD tokens of tests/lint/dead-words.toml, L-XREF, L-SIZE), ruff adds nothing, every shipped *.sh begins #!/bin/sh; tools/check.py [static|e2e-smoke], bare runs three tiers with tests/cross",
+    "lint: test_roster_lint public aliases parse_frontmatter, hand_written_region, strip_comments_and_strings, grant_parts, stamping_sources; check.design_path(rel, dirs=DESIGN_DIRS) -> Path",
+    "origin-manifest: vsdd.hooks.workflow_manifest: read(plugin_root) -> Manifest, Manifest.name_of(digest) -> str, text_digest(text) -> (str, int), script_state(plugin_root, name, manifest) -> str, render, entries_for, ManifestUnreadable(.reason, .path, .detail); a unit that changes workflows/*.js builds and commits the manifest; the wire line reads a PostToolUse matcher that is absent, \"\", \"*\" or matches Workflow"
+   ],
+   "needs_other_groups": [
+    "doctor of delivery-pr (After): host.plain_run(cwd, *, timeout=20.0) -> Run, to which doctor adds environ=None; host.serves(address) -> Repo | None; HostError(code in missing, login, failed, unreadable, timeout; message); remote.address(root, remote) -> str; DD/control.fail and calls; delivery-pr 1.3 to read two functions, one keyword, one handler row",
+    "doctor of team-core (After): remotes.branch_remote(root, branch) -> Choice(branch, status, remote, message; .ok), raising GitError; loader rows for [team] enabled",
+    "doctor of wave 1 (After): cmd_hooks.selftest(plugin_root, environ) -> (dict, int); hooks.main.events_dir_of(environ, root) -> Path | None; detection.check_fields(root, config=config) -> dict; export.engine.node_status(environ) -> dict",
+    "lint of seam 2: test_agent_files.py total for the 20 agents (WG2-agents-1 a to g); no agent unit waits for lint",
+    "origin-manifest of the orchestrating session: workflow-scripts.toml in WHOLLY_GENERATED and SHARED-FILES; prelude (3) After origin-manifest"
+   ],
+   "new_shared_names": [
+    "Check, Line, Env, CHECKS, run_checks, SECTIONS, STATUSES: vsdd/doctor/table.py",
+    "proc.run, proc.probe_write: vsdd/doctor/proc.py",
+    "claude_version: vsdd/doctor/checks_machine.py",
+    "tool_status, protection: vsdd/delivery/host.py",
+    "control.set_api: next/tests/doubles/gh/control.py",
+    "reason remote_ambiguous: vsdd/doctor/checks_delivery.py",
+    "design_path, DESIGN_DIRS, RUFF_KNOWN, shell_sources(plugin): next/tools/check.py",
+    "shipped_files, shipped_texts, COMPLETE, command_names, dead_words, plugin_tree: next/tests/lint/shipped_lint.py",
+    "every name of workflow_manifest 3.1 (Manifest, Entry, InstallLine, install_report, FIX, NAME_RE, ASCII_ONLY): vsdd/hooks/workflow_manifest.py",
+    "workflow_manifest_product, MANIFEST_TMP: next/tools/build.py",
+    "TESTED_THROUGH, install: vsdd/doctor/checks_origin.py"
+   ],
+   "needs_inside_wave": [
+    "None built at the same time once the Afters are granted: doctor After team-core and delivery-pr; origin-manifest After doctor",
+    "lint, of units it does not wait for: config-set keeps dispatch.commands() -> dict[tuple[str, ...], Command]; origin-manifest keeps build.build(check_only=True) -> (drifted, problems); hook-core keeps the wiring test's path; rules-order keeps vsdd.rules.merge_guard.GOVERNED"
+   ],
+   "open_findings": [
+    "WG2-tools-18: needs a person",
+    "WG2-tools-25: the close's own lines (paths.txt, Afters, additive list)",
+    "WG2-tools-14: fixed in part; the row-adder list and JR-4's owner are the close's",
+    "WG2-tools-6, WG2-tools-7, WG2-tools-12: the plans state the need; the edits of resolve_generated.py, SHARED-FILES.md and ORCHESTRATION.md are the orchestrating session's"
+   ],
+   "open_questions": [
+    "User: L-SIZE's 3 MB cap will be crossed by a workflow unit of wave 3 or 4 (1.12 MB at seam 1; story.js is 125 KB, one of twelve)",
+    "User: a Linux machine with Claude Code logged in for the Linux leg of the D36-16 probe; default macOS only",
+    "User: P3COV-13's other alternative (setup creates the remote and protects its branches) is a new capability, not built",
+    "Close: WG2-tools-17 was settled by a Bash timeout in setup; the bounded run (time left passed to every child, selftest as a child) costs about 400 bytes of doctor's plan if wanted",
+    "Probes: doctor Q1 (D10 against a scratch GitHub repository), Q2 (CLAUDE_CODE_EXECPATH), Q3 (empty attribution values); origin-manifest step 1"
+   ]
+  }
+ }
+}

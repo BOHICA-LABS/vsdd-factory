@@ -6,8 +6,7 @@ Base: trunk `f8db295b` with seam 1 (`49c010cb`). Planned against that code and a
 code, of two units in flight: `../wave-1/catalogue.md` 3.1, 3.2, D6, D7, D10, D11 (the cells `template`
 and `lock`; a value list holding `""` is optional; `Kind.id_of`; "`expected_rel` has one place for
 `stem`"; `K.entries`, `K.STATUS_ROWS`, `K.stamp`, `skeleton_problems`) and `../wave-1/records-locks.md`
-3.1 (`artifact_locked`, `story_done`). The checkout's uncommitted `V/config.py` is not planned
-against. `RS` = `RESOLUTIONS-state.md`; `config-set` and `artifacts-rule` stand below this unit.
+3.1 (`artifact_locked`, `story_done`). `RS` = `RESOLUTIONS-state.md`; `config-set` and `artifacts-rule` stand below this unit.
 Paths as in `../ORDER.md`; `A`, `K` = `S/{artifacts,catalogue}.py`; `F` = `V/flags`; `ST`,
 `RC`, `SC` = `F/{settings,records,scanner}.py`.
 
@@ -215,7 +214,8 @@ every name of 3.2 to 3.5, at the home given there.
 - **D6.** A key whose file name passes 255 bytes has no path: `id_mismatch`; `rel_of` gives `None`.
 - **D7. Record state**, from "Computed, not written": `removed` when a delivered story has `flag`
   equal to the key and `removes()`; else `live` when `origin` is `inherited` or the story in `story` is
-  delivered; else `planned`. `STATUS_ROWS` gains the three, so `list flag` shows them.
+  delivered; else `planned`. `STATUS_ROWS` gains the three, so `list flag` shows them: a row is
+  `(kinds, name, predicate)`, `predicate(root, entry, ctx)`, `ctx` a `catalogue.Context`.
 - **D8. The lock** reaches the rule, `validate` and `new` through `artifact_locked`, the one home of
   "individually frozen". First there, before its `safe_segment` rule answers `False`: a path of
   kind `flag` answers `RC.frozen(project, rel)`, imported inside. `FROZEN_KINDS["flag"]`,

@@ -327,7 +327,7 @@ test first passes the live file.
 | L4 `test_common_texts[method,text]` | 3.1 by 3.3, word for word: P1 to P6 as `PT.PLANNER_TEXT` holds them, and PS, PE, PL, FLAG; 5.1 to 5.3 | cut "`exists` must be `false`" from a method |
 | L5 `test_finish_names_its_closing` | `gate spec --only <part>`, `gate plan --story <id>`, `vsdd feature route` in their `## Finish`; the re-run sentence in none: none is a job command | add it to `story` |
 | L6 `test_result_names_every_field` | 3.3's fields and lines in backticks in `## Result`; each `required` of a shipped schema; P4's sentence on a stop; `criticality` in `architecture.md` | drop `cross_repo` |
-| L7 `test_named_subcommands_are_registered` | `frame.subcommand_problems` empty over the sixteen files | a span `vsdd list contract` |
+| L7 `test_named_subcommands_are_registered` | `frame.subcommand_problems` empty over the sixteen files | a span `vsdd nosuch` |
 | L8 `test_cited_files_are_their_kinds` | each file name of 3.3 is its kind by `kind_of`; each kind but a raw one (`asset`) has its skeleton | cite `decisions/ADR-1.md` |
 | L9 `test_flag_room` | FLAG and no `Feature flags` heading in the three; 120 lines pass, 121 fail; 150 and 151 for the rest | add the heading |
 | L10 `test_shared_methods` | N3: `intake.md` and `score-ideas.md` exist, pass `frame`, are listed by `architect.md` and hold N3's words | delete the architect's line |

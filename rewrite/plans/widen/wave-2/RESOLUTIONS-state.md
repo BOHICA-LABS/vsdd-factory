@@ -50,10 +50,10 @@ the unit's own stack.
 |---|---|---|---|
 | P1 | `gate-plan` | `survey-plan` | `register_gate("spec", fn)` and `("plan", fn)`. The survey and the checkpoint call `registered_gate(g)(root, FR.GATE_SUBJECTS[g], run, wait=, retry=)` with `GATE_SUBJECTS = {"spec": "spec", "plan": "plan", "ingest": ""}`, also for the `feature` frame's stage `checks`; they read `ok`, `passed`, `state`, `error` and `metrics`, never `subject`. A passing `plan` answer has `metrics.estimate = {stories: int, waves: int, agents: int}`. `plan schedule` writes `waves` into `closure(cycle, "plan", "")`. `feature route --run <id>` (a `feature` run: subject `""`, `request` the `CR` id) writes `cycle.json.route`, the key `delta` of `closure(cycle, "feature", "")`, and `run_set(amendment=True)` on `standard`. `gate plan --story <id> --run <id>` admits through `admission.admit`. The checkpoint, not a gate, drops the evidence subjects `spec` and `plan` at the unit's close |
 | P2 | `survey-plan` | `gate-plan`, `schemas` | `S/surveys/feature.py`: `INTENTS = ("feature", "enhancement", "bug-fix", "deprecation", "port")`, `SEVERITIES = ("critical", "high", "medium", "low")`, the one home; `delta-data`'s `intent` enum equals the first, its `severity` enum the second and `""`. `S/surveys/plan.py`: `plan_scope(root, cycle) -> str` (`delta` with a baseline or a plan closed before, else `full`), `plan_ready(root, cycle) -> bool`. A gate module imports them inside a function |
-| P3 | `baseline` | `survey-plan` | `BL.read(project, name) -> Baseline \| None` (`None`: no closure, or `baseline` absent or `{}`), raising `BaselineError`; `register_gate("ingest", fn)`, called under `""`; a page is `closure(_standing, <name>, "<part>-<NNN>")` with `state: "baseline-page"`, which a lister of standing closures skips. Nothing of wave 2 calls `take_job`: green takes the parts (`baseline` O4) |
-| P4 | `importer` | `survey-plan` | After `vsdd import`: `closure(_standing, "import", "")` is `closed`, with `baseline` (P6), `proven` and `contracts`; `spec@_standing` is approved, `settled_by` `import`; a `story` closure a done story; one queued request an epic in flight (`requests.requests_queued`). Test support `tests.unit.importer_layouts` (`LAYOUTS`, `legacy_project`, `run_import`) |
+| P3 | `baseline` | `survey-plan` | `BL.read(project, name) -> Baseline \| None` (`None`: no closure, or `baseline` absent or `{}`), raising `BaselineError`; `register_gate("ingest", fn)`, called under `""`, which records its evidence under `ingest`; a page is `closure(_standing, "baseline-page", "<name>-<part>-<NNN>")` with `state: "baseline-page"`, which a lister of standing closures skips (corrected at the close, WC2-11: `baseline` 3.1's form). Nothing of wave 2 calls `take_job`: green takes the parts (`baseline` O4) |
+| P4 | `importer` | `survey-plan` | After `vsdd import`: `closure(_standing, "import", "")` is `closed`, with `baseline` (P6) and `proven`, and no key `contracts` (the ids are `BL.read(root, "import").contracts`: WC2-2); `spec@_standing` is approved, `settled_by` `import`; a `story` closure a done story; one queued request an epic in flight (`requests.requests_queued`). Test support `tests.unit.importer_layouts` (`LAYOUTS`, `legacy_project`, `run_import`) |
 | P5 | `team-core` | every caller of `commits.push` (`survey-plan`, `status`) | With `team.enabled` true `push` makes no git call and returns `_push_result` with `ok` true, `pushed` false, `state` `"team"`, `error` `""` |
-| P6 | `baseline` | `importer` | `BL.create(project, name, *, head, release_tag="", replace=False) -> dict`, called `BL.create(W, "import", head=<the integration head>, release_tag=<the tag or "">)` on a project `W` that holds `.factory/` with its `factory.toml` and no git repository; it alone writes the closure's `baseline`, every part `none`. `BL.read(project, "import")` reads it back |
+| P6 | `baseline` | `importer` | `BL.create(project, name, *, head, release_tag="", contracts=(), replace=False) -> dict`, called `BL.create(W, "import", head=<the integration head>, release_tag=<the tag or "">, contracts=<the ids imported as draft>)` on a project `W` that holds `.factory/` with its `factory.toml` and no git repository; it alone writes the closure's `baseline`, every part `none`, and pages the ids. `BL.read(project, "import")` reads it back, the ids as `.contracts` (corrected at the close, WC2-2) |
 | P7 | `config-set` | `team-core` | In `P/schemas/config.schema.json`, `properties.team` is an object of exactly `enabled` (`boolean`) and `min_plugin` (`string`), `additionalProperties` false. `PAR.problems(["team"]) == []` and `"team"` not in `PAR.pending()` once `SPECS` has the row. `config.leaf("team.enabled")` is then a leaf, so `vsdd config set team.enabled true` works |
 | P8 | `config-set` | `flags-core` | The schema's `flags`, from `SP/tables/flag-config-keys.toml`: the rows with `set_by = "person"` or `override = true`, but `flags.repo.<name>`, plus `approved`, whose properties are the rows with `set_by = "proposal"`. By the `type` cell: boolean; string; `string (a \| b)` an `enum`; any array an array of strings; `kill_switch_seconds` an integer with `minimum` 0; `contracts` an object of the strings `fallback`, `startup`, `kill_switch`, `offline`; `repo` any key, each the repo-flags node: `interface`, `read_patterns`, `bypass_patterns`, `test_patterns`, `definition_patterns`, `definitions`, `definitions_check`, `runbook`, typed as their `[flags]` rows. That node is also `flags` in a `[[repo]]` item. Every object with named properties is closed. `PAR.problems(sections, *, samples=...)`: `samples` maps a dotted schema path to a value the loader takes; `flags-core` gives `ST.samples()` |
 | P9 | `flags-core`, `artifacts-rule` | each other | `flags-core`: the row `[flag]` with `stem = "percent"` and `lock = "removed"`; `FROZEN_KINDS["flag"]`; `artifact_locked` answers for a flag record at any stem, percent-encoded ones included. `artifacts-rule`: the rule judges a write by the row and by `artifact_locked`, and its D4 places a kind with a `stem` cell by `Kind.id_of(rel)` (not `None`), never by `safe_segment`; its hunk in `catalogue.stamp` replaces the lock rule and nothing else |
@@ -64,8 +64,9 @@ Rules that hold across the group:
 - **A decision packet opens** `# <id>`, a blank line, one summary line; `status` shows that line
   and the notification carries it.
 - **A new module of `S/`** whose names are not state-API names has `__all__ = []`.
-- **A row for the survey, the checkpoint or `status`** is one new module, found by the table's
-  owner; nobody edits `FR/__init__.py` or `S/status_report.py` for it.
+- **A row for the survey or the checkpoint** is one new module of `FR/`, found by the package;
+  nobody edits `FR/__init__.py` for it. A row of `status`'s table is one new module and one line
+  between the markers of `S/status_report.py`, which is on the additive list (WC2-17).
 
 ## 3. The cross tests
 
@@ -86,8 +87,9 @@ Each goes through both units' real entry points and is left out of a unit's own 
 - **`X/test_team_core__survey_plan.py`** (`survey-plan`). A project with a remote and
   `team.enabled = true`: `checkpoint spec --run` exits 0, the remote unmoved.
 - **`X/test_baseline__importer.py`** (`importer`, its X1). After a real import `BL.read(root,
-  "import")` has the integration head, the release tag and every part `none`; `closure_read`
-  shows `closed`, `proven` and `contracts` beside it.
+  "import")` has the integration head, the release tag, every part `none` and, as `.contracts`,
+  the ids imported as draft; `closure_read` shows `closed` and `proven` beside it and no key
+  `contracts` (WC2-2).
 - **`X/test_config_set__team_core.py`** (`team-core`). `PAR.problems(["team"]) == []`; `"team"`
   not in `PAR.pending()`; six `factory.toml` texts valid for the schema and the loader, or for
   neither; N1's command, `vsdd config set team.enabled true`, run with a terminal on the file the
@@ -108,9 +110,9 @@ Each goes through both units' real entry points and is left out of a unit's own 
 ## 4. The story-path part of `survey-plan`
 
 Cut out of `wave-2/survey-plan.md` (WG2-state-14): each item rewrites code the story run uses, so
-it is built only after the first real run, from this section and the plan's decisions, by a small
-unit (proposed key `survey-story`, packages S3 and S4; After `survey-plan` and `status`) or by
-`survey-build`. Until then the story path is as the slice left it.
+it is built only after the first real run. The close made it the unit `survey-story` (packages S3
+and S4; After `survey-plan` and `status`): its plan is `wave-2/survey-story.md`, which holds what
+follows and is the text a builder reads. Until then the story path is as the slice left it.
 
 **Hunks.**
 - `S/decisions.py`, the hunk `wave-1` named for `survey-plan`: `built=False` leaves `amend` and

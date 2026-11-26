@@ -224,7 +224,7 @@ STATUS, SUMMARY, ARTIFACTS. Data schemas a script may give: `fix-data` to a writ
 type's row); `vsdd.hooks.shell.parse`; `vsdd.policy.load("artifacts")`; `S/cmd_{path,validate}.py`;
 the prelude's `brief()` and `gated()`. `L` loads `AF` by path: no underscore name.
 
-**Needs** (the close writes them into `ORDER.md` 4 and 6):
+**Needs** (`wave-2/ORDER.md` 2 and 6 have them):
 - **N1, seam 2, below the unit: `RA` SA.** Used here: `AGENT_METHODS` holds PO with the eight and UX
 with the three of 1.1; `AGENT_TOOL_SETS` holds PO `READ, EDIT, VSDD, SPAWN, RESULT, WEB, LOOKUP` and
 UX the same with `STORYBOOK` for `LOOKUP`; the file checks are one-sided; `ID_FORM` is `path` for

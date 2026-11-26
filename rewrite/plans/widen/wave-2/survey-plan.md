@@ -1,11 +1,10 @@
 # Unit plan: `survey-plan` (wave 2)
 
-Packages S3, S4. Base: trunk `f8db295b` with seam 1 (`49c010cb`), not the checkout's uncommitted
-files. Wave 1 as promised: section 3 of `W1/{cycles,records-locks,catalogue}.md`,
+Packages S3, S4. Base: trunk `f8db295b` with seam 1 (`49c010cb`). Wave 1 as promised: section 3 of `W1/{cycles,records-locks,catalogue}.md`,
 `W1/registers-ideas.md` 3.4, `W1/ORDER.md` 6 and 9. Paths as `ORDER.md`; `FR` = `S/surveys`;
 `SP` = `rewrite/spec`; `W1` = `rewrite/plans/widen/wave-1`; `BL` = `vsdd.gates.baseline`; `RS` =
-`RESOLUTIONS-state.md` (2: the promises; 3: the cross tests; 4: the story-path part cut from
-this plan); "standing" = `cycles.STANDING`.
+`RESOLUTIONS-state.md` (2: the promises; 3: the cross tests; 4: the part `survey-story`
+builds); "standing" = `cycles.STANDING`.
 
 ## 1. Scope
 
@@ -26,7 +25,7 @@ count other than one, a cycle not `product` and `standard`.
 | A hub, `--repo`, `multi`, row 3 | `hub-state` (4) | Exit 2; the guard (T2, T14) |
 | `notify.channel = "github-issue"` | G4a's host module (`D33-18`): a need | `notify.failed`, as at the base (T22) |
 | A dead session's lock-free run (SP-F1); the run record's push answer | `survey-build` (3); `status` (2): a row each (`RS` 6; 3.4) | Its next survey ends it (T4); not stored |
-| The story path (`RS` 4): `amend` and `open-spike` settled, the story held; D9 in `survey story`; the story checkpoint's push; rows 10, 12, 14's clause, the spike line, a `feature` cycle past row 11 | A unit cut after the first real run | As built: `not_built`; the guard (T14) |
+| The story path (`RS` 4): `amend` and `open-spike` settled, the story held; D9 in `survey story`; the story checkpoint's push; rows 10, 12, 14's clause, the spike line, a `feature` cycle past row 11 | `survey-story`, after the first real run | As built: `not_built`; the guard (T14) |
 
 **1.4 Ordinary use.** No shell text is read: no corpus. The rows run through `bin/vsdd`; the
 files of `SP/workflows/` lead to them.
@@ -53,7 +52,7 @@ settle,routes,notify,notify_worker}.py`; `S/cmd_checkpoint_brief.py`; `U/survey_
 `U/test_survey_plan_{frame,done,request,routes,brief,close,settle,notify,fixture}.py`;
 `X/test_{gate_plan,baseline,importer,team_core}__survey_plan.py`.
 
-**Extended**, by additions and R1; no other story-path line changes (`RS` 4).
+**Extended**, by additions and R1 (accepted: `ORDER.md` 1); no other story-path line changes.
 - `S/survey.py`, `S/checkpoint.py`: before the `_BUILT_WORKFLOW` refusal, `if workflow in
   FRAMES: return surveys.run_survey(inv, args)` (`run_checkpoint`). In the second: a branch in
   `_notify_channel` for a channel in `notify.CHANNELS`; `notify_channel = _notify_channel`.
@@ -144,7 +143,6 @@ the named step of `survey` (`usage`, `marker`, `request`, `preconditions`, `wait
 `fn(root, cycle, detail) -> list[str]`; `issues` reads `data.feasibility.issues`, `recommended`
 `data.recommended`). A step of the first two is `fn(ctx)`; `FR.Ctx` has `root`, `frame`,
 `cycle`, `subject`, `run_id`, `errors` and, after `push`, `push`: the answer of `commits.push`.
-The story survey and checkpoint join the tables in `survey-build` (SP-F4).
 `preconditions.ROWS: dict[str, fn(root, cycle, subject) -> (bool, str)]`; a frame names its
 rows, `COMMON` those of all; `cycle_open` is one open cycle, no hotfix; `own_spec`: the request
 is not `brief`, or `own_spec_status` is `approved`; `gap_amended`: an `active` amendment
@@ -190,7 +188,7 @@ hands this unit, with `cycle_next_id`, `request_new`, `request_read`, `request_s
 `gate-plan`: the gates `spec` and `plan`; `metrics.estimate = {stories, waves, agents}` in the
 `plan` answer; `waves` in the `plan` closure; from `feature route`, `cycle.json.route`, `delta`
 in `closure(cycle, "feature", "")` and `run_set(amendment=True)` on `standard`; admission by
-`gate plan --story`. P2, to it: `plan_scope`, `plan_ready`, `FR.feature.INTENTS`, `SEVERITIES`.
+`gate plan --story`. P2, to it: `plan_scope`, `FR.feature.INTENTS`, `SEVERITIES`.
 P3, `baseline`: `BL.read(project, name) -> Baseline | None`, `BaselineError`; the gate
 `ingest`; a lister of standing closures skips `state: "baseline-page"`. P4, `importer`: an
 import leaves `baseline_of` `import` and its requests queued. P5, `team-core`: with team use on
@@ -236,8 +234,8 @@ printed that.
   > stops.plan_ceiling_agents`, unless `plan` is stored `approved` after the newest entry. A
   fast `feature`: every story closure merged, one at least. `discover`: `register` (`ideas`) or
   `synthesize` (`open_brief`). `ingest <ref>`: `port-analysis`. `spike`: a done record. A close
-  drops the evidence (`gate_evidence.evidence_drop`) of each non-empty `GATE_SUBJECTS` value
-  the frame measured.
+  drops the evidence (`gate_evidence.evidence_drop`) of each gate the frame measured, under
+  the gate's own name: `spec`, `plan`, `ingest`.
 - **D9.** A latest `spec` decision stored `approved` that reads `stale` is opened again, in its
   cycle, by a frame's next survey or checkpoint; the packet lists the files changed since its
   commit.
@@ -262,6 +260,7 @@ printed that.
 | `--subject` `../x`, `CR-1`, a space, `é`, `*`; a text of 1,201 bytes; `%zz` | exit 2 | T2 |
 | A request text with a newline, `---`, `é`; the same text twice | one request, read back equal | T8 |
 | The notify command absent, failing or past 60 s; no worker | `notify.failed`; the checkpoint unchanged | T22 |
+| A packet row's `data` key absent or of another type | the line "the <step> step returned no <field>", never an empty section | T17 |
 
 **5.2 Kill points and shared state.** Every write is a store's; `run_begin` alone takes the lock.
 
@@ -345,7 +344,7 @@ T22; `fixture` T24. A refusal test first shows the input accepted.
 | T14 | the guard: a hub, two cycles, closed waves; the corrupt line; a story-ready project as at the base | `done` for two cycles |
 | T15 | 3.3, each state | a second cycle on the second call |
 | T16 | D9: reopened once, the changed files named; an uncommitted record untouched | skip the committed test |
-| T17 | D8: 599, 600, 601 agents in `metrics.estimate`; `always`; an approved `plan`; no `estimate`. Evidence dropped on a close, kept on `partial`. Packets within `PACKET_CAP`, 3.5's head; the review line | compare with `>=` |
+| T17 | D8: 599, 600, 601 agents in `metrics.estimate`; `always`; an approved `plan`; no `estimate`. Evidence dropped on a close, kept on `partial`. Packets within `PACKET_CAP`, 3.5's head; the review line; a row's key absent | compare with `>=` |
 | T18 | row 6; the inventory of a tree with `a b/é.py` | open the cycle in `discover.py` |
 | T19 | 3.2's fault row; the lock released; a `team` answer exits 0; a row after `push` sees `ctx.push` | release inside the `try` |
 | T20 | `outcome`: each blocked kind; stuck at 1, 2, 3 runs; the tie | count this run twice |
@@ -364,7 +363,7 @@ each with its code; the cross tests; the spec files and `python3 -B
 rewrite/tools/spec_lint.py`. While working: `tests/unit/test_survey_plan_*.py`, the test files
 section 2 names, `test_checkpoint*.py`, `test_preconditions.py`; the whole suite and
 `tools/check.py` once. Not to touch: any line of the story path but those section 2 names.
-Return: the template's seven items; findings in `extra-widen-survey-plan.json`.
+Return: the template's seven items.
 
 **Open questions.**
 1. Probe: does the detached notify worker outlive a clerk's step on Linux (item 43)? Yes: as

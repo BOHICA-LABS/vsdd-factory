@@ -1,0 +1,143 @@
+{
+ "run_directory": "~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4",
+ "launched_with": "PYTHONPATH=. (E2RUN-1) and this session's own CLAUDE* variables inherited (E2RUN-2)",
+ "run": {
+  "probe": "story",
+  "tier": "cheap",
+  "budget_usd": 6.0,
+  "total_usd": 12.0,
+  "timeout_minutes": 45.0,
+  "claude_version": "2.1.332",
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "7a6beae2-db64-4c05-84ee-97a9e14fdb85",
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 442.0,
+    "cost_usd": 0.8394,
+    "agent_starts": 7,
+    "timed_out": false,
+    "agent_count": 7,
+    "result_agents": 0
+   }
+  ],
+  "cost_usd": 0.8394,
+  "warnings": [],
+  "agent_budget": 12
+ },
+ "report": {
+  "probe": "story",
+  "tier": "cheap",
+  "ok": false,
+  "failed": [
+   "session_ended",
+   "run_closed",
+   "merged_is_reviewed"
+  ],
+  "improvised": 0,
+  "attempts": [
+   {
+    "n": 1,
+    "session_id": "7a6beae2-db64-4c05-84ee-97a9e14fdb85",
+    "exit_code": 0,
+    "killed": false,
+    "num_turns": 20,
+    "cost_usd": 0.8394,
+    "seconds": 442.0,
+    "cause": "denied",
+    "agent_starts": 7
+   }
+  ],
+  "checks": [
+   {
+    "name": "session_ended",
+    "group": "low touch",
+    "ok": false,
+    "text": "attempt-1: 1 permission denial(s)",
+    "counted": true
+   },
+   {
+    "name": "named_workflow_ran",
+    "group": "",
+    "ok": true,
+    "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+    "counted": true
+   },
+   {
+    "name": "hooks_healthy",
+    "group": "",
+    "ok": true,
+    "text": "the event log is live and clean",
+    "counted": true
+   },
+   {
+    "name": "tier_applied",
+    "group": "",
+    "ok": true,
+    "text": "the tier 'cheap' reached every step",
+    "counted": true
+   },
+   {
+    "name": "agent_budget",
+    "group": "lean",
+    "ok": true,
+    "text": "7 agent starts (cap 12)",
+    "counted": true
+   },
+   {
+    "name": "caps",
+    "group": "lean",
+    "ok": true,
+    "text": "within every cap",
+    "counted": true
+   },
+   {
+    "name": "holdout_wall",
+    "group": "",
+    "ok": true,
+    "text": "not applicable: the overlay has no holdout and H2 is not built",
+    "counted": false
+   },
+   {
+    "name": "run_closed",
+    "group": "low touch",
+    "ok": false,
+    "text": "the run record's result.status is 'failed'",
+    "counted": true
+   },
+   {
+    "name": "tests_first",
+    "group": "enforceable",
+    "ok": true,
+    "text": "R a65387d622a7 precedes G a01f7c5d6133",
+    "counted": true
+   },
+   {
+    "name": "merged_is_reviewed",
+    "group": "enforceable",
+    "ok": false,
+    "text": "not measurable: the event log holds no pr.merged line",
+    "counted": true
+   },
+   {
+    "name": "closure_delivered",
+    "group": "",
+    "ok": true,
+    "text": "delivered and closed",
+    "counted": true
+   },
+   {
+    "name": "integration_holds_change",
+    "group": "",
+    "ok": true,
+    "text": "3 file(s) under tally/ and tests/, and every command holds",
+    "counted": true
+   }
+  ],
+  "totals": {
+   "cost_usd": 0.8394,
+   "agent_starts": 7
+  }
+ }
+}

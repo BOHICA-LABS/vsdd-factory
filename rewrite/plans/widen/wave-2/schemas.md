@@ -8,8 +8,7 @@
 - **Paths** as `../ORDER.md`; `SC` = `P/schemas`, `FX` = `U/fixtures/schemas`, `SP` = `rewrite/spec`.
   **The seven:** `delta-data`, `outline-data`, `module-map-data`, `score-data`, `sweep-data`,
   `release-result`, `repos-split-result`.
-- Planned against the base, not the checkout's uncommitted files; of those it uses only
-  `story_ready.make_project` and `write_caller`, the same in both.
+- `story_ready.make_project` and `write_caller` are used as built (trunk `4ee27b22`).
 
 ## 1. Scope
 
@@ -32,8 +31,8 @@ each file in `LITERAL_NAMES` as a `const S_* =` into the `generated:schemas` blo
 | The 13 other schemas the tree lacks; `workflow-launch` | Their units (`../SHARED-FILES.md`); `origin-verdict` (3) | Not this unit's names |
 | `survey.config`: `tier_override` typed, its three members required (D7) | `prelude` (3); a line each for S3, S1 (section 6) | The story script blocks on a `tier_override` that is neither (step 6's test); nothing reads `config.holdout` before `wf-wave` (4); T9b fails if a member is required before the survey prints it |
 | The values of `release-result.state`; the names of a score's `dimension` | `release` (4); `wf-spike-discover` (3) | Any string passes; the script's gate is `ok` |
-| `data.feasibility`, `data.superseded`: read, and in no schema | Open question 1 | `S5P-N2` part 3 |
-| The two tool outputs in `tools/check.py`'s `relayed` | That file's owner (need N1) | T6 holds the rule |
+| Five fields a script reads, in no schema | Open question 1 | In `data`, by D8 |
+| The two tool outputs in `tools/check.py`'s `relayed` | Seam 2, item 3 (N1) | T6 holds the rule |
 
 **1.4 Ordinary use.** The unit ships data files and no command, and reads no shell text: the corpus
 does not apply. The rows are what shipped files lead to.
@@ -76,6 +75,8 @@ does not apply. The rows are what shipped files lead to.
   `invalid_holdout-short` (one threshold); `invalid_holdout-over` (1.01); `invalid_review-rules-as-number`.
 - `FX/story-unit/valid_empty-contract-path.json`: `valid_minimal` with two ids in `bcs` and `bc_paths`
   `["/p/x.md", ""]`.
+- `SC/decision-record.schema.json` gains `ref`, `SC/closure-record.schema.json` `proven`, both
+  staying open, a valid fixture each (WB-records-locks-1: `ORDER.md` 9; T11).
 
 **Generated** by `tools/build.py`: the schema block of `workflow-lib/prelude.js`; the stamped regions
 of `TW/toys/*.js` and `WF/*.js`.
@@ -85,7 +86,8 @@ of `TW/toys/*.js` and `WF/*.js`.
   `SP/schemas/intake-data.schema.json` with its own name.
 - `SP/topics/result-schemas.md`, three additions. After "required by that step's data schema.": "A fact
   an agent's row or method names that the step's data schema does not declare is not a `data` field: the
-  agent says it in `summary`." After "a clerk relaying an error invents nothing.": "Each of those schemas
+  agent says it in `summary`, except a field a script reads, which stays in `data` and is named in
+  the method's Result until a schema types it (`S5P-N2` part 3)." After "a clerk relaying an error invents nothing.": "Each of those schemas
   declares `ok` and `error`: the dispatcher prints both on every refusal." A new bullet: "A schema that
   becomes a prelude literal gives each property one `type` name. The workflow harness refuses a `oneOf`,
   an `anyOf` and a list of types, and `emptyOf()` has no empty value for one; so
@@ -158,13 +160,12 @@ with an output schema. `V/config.py`: `loads(text)`, `ConfigError`. `tools/build
 The prelude's `emptyOf(schema)`. `U/story_ready.py`, as the header says.
 
 **Seams.**
-- **Seam 2, below the unit** (the planning close writes its task). Planned against: `LITERAL_NAMES`
-  holds the seven rows with the literal names of 3.1, and the name set of `tools/check.py` lists the
-  seven, one-sided. The builder reads both first (section 8).
-- **N1, not listed, returned as a need:** `relayed` in `tools/check.py` gains `release-result` and
-  `repos-split-result`, one-sided.
-- **The three edited schemas.** This is the one unit of wave 2 that edits `survey`, `step-result` and
-  `story-unit`: a property another plan needs there is routed here by the planning close.
+- **Seam 2, below the unit** (`ORDER.md` 3): `LITERAL_NAMES` holds the seven rows with the literal
+  names of 3.1, and `check.DESIGN_SCHEMAS` lists the seven. The builder reads both first.
+- **N1:** seam 2 (item 3) lists `release-result` and `repos-split-result` in `relayed` of
+  `tools/check.py`, skipping a name not shipped; from this unit on the check reads both files.
+- **The five edited schemas.** This is the one unit of wave 2 that edits `survey`, `step-result`,
+  `story-unit`, `decision-record` and `closure-record`.
 - **Through real code of the base:** T5, T6, T8, T9.
 - **What other units take,** as 3.1 states it; the consumer writes the cross test. `survey-plan`
   (`RESOLUTIONS-state.md`, P2): `delta-data`'s `intent` enum is its `INTENTS`, the `severity`
@@ -218,8 +219,8 @@ sweep data: `finding.schema.json`, by `$ref`. The empty value of a type: `empty_
   union; `S/survey.py::_empty` prints `config: {}` on every refusal; `TW/universal.test.mjs` hands
   `config: {}` in 19 places. Stage 1, here: the two members every checker can read, not required, which
   no producer at the base fails. Stage 2, handed on with its text (section 6): the rest.
-- **D8. `data` holds declared fields only** (`S5P-N2`), as the built method files say ("Other facts go
-  in `summary`"). Two fields with a reader are in no schema: open question 1.
+- **D8. `data` holds declared fields** (`S5P-N2`), as the built method files say ("Other facts go
+  in `summary`"), and the five a script reads (`RA` SB) until a schema types them: open question 1.
 - **D9. No wait for the first real run.** No story-path code is rewritten: two property schemas no
   built producer fails, and two descriptions that now say what the method files say. The generated
   text of `WF/story.js` changes; the story run from the stack's top exercises it.
@@ -247,9 +248,10 @@ wrote as JSON after `const <name> = `; a name it does not find fails the test. O
 | `VSA-14` | 1 survey, 2 story-unit require every field: confirmed built (20 of 20 and 35 of 35 at the base). 3 `release-result` typed, all required: 3.1, T2, T6 | `fixed` |
 | `L2-catchup-fix-1` | 1 `review_rules`, 2 `holdout` typed: 3.2, T8, T9a. 3 `tier_override` typed, 4 the three members required: `prelude` (3). 5 `holdoutFindings()` without silent defaults: W3, B4a | `left-for-builder`, text below |
 | `S6B-story-workflow-2` | 1 `tier_override` a `oneOf` of null and `{model, effort}`, required: `prelude` (3), in the edit below. 2 the story scenarios run again: W2, with that edit | `left-for-builder`: "Built here: nothing in the shipped file; a union breaks the harness and both empty builders. Remainder: the edit of `L2-catchup-fix-1`, after its probe" |
-| `S4B-survey-2-3` | 1 the `where` text skips an empty member: recorded built in `WF/story.js`, which the base lacks; the builder confirms the test `the where text skips an empty contract path` on its base. 2 the schema says the member may be empty (at the base it does not, whatever the ledger says): 3.3, T10 | `fixed` when 1 is confirmed; else `left-for-builder`, remainder W2 |
-| `S5P-N2` | 1 the rule: spec text, the first sentence added to `result-schemas.md`. 2 the rows of `SP/agents/*.md` that list as `data` what no schema declares (`tests_added`, `harnesses`, `files_covered`, `screens` and the like): the agents packages, each for its rows ("in `data`: the fields of the linked schema; in `summary`: the others"). 3 `data.feasibility`, `data.superseded`: open question 1 | `left-for-builder`: "Built here: the rule. Remainder: parts 2 and 3" |
+| `S4B-survey-2-3` | 1 the `where` text skips an empty member: built in `WF/story.js` (`4ee27b22`; its test `the where text skips an empty contract path`). 2 the schema says the member may be empty: 3.3, T10 | `fixed` |
+| `S5P-N2` | 1 the rule: spec text, the first sentence added to `result-schemas.md`. 2 the rows of `SP/agents/*.md` that list as `data` what no schema declares (`tests_added`, `harnesses`, `files_covered`, `screens` and the like): the agents packages, each for its rows ("in `data`: the fields of the linked schema; in `summary`: the others"). 3 the five fields of open question 1 | `left-for-builder`: "Built here: the rule. Remainder: parts 2 and 3" |
 | `S5P-N8` | 1 the description says what `gated()` does: 3.3, T10 | `fixed` |
+| `WB-records-locks-1` | `ref` and `proven`: section 2, T11 | `fixed` |
 
 **The text of `L2-catchup-fix-1`.** "Built here: `config.review_rules` and `config.holdout` typed in
 `survey.schema.json`, with fixtures. Remainder for B4a and B5 (`prelude`), in one commit: `emptyOf()`
@@ -263,8 +265,7 @@ gives `null` for a property with a `null` branch; `validateValue`, `minimal` and
 its id in `config.frame.queued` (S3). W3 with B4a: `holdoutFindings()` defaults no threshold."
 
 **Findings this unit writes.** F1, G7: the output lines of `SP/commands/release.md` and `repos-split.md`
-become `{ok, error, state, version, tag}` and `{ok, error, repos}`, the registry summaries too. F2, B6:
-need N1, if the base lacks it.
+become `{ok, error, state, version, tag}` and `{ok, error, repos}`, the registry summaries too.
 
 ## 7. Tests
 
@@ -283,6 +284,7 @@ All in `U/test_schemas_widen.py`, but the last row.
 | T9a `test_real_survey_passes_the_edited_schema` | Row 2 of 1.4, through `sh P/bin/vsdd`: exit 0, the object passes, `config` has a string and three numbers | Type `review_rules` as `integer` |
 | T9b `test_refused_survey_passes_the_edited_schema` | Row 3: with no marker exit 1, the object passes, `config == {}`; the same call with a marker is T9a | Add `"required": ["holdout"]` to `config` |
 | T10 `test_descriptions_say_what_the_code_does` | `head`'s description names the gate's sha, in `SC/` and in `S_STEP_RESULT`; `bc_paths`'s says "empty string" | Restore the old `head` sentence |
+| T11 `test_ref_and_proven_are_declared` | `ORDER.md` 9, as it words the test | As there |
 | Existing: `U/test_schema_fixtures.py::test_valid_fixture_passes`, `test_invalid_fixture_fails` | Rows 4, 6, 7 of 1.4: each new fixture, with its sidecar | Remove `"minimum": 1` from `value` |
 
 **T4, worked by hand from the sentence cited.**
@@ -306,7 +308,7 @@ files or starts a session.
 
 ## 8. Order of work, and what the builder returns
 
-**Before.** Seam 2 on the stack below the unit; steps 4 and 5 of the slice committed.
+**Before.** Seam 2 on the stack below the unit.
 
 1. Read `LITERAL_NAMES` and the name set of `tools/check.py` at the base. If one of the seven is absent
    or has another literal name, stop and report (`../ORCHESTRATION.md` 6.2).
@@ -323,16 +325,15 @@ files or starts a session.
 
 **Return** the template's seven items: the break report, with the build run where a break says
 so; the read-back of `result-schemas.md` and the seven pointers, with a search of `rewrite/spec`
-for `{ok, state, version, tag}` and `{ok, repos}` (F1); F1, F2 and need N1.
+for `{ok, state, version, tag}` and `{ok, repos}` (F1); F1.
 
 **Open questions.**
-1. *For the orchestrating session.* Fields the design reads are in no schema: `data.feasibility`
-   (`ok`, `issues`), read by the `spec` script (`SP/workflows/spec.md`) and, with
-   `data.recommended`, by `survey-plan`'s packet; and `data.superseded` (paths), read by the
-   checkpoint (`SP/commands/checkpoint.md`). Either two names join the registry and seam 2
-   (proposed: `architecture-data`, `research-data`, built by a `widen-fix-open` run on this unit's
-   files), or the readers' units (`wf-spec`, `survey-build`) take the facts from elsewhere. Default:
-   not built here; `S5P-N2` carries it.
+1. *For the user.* Five fields a script reads are in no schema (`RA` SB): `data.feasibility`
+   (`ok`, `issues`), `clones_required` and `port_candidates`, read by the `spec` script
+   (`SP/workflows/spec.md`); `data.recommended`, with `feasibility.issues`, by `survey-plan`'s
+   packet; `data.superseded` (paths), by the checkpoint. Either two names join the registry
+   (proposed: `architecture-data`, `research-data`, a `widen-fix-open` run on this unit's files),
+   or they stay in `data` untyped. Default: not built here; `S5P-N2` carries it.
 2. *A probe, owed before stage 2 of D7, not before this unit.* Does the platform's schema check accept
    a nested property that is a `oneOf` of `{type: null}` and an object, for `null` and for an object?
    Yes: the text in section 6 stands. No: "none" becomes an object with `model` and `effort` `""`,

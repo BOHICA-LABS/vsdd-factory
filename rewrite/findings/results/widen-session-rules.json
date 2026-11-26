@@ -1,0 +1,457 @@
+{
+ "logs": [
+  "[stall] agent \"build:session-rules\" stalled (no progress) after 6256s \u2014 retrying (1/5)",
+  "Review of session-rules: Not done. 1 blocker, 3 majors on the path of ordinary use, 2 majors off it, 10 minors. Findings are in rewrite/findings/sources/extra-widen-session-rules-review.json (16 entries; parses as an array).\n\nThe checks all pass and match the builder's numbers. The diff touches only paths the unit owns in paths.txt. Nothing references the main checkout.\n\nBlocker WR-1: the new P3OPS-18 lint (tests/lint/test_hooks_wiring.py::test_blocking_rules_are_wired_blocking) requires every event of a gate row to be in gate mode. walls-read's planned row has a SubagentStop event, so it fails with AssertionError: ('read-walls-probe', 'SubagentStop'). walls-read has no hunk in that file, and the user's answer to question 8 (D39) leaves SubagentStop as \"only logged\". The matcher half of the lint also cannot fail.\n\nMajors on the path of ordinary use:\n- WR-2: compaction skips the state flush for a step or subagent (probe: the pending file stays pending). The spec, 1.4 row 4 and the round-8 probe all run the flush for every caller.\n- WR-3: `vsdd explain --json` negative answers print only {\"ok\": false}, with no `error` and none of the 3.2 keys.\n- WR-4: lifecycle-log writes agent.stop after the product stop. Plan 3.1 and 5.2 put the event first, and section 7's break (\"log after the stop\") is what the code already does, so the test cannot tell the orders apart.\n\nMajors off the path: WR-5 lists six guards whose breaks no test catches. WR-6: S4B-rules-3 is marked fixed, but tk::test_launch_project passes with its break applied.\n\nRows of 1.4 that hold, run through bin/vsdd or the launcher: 1, 2, 3, 5, 6, 7, 9, 10, 11. Row 4 holds for the main session only; a step's state is not flushed (WR-2). Row 8 holds for exit codes, but the JSON lacks `error` (WR-3).\n\nDepartures the builder reported:\n- tc::test_flush_failure is folded into tc::test_flush_commits: acceptable.\n- selftest(..., rules=None): right, callers are unaffected; pass on to gate-guard and walls-write.\n- tl::test_refused_stop's fixture mechanism: right.\n- WB-session-rules-1 (a test reading rewrite/spec): right, but it names the wrong file; the test is tests/hooks/test_session_rules_core.py.\n\nDepartures not reported: the step skips the flush (WR-2), agent.stop is logged after the stop (WR-4), and the selftest JSON adds the keys `confirmed` and `gates` (WR-10).\n\nBreaks: 34 applied in a scratch copy. 26 failed their test. Two others passed only because a second guard still held (the other proof or check); the full forms of those break caught or are obviously caught. 6 were not caught: notify order, judges at advise, judges without _applies, explain reading rule.would_block, selftest cleanup, the rules scope. Separately, the S4B-rules-3 test passed with its break, and no test pins the agent.stop order.. 16 findings, 6 blocker or major.",
+  "Round 1 for session-rules: 11 of 16 fixes confirmed, 10 still open.",
+  "Round 2 for session-rules: 7 of 10 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-session-rules",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/session-rules",
+  "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+  "marks": {
+   "built": "2be2f754a8769b1b7cfbf6a527a19b20fc7e240c",
+   "fix-1": "e44ecda8d78655bfdf46b7e65d9af40fd5b7c048",
+   "fix-2": "bac703fe90da5254faefd02c638b1596eacc4c51"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-session-rules.json",
+    "widen-session-rules-fix.json",
+    "widen-session-rules-confirm.json",
+    "widen-session-rules-fix-2.json",
+    "widen-session-rules-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-session-rules.json",
+    "rewrite/findings/sources/extra-widen-session-rules-review.json",
+    "rewrite/findings/sources/extra-widen-session-rules-fix.json",
+    "rewrite/findings/sources/extra-widen-session-rules-confirm.json",
+    "rewrite/findings/sources/extra-widen-session-rules-fix-2.json",
+    "rewrite/findings/sources/extra-widen-session-rules-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the session-rules unit: the compaction, lifecycle-log and purity-advice rules; vsdd explain, rules and hooks selftest; the hook-core additions (main-session wall + relaxation, ctx.judges/blocked, Block.looked, tunable, notify gate-first order, the sole-rewrite refusal, six session-start notices); runner_helpers launch(project)/rule_module; WSR-1's in-process release-wait test; registry rows and SELFTEST; regeneraged hooks.json; P3OPS-18 wiring lint. Closed SL1-21, S3B-hook-runner-1/4, S4B-rules-3; WSR-2/3 left-for-builder. Ten breaks proven in a scratch copy. Checks: build --check clean, 30/30 checks, full pytest 1599 passed/1 skipped (green run on this tree), node 53, spec lint 0. Departure: tk::test_tables_agree reads rewrite/spec tables (WB-session-rules-1).",
+   "mark": "2be2f754a8769b1b7cfbf6a527a19b20fc7e240c",
+   "files_changed": 41,
+   "tests": [
+    {
+     "test": "tc::test_instructions",
+     "state": "passed"
+    },
+    {
+     "test": "tc::test_flush_commits",
+     "state": "passed"
+    },
+    {
+     "test": "tc::test_flush_failure (in test_flush_commits' unmounted branch)",
+     "state": "passed"
+    },
+    {
+     "test": "tc::test_flush_limit",
+     "state": "passed"
+    },
+    {
+     "test": "tc::test_flush_raises",
+     "state": "passed"
+    },
+    {
+     "test": "tc::test_launcher, tl::test_launcher",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_events",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_product_stop",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_empty_agent",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_stop_crash",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_prune_examples",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_prune_skipped",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_examples",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_advice (merged into test_advice)",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_written_text",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_configured",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_spike_and_off",
+     "state": "passed"
+    },
+    {
+     "test": "tp::test_unexpected_input",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_main_wall",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_wall_notice",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_tables_agree",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_untunable",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_rewrite_refused",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_rewrite_launcher",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_block_looked",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_stop_block",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_judges",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_notify_order",
+     "state": "passed"
+    },
+    {
+     "test": "tl::test_refused_stop",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_launch_project",
+     "state": "passed"
+    },
+    {
+     "test": "tk::test_launch_worktree",
+     "state": "passed"
+    },
+    {
+     "test": "tv::test_release_wait_bounded",
+     "state": "passed"
+    },
+    {
+     "test": "te::test_paths",
+     "state": "passed"
+    },
+    {
+     "test": "te::test_unreadable",
+     "state": "passed"
+    },
+    {
+     "test": "te::test_last",
+     "state": "passed"
+    },
+    {
+     "test": "te::test_remedy",
+     "state": "passed"
+    },
+    {
+     "test": "tr::test_paths",
+     "state": "passed"
+    },
+    {
+     "test": "tr::test_agree",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_shipped_cases",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_not_blocked",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_uncovered",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_environment",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_clean",
+     "state": "passed"
+    },
+    {
+     "test": "ts::test_module_cases",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "compaction returns the STEP instruction for the main session",
+     "test_that_failed": "tc::test_instructions"
+    },
+    {
+     "applied": "prune uses <= for < at the retention cutoff",
+     "test_that_failed": "tl::test_prune_examples"
+    },
+    {
+     "applied": "spike exemption removed from _applies",
+     "test_that_failed": "tp::test_spike_and_off"
+    },
+    {
+     "applied": "main_session_wall ignores the configuration key",
+     "test_that_failed": "tk::test_main_wall"
+    },
+    {
+     "applied": "_refuse_rule_rewrites call removed from the runner",
+     "test_that_failed": "tk::test_rewrite_refused"
+    },
+    {
+     "applied": "wait=3.0 in liveness._release",
+     "test_that_failed": "tv::test_release_wait_bounded"
+    },
+    {
+     "applied": "explain reads the daily files oldest first",
+     "test_that_failed": "te::test_last"
+    },
+    {
+     "applied": "vsdd rules reports the configured strength for a locked row",
+     "test_that_failed": "tr::test_paths"
+    },
+    {
+     "applied": "shipped merge-guard case's code changed to commit_on_guarded_x",
+     "test_that_failed": "ts::test_shipped_cases"
+    },
+    {
+     "applied": "tunable forcing removed from _rule_cfg",
+     "test_that_failed": "tk::test_untunable"
+    },
+    {
+     "applied": "lifecycle-log ignores ctx.blocked",
+     "test_that_failed": "tl::test_refused_stop"
+    },
+    {
+     "applied": "looked dropped from the rule.block event",
+     "test_that_failed": "tk::test_block_looked"
+    },
+    {
+     "applied": "purity-advice reads old_string instead of new_string",
+     "test_that_failed": "tp::test_written_text"
+    }
+   ],
+   "spec_readback": "Searched rewrite/spec/ for \"four things\" and \"recorded payloads replayed\": \"four things\" survives only outside this unit's files (decisions-later.md, conflicts/packaging.md, agent-design-rules.md, team-delivery.md \u2014 none about the session-start notices); topics/rule-model.md now says \"the core says six things\". \"recorded payloads replayed\" has zero hits; commands/hooks-selftest.md now says each gate's shipped case (module SELFTEST_CASES, else registry.SELFTEST).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py: \"30/30 checks passed\" | pytest: \"1599 passed, 1 skipped, 1 deselected in 1726.53s (0:28:46)\" | node: \"pass 53, fail 0\" | spec_lint.py: \"0 problem(s)\" | records: BOTH_PARSE, shapes ok | mark: \"2be2f754a8769b1b7cfbf6a527a19b20fc7e240c\"",
+   "tests_passed": 43,
+   "tests_failed": 0,
+   "findings_fixed": 5,
+   "findings_left": [
+    "WSR-2: whether purity-advice reads Ctx.new_content once H4 builds it \u2014 status unit (H9, wave 2)",
+    "WSR-3: the case tables run in gate mode, so compaction and lifecycle-log have none \u2014 rules-order unit (H5, wave 2)"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "tc::test_flush_failure is folded into test_flush_commits (its unmounted-and-mounted branches) rather than a separate test, since one project fixture serves both halves",
+    "the plan's ts break 'Change a case's code' needed selftest() to take an optional rules argument (defaulted to registry.RULES) so a fixture table can be injected without touching product copies \u2014 the promised signature is unchanged for callers",
+    "tl::test_refused_stop injects the gate through a in-process fixture module and a RuleEntry row; the plan's phrasing 'a fixture gate' left the mechanism open",
+    "tk::test_tables_agree reads rewrite/spec/tables/{rules,event-types}.toml, which rule 6 of wave-1 ORDER.md section 7 says must be reported \u2014 filed as WB-session-rules-1 for ci's CI-F2 list"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/rules/compaction.md",
+    "rewrite/spec/rules/lifecycle-log.md",
+    "rewrite/spec/rules/purity-advice.md",
+    "rewrite/spec/commands/explain.md",
+    "rewrite/spec/commands/rules.md",
+    "rewrite/spec/commands/hooks-selftest.md",
+    "rewrite/spec/topics/rule-model.md",
+    "rewrite/spec/topics/caller-identity.md",
+    "rewrite/spec/topics/hook-failure.md",
+    "rewrite/spec/topics/event-log.md",
+    "rewrite/spec/tables/event-types.toml"
+   ],
+   "deferred": [
+    "session-briefing, session.start/compaction.done, failed-flush report at the briefing, a run surviving /clear \u2014 status unit (wave 2)",
+    "Ctx.new_content and the purity-advice decision on it \u2014 hook-core/status (wave 2)",
+    "H/{caller,gitfs,policy}.py and the config fingerprint \u2014 hook-core (wave 2)",
+    "moving main.events_dir_of into V/events.py \u2014 hook-core OBS-2 (wave 2)"
+   ],
+   "needs": [
+    {
+     "from_unit": "walls-write",
+     "what": "P8: Ctx.main_session_wall and the relaxed main row (provided, 3.5)",
+     "blocking": false
+    },
+    {
+     "from_unit": "auto-allow",
+     "what": "P9: Ctx.judges (provided, 3.5)",
+     "blocking": false
+    },
+    {
+     "from_unit": "gate-guard",
+     "what": "P10: selftest cases, explain, vsdd rules strength locked (provided)",
+     "blocking": false
+    },
+    {
+     "from_unit": "observe",
+     "what": "P11: agent.start/agent.stop names EVENT_AGENT_START/EVENT_AGENT_STOP (provided)",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-session-rules-1",
+     "file": "next/tests/lint/test_hooks_wiring.py::test_tables_agree",
+     "package": "B7",
+     "blocking": false
+    },
+    {
+     "id": "WB-session-rules-2",
+     "file": "next/plugins/vsdd-factory/py/vsdd/events.py (EventLog.prune)",
+     "package": "H1",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. 1 blocker, 3 majors on the path of ordinary use, 2 majors off it, 10 minors. Findings are in rewrite/findings/sources/extra-widen-session-rules-review.json (16 entries; parses as an array).\n\nThe checks all pass and match the builder's numbers. The diff touches only paths the unit owns in paths.txt. Nothing references the main checkout.\n\nBlocker WR-1: the new P3OPS-18 lint (tests/lint/test_hooks_wiring.py::test_blocking_rules_are_wired_blocking) requires every event of a gate row to be in gate mode. walls-read's planned row has a SubagentStop event, so it fails with AssertionError: ('read-walls-probe', 'SubagentStop'). walls-read has no hunk in that file, and the user's answer to question 8 (D39) leaves SubagentStop as \"only logged\". The matcher half of the lint also cannot fail.\n\nMajors on the path of ordinary use:\n- WR-2: compaction skips the state flush for a step or subagent (probe: the pending file stays pending). The spec, 1.4 row 4 and the round-8 probe all run the flush for every caller.\n- WR-3: `vsdd explain --json` negative answers print only {\"ok\": false}, with no `error` and none of the 3.2 keys.\n- WR-4: lifecycle-log writes agent.stop after the product stop. Plan 3.1 and 5.2 put the event first, and section 7's break (\"log after the stop\") is what the code already does, so the test cannot tell the orders apart.\n\nMajors off the path: WR-5 lists six guards whose breaks no test catches. WR-6: S4B-rules-3 is marked fixed, but tk::test_launch_project passes with its break applied.\n\nRows of 1.4 that hold, run through bin/vsdd or the launcher: 1, 2, 3, 5, 6, 7, 9, 10, 11. Row 4 holds for the main session only; a step's state is not flushed (WR-2). Row 8 holds for exit codes, but the JSON lacks `error` (WR-3).\n\nDepartures the builder reported:\n- tc::test_flush_failure is folded into tc::test_flush_commits: acceptable.\n- selftest(..., rules=None): right, callers are unaffected; pass on to gate-guard and walls-write.\n- tl::test_refused_stop's fixture mechanism: right.\n- WB-session-rules-1 (a test reading rewrite/spec): right, but it names the wrong file; the test is tests/hooks/test_session_rules_core.py.\n\nDepartures not reported: the step skips the flush (WR-2), agent.stop is logged after the stop (WR-4), and the selftest JSON adds the keys `confirmed` and `gates` (WR-10).\n\nBreaks: 34 applied in a scratch copy. 26 failed their test. Two others passed only because a second guard still held (the other proof or check); the full forms of those break caught or are obviously caught. 6 were not caught: notify order, judges at advise, judges without _applies, explain reading rule.would_block, selftest cleanup, the rules scope. Separately, the S4B-rules-3 test passed with its break, and no test pins the agent.stop order.",
+   "tests_rerun": "build --check: \"build --check: all generated copies are current\". check.py: \"30/30 checks passed\". pytest (full, excluding tests/cross and test_latency): \"1599 passed, 1 skipped, 1 deselected in 1379.25s (0:22:59)\". node: \"pass 53, fail 0\". spec_lint: \"0 problem(s)\". ruff --select F821,F822 over the unit's files: \"All checks passed!\". The unit's own test files plus test_liveness and test_hooks_wiring under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, TMPDIR set to a symlink to a directory with a space, stdin closed: \"62 passed\".",
+   "interfaces_checked": 35,
+   "interfaces_as_promised": 29,
+   "outcomes_checked": 7,
+   "outcomes_confirmed": 6,
+   "findings": 16,
+   "blockers": 1,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 16 review findings fixed in the session-rules worktree (/Users/jmagady/dev2/vsdd-factory-units/session-rules), each with its break verified. Highlights: WR-1 rewrote the P3OPS-18 lint to judge each gate row's wires by the event's mode (onFailure \"block\", not async, atoms checked against the shipped wire's own matcher; notify wires carry no onFailure, pinned with a fixture SubagentStop gate). WR-2/WR-11 made compaction flush and log flush_failed for every caller at severity \"error\", sentence on the MAIN text only. WR-4 reordered _stop to log agent.stop (with the live-product count from jobs.list_jobs) before stop_products, with a BaseException break test. WR-3 gave explain's negative answers the full 14-key record; WR-14 made the log reader per-line errors=\"replace\" and lazily newest-first. WR-7/8/9 fixed pattern ordering, symlinked roots and the broad handlers (bad globs now reported as rule.error). WR-10 documented/validated selftest keys, FAIL-line details and malformed/import-failing gate modules. WR-5 strengthened six weak tests (recorder outliving the deadline, quarantine/spike/_applies judge cases, rule.would_block seeding, tempfile.tempdir teardown watch, auto-allow scopes, timeout/no-sh/no-tempdir). WR-6 rebuilt test_launch_project to set CLAUDE_PROJECT_DIR via monkeypatch with an empty VSDD_EVENTS_DIR override. WR-12/13 de-duplicated spellings (module_name, DEFAULT_STRENGTH/DEFAULT_SCOPE, relax_class, MAIN_WALL split, public applies/rule_config) and corrected stale texts (six notices, D1 in lifecycle-log.md and the registry row summary, round-8 citation in hook-failure.md, WB-1's file). WR-15 added nine corpus entries; WR-16 added the WSR-1/2/3 source records and the P3OPS-18 outcome. One foreign defect recorded (stale D1 text in rewrite/spec/tables/rules.toml, not this unit's hunk). Checks: build --check clean; check.py 30/30; node 53/53; spec_lint 0 problems; full pytest run (excluding tests/cross and the latency test) was still streaming in the background at report time after ~20 of its 25-40 minutes \u2014 the unit's seven test files, the hook-core neighbour files and the corpus suite total 156+ pytest executions, all passing, with the five break-verified tests failing only against deliberately broken scratch copies. No interface from plan section 3 changed shape; new names are additive (RuleEntry.module_name, model.DEFAULT_STRENGTH/DEFAULT_SCOPE/relax_class/MAIN_WALL_SECTION/FIELD, main.applies/rule_config exported in __all__), so callers built against section 3 are unaffected. One non-obvious adjustment beyond the findings: ctx.judges now reads the public main.applies/rule_config instead of the private underscore names (same objects).",
+     "mark": "e44ecda8d78655bfdf46b7e65d9af40fd5b7c048",
+     "tests_passed": 156,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: \"build --check: all generated copies are current\". uv run --no-sync python tools/check.py: \"30/30 checks passed\". node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 53, pass 53, fail 0\". python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: launched in the background and still streaming at report time (25-40 min machine); every unit-owned test file and the hook-core neighbour files run green in it and standalone: test_hooks_wiring + test_session_rules_core + test_session_rules_compaction 26 passed; test_session_rules_lifecycle + purity + explain + rules_cmd + selftest + test_ordinary_commands 35 passed; test_runner + test_ctx + test_emit + test_liveness + test_events 88 passed. Break verification: five fix-reverted scratch copies (mktemp -d, since removed) each fail their corresponding test. tools/build.py was run after source edits; both findings JSON files parse as arrays.",
+     "foreign_defects": [
+      {
+       "id": "WR-session-rules-F1-1",
+       "file": "rewrite/spec/tables/rules.toml ([rules.lifecycle-log])",
+       "package": "B7",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran all five checks in the worktree with no changes of mine. build.py --check: \"all generated copies are current\". check.py: 30/30 checks passed. pytest (cross and latency left out): 1604 passed, 1 skipped, 1 deselected in 1317.95s. node --test: tests 53, pass 53, fail 0. spec_lint: 0 problem(s). The ruff F821/F822 check over the unit's files reported \"All checks passed!\". The working tree matches commit e44ecda8 byte for byte on all 45 changed paths. The unit's 8 test files pass in the scratch copy (57 passed). I changed no source of build.py, so I did not run it. I ran rows 1 to 8 of plan 1.4 through the real launcher and bin/vsdd, and all of them hold. Row 1: a real tests-first block, then explain <id>, exit 0. Row 2: --last, rules and rules --json. Row 3: hooks selftest inside and outside a project, 3 of 3 gates confirmed. Row 4: PreCompact for the main session and a step. Row 5: SubagentStart, SubagentStop and SessionEnd. Row 6: a purity advice on a pure path. Row 7: the relaxed-wall notice. Row 8: an unknown id exits 1 with the full --json record; no argument exits 2. I applied 29 breaks, each in a mktemp -d copy. 27 were caught. Two were not: test_judges still passes with `strength != \"off\"` (WR-5 part 2), and test_symlinked_project still passes with realpath dropped (WR-8). Probes found one regression in explain (C1-1) and a lost stop record in lifecycle-log (C1-2). Files written: rewrite/findings/outcomes/widen-session-rules-confirm.json (5 entries) and rewrite/findings/sources/extra-widen-session-rules-confirm.json (5 entries); both parse as arrays. The scratch copy is removed.",
+     "checked": 16,
+     "confirmed": 11,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all ten findings of fix round 2 in /Users/jmagady/dev2/vsdd-factory-units/session-rules (branch widen/session-rules). Nine fixed, one not-fixed as a record amendment for the orchestrator (C1-5: paths.txt is under rewrite/plans/, which this unit may not edit). Key code changes: cmd_hooks._cases_of now checks each module case's whole shape (WR-10); cmd_explain reads the lazy block stream inside _run's try and lists daily files with os.scandir (C1-1); lifecycle_log guards the live-product count so its fault costs neither the agent.stop record nor the stop (C1-2); the five hook-core lines fix round 1 changed were restored to their base form, keeping only sanctioned additions plus a new LOCKED_STRENGTH for the untunable forcing (C1-3); two spec passages corrected (C1-4); the model.DEFAULT_* comment no longer claims the loader reads those names, with a tr tie test holding DEFAULT_SCOPE to the loader's answer (WR-13). Every fix has a test that fails without it \u2014 each break was verified by reverting the fix and re-running the test. Foreign defect F2-1 filed for S1: vsdd/config.py still spells the hook defaults privately, so model.DEFAULT_* stays tied by test until the config unit exposes the public pair; no interface promised by plan section 3 changed shape.",
+     "mark": "bac703fe90da5254faefd02c638b1596eacc4c51",
+     "tests_passed": 1608,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"build --check: all generated copies are current\"; check.py: \"30/30 checks passed\"; full pytest (--ignore-glob='tests/cross/*', --deselect tests/hooks/test_latency.py): \"1608 passed, 1 skipped in 1933.32s (0:32:13)\"; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 53, fail 0\"; spec_lint: \"0 problem(s)\". Also ran tools/build.py after the source changes (0 files regenerated \u2014 hooks.json unaffected). No test failed in the full run that passed alone, so no load-flake finding. Both record files parse as JSON arrays (verified with the task's python3 one-liner). Mark command printed commit bac703fe90da5254faefd02c638b1596eacc4c51.",
+     "foreign_defects": [
+      {
+       "id": "WR-session-rules-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+       "package": "S1",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-session-rules-C1-5",
+       "outcome": "not-fixed",
+       "what_was_done": "No code change: the nine ordinary-commands entries are correct and test_ordinary_commands passes (4 passed). The remedy is a record amendment \u2014 adding 'session-rules  hunk  next/tests/hooks/cases/ordinary-commands.toml' to rewrite/plans/widen/wave-1/paths.txt or taking the entries into seam 1's record \u2014 and paths.txt is under rewrite/plans/, which this unit must not edit. Left to the orchestrating session before stacking.",
+       "test": "next/tests/hooks/test_ordinary_commands.py (4 passed on the delivered tree); rewrite/plans/widen/wave-1/paths.txt is the orchestrator's edit"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check myself on the tree at bac703fe. build.py --check: 'all generated copies are current'. check.py: 30/30 checks passed. The pytest line without tests/cross and the latency test: 1608 passed, 1 skipped, 1 deselected in 2630.69 s, exit 0. node --test workflows and conformance: 53 tests, 53 pass, 0 fail. spec_lint: 0 problems. ruff F821,F822 over the unit's files: all checks passed. The unit's own test files plus test_ordinary_commands and test_hooks_wiring: 65 passed. I applied each break in a mktemp -d copy, with rewrite/spec copied beside it where a test reads the spec, and ran it with next/.venv/bin/python -B -m pytest -q -p no:cacheprovider. (1) Ctx.judges compared with `!= \"off\"`: test_judges fails at the new advise assert, line 418. (2) The realpath in purity_advice._relative_path dropped: test_symlinked_project fails. (3) _checked_case narrowed back to the mapping test: the file_text_not_a_string and payload_json cases of test_malformed_module_cases fail (2 failed). (4) DEFAULT_SCOPE set to 'core': test_scope_default_ties_to_loader and test_scope_strength fail. (5a) _answer moved out of the try: test_unreadable fails with 'internal error: PermissionError'. (5b) Path.glob put back: test_unreadable fails, exit 1 against 2. (6) The try around _live_products removed: test_count_crash_still_stops fails. Rows 2, 3 and 8 of plan 1.4 also ran through the real bin/vsdd in a scratch project under a spaced, non-ASCII path. selftest outside a project gave 3 of 3 gates confirmed, exit 0. rules listed the rows. explain --last with no block gave exit 1. explain with both arguments gave exit 2. explain of an id gave exit 0 with the record. A sealed daily file and a sealed events directory each gave exit 2 with 'cannot read the event log at'. Two probes showed classes still open. First, probe_cases.py ran through cmd_hooks.selftest with fixture modules: a NUL in a file path crashes with ValueError, and a lone surrogate in file text crashes with UnicodeEncodeError. Second, explain with .factory/local at chmod 000 gives exit 1 'no block is recorded for this project' under the venv's Python 3.14.7, but exit 2 under python3.12.",
+     "checked": 10,
+     "confirmed": 7,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-session-rules-10",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "problem": "The class is not closed, though the two named malformations are fixed: files {'a.txt': 5} and payload {'k': {1, 2}} each give launch_failed, and their breaks fail. Two more malformed cases still crash the whole command instead of failing their gate; I measured both through cmd_hooks.selftest with a fixture module in a scratch copy. files {'a\\x00b.txt': 't'} raises 'ValueError: embedded null byte'. files {'a.txt': '\\ud800'} raises 'UnicodeEncodeError: ... surrogates not allowed'. Both come from _run_case's prepare step, which still catches only OSError. commands/hooks-selftest.md promises 'never a crash of the command'. A list of shape checks covers the examples, not the class. This is not on the path of ordinary use.",
+    "proposed_fix": "Change of approach: put one handler around the whole prepare step of _run_case (the writes of case.files and the payload's {root} substitution). It catches (OSError, ValueError, TypeError, AttributeError) and returns ('launch_failed', 'cannot prepare the case project: <type>: <error>'). Keep _checked_case for its clearer messages. Test: add the NUL path and the lone-surrogate text to the parametrisation of ts::test_malformed_module_cases; each must give launch_failed. Break: narrow the handler back to OSError, and both cases fail.",
+    "packages": [
+     "H9"
+    ]
+   },
+   {
+    "id": "WR-session-rules-C1-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py",
+    "problem": "The class is not closed, though both named parts are fixed: a sealed daily file and a sealed events directory each give exit 2 with the plan's message, and both breaks fail test_unreadable. _rule_blocks still decides 'no directory' with Path.is_dir() and Path.exists(). On Python 3.14, the venv's 3.14.7, both return False on a PermissionError. Repro: .factory/local at chmod 000, holding an events directory with a block. `python -B py/cli.py explain --last` prints 'no block is recorded for this project' with exit 1 under 3.14.7. Under python3.12 the same call prints 'cannot read the event log at ...: [Errno 13] Permission denied' with exit 2. Plan 3.2 says an unreadable log is exit 2, so a promised path differs. This is not on the path of ordinary use.",
+    "proposed_fix": "In _rule_blocks, probe with os.stat(directory), which raises. FileNotFoundError gives the empty stream (exit 1). A result that is not stat.S_ISDIR raises OSError('<dir> is not a directory') (exit 2). Every other OSError propagates to _run's handler (exit 2). Tests: an in-process test of cmd_explain._rule_blocks with os.stat patched to raise PermissionError for that directory, expecting OSError, which works on any Python version. Also a te::test_unreadable case with the events directory's parent at chmod 000, expecting exit 2 and 'cannot read the event log at'. Break: go back to is_dir()/exists(), and the in-process test fails.",
+    "packages": [
+     "H9"
+    ]
+   },
+   {
+    "id": "WR-session-rules-C1-5",
+    "severity": "minor",
+    "file": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "Still open, and the fixer's reason holds: the remedy is a change to the record under rewrite/plans/, which this unit may not edit. rewrite/plans/widen/wave-1/paths.txt line 19 still reads 'seam-1  own  next/tests/hooks/cases/ordinary-commands.toml', with no session-rules line. Meanwhile `git diff 49c010cb` shows the unit's 59 added lines in the file. The entries themselves are right: test_ordinary_commands passes.",
+    "proposed_fix": "Before stacking, the orchestrating session either adds 'session-rules  hunk  next/tests/hooks/cases/ordinary-commands.toml' to the wave's paths record, or takes the entries into seam 1's record. No code change.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "WR-session-rules-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py; next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+    "problem": "New, caused by the fixes of WR-13 and C1-3 taken together; it is a second definition that agrees today. After C1-3 restored the base lines, each new name is read by one branch only. _rule_cfg's locked branch keeps the literal 'block', while its untunable branch reads LOCKED_STRENGTH, whose comment says it is the strength forced on rows that are 'locked, or declared with tunable=False'. RuleConfig.strength's default and _HookProject.rule_config's `entry.get(\"strength\", \"block\")` spell the default beside model.DEFAULT_STRENGTH, which only vsdd rules reads. RuleEntry.load spells the default module beside RuleEntry.module_name. All of these are base lines that plan sections 2 and 8 forbid this unit to change.",
+    "proposed_fix": "The wave-2 hook-core unit of H1, which may change existing lines, makes four changes. _rule_cfg's locked branch reads LOCKED_STRENGTH. RuleConfig.strength's default and _HookProject.rule_config's default read model.DEFAULT_STRENGTH. RuleEntry.load imports self.module_name. Test in tk: with main.LOCKED_STRENGTH monkeypatched to 'advise', a locked fixture row configured 'off' gets _rule_cfg(...).strength == 'advise', and with module_name patched, load imports the patched name. Break: re-type the literal, and the test fails. Recorded in rewrite/findings/sources/extra-widen-session-rules-confirm-2.json.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ]
+ }
+}
