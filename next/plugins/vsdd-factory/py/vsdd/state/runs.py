@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .store import (
+    StoreCorrupt,
     StoreRefused,
     locked,
     now as now_stamp,
@@ -177,3 +178,26 @@ def runs_list(project, *, live: bool | None = None, workflow=None, subject=None)
         records.append(record)
     records.sort(key=lambda record: (record.get("start", ""), record.get("id", "")))
     return records
+
+
+def run_children(project, parent: str, *, live: bool = True) -> list[str]:
+    """Sorted ids of the runs whose ``parent`` is ``parent``; with ``live``,
+    only those whose ``ended`` is empty. A run record that does not parse is
+    skipped: a release or takeover could not end it, and must go on with the
+    rest (plan records-locks 5.1)."""
+    ids: list[str] = []
+    directory = runs_dir(project)
+    if not directory.is_dir():
+        return ids
+    for entry in sorted(directory.iterdir()):
+        try:
+            record = read_record(entry / "run.json")
+        except StoreCorrupt:
+            continue
+        if record is None or record.get("parent", "") != parent:
+            continue
+        if live and record.get("ended", "") != "":
+            continue
+        if record.get("id", ""):
+            ids.append(record["id"])
+    return sorted(ids)

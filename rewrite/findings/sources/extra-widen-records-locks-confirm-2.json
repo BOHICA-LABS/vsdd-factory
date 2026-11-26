@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-records-locks-C2-1",
+    "origin": "widening records-locks, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_rc_push_command; _push_not_done, the re-list's except GitError)",
+    "problem": "Caused by this round's fixes, in two places. (1) The fix to WR-records-locks-6 part 4 narrowed _rc_push_command's handler to (TypeError, GitError), but its docstring still says 'The wide catch is deliberate: a missing or misshapen stand-in degrades the advice, it never fails the push'. A stand-in that raises anything else (ValueError, StoreRefused) now passes the loop's `except GitError` and lands in push()'s `except Exception`. The answer is then failed, 'push failed unexpectedly', and M4's advice is lost. No test reaches the narrowed handler: with the try removed, all 45 tests of test_records_locks_push.py and test_state_commits.py pass. (2) The shared judge of WR-records-locks-1 and WR-records-locks-2 sends a re-list fault in _push_not_done through _network_fault, but no test reaches that route. Replaced by a plain unreachable with str(exc), the same 45 tests pass. Not on the path of ordinary use: init-detect's rc_push_command (P7) only builds a list, and ls-remote writes nothing in the repository for the sandbox to refuse.",
+    "proposed_resolution": "In commits._rc_push_command, reword the docstring to match the catch as built. A stand-in that is not iterable (TypeError), or that runs git and fails (GitError), degrades M4 to words; anything else is a surprise, and push answers failed. Add push::rc_misshapen: monkeypatch mount.rc_push_command to `lambda remote: None` over an orphan state branch on the remote, and assert refused with an error that ends \"set the remote's old state branch aside\". Measured in a scratch copy, it passes as built and fails with the try removed. Add push::relist_sandboxed: the push raises GitError 124, and the re-list's ls-remote raises GitError('... Operation not permitted', 1, 'Operation not permitted'). Assert failed, with 'the Bash sandbox refuses writes under .factory/.git' in the error. Break: replace the _network_fault call in _push_not_done with a plain unreachable.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

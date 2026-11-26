@@ -1,0 +1,20 @@
+[
+  {
+    "id": "P3SEAM-24",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1, 2 (child::other_session, child::hook_refresh); remainder for H3 (walls-read): part 3",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py and next/tests/unit/test_records_locks_child.py (parts 1, 2); part 3's test under next/tests/hooks is package H3's"
+  },
+  {
+    "id": "AU-P2-11",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 here; parts 2 and 3 by the spec pass of the wave-1 planning close",
+    "where": "rewrite/spec/topics/run-lock.md (the offer section and the sources list cite BLUEPRINT.md#11.2)"
+  },
+  {
+    "id": "AU-S2-15",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 here; parts 2 and 3 by the spec pass of the wave-1 planning close",
+    "where": "rewrite/spec/topics/run-lock.md (the offer section and the sources list cite BLUEPRINT.md#11.2)"
+  }
+]

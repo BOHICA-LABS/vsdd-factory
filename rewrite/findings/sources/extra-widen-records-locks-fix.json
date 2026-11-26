@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-records-locks-F1-1",
+    "origin": "widening records-locks, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml ([adr] and [verification-property] rows)",
+    "problem": "The shipped policy table carries `lock = \"done\"` on the story row only; the adr and verification-property rows have no lock cell, though topics/spec-lock.md freezes both (accepted records and proven properties) and the code's FROZEN_KINDS answers for them. The tie test asserted the one-sided expectation `locked_rows == {\"story\"}`, which hid the gap (finding WR-records-locks-10).",
+    "proposed_resolution": "S1 adds `lock = \"done\"` to [adr] and to [verification-property]; then test_records_locks_pred.frozen_kinds_tie tightens its first assertion to `locked_rows == set(FROZEN_KINDS)` — the plan's two-way tie (the test now states this in its docstring and asserts the subset direction that holds today).",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-F1-2",
+    "origin": "widening records-locks, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/sync-checks.toml ([T-SOLO] refuses text, last sentence)",
+    "problem": "T-SOLO still says 'This replaces the unasked rebase and retry of [[topic:state-commits]]', but the topic's Push section no longer describes an unasked rebase and retry: since decision D33 the push never rebases and never retries, so the sentence cites a behaviour the topic does not carry (finding WR-records-locks-8 part 5). The file is no wave-1 unit's to edit.",
+    "proposed_resolution": "The spec pass rewords to the D33 shape, e.g.: 'The combination is the answer; the push of [[topic:state-commits]] stops and refuses instead, never rebasing or retrying.' Alternatively M1's message may stand, and only the stale clause is dropped.",
+    "packages": [
+      "M1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-F1-3",
+    "origin": "widening records-locks, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/registry.toml ([topic.run-lock] sources)",
+    "problem": "The row's sources are [\"state.md#2.11\", \"BLUEPRINT.md#4.13\"], while the topic's own frontmatter (since AU-P2-11 part 1, built by this unit) also lists BLUEPRINT.md#11.2, whose open offer the topic quotes and cites; the registry row is behind the file it registers (finding WR-records-locks-8 part 6). The file is no wave-1 unit's to edit.",
+    "proposed_resolution": "The spec pass adds \"BLUEPRINT.md#11.2\" to the [topic.run-lock] sources list in rewrite/spec/registry.toml.",
+    "packages": [
+      "S2b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-F1-4",
+    "origin": "widening records-locks, fixer round 1",
+    "severity": "minor",
+    "where": "the plan's section 6 handoffs (rewrite/plans/widen/wave-1/records-locks.md section 6), unrecorded",
+    "problem": "The plan's section 6 findings addressed to S3 were never written. They are: (a) the calls of plan 1.3 — `commits.push(root)` replaces `checkpoint._push_gap(root)` at the checkpoint, and `admit` asks `locks.lock_holder`, both built here and owed to S3's slices; (b) the remote of a branch stays a finding, not an import: `worktrees._remote_head` is the reader when S3 touches worktrees; (c) 'a story is delivered' is read here — five S3 modules read `delivery.merged_sha`, and `story_done` (vsdd/state/decisions.py) is their one home at close-out, so S3 should call it rather than re-read the closures.",
+    "proposed_resolution": "S3 reads the handoff and, at close-out, replaces its five direct `delivery.merged_sha` reads with `decisions.story_done`, calls `commits.push` at its checkpoint instead of `_push_gap`, and asks `locks.lock_holder` in `admit`; `worktrees._remote_head` remains S3's own reader for the branch's remote head.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-F1-5",
+    "origin": "widening records-locks, fixer round 1",
+    "severity": "minor",
+    "where": "the plan's section 6 handoff for team-core (rewrite/plans/widen/wave-1/records-locks.md sections 4 and 6), unrecorded",
+    "problem": "The plan's finding for team-core was never written: the push keeps two remote readings apart, and team-core replaces both. `commits.push_remote(root)` answers where to push — `branch.<B>.remote` when set, else the one remote, `StoreRefused(\"remote_ambiguous\")` for several — and `mount.state_remotes` answers who holds the state branch; they are not the same question, no module may conflate them, and until team-core builds the sync, `[team]` does not load and the push answers `failed` (push::push_paths covers the shape).",
+    "proposed_resolution": "team-core takes over both readings behind its own interface (the chosen remote and the holders of the branch), keeps the `remote_ambiguous` refusal's code or replaces it deliberately with its own, and records the choice in the topic it owns; until then every consumer reads the two functions as written.",
+    "packages": [
+      "team-core"
+    ],
+    "on_slice_path": false
+  }
+]

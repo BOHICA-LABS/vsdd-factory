@@ -14,13 +14,19 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .store import DecisionRefused, StoreRefused, read_record, root_of, safe_segment, write_record
 
-__all__ = ["settle_decision"]  # the facade lists only state-api names
+__all__ = ["settle_decision", "spec_locked", "artifact_locked", "guidance_locked"]
 
 RECORD_CAP = 4_000
 PACKET_CAP = 12_000
+
+#: The closure key whose list names the properties a verify closure proved
+#: (plan records-locks 3.1, decision D3: the spec names no key, this one is
+#: it).
+PROVEN_KEY = "proven"
 
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 
@@ -283,8 +289,23 @@ def _stale(project, record: dict) -> bool:
     A ``spec`` decision covers the current specification file set, not the
     list it stored: a contract added after the approval stales it, and a
     covered file deleted since reads as stale too, never as a missing-file
-    refusal. Every other kind digests exactly the files it stored.
+    refusal. A ``release`` decision is stale when its ``ref`` no longer
+    names the commit it bound, cannot be read, or is missing (decision D4);
+    the stored status stays ``approved`` when the ref moves on — only the
+    read settles and the reads of :func:`decision_status` see ``stale``.
+    Every other kind digests exactly the files it stored.
     """
+    if record.get("kind") == "release":
+        ref = record.get("ref", "")
+        if not ref:
+            return True
+        from .digests import release_digest
+
+        try:
+            current = release_digest(project, ref)
+        except StoreRefused:
+            return True
+        return current != record.get("digest", "")
     if record.get("kind") == "spec":
         from .digests import spec_digest
 
@@ -341,13 +362,18 @@ def decision_open(
     files=(),
     reason: str = "",
     dependencies=(),
+    accepted=(),
+    ref: str = "",
     now: str | None = None,
 ) -> dict:
     """Write the ``open`` record and the packet, replacing that id's record.
     Refuses ``bad_kind``, ``bad_reason`` (a blocked decision carries one of
-    the four reasons) and ``over_cap``. The packet goes first, through the
-    temporary directory and a replace; the record is the commit point, so a
-    kill between the two writes leaves no open decision without a packet."""
+    the four reasons), ``bad_digest`` (a ``release`` decision needs the ref
+    it binds to and the whole commit id as its digest) and ``over_cap``. The
+    packet goes first, through the temporary directory and a replace; the
+    record is the commit point, so a kill between the two writes leaves no
+    open decision without a packet."""
+    from .digests import COMMIT_ID_RE, RELEASE_REF_RE
     from .store import now as now_stamp, write_via_tmp
 
     if kind not in KINDS:
@@ -361,6 +387,19 @@ def decision_open(
                 f"a blocked decision's reason is one of "
                 + ", ".join(BLOCKED_REASONS),
             )
+    if kind == "release" and (
+        not ref
+        or ".." in ref
+        or not RELEASE_REF_RE.fullmatch(ref)
+        or not COMMIT_ID_RE.fullmatch(str(digest or ""))
+    ):
+        # Checked before anything is written: a refused decision leaves no
+        # packet behind (plan records-locks 3.2).
+        raise StoreRefused(
+            "bad_digest",
+            "a release decision needs ref=<a refs/ name> and the whole commit id it names "
+            "as its digest",
+        )
     ident = kind if not subject else f"{kind}.{subject}"
     safe_segment(cycle)
     safe_segment(ident)  # id and subject are path segments: traversal refuses here
@@ -378,8 +417,12 @@ def decision_open(
         record["reason"] = reason
     if files:
         record["files"] = list(files)
+    if accepted:
+        record["accepted"] = list(accepted)
     if dependencies:
         record["dependencies"] = list(dependencies)
+    if ref:
+        record["ref"] = ref
     directory = _decision_path(project, cycle, ident).parent
     packet_path = directory / f"{ident}.md"
     data = packet.encode("utf-8")
@@ -499,3 +542,169 @@ def settle_decision(
         record["settled_by_session"] = session_id or ""
         write_record(path, record, cap=RECORD_CAP, schema="decision-record")
         return record
+
+
+# ------------------------------------------------------ the three locks ---
+# topics/state-api.md, topics/spec-lock.md, rules/artifacts.md. Measured,
+# never written to: the answers are ``True``/``False`` and the only error
+# that leaves is ``StoreCorrupt`` with the path of a record that does not
+# parse or fails its schema.
+
+
+def amendment_live(project) -> bool:
+    """Whether a live run holds an amendment whose lock entry — its own, or
+    its parent's when it is a child (decision D5) — is not stale (decision
+    D8). A killed amendment run must not leave the set unlocked."""
+    from . import locks as locks_store
+    from . import runs as runs_store
+
+    for record in runs_store.runs_list(project, live=True):
+        if not record.get("amendment"):
+            continue
+        entry = locks_store.lock_holder(project, record.get("id", ""))
+        if entry is not None and not locks_store.lock_is_stale(project, entry):
+            return True
+    return False
+
+
+def accepted_records(project) -> frozenset[str]:
+    """The ``accepted`` ids of every ``spec`` decision stored ``approved``, in
+    any cycle: closed ones too, so an accepted record stays frozen for good
+    (decision D3)."""
+    accepted: set[str] = set()
+    for _qualified, record in decisions_list(project, kind="spec"):
+        if record.get("status") == "approved":
+            accepted |= {str(item) for item in record.get("accepted", [])}
+    return frozenset(accepted)
+
+
+def proven_properties(project) -> frozenset[str]:
+    """The ids in ``PROVEN_KEY`` of each cycle's ``verify`` closure and of
+    ``_standing``'s ``import`` closure."""
+    from .cycles import closure_read
+
+    proven: set[str] = set()
+    for name in _cycle_names(project):
+        proven |= _proven_of(closure_read(project, name, "verify"))
+    proven |= _proven_of(closure_read(project, "_standing", "import"))
+    return frozenset(proven)
+
+
+def _proven_of(record: dict | None) -> set[str]:
+    if record is None:
+        return set()
+    listed = record.get(PROVEN_KEY, [])
+    if not isinstance(listed, list):
+        return set()
+    return {str(item) for item in listed}
+
+
+def story_done(project, story: str) -> bool:
+    """Whether a ``story`` closure of any cycle holds ``delivery.merged_sha``
+    — the one fact S3's five delivery readers read, read here rather than
+    retyped (decision D3). A refused id answers ``False``: only
+    ``StoreCorrupt`` leaves the callers of the predicates (promise 3.1;
+    finding WR-records-locks-3)."""
+    from .cycles import closure_read
+
+    try:
+        safe_segment(story)
+    except StoreRefused:
+        return False
+    for name in _cycle_names(project):
+        record = closure_read(project, name, "story", story)
+        if record is None:
+            continue
+        delivery = record.get("delivery")
+        if isinstance(delivery, dict) and delivery.get("merged_sha"):
+            return True
+    return False
+
+
+def spec_locked(project) -> bool:
+    """The specification set is locked: the latest ``spec`` decision is
+    stored ``approved`` and no amendment run is live (decision D1 — the
+    stored status, not the digest: a file edited behind the hook makes the
+    decision read stale without unlocking the set)."""
+    latest = latest_decision(project, "spec")
+    if latest is None:
+        return False
+    return latest[1].get("status") == "approved" and not amendment_live(project)
+
+
+def guidance_locked(project) -> bool:
+    """The guidance files are locked with the specification while a cycle is
+    open (decision D2)."""
+    from .cycles import cycles_open
+
+    return spec_locked(project) and bool(cycles_open(project))
+
+
+def _frozen_accepted(project, stem: str) -> bool:
+    return stem in accepted_records(project)
+
+
+def _frozen_proven(project, stem: str) -> bool:
+    return stem in proven_properties(project)
+
+
+def _frozen_delivered(project, stem: str) -> bool:
+    return story_done(project, stem)
+
+
+#: The kinds artifact_locked freezes once and for all: kind -> the fact that
+#: answers for it. One key per row of the shipped policy table whose ``lock``
+#: is not ``spec`` (test pred::frozen_kinds_tie ties the two directions).
+FROZEN_KINDS = {
+    "adr": _frozen_accepted,
+    "verification-property": _frozen_proven,
+    "story": _frozen_delivered,
+}
+
+def _placed(project, path):
+    """``(project-relative posix path, stem, kind)`` for a path the caller
+    named absolutely or project-relative: ``..`` and a symlinked root are
+    normalised away and the plain path answers. ``None`` for a path outside
+    the project, a stem the store would refuse as an id, or a path that is
+    no artifact — the store's own segment grammar (:func:`safe_segment`),
+    not a spot-check of characters, so every stem a record could not carry
+    answers ``False`` here and never a ``StoreRefused`` deeper in (promise
+    3.1; finding WR-records-locks-3). ``False`` from
+    :func:`artifact_locked` is "not locked", never "writable" (plan
+    records-locks 5.4)."""
+    from .artifacts import kind_of
+
+    try:
+        base = root_of(project).resolve()
+        candidate = Path(path)
+        candidate = candidate if candidate.is_absolute() else base / candidate
+        rel = candidate.resolve().relative_to(base)
+    except (OSError, ValueError):
+        return None
+    posix = rel.as_posix()
+    if not posix or posix == ".":
+        return None
+    stem = rel.stem
+    if not stem:
+        return None
+    try:
+        safe_segment(stem)
+    except StoreRefused:
+        return None
+    return posix, stem, kind_of(posix)
+
+
+def artifact_locked(project, path) -> bool:
+    """Whether the artifact at ``path`` is frozen whatever the amendment
+    state: an accepted decision record, a proven property, or a done story
+    (topics/spec-lock.md). ``False`` when nothing there answers — no
+    ``.factory``, no decision or closure, a path of another kind — and
+    ``StoreCorrupt`` when a record the answer must read does not parse."""
+    placed = _placed(project, path)
+    if placed is None:
+        return False
+    _posix, stem, kind = placed
+    checker = FROZEN_KINDS.get(kind)
+    if checker is None:
+        return False
+    return checker(project, stem)

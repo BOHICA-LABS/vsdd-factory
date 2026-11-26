@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-records-locks-C1-1",
+    "origin": "widening records-locks, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md (section 'Team use', the sentence 'It holds no file lock, so a flush, a record write and a typed settlement never wait for it')",
+    "problem": "Caused by the fix to WR-records-locks-8 part 4. That part was about the solo push's sentence in the Push section, which is now right. The fix also rewrote the base sentence of the Team use section, which described the team sync: 'It holds `flush.lock` for its local steps only and never across the network, so a flush, a record write and a typed settlement wait no longer for it than they do for another flush'. It now says the sync holds no file lock, which contradicts commands/sync.md steps 4 and 6 ('Under `flush.lock`: ...') and its paragraph 'flush.lock is held for the local steps only ... The record stores and the hook that settles a decision take the same lock'. The edit also left a broken line wrap ('A state\\ncommit then also carries the\\ntrailers').",
+    "proposed_resolution": "In rewrite/spec/topics/state-commits.md, Team use section, restore the base sentence word for word: 'It holds `flush.lock` for its local steps only and never across the network, so a flush, a record write and a typed settlement wait no longer for it than they do for another flush.' Rewrap the paragraph. Keep the Push section's 'no file lock at all' sentence, which describes the solo push. Check: rewrite/tools/spec_lint.py, then `grep -n 'flush.lock' rewrite/spec/topics/state-commits.md rewrite/spec/commands/sync.md`, which must show the two files agreeing on the team sync.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-records-locks-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed on the leased push only (push::push_not_taken and ::lease_race fail on the unbound name and on a dropped second round, measured). The H-absent branch of _push (the first push, row 8) still judges by git's exit, not by the re-list of 5.2 and topics/state-commits.md: measured in a scratch copy, (a) another clone creates the state branch between the listing and the push: `refused` with git's '(stale info)' line, no second round, no M1, no authors; (b) the push lands but git reports failure: `refused` with remote_head equal to head, where 5.2 says `synced`; (c) the push and the re-list do not reach the remote: `refused`, where 3.4 says `unreachable` (the leased branch gives `unreachable` for the same faults). The same class on the same mechanism: class not closed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, the `listed is None` branch)"
+  },
+  {
+    "id": "WR-records-locks-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The listing and fetch routing through _sandbox_cause holds (push::sandboxed fails when _network_fault's routing is dropped). The push's own routing, the new `fault` result of _run_push and the two `if fault:` branches of _push, is reached by no test: with `cause = None` in _run_push all 38 tests of test_records_locks_push.py and test_state_commits.py pass. The re-list after a leased push still answers `unreachable` with git's raw text, outside _network_fault.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_run_push, _push); next/tests/unit/test_records_locks_push.py"
+  },
+  {
+    "id": "WR-records-locks-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The leak is gone: artifact_locked answers False for the six story stems. But the stated break fails no test: with the two-character list restored in _placed, test_records_locks_pred.py passes (8 passed), because story_done's new guard answers False; with story_done's guard dropped it passes too, because _placed's guard answers first. Only both breaks together fail path_forms. Neither guard is held on its own, and story_done (promised to catalogue) is never called with a refused id.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_placed, story_done); next/tests/unit/test_records_locks_pred.py::test_path_forms"
+  },
+  {
+    "id": "WR-records-locks-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3 and 5 hold: removing the stale, session or run refusal of _begin_child fails child_refusals; the own-entry-only amendment_live fails spec_locked_examples; a second rev-parse or another form fails test_settle; the release_busy timing fails at 6 s. Part 4 is still open: the guard that replaced _UNSAFE_STEM in _placed fails no test when broken alone (the same gap as WR-records-locks-3).",
+    "where": "next/tests/unit/test_records_locks_pred.py::test_path_forms"
+  },
+  {
+    "id": "WR-records-locks-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now raises for a merge-base fault (measured: a remote ahead of the clone with `merge-base` stubbed to raise 124 gives `failed`, and gives M4 'shares no history' with the blanket `return \"\"` restored). But push::merge_base_fault never reaches _merge_base: its scenario has the remote behind the mount, so its stub trips _contains first. The blanket restored in _merge_base, _authors_behind or _remotes passes every test. _remotes and _tracking_head still call git with check=False, so a non-zero exit still reads as none: with extensions.worktreeConfig and a malformed .git/config.worktree, `git remote` exits 128 in the root while the mount's git works, and push answers `no_remote` with ok true. _listed_or_empty and _rc_push_command keep `except Exception` with no row of 5.1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_remotes, _tracking_head, push_remote); next/tests/unit/test_records_locks_push.py::test_merge_base_fault"
+  },
+  {
+    "id": "WR-records-locks-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds (proposing remotes[0] fails remote_choice). Part 2 is built but untested: with M4 ending in 'run: ' and nothing after it again, every test passes, because no_common_history stands in the command and no test runs without it. Part 3 is only partly done: the catch-all fills `branch` only, and the fix to WR-6 sends more faults there. Measured: a merge-base fault answers remote '' and head '', though both were known. Blanking `branch` again in the catch-all also fails no test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (push, _push's M4 branch)"
+  },
+  {
+    "id": "WR-records-locks-9",
+    "outcome": "not-fixed",
+    "what_was_done": "outcomes/widen-records-locks.json, the builder's file, was overwritten with the eleven WR outcomes. The builder's entries for P3SEAM-24, AU-P2-11 and AU-S2-15 are gone from every outcome file of the unit (searched outcomes/ and sources/), so the corrections WR-9 asked for (the AU pair `fixed`; P3SEAM-24 reworded) are recorded nowhere. 'WB-records-locks-2 and -3 withdrawn' is recorded nowhere either: both still stand in sources/extra-widen-records-locks.json with no outcome. The premises of the withdrawal hold: spec-lock.md lines 9-12 and state-api.md lines 35-40. F1-2 (T-SOLO in tables/sync-checks.toml) names S2b, but registry.d/d33.toml gives that table to M1. F1-4 and F1-5 are written.",
+    "where": "rewrite/findings/outcomes/widen-records-locks.json; rewrite/findings/sources/extra-widen-records-locks-fix.json"
+  }
+]

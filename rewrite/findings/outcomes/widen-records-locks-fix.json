@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-records-locks-1",
+    "outcome": "fixed",
+    "what_was_done": "GitError is imported at module level in commits.py, so _run_push's catch is the class and not an unbound name; the push paths that git rejects answer `refused` with git's line and the remote and mount unchanged (push::push_not_taken, a pre-receive hook declining) and the lease race answers in a second round from the remote's moved head (push::lease_race). Both tests fail with the NameError restored.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_records_locks_push.py::test_push_not_taken and ::test_lease_race"
+  },
+  {
+    "id": "WR-records-locks-2",
+    "outcome": "fixed",
+    "what_was_done": "Every GitError of the listing, the fetch and the push now goes through commits._cause (via _sandbox_cause, the one home of the wording): when the sandbox marks match the answer is `failed` with the remedy text, and any other fault stays `unreachable`. push::sandboxed stubs gitrun.git's fetch with an 'Operation not permitted' failure; with the routing dropped it reads `unreachable` with git's raw text and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_network_fault, _run_push, _sandbox_cause); next/tests/unit/test_records_locks_push.py::test_sandboxed"
+  },
+  {
+    "id": "WR-records-locks-3",
+    "outcome": "fixed",
+    "what_was_done": "_UNSAFE_STEM is gone; _placed validates the stem with the store's safe_segment and answers None for a refused id, so artifact_locked answers False for the story paths S-a..b, S-é, S-1'x, S-1#x, S-1.01~ and S-(1) instead of raising StoreRefused('unsafe_id'); story_done itself answers False for a refused id. The stems are asserted in pred::path_forms; restoring the two-character list fails it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_records_locks_pred.py::test_path_forms"
+  },
+  {
+    "id": "WR-records-locks-4",
+    "outcome": "fixed",
+    "what_was_done": "child_refusals now accepts the child on the other-repo scope first, then refuses another session ('another session'), a child of a child ('names run') and a stale entry ('went stale'), each naming its branch, so the session, run and staleness refusals are held one by one (child-of-a-child added). spec_locked_examples holds a child amendment under a fresh parent entry (F) and after the entry goes stale (T), D8's parent fallback. test_settle asserts, at each settle that judges the release, exactly one rev-parse of the exact form records/decision.md names. All four breaks of the finding now fail their tests.",
+    "where": "next/tests/unit/test_records_locks_child.py::test_child_refusals; next/tests/unit/test_records_locks_pred.py::test_spec_locked_examples; next/tests/unit/test_state_decisions.py::test_settle"
+  },
+  {
+    "id": "WR-records-locks-5",
+    "outcome": "fixed",
+    "what_was_done": "The cross test drops its fixture and its P7 stand-in: it calls the real mount.rc_push_command('origin'), asserts M4 carries that command word for word, and runs each message's command as written — the text after 'run: ' or 'put it back: ' through sh -c from the project root, with <name> in M2 replaced by the person's choice. The same run-as-written holds in the unit tests: push::remote_choice runs M2's command and push::remote_branch_deleted runs M3's, each then asserting the push it buys. Printing M1 after --fresh or recreating the branch silently now fails the tests.",
+    "where": "next/tests/cross/test_init_detect__records_locks.py; next/tests/unit/test_records_locks_push.py::test_remote_choice and ::test_remote_branch_deleted"
+  },
+  {
+    "id": "WR-records-locks-6",
+    "outcome": "fixed",
+    "what_was_done": "The seven blanket handlers of the push's helpers are gone or accounted for: _merge_base returns '' only for exit 1, _contains answers no only for 1 and 128 (both re-raise anything else), and _authors_behind, _remotes and _tracking_head let a git fault rise to push's handler (failed). _listed_or_empty and _rc_push_command keep their guards, documented: the first preserves a refused answer from a failed re-list, the second is the getattr stand-in contract with init-detect. push::merge_base_fault (GitError 124) answers `failed`, never M4.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_records_locks_push.py::test_merge_base_fault"
+  },
+  {
+    "id": "WR-records-locks-7",
+    "outcome": "fixed",
+    "what_was_done": "M2 lists the remotes ('among 2 (fork, origin)') and keeps the literal <name> placeholder instead of proposing the alphabetically first remote; M4 without P7's command names the step in words ('set the remote's old state branch aside') instead of ending 'run: ' with nothing; the catch-all results fill the branch key with the state branch's name.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (the StoreRefused branch, the M4 branch, _branch_name); next/tests/unit/test_records_locks_push.py::test_remote_choice"
+  },
+  {
+    "id": "WR-records-locks-8",
+    "outcome": "fixed",
+    "what_was_done": "state-commits.md cites decision D33 for the push and states that the push takes no file lock at all (the 'flush.lock for its local steps' sentence is gone from the Push and Team use sections); run.md and run-lock.md (twice) cite decision D39 item 3 for child runs; run-lock.md's heartbeat parenthesis no longer attributes the heartbeat to D39 and reads 'until the person takes it, the heartbeat is the design'. The T-SOLO reword and the registry row are not this unit's files: recorded in extra-widen-records-locks-fix.json (WR-records-locks-F1-2, F1-3).",
+    "where": "rewrite/spec/topics/state-commits.md; rewrite/spec/records/run.md; rewrite/spec/topics/run-lock.md; the two foreign files in rewrite/findings/sources/extra-widen-records-locks-fix.json"
+  },
+  {
+    "id": "WR-records-locks-9",
+    "outcome": "fixed",
+    "what_was_done": "AU-P2-11 and AU-S2-15 are recorded `fixed` (the D39 heartbeat attribution is corrected by WR-records-locks-8; the retired.toml and decisions.md halves the ledger already carries); P3SEAM-24 reads 'Built here: parts 1, 2; remainder for H3: part 3' with the tests of parts 1 and 2 moved out of the remainder; WB-records-locks-2 and WB-records-locks-3 are withdrawn as already closed (spec-lock.md takes no path and carries D8; state-api.md carries spec_locked's approval and parent's-entry sentences); the S3 and team-core handoffs are written as WR-records-locks-F1-4 and WR-records-locks-F1-5 in extra-widen-records-locks-fix.json.",
+    "where": "rewrite/findings/outcomes/widen-records-locks.json; rewrite/findings/sources/extra-widen-records-locks-fix.json"
+  },
+  {
+    "id": "WR-records-locks-10",
+    "outcome": "fixed",
+    "what_was_done": "Half here: frozen_kinds_tie no longer papers over the missing cells — it asserts the tie in the direction this tree holds (every locked row is a frozen kind, every frozen kind is a table row, the three names are the plan's) and documents that the assertion tightens to locked_rows == set(FROZEN_KINDS) once the policy table carries the cells. The other half, lock = \"done\" on [adr] and [verification-property], is in a file this unit does not own: recorded as WR-records-locks-F1-1 in extra-widen-records-locks-fix.json for S1.",
+    "where": "next/tests/unit/test_records_locks_pred.py::test_frozen_kinds_tie; the policy table in rewrite/findings/sources/extra-widen-records-locks-fix.json"
+  },
+  {
+    "id": "WR-records-locks-11",
+    "outcome": "fixed",
+    "what_was_done": "The duplicated lock_entries read in run_begin is deleted; test_state_decisions uses state_fixtures.open_release (extended with packet and keyword passthrough) and its dead _real_git/__wrapped__ forwarding is gone, _REAL_GIT serving the stub directly; release_busy measures the call and asserts it returns inside the wait it gave, not after the holder's 10 s sleep.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py; next/tests/unit/state_fixtures.py; next/tests/unit/test_state_decisions.py; next/tests/unit/test_records_locks_child.py::test_release_busy"
+  },
+  {
+    "id": "WB-records-locks-2",
+    "outcome": "fixed",
+    "what_was_done": "Withdrawn: its premise no longer holds. topics/spec-lock.md lines 9-12 open with spec_locked(project), say it takes no path, and carry decision D8's stale-entry rule word for word, so the opening the finding asked for is already there. Recorded in fixer round 2 (finding WR-records-locks-9), the withdrawal itself made in round 1.",
+    "where": "rewrite/spec/topics/spec-lock.md lines 9-12"
+  },
+  {
+    "id": "WB-records-locks-3",
+    "outcome": "fixed",
+    "what_was_done": "Withdrawn: its premise no longer holds. topics/state-api.md lines 35-40 already read guidance_locked(project) as spec_locked(project) and a cycle open, the approval carried inside spec_locked. Recorded in fixer round 2 (finding WR-records-locks-9), the withdrawal itself made in round 1.",
+    "where": "rewrite/spec/topics/state-api.md lines 35-40"
+  }
+]

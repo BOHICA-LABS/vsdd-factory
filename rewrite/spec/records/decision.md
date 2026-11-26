@@ -23,7 +23,8 @@ The record holds `id`, `kind`, `status` (open, approved, revise, rejected, stale
 `key=value` pairs), `note`, `digest`, `opened`, `settled`, `settled_by` (`session`, `terminal` or `import`),
 `settled_by_session`, and for a `blocked` decision its `reason`. A `spec` decision also holds `files` (the
 paths the digest covers) and `accepted` (the ids of the decision records it accepted). A `merge` decision
-holds `dependencies` (the names and versions it approved). `vsdd checkpoint` computes the digest of what is
+holds `dependencies` (the names and versions it approved). A `release` decision holds `ref`, the ref
+(`refs/...`) the digest was measured on. `vsdd checkpoint` computes the digest of what is
 being decided (the specification file set for `spec`, the commit for `release`), over the files exactly as
 they are. The survey recomputes the digest, and a decision whose digest no longer matches reads as `stale`
 and cannot be settled. See [[topic:digests]].
@@ -32,7 +33,8 @@ and cannot be settled. See [[topic:digests]].
 
 `settle_decision` ([[topic:state-api]]) writes the decision record and nothing else (with one small
 exception: for `spec-gap amend` it also writes the amendment request file): it does not promote any file, it
-does not run git, and it returns in a few milliseconds, which is what lets the hook that captures a typed
+does not run git — but for one `git rev-parse`, which the staleness read of a `release` decision needs — and
+it returns in a few milliseconds, which is what lets the hook that captures a typed
 decision stay inside its four-second deadline on a specification of any size. It is also the only writer:
 the person's `/vsdd-factory:decide` is recorded only through `settle_decision`, so a settled decision cannot
 be listed as open. The next survey commits the record.

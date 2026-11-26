@@ -30,7 +30,8 @@ What each form releases:
   `ok: false` and the holder.
 - `vsdd lock release --force` releases any lock. Only a person may run it, in their own terminal.
 
-Releasing a lock ends the run that held it ([[topic:run-lock]]).
+Releasing a lock ends the run that held it, and each live child of that run ([[record:run]])
+([[topic:run-lock]]).
 
 ## Who may call it
 

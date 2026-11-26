@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-records-locks-1",
+    "origin": "widening records-locks, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/decision-record.schema.json (no ref); next/plugins/vsdd-factory/schemas/closure-record.schema.json (no proven); rewrite/spec/records/decision.md and records/closure.md name the fields",
+    "problem": "The shipped schemas lack the two fields this wave's code writes and reads: a release decision's `ref` (the ref its digest was measured on) and a closure's `proven` (the list of property ids a verify closure proved, closure top level). Both schemas are open, so records carrying the fields validate today; nothing fails until a package pins the schemas (C1, wave 2), and the plan's section 6 names the gap for C1.",
+    "proposed_resolution": "C1 (the schemas unit, wave 2) adds `ref` to decision-record.schema.json and `proven` to closure-record.schema.json, with description text matching records/decision.md and records/closure.md, and keeps both open.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-records-locks-2",
+    "origin": "widening records-locks, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/spec-lock.md (opening sentence)",
+    "problem": "topics/spec-lock.md still opens with `spec_locked(project, path)` -- a path argument, which decision D1 removes -- and does not carry decision D8 (an amendment run counts as holding the amendment only while its lock entry, or its parent's, is not stale). The file is not in wave-1 paths.txt, so this unit could not edit it; the code in vsdd/state/decisions.py follows D1 and D8.",
+    "proposed_resolution": "The spec pass or close-out (S2a owns the file) replaces the opening with: `spec_locked(project)` is true when the latest `spec` decision is stored as approved and no live run holds an amendment; it takes no path; a run counts as holding an amendment only while its lock entry, or its parent's, is not stale, so a killed amendment run does not leave the set unlocked.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-records-locks-3",
+    "origin": "widening records-locks, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-api.md (the guidance_locked sentence)",
+    "problem": "topics/state-api.md leaves the approval out of `guidance_locked`: it says only 'true when `spec_locked(project)` is true and a cycle is open', which reads as approval-not-required. The built rule (decision D2, topics/spec-lock.md) is: the guidance files are locked while the specification set is locked and a cycle is open. Due before wave 2 plans `artifacts-rule`, whose gate consumes the predicate.",
+    "proposed_resolution": "The spec pass (S2a owns the file) restates the sentence as: `guidance_locked(project)` is true when `spec_locked(project)` is true and a cycle is open; the approval is part of `spec_locked`, so the guidance files unlock with the specification between cycles.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  }
+]

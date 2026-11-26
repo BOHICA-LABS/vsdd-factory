@@ -18,13 +18,20 @@ flush run from a hook is not sandboxed.
 
 from __future__ import annotations
 
+import shlex
+import time
 from pathlib import Path
 
-from .store import StoreBusy, StoreCorrupt, read_record, root_of
+from .gitrun import GitError  # module level: _run_push must catch it by name
+from .store import StoreBusy, StoreCorrupt, StoreRefused, read_record, root_of
 
 __all__ = ["flush"]  # the facade lists only state-api names
 
 FLUSH_WAIT = 5.0
+
+#: The whole push's budget for its network calls together (plan
+#: records-locks 3.4, after the sync's 60 s inside a foreground command).
+PUSH_BUDGET = 60.0
 
 #: State paths are passed to ``git add`` / ``git rm --cached`` / ``git commit
 #: --only`` as pathspecs, and git reads glob characters (``* ? [ ]``) and a
@@ -62,7 +69,6 @@ def flush(root, reason: str, *, run: str = "") -> dict:
     ``committed``, ``clean``, ``partial``, ``busy``, ``failed``. Flush never
     raises (PR4C-08): every failure, seen or surprise, comes back as a
     result."""
-    from .gitrun import GitError
     from .store import locked
 
     root = root_of(root)
@@ -270,13 +276,20 @@ def _failure(message: str, stderr: str) -> dict:
 
 def _cause(message: str, stderr: str) -> str:
     """Name the sandbox when git's failure is the Bash sandbox's write ban."""
+    return _sandbox_cause(message, stderr) or message
+
+
+def _sandbox_cause(message: str, stderr: str) -> str | None:
+    """The sandbox-named cause of a git fault, or ``None`` when the fault is
+    not the write ban: the one home of the wording, shared by flush and the
+    push (plan records-locks 3.4, promise 3.4)."""
     detail = f"{message} {stderr}".lower()
-    if any(mark in detail for mark in _SANDBOX_MARKS):
-        return (
-            f"{message} (the Bash sandbox refuses writes under .factory/.git; run flush "
-            "from a hook, which is not sandboxed, or outside the sandbox)"
-        )
-    return message
+    if not any(mark in detail for mark in _SANDBOX_MARKS):
+        return None
+    return (
+        f"{message} (the Bash sandbox refuses writes under .factory/.git; run flush "
+        "from a hook, which is not sandboxed, or outside the sandbox)"
+    )
 
 
 def record_kinds() -> list[dict]:
@@ -390,7 +403,9 @@ def _schema_problems(record: dict, schema: str) -> list[str]:
 
 
 def _live_lock_run(root: Path) -> str:
-    """The one live lock's run, for the ``Run:`` trailer. Flush never raises,
+    """The one live lock's run, for the ``Run:`` trailer. More than one live
+    run — a hotfix scope beside the integration one — names no single run
+    and the trailer is ``-`` (plan records-locks 3.3). Flush never raises,
     so a corrupt lock.json or run.json is no live run here, not an error."""
     from .locks import lock_entries
     from .store import StoreCorrupt
@@ -399,15 +414,21 @@ def _live_lock_run(root: Path) -> str:
         entries = lock_entries(root)
     except StoreCorrupt:
         return ""
+    live: list[str] = []
     for entry in entries:
+        run_id = entry.get("run", "")
+        if not run_id:
+            continue
         try:
             record = read_record(
-                root / ".factory" / "local" / "runs" / entry.get("run", "") / "run.json"
+                root / ".factory" / "local" / "runs" / run_id / "run.json"
             )
         except StoreCorrupt:
             continue
         if record is not None and record.get("ended", "") == "":
-            return entry.get("run", "")
+            live.append(run_id)
+    if len(set(live)) == 1:
+        return live[0]
     return ""
 
 
@@ -429,3 +450,549 @@ def _message(reason: str, trailer_run: str, integration_head: str) -> str:
     lines = [f"factory: {reason}", "", f"Run: {trailer_run or '-'}"]
     lines.append(f"Code-Head: {integration_head or '-'}")
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ push ---
+#
+# The state push of the checkpoint (topics/state-commits.md, decision D7):
+# no rebase, so no run lock, and ``flush.lock`` across no network call. One
+# push carrying a lease on the head just listed, judged by comparing
+# commits, never by git's text; the mount is never written; nothing raises.
+
+
+def push(root, *, budget: float = PUSH_BUDGET) -> dict:
+    """Push the state branch when ``state.push`` allows it (decision D7).
+
+    One loop, twice at most, over T (the tracking ref before), H (the
+    remote's listed head) and L (the mount's head): H absent pushes with an
+    absent lease when this clone never saw the branch there, and is
+    ``missing`` when it did; H is L is ``synced``; otherwise the remote is
+    fetched and judged — T not contained in H is ``rewritten``, H contained
+    in L is pushed with the lease H, no merge base of L and H is ``refused``
+    with the fresh-init command, and anything else is ``refused`` with the
+    commits the remote holds and their authors. A push git did not report
+    done lists again: L in the new head is ``synced``, the head unchanged is
+    ``refused``, a moved head goes round once more.
+
+    Never raises: a surprise is ``failed`` with its ``repr``; the budget
+    spent is ``unreachable``; the configuration does not load or the mount's
+    ``HEAD`` is unborn is ``failed``; the mount is not on the state branch
+    is ``partial``. A git fault the Bash sandbox caused is ``failed``, named
+    as flush names it (:func:`_cause`); any other listing or fetch fault did
+    not reach the remote and is ``unreachable``. Holds no file lock across a
+    network call.
+    """
+    started = time.monotonic()
+    try:
+        return _push(root, budget=budget, started=started)
+    except StoreRefused as exc:
+        return _push_result(state="failed", branch=_branch_name(), error=str(exc))
+    except Exception as exc:  # a surprise is a state failure, never a raise
+        return _push_result(
+            state="failed", branch=_branch_name(), error=f"push failed unexpectedly: {exc!r}"
+        )
+
+
+def _branch_name() -> str:
+    """The state branch's name, for a result built outside the body that read
+    the mount — the one key a catch-all can still know."""
+    try:
+        from . import mount as mount_module
+
+        return mount_module.STATE_BRANCH
+    except Exception:
+        return ""
+
+
+def _push_result(
+    *,
+    state: str,
+    pushed: bool = False,
+    remote: str = "",
+    branch: str = "",
+    head: str = "",
+    remote_head: str = "",
+    error: str = "",
+    authors=(),
+) -> dict:
+    """Every answer, with every key (plan records-locks 3.4)."""
+    ok = state in ("off", "no_remote", "synced")
+    return {
+        "ok": ok,
+        "pushed": bool(pushed),
+        "state": state,
+        "remote": str(remote),
+        "branch": str(branch),
+        "head": str(head),
+        "remote_head": str(remote_head),
+        "error": "" if ok else str(error),
+        "authors": [str(name) for name in authors],
+    }
+
+
+def _push(root, *, budget: float, started: float) -> dict:
+    from ..config import ConfigError, load as load_config
+    from . import mount as mount_module
+    from .gitrun import git as run_git
+
+    branch = mount_module.STATE_BRANCH
+    base = root_of(root)
+    state_base = base / ".factory"
+
+    def spent() -> dict:
+        return _push_result(state="unreachable", error="the push budget is spent")
+
+    if budget <= 0 or time.monotonic() - started >= budget:
+        return spent()
+    try:
+        config = load_config(state_base / "factory.toml")
+        data = getattr(config, "data", config)
+        state_section = (data.get("state") or {}) if isinstance(data, dict) else {}
+        if not state_section.get("push", True):
+            return _push_result(state="off", branch=branch)
+    except ConfigError as exc:
+        return _push_result(state="failed", error=f"factory.toml does not load: {exc}")
+    try:
+        head_ref = run_git(state_base, "symbolic-ref", "--quiet", "HEAD", check=False).strip()
+        mounted_head = run_git(
+            state_base, "rev-parse", "--verify", "--quiet", "HEAD", check=False
+        ).strip()
+    except GitError as exc:
+        return _push_result(state="failed", error=str(exc))
+    if head_ref != f"refs/heads/{branch}":
+        return _push_result(
+            state="partial",
+            branch=branch,
+            error="the state directory is not mounted on the state branch",
+        )
+    if not _is_commit(mounted_head):
+        return _push_result(state="failed", branch=branch, error="the state branch has no commit yet")
+    def git_fault(exc: GitError, remote_name: str = "") -> dict:
+        """A git fault of a measuring call: ``failed`` with the cause named
+        (the sandbox as flush names it) and the keys that were known."""
+        return _push_result(
+            state="failed",
+            branch=branch,
+            remote=remote_name,
+            head=mounted_head,
+            error=_cause(str(exc), getattr(exc, "stderr", "")),
+        )
+
+    remote = ""
+    try:
+        remote = push_remote(base)
+    except StoreRefused:
+        try:
+            remotes = _remotes(run_git, base)
+        except GitError as exc:
+            return git_fault(exc)
+        # The remotes are listed; the choice stays the person's: <name> is a
+        # placeholder, not a proposal (finding WR-records-locks-7).
+        return _push_result(
+            state="refused",
+            branch=branch,
+            head=mounted_head,
+            error=(
+                f"the state branch has no remote chosen among {len(remotes)} "
+                f"({', '.join(remotes)}); run: "
+                f"git -C .factory config branch.{branch}.remote <name>"
+            ),
+        )
+    except GitError as exc:
+        # `git config --get` and `git remote` fail (128, say a malformed
+        # config.worktree): a fault, never a reading of `no_remote` (finding
+        # WR-records-locks-6).
+        return git_fault(exc)
+    if not remote:
+        return _push_result(state="no_remote", branch=branch, head=mounted_head)
+
+    try:
+        tracking = _tracking_head(run_git, base, remote, branch)
+    except GitError as exc:
+        return git_fault(exc)
+
+    last_error = ""
+    try:
+        for _attempt in (1, 2):
+            remaining = budget - (time.monotonic() - started)
+            if remaining <= 0:
+                return spent()
+            try:
+                listed = remote_head(base, remote, branch, timeout=max(int(remaining), 1))
+            except GitError as exc:
+                return _network_fault(
+                    branch=branch, remote=remote, head=mounted_head, exc=exc
+                )
+            if listed is None:
+                if tracking:
+                    return _push_result(
+                        state="missing",
+                        branch=branch,
+                        head=mounted_head,
+                        remote=remote,
+                        remote_head="",
+                        error=(
+                            f"{remote} has no state branch, though this clone saw one there. "
+                            "To put it back: git -C .factory -c core.hooksPath=/dev/null push "
+                            f"{remote} refs/heads/{branch}:refs/heads/{branch}"
+                        ),
+                    )
+                outcome, last_error, fault = _run_push(
+                    run_git, state_base, remote, branch, mounted_head, lease="", remaining=remaining
+                )
+                if fault:
+                    return _push_result(
+                        state="failed", branch=branch, remote=remote, head=mounted_head,
+                        error=last_error,
+                    )
+                if outcome:
+                    return _push_result(
+                        state="synced", pushed=True, branch=branch, remote=remote,
+                        head=mounted_head, remote_head=mounted_head,
+                    )
+                # Not done and not a sandbox fault: what the remote says now
+                # is the answer, git's line only the error text (finding
+                # WR-records-locks-1: one rule for every push).
+                verdict = _push_not_done(
+                    run_git, base, remote, branch, mounted_head, listed, last_error,
+                    budget=budget, started=started,
+                )
+                if verdict is not None:
+                    return verdict
+                continue  # the branch appeared under us: round once more
+            if listed == mounted_head:
+                return _push_result(
+                    state="synced", pushed=False, branch=branch, remote=remote,
+                    head=mounted_head, remote_head=listed,
+                )
+            remaining = budget - (time.monotonic() - started)
+            if remaining <= 0:
+                return spent()
+            try:
+                run_git(
+                    base,
+                    "fetch",
+                    remote,
+                    f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}",
+                    timeout=max(int(remaining), 1),
+                )
+            except GitError as exc:
+                return _network_fault(
+                    branch=branch, remote=remote, head=mounted_head, exc=exc
+                )
+            if tracking and not _contains(run_git, base, tracking, listed):
+                return _push_result(
+                    state="rewritten", branch=branch, remote=remote,
+                    head=mounted_head, remote_head=listed,
+                    error=(
+                        f"the state branch on {remote} no longer contains "
+                        f"{tracking[:12]}, the head this clone last saw there; nothing was pushed"
+                    ),
+                )
+            if _contains(run_git, base, listed, mounted_head):
+                remaining = budget - (time.monotonic() - started)
+                if remaining <= 0:
+                    return spent()
+                outcome, last_error, fault = _run_push(
+                    run_git,
+                    state_base,
+                    remote,
+                    branch,
+                    mounted_head,
+                    lease=listed,
+                    remaining=remaining,
+                )
+                if fault:
+                    # The sandbox's write ban will not heal by listing again.
+                    return _push_result(
+                        state="failed", branch=branch, remote=remote, head=mounted_head,
+                        error=last_error,
+                    )
+                if outcome:
+                    return _push_result(
+                        state="synced", pushed=True, branch=branch, remote=remote,
+                        head=mounted_head, remote_head=mounted_head,
+                    )
+                # Not done under a lease either: the same rule judges what
+                # the push left behind (finding WR-records-locks-1).
+                verdict = _push_not_done(
+                    run_git, base, remote, branch, mounted_head, listed, last_error,
+                    budget=budget, started=started,
+                )
+                if verdict is not None:
+                    return verdict
+                continue  # a moved head: round once more
+            # The remote holds commits this clone lacks, or shares no history.
+            names, count = _authors_behind(run_git, base, mounted_head, listed)
+            merge_base = _merge_base(run_git, base, mounted_head, listed)
+            if not merge_base:
+                command = shlex.join(_rc_push_command(remote))
+                after = f"After vsdd init --fresh, run: {command}" if command else (
+                    "After vsdd init --fresh, set the remote's old state branch aside"
+                )
+                return _push_result(
+                    state="refused", branch=branch, remote=remote,
+                    head=mounted_head, remote_head=listed, authors=names,
+                    error=(
+                        f"the state branch on {remote} shares no history with this clone's; "
+                        f"nothing was pushed. {after}"
+                    ),
+                )
+            return _push_result(
+                state="refused", branch=branch, remote=remote,
+                head=mounted_head, remote_head=listed, authors=names,
+                error=(
+                    f"the state branch on {remote} holds {count} commits this clone lacks, by "
+                    f"{_names(names)}; nothing was pushed. If you moved between machines, run: "
+                    f"git -C .factory merge refs/remotes/{remote}/{branch} — the next checkpoint pushes"
+                ),
+            )
+        return _push_result(
+            state="refused", branch=branch, remote=remote, head=mounted_head,
+            error=last_error or "the push was not taken",
+        )
+    except GitError as exc:
+        # A fault of the measuring calls the judgment rests on — the
+        # containment and merge-base reads, the log of the remote's commits
+        # (finding WR-records-locks-6) — is `failed` with the keys that were
+        # known, never M1 nor M4 over an unread answer (finding
+        # WR-records-locks-7).
+        return _push_result(
+            state="failed", branch=branch, remote=remote, head=mounted_head,
+            error=_cause(str(exc), getattr(exc, "stderr", "")),
+        )
+
+
+def _is_commit(value: str) -> bool:
+    from .digests import COMMIT_ID_RE
+
+    return bool(COMMIT_ID_RE.fullmatch(value or ""))
+
+
+def _push_not_done(
+    run_git, base, remote, branch, mounted_head, listed, last_error, *, budget, started
+) -> dict | None:
+    """The verdict of a push git did not report done, leased or not (plan
+    records-locks 5.2; finding WR-records-locks-1: one rule for every push,
+    the first one included, judged by the commits and never by git's exit).
+    The remote's head is listed and fetched again; L contained in the new
+    head is ``synced`` ``pushed`` whatever git said, a head unchanged —
+    still absent, or still the one just listed — is ``refused`` with git's
+    line as the error, and a moved head gives no verdict: the caller goes
+    round its second round. A listing fault here did not reach the remote
+    and is ``unreachable``, the sandbox's write ban ``failed`` (finding
+    WR-records-locks-2); a fault of the containment read rises to the
+    caller's handler."""
+    remaining = budget - (time.monotonic() - started)
+    if remaining <= 0:
+        return _push_result(
+            state="unreachable", branch=branch, remote=remote, head=mounted_head,
+            error="the push budget is spent",
+        )
+    try:
+        again = remote_head(base, remote, branch, timeout=max(int(remaining), 1))
+    except GitError as exc:
+        return _network_fault(branch=branch, remote=remote, head=mounted_head, exc=exc)
+    if again is not None:
+        try:
+            run_git(
+                base,
+                "fetch",
+                remote,
+                f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}",
+                timeout=max(int(budget - (time.monotonic() - started)), 1),
+            )
+        except GitError:
+            pass  # the listing stands; the commits answer below
+        if _contains(run_git, base, mounted_head, again):
+            return _push_result(
+                state="synced", pushed=True, branch=branch, remote=remote,
+                head=mounted_head, remote_head=again,
+            )
+    if again == listed:
+        return _push_result(
+            state="refused", branch=branch, remote=remote,
+            head=mounted_head, remote_head=again or "", error=last_error,
+        )
+    return None  # a moved head, or a branch newly there: round once more
+
+
+def _network_fault(*, branch: str, remote: str, head: str, exc: GitError) -> dict:
+    """The answer to a git fault of the listing or the fetch: the sandbox's
+    write ban is ``failed``, named as flush names it (promise 3.4, platform
+    item 41); any other fault did not reach the remote and is
+    ``unreachable``."""
+    cause = _sandbox_cause(str(exc), getattr(exc, "stderr", ""))
+    if cause is not None:
+        return _push_result(state="failed", branch=branch, remote=remote, head=head, error=cause)
+    return _push_result(state="unreachable", branch=branch, remote=remote, head=head, error=str(exc))
+
+
+def _run_push(run_git, state_base, remote, branch, mounted_head, *, lease, remaining):
+    """One push carrying its lease; ``(done, git's line, fault)`` where
+    ``fault`` is ``"failed"`` when the sandbox caused the failure and ``""``
+    otherwise. The product's pre-push hook never runs: the hooks path is
+    emptied for this one command, and the mount itself is never written."""
+    args = [
+        "-c",
+        "core.hooksPath=/dev/null",
+        "push",
+        remote,
+        f"--force-with-lease=refs/heads/{branch}:{lease}",
+        f"{mounted_head}:refs/heads/{branch}",
+    ]
+    try:
+        run_git(state_base, *args, timeout=max(int(remaining), 1))
+        return True, "", ""
+    except GitError as exc:
+        cause = _sandbox_cause(str(exc), exc.stderr)
+        if cause is not None:
+            return False, cause, "failed"
+        return False, str(exc), ""
+
+
+def _contains(run_git, base, inner: str, outer: str) -> bool:
+    """Whether the commit ``inner`` is contained in ``outer``: git's
+    ``merge-base --is-ancestor`` exit 0 is yes, exit 1 is no, and a missing
+    object (128) answers no, which refuses rather than pushes blind. Any
+    other fault is not an answer: it rises to the push's handler (plan
+    records-locks 5.1)."""
+    try:
+        run_git(base, "merge-base", "--is-ancestor", inner, outer)
+        return True
+    except GitError as exc:
+        if exc.returncode in (1, 128):
+            return False
+        raise
+
+
+def _merge_base(run_git, base, one: str, other: str) -> str:
+    """The merge base, or ``''`` for unrelated histories — git exits 1 and
+    prints nothing for that and only that; any other fault rises to the
+    push's handler, so a timeout never reads as unrelated histories (finding
+    WR-records-locks-6)."""
+    try:
+        return run_git(base, "merge-base", one, other).strip()
+    except GitError as exc:
+        if exc.returncode == 1:
+            return ""
+        raise
+
+
+def _authors_behind(run_git, base, mounted_head, listed) -> tuple[list[str], int]:
+    """The authors, in order of appearance, and the count of the commits the
+    remote's head holds that the mount's does not. With no shared history,
+    every commit of the remote's head counts."""
+    merge_base = _merge_base(run_git, base, mounted_head, listed)
+    span = f"{merge_base}..{listed}" if merge_base else listed
+    out = run_git(base, "log", "--format=%an", span)
+    names: list[str] = []
+    for line in out.splitlines():
+        name = line.strip()
+        if name and name not in names:
+            names.append(name)
+    count = sum(1 for line in out.splitlines() if line.strip())
+    return names, count
+
+
+def _names(names: list[str]) -> str:
+    return ", ".join(names)
+
+
+def _remotes(run_git, root) -> list[str]:
+    """The repository's remote names; a git fault rises, for ``no_remote``
+    must mean what it says (finding WR-records-locks-6)."""
+    return [name for name in run_git(root, "remote", check=True).split() if name]
+
+
+def _tracking_head(run_git, root, remote, branch) -> str:
+    """The head of the tracking ref, ``''`` when there is none: git exits 1
+    quietly for a ref that is not there, and only that answer is ``none`` —
+    any other exit is a fault, never ``missing``'s witness (finding
+    WR-records-locks-6)."""
+    try:
+        out = run_git(
+            root,
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            f"refs/remotes/{remote}/{branch}",
+            check=True,
+        )
+    except GitError as exc:
+        if exc.returncode == 1:
+            return ""
+        raise
+    return out.strip()
+
+
+def _rc_push_command(remote: str) -> list[str]:
+    """The command that sets the remote's old state branch aside —
+    init-detect's ``mount.rc_push_command`` (promise P7), read by
+    ``getattr`` so the push works while that unit is still building; with
+    none, M4 names the step in words instead of a command (finding
+    WR-records-locks-7). The wide catch is deliberate: a missing or
+    misshapen stand-in degrades the advice, it never fails the push."""
+    from . import mount as mount_module
+
+    maker = getattr(mount_module, "rc_push_command", None)
+    if maker is None:
+        return []
+    try:
+        return [str(part) for part in maker(remote)]
+    except (TypeError, GitError):
+        return []
+
+
+def push_remote(root) -> str:
+    """Where the state branch is pushed: ``branch.<B>.remote`` when set, else
+    the one remote of the repository, ``""`` for none — and
+    ``StoreRefused("remote_ambiguous")`` for several, until a person chose
+    (plan records-locks 3.4; tables/sync-checks T-REMOTE)."""
+    from . import mount as mount_module
+    from .gitrun import git as run_git
+
+    branch = mount_module.STATE_BRANCH
+    root = root_of(root)
+    try:
+        chosen = run_git(root, "config", "--get", f"branch.{branch}.remote", check=True)
+    except GitError as exc:
+        if exc.returncode != 1:  # exit 1 is the unset key, not a fault
+            raise  # (finding WR-records-locks-6: a fault is no answer)
+        chosen = ""
+    chosen = chosen.strip()
+    if chosen:
+        return chosen
+    remotes = _remotes(run_git, root)
+    if len(remotes) == 1:
+        return remotes[0]
+    if not remotes:
+        return ""
+    raise StoreRefused("remote_ambiguous", f"{len(remotes)} remotes; name one to push to")
+
+
+def remote_head(repo, remote, branch, *, timeout) -> str | None:
+    """The remote's listed head of the branch; ``None`` when the remote has
+    no such branch; :class:`GitError` otherwise. Only the whole line
+    ``<40 or 64 hex><TAB>refs/heads/<branch>`` answers: a branch whose name
+    merely ends with this one is not it (plan records-locks 5.4)."""
+    from .gitrun import GitError, git as run_git
+
+    try:
+        raw = run_git(
+            root_of(repo),
+            "ls-remote",
+            "--exit-code",
+            remote,
+            f"refs/heads/{branch}",
+            timeout=max(int(timeout), 1),
+        )
+    except GitError as exc:
+        if exc.returncode == 2:
+            return None
+        raise
+    for line in raw.splitlines():
+        hexish, _, ref = line.partition("\t")
+        if ref.strip() == f"refs/heads/{branch}" and _is_commit(hexish.strip()):
+            return hexish.strip()
+    return None

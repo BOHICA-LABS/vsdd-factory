@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-records-locks-1",
+    "outcome": "fixed",
+    "what_was_done": "One rule for every push: _push_not_done is the helper both push sites of _push call after _run_push returns not done without a sandbox fault. It re-lists through remote_head (a GitError there goes to _network_fault: the sandbox failed, anything else unreachable), fetches the head it finds, answers synced/pushed when L is contained in that head, refused with git's line when the head is unchanged — still absent, or still the one just listed — and gives no verdict on a moved head, so the loop rounds once more. The H-absent branch judges the verdict, never git's exit; the leased branch's inline re-list is gone, its unreachable path now inside _network_fault; _listed_or_empty is deleted. The interfaces of plan section 3 are unchanged. push::absent_race (the branch created between listing and push: M1 with the other clone's author in the second round), push::absent_landed (the push lands and git times out: synced) and push::absent_unreachable (push and re-list fail: unreachable) each fail with the break applied — the absent-lease push returning refused straight away.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_records_locks_push.py::test_absent_race, ::test_absent_landed, ::test_absent_unreachable"
+  },
+  {
+    "id": "WR-records-locks-2",
+    "outcome": "fixed",
+    "what_was_done": "push::sandboxed_push stubs gitrun.git so the push command raises GitError 1 'Operation not permitted': on the first push (H absent) and on a later leased push (H present) the answer is failed carrying flush's remedy ('the Bash sandbox refuses writes under .factory/.git', 'run flush from a hook'), and the listing count stays at one — no second listing is started. Break verified: with cause = None in _run_push the test fails (the push routes to the judge, which re-lists and refuses). The one network fault outside _network_fault, the leased push's re-list, is gone with the shared helper of WR-records-locks-1.",
+    "where": "next/tests/unit/test_records_locks_push.py::test_sandboxed_push; next/plugins/vsdd-factory/py/vsdd/state/commits.py (_run_push, _push_not_done)"
+  },
+  {
+    "id": "WR-records-locks-3",
+    "outcome": "fixed",
+    "what_was_done": "path_forms now holds each guard on its own. It asserts decisions.story_done(root, stem) is False for the six refused stems (S-a..b, S-é, S-1'x, S-1#x, S-1.01~, S-(1)) — story_done's guard, held directly; and it pins _placed's guard with an adr path whose stem the segment grammar refuses while the kind still classifies the file: ADR-1~.md, listed in an approved spec decision's accepted (a second cycle), must answer False by promise 3.1. Both breaks verified: dropping story_done's guard raises StoreRefused out of the test; restoring the two-character list in _placed turns the ADR-1~ answer True and fails it. No code changed this round — the guards of round 1 were right; only their holds were missing.",
+    "where": "next/tests/unit/test_records_locks_pred.py::test_path_forms; next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_placed, story_done, unmodified)"
+  },
+  {
+    "id": "WR-records-locks-4",
+    "outcome": "fixed",
+    "what_was_done": "Settled by the resolution of WR-records-locks-3, whose part 4 this was: story_done is called directly with the six stems, and the unsafe stem goes through _placed as an accepted adr (ADR-1~), so the _placed guard fails a test when broken alone. Parts 1 to 3 and 5 were confirmed by the confirmation round and stand.",
+    "where": "next/tests/unit/test_records_locks_pred.py::test_path_forms (with next/tests/unit/test_records_locks_child.py::test_child_refusals, next/tests/unit/test_records_locks_pred.py::test_spec_locked_examples and next/tests/unit/test_state_decisions.py::test_settle from round 1)"
+  },
+  {
+    "id": "WR-records-locks-6",
+    "outcome": "fixed",
+    "what_was_done": "All four parts. (1) push::merge_base_fault is rebuilt on a remote ahead of the clone (advanced from a throwaway clone), its stub raising 124 only for bare merge-base and not for --is-ancestor: the answer is failed with remote 'origin' and the mount's head, never M4; the blanket return '' restored in _merge_base fails it (verified). (2) push::authors_fault: log raises 124, the answer is failed and never the hollow 'holds 0 commits ... by ;'; a blanket handler restored in _authors_behind fails it (verified). (3) _remotes calls git remote with check=True; _tracking_head calls rev-parse --verify --quiet and push_remote calls config --get with check=True, treating returncode 1 only as the unset answer; push routes the fault to failed (the M2 branch's _remotes included) instead of reading no_remote with ok true. test_worktree_config_fault sets extensions.worktreeConfig over a malformed .git/config.worktree: failed, not no_remote, and the three readers answer the fault when called directly; the check=False revert fails it (verified). (4) _listed_or_empty is gone (the shared judge of WR-records-locks-1 superseded it) and _rc_push_command's guard is narrowed to (TypeError, GitError), the plan-5.1 rows question dissolved.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_records_locks_push.py::test_merge_base_fault, ::test_authors_fault, ::test_worktree_config_fault"
+  },
+  {
+    "id": "WR-records-locks-7",
+    "outcome": "fixed",
+    "what_was_done": "Inside _push, the attempt loop is wrapped in one except GitError that answers failed with remote, branch and head filled (head the mount's, remote the chosen one) and the cause through _cause; the faults of _contains, _merge_base and _authors_behind land there. push::merge_base_fault asserts remote == 'origin' and head == the mount's head; blanking remote and head fails it (verified). Part 2: push::no_rc_command deletes mount.rc_push_command and asserts the M4 answer ends 'set the remote's old state branch aside'; restoring 'run: ' with nothing after it fails it, with no_common_history (verified). Part 1 (M2's placeholder, remote_choice) and part 3 (the catch-alls' branch key) were held by round 1's tests and stand.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/test_records_locks_push.py::test_merge_base_fault, ::test_no_rc_command"
+  },
+  {
+    "id": "WR-records-locks-9",
+    "outcome": "fixed",
+    "what_was_done": "outcomes/widen-records-locks.json is restored to the builder's three entries: P3SEAM-24 left-for-builder with 'Built here: parts 1, 2 (child::other_session, child::hook_refresh); remainder for H3 (walls-read): part 3', AU-P2-11 and AU-S2-15 fixed with 'Part 1 here; parts 2 and 3 by the spec pass of the wave-1 planning close' (run-lock.md lines 4 and 93 carry the citation the part names). The eleven WR-* outcomes of fixer round 1 moved to outcomes/widen-records-locks-fix.json, which also gains the withdrawal entries for WB-records-locks-2 and WB-records-locks-3, fixed, citing spec-lock.md lines 9-12 and state-api.md lines 35-40 — both premises verified in those files. WR-records-locks-F1-2's packages in sources/extra-widen-records-locks-fix.json are now [\"M1\"] (registry.d/d33.toml gives table.sync-checks to M1). Both outcome files parse as arrays, and grep finds P3SEAM-24 as an entry id in widen-records-locks.json, not only prose.",
+    "where": "rewrite/findings/outcomes/widen-records-locks.json; rewrite/findings/outcomes/widen-records-locks-fix.json; rewrite/findings/sources/extra-widen-records-locks-fix.json"
+  },
+  {
+    "id": "WR-records-locks-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The Team use section's base sentence is restored word for word — 'It holds `flush.lock` for its local steps only and never across the network, so a flush, a record write and a typed settlement wait no longer for it than they do for another flush.' — and the paragraph is rewrapped, healing the broken 'A state / commit ... the / trailers' wrap. The Push section keeps its no-file-lock sentence, so the solo push and the team sync now say different, correct things. spec_lint.py: 0 problems; grep 'flush.lock' over state-commits.md and commands/sync.md: the Team use sentence agrees with sync.md steps 4 and 6 and with 'flush.lock is held for the local steps only'.",
+    "where": "rewrite/spec/topics/state-commits.md (Team use section); checked against rewrite/spec/commands/sync.md"
+  }
+]

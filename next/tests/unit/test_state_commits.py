@@ -10,7 +10,7 @@ import subprocess
 
 import pytest
 
-from .state_fixtures import make_project
+from .state_fixtures import make_project, open_release
 from vsdd.state import commits, cycles, decisions, locks, runs
 from vsdd.state.store import StoreBusy, read_record, write_record
 
@@ -261,7 +261,7 @@ def test_flush_commits_deleted_decision_record_and_packet(tmp_path):
     the deleted files — a capped packet would stat a missing file — and every
     later flush stays committed while the deletion stands."""
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
     first = commits.flush(root, "a decision lands")
     assert first["state"] == "committed", first
 

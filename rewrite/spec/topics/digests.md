@@ -17,7 +17,9 @@ The specification file set is every file in the three specification classes (`sp
 `spec-ux`) except the classes `brief` and `guidance`: the brief has its own decision, and the two guidance
 files (`conventions.md` and `review-rules.md`) have their own lock and may change between cycles, so
 drafting a brief or editing the guidance never makes a `spec` approval stale. For `release`, the digest is
-the commit.
+the commit: the whole id of the commit the record's `ref` names, not a cut of it. The record is stale when
+its `ref` names another commit, or cannot be read; the stored `status` stays `approved` when the ref moves
+on — only the read of the decision settles and reports `stale`.
 
 ## Staleness
 

@@ -10,6 +10,7 @@ guidance never makes a ``spec`` approval stale.
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 
 from .store import StoreRefused, root_of
@@ -17,6 +18,49 @@ from .store import StoreRefused, root_of
 __all__ = ["digest"]  # the facade lists only state-api names
 
 DIGEST_LENGTH = 16
+
+#: The ref a ``release`` decision binds to: an ordinary ``refs/`` name. A
+#: colon (``ref:`` files), a leading dot, ``..`` and a trailing garbage are
+#: refused before git sees it (plan records-locks 3.2).
+RELEASE_REF_RE = re.compile(r"^refs/[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
+#: A whole git commit id: SHA-1 or SHA-256, lowercase hex.
+COMMIT_ID_RE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+RELEASE_TIMEOUT = 2
+
+
+def release_digest(project, ref, *, timeout: int = RELEASE_TIMEOUT) -> str:
+    """The whole commit id ``ref`` names — for a ``release`` decision "the
+    digest is the commit" (topics/digests.md).
+
+    Refuses ``bad_ref`` unless ``ref`` matches the ``refs/`` grammar with no
+    ``..``, and ``digest_missing_ref`` when git does not resolve it, fails,
+    or the 2 s are spent. The whole id, never cut: staleness is one
+    ``rev-parse`` that compares it with what the ref names now (decision
+    D4).
+    """
+    from .gitrun import GitError, git as run_git
+
+    ref = str(ref)
+    if ".." in ref or not RELEASE_REF_RE.fullmatch(ref):
+        raise StoreRefused("bad_ref", f"not a refs/ name a decision may bind to: {ref!r}")
+    try:
+        raw = run_git(
+            root_of(project),
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            f"{ref}^{{commit}}",
+            check=False,
+            timeout=timeout,
+        )
+    except GitError as exc:
+        raise StoreRefused("digest_missing_ref", f"{ref}: cannot be read: {exc}") from exc
+    commit = raw.strip()
+    if not COMMIT_ID_RE.fullmatch(commit):
+        raise StoreRefused("digest_missing_ref", f"{ref}: git names no commit for it")
+    return commit
 
 
 def digest(paths, *, root) -> str:

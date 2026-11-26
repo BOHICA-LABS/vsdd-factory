@@ -18,6 +18,15 @@ Written by `vsdd survey`, which records each story unit it returns in the run re
 admitted stories in it. For `spike` the survey stores the question in the run record and takes no lock;
 `vsdd feature route` marks the amendment flag in the run record.
 
+## Child runs
+
+A child run is a run whose `parent` names the run that holds the scope's lock entry. It takes no lock entry
+of its own (decision D39 item 3): it is live while its parent's entry stands, and it ends when the entry is
+released or taken over — a release or takeover ends each live child before the run itself, and a call
+whose `--run` names a live child belongs to the parent's entry, refreshing its `seen`. Nothing shipped
+calls one in 1.0 (child stories share the parent's run id); the store builds it for the workflows that
+will.
+
 Cap 2,000 bytes. Kept 30 days, or until the cycle closes.
 
 ## Team use (decision D33; built when the build widens)

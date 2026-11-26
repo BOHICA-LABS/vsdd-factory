@@ -13,6 +13,7 @@ registry code is imported inside functions only.
 
 from __future__ import annotations
 
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,14 +35,27 @@ LOCK_WAIT_DEFAULT = 3.0
 DEFAULT_STALE_MINUTES = 20
 SEEN_WRITE_INTERVAL = 60.0
 
+#: The branch a scope may name: the leaf of ``<repository>:<branch>``. A
+#: colon would forge the ``repository:branch`` form itself, so it is absent
+#: from the grammar; ``..`` and a trailing ``/`` are refused besides (plan
+#: records-locks 3.3).
+_BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
 
 # ------------------------------------------------------------------ scope ---
 
 
-def lock_scope(project, repository: str = "") -> str:
-    """``<repository | project.name | root name>:<branches.integration>``."""
+def lock_scope(project, repository: str = "", *, branch: str = "") -> str:
+    """``<repository | project.name | root name>:<branches.integration>``,
+    or, with ``branch``, ``<repository | project.name | root name>:<branch>``
+    — the scope of a hotfix run, whose branch is ``delivery.branch``
+    (decision D6; topics/hotfix-cycle.md). ``bad_scope`` unless the branch
+    matches the leaf grammar with no ``..`` and no final ``/``."""
     from ..config import load as load_config
 
+    if branch:
+        if ".." in branch or branch.endswith("/") or not _BRANCH_RE.fullmatch(branch):
+            raise StoreRefused("bad_scope", f"not a branch name a scope may carry: {branch!r}")
     root = root_of(project)
     config = load_config(root / ".factory" / "factory.toml")
     data = getattr(config, "data", config)
@@ -55,7 +69,7 @@ def lock_scope(project, repository: str = "") -> str:
         repository = name
     branches = (data.get("branches") or {}) if isinstance(data, dict) else {}
     integration = branches.get("integration", "develop") if isinstance(branches, dict) else "develop"
-    return f"{repository}:{integration}"
+    return f"{repository}:{branch or integration}"
 
 
 # ------------------------------------------------------------------ store ---
@@ -123,17 +137,40 @@ def run_begin(
     """The survey's one call: join the run record and the lock.
 
     Returns ``{ok: True, run, entered, ended}`` — ``entered`` is ``new``,
-    ``reentered`` or ``took_over``, ``ended`` the run id a takeover ended —
-    or ``{ok: False, holder, stale_at}`` with nothing written. A free scope
-    gives a new run. A stale holder's run is ended, then new. A holder with
-    this session, workflow and subject gives the same run if it is live with
-    no step record; else it is ended, then new. Any other holder refuses.
-    """
+    ``reentered``, ``took_over`` or ``child``, ``ended`` the run id a
+    takeover ended — or ``{ok: False, holder, stale_at}`` with nothing
+    written. A free scope gives a new run. A stale holder's run is ended,
+    then new. A holder with this session, workflow and subject gives the
+    same run if it is live with no step record; else it is ended, then new.
+    Any other holder refuses.
+
+    With ``parent`` given the call opens a child run and writes no lock
+    entry (decision D5): the scope's entry must name that parent, be live,
+    and carry this session. Anything else refuses ``parent_not_holder``
+    with nothing written. A child is live while its parent's entry stands
+    and ends with it."""
     from . import runs as runs_store
     from .steps import run_has_steps
 
+    parent = run_fields.pop("parent", "")
+    if not workflow:
+        raise StoreRefused("bad_identity", "a run needs a workflow")
+    if not session:
+        raise StoreRefused("bad_identity", "a run needs the calling session")
     stamped = now or now_stamp()
     with locked(project, "lock.flock", wait=LOCK_WAIT_DEFAULT):
+        if parent:
+            return _begin_child(
+                project,
+                parent=parent,
+                scope=scope,
+                workflow=workflow,
+                subject=subject,
+                session=session,
+                cycle=cycle,
+                stamped=stamped,
+                run_fields=run_fields,
+            )
         entries = lock_entries(project)
         holder = next((entry for entry in entries if entry.get("scope") == scope), None)
         if holder is None:
@@ -205,6 +242,78 @@ def run_begin(
         }
 
 
+def _begin_child(
+    project,
+    *,
+    parent: str,
+    scope: str,
+    workflow: str,
+    subject: str,
+    session: str,
+    cycle: str,
+    stamped: str,
+    run_fields: dict,
+) -> dict:
+    """Open a child run under its parent's lock entry: the run record only,
+    ``lock.json`` untouched (decision D5 — the child is live while the
+    parent's entry stands and ends with it). Refuses
+    ``parent_not_holder`` — no entry on the scope, a stale one, another
+    session's, one naming another run, or a parent that is itself ended or
+    unknown — with nothing written."""
+    from . import runs as runs_store
+
+    entries = lock_entries(project)
+    entry = next((item for item in entries if item.get("scope") == scope), None)
+    why = ""
+    if entry is None:
+        why = f"no live entry holds {scope!r}"
+    elif lock_is_stale(project, entry, now=stamped):
+        why = f"the entry holding {scope!r} went stale"
+    elif entry.get("session", "") != session:
+        why = f"the entry holding {scope!r} belongs to another session"
+    elif entry.get("run", "") != parent:
+        why = f"the entry holding {scope!r} names run {entry.get('run', '')!r}, not {parent!r}"
+    else:
+        holder_record = runs_store.run_read(project, parent)
+        if holder_record is None:
+            why = f"no run {parent!r}"
+        elif holder_record.get("ended", "") != "":
+            why = f"run {parent!r} ended {holder_record.get('ended', '')}"
+    if why:
+        raise StoreRefused("parent_not_holder", why)
+    run = runs_store.run_open(
+        project,
+        workflow=workflow,
+        cycle=cycle,
+        session=session,
+        subject=subject,
+        now=stamped,
+        parent=parent,
+        **run_fields,
+    )
+    return {"ok": True, "run": run, "entered": "child", "ended": ""}
+
+
+def lock_holder(project, run: str) -> dict | None:
+    """The lock entry naming ``run`` — or, when ``run`` is a live child, the
+    entry of its parent (decision D5). ``None`` when no entry answers and
+    the run is no live child."""
+    from . import runs as runs_store
+
+    seen: set[str] = set()
+    current = run
+    while current and current not in seen:
+        seen.add(current)
+        for entry in lock_entries(project):
+            if entry.get("run", "") == current:
+                return entry
+        record = runs_store.run_read(project, current)
+        if record is None or record.get("ended", "") != "":
+            return None
+        current = record.get("parent", "")
+    return None
+
+
 def _stale_at(project, holder: dict) -> str:
     """When the holder becomes stale: ``seen`` plus
     ``state.lock_stale_minutes`` — not the last-seen time itself. An
@@ -232,11 +341,14 @@ def _fresh_run(project, workflow, cycle, session, subject, stamped, run_fields) 
 
 
 def _take_over(project, holder: dict, stamped: str) -> str:
-    """End the held run; returns the ended run's id."""
+    """End the held run — its live children first (decision D5, they die
+    with it) — and return the ended run's id."""
     from . import runs as runs_store
 
     run_id = holder.get("run", "")
     if run_id:
+        for child in runs_store.run_children(project, run_id, live=True):
+            runs_store.run_end(project, child, now=stamped)
         runs_store.run_end(project, run_id, now=stamped)
     return run_id
 
@@ -306,10 +418,21 @@ def _lock_seen(
 
 
 def _belongs(entry: dict, project, session_id: str, run: str, story: str, runs_store) -> bool:
-    """Whether the call belongs to this entry: its run, a story in its run, or
-    its session."""
-    if run and entry.get("run", "") == run:
-        return True
+    """Whether the call belongs to this entry: its run, a live run whose
+    ``parent`` is the entry's (decision D5 — a child's call refreshes its
+    parent's entry), a story in its run, or its session."""
+    if run:
+        if entry.get("run", "") == run:
+            return True
+        holder = entry.get("run", "")
+        if holder:
+            record = runs_store.run_read(project, run)
+            if (
+                record is not None
+                and record.get("ended", "") == ""
+                and record.get("parent", "") == holder
+            ):
+                return True
     if story:
         holder_run = runs_store.run_read(project, entry.get("run", ""))
         if holder_run is not None and story in holder_run.get("stories", []):
@@ -356,9 +479,10 @@ def lock_release(
     wait: float = LOCK_WAIT_DEFAULT,
     now: str | None = None,
 ) -> list[dict]:
-    """Remove each entry matching any selector and end its run; returns the
-    removed entries. ``StoreBusy`` after ``wait``, which bounds the whole
-    call; ``ValueError`` with no selector.
+    """Remove each entry matching any selector and end its run — each live
+    child of it first (decision D5); returns the removed entries.
+    ``StoreBusy`` after ``wait``, which bounds the whole call;
+    ``ValueError`` with no selector.
 
     Ending a run takes ``flush.lock`` inside the ``lock.flock`` this call
     holds, so each :func:`runs.run_end` gets only the wait budget left. An
@@ -394,6 +518,14 @@ def lock_release(
                 if entry.get("run"):
                     left = wait - (time.monotonic() - started)
                     try:
+                        # The entry's live children end before its run (decision
+                        # D5), each with the budget read again after the one
+                        # before; a busy flush between leaves them partly ended
+                        # and the entry stays, so the next release finishes.
+                        for child in runs_store.run_children(project, entry["run"], live=True):
+                            left = wait - (time.monotonic() - started)
+                            runs_store.run_end(project, child, now=stamped, wait=max(left, 0.0))
+                        left = wait - (time.monotonic() - started)
                         runs_store.run_end(project, entry["run"], now=stamped, wait=max(left, 0.0))
                     except StoreBusy:
                         keep.append(entry)  # its run is not ended: the entry stays

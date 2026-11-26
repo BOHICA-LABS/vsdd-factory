@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-records-locks-1",
+    "origin": "widening records-locks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_run_push, line 745)",
+    "problem": "Rule broken: promise 3.4 and plan 5.2 say a push git did not report done is listed and fetched again (L in the new head synced, the head unchanged refused with git's line, a moved head goes round once more). `_run_push` catches `GitError`, which is imported only inside `_push` and is unbound in `_run_push` (ruff F821 at commits.py:745). Every push git rejects raises NameError, and push's catch-all returns `failed`. Parts: (1) The remote refuses the push (a pre-receive hook exits 1 on the bare remote), both on the first push and on a later fast-forward. Promised: `refused` with git's line. Measured: {state: failed, error: \"push failed unexpectedly: NameError(\\\"name 'GitError' is not defined\\\")\", remote: \"\", branch: \"\", head: \"\"}. (2) The remote moves between the listing and the push (a lease race, for example two checkpoints of the integration and hotfix runs at once). Promised: list again and go round once more. Measured: `failed`, for the same reason. (3) A push that does not reach the remote. Promised: list again, then `unreachable`. Measured: `failed`. (4) No test makes git refuse a push, so nothing reaches the branch. topics/state-commits.md (\"A push git did not report done is listed and fetched again ...\") describes behaviour the code never reaches. The catch-all's `failed` also drops remote, branch and head. Reproduction: make_project(remote=True), state.push=true, `remote.git/hooks/pre-receive` = `exit 1`, commits.push(root).",
+    "proposed_resolution": "In commits.py import GitError at module level (`from .gitrun import GitError`), or in `_run_push` itself. Keep push's catch-all. Add push::push_not_taken: a pre-receive hook exiting 1 on the bare remote gives `refused`, `error` holds git's line, and the remote and the mount are unchanged. Add push::lease_race: wrap `_run_push` so that its first call advances the remote (via `_advance_remote`) before it pushes, and assert the second round's answer (M1 `refused`). Breaks: restore the unbound name (both fail); drop the re-list after a failed push (lease_race fails).",
+    "packages": ["S2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-records-locks-2",
+    "origin": "widening records-locks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push: the listing, fetch and push handlers)",
+    "problem": "Promise 3.4, `failed` row: 'a git fault (the sandbox named as `flush` does)'; section 4 One home: `commits._cause` (the sandbox text) is read, not retyped. The push never calls `_cause`. A fetch the Bash sandbox refuses (platform item 41: a sandboxed Bash call cannot make it) comes back as `unreachable` with git's raw text and no remedy. Reproduction: gitrun.git stubbed to raise GitError(255, stderr \"error: cannot open '.git/FETCH_HEAD': Operation not permitted\") for `fetch`, after a synced push and one more flush. Measured: {state: unreachable, error: \"git fetch exited 255: error: cannot open '.git/FETCH_HEAD': Operation not permitted\"}. Promised: `failed`, the error naming the Bash sandbox as flush's does. `vsdd checkpoint`, the push's caller from wave 2, is run from an agent's Bash call.",
+    "proposed_resolution": "In `_push`, route every GitError of the listing, the fetch and the push through `_cause(str(exc), exc.stderr)`. When `_SANDBOX_MARKS` match, return `_push_result(state=\"failed\", error=<_cause's text>)` with remote, branch and head filled. Otherwise keep `unreachable`. Test push::sandboxed: gitrun.git raises the error above for `fetch`; expect `failed` and the error naming the sandbox. Break: drop the `_cause` call, and the test fails.",
+    "packages": ["S2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-records-locks-3",
+    "origin": "widening records-locks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_placed, _UNSAFE_STEM, story_done)",
+    "problem": "Promise 3.1: an unsafe stem answers False, and nothing but StoreCorrupt leaves the predicates (closed surface 2 of 5.4). The stem check is a list of two characters (`[\\s*]`), not the store's segment grammar, so any story path whose stem `safe_segment` refuses raises StoreRefused('unsafe_id') out of artifact_locked, through story_done and closure_read. kind_of classes each of these paths as `story` (glob S-*.md). Measured, artifact_locked(root, '.factory/stories/E-1/<stem>.md') raises StoreRefused unsafe_id for each of: (1) S-a..b, (2) S-é, (3) S-1'x, (4) S-1#x, (5) S-1.01~, (6) S-(1). The same leak applies to story_done(project, story) called directly with such an id. pred::path_forms cannot catch it: its spaced and starred names are ADR paths that kind_of classes `_unknown`, so they answer False before the stem check, and removing `_UNSAFE_STEM` leaves all 8 pred tests green.",
+    "proposed_resolution": "In `_placed`, validate the stem with `store.safe_segment` (catch StoreRefused and return None), and remove `_UNSAFE_STEM`. In `story_done`, return False for an id `safe_segment` refuses. Extend pred::path_forms with story paths S-a..b, S-é and S-1'x (each False) and a story_done case for each. Break: restore the two-character list, and the test fails.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-4",
+    "origin": "widening records-locks, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_records_locks_child.py (test_child_refusals); next/tests/unit/test_records_locks_pred.py; next/tests/unit/test_state_decisions.py (test_settle)",
+    "problem": "Guards whose break fails no test. Each break was applied in a scratch copy, and the unit's six test files run green: (1) `_begin_child`'s stale-entry refusal removed: 20 passed. (2) Its other-session refusal removed: 20 passed. child_refusals' 'another session' and 'stale' cases call with the default scope, whose entry names a different run, so the run-mismatch branch refuses them first, and neither case first sees the same call accepted (plan 7). Its 'a child' case (a child as parent) is not written. (3) `amendment_live`'s parent fallback (D8, 'its lock entry, or its parent's') replaced by a lookup of the run's own entry: 21 passed. No test holds an amendment in a child run. The code is right by a worked example: a child amendment under a fresh parent entry gives spec_locked False, and with that entry stale, True. (4) The `_UNSAFE_STEM` check (see WR-records-locks-3): 8 passed. (5) test_state_decisions::test_settle collects `rev_parses` and never asserts it, so the 'one git rev-parse' that records/decision.md sanctions is not held: settle may run any number of rev-parses. 16 of the 20 breaks applied failed their test.",
+    "proposed_resolution": "child_refusals: on the other-repo scope (`scope=locks.lock_scope(root, 'other-repo')`), first accept a child of `other_id` from 'sess_other', then refuse it from CHILD_SESSION (session), then with that entry aged an hour (stale). Add a child-of-a-child case. pred::spec_locked_examples: add a child amendment run begun with parent= under a fresh entry (F), then the parent's entry aged (T). test_settle: assert `len(rev_parses) <= 1` and that each call is `rev-parse --verify --quiet <ref>^{commit}`. Breaks: (1), (2) and (3) as applied above; each must fail its test.",
+    "packages": ["S2b", "S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-5",
+    "origin": "widening records-locks, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_init_detect__records_locks.py; next/tests/unit/test_records_locks_push.py (test_remote_choice, test_remote_branch_deleted)",
+    "problem": "The cross test cannot pass, and once repaired it would not test promise P7 (wave-1 ORDER.md 6.1). Parts: (1) Line 99 calls `rc_push_command`, which is undefined (ruff F821), so test_fresh_then_push raises NameError on its first stacked run. (2) `fx.git(fresh, *cmd)` prepends `git` to a command that already starts with `git`, giving `git git -c core.hooksPath=/dev/null push ...`. (3) The `rc_push` fixture monkeypatches `mount.rc_push_command` with the test's own copy. On the stack over init-detect, the real function is replaced and never called, so M4 is read against the stand-in, not the promise. (4) Plan 3.4 says the test of each message that names a command runs it as written. test_two_remotes and push::remote_choice run `git config` from the root instead of M2's `git -C .factory config ...`, and push::remote_branch_deleted asserts M3's text but never runs it. I ran M2 and M3 as written from the root with sh -c: both exit 0, and the next push is `synced`.",
+    "proposed_resolution": "In the cross test, remove the `rc_push` fixture. Call `mount_module.rc_push_command('origin')` (init-detect's) and run it with `subprocess.run(cmd, cwd=fresh, check=True)`. Assert that M4 holds `shlex.join(cmd)`. In test_two_remotes, push::remote_choice and push::remote_branch_deleted, run the text after 'run: ' or 'put it back: ' with `sh -c` from the root, then assert `synced`. Keep the stand-in in the unit test only. Breaks: print M1 after --fresh (fresh_then_push fails); recreate silently (remote_branch_deleted fails).",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-6",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (lines 725, 760, 771, 783, 801, 815, 831)",
+    "problem": "Step 9: seven new `except Exception` handlers that return a default, none of them a row of 5.1 (only push's own catch-all is). Effects when git faults (timeout 124, git missing 127, other exit codes): (1) `_merge_base` reads every GitError as 'no shared history', so a merge-base fault is answered with M4, whose remedy sets the remote's state branch aside. (2) `_remotes` gives [] and push_remote '', so the push reports `no_remote` with ok true, a success over nothing measured. (3) `_tracking_head` gives '', so a deleted remote branch is recreated silently (M3 bypassed) and the `rewritten` test is skipped. (4) `_authors_behind` gives ([], 0), so M1 reads 'holds 0 commits this clone lacks, by ;'. (5) `_contains`, `_listed_or_empty` and `_rc_push_command` answer no, '' and [] in the same way. (1) to (4) are the measuring calls the push's answer rests on.",
+    "proposed_resolution": "`_merge_base` returns '' only for returncode 1 and raises otherwise. `_contains` answers no for returncode 1 and 128 only. `_remotes`, `_tracking_head` and `_authors_behind` let GitError reach push's handler, so the answer is `failed` or `unreachable`; or each gets its own 5.1 row. Test push::merge_base_fault: gitrun.git raises GitError(124) for `merge-base`, and the answer is `failed`, not M4. Break: catch every GitError again, and the test fails.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-7",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (M2 and M4 in _push, _rc_push_command)",
+    "problem": "Messages that mislead. (1) M2 fills the plan's `<name>` with the first name `git remote` prints, which is alphabetical: with `origin` and `fork`, M2 reads 'run: git -C .factory config branch.factory-artifacts.remote fork'. That proposes a remote nobody chose, and run as written it sends state to `fork`. (2) Without `mount.rc_push_command` (the base, and the trunk until init-detect lands), M4 ends 'After vsdd init --fresh, run: ' with nothing after it. (3) The catch-all `failed` result leaves remote, branch and head empty although they were known.",
+    "proposed_resolution": "(1) M2 names the choices and keeps a placeholder: '... no remote chosen among 2 (fork, origin); run: git -C .factory config branch.factory-artifacts.remote <name>'. The test substitutes a name and runs it. (2) Without P7, M4 names the step in words ('set the remote's old state branch aside, then push'). (3) Build the catch-all result with the branch and, once read, the head and the remote.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-8",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md; rewrite/spec/topics/run-lock.md; rewrite/spec/records/run.md; rewrite/spec/tables/sync-checks.toml; rewrite/spec/registry.toml",
+    "problem": "Spec read-back: sentences the code or the decisions record do not support. (1) state-commits.md line 62: 'Decision D7: the push never rebases'. The spec's D7 is the typed settlement; the no-rebase rule is the plan's local D7, after decision D33. (2) records/run.md 'Child runs' and run-lock.md (twice) cite 'decision D5', which in the spec is the model policy; child runs are D39 item 3 ('Built in the store; nothing calls it'). (3) run-lock.md's new attribution reads '(decision D39 keeps the heartbeat ...)', but D39 says nothing about the heartbeat; the heartbeat stands because the offer is not taken. (4) state-commits.md: 'It takes `flush.lock` for its local steps only', but push takes no file lock at all. (5) tables/sync-checks.toml T-SOLO, line 182: 'This replaces the unasked rebase and retry of [[topic:state-commits]]', which that topic no longer describes (M1's file). (6) registry.toml [topic.run-lock] sources lacks BLUEPRINT.md#11.2, which the file's frontmatter now lists, so the two homes disagree. spec_lint passes on all six.",
+    "proposed_resolution": "(1) 'The push never rebases (decision D33; plan records-locks D7)'. (2) Cite D39 item 3, or drop the label. (3) Replace with 'until the person takes it, the heartbeat is the design; the other two offers are recorded in [[doc:decisions]]'. (4) Make it 'it takes no file lock: nothing it does writes the mount', or take flush.lock around the local reads. (5) M1, or the spec pass: 'With team use off it stops and refuses ([[topic:state-commits]])'. (6) The spec pass adds BLUEPRINT.md#11.2 to the registry row.",
+    "packages": ["S2b", "S2a", "M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-9",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-records-locks.json; rewrite/findings/sources/extra-widen-records-locks.json",
+    "problem": "The unit's records. (1) AU-P2-11 and AU-S2-15 are left-for-builder with a remainder 'for the spec pass: parts 2, 3', but the ledger's existing outcome records both parts as done: retired.toml has no 11.2 entry, and decisions.md 'Open offers' records the three offers and cites 11.2. With part 1 here, nothing remains except WR-records-locks-8 part 3. (2) P3SEAM-24's what_was_done reads 'remainder for H3: part 1's regression test is child::other_session ...', which puts the tests of the built parts under the remainder. (3) WB-records-locks-2 and WB-records-locks-3 report gaps the spec no longer has. topics/spec-lock.md already opens with `spec_locked(project)`, says 'it takes no path', and carries D8. topics/state-api.md already reads '`guidance_locked(project)` is true when `spec_locked(project)` is true and a cycle is open', which is WB-3's proposed text verbatim. (4) Plan section 6 findings not written: for S3, the calls of 1.3 (checkpoint `commits.push(root)` replacing `checkpoint._push_gap(root)`; `admit` asking `locks.lock_holder`) and the two of section 4 (`worktrees._remote_head`, a second reading of a branch's remote; five S3 modules reading `delivery.merged_sha` where `decisions.story_done` is the home). For team-core, the two remote readings (`commits.push_remote` beside `mount.state_remotes`, both replaced by team-core).",
+    "proposed_resolution": "(1) Once WR-records-locks-8 part 3 is corrected, record AU-P2-11 and AU-S2-15 as `fixed`: 'part 1 here; parts 2 and 3 by the spec pass of the wave-1 planning close'. (2) P3SEAM-24: 'Built here: parts 1, 2 (child::other_session, child::hook_refresh); remainder for H3 (walls-read): part 3'. (3) Withdraw WB-records-locks-2 and WB-records-locks-3. (4) Write the S3 and team-core findings with replacement text, one per reading.",
+    "packages": ["S2a", "S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-10",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_records_locks_pred.py (test_frozen_kinds_tie); next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+    "problem": "The plan's tie (7, frozen_kinds_tie) has two directions: each table row with a `lock` other than `spec` is a key, and each key is such a row. The test asserts `locked_rows == {\"story\"}` and checks only that each key is some row of the table. The shipped table gives `lock = \"done\"` to `story` alone. `adr` and `verification-property` have no `lock` cell, although the table's header comment says '\"done\" = artifact_locked' and topics/spec-lock.md makes both frozen kinds. FROZEN_KINDS and the table therefore name different sets, and the test pins the gap.",
+    "proposed_resolution": "catalogue (S1, owner of V/policy/artifacts.toml) adds `lock = \"done\"` to [adr] and [verification-property]. records-locks then asserts `locked_rows == set(FROZEN_KINDS)`. Break: remove a key, and the test fails.",
+    "packages": ["S1", "S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-records-locks-11",
+    "origin": "widening records-locks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py (run_begin); next/tests/unit/test_state_decisions.py; next/tests/unit/test_records_locks_child.py (test_release_busy)",
+    "problem": "Small defects. (1) run_begin reads `entries = lock_entries(project)` twice in a row (locks.py lines 174-175); the first read is dead. (2) test_state_decisions.py adds `_open_release`, a second definition of `state_fixtures.open_release` (plan 2: those tests open their release 'through open_release'), and `_real_git` with a `__wrapped__` branch that no path reaches. (3) child::release_busy does not assert that the call returned inside its `wait` (plan 7: 'StoreBusy with kept, inside wait').",
+    "proposed_resolution": "(1) Delete the duplicate line. (2) Import `open_release` from state_fixtures, giving it a `packet=` and `subject=` keyword if the tests need them, and drop `_real_git` and its dead branch. (3) Time the call with `time.monotonic()` and assert it is under 1.0 s plus a margin. Break: pass the full wait to each `run_end`, and the test fails.",
+    "packages": ["S2b", "S2a"],
+    "on_slice_path": false
+  }
+]

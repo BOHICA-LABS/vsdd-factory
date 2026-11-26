@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from .state_fixtures import make_project
+from .state_fixtures import make_project, open_release
 from vsdd.cli import dispatch
 from vsdd.state import locks, decisions, runs
 from vsdd.state.callers import calls_dir
@@ -256,7 +256,7 @@ def test_cmd_lock_release_while_the_run_lock_is_held(tmp_path):
 
 def test_cmd_decide(tmp_path):
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
 
     # A person in a terminal settles; exit 0 with the record.
     code, out, _err = _run(root, "decide", "release", "approve")
@@ -299,7 +299,7 @@ def test_cmd_decide_log_failure_after_settle(tmp_path, monkeypatch):
     from vsdd.events import EventLog
 
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
 
     def broken(self, *args, **kwargs):
         raise OSError("the events disk is gone")
@@ -315,7 +315,7 @@ def test_cmd_decide_log_failure_after_settle(tmp_path, monkeypatch):
 
 def test_cmd_decide_exits_two(tmp_path):
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
 
     # A caller with a marker is an agent: exit 2, nothing settled.
     key = _write_marker(root, "agent-session")

@@ -10,12 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from .state_fixtures import make_project, spec_file
+from .state_fixtures import make_project, open_release, spec_file
 from vsdd.state import decisions, digests
+from vsdd.state.gitrun import git as _REAL_GIT
 from vsdd.state.store import DecisionRefused, StoreRefused
 
 REPO = Path(__file__).resolve().parents[3]
 DECISION_KINDS = REPO / "rewrite" / "spec" / "tables" / "decision-kinds.toml"
+
+
 
 
 def test_grammar():
@@ -122,9 +125,7 @@ def test_kinds_table():
 def test_kinds_packet_over_cap(tmp_path):
     root = make_project(tmp_path)
     with pytest.raises(StoreRefused) as exc:
-        decisions.decision_open(
-            root, cycle="product-1", kind="release", packet="# Packet\n" + "x" * 13_000
-        )
+        open_release(root, packet="# Packet\n" + "x" * 13_000)
     assert exc.value.code == "over_cap"
     written = root / ".factory" / "cycles" / "product-1" / "decisions"
     assert not (written / "release.json").exists(), "the record rides with the packet"
@@ -146,7 +147,7 @@ def test_packet_written_before_the_record(tmp_path, monkeypatch):
 
     monkeypatch.setattr(store, "write_via_tmp", killing)
     with pytest.raises(RuntimeError):
-        decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+        open_release(root)
     monkeypatch.undo()
 
     directory = root / ".factory" / "cycles" / "product-1" / "decisions"
@@ -159,7 +160,7 @@ def test_packet_written_before_the_record(tmp_path, monkeypatch):
 
 def test_resolve_prefers_open(tmp_path):
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
     settled = root / ".factory" / "cycles" / "product-1" / "decisions" / "release.json"
     record = decisions.decision_read(root, "release")
     assert record["status"] == "open"
@@ -202,14 +203,20 @@ def test_resolve_prefers_open(tmp_path):
 
 def test_settle(tmp_path, monkeypatch):
     root = make_project(tmp_path)
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# Release\n")
+    open_release(root)
 
-    # Settling runs no git, on any path.
-    def no_git(*args, **kwargs):
-        raise AssertionError("settle_decision ran git")
+    # Settling runs no git, but for the one `git rev-parse` a release
+    # decision's staleness needs (records/decision.md; plan records-locks 2).
+    rev_parses = []
 
-    monkeypatch.setattr("vsdd.state.gitrun.git", no_git)
-    monkeypatch.setattr("vsdd.state.store.git", no_git)
+    def one_rev_parse(cwd, *args, **kwargs):
+        if args and args[0] == "rev-parse":
+            rev_parses.append(args)
+            return _REAL_GIT(cwd, *args, **kwargs)
+        raise AssertionError(f"settle_decision ran git {args}")
+
+    monkeypatch.setattr("vsdd.state.gitrun.git", one_rev_parse)
+    monkeypatch.setattr("vsdd.state.store.git", one_rev_parse)
 
     # Refusals, in order: unknown, ambiguous, not_open, stale, bad_choice,
     # bad_key, note_required, not_built.
@@ -217,13 +224,22 @@ def test_settle(tmp_path, monkeypatch):
         decisions.settle_decision(root, "plan", "approve", {}, "", "")
     assert exc.value.code == "unknown"
 
+    # A settle that must judge a `release` decision's staleness reads the
+    # ref once, with the one rev-parse of the exact form records/decision.md
+    # names: "but one `git rev-parse` for a `release` decision" (finding
+    # WR-records-locks-4). The staleness is judged before the choice.
+    release_rev_parse = ("rev-parse", "--verify", "--quiet", "refs/heads/develop^{commit}")
+
     with pytest.raises(DecisionRefused) as exc:
         decisions.settle_decision(root, "release", "nonsense", {}, "", "")
     assert exc.value.code == "bad_choice"
     assert "approve" in exc.value.choices
+    assert rev_parses == [release_rev_parse], rev_parses
 
+    rev_parses.clear()
     settled = decisions.settle_decision(root, "release", "approve", {}, "", "")
     assert settled["status"] == "approved"
+    assert rev_parses == [release_rev_parse], rev_parses
     # Settling again is refused: not_open.
     with pytest.raises(StoreRefused) as exc:
         decisions.settle_decision(root, "release", "approve", {}, "", "")
@@ -445,7 +461,7 @@ def test_closed_cycles_are_not_searched(tmp_path):
     cycles_dir = root / ".factory" / "cycles"
     # product-1 is open and holds an open release; hotfix-1.2 and hotfix-2
     # are closed by their cycle records and each holds a release too.
-    decisions.decision_open(root, cycle="product-1", kind="release", packet="# R\n")
+    open_release(root)
     for closed, seed in (("hotfix-1.2", "a"), ("hotfix-2", "b")):
         (cycles_dir / closed).mkdir(parents=True, exist_ok=True)
         (cycles_dir / closed / "cycle.json").write_text(
@@ -458,9 +474,7 @@ def test_closed_cycles_are_not_searched(tmp_path):
             ),
             encoding="utf-8",
         )
-        decisions.decision_open(
-            root, cycle=closed, kind="release", packet=f"# R {seed}\n"
-        )
+        open_release(root, cycle=closed, packet=f"# R {seed}\n")
 
     # A bare id found only in a CLOSED cycle is unknown, not resolved there.
     decisions.decision_open(root, cycle="hotfix-1.2", kind="plan", packet="# P\n")
@@ -487,19 +501,14 @@ def test_decision_ids_are_path_segments(tmp_path):
     of '../../../escape' escaped the decisions directory)."""
     root = make_project(tmp_path)
     with pytest.raises(StoreRefused) as exc:
-        decisions.decision_open(
-            root, cycle="product-1", kind="release", packet="# R\n",
-            subject="../../../escape",
-        )
+        open_release(root, subject="../../../escape")
     assert exc.value.code == "unsafe_id"
     assert not (root / ".factory" / "escape").exists()
     stray = [p for p in (root / ".factory").rglob("*escape*")]
     assert stray == []
 
     with pytest.raises(StoreRefused) as exc:
-        decisions.decision_open(
-            root, cycle="../outside", kind="release", packet="# R\n"
-        )
+        open_release(root, cycle="../outside")
     assert exc.value.code == "unsafe_id"
 
     # The commands reach the same refusals: decide resolves over ids, and
@@ -513,9 +522,7 @@ def test_decision_ids_are_path_segments(tmp_path):
 
     # A '..' inside an otherwise valid segment is refused too.
     with pytest.raises(StoreRefused) as exc:
-        decisions.decision_open(
-            root, cycle="product-1", kind="release", packet="# R\n", subject="a..b"
-        )
+        open_release(root, subject="a..b")
     assert exc.value.code == "unsafe_id"
 
 

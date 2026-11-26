@@ -59,22 +59,43 @@ sandboxed (finding PR4C-08).
 ## Push
 
 `vsdd checkpoint` pushes the state branch when `state.push = true` (the default when the repository has a
-remote — [[config:state]]). If the remote has moved, which only happens when another machine pushed state,
-it rebases the state branch onto the remote and retries up to three times, and only while it holds the run
-lock ([[topic:run-lock]]), so no agent is writing. A conflict stops the push, changes nothing, and is
-reported as a problem in `vsdd status`. Nothing else pushes state, so nothing replaces
-`factory-cas-push.sh` as a separate tool.
+remote — [[config:state]]). Decision D33: the push never rebases and never rewrites the remote. It takes
+no file lock at all — not `flush.lock`, which it never holds for any step, and not the run lock: a push
+that moves nothing on the mount cannot collide with a run's writes, and the remote is moved only while a
+lease still names the head the push listed.
+
+The push is one loop, twice at most, over three commits: T, the head this clone last saw at the remote
+(the tracking ref), H, the remote's listed head, and L, the mount's head. H absent is a push that creates
+the branch with an empty lease when this clone never saw one there, and `missing` when it did. H equal to L
+is `synced`, nothing to do. Otherwise the remote is fetched — moving the tracking ref, never the mount —
+and judged by comparing commits, never by git's text: T not contained in H is `rewritten` (the branch lost
+commits this clone built on); H contained in L is pushed as L with the lease H; no merge base of L and H is
+`refused` — the histories are unrelated, as after `vsdd init --fresh`; anything else is `refused` naming
+the commits the remote holds and their authors (T-SOLO: a second machine pushed state; nothing is
+combined or pushed unasked). A push git did not report done is listed and fetched again: L contained in the
+new head is `synced` whatever git said, an unchanged head is `refused` with git's line, and a moved head
+goes round once more.
+
+The push carries `-c core.hooksPath=/dev/null`, so the product's own hooks never run in the state tree, and
+`--force-with-lease=refs/heads/<branch>:<the listed head>`, so the remote takes it only while its head is
+still that commit (T-PUSH). The mount is never written. Where to push is the branch's configured remote, or
+the one remote; with several remotes and none chosen the push is `refused` naming the configuration line
+that chooses (T-REMOTE). The states of the result are those of [[command:sync]]: `synced`, `refused`,
+`missing`, `rewritten`, `unreachable`, `partial`, `failed`, with `off` and `no_remote` when pushing is off
+or there is no remote. The whole push has a budget of 60 seconds for its network calls; a budget spent is
+`unreachable`. It never raises: every failure comes back as the result. Nothing else pushes state, so
+nothing replaces `factory-cas-push.sh` as a separate tool.
 
 ## Team use (decision D33; built when the build widens)
 
 Not on the thin slice path. With team use on, the push above is the sync ([[command:sync]]): it also
 runs at the start of every survey and after a settlement, and it combines by a commit built without
-touching the mount where this file says rebase. It holds `flush.lock` for its local steps only and
-never across the network, so a flush, a record write and a typed settlement wait no longer for it than
-they do for another flush. A flush can be limited to named paths. A state commit then also carries the
-trailers `Clone:` and `Plugin:`, and the flush refuses a clone for which git has no identity
-([[table:team-checks]], T-WHO, T-LOCAL). State commits stay unsigned on a team, as step 4 says
-([[topic:team-sync]], "A remote with its own rules").
+touching the mount where this file stops and refuses (T-SOLO). It holds `flush.lock` for its local
+steps only and never across the network, so a flush, a record write and a typed settlement wait no
+longer for it than they do for another flush. A flush can be limited to named paths. A state commit
+then also carries the trailers `Clone:` and `Plugin:`, and the flush refuses a clone for which git
+has no identity ([[table:team-checks]], T-WHO, T-LOCAL). State commits stay unsigned on a team, as
+step 4 says ([[topic:team-sync]], "A remote with its own rules").
 
-With team use off, a push that finds the remote moved stops and says so, where this file says it
-rebases and retries ([[table:sync-checks]], T-SOLO).
+With team use off, a push that finds the remote moved stops and says so
+([[table:sync-checks]], T-SOLO); with it on, the same situation is the sync's to combine.
