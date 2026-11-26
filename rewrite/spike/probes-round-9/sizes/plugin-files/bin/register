@@ -1,0 +1,5 @@
+#!/bin/sh
+# Reads the payload on standard input, prints its byte count and sha256.
+b=$(wc -c < /dev/stdin | tr -d ' ')
+h=$(shasum -a 256 | cut -d' ' -f1)
+echo "bytes=$b sha256=$h"

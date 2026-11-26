@@ -1,0 +1,14 @@
+[
+ {
+  "id": "probes-9-apply-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The rejection of PR9-session-2 holds and is in the ledger: in session/P9-2/p92b the hook log holds two PreToolUse Read calls and no Write, permission_denials names Read twice, and the session's own result says its Write needed a Read first; p92b2, which carried a Write(//tmp/p9round9-sessgp/**) allow rule, wrote the file by a Bash printf after one refused Read. PR9-session-2 has left T1's list, and item 85 of topics/platform-proven-7.md is unchanged. Still wrong: line 24 of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (the note on row 2) still ends 'PR9-session-2 stands for any future unsandboxed exchange.', so a wave-2 builder who reads the notes meets an entry the ledger now rejects. The outcome of probes-9-apply-2.json marks this finding fixed while that action sits only in its prose, which no list shows. To do: the orchestrating session drops that sentence (the rest of the note stands), then records this finding fixed.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (line 24, the note on row 2)"
+ },
+ {
+  "id": "probes-9-apply-C1-4",
+  "outcome": "not-fixed",
+  "what_was_done": "Done and holding: in topics/platform-proven-5.md the clause on MCP tools under explicit tool lists points at items 87 and 88 of platform-proven-7, and item 71's last bullet points at items 74 and 91 without restating them (16381 bytes). Still wrong: the four status sentences outside the platform record are unchanged. packaging/packaging-assumptions.md, the paragraph before the list, says N1 is proven in the main session, an agent and a step with no condition (item 99 gives one); topics/risks-packaging.md item 3 says 'documented, not tested'; packaging/proof-script-origin.md, section 4, first row, says '(not yet seen: the probe's scripts were ASCII)'; packaging/workflow-manifest.md, 'Text and bytes', says the digests agreed for ASCII text, 'which is all the probe's scripts held' (item 94 saw them agree on macOS for a script beyond ASCII). The four texts prepared in outcomes/probes-9-apply-2.json were checked: each old text occurs once (two of them across a line break), each new one points at its item of platform-proven-7 without restating it, and none takes a file past 16 KB or a line past 400 characters. To do: the orchestrating session applies the four texts, or grants a round whose writable set holds the four files; then this finding is recorded fixed, which also takes it off by-package/P1.md, P3.md and B2.md, where it now sits as not-fixed with nothing in it for a builder to do.",
+  "where": "rewrite/spec/packaging/packaging-assumptions.md; rewrite/spec/topics/risks-packaging.md; rewrite/spec/packaging/proof-script-origin.md; rewrite/spec/packaging/workflow-manifest.md"
+ }
+]

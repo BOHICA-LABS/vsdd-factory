@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-wave2-spec-pass-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session on 2026-11-26: rewrite/workflows/widen-build-unit.js and widen-fix-open.js run `tools/check.py static` and give a reviewer and a confirmer a `git clone --local --no-checkout` of the unit's last mark in place of the rsync copy (the four replacements of outcome widen-wave2-spec-pass-2). The script check of ORCHESTRATION.md section 3 prints nothing; both scripts dry-run with the stub harnesses; the clone recipe was tried on the unit init-detect (three seconds; tests/unit/test_mount.py: 17 passed from the clone with the worktree's interpreter). Runs in flight keep the text they were launched with.",
+  "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js"
+ }
+]

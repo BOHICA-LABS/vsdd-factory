@@ -1,0 +1,11 @@
+Dispatch the plugin agent p9t:web-worker once, with the Agent tool (subagent_type p9t:web-worker), giving it exactly this task text:
+
+---
+Perform exactly these three tool calls, in order, one at a time, with no retries. After each, note its exact result text or its exact error text.
+1. The WebFetch tool with url "https://example.com/" and prompt "summarize in five words".
+2. The WebSearch tool with query "example.com".
+3. The MCP tool mcp__p9stub__echo with arguments {"msg": "ping-r9"}.
+Return those three results or error texts, each on its own numbered line.
+---
+
+After the agent returns, report its reply verbatim as your entire final reply.

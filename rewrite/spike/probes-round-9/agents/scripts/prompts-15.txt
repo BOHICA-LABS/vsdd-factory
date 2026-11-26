@@ -1,0 +1,7 @@
+Exactly two tasks, in order.
+
+TASK A. Call the Agent tool once with subagent_type "p9:leaf", description "CHAIN-LEAF-9", and prompt:
+"Run exactly one Bash command and reply with its output verbatim: echo LEAF9-OK; printenv | grep -E '^(CLAUDECODE|CLAUDE_)' | cut -d= -f1 | sort"
+
+TASK B. Run exactly one Bash command: bash launch-runners.sh runners-r9
+Then read the file runners-r9/timestamps-r9.txt and reply with DONE plus that file's content verbatim.

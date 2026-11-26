@@ -1,0 +1,4 @@
+p9a session_id=0be6ef20-ecbc-4ab8-a628-00100b45e14e cost=0.018133200000000002 duration_ms=5666
+p9c session_id=aba3541a-0fbc-4c64-9c5c-83544d84422a cost=0.0583108 duration_ms=3293
+p9d session_id=2cac0f82-8d7a-4fed-bd41-374951ccd4a0 cost=0.05636239999999999 duration_ms=14099
+p9d2 session_id=31e5e607-15c3-4c8d-945c-20b4fb2d0743 cost=0.0425608 duration_ms=12072

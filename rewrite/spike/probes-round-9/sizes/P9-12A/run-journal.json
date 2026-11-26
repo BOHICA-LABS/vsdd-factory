@@ -1,0 +1,51 @@
+[
+ {
+  "type": "launched"
+ },
+ {
+  "type": "started",
+  "key": "v2:31793703a2117c3831865422d5660c58acadd83d61a36509763086317e227825",
+  "agentId": "a10a97dd179db2a2b",
+  "label": "MAKE",
+  "phase": "P"
+ },
+ {
+  "type": "result",
+  "key": "v2:31793703a2117c3831865422d5660c58acadd83d61a36509763086317e227825",
+  "agentId": "a10a97dd179db2a2b",
+  "result": {
+   "payload": {
+    "truncated_of_bytes": 49000,
+    "head": "R9PAYLOAD L0000 abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcde\nR9PAYLOAD L0001 hijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl\nR9PAYLOAD L0002 opqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"
+   }
+  },
+  "remoteControlDeviceReport": false,
+  "toolsUsed": [
+   "Bash",
+   "Read",
+   "StructuredOutput"
+  ],
+  "sessionId": "921ba476-5566-488d-9a1b-1fe914321a1e"
+ },
+ {
+  "type": "started",
+  "key": "v2:09d54f8c5cac70206674b9c99fdbe6321f37718168c40bd8312e27d544e4f30f",
+  "agentId": "a403e522055f5af7b",
+  "label": "RELAY",
+  "phase": "P"
+ },
+ {
+  "type": "result",
+  "key": "v2:09d54f8c5cac70206674b9c99fdbe6321f37718168c40bd8312e27d544e4f30f",
+  "agentId": "a403e522055f5af7b",
+  "result": {
+   "payload": "bytes=49000 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "remoteControlDeviceReport": false,
+  "toolsUsed": [
+   "Bash",
+   "StructuredOutput"
+  ],
+  "sessionId": "921ba476-5566-488d-9a1b-1fe914321a1e"
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "Workflow",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\"",
+      "timeout": 30
+     }
+    ]
+   }
+  ],
+  "PostToolUse": [
+   {
+    "matcher": "Workflow",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\"",
+      "timeout": 30
+     }
+    ]
+   }
+  ]
+ }
+}

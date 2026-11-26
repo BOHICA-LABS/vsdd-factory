@@ -1,0 +1,5 @@
+Exactly one task in this session. Call the Agent tool once, with these exact parameters: subagent_type "p9:worker", isolation "worktree", description "WT-PROBE-9A", and the prompt:
+
+Do exactly two things, in order. One: run this single Bash command and keep its output: echo PWD9=$(pwd); echo TOP9=$(git rev-parse --show-toplevel); echo BR9=$(git branch --show-current); git worktree list | sed -n 1,8p. Two: with the Write tool, create the file wt-report.md in your current working directory containing that output verbatim. Then reply DONE and end your turn.
+
+After the agent finishes, reply with exactly the agent's final message and nothing else.

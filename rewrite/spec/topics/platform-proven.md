@@ -45,7 +45,8 @@ workflow; it dispatched the spike agent. [[topic:spikes]] is written to that.
 ## Item 5 — plugin bin on PATH
 
 Proven, round 2, in the main session, a dispatched agent and a workflow step, headless. A person typing
-`! vsdd` is untested; the shim covers the person.
+`! vsdd` is untested; the shim covers the person. It holds only while the session's shell snapshot is made in
+time (item 99 of [[topic:platform-proven-7]]).
 
 ## Item 6 — long Bash calls and detached jobs
 
@@ -125,7 +126,8 @@ Partly, round 3 (R2, `logs/r2-result.json`). In a scratch project with `.factory
 `isolation: worktree` dispatch and left the `.factory` worktree listed, mounted and intact after the agent
 worktree was cleanly removed. Evidence note: the post-run `git worktree list` is not in the run's logs; the
 check re-ran it on the probe project and confirms both the listing and the sentinel file. Not probed: a dispatch
-whose worktree is kept. The `PreCompact` leg is item 83 of [[topic:platform-proven-6]].
+whose worktree is kept, beside the mount (when one is kept: item 84 of [[topic:platform-proven-7]]). The
+`PreCompact` leg is item 83 of [[topic:platform-proven-6]].
 
 ## Item 17 — fixed cost of an agent start
 

@@ -1,0 +1,5 @@
+Exactly one task. Call the Agent tool once with subagent_type "p9:worker", description "MIDWORKER-9", and prompt:
+
+"Exactly one task: call the Agent tool once with subagent_type "p9:leaf", description "GRANDCHILD-9", and prompt: 'Run exactly one Bash command and reply with its output verbatim: echo GRANDCHILD9-OK'. Then reply DONE."
+
+After the worker finishes, reply DONE.

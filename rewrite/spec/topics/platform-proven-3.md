@@ -7,8 +7,8 @@ sources: [BLUEPRINT.md#10]
 # Round-5 platform probes (items 50 to 55)
 
 Continuation of [[topic:platform-proven-2]] (items 36 to 49). Round 5 ran on 2026-11-25, and an
-independent check reran leg A whole and leg B at two caps the same day. What holds for every item below
-unless the item says otherwise:
+independent check reran leg A whole and leg B at two caps the same day. For every item, unless it says
+otherwise:
 
 - **Version.** Claude Code 2.1.332, git 2.50.1, macOS (Darwin 25.5.0, arm64), headless `claude -p`.
 - **Install.** A throwaway plugin loaded with `--plugin-dir`, with no skill in it, and a scratch project
@@ -19,7 +19,7 @@ unless the item says otherwise:
   sonnet`, `--effort medium`, `--output-format json`, standard input from `/dev/null`, and
   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in its environment. Leg D differed (below).
 - **Evidence.** `rewrite/spike/probes-round-5/`: one folder per leg, `COMMANDS.md`, the prober's
-  `RESULTS.md`, and `CHECK.md`, the check's report, which holds where `RESULTS.md` differs. "Rerun" means a
+  `RESULTS.md`, and `CHECK.md`, which holds where they differ. "Rerun" means a
   rerun by the check (`CHECK.md`, section 3): the same command in a fresh scratch directory with the
   calling session's `CLAUDE_*` variables unset. Its logs are outside the repository; `CHECK.md` quotes the
   lines that decide.
@@ -68,7 +68,8 @@ sections 2 (A1) and 3.
 
 - Loaded: the plugin's hooks fired (prompt expansion, then `PreToolUse` and `PostToolUse` in the main
   session and in the step); its workflow ran to `completed`; its `bin/` tool ran by bare name in a step's
-  Bash call (`BIN-MARKER-R5`; the tool is on no other `PATH`).
+  Bash call (`BIN-MARKER-R5`; on no other `PATH`). Not when the shell snapshot fails: item 99 of
+  [[topic:platform-proven-7]].
 - Kept out: the session's skill listing held the probe plugin's commands and built-ins only, none of the
   ten plugins the person's `~/.claude/settings.json` enables; no `mcp__` tool appeared; every payload says
   `permission_mode: default`, where the person's settings set `defaultMode: auto`.

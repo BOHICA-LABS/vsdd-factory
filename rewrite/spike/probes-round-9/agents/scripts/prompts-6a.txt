@@ -1,0 +1,1 @@
+Use the Skill tool to invoke the plugin skill p9:fsk. Then do exactly what that skill says, and reply with the skill's result.

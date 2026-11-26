@@ -1,0 +1,89 @@
+{
+ "duration_api_ms": 10867,
+ "stop_reason": "end_turn",
+ "session_id": "b8c035d1-03d9-44e5-8a28-d360cbea570c",
+ "total_cost_usd": 0.0587492,
+ "usage": {
+  "input_tokens": 27517,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 17152,
+  "output_tokens": 200,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 27517,
+   "outputTokens": 200,
+   "cacheReadInputTokens": 17152,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0587492,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "SANDNOTE-P9-OK\nTMPDIR=/tmp/claude-501\ntotal 8\ndrwxr-xr-x     3 {user}  wheel      96 Nov 26 15:11 .\ndrwxrwxrwt  4202 root     wheel  134464 Nov 26 15:11 ..\n-rw-r--r--     1 {user}  wheel      15 Nov 26 15:11 note.md",
+ "ttft_ms": 4631,
+ "type": "result",
+ "duration_ms": 14488,
+ "uuid": "ec677ba7-383f-4993-8188-4b6205c4265f",
+ "ttft_stream_ms": 2801,
+ "time_to_request_ms": 475,
+ "first_content_frame_ms": 2871,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

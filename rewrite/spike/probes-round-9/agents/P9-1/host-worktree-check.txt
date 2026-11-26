@@ -1,0 +1,36 @@
+# host-side check after both P9-1 sessions ended (commands run from outside the session)
+
+$ git -C <scratch>/prA worktree list --porcelain
+worktree ~/prA
+HEAD 4a7638529bbf63adda512e841ae056c4df3a0f16
+branch refs/heads/main
+
+worktree ~/prA/.claude/worktrees/agent-a5c9fbb93bd40930f
+HEAD 4a7638529bbf63adda512e841ae056c4df3a0f16
+branch refs/heads/worktree-agent-a5c9fbb93bd40930f
+
+
+$ git -C <scratch>/prA worktree list --porcelain   # paths through the real home
+worktree {home}/.vsdd-probes/round-9-agents.j3AMY7e/prA
+HEAD 4a7638529bbf63adda512e841ae056c4df3a0f16
+branch refs/heads/main
+
+worktree {home}/.vsdd-probes/round-9-agents.j3AMY7e/prA/.claude/worktrees/agent-a5c9fbb93bd40930f
+HEAD 4a7638529bbf63adda512e841ae056c4df3a0f16
+branch refs/heads/worktree-agent-a5c9fbb93bd40930f
+
+
+$ ls <scratch>/prA/.claude/worktrees/
+agent-a5c9fbb93bd40930f
+
+$ ls <scratch>/prA/.claude/worktrees/agent-a5c9fbb93bd40930f/
+wt-report.md
+
+$ git -C <scratch>/prA0 worktree list --porcelain   (control)
+worktree ~/prA0
+HEAD 4a7638529bbf63adda512e841ae056c4df3a0f16
+branch refs/heads/main
+
+
+$ ls <scratch>/prA0/.claude/worktrees
+ls: {home}/.vsdd-probes/round-9-agents.j3AMY7e/prA0/.claude/worktrees: No such file or directory

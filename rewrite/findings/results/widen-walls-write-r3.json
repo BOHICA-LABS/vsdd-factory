@@ -1,0 +1,113 @@
+{
+ "logs": [
+  "widen-walls-write-r3, round 1: 2 of 3 fixes confirmed, 4 still open.",
+  "widen-walls-write-r3, round 2: 3 of 4 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "name": "widen-walls-write-r3",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/walls-write",
+  "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+  "given": 3,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Round 3 of unit walls-write (wave 1, package H3) closed all three open findings in /Users/jmagady/dev2/vsdd-factory-units/walls-write on branch widen/walls-write. WR-walls-write-C2-1: check() no longer skips every main-session Bash target spelled under /dev; only the process-relative device names (/dev/stdin, /dev/stdout, /dev/stderr, /dev/fd/<n>) pass before forms exist, the reader's target travels through _one_form into every check as a new parameter, and _check_outside passes a main-session Bash form in plugin/outside when that target (os.path.abspath) or the form's own path is /dev or under /dev/ \u2014 so a /dev-shm-symlinked state-directory or reference-class write is refused again (shell_state_write, class_read_only) while a project file symlinked to /dev/null still passes; no further spelling is outside the rule because both the spelling the call names and every form it resolves to are now judged. WR-walls-write-C1-2: in stray_state_path, where _folds(root) holds, the resolved form is respelled on disk beside the typed one (resolved = _on_disk(Path(os.path.realpath(path)), root, {})), so a case variant spelled through an alias of the project's parent answers None while the worktree case variant still strays; the class is closed because a .factory-named path reaches the state directory only through the spelling the call gives or its resolution, and both are judged. WR-walls-write-C1-3: _platform_path now also passes the memory folder of the payload's transcript_path directory (<config>/projects/<slug>/, platform-proven-3 item 55) in both spellings, with the computed slugs (governing root and cwd, each as spelled and resolved) kept as fallback, so the typed root's slug passes from a worktree; the spec sentence names exactly which directories and spellings count, and the transcript folder is the platform's own naming, closing the class. Spec sentences that said more than the code proves were narrowed (spec_lint: 0 problems). Notes: the four failing legs of tests/cross/test_session_rules__walls_write.py fail pre-stack (they need session-rules' main_session_wall switch, not built in this worktree) and tests/cross is outside this unit's pytest line; a first pytest attempt was accidentally doubled with another unit's run \u2014 the duplicate was killed and the managed solo run completed green. Outcomes file rewrite/findings/outcomes/widen-walls-write-r3.json written (parses as array) and the mark recorded.",
+     "mark": "0f331cfef5748459a559c45dc5a13ce6078d7fe2",
+     "tests_passed": 1740,
+     "tests_failed": 0,
+     "checks": "build.py (run after source changes): 0 files regenerated, then build.py --check \"all generated copies are current\". check.py: 30/30 checks passed. Full pytest (-q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): 1740 passed, 1 skipped, 1 deselected in 2843s, exit 0, no FAILED lines. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint.py: 0 problems. Outcomes file widen-walls-write-r3.json parses as an array. Unit's own test files while working: test_walls_write_{shell,rule,examples,grants,differential}.py, test_classes.py, test_policy.py, test_rule_tables.py, test_ordinary_commands.py, test_rule_cases.py \u2014 251 + 35 passed. Observation: tests/cross/test_session_rules__walls_write.py (outside the pytest line) fails its four N1 legs in this worktree because session-rules' main_session_wall switch is not stacked here; pre-existing, not caused by these fixes. Mark: sh rewrite/tools/unit.sh mark walls-write widen-walls-write-r3-1 printed 0f331cfef5748459a559c45dc5a13ce6078d7fe2.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Ran from /Users/jmagady/dev2/vsdd-factory-units/walls-write:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py: \"30/30 checks passed\", exit 0.\n- node --test: 53 tests, 53 pass, 0 fail.\n- spec_lint.py: \"0 problem(s)\".\n- ruff check --no-cache --select F821,F822 over the unit's files: \"All checks passed!\".\n- Full pytest line: 1 failed, 1739 passed, 1 skipped, 1 deselected in 2899.99s. The first run's output was lost when another session cleared the shared scratchpad, so it was run again with output in a private mktemp directory.\n  - The one failure is another unit's test: tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (assert 1 == 0). By itself it passes (1 passed), and so does its whole file (17 passed). It is recorded as minor widen-walls-write-r3-C1-3 for S3 and does not hold the unit open.\n\nBreaks, each made in a scratch copy of next/ (with rewrite/spec beside it) and run with the worktree's .venv python -B -m pytest -q -p no:cacheprovider:\n- C2-1 part 1: skipping every /dev target before forms_of fails test_dev_spelled_target_into_the_project_is_judged (1 failed, 57 passed).\n- C2-1 part 2: dropping _device_path(form.path) fails test_project_file_symlinked_to_a_device_passes (1 failed, 145 passed).\n- C1-2: respelling only the typed path fails test_classes.py::test_stray_state_path on the alias leg.\n- C1-3: dropping the transcript leg (folders = ()) fails test_main_session_memory_via_transcript_folder (exit 10 at line 259).\n- Beside the fix, two device passes added by the C2-1 fix have no test that fails without them:\n  - Dropping _device_path(target) from _check_outside: shell and rule tests 78 passed; differential, examples, ordinary_commands, rule_tables and grants 121 passed.\n  - Replacing the _process_device_path skip with `if False:`: shell, rule and differential tests 100 passed.\n\nMeasured through hook_main.run with the full registry, or with this rule's row where realpath was patched:\n- C2-1 is gone. With /dev/shm/lnk mapped to .factory/demo and /dev/shm/ref to .reference, main and the implementer get shell_state_write and class_read_only. Main's `echo x >> logs/debug.log`, with the file linked to /dev/null, exits 0.\n- Ordinary device writes by main exit 0: `> /dev/null`, `2> /dev/null`, `> /dev/stderr`, `tee /dev/stdout`, `> /dev/tty`, `> /dev/fd/2`, `>/dev//stderr`. With Linux realpath simulated, `/dev/stderr`, `/dev/fd/1` and `/dev/log` also exit 0.\n- C1-3 is gone. With the root and cwd spelled through an alias and CLAUDE_CONFIG_DIR=/opt/vsdd-walls-write-config-probe, main's Bash append and Write into the transcript folder's memory/ exit 0 from the typed worktree, the physical worktree and the typed root, whichever of the three slugs the transcript is under. Another slug's folder, a file beside memory/, an implementer's Write, and a missing, relative or non-string transcript_path all give outside_project.\n- C1-2's alias case gives None, and the worktree stray still strays.\n- Rows of 1.4 (all test_scope_case entries pass in the full run). Spot runs through the full registry:\n  - Exit 0 as listed: w5, w10, w11, w12, w15.\n  - b6 gives shell_state_write; b13 (Write and Bash) gives outside_project.\n\nAll changed files are on the walls-write lines of paths.txt or among its record files.\n\nNo mark was run: SCRIPTS.md gives the mark command only to the builder and the fixer, and this task named no mark line for the confirmer.",
+     "checked": 3,
+     "confirmed": 2,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Round 3-2 of unit walls-write (wave 1, package H3), third and last round: three findings fixed in the unit's own code, one marked not-fixed for its owner. WR-walls-write-C1-2: stray_state_path in next/plugins/vsdd-factory/py/vsdd/hooks/paths.py now closes the class with one rule \u2014 containment by identity (os.path.samefile of the prefix up to each .factory-named component against the resolved state directory) beside the lexical/on-disk spellings, so a case variant of the root's own name or of an ancestor's no longer strays while worktree and foreign .factory trees still block; test_stray_state_path gained the finding's measured spellings and the break was measured. widen-walls-write-r3-C1-1: both device passes of check() are pinned by new tests (test_process_device_into_the_project_passes, test_dev_name_resolving_outside_passes in test_walls_write_shell.py) plus a mirrored differential test (test_rule_agrees_on_the_device_passes); both breaks demonstrated by disabling each pass and observing the failures, then restored. widen-walls-write-r3-C1-2: dead None guard removed from _device_path, its stale docstring rewritten, and the spec parenthetical in rewrite/spec/rules/write-scopes.md replaced with the two real reasons (target leg: /dev/log resolving outside /dev; form leg: logs/debug.log -> /dev/null); spec_lint clean. widen-walls-write-r3-C1-3 marked not-fixed (owner S3, file outside walls-write's may-change set) with the prescription in the outcome. Recorded finding for the owning package: tests/hooks/test_latency.py::test_gate_latency failed under machine load (median gate launch 204 ms over 20 runs, limit 120; fixture call reads no targets, so unchanged code paths; load-sensitive by its own docstring, and the full-suite line deselects it). Files changed (all inside walls-write's may-change set): next/plugins/vsdd-factory/py/vsdd/hooks/paths.py, next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py, next/tests/hooks/test_classes.py, next/tests/hooks/test_walls_write_shell.py, next/tests/hooks/test_walls_write_differential.py, rewrite/spec/rules/write-scopes.md, and the record file rewrite/findings/outcomes/widen-walls-write-r3-2.json. Mark commit: 216a523e6eee7c31d26b14a7121713c6ee4bee90.",
+     "mark": "216a523e6eee7c31d26b14a7121713c6ee4bee90",
+     "tests_passed": 1743,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies are current (run before and after edits). check.py: 30/30 checks passed. Full pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1743 passed, 1 skipped, 1 deselected, 0 failed in 2136.53s (0:35:36). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint.py: 0 problems. Outcomes file parses as a JSON array. Reported per instruction: tests/hooks/test_latency.py::test_gate_latency failed in the hooks-tree run and when rerun alone (median gate launch 204 ms over 20 runs, limit 120) \u2014 a load-sensitive full-launch measurement whose docstring says a failure under load is not a finding until repeated on a quiet machine; its fixture call (echo hi) reads no targets and never reaches the changed code paths. While-working runs: the whole tests/hooks tree plus tests/unit/test_policy.py (551 passed, that latency test aside) and targeted break demonstrations for every new test.",
+     "not_fixed": [
+      {
+       "id": "widen-walls-write-r3-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Another unit's test (package S3; tests/unit/test_unit_outcome.py came from 6d2ae47e, the second survey unit) and the file is not in walls-write's may-change paths, so no change was made. What its owner must do: decide from commands/checkpoint.md ('runs without a stage entry') whether a run that has only just opened counts in failed_runs; then either take the stage entry's stamp after run_open(run2), so it lands inside run2's window and the 0 stands, or have unit_outcome.failed_runs leave out the current run while its window is still open, keeping the test as written; and in both cases add a case with explicit stamps placing the stage stamp and run2's start in different seconds, so a same-second coincidence cannot make the test pass. Break: restoring the current stamp-before-run_open order.",
+       "test": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement \u2014 unchanged here (owner S3); it passed when rerun, and the failure in the confirmer's full run is the same-second straddle described in the finding."
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "All run in /Users/jmagady/dev2/vsdd-factory-units/walls-write. The working tree's tracked files equal the fixer's mark 216a523e (git diff 216a523e -- next rewrite/spec is empty). The round's diff, 0f331cfe..216a523e, touches only paths.py, write_scopes.py, test_classes.py, test_walls_write_differential.py, test_walls_write_shell.py, rewrite/spec/rules/write-scopes.md and record files. All of these are in walls-write's may-change set, and git ignores no non-cache file.\n\nChecks:\n- tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n- tools/check.py: 30/30 checks passed, exit 0.\n- pytest (without tests/cross and the latency test): 1 failed, 1742 passed, 1 skipped, 1 deselected in 2641.07s. The failure is tests/unit/test_jobs.py::test_job_outlives_killed_starter, a G1 test. The job was already 'done' before the 0.1 s poll saw 'running'. Run alone it passed (1 passed; its file 36 passed), so it is recorded as minor widen-walls-write-r3-C2-3 for G1. test_unit_outcome passed in this run.\n- node --test: 53 tests, 53 pass, 0 fail, exit 0.\n- spec_lint.py: 0 problem(s), exit 0.\n- ruff check --no-cache --select F821,F822 over paths.py, write_scopes.py, registry.py, test_classes.py, tests/hooks/test_walls_write_*.py, test_policy.py and the cross test: \"All checks passed!\".\n- tools/build.py was not run, because I changed no source.\n\nBreaks, each made in a scratch copy of next/ (with rewrite/spec beside it) and run with the worktree's .venv python -B -p no:cacheprovider:\n- Unchanged copy: 101 passed.\n- (a) Samefile identity test disabled in stray_state_path: test_classes::test_stray_state_path fails at the first case-variant-root assertion (1 failed, 17 passed).\n- (b) `if False and` on the _process_device_path skip: test_process_device_into_the_project_passes fails with write-scopes/shell_state_write, and test_rule_agrees_on_the_device_passes fails (2 failed, 169 passed).\n- (c) `_device_path(target)` dropped from _check_outside: test_dev_name_resolving_outside_passes fails with outside_project, and the differential test fails (2 failed, 169 passed).\n- (d) Beside the fix, `_device_path(form.path)` dropped: test_project_file_symlinked_to_a_device_passes fails (1 failed, 174 passed), so each device leg has its own test.\n- (e) Beside the fix, the samefile half of the new loop dropped (`if os.path.exists(prefix):` alone): 189 passed, no failure. This is new finding widen-walls-write-r3-C2-2.\n\nDirect measurements on the tree's code:\n- stray_state_path returns None for {parent}/PROJ/.factory|.FACTORY/specs/brief.md and for {grandparent}/PARENT/proj/.factory|.FACTORY/specs/brief.md. The worktree variants still stray to {root}/.factory/specs/prd.md.\n- Main's Write of {parent}/PROJ/.factory/specs/product/brief.md through the full registry exits 0 under tmp. With paths.tmp_root and paths._slash_tmp patched so the project is not under the temporary directory, it exits 10 with write-scopes/outside_project, and the implementer's Write of {parent}/PROJ/.worktrees/S-9.01/src/lib.rs does the same. This is new finding widen-walls-write-r3-C2-1.\n\nRows of 1.4: every test_scope_case passed in the full run. Through the full registry, these hold: w11 (main's brief and deferral; product-owner's brief; adversary's new review) exits 0; b7 gives stray_state_path; w12 (memory and plan) exits 0; w10 README exits 0; b6 gives shell_state_write; b13 gives outside_project; w5's redirect to /tmp exits 0; and main's `echo x > /dev/null`, `ls nothing 2>/dev/null`, `echo x > /dev/stderr` and `ps aux | tee /dev/stdout` exit 0.\n\nFiles written: rewrite/findings/outcomes/widen-walls-write-r3-confirm-2.json and rewrite/findings/sources/extra-widen-walls-write-r3-confirm-2.json. Both parse as JSON arrays (exit 0).",
+     "checked": 4,
+     "confirmed": 3,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "widen-walls-write-r3-C1-3",
+    "severity": "minor",
+    "file": "next/tests/unit/test_unit_outcome.py",
+    "problem": "Not fixed here, and rightly so: this is another unit's test (owner S3, from 6d2ae47e) and lies outside walls-write's paths. It passed in this confirmer's full run, but its cause is unchanged. The stage entry is stamped before run_end(run1) and run_open(run2), and stamps have second resolution. failed_runs gives 0 only when that stamp and run2's start fall in the same second, and 1 when they straddle a second boundary under load.",
+    "proposed_fix": "Left-for-builder, S3. Decide from commands/checkpoint.md ('runs without a stage entry') whether the run just opened counts. Then either take the stamp after run_open(run2), or have unit_outcome.failed_runs leave out the current run while its window is open. Add a case with explicit stamps in different seconds. Break: restore the current order.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "widen-walls-write-r3-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+    "problem": "Class not closed: the class of WR-walls-write-C1-2 is still open, now in _forms (forms_of, classes_of). No fix of this round caused it; the C1-2 fix moved its symptom. Not on the path of ordinary use. Where the filesystem folds, the resolved form of a path spelled through a case variant of the root's own name keeps the typed case, and _on_disk's respell stops at the resolved root. So forms_of adds a form in region tmp or outside, and promise 3.1 (c) and check 2's spec sentence ('classed by its spelling on disk') fail for it. Measured on macOS: classes_of({root.parent}/PROJ/.factory/specs/product/brief.md) = ('brief','spec-product','unclassified','tmp'), while the physical spelling gives ('brief','spec-product'). With paths.tmp_root and _slash_tmp patched off the project, as for any real project: main's Write of that brief through the full registry exits 10 with write-scopes/outside_project, and so does the implementer's Write of {root.parent}/PROJ/.worktrees/S-9.01/src/lib.rs. Both physical spellings exit 0. The tests miss it because every test project lies under the temporary directory.",
+    "proposed_fix": "Left-for-builder, H3, as a change of approach: one home for the spelling on disk. Add _disk_spelling(path, root) in H/paths.py. It re-roots a path at its first ancestor that is os.path.samefile the resolved root (_anchored's walk), then respells below the root with _on_disk. Apply it in _forms to every form, the resolved form included, and use it in stray_state_path in place of its three legs. Amend plan D7 so the walk applies to every form. Test: TC::test_case_variant, inside the folding guard. The brief through {root.name.upper()} is one form, region state, classes ('brief','spec-product'). In TR, with tmp_root and _slash_tmp patched off the project, main's Write of the brief and the implementer's Write of the worktree source exit 0. Break: re-root the anchored form only.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "widen-walls-write-r3-C2-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+    "problem": "Caused by this round's C1-2 fix; not on the path of ordinary use. The code is right; the guard has no test. With the samefile half of the new identity test removed (`if os.path.exists(prefix):` alone), test_classes, test_walls_write_rule, _examples, _differential and _shell pass (189 passed), because every stray path the tests present names a .factory directory that does not exist. That half is what keeps a stray copy that already exists refused, the case check 5 exists for (WR-walls-write-7). With {wt}/.factory/specs/product/ present, the tree gives stray_state_path({wt}/.factory/specs/product/prd.md) = {root}/.factory/specs/product/prd.md, and main's Write exits 10 with stray_state_path. With the half removed it gives None, and main's Write exits 0 into the stray copy.",
+    "proposed_fix": "Left-for-builder, H3. In TC::test_stray_state_path, outside the folding guard, create {wt}/.factory/specs/ and assert that stray_state_path({wt}/.factory/specs/prd.md) == {root}/.factory/specs/prd.md. Inside the guard, assert the same for {wt}/.FACTORY/specs/prd.md and for {root.parent}/{root.name.upper()}/.worktrees/S-9.01/.factory/specs/prd.md, each with its directory present. Add one TR case: main's Write into an existing {wt}/.factory/ gives write-scopes/stray_state_path. Break: os.path.exists(prefix) alone.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "widen-walls-write-r3-C2-3",
+    "severity": "minor",
+    "file": "next/tests/unit/test_jobs.py",
+    "problem": "Another unit's test; this unit did not cause it. test_job_outlives_killed_starter failed in the full run at line 187: wait_for_state never saw 'running', because the record was already 'done' and collected, with started and finished in the same second. Run alone it passed (1 passed; file 36 passed). The job's `echo survivor` can start and finish inside one 0.1 s poll, so under load the test never sees 'running'.",
+    "proposed_fix": "Owner G1 (jobs-rest). Hold the job in 'running' until the test has seen it. Make its command `while [ ! -f go ]; do sleep 0.05; done; echo survivor` with cwd {root}, and have the test create {root}/go after os.killpg. Assert that the record is 'running' when the starter is killed. Break: start the worker without its own session, so the starter's killpg takes it down and the test fails every time.",
+    "packages": [
+     "G1"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-walls-write-r3-1": "0f331cfef5748459a559c45dc5a13ce6078d7fe2",
+   "widen-walls-write-r3-2": "216a523e6eee7c31d26b14a7121713c6ee4bee90"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-walls-write-r3.json",
+    "widen-walls-write-r3-confirm.json",
+    "widen-walls-write-r3-2.json",
+    "widen-walls-write-r3-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-walls-write-r3-confirm.json",
+    "rewrite/findings/sources/extra-widen-walls-write-r3-confirm-2.json"
+   ]
+  }
+ }
+}

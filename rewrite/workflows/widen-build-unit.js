@@ -58,7 +58,7 @@ const BASE_CHECKS = A.base_checks ? ` (${ITEM(A.base_checks)})` : ''
 
 const CHECKS = `Run each of these as one Bash call:
 - cd ${WT}/next && uv run --no-sync python tools/build.py --check
-- cd ${WT}/next && uv run --no-sync python tools/check.py
+- cd ${WT}/next && uv run --no-sync python tools/check.py static
 - cd ${WT}/next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py
 - cd ${WT}/next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs
 - cd ${WT} && python3 -B rewrite/tools/spec_lint.py
@@ -300,7 +300,7 @@ When you are done, run every check once more and correct anything it shows. Afte
 if (START_AT === 'build' && built && built.mark) BUILT_MARK = built.mark
 
 phase('Review')
-const SCRATCH_COPY = `Make the scratch copy as ORCHESTRATION.md section 3 gives it: S=$(mktemp -d) && rsync -a --exclude .venv --exclude __pycache__ ${WT}/next $S/ — with rewrite/spec beside the copy when a test reads the spec — change the copy, and from the copy's next/ run the named test with ${WT}/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>.`
+const SCRATCH_COPY = `Make the break copy as ORCHESTRATION.md section 3 gives it, a clone of the unit's last mark (if the tree has changed since its last mark, say so and take the mark's tree as the one you judge): S=$(mktemp -d) && git clone -q --local --no-checkout ${WT} $S/${KEY} && git -C $S/${KEY} fetch -q ${WT} refs/widen/${KEY}/last && git -C $S/${KEY} checkout -q --detach FETCH_HEAD — change the clone, and from $S/${KEY}/next run the named test with ${WT}/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>.`
 const REVIEW_STEPS = `You did not write this and should not trust the account. The checklist's thirteen steps are your steps; these four are among them and are not the whole of it.
 1. Run the checks yourself and report what they print. ${CHECKS} Up to eight units are in flight on this machine at once, each in its own worktree: the checklist's load rule applies to a failing test that is not this unit's own.
 2. Check every interface the plan's section 3 promises against the code: name, module, signature, return value, each refusal. Other units are built against these promises, so a difference is at least major unless the builder reported the departure and it is right. Count how many you checked and how many are as promised.

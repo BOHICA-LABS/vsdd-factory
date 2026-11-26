@@ -1,0 +1,12 @@
+concatenate in part order to reconstruct the exact uni.js that ran:
+total 105895 bytes sha256 2704ca01ae536abf7c76ea5ba9f5c8c7f5508e1f47e027d9c08ce5d412f0b197
+uni.js.part01 15000 bytes sha256 862932ee9ca972f218f5ebb6786c620dd25cc6cd592c730e44e1226f7d258cc9
+uni.js.part02 15000 bytes sha256 7cab9c41582ca63e1c168aaf5a4f95905923bd71818e269d3ac273235622fa79
+uni.js.part03 15000 bytes sha256 8332a528be70281613697bd73cabbd1fbb269e4f1a47030dfa8d2bcb496434db
+uni.js.part04 15000 bytes sha256 8b3c7165b31111b6bf41ed722db64ece649d1dcf9cbf3ed18b91b9b6f8d14c17
+uni.js.part05 15000 bytes sha256 f99e64cc95ff38ef783f4f25ed1c5094066b2a596c107d8a49958fd06bbedd7c
+uni.js.part06 15000 bytes sha256 295ea26c2b46dfba3c734e096b8c929ae91e3ab3a411e0aa166147ca969db96b
+uni.js.part07 15000 bytes sha256 858a34e6d7150c64dd2e49f5cbb6bca30206eef8a33f1cb17cf1c94dd496f9e1
+uni.js.part08 895 bytes sha256 4eac60790125d3a01f488102f076a7de9bc795b98f7601f8c02118af9553a8d8
+The prelude's own lines travel as-is; one exceeds 400 characters
+(byte-exactness of the stamped region wins over the line cap).

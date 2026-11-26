@@ -11823,8 +11823,8 @@
   "spec_files": [
    "packaging/e2e-story-tier.md"
   ],
-  "problem": "In the first real run `vsdd` was on the path of no Bash call, in the main session or in any step: every agent's first bare `vsdd ...` call ended 127. The cause is the environment the driver hands to `claude`. A headless session started from inside another Claude Code session inherits that session's own variables (among them CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_CHILD_SESSION, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_PID, CLAUDE_EFFORT, CLAUDE_CODE_EXECPATH, CLAUDE_CODE_BRIDGE_SESSION_ID, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_AUTO_MODE_SERVER, CLAUDE_CODE_MAX_OUTPUT_TOKENS, CLAUDE_CODE_MAX_THINKING_TOKENS), and with them a --plugin-dir plugin's bin/ is not put on the path of the session's Bash tool. Measured on 2.1.332 with the run's own flags, in a scratch directory: (a) the run's plugin copy, environment inherited: `which -a vsdd` finds nothing, 35 path entries, none of the plugin; (b) the round 5 probe plugin, inherited: `probe-marker` not found, 35 entries; (c) the round 5 probe plugin with every variable named CLAUDECODE or CLAUDE_* removed: `probe-marker` found at <plugin>/bin, 32 entries and the plugin's bin. Which of the variables does it is not measured. A person starting the driver from a plain terminal has none of them; the orchestrating session, an agent or a CI job started under a session has them all. They also carry the outer session's token limits and effort into the run. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
-  "proposed_resolution": "run_attempt builds the session's environment from the caller's by removing the variables a running Claude Code session exports to its children: CLAUDECODE and every CLAUDE_* name except the ones a person sets on purpose (CLAUDE_CONFIG_DIR and the provider switches such as CLAUDE_CODE_USE_BEDROCK and CLAUDE_CODE_USE_VERTEX) and the ones the driver sets itself. The removed names are written to command.json. A refusal before the first attempt (with the other early refusals) runs `claude` nowhere: instead the driver's own test covers it: the stand-in claude records its environment, and with the session variables set in the driver's environment none of them reaches the stand-in while PATH, HOME and CLAUDE_CONFIG_DIR do. Break: pass os.environ unchanged. The platform record gains an item (the orchestrating session writes it; probe round 9 finds which variable) and packaging/e2e-story-tier.md says the driver starts its sessions without them.",
+  "problem": "CORRECTED 2026-11-26 after probe round 9 (rewrite/spike/probes-round-9/CHECK.md, leg P9-16): the cause is not a variable. In the first real run `vsdd` was on the path of no Bash call, in the main session or in any step: every agent's first bare `vsdd ...` call ended 127. The mechanism: when a session starts, Claude Code takes a snapshot of the person's shell; when that snapshot fails (its limit is 10 seconds, and on this machine, at a load average of 150 to 300, the shell's start-up passed it), the Bash tool falls back to a login shell, whose path is the profile's own and holds no entry of a --plugin-dir plugin's bin/. The independent check reproduced the missing tool with every CLAUDECODE and CLAUDE_* variable removed, in a workflow step too, and found the tool with every one of them inherited, from a step's shell and from a main session's; the path dumps of the orchestrating session's own two failing sessions (~/.cache/vsdd-factory/e2e/pathcheck-20261126T194002Z/a.json and b.json) show the fallback's signature. The orchestrating session's third session, with the variables removed, found the tool because its snapshot was taken in time, not because of the variables; its first reading of the cause was wrong. A path entry given to the session itself survives the fallback (the check's leg zp: <plugin>/bin prepended to the PATH the session is started with is there in the fallback shell). So the driver cannot rely on the platform to put the plugin's bin/ on the path, on a loaded machine or for a person whose shell starts slowly.",
+  "proposed_resolution": "run_attempt prepends the run's own <plugin>/bin to the PATH it hands the session, and records in command.json that it did; a test with the stand-in claude shows the entry first on the path the stand-in receives. Removing the launching session's CLAUDECODE and CLAUDE_* variables stays as hygiene (the outer session's token limits and effort do not belong in a run) and is tested alone; it is not stated anywhere as the cause. The platform record gains an item that names the mechanism (the failed snapshot and the login-shell fallback) and no variable list; packaging/e2e-story-tier.md says what the driver does and why. The product's own answer is E2RUN-9.",
   "packages": [
    "E2"
   ],
@@ -11887,9 +11887,9 @@
   "outcome": {
    "id": "E2RUN-4",
    "outcome": "fixed",
-   "what_was_done": "The driver's part only, as the entry scopes it (D36's in-tool refusal stays with its builders): new counted check delivered_by_the_script in the story probe -- the run record's result.status must be done and a stored deliver-* step must have ended done with a merged_sha equal to the closure's; otherwise it fails with the cause improvised_delivery. The scripted fixture now stores the delivery clerk's deliver-story step (through the store, while the run is live) with its step.recorded line and carries a main-session Bash payload (no agent id) in its capture. The diagnosis lists the main session's own vsdd calls among the captured payloads (probe._main_session_vsdd_calls; run.py prints 'the main session's own vsdd calls: ...'). Test test_delivered_by_the_script_and_the_improvised_diagnosis: the scripted delivery passes the check; deleting the deliver-story step record fails it with improvised_delivery and the printed diagnosis names the main session's vsdd calls. Verified the test fails with the check unwired.",
-   "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _deliver_steps, PROBE.checks); next/tests/e2e/probe.py (_main_session_vsdd_calls); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/e2e_scripted.py (_store_delivery_step, payloads); next/tests/unit/test_e2e_probe.py::test_delivered_by_the_script_and_the_improvised_diagnosis",
-   "recorded_in": "step6-first-run-fix-3.json"
+   "what_was_done": "check_delivered_by_the_script now judges who delivered from the records the platform writes. It fails with improvised_delivery when any captured PreToolUse Bash payload with no agent id ran `story deliver` or `checkpoint story` (run 1's `$V -C $P story deliver ...`), named before the status leg; it then requires the run record's result.status done and result.merged_sha equal to the closure's delivery.merged_sha, and every captured `story deliver` payload to carry the agent id of a `<story> \u00b7 deliver-<n>` workflowProgress entry. The stored deliver-* step-record machinery is gone: _deliver_steps dropped from the probe, and e2e_scripted._store_delivery_step dropped with its call, so the scripted world holds only the step records a real run has (tests.1, implement.1, review-adversary-l1-p1.1) and the fake plan is built from run 2's shapes -- result done at the delivered merged sha, a deliver-1 agent, and `vsdd -C {root} story deliver ...` / `vsdd -C {root} checkpoint story ...` payloads carrying that agent's id, with no agent-less main-session vsdd payload. test_delivered_by_the_script_and_the_improvised_diagnosis tests run 2's shape (pass) and run 1's (status failed in the record, agent-less story deliver and checkpoint story payloads added) and the improvised copy fails with improvised_delivery; verified the merged-sha leg binds by clearing result.merged_sha on a copy.",
+   "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _main_session_delivery_commands, _delivery_commands, _deliver_agent_ids); next/tests/unit/e2e_scripted.py (_fake_plan, build_scripted_run); next/tests/unit/test_e2e_probe.py (test_delivered_by_the_script_and_the_improvised_diagnosis, _good_plan)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
   }
  },
  {
@@ -11931,9 +11931,9 @@
   "outcome": {
    "id": "E2RUN-6",
    "outcome": "fixed",
-   "what_was_done": "Parts (1) and (2); (3) is rules-order's. (1) diagnose_attempt now names the run record's own ending before a refusal: the workflow_<status> leg precedes the denied leg (denied after ceiling, tier_not_applied and spike_limit), so a main-session refusal after the workflow returned no longer masks workflow_failed; the diagnosis prints the run record's ending first ('the workflow result is <status>: <result.summary>') and the denials and refused step calls as 'also:' lines. (2) Empty workflowProgress entries (no label, agentType, model or state) no longer print -- the ' (, , )' entries are gone. Test test_the_diagnosis_names_the_workflows_own_ending_first: a failed workflow with a main-session denial diagnoses workflow_failed, the summary prints, the denial line is an 'also:' line after the workflow result line, and no ' (, , )' appears. Verified the test fails with the old leg order and with the empty-entry skip removed.",
-   "where": "next/tests/e2e/probe.py (diagnose_attempt); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/test_e2e_probe.py::test_the_diagnosis_names_the_workflows_own_ending_first",
-   "recorded_in": "step6-first-run-fix-3.json"
+   "what_was_done": "Part (1) now reads the platform's real shape: after the record's own status leg and before the denied leg, diagnose_attempt returns `workflow_<result.status>` for a record whose result.status is present and not `done` -- run 1's record is status `completed` with result.status `failed`, and the cause is workflow_failed, with result.summary printed by the diagnosis as before. The test gives the plan the platform status `completed` (run 1's shape) and asserts cause workflow_failed with the denial printed after the workflow's ending, and a second case with no denial at all still names workflow_failed. Verified the test fails with `'denied' == 'workflow_failed'` when the new leg is removed.",
+   "where": "next/tests/e2e/probe.py (diagnose_attempt, the new result-status leg); next/tests/unit/test_e2e_probe.py (test_the_diagnosis_names_the_workflows_own_ending_first, both cases)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
   }
  },
  {
@@ -11956,9 +11956,9 @@
   "outcome": {
    "id": "E2RUN-7",
    "outcome": "fixed",
-   "what_was_done": "The report now carries left_outside (the session folder of the run's project slug in the claude home each attempt ran with -- slug rule str(project) with '/' and '.' to '-', the platform's own -- and the memory files in it) and slow_hook_lines (the count of runner.slow lines in the event log); _print_report prints both. Before every attempt the driver warns loudly when the slug's memory folder holds files, naming them (the homes read are the ones the past attempts' command.json records and the --claude-home given for the next attempt); the driver deletes nothing under the person's home. packaging/e2e-story-tier.md says all of it. Test test_the_report_names_what_the_run_left_outside: a resumed scripted run reports the memory file and the runner.slow count in report.json and stdout, is warned by name, and the file survives. Verified the test fails with the warning and report lines removed.",
-   "where": "next/tests/e2e/probe.py (project_slug, slow_hook_lines); next/tests/e2e/run.py (_memory_warnings, _left_outside_lines, _slow_hook_lines, _report, _print_report, main); rewrite/spec/packaging/e2e-story-tier.md; next/tests/unit/test_e2e_probe.py::test_the_report_names_what_the_run_left_outside",
-   "recorded_in": "step6-first-run-fix-3.json"
+   "what_was_done": "(a) The PR7-6 retry now prints _memory_warnings(run_dir, options) before its run_attempt: the retry is an attempt in an existing run directory right after an improvised session. The retry test's stand-in plan plants a memory note (new fake_claude plan key `plant_memory`, written into the project slug's memory/ folder while attempt-1's session runs), so only the retry's warning can name vsdd-binary-not-on-path.md; the test asserts a `warning:` line names it. (b) _left_outside_lines no longer counts memory/ as a session folder; the report test asserts `1 session folder(s)` and not `2 session folder(s)` for a folder holding one session folder and memory/.",
+   "where": "next/tests/e2e/run.py (main, the PR7-6 retry; _left_outside_lines); next/tests/unit/fixtures/e2e/fake_claude.py (plant_memory); next/tests/unit/test_e2e_probe.py (test_the_retry_starts_one_more_attempt, test_the_report_names_what_the_run_left_outside)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
   }
  },
  {
@@ -12010,6 +12010,26 @@
    "where": "next/tests/workflows/toys/toy-build.js (the Scenarios step); test: next/tests/workflows/universal.test.mjs test 6b",
    "recorded_in": "step6-story-path-fix.json"
   }
+ },
+ {
+  "id": "E2RUN-9",
+  "origin": "the first real story run and probe round 9 (leg P9-16, checked independently), 2026-11-26",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (the rewrite of an agent's vsdd call); rewrite/spec/records/caller-marker.md; rewrite/spec/topics/hook-launcher.md",
+  "sections": [],
+  "spec_files": [
+   "records/caller-marker.md",
+   "topics/hook-launcher.md"
+  ],
+  "problem": "The product rests on the platform putting the plugin's bin/ on the path of every Bash call, and the platform does not when its shell snapshot fails at session start (a 10-second limit) and it falls back to a login shell: then `vsdd` is found by no agent and no step, for the whole session. That happens on a loaded machine and to any person whose shell start-up is slow, and it is what failed the first real story run. The hooks are not affected: the platform starts them with the plugin's root, and they ran throughout that run. The hook runner already rewrites every vsdd call it approves (the command becomes `VSDD_CALLER=<key> ` and the command as typed), so it is in the position to make the call independent of the session's path, and today it does not.",
+  "proposed_resolution": "The rewrite of an approved vsdd call also puts the plugin's own bin/ first on the path of that one command (the plugin root is the hook's own: the directory the runner was started from), so that the bare `vsdd` the agent typed resolves whatever the session's shell is. The allow-list of ORCH-2 is unchanged: it judges the command as typed, and the path entry is added by the hook after the judgment, as the marker is; gate-guard's check of a typed VSDD_* or PATH assignment is unaffected, because the agent does not type it. Tests: with a path that holds no vsdd, an approved call rewritten by the runner and run through sh, bash, dash and zsh starts the plugin's vsdd; the differential test of the grammar still holds; a plugin root with a space and a non-ASCII character is quoted correctly. The rule of E2RUN-3 (an agent that still meets exit 127 stops and says so) stays for the case where the hooks did not load. For H1's unit hook-core (wave 2).",
+  "packages": [
+   "H1"
+  ],
+  "unit": "hook-core",
+  "triaged": false,
+  "status": "open"
  },
  {
   "id": "INST-3",
@@ -13492,6 +13512,79 @@
    "what_was_done": "L2-b6-1's where field now names rewrite/spec/tables/lint-checks.toml, which registry.toml assigns to B6. The rebuilt ledger maps it to that file, and it appears in rewrite/findings/by-package/B6.md. The optional routing to the A-package agent files was not added. One stale detail: that where field still mentions the build.py marker-guard allowlist, which no longer lists the lint.",
    "where": "rewrite/findings/sources/extra-b6.json (L2-b6-1); rewrite/findings/ledger.json; rewrite/findings/by-package/B6.md",
    "recorded_in": "layer-2a-confirm-c2-b6.json"
+  }
+ },
+ {
+  "id": "P9A-1",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-7.md",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-7.md"
+  ],
+  "problem": "What probe round 9 settled (legs P9-1 to P9-15) was in no spec file.",
+  "proposed_resolution": "Items 84 onward in a new platform-proven-7.md, from CHECK.md and never from a RESULTS.md the check corrects.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "P9A-1",
+   "outcome": "fixed",
+   "what_was_done": "Round 9 is written as items 84 to 99 of a new file, topics/platform-proven-7.md (16379 of 16384 bytes), registered in registry.d/probes.toml, listed in source-index.json by the section tool (one line added), and linked from platform.md: its opening says nine rounds and names the file with its range (84 to 99), and the pointer row is now '73-99 rounds 8, 9', naming both files. One item a leg: 84 is P9-1, 98 is P9-15, 99 is P9-16. The head gives, for every item unless it says otherwise: Claude Code 2.1.332, git 2.50.1, macOS 26.5.2, load average 110 to 300, Linux not probed; headless claude -p, mode default, a throwaway plugin loaded with --plugin-dir, the flags, the caller's CLAUDECODE and CLAUDE_* variables removed, which sessions carry --strict-mcp-config, where the sandbox is off, unset or on; the evidence folder, with CHECK.md holding over RESULTS.md; three states. The head's table carries the index rows, with each leg's evidence folder in a column of its own, so that no item repeats an evidence sentence (that is what made sixteen items fit one file). Every item names its sessions, how often it was seen and what was not shown. The texts are section 3 of CHECK.md with section 2's corrections: 84 the worktree agent-<hex>, its branch, locked, the cwd of the agent's payloads, removed when the agent changed nothing and kept when it wrote a file; 86 no MultiEdit, the hook's file_path absolute with dot segments resolved and links not followed, Write as the hook saw it with LF kept over a CRLF file, Edit folding CRLF and curly or straight quotes, trailing whitespace stripped before the hook but for .md and .mdx; 87 the hook's allow for a dispatched agent's WebFetch, WebSearch and MCP call, the control's six refusals in permission_denials; 88 the plugin spelling mcp__plugin_<plugin>_<server>__<tool>, the project's copy winning, --strict-mcp-config leaving neither; 89 the forked skill's agent body, typed and through the Skill tool (the check's sessions only); 90 SessionStart standard output; 91 the Skill call firing no UserPromptExpansion, exit 2 ending the prompt, a hook past its timeout without onFailure letting it run (by duration only); 92 CLAUDE_CODE_EXECPATH in a Bash child of a main session, a step, a sandboxed call and npm run, absent from a hook process; 93 attribution from the check's free-form legs, settings.local.json over settings.json, --settings over the project file, the model's own 'Generated with' line; 94 the 105,895-byte script whole on PostToolUse; 95 results of 49,000 and 52,000 bytes; 96 the oneOf; 97 =0 read as unset; 98 the check's two Agent dispatches at once and the prober's chain. Stated as not shown, as the check has them: scheduled prompts and other sessions' messages and onFailure block on that event (91); a real npm install (92); pull requests and the user's settings file (93); Linux (the head). One place departs from CHECK.md, on the copied logs: item 85 gives the sandbox-on result (three sessions) and says the sandbox-off controls show no refused Write. In session/P9-2/p92b the hook log holds two Read calls and no Write, and permission_denials names Read twice; in p92b2 the file was written by a Bash printf. So the sentence of PR9-session-2 that the check let stand ('a Write outside the project is refused in default mode without a rule') rests on nothing recorded, and item 70 shows a step's Write outside the project running; the orchestrating session should reopen PR9-session-2. Added from the check's own logs, which were read for this: the snapshot of item 99 is taken as the session's first Bash call starts (seven debug logs); an async launch's PostToolUse comes within 25 ms of SubagentStart, in either order; a dispatch that passes no run_in_background is launched async. platform.md stands at 16379 bytes: the paragraph that lists the finding files lost its glosses of PR3-1 to PR5-1 (they are the ledger's) to pay for the round, and names extra-probes-9-*.json with E2RUN-2 and E2RUN-9; row 16 says a kept worktree (item 84) is untested beside the mount. platform-proven.md item 16 gains the same pointer. The section 'Headless runs', the slice-deciding rows and every open-leg block are unchanged. Noticed and not changed, because this round may not write them or no finding names them: packaging/packaging-assumptions.md still says N1 (the tool on the path) is proven without the condition of item 99, and topics/risks-packaging.md still calls it untested; packaging/proof-script-origin.md (first conformance row) and packaging/workflow-manifest.md still give the non-ASCII digest as not yet seen, which item 94 saw on macOS (the Linux leg stays open); packaging/tests-e2e.md carries --strict-mcp-config, which item 88 shows removes the plugin's own servers (PR9-agents-2, E2); packaging/e2e-story-tier.md still says the outer session's variables keep the plugin's bin off the path, against item 99 (a fix round holds that file); platform-proven-5.md's 'Not probed: MCP tools under explicit tool lists' is now answered by items 87 and 88 (the file has 8 bytes left). No open-leg block was added to platform.md for what round 9 leaves open (5 bytes left): the legs are the 'Not shown' lines of items 91 and 92.",
+   "where": "rewrite/spec/topics/platform-proven-7.md",
+   "recorded_in": "probes-9-apply.json"
+  }
+ },
+ {
+  "id": "P9A-2",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-7.md; the earlier bare-name items",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-7.md"
+  ],
+  "problem": "The platform record said a plugin's bin/ tool runs by its bare name without the condition under which it does not (a failed shell snapshot and the login-shell fallback; leg P9-16).",
+  "proposed_resolution": "One item that names the mechanism, and the earlier items point at it.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "P9A-2",
+   "outcome": "fixed",
+   "what_was_done": "Item 99 of topics/platform-proven-7.md names the mechanism and no variable list: as its first Bash call starts a session takes a snapshot of the person's shell and writes the plugin's bin/ into it, last on PATH; after 10 s the snapshot is given up and Bash commands run in a login shell with no entry of the plugin. It records what was shown: the check reproduced the missing tool with a start-up file sleeping 12 s, with the caller's variables left in, with them removed and in a workflow step's call, the plugin's hooks running in all three; with the snapshot taken in time the tool was found with every CLAUDECODE and CLAUDE_* variable left in and with all removed, from a step's shell and from a main session's; an entry given to the session survives the fallback, though behind the system's directories (the check's path file for that session: 13th of 30). It says the first real run (E2RUN-2) found vsdd in no Bash call and that the path dumps with the fallback's form are those of two sessions made afterwards, what made their snapshots fail being unrecorded. Not shown: a second Bash call in a session of the check's whose snapshot failed, another shell, an installed plugin. The two sentences for the design are in the item: a headless driver puts the plugin's bin/ on the PATH it gives its session (E2RUN-2); the hook runner's rewrite of a vsdd call puts the plugin's bin/ first on that call's path (E2RUN-9, for the unit hook-core). The earlier statements no longer read as unconditional, each pointing at item 99: item 5 of topics/platform-proven.md gains one sentence; item 51 of topics/platform-proven-3.md (the round-5 item) gains one, paid for by three wording trims in that file, which stands at 16375 bytes; index row 5 of platform.md reads 'unless the shell snapshot fails (item 99)'. The list 'Headless runs' of platform.md is not changed: the driver's duty is E2RUN-2's and belongs to packaging/e2e-story-tier.md, which its fix round is writing, and once E2RUN-9 is built no session's path is relied on. The same fact is stated without its condition in packaging/packaging-assumptions.md (N1) and topics/risks-packaging.md, which this round may not write.",
+   "where": "rewrite/spec/topics/platform-proven-7.md; rewrite/spec/topics/platform-proven.md; rewrite/spec/topics/platform-proven-3.md; rewrite/spec/platform.md",
+   "recorded_in": "probes-9-apply.json"
+  }
+ },
+ {
+  "id": "P9A-3",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "spec files that state as a platform fact what round 9 contradicts",
+  "sections": [],
+  "spec_files": [],
+  "problem": "MultiEdit; CLAUDE_CODE_SKIP_PROMPT_HISTORY=0; the worktree of a dispatch; a late hook on UserPromptExpansion.",
+  "proposed_resolution": "Correct platform-fact sentences; leave a unit's design to its unit.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "P9A-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "The four parts left to their units are now ledger entries, one id each, in sources/extra-probes-9-apply-2.json; no file under sources/ held P9A-3, which is why the tool dropped its triage entry and both of its outcomes. P9A-3a (packages P1 and T1): the function of O-INSTALL tests the value of CLAUDE_CODE_SKIP_PROMPT_HISTORY, not its presence: 1 prints the line, unset or 0 prints none, any other value prints a line that says `unmeasured` (item 97 shows only unset, 0 and 1); D36-14's last case becomes the =1 case with =0 as its control. P9A-3b (P4): the platform_unrecognised message names '=1' and not 'is set', held by a test of the message. P9A-3c (K1): the decide skill's body gains RO-3's sentence for the case where no context came, which is what a late hook leaves (item 91). P9A-3d (B8): a leg that declares a plugin's UserPromptExpansion hook with onFailure \"block\" and a timeout shorter than its sleep, passing at num_turns 0, with the hook without the key as the control; the timeout row of topics/hook-failure.md and the 'Runs on' row of rules/decisions.md rest on it. triage/probes-9-apply.json names each one's files and packages, in place of the one entry for P9A-3 that the tool could not use. One id each, not one entry for four packages, so that a builder who closes its part does not close the other three. T1 is added to P1 for the first, because D36-14, which words its last case as 'set', is in T1's list and a builder reads the two side by side. No spec file changes for this finding: the spec corrections of the first round hold, and the four parts change what a function, a message, a skill body and a probe do, which their units build. After the rebuild by-package/P1.md and T1.md carry P9A-3a, P4.md P9A-3b, K1.md P9A-3c and B8.md P9A-3d.",
+   "where": "rewrite/findings/sources/extra-probes-9-apply-2.json; rewrite/findings/triage/probes-9-apply.json",
+   "recorded_in": "probes-9-apply-2.json"
   }
  },
  {
@@ -15848,7 +15941,14 @@
    "A3"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "rejected",
+  "outcome": {
+   "id": "PR9-agents-1",
+   "outcome": "rejected",
+   "what_was_done": "Withdrawn on the independent check (CHECK.md, P9-5): the prober's conclusion was an artefact of declaring the same MCP server in the plugin and in the project, where the platform drops the plugin's copy. With no project copy the plugin's tool exists as mcp__plugin_<plugin>_<server>__<tool>, and an agent whose tools line names both spellings gets whichever exists. The agent files keep both spellings.",
+   "where": "rewrite/spike/probes-round-9/CHECK.md",
+   "recorded_in": "orchestrator-probes-9.json"
+  }
  },
  {
   "id": "PR9-agents-2",
@@ -15857,13 +15957,15 @@
   "on_slice_path": true,
   "where": "next/tests/e2e/probe.py (the flags the driver hands claude); the canonical session command of the probe rounds (rewrite/spike/probes-round-{5,8,9}/*/COMMANDS.md)",
   "sections": [],
-  "spec_files": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
   "problem": "The probe rounds' canonical command has carried --strict-mcp-config since round 5. Measured on 2.1.332 (session 9c): with that flag set, project-scope and --plugin-dir-scope .mcp.json servers alike are absent \u2014 no mcp__* tool exists in the session at any spelling, discoverable by ToolSearch either. The flag is silent until an MCP tool is missing, and every MCP-bearing agent (UX designer, the research agents) would fail in a session launched with it.",
   "proposed_resolution": "Keep --strict-mcp-config out of the e2e driver's command and say in the platform record that the flag suppresses project- and plugin-scope MCP servers (only --mcp-config survives it), so the next driver or demo that copies the probe command does not inherit the flag.",
   "packages": [
    "E2"
   ],
-  "triaged": false,
+  "triaged": true,
   "status": "open"
  },
  {
@@ -15880,6 +15982,273 @@
    "E2"
   ],
   "triaged": false,
+  "status": "rejected",
+  "outcome": {
+   "id": "PR9-agents-3",
+   "outcome": "rejected",
+   "what_was_done": "Superseded, as PR9-session-1.",
+   "where": "rewrite/findings/sources/extra-first-run-real.json",
+   "recorded_in": "orchestrator-probes-9.json"
+  }
+ },
+ {
+  "id": "P9A-3a",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml (the row O-INSTALL: the end of `reads` and the last line of `refuses`); rewrite/spec/commands/doctor.md; ledger entry D36-14 (its last case)",
+  "sections": [],
+  "spec_files": [
+   "commands/doctor.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "problem": "The row O-INSTALL has `vsdd doctor` read 'whether CLAUDE_CODE_SKIP_PROMPT_HISTORY is set' in its own environment and print 'One line when the variable is set: every factory run is refused while it is'. The last case of D36-14 is worded the same way ('CLAUDE_CODE_SKIP_PROMPT_HISTORY set in doctor's environment'). The platform reads the value, not the presence: with =0 the prompt history and the transcript are saved as when the variable is unset, and with =1 neither is (item 97 of topics/platform-proven-7.md; three interactive sessions, no other value shown). A function that tests presence prints the refusal warning for =0, where no run is refused.",
+  "proposed_resolution": "Built by value, with the function of O-INSTALL (package P1, the unit origin-manifest; package T1 prints it). The value 1: the line. Unset, or 0: no line. Any other value: a line that names the value and says `unmeasured`, because item 97 shows only unset, 0 and 1; the function does not stay silent for a value nobody measured. P1's tests hold one case for each of the four, and D36-14's last case in T1 is the =1 case with =0 beside it as the control. The row's `reads` and its last `refuses` line are worded by value when the function is built.",
+  "packages": [
+   "P1",
+   "T1"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "P9A-3b",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/script-origin-codes.toml ([code.platform_unrecognised], the text `told`)",
+  "sections": [],
+  "spec_files": [
+   "tables/script-origin-codes.toml"
+  ],
+  "problem": "The message a person reads for the code platform_unrecognised gives as a known cause that the session 'was started with --no-session-persistence, or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set'. With =0 a session writes its records as when the variable is unset (item 97 of topics/platform-proven-7.md). A person whose environment holds =0 is told to take away a switch that is not the cause.",
+  "proposed_resolution": "The built message names the value: '... or CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 is in its environment'. The test of that message in package P4 asserts that the text holds '=1' and does not hold 'is set'. The line `do` is unchanged: `vsdd doctor` shows which, by the function of P9A-3a.",
+  "packages": [
+   "P4"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "P9A-3c",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/skills/decide.md (the skill's body); rewrite/plans/widen/wave-2/rules-order.md (RO-3); rewrite/plans/widen/wave-2/ORDER.md (the row `skills-control`)",
+  "sections": [],
+  "spec_files": [
+   "skills/decide.md"
+  ],
+  "problem": "The body of the `decide` skill tells the main session that the hook runner 'has already recorded this decision, or refused it and told the person why'. There is a third case. A hook on UserPromptExpansion that runs past its timeout, declared without onFailure, lets the prompt run with no context from the hook (item 91 of topics/platform-proven-7.md, by the session's duration), and whether onFailure \"block\" ends the prompt on that event is not probed (P9A-3d). The model then reads a body that says the decision is recorded when nothing was, and relays it.",
+  "proposed_resolution": "RO-3 of the rules-order plan, built with package K1 (the unit skills-control of wave 3): the body gains 'If no such context was given, nothing was recorded: say so.' A test of K1 holds that the shipped body carries the sentence, and the body in skills/decide.md is brought into line when the skill is built.",
+  "packages": [
+   "K1"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "P9A-3d",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/hook-failure.md (the row 'Claude Code's own timeout passes, or the hook process dies before it can exit'); rewrite/spec/rules/decisions.md (the row 'Runs on'); rewrite/spec/topics/hook-platform-facts.md (the six facts that share one fallback); rewrite/spec/topics/platform-proven-7.md (item 91, 'Not shown')",
+  "sections": [],
+  "spec_files": [
+   "rules/decisions.md",
+   "topics/hook-failure.md",
+   "topics/hook-platform-facts.md"
+  ],
+  "problem": "The rule `decisions` is wired on UserPromptExpansion with onFailure \"block\" and a timeout of 10 s, and the timeout row of topics/hook-failure.md says a gate event past Claude Code's own timeout is 'Blocked by onFailure: \"block\"'. On that event the key is not probed. Item 74 of topics/platform-proven-6.md shows it for a plugin's PreToolUse hook only, and item 91 of topics/platform-proven-7.md shows that a hook there without the key, past its timeout, let the prompt run. For a typed decide command the row rests on the documentation alone.",
+  "proposed_resolution": "A leg of package B8, held afterwards by the conformance tier: a plugin's UserPromptExpansion hook declared with onFailure \"block\" and a timeout shorter than its sleep, and a typed plugin command. It passes when the session ends with num_turns 0 and a result text that names the hook; the same hook without the key is the control (item 91, session k3). The leg keeps the hook's own log, which round 9 did not. If the prompt runs: the timeout row is narrowed for this event, topics/hook-platform-facts.md says so, and what tells the person is the sentence of P9A-3c in the decide skill's body.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "probes-9-apply-C2-1",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/script-origin-codes.toml ([code.platform_unrecognised], `told`); rewrite/spec/tables/script-origin-proof-checks.toml ([O-INSTALL], the end of `reads` and the last line of `refuses`); rewrite/findings/sources/extra-probes-9-apply-2.json (P9A-3a, P9A-3b)",
+  "sections": [],
+  "spec_files": [
+   "tables/script-origin-codes.toml",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "problem": "P9A-3a and P9A-3b treat the words 'is set' as code to change, but they are spec text that is still wrong. The codes table says its message is built 'from the verdict and this table'. packaging/script-origin-docs.md has package D2 write one entry per code with that code's `told`, and D2's reviewer checks each entry against the table. P9A-3b goes to P4 only. So docs/troubleshooting.md and its review will still follow 'or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set', while P4's test asserts '=1' and not 'is set'. The table and the built text then disagree. P9A-3a's last sentence, 'The row's `reads` and its last `refuses` line are worded by value when the function is built', says nobody who will do it: builders write only under next/, and only the orchestrating session updates rewrite/. Read with item 97 of topics/platform-proven-7.md (=0 is read as unset), the row has doctor warn that every factory run is refused when the value is 0.",
+  "proposed_resolution": "In a round that may write rewrite/spec/tables/, word both rows by value and point them at item 97 of [[topic:platform-proven-7]]. The `told` of platform_unrecognised becomes '... or CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 is in its environment'. O-INSTALL's `reads` ends 'the value of `CLAUDE_CODE_SKIP_PROMPT_HISTORY` in `doctor`'s own environment', and its last `refuses` line becomes 'One line when the variable is 1: every factory run is refused while it is.' P9A-3a proposes an `unmeasured` line for any value other than unset, 0 and 1. The orchestrating session or the user decides whether to adopt it, and if adopted it is written into that row. P9A-3a and P9A-3b keep the function, the message and their tests, and P9A-3a drops its last sentence. If the tables cannot change before P4 and D2 are built, P9A-3b goes to D2 as well.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-9-apply-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session on 2026-11-26: both tables are worded by value. tables/script-origin-codes.toml says CLAUDE_CODE_SKIP_PROMPT_HISTORY=1; tables/script-origin-proof-checks.toml reads the variable's value, prints its line for 1, none for unset or 0, and a line that says unmeasured for any other value (item 97). The entries P9A-3a and P9A-3b stay with their units for the code and its tests.",
+   "where": "rewrite/spec/tables/script-origin-codes.toml; rewrite/spec/tables/script-origin-proof-checks.toml",
+   "recorded_in": "orchestrator-probes-9-apply.json"
+  }
+ },
+ {
+  "id": "probes-9-apply-C1-1",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/findings/sources/extra-probes-9-session.json (PR9-session-2); rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (the note on row 2); rewrite/spec/topics/platform-proven-7.md (item 85)",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-7.md"
+  ],
+  "problem": "Item 85 rightly records that P9-2's sandbox-off controls show no refused Write. In session/P9-2/p92b the hook log holds two PreToolUse Read calls and no Write, and permission_denials names Read twice. In p92b2 the file was written by a Bash printf. Ledger entry PR9-session-2 (open, T1, unit doctor) rests on the opposite ('p92b: the /tmp Write sits in permission_denials twice'). It proposes adding 'a Write outside the project is refused in default mode without a rule' to the platform record. The round-9 launch notes also say 'PR9-session-2 stands for any future unsandboxed exchange'. A builder of T1 or of agents-analysis reads both against item 85, and item 70 shows a step's Write outside the project running. The corrector named this only in the prose of outcomes/probes-9-apply.json, an outcome for an id the ledger does not hold.",
+  "proposed_resolution": "The orchestrating session records an outcome for PR9-session-2. Either rejected, because its premise is p92b's Read denials, or narrowed to an open question to probe before any D7 file moves the exchange outside the project: is a main session's Write outside the project refused with the sandbox off and Write in allowedTools? The note on row 2 of LAUNCH-NOTES.md drops 'PR9-session-2 stands'. Item 85 is unchanged.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-9-apply-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session on 2026-11-26: the sentence is dropped from rewrite/plans/widen/wave-2/LAUNCH-NOTES.md, and PR9-session-2 is out of the triage (it is rejected in the ledger).",
+   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md",
+   "recorded_in": "orchestrator-probes-9-apply.json"
+  }
+ },
+ {
+  "id": "probes-9-apply-C1-2",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven.md (item 5, the added sentence; item 16, the added clause)",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven.md"
+  ],
+  "problem": "The correction restates round-9 facts in earlier items instead of pointing at them. That goes against rule 1 and against the file's own earlier pointers (item 6: 'are item 83 of platform-proven-6'). Item 5 gains 'when that fails, no Bash call of the session finds the tool (item 99)'. Item 99 shows the opposite for a session started with <plugin>/bin on its PATH: p16-zp found the tool through the fallback, which is the case the driver's fix (E2RUN-2) relies on. Item 99 also lists a second Bash call after a failed snapshot as not shown. So item 5 now states item 99's fact a second time, and more broadly than item 99 does. Item 16 gains 'the platform removes the worktree of an agent that changed nothing and keeps one whose agent wrote a file', which restates item 84's result.",
+  "proposed_resolution": "Reduce both to pointers. The file has room (15,227 bytes). Item 5: 'It holds only while the session's shell snapshot is made in time (item 99 of [[topic:platform-proven-7]]).' Item 16: 'Not probed: a dispatch whose worktree is kept, beside the mount (when one is kept: item 84 of [[topic:platform-proven-7]]).' Nothing else changes.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-9-apply-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "Both additions of topics/platform-proven.md are pointers now. Item 5 ends 'It holds only while the session's shell snapshot is made in time (item 99 of [[topic:platform-proven-7]]).'; the clause 'when that fails, no Bash call of the session finds the tool' is gone, since item 99 shows a tool found through the fallback when the session was given the entry (p16-zp) and lists a second Bash call after a failed snapshot as not shown. Item 16 reads 'Not probed: a dispatch whose worktree is kept, beside the mount (when one is kept: item 84 of [[topic:platform-proven-7]]).'; the removed-or-kept result is item 84's alone. The file went from 15227 to 15077 bytes. Searched the platform record for the same two facts: index row 5 of platform.md ('unless the shell snapshot fails (item 99)'), index row 16 ('a kept worktree (item 84) is untested beside the mount') and item 51 of topics/platform-proven-3.md ('Not when the shell snapshot fails: item 99') each limit their own claim and point; none states what a session does after a failed snapshot or when a worktree is removed, so they are unchanged.",
+   "where": "rewrite/spec/topics/platform-proven.md (items 5 and 16)",
+   "recorded_in": "probes-9-apply-2.json"
+  }
+ },
+ {
+  "id": "probes-9-apply-C1-3",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-7.md (item 84, first bullet)",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-7.md"
+  ],
+  "problem": "Item 84 names the worktree '<project>/.claude/worktrees/agent-<16 hex>' and the branch 'worktree-agent-<the same hex>'. Both folders recorded hold 17 hex characters after 'agent-'. That is the agent's id: an 'a' and 16 hex digits (agents/P9-1/worktrees/agent-a5c9fbb93bd40930f; the check's k1-wt, cwd agent-a5af3abd4933d6fd9, whose SubagentStart agent_id is a5af3abd4933d6fd9). The count comes from the prober's RESULTS.md; CHECK.md says only 'agent-a5af\u2026'. A unit that recognised the platform's agent worktrees by that pattern would miss every one.",
+  "proposed_resolution": "Write 'agent-<agent id>' (the dispatch's agentId, item 98: an 'a' and 16 hex digits) and 'worktree-agent-<the same id>'. The index row's 'agent-<hex>' stands.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-9-apply-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "Item 84 of topics/platform-proven-7.md, first bullet: the folder is '<project>/.claude/worktrees/agent-<agent id>' (its agentId, item 98: an 'a' and 16 hex digits) and the branch 'worktree-agent-<the same id>'. Checked against the evidence: agents/P9-1 names the folder agent-a5c9fbb93bd40930f 41 times, the SubagentStart agent_id there is a5c9fbb93bd40930f, and host-worktree-check.txt lists the branch refs/heads/worktree-agent-a5c9fbb93bd40930f. The index row's 'agent-<hex>' stands. No other spec file gives a count for that name (searched for 'agent-<', 'worktree-agent' and '16 hex'). The file had 5 bytes left, so two things paid for the clause, neither a platform fact: the head no longer says that item 99 qualifies items 5 and 51, which item 99 says itself, and item 99's last design sentence no longer names the unit hook-core, which is the ledger's assignment of E2RUN-9. The file stands at 16380 of 16384 bytes.",
+   "where": "rewrite/spec/topics/platform-proven-7.md (item 84)",
+   "recorded_in": "probes-9-apply-2.json"
+  }
+ },
+ {
+  "id": "probes-9-apply-C1-4",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/packaging/packaging-assumptions.md (N1 and the paragraph before the list); rewrite/spec/topics/risks-packaging.md (item 3); rewrite/spec/packaging/proof-script-origin.md (section 4, the first conformance row); rewrite/spec/packaging/workflow-manifest.md ('Text and bytes'); rewrite/spec/topics/platform-proven-5.md (the bullet 'Agent bodies and a forked skill')",
+  "sections": [
+   "packaging.md#3",
+   "packaging.md#4",
+   "packaging.md#5"
+  ],
+  "spec_files": [
+   "packaging/cli-entry.md",
+   "packaging/packaging-assumptions.md",
+   "packaging/proof-script-origin.md",
+   "packaging/workflow-manifest.md",
+   "topics/platform-proven-5.md",
+   "topics/risks-packaging.md",
+   "topics/seams-packaging.md"
+  ],
+  "problem": "Round 9 answers or qualifies five status sentences outside the platform record, and they still read as before, so the design now holds both readings. (1) packaging-assumptions.md says N1 (a plugin bin/ file on PATH in the main session, an agent and a step) is proven, with no condition; item 99 shows it fails for the whole session when the shell snapshot fails. (2) risks-packaging.md item 3 still calls the same fact 'documented, not tested'. (3) proof-script-origin.md's first conformance row says the digest of a script beyond ASCII is 'not yet seen: the probe's scripts were ASCII'. (4) workflow-manifest.md says the two digests were seen to agree only for ASCII text, 'which is all the probe's scripts held'. Item 94 saw them agree on macOS for a 105,895-byte script holding U+00B7 and U+2014; Linux is open. (5) platform-proven-5.md's 'Not probed: MCP tools under explicit tool lists' is answered by items 87 and 88. The corrector named each only in its outcome's prose, which no by-package list carries. The round brought proof-script-origin.md's row on the prompt-history variable into line, but not the non-ASCII row of the same table.",
+  "proposed_resolution": "In a round whose writable set holds these files, change only the status sentences, each pointing at its item of [[topic:platform-proven-7]]. N1 and its paragraph: proven while the shell snapshot is made in time (item 99). risks-packaging item 3: the same. The conformance row: seen on macOS (item 94), Linux not yet seen. workflow-manifest's sentence: seen to agree for such a script on macOS (item 94). Whether P1's probe and the build's ASCII fallback stay is for the unit origin-manifest (launch notes, row 11: ASCII_ONLY = False), not for this round. platform-proven-5.md has 8 bytes left, so a trim elsewhere in that file pays for turning its 'Not probed' clause into a pointer to items 87 and 88.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-9-apply-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session on 2026-11-26: the four texts prepared in outcomes/probes-9-apply-2.json are applied as given (packaging-assumptions.md, risks-packaging.md, proof-script-origin.md, workflow-manifest.md); spec lint clean.",
+   "where": "rewrite/spec/packaging/packaging-assumptions.md; rewrite/spec/topics/risks-packaging.md; rewrite/spec/packaging/proof-script-origin.md; rewrite/spec/packaging/workflow-manifest.md",
+   "recorded_in": "orchestrator-probes-9-apply.json"
+  }
+ },
+ {
+  "id": "PR9-session-1",
+  "origin": "platform probes, round 9",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/sources/extra-first-run-real.json (E2RUN-2, the premise its problem statement rests on); next/tests/e2e/probe.py (_environment, SESSION_ENV_KEEP and the removal's stand-in test)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "E2RUN-2 measured that a headless session started from inside a Claude Code session lacked the --plugin-dir plugin's bin/ on its Bash PATH unless every CLAUDECODE/CLAUDE_* variable was removed, and the driver's environment surgery (and its stand-in-claude test) is built on that. Round 9 re-ran the bisection on the same build (2.1.332, evening of 2026-11-26, load 150-300): with the variables fully inherited the plugin bin IS on the Bash PATH (g0: BIN=<plugin>/bin, P9PATHENTRY=1; driver-faithful rx1: WHICH-VSDD=<plugin>/bin/vsdd), and it stays on through removal of either half, four singles, and everything (g1). No variable, half, or the whole set changes the behaviour, so the suppression E2RUN-2 recorded is not a steady property of a step-launched session on this build; which launcher fact made the morning run differ (run directory, hook-capture variables, a within-version platform change) is unknown.",
+  "proposed_resolution": "Keep run_attempt's removal (harmless, and it keeps the outer session's token limits and effort out) but weaken its justification and the stand-in test: the test asserts only that the removed names do not reach the stand-in, not that removal is what puts the plugin's bin on the PATH; treat 'bin on PATH' as unproven-but-observed in both states and re-verify on the next version bump. Update E2RUN-2's problem statement with a pointer to the round-9 bisection.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "rejected",
+  "outcome": {
+   "id": "PR9-session-1",
+   "outcome": "rejected",
+   "what_was_done": "Superseded by the check's finding on P9-16: no CLAUDE* variable is the cause; the mechanism is a failed shell snapshot and the login-shell fallback. The corrected statement is ledger entry E2RUN-2; the product's answer is E2RUN-9.",
+   "where": "rewrite/findings/sources/extra-first-run-real.json",
+   "recorded_in": "orchestrator-probes-9.json"
+  }
+ },
+ {
+  "id": "PR9-session-2",
+  "origin": "platform probes, round 9",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/wave-2/RESOLUTIONS.md section 5 row 2 (agents-analysis, agents-architect) and the D7 files that would name another exchange directory; rewrite/spec/topics per item 80",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The yes half of row 2 held: a sandboxed Bash child read a file the Write tool made under /tmp (TMPDIR /tmp/claude-501, read back verbatim). But the unsandboxed control showed the asymmetry behind it: with the sandbox off, a headless default-mode session whose allowedTools are 'Bash, Write' cannot Write outside the project at all (p92b: the /tmp Write sits in permission_denials twice) \u2014 it needs a permissions.allow rule for the path (p92b2 ran with Write(//tmp/p9round9-sessgp/**)). Item 80's text covers what the child sees, not that the model's Write itself is gated differently on the two sides.",
+  "proposed_resolution": "If a D7 file ever moves the exchange directory outside the project, the design must pick: sandboxed exchange (no rule needed, TMPDIR remapped) or unsandboxed (a permissions.allow rule must be part of the session's settings). Add one sentence to the item-80 successor: 'a Write outside the project is refused in default mode without a rule; under the sandbox it is not.'",
+  "packages": [],
+  "triaged": false,
+  "status": "rejected",
+  "outcome": {
+   "id": "PR9-session-2",
+   "outcome": "rejected",
+   "what_was_done": "Recorded with probes-9-apply-C1-1. The entry's premise is 'p92b: the /tmp Write sits in permission_denials twice'. The copied logs show otherwise: session/P9-2/p92b/hooklog-01.jsonl holds two PreToolUse Read calls of /tmp/p9round9-sessgp/note.md and no Write, and its result envelope's permission_denials names Read twice (Read was not an allowed tool, and the file was already there from p92a); in p92b2 the file was written by a Bash printf after one refused Read. So no session of round 9 shows a refused Write, and the sentence the entry asks for ('a Write outside the project is refused in default mode without a rule') rests on nothing recorded. Item 70 of topics/platform-proven-5.md shows the opposite for a step: its Write created a file outside the project with bare tool names in allowedTools. What is left unmeasured is in the platform record already, as the 'Not shown' line of item 85 of topics/platform-proven-7.md: a main session's or an agent's Write outside the project with the sandbox off. The factory's exchange files are under /tmp, outside the project, and 1.0 runs with the sandbox off, so the first run that makes a dispatched runner write its question file there shows that leg (row 15 of the round's probes, with e2e-smoke); no unit waits on it, and nothing is added to the platform record.",
+   "where": "rewrite/spike/probes-round-9/session/P9-2/p92b; rewrite/spec/topics/platform-proven-7.md (item 85)",
+   "recorded_in": "probes-9-apply-2.json"
+  }
+ },
+ {
+  "id": "PR9-session-3",
+  "origin": "platform probes, round 9",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/wave-2/doctor.md D6/M8 (attribution) and the command-line setting's place in it",
+  "sections": [],
+  "spec_files": [
+   "commands/doctor.md"
+  ],
+  "problem": "Row 10's yes holds at every layer measured: empty attribution.commit/.pr remove the commit trailers and remove the platform's attribution system-reminder from the session (quoted verbatim by the aq0/aq1 pair), the project .claude/settings.json is an effective layer, and a command-line --settings attribution beat a disagreeing project file (afp). The layer doctor does not read (command line) nevertheless changes what sessions do, so doctor's 'managed and command-line settings are not read' line describes the checker, not the commits it checks.",
+  "proposed_resolution": "In D6/M8's text, after 'the line says managed and command-line settings are not read', add: 'so an at-sign-command-line override makes the reported status differ from the session's actual trailers.'",
+  "packages": [
+   "T1"
+  ],
+  "unit": "doctor",
+  "triaged": true,
   "status": "open"
  },
  {
@@ -15896,7 +16265,14 @@
    "E2"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "rejected",
+  "outcome": {
+   "id": "PR9-tools-1",
+   "outcome": "rejected",
+   "what_was_done": "Superseded, as PR9-session-1: its observation (the tool found with every variable inherited) is right and is part of the corrected E2RUN-2; its own proposal is replaced by E2RUN-2's and E2RUN-9's.",
+   "where": "rewrite/findings/sources/extra-first-run-real.json",
+   "recorded_in": "orchestrator-probes-9.json"
+  }
  },
  {
   "id": "PR9-tools-2",
@@ -15905,15 +16281,18 @@
   "on_slice_path": false,
   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py, py/vsdd/hooks/model.py, py/vsdd/rules/tests_first.py, next/plugins/vsdd-factory/hooks/hooks.json, next/tests/lint/test_hooks_wiring.py, next/tests/hooks/*; plan artifacts-rule (the edits.result rows)",
   "sections": [],
-  "spec_files": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
   "problem": "On 2.1.332 no MultiEdit tool exists: two independent sessions' attempts recorded 'Tool \"MultiEdit\" is not available' and, through ToolSearch, 'No matching deferred tools found', and the same two edits then applied through successive Edit calls (P9-3/edit-tool-errors.txt, hooklog-e1b, hooklog-e2). The built matchers, atom tuples and lint/test constants still carry the name, so rows built on a MultiEdit tool_input shape would never fire.",
   "proposed_resolution": "Drop MultiEdit from the PreToolUse matchers, the atom lists and the tests (or feature-guard it), and word artifacts-rule's edits.result rows for Edit alone; Edit's on-disk behaviour this round shows exact-whitespace old_string matching, line-ending-adaptive matching and byte-for-byte new_string.",
   "packages": [
-   "artifacts-rule",
-   "hook-core",
-   "rules-order"
+   "H1",
+   "H4",
+   "H5"
   ],
-  "triaged": false,
+  "unit": "artifacts-rule",
+  "triaged": true,
   "status": "open"
  },
  {
@@ -15923,13 +16302,16 @@
   "on_slice_path": false,
   "where": "plan artifacts-rule 3.1; next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
   "sections": [],
-  "spec_files": [],
+  "spec_files": [
+   "rules/artifacts.md"
+  ],
   "problem": "Two probes could not exercise a dotted file_path: the model normalised 'dotted/./mid/../leaf9.md' to '<project>/dotted/leaf9.md' before the call (and 'sub/./over/../deep1.md' likewise), so the platform's typed-path handling went unrecorded, and an empty stray dotted/mid/ directory was left with no record naming its creator. Separately, in both Write probes the hook-visible Write content lacked the trailing spaces the task dictated (four attempts), while a repair Edit carried trailing spaces byte-intact; whether the model or the platform dropped them is not distinguished by the records (hooklog-e1b, hooklog-e2, P9-3/disk/).",
   "proposed_resolution": "Word artifacts-rule's checks against the hook-logged tool_input rather than any dictated expectation, test dotted file_path values through a driver-authored call if the distinction matters to the lock, and do not presume Write preserves trailing whitespace through the model's composition.",
   "packages": [
-   "artifacts-rule"
+   "H4"
   ],
-  "triaged": false,
+  "unit": "artifacts-rule",
+  "triaged": true,
   "status": "open"
  },
  {
@@ -16002,6 +16384,7 @@
    "topics/platform-proven-4.md",
    "topics/platform-proven-5.md",
    "topics/platform-proven-6.md",
+   "topics/platform-proven-7.md",
    "topics/platform-proven.md",
    "topics/rule-model.md"
   ],
@@ -24656,9 +25039,9 @@
   "outcome": {
    "id": "S6R-first-run-C2-1",
    "outcome": "fixed",
-   "what_was_done": "All three readers of captured hook payloads (_attempt_from_dir's payload loop, _session_id_of, _captured_agent_starts) read through _read_quiet (UTF-8 with replacement marks) and skip a payload on any ValueError, so a capture cut inside a multibyte character no longer raises UnicodeDecodeError out of collect(). test_truncated_transcript_and_record_read_on now also cuts a PreToolUse payload inside a character (a real multibyte cut, the last bytes of a three-byte character) and calls the two other readers directly. Verified the test fails with the old read_text/JSONDecodeError-only readers.",
-   "where": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts); next/tests/unit/test_e2e_probe.py::test_truncated_transcript_and_record_read_on",
-   "recorded_in": "step6-first-run-fix-3.json"
+   "what_was_done": "The _session_id_of leg is now tested: the test cuts the FIRST payload of sorted(capture.rglob('*.json')) inside a multibyte character (the old test picked one by an unordered glob, which _session_id_of never reached), and asserts _session_id_of(attempt_dir, None) returns the next payload's session id without raising. Restoring only the old read_text/(OSError, JSONDecodeError) reader in _session_id_of makes the test raise UnicodeDecodeError (verified).",
+   "where": "next/tests/unit/test_e2e_probe.py (test_truncated_transcript_and_record_read_on); the reader itself was already fixed in next/tests/e2e/probe.py (_session_id_of)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
   }
  },
  {
@@ -24744,6 +25127,68 @@
    "what_was_done": "_over_cap_records' evidence row is now 'local/evidence/*.json', so EVIDENCE_CAP (a cap for JSON records) holds only records; the gate .log, .xml reports and .patch files are outside it and a run that stops before the close no longer caps on its own logs.",
    "where": "next/tests/e2e/probe.py (_over_cap_records); next/tests/unit/test_e2e_probe.py test_evidence_cap_holds_json_only (20 KB .log/.xml/.patch pass, a 9 KB .json fails caps)",
    "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "step6-first-run-fix-3-C1-1",
+  "origin": "step6-first-run-fix-3, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _deliver_steps; PROBE.checks); next/tests/unit/e2e_scripted.py (_store_delivery_step); rewrite/spec/packaging/e2e-story-tier.md (the sentence on delivered_by_the_script)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "The new counted check delivered_by_the_script fails every real delivery through the shipped script, so the documented command still cannot pass a real run. This is the same class as E2RUN-8, which this round closed. The check wants a stored step record whose name starts with 'deliver' and that ended done with data.merged_sha equal to the closure's. The platform never writes one. story.js delivers through relay('deliver-<round>', ..., S_DELIVERY), the S_DELIVERY result has no step block, and the step-results rule stores only results that have one (decision D10). In run 2, which the shipped script delivered, the steps folder holds tests.1.json, implement.1.json and review-adversary-l1-p1.1.json and nothing else. The checks were run as fixed against a scratch copy of run 2's directory. session_ended now passes, and so does every other counted check, but delivered_by_the_script fails with 'improvised_delivery: no deliver-* step of the run record ended done at the merged sha 7e977decb863'. The report would say ok false, cause failed:delivered_by_the_script, for a correct delivery. The scripted fixture hides this: _store_delivery_step calls store_step directly with a 'deliver-story' step identity, a record no real run has.",
+  "proposed_resolution": "Judge who delivered from the records the platform writes, all present in both kept runs. (1) The run record's result.status is 'done' and result.merged_sha equals the closure's delivery.merged_sha. Run 2 has both at 7e977de...; run 1 has result.merged_sha '' while the closure says merged. (2) Every captured PreToolUse Bash payload that ran `story deliver` carries the agent_id of a workflowProgress entry of the run record labelled '<story> \u00b7 deliver-<n>'. In run 2 that is the deliver-1 clerk. (3) improvised_delivery, named before the status leg, when a payload with no agent_id ran `story deliver` or `checkpoint story`; run 1's main session ran `$V -C $P story deliver ...` with no agent_id. Remove _store_delivery_step. Give the scripted world run 2's shapes: a deliver-1 clerk entry in workflowProgress, its `story deliver` payload with that agent id, and result.merged_sha. Test the check against run 2's shape (pass) and run 1's (improvised_delivery). Correct the sentence in packaging/e2e-story-tier.md. Break: the stored-step leg restored.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-first-run-fix-3-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The same rebuild as E2RUN-4, seen from the check: delivered_by_the_script reads result.status/result.merged_sha and the deliver-<n> workflowProgress agent behind the captured `story deliver` payloads, _store_delivery_step is removed with its fictional deliver-story step, PROBE.checks keeps the check in the enforceable group, the scripted fixture is built from run 2's shapes and both real shapes are tested, and the spec sentence in packaging/e2e-story-tier.md now describes exactly that (spec_lint run).",
+   "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script); next/tests/unit/e2e_scripted.py (_store_delivery_step removed, _fake_plan rebuilt); rewrite/spec/packaging/e2e-story-tier.md (Shipped scripts only); tests in next/tests/unit/test_e2e_probe.py",
+   "recorded_in": "step6-first-run-fix-3-2.json"
+  }
+ },
+ {
+  "id": "step6-first-run-fix-3-C1-2",
+  "origin": "step6-first-run-fix-3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/e2e/probe.py (SESSION_ENV_KEEP, _environment)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "run_attempt now strips every CLAUDE_* name except CLAUDE_CONFIG_DIR, CLAUDE_CODE_USE_BEDROCK and CLAUDE_CODE_USE_VERTEX. Other variables a person sets on purpose to choose a provider or to sign in are stripped along with the session's own exports. Examples are CLAUDE_CODE_USE_FOUNDRY, CLAUDE_CODE_SKIP_BEDROCK_AUTH, CLAUDE_CODE_SKIP_VERTEX_AUTH and CLAUDE_CODE_OAUTH_TOKEN, the token a headless or CI caller signs in with. Before this round they reached the session. A person or CI job that runs the driver with one of them now gets a session on another provider, or one that cannot sign in. command.json lists the removed name, but nothing warns.",
+  "proposed_resolution": "Keep the provider and sign-in variables a person sets, by name or by a rule such as CLAUDE_CODE_USE_*, CLAUDE_CODE_SKIP_*_AUTH and CLAUDE_CODE_OAUTH_TOKEN. Another way is to strip only the names a running session exports to its children (E2RUN-2's measured list), narrowed later by probe round 9's finding of which variable does it. Extend test_session_variables_never_reach_the_session with one such variable planted and asserted kept.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-first-run-fix-3-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The strip keeps the provider and sign-in variables a person sets on purpose, by rule: _person_setting(key) holds for CLAUDE_CODE_USE_* (any provider switch, e.g. CLAUDE_CODE_USE_FOUNDRY), CLAUDE_CODE_SKIP_*_AUTH (e.g. CLAUDE_CODE_SKIP_VERTEX_AUTH) and CLAUDE_CODE_OAUTH_TOKEN; _environment keeps them beside SESSION_ENV_KEEP's CLAUDE_CONFIG_DIR. test_session_variables_never_reach_the_session plants CLAUDE_CODE_USE_FOUNDRY, CLAUDE_CODE_SKIP_VERTEX_AUTH and CLAUDE_CODE_OAUTH_TOKEN and asserts each reaches the session and stays out of command.json's removed_env (verified the test fails with the rule disabled).",
+   "where": "next/tests/e2e/probe.py (_person_setting, _environment, the SESSION_ENV_KEEP comment); next/tests/unit/test_e2e_probe.py (test_session_variables_never_reach_the_session)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
+  }
+ },
+ {
+  "id": "step6-first-run-fix-3-C1-3",
+  "origin": "step6-first-run-fix-3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_e2e_probe.py (Run.seed_attempt; test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt); next/tests/e2e/run.py (_memory_warnings, _left_outside_lines)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Run.seed_attempt writes no command.json, so _claude_home falls back to the caller's own home for a seeded attempt. Before this round that fallback read nothing in these tests, because the seeded attempt had a platform folder or no session id. The E2RUN-7 readers now look up <home>/.claude/projects/<slug>/ and its memory/ folder for every attempt. A scratch copy of test_e2e_probe.py was instrumented to log the homes it resolves. In test_resume_after_a_kill_can_exit_zero and test_improvised_attempt_is_counted_per_attempt, 8 lookups resolved to the person's own ~/.claude. These are stats of paths that should not exist. Still, they break the rule that S6R-first-run-C1-2 set (no test reads or writes the person's home), and a stale folder there would be listed in a test's report.",
+  "proposed_resolution": "Have seed_attempt write a command.json naming the run's temporary claude home, as the scripted fixture does. Also have these tests, or an autouse fixture for test_e2e_probe.py, set HOME to a temporary directory and remove CLAUDE_CONFIG_DIR, so that no driver test can resolve a home to the person's.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-first-run-fix-3-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "Run.seed_attempt now writes the attempt's command.json with claude_home set to the run's temporary home (the resume test asserts the recorded value), and test_e2e_probe.py gained an autouse fixture that sets HOME to a temporary directory and removes CLAUDE_CONFIG_DIR for every test of the module, so no driver test can resolve a claude home to the person's own -- the two named tests resolve their 8 lookups inside the test tree.",
+   "where": "next/tests/unit/test_e2e_probe.py (Run.seed_attempt, the autouse _no_caller_home fixture, test_resume_after_a_kill_can_exit_zero and test_improvised_attempt_is_counted_per_attempt passing claude_home)",
+   "recorded_in": "step6-first-run-fix-3-2.json"
   }
  },
  {
@@ -25844,6 +26289,49 @@
   }
  },
  {
+  "id": "step6-story-path-fix-C1-1",
+  "origin": "step6-story-path-fix, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (end(): the close-2 branch, out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : ...); next/tests/workflows/story.test.mjs and story_scenario.mjs",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The fix for E2RUN-3 also changed what end() says when the second close relay answers vsdd_not_on_path: the cause-and-remedy summary in place of 'The checkpoint did not answer for run ...; the run lock may still be held.' No test reaches that branch. In a scratch copy, reverting it to the old summary left all 104 workflow tests (story.test.mjs and universal.test.mjs) and all 25 tests of tests/lint/test_agent_files.py green. This is the summary that would show if the tool went missing after the survey, which is the case the first real run failed on.",
+  "proposed_resolution": "Add a scenario to story_scenario.mjs where the survey succeeds and both close relays answer {ok: false, status: '', error: 'vsdd_not_on_path'}, and a test in story.test.mjs that the result is failed with the cause and the remedy in its summary ('vsdd_not_on_path', 'plain terminal') and without 'did not answer'. Break: the old summary back. While there, consider matching the error with /\\bvsdd_not_on_path\\b/ in place of exact equality, so a clerk that appends the printed text to the dictated name still gets the remedy summary.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-story-path-fix-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "Two new scenarios in story_scenario.mjs: closeNotOnPath, where the survey succeeds and both close relays answer {ok:false, status:'', error:'vsdd_not_on_path'} (the tool going missing after the survey, as the first real run ended), and closeNotOnPathPrinted, where the clerk appends the shell's printed line to the dictated name. Two new story.test.mjs tests, each asserting the result is failed, that the summary carries 'vsdd_not_on_path' and 'plain terminal' and no 'did not answer', and that the close ran once and was asked once more (close-2). story.js's notOnPath now matches the dictated name with /\\bvsdd_not_on_path\\b/ anywhere in the error instead of exact equality, so a clerk that appends what the shell printed after the name still gets the remedy summary; the NOT_ON_PATH constant folded away. Breaks, in a mktemp scratch copy of next/: with the old 'The checkpoint did not answer for run ...' summary restored, exactly the two new tests fail and all 76 other story tests stay green; with the new summary back but strict equality restored, exactly the printed-text test fails, so each test bites on its own regression.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (end(): the close-2 branch and notOnPath); tests: next/tests/workflows/story.test.mjs ('a missing tool at the close is named with its remedy', 'a close error that carries the dictated name still gets the remedy'), next/tests/workflows/story_scenario.mjs (scenarios closeNotOnPath, closeNotOnPathPrinted)",
+   "recorded_in": "step6-story-path-fix-2.json"
+  }
+ },
+ {
+  "id": "step6-story-path-fix-C1-2",
+  "origin": "step6-story-path-fix, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/spec/agents/clerk.md (line 25); rewrite/spec/topics/prelude-steps.md (the relay() copy); next/tools/build.py (docstring near line 358); next/tools/check.py (comment near line 814)",
+  "sections": [],
+  "spec_files": [
+   "agents/clerk.md",
+   "topics/prelude-steps.md"
+  ],
+  "problem": "The fix made the clerk's own shared block three lines and changed topics/agent-shared-block.md to say 'three-line block', but rewrite/spec/agents/clerk.md still says 'Its file carries a two-line shared block of its own', so the spec now contradicts itself. next/tools/build.py and next/tools/check.py still describe the clerk's block as two lines. The spec's copy of relay() in topics/prelude-steps.md does not carry the sentence the product's relay text now has (call vsdd by its bare name; on exit 127 return the empty object with ok false and error vsdd_not_on_path), so anyone porting from the spec would drop the rule. spec_lint reports 0 problems; nothing checks these.",
+  "proposed_resolution": "The orchestrating session changes 'two-line' to 'three-line' in rewrite/spec/agents/clerk.md, adds the bare-name and vsdd_not_on_path sentence to the relay() copy in rewrite/spec/topics/prelude-steps.md, and, if it wants the story-script skeleton to show it, notes the survey's vsdd_not_on_path branch in rewrite/spec/topics/story-script.md. A next/ fixer changes the two-line wording in tools/build.py and tools/check.py.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-story-path-fix-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/agents/clerk.md now says the clerk's file carries 'a three-line shared block of its own', agreeing with topics/agent-shared-block.md. The relay() copy in rewrite/spec/topics/prelude-steps.md carries the sentence the product's relay text has: call `vsdd` by its bare name and, when a call ends 127, return the schema's empty object with ok false and error vsdd_not_on_path (broken over continued template literals to hold the spec's 400-character line limit). The docstring of _reviewer_variant in next/tools/build.py and the comment in next/tools/check.py (agent_texts_are_stamped_variants_of_one_source) now say 'three-line block'. The optional story-script.md note was left to the orchestrating session, as the finding's split assigns it. Checked: spec_lint 0 problems, tools/build.py --check clean, tools/check.py 30/30.",
+   "where": "rewrite/spec/agents/clerk.md (line 25); rewrite/spec/topics/prelude-steps.md (the relay() copy, lines 103-109); next/tools/build.py (_reviewer_variant docstring); next/tools/check.py (agent_texts_are_stamped_variants_of_one_source comment); check: python3 rewrite/tools/spec_lint.py",
+   "recorded_in": "step6-story-path-fix-2.json"
+  }
+ },
+ {
   "id": "S6R-story-workflow-1",
   "origin": "slice step 6, story-workflow, review",
   "severity": "major",
@@ -26513,13 +27001,13 @@
   "problem": "ORCHESTRATION.md section 3 now says a reviewer's break copy is a git clone --local or a detached worktree, never an rsync copy, and that the check is tools/check.py static. The workflow scripts, which give reviewers and confirmers their prompts, still say the opposite. widen-build-unit.js line 303 (SCRATCH_COPY) reads 'Make the scratch copy as ORCHESTRATION.md section 3 gives it: S=$(mktemp -d) && rsync -a --exclude .venv ...', so it cites the section and contradicts it in one sentence. widen-fix-open.js line 193 (the confirmer's text) makes the same rsync copy. Both check lists (widen-build-unit.js line 61, widen-fix-open.js line 58) run bare tools/check.py; above the unit lint that command also runs tests/cross, which a unit's own run cannot pass. A wave 2 reviewer follows the script, not the process record, so the record's rule is not enforced.",
   "proposed_resolution": "Before any unit of wave 2 is cut, the orchestrating session changes SCRATCH_COPY in widen-build-unit.js and the scratch-copy clause of widen-fix-open.js's confirmer text to the clone command of ORCHESTRATION.md section 3 (clone of the unit's last mark). It also changes the check line of both scripts to 'uv run --no-sync python tools/check.py static'.",
   "triaged": false,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "widen-wave2-spec-pass-C1-3",
-   "outcome": "not-fixed",
-   "what_was_done": "Checked 2026-11-26: both scripts are unchanged. widen-build-unit.js line 61 and widen-fix-open.js line 58 still run bare 'python tools/check.py'. SCRATCH_COPY (widen-build-unit.js line 303) and the confirmer's clause of widen-fix-open.js line 193 still give 'S=$(mktemp -d) && rsync -a --exclude .venv ...'. The script check that the correcting round added to ORCHESTRATION.md section 3 prints 'STALE' for both scripts from the repository root under sh and dash. On scratch copies with the four texts replaced as the corrector gives them, it prints nothing. With one check line put back, or with a script missing, it prints STALE again. The clone command it is built from was tried from U/session-rules: it held refs/widen/session-rules/last, rewrite/spec included, and wrote nothing under U. There is no question for the user: SCRIPTS.md says the orchestrating session writes these scripts, and the finding gives the edit to that session. To close it, before the first unit of wave 2 is cut (and before any other launch, as ORCHESTRATION.md section 7 now requires), the orchestrating session makes the four replacements of outcome widen-wave2-spec-pass-2 and runs the script check, which must print nothing. One caution for that edit: the clone holds the last mark. Where a fixer returned no mark, the confirmer's text, which already has a branch for that case, must say that the clone does not hold the fixer's work, or the tree must be marked before the confirmer starts, as ORCHESTRATION.md section 3 says.",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session on 2026-11-26: rewrite/workflows/widen-build-unit.js and widen-fix-open.js run `tools/check.py static` and give a reviewer and a confirmer a `git clone --local --no-checkout` of the unit's last mark in place of the rsync copy (the four replacements of outcome widen-wave2-spec-pass-2). The script check of ORCHESTRATION.md section 3 prints nothing; both scripts dry-run with the stub harnesses; the clone recipe was tried on the unit init-detect (three seconds; tests/unit/test_mount.py: 17 passed from the clone with the worktree's interpreter). Runs in flight keep the text they were launched with.",
    "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js",
-   "recorded_in": "widen-wave2-spec-pass-confirm-2.json"
+   "recorded_in": "orchestrator-widen-wave2.json"
   }
  },
  {

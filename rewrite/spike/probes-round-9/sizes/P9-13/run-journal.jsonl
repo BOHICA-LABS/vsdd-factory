@@ -1,0 +1,7 @@
+{"type": "launched"}
+{"type": "started", "key": "v2:c94f337cb0af005a352ea0085c3b6f50fce22465ec3aff3bca99df7fe66a066e", "agentId": "a68d30b6ca1c2857e", "label": "NULL-V", "phase": "P"}
+{"type": "result", "key": "v2:c94f337cb0af005a352ea0085c3b6f50fce22465ec3aff3bca99df7fe66a066e", "agentId": "a68d30b6ca1c2857e", "result": {"config": {"tier_override": null}}, "remoteControlDeviceReport": false, "toolsUsed": ["StructuredOutput"], "sessionId": "5183b365-516a-489e-bb69-54513ea6e5bf"}
+{"type": "started", "key": "v2:151584e2dc881e91723f611e23d822756bf4499eb55123c5421a40476c6a15b7", "agentId": "a37ac377b98e7858a", "label": "OBJ-V", "phase": "P"}
+{"type": "result", "key": "v2:151584e2dc881e91723f611e23d822756bf4499eb55123c5421a40476c6a15b7", "agentId": "a37ac377b98e7858a", "result": {"config": {"tier_override": {"model": "m", "effort": "e"}}}, "remoteControlDeviceReport": false, "toolsUsed": ["StructuredOutput"], "sessionId": "5183b365-516a-489e-bb69-54513ea6e5bf"}
+{"type": "started", "key": "v2:80d108cbba09baf2a3d33e376209d3e6a22a013e3053d85f7200c8b0de5ecec8", "agentId": "ad989cdec27adb609", "label": "STRING-CONTROL", "phase": "P"}
+{"type": "result", "key": "v2:80d108cbba09baf2a3d33e376209d3e6a22a013e3053d85f7200c8b0de5ecec8", "agentId": "ad989cdec27adb609", "result": {"config": {"tier_override": null}}, "remoteControlDeviceReport": false, "toolsUsed": ["StructuredOutput"], "sessionId": "5183b365-516a-489e-bb69-54513ea6e5bf"}

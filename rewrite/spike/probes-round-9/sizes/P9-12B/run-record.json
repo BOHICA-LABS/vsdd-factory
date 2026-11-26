@@ -1,0 +1,13 @@
+{
+ "runId": "wf_937a5c38-4ff",
+ "status": "completed",
+ "workflowName": "resB",
+ "result": {
+  "recv_bytes": 52000,
+  "recv_ckpt_mod99991": 6888,
+  "register_line": "REG9 OK 520 payloads registered digest=c93c58bd9dbaa76e69adae64179ce63aa5bff12eb9beffbf72ba2f73968d90b71"
+ },
+ "agentCount": 2,
+ "summary": "Round-9 P9-12: a 52000-byte step result through one typed step",
+ "durationMs": 652512
+}

@@ -1,0 +1,11 @@
+{
+ "source_session": "f845b543",
+ "attachment_record": {
+  "note": "line 4, type attachment; keys uuid, userType, version, rendered, attachment.",
+  "record_head": "tup\", \"toolUseID\": \"8fad06df-8ee2-45fd-876e-3a987d762dba\", \"hookEvent\": \"SessionStart\", \"content\": \"P9T-PLAIN-STDOUT-MARKER-1 status briefin"
+ },
+ "api_blob_record": {
+  "note": "line 21, type api-request-blob, message.role system.",
+  "record_head": "{\"type\": \"api-request\", \"sessionId\": \"f845b543-75b6-451d-a345-34a95eb39572\", \"id\": \"2e0db6fa-0e25-43f5-a986-9ba82262f2e1\", \"timestamp\": \"202"
+ }
+}

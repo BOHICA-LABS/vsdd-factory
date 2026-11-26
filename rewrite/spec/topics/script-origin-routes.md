@@ -46,7 +46,7 @@ the row says it was not probed; what was not probed is listed in [[topic:script-
 | A second session in the same project | Entries in that session's own file | The folder comes from the step's own `transcript_path` and the entries are read by its `session_id`: one session's launch cannot vouch for another's run |
 | A run that is open while the plugin is rebuilt, updated or reloaded | Its entry was written before the change | `shipped`, as before the change: no later check reads the manifest ([[packaging:workflow-manifest]]) |
 | A run launched after such a change, in a session that began before it | An entry judged against the new manifest | `not_shipped` where the session still holds the earlier text (item 64), with the line that says to start a new session |
-| A session started with `--no-session-persistence`, or with `CLAUDE_CODE_SKIP_PROMPT_HISTORY` set | Not probed | The platform documents both as writing no transcripts. Where the step's transcript is not on disk: `platform_unrecognised`, whose message names both switches. A conformance probe records what such a session leaves |
+| A session started with `--no-session-persistence`, or with `CLAUDE_CODE_SKIP_PROMPT_HISTORY=1` (`=0` reads as unset: [[topic:platform-proven-7]], item 97) | Not probed | Both are documented as writing no transcripts; `=1` left none. Where the step's transcript is not on disk: `platform_unrecognised`, whose message names both switches. A conformance probe records what such a session leaves |
 | The main session's own Bash call | None | `main_session`; [[rule:gate-guard]] has already refused the pipeline commands for its row |
 
 The keys of a `Workflow` call are never read to decide. `scriptPath` wins over `name`, and `name` over

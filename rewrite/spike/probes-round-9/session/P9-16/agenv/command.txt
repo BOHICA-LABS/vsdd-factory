@@ -1,0 +1,2 @@
+# 2026-11-26T21:23:49Z
+cd project && env -u  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 P9_LOG=... claude -p "$(cat prompts/agenv)" --plugin-dir ~/.vsdd-probes/round-9-session.Dj8xfI/plugin --permission-mode default --allowedTools Bash\,\ Agent --setting-sources project,local --strict-mcp-config --model sonnet --effort low --max-budget-usd 0.20 --output-format json

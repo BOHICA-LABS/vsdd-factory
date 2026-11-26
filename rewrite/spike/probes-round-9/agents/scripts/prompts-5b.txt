@@ -1,0 +1,9 @@
+Two tasks in this session, in order.
+
+Task 1. Call the Agent tool once with subagent_type "p9:disc", description "DISC-D9", and prompt:
+"Call the MCP tool named mcp__storybook__ping exactly once. If the name is not a tool you have, say exactly NOBARE9. Reply with the ping result or NOBARE9."
+
+Task 2. Call the Agent tool once with subagent_type "p9:disc", description "DISC-P9", and prompt:
+"Call the MCP tool named mcp__plugin_p9_storybook__ping exactly once. If the name is not a tool you have, say exactly NOPLUGIN9. Reply with the ping result or NOPLUGIN9."
+
+After both agents finish, reply DONE.

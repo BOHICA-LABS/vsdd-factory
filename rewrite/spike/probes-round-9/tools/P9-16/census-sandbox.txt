@@ -1,0 +1,1 @@
+SAN (--settings sandbox enabled, all 15 kept): census denied? No - main-session Bash ran; PATH ended with the plugin bin; BINMARKER-R9-FOUND, RC=0.

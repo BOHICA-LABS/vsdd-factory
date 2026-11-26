@@ -1,0 +1,3 @@
+RL2.jsonl: events=['SessionStart', 'PreToolUse', 'PostToolUse', 'SessionEnd']
+cwd=~/.vsdd-probes/round-9-agents.j3AMY7e/prD
+session_id_present=True transcript_path_present=True

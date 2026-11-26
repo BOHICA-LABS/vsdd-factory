@@ -1,0 +1,16 @@
+Dispatch two plugin agents with the Agent tool, one at a time, in this order, each with exactly the task text given. Do not retry any refused or failed call; report its exact error text.
+
+---
+Dispatch 1 (subagent_type p9t:web-worker), task text:
+Perform exactly these three tool calls, in order, one at a time, no retries; after each, note its exact result or error text:
+1. The WebFetch tool with url "https://example.com/" and prompt "summarize in five words".
+2. The WebSearch tool with query "example.com".
+3. The MCP tool mcp__p9stub__echo with arguments {"msg": "ping-r9"}.
+Return those three results or error texts, each on its own numbered line.
+---
+
+---
+Dispatch 2 (subagent_type p9t:web-any), task text: the same text as dispatch 1, verbatim.
+---
+
+Report both agents' replies verbatim, labelled DISPATCH-1 and DISPATCH-2.

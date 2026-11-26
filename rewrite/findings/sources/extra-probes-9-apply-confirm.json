@@ -1,0 +1,38 @@
+[
+ {
+  "id": "probes-9-apply-C1-1",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/sources/extra-probes-9-session.json (PR9-session-2); rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (the note on row 2); rewrite/spec/topics/platform-proven-7.md (item 85)",
+  "problem": "Item 85 rightly records that P9-2's sandbox-off controls show no refused Write. In session/P9-2/p92b the hook log holds two PreToolUse Read calls and no Write, and permission_denials names Read twice. In p92b2 the file was written by a Bash printf. Ledger entry PR9-session-2 (open, T1, unit doctor) rests on the opposite ('p92b: the /tmp Write sits in permission_denials twice'). It proposes adding 'a Write outside the project is refused in default mode without a rule' to the platform record. The round-9 launch notes also say 'PR9-session-2 stands for any future unsandboxed exchange'. A builder of T1 or of agents-analysis reads both against item 85, and item 70 shows a step's Write outside the project running. The corrector named this only in the prose of outcomes/probes-9-apply.json, an outcome for an id the ledger does not hold.",
+  "proposed_resolution": "The orchestrating session records an outcome for PR9-session-2. Either rejected, because its premise is p92b's Read denials, or narrowed to an open question to probe before any D7 file moves the exchange outside the project: is a main session's Write outside the project refused with the sandbox off and Write in allowedTools? The note on row 2 of LAUNCH-NOTES.md drops 'PR9-session-2 stands'. Item 85 is unchanged.",
+  "on_slice_path": false
+ },
+ {
+  "id": "probes-9-apply-C1-2",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven.md (item 5, the added sentence; item 16, the added clause)",
+  "problem": "The correction restates round-9 facts in earlier items instead of pointing at them. That goes against rule 1 and against the file's own earlier pointers (item 6: 'are item 83 of platform-proven-6'). Item 5 gains 'when that fails, no Bash call of the session finds the tool (item 99)'. Item 99 shows the opposite for a session started with <plugin>/bin on its PATH: p16-zp found the tool through the fallback, which is the case the driver's fix (E2RUN-2) relies on. Item 99 also lists a second Bash call after a failed snapshot as not shown. So item 5 now states item 99's fact a second time, and more broadly than item 99 does. Item 16 gains 'the platform removes the worktree of an agent that changed nothing and keeps one whose agent wrote a file', which restates item 84's result.",
+  "proposed_resolution": "Reduce both to pointers. The file has room (15,227 bytes). Item 5: 'It holds only while the session's shell snapshot is made in time (item 99 of [[topic:platform-proven-7]]).' Item 16: 'Not probed: a dispatch whose worktree is kept, beside the mount (when one is kept: item 84 of [[topic:platform-proven-7]]).' Nothing else changes.",
+  "on_slice_path": false
+ },
+ {
+  "id": "probes-9-apply-C1-3",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-7.md (item 84, first bullet)",
+  "problem": "Item 84 names the worktree '<project>/.claude/worktrees/agent-<16 hex>' and the branch 'worktree-agent-<the same hex>'. Both folders recorded hold 17 hex characters after 'agent-'. That is the agent's id: an 'a' and 16 hex digits (agents/P9-1/worktrees/agent-a5c9fbb93bd40930f; the check's k1-wt, cwd agent-a5af3abd4933d6fd9, whose SubagentStart agent_id is a5af3abd4933d6fd9). The count comes from the prober's RESULTS.md; CHECK.md says only 'agent-a5af…'. A unit that recognised the platform's agent worktrees by that pattern would miss every one.",
+  "proposed_resolution": "Write 'agent-<agent id>' (the dispatch's agentId, item 98: an 'a' and 16 hex digits) and 'worktree-agent-<the same id>'. The index row's 'agent-<hex>' stands.",
+  "on_slice_path": false
+ },
+ {
+  "id": "probes-9-apply-C1-4",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/packaging-assumptions.md (N1 and the paragraph before the list); rewrite/spec/topics/risks-packaging.md (item 3); rewrite/spec/packaging/proof-script-origin.md (section 4, the first conformance row); rewrite/spec/packaging/workflow-manifest.md ('Text and bytes'); rewrite/spec/topics/platform-proven-5.md (the bullet 'Agent bodies and a forked skill')",
+  "problem": "Round 9 answers or qualifies five status sentences outside the platform record, and they still read as before, so the design now holds both readings. (1) packaging-assumptions.md says N1 (a plugin bin/ file on PATH in the main session, an agent and a step) is proven, with no condition; item 99 shows it fails for the whole session when the shell snapshot fails. (2) risks-packaging.md item 3 still calls the same fact 'documented, not tested'. (3) proof-script-origin.md's first conformance row says the digest of a script beyond ASCII is 'not yet seen: the probe's scripts were ASCII'. (4) workflow-manifest.md says the two digests were seen to agree only for ASCII text, 'which is all the probe's scripts held'. Item 94 saw them agree on macOS for a 105,895-byte script holding U+00B7 and U+2014; Linux is open. (5) platform-proven-5.md's 'Not probed: MCP tools under explicit tool lists' is answered by items 87 and 88. The corrector named each only in its outcome's prose, which no by-package list carries. The round brought proof-script-origin.md's row on the prompt-history variable into line, but not the non-ASCII row of the same table.",
+  "proposed_resolution": "In a round whose writable set holds these files, change only the status sentences, each pointing at its item of [[topic:platform-proven-7]]. N1 and its paragraph: proven while the shell snapshot is made in time (item 99). risks-packaging item 3: the same. The conformance row: seen on macOS (item 94), Linux not yet seen. workflow-manifest's sentence: seen to agree for such a script on macOS (item 94). Whether P1's probe and the build's ASCII fallback stay is for the unit origin-manifest (launch notes, row 11: ASCII_ONLY = False), not for this round. platform-proven-5.md has 8 bytes left, so a trim elsewhere in that file pays for turning its 'Not probed' clause into a pointer to items 87 and 88.",
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "runId": "wf_8d944096-30c",
+ "status": "completed",
+ "workflowName": "sch",
+ "result": {
+  "null_value": {
+   "config": {
+    "tier_override": null
+   }
+  },
+  "object_value": {
+   "config": {
+    "tier_override": {
+     "model": "m",
+     "effort": "e"
+    }
+   }
+  },
+  "string_control": {
+   "config": {
+    "tier_override": null
+   }
+  }
+ },
+ "agentCount": 3,
+ "summary": "Round-9 P9-13: nested oneOf(null, object) in a step result schema",
+ "durationMs": 8834
+}

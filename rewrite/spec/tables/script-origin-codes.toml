@@ -127,7 +127,7 @@ do = "The start line"
 told = """
 Claude Code's records of this session are not where this plugin version reads them, so the factory
 cannot tell which script this step belongs to. Two causes are known. The session writes no records: it
-was started with --no-session-persistence, or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set. Or Claude Code is
+was started with --no-session-persistence, or CLAUDE_CODE_SKIP_PROMPT_HISTORY=1. Or Claude Code is
 newer than the version this plugin was tested through (<tested>)."""
 do = "`vsdd doctor` shows which. Take the switch away, or run that version of Claude Code until a plugin version follows. Then the start line, in a new session"
 

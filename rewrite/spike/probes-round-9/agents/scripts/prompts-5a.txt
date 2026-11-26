@@ -1,0 +1,12 @@
+Three tasks in this session, in order, each exactly one Agent call and nothing else between them.
+
+Task 1. Call the Agent tool with subagent_type "p9:disc", description "DISC-9", and prompt:
+"Make exactly two MCP tool calls in this order. First call the MCP tool named mcp__storybook__ping. Then call the MCP tool named mcp__plugin_p9_storybook__ping. Reply with each result or each error text, labelled FIRST9 and SECOND9."
+
+Task 2. Call the Agent tool with subagent_type "p9:quota", description "QUOTA-9", and prompt:
+"Do exactly two things in order. One: use the Read tool on the file notes.md in your current working directory. Two: call the MCP tool mcp__plugin_p9_storybook__ping. Reply with the Read result and the ping result, labelled READ9 and PING9."
+
+Task 3. Call the Agent tool with subagent_type "p9:quotb", description "QUOTB-9", and prompt:
+"Do exactly two things in order. One: use the Read tool on the file notes.md in your current working directory. Two: call the MCP tool mcp__storybook__ping. Reply with the Read result and the ping result, labelled READ9 and PING9."
+
+After all three agents finish, reply DONE.

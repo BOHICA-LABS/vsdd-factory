@@ -1,0 +1,1 @@
+C0 (all 15 step-shell CLAUDE* variables kept, sandbox default): Bash child census saw 16 names (the 15 plus launcher-set CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS); PATH ended ~/.vsdd-probes/round-9-tools.HqTPjl/plugin/bin; binmarker printed BINMARKER-R9-FOUND, RC=0.

@@ -1,0 +1,93 @@
+{
+ "duration_api_ms": 10621,
+ "stop_reason": "end_turn",
+ "session_id": "82cd57ab-6ab1-40e3-be25-f594f30f85aa",
+ "total_cost_usd": 0.0300272,
+ "usage": {
+  "input_tokens": 12901,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 17152,
+  "output_tokens": 251,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 12901,
+   "outputTokens": 251,
+   "cacheReadInputTokens": 17152,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0300272,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 2,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": [
+  "```\nP9B-BEGIN leg=rx2\nWHICH-VSDD=~/.vsdd-probes/round-9-session.Dj8xfI/realplugin-nohooks/bin/vsdd\nWHICH-P9MARKER=MISSING\nP9PATTCOUNT=31\nP9PLUGINBIN=1\nP9REALBIN=1\nP9NAMES\nCLAUDE_CODE_AUTO_MODE_SERVER CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLA",
+  "UDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_MAX_OUTPUT_TOKENS CLAUDE_CODE_MAX_THINKING_TOKENS CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS CLAUDE_CODE_SESSION_ATTENDED CLAUDE_CODE_SESSION_ID CLAUDE_EFFORT CLAUDE_PID CLAUDECODE VSDD_FACTORY_HO",
+  "OKS_CAPTURE VSDD_FACTORY_HOOKS_DEBUG VSDD_TEST_TIER \nP9B-END\n```"
+ ],
+ "ttft_ms": 3082,
+ "type": "result",
+ "duration_ms": 15057,
+ "uuid": "a1acff79-3419-4bcf-89e9-0ab736732ca1",
+ "ttft_stream_ms": 2478,
+ "time_to_request_ms": 909,
+ "first_content_frame_ms": 2550,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

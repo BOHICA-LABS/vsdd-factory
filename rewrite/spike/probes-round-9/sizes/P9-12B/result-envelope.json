@@ -1,0 +1,13 @@
+{
+ "session_id": "d184bbe7-129e-4809-a085-3c3cf2158213",
+ "is_error": false,
+ "total_cost_usd": 0.3116248,
+ "num_turns": 1,
+ "result": {
+  "_folded_lines_of": 364,
+  "lines": [
+   "The `p9s:resB` workflow completed successfully (2 agents, no errors, ~11 min):\n\n- **recv_bytes**: 52000 — the full 52 KB step result came through\n- **recv_ckpt_mod99991**: 6888\n- **register_line**: `REG9 OK 520 payloads registered digest=c93c58bd…90b71`\n\nAll 520 payloads were registered with the dig",
+   "est checksum intact — the round-9 P9-12 probe passed end to end."
+  ]
+ }
+}

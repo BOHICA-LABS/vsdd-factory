@@ -1004,3 +1004,64 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The user answered "adopt" to the 23 questions of wave 2's planning (decision D40) and asked what should
   go to the backlog; nine candidates were put to them, none written yet.
 
+### 2026-11-26 16:03: the four-unit stack is green; seam 2 cut; the unit scripts corrected
+
+- `unit.sh check session-rules full`, 15:23 to 15:59 under a load average of 200 to 300: build check
+  clean, 30 of 30, node, pytest 1,805 passed and 1 skipped in 35 minutes 56 seconds, spec lint clean.
+  The first cross test of the widening (`init-detect` with `records-locks`) ran in it.
+- Wave 2's spec pass returned at 15:50 (six findings corrected and confirmed; one left for the
+  orchestrating session: the two unit scripts). `spike-walled` was added to wave 3 of the master order
+  (96 units). Committed as `e24d6eea` after the scan refused the first staging, which had taken in the
+  unscrubbed evidence of probe round 9.
+- `widen-build-unit.js` and `widen-fix-open.js` now run `tools/check.py static` and give a reviewer a
+  clone of the unit's last mark; tried on `init-detect`. Runs in flight keep their text.
+- Seam 2 was cut from the checked top (`fc3cbb47`) and launched at 16:03. `gate-guard` reported at 15:37
+  and went to a third round; `export` and `ci` were cut and launched at 15:40.
+
+### 2026-11-26 16:46: probe round 9 reported; the cause of the first run's failure corrected
+
+- Round 9 returned at 16:38: four probers (about 1.1 million tokens with the check), 16 legs, 15 settled.
+  The check held 10 results as recorded, 4 in part and 2 not, and reran what it corrected (a forked
+  skill for P9-6; the plugin spelling of an MCP tool for P9-5; what `Edit` puts on disk for P9-3).
+- **P9-16.** The orchestrating session had told the user that inherited `CLAUDE*` variables kept the
+  plugin's `bin/` off the path. That was wrong. The check found the tool with every variable inherited,
+  missed it with every variable removed, and named the mechanism: the session's shell snapshot failing at
+  its 10-second limit under load, then a login-shell fallback. `E2RUN-2` is restated; `E2RUN-9` is the
+  product's fix (the hook runner's rewrite carries the path), for `hook-core`. The driver round in flight
+  works from the first reading and gets a follow-up.
+- The evidence folder was redacted (73 files changed, then three path listings and two result files),
+  two stray paths deleted, and scanned: no home name, no temporary folder, no credential field, no
+  listing of installed software.
+- `wave-2/LAUNCH-NOTES.md` written from the check's list and from what wave 1 and the first run handed on.
+  The apply round for the platform record was launched at 16:46.
+
+### 2026-11-26 17:07: `auto-allow` reported; `catalogue` closed and stacked; a replay conflict resolved
+
+- `auto-allow` (H6) reported at 17:00: three findings left, none on the path of ordinary use, but one is a
+  set of cross-test fixtures that would turn the stack red and one a permit the plan promises is never
+  given, caused by a fix. Sealed `8a01fa16`; a third round (`wf_9b13186a-103`) takes all three.
+- `observe` and `registers-ideas` were cut from `f8db295b` and launched at 17:03; only `preview` and
+  `walls-read` remain to cut in wave 1.
+- `catalogue`'s third round returned at 17:04 with nothing open. Its confirmer reported two incidents in
+  the shared scratchpad (it truncated another run's log file by using the same name, and "someone else
+  then cleared most of the shared scratchpad"), which is the loss noticed at 14:53.
+- `unit.sh stack seam-1 init-detect records-locks catalogue session-rules` on `e24d6eea`: the replay of
+  `session-rules` stopped on `rewrite/spec/topics/rule-model.md`, where the wave 2 spec pass ("beside the
+  briefing") and the unit ("six things") had changed the same paragraph. Joined by hand; the file was 14
+  bytes over 16 KB after the join and was trimmed by the unit's own shorter wording; `continue`, a seal
+  and a second `stack` folded it. Quick check green; full check started at 17:07.
+
+### 2026-11-26 17:29: `walls-write` closed and stacked; its cross test with `session-rules` is red
+
+- The third round of `walls-write` returned at 17:25. Fixed and confirmed: a main-session Bash write
+  through a path spelled under `/dev` is judged form by form again; the main session's memory file is
+  found by the transcript's folder. The stray-path class was closed by identity in its second pass; two
+  majors off the path of ordinary use are left for `walls-read` (same package).
+- Replayed onto `session-rules`: the helper resolved an additive conflict in `hooks/registry.py` (both
+  units' rule rows). Quick check green.
+- The first cross test between two rule units then ran: `tests/cross/test_session_rules__walls_write.py`,
+  3 failed and 1 passed. `vsdd explain --last` and `vsdd rules` refuse the test's project as not
+  initialised; `vsdd hooks selftest` reports write-scopes' shipped case as `launch_failed`. This is what
+  the stack is for: each unit passed alone. A `widen-fix-open` round (`widen-walls-write-r4`) in the
+  stacked worktree was launched at 17:29 with both as findings.
+

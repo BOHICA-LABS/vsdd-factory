@@ -1,0 +1,1 @@
+Call the Skill tool to run the plugin command /p9t:nop. If the call errs, put its exact error text in your reply. Otherwise report the command's exact reply text as your final reply.

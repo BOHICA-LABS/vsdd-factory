@@ -1,0 +1,26 @@
+[
+ {
+  "id": "PR9-agents-1",
+  "outcome": "rejected",
+  "what_was_done": "Withdrawn on the independent check (CHECK.md, P9-5): the prober's conclusion was an artefact of declaring the same MCP server in the plugin and in the project, where the platform drops the plugin's copy. With no project copy the plugin's tool exists as mcp__plugin_<plugin>_<server>__<tool>, and an agent whose tools line names both spellings gets whichever exists. The agent files keep both spellings.",
+  "where": "rewrite/spike/probes-round-9/CHECK.md"
+ },
+ {
+  "id": "PR9-session-1",
+  "outcome": "rejected",
+  "what_was_done": "Superseded by the check's finding on P9-16: no CLAUDE* variable is the cause; the mechanism is a failed shell snapshot and the login-shell fallback. The corrected statement is ledger entry E2RUN-2; the product's answer is E2RUN-9.",
+  "where": "rewrite/findings/sources/extra-first-run-real.json"
+ },
+ {
+  "id": "PR9-tools-1",
+  "outcome": "rejected",
+  "what_was_done": "Superseded, as PR9-session-1: its observation (the tool found with every variable inherited) is right and is part of the corrected E2RUN-2; its own proposal is replaced by E2RUN-2's and E2RUN-9's.",
+  "where": "rewrite/findings/sources/extra-first-run-real.json"
+ },
+ {
+  "id": "PR9-agents-3",
+  "outcome": "rejected",
+  "what_was_done": "Superseded, as PR9-session-1.",
+  "where": "rewrite/findings/sources/extra-first-run-real.json"
+ }
+]

@@ -120,8 +120,9 @@ it rests on one.
   and whose launch record holds no entry (item 68 there), so the verdict fails those steps closed.
   Whether a cleared session's surviving run is carried over or refused is ledger entry PR7-3, for
   package P4 with B8, S2b and H9.
-- **A session that writes no records** (`--no-session-persistence`, `CLAUDE_CODE_SKIP_PROMPT_HISTORY`):
-  what is on disk, and what a payload carries.
+- **A session that writes no records** (`--no-session-persistence`, `CLAUDE_CODE_SKIP_PROMPT_HISTORY=1`):
+  what is on disk, and what a payload carries. Seen, interactive and with no run: `=1` leaves no
+  transcript, and `=0` reads as unset ([[topic:platform-proven-7]], item 97).
 - **A session that is killed** in the middle of a run, with `SIGTERM` or with `SIGKILL`: what it
   leaves on disk.
 - A `Workflow` call made by a dispatched agent and not by the main session. `script` beside

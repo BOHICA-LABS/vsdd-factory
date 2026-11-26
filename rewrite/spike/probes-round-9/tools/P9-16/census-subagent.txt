@@ -1,0 +1,1 @@
+SUB2 (stripped; p9t:env-worker Bash): subagent census names identical to the stripped main session (11 platform-emitted + PRINT_BG_WAIT). First subagent attempt (allowedTools Agent only) was permission-refused for the agent Bash; rerun with Agent Bash ran.

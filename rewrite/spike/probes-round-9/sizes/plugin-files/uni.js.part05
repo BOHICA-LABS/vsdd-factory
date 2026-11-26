@@ -1,0 +1,604 @@
+ the open and settled decisions."
+    },
+    "waived": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "run_id",
+    "workflow",
+    "subject",
+    "cycle",
+    "scope",
+    "project_dir",
+    "plugin_root",
+    "head",
+    "preconditions",
+    "done",
+    "units",
+    "config",
+    "limits",
+    "spikes_used",
+    "rounds_used",
+    "decisions",
+    "waived",
+    "next"
+  ]
+};
+const S_CLOSE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "",
+        "done",
+        "partial",
+        "needs_human",
+        "blocked",
+        "failed"
+      ],
+      "description": "Empty when the command itself could not run."
+    },
+    "progress": {
+      "type": "boolean",
+      "description": "False when the run changed nothing on disk."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "summary"
+        ]
+      }
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "status",
+    "progress",
+    "decisions",
+    "next"
+  ]
+};
+const S_DELIVERY = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False only when the command did not reach an actionable state. The per-state ok list is defined once in the story-deliver command spec (rewrite/spec/commands/story-deliver.md)."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line a person can act on; empty when ok."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "",
+        "merged",
+        "awaiting_merge",
+        "ci_failed",
+        "conflict",
+        "review_stale",
+        "refused",
+        "checkout_dirty"
+      ],
+      "description": "Empty only when the command itself could not run."
+    },
+    "pr": {
+      "type": "string",
+      "description": "The pull request link; empty in local mode."
+    },
+    "merged_sha": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string",
+      "description": "What failed, for the repair step."
+    },
+    "reviewed_sha": {
+      "type": "string",
+      "description": "The commit the converged verdict covers."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The files changed from reviewed_sha to the delivered head; after a repair, the list the scoped review is accountable for."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "The patch from reviewed_sha to the head, for the scoped review after a repair."
+    },
+    "needs_person": {
+      "type": "string",
+      "enum": [
+        "",
+        "protected_path",
+        "dependency",
+        "configured"
+      ]
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "state",
+    "pr",
+    "merged_sha",
+    "detail",
+    "reviewed_sha",
+    "changed_files",
+    "diff_patch",
+    "needs_person"
+  ]
+};
+const S_WAVE_GATE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False when the command itself could not run."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "Path of the patch the wave gate measured, for the next reviewer."
+    },
+    "gate": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "sha": {
+      "type": "string",
+      "description": "Commit the gate measured."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Path of the evidence record."
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "maxItems": 20
+    },
+    "flaky": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identities of inherited tests that failed and then passed when the gate ran the suite once more (the flaky rule of record:baseline). Copied into the unit's closure record."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "unit": {
+      "type": "object",
+      "description": "Only from vsdd gate plan --story, and always when it passes: the admitted story unit (section 2.10.8)."
+    },
+    "error": {
+      "type": "string"
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the stories that still block the gate; empty when none does."
+    },
+    "worktree": {
+      "type": "string",
+      "description": "The integration worktree the wave was measured in."
+    },
+    "base": {
+      "type": "string",
+      "description": "The commit the wave started from."
+    },
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "red",
+              "green",
+              "reviewed",
+              "evidenced",
+              "delivered"
+            ],
+            "description": "See topic:story-life."
+          },
+          "worktree": {
+            "type": "string",
+            "description": "Absolute path of the story's worktree."
+          },
+          "tree": {
+            "type": "string",
+            "description": "The root that finding paths are relative to."
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "The recorded commit the branch was cut from (topic:worktrees)."
+          },
+          "head": {
+            "type": "string"
+          },
+          "story_path": {
+            "type": "string"
+          },
+          "bcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contract ids."
+          },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "fix",
+              "port",
+              "facade",
+              "docs",
+              "chore",
+              "harness"
+            ]
+          },
+          "tests_agent": {
+            "type": "string",
+            "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+          },
+          "tests_method": {
+            "type": "string",
+            "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+          },
+          "impl_agent": {
+            "type": "string",
+            "description": "The agent of the story's implement stage, from its kind."
+          },
+          "impl_method": {
+            "type": "string",
+            "description": "The story's resolved implement-stage method; empty when it has none."
+          },
+          "red_gate": {
+            "type": "boolean",
+            "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+          },
+          "repo": {
+            "type": "string"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "ui": {
+            "type": "boolean"
+          },
+          "demo_required": {
+            "type": "boolean"
+          },
+          "waived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Path of the latest diff patch; empty before the first green gate."
+          },
+          "test_output": {
+            "type": "string"
+          },
+          "review_rules": {
+            "type": "string",
+            "description": "Path of review-rules.md; empty when the project has none."
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "open_pr": {
+            "type": "string"
+          },
+          "rounds_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            }
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a fix story: the keys of the findings it answers."
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "worktree",
+          "tree",
+          "branch",
+          "base",
+          "head",
+          "story_path",
+          "bcs",
+          "bc_paths",
+          "acs",
+          "convent

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "E2RUN-4",
+    "outcome": "fixed",
+    "what_was_done": "check_delivered_by_the_script now judges who delivered from the records the platform writes. It fails with improvised_delivery when any captured PreToolUse Bash payload with no agent id ran `story deliver` or `checkpoint story` (run 1's `$V -C $P story deliver ...`), named before the status leg; it then requires the run record's result.status done and result.merged_sha equal to the closure's delivery.merged_sha, and every captured `story deliver` payload to carry the agent id of a `<story> · deliver-<n>` workflowProgress entry. The stored deliver-* step-record machinery is gone: _deliver_steps dropped from the probe, and e2e_scripted._store_delivery_step dropped with its call, so the scripted world holds only the step records a real run has (tests.1, implement.1, review-adversary-l1-p1.1) and the fake plan is built from run 2's shapes -- result done at the delivered merged sha, a deliver-1 agent, and `vsdd -C {root} story deliver ...` / `vsdd -C {root} checkpoint story ...` payloads carrying that agent's id, with no agent-less main-session vsdd payload. test_delivered_by_the_script_and_the_improvised_diagnosis tests run 2's shape (pass) and run 1's (status failed in the record, agent-less story deliver and checkpoint story payloads added) and the improvised copy fails with improvised_delivery; verified the merged-sha leg binds by clearing result.merged_sha on a copy.",
+    "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _main_session_delivery_commands, _delivery_commands, _deliver_agent_ids); next/tests/unit/e2e_scripted.py (_fake_plan, build_scripted_run); next/tests/unit/test_e2e_probe.py (test_delivered_by_the_script_and_the_improvised_diagnosis, _good_plan)"
+  },
+  {
+    "id": "E2RUN-6",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) now reads the platform's real shape: after the record's own status leg and before the denied leg, diagnose_attempt returns `workflow_<result.status>` for a record whose result.status is present and not `done` -- run 1's record is status `completed` with result.status `failed`, and the cause is workflow_failed, with result.summary printed by the diagnosis as before. The test gives the plan the platform status `completed` (run 1's shape) and asserts cause workflow_failed with the denial printed after the workflow's ending, and a second case with no denial at all still names workflow_failed. Verified the test fails with `'denied' == 'workflow_failed'` when the new leg is removed.",
+    "where": "next/tests/e2e/probe.py (diagnose_attempt, the new result-status leg); next/tests/unit/test_e2e_probe.py (test_the_diagnosis_names_the_workflows_own_ending_first, both cases)"
+  },
+  {
+    "id": "E2RUN-7",
+    "outcome": "fixed",
+    "what_was_done": "(a) The PR7-6 retry now prints _memory_warnings(run_dir, options) before its run_attempt: the retry is an attempt in an existing run directory right after an improvised session. The retry test's stand-in plan plants a memory note (new fake_claude plan key `plant_memory`, written into the project slug's memory/ folder while attempt-1's session runs), so only the retry's warning can name vsdd-binary-not-on-path.md; the test asserts a `warning:` line names it. (b) _left_outside_lines no longer counts memory/ as a session folder; the report test asserts `1 session folder(s)` and not `2 session folder(s)` for a folder holding one session folder and memory/.",
+    "where": "next/tests/e2e/run.py (main, the PR7-6 retry; _left_outside_lines); next/tests/unit/fixtures/e2e/fake_claude.py (plant_memory); next/tests/unit/test_e2e_probe.py (test_the_retry_starts_one_more_attempt, test_the_report_names_what_the_run_left_outside)"
+  },
+  {
+    "id": "S6R-first-run-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The _session_id_of leg is now tested: the test cuts the FIRST payload of sorted(capture.rglob('*.json')) inside a multibyte character (the old test picked one by an unordered glob, which _session_id_of never reached), and asserts _session_id_of(attempt_dir, None) returns the next payload's session id without raising. Restoring only the old read_text/(OSError, JSONDecodeError) reader in _session_id_of makes the test raise UnicodeDecodeError (verified).",
+    "where": "next/tests/unit/test_e2e_probe.py (test_truncated_transcript_and_record_read_on); the reader itself was already fixed in next/tests/e2e/probe.py (_session_id_of)"
+  },
+  {
+    "id": "step6-first-run-fix-3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The same rebuild as E2RUN-4, seen from the check: delivered_by_the_script reads result.status/result.merged_sha and the deliver-<n> workflowProgress agent behind the captured `story deliver` payloads, _store_delivery_step is removed with its fictional deliver-story step, PROBE.checks keeps the check in the enforceable group, the scripted fixture is built from run 2's shapes and both real shapes are tested, and the spec sentence in packaging/e2e-story-tier.md now describes exactly that (spec_lint run).",
+    "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script); next/tests/unit/e2e_scripted.py (_store_delivery_step removed, _fake_plan rebuilt); rewrite/spec/packaging/e2e-story-tier.md (Shipped scripts only); tests in next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "step6-first-run-fix-3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The strip keeps the provider and sign-in variables a person sets on purpose, by rule: _person_setting(key) holds for CLAUDE_CODE_USE_* (any provider switch, e.g. CLAUDE_CODE_USE_FOUNDRY), CLAUDE_CODE_SKIP_*_AUTH (e.g. CLAUDE_CODE_SKIP_VERTEX_AUTH) and CLAUDE_CODE_OAUTH_TOKEN; _environment keeps them beside SESSION_ENV_KEEP's CLAUDE_CONFIG_DIR. test_session_variables_never_reach_the_session plants CLAUDE_CODE_USE_FOUNDRY, CLAUDE_CODE_SKIP_VERTEX_AUTH and CLAUDE_CODE_OAUTH_TOKEN and asserts each reaches the session and stays out of command.json's removed_env (verified the test fails with the rule disabled).",
+    "where": "next/tests/e2e/probe.py (_person_setting, _environment, the SESSION_ENV_KEEP comment); next/tests/unit/test_e2e_probe.py (test_session_variables_never_reach_the_session)"
+  },
+  {
+    "id": "step6-first-run-fix-3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Run.seed_attempt now writes the attempt's command.json with claude_home set to the run's temporary home (the resume test asserts the recorded value), and test_e2e_probe.py gained an autouse fixture that sets HOME to a temporary directory and removes CLAUDE_CONFIG_DIR for every test of the module, so no driver test can resolve a claude home to the person's own -- the two named tests resolve their 8 lookups inside the test tree.",
+    "where": "next/tests/unit/test_e2e_probe.py (Run.seed_attempt, the autouse _no_caller_home fixture, test_resume_after_a_kill_can_exit_zero and test_improvised_attempt_is_counted_per_attempt passing claude_home)"
+  }
+]

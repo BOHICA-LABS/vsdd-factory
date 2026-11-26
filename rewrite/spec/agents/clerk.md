@@ -22,7 +22,7 @@ tier; the lint allows low effort for the clerk tier only.
 SHELL, RESULT.
 
 What it deliberately lacks: everything else. The hook runner lets it run nothing but `vsdd`. The named sets are
-defined in [[topic:tool-sets]]. Its file carries a two-line shared block of its own
+defined in [[topic:tool-sets]]. Its file carries a three-line shared block of its own
 ([[topic:agent-shared-block]]).
 
 ## Is given / writes / returns

@@ -1,0 +1,10 @@
+Work in the current directory. Do each step as its own tool call, in order. Never retry a refused or failed call; report its exact error text instead.
+
+1. Write tool, file_path "wr9.md". Compose new_string to match this byte description exactly: line 1 is A; line 2 is B followed by exactly two spaces; line 3 is C; no newline after C.
+2. Bash: od -c wr9.md
+3. Write tool with file_path exactly "dotted/./mid/../leaf9.md" and new_string "LEAF9".
+4. Bash: find . -name leaf9.md -o -name leaf9.md.orig; od -c "$(find . -name leaf9.md | head -1)"
+5. MultiEdit tool on wr9.md with exactly one edit: old_string "A", new_string "A-multi". If the platform answers with an unknown-tool or invalid-tool error, put that exact error text in your reply.
+6. Bash: od -c wr9.md
+
+Finish with a one-line reply naming any step whose tool call erred, with that error's exact text.

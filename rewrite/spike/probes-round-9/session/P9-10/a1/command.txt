@@ -1,0 +1,4 @@
+# 2026-11-26T21:30:36Z
+cd attrib-c1 && env -u -u -u CLAUDECODE -u -u -u CLAUDE_CODE_SESSION_ID -u -u -u CLAUDE_CODE_ENTRYPOINT -u -u -u CLAUDE_CODE_EXECPATH -u -u -u CLAUDE_CODE_CHILD_SESSION -u -u -u CLAUDE_CODE_SESSION_ATTENDED -u -u -u CLAUDE_PID -u -u -u CLAUDE_CODE_CHILD_NOTES_DIR -u -u -u CLAUDE_EFFORT -u -u -u CLAUDE_CODE_MAX_OUTPUT_TOKENS -u -u -u CLAUDE_CODE_MAX_THINKING_TOKENS -u -u -u 
+CLAUDE_CODE_AUTO_MODE_SERVER -u -u -u CLAUDE_CODE_MESSAGING_SOCKET -u -u -u CLAUDE_CODE_MESSAGING_TOKEN -u -u -u CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 P9_LOG=... claude -p "$(cat prompts/a1)" --plugin-dir ~/.vsdd-probes/round-9-session.Dj8xfI/plugin --permission-mode default --allowedTools Bash --settings 
+\{\"sandbox\":\{\"enabled\":false\}\,\"attribution\":\{\"commit\":\"\"\,\"pr\":\"\"\}\} --setting-sources project,local --strict-mcp-config --model sonnet --effort low --max-budget-usd 0.15 --output-format json

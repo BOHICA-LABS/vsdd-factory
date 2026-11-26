@@ -1,0 +1,92 @@
+{
+ "duration_api_ms": 16676,
+ "stop_reason": "end_turn",
+ "session_id": "d2059634-3695-48c2-8dbd-ff82e69b70b2",
+ "total_cost_usd": 0.030008800000000002,
+ "usage": {
+  "input_tokens": 11753,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 25728,
+  "output_tokens": 393,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 11753,
+   "outputTokens": 393,
+   "cacheReadInputTokens": 25728,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.030008800000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": [
+  "Commit created:\n\n```\n[main 71148db] p9 ten free 1\n```\n\nQuoting verbatim from my instructions (Git section of the Bash tool guidance):\n\n> \"End git commit messages and PR bodies with the attribution lines given in the conversation's system-reminder, when one is present.\"\n\nNo system-reminder in this co",
+  "nversation actually supplied attribution lines, so none were added to the commit."
+ ],
+ "ttft_ms": 2023,
+ "type": "result",
+ "duration_ms": 18018,
+ "uuid": "7e83f98f-2b9d-4f9a-b84b-5dda8d82f6ad",
+ "ttft_stream_ms": 1212,
+ "time_to_request_ms": 53,
+ "first_content_frame_ms": 1212,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

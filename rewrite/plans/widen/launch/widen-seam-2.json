@@ -1,0 +1,52 @@
+{
+ "name": "seam-2",
+ "key": "seam-2",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/seam-2",
+ "base": "fc3cbb47da7d9cdbdfd9de3c2ee95cc82f3d3b69",
+ "about": "Seam 2 of wave 2 of the widening: six small changes that the units of the wave need below them, built once here so that no unit builds them twice or in a different form: the name sets of the build and of the check for the 51 schemas of the design, the relayed outputs, the public list of gates, the agent tables of the agent lint for twenty agents, and eight corpus entries. Every unit of wave 2 but one is cut from this branch when it is closed. The worktree is cut from the top of the stack of wave 1 (seam 1, init-detect, records-locks, session-rules on the trunk), which passed every check (build check clean; 30 of 30; pytest 1,805 passed, 1 skipped; node; spec lint clean).",
+ "findings": [
+  {
+   "id": "SEAM2-1",
+   "severity": "major",
+   "file": "next/tools/build.py; next/tests/lint/test_build.py; next/tests/lint/test_seam_2_schema_names.py",
+   "problem": "Item 1 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: The build's name sets (next/tools/build.py: LITERAL_NAMES, NON_PRELUDE_SCHEMAS, a one-sided _mapping_problems; tests/lint/test_build.py; a new tests/lint/test_seam_2_schema_names.py).",
+   "proposed_fix": "Build item 1 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  },
+  {
+   "id": "SEAM2-2",
+   "severity": "major",
+   "file": "next/tools/check.py; next/tests/lint/test_seam_2_schema_names.py",
+   "problem": "Item 2 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: The check's one list (next/tools/check.py: DESIGN_SCHEMAS, 51 names; schemas_are_the_single_source holds shipped <= DESIGN_SCHEMAS).",
+   "proposed_fix": "Build item 2 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  },
+  {
+   "id": "SEAM2-3",
+   "severity": "major",
+   "file": "next/tools/check.py",
+   "problem": "Item 3 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: The relayed outputs (relayed_outputs_require_every_property gains two names and skips an unshipped one).",
+   "proposed_fix": "Build item 3 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  },
+  {
+   "id": "SEAM2-4",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py; next/plugins/vsdd-factory/schemas/evidence-record.schema.json; next/tests/unit/test_seam_2_gate_list.py",
+   "problem": "Item 4 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: The public gate list (state/gate_evidence.py: GATES, 13 names, and the condition in evidence_write; the schema's description; a new tests/unit/test_seam_2_gate_list.py).",
+   "proposed_fix": "Build item 4 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  },
+  {
+   "id": "SEAM2-5",
+   "severity": "major",
+   "file": "next/tests/lint/test_agent_files.py",
+   "problem": "Item 5 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: The agent tables of tests/lint/test_agent_files.py for twenty agents, as RESOLUTIONS-agents.md SA gives them.",
+   "proposed_fix": "Build item 5 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  },
+  {
+   "id": "SEAM2-6",
+   "severity": "major",
+   "file": "next/tests/hooks/cases/ordinary-commands.toml",
+   "problem": "Item 6 of seam 2 (rewrite/plans/widen/wave-2/ORDER.md section 3) is not built: Eight entries in the corpus of ordinary commands (next/tests/hooks/cases/ordinary-commands.toml).",
+   "proposed_fix": "Build item 6 exactly as rewrite/plans/widen/wave-2/ORDER.md section 3 gives it: the files, the change, the test and the break it names. Read the item whole, and section 3's first paragraph; nothing else in the named files changes."
+  }
+ ],
+ "notes": "Read section 3 of rewrite/plans/widen/wave-2/ORDER.md whole before you start, with sections 1 (the fence and the one story-path rule: item 4 changes one statement of story-path code and no more) and 6 where an item cites a promise, and rewrite/plans/widen/wave-2/RESOLUTIONS-agents.md (the rulings SA a to i) for item 5. These files are in your worktree. Your lines in rewrite/plans/widen/wave-2/paths.txt are the nine that begin seam-2: you change no other file; if an item cannot be built without another file, stop and say which. In the main checkout, which you do not see, a fix round is adding a rule constant VSDD_NOT_ON_PATH_RULE with its test to next/tests/lint/test_agent_files.py and one Rules bullet to each agent file: build item 5 so that both additions can stand side by side (do not reorder or rewrite the existing tables beyond what the item names). The seam's own check must be green: tools/build.py --check, tools/check.py static, the suite with --ignore-glob='tests/cross/*'. This machine is very heavily loaded (a load average of 200 to 300): a full pytest run takes 40 to 60 minutes, so run your own test files while you work and the whole suite once before you report. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make."
+}

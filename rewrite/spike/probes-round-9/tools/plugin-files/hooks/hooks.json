@@ -1,0 +1,79 @@
+{
+ "hooks": {
+  "SessionStart": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"",
+      "timeout": 30
+     },
+     {
+      "type": "command",
+      "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/stdecho.sh\"",
+      "timeout": 10
+     }
+    ]
+   }
+  ],
+  "UserPromptExpansion": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"",
+      "timeout": 30
+     },
+     {
+      "type": "command",
+      "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/boom.sh\"",
+      "timeout": 10
+     },
+     {
+      "type": "command",
+      "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/slow.sh\"",
+      "timeout": 3
+     }
+    ]
+   }
+  ],
+  "PreToolUse": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"",
+      "timeout": 30
+     },
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/allow.py\"",
+      "timeout": 30
+     }
+    ]
+   }
+  ],
+  "PostToolUse": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"",
+      "timeout": 30
+     }
+    ]
+   }
+  ],
+  "SubagentStop": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"",
+      "timeout": 30
+     }
+    ]
+   }
+  ]
+ }
+}

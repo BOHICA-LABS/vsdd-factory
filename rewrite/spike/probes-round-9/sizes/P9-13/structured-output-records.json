@@ -1,0 +1,63 @@
+{
+ "step": "OBJ-V",
+ "record": "tool_use StructuredOutput",
+ "input": {
+  "config": {
+   "tier_override": {
+    "model": "m",
+    "effort": "e"
+   }
+  }
+ }
+}
+{
+ "step": "OBJ-V",
+ "record": "tool_result",
+ "is_error": null,
+ "content": "Structured output provided successfully"
+}
+{
+ "step": "NULL-V",
+ "record": "tool_use StructuredOutput",
+ "input": {
+  "config": {
+   "tier_override": null
+  }
+ }
+}
+{
+ "step": "NULL-V",
+ "record": "tool_result",
+ "is_error": null,
+ "content": "Structured output provided successfully"
+}
+{
+ "step": "STRING-CONTROL",
+ "record": "tool_use StructuredOutput",
+ "input": {
+  "config": {
+   "tier_override": "none"
+  }
+ }
+}
+{
+ "step": "STRING-CONTROL",
+ "record": "tool_result",
+ "is_error": true,
+ "content": "Output does not match required schema: /config/tier_override: must be null, /config/tier_override: must be object, /config/tier_override: must match exactly one schema in oneOf"
+}
+{
+ "step": "STRING-CONTROL",
+ "record": "tool_use StructuredOutput",
+ "input": {
+  "config": {
+   "tier_override": null
+  }
+ }
+}
+{
+ "step": "STRING-CONTROL",
+ "record": "tool_result",
+ "is_error": null,
+ "content": "Structured output provided successfully"
+}

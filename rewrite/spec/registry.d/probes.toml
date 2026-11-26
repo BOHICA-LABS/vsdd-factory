@@ -30,3 +30,8 @@ sources = ["BLUEPRINT.md#10"]
 summary = "Round-8 platform probes as their independent check left them (items 73 to 83, indexed at its head): plugin variables in a skill body, onFailure block, Glob above the state folder, last_assistant_message, memory and plan writes, disableAllHooks and env, a hook's allow, the sandbox's TMPDIR, an isolated step's cwd, a large payload, PreCompact; evidence in rewrite/spike/probes-round-8/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]
+
+[topic.platform-proven-7]
+summary = "Round-9 platform probes as their independent check left them (items 84 to 99, indexed at its head): an isolated Agent dispatch, the sandbox and /tmp, Edit and Write on disk, MCP tool names, hook and skill behaviours, attribution, large scripts and step results, a dispatched agent's identity, the plugin's bin/ and the shell snapshot; evidence in rewrite/spike/probes-round-9/."
+group = "index"
+sources = ["BLUEPRINT.md#10"]

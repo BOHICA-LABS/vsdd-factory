@@ -1,0 +1,14 @@
+{
+ "session_id": "5183b365-516a-489e-bb69-54513ea6e5bf",
+ "is_error": false,
+ "total_cost_usd": 0.0773728,
+ "num_turns": 1,
+ "result": {
+  "_folded_lines_of": 632,
+  "lines": [
+   "Workflow **p9s:sch** completed successfully — 3/3 agents finished, no errors (~14k subagent tokens, ~9s).\n\nResults — the nested `oneOf(null, object)` in the step result schema handled both branches correctly:\n\n- **null_value**: `config.tier_override: null` ✅\n- **object_value**: `config.tier_override",
+   ": {model: \"m\", effort: \"e\"}` ✅\n- **string_control**: `config.tier_override: null` ✅ (string rejected/fell back as expected)\n\nFull per-agent detail is in the journal: `~/.claude/projects/-Users-HOME-NAME--vsdd-probes-round-9-sizes-kin5Be-project/5183b365-516a-489e-bb69-54513ea6e5bf/subagents/workflow",
+   "s/wf_8d944096-30c/journal.jsonl`"
+  ]
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "duration_api_ms": 41406,
+ "stop_reason": "end_turn",
+ "session_id": "fddc88e8-f0b2-4d01-96b0-57051b978410",
+ "total_cost_usd": 0.11958159999999998,
+ "usage": {
+  "input_tokens": 13644,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 25728,
+  "output_tokens": 653,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 41058,
+   "outputTokens": 1088,
+   "cacheReadInputTokens": 51456,
+   "cacheCreationInputTokens": 8576,
+   "webSearchRequests": 0,
+   "costUSD": 0.11958159999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "WebFetch",
+   "tool_use_id": "chatcmpl-tool-bcebb4b5eb8a9e19",
+   "tool_input": {
+    "url": "https://example.com/",
+    "prompt": "summarize in five words"
+   }
+  },
+  {
+   "tool_name": "WebSearch",
+   "tool_use_id": "chatcmpl-tool-ac75266a54ca58bb",
+   "tool_input": {
+    "query": "example.com"
+   }
+  },
+  {
+   "tool_name": "mcp__p9stub__echo",
+   "tool_use_id": "chatcmpl-tool-b47bfb1f9efa2285",
+   "tool_input": {
+    "msg": "ping-r9"
+   }
+  },
+  {
+   "tool_name": "WebFetch",
+   "tool_use_id": "chatcmpl-tool-868448415580d1cc",
+   "tool_input": {
+    "url": "https://example.com/",
+    "prompt": "summarize in five words"
+   }
+  },
+  {
+   "tool_name": "WebSearch",
+   "tool_use_id": "chatcmpl-tool-9eb0f8dfda38f8b2",
+   "tool_input": {
+    "query": "example.com"
+   }
+  },
+  {
+   "tool_name": "mcp__p9stub__echo",
+   "tool_use_id": "chatcmpl-tool-88d06f43a30add06",
+   "tool_input": {
+    "msg": "ping-r9"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 2,
+  "requested": {
+   "background": 0,
+   "foreground": 2,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 1,
+  "spawned_by_subagents": 0,
+  "completed": 2,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {
+   "p9t:web-worker": 1,
+   "p9t:web-any": 1
+  }
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": null,
+ "result_lines": [
+  "Both dispatched, in order. Replies verbatim:\n\n**DISPATCH-1** (p9t:web-worker)\n> 1. WebFetch (https://example.com/, \"summarize in five words\"): Error — \"Claude requested permissions to use WebFetch, but you haven't granted it yet.\"\n> 2. WebSearch (\"example.com\"): Error — \"Claude requested permissions …[cut here: 380 characters in the original]",
+  "g\": \"ping-r9\"}): Error — \"Claude requested permissions to use mcp__p9stub__echo, but you haven't granted it yet.\"\n>\n> All three calls were refused by the permission system on first attempt; none were retried.\n\n**DISPATCH-2** (p9t:web-any)\n> 1. WebFetch (https://example.com/, \"summarize in five words …[cut here: 380 characters in the original]",
+  "ed it yet.\"\n> 2. WebSearch (query \"example.com\"): Error — \"Claude requested permissions to use WebSearch, but you haven't granted it yet.\"\n> 3. mcp__p9stub__echo ({\"msg\": \"ping-r9\"}): Error — \"Claude requested permissions to use mcp__p9stub__echo, but you haven't granted it yet.\"\n>\n> All three calls …[cut here: 380 characters in the original]",
+  " so no result text beyond the errors is available.\n\nSummary: all six tool calls (three per agent) were refused at the permission layer with identical errors — no failures needing retry occurred."
+ ],
+ "ttft_ms": 1898,
+ "type": "result",
+ "duration_ms": 42529,
+ "uuid": "2f26700e-5534-4879-a286-d792d1080953",
+ "ttft_stream_ms": 644,
+ "time_to_request_ms": 48,
+ "first_content_frame_ms": 780,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

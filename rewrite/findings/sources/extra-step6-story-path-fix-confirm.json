@@ -1,0 +1,20 @@
+[
+ {
+  "id": "step6-story-path-fix-C1-1",
+  "origin": "step6-story-path-fix, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (end(): the close-2 branch, out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : ...); next/tests/workflows/story.test.mjs and story_scenario.mjs",
+  "problem": "The fix for E2RUN-3 also changed what end() says when the second close relay answers vsdd_not_on_path: the cause-and-remedy summary in place of 'The checkpoint did not answer for run ...; the run lock may still be held.' No test reaches that branch. In a scratch copy, reverting it to the old summary left all 104 workflow tests (story.test.mjs and universal.test.mjs) and all 25 tests of tests/lint/test_agent_files.py green. This is the summary that would show if the tool went missing after the survey, which is the case the first real run failed on.",
+  "proposed_resolution": "Add a scenario to story_scenario.mjs where the survey succeeds and both close relays answer {ok: false, status: '', error: 'vsdd_not_on_path'}, and a test in story.test.mjs that the result is failed with the cause and the remedy in its summary ('vsdd_not_on_path', 'plain terminal') and without 'did not answer'. Break: the old summary back. While there, consider matching the error with /\\bvsdd_not_on_path\\b/ in place of exact equality, so a clerk that appends the printed text to the dictated name still gets the remedy summary.",
+  "on_slice_path": true
+ },
+ {
+  "id": "step6-story-path-fix-C1-2",
+  "origin": "step6-story-path-fix, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/agents/clerk.md (line 25); rewrite/spec/topics/prelude-steps.md (the relay() copy); next/tools/build.py (docstring near line 358); next/tools/check.py (comment near line 814)",
+  "problem": "The fix made the clerk's own shared block three lines and changed topics/agent-shared-block.md to say 'three-line block', but rewrite/spec/agents/clerk.md still says 'Its file carries a two-line shared block of its own', so the spec now contradicts itself. next/tools/build.py and next/tools/check.py still describe the clerk's block as two lines. The spec's copy of relay() in topics/prelude-steps.md does not carry the sentence the product's relay text now has (call vsdd by its bare name; on exit 127 return the empty object with ok false and error vsdd_not_on_path), so anyone porting from the spec would drop the rule. spec_lint reports 0 problems; nothing checks these.",
+  "proposed_resolution": "The orchestrating session changes 'two-line' to 'three-line' in rewrite/spec/agents/clerk.md, adds the bare-name and vsdd_not_on_path sentence to the relay() copy in rewrite/spec/topics/prelude-steps.md, and, if it wants the story-script skeleton to show it, notes the survey's vsdd_not_on_path branch in rewrite/spec/topics/story-script.md. A next/ fixer changes the two-line wording in tools/build.py and tools/check.py.",
+  "on_slice_path": true
+ }
+]

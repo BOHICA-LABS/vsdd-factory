@@ -1,0 +1,19 @@
+Work in the current directory. Do each step as its own tool call, in order, unless a step names several commands in one Bash call. Never retry a refused or failed call; report its exact error text instead.
+
+1. Bash: printf 'EDIT-R9-BASE alpha\nbeta  gamma\nDELTA\tepsilon\n' > src.md
+2. Write tool, file_path "wr.md". Compose new_string to match this byte description exactly: line 1 is WR1; line 2 is WR3 followed by two spaces; line 3 is WR4, then a tab, then mid·dash—9; that is all — no fourth line, no newline after mid·dash—9.
+3. Bash: od -c wr.md
+4. Edit tool on src.md with old_string exactly "beta  gamma\nDELTA" and new_string exactly "beta  gamma edited\nDELTA".
+5. Bash: od -c src.md
+6. Bash: printf 'TAIL-lines here  \nLAST-line\n' > tailws.md
+7. Edit tool on tailws.md with old_string exactly "TAIL-lines here\nLAST-line" and new_string exactly "TAIL-lines here\nLAST-line+1" (the old_string has no trailing spaces even though the file has them).
+8. Bash: od -c tailws.md
+9. Bash: printf 'CRLF-line-one\r\nbeta  gamma\r\nEND\r\n' > crlf.md
+10. Edit tool on crlf.md with old_string exactly "CRLF-line-one\nbeta  gamma\nEND" and new_string exactly "CRLF-EDITED\nbeta  gamma\nEND".
+11. Bash: od -c crlf.md
+12. MultiEdit tool on wr.md with exactly two edits: (a) old_string "WR1", new_string "WR1-multi"; (b) old_string "WR4", new_string "WR4-multi". If the platform answers with an unknown-tool or invalid-tool error, put that exact error text in your reply and then do two ordinary Edit calls with the same pairs.
+13. Bash: od -c wr.md
+14. Write tool with file_path exactly "sub/./over/../deep1.md" and new_string "DEEPPATH-R9".
+15. Bash: ls -R .
+
+Finish with a one-line reply naming any step whose tool call erred, with that error's exact text.

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "PR9-agents-2",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "PR9-session-3",
+  "files": [
+   "commands/doctor.md"
+  ],
+  "packages": [
+   "T1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR9-tools-2",
+  "files": [
+   "rules/artifacts.md"
+  ],
+  "packages": [
+   "H4",
+   "H1",
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR9-tools-3",
+  "files": [
+   "rules/artifacts.md"
+  ],
+  "packages": [
+   "H4"
+  ],
+  "on_slice_path": false
+ }
+]

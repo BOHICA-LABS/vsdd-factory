@@ -1,0 +1,14 @@
+[
+ {
+  "id": "step6-story-path-fix-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Two new scenarios in story_scenario.mjs: closeNotOnPath, where the survey succeeds and both close relays answer {ok:false, status:'', error:'vsdd_not_on_path'} (the tool going missing after the survey, as the first real run ended), and closeNotOnPathPrinted, where the clerk appends the shell's printed line to the dictated name. Two new story.test.mjs tests, each asserting the result is failed, that the summary carries 'vsdd_not_on_path' and 'plain terminal' and no 'did not answer', and that the close ran once and was asked once more (close-2). story.js's notOnPath now matches the dictated name with /\\bvsdd_not_on_path\\b/ anywhere in the error instead of exact equality, so a clerk that appends what the shell printed after the name still gets the remedy summary; the NOT_ON_PATH constant folded away. Breaks, in a mktemp scratch copy of next/: with the old 'The checkpoint did not answer for run ...' summary restored, exactly the two new tests fail and all 76 other story tests stay green; with the new summary back but strict equality restored, exactly the printed-text test fails, so each test bites on its own regression.",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (end(): the close-2 branch and notOnPath); tests: next/tests/workflows/story.test.mjs ('a missing tool at the close is named with its remedy', 'a close error that carries the dictated name still gets the remedy'), next/tests/workflows/story_scenario.mjs (scenarios closeNotOnPath, closeNotOnPathPrinted)"
+ },
+ {
+  "id": "step6-story-path-fix-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/agents/clerk.md now says the clerk's file carries 'a three-line shared block of its own', agreeing with topics/agent-shared-block.md. The relay() copy in rewrite/spec/topics/prelude-steps.md carries the sentence the product's relay text has: call `vsdd` by its bare name and, when a call ends 127, return the schema's empty object with ok false and error vsdd_not_on_path (broken over continued template literals to hold the spec's 400-character line limit). The docstring of _reviewer_variant in next/tools/build.py and the comment in next/tools/check.py (agent_texts_are_stamped_variants_of_one_source) now say 'three-line block'. The optional story-script.md note was left to the orchestrating session, as the finding's split assigns it. Checked: spec_lint 0 problems, tools/build.py --check clean, tools/check.py 30/30.",
+  "where": "rewrite/spec/agents/clerk.md (line 25); rewrite/spec/topics/prelude-steps.md (the relay() copy, lines 103-109); next/tools/build.py (_reviewer_variant docstring); next/tools/check.py (agent_texts_are_stamped_variants_of_one_source comment); check: python3 rewrite/tools/spec_lint.py"
+ }
+]

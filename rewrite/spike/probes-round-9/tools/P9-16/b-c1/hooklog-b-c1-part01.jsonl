@@ -1,0 +1,1 @@
+{"ts": "2026-11-26T21:16:25.054+00:00", "pid": 9620, "payload": {"session_id": "8278edfa-58b8-481d-960c-f4201eb3b6b4", "transcript_path": "~/.claude/projects/-Users-{user}--vsdd-probes-round-9-tools-HqTPjl-pr-bin/8278edfa-58b8-481d-960c-f4201eb3b6b4.jsonl", "cwd": "~/.vsdd-probes/round-9-tools.HqTPjl/pr-bin", "hook_event_name": "SessionStart", "source": "startup"}}

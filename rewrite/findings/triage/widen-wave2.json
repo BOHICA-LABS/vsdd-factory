@@ -490,5 +490,21 @@
  {
   "id": "E2RUN-5",
   "unit": "delivery-pr"
+ },
+ {
+  "id": "E2RUN-9",
+  "unit": "hook-core"
+ },
+ {
+  "id": "PR9-tools-2",
+  "unit": "artifacts-rule"
+ },
+ {
+  "id": "PR9-tools-3",
+  "unit": "artifacts-rule"
+ },
+ {
+  "id": "PR9-session-3",
+  "unit": "doctor"
  }
 ]

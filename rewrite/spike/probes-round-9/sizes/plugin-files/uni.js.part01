@@ -1,0 +1,581 @@
+export const meta = {
+  name: 'uni',
+  description: 'Round-9 P9-11: one typed step over a prelude-stamped script',
+  phases: [{ title: 'P' }],
+}
+// >>> stamped:prelude
+// workflow-lib/prelude.js — the shared code stamped into every workflow script.
+// tools/build.py regenerates the two marked sub-blocks below (generated:tables, generated:schemas)
+// from tests/lint/roster.toml and <plugin>/schemas/*.json, then copies this whole file between the
+// ">>> stamped:prelude" markers of every workflow. The 400-line cap excludes the generated sub-blocks.
+//
+// Top-level names introduced (everything else a script sees is a platform global):
+//   RUN, CLOSE_RESERVE, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe, enc, parseArgs,
+//   stepSchema, made, brief, runSpike, step, gated, relay, emptyOf, runStories,
+//   HARD, REACH, judge, converge, holdoutFindings
+// plus the generated constants (TIER, ROLE, OVERRIDE and every S_* schema literal, generated
+// from <plugin>/schemas/*.schema.json — no S_* literal is written by hand).
+// Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
+
+// >>> generated:tables
+const TIER = {
+  "planner": {
+    "model": "fable",
+    "effort": "xhigh"
+  },
+  "builder": {
+    "model": "sonnet",
+    "effort": "xhigh"
+  },
+  "reviewer": {
+    "model": "opus",
+    "effort": "xhigh"
+  },
+  "clerk": {
+    "model": "sonnet",
+    "effort": "low"
+  }
+};
+const ROLE = {
+  "product-owner": "planner",
+  "architect": "planner",
+  "ux-designer": "planner",
+  "story-writer": "planner",
+  "codebase-analyzer": "planner",
+  "researcher": "planner",
+  "spike-runner": "planner",
+  "test-writer": "builder",
+  "implementer": "builder",
+  "verifier": "builder",
+  "demo-recorder": "builder",
+  "technical-writer": "builder",
+  "devops": "builder",
+  "adversary": "reviewer",
+  "code-reviewer": "reviewer",
+  "security-reviewer": "reviewer",
+  "holdout-evaluator": "reviewer",
+  "ui-reviewer": "reviewer",
+  "scenario-reviewer": "reviewer",
+  "clerk": "clerk"
+};
+// The only steps that run off their agent's tier (decision D5). step() consults it by "<workflow>/<stage>";
+// a script cannot mark one of its own, and lint rejects any override the roster does not list.
+const OVERRIDE = {
+  "ingest/map": "builder",
+  "ingest/analyze": "builder"
+};
+// <<< generated:tables
+
+// >>> generated:schemas
+const S_FINDING = {
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "spec-fidelity",
+        "test",
+        "code",
+        "security",
+        "integration",
+        "performance",
+        "accessibility",
+        "ux",
+        "docs",
+        "spec",
+        "traceability",
+        "holdout",
+        "formal",
+        "coverage"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "unit",
+        "integration",
+        "system",
+        "spec"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "enum": [
+        "product-owner",
+        "architect",
+        "ux-designer",
+        "story-writer",
+        "test-writer",
+        "implementer",
+        "verifier",
+        "technical-writer",
+        "devops",
+        "codebase-analyzer",
+        "demo-recorder"
+      ],
+      "description": "The roster agent that should fix it. Fixes are routed on this field."
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+        },
+        "line_start": {
+          "type": "integer"
+        },
+        "line_end": {
+          "type": "integer"
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "spec_ref": {
+      "type": "string",
+      "description": "Contract clause or acceptance criterion violated; empty if none."
+    },
+    "repro": {
+      "type": "string",
+      "maxLength": 800,
+      "description": "Command or scenario that shows the defect; empty if none."
+    },
+    "observed": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "expected": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "suggestion": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "severity",
+    "category",
+    "scope",
+    "owner",
+    "location",
+    "spec_ref",
+    "repro",
+    "observed",
+    "expected"
+  ]
+};
+const S_GATE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "False when the command itself could not run."
+    },
+    "diff_patch": {
+      "type": "string",
+      "description": "Green and wave gates: path of the patch the gate wrote for the commit it measured. Given to the next reviewer."
+    },
+    "gate": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "sha": {
+      "type": "string",
+      "description": "Commit the gate measured."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Path of the evidence record."
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "maxItems": 20
+    },
+    "flaky": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identities of inherited tests that failed and then passed when the gate ran the suite once more (the flaky rule of record:baseline). Copied into the unit's closure record."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "unit": {
+      "type": "object",
+      "description": "Only from vsdd gate plan --story, and always when it passes: the admitted story unit (section 2.10.8)."
+    },
+    "error": {
+      "type": "string"
+    },
+    "test_output": {
+      "type": "string",
+      "description": "Green gate: path of the log holding every configured command's output (green.<sha12>.log). Empty when the gate wrote none."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Green gate with --since: the files the range changed (vsdd.state.verdicts.changed_files, --no-renames); [] without --since."
+    }
+  },
+  "required": [
+    "ok",
+    "gate",
+    "subject",
+    "passed",
+    "sha",
+    "evidence",
+    "failures"
+  ]
+};
+const S_PENDING_OUTPUT = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "true while the job runs."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending"
+      ]
+    },
+    "retry": {
+      "type": "string",
+      "description": "The same command to run again."
+    }
+  },
+  "required": [
+    "ok",
+    "state",
+    "retry"
+  ]
+};
+const S_REVIEW_DATA = {
+  "type": "object",
+  "properties": {
+    "reviewed_sha": {
+      "type": "string",
+      "description": "The commit the pass reviewed."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "claim_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "n

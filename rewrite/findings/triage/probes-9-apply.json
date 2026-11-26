@@ -1,0 +1,46 @@
+[
+ {
+  "id": "P9A-3a",
+  "files": [
+   "tables/script-origin-proof-checks.toml",
+   "commands/doctor.md"
+  ],
+  "packages": [
+   "P1",
+   "T1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "P9A-3b",
+  "files": [
+   "tables/script-origin-codes.toml"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "P9A-3c",
+  "files": [
+   "skills/decide.md"
+  ],
+  "packages": [
+   "K1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "P9A-3d",
+  "files": [
+   "topics/hook-failure.md",
+   "rules/decisions.md",
+   "topics/hook-platform-facts.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ }
+]

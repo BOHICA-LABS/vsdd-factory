@@ -1,0 +1,5 @@
+{"method": "server/discover", "has_id": true}
+{"method": "initialize", "has_id": true}
+{"method": "tools/list", "has_id": true}
+{"method": "tools/call", "has_id": true}
+{"method": "tools/call", "has_id": true}

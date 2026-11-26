@@ -1,0 +1,9 @@
+Dispatch the plugin agent p9t:env-worker once, with the Agent tool (subagent_type p9t:env-worker), giving it exactly this task text:
+
+---
+Run exactly one Bash call with this command:
+echo CENSUS-BEGIN; env | awk -F= '/^CLAUDE/ {print $1}' | sort; echo SUBAGENT-CENSUS-END
+and return its output verbatim.
+---
+
+After the agent returns, report its reply verbatim as your entire final reply.

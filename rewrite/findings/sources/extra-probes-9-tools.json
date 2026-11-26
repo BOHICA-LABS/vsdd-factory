@@ -1,0 +1,32 @@
+[
+  {
+    "id": "PR9-tools-1",
+    "origin": "platform probes, round 9",
+    "severity": "major",
+    "where": "rewrite/findings/sources/extra-first-run-real.json (E2RUN-2); next/tests/e2e/probe.py (run_attempt); the platform-proven item the close writes from E2RUN-2",
+    "problem": "E2RUN-2's contrast did not reproduce on 2.1.332 in this round's step-launched headless sessions: with all fifteen CLAUDE* variables inherited -- and again with the sandbox enabled -- the Bash child's PATH ended with <plugin>/bin and the plugin's bin tool ran by bare name (BINMARKER-R9-FOUND, RC=0), as it also did with all fifteen stripped (P9-16, sessions b-c0, b-san, b-c1b; P9-16/census-*.txt). The all-present arm is a counterexample to any hiding set drawn from CLAUDECODE/CLAUDE_*, so no variable of that namespace isolates as the cause, and a platform item asserting one would be wrong.",
+    "proposed_resolution": "Keep the driver's strip in run_attempt as hygiene (its stand-in test only asserts the strip itself), but let the platform record say the E2RUN-2 mechanism is unisolated and re-measure under the first run's own driver flags before naming a variable; do not write a per-variable exclusion list into the platform item.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "PR9-tools-2",
+    "origin": "platform probes, round 9",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py, py/vsdd/hooks/model.py, py/vsdd/rules/tests_first.py, next/plugins/vsdd-factory/hooks/hooks.json, next/tests/lint/test_hooks_wiring.py, next/tests/hooks/*; plan artifacts-rule (the edits.result rows)",
+    "problem": "On 2.1.332 no MultiEdit tool exists: two independent sessions' attempts recorded 'Tool \"MultiEdit\" is not available' and, through ToolSearch, 'No matching deferred tools found', and the same two edits then applied through successive Edit calls (P9-3/edit-tool-errors.txt, hooklog-e1b, hooklog-e2). The built matchers, atom tuples and lint/test constants still carry the name, so rows built on a MultiEdit tool_input shape would never fire.",
+    "proposed_resolution": "Drop MultiEdit from the PreToolUse matchers, the atom lists and the tests (or feature-guard it), and word artifacts-rule's edits.result rows for Edit alone; Edit's on-disk behaviour this round shows exact-whitespace old_string matching, line-ending-adaptive matching and byte-for-byte new_string.",
+    "packages": ["artifacts-rule", "hook-core", "rules-order"],
+    "on_slice_path": false
+  },
+  {
+    "id": "PR9-tools-3",
+    "origin": "platform probes, round 9",
+    "severity": "minor",
+    "where": "plan artifacts-rule 3.1; next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
+    "problem": "Two probes could not exercise a dotted file_path: the model normalised 'dotted/./mid/../leaf9.md' to '<project>/dotted/leaf9.md' before the call (and 'sub/./over/../deep1.md' likewise), so the platform's typed-path handling went unrecorded, and an empty stray dotted/mid/ directory was left with no record naming its creator. Separately, in both Write probes the hook-visible Write content lacked the trailing spaces the task dictated (four attempts), while a repair Edit carried trailing spaces byte-intact; whether the model or the platform dropped them is not distinguished by the records (hooklog-e1b, hooklog-e2, P9-3/disk/).",
+    "proposed_resolution": "Word artifacts-rule's checks against the hook-logged tool_input rather than any dictated expectation, test dotted file_path values through a driver-authored call if the distinction matters to the lock, and do not presume Write preserves trailing whitespace through the model's composition.",
+    "packages": ["artifacts-rule"],
+    "on_slice_path": false
+  }
+]

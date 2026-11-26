@@ -1,0 +1,29 @@
+[
+  {
+    "id": "step6-first-run-fix-3-C1-1",
+    "origin": "step6-first-run-fix-3, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _deliver_steps; PROBE.checks); next/tests/unit/e2e_scripted.py (_store_delivery_step); rewrite/spec/packaging/e2e-story-tier.md (the sentence on delivered_by_the_script)",
+    "problem": "The new counted check delivered_by_the_script fails every real delivery through the shipped script, so the documented command still cannot pass a real run. This is the same class as E2RUN-8, which this round closed. The check wants a stored step record whose name starts with 'deliver' and that ended done with data.merged_sha equal to the closure's. The platform never writes one. story.js delivers through relay('deliver-<round>', ..., S_DELIVERY), the S_DELIVERY result has no step block, and the step-results rule stores only results that have one (decision D10). In run 2, which the shipped script delivered, the steps folder holds tests.1.json, implement.1.json and review-adversary-l1-p1.1.json and nothing else. The checks were run as fixed against a scratch copy of run 2's directory. session_ended now passes, and so does every other counted check, but delivered_by_the_script fails with 'improvised_delivery: no deliver-* step of the run record ended done at the merged sha 7e977decb863'. The report would say ok false, cause failed:delivered_by_the_script, for a correct delivery. The scripted fixture hides this: _store_delivery_step calls store_step directly with a 'deliver-story' step identity, a record no real run has.",
+    "proposed_resolution": "Judge who delivered from the records the platform writes, all present in both kept runs. (1) The run record's result.status is 'done' and result.merged_sha equals the closure's delivery.merged_sha. Run 2 has both at 7e977de...; run 1 has result.merged_sha '' while the closure says merged. (2) Every captured PreToolUse Bash payload that ran `story deliver` carries the agent_id of a workflowProgress entry of the run record labelled '<story> · deliver-<n>'. In run 2 that is the deliver-1 clerk. (3) improvised_delivery, named before the status leg, when a payload with no agent_id ran `story deliver` or `checkpoint story`; run 1's main session ran `$V -C $P story deliver ...` with no agent_id. Remove _store_delivery_step. Give the scripted world run 2's shapes: a deliver-1 clerk entry in workflowProgress, its `story deliver` payload with that agent id, and result.merged_sha. Test the check against run 2's shape (pass) and run 1's (improvised_delivery). Correct the sentence in packaging/e2e-story-tier.md. Break: the stored-step leg restored.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step6-first-run-fix-3-C1-2",
+    "origin": "step6-first-run-fix-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (SESSION_ENV_KEEP, _environment)",
+    "problem": "run_attempt now strips every CLAUDE_* name except CLAUDE_CONFIG_DIR, CLAUDE_CODE_USE_BEDROCK and CLAUDE_CODE_USE_VERTEX. Other variables a person sets on purpose to choose a provider or to sign in are stripped along with the session's own exports. Examples are CLAUDE_CODE_USE_FOUNDRY, CLAUDE_CODE_SKIP_BEDROCK_AUTH, CLAUDE_CODE_SKIP_VERTEX_AUTH and CLAUDE_CODE_OAUTH_TOKEN, the token a headless or CI caller signs in with. Before this round they reached the session. A person or CI job that runs the driver with one of them now gets a session on another provider, or one that cannot sign in. command.json lists the removed name, but nothing warns.",
+    "proposed_resolution": "Keep the provider and sign-in variables a person sets, by name or by a rule such as CLAUDE_CODE_USE_*, CLAUDE_CODE_SKIP_*_AUTH and CLAUDE_CODE_OAUTH_TOKEN. Another way is to strip only the names a running session exports to its children (E2RUN-2's measured list), narrowed later by probe round 9's finding of which variable does it. Extend test_session_variables_never_reach_the_session with one such variable planted and asserted kept.",
+    "on_slice_path": false
+  },
+  {
+    "id": "step6-first-run-fix-3-C1-3",
+    "origin": "step6-first-run-fix-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (Run.seed_attempt; test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt); next/tests/e2e/run.py (_memory_warnings, _left_outside_lines)",
+    "problem": "Run.seed_attempt writes no command.json, so _claude_home falls back to the caller's own home for a seeded attempt. Before this round that fallback read nothing in these tests, because the seeded attempt had a platform folder or no session id. The E2RUN-7 readers now look up <home>/.claude/projects/<slug>/ and its memory/ folder for every attempt. A scratch copy of test_e2e_probe.py was instrumented to log the homes it resolves. In test_resume_after_a_kill_can_exit_zero and test_improvised_attempt_is_counted_per_attempt, 8 lookups resolved to the person's own ~/.claude. These are stats of paths that should not exist. Still, they break the rule that S6R-first-run-C1-2 set (no test reads or writes the person's home), and a stale folder there would be listed in a test's report.",
+    "proposed_resolution": "Have seed_attempt write a command.json naming the run's temporary claude home, as the scripted fixture does. Also have these tests, or an autouse fixture for test_e2e_probe.py, set HOME to a temporary directory and remove CLAUDE_CONFIG_DIR, so that no driver test can resolve a home to the person's.",
+    "on_slice_path": false
+  }
+]

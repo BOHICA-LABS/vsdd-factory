@@ -1,0 +1,5 @@
+Run exactly one Bash call with this command and no other tool call of any kind:
+
+echo CENSUS-BEGIN; env | awk -F= '/^CLAUDE/ {print $1}' | sort; echo ---; echo PATH=$PATH; binmarker 2>&1; echo RC=$?
+
+Then finish with a one-line reply copying the last three lines of the command's output.

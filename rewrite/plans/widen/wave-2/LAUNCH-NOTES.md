@@ -1,0 +1,56 @@
+# Wave 2: what each unit's launch notes carry
+
+Kept by the orchestrating session, as `../wave-1/LAUNCH-NOTES.md` is for wave 1. A unit's plan was closed
+before these were known; the plan in a unit's worktree is the one its base commit holds, so a later
+correction reaches the unit through the `notes` argument of `rewrite/workflows/widen-build-unit.js`.
+Where a note and the plan differ, the note holds.
+
+## Every unit
+
+- The user answered the 23 questions of the wave's planning with "adopt" (decision D40,
+  `rewrite/spec/decisions-later-2.md`): every default the plans build stands, and the walled spike gets
+  a unit in wave 3 (`spike-walled`).
+- A plan's base line reads the commit the unit is cut from, not `f8db295b`.
+- Run your own test files while you work and the whole suite once before you report, inside your turn
+  (the waiting rule of `rewrite/tools/make_unit_args.py`); a file you changed outside your lines of
+  `paths.txt` is named in your return as a hunk; the check command is `tools/check.py static`.
+- Never clean or empty a directory you did not make.
+
+## From probe round 9 (`rewrite/spike/probes-round-9/CHECK.md`, which holds over each group's `RESULTS.md`)
+
+The independent check's list, unit by unit, word for word:
+
+- spike-bounds (row 1, yes): cut as planned. 3.4 needs no further proof of the runner's own worktree. Do not assume the platform's agent worktree outlives an agent that changed nothing: it is removed after such an agent finishes.
+- agents-analysis and agents-architect (row 2, yes): both D7s keep /tmp as planned. registers-spikes, spike-bounds and gate-plan (spike open --question-file, spike record --json-file, feature route --delta-file) are unchanged.
+- artifacts-rule (row 3, no): take 'a row of edits.result'. Add two rows to ED.result, or answer edit_unmeasured for both: (a) a CRLF target is matched with its line ends folded to LF and written back CRLF, new_string included; (b) an old_string found only after curly/straight quote folding is applied, and new_string takes the file's quote style. Remove MultiEdit from 3.1, e::examples, the matchers, the atom lists and the lint and test constants (PR9-tools-2, without its 'byte-for-byte new_string' sentence). Judge file_path exactly as the hook gives it: absolute, dot segments resolved, links not followed, and it is where the file lands. Trailing whitespace needs no row, because hooks already see it stripped for non-.md/.mdx paths. F7 closes with these rows. Withdraw PR9-tools-3's claims about the typed path and the stray folder.
+- rules-secrets (row 4, yes): as planned. The web and loopback-browser rows stay. Carry MCP test servers by --mcp-config: a project .mcp.json gives nothing under --strict-mcp-config.
+- agents-product and agents-support (row 5, yes): as planned. Tools lines stay quoted and keep both spellings, because the plugin spelling resolves for the plugin's own server and the bare spelling when the project or user registers the same server. Withdraw PR9-agents-1 and do not demote the plugin-spelled twins.
+- agents-analysis (row 6, yes on the check's rerun): as planned. skills-tools (3) does not write the method's path into the skill body.
+- status (row 7, yes): as planned. Both launcher lines stay plain text, with no JSON fallback.
+- rules-order (row 8): the model's Skill call fires no UserPromptExpansion, so not_typed gains no field. Scheduled prompts and other sessions' messages stay unmeasured; keep that open question, or ask the user before any intake rule relies on them. A late hook without onFailure lets the prompt run, so the 'no' branch applies: RO-3 blocks K1. Whether onFailure: block on this event ends the prompt is unmeasured.
+- doctor (row 9, yes): D3's session source stands for a Bash child of a main session, a step and a sandboxed call. A true npm install and Linux stay open. A hook process of a session launched clean has no CLAUDE_CODE_EXECPATH, so D3 must not be read from a hook.
+- doctor (row 10, yes from the check's legs): D6 and M8 as planned. settings.local.json beats settings.json (k10-d2), and M8's empty commit and pr in settings.json remove the platform trailer (k10-d1). Add PR9-session-3's command-line sentence, and a note that a model may still write its own 'Generated with Claude Code' line in a free-form commit.
+- origin-manifest (row 11, agree): cut with ASCII_ONLY = False and leave section 3 item 2 unapplied. The digest is available on PostToolUse only (PreToolUse keys: name). It was measured at 105,895 bytes, not 110 KB. The Linux leg stays with origin-proof.
+- gate-wave (row 12, yes): as planned, with no cap on a wave result. Shown up to 52,000 bytes.
+- prelude (3) and schemas stage 2 (row 13, yes): use the text of schemas section 6. survey.config.tier_override is typed as a oneOf of null and an object, 'none' stays null, and S/survey.py::_tier_override is unchanged.
+- P3's planning (row 14, no): take 'P3's design'. CLAUDE_CODE_SKIP_PROMPT_HISTORY=0 is read as unset (history and transcript are kept), so P3 must read the variable by truthiness. origin-manifest's session-records row ('non-empty means off') would wrongly report =0 as off; its builder should test truthiness, or the row should state which values it treats as set.
+- e2e-smoke (row 15, yes on the check's rerun): the entrance stands as planned. The runner's calls carry agent_id, agent_type and the dispatcher's session_id; each async launch's PostToolUse carries the agentId; overlapping dispatches stay distinct; an agent's own Agent call carries its agent_type. Note that dispatches without run_in_background were launched async.
+- E2 (P9-16, not a table row): rewrite E2RUN-2's problem statement around the shell-snapshot failure, citing pathcheck a.json/b.json and the check's zi, zs and zw. Mark PR9-session-1, PR9-tools-1 and PR9-agents-3 superseded. Keep probe.py's variable strip as hygiene only, not as the cause. Make run_attempt prepend <plugin>/bin to the PATH it hands the session (zp shows that survives the fallback). Narrow the stand-in test to assert the strip alone. The platform item names the mechanism and no variable list. PR9-agents-2 stands: probe.py adds --strict-mcp-config whenever user settings are off, which removes the plugin's own MCP servers.
+- Before committing rewrite/spike/probes-round-9/, apply the redactions listed in CHECK.md section 5: the home name, the whole shell PATH in tools/P9-16, the per-user temporary folder, the kept credential_expires_at key and the over-long envelope lines. Delete .agents-scratch-tmp and session/20/.
+
+## From the builds of wave 1 and the first real run, handed on after the planning close
+
+- `status` (S2b, H9): `WR-records-locks-6`, `-7`, `-C2-1` (the state push's fault handling as one handler;
+  a named hunk in `S/commits.py`); `WR-session-rules-10` and `-C1-1` (`hooks selftest` and `explain` on
+  malformed or unreadable input); `WSR-2`. Texts: `rewrite/findings/pending/`.
+- `hook-core` (H1): `E2RUN-9` (the rewrite of a vsdd call puts the plugin's `bin/` first on that call's
+  path); `WR-session-rules-C2-1`; `WB-session-rules-2`.
+- `rules-order` (H5): `WR-walls-write-11`, `WR-walls-write-F2-2` (`WW-6`), `WB-walls-write-2`, `WSR-3`,
+  `WR-gate-guard-11`, `E2RUN-6` part 3 (the blocked read-only command of the first real run goes into
+  the corpus of ordinary commands).
+- `delivery-pr` (G4a): `E2RUN-5` (a delivery called with no session leaves no `pr.merged` event).
+- `jobs-rest` (G1): `ORCH-12`; `WR-registers-spikes-C2-2` (a test of `tests/unit/test_jobs.py` races its job).
+- `spike-bounds` (H8): `WR-registers-spikes-14` (the asking step is not checked against the dispatch).
+- `schemas` (C1): `WB-records-locks-1`.
+- `config-set` (S1): `widen-init-detect-r3-C1-1` (one more row of the differential test against `make`).
+- `walls-read` (wave 1, C2): `WB-gate-guard-1` (the note in `policy/walls.toml` names the code homes).

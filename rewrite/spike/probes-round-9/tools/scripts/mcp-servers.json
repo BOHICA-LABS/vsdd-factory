@@ -1,0 +1,10 @@
+{
+ "mcpServers": {
+  "p9stub": {
+   "command": "python3",
+   "args": [
+    "~/.vsdd-probes/round-9-tools.HqTPjl/mcp_stub.py"
+   ]
+  }
+ }
+}

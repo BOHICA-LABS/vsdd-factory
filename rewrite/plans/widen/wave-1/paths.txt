@@ -228,6 +228,8 @@ walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 # One list: the pinned read group gains --help and -h.
 walls-read  hunk next/tests/unit/test_policy.py
 walls-read  hunk rewrite/spec/rules/read-walls.md
+walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+walls-read  hunk next/tests/hooks/test_classes.py
 
 observe  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_events*.py
 observe  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs*.py

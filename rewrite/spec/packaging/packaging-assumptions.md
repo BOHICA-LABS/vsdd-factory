@@ -12,8 +12,7 @@ the Bash timeout and detached jobs, hook approval of permission prompts inside a
 `decide`, a skill starting a workflow, hooks on MCP tools, compaction inside a step, and `! vsdd` in a session.
 
 A second round of probes ran on 2026-11-23, and blueprint section 10 records its results: N1 is proven in the main
-session, a dispatched agent and a workflow step, headless (`! vsdd` typed by a person is not, and the shim covers the
-person); the others below are still open. Package B8 is limited to the items a toy probe can settle; the rest belong
+session, a dispatched agent and a workflow step, headless, while the session's shell snapshot is made in time (item 99 of [[topic:platform-proven-7]]; `! vsdd` typed by a person is not, and the shim covers the person); the others below are still open. Package B8 is limited to the items a toy probe can settle; the rest belong
 to R0, the end-to-end packages and T5 ([[package:B8]], [[package:R0]]).
 
 - **N1** — A file in `<plugin>/bin/` is on `PATH` for Bash calls in the main session, in an Agent-tool subagent, in a

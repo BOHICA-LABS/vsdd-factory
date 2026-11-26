@@ -1,0 +1,107 @@
+{
+ "duration_api_ms": 24262,
+ "stop_reason": "end_turn",
+ "session_id": "d51a0b62-c932-45a4-a404-71ca6c0d721f",
+ "total_cost_usd": 0.051407999999999995,
+ "usage": {
+  "input_tokens": 20755,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 42880,
+  "output_tokens": 561,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 20755,
+   "outputTokens": 561,
+   "cacheReadInputTokens": 42880,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.051407999999999995,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [
+  {
+   "tool_name": "Read",
+   "tool_use_id": "chatcmpl-tool-9910863533d1395e",
+   "tool_input": {
+    "file_path": "/tmp/p9round9-sessgp/note.md"
+   }
+  },
+  {
+   "tool_name": "Read",
+   "tool_use_id": "chatcmpl-tool-a279acbbdda33c94",
+   "tool_input": {
+    "file_path": "/tmp/p9round9-sessgp/note.md"
+   }
+  }
+ ],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 5,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": [
+  "I'm blocked on step 1. The file `/tmp/p9round9-sessgp/note.md` apparently already exists, so the Write tool requires reading it first — but the Read call needs a permission grant that hasn't been given (both attempts came back \"you haven't granted it yet\").\n\nCould you approve the read permission (or",
+  " confirm I should overwrite), or tell me to fold the write into the single Bash command instead?\n\nRemaining budget note: my Write attempts so far were the only side effects; no Bash has run yet."
+ ],
+ "ttft_ms": 1935,
+ "type": "result",
+ "duration_ms": 25022,
+ "uuid": "d1294673-e8bf-4b51-94b7-31f2d5f26115",
+ "ttft_stream_ms": 1277,
+ "time_to_request_ms": 527,
+ "first_content_frame_ms": 1322,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

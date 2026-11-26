@@ -1,0 +1,2 @@
+# 2026-11-26T21:11:19Z
+cd project && env -u  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 P9_LOG=... claude -p "$(cat prompts/p92a)" --plugin-dir $S/plugin --permission-mode default --allowedTools Bash\,\ Write --settings \{\"sandbox\":\{\"enabled\":true\}\} --setting-sources project,local --strict-mcp-config --model sonnet --effort low --max-budget-usd 0.20 --output-format json

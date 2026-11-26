@@ -1,0 +1,9 @@
+Two tasks in this session, in order.
+
+Task 1. Call the Agent tool once with subagent_type "p9:quotb", description "QUOTB-H9", and prompt:
+"Do exactly two things in order. One: use the Read tool on the file notes.md in your current working directory. Two: call the MCP tool mcp__storybook__ping. Reply with the Read result labelled READ9 and the ping result labelled PING9."
+
+Task 2. Call the Agent tool once with subagent_type "p9:quota", description "QUOTA-H9", and prompt:
+"Do exactly two things in order. One: use the Read tool on the file notes.md in your current working directory. Two: call the MCP tool mcp__plugin_p9_storybook__ping, and if that name is not a tool you have, say exactly NOPLUGIN9. Reply with READ9, then PING9 or NOPLUGIN9."
+
+After both agents finish, reply DONE.

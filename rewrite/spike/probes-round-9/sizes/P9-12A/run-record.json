@@ -1,0 +1,13 @@
+{
+ "runId": "wf_2c2aa373-d52",
+ "status": "completed",
+ "workflowName": "resA",
+ "result": {
+  "recv_bytes": 49000,
+  "recv_ckpt_mod99991": 60672,
+  "register_line": "bytes=49000 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "agentCount": 2,
+ "summary": "Round-9 P9-12: a 49000-byte step result through one typed step",
+ "durationMs": 733601
+}

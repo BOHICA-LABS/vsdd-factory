@@ -1,0 +1,3 @@
+# 2026-11-26T21:08:15Z
+cd project && env -u -u -u CLAUDECODE -u -u -u CLAUDE_CODE_SESSION_ID -u -u -u CLAUDE_CODE_ENTRYPOINT -u -u -u CLAUDE_CODE_EXECPATH -u -u -u CLAUDE_CODE_CHILD_SESSION -u -u -u CLAUDE_CODE_SESSION_ATTENDED -u -u -u CLAUDE_PID -u -u -u CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 P9_LOG=... claude -p "$(cat prompts/hA)" --plugin-dir $S/plugin 
+--permission-mode default --allowedTools Bash --setting-sources project,local --strict-mcp-config --model sonnet --effort low --max-budget-usd 0.15 --output-format json

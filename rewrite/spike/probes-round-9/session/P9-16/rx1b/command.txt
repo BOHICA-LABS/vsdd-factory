@@ -1,0 +1,3 @@
+# 2026-11-26T21:56:55Z
+cd project && env -u  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 P9_LOG=... VSDD_TEST_TIER=sonnet:low VSDD_FACTORY_HOOKS_DEBUG=1 claude -p "$(cat prompts/rx1b)" --plugin-dir ~/.vsdd-probes/round-9-session.Dj8xfI/realplugin --permission-mode default --allowedTools Workflow\ Agent\ Bash\ Read\ Write\ Edit\ Glob\ Grep --settings \{\"sandbox\":\{\"enabled\":false\}\} --setting-sources 
+project,local --strict-mcp-config --model sonnet --effort low --max-budget-usd 0.30 --output-format json

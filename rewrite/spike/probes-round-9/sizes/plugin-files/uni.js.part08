@@ -1,0 +1,19 @@
+        `${ran.length} scenarios${cite}`, 'mean'))
+    }
+    if (spread >= SPREAD) {
+      out.push(build(`holdout:${unit}:spread`,
+        `Hidden-scenario spread ${spread.toFixed(2)}, over the threshold of ${SPREAD.toFixed(2)}`,
+        symptom('spread', { observed: `Standard deviation ${spread.toFixed(2)}.`, expected: `Below ${SPREAD.toFixed(2)}.` }),
+        `${ran.length} scenarios${cite}`, 'spread'))
+    }
+  }
+  return out
+}
+// <<< stamped:prelude // generated from workflow-lib/prelude.js by tools/build.py; do not edit between the markers
+phase('P')
+const SCHEMA = { type: 'object', properties: { out: { type: 'string' } }, required: ['out'] }
+const a = await agent(
+  'Run exactly one Bash command: echo uni-one-$((1+1)). Return exactly its stdout as out.',
+  { agentType: 'p9s:worker', model: 'sonnet', effort: 'low', schema: SCHEMA, label: 'S1', phase: 'P' },
+)
+return { one: a }

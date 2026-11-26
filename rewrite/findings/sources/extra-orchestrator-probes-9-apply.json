@@ -1,0 +1,38 @@
+[
+ {
+  "id": "P9A-1",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "major",
+  "where": "rewrite/spec/topics/platform-proven-7.md",
+  "problem": "What probe round 9 settled (legs P9-1 to P9-15) was in no spec file.",
+  "proposed_resolution": "Items 84 onward in a new platform-proven-7.md, from CHECK.md and never from a RESULTS.md the check corrects.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "P9A-2",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "major",
+  "where": "rewrite/spec/topics/platform-proven-7.md; the earlier bare-name items",
+  "problem": "The platform record said a plugin's bin/ tool runs by its bare name without the condition under which it does not (a failed shell snapshot and the login-shell fallback; leg P9-16).",
+  "proposed_resolution": "One item that names the mechanism, and the earlier items point at it.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "P9A-3",
+  "origin": "probe round 9 (rewrite/spike/probes-round-9/CHECK.md), applied to the platform record on 2026-11-26",
+  "severity": "minor",
+  "where": "spec files that state as a platform fact what round 9 contradicts",
+  "problem": "MultiEdit; CLAUDE_CODE_SKIP_PROMPT_HISTORY=0; the worktree of a dispatch; a late hook on UserPromptExpansion.",
+  "proposed_resolution": "Correct platform-fact sentences; leave a unit's design to its unit.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ }
+]

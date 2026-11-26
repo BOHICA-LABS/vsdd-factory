@@ -1,0 +1,11 @@
+[
+ {
+  "id": "probes-9-apply-C2-1",
+  "origin": "probes-9-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-codes.toml ([code.platform_unrecognised], `told`); rewrite/spec/tables/script-origin-proof-checks.toml ([O-INSTALL], the end of `reads` and the last line of `refuses`); rewrite/findings/sources/extra-probes-9-apply-2.json (P9A-3a, P9A-3b)",
+  "problem": "P9A-3a and P9A-3b treat the words 'is set' as code to change, but they are spec text that is still wrong. The codes table says its message is built 'from the verdict and this table'. packaging/script-origin-docs.md has package D2 write one entry per code with that code's `told`, and D2's reviewer checks each entry against the table. P9A-3b goes to P4 only. So docs/troubleshooting.md and its review will still follow 'or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set', while P4's test asserts '=1' and not 'is set'. The table and the built text then disagree. P9A-3a's last sentence, 'The row's `reads` and its last `refuses` line are worded by value when the function is built', says nobody who will do it: builders write only under next/, and only the orchestrating session updates rewrite/. Read with item 97 of topics/platform-proven-7.md (=0 is read as unset), the row has doctor warn that every factory run is refused when the value is 0.",
+  "proposed_resolution": "In a round that may write rewrite/spec/tables/, word both rows by value and point them at item 97 of [[topic:platform-proven-7]]. The `told` of platform_unrecognised becomes '... or CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 is in its environment'. O-INSTALL's `reads` ends 'the value of `CLAUDE_CODE_SKIP_PROMPT_HISTORY` in `doctor`'s own environment', and its last `refuses` line becomes 'One line when the variable is 1: every factory run is refused while it is.' P9A-3a proposes an `unmeasured` line for any value other than unset, 0 and 1. The orchestrating session or the user decides whether to adopt it, and if adopted it is written into that row. P9A-3a and P9A-3b keep the function, the message and their tests, and P9A-3a drops its last sentence. If the tables cannot change before P4 and D2 are built, P9A-3b goes to D2 as well.",
+  "on_slice_path": false
+ }
+]

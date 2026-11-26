@@ -50,7 +50,7 @@ unmeasured = "A refusal older than the two files"
 built_by = "P1"
 form = "Lines of `vsdd doctor`, from one function"
 runs = "When `vsdd doctor` runs; it takes the function when package T1 is built"
-reads = "The manifest, through its own reader; the bytes of every `*.js` in the installed `<plugin>/workflows/`; `hooks/hooks.json`; the Claude Code version `doctor` already reads, and the version the plugin was tested through; whether `CLAUDE_CODE_SKIP_PROMPT_HISTORY` is set in `doctor`'s own environment"
+reads = "The manifest, through its own reader; the bytes of every `*.js` in the installed `<plugin>/workflows/`; `hooks/hooks.json`; the Claude Code version `doctor` already reads, and the version the plugin was tested through; the value of `CLAUDE_CODE_SKIP_PROMPT_HISTORY` in `doctor`'s own environment"
 refuses = """
 Nothing; each line is a warning that does not change the exit status. One line per script: `matches`,
 `differs`, `not in the manifest`, `missing` or, for a script that could not be read, `unreadable`. A
@@ -62,7 +62,8 @@ shipped, and `doctor` runs all the same, because nothing else loads that file. O
 One line when the running Claude Code is newer than the version the plugin was tested through: it names
 both and says that factory runs may be refused until a plugin version follows; the line is `unmeasured`
 when the plugin names no tested version or the running version could not be read.
-One line when the variable is set: every factory run is refused while it is."""
+One line when the variable is 1: every factory run is refused while it is. Unset or 0 prints none; any
+other value prints a line that says `unmeasured` (item 97 of [[topic:platform-proven-7]])."""
 unmeasured = "Whether the running session loaded the files as they now stand (item 64). Whether the session was started with `--no-session-persistence`, which `doctor` cannot see"
 
 [O-DRIVER]

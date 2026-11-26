@@ -1,0 +1,32 @@
+[
+  {
+    "id": "PR9-session-1",
+    "origin": "platform probes, round 9",
+    "severity": "major",
+    "where": "rewrite/findings/sources/extra-first-run-real.json (E2RUN-2, the premise its problem statement rests on); next/tests/e2e/probe.py (_environment, SESSION_ENV_KEEP and the removal's stand-in test)",
+    "problem": "E2RUN-2 measured that a headless session started from inside a Claude Code session lacked the --plugin-dir plugin's bin/ on its Bash PATH unless every CLAUDECODE/CLAUDE_* variable was removed, and the driver's environment surgery (and its stand-in-claude test) is built on that. Round 9 re-ran the bisection on the same build (2.1.332, evening of 2026-11-26, load 150-300): with the variables fully inherited the plugin bin IS on the Bash PATH (g0: BIN=<plugin>/bin, P9PATHENTRY=1; driver-faithful rx1: WHICH-VSDD=<plugin>/bin/vsdd), and it stays on through removal of either half, four singles, and everything (g1). No variable, half, or the whole set changes the behaviour, so the suppression E2RUN-2 recorded is not a steady property of a step-launched session on this build; which launcher fact made the morning run differ (run directory, hook-capture variables, a within-version platform change) is unknown.",
+    "proposed_resolution": "Keep run_attempt's removal (harmless, and it keeps the outer session's token limits and effort out) but weaken its justification and the stand-in test: the test asserts only that the removed names do not reach the stand-in, not that removal is what puts the plugin's bin on the PATH; treat 'bin on PATH' as unproven-but-observed in both states and re-verify on the next version bump. Update E2RUN-2's problem statement with a pointer to the round-9 bisection.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "PR9-session-2",
+    "origin": "platform probes, round 9",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/RESOLUTIONS.md section 5 row 2 (agents-analysis, agents-architect) and the D7 files that would name another exchange directory; rewrite/spec/topics per item 80",
+    "problem": "The yes half of row 2 held: a sandboxed Bash child read a file the Write tool made under /tmp (TMPDIR /tmp/claude-501, read back verbatim). But the unsandboxed control showed the asymmetry behind it: with the sandbox off, a headless default-mode session whose allowedTools are 'Bash, Write' cannot Write outside the project at all (p92b: the /tmp Write sits in permission_denials twice) — it needs a permissions.allow rule for the path (p92b2 ran with Write(//tmp/p9round9-sessgp/**)). Item 80's text covers what the child sees, not that the model's Write itself is gated differently on the two sides.",
+    "proposed_resolution": "If a D7 file ever moves the exchange directory outside the project, the design must pick: sandboxed exchange (no rule needed, TMPDIR remapped) or unsandboxed (a permissions.allow rule must be part of the session's settings). Add one sentence to the item-80 successor: 'a Write outside the project is refused in default mode without a rule; under the sandbox it is not.'",
+    "packages": [],
+    "on_slice_path": false
+  },
+  {
+    "id": "PR9-session-3",
+    "origin": "platform probes, round 9",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/doctor.md D6/M8 (attribution) and the command-line setting's place in it",
+    "problem": "Row 10's yes holds at every layer measured: empty attribution.commit/.pr remove the commit trailers and remove the platform's attribution system-reminder from the session (quoted verbatim by the aq0/aq1 pair), the project .claude/settings.json is an effective layer, and a command-line --settings attribution beat a disagreeing project file (afp). The layer doctor does not read (command line) nevertheless changes what sessions do, so doctor's 'managed and command-line settings are not read' line describes the checker, not the commits it checks.",
+    "proposed_resolution": "In D6/M8's text, after 'the line says managed and command-line settings are not read', add: 'so an at-sign-command-line override makes the reported status differ from the session's actual trailers.'",
+    "packages": [],
+    "on_slice_path": false
+  }
+]

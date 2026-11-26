@@ -55,7 +55,7 @@ const PLAN_NOTE = A.plan
 
 const CHECKS = `Run each of these as one Bash call:
 - cd ${WT}/next && uv run --no-sync python tools/build.py --check
-- cd ${WT}/next && uv run --no-sync python tools/check.py
+- cd ${WT}/next && uv run --no-sync python tools/check.py static
 - cd ${WT}/next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py
 - cd ${WT}/next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs
 - cd ${WT} && python3 -B rewrite/tools/spec_lint.py
@@ -190,7 +190,7 @@ ${JSON.stringify(fixed.resolutions)}
 
 ${confirmDiff}
 
-You did not make these fixes and should not trust the account. Run the checks yourself and report what they print. ${CHECKS} Then, for every finding and every numbered part of it: open the code and confirm the problem is gone; confirm there is a test that fails without the fix (break the code only in a scratch copy outside the repository, never in the worktree: S=$(mktemp -d) && rsync -a --exclude .venv --exclude __pycache__ ${WT}/next $S/ — with rewrite/spec beside the copy when a test reads the spec — change the copy, and from the copy run the named test with ${WT}/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>); and confirm the fix did not break anything next to it. For a finding marked rejected, judge the reason: if it holds, count the finding as confirmed.
+You did not make these fixes and should not trust the account. Run the checks yourself and report what they print. ${CHECKS} Then, for every finding and every numbered part of it: open the code and confirm the problem is gone; confirm there is a test that fails without the fix (break the code only in a clone of the unit's last mark outside the repository, never in the worktree: S=$(mktemp -d) && git clone -q --local --no-checkout ${WT} $S/${KEY} && git -C $S/${KEY} fetch -q ${WT} refs/widen/${KEY}/last && git -C $S/${KEY} checkout -q --detach FETCH_HEAD — change the clone, and from $S/${KEY}/next run the named test with ${WT}/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>); and confirm the fix did not break anything next to it. For a finding marked rejected, judge the reason: if it holds, count the finding as confirmed.
 
 List under still_open every finding that is not properly fixed, keeping its id, with what is still wrong and what to do. If a fix introduced a new problem, add it with a new id (${NAME}-C${round}-1, ...). Write rewrite/findings/outcomes/${NAME}-confirm${suffix}.json with the Write tool: a JSON array with one object per finding in still_open that kept its id, {"id": "...", "outcome": "not-fixed", "what_was_done": "what the check found still wrong", "where": "the file"}; write an empty array if all are fixed. If you added new problems, also write them to rewrite/findings/sources/extra-${NAME}-confirm${suffix}.json as a JSON array of {"id": "...", "origin": "${NAME}, confirmation", "severity": "blocker" | "major" | "minor", "where": "the file", "problem": "...", "proposed_resolution": "...", "packages": ["<package id that must settle it>"], "on_slice_path": true or false}. When they are written, check that they parse as arrays: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' <the files you wrote>. Those are the only files you may create or change. Return the structured result.`,
     { label: `confirm${suffix}`, phase: 'Confirm', model: 'opus', effort: 'xhigh', schema: CONFIRM_SCHEMA },

@@ -49,8 +49,7 @@ Four things read it, and no other: the recorder, at each launch, to decide; `vsd
 
 The build refuses a script whose text and bytes could part: one that is not valid UTF-8, begins with a
 byte-order mark, or holds a carriage return or a NUL. A hook is given a launched script as text, and
-hashes its UTF-8 encoding. The two were seen to agree for ASCII text with line feeds, which is all the
-probe's scripts held. The shipped scripts hold two characters beyond ASCII, both from the prelude (`·`
+hashes its UTF-8 encoding. The two were seen to agree for ASCII text with line feeds and, on macOS, for a script that holds the two characters named next ([[topic:platform-proven-7]], item 94); Linux is not yet seen. The shipped scripts hold two characters beyond ASCII, both from the prelude (`·`
 and `—`). So package P1 begins with one probe, on macOS and on Linux: a plugin workflow that holds
 both, started by name, its launched text hashed against its file ([[packaging:proof-script-origin]],
 the first conformance fact). If the digests differ, the build refuses any character beyond ASCII as

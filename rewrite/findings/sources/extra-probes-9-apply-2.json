@@ -1,0 +1,42 @@
+[
+ {
+  "id": "P9A-3a",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml (the row O-INSTALL: the end of `reads` and the last line of `refuses`); rewrite/spec/commands/doctor.md; ledger entry D36-14 (its last case)",
+  "problem": "The row O-INSTALL has `vsdd doctor` read 'whether CLAUDE_CODE_SKIP_PROMPT_HISTORY is set' in its own environment and print 'One line when the variable is set: every factory run is refused while it is'. The last case of D36-14 is worded the same way ('CLAUDE_CODE_SKIP_PROMPT_HISTORY set in doctor's environment'). The platform reads the value, not the presence: with =0 the prompt history and the transcript are saved as when the variable is unset, and with =1 neither is (item 97 of topics/platform-proven-7.md; three interactive sessions, no other value shown). A function that tests presence prints the refusal warning for =0, where no run is refused.",
+  "proposed_resolution": "Built by value, with the function of O-INSTALL (package P1, the unit origin-manifest; package T1 prints it). The value 1: the line. Unset, or 0: no line. Any other value: a line that names the value and says `unmeasured`, because item 97 shows only unset, 0 and 1; the function does not stay silent for a value nobody measured. P1's tests hold one case for each of the four, and D36-14's last case in T1 is the =1 case with =0 beside it as the control. The row's `reads` and its last `refuses` line are worded by value when the function is built.",
+  "on_slice_path": false,
+  "packages": ["P1", "T1"]
+ },
+ {
+  "id": "P9A-3b",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-codes.toml ([code.platform_unrecognised], the text `told`)",
+  "problem": "The message a person reads for the code platform_unrecognised gives as a known cause that the session 'was started with --no-session-persistence, or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set'. With =0 a session writes its records as when the variable is unset (item 97 of topics/platform-proven-7.md). A person whose environment holds =0 is told to take away a switch that is not the cause.",
+  "proposed_resolution": "The built message names the value: '... or CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 is in its environment'. The test of that message in package P4 asserts that the text holds '=1' and does not hold 'is set'. The line `do` is unchanged: `vsdd doctor` shows which, by the function of P9A-3a.",
+  "on_slice_path": false,
+  "packages": ["P4"]
+ },
+ {
+  "id": "P9A-3c",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "where": "rewrite/spec/skills/decide.md (the skill's body); rewrite/plans/widen/wave-2/rules-order.md (RO-3); rewrite/plans/widen/wave-2/ORDER.md (the row `skills-control`)",
+  "problem": "The body of the `decide` skill tells the main session that the hook runner 'has already recorded this decision, or refused it and told the person why'. There is a third case. A hook on UserPromptExpansion that runs past its timeout, declared without onFailure, lets the prompt run with no context from the hook (item 91 of topics/platform-proven-7.md, by the session's duration), and whether onFailure \"block\" ends the prompt on that event is not probed (P9A-3d). The model then reads a body that says the decision is recorded when nothing was, and relays it.",
+  "proposed_resolution": "RO-3 of the rules-order plan, built with package K1 (the unit skills-control of wave 3): the body gains 'If no such context was given, nothing was recorded: say so.' A test of K1 holds that the shipped body carries the sentence, and the body in skills/decide.md is brought into line when the skill is built.",
+  "on_slice_path": false,
+  "packages": ["K1"]
+ },
+ {
+  "id": "P9A-3d",
+  "origin": "probes-9-apply, second correction round: a part of P9A-3 left to its unit",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/hook-failure.md (the row 'Claude Code's own timeout passes, or the hook process dies before it can exit'); rewrite/spec/rules/decisions.md (the row 'Runs on'); rewrite/spec/topics/hook-platform-facts.md (the six facts that share one fallback); rewrite/spec/topics/platform-proven-7.md (item 91, 'Not shown')",
+  "problem": "The rule `decisions` is wired on UserPromptExpansion with onFailure \"block\" and a timeout of 10 s, and the timeout row of topics/hook-failure.md says a gate event past Claude Code's own timeout is 'Blocked by onFailure: \"block\"'. On that event the key is not probed. Item 74 of topics/platform-proven-6.md shows it for a plugin's PreToolUse hook only, and item 91 of topics/platform-proven-7.md shows that a hook there without the key, past its timeout, let the prompt run. For a typed decide command the row rests on the documentation alone.",
+  "proposed_resolution": "A leg of package B8, held afterwards by the conformance tier: a plugin's UserPromptExpansion hook declared with onFailure \"block\" and a timeout shorter than its sleep, and a typed plugin command. It passes when the session ends with num_turns 0 and a result text that names the hook; the same hook without the key is the control (item 91, session k3). The leg keeps the hook's own log, which round 9 did not. If the prompt runs: the timeout row is narrowed for this event, topics/hook-platform-facts.md says so, and what tells the person is the sentence of P9A-3c in the decide skill's body.",
+  "on_slice_path": false,
+  "packages": ["B8"]
+ }
+]

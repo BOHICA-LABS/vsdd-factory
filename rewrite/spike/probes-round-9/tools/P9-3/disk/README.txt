@@ -1,0 +1,1 @@
+Final on-disk bytes from pr-ed after e1b and e2 (deep1.md from e1b, rest as of e2's end). od of wr9.md given as hex: A-multi\nB+2sp\nC (13 bytes, no trailing newline). e2 also left an empty stray directory pr-ed/dotted/mid/ with no record naming its creator.

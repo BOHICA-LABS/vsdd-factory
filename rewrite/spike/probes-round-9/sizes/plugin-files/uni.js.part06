@@ -1,0 +1,443 @@
+ions",
+          "demo_dir",
+          "criticality",
+          "kind",
+          "tests_agent",
+          "tests_method",
+          "impl_agent",
+          "impl_method",
+          "red_gate",
+          "repo",
+          "security",
+          "ui",
+          "demo_required",
+          "waived",
+          "guidance",
+          "deferred",
+          "diff_patch",
+          "test_output",
+          "review_rules",
+          "dirty",
+          "open_pr",
+          "rounds_used",
+          "blocked",
+          "fixes"
+        ]
+      }
+    },
+    "needs": {
+      "type": "object",
+      "properties": {
+        "security": {
+          "type": "boolean"
+        },
+        "ui": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "security",
+        "ui"
+      ],
+      "description": "The capability flags any story in the wave set."
+    },
+    "holdout_batches": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The scenario ids of one holdout batch; the script joins each batch with ids.join(', ')."
+      },
+      "description": "The holdout scenarios grouped into batches; each inner list is joined into one scenario list."
+    },
+    "fix_units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "red",
+              "green",
+              "reviewed",
+              "evidenced",
+              "delivered"
+            ],
+            "description": "See topic:story-life."
+          },
+          "worktree": {
+            "type": "string",
+            "description": "Absolute path of the story's worktree."
+          },
+          "tree": {
+            "type": "string",
+            "description": "The root that finding paths are relative to."
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "The recorded commit the branch was cut from (topic:worktrees)."
+          },
+          "head": {
+            "type": "string"
+          },
+          "story_path": {
+            "type": "string"
+          },
+          "bcs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contract ids."
+          },
+          "bc_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Acceptance criteria."
+          },
+          "conventions": {
+            "type": "string",
+            "description": "Absolute path of the project's conventions.md; empty when the project has none."
+          },
+          "demo_dir": {
+            "type": "string",
+            "description": "Absolute path of the story's demo evidence directory (.factory/demo/<cycle>/<story>); created by the demo step, not by the survey."
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feature",
+              "fix",
+              "port",
+              "facade",
+              "docs",
+              "chore",
+              "harness"
+            ]
+          },
+          "tests_agent": {
+            "type": "string",
+            "description": "The agent of the story's tests stage, from its kind; empty when the kind has no tests stage."
+          },
+          "tests_method": {
+            "type": "string",
+            "description": "The story's resolved tests-stage method; empty when the kind has no tests stage."
+          },
+          "impl_agent": {
+            "type": "string",
+            "description": "The agent of the story's implement stage, from its kind."
+          },
+          "impl_method": {
+            "type": "string",
+            "description": "The story's resolved implement-stage method; empty when it has none."
+          },
+          "red_gate": {
+            "type": "boolean",
+            "description": "Whether the story's kind has a red gate (the story-kind row), so the gates expect a passing red record."
+          },
+          "repo": {
+            "type": "string"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "ui": {
+            "type": "boolean"
+          },
+          "demo_required": {
+            "type": "boolean"
+          },
+          "waived": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff_patch": {
+            "type": "string",
+            "description": "Path of the latest diff patch; empty before the first green gate."
+          },
+          "test_output": {
+            "type": "string"
+          },
+          "review_rules": {
+            "type": "string",
+            "description": "Path of review-rules.md; empty when the project has none."
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "open_pr": {
+            "type": "string"
+          },
+          "rounds_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "open": {
+                "type": "boolean"
+              }
+            }
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a fix story: the keys of the findings it answers."
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "worktree",
+          "tree",
+          "branch",
+          "base",
+          "head",
+          "story_path",
+          "bcs",
+          "bc_paths",
+          "acs",
+          "conventions",
+          "demo_dir",
+          "criticality",
+          "kind",
+          "tests_agent",
+          "tests_method",
+          "impl_agent",
+          "impl_method",
+          "red_gate",
+          "repo",
+          "security",
+          "ui",
+          "demo_required",
+          "waived",
+          "guidance",
+          "deferred",
+          "diff_patch",
+          "test_output",
+          "review_rules",
+          "dirty",
+          "open_pr",
+          "rounds_used",
+          "blocked",
+          "fixes"
+        ]
+      },
+      "description": "Admitted story units, given when the measured gate failed: the fix stories to start."
+    },
+    "holdout": {
+      "type": "object",
+      "description": "What holdoutFindings() needs besides the scores (topic:holdout-findings).",
+      "properties": {
+        "seed": {
+          "type": "string",
+          "description": "The rotation seed."
+        },
+        "contracts": {
+          "type": "object",
+          "description": "Scenario id to the contract ids it cites.",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "test_output": {
+      "type": "string",
+      "description": "Green gate: path of the log holding every configured command's output (green.<sha12>.log). Empty when the gate wrote none."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Green gate with --since: the files the range changed (vsdd.state.verdicts.changed_files, --no-renames); [] without --since."
+    }
+  },
+  "required": [
+    "ok",
+    "diff_patch",
+    "gate",
+    "subject",
+    "passed",
+    "sha",
+    "evidence",
+    "metrics",
+    "failures",
+    "flaky",
+    "findings",
+    "unit",
+    "error",
+    "pending",
+    "worktree",
+    "base",
+    "stories",
+    "needs",
+    "holdout_batches",
+    "fix_units",
+    "holdout",
+    "test_output",
+    "changed_files"
+  ]
+};
+// <<< generated:schemas
+
+const RUN = {
+  id: '', dir: '', root: '', wf: '', tier: null, agents: 0, spikes: 0,
+  limits: {
+    agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3,
+    delivery_rounds: 3, gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20,
+  },
+}
+const CLOSE_RESERVE = 30, TOKEN_FLOOR = 20000 // the close reserve; the smallest token budget a step may start with
+
+// The survey returns limits under these names (blueprint 4.12); an unknown key fails the run.
+const LIMIT_KEYS = [
+  'agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes',
+  'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes',
+]
+function applyLimits(from) {
+  for (const k of Object.keys(from || {})) {
+    if (!LIMIT_KEYS.includes(k)) throw new Error(`Unknown limit key "${k}" from the survey.`)
+    RUN.limits[k] = from[k]
+  }
+}
+
+const safe = (s) => (/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(String(s || '')) ? String(s) : '') // identifiers only; never an option (-C...)
+const enc = (s) => encodeURIComponent(String(s || '')).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) // free text on a command line; even the RFC 3986 extras; the tool decodes it
+
+// A person's typed text, or an object, becomes the argument object; a key=value word is a named
+// argument only when key is in names.
+function parseArgs(raw, main, names = []) {
+  if (raw && typeof raw === 'object') return raw
+  const out = {}, rest = []
+  for (const w of String(raw || '').trim().split(/\s+/).filter(Boolean)) {
+    const m = /^([a-z_-]+)=(.+)$/.exec(w)
+    if (m && names.includes(m[1])) out[m[1]] = m[2]
+    else rest.push(w)
+  }
+  if (rest.length) out[main] = rest.join(' ')
+  return out
+}
+
+const stepSchema = (data) => ({
+  type: 'object',
+  properties: {
+    ...S_STEP_RESULT.properties,
+    spike_request: S_SPIKE_REQUEST,
+    data: data || { type: 'object', properties: {} },
+  },
+  required: S_STEP_RESULT.required,
+})
+
+const made = (id, status, kind, reason) => ({ step: { ...id, attempt: 0 }, status, summary: reason, head: '', blocked: { kind, reason }, data: {} })
+
+// What every step is told. o.closing is a vsdd command without "vsdd"; with o.each the command
+// holds <id> and is run once per item, and gated() requires every entry to pass.
+function brief(id, n, task, spikes, o) {
+  return [
+    `Method: ${o.method}. Read ${RUN.root}/methods/${o.method}.md first.`,
+    task,
+    `Project directory: ${RUN.dir}.`,
+    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status ' +
+      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and ' +
+      'this step will be started again with the finding.',
+    spikes.length ? `Spike findings already obtained for this step: ${JSON.stringify(spikes)}` : '',
+    n > 1 || o.dirty ? 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' : '',
+    `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged.`,
+    o.closing
+      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${RUN.dir} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
+        'If it prints state "pending", run the same command again. Put its final output in gates.'
+      : '',
+  ].filter(Boolean).join('\n')
+}
+
+// One research spike. Nothing about the asker is on the command line: vsdd spike open reads it
+// from the needs_spike step record, stepKey.
+async function runSpike(req, stepKey, phaseTitle) {
+  RUN.spikes++
+  RUN.agents++
+  const tier = RUN.tier || TIER[ROLE['spike-runner']] // the spike runner's own tier, for every kind of spike
+  const cmd = `vsdd -C ${RUN.dir} spike`
+  const f = await agent(
+    `Method: spike. Read ${RUN.root}/methods/spike.md first.\n` +
+      `Question: ${req.question}\nWhy it blocks: ${req.why_blocking}\n` +
+      `Suggested method: ${req.method_hint || 'your choice'}\nDone when: ${req.done_when || 'the question has an answer with evidence'}\n` +
+      `First run: ${cmd} open --run ${RUN.id} --step ${stepKey} --ref ${safe(req.ref) || 'integration'} --json\n` +
+      'If it returns an existing finding, return that finding with cached = true and do nothing else. If it refuses, return ' +
+      'a finding with verdict "refused" and its reason. Otherwise run the experiment inside your own worktree only. Write the ' +
+      `finding as JSON to a file in the temporary directory, then run: ${cmd} record --id <ledger_id> --json-file <that file>  and return the same finding.`,
+    {
+      agentType: 'vsdd-factory:spike-runner', model: tier.model, effort: tier.effort, schema: S_SPIKE_FINDING,
+      phase: phaseTitle, label: `spike ${RUN.spikes}: ${String(req.question || '').slice(0, 48)}`,
+      isolation: 'worktree', // always, research included: a step does not inherit the agent file's isolation
+    },
+  )
+  return f || { ledger_id: '', question: req.question, verdict: 'inconclusive', answer: 'The spike agent returned nothing.', method: '', evidence: [], confidence: 0, cached: false }
+}
+
+// Run one step. o.method is required; retries an unusable result; serves spike requests within the limits.
+// The identity carries the method and, on review, fix and arbitrate steps, the loop and pass
+// (topics/verdicts.md), so a re-run of one pass writes new records instead of overwriting old ones.
+async function step(type, name, subject, task, o = {}) {
+  if (!o.method) throw new Error(`Step ${name} names no method.`)
+  const tier = RUN.tier || TIER[OVERRIDE[`${RUN.wf}/${o.stage || name}`] || ROLE[type]]
+  if (!tier) throw new Error(`Agent "${type}" is not in the roster, and no tier override covers ${RUN.wf}/${o.stage || name}.`)
+  const id = { run: RUN.id, workflow: RUN.wf, name, subject, method: o.method, ...(o.pass ? { loop: o.loop || 1, pass: o.pass } : {}) }
+  const spikes = o.spikes || []
+  let bad = 0
+  for (let n = 1; ; n++) {
+    if (RUN.agents >= RUN.limits.agents)
+      return made(id, 'blocked', 'agent_budget', 'The agent budget for this run is spent.')
+    if (typeof budget !== 

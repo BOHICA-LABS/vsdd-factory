@@ -1,0 +1,20 @@
+[
+ {
+  "id": "probes-9-apply-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session on 2026-11-26: the sentence is dropped from rewrite/plans/widen/wave-2/LAUNCH-NOTES.md, and PR9-session-2 is out of the triage (it is rejected in the ledger).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "probes-9-apply-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session on 2026-11-26: the four texts prepared in outcomes/probes-9-apply-2.json are applied as given (packaging-assumptions.md, risks-packaging.md, proof-script-origin.md, workflow-manifest.md); spec lint clean.",
+  "where": "rewrite/spec/packaging/packaging-assumptions.md; rewrite/spec/topics/risks-packaging.md; rewrite/spec/packaging/proof-script-origin.md; rewrite/spec/packaging/workflow-manifest.md"
+ },
+ {
+  "id": "probes-9-apply-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session on 2026-11-26: both tables are worded by value. tables/script-origin-codes.toml says CLAUDE_CODE_SKIP_PROMPT_HISTORY=1; tables/script-origin-proof-checks.toml reads the variable's value, prints its line for 1, none for unset or 0, and a line that says unmeasured for any other value (item 97). The entries P9A-3a and P9A-3b stay with their units for the code and its tests.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml; rewrite/spec/tables/script-origin-proof-checks.toml"
+ }
+]

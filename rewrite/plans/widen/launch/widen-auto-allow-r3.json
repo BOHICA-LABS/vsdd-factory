@@ -1,0 +1,32 @@
+{
+ "name": "widen-auto-allow-r3",
+ "key": "auto-allow",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/auto-allow",
+ "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+ "plan": "rewrite/plans/widen/wave-1/auto-allow.md",
+ "about": "The unit auto-allow of wave 1 (package H6: the rule that approves the plugin's own routine tool calls by an allow-list) was built, reviewed, and fixed and confirmed twice. Its second confirming read left three findings open, none on the path of ordinary use: the fixtures of two cross tests give the rule the scope off, so three cross tests will fail the first time the unit is stacked on its providers; a fix made the edit row permit an Edit reached through a directory link in the main checkout that points into a story worktree, which the plan and the spec promise it never permits; and a fixture that would not see a rewrite of a file already modified. This is the third and last round for the unit. The worktree is sealed: its work is one commit on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-auto-allow-8",
+   "severity": "major",
+   "file": "next/tests/cross/test_walls_write__auto_allow.py (_project); next/tests/cross/test_session_rules__auto_allow.py (surveyed)",
+   "problem": "Both cross-test fixtures append scope = \"core\" only when the table [hooks.rules.auto-allow] is absent, but vsdd init always writes it with scope \"off\", so the rule runs at off in those tests and test_worktree_write_permitted, test_judging_gives_allow and test_commit_row_strengths fail once the unit is stacked. The full statement, with what was measured, is in rewrite/findings/results/widen-auto-allow.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-auto-allow-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit); rewrite/spec/rules/auto-allow.md (core edit bullet)",
+   "problem": "Caused by the fix of WR-auto-allow-C1-2: _edit resolves every directory of the literal, so an Edit of <root>/dirlink/lib.rs, where dirlink is a link in the main checkout into the worktree, is permitted; before that fix it was not, and the plan's section 3 and the spec promise the edit row only when the literal and the target both lie in a worktree. The full statement, with what was measured, is in rewrite/findings/results/widen-auto-allow.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-auto-allow-C2-2",
+   "severity": "minor",
+   "file": "next/tests/cross/test_gate_guard__auto_allow.py (shipped_tree, _porcelain)",
+   "problem": "The shipped_tree fixture compares only the porcelain listing before and after, so a test that rewrites an already modified file, or adds a file to an already untracked directory, passes unseen. The full statement, with what was measured, is in rewrite/findings/results/widen-auto-allow.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  }
+ ],
+ "notes": "This rule grants: a wrong permit is worse than a missing one, so where a case is in doubt the rule returns nothing and the ordinary prompt decides. The cross tests are not collected in your own run (--ignore-glob='tests/cross/*'), and their providers session-rules, walls-write and gate-guard are not in your worktree: for WR-auto-allow-8, prove the fixtures' scope by a test in your own files that builds the same project the fixtures build and reads the rule's configuration (the value must be core where the cross tests expect a permit), so that the stack does not turn red on them. Your second fixer took no mark: the last mark of the unit is fix-1, and the sealed commit holds everything through the second fix pass; take your mark when you finish. The builder's own findings for other owners (the shell reader's cd in a pipeline, two in hooks/caller.py, one spec topic) are recorded for them and are not yours. This machine is very heavily loaded (a load average of 200 to 300): a full pytest run takes 40 to 60 minutes, so run the unit's own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with foreground calls of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done (each with a timeout of 600000). A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. Other units are being built in their own worktrees; you see none of them."
+}

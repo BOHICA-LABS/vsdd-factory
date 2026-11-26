@@ -1,0 +1,5 @@
+{
+ "name": "p9",
+ "version": "0.0.1",
+ "description": "Round-9 platform probe plugin, session group (logs event payloads, env names only)"
+}
