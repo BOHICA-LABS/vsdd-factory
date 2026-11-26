@@ -1,0 +1,206 @@
+[
+  {
+    "id": "S6R-first-run-1",
+    "outcome": "fixed",
+    "what_was_done": "The driver never sets CLAUDE_CONFIG_DIR: _options takes only the explicit --claude-home (the default <run>/claude-home is gone), and _environment exports the variable only when that option was passed, so a real session signs in from the person's own home with the user CLAUDE.md and the --user-settings fallback intact. collect() reads the platform records from the home recorded per attempt in command.json, falling back to $CLAUDE_CONFIG_DIR and ~/.claude; test_command_line_and_environment asserts the session environment key for key (CLAUDE_CONFIG_DIR absent without the option, equal to the option with it).",
+    "where": "next/tests/e2e/probe.py (_environment, _claude_home, run_attempt, _home_of_environ); next/tests/e2e/run.py (_options); next/tests/unit/test_e2e_probe.py::test_command_line_and_environment, test_the_driver_never_sets_a_config_dir"
+  },
+  {
+    "id": "S6R-first-run-2",
+    "outcome": "fixed",
+    "what_was_done": "run_attempt books result.total_cost_usd as the attempt's cost (the opts cost_usd is only a fall-back) and charges a killed attempt the session cap; --max-budget-usd reaches run_attempt as options.budget_usd; the scripted world and the stand-in's plan carry total_cost_usd; refusal 8 refuses once the booked spend plus the cap is over the total.",
+    "where": "next/tests/e2e/probe.py (run_attempt); next/tests/e2e/run.py (_options, _refusal_problems_late row 8); next/tests/unit/e2e_scripted.py (_fake_plan); next/tests/unit/test_e2e_probe.py::test_the_cost_reported_is_the_sessions_own, test_timeout_kills_and_resume_continues (killed attempt charged the cap), test_refuses_to_start row 8"
+  },
+  {
+    "id": "S6R-first-run-3",
+    "outcome": "fixed",
+    "what_was_done": "The budget, the total and the time limit are stored in run.json at first run and read from it on every attempt (a --budget/--total/--timeout flag overrides and is written back); probe._budget feeds --max-budget-usd from the stored value; a resume at a tier other than run.json's is refused. Argparse defaults are None throughout.",
+    "where": "next/tests/e2e/run.py (_run_record, _session_budget, _total_cap, _timeout_minutes, main, _refusal_problems_late); next/tests/e2e/probe.py (_budget); next/tests/unit/test_e2e_probe.py::test_resume_keeps_the_stored_caps_and_refuses_another_tier"
+  },
+  {
+    "id": "S6R-first-run-4",
+    "outcome": "fixed",
+    "what_was_done": "Refusals are split: rows 1 to 3 hold before anything exists, then the fixture loads, then rows 4 to 8 (sandbox of the process, sandbox of the session, the run's own plugin copy validating the project, resume, total) are made against the loaded project before every attempt. The sandbox row is reached on a fresh run, and the plugin validate runs before the first paid session.",
+    "where": "next/tests/e2e/run.py (main, _refusal_problems_early, _refusal_problems_late, _load_problems); next/tests/unit/test_e2e_probe.py::test_refuses_to_start (row 4 on a fresh run: the loaded project is what the probe writes into)"
+  },
+  {
+    "id": "S6R-first-run-5",
+    "outcome": "fixed",
+    "what_was_done": "run.json is saved only after every refusal passes (the claude version measured in row 1 is stored in the record then, so a refused run writes nothing at all). Row 3 is load.py's own _refuse_bad_directory, so a --dir inside a git work tree is refused with the loader's message. The test shows a refused fresh run leaves no run.json and is refused again on the next call.",
+    "where": "next/tests/e2e/run.py (_refusal_problems_early, _directory_problem, main); next/tests/unit/test_e2e_probe.py::test_refuses_to_start (the fresh-run block)"
+  },
+  {
+    "id": "S6R-first-run-6",
+    "outcome": "fixed",
+    "what_was_done": "_resume_problems returns at once when the last attempt's pid is alive (no release is offered a live session); a held lock is released through run_dir/plugin/bin/vsdd, the run's own copy (D6); _run_lock_held no longer swallows exceptions, so a store error surfaces; _pid_alive's dead first ps call is gone.",
+    "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held, _pid_alive); next/tests/unit/test_e2e_probe.py::test_resume_problems_both_legs"
+  },
+  {
+    "id": "S6R-first-run-7",
+    "outcome": "fixed",
+    "what_was_done": "run_attempt opens stdout.txt and stderr.txt in attempt-<n> before Popen (pipes read only after exit can deadlock), and both Ctrl-C and SIGTERM (raised as KeyboardInterrupt by a handler installed around the wait) terminate the process group and record killed, with the result and standard error the session managed to write; the interrupt is re-raised once the record is safe. The test sends SIGINT mid-session and asserts the killed record, the files and the cap charged.",
+    "where": "next/tests/e2e/probe.py (run_attempt, _raise_interrupt, STDOUT_TXT/STDERR_TXT); next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records"
+  },
+  {
+    "id": "S6R-first-run-8",
+    "outcome": "fixed",
+    "what_was_done": "session_ended, named_workflow_ran, hooks_healthy and tier_applied judge the last attempt (earlier attempts owe at most one run record apiece), so a killed, budget-stopped or improvised attempt does not sink a run the last attempt settled; totals (cost, agent starts) still span all attempts. report.json's improvised count is per attempt. Tests: a resume after a killed attempt exits 0, an improvised attempt under a good last attempt exits 0 with improvised == 1, and the in-command retry starts exactly one more attempt.",
+    "where": "next/tests/e2e/probe.py (check_session_ended, check_named_workflow_ran, check_hooks_healthy, check_tier_applied); next/tests/e2e/run.py (_report, _improvised, _improvised_attempt); next/tests/unit/test_e2e_probe.py::test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt, test_the_retry_starts_one_more_attempt"
+  },
+  {
+    "id": "S6R-first-run-9",
+    "outcome": "fixed",
+    "what_was_done": "The survey exemption recognises the platform's label shape: the survey step is exempt when its label ends in ' · survey' or ' · survey (retry)', is exactly 'survey', or its agentId is the survey clerk payload's own agent_id. The scripted world writes the labels story.js writes (S-1.01 · survey, ... · implement, ...), and test_survey_label_is_the_relays_own_shape holds the predicate to that shape.",
+    "where": "next/tests/e2e/probe.py (check_tier_applied, _is_survey_agent); next/tests/unit/e2e_scripted.py (_fake_plan labels); next/tests/unit/test_e2e_probe.py::test_survey_label_is_the_relays_own_shape"
+  },
+  {
+    "id": "S6R-first-run-10",
+    "outcome": "fixed",
+    "what_was_done": "_roster reads tests/lint/roster.toml (the path was tests/tests/lint) and lets a missing or malformed file raise, so the failure is loud through run_checks; test_the_roster_tier_holds_each_agent_to_its_roster_row runs the tier on the scripted world with each agent at its roster row and breaks one effort.",
+    "where": "next/tests/e2e/probe.py (_roster); next/tests/unit/test_e2e_probe.py::test_the_roster_tier_holds_each_agent_to_its_roster_row"
+  },
+  {
+    "id": "S6R-first-run-11",
+    "outcome": "fixed",
+    "what_was_done": "_over_cap_records maps each record kind to its cap constant by path under .factory: step records under local/runs/<run>/steps take STEP_CAP, run records RUN_CAP, evidence EVIDENCE_CAP, cycle.json CYCLE_CAP, units CLOSURE_CAP, decision records RECORD_CAP and packets PACKET_CAP; files no row claims are listed. A 3 KB step record passes the caps and a 65 KB one fails.",
+    "where": "next/tests/e2e/probe.py (_over_cap_records, _files_no_cap_claims); next/tests/unit/test_e2e_probe.py::test_step_records_are_measured_against_their_own_cap"
+  },
+  {
+    "id": "S6R-first-run-12",
+    "outcome": "fixed",
+    "what_was_done": "merged_is_reviewed fails loudly on each missing fact: no delivery.head or merged_sha, no review stage, no stored review step (read through vsdd.state.steps.steps_list, which survives the close -- the old helper globbed local/steps, which never exists), a review of another sha, no pr.merged line; the review stage and head are compared by gate_evidence.patch_id, not '%m %t'. Broken-fact tests cover a review stage at another commit.",
+    "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed, _last_review, _patch_of); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (review-other-sha)"
+  },
+  {
+    "id": "S6R-first-run-13",
+    "outcome": "fixed",
+    "what_was_done": "closure_delivered reads the state worktree from inside it (git -C .factory status --porcelain), where uncommitted files are visible, instead of the main checkout where .factory is gitignored; it fails on an empty merged_sha and on a worktree that cannot be read. Tests: a stray .factory/stray.md breaks the check; a missing merged_sha is refused.",
+    "where": "next/tests/e2e/probes/story.py (check_closure_delivered); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (dirty-state, and the loud guards)"
+  },
+  {
+    "id": "S6R-first-run-14",
+    "outcome": "fixed",
+    "what_was_done": "tests_first reads R and G from the stored step records' gates (steps_list; the records survive the close), taking the earliest passing red and the last passing green; the closure's D35 tests and implement entries are compared with the last passing records; step.recorded is matched by step identity (run, workflow, subject, name, attempt), not a sha key; an empty delivery.head or base fails loudly. The scripted world's step.recorded events dropped their sha key, and the green-before-red broken fact is written into the stored step record's gates.",
+    "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates, _recorded_line); next/tests/unit/e2e_scripted.py (_store_gate_steps); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (green-before-red)"
+  },
+  {
+    "id": "S6R-first-run-15",
+    "outcome": "fixed",
+    "what_was_done": "The failed run's printout is built from files: the session's exit, subtype, turns, cost and denials; the platform record's steps and the result's verdicts; for a killed record its error and the step left in progress; the vsdd run, the lock holder, the story's position, delivery.state and detail, the decision packets, the worktree head and dirt, the last ten block and error events, and the refused step calls with agent, tool and input. A killed attempt's session id is recovered from the captured payloads. The budget_stop shapes test asserts the record's shape and the step in progress are printed.",
+    "where": "next/tests/e2e/run.py (_print_report, _print_diagnosis, _project_state_sections, _last_block_error_events); next/tests/e2e/probe.py (_session_id_of); next/tests/unit/test_e2e_probe.py::test_budget_stop_shapes"
+  },
+  {
+    "id": "S6R-first-run-16",
+    "outcome": "fixed",
+    "what_was_done": "One diagnoser: probe.diagnose_attempt in 3.7's order (killed legs first, then sandbox, block, budget, no_workflow, inline_script, hooks_not_live, denied, ceiling, tier, spike, workflow_<status>, first failed check); run.diagnose_one delegates to it and report.json prints what the tests exercise. tier_not_applied compares the survey's override value with the tier asked for, so a null override is the same fault; spike_limit and the survey's sandbox leg live in the one diagnoser.",
+    "where": "next/tests/e2e/probe.py (diagnose, diagnose_attempt, _override_value, _spike_requested); next/tests/e2e/run.py (diagnose_one, _report); the driver tests exercise the causes through main()"
+  },
+  {
+    "id": "S6R-first-run-17",
+    "outcome": "fixed",
+    "what_was_done": "The contract's postcondition now reads: with no values, median raises ValueError(\"median() requires at least one value\"), as mean and variance word theirs; the added existence precondition is gone; the edge case reads 'Repeated values each count, so [2, 2, 3, 9] is one four-element list.' test_contract_is_self_consistent holds the text together (vector agrees with postcondition, no precondition sentence, no contradictory sentence).",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/product/contracts/1.01/BC-1.01.001.md; next/tests/unit/test_e2e_fixture.py::test_contract_is_self_consistent"
+  },
+  {
+    "id": "S6R-first-run-18",
+    "outcome": "fixed",
+    "what_was_done": "Added: refusal rows 6 (the run's own plugin refusing an unloaded project), 7 (a live pid) and 8 (spend over the total) with their messages; row 3 through the executable stand-in asserting the loader's message; the environment test plants VSDD_*, CLAUDE_PLUGIN_ROOT and CLAUDE_PROJECT_DIR and asserts the session environment key for key; the item-52 refusal forms split (permissionDecision reject, 'requires approval' text, and a hook's reject staying green); broken facts for run_closed (a leftover worktree), merged_is_reviewed (a review of another sha) and integration_holds_change (a dirty checkout); the resume test now asserts no lock release, no reload and the killed entry's cost.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_refuses_to_start, test_command_line_and_environment, test_each_check_fails_when_its_fact_is_broken, test_timeout_kills_and_resume_continues); next/tests/e2e/run.py (row 6 runs against the run's plugin copy)"
+  },
+  {
+    "id": "S6R-first-run-19",
+    "outcome": "fixed",
+    "what_was_done": "_inside_git_work_tree resolves the path before walking (Path.resolve), so a relative directory inside the checkout is refused; the test loads with 'tmp-x/proj-rel' from next/ and is refused with nothing created.",
+    "where": "next/tests/e2e/fixtures/load.py (_inside_git_work_tree); next/tests/unit/test_e2e_fixture.py::test_loader_refuses_nonempty_repo_and_unsafe_directories"
+  },
+  {
+    "id": "S6R-first-run-20",
+    "outcome": "fixed",
+    "what_was_done": "set_key slices the section, counts the ^key = lines of that slice and requires exactly one, refusing a duplicate key inside a section by name instead of letting tomllib catch it later under the wrong reason; test_set_key_refuses_a_duplicate_key covers replace, duplicate and missing section.",
+    "where": "next/tests/e2e/fixtures/load.py (set_key); next/tests/unit/test_e2e_fixture.py::test_set_key_refuses_a_duplicate_key"
+  },
+  {
+    "id": "S6R-first-run-21",
+    "outcome": "fixed",
+    "what_was_done": "run.json, report.json, result.json and command.json are written through a temporary file and os.replace, so a kill mid-write cannot leave truncated JSON; collect tolerates an unparsable run record and a truncated transcript line (kept readable, never raised over).",
+    "where": "next/tests/e2e/run.py (_atomic_json); next/tests/e2e/probe.py (_atomic_write, _atomic_write_json, _records_of, _transcript_of, _session_result_from)"
+  },
+  {
+    "id": "S6R-first-run-22",
+    "outcome": "fixed",
+    "what_was_done": "MAX_LINE_BYTES in probe.py is read from vsdd.events (the one definition) inside the caps check; MIN_CLAUDE_CODE in run.py is read from tests/lint/roster.toml's [platform] with a last-read floor as fallback; test_story_touches_nothing_delivery_refuses lives only in test_e2e_fixture.py.",
+    "where": "next/tests/e2e/probe.py (_max_line_bytes); next/tests/e2e/run.py (_roster_min_claude_code); next/tests/unit/test_e2e_fixture.py (the one delivery test)"
+  },
+  {
+    "id": "S6R-first-run-23",
+    "outcome": "fixed",
+    "what_was_done": "deliver_scripted builds once per process into one mkdtemp scratch directory that atexit removes, instead of a cache keyed by each test's tmp_path that never hit and leaked ~2.8 MB per test; the 'assert ... or True' line in test_e2e_spec_digest test and the dead 'if False' line in the tier test are gone.",
+    "where": "next/tests/unit/e2e_scripted.py (deliver_scripted, _SCRIPTED_RUN); next/tests/unit/test_e2e_fixture.py (test_spec_digest_is_computed_not_stored); next/tests/unit/test_e2e_probe.py (test_tier_check_exempts_the_first_survey_step)"
+  },
+  {
+    "id": "S6R-first-run-24",
+    "outcome": "fixed",
+    "what_was_done": "run.json records the claude version the refusals measured, the platform record's agentCount and the result's agent count per attempt; Attempt.seconds is read back from the attempt entry, so report.json's seconds are the session's, and agent_starts is counted from the captured PreToolUse payloads.",
+    "where": "next/tests/e2e/run.py (_refusal_problems_early); next/tests/e2e/probe.py (run_attempt, _attempt_from_dir)"
+  },
+  {
+    "id": "S6R-first-run-25",
+    "outcome": "fixed",
+    "what_was_done": "packaging/sample-project.md now states that --local is the only form built and that a call without it is refused before anything is created, instead of saying the shipped pr/none 'stay'; VSA-15's outcome is corrected in the superseding entry below.",
+    "where": "rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "S6R-first-run-26",
+    "outcome": "fixed",
+    "what_was_done": "integration_holds_change demands the message layout (title, one blank line, the Factory-Story trailer among the remaining lines) and fails on an empty delivery.base or merged_sha; test_sample_commands_run_offline_and_leave_nothing runs the commands it reads from the sample's own [commands] through config.command, so a regression of the configured form fails the test.",
+    "where": "next/tests/e2e/probes/story.py (check_integration_holds_change); next/tests/unit/test_e2e_fixture.py (test_sample_commands_run_offline_and_leave_nothing)"
+  },
+  {
+    "id": "S6R-first-run-27",
+    "outcome": "fixed",
+    "what_was_done": "S6B-first-run-3 is withdrawn: the checkpoint drops only the evidence store, the step records survive the close (the check now reads them there), and the source entry says so. S6B-first-run-4 is corrected: CYCLE_CAP, CLOSURE_CAP, RECORD_CAP and PACKET_CAP exist; what stands is the one-table wish, and the entry says that. The superseding entries below restate the S5P-N12 and AU-P2-14 rationales and VSA-15's claim.",
+    "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3, S6B-first-run-4)"
+  },
+  {
+    "id": "VSA-15",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier entry: the loader refuses any form without --local (the only form built) and with --local writes delivery.mode=local, delivery.ci=none and state.push=false; the spec states the same. Only that side is tested -- test_loader_sets_its_five_keys asserts the five written keys and test_loader_refuses_without_local the refusal.",
+    "where": "next/tests/e2e/fixtures/load.py; rewrite/spec/packaging/sample-project.md; next/tests/unit/test_e2e_fixture.py"
+  },
+  {
+    "id": "S5P-N12",
+    "outcome": "left-for-builder",
+    "what_was_done": "Restated rationale (supersedes the earlier entry): the fixture's story is demo:false, so its run has no evidence stage at all -- that is why nothing here exercises B8's evidence-stage probe; the holdout probe arrives with the holdout overlay and H2, and the demo probe with a demo:true story. B8 keeps both probes because neither is reachable on the slice, not because they were tried.",
+    "where": "next/tests/e2e/probe.py (check_holdout_wall, counted=False); package B8 (the widened probes)"
+  },
+  {
+    "id": "AU-P2-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Restated rationale (supersedes the earlier entry): what the slice books is the session's own total_cost_usd per attempt, a killed attempt charged its session cap, and the caps stored in run.json -- the earlier entry's 'cost_usd per attempt and per tier' described a figure the driver never read from the session. The widened E1 collects these booked figures into the tier cost tables.",
+    "where": "next/tests/e2e/probe.py (run_attempt); next/tests/e2e/run.py (run.json, report.json); package E1's widened build"
+  },
+  {
+    "id": "S6B-first-run-1",
+    "outcome": "fixed",
+    "what_was_done": "Verified in the fix run: merged_is_reviewed passes when the event's pr.merged line names H or a commit with H's tree (the squash's M), in _pr_merged_head beside the tree comparison the check now makes against H directly.",
+    "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed, _pr_merged_head); next/tests/unit/test_e2e_probe.py::test_all_checks_pass_on_scripted_delivery"
+  },
+  {
+    "id": "S6B-first-run-2",
+    "outcome": "fixed",
+    "what_was_done": "Verified in the fix run: the driver reads the lock store itself and runs `vsdd lock release --force` only when a lock is genuinely held, with this terminal's standard input, through the run's own plugin copy; a live pid returns before any release is offered. test_resume_problems_both_legs covers both legs and the refusal message.",
+    "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held); next/tests/unit/test_e2e_probe.py::test_resume_problems_both_legs"
+  },
+  {
+    "id": "S6B-first-run-5",
+    "outcome": "fixed",
+    "what_was_done": "Verified in the fix run: the one diagnoser (probe.diagnose_attempt) decides the killed legs -- ceiling from standard error, else timeout -- before the block leg, test_timeout_kills_and_resume_continues asserts report.json's cause is timeout, and report.json's attempt dict carries agent_starts once.",
+    "where": "next/tests/e2e/probe.py (diagnose_attempt); next/tests/e2e/run.py (diagnose_one, _report); next/tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues"
+  },
+  {
+    "id": "S6B-first-run-3",
+    "outcome": "fixed",
+    "what_was_done": "Withdrawn in the fix run: the finding's premise was false -- the checkpoint drops only the evidence store; the run's step records survive the close under local/runs/<run>/steps/ and the first run's tests_first reads its gates from them, citing the closure's D35 entries only as the second half. The source entry (extra-step6-first-run.json) is corrected, so no statement that step records die with the close goes into records/step.md.",
+    "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3); next/tests/e2e/probes/story.py (check_tests_first, _stored_gates)"
+  }
+]

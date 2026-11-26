@@ -144,7 +144,8 @@ idea, and `CR-NNN` for a queued change request (new). A path is a function of it
 never reused, and nothing stores a reverse link, a count or a version.
 
 `NNN` is three digits at least: a sequence grows a fourth digit past 999 and is never full, except where the
-pattern caps it: the contract number in its group, the story number in its epic, `SS-NN`, `CAP-NNN`, `SCR-NNN`.
+pattern caps it: the contract number in its group and the story number in its epic. `SS-NN`, `CAP-NNN` and
+`SCR-NNN` are minimum widths and are never full.
 
 A finding's identity is its `key`, `<category>:<path>:<symbol or clause>`, the same in every pass (outside the
 holdout wall a walled finding is named by a hash of its key, [[topic:walled-findings]]). A finding

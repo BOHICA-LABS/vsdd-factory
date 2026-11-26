@@ -332,10 +332,6 @@
   "unit": "lint"
  },
  {
-  "id": "P3OPS-18",
-  "unit": "lint"
- },
- {
   "id": "d33-fix-2-C2-3",
   "unit": "team-core"
  },
@@ -474,5 +470,13 @@
  {
   "id": "S4R-delivery-C2-1",
   "unit": "delivery-pr"
+ },
+ {
+  "id": "S6B-story-workflow-2",
+  "unit": "schemas"
+ },
+ {
+  "id": "ORCH-12",
+  "unit": "jobs-rest"
  }
 ]

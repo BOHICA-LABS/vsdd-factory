@@ -1,0 +1,14 @@
+[
+  {
+    "id": "S6R-story-workflow-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right at both evidence call sites: runEvidence is gone and each site returns end(...) itself. The new scenario blockedRecorder only covers the first site (evidence). The second site, evidence-<r+1> after a repair (story.js line 4064), has no test. In a scratch copy, putting the old await-and-judge pattern back at that site alone left all 73 story tests passing. A probe with a blocked evidence-2 and a close answering done then ran close, deliver-2 and close again, which is the D5 failure the finding describes. Remaining: add a scenario based on demoAfterRepair in which evidence-2 returns blocked. Assert one close, no deliver-2, and that the recorder's summary is kept.",
+    "where": "next/tests/workflows/story.test.mjs, next/tests/workflows/story_scenario.mjs (no blocked evidence-2 scenario); next/plugins/vsdd-factory/workflows/story.js (second evidence site)"
+  },
+  {
+    "id": "S6R-story-workflow-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The reorder is done and tested: 'a failed survey that opened a run closes it' fails when the tier and limits adoption is moved back before the D4 branch. The second half the finding names has no test. An ok-true survey answer with an unmet precondition and no run id now takes the row-2 branch of table 3.3 (blocked, summary from the unmet rows, no close). In a scratch copy, restoring the old row-2 condition (!s.ok && !s.run_id) left all 73 story tests passing. A probe then closed with 'vsdd -C /proj checkpoint story --run  --outcome failed --json', an empty --run. Remaining: add a scenario whose survey answers ok: true, run_id '' and preconditions [{name: 'spec', met: false, detail: 'not approved'}]. Assert status blocked, summary 'spec: not approved', one clerk call and no close.",
+    "where": "next/tests/workflows/story.test.mjs, next/tests/workflows/story_scenario.mjs (no unmet-precondition survey scenario); next/plugins/vsdd-factory/workflows/story.js (standalone survey classification)"
+  }
+]

@@ -1,0 +1,245 @@
+[
+  {
+    "id": "S6R-first-run-1",
+    "origin": "slice step 6, first-run, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/run.py (_options); next/tests/e2e/probe.py (run_attempt, _environment, _claude_home, _attempt_from_dir)",
+    "problem": "The real session is started with CLAUDE_CONFIG_DIR set, a variable 3.5 does not list. _options always passes claude_home = args.claude_home or <run>/claude-home, and _environment then sets CLAUDE_CONFIG_DIR to it, so by default `claude -p` runs with an empty configuration directory under the run directory (shown: the stand-in's environment holds CLAUDE_CONFIG_DIR=<run>/claude-home). Nothing proves a model session can sign in from an empty config directory: the clean-room CLAUDE_CONFIG_DIR in packaging/install-check.md (N3) is used only for commands that need no credentials, and every probe of items 50 to 55 ran with the person's own home. It also undoes D8 (the person's user-level CLAUDE.md, which reaches the session in the proven setup) and the --user-settings fallback, which would then read settings from the empty directory. Passing --claude-home H does not help: _claude_home() ignores H and looks only at <run>/claude-home, so with the person's real home the run records are never copied and every attempt reads as no_workflow. No setting runs the session as the person and also collects its records. test_command_line_and_environment ('3.5 exactly') does not assert that the variable is absent.",
+    "proposed_resolution": "Never set CLAUDE_CONFIG_DIR. Read records from the home the session actually used: $CLAUDE_CONFIG_DIR if the person set it, else ~/.claude, or --claude-home H when given. Record that home in command.json or run.json, have _claude_home read it from there, or take the folder from a captured payload's transcript_path (item 55). The tests pass an explicit home to the stand-in through plan_env. test_command_line_and_environment asserts the session environment equals the parent's, less VSDD_*, CLAUDE_PLUGIN_ROOT and CLAUDE_PROJECT_DIR, plus the four 3.5 rows, and nothing else.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-2",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (run_attempt, OPTIONS_DEFAULTS cost_usd); next/tests/e2e/run.py (_options, _within_total, _report); next/tests/unit/e2e_scripted.py and fake_claude.py (cost_usd)",
+    "problem": "The cost of a session is never recorded. run_attempt stores cost_usd = opts['cost_usd'], which defaults to 0.0, and _options never sets it. The session result's total_cost_usd (the field claude -p prints, per rewrite/spike/probes-round-5) is not read anywhere. Shown with the stand-in: three sessions each reporting total_cost_usd 4.75 were recorded at 0.0, and no third attempt was refused although 3 x 4.75 is over the cheap total of 12. Refusal 8 (D14: spend bounded over all attempts, the safeguard on the spend D37 approved) therefore never fires. The PR7-6 retry 'inside the cap' always runs, report.json and run.json report $0, and the AU-P2-14 outcome's claim that cost_usd is recorded per attempt is false. The scripted world writes cost_usd in the session result, a field the platform does not use, which hides the gap.",
+    "proposed_resolution": "After the session ends, record float(result.get('total_cost_usd') or 0) as the attempt's cost. Give a killed attempt with no result the session cap as a conservative charge, and say so in run.json. Have the stand-in and the scripted world emit total_cost_usd. Add a test: two attempts whose results report 5 dollars each make refusal 8 refuse a third at the cheap cap and total.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-3",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (_command, _budget); next/tests/e2e/run.py (_session_budget, _total_cap, _timeout_minutes, _refusal_problems)",
+    "problem": "Three interfaces of 3.4 and 3.5 differ. (1) --budget USD is stored in run.json but ignored for the session: _command takes --max-budget-usd from the probe's tier table (shown: --budget 2 still passes 6.0). (2) On a resume, refusal 8, the improvised retry and the driver's time limit take the budget, the total and the timeout from the command line's defaults (args.tier defaults to cheap), not from run.json. A roster run resumed without --tier is therefore bounded at 6/12 dollars and killed at 45 minutes, while the session itself runs at the stored tier. (3) 'run.json gives the tier (another is refused)': no refusal compares --tier with the stored tier.",
+    "proposed_resolution": "Store the session budget, the total and the timeout in run.json on the first run. Read all three, and the tier, from run.json on every later attempt, and pass the stored budget to --max-budget-usd. Make argparse defaults None so an explicit --tier can be told apart, and refuse one that differs from run.json. An explicit --budget, --total or --timeout on a resume overrides the stored value and is recorded. Test each.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-4",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/run.py (main, _refusal_problems rows 4 to 6)",
+    "problem": "3.4 says the eight refusals are made before every attempt. On a fresh run, which is how the first real run is made, rows 4 (the sandbox, this process), 5 (the project's settings files) and 6 (sh plugin/bin/vsdd -C project validate --json) are evaluated before the fixture is loaded. At that point project/ does not exist, so each one passes vacuously, and none is made again before attempt-1 starts. In the Bash sandbox the driver therefore fails inside the loader with a permission error, without the word sandbox that row 4 promises (D7). The plugin copy's launcher and validate are never tried before the first paid session.",
+    "proposed_resolution": "Split the refusals. Make rows 1 to 3 before anything is created, load the fixture, then make rows 4 to 8 against the loaded project and the plugin copy before run_attempt, on every attempt. For a fresh run, add a test that a sandboxed state worktree (the row-4 setup) refuses with 'sandbox' after the load.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-5",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/run.py (_refusal_problems: _save_run_record after row 1; _directory_problem)",
+    "problem": "_refusal_problems writes run.json into the run directory right after row 1, before rows 2 to 8 are evaluated. A refused run therefore leaves a run.json behind, and the next call finds it, counts as a resume, and skips rows 2 and 3. Shown: --dir naming a non-empty directory that holds someone's file is refused (exit 2) but gets a run.json. The same command a second time loads project/ into that directory and starts a session (exit 1, project/.factory present). A refusal with exit 2 is meant to create nothing. Every refused fresh run without --dir also leaves a stamped directory in ~/.cache. Row 3 also omits the loader's 'lies inside a git work tree' refusal, although 3.4 says '--dir is one 3.1 refuses'.",
+    "proposed_resolution": "Hold warnings in memory and write run.json only after every refusal has passed. Make row 3 call load.py's own _refuse_bad_directory check (characters, emptiness, git work tree on the resolved path) so both commands refuse the same set. Add a test: a refused --dir holds no new file afterwards and is refused again on the second call.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-6",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held, _pid_alive)",
+    "problem": "Refusal 7 refuses when the last attempt's pid is alive, then goes on regardless: if the lock is held it runs `vsdd lock release --force` and asks the person to break the lock of the session that is still running. The release also runs the repository's plugin (_plugin_source), not the run's copy, contrary to D6. _run_lock_held swallows every exception and answers 'not held', so a store error silently skips the refusal. _pid_alive runs ps twice; the first call is dead code.",
+    "proposed_resolution": "Return as soon as a live pid is found. Release through run_dir/plugin/bin/vsdd. Let a failure to read the lock store be a refusal with its message. Test both legs: a live pid refuses without touching the lock, and a dead pid with a held lock runs the release, using a stub plugin bin in the test.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-7",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (run_attempt, _terminate)",
+    "problem": "3.5 says that on the driver's limit and on Ctrl-C the driver sends SIGTERM to the session's group, sends SIGKILL after 30 s, and records killed. Ctrl-C is not handled: nothing catches KeyboardInterrupt or SIGINT, and the session runs in its own session (start_new_session=True), so it never sees the terminal's SIGINT. The driver exits with a traceback. `claude -p` keeps running and spending, unattended. No result.json, stderr.txt or run.json entry is written for the attempt, so its cost is never counted. In addition, stdout and stderr go through pipes, read only after exit by a poll loop: a session result larger than the pipe buffer (permission_denials carry whole tool inputs) blocks the child until the driver's 45-minute limit kills it, and the result is lost. A driver that dies for any reason loses the session's output entirely.",
+    "proposed_resolution": "Wrap the wait in try/except KeyboardInterrupt (and install a SIGTERM handler for the driver itself) that calls _terminate, writes result.json, stderr.txt and the run.json entry with killed true, then re-raises or returns 1. Send the session's stdout and stderr to attempt-n/stdout.json and attempt-n/stderr.txt files opened before Popen, so nothing blocks and a dead driver leaves them behind. Test: a SIGINT delivered to the driver while the stand-in sleeps leaves no live child and a killed attempt recorded.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-8",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (check_session_ended, check_named_workflow_ran); next/tests/e2e/run.py (main improvised retry, _improvised, _report.improvised)",
+    "problem": "After any failed attempt, a run can never pass. check_session_ended requires every attempt to exit 0 with subtype success. check_named_workflow_ran requires every attempt to hold exactly one record carrying the plugin's script. A resume after a budget stop or a timeout (ORDER-6 section 7: 'run the same command with --dir') therefore always fails on attempt-1. So does the PR7-6 retry: shown with an improvised attempt-1 and a good attempt-2, named_workflow_ran fails on attempt-1. The automatic retry spends up to one more session cap (with refusal 8 inert, S6R-first-run-2) for a result that cannot be ok. report.json's 'improvised' counts failed check results, at most 1, not the improvised attempts PR7-6 asks for. No test exercises main()'s retry path. PR4C-17 and PR7-6 are marked fixed, but the retry they describe does not work.",
+    "proposed_resolution": "Decide in the plan which facts each check judges per attempt and which on the last attempt. Session-level facts (exit, subtype, turns, denials, exactly one record carrying the shipped script, status completed) belong to the last attempt, or to every attempt whose cause is not inline_script, killed or budget_stop. Agent starts and cost stay totals over all attempts, and earlier failures stay reported. Count improvised attempts by attempt. Test main() with a stand-in that improvises on attempt-1 and runs the script on attempt-2, and a resume after a timeout, each able to exit 0.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-9",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (check_tier_applied: agent.get('label') == 'survey'); next/tests/unit/e2e_scripted.py and fake_claude.py (label 'survey')",
+    "problem": "tier_applied exempts the survey step (rule 3 of ORDER-6, W2 D20) by `label == 'survey'`. The built story.js labels its relay `${subject} · ${name}`, giving `S-1.01 · survey`, or `S-1.01 · survey (retry)`, and item 55 says the record's label is the agent() label. In a real run the survey clerk is therefore never exempt. Under any explicit model tier, tier_applied fails on the survey step: shown with the real label under opus:low, 'agent a-survey runs on claude-sonnet-5-5; the tier asks for opus'. The cheap tier passes only because the clerk tier is also sonnet/low. The scripted world and the stand-in use the label 'survey', so test_tier_check_exempts_the_first_survey_step passes on a record shape the platform never writes.",
+    "proposed_resolution": "Identify the survey step by the agent whose captured StructuredOutput payload is the survey answer (its agent_id), or by a label ending in ' · survey' or ' · survey (retry)'. Have the scripted world and the stand-in write labels as story.js forms them (`S-1.01 · survey`, `S-1.01 · tests #1`, ...).",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-10",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (_roster)",
+    "problem": "_roster() reads Path(__file__).resolve().parent.parent / 'tests' / 'lint' / 'roster.toml', which is next/tests/tests/lint/roster.toml, a path that does not exist. It swallows the OSError and returns {}. Under --tier roster, tier_applied therefore always fails with 'not measurable: the roster names no tier for vsdd-factory:test-writer' (shown on the scripted run with the survey's override set to null). The roster-tier run that D37 approved to follow the cheap run with no further word can never pass. No test covers the roster tier.",
+    "proposed_resolution": "Read Path(__file__).resolve().parents[1] / 'lint' / 'roster.toml' (next/tests/lint/roster.toml) and fail loudly, not with {}, when it is missing. Add a roster-tier case to the tier tests: each agent on its own roster tier, the survey's override null, the clerk's step exempt.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-11",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (_over_cap_records, _files_no_cap_claims)",
+    "problem": "caps applies the wrong caps. RUN_CAP (2,000 bytes) is applied to every *.json under .factory/local/runs, and that tree holds the step records (runs/<run>/steps/<workflow>/<subject>/*.json, steps.steps_dir), whose cap is STEP_CAP (64,000). STEP_CAP is mapped to .factory/local/steps, which never exists. Any real step record over 2 KB, such as a review with findings or a green result with its gate entry, fails the counted check: shown, a 3.7 KB review step record gives 'is 3696 bytes; the cap is 2000'. Closures (CLOSURE_CAP), cycles (CYCLE_CAP) and decisions and packets (decisions.RECORD_CAP, PACKET_CAP) are never checked, although those constants exist. The over-cap test pads run.json, the one file the mapping gets right.",
+    "proposed_resolution": "Map caps by record kind: runs/*/run.json to RUN_CAP, runs/*/steps/** to STEP_CAP, evidence/** to EVIDENCE_CAP, cycles/*/cycle.json to CYCLE_CAP, cycles/*/units/*.json to CLOSURE_CAP, decision records to decisions.RECORD_CAP, and packets to PACKET_CAP. List only what no cap claims. Test that a 3 KB step record passes and a 65 KB one fails.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-12",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed, _last_review, _patch_of, _pr_merged_head)",
+    "problem": "merged_is_reviewed, a counted 'enforceable' check, passes when its facts are missing. The review-stage leg is skipped when the closure has no review stage. _last_review globs .factory/local/steps, which never exists; the stored review step is at runs/<run>/steps/story/S-1.01/review-*.json and survives the close, so the 'last stored review result has that reviewed_sha' leg is dead. An empty reviewed_sha is accepted. A missing pr.merged line, or one naming nothing, passes. Empty merged_sha or head skips the tree and pr.merged legs. Shown on the scripted run: with no review stage, no review record and no pr.merged line, ok is true. With the stored review's reviewed_sha set to another commit, ok is true. _patch_of compares `git show --format='%m %t'` (a boundary mark and an abbreviated tree), not gate_evidence.patch_id, which plan section 4 names. No test breaks any fact of this check.",
+    "proposed_resolution": "Fail ('not measurable: ...', D12) when the review stage, the stored review step, the pr.merged line, merged_sha or head is missing. Read the review step through steps.steps_list(project, workflow='story', subject=story) and take the newest by its stored order. Compare patch ids with gate_evidence.patch_id(tree, base, sha). Add broken-fact tests: no review stage; a review of another sha; a missing pr.merged line; a pr.merged naming a commit with another tree.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-13",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probes/story.py (check_closure_delivered)",
+    "problem": "closure_delivered's '.factory has nothing uncommitted' leg runs `git status --porcelain .factory` in the project's main checkout. There .factory/ is gitignored (it is the factory-artifacts worktree), so the output is always empty and the leg can never fail. Shown: an untracked .factory/stray.md, which `git -C .factory status` lists, leaves closure_delivered ok. An empty merged_sha also skips 'M is the head of main' silently.",
+    "proposed_resolution": "Run `git -C <project>/.factory status --porcelain`, and fail when merged_sha is empty. Add broken-fact tests: an untracked file in .factory, and a closure without merged_sha.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-14",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probes/story.py (check_tests_first, _gate_stages, _recorded_line); next/tests/unit/e2e_scripted.py (_store_gate_steps writes sha into step.recorded)",
+    "problem": "tests_first does not check what 3.6 asks. 3.6 reads R and G from 'the step records' gates'. The code reads the evidence store, which the close drops, and falls back to the closure's own tests and implement stages. In a delivered run, the one that matters, the D35 leg ('the stages are at the last passing red and green shas') therefore compares the stages with themselves and cannot fail. The step records do survive the close: the scripted run keeps runs/<run>/steps/story/S-1.01/{tests,implement,review}.1.json. 'R's step.recorded line precedes G's' matches lines by a sha key that the real rule (rules/step_results.py _identity: run, workflow, subject, name, attempt) never writes, so in a real run the leg falls back to empty stamps and is skipped. Shown: with the real event shape and G's line stamped first, tests_first is ok. The scripted world writes sha into the events itself, which hides this. While evidence exists, 'earliest' is the file sorted first by sha, not by time. When delivery.head or delivery.base is empty, those legs are skipped silently.",
+    "proposed_resolution": "Read R and G from steps.steps_list(project, workflow='story', subject=story): the earliest and last passing red and green entries of their gates, ordered by the stored step order. Match each step's step.recorded line by its identity (run, name, attempt). Compare the closure stages with the last passing entries. Fail when head or base is empty. Drop sha from the scripted step.recorded lines. Add a broken-fact test: a closure tests stage that differs from the last passing red in the step records.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-15",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/run.py (_print_report); next/tests/e2e/probe.py (_attempt_from_dir for a killed attempt)",
+    "problem": "Most of the diagnosis that 3.7 and ORDER-6 section 7 promise is not printed. On failure the driver prints the checks, each attempt's exit, turns and cause, and the resume line. It does not print: the session's subtype, cost and denials; each step of the run record (label, agent type, model, state) and the result's verdicts; the vsdd run and the lock holder; the story's position, delivery.state and detail; open decisions' packet paths; the worktree's head and uncommitted files; the last ten block and error events. For budget_stop, 3.7 says the run record's shape (completed with its result, or killed with the step left in progress) is printed and the step named; none of that is. The PR5-1 outcome says test_budget_stop_shapes 'asserts the record printed'; it asserts only 'budget_stop' and '--total'. A killed attempt has no session result and so no session id, and its platform records are never collected, although the id is in its captured payloads. The 'step that was running' (ORDER-6, ceiling/timeout row) can therefore never be named.",
+    "proposed_resolution": "Build the printed diagnosis of 3.7 from files: the result fields; the run record's workflow_agent entries; result.verdicts; runs_list and lock_entries; closure_find; decisions_list with packet paths; git -C .worktrees/<story>; the last ten block and error events. For a killed attempt, take the session id from the captured payloads and collect its folder. Test that a budget_stop with a killed record prints the record's status and the step left in progress.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-16",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/probe.py (diagnose, _override_seen, _survey_error); next/tests/e2e/run.py (diagnose_one, _survey_error_text)",
+    "problem": "The causes of 3.7 are written twice, differently. probe.diagnose is what test_no_workflow_and_inline_script_fail asserts; run.diagnose_one is what report.json uses. They differ: spike_limit is only in diagnose_one, the survey-error 'sandbox' leg only in diagnose, budget_stop comes before blocked in diagnose_one and after it in diagnose, and a non-killed ceiling exists only in diagnose. Both read tier_not_applied as 'no survey payload at all' (_override_seen tests only that the key is present). A survey that answered tier_override null, which is item 18's failure and the very case the cause is named for, is therefore diagnosed failed:tier_applied or workflow_<status>. 'denied' names nothing, although 3.7 says agent, tool and input are named. The check text names the agent, the tool and the tool_result's JSON, not the tool_use input.",
+    "proposed_resolution": "Keep one diagnoser in probe.py, in 3.7's order with the reported killed-first departure, and test it through main(). Read tier_not_applied as 'the survey's tier_override differs from the asked tier' (null under a model tier). Have denied print the agent type, the tool and the tool_use input of each refusal.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-17",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/product/contracts/1.01/BC-1.01.001.md",
+    "problem": "The fixture's contract contradicts itself and the plan. Its Postconditions say 'There is no value for which median raises an error', and its Preconditions add 'There is at least one value'. Yet its own test vector says `[]` raises ValueError(\"median() requires at least one value\"). The plan's postcondition is that no value, meaning an empty input, raises that ValueError, as mean and variance word theirs. The edge case 'Repeated values count each once more' is garbled. The contract is what the test writer, the implementer and the review's claim checks read. A spec-scope finding raised against the fixture's own text can cost the paid first run a review loop or a needs_person stop, a failure that has nothing to do with the platform.",
+    "proposed_resolution": "Preconditions: 'values is any iterable of int or float, read once.' Postconditions: 'A list passed in is unchanged. With no values, median raises ValueError(\"median() requires at least one value\"), as mean and variance word theirs.' Edge cases: 'One value returns that value; repeated values each count; a generator is accepted and consumed.' Add a fixture test that the contract's vectors and its postcondition sentence agree, for example that no sentence says median never raises.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-18",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_probe.py (test_refuses_to_start, test_command_line_and_environment, test_each_check_fails_when_its_fact_is_broken, test_timeout_kills_and_resume_continues)",
+    "problem": "Section 7's tests are missing or cannot fail. test_refuses_to_start covers rows 1 to 5 only: rows 6 (validate), 7 (live pid, held lock) and 8 (the total) are untested, though section 7 says 'each row of 3.4'. The PR5C-16 outcome claims the rows cover refusal 8. Row 3 passes for the wrong reason: --claude names fake_claude.py, which is not executable, so row 1 ('printed no version') also fires (shown), and the test asserts only exit 2. test_command_line_and_environment sets no VSDD_*, CLAUDE_PLUGIN_ROOT or CLAUDE_PROJECT_DIR in the parent environment, so the stripping is never exercised. It also does not check that no extra variable is added. The refused-call case puts both item-52 forms (reject from config, and 'requires approval') in one record, so removing either leg fails no test, contrary to PR5C-14's 'each form'. No broken fact is given for run_closed, merged_is_reviewed or integration_holds_change: the 'second commit on main' case asserts closure_delivered. test_timeout_kills_and_resume_continues asserts neither the second call's exit, nor that nothing was reloaded, nor a lock release.",
+    "proposed_resolution": "Add rows 6 to 8, each asserting its own message. Use the executable stand-in for row 3 and assert its message. Set the three variable kinds in os.environ for the environment test and assert the environment exactly. Split the item-52 case into one record per form. Add a broken fact for each of the three story checks. In the resume test, hold a lock from attempt-1 and assert that release was invoked and that project/ was not loaded again.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-19",
+    "origin": "slice step 6, first-run, review",
+    "severity": "major",
+    "where": "next/tests/e2e/fixtures/load.py (_inside_git_work_tree)",
+    "problem": "The refusal 'the directory lies inside a git work tree' (3.1) is tested on the path as given, unresolved. For a relative path the parent walk stops at '.', so a directory inside a work tree is accepted whenever the current directory is not the work tree's root. Shown from next/: 'tmp-x/proj' gives False, while the same absolute path gives True. The loader would then create a nested repository inside the vsdd-factory checkout. test_loader_refuses_nonempty_repo_and_unsafe_directories uses an absolute tmp path only.",
+    "proposed_resolution": "Resolve the target first (Path(directory).expanduser().resolve()), check characters on the resolved text that is passed on to `vsdd -C`, or ask git (`git -C <nearest existing ancestor> rev-parse --is-inside-work-tree`). Add a relative-path case to the test.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-20",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/load.py (set_key)",
+    "problem": "set_key's pattern ends in a greedy DOTALL '.*', so its one match runs to the end of the file, and findall can never count a second line of the key. Shown: a [delivery] holding mode twice is not refused; the first line is replaced and the second kept. The docstring's 'fails unless the section holds exactly one line of that key' does not hold. tomllib catches the duplicate afterwards as a config failure, so the load still fails, but with the wrong reason.",
+    "proposed_resolution": "Slice the section's text (from its header to the next line starting '[') and count the lines matching '^key\\s*=' in it. Refuse unless there is exactly one, and replace that line. Add a duplicate-key case to the test.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-21",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/run.py (_save_run_record, _run_record); next/tests/e2e/probe.py (run_attempt run.json write, _attempt_from_dir)",
+    "problem": "run.json is rewritten in place with write_text in three places. A kill during the write leaves truncated JSON, and every later command, a resume or --assert-only alike, then crashes in json.loads instead of answering, so the run directory cannot be restarted. collect() also raises on a truncated transcript line or run record (shown: a partial last line gives JSONDecodeError and no report.json), against 3.3's 'a missing file never raises: not measurable'.",
+    "proposed_resolution": "Write run.json, report.json and result.json through a temporary file in the same directory followed by os.replace. Skip unparsable transcript lines and records, and make the affected checks 'not measurable: <file> is not JSON'.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-22",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (MAX_LINE_BYTES); next/tests/e2e/run.py (MIN_CLAUDE_CODE); next/tests/unit/test_e2e_fixture.py and test_e2e_probe.py (test_story_touches_nothing_delivery_refuses)",
+    "problem": "Facts are stated in two places. MAX_LINE_BYTES = 4096 is copied, under a comment saying py/vsdd/events.py is the one definition. MIN_CLAUDE_CODE = '2.1.331' copies roster.toml's [platform] min_claude_code, which 3.4 row 1 names as the source. test_story_touches_nothing_delivery_refuses exists in both test files.",
+    "proposed_resolution": "Import MAX_LINE_BYTES from vsdd.events, read min_claude_code from tests/lint/roster.toml, and keep the delivery test in one file.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-23",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/unit/e2e_scripted.py (deliver_scripted, _scripted); next/tests/unit/test_e2e_fixture.py (test_spec_digest_is_computed_not_stored); next/tests/unit/test_e2e_probe.py (test_tier_check_exempts_the_first_survey_step)",
+    "problem": "deliver_scripted caches with lru_cache keyed by str(tmp_path). Every test passes its own tmp_path, so the cache never hits and each of five tests rebuilds the whole scripted delivery, against the docstring's 'later calls of one pytest session get the same'. Each build goes to tempfile.mkdtemp outside pytest's tmp tree and is never removed: 120 vsdd-e2e-scripted-* directories, about 2.8 MB each, now sit in $TMPDIR on this machine. test_spec_digest_is_computed_not_stored holds an `assert ... or True`, and the tier test a dead `if False else None` line.",
+    "proposed_resolution": "Use a session-scoped pytest fixture built in tmp_path_factory (copies for tests that mutate), and remove the dead assertion and line.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-24",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/run.py (_refusal_problems row 1, _report); next/tests/e2e/probe.py (_attempt_from_dir, run_attempt)",
+    "problem": "run.json never records the claude version that 3.4 lists: row 1 reads it and stores only a warning. report.json's seconds is always 0.0, because _attempt_from_dir never reads the seconds run_attempt stored, and the driver prints 'in 0s'. run_attempt stores agent_starts 0 in run.json. agentCount and the result's agents, which 3.6 agent_budget says are recorded, are recorded nowhere.",
+    "proposed_resolution": "Store the version in run.json, read seconds back into Attempt, and record agentCount, the result's agents and the counted starts per attempt in report.json and run.json.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-25",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/sample-project.md (the story-ready fixture paragraph); next/tests/e2e/fixtures/load.py (docstring); rewrite/findings/outcomes/step6-first-run.json (VSA-15)",
+    "problem": "The spec now says that without --local 'the sample's shipped delivery.mode = \"pr\" and delivery.ci = \"none\" stay'. The same paragraph, and the code, refuse a load without --local before anything is made, so the sentence describes a form that does not exist. The loader's docstring says the same. VSA-15's outcome says test_loader_sets_its_five_keys 'asserts both sides'; it asserts the --local side only.",
+    "proposed_resolution": "Say that --local is the only form built and that the widening's pull-request form will keep the shipped pr and none. Correct the outcome's wording.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-26",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/probes/story.py (check_integration_holds_change); next/tests/unit/test_e2e_fixture.py (test_sample_commands_run_offline_and_leave_nothing)",
+    "problem": "integration_holds_change checks only that 'Factory-Story: S-1.01' appears somewhere in the message, not 3.6's 'a blank line, Factory-Story: S-1.01'. With an empty delivery.base it silently skips 'base plus one commit'. test_sample_commands_run_offline_and_leave_nothing hard-codes the three `uv run --no-project ...` commands instead of reading the sample's [commands], so a regression of the configured form, which is the SL1-26 hazard, would fail no test. SL1-26 is therefore marked fixed without a test that guards it.",
+    "proposed_resolution": "Assert lines[1] == '' and that the trailer is the last paragraph, and fail on an empty base. Have the sample test run config.command('test'), command('lint') and command('format_check') from the sample's factory.toml.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-27",
+    "origin": "slice step 6, first-run, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3, S6B-first-run-4); rewrite/findings/outcomes/step6-first-run.json (S5P-N12, AU-P2-14)",
+    "problem": "Two of the builder's new findings rest on false premises. S6B-first-run-3 says closing a delivered story drops the run's step records, but after the real checkpoint the scripted run still holds runs/<run>/steps/story/S-1.01/{tests,implement,review-a-l1-p1}.1.json; only the evidence goes. S6B-first-run-4 says cycles and decisions are claimed by no cap constant, but cycles.CYCLE_CAP, CLOSURE_CAP, decisions.RECORD_CAP and PACKET_CAP exist. S5P-N12's what_was_done talks about holdout_wall, which is not that finding: S5P-N12 is the unprobed Glob under .factory/ and a demo screenshot, left per the plan because demo is false and B8 keeps both probes. AU-P2-14's rests on cost being recorded per attempt, which it is not (S6R-first-run-2).",
+    "proposed_resolution": "Withdraw S6B-first-run-3 and correct S6B-first-run-4 to 'the driver does not map the existing caps', which is S6R-first-run-11. Rewrite S5P-N12's and AU-P2-14's what_was_done to the plan's reasons.",
+    "on_slice_path": true
+  }
+]

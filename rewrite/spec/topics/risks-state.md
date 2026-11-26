@@ -55,10 +55,9 @@ Each needs a recorded run before the build depends on it.
 
 | Assumption | If it fails |
 |---|---|
-| A hook may run `git` in the state worktree within its time limit on `PreCompact`, and in the background on `SubagentStop`. | Flush runs only inside `vsdd` commands, which already covers every step boundary. |
-| The Grep tool honours `.git/info/exclude`. | The state design adds a `.ignore` file at the project root naming `.factory/`, which the hook design already anticipated. |
+| A hook may run `git` in the state worktree in the background on `SubagentStop`, and within its time limit on `PreCompact` at an automatic compaction or with a large state (one manual compaction seen: [[topic:platform-proven-6]], item 83). | Flush runs only inside `vsdd` commands, which already covers every step boundary. |
 | Agents can read files under `.factory/` by absolute path from a story worktree without a permission prompt. | The hook design's `auto-allow` list covers the state directory ([[topic:tool-call-approval]]). |
-| `git worktree` commands by Claude Code's own isolation do not prune or disturb a worktree mounted at `.factory`. | `vsdd status --fix` remounts; the mount test catches it at the next call. |
+| `git worktree` commands by Claude Code's own isolation do not prune or disturb a worktree mounted at `.factory`, when the isolated worktree is kept (a removed one was seen: [[topic:platform-proven]], item 16). | `vsdd status --fix` remounts; the mount test catches it at the next call. |
 
 ## Team use (decision D33; built when the build widens)
 

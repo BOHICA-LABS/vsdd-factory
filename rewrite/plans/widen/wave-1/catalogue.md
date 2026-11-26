@@ -141,7 +141,10 @@ criteria, items, readable, problem`.
   builds an entry with or without the cache. Never raises for a bad file or a bad cache.
 - `entries(root, kind) -> list[Entry]`: by id in natural order, then path. `ArtifactError`: unknown kind.
 - `status(root, entry) -> str` (D10); `STATUS_ROWS`, a list of `(kinds, status, predicate)` a later
-  unit appends to. Raises `StoreError`, `ConfigError`.
+  unit appends to. Raises `StoreError`, `ConfigError`. *As built (finding `WR-catalogue-C1-6`,
+  2026-11-26):* `predicate(root, entry, ctx) -> bool`, `ctx` being the call's `Context`, whose
+  `story_done(id)`, `accepted()`, `spec_files()` and `spec_approved()` read the record stores once a
+  call; a predicate raises `StoreError` or `ConfigError` for a record it cannot read.
 - `links(root, ident, *, include_walled=False)`, `coverage(root, *, include_walled=False)`: the
   objects of 3.3 without `ok`. A non-empty `unreadable` means "could not measure".
 - `stamp(root, kind, name="", values=None, *, config) -> dict` (`kind, id, path, created`):

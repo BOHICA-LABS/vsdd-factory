@@ -5,25 +5,25 @@
 Status: open means nobody has dealt with it; not-fixed means a fix was tried and a check found it incomplete;
 left-for-builder means the design was settled and the code must now follow it.
 
-## PR8-3 (major; platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-1 and P8-8); open)
+## PR8-3 (minor; platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md); open)
 
 Files: 
 
-Where it was found: preview's skill-body design (RESOLUTIONS.md section 4, P8-1); any plan writing state under ${CLAUDE_PLUGIN_DATA}
+Where it was found: rewrite/plans/widen/wave-1/preview.md (the data directory of the skill); the platform record
 
-For a --plugin-dir plugin, CLAUDE_PLUGIN_DATA resolves to <config>/plugins/data/<plugin-inline> in hook processes and in substituted skill text, but the variable is not exported into Bash tool children, and a Write or Bash touch into that directory is refused before the sandbox is exercised, as a sensitive-file edit under ~/.claude/plugins (seen in three sessions: P8-1's data-dir Write, P8-8's two data-dir attempts; the directory stayed empty). A skill body can reference the path, but no tool under default permissions can create files there; any unit that stores probe or state files under the plugin data directory stores nothing.
+${CLAUDE_PLUGIN_ROOT} and ${CLAUDE_PLUGIN_DATA} are both substituted in the body of a typed plugin skill before the model sees it (shown from the transcript's own record of the body). For a plugin loaded with --plugin-dir the data folder is <config>/plugins/data/<name>-inline. Neither variable is set in a Bash tool child, with the sandbox on or off, and a step prompt's ${CLAUDE_PLUGIN_ROOT} is not substituted. The model's own Write and Bash mkdir into the data folder were refused even with Write and Bash allowed; the reason text is not recorded. Not shown: a program that is given the substituted path and writes there by itself, which is what preview's W1 does; a skill the model invokes; an installed plugin.
 
-Proposed resolution: Route state that a session must write into the project (or a scratch directory), never into the plugin data directory; the data directory is treated as platform-owned, read-only to tools. Record in SP/topics/skill-file.md: substitution in bodies is real, writability of the data directory is not.
+Proposed resolution: preview is built as planned, its command keeping the substituted literal path (plan 1.4). Its build carries one live check: the preview program, given the substituted --data path, creates and writes its files there by itself. If that write is refused, the data go under the project's ignored local state and the plan changes before the unit is closed. Platform item 73, in the check's wording.
 
-## PR8-4 (minor; platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-8); open)
+## PR8-4 (minor; platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md); open)
 
 Files: 
 
 Where it was found: SP/packaging/sandbox-needs.md rows (doctor, wave 2); preview and export's sandbox-off limit
 
-With the Bash sandbox enabled, one session each showed: loopback bind refused (Errno 1; the platform names sandbox.network.allowLocalBinding as the relief); a detached child impossible to leave (the launch itself failed with nice(5) operation not permitted, no survivor after the session); Bash TMPDIR is /tmp/claude-501 while hook processes see the macOS /var/folders per-user tmp, so the two environments disagree on the scratch root; npx fails on a registry 403 because the sandbox network proxy refuses registry.npmjs.org by default; Chrome's cache directory is read-only, Safari's inaccessible, the Playwright cache readable. Writes into browser caches were not attempted.
+With the Bash sandbox on (default sandbox settings, one session), a Bash child's TMPDIR is /tmp/claude-<uid> while hooks and unsandboxed Bash see the per-user temporary folder, so the two disagree on the scratch root; CLAUDE_PLUGIN_DATA is unset in the child. A loopback bind and an npx call failed, with the error texts only in the model's reply. Not shown: whether a detached child survives (the 'nice(5)' line is the shell's warning, not a failed launch), writes to the npm, Playwright and Puppeteer caches, a write to the plugin data folder, and any allowance.
 
-Proposed resolution: Fill sandbox-needs.md with these rows: allowLocalBinding for any listening step, a network-proxy allowance for the npm registry if a step ever installs, no reliance on detached survivors under the sandbox (the no-detached-children rule of the gates stands), and per-tmpdir awareness in anything that compares hook and tool scratch paths. Keep 'sandbox off' in preview and export.
+Proposed resolution: preview and export keep the limit 'sandbox off'. Only the TMPDIR difference goes into packaging/sandbox-needs.md now; the cache writes and the named allowances wait for a later leg, with the sandbox legs of ledger entry PR7-4.
 
 ## PR8-6 (minor; platform probes, round 8 (rewrite/spike/probes-round-8/COMMANDS.md, manifest note; P8-9 and P8-10 first attempts); open)
 

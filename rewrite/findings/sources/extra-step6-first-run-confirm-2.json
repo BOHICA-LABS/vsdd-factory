@@ -1,0 +1,11 @@
+[
+  {
+    "id": "S6R-first-run-C2-1",
+    "origin": "slice step 6, first-run, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts)",
+    "problem": "collect() can still raise UnicodeDecodeError, this time on a captured hook payload rather than a transcript. The fix for S6R-first-run-21 sends transcripts, run records and the event log through _read_quiet (errors='replace'). The hook payload readers still call path.read_text(encoding='utf-8') and catch only JSONDecodeError (or OSError and JSONDecodeError). The hook runner's _capture writes each payload with a plain write_text, not atomically, so a session killed mid-write can leave a payload cut inside a multibyte character. Shown on a scratch copy: a run directory whose attempt-1/hooks/PreToolUse/Bash-1.json ends in the bytes \\xe9\\x96 made collect() raise \"UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 43-44: unexpected end of data\". This is next to the fix rather than caused by it: the payload readers were never changed.",
+    "proposed_resolution": "Read payloads through _read_quiet (or catch ValueError, which covers both decode and JSON errors) in _attempt_from_dir, _session_id_of and _captured_agent_starts. Skip a payload that does not parse. Add a test with a payload cut mid-character beside the truncated-transcript test.",
+    "on_slice_path": true
+  }
+]

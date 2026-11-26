@@ -32,6 +32,13 @@ that probe shows a step, a hook and a detached worker committing in a linked wor
 The doctor tests the row by taking the index lock of an existing linked worktree, the `.factory` mount's, as a
 commit does. Adding a worktree is not the test: a refused `git worktree add -b` leaves its branch behind.
 
+With the sandbox on, the tool and the hook runner also differ in their temporary folder: a Bash child's
+`TMPDIR` is `/tmp/claude-<uid>`, while a hook process and an unsandboxed Bash call see the per-user temporary
+folder ([[topic:platform-proven-6]], item 80). A path one of them builds under `TMPDIR` is not where the other
+looks. Nothing else of ledger entry PR8-4 is shown yet: the writes to the npm, Playwright and Puppeteer caches
+and the allowances a sandboxed run would have to name wait for a later leg ([[package:B8]], with the sandbox
+legs of PR7-4), and the table gains no row for them before that leg has run.
+
 A missing Python 3.11 or newer is not something the plugin fixes. `vsdd doctor` starts through the launcher with
 `--no-python-downloads`, so it cannot start on the very machine that lacks one; the launcher's message names the
 terminal command, `uv python install 3.12`, and that is the one fix ([[packaging:cli-entry]]). There is no

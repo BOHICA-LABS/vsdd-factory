@@ -142,5 +142,25 @@
  {
   "id": "D36-19",
   "unit": "walls-write"
+ },
+ {
+  "id": "PR8-1",
+  "unit": "walls-read"
+ },
+ {
+  "id": "PR8-3",
+  "unit": "preview"
+ },
+ {
+  "id": "PR8-5",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "PR8-7",
+  "unit": "gate-guard"
+ },
+ {
+  "id": "PR8-2",
+  "unit": "registers-spikes"
  }
 ]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "seam-1-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session when seam 1 was closed: rewrite/plans/widen/wave-1/paths.txt gained hunk lines for next/tests/hooks/cases/README.md and for the two spec files the seam changed (packaging/tests-python.md, topics/rule-testing.md); unit.sh scope seam-1 then reports nothing and exits 0.",
+  "where": "rewrite/plans/widen/wave-1/paths.txt"
+ }
+]

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "S3P-1",
+    "outcome": "fixed",
+    "what_was_done": "The story script's half: every relay of the script (survey, deliver, close) hands the clerk the shipped schema's own empty object as the dictated no-JSON answer, and every scripted path that carries that dictation validates it through the harness's schema check, so a command that printed no JSON can never strand a result the platform refuses. The dictation itself is the generated emptyOf() over enums that admit '' (the prelude half, built with the step 4 units).",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (survey, deliver and close relays); next/tests/workflows/story.test.mjs ('survey prints nothing', 'deliver prints nothing', 'close prints nothing once', 'close never answers'); next/tests/workflows/universal.test.mjs ('the dictated no-JSON answer is a valid result of every relayed schema')"
+  },
+  {
+    "id": "S5P-N10",
+    "outcome": "fixed",
+    "what_was_done": "The fix step and the repair step dispatch the story kind's implement agent (u.impl_agent) with the method fix-findings; the review task names the owner of each finding (the kind's implement agent for every category when the kind has no red gate). No kind table in the script.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (fix() and the delivery repair); next/tests/workflows/story.test.mjs ('each kind is fixed by its own builder', 'each kind dispatches its row')"
+  },
+  {
+    "id": "probes-4-apply-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "relay()'s no-JSON sentence is limited to a call that finished, and the two background sentences (a moved vsdd story deliver call is run again; any other moved call is waited for) are part of the task text; topics/prelude-steps.md, which owns the relay text, says the same. The clerk file already held the two sentences word for word.",
+    "where": "next/workflow-lib/prelude.js (relay prompt); rewrite/spec/topics/prelude-steps.md (relay); next/tests/workflows/story.test.mjs ('every clerk prompt carries the relay text'); next/tests/workflows/story_scenario.mjs (BACKGROUND_SENTENCES, checked by contract() on every clerk call)"
+  },
+  {
+    "id": "S5B-agents-2",
+    "outcome": "fixed",
+    "what_was_done": "The story scenario harness registers a stub that answers the gate named in the step's closing line (red, green or demo, honouring --refreeze and --since), so story.js runs to its ends under the harness; a stub answering the wrong gate still fails the step, which the red-gate scenarios demonstrate. Universal tests 3 and 6 now hold their deep assertions against the shipped story.js after toy-steps.js was deleted.",
+    "where": "next/tests/workflows/story_scenario.mjs (defaultStep); next/tests/workflows/story.test.mjs ('a failing red gate is retried with its failures', 'two failing red gates end the run', 'a failing green gate is retried', 'a demo story records evidence'); next/tests/workflows/universal.test.mjs (tests 3 and 6 run story.js)"
+  },
+  {
+    "id": "P3BLD-17",
+    "outcome": "fixed",
+    "what_was_done": "A survey that answers ok with no unit ends the run failed inside try, and the checkpoint releases the lock; the early return without the checkpoint was not kept.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (standalone survey classification); next/tests/workflows/story.test.mjs ('a survey with no unit closes the run')"
+  },
+  {
+    "id": "P3BLD-18",
+    "outcome": "fixed",
+    "what_was_done": "The checkpoint is called as vsdd checkpoint story --run <id> [--outcome failed] --json, with no --subject.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (end()); next/tests/workflows/story.test.mjs ('the close command, exactly')"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "fixed",
+    "what_was_done": "The script's half: config.tier_override is read and never defaulted silently. A survey result whose config lacks the key, or holds a value that is neither null (the survey's own none) nor an object with string model and effort, ends the run blocked with that reason; null runs on the roster tiers. The schema half (typing config in survey.schema.json) stays with C1.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (standalone tier adoption); next/tests/workflows/story.test.mjs ('a survey with no usable tier_override ends blocked', 'a tier override reaches every step after the survey')"
+  },
+  {
+    "id": "VSA-03",
+    "outcome": "fixed",
+    "what_was_done": "The script's half: a later review loop stays on its range. Its fix steps close with gate green --since <from>, the test-writer's commanded green run carries --since too, and the next loop's items are the changed_files of the pass's --since results; the delivery's review_stale loop takes items and patch from the delivery data.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (review() fix and the delivery loop); next/tests/workflows/story.test.mjs ('a later loop fixes close with --since', 'a repair that adds a file scopes the next loop', 'a stale review runs a scoped loop'); cross-checked by next/tests/lint/test_story_workflow.py (changed table vs vsdd.state.verdicts.rebuild)"
+  },
+  {
+    "id": "P3BLD-16",
+    "outcome": "fixed",
+    "what_was_done": "The script's half: the diff patch and the test output are replaced only from a green gate entry that passed with sha equal to the step's own head, wherever that patch comes from (implement, fix steps, repair); a --since result without changed_files is an unusable result and the run ends failed naming the field.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (takeGreen); next/tests/workflows/story.test.mjs ('a repair result without changed_files ends failed', 'the second pass reads the new log')"
+  },
+  {
+    "id": "layer-2a-fix-3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The behavioural authority the decision requires: contract() holds the model and effort of every call of every scenario against the roster tier or the override (the survey call excepted, D20), so a spelling the lint misses fails a scenario test. The story.js body references no TIER, ROLE or OVERRIDE and assigns the tier only through the two adoption lines.",
+    "where": "next/tests/workflows/story_scenario.mjs (contract, tierTable); next/tests/workflows/story.test.mjs ('a tier override reaches every step after the survey', 'the contract refuses a wrong tier and a foreign agent')"
+  },
+  {
+    "id": "S5P-N1",
+    "outcome": "fixed",
+    "what_was_done": "The where text carries the story id, the worktree, the story file, each contract as '<id> at <bc_paths[i]>', the conventions or 'none', and the person's guidance, so every non-clerk step reads it.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('guidance reaches every step')"
+  },
+  {
+    "id": "S5P-N11",
+    "outcome": "fixed",
+    "what_was_done": "The contracts are paired with bc_paths in the order of bcs, and a member whose path is the empty string is skipped, so a step never opens a contract that derives to no project file.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('the where text skips an empty contract path')"
+  },
+  {
+    "id": "S4B-survey-2-3",
+    "outcome": "fixed",
+    "what_was_done": "The script's half: the where text skips an empty bc_paths member. The schema description's half was given with survey-2.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('the where text skips an empty contract path')"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "fixed",
+    "what_was_done": "The script's part: story.js sets neither spike limit and takes both from the survey, so with the fixture's limits of 0 a needs_spike step ends blocked, kind spike_limit, from step(), and no spike runner starts. The spike-runner package (A3, S6, H8) remains for the widening.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (no spike limit assigned); next/tests/workflows/story.test.mjs ('a spike request ends blocked at the survey limit of 0')"
+  },
+  {
+    "id": "PR4C-12",
+    "outcome": "left-for-builder",
+    "what_was_done": "Nothing in the story script can answer a headless stop: CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 is the driver's to set, and first-run (E2) owns the driver and its diagnosis.",
+    "where": "rewrite/plans/step-6/first-run.md section 3.5 and ORDER.md section 7 (package E2)"
+  },
+  {
+    "id": "D33-17",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth: pr mode (queued, ci_failed and awaiting_merge beyond local delivery) is built when G4a delivers delivery in pr mode and M4 adds the rows; the script's delivery loop already routes the states the built command can answer.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop, states as built); packages G4a then M4"
+  },
+  {
+    "id": "CL-R3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth: story.js has no gated(each) step, so the cross-attempt subject accounting does not arise; it belongs to the story-draft step of the fast route when the build widens.",
+    "where": "the widening's plan package (story-draft, B4a's gated(each))"
+  }
+]

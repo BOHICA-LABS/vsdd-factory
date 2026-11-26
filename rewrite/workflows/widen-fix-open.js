@@ -1,7 +1,7 @@
 export const meta = {
   name: 'vsdd-1-0-widen-fix-open',
   description: 'Widening: fix a list of findings in a unit worktree (Sonnet) and confirm each fix (Opus), once more if anything is still open; serves fix rounds, red stack levels, stopped replays, landed-code defects, wave-close failures and seams',
-  whenToUse: 'Launched by the orchestrating session when findings stay open or arise outside a build. Pass args {name, about, key, worktree, base, findings, plan?, landed_since?, notes?, stopped_sync?}. name is the record name for the outcome files, in the form KEY, KEY-r<number> or widen-KEY-r<number> (a numbered round, such as widen-cycles-r3); plan, when given, names the plan file whose 1.4 rows and section 3 promises the checklist cites (default: the one file matching rewrite/plans/widen/wave-*/KEY.md, when this run is in a unit worktree); stopped_sync.onto names the replay the fixer resumes.',
+  whenToUse: 'Launched by the orchestrating session when findings stay open or arise outside a build. Pass args {name, about, key, worktree, base, findings, plan?, landed_since?, notes?, stopped_sync?, since?}. since names the mark an unsealed worktree stood at when the round began (the confirmer reads the diff from it; default HEAD, for a sealed worktree). name is the record name for the outcome files, in the form KEY, KEY-r<number> or widen-KEY-r<number> (a numbered round, such as widen-cycles-r3); plan, when given, names the plan file whose 1.4 rows and section 3 promises the checklist cites (default: the one file matching rewrite/plans/widen/wave-*/KEY.md, when this run is in a unit worktree); stopped_sync.onto names the replay the fixer resumes.',
   phases: [
     { title: 'Fix', detail: 'every finding fixed with a test that fails without the fix', model: 'sonnet' },
     { title: 'Confirm', detail: 'each fix confirmed against the code and its tests', model: 'opus' },
@@ -34,6 +34,7 @@ const BUILD_STEM = [`widen-${KEY}`, `widen-${KEY}-fix`, `widen-${KEY}-fix-2`, `w
 if (BUILD_STEM) {
   throw new Error(`args.name ${NAME} would write the build run's record files (its stems collide at ${BUILD_STEM}); take a name whose files do not collide with widen-${KEY}, widen-${KEY}-fix, widen-${KEY}-fix-2, widen-${KEY}-confirm, widen-${KEY}-confirm-2 or widen-${KEY}-review`)
 }
+if (A.since && !/^(refs\/widen\/[a-z0-9-]+\/[A-Za-z0-9-]+|[0-9a-f]{7,40})$/.test(A.since)) throw new Error('args.since must be a mark (refs/widen/<key>/<label>) or a commit id')
 if (A.stopped_sync && !A.stopped_sync.onto) throw new Error('args.stopped_sync.onto is required when args.stopped_sync is given: it names the replay the fixer resumes')
 // A list-of-units argument renders by type: a string as it is, an array one line a unit, an object
 // (units and what each landed) as JSON. Anything else is a mistake worth stopping for.
@@ -59,7 +60,9 @@ const CHECKS = `Run each of these as one Bash call:
 - cd ${WT}/next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs
 - cd ${WT} && python3 -B rewrite/tools/spec_lint.py
 
-You never install anything (no uv sync, no uv add, no pip) and you never run uv without --no-sync; report a missing module instead. Import the plugin's code only with python -B. Run the sixth command, cd ${WT}/next && uv run --no-sync python tools/build.py, only after you have changed one of its sources and before your final checks, so that its generated output is on disk with your work. Do not run rewrite/tools/findings.py, gen_packages.py or sections.py --write-index. Your pytest line leaves out tests/cross/ and the latency test; a cross test named in the findings is read by the reviewer and first run when the unit is stacked on the other.`
+You never install anything (no uv sync, no uv add, no pip) and you never run uv without --no-sync; report a missing module instead. Import the plugin's code only with python -B. Run the sixth command, cd ${WT}/next && uv run --no-sync python tools/build.py, only after you have changed one of its sources and before your final checks, so that its generated output is on disk with your work. Do not run rewrite/tools/findings.py, gen_packages.py or sections.py --write-index. Your pytest line leaves out tests/cross/ and the latency test; a cross test named in the findings is read by the reviewer and first run when the unit is stacked on the other.
+
+A command that runs longer than one Bash call may (the pytest line takes 25 to 40 minutes on this machine): start it in the background with its output in a file, then wait for it inside your turn, with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> — each with a timeout of 600000 — until it has ended. Your turn's end is your report: the run stops there and every command you started dies with it. So never end a turn, and never answer with text alone, while a command you started is still running or a step of this task is still to do; a notification or a monitor does not bring you back. You report once, with the StructuredOutput call, after the last check and the mark.`
 
 const WHERE = `You work in one directory: ${WT}. It is a git worktree of the vsdd-factory repository on its own branch, widen/${KEY}, cut from commit ${BASE}, and it holds the whole repository. Nobody else writes in it. Every path in this task, the spec and CLAUDE.md means that path under ${WT}. ${ROOT} is another checkout with other people's unfinished work: never read, search, write or run anything there. Your shell starts in ${ROOT} on every call, so every command begins cd ${WT}/next && or cd ${WT} &&, and every Read, Write, Edit, Grep and Glob call names a path that starts with ${WT}/. Report paths relative to ${WT}. This is vsdd-factory 1.0, a from-scratch rewrite of a Claude Code plugin. The repository CLAUDE.md in your context is the rewrite-mode one; follow it, except that this task names the files under rewrite/ that you write.
 
@@ -159,7 +162,9 @@ When your work is on disk and your checks have run, record the mark: cd ${WT} &&
   // sealed the worktree before the launch, so that is HEAD, or the conflict mark of a stopped replay.
   // Round 2 starts from round 1's mark; without it, from the mark's own parent, or, with no mark from
   // this fixer either, from where the run began. The prompt says plainly what each diff holds.
-  const RUN_BASE = SYNC ? `refs/widen/${KEY}/conflict` : 'HEAD'
+  // A round launched in an unsealed worktree (a unit's third round, started before its seal) names the
+  // mark its work stands on as args.since, so that the confirmer's diff is this round's change alone.
+  const RUN_BASE = SYNC ? `refs/widen/${KEY}/conflict` : (A.since || 'HEAD')
   const truePrev = round === 1 ? RUN_BASE : marks[`${NAME}-${round - 1}`]
   const READ_ALL = 'Read all of it, not only the lines the findings name.'
   const confirmDiff = fixed.mark

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "probes-8-apply-C1-1",
+    "origin": "probes-8-apply, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven.md (item 16, last sentence); rewrite/spec/topics/risks-state.md (table 'Platform behaviour this design relies on and has not seen'); rewrite/spec/topics/hook-platform-facts.md (the paragraph 'Six facts share one status')",
+    "problem": "The correction records item 83 (one manual compaction: the plugin's PreCompact hook ran git add and a commit in the .factory worktree, rc 0, 0 s inside a 55 s timeout) and item 74 (a plugin PreToolUse hook declared onFailure 'block' refuses the call past its timeout and on a nonzero exit), and it removes leg 16's remaining-leg block from platform.md as answered. Three spec files outside the round's writable set still say otherwise. platform-proven.md item 16 ends: a PreCompact hook running git inside its time limit before an actual compaction 'needs a compaction to fire and stays open'. It has no pointer to item 83, and platform.md no longer lists that leg. risks-state.md lists 'A hook may run git in the state worktree within its time limit on PreCompact' under behaviour the design 'has not seen', each needing 'a recorded run'; its Grep row has been out of date since item 14. hook-platform-facts.md gives onFailure 'block' the status 'hooks documentation, read 2026-11-23'. The corrector named all three and left them because the round's may_write excluded them. No ledger entry carries them: PR8-1 to PR8-7 and P3OPS-18 name other files.",
+    "proposed_resolution": "In a round whose writable set includes these three files, change only these passages. Item 16's last sentence: one manual compaction ran the hook's git in the state worktree within its limit (item 83 of platform-proven-6); an automatic compaction and a state with much to commit are not shown. risks-state.md's row: the PreCompact half was seen once, manual (item 83); SubagentStop's background flush stays unseen. hook-platform-facts.md: onFailure 'block' is probed for a plugin PreToolUse hook (item 74); the other five facts keep their status. The orchestrating session either adds these passages to the next platform apply's may_write or routes the entry to B8.",
+    "on_slice_path": false
+  },
+  {
+    "id": "probes-8-apply-C1-2",
+    "origin": "probes-8-apply, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/platform.md (index row 6); rewrite/spec/topics/platform-proven.md (item 6)",
+    "problem": "Item 83 of the new platform-proven-6.md records three workflow steps, each running `sleep 12 && echo ...` as its one Bash call. The hook log shows each call ran to its PostToolUse: P8-11/hooklog-part01.jsonl, NA1 from 04:33:04.703 to 04:33:18.803, and hooklog-part02.jsonl, NA2 and NA3 alike. This was an interactive session on 2.1.332. Index row 6 of platform.md, a slice-deciding item, says 'a leading `sleep` is guard-refused'. Item 6 says 'the Bash tool refuses commands that begin with `sleep`'. Both rest on one refusal of `sleep 240 && echo LONGDONE` (round 3, headless, 2.1.331). The record now holds both outcomes, and nothing shows what decides: the duration, the version, the mode or a hook. The corrector saw this and left it for the orchestrating session. No ledger entry records it.",
+    "proposed_resolution": "Narrow both to what was seen, with no rule claimed. Row 6 might read 'a leading `sleep 240` was guard-refused; `sleep 12` ran (item 83)' or shorter, inside the file's 16 KB limit (18 bytes spare now; the rewording of C1-3 frees 12 more). Item 6's sentence says the same, in a round that may write platform-proven.md. No design file depends on the guard, because the long-command design detaches its jobs either way. So only the wording of the slice-deciding row changes, and the headless section is not touched.",
+    "on_slice_path": false
+  },
+  {
+    "id": "probes-8-apply-C1-3",
+    "origin": "probes-8-apply, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/platform.md (the paragraph that lists the finding files, after the index)",
+    "problem": "The correction extends the sentence 'each names the fallback the design already carries or, for PR7-3, the choice still to make' to extra-probes-8.json (PR8-1 to PR8-7). PR8-6 names no fallback the design carries. It adds a new check to the packing unit (the manifest exists, names the plugin, and matches the agentType prefix) and a packaging test that runs a copy with no manifest. So the sentence overstates what that file holds.",
+    "proposed_resolution": "Reword it as 'each names what follows for the design or, for PR7-3, the choice still to make', which is 12 bytes shorter. Or name PR8-6 as the one entry that adds a check. Change nothing else in the paragraph.",
+    "on_slice_path": false
+  }
+]

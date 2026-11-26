@@ -1,0 +1,37 @@
+{
+ "wave": 2,
+ "group": "rules",
+ "units": [
+  {
+   "key": "hook-core",
+   "packages": "H1"
+  },
+  {
+   "key": "rules-order",
+   "packages": "H5, H7"
+  },
+  {
+   "key": "artifacts-rule",
+   "packages": "H4, S1"
+  },
+  {
+   "key": "spike-bounds",
+   "packages": "H8, C2"
+  },
+  {
+   "key": "rules-secrets",
+   "packages": "H2"
+  }
+ ],
+ "read_first": [
+  "rewrite/plans/widen/wave-2/ORDER.md, whole: it says what this wave is planned against (the trunk commit with seam 1 on the stack; the units of wave 1 as promises, not as code; the fence; which units wait for the first real run) and gives your group's row.",
+  "rewrite/plans/widen/wave-1/ORDER.md sections 6 and 9, and section 3 of the wave 1 plan of every unit your unit comes after (rewrite/plans/widen/wave-1/<key>.md): the wave 1 units are being built now and are not in the code you can read. Plan against the promised signature, say in your plan which promise you planned against, and list it under needs so that the plan can be corrected for what was built before your unit is cut.",
+  "The findings your unit takes are its entries of rewrite/findings/triage/widen-wave2.json; rewrite/plans/widen/wave-1/ORDER.md section 9 lists what wave 1's plans hand to your unit that no ledger entry carries yet.",
+  "Decisions made since the widening was ordered: D36 (only a shipped workflow script delivers a story: rewrite/spec/topics/script-origin.md; its packages P1, P4, P2, P5, P3 are the units origin-manifest in this wave, origin-verdict in wave 3 and later ones: no other unit builds any of it, and a unit that edits a file with a D36 section leaves room for it); D38 (branch protection is the repository's; doctor and setup check it); D39 (rewrite/spec/decisions-later-2.md: the user's answers to wave 1's questions). Platform items 67 to 83 (rewrite/spec/topics/platform-proven-5.md and platform-proven-6.md) are what probe rounds 7 and 8 showed; where your plan would rest on platform behaviour nobody has shown, say so under open questions as a probe, with what a yes and a no change.",
+  "How units are built here, which a plan must fit: each in its own git worktree, by a Sonnet builder that has only your plan and the files it cites; a full test run takes 25 to 40 minutes on this machine, so section 7 names the unit's own test files for the builder to run while it works; cross tests go under next/tests/cross/ and are left out of a unit's own run with --ignore-glob='tests/cross/*'; a hook-runner test that is about no rule passes entries=() (rewrite/plans/widen/wave-1/ORDER.md section 7 has the nine rules every unit of wave 1 follows, and they hold for wave 2)."
+ ],
+ "base": {
+  "trunk": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "stack_top": "seam-1"
+ }
+}

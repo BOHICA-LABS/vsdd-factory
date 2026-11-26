@@ -1,0 +1,70 @@
+{
+ "name": "seam-1",
+ "key": "seam-1",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/seam-1",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "about": "Seam 1 of wave 1 of the widening: six small mechanical changes to the test tree that every rule unit of the wave needs below it, built once here so that four units do not each build them. The rule units session-rules, walls-write, gate-guard and auto-allow are cut from this branch when it is closed. The full text of each item, and the form of the corpus file, is section 3 of rewrite/plans/widen/wave-1/ORDER.md; the lines that begin with seam-1 in rewrite/plans/widen/wave-1/paths.txt say which files it may change. No product code changes: every file is under next/tests/ or is next/pyproject.toml.",
+ "findings": [
+  {
+   "id": "SEAM1-0",
+   "severity": "major",
+   "file": "next/tests/cross/__init__.py; next/pyproject.toml (testpaths)",
+   "problem": "Item 0 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: A home for cross tests.",
+   "proposed_fix": "0. **A home for cross tests.** `next/tests/cross/__init__.py`, and `tests/cross` added to `testpaths` in `next/pyproject.toml`, so that a plain `pytest` run collects the cross tests and a unit's own run leaves them out with `--ignore-glob='tests/cross/*'`. Nothing else in that file changes.",
+   "packages": [
+    "B6"
+   ]
+  },
+  {
+   "id": "SEAM1-1",
+   "severity": "major",
+   "file": "next/tests/lint/test_hooks_wiring.py",
+   "problem": "Item 1 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: The wiring test computes what it expects.",
+   "proposed_fix": "1. **The wiring test computes what it expects.** `T/lint/test_hooks_wiring.py::test_shape`, and any other test there that writes out the wired events or the matcher of the three built rules, computes them from `registry.RULES` and `registry.EVENTS`, so that a new rule row needs no edit of the test. `DESIGN_MATCHER` stays as the bound: the wired matcher is its atoms, in `TOOL_ATOMS` order, that some row names. Break: a row naming a tool no atom covers fails the test.",
+   "packages": [
+    "H1"
+   ]
+  },
+  {
+   "id": "SEAM1-2",
+   "severity": "major",
+   "file": "next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_ordinary_commands.py",
+   "problem": "Item 2 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: The corpus of ordinary commands.",
+   "proposed_fix": "2. **The corpus of ordinary commands.** `TH/cases/ordinary-commands.toml`, in the form of item 4. Sources: the lists of ordinary commands written out in `TH/test_merge_guard.py` and `TH/test_tests_first.py` (copied; those files are not edited); every Bash command in `rewrite/spike/probes-round-5/step-transcripts/` and `probes-round-6/step-transcripts/`, an absolute path of the probe's project or worktree written as a placeholder; the entries of item 5. A test, `TH/test_ordinary_commands.py`, runs each entry as a `PreToolUse` `Bash` call of its own caller through the real hook runner with the full registry, in one test project (a surveyed story with red evidence, built with `TH/rule_projects.py`, read and not edited), and expects no block, except for an entry a `[[corpus_block]]` names, which must block with exactly that `<rule>/<code>`. The commands the agents of the first real run ran are added when that run is closed.",
+   "packages": [
+    "H1"
+   ]
+  },
+  {
+   "id": "SEAM1-3",
+   "severity": "major",
+   "file": "next/tests/hooks/test_caller.py; next/tests/hooks/fixture_cases/probe.toml; next/tests/hooks/payloads/PreToolUse/bash-vsdd.json; next/tests/hooks/test_liveness.py",
+   "problem": "Item 3 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: N1: the base's tests that send ungranted `vsdd` calls through the registered rules.",
+   "proposed_fix": "3. **N1: the base's tests that send ungranted `vsdd` calls through the registered rules.** At the base `TH/test_caller.py`, `TH/fixture_cases/probe.toml` with `TH/payloads/PreToolUse/bash-vsdd.json`, and `TH/test_liveness.py` send `vsdd survey` and `vsdd gate --run <id>` through the registered rules: calls the wall table refuses, so with `gate-guard`'s row they fail. Needed below every rule unit: in-process calls that are about no rule pass `entries=()`; launcher cases name `vsdd status`, liveness cases `vsdd status --run <id>`; a main-session case that asserts `ask` passes `entries=()` or names `vsdd note x`, which `author` grants and `auto-allow` does not permit at scope `off`. The lists `ALLOWED_CALLS`, `REFUSED_CALLS` and `LEDGER_BYPASS_FORMS` of `TH/test_caller.py` keep their texts: `gate-guard` and `auto-allow` import them. No assertion is weakened: each changed test still fails on its own break. `session-rules` builds its own change of `TH/test_liveness.py` (WSR-1) on this version.",
+   "packages": [
+    "H1"
+   ]
+  },
+  {
+   "id": "SEAM1-4",
+   "severity": "major",
+   "file": "next/tests/hooks/cases/ordinary-commands.toml; next/tests/hooks/test_ordinary_commands.py (the loader corpus())",
+   "problem": "Item 4 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: The corpus form.",
+   "proposed_fix": "4. **The corpus form.** The file is an array `[[entry]]` (never `case`, which the fenced table tests read). Keys, all required: `name` (unique), `command`, `where` (`\"root\"` or `\"worktree\"`: the call's `cwd` is the project root or the story worktree), `caller` (an `agent_type`; `\"\"` is the main session, whose payload carries no `agent_type` and no `agent_id`). In `command` four placeholders may stand: `{root}`, `{wt}`, `{plugin}`, `{tmp}`. The one loader is `tests.hooks.test_ordinary_commands.corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]`: the entries in file order, each a new dict of the four keys, every placeholder for which an argument is given replaced by it; `plugin` defaults to the repository's plugin directory (`runner_helpers.PLUGIN`) and `tmp` to the resolved `tempfile.gettempdir()`; `{root}` and `{wt}` are left as written when not given. `corpus()` with no argument is a valid call. An expected block is a table `[[corpus_block]]` with `name` (an entry's), `code` and `reason`, in `TH/cases/<rule>.toml` of the rule that blocks; those of the three built rules, whose tables are fenced, stand in the corpus file itself under `rule`, `name`, `code`, `reason`. The test reads them from every `TH/cases/*.toml`; one that names no entry fails it. No entry carries a person-only form (`decide`, `config set`, `cycle close`, `lock release --force`, `init --fresh`, `import` without `--dry-run`, `obs up --adopt`). A rule unit's runs of an entry as other callers keep their expectations in its own test.",
+   "packages": [
+    "H1"
+   ]
+  },
+  {
+   "id": "SEAM1-5",
+   "severity": "major",
+   "file": "next/tests/hooks/cases/ordinary-commands.toml",
+   "problem": "Item 5 of seam 1 (rewrite/plans/widen/wave-1/ORDER.md section 3) is not built: The tools' entries.",
+   "proposed_fix": "5. **The tools' entries**, each `caller = \"\"`, `where = \"root\"`: - `observe` O1: `vsdd events top`, `vsdd events recent --limit 5`, `vsdd events grep no_red_evidence`, `vsdd events rules --json`, `vsdd events stats --days 2`, `vsdd events reasons`, `vsdd events replay`, `vsdd events replay --list`, `vsdd events durations`, `vsdd events summary`, `vsdd events open`, `vsdd events schema`. - `observe` O2: `vsdd events report daily`, `vsdd events report weekly`, `vsdd events report range --from 2026-11-20 --to 2026-11-25`. - `observe` O6, without `--adopt`: `vsdd obs up`, `vsdd obs status`, `vsdd obs logs --tail 50`, `vsdd obs dashboard`, `vsdd obs register {root}`, `vsdd obs list`, `vsdd obs unregister {root}`, `vsdd obs telemetry`, `vsdd obs down`, `vsdd obs reset`. - `export` W1, W4, W6: `vsdd export pdf docs/report.md`, `vsdd export pdf docs/report.md --out build/r.pdf`, `vsdd export pdf docs/report.md --out build/r.pdf --replace`, `vsdd render diagram a.mmd`, `vsdd render diagram a.mmd --format png`. - `preview`: `node \"{plugin}/skills/preview/app/preview.mjs\" start --project {root} --data \"{tmp}/plugin-data\"`, the same with `stop --project {root}` and with `status --project {root}`.",
+   "packages": [
+    "H1"
+   ]
+  }
+ ],
+ "notes": "Read section 3 of rewrite/plans/widen/wave-1/ORDER.md whole before you start, and section 6 of rewrite/plans/widen/wave-1/RESOLUTIONS.md, which says why two fenced test files are yours to change here. Items 2, 4 and 5 are one file and one test: build the corpus in the form item 4 gives, with the entries item 2 names and those of item 5. The checks passed on your base commit (30 of 30 checks; pytest 1,549 passed, 1 skipped; node 27 and 26), and your own check must be green with the three built rules registered: a corpus entry that one of them blocks today is either a [[corpus_block]] with the exact rule and code, if the block is right, or a finding for the rule's package, never an entry left out. tests/cross holds no test yet: your item 0 only makes its home, and the pytest line of the checks is unchanged by it. A scratch copy lives in a directory you made with mktemp -d in that call."
+}

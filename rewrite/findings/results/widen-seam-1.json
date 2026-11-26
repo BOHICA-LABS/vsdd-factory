@@ -1,0 +1,76 @@
+{
+ "logs": [
+  "seam-1, round 1: 4 of 6 fixes confirmed, 4 still open.",
+  "seam-1, round 2: 4 of 4 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "seam-1",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/seam-1",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "given": 6,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All six seam-1 findings fixed; every prescribed check green; mark recorded. Details per finding: SEAM1-0 created next/tests/cross/__init__.py and added \"tests/cross\" to testpaths in next/pyproject.toml (nothing else in the file). SEAM1-1 rewrote next/tests/lint/test_hooks_wiring.py::test_shape to compute the wired event set (_wired_events: registry._DUTIES plus every RULES row's events) and the PreToolUse matcher (_pre_tool_atoms: the TOOL_ATOMS atoms, in order, that some row names or is covered by, plus the duties' atoms); DESIGN_MATCHER stays the bound on the atom list; a row naming a tool no atom covers fails the test (proved with a synthetic NoSuchTool row; a synthetic Read row is absorbed in TOOL_ATOMS order). SEAM1-2/4/5 built next/tests/hooks/cases/ordinary-commands.toml (70 [[entry]] tables: 23 from test_merge_guard.py, 4 from test_tests_first.py \u2014 both files unedited, 10 distinct commands from the round-5/6 step-transcripts with probe paths as {root}/{wt}/{plugin}/{tmp}, and all 33 tools' entries of item 5, caller=\"\", where=\"root\") and next/tests/hooks/test_ordinary_commands.py with the one loader corpus(*, root=None, wt=None, plugin=None, tmp=None) (plugin defaults to runner_helpers.PLUGIN, tmp to resolved tempfile.gettempdir(), {root}/{wt} left as written, fresh dicts per call, no-arg call valid); each entry runs once as its own caller through the real hook runner with the full registry in one surveyed story with red evidence (rule_projects.story_project + red, read not edited); no entry is blocked today so the file holds no [[corpus_block]]; the test reads [[corpus_block]] from every TH/cases/*.toml, fails on a table naming no entry (bite proved with a planted wrong table), and asserts no person-only form. SEAM1-3 fixed the four N1 files: test_caller.py run_gate and every no-rule call passes entries=(); test_fd_hugged_push_is_blocked_by_merge_guard uses the shipped registry row; the forged-caller launcher test sends VSDD_CALLER=forged vsdd status; probe.toml's forged case matches and payloads/PreToolUse/bash-vsdd.json now carries \"vsdd status\" (read group: granted every caller); test_liveness.py _fire defaults to entries=() and every vsdd case names vsdd status --run <id> (--run=, ./vsdd and r-stranger forms included); ALLOWED_CALLS, REFUSED_CALLS and LEDGER_BYPASS_FORMS keep their texts; no assertion weakened. Spec files that owned changed facts updated: rewrite/spec/packaging/tests-python.md (tests/cross tier) and rewrite/spec/topics/rule-testing.md (the corpus section); spec_lint 0 problems. Outcomes in rewrite/findings/outcomes/seam-1.json, validated as a JSON array. Notes: the full pytest run took 33 min under another session's load on this machine but is green (1,552 passed, 1 skipped, 1 deselected); a collected-id diff of the base tree (exported read-only via git archive to scratch) against this tree proves the delta is exactly the four new ordinary-commands tests \u2014 nothing lost or renamed \u2014 accounting for the +3 vs the orchestrator's base passed-count. tools/build.py was not regenerated because no generator source changed (--check confirms all generated copies current). No finding was rejected and none left not-fixed; no test failed only under load.",
+     "mark": "d251d27b06ee639973942a888374662d53e40a8c",
+     "tests_passed": 1552,
+     "tests_failed": 0,
+     "checks": "All five prescribed checks, each run as one Bash call: (1) tools/build.py --check: \"build --check: all generated copies are current\" \u2014 no generator source changed, so plain build.py was not needed; (2) tools/check.py: \"30/30 checks passed\"; (3) pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: \"1552 passed, 1 skipped, 1 deselected in 2029.87s\" (base 1,549 passed + 1 skipped; a collected-id diff of the exported base tree shows the delta is exactly the four new ordinary-commands tests, nothing lost or renamed); (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail (the base's 27 + 26); (5) rewrite/tools/spec_lint.py: \"0 problem(s)\". Outcomes file rewrite/findings/outcomes/seam-1.json parses as a JSON array (validated with the prescribed one-liner). Changed files match the seam-1 lines of wave-1/paths.txt exactly: next/pyproject.toml, next/tests/cross/__init__.py, next/tests/hooks/cases/ordinary-commands.toml, next/tests/hooks/test_ordinary_commands.py, next/tests/lint/test_hooks_wiring.py, next/tests/hooks/test_caller.py, next/tests/hooks/fixture_cases/probe.toml, next/tests/hooks/payloads/PreToolUse/bash-vsdd.json, next/tests/hooks/test_liveness.py, plus the two spec files and the outcomes record. Mark command printed d251d27b06ee639973942a888374662d53e40a8c.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Ran all five checks in the worktree, each as one call. build.py --check: 'all generated copies are current'. check.py: 30/30 checks passed. pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1552 passed, 1 skipped, 1 deselected in 1652s. node --test of the workflows and conformance tests: 53 pass, 0 fail. spec_lint.py: 0 problem(s). ruff check --no-cache --select F821,F822 over the unit's files: All checks passed. build.py was not rerun because no source was changed.\n\nBreaks were run only in scratch copies made with mktemp -d, holding next/ and rewrite/spec. Item 1: a row naming NoSuchTool fails test_shape with 'nosuch: no atom ... covers'. A new row on Read, Grep and PreCompact fails until hooks.json is regenerated and then passes with no edit to the test. A PreToolUse row naming no atom fails even after regenerating (seam-1-C1-1). Item 0: a plain --collect-only collects a dummy tests/cross test, and --ignore-glob drops it. No test holds testpaths, which ORDER.md section 8 accepts ('nothing says so'). Corpus: an orphan [[corpus_block]] fails, an entry that is blocked without a block table fails, and an exact block passes. A code prefix ('not_gr'), a rule suffix ('guard') and a block with no reason all pass (SEAM1-2). Loader: not resolving tmp fails, replacing {root} and {wt} when they are not given fails, and a planted 'vsdd decide' entry fails the person-only check. N1: with merge-guard's check stubbed out, test_fd_hugged_push fails. Breaking --run= or the Bash run reader fails test_lock_refresh_belongs_by_run_and_story. Removing caller_forged fails the probe launcher case, test_typed_caller_blocked(_through_launcher) and test_no_marker. With a gate-guard stand-in row that grants as walls.toml [callers] does, test_marker_written_in_the_minus_c_project and test_leading_assignment_is_not_a_vsdd_call fail with gate-guard/not_granted (SEAM1-3), and the corpus test passes. No seam-1.md plan exists, so there are no rows of 1.4: each finding's own reproduction was rerun instead.\n\nFiles written: rewrite/findings/outcomes/seam-1-confirm.json and rewrite/findings/sources/extra-seam-1-confirm.json. Both parse as arrays.",
+     "checked": 6,
+     "confirmed": 4,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all four findings of the seam-1 confirmation round in /Users/jmagady/dev2/vsdd-factory-units/seam-1 (branch widen/seam-1, base f8db295b). SEAM1-3: the two remaining N1 tests in test_caller.py (test_marker_written_in_the_minus_c_project, test_leading_assignment_is_not_a_vsdd_call) now pass entries=(); proved both ways in a scratch copy with a gate-guard stand-in row (leading -C dropped, grant read from walls.toml [callers]) planted in the registry and hooks.json regenerated: 28/28 pass with the fix; dropping entries=() again reproduces the failure [ggg-stand-in/not_granted b-...]. SEAM1-2: the corpus test now reads block tags with re.findall and demands the set of (rule, code) pairs equal the [[corpus_block]] tables exactly, and expected_blocks() requires exactly name/code/reason (+rule in the corpus file); added the missing echo done reading entry, rewrote the two probe.sh entries as sh {root}/probe.sh ..., and set where=root on the two leg5/check5 git-commit entries; all three break variants (short code, short rule, missing reason) proved to fail in the scratch copy. seam-1-C1-1: _pre_tool_atoms returns the full atom list for an every-tool row, requires atom in registry.TOOL_ATOMS with the row id, _covering_atom dropped, all registry._DUTIES/_EVENT_BY_NAME reads replaced by public registry.EVENTS/TOOL_ATOMS plus the test's own DUTY_EVENTS/DUTY_ATOMS constants; proved with planted every-tool and mcp__tavily__search rows in the scratch copy. seam-1-C1-2: cases/README.md gained the corpus paragraph and the _step docstring no longer claims the step-results rule stores the payload. Spec topic rule-testing.md updated to state the exact-keys and exact-<rule>/<code> facts; spec_lint clean. Outcomes written to rewrite/findings/outcomes/seam-1-2.json (parses as an array). Checks: build.py --check current; check.py 30/30; pytest 1552 passed, 1 skipped, 1 deselected (canonical command, exit 0); node 53 pass 0 fail (27+26); spec_lint 0 problems. Mark printed by unit.sh: 3fac677b0a786b64f19a2d63087a4682e4c9fc2c. No test flaked under load (hooks tier ran 4m08s and unit 19m44s on a loaded machine; no rerun-then-pass case observed).",
+     "mark": "3fac677b0a786b64f19a2d63087a4682e4c9fc2c",
+     "tests_passed": 1552,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. tools/check.py: 30/30 checks passed. Canonical pytest (--ignore-glob='tests/cross/*', --deselect tests/hooks/test_latency.py): 1552 passed, 1 skipped, 1 deselected in 1538.34s, exit 0 (component tiers also run singly: hooks 304, lint 146+1 skipped, unit 1053, conformance 50). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint.py: 0 problem(s). outcomes JSON parses as an array. unit.sh mark printed commit 3fac677b0a786b64f19a2d63087a4682e4c9fc2c.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Worktree equals commit 3fac677b for next/ and rewrite/spec. The three untracked files were compared byte for byte with cmp. build.py --check: \"all generated copies are current\", exit 0. tools/check.py: 30/30 checks passed. pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1552 passed, 1 skipped, 1 deselected in 1293s, exit 0. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint.py: 0 problem(s), exit 0. ruff check --no-cache --select F821,F822 over test_ordinary_commands.py, test_hooks_wiring.py, test_caller.py, test_liveness.py and tests/cross/__init__.py: All checks passed. build.py was not run: no source changed.\n\nThere is no plan file rewrite/plans/widen/wave-*/seam-1.md, so there are no rows of 1.4. Each finding's own reproduction was rerun in a scratch copy, which has since been removed.\n\nSEAM1-3: I planted a gate-guard stand-in row in the copy's registry.RULES. It blocks not_granted on a vsdd segment `survey` or `gate` sent by the main session, with a leading -C dropped. With the fix, test_caller.py passed 28/28. With entries=() removed, test_marker_written_in_the_minus_c_project and test_leading_assignment_is_not_a_vsdd_call failed with [ggg-stand/not_granted b-...]. Break 1: the marker root read from ctx.cwd instead of segment.where. Only the -C test fails. Break 2: the HD8 grammar and assignment checks dropped. The leading-assignment test fails, and so does test_allow_list_refuses_every_excluded_character. The other N1 files passed with the stand-in: test_liveness, test_rule_cases (its probe.toml cases) and test_ctx. The only failure was test_gate_case_coverage, because the stand-in row has no case file.\n\nSEAM1-2 part 1: I planted a main-session `vsdd survey` entry. The correct block table passes. These fail: code not_gr, rule ggg, a table with no reason, a table with an extra key, and no table at all. A rule-file table without a rule key passes. The same table with a rule key fails and names the file.\n\nSEAM1-2 part 2: all 16 commands of test_tests_first's ordinary list are in the corpus. The transcripts show `sh <projd>/probe.sh RUN3A|RUN3CTRL` run with cwd projd. They also show both `git -C <wt> add -A && commit` commands run with cwd at the project root. That matches {root} and where=\"root\".\n\nseam-1-C1-1: I planted an every-tool PreToolUse row and regenerated hooks.json. test_shape passes. It fails when the every-tool branch is removed from the test. A row naming mcp__tavily__search is refused by build.py with WiringError. test_shape then fails with \"tavily-probe: 'mcp__tavily__search' names no atom of TOOL_ATOMS\". No registry._ reads are left in the test.\n\nseam-1-C1-2: I read the README paragraph and the _step docstring. Both are accurate. _fire defaults to entries=() and no case passes step-results today.\n\nBeside the fix: emit prints every block's tag, so comparing the sets is sound. expected_blocks has one caller. The spec text in rule-testing.md matches the code. One new problem: cases/README.md is outside the seam-1 lines of paths.txt (seam-1-C2-1, minor). Both written files parse as JSON arrays.",
+     "checked": 4,
+     "confirmed": 4,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "seam-1-C2-1",
+    "severity": "minor",
+    "file": "next/tests/hooks/cases/README.md",
+    "problem": "Caused by the fix of seam-1-C1-2. The fix edits next/tests/hooks/cases/README.md, adding a paragraph that names ordinary-commands.toml and [[corpus_block]]. No seam-1 line of rewrite/plans/widen/wave-1/paths.txt names that file, and the paths.txt header says a path outside these lines is a finding. git status shows ' M next/tests/hooks/cases/README.md'. The edit is right: it is documentation only, and the confirmed finding seam-1-C1-2 asked for it. Only the scope record lacks the line, so rewrite/tools/unit.sh scope would report it as a slip when seam-1 is closed. It is not on the path of ordinary use.",
+    "proposed_fix": "When seam-1 is closed, the orchestrating session adds 'seam-1  hunk next/tests/hooks/cases/README.md' to rewrite/plans/widen/wave-1/paths.txt, beside the other seam-1 hunks. Nothing changes in next/. Check: unit.sh scope over seam-1 reports no path outside its lines. Without the line it names the README.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ],
+  "marks": {
+   "seam-1-1": "d251d27b06ee639973942a888374662d53e40a8c",
+   "seam-1-2": "3fac677b0a786b64f19a2d63087a4682e4c9fc2c"
+  },
+  "record_files": {
+   "outcomes": [
+    "seam-1.json",
+    "seam-1-confirm.json",
+    "seam-1-2.json",
+    "seam-1-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-seam-1-confirm.json",
+    "rewrite/findings/sources/extra-seam-1-confirm-2.json"
+   ]
+  }
+ }
+}

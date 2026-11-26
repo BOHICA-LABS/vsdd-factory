@@ -1,0 +1,47 @@
+[
+  {
+    "id": "S6B-first-run-1",
+    "origin": "slice step 6, first-run, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/step-6/first-run.md 3.6 (merged_is_reviewed); rewrite/spec/packaging/build-plan.md not touched",
+    "problem": "merged_is_reviewed read 'the pr.merged line names H' literally, but after a local squash merge the event names M (the squash commit on main), not H (the story head the review covered); with the shipped merge_strategy=squash the literal reading is unfalsifiable-as-written and the check would fail a correct run.",
+    "proposed_resolution": "The check passes when the line names H or a commit with H's tree, which is M's definition after a squash; built so in tests/e2e/probes/story.py (_pr_merged_head). When the widened build reads delivery events for real (G4a's pr mode), the spec of the pr.merged event should state which commit it names for each merge_strategy.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6B-first-run-2",
+    "origin": "slice step 6, first-run, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/step-6/first-run.md 3.4 refusal 7; next/plugins/vsdd-factory/py/vsdd/state/cmd_lock.py",
+    "problem": "Refusal 7 runs `vsdd lock release --force` with the terminal's standard input, but the command is person-only and refuses outright when standard input is not a terminal, so a driver (or any script) invoking it can never release a stuck lock; the refusal would make resume impossible exactly when the lock is held.",
+    "proposed_resolution": "Built so: the driver checks the lock store itself (vsdd.state.locks.lock_entries) and runs the release only when a lock is genuinely held, letting it be refused with its message for the person to answer in a terminal. If a driver-held release is wanted later, vsdd lock release --force needs a documented non-interactive form.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6B-first-run-3",
+    "origin": "slice step 6, first-run, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (the close of a delivered story); rewrite/spec/records/closure.md (decision D35)",
+    "problem": "WITHDRAWN (S6R-first-run-27): closing a delivered story does not touch the step records. The checkpoint drops only the evidence store (gate_evidence.evidence_drop); the run's step records survive under local/runs/<run>/steps/, as the first run's check now reads them (tests_first reads the stored gates and compares the closure's D35 entries with the last passing ones). The claimed hazard for the widened probes does not exist.",
+    "proposed_resolution": "Withdrawn: no statement about dropped step records belongs in records/step.md or the checkpoint command, and the drivers' checks cite the step records directly.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6B-first-run-4",
+    "origin": "slice step 6, first-run, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/sample-project.md; next/tests/e2e/probes/story.py (check_caps)",
+    "problem": "PARTIALLY FALSE (S6R-first-run-27): the cap constants the driver needs all exist as module constants, including cycles.CYCLE_CAP, cycles.CLOSURE_CAP, decisions.RECORD_CAP and decisions.PACKET_CAP -- the original entry named only STEP_CAP, EVIDENCE_CAP and RUN_CAP and wrongly said cycle and decision records are claimed by no constant. What stands is the wish for one table: the constants live in six modules and a driver maps record kinds to them by hand (the first run's check_caps now does, by path under .factory).",
+    "proposed_resolution": "Kept, narrowed: one table of record kind to cap (policy/ or the records' spec files, one fact one place) loaded by the store and read by drivers, replacing the per-module constants and the path map the first run's check carries meanwhile.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S6B-first-run-5",
+    "origin": "slice step 6, first-run, builder",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (diagnose); next/tests/e2e/run.py (diagnose_one)",
+    "problem": "Both diagnosers ordered the killed-attempt legs after the block leg (num_turns 0 with is_error false). A kill mid-run leaves no session result at all (PR7-6 item 3), so num_turns is 0 and the diagnosis answered blocked_before_first_turn -- pointing the person at a result file that does not exist -- instead of timeout. Found by tracing, not by a failing test: the timeout test had asserted only the killed flag, not the cause.",
+    "proposed_resolution": "Built so: the killed legs (ceiling from standard error, else timeout) are decided before the block leg in both diagnosers, and test_timeout_kills_and_resume_continues asserts report.json's cause is timeout. The dup 'agent_starts' key in report.json's attempt dict (silent duplicate in a dict literal) is also gone.",
+    "on_slice_path": true
+  }
+]

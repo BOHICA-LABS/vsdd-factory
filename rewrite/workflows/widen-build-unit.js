@@ -37,6 +37,9 @@ const WAVE_PATHS = `${PLAN_DIR}/paths.txt`
 const BUILD_ID = `WB-${KEY}`
 const REVIEW_ID = `WR-${KEY}`
 const NOTES = A.notes || ''
+// The reviewer, the fixers and the confirmers get the same notes as the builder: a correction made
+// after the plan was written (an answer of the user, a probe's result) must not read as a departure.
+const NOTES_FOR_OTHERS = NOTES ? `\n\nWhat the orchestrating session told the builder beyond the plan; where it and the plan differ, it holds:\n${NOTES}` : ''
 const ITEM = (v) => (typeof v === 'string' ? v : JSON.stringify(v))
 // A list-of-units argument renders by type: a string as it is, an array one line a unit, an object
 // (units and what each owns) as JSON. Anything else is a mistake worth stopping for.
@@ -314,7 +317,7 @@ if (START_AT !== 'fix') {
   review = await agent(
     `You are reviewing newly written code for vsdd-factory 1.0. ${WHERE}
 
-THE UNIT UNDER REVIEW: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}; ${WAVE_PATHS} says which files it owns.
+THE UNIT UNDER REVIEW: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}; ${WAVE_PATHS} says which files it owns.${NOTES_FOR_OTHERS}
 
 Read ${WT}/rewrite/plans/widen/REVIEW-CHECKLIST.md in full and follow it: it gives your steps, the severities and the stop rule. The stop rule in one sentence: after the fix rounds only a blocker or a major on the path of ordinary use stays open for another round, and everything else still open is assigned to the package that must settle it as left-for-builder with a concrete resolution, so nothing is dropped and nothing stays open without an owner.
 
@@ -351,7 +354,7 @@ If you find a defect in a file this unit does not own, do not edit the file, unl
   const fixed = await agent(
     `You are fixing review findings in one unit of vsdd-factory 1.0. ${WHERE}
 
-THE UNIT: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}; ${WAVE_PATHS} says which files it owns.
+THE UNIT: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}; ${WAVE_PATHS} says which files it owns.${NOTES_FOR_OTHERS}
 
 ${round === 1 ? 'An independent reviewer read the unit after it was built and found these problems.' : 'These findings were given to a fixer once already, and an independent check found them still open or found that the fix broke something. Read what the check says and fix them properly this time.'} Fix every one of them, the minor ones included:
 ${JSON.stringify(open)}
@@ -395,7 +398,7 @@ ${MARK(`fix-${round}`)} Return the structured result with one resolution per fin
   const confirm = await agent(
     `You are confirming fixes in one unit of vsdd-factory 1.0. ${WHERE}
 
-THE UNIT: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}.
+THE UNIT: ${TITLE} (${PACKAGES}). Its plan is ${PLAN}.${NOTES_FOR_OTHERS}
 
 Read ${WT}/rewrite/plans/widen/REVIEW-CHECKLIST.md and follow the confirmer's steps in it. The stop rule in one sentence: after the fix rounds only a blocker or a major on the path of ordinary use stays open for another round, and everything else still open is assigned to the package that must settle it as left-for-builder with a concrete resolution, so nothing is dropped and nothing stays open without an owner.
 

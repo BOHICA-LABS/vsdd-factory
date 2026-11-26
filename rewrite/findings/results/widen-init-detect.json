@@ -1,0 +1,401 @@
+{
+ "logs": [
+  "Review of init-detect: Not done: three majors on the path of ordinary use need another fix round. All five checks pass, and their numbers match the builder's.\n\n**Checks:**\n- build --check: all generated copies are current.\n- check.py: 30/30.\n- Whole pytest line (one run, not chunked): 1610 passed, 1 skipped, 1 deselected, in 27:41 at load 150-210.\n- node: 53 passed, 0 failed.\n- spec_lint: 0 problems.\n- ruff F821,F822 on the unit's files: clean.\n\n**Scope:** every changed path is on the unit's lines in wave-1/paths.txt, or is one of its own record files under rewrite/findings/. Nothing was read or written in the main checkout. The worktree matches mark 67258717.\n\n**1.4 rows:** all seven hold, run by me through the real entry points.\n- Rows 1 to 4 through P/bin/vsdd: a new project with a Makefile and `--auto-allow core` (build and lint written, auto-allow core); the rerun (branch unchanged, checks reported); a fresh clone (mounts origin's branch); legacy (exit 1).\n- Row 5 through the in-process dispatcher with a terminal: `--fresh` on a mounted STATE.md branch ends ready, RC holds the old commit, the checkout stays clean.\n- Rows 6 and 7 by the unit's tests.\n- The five refusals hold: person-only (launcher without a terminal, a caller marker, `--fre`), uncommitted files in the mount, RC existing, no identity, another remote.\n\n**Interfaces:** 37 checked, 31 as promised. The six that differ:\n- `--fresh` reports `created: true` after a lost race.\n- `test-report` never reaches `absent`.\n- `trial-leftovers` gives a measured answer when only the status before the trials fails.\n- `candidates` raises on a `package.json` that is not an object.\n- `unclassed_files` raises UnicodeDecodeError on a path that is not UTF-8.\n- `is_state_mount` raises on a `.git` pointer that is not UTF-8.\n\n`rc_push_command`, promised to records-locks (P7), is exact.\n\n**Departures:**\n- 1, R3 only while a local F exists: right. It follows the kill table of 5.2.\n- 2, the `before` stamp: right in kind, wrong in timing. It is taken before any trial, where the spec says before the test trial (WR-4).\n- 3, JobTimeout read as cut: right.\n- 4, f:rc_exists calls `_fresh_rename` directly: right.\n\n**Breaks:** 31 applied in a scratch copy; 21 caught a failing test.\n- Caught: all four S3B identity breaks, R2, require_person, is_state_mount, both blind cases, bad_files, hub, the three \"answer ok\" breaks, the plain join, the unclassed cap, the tail cap, the far deadline, skipping the rename.\n- Not caught: t:interrupt (sh execs the command, so pgrep never sees the marker); t:names (`ensure_ascii`); four D4 cells; a careful ref-name parse for m:state_remotes; the cut-pair writes; t:env_cwd; i:sample_clean; the leftovers cap; `remote_branches` in l:keys.\n\n**Ledger outcomes:** 2 checked, 2 confirmed. S3B-state-core-4 is fixed: each break fails its test, and the spec sentence stands. AU-P2-16 is fixed in substance (the four facts are back and the column stands as a table); three links sit in the wrong rows (minor).\n\n**On the path:**\n- WR-1: test-report reads `unset` instead of `absent`.\n- WR-2: a tracked path that is not UTF-8 crashes every init after it has created and mounted.\n- WR-3: a `package.json` that is not an object crashes init.\n\nAlso marked on the path under the checklist's literal rule (each fails a 5.1 row or a section 3 promise), though each needs an odd input:\n- WR-4: an earlier trial's report makes a test command that never started read as written.\n- WR-5: the leftovers check when only the status before the trials fails.\n- WR-8: `is_state_mount` raises.\n\n**Majors off the path:**\n- WR-6: `--fresh` dead-ends on an interrupted mount; its R6 remedy repeats forever. The plan's 5.2 table lacks that row.\n- WR-7: lost race under `--fresh`.\n- WR-9: tests that cannot fail on their breaks.\n- WR-10: two tests fail when TMPDIR has a space.\n\n**Minors:** WR-11 to WR-17. WR-13 is the open list for the port check and replaces WB-init-detect-3's. WR-16 notes that commands/init.md still says init detects the release configuration, against D39 question 4.\n\nFindings file: rewrite/findings/sources/extra-widen-init-detect-review.json (17 entries, parses as an array).. 17 findings, 10 blocker or major.",
+  "Round 1 for init-detect: 12 of 17 fixes confirmed, 10 still open.",
+  "Round 2 for init-detect: 9 of 10 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "unit": "widen-init-detect",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/init-detect",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "67258717b1d050065712c50d986a3ce2fcd6fb91",
+   "fix-1": "ee3ddffb90372a23b2be70b941ac1785261a1458",
+   "fix-2": "950c4862cd7d08f2ffe45bf38b4d7a995897ddcc"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-init-detect.json",
+    "widen-init-detect-fix.json",
+    "widen-init-detect-confirm.json",
+    "widen-init-detect-fix-2.json",
+    "widen-init-detect-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-init-detect.json",
+    "rewrite/findings/sources/extra-widen-init-detect-review.json",
+    "rewrite/findings/sources/extra-widen-init-detect-fix.json",
+    "rewrite/findings/sources/extra-widen-init-detect-confirm.json",
+    "rewrite/findings/sources/extra-widen-init-detect-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built `init --fresh` (person-only, unmount/rename/create/mount loop, R3-R6 refusals), command detection with 12-second trial runs, the four checks (test-report, run-port, path-classes, trial-leftovers), `state_remotes`/`rc_push_command`/`is_state_mount`, and the D8 other-remote refusal; identity now asked only where a commit is made (S3B-state-core-4 fixed) and the storage-cost table restored (AU-P2-16 fixed). Both spec files updated; spec lint clean. Closed all 38 plan-7 tests; 14 section-7 breaks applied in scratch copies, each failing its named test. Own 97 tests, node 53, checks 30/30, build --check all pass. The whole suite ran chunked (1115 unit, 299 hooks, 146 lint + 1 skip, 50 conformance/workflows) because the monolithic run was starved by load 150-400 from co-builders; pytest's lastfailed is empty. Four new findings recorded. No unplanned needs; cross test belongs to records-locks (P7).",
+   "mark": "67258717b1d050065712c50d986a3ce2fcd6fb91",
+   "files_changed": 14,
+   "tests": [
+    {
+     "test": "l:keys",
+     "state": "passed"
+    },
+    {
+     "test": "l:launcher",
+     "state": "passed"
+    },
+    {
+     "test": "l:hub",
+     "state": "passed"
+    },
+    {
+     "test": "i:ready_no_identity",
+     "state": "passed"
+    },
+    {
+     "test": "i:report_no_identity",
+     "state": "passed"
+    },
+    {
+     "test": "i:mount_no_identity",
+     "state": "passed"
+    },
+    {
+     "test": "i:create_no_identity",
+     "state": "passed"
+    },
+    {
+     "test": "i:other_remote",
+     "state": "passed"
+    },
+    {
+     "test": "i:remotes_blind",
+     "state": "passed"
+    },
+    {
+     "test": "i:sample_clean",
+     "state": "passed"
+    },
+    {
+     "test": "m:state_remotes",
+     "state": "passed"
+    },
+    {
+     "test": "m:is_state_mount",
+     "state": "passed"
+    },
+    {
+     "test": "t:started",
+     "state": "passed"
+    },
+    {
+     "test": "t:pair",
+     "state": "passed"
+    },
+    {
+     "test": "t:cut",
+     "state": "passed"
+    },
+    {
+     "test": "t:interrupt",
+     "state": "passed"
+    },
+    {
+     "test": "t:tail",
+     "state": "passed"
+    },
+    {
+     "test": "c:cap",
+     "state": "passed"
+    },
+    {
+     "test": "t:env_cwd",
+     "state": "passed"
+    },
+    {
+     "test": "t:rows",
+     "state": "passed"
+    },
+    {
+     "test": "t:bad_files",
+     "state": "passed"
+    },
+    {
+     "test": "t:leftovers",
+     "state": "passed"
+    },
+    {
+     "test": "t:leftovers_blind",
+     "state": "passed"
+    },
+    {
+     "test": "c:unclassed_blind",
+     "state": "passed"
+    },
+    {
+     "test": "c:bad_config",
+     "state": "passed"
+    },
+    {
+     "test": "t:no_marker",
+     "state": "passed"
+    },
+    {
+     "test": "t:names",
+     "state": "passed"
+    },
+    {
+     "test": "c:port",
+     "state": "passed"
+    },
+    {
+     "test": "c:unclassed",
+     "state": "passed"
+    },
+    {
+     "test": "c:ready",
+     "state": "passed"
+    },
+    {
+     "test": "c:mounted",
+     "state": "passed"
+    },
+    {
+     "test": "f:legacy",
+     "state": "passed"
+    },
+    {
+     "test": "f:person",
+     "state": "passed"
+    },
+    {
+     "test": "f:uncommitted",
+     "state": "passed"
+    },
+    {
+     "test": "f:no_mount",
+     "state": "passed"
+    },
+    {
+     "test": "f:rc_exists",
+     "state": "passed"
+    },
+    {
+     "test": "f:kills",
+     "state": "passed"
+    },
+    {
+     "test": "f:no_branch",
+     "state": "passed"
+    },
+    {
+     "test": "f:lost_race",
+     "state": "passed"
+    },
+    {
+     "test": "f:remote_copy",
+     "state": "passed"
+    },
+    {
+     "test": "f:quoted",
+     "state": "passed"
+    },
+    {
+     "test": "f:blind",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1: dropped the report keys from the legacy/None return of _fields (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_cli.py::test_key_set_and_types_on_every_object_path (l:keys)"
+    },
+    {
+     "applied": "B2: put the early git-identity check back at the top of _run (scratch copy)",
+     "test_that_failed": "tests/unit/test_init.py::test_init_ready_path_needs_no_identity and ::test_init_creating_refuses_without_identity"
+    },
+    {
+     "applied": "B3: neutralised the R2 other-remote refusal (scratch copy)",
+     "test_that_failed": "tests/unit/test_init.py::test_init_refuses_a_second_state_branch (i:other_remote)"
+    },
+    {
+     "applied": "B4: state_remotes derived names from remote ref names instead of `git remote` (scratch copy)",
+     "test_that_failed": "tests/unit/test_mount.py::test_state_remotes (m:state_remotes)"
+    },
+    {
+     "applied": "B5: is_state_mount returned true for any .git file (scratch copy)",
+     "test_that_failed": "tests/unit/test_mount.py::test_is_state_mount"
+    },
+    {
+     "applied": "B6: counted exit 127 as started (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_trials.py::test_started_126_127_not_started (t:started)"
+    },
+    {
+     "applied": "B7: wrote commands.test alone regardless of the report (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_trials.py::test_pair_exit_127_writes_neither and ::test_pair_absent_when_no_report_no_test_unparsable_or_unchanged (t:pair)"
+    },
+    {
+     "applied": "B8: port regex matched $VSDD_PORT as a prefix (no lookahead), so $VSDD_PORTAL read ok (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_checks.py::test_port_grammar_forms (c:port)"
+    },
+    {
+     "applied": "B9: skipped the path-class test in unclassed_files (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_checks.py::test_unclassed_paths (c:unclassed)"
+    },
+    {
+     "applied": "B10: dropped --ignored from the mount-status check (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_fresh.py::test_fresh_refuses_uncommitted_and_plain_directories (f:uncommitted)"
+    },
+    {
+     "applied": "B11: renamed the state branch with -M instead of -m (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_fresh.py::test_fresh_refuses_while_rc_exists (f:rc_exists), including the direct _fresh_rename-over-existing-RC assertion"
+    },
+    {
+     "applied": "B12: dropped core.hooksPath=/dev/null from rc_push_command (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_fresh.py::test_fresh_remote_copy_and_quoted_names (f:remote_copy, the failing pre-push stops the push)"
+    },
+    {
+     "applied": "B13: _fresh_create_needed also required no RC (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_fresh.py::test_fresh_resume_after_each_killed_step (f:kills)"
+    },
+    {
+     "applied": "B14: leftovers list without the before-trials subtraction (scratch copy)",
+     "test_that_failed": "tests/unit/test_init_detect_trials.py::test_leftovers (t:leftovers)"
+    }
+   ],
+   "spec_readback": "rewrite/spec/commands/init.md now carries, in Detection: the one-runner/one-kill trial (12 s, group killed, command written anyway), started/not-started (126/127), code never rewrites a set key, test and test_report written together or not at all with the new-report and at-least-one-test conditions and the cut pair as unmeasured; leftovers as `git status` after-minus-before with the written configuration in force (modified, or untracked and not included by ignore); and the run-port grammar ({port}, $VSDD_PORT, ${VSDD_PORT with no name character after; quoted forms read well; a product reading the variable itself reads missing; re-measured when the product starts). Writes now states the --fresh discipline (no uncommitted deletion, no remote touched, -m never -M, never over an existing factory-artifacts-rc, git-refused step named, re-runnable, old commit reachable at factory-artifacts-rc). Exit behaviour now states: identity needed only where a commit is made; the R2 refusal naming the rename and --fresh; a created branch gets no upstream (first push refused, naming git config, until team-core); and the result's sixteen keys as the code returns them, checks never changing ok or the exit code. rewrite/spec/topics/state-directory.md: the paraphrase paragraph replaced by its first sentence plus the two-column What-the-old-design-cost table copied from rewrite/history/design-v1/state.md lines 237-246, with (2.11) as [[topic:run-lock]], the paragraph's links at their rows' ends and row 4 'vsdd checkpoint pushes' \u2014 restoring the four lost facts (no questions asked; two machines reconciled by git at push; nobody composes or reads state commit messages; CI mounting optional, two lines). A search of rewrite/spec/ for --fresh and the 3.1 keys finds only expected homes: decisions.md, packaging/terminal-shim.md, tables/callers.toml, conflicts/commands.md, commands/{init,import,config-set}.md and the keys in commands/init.md.",
+   "check_output": "build --check: 'build --check: all generated copies are current' | build: 'build: 0 file(s) regenerated' | check.py: '30/30 checks passed' (two runs; the only failure ever seen was __pycache__ debris my probe wrote, removed) | node: 'pass 53 / fail 0 / cancelled 0 / skipped 0' | spec_lint: 'registry: 20 agent, 32 artifact, 65 command, 24 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 103 topic, 12 workflow / 0 problem(s)' | whole suite, chunked (monolithic run abandoned after hours starved at load 150-400 by co-builders): '=== CHUNK unit-1 END: [1102 progress dots, no F characters]' '=== CHUNK unit-2 END: 13 passed, 1102 deselected in 13.75s' '=== CHUNK hooks END: 299 passed, 1 deselected in 256.89s (0:04:16)' '=== CHUNK lint END: 146 passed, 1 skipped in 8.57s' '=== CHUNK other END: 50 passed in 0.66s'; pytest lastfailed cache '{}' (no test failed in the last-writing run); the confirmatory unit-1 rerun remained mid-flight at load 400 and was left running, its result superseded by the completed chunk run | own six test files: '97 passed' | findings parse: both files are JSON arrays; every path they name exists under the worktree.",
+   "tests_passed": 1610,
+   "tests_failed": 0,
+   "findings_fixed": 2,
+   "findings_left": [],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "R3 refined to plan 5.2's own kill table: the RC refusal fires only while the old state branch still exists; after a kill inside rename (F gone, RC present) `init --fresh` resumes with create and mount instead of dead-ending on R3. Forced by the plan's after-rename row ('init --fresh then: create, mount'); recorded as a departure because plan 5.1's row 10 wording suggested an unconditional refusal.",
+    "_pair_check gained a `before` parameter and detect_and_render stamps the report before any trial: D3's 'absent before, or its size or mtime changed' is only decidable with a pre-trial stamp. Promised 3.2 signatures unchanged.",
+    "JobTimeout from JobContext.run is translated into cut=true/started=true/exit=null; plan row 3 assumed the translation without stating the jobs exception type.",
+    "The f:rc_exists test additionally asserts _fresh_rename directly refuses over an existing RC (F2), because the R3 refusal alone cannot distinguish -m from -M; the plan's break for that test is thereby observable."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/init.md",
+    "rewrite/spec/topics/state-directory.md"
+   ],
+   "deferred": [
+    "init --hub: refused as an unknown option (exit 2, nothing written); hub-state (wave 4) builds it \u2014 l:hub holds",
+    "State on a remote not named origin, --remote, --label, T-JOIN (D33-12, D33-14): plain init refuses per R2/D8 until team-core (wave 2) replaces the check \u2014 i:other_remote holds",
+    "[release] detection: nobody builds it, per the user's answer in decision D39 question 4 (D10)",
+    "detect_values' three built git-blind handlers answering defaults: left-for-builder for close-out (WB-init-detect-1); init refuses via its own tested path today"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: three majors on the path of ordinary use need another fix round. All five checks pass, and their numbers match the builder's.\n\n**Checks:**\n- build --check: all generated copies are current.\n- check.py: 30/30.\n- Whole pytest line (one run, not chunked): 1610 passed, 1 skipped, 1 deselected, in 27:41 at load 150-210.\n- node: 53 passed, 0 failed.\n- spec_lint: 0 problems.\n- ruff F821,F822 on the unit's files: clean.\n\n**Scope:** every changed path is on the unit's lines in wave-1/paths.txt, or is one of its own record files under rewrite/findings/. Nothing was read or written in the main checkout. The worktree matches mark 67258717.\n\n**1.4 rows:** all seven hold, run by me through the real entry points.\n- Rows 1 to 4 through P/bin/vsdd: a new project with a Makefile and `--auto-allow core` (build and lint written, auto-allow core); the rerun (branch unchanged, checks reported); a fresh clone (mounts origin's branch); legacy (exit 1).\n- Row 5 through the in-process dispatcher with a terminal: `--fresh` on a mounted STATE.md branch ends ready, RC holds the old commit, the checkout stays clean.\n- Rows 6 and 7 by the unit's tests.\n- The five refusals hold: person-only (launcher without a terminal, a caller marker, `--fre`), uncommitted files in the mount, RC existing, no identity, another remote.\n\n**Interfaces:** 37 checked, 31 as promised. The six that differ:\n- `--fresh` reports `created: true` after a lost race.\n- `test-report` never reaches `absent`.\n- `trial-leftovers` gives a measured answer when only the status before the trials fails.\n- `candidates` raises on a `package.json` that is not an object.\n- `unclassed_files` raises UnicodeDecodeError on a path that is not UTF-8.\n- `is_state_mount` raises on a `.git` pointer that is not UTF-8.\n\n`rc_push_command`, promised to records-locks (P7), is exact.\n\n**Departures:**\n- 1, R3 only while a local F exists: right. It follows the kill table of 5.2.\n- 2, the `before` stamp: right in kind, wrong in timing. It is taken before any trial, where the spec says before the test trial (WR-4).\n- 3, JobTimeout read as cut: right.\n- 4, f:rc_exists calls `_fresh_rename` directly: right.\n\n**Breaks:** 31 applied in a scratch copy; 21 caught a failing test.\n- Caught: all four S3B identity breaks, R2, require_person, is_state_mount, both blind cases, bad_files, hub, the three \"answer ok\" breaks, the plain join, the unclassed cap, the tail cap, the far deadline, skipping the rename.\n- Not caught: t:interrupt (sh execs the command, so pgrep never sees the marker); t:names (`ensure_ascii`); four D4 cells; a careful ref-name parse for m:state_remotes; the cut-pair writes; t:env_cwd; i:sample_clean; the leftovers cap; `remote_branches` in l:keys.\n\n**Ledger outcomes:** 2 checked, 2 confirmed. S3B-state-core-4 is fixed: each break fails its test, and the spec sentence stands. AU-P2-16 is fixed in substance (the four facts are back and the column stands as a table); three links sit in the wrong rows (minor).\n\n**On the path:**\n- WR-1: test-report reads `unset` instead of `absent`.\n- WR-2: a tracked path that is not UTF-8 crashes every init after it has created and mounted.\n- WR-3: a `package.json` that is not an object crashes init.\n\nAlso marked on the path under the checklist's literal rule (each fails a 5.1 row or a section 3 promise), though each needs an odd input:\n- WR-4: an earlier trial's report makes a test command that never started read as written.\n- WR-5: the leftovers check when only the status before the trials fails.\n- WR-8: `is_state_mount` raises.\n\n**Majors off the path:**\n- WR-6: `--fresh` dead-ends on an interrupted mount; its R6 remedy repeats forever. The plan's 5.2 table lacks that row.\n- WR-7: lost race under `--fresh`.\n- WR-9: tests that cannot fail on their breaks.\n- WR-10: two tests fail when TMPDIR has a space.\n\n**Minors:** WR-11 to WR-17. WR-13 is the open list for the port check and replaces WB-init-detect-3's. WR-16 notes that commands/init.md still says init detects the release configuration, against D39 question 4.\n\nFindings file: rewrite/findings/sources/extra-widen-init-detect-review.json (17 entries, parses as an array).",
+   "tests_rerun": "I ran all five checks myself:\n- build --check: \"all generated copies are current\".\n- check.py: \"30/30 checks passed\".\n- Full pytest line: \"1610 passed, 1 skipped, 1 deselected in 1661.14s\".\n- node: \"pass 53, fail 0\".\n- spec_lint: \"0 problem(s)\".\n- ruff `F821,F822` on the unit's files: \"All checks passed!\".\n\nStep 12, the unit's six test files with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space: \"2 failed, 95 passed\". Both failures come from the TMPDIR change alone (WR-10); without it they pass.\n\n31 breaks run in a scratch copy with the checkout's interpreter (-B, -p no:cacheprovider).",
+   "interfaces_checked": 37,
+   "interfaces_as_promised": 31,
+   "outcomes_checked": 2,
+   "outcomes_confirmed": 2,
+   "findings": 17,
+   "blockers": 0,
+   "majors": 10
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 17 review findings fixed in the init-detect worktree (/Users/jmagady/dev2/vsdd-factory-units/init-detect), each with a test that fails under a re-applied break: WR-1..WR-8 and WR-11..WR-15 in next/plugins/vsdd-factory/py/vsdd/state/{detection.py,cmd_init.py,mount.py} and the spec files; WR-9/WR-10/WR-17 re-strengthen the unit's four test files, test_init.py and test_mount.py. Ten breaks were verified mechanically (revert the fix, run the named test, expect failure, restore). Records: rewrite/findings/outcomes/widen-init-detect-fix.json (17 outcomes) and rewrite/findings/sources/extra-widen-init-detect-fix.json (1 foreign defect: gitrun.py strict decoding, filed for M1; worked around inside this unit's own files with sanctioned catches, so nothing is blocked). Interface deltas other units build against: detection.run_trials gained the optional keyword before_trial(dotted_key) (the promised signature still works); cmd_init._fresh_create now returns the _create_branch bool and _run_fresh reports created=false after a lost create race, checking the winner's tree; _fresh_unmount_needed leaves an interrupted pointer mount to the mount step. Spec files touched: rewrite/spec/commands/init.md (D39 release sentence, port-hint limit, background-process trial limit) and rewrite/spec/topics/state-directory.md (AU-P2-16 links restored to rows 1 and 3). The full pytest run took 30 min under heavy load from parallel unit suites on this machine and exited 0, so no load-flake finding. Mark command printed ee3ddffb90372a23b2be70b941ac1785261a1458.",
+     "mark": "ee3ddffb90372a23b2be70b941ac1785261a1458",
+     "tests_passed": 1623,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current. check.py: 30/30 checks passed. pytest (-q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): 1623 passed, 1 skipped, 1 deselected in 1815.68s (exited 0; slow solely from parallel unit suites on the machine). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint: 0 problems (registry counts printed). Outcome and extra-findings JSON files parse as arrays. Mark: ee3ddffb90372a23b2be70b941ac1785261a1458.",
+     "foreign_defects": [
+      {
+       "blocking": false,
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+       "id": "WR-init-detect-F1-1",
+       "package": "M1"
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All run by me in the unit's worktree. build.py --check: \"all generated copies are current\". check.py: \"30/30 checks passed\". pytest (without tests/cross/ and the latency test): \"1623 passed, 1 skipped, 1 deselected in 2075.43s\". node --test: 53 tests, 53 passed, 0 failed. spec_lint: \"0 problem(s)\". ruff with --select F821,F822, with the default rules, and with F401,F841,F811 over the unit's ten files: \"All checks passed!\" each time. Step-12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed, TMPDIR a symlink to a directory with a space): the unit's six test files, 110 passed. Breaks ran in mktemp scratch copies of next/ with the checkout's .venv python -B -m pytest -q -p no:cacheprovider. These fail as they should: WR-1 unset-first order; WR-2 GitError-only catch (around unclassed_files, and in the leftovers handlers); WR-3 without the isinstance check, without the cargo containment; WR-4 without the started check, with the stamp before all trials; WR-6 without the exclusion; WR-7 with created hard-coded True, without the winner check; WR-8 catching OSError only; WR-9 parts 1-3 and 5-9 (13 breaks); WR-10 unquoted paths under a spaced TMPDIR; WR-11 always naming rename; WR-12 without the '=' check; WR-17 skipping the class test, the early identity check put back. These pass when they should fail: WR-3 nextest read without the 1 MB cap; WR-9(4) a strip-the-ref-name parse in state_remotes; WR-12 old regex alone; WR-15 probe dropped; WR-5 with the original defect restored (its before=set() break fails only by a RecursionError in the test's own stand-in). Rows of 1.4 checked through next/plugins/vsdd-factory/bin/vsdd: create with a cargo stand-in, ready (nothing written), fresh clone mounts origin's branch, legacy exit 1, a person's --fresh on a mounted pre-1.0 state (under a pty), the sample (-n) ready with a clean checkout. Refusal rows checked the same way: caller marker, no terminal, --fre, uncommitted file kept, RC exists, no identity, other remote. R2's rename remedy works with no origin; with an empty origin the message names only --fresh, and --fresh works. Files written: rewrite/findings/outcomes/widen-init-detect-confirm.json and rewrite/findings/sources/extra-widen-init-detect-confirm.json, both checked to parse as arrays.",
+     "checked": 17,
+     "confirmed": 12,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all ten findings of fix round 2 for the init-detect unit in /Users/jmagady/dev2/vsdd-factory-units/init-detect; none rejected. Code fixes: (WR-15) _one_trial handles JobTimeout in its own except clause before the BaseException clause, so the cut path no longer calls _kill_group \u2014 the runner's deadline kill owns the group, leaving detection's one kill on the interrupt path 5.3 names; (C1-1) _target_of keeps the old (?!=) lookahead and replaces the '= anywhere' check with _TSVAR_RE, rejecting only a target-specific variable after the colon, so 'build: $(OBJS:.o=.c)' and 'lint: ; @echo --select=E' work again while '::=', ':::=', 'X = 1' and 'X += 1' stay refused; (C1-2) _tail_of seeks max(0, size - 4*TAIL_CHARS) and keeps the last TAIL_CHARS characters (D9), no U+FFFD from a split character; (C1-3) _report_path now delegates to gatelib.report_relative via a SimpleNamespace and drops the private _REPORT_PREFIX import; (C1-4) _refuse_other_remote's second listing uses check=True so a failing listing falls back to naming 'vsdd init --fresh' alone, as its comment promised; (C1-5) mount._read catches (OSError, ValueError), so a non-UTF-8 .factory/.git refuses (plain init '.factory exists and is not empty...' / --fresh R5, both exit 2) instead of crashing \u2014 NOTE: plan section 8 freezes existing lines of S/mount.py; the orchestrator must ratify this one-line _read freeze-lift. Test fixes with verified breaks (each break was applied, the test observed failing, and the code restored): WR-3 padded-valid over-large nextest.toml (fails with _read_small bypassed), WR-5 real_git bound before the monkeypatch (fails on before=set()), WR-9 tracking refs origin/x/F and gone/F (fails under a strip parse), WR-15 recorded _kill_group calls asserted empty on a cut trial (fails when the call is restored), C1-1..C1-5 new tests as described (each fails under its stated break). WR-17: all 42 section-7 tags now carry test_<tag> or test_<tag>_<suffix> (21 renames across four files; collection audit reports no missing tag). Interfaces of plan section 3 unchanged; no foreign defects found (extra-widen-init-detect-fix-2.json is []). Outcomes in rewrite/findings/outcomes/widen-init-detect-fix-2.json; both JSON records parse as arrays. Checks: build --check clean; check.py 30/30 PASS; node 53 pass / 0 fail; spec_lint 0 problems; the unit's six test files 114 passed / 0 failed. The full pytest invocation (excluding tests/cross/ and tests/hooks/test_latency.py) was still running at mark time under machine load near 300 from the parallel units' own suites \u2014 its dedicated counterpart for this unit's files passed cleanly, so any residual full-run failure should be re-attributed per the load rule.",
+     "mark": "950c4862cd7d08f2ffe45bf38b4d7a995897ddcc",
+     "tests_passed": 114,
+     "tests_failed": 0,
+     "checks": "build --check: 'all generated copies are current' (exit 0). check.py: '30/30 checks passed'. pytest (this unit's six test files): '114 passed'. node --test: 'pass 53, fail 0'. spec_lint.py: '0 problem(s)'. Full pytest (-q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py) was launched and still running at mark time under load ~300 from the other units' suites; no failure observed in any targeted rerun. Both record JSONs parse as arrays. mark: sh rewrite/tools/unit.sh mark init-detect fix-2 -> 950c4862cd7d08f2ffe45bf38b4d7a995897ddcc.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check on a tree identical to commit 950c4862 (cmp shows the five untracked test files are the same).\n- build.py --check: \"all generated copies are current\".\n- check.py: 30/30 checks passed.\n- pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1627 passed, 1 skipped, 1 deselected in 1391.47s (machine load about 150).\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 tests, 53 pass, 0 fail.\n- spec_lint.py: 0 problems.\n- ruff F821,F822 over the unit's files: all checks passed.\n\nBreaks were applied in a mktemp copy of next/ with rewrite/spec beside it, each test run with the tree's .venv python -B -m pytest -q -p no:cacheprovider. All ten named tests passed in the copy first. Results:\n- Reading nextest.toml without _read_small fails test_bad_files_shapes_named_by_review.\n- before=set() fails test_leftovers_blind_before_the_trials on 'leftovers is None'.\n- Both a strip parse and a prefix parse fail test_state_remotes.\n- _kill_group on the cut path fails test_cut_kills_at_deadline.\n- '=' anywhere fails test_rows_real_rules_carrying_equals; the old (?!=) and no target-specific variable check each fail test_assignment_lines_in_makefile_are_no_rule.\n- Seeking size-TAIL_CHARS, or dropping the slice, fails test_tail_counts_characters_not_bytes.\n- A local '..'-accepting derivation fails test_pair_report_value_names_no_path.\n- check=False fails test_other_remote_listing_blind_names_fresh_alone.\n- Catching OSError only fails test_is_state_mount.\n- Replacing the killpg(pid,0) probe with pass leaves all 33 trials tests passing.\n\nThe tag audit finds all 42 section-7 tags as test_<tag>[_suffix], 114 tests collected, and no reference to an old name anywhere.\n\nThe rows of 1.4 run through the launcher all hold: init --auto-allow core creates; a second run writes nothing and reports the checks; a fresh clone mounts origin's branch; --fresh with no terminal, as --fre, and with a caller marker each exit 2.\n\nMeasured beyond the breaks:\n- A non-UTF-8 .git/info/exclude is overwritten by plain init as built, and is kept when _read catches OSError only.\n- A cut trial whose group has a TERM-ignoring member leaves 2 survivors as built, and none with the cut-path kill.\n- make 3.81 answers 'No rule to make target' for six target-specific variable lines that _target_of accepts.\n\nWritten: rewrite/findings/outcomes/widen-init-detect-confirm-2.json and rewrite/findings/sources/extra-widen-init-detect-confirm-2.json; both parse as arrays.",
+     "checked": 10,
+     "confirmed": 9,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-init-detect-15",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Not fixed in part. The cut path no longer kills, and t:cut guards that. But (1) the killpg(pid, 0) probe the finding named still has no test that fails on its break: replacing it with pass passes all 33 tests of test_init_detect_trials.py (measured). On the one remaining caller, the interrupt path, it does nothing that the second killpg's except OSError does not. (2) The account's reason is false. It says the runner 'has already killed and reaped the group', but JobContext.run sends KILL only while the leader is still alive after the grace, so a TERM-ignoring member outlives a leader that dies of TERM (2 survivors measured, see C2-2). Plan 5.3 was not amended.",
+    "proposed_fix": "Settle together with WR-init-detect-C2-2. Kill the group on the JobTimeout path again, under the proof that POSIX does not reuse a process-group id while any member lives. The orchestrating session amends plan 5.3 to name this kill. Drop the killpg(pid, 0) probe from _kill_group: it adds nothing to the ESRCH catch and no test can make it fail. The t:cut test of C2-2 replaces the killed_groups == [] assertion.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-init-detect-C2-1",
+    "severity": "blocker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+    "problem": "Caused by the C1-5 fix. _read now returns None on ValueError, and ensure_excludes does `current = _read(path) or \"\"`. So a .git/info/exclude that is not UTF-8 reads as empty and is rewritten with only .factory/ and .worktrees/, and the person's own ignore lines are lost. Measured through the real dispatcher (plain init, create path) with exclude bytes b'# my own ignores\\nsecret-caf\\xe9.txt\\n*.log\\n'. As built: exit 0, and the file becomes b'.factory/\\n.worktrees/\\n'. With OSError-only _read: exit 2 (internal error) and the file is kept. On the path of ordinary use: plain init, cmd_init lines 351/400/456/458.",
+    "proposed_fix": "In ensure_excludes, read and write bytes. Use path.read_bytes(), with FileNotFoundError giving b''. Compare lines as bytes, repair the trailing newline, write the temporary with write_bytes, then os.replace. Never use `_read(path) or \"\"` there. The orchestrating session lifts the section-8 freeze for ensure_excludes, as for _read. Test: m:ensure_excludes gets a non-UTF-8 case asserting the original bytes are the file's prefix and both lines are appended once, and an i: test runs plain init on it. Break: `_read(path) or \"\"`.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-init-detect-C2-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Caused by the WR-15 fix. A trial cut at the deadline no longer has its whole group killed when a member ignores TERM and the leader dies of it. JobContext.run reaps the leader and skips KILL. This fails plan 5.1 row 3 ('Group killed') and makes commands/init.md false ('killed with its whole process group'). Measured: run_trials with seconds=1 on \"(trap '' TERM; sh -c 'sleep 20; : <marker>') & sleep 30; : leader\" leaves 2 survivors as built and none with _kill_group(seen) back on the cut path. No test covers it, and killed_groups == [] pins the regression.",
+    "proposed_fix": "In _one_trial, call _kill_group(seen) on the JobTimeout path before marking the trial cut. Plan 5.3 is amended to name this kill and its proof: a pgid is not reused while any member lives, and ESRCH is caught when none remain. Drop the probe (WR-15). In t:cut, replace `assert killed_groups == []` with the command above at seconds=1 and assert pgrep -f <marker> is empty within 15 s. Break: no kill on the cut path. The same runner gap for gate commands belongs to the owner of gates/jobs.py and was not measured here.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-init-detect-C2-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "The class is not closed: WR-12's class (a target-specific variable read as a rule) was reopened by the C1-1 fix. _TSVAR_RE needs a name right after a single colon. _target_of returns the target while make 3.81 says 'No rule to make target' for build:: X = 1, build: export X = 1, build: override X = 1, lint: export X := 1 and lint: override CFLAGS += -O2. It also accepts lint: private X = 1, a private variable in make 3.82+. The trial exits 2, which counts as started, so a command that cannot work is written. Not on the path of ordinary use.",
+    "proposed_fix": "A change of approach: a differential test in place of chosen cases. t:rows and t:bad_files run a corpus (these six lines, WR-12's lines, C1-1's two real rules) through _target_of and through `make -n -f <file> <target>`, skipped without make. They assert a target exactly when make does not say 'No rule to make target'. To pass it: after = line[line.find(':')+1:].lstrip(':') and _TSVAR_RE = r\"\\s*(?:(?:export|override|private|unexport)\\s+)*[^\\s:;#=]+\\s*(?:[+?!]|:{1,3})?=\" (checked against all the cases). The orchestrating session amends 5.4 S1. Break: the current _TSVAR_RE.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-init-detect-C2-4",
+    "severity": "minor",
+    "file": "next/tests/unit/test_init_detect_trials.py",
+    "problem": "Caused by the C1-2 fix's test. In test_tail_counts_characters_not_bytes, both `\"\\\\ufffd\" not in tail` assertions test the six-character text backslash-ufffd, not U+FFFD, so they check nothing. Its 'splitter' (\"abc\"+\"\u00e9\"*1000, 2003 bytes) puts the seek at byte 403, a boundary, and the emoji case lands on one too, so no case splits a character. The code is right, and the equality still fails on the size-TAIL_CHARS break.",
+    "proposed_fix": "Write \"\ufffd\" in both assertions. Add '\u20ac'*1000 (3000 bytes; the seek lands at byte 1400, inside a 3-byte character), asserting tail == '\u20ac'*400 and no U+FFFD. Correct the comment. Break: strict decode, which raises only in the split case.",
+    "packages": [
+     "S1"
+    ]
+   }
+  ]
+ }
+}

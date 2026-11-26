@@ -272,11 +272,30 @@ and an empty status (F4); `f:uncommitted`, `f:no_mount`. `git branch -m F RC`, n
 `refs/heads/RC` (git refuses too, F2); `f:rc_exists`. `killpg` of a trial: the pid `on_command` gave
 for the child this call started and has not reaped; `t:interrupt`.
 
+*Amended 2026-11-26 by the orchestrating session (findings `WR-init-detect-15`, `-C2-2`).* A trial cut
+at its deadline is a second `killpg`: `_one_trial` calls `_kill_group` on the `JobTimeout` path, before
+it marks the trial cut. `JobContext.run` has reaped the leader by then and sends KILL only while the
+leader still lives, so a member that ignores TERM outlives a leader that dies of it. The proof: a
+process-group id is not reused while any member of the group lives, so the signal reaches only what
+this trial started; when no member is left the call answers `ESRCH`, which is caught. What is left
+outside the proof, and said in the code's comment: once no member lives, the id is free, and a new
+process that took it and made itself a group leader in the moment between the runner's reap and this
+call would be signalled. `_kill_group` holds no `killpg(pid, 0)` probe: it adds nothing to the catch
+of `ESRCH`. The test: `t:cut` runs a trial whose member ignores TERM while its leader dies of it, and
+asserts nothing of it is left within 15 seconds. The runner's own gap (KILL sent to the group before
+the leader is reaped, for gate commands too) is `jobs-rest`'s (G1, wave 2; ledger entry `ORCH-12`).
+
 **5.4 Text the unit reads but does not control.**
 
 - **S1. Build files.** Rests on it: a candidate, which the trial and the red gate measure. Grammar: a
   target is a line matching `^(build|lint|format-check|fmt-check)([ \t][^:=\n]*)?:(?!=)`; a script is
   a string under `scripts`; the keys D4 names. Everything else: no candidate. `t:bad_files`, `t:rows`.
+  *Amended 2026-11-26 (finding `WR-init-detect-C2-3`):* a line that sets a target-specific variable is
+  not a target, in any of make's spellings (`build:: X = 1`, `build: export X = 1`, `override`,
+  `private`, `unexport`, `:=`, `::=`, `:::=`, `+=`, `?=`, `!=`). Three review passes each found
+  another spelling, so the cases are no longer chosen by hand: `t:rows` and `t:bad_files` run one
+  corpus through `_target_of` and through `make -n -f <file> <target>` (skipped where `make` is not
+  installed) and assert a target exactly when make does not answer "No rule to make target".
 - **S2. `commands.run`.** Rests on it: a reported status, no grant and no block; the port is measured
   when the product starts (`G/env.py`). Grammar: the text holds `{port}`, or `$VSDD_PORT` or
   `${VSDD_PORT` with no name character after. Everything else: `missing`, with the remedy. Known
@@ -362,6 +381,11 @@ The base passes every check first.
 
 Not to touch: an existing line of `U/_repo.py`, `S/mount.py`, `detect_values` or `_paths`; a line of
 `cmd_init.py` beyond e1 to e5; the files of "Not touched".
+
+*Amended 2026-11-26 (findings `WR-init-detect-C1-5`, `-C2-1`):* the freeze on `S/mount.py` is lifted
+for `_read` and for `ensure_excludes`. `ensure_excludes` reads and writes bytes: a
+`.git/info/exclude` that is not UTF-8 keeps every byte the person wrote, and the two lines are
+appended once. It never treats an unreadable or undecodable file as empty.
 
 The return: the template's seven items. In them: (4) the two spec files, and a
 search of `rewrite/spec/` for `--fresh` and the keys of 3.1; (6) both findings in parts and the four

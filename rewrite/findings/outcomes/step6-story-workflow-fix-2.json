@@ -1,0 +1,14 @@
+[
+  {
+    "id": "S6R-story-workflow-8",
+    "outcome": "fixed",
+    "what_was_done": "The code was already right at both evidence call sites (each returns end(...) itself); the gap was the missing second-site test. Added scenario blockedSecondRecorder, built on demoAfterRepair (conflict delivery, repair, a scoped loop-2 review with a finding) whose evidence-2 step returns blocked with the recorder's summary. The test asserts evidence-2 ran, exactly one close, no deliver-2, and that the summary is kept. Verified by mutation: restoring the old await-and-fall-through pattern at the evidence-2 site alone (story.js line 4064) makes exactly this test fail - the run then closes, delivers again and closes a second time, the D5 failure the finding describes. 75 of 75 story tests pass with the correct code.",
+    "where": "next/tests/workflows/story.test.mjs 'a blocked second recorder ends the run through one close'; scenario blockedSecondRecorder in next/tests/workflows/story_scenario.mjs"
+  },
+  {
+    "id": "S6R-story-workflow-10",
+    "outcome": "fixed",
+    "what_was_done": "The classification order was already right (the row-2 branch takes !s.ok or unmet rows with no run_id, before any adoption); the gap was the missing ok-true case. Added scenario surveyUnmetNoRun, whose survey answers ok: true, run_id: '' and preconditions [{name: 'spec', met: false, detail: 'not approved'}]. The test asserts status blocked, summary 'spec: not approved', exactly one call (the survey) and no close. Verified by mutation: restoring the old condition (!s.ok && !s.run_id) at story.js line 3809 alone makes exactly this test fail - the answer then falls to the D4 branch and closes with an empty --run, the shape the finding's probe saw. 75 of 75 story tests pass with the correct code.",
+    "where": "next/tests/workflows/story.test.mjs 'an unmet precondition with no run ends blocked without a close'; scenario surveyUnmetNoRun in next/tests/workflows/story_scenario.mjs"
+  }
+]

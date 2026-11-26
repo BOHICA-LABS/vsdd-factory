@@ -1,0 +1,14 @@
+[
+ {
+  "id": "probes-8-apply-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, with the confirming read's adjustments: item 16 of topics/platform-proven.md points to item 83 for the PreCompact leg; the first row of the 'has not seen' table of topics/risks-state.md keeps SubagentStop and the automatic or large-state compaction as unseen and names the one manual compaction seen; the Grep row is gone from that table (seen: item 14) and the worktree row is narrowed to a kept worktree; topics/hook-platform-facts.md says the six facts share one fallback and that onFailure block is also probed (item 74).",
+  "where": "rewrite/spec/topics/platform-proven.md; rewrite/spec/topics/risks-state.md; rewrite/spec/topics/hook-platform-facts.md"
+ },
+ {
+  "id": "probes-8-apply-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: item 6 of topics/platform-proven.md no longer states the general rule; it says the tool refused that command, which begins with sleep 240, and points to item 83 for the sleep calls that ran and what is not shown of the guard.",
+  "where": "rewrite/spec/topics/platform-proven.md"
+ }
+]

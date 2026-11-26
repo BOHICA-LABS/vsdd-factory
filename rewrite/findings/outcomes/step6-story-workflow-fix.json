@@ -1,0 +1,80 @@
+[
+  {
+    "id": "S6R-story-workflow-1",
+    "outcome": "fixed",
+    "what_was_done": "The delivery loop now maps a non-converged verdict exactly as loop 1 does: end(v.outcome === 'failed' ? 'failed' : 'blocked', ...), so a lens that answered on another commit, a fixer that returned failed, or any no_result verdict of a repair loop closes the run with --outcome failed (D2, path 6). Scenarios added for both cases, each asserting the close's --outcome failed and the verdict reason.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop); next/tests/workflows/story.test.mjs 'a repair loop with no result ends failed' with scenarios repairForeignSha and repairFixerFailed in next/tests/workflows/story_scenario.mjs"
+  },
+  {
+    "id": "S6R-story-workflow-2",
+    "outcome": "fixed",
+    "what_was_done": "contract() now compares the prompt's method with the row's method for every non-relay call, compares the call's closing gate with the row's gate, and requires --refreeze and --since where the row carries refreeze or since. A wrong-method and wrong-gate case joined the contract self-test. A dispatch with the right agent at the wrong method or gate now fails the scenario's contract.",
+    "where": "next/tests/workflows/story_scenario.mjs (contract, closing-line check); next/tests/workflows/story.test.mjs 'the contract refuses a wrong method and a wrong gate'"
+  },
+  {
+    "id": "S6R-story-workflow-3",
+    "outcome": "fixed",
+    "what_was_done": "The strengthenedTest scenario now returns the test-writer's green entry with passed: false (a real failing re-frozen test), and a second scenario, strengthenedOtherSha, returns it passed at a sha other than the step's head. The tests assert the builder follows with the 're-froze now fail' sentence and that the next pass reads the builder's own patch and log. Removing either condition of takeGreen from the script now fails its test (verified by mutation).",
+    "where": "next/tests/workflows/story_scenario.mjs (strengthenedTest rewritten, strengthenedOtherSha added); next/tests/workflows/story.test.mjs 'a strengthened test that fails puts the builder on the fixer that follows', 'a green entry at another sha is not the test-writer evidence'"
+  },
+  {
+    "id": "S6R-story-workflow-4",
+    "outcome": "fixed",
+    "what_was_done": "L2-catchup-fix-1 is recorded as left-for-builder again, with the packages it names: C1 types config (tier_override, review_rules, holdout with the three thresholds) in survey.schema.json and requires them, and W3's wave script reads s.config.holdout without silent defaults. The story script's half (tier_override never defaulted silently) is done and stays as the note; S6B-story-workflow-2 carried only the shape.",
+    "where": "rewrite/findings/outcomes/step6-story-workflow-fix.json (this entry, overriding the earlier fixed)"
+  },
+  {
+    "id": "S6R-story-workflow-5",
+    "outcome": "fixed",
+    "what_was_done": "S5P-N7 is recorded as left-for-builder again with its own packages (A3's spike-runner, S6, H8, then E2's spike probe), as ORDER-6 8.4 keeps it. What is done is the story script's D18 part and its test: story.js sets neither spike limit, and a needs_spike step at the fixture's limits of 0 ends blocked, spike_limit, from step().",
+    "where": "rewrite/findings/outcomes/step6-story-workflow-fix.json (this entry, overriding the earlier fixed)"
+  },
+  {
+    "id": "S6R-story-workflow-6",
+    "outcome": "fixed",
+    "what_was_done": "A scenario with a non-empty conventions now asserts on every non-clerk call of its run that the where text carries the worktree, the story file, the contract with its path, and the conventions.",
+    "where": "next/tests/workflows/story.test.mjs 'the where text reaches every non-clerk step'"
+  },
+  {
+    "id": "S6R-story-workflow-7",
+    "outcome": "fixed",
+    "what_was_done": "A docs story whose delivery conflicts now runs the repair: the test asserts repair-1 is dispatched to technical-writer with method fix-findings. A second scenario holds a finding through the repair loop and asserts arbitrate-l2 sits exactly once between pass 2 and pass 3, that no fourth pass runs, and that the loop ends blocked, cap - the later-loop cap of 2, which changing to 5 now fails (verified by mutation).",
+    "where": "next/tests/workflows/story.test.mjs 'a repair of a non-implementer kind goes to the kind builder', 'a repair loop with a finding held to the cap arbitrates after pass 2'; scenarios kindDocsRepaired and repairLoopAtCap in next/tests/workflows/story_scenario.mjs"
+  },
+  {
+    "id": "S6R-story-workflow-8",
+    "outcome": "fixed",
+    "what_was_done": "runEvidence is gone: both evidence call sites await the step and each returns end(...) itself, so the close is never awaited and judged after (D5), and a close that answers done can no longer let the run continue past a stopped recorder. A scenario with a blocked recorder asserts one close, no delivery after it, and the recorder's summary kept.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (both evidence call sites); next/tests/workflows/story.test.mjs 'a blocked recorder ends the run through one close'; scenario blockedRecorder in next/tests/workflows/story_scenario.mjs"
+  },
+  {
+    "id": "S6R-story-workflow-9",
+    "outcome": "fixed",
+    "what_was_done": "The tests task now carries the criteria ids ('Acceptance criteria: AC-1, AC-2.'). The dirty announcement is a run-wide flag consumed by the first builder step that actually runs: tests, implement, the first fix of a review loop, the evidence step or the delivery repair, whatever the position. Tested for the criteria ids, and for a dirty start at green reaching the first fix, the evidence step and the repair, with the reviewer asserted clean (both mutations fail their tests).",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (dirtyLeft, tests task); next/tests/workflows/story.test.mjs 'the tests task carries the criteria ids', 'a dirty start at green or later reaches the first fix, evidence or repair'"
+  },
+  {
+    "id": "S6R-story-workflow-10",
+    "outcome": "fixed",
+    "what_was_done": "The standalone survey is classified before anything of it is adopted: an ok false or unmet answer with a run id ends failed through the D4 branch before the tier_override check and applyLimits run, and the no-run-id row-2 branch now also takes an ok true answer with unmet preconditions (an empty --run close is no longer reachable). The surveyOpenedRun stub answers the failure shape survey.py prints, config {} and limits {}, and its test passes again against the reordered script (verified by mutation).",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (standalone survey classification); next/tests/workflows/story_scenario.mjs (surveyOpenedRun stub); next/tests/workflows/story.test.mjs 'a failed survey that opened a run closes it'"
+  },
+  {
+    "id": "S6R-story-workflow-11",
+    "outcome": "fixed",
+    "what_was_done": "The duplicated test-writer-first paragraph after the review bullet is dropped (the bullet holds the rule); line 94 now says the story kind's implement agent follows the test-writer; the deliver bullet names the story kind's implement agent with fix-findings for repair-<n>; the evidence section says the recording is made again as evidence-<r+1> after a repair (D9).",
+    "where": "rewrite/spec/workflows/story.md (review bullet and its paragraph, the wrong-frozen-test paragraph, the deliver bullet, the evidence section)"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Reopened by review (S6R-story-workflow-4): the earlier 'fixed' covered only the story script's half. Remaining: C1 types config (tier_override, review_rules, holdout with mean_min, must_pass_min, stddev_max) in survey.schema.json and requires them, empty-valued where the project has none; W3's wave script reads s.config.holdout without the thresholds silently defaulting in holdoutFindings(). The script half stands: story.js reads config.tier_override, never defaults it silently, and its tests hold ('a survey with no usable tier_override ends blocked', 'a tier override reaches every step after the survey').",
+    "where": "packages C1 (next/plugins/vsdd-factory/schemas/survey.schema.json) and W3 (rewrite/spec/topics/wave-script.md); the done script half is next/plugins/vsdd-factory/workflows/story.js (standalone survey classification)"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Reopened by review (S6R-story-workflow-5): the earlier 'fixed' claimed the whole resolution, whose packages are A3, E2, H8 and S6, none of them W2. Remaining: A3 builds the spike-runner with its spike method, S6 builds vsdd spike open and record, H8 the spike-bounds rule, and E2 then gains the spike probe of the first run. Done and kept as the note (D18): story.js sets neither spike limit and takes both from the survey, so a needs_spike step at the fixture's limits of 0 ends blocked, spike_limit, from step() - tested by 'a spike request ends blocked at the survey limit of 0'.",
+    "where": "packages A3, S6, H8, then E2; the done script half is next/plugins/vsdd-factory/workflows/story.js (no spike limit assigned) with its test in next/tests/workflows/story.test.mjs"
+  }
+]

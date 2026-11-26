@@ -166,8 +166,9 @@ as PR4-2.
 Proven. Seen: default mode. Evidence: `q9-glob/s6b.jsonl`. An agent with Glob and Read only, in a step whose
 working directory is the project root, found `.factory/specs/contract.md` (a gitignored worktree of another
 branch) with pattern `.factory/specs/**/*.md`, and with pattern `**/*.md` and path `.factory/specs`, and read
-it. Not shown: a working directory inside a story worktree, with an absolute path ([[doc:platform]], open
-leg 44).
+it. Round 8: in a main session at the project root a bare `**/*.md` lists the files of a `.factory` folder
+that `.git/info/exclude` names (item 75 of [[topic:platform-proven-6]]). Not shown, there or here: a
+working directory inside a story worktree, with an absolute path ([[doc:platform]], open leg 44).
 
 ## Item 45 — git hooks in a linked worktree (plain git)
 

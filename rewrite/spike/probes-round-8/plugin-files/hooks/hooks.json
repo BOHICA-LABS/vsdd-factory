@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 30 }] }
+    ],
+    "PreToolUse": [
+      { "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 30 },
+        { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/slow.sh\"", "timeout": 2, "onFailure": "block" },
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/allow.py\"", "timeout": 30 }
+      ] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 30 }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 30 }] }
+    ],
+    "PreCompact": [
+      { "hooks": [
+        { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 55 },
+        { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/precompact.sh\"", "timeout": 55 }
+      ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/runner.py\"", "timeout": 30 }] }
+    ]
+  }
+}

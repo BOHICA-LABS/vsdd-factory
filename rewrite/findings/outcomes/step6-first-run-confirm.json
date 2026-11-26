@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S6R-first-run-3",
+    "outcome": "not-fixed",
+    "what_was_done": "--tier still defaults to 'cheap' in argparse, so a resume without --tier is read as an explicit --tier cheap: a roster (or any non-cheap) run resumed with --dir alone is refused with exit 2 \"the run's tier is 'roster'; --tier 'cheap' would resume it under another tier\" (shown on a scratch copy). The resume line the driver prints after a failure carries no --tier, so following it for a non-cheap run is always refused; test_resume_keeps_the_stored_caps_and_refuses_another_tier asserts that wrong refusal. The stored budget, total and timeout are read back correctly. To do: make --tier default None, take the tier from run.json when it is omitted (cheap only for a fresh run), refuse only an explicit differing --tier, and change the test to resume a roster run without --tier.",
+    "where": "next/tests/e2e/run.py (_parse, _refusal_problems_late); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "S6R-first-run-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Rows 4 to 8 now follow the load, but a sandboxed driver on a fresh run still fails inside the loader before row 4 is made (make_sample_repo's mkdir under ~/.cache or vsdd init's git worktree add under .git/worktrees, item 41): the driver prints 'load: <step>: <reason>' without the word sandbox, or a traceback, since _load_problems catches only LoadRefused and LoadFailed and the mkdir raises PermissionError. The row-4 test builds its Run with a run.json, so it is a resume, not the fresh run the finding asked for. The PR7-6 retry's run_attempt is not preceded by rows 4 to 8. To do: on a fresh run probe the write wall before the load (or classify a load failure carrying 'Operation not permitted' or a PermissionError as the sandbox refusal), catch OSError from the load, repeat rows 4 to 8 before the retry, and test a fresh run whose load meets a write wall.",
+    "where": "next/tests/e2e/run.py (main, _load_problems); next/tests/unit/test_e2e_probe.py (test_refuses_to_start)"
+  },
+  {
+    "id": "S6R-first-run-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The legs now fail on a missing review stage, stored review, reviewed_sha and pr.merged line (each shown on a scratch copy), but a pr.merged line that names no head still passes (shown: 'the merged tree is the reviewed one'), and only the review-stage leg has a broken-fact test: no test removes the stored review, changes its reviewed_sha, breaks the tree of M or drops the pr.merged line, contrary to the fix account. To do: fail when the line names no head, and add those four broken-fact cases to test_each_check_fails_when_its_fact_is_broken.",
+    "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "S6R-first-run-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The gates are now read from the stored step records, but 'earliest' and 'last' are steps_list order (run start, then the record path, so alphabetical step names: fix-* < implement < implement-2 < test-defects < tests), not time -- the same class of fault as the sha order it replaced; see S6R-first-run-C1-1 for the failure it now causes. The step.recorded ordering leg works when both lines exist (shown), but a missing line for R or G skips the leg silently (shown: with every step.recorded line removed the check passes), and no test breaks the ordering leg. To do: order the passing entries by time (the step.recorded ts or the evidence seq), fail when R's or G's step.recorded line is missing, and add tests for G's line first and for a missing line.",
+    "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates, _recorded_line)"
+  },
+  {
+    "id": "S6R-first-run-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Two printed sections can never print. The last block and error events: _last_block_error_events tests type.startswith('block'), but a block is type 'rule.block' with severity 'block', so no block is ever printed (shown: a rule.block line gives []). The decision packets: the section reads record['packet'], a key the decision record does not have (the packet is cycles/<cycle>/decisions/<id>.md), and it does not limit itself to open decisions (shown: []). test_budget_stop_shapes asserts only the record's shape, so neither gap fails a test. To do: select severity in ('block', 'error'); list the open decisions with the path of their .md packet; test the printout with a rule.block line and an open decision.",
+    "where": "next/tests/e2e/run.py (_last_block_error_events, _project_state_sections)"
+  },
+  {
+    "id": "S6R-first-run-16",
+    "outcome": "not-fixed",
+    "what_was_done": "There is one diagnoser now, and tier_not_applied compares the override. But 'denied' still names no input: _refused_step_calls returns the tool_result item as the third element of its triple, and _tool_of finds the tool_use but returns only its name, dropping its input. The test's assertion that the text contains \"vsdd-factory:\" or \"tool\" is always true, because the serialised tool_result item always contains 'tool_use_id'. To do: return and print the tool_use input, and assert the agent, the tool name and the input exactly.",
+    "where": "next/tests/e2e/probe.py (_refused_step_calls, _tool_of); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "S6R-first-run-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Rows 3 and 6 to 8, the environment, the split item-52 forms and the three broken facts are now tested. test_timeout_kills_and_resume_continues still asserts no exit code for the resumed call, and its 'lock release' assertion reads the first call's output, where no release can happen. The plan's case (the second call releases the dead attempt's lock) never runs through main(): only a monkeypatched _resume_problems is tested. To do: assert the resume's exit code, hold a real run lock from the killed attempt, and assert that main() releases it through the run's plugin copy.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_timeout_kills_and_resume_continues)"
+  },
+  {
+    "id": "S6R-first-run-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The JSON files are now written atomically, and a truncated JSON line is skipped. But a transcript cut inside a multibyte UTF-8 character still raises UnicodeDecodeError out of collect(): _read_quiet catches only OSError, and the shown case was _transcript_of on a file ending in b'\\xe2\\x80'. A session killed mid-write can leave exactly that. No test covers a truncated transcript or an unparsable run record. To do: decode with errors='replace', or catch UnicodeDecodeError, in _read_quiet and _event_lines, and add tests for both shapes.",
+    "where": "next/tests/e2e/probe.py (_read_quiet, _transcript_of, _event_lines)"
+  },
+  {
+    "id": "S6R-first-run-22",
+    "outcome": "not-fixed",
+    "what_was_done": "The copies remain. probe.py still defines MAX_LINE_BYTES = 4096 ('kept for imports'), which nothing imports. run.py falls back silently to the literal '2.1.331' when roster.toml is missing or malformed. The duplicated delivery test is gone. To do: delete the dead constant, and let a missing or unreadable roster fail loudly instead of using a copied floor.",
+    "where": "next/tests/e2e/probe.py; next/tests/e2e/run.py (_roster_min_claude_code)"
+  },
+  {
+    "id": "S6R-first-run-24",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now stores claude_version, agent_count, result_agents and the attempt's seconds. But no test asserts any of them: test_command_line_and_environment, which the fix account cites, reads neither run.json's claude_version nor any of the new fields. To do: assert them after a driver run with the stand-in (version 2.1.332, agent_count equal to the record's agentCount, seconds above 0 in report.json).",
+    "where": "next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "S6R-first-run-25",
+    "outcome": "not-fixed",
+    "what_was_done": "The spec and the VSA-15 outcome are corrected. load.py still contradicts itself: the docstring's step 3 says 'Without --local the project keeps the sample's shipped values, delivery.mode = \"pr\" and delivery.ci = \"none\"', and _step_config's comment says the same, yet the loader refuses that form. To do: remove both sentences, so the docstring says only that --local is the one form built.",
+    "where": "next/tests/e2e/fixtures/load.py (module docstring, _step_config)"
+  },
+  {
+    "id": "S6R-first-run-26",
+    "outcome": "not-fixed",
+    "what_was_done": "integration_holds_change now checks the layout and fails on an empty base or merged_sha, and the sample test reads [commands]. But no test breaks the new legs: a message without the blank line or the trailer, and an empty base or merged_sha, pass every test with or without the fix, because the scripted world exercises only the green path. To do: add those broken-fact cases.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken)"
+  }
+]

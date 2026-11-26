@@ -1,0 +1,128 @@
+[
+  {
+    "id": "VSA-15",
+    "outcome": "fixed",
+    "what_was_done": "The loader writes delivery.mode=local, delivery.ci=none and state.push=false with --local, and the sample's shipped pr/none stays without it; packaging/sample-project.md states the values, and test_loader_sets_its_five_keys asserts both sides.",
+    "where": "next/tests/e2e/fixtures/load.py (_step_config, docstring); rewrite/spec/packaging/sample-project.md; next/tests/unit/test_e2e_fixture.py::test_loader_sets_its_five_keys"
+  },
+  {
+    "id": "S3B-state-core-1",
+    "outcome": "fixed",
+    "what_was_done": "The shipped sample factory.toml carries a [hooks] block (main_session_wall=true, log_retention_days=30), and test_sample_config_states_every_key holds the sample to every section and leaf key of config.SPECS, so a new key cannot silently leave the sample out.",
+    "where": "next/tests/e2e/sample-project/.factory/factory.toml; next/tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key; rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "SL1-29",
+    "outcome": "fixed",
+    "what_was_done": "packaging/sample-project.md gained 'The fresh-copy script': tests/e2e/make_sample_repo.sh [-n] [DEST], one commit on main, local identity, signing off, no remote. The tools/** path-class fact was already settled in layer 1 (the sample's [paths] puts tools/** under source).",
+    "where": "rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "SL1-26",
+    "outcome": "fixed",
+    "what_was_done": "test_sample_commands_run_offline_and_leave_nothing runs the sample's test, lint and format_check commands with UV_OFFLINE=1 in a fresh copy and keeps git status clean, even with .pytest_cache/, .ruff_cache/ and .mypy_cache/ made; the spec's test-command wording now says uv run --no-project.",
+    "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "P3BLD-22",
+    "outcome": "fixed",
+    "what_was_done": "Same test as SL1-26: the sample's commands are uv run --no-project (built in layer 1), build/ and .venv/ are gitignored, and the commands leave the worktree clean.",
+    "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; next/tests/e2e/sample-project/.gitignore"
+  },
+  {
+    "id": "P3COV-14",
+    "outcome": "fixed",
+    "what_was_done": "Same test as SL1-26, run with UV_OFFLINE=1 and no network: the sample's lint and format_check are the shipped standard-library tools/lint.py; the spec names the measured --no-project form.",
+    "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "SL1-28",
+    "outcome": "fixed",
+    "what_was_done": "test_sample_report_is_read_by_the_gate_reader runs the sample's runner and reads its build/junit.xml through vsdd.gates.junit.read_report, so the runner's testsuites wrapper and the gate reader cannot drift apart.",
+    "where": "next/tests/unit/test_e2e_fixture.py::test_sample_report_is_read_by_the_gate_reader"
+  },
+  {
+    "id": "PR4C-12",
+    "outcome": "fixed",
+    "what_was_done": "The driver sets CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 in the session environment and test_command_line_and_environment asserts it is there, with the other 3.5 rows, on every attempt.",
+    "where": "next/tests/e2e/probe.py (_environment); next/tests/unit/test_e2e_probe.py::test_command_line_and_environment"
+  },
+  {
+    "id": "PR4-3",
+    "outcome": "fixed",
+    "what_was_done": "The named_workflow_ran check compares the run record's script, and the file at its scriptPath, with the plugin's workflows/story.js byte for byte on every attempt, and trusts no workflow name and no result text; test_no_workflow_and_inline_script_fail covers both failures.",
+    "where": "next/tests/e2e/probe.py (check_named_workflow_ran, diagnose); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "PR4C-17",
+    "outcome": "fixed",
+    "what_was_done": "Beyond the byte comparison, an improvised launch is a failed attempt with its own cause (improvised_launch/inline_script in the diagnosis); the driver reports the count of improvised attempts and spends one more attempt inside the total.",
+    "where": "next/tests/e2e/run.py (_improvised, _report.improvised); next/tests/e2e/probe.py (diagnose)"
+  },
+  {
+    "id": "PR4C-16",
+    "outcome": "fixed",
+    "what_was_done": "session_ended treats num_turns 0 with is_error false as a block (item 46), the cause is blocked_before_first_turn, and test_block_is_loud shows exit 1, the failed check in report.json and the resume line.",
+    "where": "next/tests/e2e/probe.py (check_session_ended, diagnose); next/tests/unit/test_e2e_probe.py::test_block_is_loud"
+  },
+  {
+    "id": "PR5C-14",
+    "outcome": "fixed",
+    "what_was_done": "session_ended reads the step transcripts: a tool_result with is_error true whose record carries permissionDecision reject from a source other than hook, or whose text has 'requires approval', fails the check and names the agent, tool and input; a hook's reject passes; an agent of the run record with no transcript is 'not measurable'. Tests cover each form of item 52, the hook's reject, and the missing transcript.",
+    "where": "next/tests/e2e/probe.py (_refused_step_calls, _transcript_missing); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken"
+  },
+  {
+    "id": "PR5-1",
+    "outcome": "fixed",
+    "what_was_done": "The driver reads result.get('result') and gives the cause budget_stop from the session's error_max_budget_usd or from standard error naming the budget, on every attempt whatever the exit code and subtype; test_budget_stop_shapes runs both shapes (error_max_budget_usd exit 1, and exit 0 success with a result key while the record says killed), asserts the record printed and --total in the resume line. STEP_EFFORT_PROVEN ships True and the effort leg of tier_applied counts (D11).",
+    "where": "next/tests/e2e/probe.py (diagnose, check_tier_applied); next/tests/e2e/run.py (diagnose_one); next/tests/unit/test_e2e_probe.py::test_budget_stop_shapes"
+  },
+  {
+    "id": "PR5C-16",
+    "outcome": "fixed",
+    "what_was_done": "Together with PR5-1: both caps are soft and the resume line adds --total when the cause is budget_stop; refusal 8 bounds the total over all attempts and test_refuses_to_start's rows cover the refusal path.",
+    "where": "next/tests/e2e/run.py (_within_total, _print_report); next/tests/unit/test_e2e_probe.py::test_refuses_to_start"
+  },
+  {
+    "id": "step4-gates-fix-3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "_function_cases_of reads only modules already in sys.modules (no second import of a module that failed under discovery) and the source-tree loop catches (Exception, SystemExit) as discovery's bare except does; runner-level tests put a SystemExit module in both trees and assert the report stands with an ImportError case beside the tests that ran.",
+    "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py::test_system_exit_at_import_costs_one_case_not_the_report"
+  },
+  {
+    "id": "step4-gates-fix-3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "build_suite catches unittest.SkipTest before the general handler and adds one skipped case with no file attribute, the twin of discovery's loader; the runner-level test raises SkipTest at import in a tally/test_*.py and gets a skipped case, no error, exit 0.",
+    "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py::test_skip_test_at_import_is_a_skip_not_an_error"
+  },
+  {
+    "id": "PR7-6",
+    "outcome": "fixed",
+    "what_was_done": "named_workflow_ran compares the run record's script, and the file at its scriptPath, with the plugin's workflows/story.js byte for byte on every attempt and trusts no name or result text; an improvised launch is a failed attempt with cause improvised_launch/inline_script, retried once inside the cap and counted in report.json. The cause budget_stop is read from result.subtype error_max_budget_usd or standard error naming the budget on every attempt, whatever the exit and subtype, and the killed record's shape is printed. A killed attempt (PR7-6 item 3: no result, mid-run no record) diagnoses as timeout, not blocked_before_first_turn.",
+    "where": "next/tests/e2e/probe.py (check_named_workflow_ran, diagnose); next/tests/e2e/run.py (_improvised, _report, diagnose_one); next/tests/unit/test_e2e_probe.py (test_no_workflow_and_inline_script_fail, test_budget_stop_shapes, test_timeout_kills_and_resume_continues)"
+  },
+  {
+    "id": "AU-P2-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth (plan 6): the first run is never the builder's, so no per-tier cost is measured yet; report.json and run.json record cost_usd per attempt and per tier for the widened E1 to collect.",
+    "where": "package E1's widened build (cost tables); next/tests/e2e/run.py (_report)"
+  },
+  {
+    "id": "PR4-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth (plan 6): the eleven-minute gate is not built; the driver's own 45/120-minute limit with SIGTERM stands in and marks the attempt killed with cause timeout.",
+    "where": "packages E2 and G1 (the widened gate); next/tests/e2e/probe.py (run_attempt)"
+  },
+  {
+    "id": "S5P-N12",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth (plan 6): the overlay has no holdout and H2 is not built, so holdout_wall is reported, not counted (D13); B8 keeps both probes.",
+    "where": "package B8 (the probes); next/tests/e2e/probe.py (check_holdout_wall, counted=False)"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth (plan 6): with A3, S6 and H8 the fixture's zero spike limits go and E2 gains a spike probe; until then the driver's diagnosis names spike_limit from a step record with status needs_spike (ORDER-6 rule 4, W2 D18).",
+    "where": "packages A3, S6, H8 (then E2's spike probe); next/tests/e2e/run.py (_spike_requested, diagnose_one)"
+  }
+]

@@ -91,7 +91,7 @@ test-writer's to fix, and the hook lets it change a frozen test. The green gate 
 which only the test-writer may run: it requires every changed frozen test to still exist and to either
 pass or fail on an assertion, as the red gate does, and records the new hashes as a re-freeze record on
 the head commit. A strengthened test that now fails has found the defect the weak one hid, so in the
-same fix pass the implementer follows the test-writer and makes it pass, ending with the green gate.
+same fix pass the story kind's implement agent follows the test-writer and makes it pass, ending with the green gate.
 The green gate compares against the latest red or re-freeze record. A harness scenario covers a
 weak-test finding fixed this way, with a strengthened test that fails until the implementer changes
 the code.
@@ -99,12 +99,14 @@ the code.
 ### review (when the position is before `reviewed`)
 
 - Step and agent: `review-<lens>-l<n>-p<k>`: adversary, plus security-reviewer when the story's module
-  is critical or high or the story is flagged security (reviewer). `fix-<who>-l<n>-p<k>`: the
-  finding's `owner`, which is the test-writer for findings of category `test` or `coverage` and
-  otherwise the implementer (builder); when a pass has both, the test-writer runs first, and the
-  implementer also follows it when a re-frozen test fails on the current code. `arbitrate-l<n>`:
-  architect (planner). `<n>` is the review loop (1 for the full diff, then one per delivery round) and
-  `<k>` the pass; both are also in each step's identity ([[topic:verdicts]]).
+  is critical or high or the story is flagged security (reviewer). `fix-<who>-l<n>-p<k>`: the story
+  kind's implement agent ([[table:story-kinds]]) with `fix-findings`, and, when the kind has a red
+  gate, the test-writer with `test-fixes` beside it for the findings whose `owner` the review task
+  gave to the test-writer (S5P-N10); when a pass has both, the test-writer runs first, and the
+  story kind's implement agent also follows it when the test-writer's result holds no passing green
+  entry, because a strengthened test may then fail on the current code. `arbitrate-l<n>`: architect
+  (planner). `<n>` is the review loop (1 for the full diff, then one per delivery round) and `<k>`
+  the pass; both are also in each step's identity ([[topic:verdicts]]).
 - Given: the method, the tree root, the latest diff patch path (from the survey for the first pass,
   then the `diff_patch` of the last green gate result), the test output path, the review-rules path,
   story file, contract ids, the acceptance criteria to account for, the structured claims from the
@@ -115,10 +117,6 @@ the code.
 - Checked again by tool: recomputes the verdict from the stored passes before it merges
   ([[topic:verdicts]]).
 
-A pass with both test findings and code findings runs the test-writer first and the implementer
-second. The implementer also runs when the pass had test findings only and a re-frozen test fails on
-the current code.
-
 ### evidence (when the position is before `evidenced`, only when the story has user-visible acceptance criteria)
 
 - Step and agent: `evidence`, demo-recorder (builder).
@@ -128,12 +126,15 @@ the current code.
 - Checked again by tool, at delivery.
 
 For a story with no user-visible criteria the demo gate is satisfied by the tool itself: it builds the
-table of acceptance criterion to test to result at delivery, with no agent.
+table of acceptance criterion to test to result at delivery, with no agent. After a repair the head
+has moved, so the recording is made again as `evidence-<r+1>` before the next delivery: a recording
+kept from the old head would pass the demo gate there.
 
 ### deliver (when the position is before `delivered`)
 
 - Step and agent: `deliver-<n>`: clerk running `vsdd story deliver` ([[command:story-deliver]]).
-  `repair-<n>`: implementer (builder). Then a scoped review of the new commits.
+  `repair-<n>`: the story kind's implement agent ([[table:story-kinds]], builder) with `fix-findings`.
+  Then a scoped review of the new commits.
 - Given: story id.
 - Returns: delivery data ([[schema:delivery-data]]).
 - Gate: `d.state == "merged"`.

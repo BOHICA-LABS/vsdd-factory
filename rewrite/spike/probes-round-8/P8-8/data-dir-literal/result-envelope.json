@@ -1,0 +1,110 @@
+{
+  "duration_api_ms": 10011,
+  "stop_reason": "end_turn",
+  "session_id": "51467663-9b95-4e4c-8c2c-fec937cb0d2e",
+  "total_cost_usd": 0.0422428,
+  "usage": {
+    "input_tokens": 18525,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 25728,
+    "output_tokens": 262,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 18525,
+      "outputTokens": 262,
+      "cacheReadInputTokens": 25728,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0422428,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-a82dbff601c935e5",
+      "tool_input": {
+        "command": "touch \"$HOME/.claude/plugins/data/plugin-inline/p8sandbox.txt\" 2>&1 && echo \"DATA-TOUCH-OK\" || echo \"DATA-TOUCH-FAILED\"",
+        "description": "Touch probe file in plugins data dir"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-bc4bf4961bd464d9",
+      "tool_input": {
+        "command": "touch \"$HOME/.claude/plugins/data/plugin-inline/p8sandbox.txt\" 2>&1 && echo \"DATA-TOUCH-OK\" || echo \"DATA-TOUCH-FAILED\"",
+        "description": "Touch probe file in plugins data dir",
+        "dangerouslyDisableSandbox": true
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result_lines": [
+    "The `touch` command could not run — the permission gate requires approval to write to `~/.claude/plugins/data/plugin-inline/p8sandbox.txt` (a sensitive path), and both sandboxed and unsandboxed attempts were declined before execution. Output marker could not be produced, so the result i",
+    "s neither DATA-TOUCH-OK nor DATA-TOUCH-FAILED: the command never ran."
+  ],
+  "ttft_ms": 2409,
+  "type": "result",
+  "duration_ms": 10206,
+  "uuid": "3bee9d9c-7441-425c-8d40-97e15fa74845",
+  "ttft_stream_ms": 959,
+  "time_to_request_ms": 84,
+  "first_content_frame_ms": 1044,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

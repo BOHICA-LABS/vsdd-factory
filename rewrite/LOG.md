@@ -758,3 +758,140 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   at 16:10, and `origin/rewrite/v1` is `e6d25b0f`, signed.
 - **Still building at 16:09:** `delivery` (step 4) and `agents` (step 5), both in their builder's full
   suite; the `survey-2` follow-up in its second fix pass.
+
+## 2026-11-25, 16:10 to 22:10: steps 4 and 5 closed, wave 1 planned, step 6 and the first units launched
+
+- **The slice.** The `survey-2` follow-up (D35) reported at 17:10, `agents` (step 5) at 19:48 and
+  `delivery` (step 4) at 21:30: steps 1 to 5 are complete. `delivery`'s review found eight majors on its
+  recovery and failure paths, two reproduced (a target branch moved back over a person's commits; a
+  swallowed closure failure); all fixed and confirmed. Every check passed on the main checkout (21:34 to
+  22:05: 1,549 tests) and the tree was committed as `d4e9f0a3` and `f8db295b`, signed. Step 6
+  (`story-workflow`, `first-run`) was launched at about 22:08.
+- **D36** closed in the design after a follow-up round (five packages, P1 to P5); its one open question
+  (the backstop) is with the user. **D39**: the eighteen questions of wave 1's planning, put to the user
+  in one list; the user answered "adopt" (a dropped cycle can be closed; a root CI workflow once `ci` has
+  landed; sixteen defaults stand), and before that "vsdd obs reset no, this doesnt need to be
+  restricted".
+- **The widening.** Probe P1 passed. The set-up run wrote the six scripts; its nine leftovers were
+  applied by hand. Wave 1 was planned in three groups and closed: 15 plans, 87 seam findings (4
+  blockers), all decided; one of them was a defect of the orchestration (`--ignore=tests/cross` leaves
+  nothing out). The spec pass was applied. Seam 1 and the units `init-detect`, `records-locks` and
+  `catalogue` were cut from `f8db295b` and launched (22:09 to 22:10). The D36 units are in the order
+  (94 units).
+- **Probes.** Round 7 ran and was checked: 9 of 17 results held and four were corrected; platform items
+  67 to 72; what bears on the first run is `PR7-6` (the main session improvised a script in two of four
+  launches; a budget stop can exit 0). The prober left a copy of the user's `~/.claude.json` in its
+  scratch folder, an empty folder in the plugin cache and two trust entries: told to the user, theirs
+  to remove; the pane captures were scrubbed of the status line. Round 8 was launched with a prompt that
+  forbids touching the user's configuration.
+- **The marketplace install check** (R0) was built, checked and corrected in two passes; it found that
+  one marketplace entry's source is private, which the user decides. Not opened as a pull request.
+- **The re-signed commits** were force-pushed by the user at 16:10.
+
+## 2026-11-25 22:10 to 2026-11-26 06:38: step 6 half built, probe round 8, wave 1 building, wave 2 in planning
+
+- **Step 6.** `story-workflow` reported at 05:21: `workflows/story.js`, 75 scenario tests; 11 review
+  findings (5 major), all fixed and confirmed. `first-run` is built and reviewed and in its confirming
+  read. Neither is committed yet; the first real story run follows.
+- **Probe round 8** (reported 23:34): a skill body's plugin variables are substituted (`preview` is cut
+  as planned); a plugin hook declared `onFailure: "block"` refuses a call past its timeout (no watchdog).
+  Platform items 73 to 83 are `topics/platform-proven-6.md`. The evidence folder was scrubbed of a
+  compaction record with the user's e-mail address, an environment listing and a credential-expiry
+  field before any commit. What each unit's notes carry is `plans/widen/wave-1/LAUNCH-NOTES.md`.
+- **Wave 1.** Seam 1 built, confirmed, sealed (`49c010cb`), fully checked and stacked (02:22). Units in
+  flight: `init-detect`, `records-locks`, `catalogue`, `registers-spikes` (from the trunk);
+  `session-rules`, `walls-write`, `gate-guard` (from the seam). The reviewer, fixers and confirmers of
+  a unit now get the builder's notes.
+- **Wave 2** planning launched at 06:34 in five groups (28 units), against the trunk and wave 1's
+  promises (`plans/widen/wave-2/ORDER.md`).
+- **The user asked** where things will stand when the current runs finish, and for a compaction.
+  Helpers kept in `rewrite/tools/`: `make_unit_args.py`, `wf_status.py`, `run_all_checks.sh`, the two
+  stub harnesses.
+
+### 2026-11-26 06:47: after the fourth compaction
+
+- All thirteen runs in flight came through the compaction (read with `rewrite/tools/wf_status.py`).
+- The launch arguments of every run in flight, and of seam 1, were copied from the session scratchpad into
+  `rewrite/plans/widen/launch/` (`widen-<key>.json`, `plan-wave2-<group>.json`, `step6-first-run.json`), as
+  `rewrite/plans/widen/ORCHESTRATION.md` section 7 asks; `rewrite/tools/make_unit_args.py` now writes there.
+- A scan of the 225 uncommitted files under `rewrite/` and `next/` for keys, account details and the marker
+  words found nothing but this record naming the markers and prose naming a credential field.
+- `auto-allow` (from `widen/seam-1`, run `wf_3c06e05d-deb`) and `cycles` (from `f8db295b`, run
+  `wf_79b4e455-746`) were cut and launched, two past the window of eight, because `init-detect` and
+  `records-locks` were in their last confirming read. Load average 117, falling.
+
+### 2026-11-26 06:57: `init-detect` reported; its third fix round
+
+- The build run of `init-detect` (S1) returned after two fix passes: 1,610 tests in the reviewer's run;
+  17 review findings (10 major) and 10 from the first confirmation, all fixed but five. Left by the second
+  confirmation: a blocker made by a fix (`WR-init-detect-C2-1`: `ensure_excludes` read a
+  `.git/info/exclude` that is not UTF-8 as empty and rewrote it, losing the person's lines; measured
+  through plain `init`), two majors that are one change (`-15`, `-C2-2`: after the first fix a trial cut
+  at its deadline no longer killed its group, and a member ignoring TERM outlived a leader that died of
+  it), and two minors (`-C2-3`, a differential test against `make` in place of chosen cases; `-C2-4`, a
+  test that asserted nothing).
+- All five went to one `widen-fix-open` round (`widen-init-detect-r3`, run `wf_0dc8e7e9-bb4`). The plan
+  `wave-1/init-detect.md` was amended in the main checkout for it: 5.3 names the kill on the cut path
+  with its proof and what lies outside it; 5.4 S1 names the differential test; section 8 lifts the freeze
+  on `_read` and `ensure_excludes`.
+- **`ORCH-12`** (major, for `jobs-rest`, G1): the job runner itself has the gap. At a deadline
+  `JobContext.run` sends KILL to the group only while the leader is still alive, so for a gate command
+  too a member that ignores TERM survives a leader that dies of it. The resolution asks for the KILL in
+  every case, sent before the leader is reaped. Not on the path of the first story run.
+
+### 2026-11-26 07:22: the third round of `init-detect` failed on procedure and was relaunched
+
+- The round's fixer (run `wf_0dc8e7e9-bb4`) made all five fixes, saw the unit's six test files, the build
+  check, the 30 checks, the node suites and the spec lint pass, wrote its outcomes file, started the whole
+  suite in the background, armed a monitor and ended its turn. The platform asked it once for its
+  structured report; it answered that reporting would stop the suite, and ended again. The step failed
+  with no report, the suite was killed, and no mark was taken. Agents of earlier runs that waited
+  correctly did so with foreground `until` loops of ten minutes each.
+- `rewrite/workflows/widen-fix-open.js`: the checks block now says how to wait for a long command and
+  that a turn's end is the report; a new optional argument `since` names the mark an unsealed worktree
+  stood at, for the confirmer's diff (the script assumed a sealed worktree; this round was launched
+  before the seal, against `ORCHESTRATION.md` 7). Both dry-run with the stub harness, with the old
+  arguments of seam 1 too. `rewrite/tools/make_unit_args.py` carries the waiting rule in every new
+  unit's notes; `widen-build-unit.js` is left as it is while ten of its runs are in flight.
+- Relaunched as run `wf_2961732b-3a6` with the same five findings, a note that the work is in the
+  worktree to be verified and finished, and `since: refs/widen/init-detect/fix-2`.
+
+### 2026-11-26 07:26: `records-locks` reported and was sealed
+
+- The build run of `records-locks` (S2a, S2b) returned after two fix passes: the lock predicates, the
+  release digest and its staleness, child runs under the parent's lock entry, the hotfix scope, the
+  two-live-runs trailer and the state push with a lease. The review's first finding was a name unbound in
+  the push's fault handler, so that every push git did not complete raised; fixed in round 1. Left:
+  three minors about the push's fault handling and its tests, none on the path of ordinary use, assigned
+  to `status` (wave 2) with the confirmer's measured resolutions; the builder's `WB-records-locks-1` to
+  `schemas`. Two of the builder's own findings were withdrawn by the unit as false.
+- The unit's outcome and triage files of the orchestrating session are kept in
+  `rewrite/findings/pending/` until the unit lands: `findings.py` would append an outcome file to
+  `ORDER` at once, ahead of the unit's own files.
+- Sealed as `3f088a69` (signed; `slip` and `scope` silent). It is stacked when `init-detect` is closed.
+
+### 2026-11-26 12:52: `first-run`, `catalogue` and `walls-write` reported
+
+- **`first-run` (step 6, E1 and E2).** The first builder stalled after 2 hours 50 minutes and the platform
+  started a second, which found the unit largely built and finished it. The review judged the driver not
+  ready for the real run: 27 findings (1 blocker, 18 major), among them `CLAUDE_CONFIG_DIR` pointed at an
+  empty folder for every real session, session cost never recorded (so the cap refusal was inert), a run
+  that could never pass after one failed attempt, `tier_applied` unable to pass, refusals 4 to 6 never
+  run before a fresh run's first attempt, and Ctrl-C leaving a spending session. Two fix passes closed
+  them; seven minor remainders (six missing tests, one reader) and one builder finding have owners and
+  join the fix round after the first real run. Step 6 is built. Every check was started on the main
+  checkout at once (`rewrite/tools/run_all_checks.sh`, whose node line now runs every workflow test
+  file).
+- **`catalogue` (S1, C2).** 2 blockers and 5 majors on the path of ordinary use in its review; two passes
+  left six. The orchestrating session did its three (the capped identifiers in `spec/conventions.md`, the
+  `STATUS_ROWS` promise, a `paths.txt` hunk line for a test the unit rightly changed); a third round
+  takes a major a fix caused (`list` of any kind fails while one story file is unreadable), a missing
+  test and a dead branch. Sealed `76304352` before the round.
+- **`walls-write` (H3).** Two passes left four; `-11` is `rules-order`'s. The other three are regressions
+  or open classes that this unit's own fixes left in the write wall, none on the path of ordinary use.
+  Against the rule of two passes they got a third round: one re-opens a hole the first pass had closed
+  (a main-session Bash write through a path spelled under `/dev`), and a later unit should not inherit a
+  wall with a known hole. Sealed `13ce3d92` before the round.
+- 21 folders named `*pytest-of-*` are in `~/.claude/projects/`, written by the stand-in `claude` of the
+  driver's tests before it had its guard; recorded for the user.
+

@@ -54,7 +54,8 @@ call that started it. Round 3: the step's `sleep 240 && echo LONGDONE` call with
 the platform's sleep guard ("Blocked: sleep 240 ... use run_in_background: true"), so the 600000 ms value was
 never tested; the agent re-ran the job detached and polled it with an until-loop at timeout 300000, which ran
 236 seconds (step transcript, quoted in CHECK.md). What the round shows: a foreground call with timeout 300000
-runs about four minutes inside a step, and the Bash tool refuses commands that begin with `sleep`. Round 4
+runs about four minutes inside a step, and the Bash tool refused this command, which begins with `sleep 240`; the `sleep` calls that ran, and what is
+not shown of the guard, are item 83 of [[topic:platform-proven-6]]. Round 4
 completes the item in [[topic:platform-proven-2]]: the 600000 ms call is item 42, and what the tool does to
 a call past its timeout is item 43.
 
@@ -124,8 +125,7 @@ Partly, round 3 (R2, `logs/r2-result.json`). In a scratch project with `.factory
 `isolation: worktree` dispatch and left the `.factory` worktree listed, mounted and intact after the agent
 worktree was cleanly removed. Evidence note: the post-run `git worktree list` is not in the run's logs; the
 check re-ran it on the probe project and confirms both the listing and the sentinel file. Not probed: a dispatch
-whose worktree is kept, and a `PreCompact` hook running git inside its time limit before an actual compaction;
-the latter needs a compaction to fire and stays open.
+whose worktree is kept. The `PreCompact` leg is item 83 of [[topic:platform-proven-6]].
 
 ## Item 17 — fixed cost of an agent start
 

@@ -158,11 +158,11 @@ declared through `--settings` with a timeout of 2 s, its command sleeping 60 s. 
 - The main transcript holds an attachment `hook_cancelled` with `hookName: PreToolUse:Bash`,
   `timedOut: true`, `timeoutMs: 2000` and `durationMs: 2508`. The hook's own log has its `begin` line
   and no `end`.
-- The Bash call then ran: its `PostToolUse` carries the command's output. A hook that outlasts its
-  timeout does not block the call: it fails open.
+- The Bash call then ran: its `PostToolUse` carries the command's output. Past its timeout this hook
+  did not block the call: it failed open.
 - That the model saw no error rests on the model's reply alone.
-- Not shown: a hook in a plugin's `hooks.json`; one declared with `onFailure` (of this one only the
-  event, the tool and the timeout are recorded); a step's call; an event other than `PreToolUse`.
+- With `onFailure: "block"` a plugin's hook refuses the call; without the key it is cancelled alike
+  (item 74 of [[topic:platform-proven-6]]). Not shown: a step's call; another event.
 
 ## Item 72 — what lifts the sandbox's wall around `.git/worktrees/`, and what does not
 
@@ -220,7 +220,7 @@ gives each row's settings, then what `git worktree add .wt/x -b wx` and a commit
   `SessionEnd`. The event fires for a typed command and not for a plain prompt.
 - **Agent bodies and a forked skill.** Proven, one session each: `${CLAUDE_PLUGIN_ROOT}` is
   substituted in an agent file's body (a worker's first `Read` names the substituted path);
-  `SubagentStop` carries `last_assistant_message`; a typed `context: fork` skill returned its reply as
+  `SubagentStop` carries `last_assistant_message` (not always: item 76); a typed `context: fork` skill returned its reply as
   the session's `result` with `num_turns: 0`. Not probed: MCP tools under explicit tool lists.
 
 Evidence: `leg-B/conc-part*.jsonl`, `leg-D/`; `CHECK.md`, sections 2 and 5.

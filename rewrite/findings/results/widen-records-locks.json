@@ -1,0 +1,448 @@
+{
+ "logs": [
+  "Review of records-locks: Not done: one more fix round is needed for two majors on the path of ordinary use, both in the push. (1) `_run_push` catches `GitError`, a name unbound in its scope (ruff F821 at commits.py:745). Every push git does not complete (rejected, a lease race, a drop mid-push) comes back `failed` with a NameError, not `refused`, a second round or `unreachable`; no test reaches the path. (2) The push never names the Bash sandbox (`commits._cause` is not used), so a sandboxed fetch comes back `unreachable`, not the promised `failed`. Three majors off the path: artifact_locked lets StoreRefused('unsafe_id') out for six story stems the store's segment grammar refuses; four guards fail no test when broken; the cross test cannot pass (an undefined `rc_push_command`, a doubled `git`) and stands its own copy in over init-detect's real P7. Seven minors: push helpers returning defaults from handlers; M2 and M4 wording; wrong decision citations and two other stale sentences in the spec; outcome and findings-file corrections; the FROZEN_KINDS tie; small code defects. Checks run here: build --check clean; check.py 30/30; pytest 1591 passed, 1 skipped, 1 deselected, the same as the builder's; node 53/0; spec_lint 0; the unit's tests pass under the hostile environment of step 12. Changed files: all within the unit's lines of paths.txt, and no sign of reads or writes under the main checkout. The one file not in plan section 2, test_state_decisions.py, is owned, and that reported departure is right. Interfaces: 24 checked, 21 as promised (artifact_locked; the push's failed-push paths; its sandbox `failed`). Breaks: 20 applied, 16 failed a test. All 10 rows of 1.4 hold; I ran rows 1, 3 and 4 through cli.py, and the M1 (including diverged histories), M2 and M3 remedies work as written. Ledger outcomes: 3 checked, 1 confirmed (P3SEAM-24). AU-P2-11 and AU-S2-15 should become `fixed` once the false 'decision D39 keeps the heartbeat' attribution is corrected. Two of the builder's three new findings (WB-2, WB-3) report spec text that is already settled. Findings are in rewrite/findings/sources/extra-widen-records-locks-review.json.. 11 findings, 5 blocker or major.",
+  "Round 1 for records-locks: 4 of 11 fixes confirmed, 8 still open.",
+  "Round 2 for records-locks: 6 of 8 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-records-locks",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/records-locks",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "48c66327dd074792b75edaf57060bdf448649e53",
+   "fix-1": "7c901aeb35eb5b4eca453dbe05aea92bc647195e",
+   "fix-2": "f2e548a710916973631b8b53270e70ab76fe31c4"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-records-locks.json",
+    "widen-records-locks-fix.json",
+    "widen-records-locks-confirm.json",
+    "widen-records-locks-fix-2.json",
+    "widen-records-locks-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-records-locks.json",
+    "rewrite/findings/sources/extra-widen-records-locks-review.json",
+    "rewrite/findings/sources/extra-widen-records-locks-fix.json",
+    "rewrite/findings/sources/extra-widen-records-locks-confirm.json",
+    "rewrite/findings/sources/extra-widen-records-locks-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the plan's section 3 interfaces: spec_locked/artifact_locked/guidance_locked with accepted_records, proven_properties, story_done, amendment_live; the release digest and release staleness; child runs under the parent's entry with parent_not_holder, child refresh and end-children; lock_scope(branch=) hotfix scopes; the two-live-runs Run: - trailer; and the D7 state push with lease, commit-based judging and the M1-M4 messages. 43 new tests in six files, base test hunks applied, seven spec files updated, three ledger findings closed in the prescribed parts, three findings filed, cross test written. Checks: build --check clean; 30/30; pytest 1591 passed, 1 skipped; node 53/0; spec lint 0. Mark 48c66327. Deferred the 1.3 table; child-run callers stay unwired (D39 answer 3).",
+   "mark": "48c66327dd074792b75edaf57060bdf448649e53",
+   "files_changed": 26,
+   "tests": [
+    {
+     "test": "pred::spec_locked_examples (test_records_locks_pred.py::test_spec_locked_examples)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::guidance_locked_examples (::test_guidance_locked_examples)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::artifact_locked_examples (::test_artifact_locked_examples)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::reads_no_spec_file (::test_reads_no_spec_file)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::cannot_measure_raises (::test_cannot_measure_raises)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::path_forms (::test_path_forms)",
+     "state": "passed"
+    },
+    {
+     "test": "pred::frozen_kinds_tie (::test_frozen_kinds_tie)",
+     "state": "passed"
+    },
+    {
+     "test": "release::release_digest (test_records_locks_release.py::test_release_digest)",
+     "state": "passed"
+    },
+    {
+     "test": "release::open_needs_ref_and_commit (::test_open_needs_ref_and_commit)",
+     "state": "passed"
+    },
+    {
+     "test": "release::staleness_examples (::test_staleness_examples)",
+     "state": "passed"
+    },
+    {
+     "test": "child::child_begin (test_records_locks_child.py::test_child_begin)",
+     "state": "passed"
+    },
+    {
+     "test": "child::child_refusals (::test_child_refusals)",
+     "state": "passed"
+    },
+    {
+     "test": "child::begin_shapes (::test_begin_shapes)",
+     "state": "passed"
+    },
+    {
+     "test": "child::child_liveness (::test_child_liveness)",
+     "state": "passed"
+    },
+    {
+     "test": "child::other_session (::test_other_session)",
+     "state": "passed"
+    },
+    {
+     "test": "child::hook_refresh (::test_hook_refresh)",
+     "state": "passed"
+    },
+    {
+     "test": "child::ends_children (::test_ends_children)",
+     "state": "passed"
+    },
+    {
+     "test": "child::others_stay_live (::test_others_stay_live)",
+     "state": "passed"
+    },
+    {
+     "test": "child::lock_holder (::test_lock_holder)",
+     "state": "passed"
+    },
+    {
+     "test": "child::release_busy (::test_release_busy)",
+     "state": "passed"
+    },
+    {
+     "test": "child::kill_between_ends (::test_kill_between_ends)",
+     "state": "passed"
+    },
+    {
+     "test": "child::corrupt_run_skipped (::test_corrupt_run_skipped)",
+     "state": "passed"
+    },
+    {
+     "test": "scope::lock_scope_branch (test_records_locks_scope.py::test_lock_scope_branch)",
+     "state": "passed"
+    },
+    {
+     "test": "scope::hotfix_beside (::test_hotfix_beside)",
+     "state": "passed"
+    },
+    {
+     "test": "scope::trailer_two_live_runs (::test_trailer_two_live_runs)",
+     "state": "passed"
+    },
+    {
+     "test": "push::push_paths (test_records_locks_push.py::test_push_paths)",
+     "state": "passed"
+    },
+    {
+     "test": "push::first_and_later (::test_first_and_later)",
+     "state": "passed"
+    },
+    {
+     "test": "push::solo_refused (::test_solo_refused)",
+     "state": "passed"
+    },
+    {
+     "test": "push::rewound_remote (::test_rewound_remote)",
+     "state": "passed"
+    },
+    {
+     "test": "push::remote_branch_deleted (::test_remote_branch_deleted)",
+     "state": "passed"
+    },
+    {
+     "test": "push::remote_choice (::test_remote_choice)",
+     "state": "passed"
+    },
+    {
+     "test": "push::listing_is_exact (::test_listing_is_exact)",
+     "state": "passed"
+    },
+    {
+     "test": "push::budget (::test_budget)",
+     "state": "passed"
+    },
+    {
+     "test": "push::never_raises (::test_never_raises)",
+     "state": "passed"
+    },
+    {
+     "test": "push::no_lock_over_network (::test_no_lock_over_network)",
+     "state": "passed"
+    },
+    {
+     "test": "push::skips_product_hooks (::test_skips_product_hooks)",
+     "state": "passed"
+    },
+    {
+     "test": "push::no_common_history (::test_no_common_history)",
+     "state": "passed"
+    },
+    {
+     "test": "cmds::release_two_scopes (test_records_locks_cmds.py::test_release_two_scopes)",
+     "state": "passed"
+    },
+    {
+     "test": "cmds::release_ends_child (::test_release_ends_child)",
+     "state": "passed"
+    },
+    {
+     "test": "cmds::release_keeps_other_scope (::test_release_keeps_other_scope)",
+     "state": "passed"
+    },
+    {
+     "test": "cmds::decide_release (::test_decide_release)",
+     "state": "passed"
+    },
+    {
+     "test": "X::fresh_then_push (next/tests/cross/test_init_detect__records_locks.py::test_fresh_then_push)",
+     "state": "absent here \u2014 written, first run on a stack over seam 1 and init-detect"
+    },
+    {
+     "test": "X::two_remotes (::test_two_remotes)",
+     "state": "absent here \u2014 written, first run on a stack over seam 1 and init-detect"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1: spec_locked returns spec_approved(...)[0] instead of the stored-status answer",
+     "test_that_failed": "test_records_locks_pred.py::test_spec_locked_latest_decision"
+    },
+    {
+     "applied": "B2: amendment_live drops its amendment filter (counts every live run)",
+     "test_that_failed": "test_records_locks_pred.py::test_spec_locked_examples"
+    },
+    {
+     "applied": "B3: amendment_live drops the D8 lock-staleness check (returns True for any amendment run)",
+     "test_that_failed": "test_records_locks_pred.py::test_spec_locked_examples"
+    },
+    {
+     "applied": "B4: guidance_locked drops the open-cycle operand",
+     "test_that_failed": "test_records_locks_pred.py::test_guidance_locked_examples"
+    },
+    {
+     "applied": "B5: accepted_records takes any decision status, not only approved",
+     "test_that_failed": "test_records_locks_pred.py::test_artifact_locked_examples"
+    },
+    {
+     "applied": "B6: artifact_locked swallows StoreCorrupt and returns False",
+     "test_that_failed": "test_records_locks_pred.py::test_cannot_measure_raises"
+    },
+    {
+     "applied": "B7: release_digest accepts any ref string (grammar check disabled)",
+     "test_that_failed": "test_records_locks_release.py::test_release_digest"
+    },
+    {
+     "applied": "B8: a child run also writes a lock entry (D5's no-entry rule removed)",
+     "test_that_failed": "test_records_locks_child.py::test_child_begin"
+    },
+    {
+     "applied": "B9: _belongs loses the live-child branch",
+     "test_that_failed": "test_records_locks_child.py::test_hook_refresh"
+    },
+    {
+     "applied": "B10: a takeover ends only the holder run, not its children",
+     "test_that_failed": "test_records_locks_child.py::test_ends_children"
+    },
+    {
+     "applied": "B11 (B13'): a release ends every live run that has a parent, regardless of whose entry it is",
+     "test_that_failed": "test_records_locks_child.py::test_others_stay_live"
+    },
+    {
+     "applied": "B12: lock_scope ignores the branch argument",
+     "test_that_failed": "test_records_locks_scope.py::test_lock_scope_branch"
+    },
+    {
+     "applied": "B14: push sends --force with no lease and no ancestor test",
+     "test_that_failed": "test_records_locks_push.py::test_rewound_remote"
+    },
+    {
+     "applied": "B15: the listing answer is the first line, not the whole-line grammar",
+     "test_that_failed": "test_records_locks_push.py::test_listing_is_exact (after the decoy was sharpened to sort first and name another commit)"
+    },
+    {
+     "applied": "B16: the M1 refused result omits authors",
+     "test_that_failed": "test_records_locks_push.py::test_solo_refused"
+    },
+    {
+     "applied": "B17: the push ignores its budget",
+     "test_that_failed": "test_records_locks_push.py::test_budget"
+    },
+    {
+     "applied": "B18: the push's catch-all handler removed (surprises raise)",
+     "test_that_failed": "test_records_locks_push.py::test_never_raises"
+    },
+    {
+     "applied": "B19: the push no longer sets core.hooksPath=/dev/null",
+     "test_that_failed": "test_records_locks_push.py::test_skips_product_hooks"
+    },
+    {
+     "applied": "B20: the child path of run_begin adds a parent key to its result",
+     "test_that_failed": "test_records_locks_child.py::test_begin_shapes"
+    },
+    {
+     "applied": "B21: decision_open drops the release bad_digest check",
+     "test_that_failed": "test_records_locks_release.py::test_open_needs_ref_and_commit"
+    }
+   ],
+   "spec_readback": "Seven spec files edited with the code and linted (spec_lint: 0 problems). 1) topics/digests.md: \"For `release`, the digest is the commit\" now continues: the whole id of the commit the record's `ref` names, not a cut; stale when the ref names another commit or cannot be read; the stored status stays approved when the ref moves on. 2) records/decision.md: a `release` decision holds `ref` (the refs/... the digest was measured on); \"it does not run git\" gains \"but for one `git rev-parse`, which the staleness read of a `release` decision needs\". 3) records/run.md: new \"Child runs\" section \u2014 a child has no lock entry, is live while its parent's entry stands, ends when it is released or taken over, and a call naming a live child belongs to the parent's entry (decision D5; nothing shipped calls one in 1.0). 4) topics/run-lock.md: the scope's branch is the branch the run writes (hotfix for a critical bug fix); a release or takeover ends the entry's run's live children first; a call naming a live child belongs to the entry; the open offer cites BLUEPRINT.md#11.2 in sources and in the quotation (AU-P2-11/AU-S2-15 part 1). 5) records/lock.md: same hotfix-scope and ends-children facts; two-machines paragraph now says the second is refused with what to do (T-SOLO), not \"fetches, rebases and retries\". 6) commands/lock-release.md: releasing ends the run and each live child. 7) topics/state-commits.md: \"Push\" rewritten to decision D7 \u2014 no rebase, no run lock, flush.lock across no network call, one loop over T/H/L twice at most, lease on the listed head, judged by comparing commits, states of commands/sync.md, 60 s budget, core.hooksPath=/dev/null, mount never written, M1-M4 messages, never raises. Search of rewrite/spec/ for \"rebases\": the only remaining occurrence in my seven files is topics/state-commits.md line 62 (\"the push never rebases and never rewrites\"); other files' rebase mentions (team topics, merge-guard, story workflow, command-families, registry summary, records/lock.md team section) belong to other packages and were left alone.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py: \"30/30 checks passed\". pytest: \"1591 passed, 1 skipped, 1 deselected in 1535.88s (0:25:35)\". node: \"pass 53, fail 0\". spec_lint: \"0 problem(s)\" (registry line: 20 agent, 32 artifact, 65 command, 24 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 103 topic, 12 workflow). findings JSON parse: no output, assertion held. unit.sh mark: \"48c66327dd074792b75edaf57060bdf448649e53\".",
+   "tests_passed": 1591,
+   "tests_failed": 0,
+   "findings_fixed": 3,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "The plan's 'Changed promises' named four base tests that open a release decision; ten more existed in tests/unit/test_state_decisions.py (a file this unit owns). They now open through a local _open_release helper with a real ref and digest, and test_settle's no-git guard admits the one git rev-parse the spec's records/decision.md edit sanctions. No product interface departs from section 3.",
+    "test_listing_is_exact's decoy branch was sharpened (sorts before the state branch, at another commit) after break B15 showed the first version could not fail a first-line listing break; the plan's test intent, unchanged."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/topics/digests.md",
+    "rewrite/spec/topics/run-lock.md",
+    "rewrite/spec/topics/state-commits.md",
+    "rewrite/spec/records/decision.md",
+    "rewrite/spec/records/run.md",
+    "rewrite/spec/records/lock.md",
+    "rewrite/spec/commands/lock-release.md"
+   ],
+   "deferred": [
+    "Notes, the driver flag, and the push in vsdd status: status (wave 2); nothing here reads or writes them",
+    "Walled findings in store_step: verdicts-rest (wave 2); walled_not_built holds",
+    "The request files and their calls from settle_decision: cycles (wave 1) and survey-plan (wave 2); not_built holds for spec-gap amend/open-spike",
+    "Run retention and the store's leftover temporary files: status (wave 2), by cycles.run_removable; nothing prunes",
+    "The checkpoint calling commits.push and a story admitted to a child run: survey-plan (wave 2); S3's 'not built yet' and not_holder hold",
+    "A run taking a second scope (the hotfix merge back): release (wave 4) hunk in locks.py; nothing calls it",
+    "Team use: the sync, trailers, T-SOLO's team-formed clause, T-REMOTE's recorded upstream: team-core (2), team-sync (3); [team] does not load, push is failed",
+    "Child-run callers: none in 1.0 by D39 answer 3; the store builds the capability only"
+   ],
+   "needs": [
+    {
+     "from_unit": "init-detect",
+     "what": "Promise P7: mount.rc_push_command(remote: str) -> list[str], the command that sets the remote's old state branch aside; push reads it by getattr and names its output in the M4 message. Stood in only in tests (test_records_locks_push.py, the cross test); non-blocking.",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_init_detect__records_locks.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one more fix round is needed for two majors on the path of ordinary use, both in the push. (1) `_run_push` catches `GitError`, a name unbound in its scope (ruff F821 at commits.py:745). Every push git does not complete (rejected, a lease race, a drop mid-push) comes back `failed` with a NameError, not `refused`, a second round or `unreachable`; no test reaches the path. (2) The push never names the Bash sandbox (`commits._cause` is not used), so a sandboxed fetch comes back `unreachable`, not the promised `failed`. Three majors off the path: artifact_locked lets StoreRefused('unsafe_id') out for six story stems the store's segment grammar refuses; four guards fail no test when broken; the cross test cannot pass (an undefined `rc_push_command`, a doubled `git`) and stands its own copy in over init-detect's real P7. Seven minors: push helpers returning defaults from handlers; M2 and M4 wording; wrong decision citations and two other stale sentences in the spec; outcome and findings-file corrections; the FROZEN_KINDS tie; small code defects. Checks run here: build --check clean; check.py 30/30; pytest 1591 passed, 1 skipped, 1 deselected, the same as the builder's; node 53/0; spec_lint 0; the unit's tests pass under the hostile environment of step 12. Changed files: all within the unit's lines of paths.txt, and no sign of reads or writes under the main checkout. The one file not in plan section 2, test_state_decisions.py, is owned, and that reported departure is right. Interfaces: 24 checked, 21 as promised (artifact_locked; the push's failed-push paths; its sandbox `failed`). Breaks: 20 applied, 16 failed a test. All 10 rows of 1.4 hold; I ran rows 1, 3 and 4 through cli.py, and the M1 (including diverged histories), M2 and M3 remedies work as written. Ledger outcomes: 3 checked, 1 confirmed (P3SEAM-24). AU-P2-11 and AU-S2-15 should become `fixed` once the false 'decision D39 keeps the heartbeat' attribution is corrected. Two of the builder's three new findings (WB-2, WB-3) report spec text that is already settled. Findings are in rewrite/findings/sources/extra-widen-records-locks-review.json.",
+   "tests_rerun": "build --check: \"build --check: all generated copies are current\". check.py: \"30/30 checks passed\". pytest (rerun to a unique file, because the first output file was overwritten by another worktree's run): \"1591 passed, 1 skipped, 1 deselected in 1414.29s (0:23:34)\", exit 0. node: \"pass 53, fail 0\". spec_lint: \"0 problem(s)\". ruff F821,F822 over the unit's files: 2 errors (commits.py:745 `GitError`; tests/cross/test_init_detect__records_locks.py:99 `rc_push_command`). Step 12, the unit's ten test files with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: 92 passed.",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 21,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 1,
+   "findings": 11,
+   "blockers": 0,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 11 review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/records-locks (worktree, branch widen/records-locks); each fix carries the test that fails without it, re-run green. Highlights: commits.py now imports GitError at module level (the push's rejected-push path was a NameError), routes the listing/fetch/push git faults through _cause (sandbox -> failed with the remedy, else unreachable), narrows the seven blanket handlers (_merge_base '' only on exit 1, _contains no only on 1/128, others let faults rise to failed), lists the remotes in M2 keeping the <name> placeholder, words M4 without P7, and fills the branch key in the catch-alls; four new push tests (push_not_taken with a pre-receive hook, lease_race, sandboxed, merge_base_fault) and M2/M3 now run as written in the unit tests. decisions.py validates stems with the store's safe_segment (artifact_locked answers False, never StoreRefused) and story_done answers False for a refused id. locks.py lost a duplicated lock_entries read. The cross test drops its fixture and stand-in, calls the real mount.rc_push_command and runs every message command via sh -c as written (it is first run on a stack, per plan). Tests strengthened: child_refusals exercises the session/run/stale/child-of-child branches one by one after an accepted call, spec_locked_examples holds a child amendment under a fresh then stale parent entry, test_settle asserts the one exact-form rev-parse, frozen_kinds_tie states the tightenable tie, release_busy asserts it returns inside its wait. Spec read-back: D33 for the push, no-lock sentence fixed twice, D39 item 3 for child runs, heartbeat attribution replaced. Outcomes file rewritten (AU pair fixed, P3SEAM-24 reworded, WB-2/3 withdrawn) and the S3/team-core handoffs written as F1-4/F1-5 in the fix json. No section-3 interface changed: the push's result shape, push_remote and remote_head are as promised; the private _run_push tuple gained a fault element and state_fixtures.open_release grew a passthrough (this unit's own test support). Checks, each as one command: build.py --check clean; check.py 30/30; pytest 1595 passed, 1 skipped (28:19 under load, no flaky failure observed); node 53 pass, 0 fail; spec_lint 0 problems. Mark (unit.sh mark records-locks fix-1): 7c901aeb35eb5b4eca453dbe05aea92bc647195e.",
+     "mark": "7c901aeb35eb5b4eca453dbe05aea92bc647195e",
+     "tests_passed": 1595,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"all generated copies are current\"; check.py: 30/30 checks passed; pytest (cross and latency excluded): 1595 passed, 1 skipped, 0 failed in 1699s - no load-flaky test seen; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail; spec_lint.py: 0 problems. build.py itself was run after the source changes (\"0 file(s) regenerated\") before the checks. Both findings JSON files parse as arrays. Mark: sh rewrite/tools/unit.sh mark records-locks fix-1 printed 7c901aeb35eb5b4eca453dbe05aea92bc647195e.",
+     "foreign_defects": [
+      {
+       "id": "WR-records-locks-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+       "package": "S1",
+       "blocking": false
+      },
+      {
+       "id": "WR-records-locks-F1-2",
+       "file": "rewrite/spec/tables/sync-checks.toml",
+       "package": "S2b",
+       "blocking": false
+      },
+      {
+       "id": "WR-records-locks-F1-3",
+       "file": "rewrite/spec/registry.toml",
+       "package": "S2b",
+       "blocking": false
+      },
+      {
+       "id": "WR-records-locks-F1-4",
+       "file": "rewrite/plans/widen/wave-1/records-locks.md section 6 (unrecorded handoff)",
+       "package": "S3",
+       "blocking": false
+      },
+      {
+       "id": "WR-records-locks-F1-5",
+       "file": "rewrite/plans/widen/wave-1/records-locks.md sections 4 and 6 (unrecorded handoff)",
+       "package": "team-core",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check in the unit's tree at fix-1 (7c901aeb); the working tree matches that mark byte for byte. build.py --check printed \"all generated copies are current\" (exit 0). check.py printed 30/30 checks passed. The pytest line (without tests/cross and the latency test) printed 1595 passed, 1 skipped, 1 deselected in 1987.62s, exit 0. The node workflow and conformance tests printed 53 pass, 0 fail. spec_lint.py printed 0 problems. ruff --select F821,F822 over the unit's files printed \"All checks passed!\". F401/F841 flag unused names in test_records_locks_push.py and test_records_locks_release.py, but none of them is in a hunk this fix changed. The tests of the ten rows of 1.4 all pass.\n\nBreaks were made in a scratch copy (rsync of next/ with rewrite/spec beside it), never in the tree, and each test was run with the unit's .venv python -B. Of 27 breaks, 19 failed a test and 8 failed none: the sandbox routing of _run_push; the two-character list restored in _placed alone; story_done's guard dropped alone; the blanket handler restored in _merge_base, _authors_behind or _remotes; M4 ending in 'run: ' again; the catch-all's branch blanked again.\n\nI also built a scratch stack with init-detect's last mark (refs/widen/init-detect/last: cmd_init.py, detection.py, mount.py, _fresh_repo.py). There tests/cross/test_init_detect__records_locks.py passes (2 passed), and fails on each of three breaks: M1 after --fresh, origin taken unasked, a wrong P7 command.\n\nProbes in the scratch copy found four behaviour gaps. On the first push (H absent) three cases answer `refused` where 5.2 and 3.4 promise something else: a branch created by another clone between the listing and the push gets git's '(stale info)' line, with no second round; a push that landed but that git reported failed is not `synced`; a push and re-list that do not reach the remote are not `unreachable`. A `git remote` that exits 128 reads as `no_remote` with ok true. A merge-base fault answers `failed` but leaves remote and head empty.\n\nI changed no source of build.py, so I did not run it.",
+     "checked": 11,
+     "confirmed": 4,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all eight findings of the confirmation round for unit records-locks in /Users/jmagady/dev2/vsdd-factory-units/records-locks, every fix with a test whose verified break fails it. WR-1: commits._push now judges every not-done push through one helper (_push_not_done) \u2014 re-list, fetch, L-contained-is-synced, unchanged-head-refused with git's line, moved-head-rounds-again \u2014 replacing the leased branch's inline re-list and the deleted _listed_or_empty; the H-absent branch obeys the same rule. WR-2: push::sandboxed_push holds the sandbox routing of _run_push on the first and a later push and that no second listing is started. WR-3/WR-4: the code guards of round 1 were sound; path_forms now holds each on its own \u2014 story_done called directly with the six refused stems, and an unsafe-but-classified adr stem (ADR-1~, listed in an approved spec decision's accepted) through _placed answering False; both breaks verified independently. WR-6: test_merge_base_fault rebuilt on a remote ahead of the clone, new test_authors_fault and test_worktree_config_fault added; _remotes/_tracking_head/push_remote moved to check=True (returncode 1 only is \"none\"), _rc_push_command narrowed to (TypeError, GitError), and the attempt loop wrapped in one except GitError answering failed with known keys. WR-7: that handler fills remote, branch and head; push::no_rc_command holds M4's in-words ending. WR-9: outcomes/widen-records-locks.json restored to the builder's three entries (P3SEAM-24 left-for-builder with the parts split, AU-P2-11/AU-S2-15 fixed), the eleven round-1 WR-* outcomes moved to outcomes/widen-records-locks-fix.json together with the withdrawals of WB-records-locks-2/-3 (premises verified at spec-lock.md lines 9-12 and state-api.md lines 35-40), F1-2's packages set to [\"M1\"]; both files parse as arrays. C1-1: the Team use base sentence of topics/state-commits.md restored word for word and the paragraph rewrapped; the Push section keeps its no-file-lock sentence; spec_lint clean and the two files agree on flush.lock. Foreign_defects: none \u2014 the only file touched outside strict ownership is the unit's own record file sources/extra-widen-records-locks-fix.json, as WR-9 prescribed. Interfaces of plan section 3 are unchanged in signature and messages; behaviour corrected only where the findings demanded it. The full pytest battery ran 24m14s solely because other units' batteries loaded the machine (load average above 200); it passed with no flakes, so no under-load finding is reported. Check outputs: (1) tools/build.py --check: \"build --check: all generated copies are current\"; (2) tools/check.py: \"30/30 checks passed\"; (3) pytest: \"1602 passed, 1 skipped, 1 deselected in 1454.65s\"; (4) node --test: pass 53, fail 0; (5) spec_lint.py: \"0 problem(s)\". Mark printed by unit.sh: f2e548a710916973631b8b53270e70ab76fe31c4.",
+     "mark": "f2e548a710916973631b8b53270e70ab76fe31c4",
+     "tests_passed": 1602,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"build --check: all generated copies are current\". check.py: \"30/30 checks passed\". pytest (-q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): \"1602 passed, 1 skipped, 1 deselected in 1454.65s\". node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 53, fail 0, cancelled 0\". spec_lint.py: \"0 problem(s)\" over the full registry. Outcomes parse check passed for outcomes/widen-records-locks-fix-2.json and sources/extra-widen-records-locks-fix-2.json (and the restructured widen-records-locks.json and widen-records-locks-fix.json). Mark recorded: f2e548a710916973631b8b53270e70ab76fe31c4.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All five checks pass. (1) `build.py --check`: \"build --check: all generated copies are current\". (2) `check.py`: 30/30 checks passed. (3) pytest without tests/cross/ and the latency test: 1602 passed, 1 skipped, 1 deselected in 1268 s. (4) node --test over the workflow and conformance tests: 53 tests, 53 pass, 0 fail. (5) spec_lint.py: 0 problems, and 0 again after I wrote my two files. The ruff F821,F822 check over the unit's files printed \"All checks passed!\". build.py was not run, because I changed none of its sources. I ran every break in a scratch copy, $S/next with rewrite/spec beside it, using `.venv/bin/python -B -m pytest -q -p no:cacheprovider` over test_records_locks_push.py and test_state_commits.py (45 tests) or test_records_locks_pred.py (8 tests). Breaks that failed their test: refused straight after the absent-lease push (absent_race, absent_landed, absent_unreachable); the leased judge refused directly (lease_race); the moved-head round dropped (lease_race, absent_race); the landed verdict dropped (absent_landed); `cause = None` in _run_push, and dropping either `if fault:` branch (sandboxed_push); story_done's guard dropped, and the two-character list restored in _placed (path_forms each time); the blanket `return ''` in _merge_base (merge_base_fault); a blanket handler in _authors_behind (authors_fault); check=False in _remotes or in _tracking_head (worktree_config_fault); remote and head blanked in the loop's handler (merge_base_fault); the bare 'run: ' restored (no_rc_command). Breaks where all 45 tests still passed: check=False in push_remote; each of the three git_fault sites before the loop replaced by a raise; the branch key of push()'s catch-alls blanked; the try of _rc_push_command removed; the re-list route through _network_fault in _push_not_done. Measured directly through commits.push: row 8 gives synced on the first push, on a later push and with nothing new. Row 9 gives M1 'holds 1 commits ... by Jos\u00e9 \u00c5ngstr\u00f6m' with the remote and the mount unchanged, and M4 in words. A real race on the first push answers M1 with the other clone's author in the second round. A push that lands while git reports 124 answers synced. A remote that vanishes answers unreachable on both the first and a later push. The sandboxed first push answers failed with flush's remedy after one listing. A merge-base fault answers failed with remote origin and the head filled. A tracking-read fault answers failed with remote ''. The tests of the other rows of 1.4 pass (18 passed).",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-records-locks-6",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "problem": "Parts 1, 2 and 4 hold, and part 3 holds for _remotes and _tracking_head (their breaks fail merge_base_fault, authors_fault and worktree_config_fault). push_remote's own guard is held by no test. Reverting its `config --get` to check=False fails no test (45 passed), and neither does dropping _push's `except GitError` after push_remote (45 passed). worktree_config_fault passes anyway, through _remotes' guard and push()'s catch-all. The account's 'the check=False revert fails it (verified)' holds for the two helpers but not for push_remote. Not on the path of ordinary use: on git 2.50.1 no real fault makes `config --get` fail while `git remote` works. A valueless key gives exit 0 for config --get and 128 for git remote; a bad config.worktree fails both; two values give exit 0.",
+    "proposed_fix": "Add push::config_get_fault. It stubs gitrun.git so that `config --get` raises GitError(..., 128) when check is true and returns '' when check is false (gitrun's own behaviour), and everything else runs real git. It asserts that push_remote raises GitError and that push answers failed, with head the mount's head and an error that does not begin 'push failed unexpectedly'. Checked in a scratch copy: it passes as built and fails on each break, check=False in push_remote (push then answers synced) and dropping the except after push_remote.",
+    "packages": [
+     "S2b"
+    ]
+   },
+   {
+    "id": "WR-records-locks-7",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "problem": "The class is not closed outside the loop. Parts 2 and 3 hold inside it: no_rc_command fails on the bare 'run: ', and merge_base_fault fails when remote and head are blanked. (1) The git_fault this round added at the tracking-ref read leaves remote blank, though the remote is known there. Measured: a 128 from `rev-parse --verify --quiet refs/remotes/origin/factory-artifacts` answers {state: failed, remote: '', head: <L>}. git_fault's remote_name parameter is passed by no caller. (2) No test reaches the git_fault sites before the loop, at the tracking read, at M2's _remotes call and after push_remote: replacing each with a raise leaves 45 passed. (3) The branch key of push()'s catch-alls (_branch_name()) is held by no test: blanked, 45 passed, and no test asserts result['branch']. The account says round 1's tests held it; the first confirmation had already measured that they do not. Not on the path of ordinary use: the state is failed in every case.",
+    "proposed_fix": "One rule in place of per-site handlers. In _push, put one `except GitError` around everything after the mount's head is read. It answers failed with branch, head and the `remote` variable as it stands ('' until push_remote answers), and the cause from _cause. The three git_fault calls and git_fault itself go. Tests: push::tracking_fault, where after a synced push the tracking read raises 128, asserting failed with remote 'origin' and head the mount's head (it fails on the tree today); WR-records-locks-6's push::config_get_fault; and `result['branch'] == BRANCH` asserted in never_raises. Breaks: drop the remote; drop the handler; blank _branch_name().",
+    "packages": [
+     "S2b"
+    ]
+   },
+   {
+    "id": "WR-records-locks-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+    "problem": "New, caused by this round's fixes. (1) The fix to WR-6 part 4 narrowed _rc_push_command's handler to (TypeError, GitError), but its docstring still says 'The wide catch is deliberate: a missing or misshapen stand-in degrades the advice, it never fails the push'. A stand-in that raises anything else now reaches push()'s `except Exception` and answers failed 'push failed unexpectedly', losing M4. No test reaches the narrowed handler: with the try removed, 45 passed. (2) The shared judge sends a re-list fault in _push_not_done through _network_fault, but no test reaches that route: replaced by a plain unreachable, 45 passed. Not on the path of ordinary use: P7's rc_push_command only builds a list, and ls-remote writes nothing for the sandbox to refuse.",
+    "proposed_fix": "Reword _rc_push_command's docstring to match the narrow catch: not iterable (TypeError) or a failed git run (GitError) degrades M4 to words; anything else is push's failed. Add push::rc_misshapen: mount.rc_push_command monkeypatched to `lambda remote: None` over an orphan remote branch, asserting refused with an error that ends \"set the remote's old state branch aside\". Measured: it passes as built and fails with the try removed. Add push::relist_sandboxed: the push raises 124 and the re-list's ls-remote raises GitError('... Operation not permitted', 1, 'Operation not permitted'); assert failed with the sandbox's remedy. Break: replace the _network_fault call in _push_not_done with a plain unreachable.",
+    "packages": [
+     "S2b"
+    ]
+   }
+  ]
+ }
+}

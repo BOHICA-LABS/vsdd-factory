@@ -1,0 +1,8 @@
+[
+ {
+  "id": "P3OPS-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Settled by probe round 8 (leg P8-2, rerun by the check with controls): a PreToolUse command hook in a plugin's hooks.json declared with onFailure \"block\" refuses the call when it outlives its timeout, at the deadline, with the platform's own message; the same hook without the key is cancelled and the call runs. So no watchdog is built. What is left, for H1 with the unit session-rules (wave 1): the limit sentence of topics/hook-failure.md is narrowed to a hook without onFailure, and a lint holds that every wired entry of a blocking rule declares onFailure \"block\", is not async, and that its matcher names every tool a registered blocking rule reads (the shipped PreToolUse matcher lacks Read, Glob and Grep, which read-walls needs with the same declaration; the wiring test of seam 1 computes the matcher from the registry). Platform item 74.",
+  "where": "rewrite/spike/probes-round-8/CHECK.md; rewrite/spec/topics/hook-failure.md; next/tests/lint/test_hooks_wiring.py"
+ }
+]

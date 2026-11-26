@@ -1,0 +1,17 @@
+{
+ "key": "walls-write",
+ "title": "`write-scopes`; the reference class",
+ "packages": "H3",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/walls-write",
+ "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+ "plan": "rewrite/plans/widen/wave-1/walls-write.md",
+ "in_flight": [
+  "session-rules (H9, H1)",
+  "init-detect (S1; cut from the trunk, without seam 1)",
+  "records-locks (S2a, S2b; cut from the trunk, without seam 1)",
+  "catalogue (S1, C2; cut from the trunk, without seam 1)",
+  "registers-spikes (S6; cut from the trunk, without seam 1)"
+ ],
+ "base_checks": "at 49c010cb (seam 1 on f8db295b): build --check clean; 30 of 30 checks; pytest 1,552 passed, 1 skipped; node 53; spec lint clean",
+ "notes": "Read rewrite/plans/widen/wave-1/RESOLUTIONS.md section 5 and rewrite/spec/decisions-later-2.md (decision D39) where your plan names a question for the user: the user has answered them, and the plan already carries the answers that change something. Your worktree is cut from widen/seam-1: it holds seam 1 (the home for cross tests, the computed wiring test, the corpus of ordinary commands in next/tests/hooks/cases/ordinary-commands.toml with its loader, and the N1 changes of the base's tests), which passed every check (30 of 30; pytest 1,552 passed, 1 skipped; node 53). The first slice's last step is being built in the main checkout while you work: you do not see it. This machine is loaded: a full pytest run takes 25 to 40 minutes, so run your own test files while you work and the whole suite once before you report, and once more only after a change that could reach beyond your files. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. From probe round 8, which ran after your plan was closed (platform item 77; decision D39, answer 6): Claude Code writes a memory entry as a Write under <config>/projects/<slug>/memory/ and appends the entry's index line with a Bash call, printf ... >> <config>/projects/<slug>/memory/MEMORY.md; in plan mode the plan file is a Write under <config>/plans/. The user decided that the main session may write Claude Code's own memory and plan files outside the project and nothing else. So D11's allowance holds for a readable Bash write to those paths too: a redirect or append whose target your reader returns and that lies under the memory folder of this project's slug or under the plans folder passes for the main session, and any other target outside the project is judged as planned. Add the test for the append form, and one that an append to a file beside the memory folder is still blocked."
+}

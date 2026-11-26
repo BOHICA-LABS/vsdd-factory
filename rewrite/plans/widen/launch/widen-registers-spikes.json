@@ -1,0 +1,16 @@
+{
+ "key": "registers-spikes",
+ "title": "The three `spike` commands and the ledger",
+ "packages": "S6",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/registers-spikes",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/registers-spikes.md",
+ "in_flight": [
+  "init-detect (S1)",
+  "records-locks (S2a, S2b)",
+  "catalogue (S1, C2)",
+  "seam-1 (closed: test-tree changes under next/tests/hooks and next/pyproject.toml; the rule units are cut from it)"
+ ],
+ "base_checks": "at f8db295b: build --check clean; 30 of 30 checks; pytest 1,549 passed, 1 skipped; node 27 and 26; spec lint clean",
+ "notes": "Read rewrite/plans/widen/wave-1/RESOLUTIONS.md section 5 and rewrite/spec/decisions-later-2.md (decision D39) where your plan names a question for the user: the user has answered them, and the plan already carries the answers that change something. The first slice's last step is being built in the main checkout while you work, and the rule units of this wave are cut later from another branch: you see neither. This machine is loaded: a full pytest run takes 30 to 40 minutes, so run your own test files while you work and the whole suite once before you report, and once more only after a change that could reach beyond your files. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. From probe round 8, which ran after your plan was closed (platform item 81; ledger entry PR8-2): the payload cwd of a workflow step that itself passes isolation: 'worktree' is that step's worktree, <project>/.claude/worktrees/wf_<run>-<n>, on every payload of the step agent, while session events carry the project root. So D15 takes its prepared 'yes' branch: a spike a step asks for records its worktree from the payload's cwd. That the platform removes the worktree at the run's end is not recorded anywhere: do not rely on it."
+}

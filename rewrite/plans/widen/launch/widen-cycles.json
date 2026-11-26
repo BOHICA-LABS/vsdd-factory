@@ -1,0 +1,20 @@
+{
+ "key": "cycles",
+ "title": "Cycles opened, closed, pruned; the standing cycle; `cycle close`; an approved toolchain applied; change requests, their queue, the `spec-gap amend` and `open-spike` request files",
+ "packages": "S3, S2a, S4",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/cycles",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/cycles.md",
+ "in_flight": [
+  "init-detect (S1)",
+  "records-locks (S2a, S2b)",
+  "catalogue (S1, C2)",
+  "registers-spikes (S6)",
+  "session-rules (H9, H1; cut from widen/seam-1)",
+  "walls-write (H3; cut from widen/seam-1)",
+  "gate-guard (H6; cut from widen/seam-1)",
+  "auto-allow (H6; cut from widen/seam-1)"
+ ],
+ "base_checks": "at f8db295b: build --check clean; 30 of 30 checks; pytest 1,549 passed, 1 skipped; node 27 and 26; spec lint clean",
+ "notes": "Read rewrite/plans/widen/wave-1/RESOLUTIONS.md section 5 and rewrite/spec/decisions-later-2.md (decision D39) where your plan names a question for the user: the user has answered them, and the plan already carries the answers that change something. Your worktree is cut from the trunk commit f8db295b; the rule units of this wave are cut from another branch, which holds seam 1: you do not see it. The first slice's last step is being built in the main checkout while you work: you do not see it. This machine is loaded: a full pytest run takes 25 to 40 minutes, so run your own test files while you work and the whole suite once before you report, and once more only after a change that could reach beyond your files. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. Decision D39, answer 1, is in your plan: vsdd cycle close closes a never-released cycle whose brief or spec decision is settled drop (D6, 1.4 row 3, T14)."
+}

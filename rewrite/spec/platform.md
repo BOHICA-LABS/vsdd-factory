@@ -6,13 +6,13 @@ sources: [BLUEPRINT.md#10]
 
 # Platform facts: proven and not yet proven
 
-Everything below is platform-documented or design-assumed. Seven rounds of probes have been run
-against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-7: 2026-11-25, 2.1.332;
-macOS, headless, `--plugin-dir`, but where a round-7 item says otherwise). Package [[package:B8]] tests each open item
+Everything below is platform-documented or design-assumed. Eight rounds of probes have been run
+against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-8: 2026-11-25, 2.1.332;
+macOS, headless, `--plugin-dir`, but where an item says otherwise). Package [[package:B8]] tests each open item
 before the packages that depend on it. Every settled item, its result, mode and evidence are in
-[[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to
-49, round 4), [[topic:platform-proven-3]] (50 to 55, round 5), [[topic:platform-proven-4]] (56 to 66,
-round 6) and [[topic:platform-proven-5]] (67 to 72, round 7); the table below is the index.
+[[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to 49),
+[[topic:platform-proven-3]] (50 to 55), [[topic:platform-proven-4]] (56 to 66),
+[[topic:platform-proven-5]] (67 to 72) and [[topic:platform-proven-6]] (73 to 83); the table below is the index.
 Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
 CLAUDE.md observation (round 3).
 
@@ -23,17 +23,17 @@ CLAUDE.md observation (round 3).
 | 3 refused stop | Partly | Holds a text-returning agent, not a schema step; block the result call instead |
 | 4 skill starts a workflow | Proven | Headless, invoked by a person; never on the model's own judgment |
 | 5 plugin bin on PATH | Proven | Main session, dispatched agent, workflow step; person-typed `! vsdd` covered by the shim |
-| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); a leading `sleep` is guard-refused; what happens past the timeout is item 43 |
+| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); leading `sleep 240` was guard-refused, `sleep 12` ran (item 83); what happens past the timeout is item 43 |
 | 7 hook permission approval | Proven | Default mode, main session, agent, step; wave count is E3's |
 | 8 tool lists | Proven | Steps strip Agent; schema results survive a Bash-only list |
 | 9 hooks fire for MCP tools and WebFetch | Proven | Catch-all PreToolUse fired for `mcp__tiny__ping` in all three contexts and for WebFetch; named regex and alternation matchers fire in the main session (rerun C9); WebFetch upgrades http to https: a plain-http loopback fixture is unreachable (PR3-4) |
 | 10 MCP tool lists | Proven | An agent listing `mcp__tiny__ping` called it from a dispatch and a step, and the main session called it with no tool list; a nonexistent spelling is dropped silently (visible-count is the agent's own account) |
-| 11 agent frontmatter | Proven | `isolation: worktree` honoured for dispatches, ignored for steps; `omitClaudeMd` removes the injected CLAUDE.md (user-level shown; project leg untested); forked skills name plugin agents |
-| 12 compaction hooks inside a step | Open | Needs a compaction; see the block below |
+| 11 agent frontmatter | Proven | `isolation: worktree` honoured for dispatches, ignored for steps, which pass it themselves (item 81); `omitClaudeMd` removes the injected CLAUDE.md (user-level shown; project leg untested); forked skills name plugin agents |
+| 12 compaction hooks inside a step | Partly | The main session's manual compaction fired the hook, a step in flight (item 83); a step's own: block below |
 | 13 missing hook launcher | Settled | Fail-open: exit 127 surfaced as a non-blocking hook error and did not block; prompt-expansion and PreToolUse legs unexercised; the self-guarding launcher is load-bearing (PR3-2) |
-| 14 search tools and git exclude | Proven | `Grep` skipped the excluded directory |
-| 15 hook working directory | Proven | Payload cwd is the worktree for an isolated agent |
-| 16 worktree commands and the state mount | Partly | One clean isolated dispatch left a mounted `.factory` worktree intact; a kept-worktree dispatch is untested; the compaction-timing leg is open |
+| 14 search tools and git exclude | Proven | `Grep` skipped the excluded directory; `Glob` lists its files (item 75) |
+| 15 hook working directory | Proven | Payload cwd is the worktree for an isolated agent or step (item 81) |
+| 16 worktree commands and the state mount | Partly | One clean isolated dispatch left a mounted `.factory` worktree intact; a kept-worktree dispatch is untested; the compaction-timing leg: one manual sample (item 83) |
 | 17 fixed cost of an agent start | Measured | About 2.7-3.4k tokens with an explicit tool list, about 19k without |
 | 18 survey tier override | Open | Needs the product; see the block below |
 | 19 packaging assumptions N2-N8 | Open | Needs the installer; see the block below |
@@ -47,6 +47,7 @@ CLAUDE.md observation (round 3).
 | 50-55 round 5 | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records |
 | 56-66 round 6 | Checked | Proven: 56, 59, 60, 62; as corrected: 57, 58; not supported: 61; seen by the check only: 63-66 |
 | 67-72 round 7 | Checked | Marketplace `agent_type`; `/clear`, SIGTERM; resume; a step's writes; the cap; a hook's timeout; the sandbox wall |
+| 73-83 round 8 | Checked | Indexed at the head of [[topic:platform-proven-6]] |
 | 27 hook rewrite through updatedInput | Proven | Bash rewritten in main, dispatch and step, and a `StructuredOutput` field, in auto mode; the default mode is item 38; nested slot is the honoured spelling |
 | 28 session id inside steps | Proven | Every hook event, step events included, carries the main session's id |
 | 29 platform process among ancestors | Partly | On macOS with no sandbox, a Bash call in a step finds the session's `claude` as its nearest `claude` ancestor; hook, sandbox-on and Linux legs untested |
@@ -75,8 +76,9 @@ Where a probe did not land as assumed, the deviation is a finding in `rewrite/fi
 `extra-probes.json` (PR3-1 the temp-tree CLAUDE.md gap, PR3-2 fail-open launchers, PR3-3 `ask` in auto
 mode, PR3-4 WebFetch and localhost), `extra-probes-4.json` (PR4-1 sandbox vs git,
 PR4-2 the past-timeout call, PR4-3 the inline script), `extra-probes-5.json` (PR5-1 the
-budget stop), `extra-probes-6.json` (PR6-1 to PR6-3) and `extra-probes-7.json` (PR7-1 to PR7-6); each
-names the fallback the design already carries or, for PR7-3, the choice still to make.
+budget stop), `extra-probes-6.json` (PR6-1 to PR6-3), `extra-probes-7.json` (PR7-1 to PR7-6) and `extra-probes-8.json`
+(PR8-1 to PR8-7); each
+names what follows for the design or, for PR7-3, the choice still to make.
 
 ## Headless runs: what the first one (step 6) must set
 
@@ -98,19 +100,13 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 ## Items still open
 
-### 12
+### 12 (remaining leg)
 
-- **The design relies on.** Compaction fires the pre-compaction hook inside a step agent
+- **The design relies on.** A step agent's own compaction fires the pre-compaction hook, as the main
+  session's manual one did (item 83)
 - **How to test.** A long step
 - **If it fails.** The repeated identity in the prompt is the only protection
-- **Why still open.** A headless probe cannot force compaction on demand; tested when E2 runs long steps
-
-### 16 (remaining leg)
-
-- **The design relies on.** A hook can run `git` in the state worktree before compaction within its time limit
-- **How to test.** A compaction probe in a project with state
-- **If it fails.** Flush only inside `vsdd` commands; `vsdd status --fix` remounts
-- **Why still open.** Needs a real compaction; the mount-half of the item is proven
+- **Why still open.** Round 8 could force only the main session's compaction; tested when E2 runs long steps
 
 ### 18
 

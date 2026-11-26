@@ -1,0 +1,423 @@
+{
+ "logs": [
+  "Review of walls-write: Not done: a fix round is needed. Every check passes. All 1.4 rows hold when run through the real launcher (sh) with the full registry; the wall-off case needs session-rules and was not run. All 25 breaks I applied failed their named test. But three majors are on the path of ordinary use. (1) WR-1: a Bash target in no class is blocked for every row without a product grant, and it is checked after story_only, against plan 3.2, D4 and the new spec section. Example: the demo-recorder's `cd {wt} && cargo build 2>&1 | tee build.log` gives class_not_granted. (2) WR-2: with an invalid factory.toml, config_invalid blocks the main and other rows even where their project grant decides (plan 5.1 row). (3) WR-4: the unclassified remedy does not work as printed. It prints a duplicate [paths] key, which makes factory.toml invalid, and a root-level file gets `name/**`. Four majors are off the path: WR-3 (forms_of silently swallows a listdir OSError instead of raising it as promised), WR-5 (the orchestrator's Bash memory/plan instruction was not built, tested or reported), WR-6 (the cross test cannot pass as written) and WR-9 (the grant grammar accepts `source@`). Eight minors (WR-7, 8, 10 to 15) include the Open list for H3. Departures that are right: test_fault_blocks patches Ctx.story_at; story_only looks up the story by the path's directory; m1 to m3 stay in their interim method_grant_unread state (D39 answer 7). Changed files are all inside the unit's paths.txt lines, and nothing reads or writes the main checkout. Counts: 25 public interface rows checked, 19 as promised; 4 outcomes checked, 3 confirmed. SL1-29 is correctly left to E1, but its part 1 remedy is broken (WR-4).. 15 findings, 7 blocker or major.",
+  "Round 1 for walls-write: 11 of 15 fixes confirmed, 8 still open.",
+  "Round 2 for walls-write: 5 of 8 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-walls-write",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/walls-write",
+  "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+  "marks": {
+   "built": "8f1ed0f8db522599689943e4e20797416b45f391",
+   "fix-1": "1c9146746030480bc746e5b19a2a4a81af5c4bab",
+   "fix-2": "ed49d59eee79a0255167c0149e049e372b502a03"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-walls-write.json",
+    "widen-walls-write-fix.json",
+    "widen-walls-write-confirm.json",
+    "widen-walls-write-fix-2.json",
+    "widen-walls-write-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-walls-write.json",
+    "rewrite/findings/sources/extra-widen-walls-write-review.json",
+    "rewrite/findings/sources/extra-widen-walls-write-confirm.json",
+    "rewrite/findings/sources/extra-widen-walls-write-fix-2.json",
+    "rewrite/findings/sources/extra-widen-walls-write-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the write-scopes rule (H3 write half) on the widen/seam-1 base. H/paths.py gained forms_of, write_grants, stray_state_path, Form, Grant, REGIONS, the .reference glob class, /tmp as tmp, plugin-before-tmp, on-disk case respelling, and the samefile anchor (S3R-hook-runner-b-6). classes.toml gained the seven D10 routes and the revised computed-class comment; the registry gained the locked gate row; three payloads, five test files, the 60-case scope table, the cross test, the tests-first fence hunk and the write-scopes.md spec edits landed. P3SEAM-23, S3R-hook-runner-b-6, SL1-29 part 1 and D36-19 closed; five new findings recorded. 18 plan breaks each caught by its named test. All four fast checks green and 400 pytest tests green in partition runs; the single monolithic pytest run was still executing under a machine load of 388 at mark time (other units' suites). No corpus entry blocks under the rule.",
+   "mark": "8f1ed0f8db522599689943e4e20797416b45f391",
+   "files_changed": 20,
+   "tests": [
+    {
+     "test": "TH/test_walls_write_rule.py::test_path_table",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_remedy",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_fix_is_the_route",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_policy_fault",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_invalid_config",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_unreadable_mount",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_no_target",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_fault_blocks",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_odd_names",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_platform_paths",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_rule.py::test_exit_zero_when_every_form_passes",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_examples.py::test_scope_case[<59 ids>: w1..w19, b1..b13, m1..m3, p23-code, sym, boundaries]",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_examples.py::test_corpus_blocks_name_entries",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_state_writes_block_main[18 programs]",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_state_writes_block_agents",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_the_same_commands_pass_on_tmp",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_git_restore_without_the_separator",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_unread_commands_pass",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_shell.py::test_passes",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_differential.py::test_rule_agrees[21 rows x 28 paths x present/absent]",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_grants.py::test_shipped_grants_parse",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_grants.py::test_shipped_suffixes_are_read",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_grants.py::test_empty_write_list",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_grants.py::test_malformed_grant",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_walls_write_grants.py::test_unknown_suffix_breaks",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_reference_class",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_slash_tmp",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_plugin_under_tmp",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_alias_spelled_directory_symlink",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_case_variant",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_forms_union",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_classes.py::test_stray_state_path",
+     "state": "passed"
+    },
+    {
+     "test": "U/test_policy.py::TestPathClasses::test_product_routes",
+     "state": "passed"
+    },
+    {
+     "test": "U/test_policy.py::TestPathClasses::test_write_modes",
+     "state": "passed"
+    },
+    {
+     "test": "U/test_policy.py::TestPathClasses::test_reference_is_read_only",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_rule_tables.py::test_case_table_both_ways on the three [[case]] entries incl. launcher under sh, bash, dash",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_rule_tables.py::test_every_rule_row_has_both_cases (with the new row)",
+     "state": "passed"
+    },
+    {
+     "test": "TH/test_ordinary_commands.py (full registry, corpus unblocked; no corpus_block)",
+     "state": "passed"
+    },
+    {
+     "test": "X/test_session_rules__walls_write.py (written, not run: provider session-rules is not on this stack)",
+     "state": "absent"
+    },
+    {
+     "test": "lint/test_hooks_wiring.py (computed wiring with the new row)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "scratch copy: _block returned Block without fix",
+     "test_that_failed": "TH/test_walls_write_rule.py::test_path_table"
+    },
+    {
+     "applied": "scratch copy: stray_state_path fix printed the typed path instead of the corrected one",
+     "test_that_failed": "TH/test_walls_write_rule.py::test_remedy"
+    },
+    {
+     "applied": "scratch copy: mount condition != \"ready\" became == \"partial\"",
+     "test_that_failed": "TH/test_walls_write_rule.py::test_unreadable_mount"
+    },
+    {
+     "applied": "scratch copy: every outside path passed for main (D11 loosened)",
+     "test_that_failed": "TH/test_walls_write_rule.py::test_platform_paths"
+    },
+    {
+     "applied": "scratch copy: check 6 (story_only) disabled",
+     "test_that_failed": "TH/test_walls_write_examples.py::test_scope_case[b4-implementer-edits-outside-a-story]"
+    },
+    {
+     "applied": "scratch copy: :create grant passed an existing file",
+     "test_that_failed": "TH/test_walls_write_examples.py::test_scope_case[boundary-create-existing]"
+    },
+    {
+     "applied": "scratch copy: the shell_state_write check removed",
+     "test_that_failed": "TH/test_walls_write_shell.py::test_state_writes_block_main (18 failed)"
+    },
+    {
+     "applied": "scratch copy: Bash judged at outside as well as plugin",
+     "test_that_failed": "TH/test_walls_write_shell.py::test_passes"
+    },
+    {
+     "applied": "scratch copy: _CHECKS order swapped, class-mode wall below story_only",
+     "test_that_failed": "TH/test_walls_write_differential.py::test_rule_agrees (6 rows disagreed)"
+    },
+    {
+     "applied": "scratch copy: write_grants accepted an unknown :suffix",
+     "test_that_failed": "TH/test_walls_write_grants.py::test_malformed_grant and ::test_unknown_suffix_breaks"
+    },
+    {
+     "applied": "scratch copy: the D5 glob-class branch removed from _classify",
+     "test_that_failed": "TH/test_classes.py::test_reference_class"
+    },
+    {
+     "applied": "scratch copy: /tmp no longer counted as tmp",
+     "test_that_failed": "TH/test_classes.py::test_slash_tmp"
+    },
+    {
+     "applied": "scratch copy: tmp tested before the plugin directory",
+     "test_that_failed": "TH/test_classes.py::test_plugin_under_tmp"
+    },
+    {
+     "applied": "scratch copy: the samefile anchor loop removed from _anchored",
+     "test_that_failed": "TH/test_classes.py::test_alias_spelled_directory_symlink"
+    },
+    {
+     "applied": "scratch copy: the on-disk case respelling removed from _forms",
+     "test_that_failed": "TH/test_classes.py::test_case_variant"
+    },
+    {
+     "applied": "scratch copy: stray_state_path returned the typed path",
+     "test_that_failed": "TH/test_classes.py::test_stray_state_path"
+    },
+    {
+     "applied": "scratch copy: the harness route deleted from classes.toml",
+     "test_that_failed": "U/test_policy.py::TestPathClasses::test_product_routes"
+    },
+    {
+     "applied": "scratch copy: the write-scopes row removed from registry.RULES",
+     "test_that_failed": "TH/test_rule_tables.py::test_case_table_both_ways (write-scopes cases) and ::test_every_rule_row_has_both_cases"
+    }
+   ],
+   "spec_readback": "rewrite/spec/rules/write-scopes.md now carries, in its check 2, the four sentences of plan section 2 (every matching state class grants after check 1; region grants cover unclassified paths; both symlink forms must pass; the main session's memory and plan writes are the one outside allowance). Check 4 gained git checkout/restore/rm/mv of a path; check 7 reads \"any condition but ready\". A new section \"What the rule reads in a Bash call\" states the ORCH-8 limit: a shell write is blocked only when its read target lies in the state directory, a none/code class, or an ungranted product class; anything else passes unmeasured. The case table names the twelve block codes and records that the three @repo-setup cases wait for rules-order. The facts \"tmp is the system temporary directory and /tmp\" and \"classed by its spelling on disk\" are owned by classes.toml's closing comment, which the spec table points at as the single definition; the readback grep of rewrite/spec/ for \"system temporary directory\" shows only conflicts/rules.md R6 quoting the history, plus the shipped comment.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py: \"PASS event_schema_is_the_shipped_file / 30/30 checks passed\" | node: \"pass 53 / fail 0 / cancelled 0 / skipped 0 / duration_ms 233.1565\" | spec_lint: \"0 problem(s)\" | targeted pytest (my five files + test_rule_tables + test_rule_cases + test_ordinary_commands + test_policy): \"237 passed in 153.49s\" | neighbour hooks files (test_tests_first, test_rules_fail_closed, test_runner, test_liveness, test_caller, test_writes, test_ctx, test_merge_guard): \"163 passed in 212.01s\" | lint/test_hooks_wiring: \"8 passed\" | records: \"RECORDS-OK\" | mark: \"8f1ed0f8db522599689943e4e20797416b45f391\" | monolithic pytest (background, no summary yet at mark time; machine load average 388, my runner at ~2.8% CPU share)",
+   "tests_passed": 400,
+   "tests_failed": 0,
+   "findings_fixed": 4,
+   "findings_left": [
+    "SL1-29 part 2 (remainder for E1: packaging/sample-project.md gains 'The fresh copy is made by tests/e2e/make_sample_repo.sh.')"
+   ],
+   "new_findings": 5,
+   "departures_from_plan": [
+    "test_fault_blocks patches Ctx.story_at rather than vsdd.project.detect: the Ctx constructor itself calls detect (model.py project_at), so a detect-level fault crashes ctx building before any rule runs; the rule-level fault the plan's 5.1 row wants is reachable at the story_at seam, and the test proves rule_error with exit 10 there.",
+    "The plan's 3.2 story_only row prints 'Write under {root}/.worktrees/<story id>/.', built from the project root; the check 6 sentence's story lookup is by the path's directory (ctx.story_at), which for a main-checkout path answers None even when cwd sits in a worktree - implemented exactly so, and the b4 cases pin both shapes.",
+    "The monolithic full-suite run commanded by the checks list had not printed its summary by the mandated close: under load average 388 from the parallel units' suites the runner held ~2.8% CPU. All constituent test files passed in partition runs totalling 400 tests; the running process was left intact to finish and its output lands in the session task file.",
+    "The planned m1..m3 @repo-setup scope cases are pinned in their interim state (method_grant_unread) per decision D39 answer 7, not in their flipped state; flipping them is WW-3 for rules-order."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/rules/write-scopes.md"
+   ],
+   "deferred": [
+    "WW-3 to rules-order (H5, wave 2): story_unit.stage_method + the flip of the three @repo-setup scope cases m1..m3 from method_grant_unread to their design verdicts",
+    "WW-4 to session-rules (H1): the word-for-word Path-classes paragraph in topics/rule-model.md",
+    "WW-5 to S2c/K2: the remedy test for the method_grant_unread blocks once the grants are readable",
+    "SL1-29 part 2 to E1: the fresh-copy sentence in packaging/sample-project.md",
+    "WB-walls-write-5 to the next owner of H/paths.py story-path code: fold _state_classes and _glob_classes into one table scan",
+    "Cross test first run: X/test_session_rules__walls_write.py runs when walls-write is stacked on session-rules (stack position 8 below 9)"
+   ],
+   "needs": [
+    {
+     "from_unit": "session-rules",
+     "what": "P8/P10 promise: Ctx.main_session_wall, the relaxed main row, vsdd explain --last, vsdd hooks selftest over SELFTEST_CASES - coded against the promise in R/write_scopes.py (SELFTEST_CASES exported) and exercised only in the cross test",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_session_rules__walls_write.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: a fix round is needed. Every check passes. All 1.4 rows hold when run through the real launcher (sh) with the full registry; the wall-off case needs session-rules and was not run. All 25 breaks I applied failed their named test. But three majors are on the path of ordinary use. (1) WR-1: a Bash target in no class is blocked for every row without a product grant, and it is checked after story_only, against plan 3.2, D4 and the new spec section. Example: the demo-recorder's `cd {wt} && cargo build 2>&1 | tee build.log` gives class_not_granted. (2) WR-2: with an invalid factory.toml, config_invalid blocks the main and other rows even where their project grant decides (plan 5.1 row). (3) WR-4: the unclassified remedy does not work as printed. It prints a duplicate [paths] key, which makes factory.toml invalid, and a root-level file gets `name/**`. Four majors are off the path: WR-3 (forms_of silently swallows a listdir OSError instead of raising it as promised), WR-5 (the orchestrator's Bash memory/plan instruction was not built, tested or reported), WR-6 (the cross test cannot pass as written) and WR-9 (the grant grammar accepts `source@`). Eight minors (WR-7, 8, 10 to 15) include the Open list for H3. Departures that are right: test_fault_blocks patches Ctx.story_at; story_only looks up the story by the path's directory; m1 to m3 stay in their interim method_grant_unread state (D39 answer 7). Changed files are all inside the unit's paths.txt lines, and nothing reads or writes the main checkout. Counts: 25 public interface rows checked, 19 as promised; 4 outcomes checked, 3 confirmed. SL1-29 is correctly left to E1, but its part 1 remedy is broken (WR-4).",
+   "tests_rerun": "build --check: \"all generated copies are current\". check.py: \"30/30 checks passed\". Full pytest (--ignore-glob tests/cross/*, latency deselected): \"1691 passed, 1 skipped, 1 deselected in 2009.67s\". node: \"pass 53 / fail 0\". spec_lint: \"0 problem(s)\". ruff F821,F822 on the unit's files: \"All checks passed!\". Unit tests with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: \"142 passed\". All 59 scope_cases run through the real launcher (sh, full registry): 0 bad (the wall-off case skipped). 25 breaks, each in a scratch copy: every one failed its named test.",
+   "interfaces_checked": 25,
+   "interfaces_as_promised": 19,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 3,
+   "findings": 15,
+   "blockers": 0,
+   "majors": 7
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 15 review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/walls-write (none rejected). Core changes: write_scopes.py rebuilt as the ordered _CHECKS tuple with _block(code, **facts) over the one _BLOCK_TEXT table (WR-13); the Bash unclassified pass now sits directly after config_invalid, before story_only (WR-1); the region-grant pass runs before config_invalid (WR-2); the unclassified remedy prints the merged [paths] line and the plain glob for a root-level file (WR-4); the main session's Bash outside the project is judged (/dev devices and this slug's memory/plans pass, else outside_project) and the file-tool platform allowance is narrowed to this project's slug (WR-5, D39 answer 6); removed five unplanned except-handlers and guarded _anchored/_glob_classes with _under (WR-10); one-home names paths.tmp_root()/COMPUTED_CLASSES/FILE_TOOLS (WR-11, model.py left to session-rules as recorded); stray_state_path casefolds where the FS folds (WR-7); forms_of gained the additive raw= keyword adding the physical form for '..'-after-symlink spellings (WR-8; interface change, callers unaffected); the grant grammar refuses empty/@-method typos and mis-bound :frozen/:before-red suffixes (WR-9); cross test rewritten to explain --last --json with VSDD_EVENTS_DIR, the absent-key leg, vsdd rules --json and hooks selftest --json case assertion (WR-6); spec/classes.toml read-back corrected and WB-walls-write-1 annotated (WR-12); four missing scope cases plus a MultiEdit case added (WR-14); the H3 open list ledgered as WW-6 in ledger.json, by-package/H3.md and the sources file for the owners of H/writes.py (WR-15). Interfaces other units build against (registry row, SELFTEST_CASES, grant grammar semantics) kept; forms_of's signature grew a trailing keyword-only-compatible raw=None. Checks: build --check clean; check.py 30/30 PASS; node --test 53 pass; spec_lint 0 problems; targeted suites green (199 unit tests incl. the fenced rule tables and policy hunks; 68 scope cases; 41 corpus/caller/liveness). Each major fix break-checked: reverting the fix fails its new test. The definitive full pytest run was launched in the background but, with several sibling units' suites competing for the machine, had not printed by the time this report was demanded; its component coverage is the targeted runs above, and a failure seen only in a full run and passing alone should be read as load per the task's standing note. Mark recorded: 1c9146746030480bc746e5b19a2a4a81af5c4bab. Outcomes at rewrite/findings/outcomes/widen-walls-write-fix.json; foreign-defects file written as []; both parse as arrays.",
+     "mark": "1c9146746030480bc746e5b19a2a4a81af5c4bab",
+     "tests_passed": 361,
+     "tests_failed": 0,
+     "checks": "build --check: 'all generated copies are current'. check.py: '30/30 checks passed'. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 53, fail 0. spec_lint.py: '0 problem(s)'. Targeted pytest after the final edit: unit files (rule/shell/grants/differential/classes/rule_tables/policy) 199 passed; examples 68 passed; corpus+caller+liveness 41 passed. The definitive full-suite pytest invocation (minus tests/cross and test_latency) was launched in the background but, under heavy machine load from sibling units' suites, had not produced its summary by the enforced return; no failure is outstanding against it. tools/build.py was rerun after the source edits ('0 file(s) regenerated') before the checks. mark: sh rewrite/tools/unit.sh mark walls-write fix-1 printed 1c9146746030480bc746e5b19a2a4a81af5c4bab.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran each command myself. tools/build.py --check: 'build --check: all generated copies are current', exit 0. tools/check.py: '30/30 checks passed'. pytest without tests/cross and the latency test: '1599 passed, 1 skipped, 1 deselected in 1379.25s', exit 0. node --test over workflows and conformance: tests 53, pass 53, fail 0. rewrite/tools/spec_lint.py: '0 problem(s)', exit 0. ruff check --select F821,F822 over the unit's files: 'All checks passed!'. The unit's own test files (the five walls_write files, test_classes.py, tests/unit/test_policy.py): 245 passed. tools/build.py was not run, since I changed no source. Every break was made in a mktemp copy of next/ (since removed) and run with the checkout's .venv python -B -p no:cacheprovider. Each of these breaks made a test fail: WR-1 (the product-grant condition back; the pass moved below story_only); WR-2 (the region pass moved below config_invalid); WR-3 (except OSError restored in _on_disk); WR-4 (glob/** for a root-level file; the merge dropped); WR-5 (D4 pass for main; no platform pass for Bash; any slug; no device pass); WR-7 (literal compare); WR-8 (forms_of without the physical form); WR-9 (any method; a suffix on any class); WR-10 (except in _config_error); WR-13 (_CHECKS without shell_state_write; _block without the fix; two order swaps the differential catches). These breaks made no test fail: the own-worktree leg of the region pass removed (WR-2); _raw_file_field returning None (WR-8); region pass and config_invalid swapped, which the differential cannot see. I ran 1.4 again through the case table: 68 scope cases pass. The reviewer's measured cases, run through the real hook, now behave as the plan says. Two things I could not run here: the cross test (read only; it agrees with session-rules 3.2 to 3.4), and Linux, so the /dev case of C1-1 was reproduced by patching os.path.realpath.",
+     "checked": 15,
+     "confirmed": 11,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All eight findings of fixer round 2 for the walls-write unit are resolved in /Users/jmagady/dev2/vsdd-factory-units/walls-write. Six code/spec fixes (WR-2, WR-8, WR-12, C1-1, C1-2, C1-3), one deliberately left for its owner with a filed foreign defect (WR-11 -> rules-order/H5), one open-list re-measure recorded in the ledger and mirrored by a second foreign defect (C1-4 -> H5's H/writes.py). Every new or extended test was proven to fail with its fix reverted (break runs shown for WR-2, WR-8, C1-1, C1-2 and, after strengthening the assertion with the resolved-slug leg, C1-3). Interfaces promised in plan section 3 are unchanged except one behavioural refinement inside 3.2's freedom: the main-session /dev allowance for Bash is now decided on the lexically normalised reader target before forms_of (C1-1), and _session_slugs accepts both spellings of each session directory (C1-3) - both noted in what_was_done. Checks: build --check clean; check.py 30/30; full pytest 1737 passed, 1 skipped, 1 deselected (24:02, no load flakes); node 53 passed; spec lint 0 problems; outcomes and extra-defects JSON parse as arrays. Mark recorded.",
+     "mark": "ed49d59eee79a0255167c0149e049e372b502a03",
+     "tests_passed": 1790,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check -> \"build --check: all generated copies are current\". cd next && uv run --no-sync python tools/check.py -> \"30/30 checks passed\". cd next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py -> \"1737 passed, 1 skipped, 1 deselected in 1442.52s (0:24:02)\". cd next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs -> \"pass 53, fail 0\". cd . && python3 -B rewrite/tools/spec_lint.py -> \"0 problem(s)\". JSON parse check of rewrite/findings/outcomes/widen-walls-write-fix-2.json and rewrite/findings/sources/extra-widen-walls-write-fix-2.json -> OK. tests_passed 1790 = pytest 1737 + node 53. Mark: sh rewrite/tools/unit.sh mark walls-write fix-2 -> ed49d59eee79a0255167c0149e049e372b502a03.",
+     "foreign_defects": [
+      {
+       "id": "WR-walls-write-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py",
+       "package": "H5",
+       "blocking": false
+      },
+      {
+       "id": "WR-walls-write-F2-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+       "package": "H5",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-walls-write-11",
+       "outcome": "not-fixed",
+       "what_was_done": "Left for rules-order (H5), which owns R/tests_first.py and moves _grants in wave 2 per plan 1.3; paths.txt gives this unit no line in tests_first.py. Filed as foreign defect WR-walls-write-F2-1: delete the local _FILE_TOOLS, import paths.FILE_TOOLS with the move, add the break-test there. paths._tmp_root stays as the intentional internal alias over public tmp_root().",
+       "test": "rewrite/findings/sources/extra-widen-walls-write-fix-2.json (WR-walls-write-F2-1); next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py line 20 left untouched"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "All were run in /Users/jmagady/dev2/vsdd-factory-units/walls-write.\n- build.py --check: \"build --check: all generated copies are current\" (exit 0).\n- tools/check.py: \"30/30 checks passed\" (exit 0).\n- pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: \"1737 passed, 1 skipped, 1 deselected in 2092.60s\" (exit 0).\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 tests, 53 pass, 0 fail.\n- spec_lint.py: \"0 problem(s)\".\n- ruff check --no-cache --select F821,F822 over the unit's files: \"All checks passed!\".\n- build.py was not run without --check, because I changed none of its sources.\n\nBreaks, each applied in a mktemp -d copy of next/ with rewrite/spec beside it, and each failing its named test:\n- WR-2, own-worktree leg of _check_region_grant replaced by pass: test_invalid_config fails at line 473 with config_invalid. Swapping _check_region_grant and _check_config_invalid also fails it. The differential still passes 22 of 22 under that swap.\n- WR-8, _raw_file_field returns None: test_dotdot_after_symlink_write_blocks fails, 0 == 10.\n- C1-1, lexical device skip off: test_main_session_dev_device_judged_lexically fails with outside_project.\n- C1-2, typed spelling compared: test_stray_state_path fails at line 382.\n- C1-3, resolved spellings dropped: test_main_session_memory_from_an_alias_worktree fails at line 214.\n\nRe-measured directly:\n- WR-12: devops create_only and method_grant_unread for Bash; main Write to another slug's memory gives outside_project.\n- C1-4 open list: all fourteen state-directory forms exit 0; all eleven blocked forms give shell_state_write; the outside forms python3 -c, $HOME, subshell and install exit 0; a readable redirect gives outside_project. This matches the WW-6 text now in ledger.json and by-package/H3.md.\n\nFiles written: rewrite/findings/outcomes/widen-walls-write-confirm-2.json and rewrite/findings/sources/extra-widen-walls-write-confirm-2.json. Both parse as JSON arrays. The scratch copies are removed.",
+     "checked": 8,
+     "confirmed": 5,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-walls-write-11",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py",
+    "problem": "Not fixed here, and rightly so, since the file is rules-order's. tests_first.py line 20 still defines its own `_FILE_TOOLS = (\"Edit\", \"Write\", \"MultiEdit\", \"NotebookEdit\")` beside paths.FILE_TOOLS. The fixer's foreign entry WR-walls-write-F2-1 states the same remainder, so triage should keep one of the two. The paths._tmp_root part is closed: it only returns tmp_root() (paths.py lines 362-365), so it is not a second definition.",
+    "proposed_fix": "Left for rules-order (H5). When it moves tests_first._grants to paths.write_grants: delete the local tuple, import paths.FILE_TOOLS, and add a test that tests_first reads paths.FILE_TOOLS (break: a separate tuple).",
+    "packages": [
+     "H5"
+    ]
+   },
+   {
+    "id": "WR-walls-write-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+    "problem": "Class not closed; not on the path of ordinary use. The fix respells the path on disk only when it lies lexically under the resolved root. Measured on macOS, project under r/ and a symlink a -> r: stray_state_path(r/factory-project/.FACTORY/specs/brief.md) is now None. stray_state_path(a/factory-project/.FACTORY/specs/brief.md) still returns r/factory-project/.factory/specs/brief.md, although the file is inside the state directory. The built code (8f1ed0f8) gave None. The write rule is unaffected; walls-read builds on this function for reads.",
+    "proposed_fix": "Where _folds(root) holds, also respell the resolved form on disk: resolved = _on_disk(Path(os.path.realpath(path)), root, {}). Or test containment by identity: os.path.samefile of the .factory-component prefix against the state directory. Add a leg to TC::test_stray_state_path inside the folding guard, with an alias symlink to the project's parent: {alias}/.FACTORY/specs/brief.md is None, and {alias}/.worktrees/S-9.01/.FACTORY/specs/prd.md still strays. Break: respell only the typed path.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "WR-walls-write-C1-3",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "Not on the path of ordinary use. (1) Setup: VSDD_FACTORY_ROOT and the cwd spelled through an alias symlink, CLAUDE_CONFIG_DIR=/opt/vsdd-walls-write-config-probe. Main's `printf 'x\\n' >> <config>/projects/<slug of the root as typed>/memory/MEMORY.md`, and the same Write, exit 0 from the typed root. From the typed worktree and from the physical worktree they exit 10 with outside_project. That is the reviewer's case. The physical root's slug passes from every cwd, and the fixer's test covers only that slug and the resolved worktree's. From a worktree the core hands over the resolved root, so no candidate holds the typed spelling. (2) The new spec sentence 'in either spelling of either directory' says this case passes. This tree does not prove which spelling Claude Code uses (item 55 shows only that '/' and '.' become '-').",
+    "proposed_fix": "_platform_path also passes <dirname(transcript_path)>/memory/ in both spellings; per platform-proven-3 item 55, that directory is <config>/projects/<slug>/. Keep the computed slugs as the fallback. Reword the spec sentence to say exactly which directories and spellings count. Test: transcript_path under projects/<typed-root slug>/ and cwd the typed worktree; main's append and Write exit 0, and another slug gives outside_project. Break: drop the transcript_path leg.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "WR-walls-write-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "New; caused by the C1-1 fix; not on the path of ordinary use. check() skips every main-session Bash target spelled under /dev before forms_of runs, so no form of such a target is judged (D1-D3: each form must pass). (1) Simulated with realpath patched by prefix: /dev/shm/lnk -> {root}/.factory/demo and /dev/shm/ref -> {root}/.reference (Linux /dev/shm is writable). Main's `echo x > /dev/shm/lnk/a.txt` and `echo x > /dev/shm/ref/x.rs` now exit 0. The round-1 code gave shell_state_write and class_read_only, and the implementer still gets both. (2) No test now reaches the per-form `_device_path(form.path)` pass in _check_outside: with it removed, 165 rule tests pass. It decides a project file symlinked to /dev/null: main's `echo x >> logs/debug.log` exits 0 today and gives outside_project without it.",
+    "proposed_fix": "Pass the reader's target to _one_form. In _check_outside, pass a main-session Bash form in region plugin or outside when that target (os.path.abspath) or the form's own path is /dev or under /dev/. Only the process-relative names (/dev/stdin, /dev/stdout, /dev/stderr, /dev/fd/<n>) still pass on their spelling before forms_of. Every other form meets checks 1 to 5. Change the device sentence in the spec's Bash section to match. Tests: the /dev/shm/lnk case gives shell_state_write (break: skip every /dev target early); the logs/debug.log -> /dev/null case exits 0 (break: drop `_device_path(form.path)`).",
+    "packages": [
+     "H3"
+    ]
+   }
+  ]
+ }
+}

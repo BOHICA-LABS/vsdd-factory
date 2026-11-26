@@ -16,10 +16,12 @@ facts common to all designs are in [[doc:platform]].
 | `SessionStart` `additionalContext` reaches the model on startup, resume and compact | Proven by the spike | n/a |
 | `PreCompact` fires; hooks fire for the `Workflow` and `StructuredOutput` tools | Proven by the spike | n/a |
 
-Six facts share one status and one fallback. They are `onFailure: "block"`; `PreToolUse`
+Six facts share one fallback. They are `onFailure: "block"`; `PreToolUse`
 `additionalContext`; `PreCompact` stdout becomes summary instructions; the plugin `SessionEnd` budget
 of 1.5 s; a `WorktreeCreate` hook replaces worktree creation; and `UserPromptSubmit` also fires for
-prompts no person typed. Status: hooks documentation, read 2026-11-23. If they turn out false: the
+prompts no person typed. Status: hooks documentation, read 2026-11-23; `onFailure: "block"` is also probed, for a plugin
+`PreToolUse` hook, which refuses the call past its timeout or on a nonzero exit ([[topic:platform-proven-6]],
+item 74). If they turn out false: the
 launcher blocks without `onFailure`, and the self-guarding command covers missing plugin files;
 `onFailure` is not relied on for either. Advice would move to `systemMessage`. The compaction
 instruction is a bonus.

@@ -1,0 +1,41 @@
+{
+ "name": "widen-catalogue-r3",
+ "key": "catalogue",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/catalogue",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/catalogue.md",
+ "about": "The unit catalogue of wave 1 (packages S1 and C2: every artifact kind, `vsdd new` with its skeletons, `list`, `refs`, `coverage`, and `validate` but for the lock) was built, reviewed, and fixed and confirmed twice. Its second confirming read left six findings open. Three are yours: one major on the path of ordinary use that the second fix pass caused, one major that is a missing test, and one minor in the same code. This is the third and last round for the unit. The worktree is sealed: its work is the commit 76304352 on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-catalogue-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+   "problem": "New, caused by the fix of C1-5 and WR-21: the unreadable-story note moved into Context.__init__, so every Context puts every unreadable story in ctx.deps, and cmd_list reports deps as unreadable. With .factory/stories/E-7/S-7.01.md undecodable, `list brief`, `list subsystem` and `list adr` now give exit 1, ok false, unreadable ['.factory/stories/E-7/S-7.01.md']. With fix-1's catalogue.py in a scratch copy, the same three give exit 0, ok true, unreadable []. This breaks plan 3.3's list path 'Read ... true, 0', and the fixer did not report it. `list epic` also names stories in other epics, and `list contract` exits 1 with no contracts. No test fails: test_n20 checks only `list contract`. Also, list.md does not state the dependency case.",
+   "proposed_fix": "In catalogue.Context.__init__, collect self.unreadable_stories without noting them. In catalogue._implemented, call ctx.note_unreadable for each before reading ctx.contract_stories. Keep _epic_done's per-directory note. In test_n20, with S-7.01.md undecodable, assert `list brief`, `list adr` and `list subsystem` exit 0 with unreadable [], beside `list contract` exit 1. Break: the note back in __init__. Add the dependency case to rewrite/spec/commands/list.md. Tried in a scratch copy: brief, subsystem and adr give exit 0; contract, epic and story give exit 1; test_catalogue_views.py gives 9 passed.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-catalogue-C1-3",
+   "severity": "major",
+   "file": "next/tests/unit/test_catalogue_new.py",
+   "problem": "The product fix holds: both of the finding's cases are refused, nothing is created outside, and a dangling scope exits 2 naming the symlink. But the leak, the finding's main part, has no test that fails on its break. test_n32's 'outside stays empty' check stamps `escape/auth` with the symlink as the final parent, so even the old mkdir-first order creates nothing beyond it. With mkdir moved back before the checks and only the dangling block removed, test_n32 passes. The same old order leaves outside/codebase and outside/assessments behind. The case is off the path of ordinary use: it needs a symlinked state directory.",
+   "proposed_fix": "Left for the builder (S1). In test_n32, stamp through a symlink above the directories new creates: `new analysis <scope>/sub/auth` with <scope> symlinked outside, or .factory/analysis symlinked with `new analysis codebase/auth`. Assert exit 2 and an empty outside directory. Break: final.parent.mkdir before the walk with the dangling block removed; the test must fail.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-catalogue-C2-2",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+   "problem": "Beside the WR-9 fix. The two readers agree on every reachable input, but load_artifact keeps `if ident is None: ident = frontmatter id or stem`. Its comment says a kind with no id row 'falls back to the frontmatter id', which contradicts _entry's 'never the frontmatter's id'. The branch is unreachable: load_artifact's rel always matches the kind's patterns (kind_of, or the expected_rel round trip that test_n7 proves), and id_of gives the stem for a row with no id cell. It is dead code with a misleading comment.",
+   "proposed_fix": "In artifacts.load_artifact, use ident = kind.id_of(rel) or path.stem, the same as catalogue._entry, or have both call one Kind helper. Correct the comment. test_n20's ux-overview case stays the witness.",
+   "packages": [
+    "S1"
+   ]
+  }
+ ],
+ "notes": "The other three findings the confirmation left (WR-catalogue-C1-4, -C1-6, -C1-7) were the orchestrating session's and are done in the main checkout: rewrite/spec/conventions.md, the promise's signature in rewrite/plans/widen/wave-1/ORDER.md and catalogue.md 3.2, and a hunk line for next/tests/unit/test_unit_outcome.py in wave-1/paths.txt. Do not touch those files. For WR-catalogue-C2-1 the dependency case belongs in rewrite/spec/commands/list.md, which is yours by a hunk line. This machine is loaded: a full pytest run takes 25 to 40 minutes, so run the unit's own test files while you work and the whole suite once before you report. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. Other units of the wave are being built in their own worktrees and the slice's checks are running in the main checkout; you see none of them."
+}

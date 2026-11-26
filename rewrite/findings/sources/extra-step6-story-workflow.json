@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S6B-story-workflow-1",
+    "origin": "slice step 6, story-workflow, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/universal.test.mjs (tests 4, 5 and 6)",
+    "problem": "The plan allowed this unit to touch universal.test.mjs only on lines naming toy-steps, and ORDER-6 row 8 claimed tests 3 and 6 already reach workflow files by listing directories. Listing was true, but three universal tests could not run the plugin's story.js at all: tests 4 and 5 resolve every file name against the toys directory (only test 2 passes the directory option), and test 6's deep branch requires a run that reaches its steps while identityStub answers the survey with workflow '' (which triggers the script's D3 re-ask and then, with empty units, the no-unit close of P3BLD-17), so a plugin story.js would end the run before any step and fail the non-clerk assertion.",
+    "proposed_resolution": "Applied here: tests 4, 5 and 6 pass directory: path.dirname(file) the way test 2 does, and test 6 sets a story unit for the plugin's story.js run (the toys ignore units, so their runs are unchanged). Recorded because both edits go beyond the plan's stated allowance.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6B-story-workflow-2",
+    "origin": "slice step 6, story-workflow, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/prelude-steps.md (emptyOf); next/plugins/vsdd-factory/py/vsdd/state/survey.py (_tier_override)",
+    "problem": "L2-catchup-fix-1's promised shape for config.tier_override was never settled in the schema (C1's file), and the task wording ('holds something that is no string') disagrees with the built survey, which answers an object with model and effort, or null. The script now blocks on anything that is neither that object nor null and defaults nothing silently, but the one place the value's shape is defined is still the survey command's code, not the schema, so the platform's schema check cannot witness it.",
+    "proposed_resolution": "When C1 types config in survey.schema.json, give tier_override a oneOf of null and the {model, effort} object with string members, required, and re-run the story scenarios; the script's block then matches a schema-checked promise.",
+    "on_slice_path": false
+  }
+]

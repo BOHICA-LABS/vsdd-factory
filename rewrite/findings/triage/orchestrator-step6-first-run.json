@@ -1,0 +1,82 @@
+[
+ {
+  "id": "S6R-first-run-4",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-14",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-15",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-24",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-26",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-C1-2",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6R-first-run-C2-1",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S6B-first-run-4",
+  "files": [
+   "topics/machine-records.md"
+  ],
+  "packages": [
+   "S2a"
+  ],
+  "on_slice_path": false
+ }
+]

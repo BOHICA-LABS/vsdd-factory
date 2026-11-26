@@ -25,3 +25,8 @@ sources = ["BLUEPRINT.md#10"]
 summary = "Round-7 platform probes as their independent check left them (items 67 to 72): a marketplace-installed plugin's agent type, /clear and SIGTERM under a running workflow, a resume, a step's writes outside the project, the overshoot of a budget cap, a hook past its timeout, what lifts the sandbox's wall around .git/worktrees/; evidence in rewrite/spike/probes-round-7/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]
+
+[topic.platform-proven-6]
+summary = "Round-8 platform probes as their independent check left them (items 73 to 83, indexed at its head): plugin variables in a skill body, onFailure block, Glob above the state folder, last_assistant_message, memory and plan writes, disableAllHooks and env, a hook's allow, the sandbox's TMPDIR, an isolated step's cwd, a large payload, PreCompact; evidence in rewrite/spike/probes-round-8/."
+group = "index"
+sources = ["BLUEPRINT.md#10"]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "S6B-story-workflow-1",
+  "outcome": "fixed",
+  "what_was_done": "Applied by the story-workflow unit and judged right by its reviewer: tests 4, 5 and 6 of universal.test.mjs pass directory: path.dirname(file) as test 2 does, and test 6 gives the plugin's story.js a story unit so its run reaches the steps; the toys' runs are unchanged. The edits went beyond the plan's allowance for that file, which is why the unit recorded them.",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "S6B-story-workflow-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1 (the unit schemas, wave 2), with L2-catchup-fix-1: type config in survey.schema.json and give tier_override a oneOf of null and an object {model, effort} with string members, required; then run the story scenarios again, so that the script's block on any other value matches a promise the platform's schema check holds. The script already blocks on anything that is neither, and defaults nothing. (The orchestrating session's launch note called the value a string; the built survey answers the object or null, and the unit followed the code.)",
+  "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/workflows/story.js"
+ }
+]

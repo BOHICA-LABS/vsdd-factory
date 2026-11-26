@@ -1,0 +1,62 @@
+{
+ "name": "widen-init-detect-r3",
+ "key": "init-detect",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/init-detect",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/init-detect.md",
+ "about": "The unit init-detect of wave 1 (package S1: `init --fresh`, command detection with trial runs and its checks, the `{port}` check of `init`) was built, reviewed, and fixed and confirmed twice. Its second confirming read left five findings open: one blocker and two majors on the path of ordinary use, and two minors in the same files. This is the third and last round for the unit. The worktree holds the unit's work uncommitted: the mark fix-2 (950c4862) and, on top of it, the unmarked work of this round's first fixer (see the notes).",
+ "findings": [
+  {
+   "id": "WR-init-detect-15",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+   "problem": "Not fixed in part. The cut path no longer kills, and t:cut guards that. But (1) the killpg(pid, 0) probe the finding named still has no test that fails on its break: replacing it with pass passes all 33 tests of test_init_detect_trials.py (measured). On the one remaining caller, the interrupt path, it does nothing that the second killpg's except OSError does not. (2) The account's reason is false. It says the runner 'has already killed and reaped the group', but JobContext.run sends KILL only while the leader is still alive after the grace, so a TERM-ignoring member outlives a leader that dies of TERM (2 survivors measured, see C2-2). Plan 5.3 was not amended.",
+   "proposed_fix": "Settle together with WR-init-detect-C2-2. Kill the group on the JobTimeout path again, under the proof that POSIX does not reuse a process-group id while any member lives. The orchestrating session amends plan 5.3 to name this kill. Drop the killpg(pid, 0) probe from _kill_group: it adds nothing to the ESRCH catch and no test can make it fail. The t:cut test of C2-2 replaces the killed_groups == [] assertion.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-init-detect-C2-1",
+   "severity": "blocker",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+   "problem": "Caused by the C1-5 fix. _read now returns None on ValueError, and ensure_excludes does `current = _read(path) or \"\"`. So a .git/info/exclude that is not UTF-8 reads as empty and is rewritten with only .factory/ and .worktrees/, and the person's own ignore lines are lost. Measured through the real dispatcher (plain init, create path) with exclude bytes b'# my own ignores\\nsecret-caf\\xe9.txt\\n*.log\\n'. As built: exit 0, and the file becomes b'.factory/\\n.worktrees/\\n'. With OSError-only _read: exit 2 (internal error) and the file is kept. On the path of ordinary use: plain init, cmd_init lines 351/400/456/458.",
+   "proposed_fix": "In ensure_excludes, read and write bytes. Use path.read_bytes(), with FileNotFoundError giving b''. Compare lines as bytes, repair the trailing newline, write the temporary with write_bytes, then os.replace. Never use `_read(path) or \"\"` there. The orchestrating session lifts the section-8 freeze for ensure_excludes, as for _read. Test: m:ensure_excludes gets a non-UTF-8 case asserting the original bytes are the file's prefix and both lines are appended once, and an i: test runs plain init on it. Break: `_read(path) or \"\"`.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-init-detect-C2-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+   "problem": "Caused by the WR-15 fix. A trial cut at the deadline no longer has its whole group killed when a member ignores TERM and the leader dies of it. JobContext.run reaps the leader and skips KILL. This fails plan 5.1 row 3 ('Group killed') and makes commands/init.md false ('killed with its whole process group'). Measured: run_trials with seconds=1 on \"(trap '' TERM; sh -c 'sleep 20; : <marker>') & sleep 30; : leader\" leaves 2 survivors as built and none with _kill_group(seen) back on the cut path. No test covers it, and killed_groups == [] pins the regression.",
+   "proposed_fix": "In _one_trial, call _kill_group(seen) on the JobTimeout path before marking the trial cut. Plan 5.3 is amended to name this kill and its proof: a pgid is not reused while any member lives, and ESRCH is caught when none remain. Drop the probe (WR-15). In t:cut, replace `assert killed_groups == []` with the command above at seconds=1 and assert pgrep -f <marker> is empty within 15 s. Break: no kill on the cut path. The same runner gap for gate commands belongs to the owner of gates/jobs.py and was not measured here.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-init-detect-C2-3",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+   "problem": "The class is not closed: WR-12's class (a target-specific variable read as a rule) was reopened by the C1-1 fix. _TSVAR_RE needs a name right after a single colon. _target_of returns the target while make 3.81 says 'No rule to make target' for build:: X = 1, build: export X = 1, build: override X = 1, lint: export X := 1 and lint: override CFLAGS += -O2. It also accepts lint: private X = 1, a private variable in make 3.82+. The trial exits 2, which counts as started, so a command that cannot work is written. Not on the path of ordinary use.",
+   "proposed_fix": "A change of approach: a differential test in place of chosen cases. t:rows and t:bad_files run a corpus (these six lines, WR-12's lines, C1-1's two real rules) through _target_of and through `make -n -f <file> <target>`, skipped without make. They assert a target exactly when make does not say 'No rule to make target'. To pass it: after = line[line.find(':')+1:].lstrip(':') and _TSVAR_RE = r\"\\s*(?:(?:export|override|private|unexport)\\s+)*[^\\s:;#=]+\\s*(?:[+?!]|:{1,3})?=\" (checked against all the cases). The orchestrating session amends 5.4 S1. Break: the current _TSVAR_RE.",
+   "packages": [
+    "S1"
+   ]
+  },
+  {
+   "id": "WR-init-detect-C2-4",
+   "severity": "minor",
+   "file": "next/tests/unit/test_init_detect_trials.py",
+   "problem": "Caused by the C1-2 fix's test. In test_tail_counts_characters_not_bytes, both `\"\\\\ufffd\" not in tail` assertions test the six-character text backslash-ufffd, not U+FFFD, so they check nothing. Its 'splitter' (\"abc\"+\"\u00e9\"*1000, 2003 bytes) puts the seek at byte 403, a boundary, and the emoji case lands on one too, so no case splits a character. The code is right, and the equality still fails on the size-TAIL_CHARS break.",
+   "proposed_fix": "Write \"\ufffd\" in both assertions. Add '\u20ac'*1000 (3000 bytes; the seek lands at byte 1400, inside a 3-byte character), asserting tail == '\u20ac'*400 and no U+FFFD. Correct the comment. Break: strict decode, which raises only in the split case.",
+   "packages": [
+    "S1"
+   ]
+  }
+ ],
+ "notes": "READ THIS FIRST. A fixer of this same round has already worked in the worktree for twenty minutes: it reported, in its last message, all five findings fixed, the unit's six test files green (117 passed), build --check, check.py (30 of 30), the node suites (53) and the spec lint clean, and it wrote rewrite/findings/outcomes/widen-init-detect-r3.json. It then started the whole pytest suite in the background and ended its turn before the suite finished, so it never took the mark and never reported; the suite died with it. Nothing of its account is verified. Your work: do not start over. For each finding, open the code and the tests in the worktree and check that the fix the outcomes file describes is there, whole, with a test that fails without it (apply the break in a scratch copy); complete or correct whatever is missing or wrong, and correct the outcomes file to say what is true. Then run every check, the whole pytest suite included, to its end, take the mark, and report. The orchestrating session amended the unit's plan on 2026-11-26, as the findings ask. The amended plan is rewrite/plans/widen/wave-1/init-detect.md in the main checkout (/Users/jmagady/dev2/vsdd-factory), NOT the copy in the worktree, which is the base commit's: read sections 5.3, 5.4 (S1) and 8 there; where the two differ, the main checkout's holds. In short: (1) WR-init-detect-C2-1: the freeze of section 8 is lifted for ensure_excludes and _read in next/plugins/vsdd-factory/py/vsdd/state/mount.py; ensure_excludes reads and writes bytes and never treats an unreadable or undecodable file as empty. (2) WR-init-detect-15 and -C2-2 are one change: _one_trial calls _kill_group on the JobTimeout path before marking the trial cut; the killpg(pid, 0) probe is dropped; the code's comment states the proof (a process-group id is not reused while a member lives; ESRCH is caught) and what is outside it (once no member lives the id is free). The same gap in the runner itself, JobContext.run in gates/jobs.py, is NOT yours: it is recorded for the unit jobs-rest (ledger entry ORCH-12); do not change gates/jobs.py. (3) WR-init-detect-C2-3: the differential test against make replaces hand-picked cases. (4) rewrite/spec/commands/init.md must stay true of what the code does (it says a cut trial is killed with its whole process group). This machine is loaded: a full pytest run takes 25 to 40 minutes, so run the unit's own test files while you work and the whole suite once before you report. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. Other units of the wave are being built in their own worktrees and the slice's last step in the main checkout; you see none of them.",
+ "since": "refs/widen/init-detect/fix-2"
+}

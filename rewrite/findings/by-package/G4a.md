@@ -19,7 +19,7 @@ Proposed resolution: Keep the pass condition and behaviour in the command file. 
 
 ## D33-17 (major; decision D33, design; left-for-builder)
 
-Earlier outcome: G4a builds pr mode with that one function and that push when the build widens; package M4 then adds the rows, the keys and the state, with W2's owner for the script. Local mode, which the slice builds, is unchanged.
+Earlier outcome: Not at slice depth: pr mode (queued, ci_failed and awaiting_merge beyond local delivery) is built when G4a delivers delivery in pr mode and M4 adds the rows; the script's delivery loop already routes the states the built command can answer.
 
 Files: commands/story-deliver.md, records/closure.md, tables/sync-checks.toml, tables/team-delivery-checks.toml, workflows/story.md
 

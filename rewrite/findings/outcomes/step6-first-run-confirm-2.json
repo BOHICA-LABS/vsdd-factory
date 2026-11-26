@@ -1,0 +1,38 @@
+[
+  {
+    "id": "S6R-first-run-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The load leg is fixed: _load_problems catches OSError and _load_problem_line names a write wall as the sandbox, and test_fresh_run_load_meeting_a_write_wall fails without the OSError catch (shown on a scratch copy). The retry leg has no test. On a scratch copy, replacing the retry's `late = _refusal_problems_late(args, run_dir, record)` with `late = []` left every retry, improvised and resume test passing (6 passed). The fix account says test_the_retry asserts the late-refusal path on the retry; it does not, because it only counts attempt directories. To do: add a test where the late rows refuse the retry. For example, monkeypatch _refusal_problems_late so that it returns a problem on its second call, or hold a run lock after attempt-1. Then assert that no attempt-2 is made and that the problem is printed.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_the_retry_starts_one_more_attempt); next/tests/e2e/run.py (main)"
+  },
+  {
+    "id": "S6R-first-run-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The ordering is now by step.recorded ts, and R's missing line is loud. G's missing-line leg cannot fire when the story has more than one green. A passing entry with no line gets ts '', which sorts first, so the true last green drops out of greens[-1] without a word and an earlier green stands in. On a scratch copy of the fix-loop world (build_scripted_run(fix_loop=True)), dropping only the fix-findings step.recorded line gave 'the closure's implement stage is at 9ade407883ce, the last passing record is at d05126d39859', a wrong cause, and not 'G has no step.recorded line'. No test covers the G leg: on a scratch copy, deleting the `if not green_step` refusal left test_each_check_fails_when_its_fact_is_broken passing, because no-recorded-line drops every line and R's leg fires first. To do: fail 'not measurable' when any passing red or green entry has no step.recorded line, before picking R and G, and do not let '' sort first. Add a case that drops only the green's line, or only the fix step's line in the fix-loop world.",
+    "where": "next/tests/e2e/probes/story.py (_stored_gates, check_tests_first); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "S6R-first-run-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Block events are now filtered by severity. Open decisions are listed with their packet path, .factory/cycles/<cycle>/decisions/<id>.md, which matches decision_open. test_diagnosis_prints_block_events_and_open_decisions fails when the old type-prefix filter is put back. The limit to open decisions, the third part of the finding, is untested. On a scratch copy, replacing `record.get(\"status\") == \"open\"` with `True` left the test passing, although the template's approved brief and spec decisions would then be printed as open. To do: in the same test, assert that brief.md and spec.md (the approved decisions) are absent from the 'open decisions:' line.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_diagnosis_prints_block_events_and_open_decisions); next/tests/e2e/run.py (_project_state_sections)"
+  },
+  {
+    "id": "S6R-first-run-24",
+    "outcome": "not-fixed",
+    "what_was_done": "agent_count, result_agents and report.json's seconds are asserted, and removing their recording fails the test. The claude_version assertion proves nothing. Run(...) seeds run.json with \"claude_version\": \"2.1.332\", the same value the stand-in prints, so the test passes whether or not the driver records the version. On a scratch copy, replacing `record[\"claude_version\"] = version` in _refusal_problems_early with `pass` left test_run_record_and_report_carry_the_measured_fields passing. To do: seed the run.json with claude_version '' (or let the stand-in print a version different from the seed through the plan's 'version' key), then assert the recorded value.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_run_record_and_report_carry_the_measured_fields, Run.__init__)"
+  },
+  {
+    "id": "S6R-first-run-26",
+    "outcome": "not-fixed",
+    "what_was_done": "The no-base and no-merged cases each fail their own leg, and message-one-line fails the trailer leg. The blank-line leg is still untested. `git log -1 --format=%B` on a commit made with `-m title` prints 'title' followed by a blank line, so in the message-one-line case lines[1] is '' and only `trailer not in lines[2:]` fires. On a scratch copy, changing the condition to `len(lines) < 2 or trailer not in lines[1:]` (no blank-line test) left test_each_check_fails_when_its_fact_is_broken passing. To do: add a case whose message is the title with the trailer on the next line and no blank line between them (for example, `git commit --amend -F` with 'S-1.01: Add median() to tally.stats\\nFactory-Story: S-1.01'), and assert 'title, blank line'.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken); next/tests/e2e/probes/story.py (check_integration_holds_change)"
+  },
+  {
+    "id": "S6R-first-run-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The two named tests now pass --claude-home <tmp>, and the guard in fake_claude works: test_fake_claude_refuses_the_real_home fails without it. collect() still reads the real home in test_the_driver_never_sets_a_config_dir, which runs main() with no --claude-home and session id sess-driver-1. Its attempt-1/command.json records claude_home /Users/<user>/.claude, and collect() copied the stale fake folders under ~/.claude/projects/*/sess-driver-1 (wf_budget1, wf_driver1, wf_sleep2, wf_16165664b541, wf_budget2) into attempt-1/platform. This was shown with --basetemp on a scratch copy. The test cannot pass --claude-home or CLAUDE_CONFIG_DIR, because their absence is what it tests. The guard test itself runs the stand-in against the real HOME, so if the guard regresses, the test writes into ~/.claude/projects before it fails. The 21 stale pytest-* folders from earlier runs (5 sess-driver-1, 8 sess-improv-3, 8 sess-resume-3) are still in ~/.claude/projects. To do: monkeypatch HOME to a temporary directory in test_the_driver_never_sets_a_config_dir and in the guard test's subprocess environment (Path.home() reads $HOME), so that neither the stand-in nor collect() touches the user's home. Removing the stale folders is the person's call.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_the_driver_never_sets_a_config_dir, test_fake_claude_refuses_the_real_home)"
+  }
+]

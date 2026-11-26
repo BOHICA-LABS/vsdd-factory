@@ -1,0 +1,38 @@
+[
+  {
+    "id": "S6R-first-run-C1-1",
+    "origin": "slice step 6, first-run, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates)",
+    "problem": "tests_first now fails every delivered run that had a review fix loop. _stored_gates takes the passing gate entries in steps_list order (run start, then the record path), so the 'last passing green' is implement.1, because 'fix-implementer-l1-p1' sorts before 'implement'. The closure's implement stage is at the green at delivery.head, which is the fix's commit (unit_outcome._delivered_record). Shown on a scratch copy of the scripted delivery, with a fix step's green at H' (a child of G) and the closure at H': 'the closure's implement stage is at c944538c2724, the last passing record is at 2c777f7ab04e'. In the same way reds[0] picks a fix-test-writer or test-defects re-freeze ahead of tests.1, so R is not the earliest red. A first paid run whose adversary asks for one fix fails a counted check over a correct delivery.",
+    "proposed_resolution": "Order the passing entries by time: the step.recorded line's ts, or the evidence record's seq and at. Take R as the earliest passing red. Compare the closure's implement stage with the passing green at delivery.head (or the one carrying delivery.patch_id), and its tests stage with the latest passing red or re-freeze, as unit_outcome does. Add a scripted case with one implementer fix and one test-writer re-freeze, and require it to pass.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-C1-2",
+    "origin": "slice step 6, first-run, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_probe.py (test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt); next/tests/unit/fixtures/e2e/fake_claude.py",
+    "problem": "Since the driver stopped setting CLAUDE_CONFIG_DIR, two new driver tests run main() with neither --claude-home nor CLAUDE_CONFIG_DIR. The stand-in then falls back to ~/.claude and writes its fake session folders, with workflows/ and subagents/ transcripts, into the person's real ~/.claude/projects/ on every pytest run, and collect() reads the platform records back from the real home. Shown: 21 folders named -private-var-folders-...-pytest-of-jmagady-pytest-<n>-test_..., including sess-resume-3 and sess-improv-3 from pytest-11517 at 06:18 today.",
+    "proposed_resolution": "Pass --claude-home <tmp> (or set CLAUDE_CONFIG_DIR with monkeypatch) in every driver test that starts the stand-in. Make fake_claude.py refuse to write under Path.home()/'.claude'. Add a guard test that the real home gains no projects/ entry.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-C1-3",
+    "origin": "slice step 6, first-run, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/run.py (main, _run_record: 'resumed')",
+    "problem": "The PR7-6 retry is gated on run.json's 'resumed' field, but that field is set once, at creation, to bool(args.dir), so it records how the run was created, not whether this call resumes it. A fresh run given --dir never gets the retry, and a run created without --dir retries again on every later --dir resume.",
+    "proposed_resolution": "Gate the retry on this call. A call is fresh when run.json was absent when it started. Store nothing about the call in the run record. Test a fresh run started with --dir, and also a resume.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-first-run-C1-4",
+    "origin": "slice step 6, first-run, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py (_over_cap_records)",
+    "problem": "The new path map holds every file under local/evidence to EVIDENCE_CAP (8,000 bytes). That includes the gate's raw .log output (cut at 256 KB), the .xml report copies and the diff .patch files, although the cap belongs to the JSON evidence records. A run that stops before the close, where the evidence has not yet been dropped, fails caps on its own logs and patches, which sends the diagnosis the wrong way.",
+    "proposed_resolution": "Apply EVIDENCE_CAP to the *.json records only. List the logs, reports and patches as unclaimed, or skip them. Test a run that stops before the close with a red log over 8 KB.",
+    "on_slice_path": true
+  }
+]

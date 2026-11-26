@@ -1,0 +1,101 @@
+[
+  {
+    "id": "S6R-story-workflow-1",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop, line 4051)",
+    "problem": "A review loop after a delivery round turns every verdict that did not converge into 'blocked': `if (v.outcome !== 'converged') return end('blocked', ...)`. Loop 1 (line 3998) maps `failed` to `failed`. So when loop 2 or later ends `no_result` (a lens on another commit, a lens with no result, or a fixer that returned `failed`), the run closes without `--outcome failed`. That breaks D2 ('--outcome failed is sent exactly when the script's word is failed: ... a review with none') and path 6 ('no_result ... ends failed'). I reproduced it in a scratch copy: with a conflict delivery and review-adversary-l2-p1 answering reviewed_sha 'elsewhere', the close is `vsdd -C /proj checkpoint story --run r1 --json` and the summary is 'Review of the repair did not converge (no_result).' A failed fix-implementer-l2-p1 gives the same close. No scenario covers a failure in a later loop.",
+    "proposed_resolution": "Use loop 1's mapping in the delivery loop too: `end(v.outcome === 'failed' ? 'failed' : 'blocked', ...)`. Add two scenarios: 'a reviewer on another commit in a repair loop ends failed' and 'a failed fixer in a repair loop ends failed'. Each asserts --outcome failed on the close.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-2",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "major",
+    "where": "next/tests/workflows/story_scenario.mjs (contract, stepRows)",
+    "problem": "Plan section 7 says contract() fails a call that 'matches no row of 3.4 by name, agent and method'. The code works out row.method (and row.gate, row.refreeze, row.since) but never compares any of them with the call. It only checks that the prompt's method has a file and appears in the agent's list. In a scratch copy, dispatching repair-<r> with method 'tdd' or test-defects with 'failing-tests' left all 64 scenario tests passing. The contract is what replaced toy-steps.js and is the behavioural authority layer-2a-fix-3-C1-1's outcome relies on, so a wrong method on the fix, repair or test-defects rows would ship unseen. Universal test 6 does not catch it either: under identityStub the shipped story.js only gets as far as tests and tests-retry1, because the red gate never passes.",
+    "proposed_resolution": "In contract(), compare the prompt's method with row.method for every non-relay row. Compare the closing line's gate name with row.gate, and require --refreeze or --since where the row says so. Add a wrong-method case and a wrong-gate case to 'the contract refuses a wrong tier and a foreign agent'.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-3",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "major",
+    "where": "next/tests/workflows/story_scenario.mjs (SCENARIOS.strengthenedTest); next/tests/workflows/story.test.mjs",
+    "problem": "The realistic strengthened-test case is never exercised. In that case the test-writer re-freezes, runs the commanded green, and returns that green entry with passed: false. The strengthenedTest scenario deletes the green entry instead of failing it. As a result the `x.passed` and `x.sha === r.head` conditions of takeGreen have no test: removing either from story.js leaves all 64 tests passing. In a real run, dropping `passed` would take the failing run's patch and log and set strengthenedFail to false. The implement agent would then not follow, and the next pass would review code whose re-frozen tests fail. The P3BLD-16 outcome claims the patch and output are replaced 'only from a green gate entry that passed with sha equal to the step's own head', and workflows/story.md asks for 'a harness scenario ... with a strengthened test that fails until the implementer changes the code'.",
+    "proposed_resolution": "Add a scenario in which fix-test-writer-l1-p1 returns its green entry with passed: false and failures, and a second one in which that entry has a different sha. Assert that fix-implementer-l1-p1 follows with the 're-froze now fail' sentence, and that the next pass reads the implementer's patch and log, not the failing run's.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-4",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/step6-story-workflow.json (L2-catchup-fix-1)",
+    "problem": "L2-catchup-fix-1 is recorded as fixed, but its proposed resolution has not been done. That resolution is to type config's members (tier_override, review_rules, holdout with its three thresholds) in survey.schema.json and require them. next/plugins/vsdd-factory/schemas/survey.schema.json still gives config as {\"type\": \"object\"} with only a description. The finding's packages are C1, W2 and W3, and only W2's script half was done. 'fixed' closes the C1 and W3 halves too. The new S6B-story-workflow-2 carries only the shape of tier_override. It does not carry the finding's main problem, holdout thresholds silently falling back to the prelude's defaults in the wave script, and it does not carry review_rules.",
+    "proposed_resolution": "Record L2-catchup-fix-1 as left-for-builder (C1 for the schema typing of all three members, W3 for the wave's holdout read), with the script half as the note. Alternatively, widen S6B-story-workflow-2 to the whole config typing and the holdout defaults.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-5",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/step6-story-workflow.json (S5P-N7)",
+    "problem": "S5P-N7 is recorded as fixed, but its resolution has not been done. That resolution is to build A3's spike-runner with its spike method, then S6 and H8, then add a spike scenario at the story tier. W2 is not one of the finding's packages (A3, E2, H8, S6). ORDER-6 section 8.4 does not list S5P-N7 among the outcomes the plans claim. It also says the finding stays with those packages: 'With A3, S6 and H8 the fixture's zero limits go and E2 gains the spike probe (S5P-N7)'. The script's part (D18: no spike limit of its own, so a spike request ends blocked, kind spike_limit) is done and tested, but the slice still cannot serve a spike.",
+    "proposed_resolution": "Change the outcome to left-for-builder (A3, S6, H8, then E2's spike probe), with the D18 behaviour as the note, so the ledger keeps the finding open for the widening.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S6R-story-workflow-6",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/story.test.mjs ('guidance reaches every step', 'paths reach the steps')",
+    "problem": "S5P-N1 is recorded as fixed, but the conventions path, the story file and the worktree in the `where` text have no test. Removing any one of those three lines from `where` left all 64 tests passing. Only the guidance, the contract paths and the evidence directory are asserted. The test the plan names 'paths reach the steps' checks the loop and pass in the identity and the step names, not paths.",
+    "proposed_resolution": "Have one scenario set a non-empty u.conventions and assert on every non-clerk prompt: the worktree line, the story file, each '<bc> at <path>', and the conventions path.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-7",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/story.test.mjs (kind tests)",
+    "problem": "The S5P-N10 outcome says the repair step, too, dispatches the story kind's implement agent. No scenario delivers a non-implementer kind through a repair, so hard-coding 'implementer' for repair-<r> left every test passing. The later-loop cap of 2 is also untested: changing it to 5 left every test passing.",
+    "proposed_resolution": "Run the conflictRepaired deliveries with the kindDocs unit and assert that repair-1 goes to vsdd-factory:technical-writer with fix-findings. In a repair loop with an open finding at the cap, assert that arbitrate-l2 runs after pass 2.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-8",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (runEvidence and its two callers)",
+    "problem": "runEvidence returns end(...) and its callers `await` it inside try. D5 says 'Inside try, end() is returned, never awaited, so a close that throws is not run twice'. Here the catch runs the close a second time. The caller also judges the evidence step's stop by the checkpoint's status (`if (r.status !== 'done') return r`). A close that answers done would let the run carry on: in a scratch probe, a blocked evidence step whose close answered done ran close, deliver-1, close. With the built checkpoint this is unreachable, because done needs the story delivered. No scenario covers a blocked or failed recorder.",
+    "proposed_resolution": "Have runEvidence return the step result. Each caller should then `return end(...)` itself when the status is not done. Add a scenario: 'a blocked recorder ends blocked through one close'.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-9",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (tests stage, dirty)",
+    "problem": "Two promises in plan 3.4 are not kept, and neither is reported as a departure. (a) The tests row says its task adds 'the criteria ids u.acs'. The tests prompt carries no AC id (probe: no 'AC-1' in the tests prompt). The method reads them from the story, so the effect is small. (b) 'The first builder step of a run passes dirty: u.dirty' holds only for tests and implement. A run that starts at green or reviewed with a dirty worktree never tells its first builder step, whether that is a fix, an evidence or a repair step. Probe: position green, dirty true; the fix-implementer-l1-p1 prompt lacks the 'uncommitted' sentence.",
+    "proposed_resolution": "Add `Acceptance criteria: ${u.acs.join(', ')}.` to the tests task. Pass dirty to the first builder step of the run whatever its stage, for example with a flag consumed once. Test both, including a dirty start at green.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-10",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (standalone survey classification); next/tests/workflows/story_scenario.mjs (surveyOpenedRun)",
+    "problem": "The checks run in this order: the tier_override check and applyLimits come before the D4 branch (ok false with a run_id: close with --outcome failed). A survey failure in the survey's own failure shape (survey.py _empty: config {}, limits {}) with a run id therefore ends blocked, with the misleading reason 'no usable tier_override' and no --outcome failed (probe). The test 'a failed survey that opened a run closes it' passes only because its stub keeps the success answer's config {tier_override: null}. The same ordering sends an ok-true answer with unmet preconditions and no run id to a close with an empty --run, where table 3.3 row 2 promises 'blocked'. Neither case is reachable with today's survey.",
+    "proposed_resolution": "Classify the survey before adopting anything. If there is no run id, return the row-2 result (blocked, the error or the unmet rows). If there is a run id and the answer is ok false or has unmet rows, end('failed'). Only then check tier_override and call applyLimits. Make the surveyOpenedRun stub answer config {} and limits {}.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S6R-story-workflow-11",
+    "origin": "slice step 6, story-workflow, review",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/story.md (review and deliver sections)",
+    "problem": "The edited review bullet now gives the fix routing to the kind's implement agent. The paragraph after it ('A pass with both test findings and code findings runs the test-writer first and the implementer second. The implementer also runs ...') states the same rule a second time and still names the implementer. So do line 94 ('the implementer follows the test-writer') and the deliver bullet ('repair-<n>: implementer (builder)'), while story.js sends the repair to u.impl_agent with fix-findings. The evidence bullet also does not mention the second recording, evidence-<r+1>, after a repair (D9).",
+    "proposed_resolution": "Remove the duplicated paragraph, or reduce it to a link to the bullet. Name the kind's implement agent with fix-findings for repair-<n> and in line 94. Add evidence-<r+1> to the evidence bullet.",
+    "on_slice_path": false
+  }
+]

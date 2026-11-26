@@ -1,0 +1,564 @@
+{
+ "logs": [
+  "Review of catalogue: Not done. 2 blockers and 5 majors on the path of ordinary use stay open for a fix round. WR-catalogue-1 (blocker, on path): check_paths builds its item map from rels only, so `vsdd validate PATH` and `--changed` (and with them vsdd status) report every ref:capability as dangling (exit 1) on valid files. WR-catalogue-6 (blocker): test_n35 runs `del decisions.spec_locked`, which deletes records-locks' real function on the stack; reproduced as a NameError in a later in-process caller. Majors on the path: tree_problems counts rels only, so register_limit and item-defined-twice are silent in --changed, PATH and status (WR-2); `new` never decodes percent-encoded values (WR-3); refs and coverage swallow a corrupt closure and show the written status (WR-4); statuses re-read the tree for every entry, so `list contract` takes 45 s and coverage 54 s at 300 contracts (WR-5); unknown-kind and missing-key refusals do not list the kinds or keys that 1.4 and 3.3 require (WR-11). There are 8 more majors off the path (WR-7 to 10, 13 to 16) and 9 minors (WR-12, 17 to 24). Two of the plan's breaks did not bite as I applied them: B22 (bare all() in _epic_done) and B24 (match substrings in _linked). Neither did four of my own: next_id's other-group filter, the D6 dash test, bad frontmatter marked unreadable, and an unsafe cycle on a live story. Rows of 1.4 that hold: 11 of 14. Row 5 holds only for unencoded values (WR-3), row 6 fails in --changed and PATH (WR-1, WR-2), and the unknown-kind refusal row does not list the kinds (WR-11). Rows 1, 2 and 5 hold only with records-locks' P2 functions. In this unit's own tree, real bin/vsdd exits 2 with an AttributeError for `list contract|story|adr|epic` and `new contract`. That seam is planned, and the tests stand P2 in through a bootstrap, not bin/vsdd. Departures that are right: WB-catalogue-8 (title and review-report commit are \"str?\", not \"str\", because a fenced base test plants bare files). It is reported, and it weakens no promise another unit depends on. The cross test X/test_records_locks__catalogue.py was read, not run. It cannot fail on the lock case and has no amendment-run case (WR-7). Changed files are all inside the unit's lines in paths.txt, plus its two findings files. Nothing shows a read or write under /Users/jmagady/dev2/vsdd-factory. The ruff F821/F822 check is clean, and the unit's tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE/fr_FR.UTF-8, stdin closed, and TMPDIR a symlink to a directory with a space. Findings file: rewrite/findings/sources/extra-widen-catalogue-review.json (24 entries; it parses as an array).. 24 findings, 15 blocker or major.",
+  "Round 1 for catalogue: 19 of 25 fixes confirmed, 13 still open.",
+  "Round 2 for catalogue: 9 of 13 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "unit": "widen-catalogue",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/catalogue",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "e696491aec6a978dfcd2630f70e6705a86da17e4",
+   "fix-1": "bbfaa6fbdb59457e0a08bd8ab77bf4d5fe165bed",
+   "fix-2": "036ad453bb03d8b1c75a4f4f9ee1ab2f4ae2ed47"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-catalogue.json",
+    "widen-catalogue-fix.json",
+    "widen-catalogue-confirm.json",
+    "widen-catalogue-fix-2.json",
+    "widen-catalogue-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-catalogue.json",
+    "rewrite/findings/sources/extra-widen-catalogue-review.json",
+    "rewrite/findings/sources/extra-widen-catalogue-fix.json",
+    "rewrite/findings/sources/extra-widen-catalogue-confirm.json",
+    "rewrite/findings/sources/extra-widen-catalogue-fix-2.json",
+    "rewrite/findings/sources/extra-widen-catalogue-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the catalogue unit: machine cells for all 32 kind rows (id/mint/group on 12, format, max_files, lock, template), 10 [[item]] rows, _outside, 25 skeletons; extended artifacts.py (expected_rel branches, id_of, criteria, defined_items, next_id, tree_problems, D4 formats, D6 flat frontmatter, D12 item references, bytes-reading check_paths); new catalogue.py (Entry, cached index, D10 status, links, coverage, stamp with the flush.lock kill points, skeleton_problems); commands new/list/refs/coverage; tree_problems wired into validate; the TestEveryKindRow hunk; the cross test for P2; six spec files. Finding S3B-state-core-2 closed. One departure (WB-catalogue-8): title/commit cells are \"str?\" not \"str\" \u2014 a required title refused base-valid fenced-tree files. All 39 breaks bite. Final: build --check clean, 30/30 checks, pytest 1592 passed/1 skipped (full suite, twice), node 53/53, spec lint clean.",
+   "mark": "e696491aec6a978dfcd2630f70e6705a86da17e4",
+   "files_changed": 50,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "n1 (P) the 12 id rows; mint renders an id"
+    },
+    {
+     "state": "passed",
+     "test": "n2 (P) no string cell without a checked format"
+    },
+    {
+     "state": "passed",
+     "test": "n3 (P) a cap on every row"
+    },
+    {
+     "state": "passed",
+     "test": "n4 (R) criteria ties story_unit.acs, six bodies"
+    },
+    {
+     "state": "passed",
+     "test": "n5 (R) the constants equal their rows"
+    },
+    {
+     "state": "passed",
+     "test": "n6 (R) 5.1 row 1, four bad cells raise RegistryError"
+    },
+    {
+     "state": "passed",
+     "test": "n7 (R) expected_rel SS-03/E-7/BC-2.03.007, round trip, no empty segment"
+    },
+    {
+     "state": "passed",
+     "test": "n8 (R) next_id: none/gap/higher/SP-999->SP-1000/groups/retired/items"
+    },
+    {
+     "state": "passed",
+     "test": "n9 (R) kind_of of an _outside path is None; check_text gives []"
+    },
+    {
+     "state": "passed",
+     "test": "n10 (V) SAMPLES has every kind and validates; PNG; space and \u00e9"
+    },
+    {
+     "state": "passed",
+     "test": "n11 (V) flush commits the samples and the research input"
+    },
+    {
+     "state": "passed",
+     "test": "n12 (V) dependencies.toml 16000 passes, over fails"
+    },
+    {
+     "state": "passed",
+     "test": "n13 (V) TOML and JSON parse: sound passes, broken fails"
+    },
+    {
+     "state": "passed",
+     "test": "n14 (V) flat frontmatter 200/201, body line, nested map, block list, toml exempt"
+    },
+    {
+     "state": "passed",
+     "test": "n15 (V) dangling subsystem/capability/screen"
+    },
+    {
+     "state": "passed",
+     "test": "n16 (V) register limits 40/41, 50/51 reviews, two scopes, warning exit 0"
+    },
+    {
+     "state": "passed",
+     "test": "n17 (V) item defined twice: both files and the next id; validate reports it"
+    },
+    {
+     "state": "passed",
+     "test": "n18 (V) optional value list: absent, null, \"\" pass; without \"\" required"
+    },
+    {
+     "state": "passed",
+     "test": "n19 (W) the cache: equal keys, re-read on size/mtime/grace/registry, 5.1 rows 2-3, 5.3"
+    },
+    {
+     "state": "passed",
+     "test": "n20 (W) list for every kind; unreadable row; unknown kind exit 2"
+    },
+    {
+     "state": "passed",
+     "test": "n21 (W) story statuses: draft/ready/in-progress/done/dropped/unsafe cycle/implemented"
+    },
+    {
+     "state": "passed",
+     "test": "n22 (W) epic done; adr accepted/superseded; approved goes stale; corrupt closure exit 2"
+    },
+    {
+     "state": "passed",
+     "test": "n23 (W) list and refs from a story worktree; --help names the four"
+    },
+    {
+     "state": "passed",
+     "test": "n24 (W) refs via key/list item/criterion/alias/item; title no link; unsafe ids"
+    },
+    {
+     "state": "passed",
+     "test": "n25 (W) walled files held out and included; list takes no flag"
+    },
+    {
+     "state": "passed",
+     "test": "n26 (W) coverage: uncovered, criteria, properties, scenarios, capabilities, screens, unreadable"
+    },
+    {
+     "state": "passed",
+     "test": "n27 (N) a full group refused, nothing written"
+    },
+    {
+     "state": "passed",
+     "test": "n28 (N) the 1.4 commands stamp; every file validates; refusal path"
+    },
+    {
+     "state": "passed",
+     "test": "n29 (N) usage refused with the remedy named, then it works"
+    },
+    {
+     "state": "passed",
+     "test": "n30 (N) the 8 no-skeleton kinds; deferred-item names vsdd defer add; new nope"
+    },
+    {
+     "state": "passed",
+     "test": "n31 (N) unlocked stamps; locked refuses specs, brief apart; three class globs"
+    },
+    {
+     "state": "passed",
+     "test": "n32 (N) 5.4.1 over 300 seeded inputs: exit 2+unchanged tree, or one valid file"
+    },
+    {
+     "state": "passed",
+     "test": "n33 (N) an existing brief: bytes equal, exit 1"
+    },
+    {
+     "state": "passed",
+     "test": "n34 (N) a held flush.lock: busy named, exit 2; then stamped"
+    },
+    {
+     "state": "passed",
+     "test": "n35 (N) raise after 3 and after 4; planted file takes the next number; FileExistsError retries"
+    },
+    {
+     "state": "passed",
+     "test": "n36 (N) titles with :, #, quotes, \u00e9 read back"
+    },
+    {
+     "state": "passed",
+     "test": "n37 (N) unmounted: exit 2, nothing stamped"
+    },
+    {
+     "state": "passed",
+     "test": "n38 (T) D11 over the 25 skeletons; deleted key named; unowned file named"
+    },
+    {
+     "state": "written-not-run-here",
+     "test": "n39 (X) cross test with records-locks written; first runs on a stack over seam 1 and records-locks"
+    },
+    {
+     "state": "passed",
+     "test": "n40 (R) built behaviour held: non-UTF-8 unreadable; _unknown cases"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "01 drop one id (subsystem id cell removed)",
+     "test_that_failed": "test_catalogue_registry.py::test_n1_the_twelve_id_rows_and_their_mints"
+    },
+    {
+     "applied": "02 drop a format (module-map format cell)",
+     "test_that_failed": "test_catalogue_registry.py::test_n2_no_string_frontmatter_cell_without_a_checked_format"
+    },
+    {
+     "applied": "03 drop a max_bytes (brief)",
+     "test_that_failed": "test_catalogue_registry.py::test_n3_a_cap_on_every_row"
+    },
+    {
+     "applied": "04 change _AC_HEADING_RE (AC- to XC-)",
+     "test_that_failed": "test_catalogue_registry.py::test_n4_criteria_ties_story_unit_acs"
+    },
+    {
+     "applied": "05 change CAP-\\d{3} to CAP-\\d{4}",
+     "test_that_failed": "test_catalogue_registry.py::test_n5_the_constants_equal_their_rows"
+    },
+    {
+     "applied": "06 skip the mint check (early return in _check_mint)",
+     "test_that_failed": "test_catalogue_registry.py::test_n6_four_bad_cells_raise_registryerror"
+    },
+    {
+     "applied": "07 drop the empty-dir branch (if directory: -> if True:)",
+     "test_that_failed": "test_catalogue_registry.py::test_n7_expected_rel_round_trips_by_path (after strengthening: asserts no // in expected_rel)"
+    },
+    {
+     "applied": "08 return the first gap (max->min in next_id)",
+     "test_that_failed": "test_catalogue_registry.py::test_n8_next_id_cases"
+    },
+    {
+     "applied": "09 drop _outside from the table",
+     "test_that_failed": "test_catalogue_registry.py::test_n9_kind_of_an_outside_path_is_none"
+    },
+    {
+     "applied": "10 type a shipped key wrongly (ref:contrct)",
+     "test_that_failed": "test_catalogue_validate.py::test_n10_samples_have_every_kind_and_validate"
+    },
+    {
+     "applied": "11 decode raw kinds (disable the raw branch in check_paths)",
+     "test_that_failed": "test_catalogue_validate.py::test_n11_flush_commits_the_samples"
+    },
+    {
+     "applied": "12 drop the dependencies max_bytes cell",
+     "test_that_failed": "test_catalogue_validate.py::test_n12_dependencies_cap"
+    },
+    {
+     "applied": "13 skip the toml/json parse",
+     "test_that_failed": "test_catalogue_validate.py::test_n13_toml_and_json_parse"
+    },
+    {
+     "applied": "14 compare with >= in the flat-frontmatter length check",
+     "test_that_failed": "test_catalogue_validate.py::test_n14_flat_frontmatter_limits"
+    },
+    {
+     "applied": "15 skip the item existence branch in _check_references",
+     "test_that_failed": "test_catalogue_validate.py::test_n15_dangling_references"
+    },
+    {
+     "applied": "16 count register files across directories (per kind, not per directory)",
+     "test_that_failed": "test_catalogue_validate.py::test_n16_register_limits"
+    },
+    {
+     "applied": "17 skip tree_problems in cmd_validate",
+     "test_that_failed": "test_catalogue_validate.py::test_n17_item_defined_twice (after strengthening: asserts vsdd validate reports id_mismatch; verified by direct application)"
+    },
+    {
+     "applied": "18 drop the optional value-list branch",
+     "test_that_failed": "test_catalogue_validate.py::test_n18_optional_value_list"
+    },
+    {
+     "applied": "19 trust size alone in the cache predicate",
+     "test_that_failed": "test_catalogue_views.py::test_n19_the_index_cache"
+    },
+    {
+     "applied": "20 hide the unreadable row (unreadable = [])",
+     "test_that_failed": "test_catalogue_views.py::test_n20_list_every_kind"
+    },
+    {
+     "applied": "21 test waves first (ready row before done)",
+     "test_that_failed": "test_catalogue_views.py::test_n21_story_statuses"
+    },
+    {
+     "applied": "22 a bare all() in _epic_done",
+     "test_that_failed": "test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses"
+    },
+    {
+     "applied": "23 drop a COMMANDS tuple (list)",
+     "test_that_failed": "test_catalogue_views.py::test_n23_worktree_help_and_the_four_commands"
+    },
+    {
+     "applied": "24 match substrings (id in title)",
+     "test_that_failed": "test_catalogue_views.py::test_n24_links_and_their_paths"
+    },
+    {
+     "applied": "25 ignore the --include-walled flag",
+     "test_that_failed": "test_catalogue_views.py::test_n25_walled_files"
+    },
+    {
+     "applied": "26 read contracts (skip criteria walking)",
+     "test_that_failed": "test_catalogue_views.py::test_n26_coverage"
+    },
+    {
+     "applied": "27 wrap to 1000 (disable the capped-group refusal)",
+     "test_that_failed": "test_catalogue_new.py::test_n27_a_full_group_is_refused"
+    },
+    {
+     "applied": "28 skip check_text before writing",
+     "test_that_failed": "test_catalogue_new.py::test_n28_new_stamps_working_files"
+    },
+    {
+     "applied": "29 drop the key message (generic required message)",
+     "test_that_failed": "test_catalogue_new.py::test_n29_usage_refused_then_the_remedy_works"
+    },
+    {
+     "applied": "30 allow idea (empty skeleton instead of a refusal)",
+     "test_that_failed": "test_catalogue_new.py::test_n30_no_skeleton_and_deferred_item"
+    },
+    {
+     "applied": "31 drop the spec-lock branch",
+     "test_that_failed": "test_catalogue_new.py::test_n31_the_specification_lock"
+    },
+    {
+     "applied": "32 allow . in a segment",
+     "test_that_failed": "test_catalogue_new.py::test_n32_generated_names_seed_the_second_checker (after strengthening: explicit dotted-segment refusal assertions)"
+    },
+    {
+     "applied": "33 use os.replace (drop the existence test)",
+     "test_that_failed": "test_catalogue_new.py::test_n33_new_never_replaces"
+    },
+    {
+     "applied": "34 ignore StoreBusy",
+     "test_that_failed": "test_catalogue_new.py::test_n34_a_busy_lock_is_named"
+    },
+    {
+     "applied": "35 drop the retry (created:false on first collision)",
+     "test_that_failed": "test_catalogue_new.py::test_n35_collisions_and_kill_points"
+    },
+    {
+     "applied": "36 write values bare",
+     "test_that_failed": "test_catalogue_new.py::test_n36_titles_read_back"
+    },
+    {
+     "applied": "37 needs=initialised on new",
+     "test_that_failed": "test_catalogue_new.py::test_n37_unmounted_refused"
+    },
+    {
+     "applied": "38 delete a skeleton key (story title)",
+     "test_that_failed": "test_catalogue_templates.py::test_n38_the_skeletons_agree_with_the_rows"
+    },
+    {
+     "applied": "40 decode with errors=replace",
+     "test_that_failed": "test_catalogue_registry.py::test_n40_built_text_behaviour_held"
+    }
+   ],
+   "spec_readback": "Section 2 read-back. New files: S/catalogue.py, S/cmd_{new,list,refs,coverage}.py, 25 templates (the .gitkeep removed), U/test_catalogue_{registry,validate,views,new,templates}.py, X/test_records_locks__catalogue.py \u2014 all present. Extended: V/policy/artifacts.toml carries machine cells per 3.1 (the header's Slice-depth paragraph replaced by the cell grammar; no pinned cell of [contract], [story], [[story-kind]], [_unknown], nor any glob changed); A is additions only (Kind mint/group/format/max_files/lock/template and id_of, expected_rel's empty-dir and file-name branches, Registry.items/outside, _compile_item, _render_mint/_mint_source/_group_sample/_check_mint, kind_of's _outside branch, load_artifact's ten id shapes via path_for, _required_key_missing's \"\"-in-list, _type_problem's optional list, criteria, defined_items, next_id, tree_problems, check_text's items and D4/D6/D12, check_paths reading bytes); S/cmd_validate.py adds tree_problems with keys and exit rule unchanged. Spec files: commands/new.md carries the D7 syntax and refusal cases, list.md the no-flag wall rule and the row shape, refs.md the D9 link definition and the walled rule, coverage.md the view and unreadable rule, validate.md the register-limit/id-twice/formats/flat sentences with the lock left to artifacts-rule, topics/templates.md the D11 skeleton grammar and the no-template kinds, tables/identifiers.toml the header id rule (NNN three digits at least, capped only where a row pins it). The spec lint passes over the edited files (0 problems).",
+   "check_output": "build --check: 'build --check: all generated copies are current' | check.py: 'PASS event_schema_is_the_shipped_file' and '30/30 checks passed' | pytest (final full run): '1592 passed, 1 skipped, 1 deselected in 1563.04s (0:26:03)' with the one earlier failure (test_survey_decisions::test_unit_paths) fixed as WB-catalogue-8 describes | node: 'tests 53, pass 53, fail 0' | spec_lint: 'registry: 20 agent, 32 artifact, 65 command, 24 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 103 topic, 12 workflow / 0 problem(s)' | findings JSON: 'FINDINGS-JSON-OK' | mark: 'e696491aec6a978dfcd2630f70e6705a86da17e4'",
+   "tests_passed": 1592,
+   "tests_failed": 0,
+   "findings_fixed": 1,
+   "findings_left": [
+    "S3B-state-core-2 residual caps (SS-\\d{2}, CAP-\\d{3}, SCR-\\d{3} widths) stay as the base pins them; widening them is close-out's, not built (RS section 4)"
+   ],
+   "new_findings": 8,
+   "departures_from_plan": [
+    "Plan 3.1 said title and review-report's commit become \"str\" (required); built \"str?\" (checked when present, not required) everywhere except the pinned contract and story rows, because the fenced test tree writes base-valid files of those kinds with no frontmatter at all and a required title refused them at flush (test_survey_decisions::test_unit_paths). Recorded as WB-catalogue-8."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/new.md",
+    "rewrite/spec/commands/list.md",
+    "rewrite/spec/commands/refs.md",
+    "rewrite/spec/commands/coverage.md",
+    "rewrite/spec/commands/validate.md",
+    "rewrite/spec/topics/templates.md",
+    "rewrite/spec/tables/identifiers.toml"
+   ],
+   "deferred": [
+    "Status proven: survey-build appends to STATUS_ROWS (1.3); no verify closure exists before it",
+    "The lock in validate and new through artifacts-rule (wave 2): new carries the interim .factory/specs rule (#31) meanwhile",
+    "Kind flag, the stem cell, lock removed (D31-1): flags-core, wave 2; its path is _unknown today",
+    "Minting inside a sync (D33-16): team-records; next_id takes the tree",
+    "Stamping a review report: verdicts-rest, with next_id; new review-report exits 2 naming the gap (#30)",
+    "Fold the wave's private frontmatter emitters and number allocators: close-out (finding (e), WB-catalogue-4)",
+    "criteria/acs one reader ((b), WB-catalogue-1), decisions.story_done as the one home of delivered ((d), WB-catalogue-3), the spec-pass passages ((f), WB-catalogue-5), the vsdd path reveal limit ((c), WB-catalogue-2), the raw-command help form (WB-catalogue-6), the per-row spec_file_set rescan (WB-catalogue-7)",
+    "The cross test X/test_records_locks__catalogue.py is written but not collected in my own runs; it first runs when this unit is stacked above seam 1 and records-locks"
+   ],
+   "needs": [
+    {
+     "blocking": false,
+     "from_unit": "records-locks",
+     "what": "P2: decisions.story_done(project, story) -> bool; decisions.accepted_records(project) -> frozenset[str]; decisions.spec_locked(project) -> bool; each raises only StoreCorrupt. Coded to the promise, stood in by the test bootstrap (never in product code); the cross test is written and first runs on the stack"
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_records_locks__catalogue.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. 2 blockers and 5 majors on the path of ordinary use stay open for a fix round. WR-catalogue-1 (blocker, on path): check_paths builds its item map from rels only, so `vsdd validate PATH` and `--changed` (and with them vsdd status) report every ref:capability as dangling (exit 1) on valid files. WR-catalogue-6 (blocker): test_n35 runs `del decisions.spec_locked`, which deletes records-locks' real function on the stack; reproduced as a NameError in a later in-process caller. Majors on the path: tree_problems counts rels only, so register_limit and item-defined-twice are silent in --changed, PATH and status (WR-2); `new` never decodes percent-encoded values (WR-3); refs and coverage swallow a corrupt closure and show the written status (WR-4); statuses re-read the tree for every entry, so `list contract` takes 45 s and coverage 54 s at 300 contracts (WR-5); unknown-kind and missing-key refusals do not list the kinds or keys that 1.4 and 3.3 require (WR-11). There are 8 more majors off the path (WR-7 to 10, 13 to 16) and 9 minors (WR-12, 17 to 24). Two of the plan's breaks did not bite as I applied them: B22 (bare all() in _epic_done) and B24 (match substrings in _linked). Neither did four of my own: next_id's other-group filter, the D6 dash test, bad frontmatter marked unreadable, and an unsafe cycle on a live story. Rows of 1.4 that hold: 11 of 14. Row 5 holds only for unencoded values (WR-3), row 6 fails in --changed and PATH (WR-1, WR-2), and the unknown-kind refusal row does not list the kinds (WR-11). Rows 1, 2 and 5 hold only with records-locks' P2 functions. In this unit's own tree, real bin/vsdd exits 2 with an AttributeError for `list contract|story|adr|epic` and `new contract`. That seam is planned, and the tests stand P2 in through a bootstrap, not bin/vsdd. Departures that are right: WB-catalogue-8 (title and review-report commit are \"str?\", not \"str\", because a fenced base test plants bare files). It is reported, and it weakens no promise another unit depends on. The cross test X/test_records_locks__catalogue.py was read, not run. It cannot fail on the lock case and has no amendment-run case (WR-7). Changed files are all inside the unit's lines in paths.txt, plus its two findings files. Nothing shows a read or write under /Users/jmagady/dev2/vsdd-factory. The ruff F821/F822 check is clean, and the unit's tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE/fr_FR.UTF-8, stdin closed, and TMPDIR a symlink to a directory with a space. Findings file: rewrite/findings/sources/extra-widen-catalogue-review.json (24 entries; it parses as an array).",
+   "tests_rerun": "build --check: 'build --check: all generated copies are current'. check.py: '30/30 checks passed'. pytest (full, --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): '1 failed, 1591 passed, 1 skipped, 1 deselected in 1466.20s'. The failure was tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement. Rerun alone it gave '1 passed', and its file gave '17 passed', so it is load-dependent and recorded as WR-catalogue-24 for S3. Another session wrote a second run (1586 passed) into the same scratch file; it is not counted. Collect-only: '1593/1594 tests collected (1 deselected)'. node: 'tests 53, pass 53, fail 0'. spec_lint: '... 0 problem(s)'. ruff F821,F822 over the unit's files: 'All checks passed!'. The unit's tests (registry, validate, views, new, templates, test_policy, test_artifacts) pass in the hostile environment: '116 passed', and '41 passed' with stdin closed. Breaks: 47 applied in a mktemp copy of next/ (with rewrite/spec beside it), each run with the checks' .venv python -B -m pytest -q -p no:cacheprovider. 40 failed their test. 7 did not: X1 (next_id's other-group filter dropped), X8 (D6 dash test), X10 (bad frontmatter marked readable), X2 (raw cycle), B22 (return True in _epic_done), B24 (substring match in _linked), and X13 (the kind_of check of a named path, which check_text also refuses).",
+   "interfaces_checked": 33,
+   "interfaces_as_promised": 23,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 24,
+   "blockers": 2,
+   "majors": 13
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 24 review findings for the catalogue unit (WR-catalogue-1 to -24) plus ledger finding WB-catalogue-7, in /Users/jmagady/dev2/vsdd-factory-units/catalogue on branch widen/catalogue. Every fix has a test that fails on its break. Two foreign spec defects (path.md wall reference; packages/S1.md stale summary \u2014 both minor, non-blocking, package S1) are recorded in rewrite/findings/sources/extra-widen-catalogue-fix.json, which parses as an array together with rewrite/findings/outcomes/widen-catalogue-fix.json. Interface changes other units build against: (1) catalogue.STATUS_ROWS predicates now take (root, entry, ctx) \u2014 survey-build appends rows and must use the three-argument shape (WR-catalogue-5); (2) catalogue.status and catalogue.entries take an optional trailing Context argument, purely additive; (3) Kind.id_of now returns the directory name only when the row's id_re matches it, else the stem, and is the one reader used by load_artifact and _entry (WR-catalogue-9). No build.py-generated source was changed, so the plain build was unnecessary; build --check is clean. The pytest suite ran 29:43 under machine load average 344 (other units' suites running concurrently); no test failed on load. Mark command printed bbfaa6fbdb59457e0a08bd8ab77bf4d5fe165bed.",
+     "mark": "bbfaa6fbdb59457e0a08bd8ab77bf4d5fe165bed",
+     "tests_passed": 1646,
+     "tests_failed": 0,
+     "checks": "build --check: 'all generated copies are current' (exit 0). check.py: '30/30 checks passed'. pytest (-q, cross/ ignored, test_latency deselected): '1593 passed, 1 skipped, 1 deselected in 1783.66s' (ran under machine load average 344 from concurrent units; no load failure). node --test workflows+conformance: 'pass 53, fail 0'. spec_lint.py: '0 problem(s)'. unit.sh mark catalogue fix-1 printed bbfaa6fbdb59457e0a08bd8ab77bf4d5fe165bed. Outcome JSONs verified to parse as arrays. Plain tools/build.py not run: no build source (roster, schemas, registry, agents) changed \u2014 artifacts.toml is read at run time, not generated.",
+     "foreign_defects": [
+      {
+       "id": "WR-catalogue-F1-1",
+       "file": "rewrite/spec/commands/path.md",
+       "package": "S1",
+       "blocking": false
+      },
+      {
+       "id": "WR-catalogue-F1-2",
+       "file": "rewrite/spec/packages/S1.md",
+       "package": "S1",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check myself in /Users/jmagady/dev2/vsdd-factory-units/catalogue. The tree equals the fix-1 mark bbfaa6fb file for file (54 status entries).\n- `tools/build.py --check`: \"all generated copies are current\", exit 0.\n- `tools/check.py`: 30/30 checks passed, exit 0.\n- pytest (`--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py`): 1593 passed, 1 skipped, 1 deselected in 1597 s, under load from other suites.\n- `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: 53 tests, 53 pass, 0 fail.\n- `rewrite/tools/spec_lint.py`: 0 problems.\n- `ruff check --no-cache --select F821,F822` over the unit's files: \"All checks passed!\".\n- WR-24's test: 5 of 5 passes alone.\n- Breaks: 39 applied one at a time in a private `mktemp -d` copy of next/ with rewrite/spec beside it, each followed by the named tests run with `next/.venv/bin/python -B -m pytest -q -p no:cacheprovider`. The shared scratchpad turned out to be written by other agents, so I reran every break in the private copy; both runs gave the same results.\n  - 31 breaks fail as they should. These cover WR-1, 2 (both parts), 3, 4 (both), 5 (both), 10, 11 (all three), 12 (both), 13, 14, 15, 16, 17, 18, 20, 21 (the next_id raise), 23 (both), WR-8 parts 4 and 5, and WR-9's id_of break. The private run added two: the unknown-kind wording for `new` alone, and WR-8 part 6 with the store's StoreRefused catch also removed.\n  - 8 pass, so nothing catches them: WR-8 part 1 (next_id across groups), part 2 (only D6's leading-dash clause dropped), part 3 (FrontmatterError read as readable) and part 6 (_cycle_of alone; the store refuses the cycle anyway, so I accept that part); WR-9 (load_artifact reverted); WR-21 (no note of an unreadable story); WR-6 (the bare assignment and del restored, with and without a real spec_locked planted).\n- Every row of 1.4 holds through the dispatcher, with P2's three functions stood in as the unit's tests do. That includes list and refs from a real develop-based story worktree, and the plan's 3,000 contracts with 3,000 stories: `list contract` 2.9 s, coverage 2.3 s.\n- I wrote rewrite/findings/outcomes/widen-catalogue-confirm.json (6 entries) and rewrite/findings/sources/extra-widen-catalogue-confirm.json (7 entries); both parse as arrays.",
+     "checked": 25,
+     "confirmed": 19,
+     "still_open": 13
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Round-2 confirm findings for the catalogue unit are resolved in /Users/jmagady/dev2/vsdd-factory-units/catalogue. Fixed nine findings outright (WR-catalogue-6, -7, -8, -9, -21, -22, and the three new C1-1, C1-2, C1-3); C1-4, C1-6 and C1-7 are reported not-fixed with the reasons below, because the remaining halves live in files this unit may not edit, and each is written as a foreign defect for its owner. Product changes: catalogue._entry takes Kind.id_of alone (one reader of an id from a path \u2014 WR-9); catalogue.Context notes unreadable stories once and _implemented reads ctx.contract_stories (WR-21 + C1-5); stamp's symlink and resolved-path checks precede mkdir, so a refused stamp creates nothing and a dangling symlink exits 2 cleanly (C1-3); artifacts.tree_problems computes a twice-defined item's next free id from the ids its scan collected via the new _next_free_ident instead of calling next_id, so an undecodable item file cannot abort validate (C1-1); cmd_validate merges the file scan and the tree scan on (path, code, severity, message), ending double unreadable reports (C1-2). Interface notes for the other units: none of plan section 3's promised signatures changed this round; _entry's id rule is the subject of WR-9 itself; the STATUS_ROWS predicate(root, entry, ctx) shape from round 1 is unchanged and now spelled out in catalogue._status_rows' docstring \u2014 the plan-side promise lines are foreign defect WR-catalogue-F2-3 (S3). Every guard was break-verified: each fix's test was shown to fail with the defective mechanism restored in isolation (WR-6's bare-assignment-plus-del, the next_id other-group drop, the D6 dash-clause drop, _entry's FrontmatterError-readable-True, the frontmatter-id preference in _entry, the Context note drop, tree_problems' next_id call, the de-dup neutralised, and the check-after-mkdir order). Checks, all run as single Bash calls: build.py (generated output refreshed), build.py --check (\"all generated copies are current\"), check.py \"30/30 checks passed\" (after deleting stray __pycache__ dirs my in-process imports wrote under the plugin), pytest \"1593 passed, 1 skipped, 1 deselected in 1360.86s\" exit 0 \u2014 slower than base because at least one other unit's suite ran concurrently on this machine; nothing failed, so no load-flake finding \u2014 node --test \"pass 53, fail 0\", spec_lint \"0 problem(s)\". Record files: rewrite/findings/outcomes/widen-catalogue-fix-2.json and rewrite/findings/sources/extra-widen-catalogue-fix-2.json (three entries), both verified as JSON arrays. Mark commit: 036ad453bb03d8b1c75a4f4f9ee1ab2f4ae2ed47.",
+     "mark": "036ad453bb03d8b1c75a4f4f9ee1ab2f4ae2ed47",
+     "tests_passed": 1593,
+     "tests_failed": 0,
+     "checks": "build.py: \"build: 0 file(s) regenerated\"; build.py --check: \"all generated copies are current\"; check.py: \"30/30 checks passed\"; pytest (excluding tests/cross/ and tests/hooks/test_latency.py): \"1593 passed, 1 skipped, 1 deselected in 1360.86s\", exit 0 \u2014 the run overlapped another unit's suite on this machine, so it is slower than the base's, but nothing failed; node --test (workflows + conformance): \"pass 53, fail 0\"; spec_lint.py: \"0 problem(s)\". Both findings files parse as JSON arrays via the prescribed python3 -B one-liner. Mark commit printed by unit.sh: 036ad453bb03d8b1c75a4f4f9ee1ab2f4ae2ed47.",
+     "foreign_defects": [
+      {
+       "id": "WR-catalogue-F2-1",
+       "file": "rewrite/spec/conventions.md",
+       "package": "S1",
+       "blocking": false
+      },
+      {
+       "id": "WR-catalogue-F2-2",
+       "file": "rewrite/plans/widen/wave-1/paths.txt",
+       "package": "S3",
+       "blocking": false
+      },
+      {
+       "id": "WR-catalogue-F2-3",
+       "file": "rewrite/plans/widen/wave-1/ORDER.md, rewrite/plans/widen/wave-1/catalogue.md",
+       "package": "S3",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-catalogue-C1-4",
+       "outcome": "not-fixed",
+       "what_was_done": "Recorded, not edited: rewrite/spec/conventions.md is the spec pass's file (plan catalogue.md 6(f)) and is not one of this unit's paths.txt hunk lines, so editing it would collide with the orchestrating session's own edit. Written as WR-catalogue-F2-1 with the proposed wording: keep only the contract number in its group and the story number in its epic as capped, state SS-NN, CAP-NNN and SCR-NNN as minimum widths, rerun spec_lint (clean on this tree either way).",
+       "test": "rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-1); unedited file checked: rewrite/spec/conventions.md line 147 area"
+      },
+      {
+       "id": "WR-catalogue-C1-6",
+       "outcome": "not-fixed",
+       "what_was_done": "The outstanding half is in rewrite/plans/ files this unit may not edit (ORDER.md's survey-build row and plan 3.2); recorded as WR-catalogue-F2-3 for the orchestrating session. What the unit owns now carries the wording: catalogue._status_rows' docstring spells the row shape (kinds, name, predicate), the signature predicate(root, entry, ctx) -> bool, the Context members a predicate may call, and the StoreError/ConfigError contract; STATUS_ROWS is defined from it.",
+       "test": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::_status_rows docstring; rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-3)"
+      },
+      {
+       "id": "WR-catalogue-C1-7",
+       "outcome": "not-fixed",
+       "what_was_done": "Neither remedy is executable inside this unit's rights, and the edit itself is kept. Sanctioning needs a 'catalogue hunk next/tests/unit/test_unit_outcome.py' line in rewrite/plans/widen/wave-1/paths.txt, which is under rewrite/plans/ \u2014 recorded as WR-catalogue-F2-2. Moving the change to S3 as left-for-builder would revert a correct, now-determinate test and reopen the second-boundary flake WR-24 fixed. The edit stands: run_end(run1, now=stamp), run_open(now=stamp), failed_runs(..., stamp); the test passes in the full suite and alone.",
+       "test": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (5 of 5 in the file, unchanged this round); rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-2)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "All five checks were run in /Users/jmagady/dev2/vsdd-factory-units/catalogue, whose tree matches the fix-2 snapshot 036ad453 byte for byte.\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py: '30/30 checks passed', exit 0.\n- pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: '1593 passed, 1 skipped, 1 deselected in 2027.10s', exit 0.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 53, pass 53, fail 0.\n- spec_lint.py: '0 problem(s)', exit 0.\n- ruff check --no-cache --select F821,F822 over the unit's files: 'All checks passed!'.\n\nBreaks were run in scratch copies with next/.venv/bin/python -B -m pytest -q -p no:cacheprovider. Each failed on the fix's new assertion:\n- WR-6: bare assignment plus del, also with a real spec_locked planted in decisions.py: test_n35 fails at line 424, AttributeError.\n- WR-8: dropping the other-group filter fails test_n8 at line 169; dropping the dash clause fails test_n14 at line 303; readable True on FrontmatterError fails test_n20 at line 223.\n- WR-9: the frontmatter preference fails test_n20 at line 238; load_artifact reverted fails it at line 237; id_of taking the directory name fails test_n7 at line 142.\n- WR-21: the note dropped fails test_n20 at line 246.\n- WR-22: find_project_root not testing the main checkout fails test_n23 at line 454.\n- C1-1: next_id called again fails test_n17 at line 481.\n- C1-2: the dedup neutralised fails test_n17 at line 487.\n- C1-5: _implemented ignoring the map fails test_n21 at line 262.\n- C1-3: mkdir first, and the dangling check removed, each fail test_n32 at line 338 (the dangling case only). With mkdir first and the dangling block removed from the test, test_n32 passes, so its outside-empty assertion is vacuous.\n\nThe rows of 1.4 were run through the dispatcher's main with the tests' P2 stand-in, not bin/vsdd, because the launcher runs uv without --no-sync. All 35 hold (the story row with contracts= given), and from a develop-based story worktree list, refs and coverage exit 0.\n\nWR-7's cross test cannot run here. Read against P2 and records-locks 3.1, and smoke-run on the real store: run_begin gives ok True, a live amendment run, and a non-stale lock entry naming it.\n\nbuild.py was not rerun: no source was changed. The only files written are rewrite/findings/outcomes/widen-catalogue-confirm-2.json and rewrite/findings/sources/extra-widen-catalogue-confirm-2.json; both parse as arrays.",
+     "checked": 13,
+     "confirmed": 9,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-catalogue-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "problem": "New, caused by the fix of C1-5 and WR-21: the unreadable-story note moved into Context.__init__, so every Context puts every unreadable story in ctx.deps, and cmd_list reports deps as unreadable. With .factory/stories/E-7/S-7.01.md undecodable, `list brief`, `list subsystem` and `list adr` now give exit 1, ok false, unreadable ['.factory/stories/E-7/S-7.01.md']. With fix-1's catalogue.py in a scratch copy, the same three give exit 0, ok true, unreadable []. This breaks plan 3.3's list path 'Read ... true, 0', and the fixer did not report it. `list epic` also names stories in other epics, and `list contract` exits 1 with no contracts. No test fails: test_n20 checks only `list contract`. Also, list.md does not state the dependency case.",
+    "proposed_fix": "In catalogue.Context.__init__, collect self.unreadable_stories without noting them. In catalogue._implemented, call ctx.note_unreadable for each before reading ctx.contract_stories. Keep _epic_done's per-directory note. In test_n20, with S-7.01.md undecodable, assert `list brief`, `list adr` and `list subsystem` exit 0 with unreadable [], beside `list contract` exit 1. Break: the note back in __init__. Add the dependency case to rewrite/spec/commands/list.md. Tried in a scratch copy: brief, subsystem and adr give exit 0; contract, epic and story give exit 1; test_catalogue_views.py gives 9 passed.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-catalogue-C1-3",
+    "severity": "major",
+    "file": "next/tests/unit/test_catalogue_new.py",
+    "problem": "The product fix holds: both of the finding's cases are refused, nothing is created outside, and a dangling scope exits 2 naming the symlink. But the leak, the finding's main part, has no test that fails on its break. test_n32's 'outside stays empty' check stamps `escape/auth` with the symlink as the final parent, so even the old mkdir-first order creates nothing beyond it. With mkdir moved back before the checks and only the dangling block removed, test_n32 passes. The same old order leaves outside/codebase and outside/assessments behind. The case is off the path of ordinary use: it needs a symlinked state directory.",
+    "proposed_fix": "Left for the builder (S1). In test_n32, stamp through a symlink above the directories new creates: `new analysis <scope>/sub/auth` with <scope> symlinked outside, or .factory/analysis symlinked with `new analysis codebase/auth`. Assert exit 2 and an empty outside directory. Break: final.parent.mkdir before the walk with the dangling block removed; the test must fail.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-catalogue-C1-4",
+    "severity": "minor",
+    "file": "rewrite/spec/conventions.md",
+    "problem": "Line 147 still lists `SS-NN`, `CAP-NNN`, `SCR-NNN` as capped. The registry now gives '^SS-(\\d{2,})$', '^SCR-(\\d{3,})$' and 'CAP-\\d{3,}', each a minimum width. The fixer re-recorded this as WR-catalogue-F2-1, a duplicate.",
+    "proposed_fix": "For the spec pass (the orchestrating session): keep only the contract number in its group and the story number in its epic as capped. State that SS-NN, CAP-NNN and SCR-NNN are minimum widths, never full. Rerun spec_lint, and merge F2-1 into this id.",
+    "packages": [
+     "S1"
+    ]
+   },
+   {
+    "id": "WR-catalogue-C1-6",
+    "severity": "minor",
+    "file": "rewrite/plans/widen/wave-1/ORDER.md",
+    "problem": "catalogue._status_rows' docstring now gives predicate(root, entry, ctx) -> bool and the Context members, and STATUS_ROWS is public. But ORDER.md line 390 still promises 'status proven appended to catalogue.STATUS_ROWS' with no signature, and plan catalogue.md 3.2 (line 143) still has status(root, entry) and (kinds, status, predicate). The fixer re-recorded this as WR-catalogue-F2-3.",
+    "proposed_fix": "The orchestrating session states predicate(root, entry, ctx) -> bool and the Context members (story_done, accepted, spec_files, spec_approved) in ORDER.md's survey-build row and in catalogue.md 3.2. Merge F2-3 into this id.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-catalogue-C1-7",
+    "severity": "minor",
+    "file": "rewrite/plans/widen/wave-1/paths.txt",
+    "problem": "next/tests/unit/test_unit_outcome.py differs from the base (now=stamp passed to run_end and run_open, and stamp to failed_runs), but no catalogue line in paths.txt (lines 80 to 105) sanctions it, and no wave-1 unit owns it. The edit is correct. The fixer re-recorded this as WR-catalogue-F2-2.",
+    "proposed_fix": "The orchestrating session adds `catalogue hunk next/tests/unit/test_unit_outcome.py` to paths.txt beside the test_policy.py hunk line, or records the change as left-for-builder for S3's survey-build unit. Merge F2-2 into this id.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-catalogue-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Beside the WR-9 fix. The two readers agree on every reachable input, but load_artifact keeps `if ident is None: ident = frontmatter id or stem`. Its comment says a kind with no id row 'falls back to the frontmatter id', which contradicts _entry's 'never the frontmatter's id'. The branch is unreachable: load_artifact's rel always matches the kind's patterns (kind_of, or the expected_rel round trip that test_n7 proves), and id_of gives the stem for a row with no id cell. It is dead code with a misleading comment.",
+    "proposed_fix": "In artifacts.load_artifact, use ident = kind.id_of(rel) or path.stem, the same as catalogue._entry, or have both call one Kind helper. Correct the comment. test_n20's ux-overview case stays the witness.",
+    "packages": [
+     "S1"
+    ]
+   }
+  ]
+ }
+}

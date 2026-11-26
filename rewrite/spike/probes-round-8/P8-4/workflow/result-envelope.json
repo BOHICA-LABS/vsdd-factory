@@ -1,0 +1,91 @@
+{
+  "duration_api_ms": 183171,
+  "stop_reason": "end_turn",
+  "session_id": "085c6fca-2a6c-4364-84c3-a7d1d2601a0f",
+  "total_cost_usd": 0.7094860000000003,
+  "usage": {
+    "input_tokens": 117391,
+    "cache_creation_input_tokens": 8576,
+    "cache_read_input_tokens": 214400,
+    "output_tokens": 1350,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 322733,
+      "outputTokens": 2114,
+      "cacheReadInputTokens": 214400,
+      "cacheCreationInputTokens": 8576,
+      "webSearchRequests": 0,
+      "costUSD": 0.7094860000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 21,
+    "requested": {
+      "background": 0,
+      "foreground": 21,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 21,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "p8:worker": 21
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "DISPATCH-DONE-R8",
+  "ttft_ms": 3266,
+  "type": "result",
+  "duration_ms": 192174,
+  "uuid": "7e1c09ff-e47d-4b19-8001-36b3b2c5f596",
+  "ttft_stream_ms": 2529,
+  "time_to_request_ms": 134,
+  "first_content_frame_ms": 2529,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

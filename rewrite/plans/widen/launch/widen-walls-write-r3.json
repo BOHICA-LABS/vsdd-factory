@@ -1,0 +1,41 @@
+{
+ "name": "widen-walls-write-r3",
+ "key": "walls-write",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/walls-write",
+ "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+ "plan": "rewrite/plans/widen/wave-1/walls-write.md",
+ "about": "The unit walls-write of wave 1 (package H3: the write-scopes rule and the reference class) was built, reviewed, and fixed and confirmed twice. Its second confirming read left three findings open in the unit's own code, each caused by a fix of this unit and none on the path of ordinary use: a main-session Bash write spelled under /dev is no longer judged form by form (a regression against the first pass); stray_state_path misreads a case variant spelled through an alias of the project's parent (walls-read builds on this function); the main session's own memory file is refused from a worktree when the root is spelled through an alias. This is the third and last round for the unit. The worktree is sealed: its work is one commit on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-walls-write-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+   "problem": "New; caused by the C1-1 fix; not on the path of ordinary use. check() skips every main-session Bash target spelled under /dev before forms_of runs, so no form of such a target is judged (D1-D3: each form must pass). (1) Simulated with realpath patched by prefix: /dev/shm/lnk -> {root}/.factory/demo and /dev/shm/ref -> {root}/.reference (Linux /dev/shm is writable). Main's `echo x > /dev/shm/lnk/a.txt` and `echo x > /dev/shm/ref/x.rs` now exit 0. The round-1 code gave shell_state_write and class_read_only, and the implementer still gets both. (2) No test now reaches the per-form `_device_path(form.path)` pass in _check_outside: with it removed, 165 rule tests pass. It decides a project file symlinked to /dev/null: main's `echo x >> logs/debug.log` exits 0 today and gives outside_project without it.",
+   "proposed_fix": "Pass the reader's target to _one_form. In _check_outside, pass a main-session Bash form in region plugin or outside when that target (os.path.abspath) or the form's own path is /dev or under /dev/. Only the process-relative names (/dev/stdin, /dev/stdout, /dev/stderr, /dev/fd/<n>) still pass on their spelling before forms_of. Every other form meets checks 1 to 5. Change the device sentence in the spec's Bash section to match. Tests: the /dev/shm/lnk case gives shell_state_write (break: skip every /dev target early); the logs/debug.log -> /dev/null case exits 0 (break: drop `_device_path(form.path)`).",
+   "packages": [
+    "H3"
+   ]
+  },
+  {
+   "id": "WR-walls-write-C1-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+   "problem": "Class not closed; not on the path of ordinary use. The fix respells the path on disk only when it lies lexically under the resolved root. Measured on macOS, project under r/ and a symlink a -> r: stray_state_path(r/factory-project/.FACTORY/specs/brief.md) is now None. stray_state_path(a/factory-project/.FACTORY/specs/brief.md) still returns r/factory-project/.factory/specs/brief.md, although the file is inside the state directory. The built code (8f1ed0f8) gave None. The write rule is unaffected; walls-read builds on this function for reads.",
+   "proposed_fix": "Where _folds(root) holds, also respell the resolved form on disk: resolved = _on_disk(Path(os.path.realpath(path)), root, {}). Or test containment by identity: os.path.samefile of the .factory-component prefix against the state directory. Add a leg to TC::test_stray_state_path inside the folding guard, with an alias symlink to the project's parent: {alias}/.FACTORY/specs/brief.md is None, and {alias}/.worktrees/S-9.01/.FACTORY/specs/prd.md still strays. Break: respell only the typed path.",
+   "packages": [
+    "H3"
+   ]
+  },
+  {
+   "id": "WR-walls-write-C1-3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+   "problem": "Not on the path of ordinary use. (1) Setup: VSDD_FACTORY_ROOT and the cwd spelled through an alias symlink, CLAUDE_CONFIG_DIR=/opt/vsdd-walls-write-config-probe. Main's `printf 'x\\n' >> <config>/projects/<slug of the root as typed>/memory/MEMORY.md`, and the same Write, exit 0 from the typed root. From the typed worktree and from the physical worktree they exit 10 with outside_project. That is the reviewer's case. The physical root's slug passes from every cwd, and the fixer's test covers only that slug and the resolved worktree's. From a worktree the core hands over the resolved root, so no candidate holds the typed spelling. (2) The new spec sentence 'in either spelling of either directory' says this case passes. This tree does not prove which spelling Claude Code uses (item 55 shows only that '/' and '.' become '-').",
+   "proposed_fix": "_platform_path also passes <dirname(transcript_path)>/memory/ in both spellings; per platform-proven-3 item 55, that directory is <config>/projects/<slug>/. Keep the computed slugs as the fallback. Reword the spec sentence to say exactly which directories and spellings count. Test: transcript_path under projects/<typed-root slug>/ and cwd the typed worktree; main's append and Write exit 0, and another slug gives outside_project. Break: drop the transcript_path leg.",
+   "packages": [
+    "H3"
+   ]
+  }
+ ],
+ "notes": "The fourth finding the confirmation left (WR-walls-write-11, the second _FILE_TOOLS tuple in rules/tests_first.py) is rules-order's and is not yours: do not touch tests_first.py. Each of the three findings names a class, not a case: close the class with one rule and say in the outcome why no further spelling is outside it, and where a spec sentence in rewrite/spec/rules/write-scopes.md says more than the code proves, make the sentence say exactly what the code does. This machine is loaded: a full pytest run takes 25 to 40 minutes, so run the unit's own test files while you work and the whole suite once before you report. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made. Other units of the wave are being built in their own worktrees and the slice's checks are running in the main checkout; you see none of them."
+}

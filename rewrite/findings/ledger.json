@@ -1246,7 +1246,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "P3COV-14",
+   "outcome": "fixed",
+   "what_was_done": "Same test as SL1-26, run with UV_OFFLINE=1 and no network: the sample's lint and format_check are the shipped standard-library tools/lint.py; the spec names the measured --no-project form.",
+   "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; rewrite/spec/packaging/sample-project.md",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "P3OPS-01",
@@ -1850,7 +1857,7 @@
   ],
   "problem": "The runner's deadline does not cover uv start-up or cache-lock contention. For a hook that exceeds its timeout, onFailure is the only defence and is not probed; item 13 tests only a missing file and the prompt-expansion event. The scenario-text check on SubagentStop runs in notify mode with a 1 s deadline, so it fails open and is only logged.",
   "proposed_resolution": "Add a hook timeout to item 13; if it does not block, wrap the runner in a shell watchdog that exits 2. Give the final-message check the 4 s gate deadline, and announce rule.timeout on it in the next briefing.",
-  "unit": "lint",
+  "unit": "probes-7",
   "packages": [
    "B8",
    "H1"
@@ -1860,9 +1867,9 @@
   "outcome": {
    "id": "P3OPS-18",
    "outcome": "left-for-builder",
-   "what_was_done": "Settled by probe round 7: a hook past its timeout is cancelled at the deadline (the transcript holds hook_cancelled with timedOut true) and the tool call runs, so it fails open. The watchdog of the finding's resolution is therefore needed: B8 records the fact, B2 builds the watchdog. Platform item 71.",
-   "where": "rewrite/spike/probes-round-7/CHECK.md section 5",
-   "recorded_in": "orchestrator-probes-7.json"
+   "what_was_done": "Settled by probe round 8 (leg P8-2, rerun by the check with controls): a PreToolUse command hook in a plugin's hooks.json declared with onFailure \"block\" refuses the call when it outlives its timeout, at the deadline, with the platform's own message; the same hook without the key is cancelled and the call runs. So no watchdog is built. What is left, for H1 with the unit session-rules (wave 1): the limit sentence of topics/hook-failure.md is narrowed to a hook without onFailure, and a lint holds that every wired entry of a blocking rule declares onFailure \"block\", is not async, and that its matcher names every tool a registered blocking rule reads (the shipped PreToolUse matcher lacks Read, Glob and Grep, which read-walls needs with the same declaration; the wiring test of seam 1 computes the matcher from the registry). Platform item 74.",
+   "where": "rewrite/spike/probes-round-8/CHECK.md; rewrite/spec/topics/hook-failure.md; next/tests/lint/test_hooks_wiring.py",
+   "recorded_in": "orchestrator-probes-8.json"
   }
  },
  {
@@ -3125,9 +3132,9 @@
   "outcome": {
    "id": "P3BLD-16",
    "outcome": "fixed",
-   "what_was_done": "The green gate result carries test_output, the absolute path of green.<sha12>.log holding every configured command's output, on the measured and on the cached path alike. gate-result.schema.json and wave-gate-data.schema.json gained test_output and changed_files (required on the wave schema), with the valid_green-since fixture; tools/build.py regenerated the prelude.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_measured, _cached); next/plugins/vsdd-factory/schemas/gate-result.schema.json; test: tests/unit/test_gate_green.py::test_green_passes_and_writes_patch",
-   "recorded_in": "step4-gates.json"
+   "what_was_done": "The script's half: the diff patch and the test output are replaced only from a green gate entry that passed with sha equal to the step's own head, wherever that patch comes from (implement, fix steps, repair); a --since result without changed_files is an unusable result and the run ends failed naming the field.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (takeGreen); next/tests/workflows/story.test.mjs ('a repair result without changed_files ends failed', 'the second pass reads the new log')",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -3150,7 +3157,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "P3BLD-17",
+   "outcome": "fixed",
+   "what_was_done": "A survey that answers ok with no unit ends the run failed inside try, and the checkpoint releases the lock; the early return without the checkpoint was not kept.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (standalone survey classification); next/tests/workflows/story.test.mjs ('a survey with no unit closes the run')",
+   "recorded_in": "step6-story-workflow.json"
+  }
  },
  {
   "id": "P3BLD-18",
@@ -3175,7 +3189,14 @@
    "W3"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "P3BLD-18",
+   "outcome": "fixed",
+   "what_was_done": "The checkpoint is called as vsdd checkpoint story --run <id> [--outcome failed] --json, with no --subject.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (end()); next/tests/workflows/story.test.mjs ('the close command, exactly')",
+   "recorded_in": "step6-story-workflow.json"
+  }
  },
  {
   "id": "P3BLD-19",
@@ -3288,7 +3309,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "P3BLD-22",
+   "outcome": "fixed",
+   "what_was_done": "Same test as SL1-26: the sample's commands are uv run --no-project (built in layer 1), build/ and .venv/ are gitignored, and the commands leave the worktree clean.",
+   "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; next/tests/e2e/sample-project/.gitignore",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "P3BLD-23",
@@ -3548,7 +3576,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "CL-R3",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not at slice depth: story.js has no gated(each) step, so the cross-attempt subject accounting does not arise; it belongs to the story-draft step of the fast route when the build widens.",
+   "where": "the widening's plan package (story-draft, B4a's gated(each))",
+   "recorded_in": "step6-story-workflow.json"
+  }
  },
  {
   "id": "CL-R4",
@@ -4348,7 +4383,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "SL1-26",
+   "outcome": "fixed",
+   "what_was_done": "test_sample_commands_run_offline_and_leave_nothing runs the sample's test, lint and format_check commands with UV_OFFLINE=1 in a fresh copy and keeps git status clean, even with .pytest_cache/, .ruff_cache/ and .mypy_cache/ made; the spec's test-command wording now says uv run --no-project.",
+   "where": "next/tests/unit/test_e2e_fixture.py::test_sample_commands_run_offline_and_leave_nothing; rewrite/spec/packaging/sample-project.md",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "SL1-27",
@@ -4401,7 +4443,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "SL1-28",
+   "outcome": "fixed",
+   "what_was_done": "test_sample_report_is_read_by_the_gate_reader runs the sample's runner and reads its build/junit.xml through vsdd.gates.junit.read_report, so the runner's testsuites wrapper and the gate reader cannot drift apart.",
+   "where": "next/tests/unit/test_e2e_fixture.py::test_sample_report_is_read_by_the_gate_reader",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "SL1-29",
@@ -4425,13 +4474,13 @@
    "E1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "SL1-29",
-   "outcome": "left-for-builder",
-   "what_was_done": "Nothing owed to the classes table: the seven product classes are configured per project (classes.toml carries only their from_config keys and precedence), and layer 1 already put tools/** under source in the sample's factory.toml beside the fresh-copy script tests/e2e/make_sample_repo.sh. What remains is design text: packaging/sample-project.md (E1's file) does not yet name the script.",
-   "where": "next/tests/e2e/make_sample_repo.sh, next/tests/e2e/sample-project/.factory/factory.toml [paths]; the design-text naming is taken by E1",
-   "recorded_in": "c2.json"
+   "outcome": "fixed",
+   "what_was_done": "packaging/sample-project.md gained 'The fresh-copy script': tests/e2e/make_sample_repo.sh [-n] [DEST], one commit on main, local identity, signing off, no remote. The tools/** path-class fact was already settled in layer 1 (the sample's [paths] puts tools/** under source).",
+   "where": "rewrite/spec/packaging/sample-project.md",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -5217,9 +5266,9 @@
   "outcome": {
    "id": "VSA-03",
    "outcome": "fixed",
-   "what_was_done": "Correction of the outcome's 'where' pointer only (S4R-delivery-4): test_rename_lists_both_names is in next/tests/unit/test_delivery_checks.py, not test_delivery_local.py. The substance stands: delivery computes 'the files changed' only through vsdd.state.verdicts.changed_files, for conflict as the union of reviewed_sha..head and merge-base..old (the old the integration worktree was reset to, or the merge's MERGE_HEAD commit), and for review_stale the range reviewed_sha..head; a rename lists both names.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, _stale_output); next/tests/unit/test_delivery_checks.py::test_rename_lists_both_names",
-   "recorded_in": "step4-delivery-fix.json"
+   "what_was_done": "The script's half: a later review loop stays on its range. Its fix steps close with gate green --since <from>, the test-writer's commanded green run carries --since too, and the next loop's items are the changed_files of the pass's --since results; the delivery's review_stale loop takes items and patch from the delivery data.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (review() fix and the delivery loop); next/tests/workflows/story.test.mjs ('a later loop fixes close with --since', 'a repair that adds a file scopes the next loop', 'a stale review runs a scoped loop'); cross-checked by next/tests/lint/test_story_workflow.py (changed table vs vsdd.state.verdicts.rebuild)",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -5512,13 +5561,13 @@
    "E1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "VSA-15",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the story-ready fixture (E1's part of thin-slice step 6): state in packaging/sample-project.md, and write in the loader, the values with and without --local: with --local, delivery.mode is local and delivery.ci is none; without it, delivery.mode is pr and delivery.ci is what the overlay names. A unit test loads the overlay both ways and validates it.",
-   "where": "rewrite/spec/packaging/sample-project.md; next/tests/e2e/fixtures/",
-   "recorded_in": "orchestrator-old.json"
+   "outcome": "fixed",
+   "what_was_done": "Supersedes the earlier entry: the loader refuses any form without --local (the only form built) and with --local writes delivery.mode=local, delivery.ci=none and state.push=false; the spec states the same. Only that side is tested -- test_loader_sets_its_five_keys asserts the five written keys and test_loader_refuses_without_local the refusal.",
+   "where": "next/tests/e2e/fixtures/load.py; rewrite/spec/packaging/sample-project.md; next/tests/unit/test_e2e_fixture.py",
+   "recorded_in": "step6-first-run-fix.json"
   }
  },
  {
@@ -5729,9 +5778,9 @@
   "outcome": {
    "id": "L2-catchup-fix-1",
    "outcome": "left-for-builder",
-   "what_was_done": "For W2 (and W3 for the holdout members): type the members of survey.config that a script reads in survey.schema.json (tier_override and review_rules as strings; holdout as an object with its three numeric thresholds) and require them, empty where the project has none, so that the prelude's empty form and the fixtures carry them; run tools/build.py in the same step. Given to the step 6 build of the story workflow in its launch notes.",
-   "where": "next/plugins/vsdd-factory/schemas/survey.schema.json",
-   "recorded_in": "orchestrator-old.json"
+   "what_was_done": "Reopened by review (S6R-story-workflow-4): the earlier 'fixed' covered only the story script's half. Remaining: C1 types config (tier_override, review_rules, holdout with mean_min, must_pass_min, stddev_max) in survey.schema.json and requires them, empty-valued where the project has none; W3's wave script reads s.config.holdout without the thresholds silently defaulting in holdoutFindings(). The script half stands: story.js reads config.tier_override, never defaults it silently, and its tests hold ('a survey with no usable tier_override ends blocked', 'a tier override reaches every step after the survey').",
+   "where": "packages C1 (next/plugins/vsdd-factory/schemas/survey.schema.json) and W3 (rewrite/spec/topics/wave-script.md); the done script half is next/plugins/vsdd-factory/workflows/story.js (standalone survey classification)",
+   "recorded_in": "step6-story-workflow-fix.json"
   }
  },
  {
@@ -9628,9 +9677,9 @@
   "outcome": {
    "id": "D33-17",
    "outcome": "left-for-builder",
-   "what_was_done": "G4a builds pr mode with that one function and that push when the build widens; package M4 then adds the rows, the keys and the state, with W2's owner for the script. Local mode, which the slice builds, is unchanged.",
-   "where": "rewrite/plans/step-4/delivery.md",
-   "recorded_in": "d33.json"
+   "what_was_done": "Not at slice depth: pr mode (queued, ci_failed and awaiting_merge beyond local delivery) is built when G4a delivers delivery in pr mode and M4 adds the rows; the script's delivery loop already routes the states the built command can answer.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop, states as built); packages G4a then M4",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -12106,13 +12155,13 @@
    "W2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "layer-2a-fix-3-C1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "Three rounds each closed the spellings named and the next check found others (an alias of RUN, Reflect.set, a quoted or computed tier key, member writes of model and effort, a template literal that hides a later call). A pattern lint over hand-written JavaScript cannot be made complete, so no fourth round is run. Decided by the orchestrating session: the lint stays as the first check for the ordinary forms, and the check that counts is behavioural. W2, and each later workflow package, asserts in its scenario tests that the model and effort of every step the workflow dispatches equal the roster's tier for that agent, so a spelling the lint misses is caught when it changes what is dispatched. B6's lint docstring must say which forms it catches and that the harness assertion is the authority, and must drop the claim that it cannot fail open; the test that fails when OBJECT_ASSIGN_RUN_RE alone is removed is added then.",
-   "where": "next/tests/lint/test_roster_lint.py; next/tests/workflows/universal.test.mjs; packages B6, B5 and W2",
-   "recorded_in": "orchestrator-layer-2a.json"
+   "outcome": "fixed",
+   "what_was_done": "The behavioural authority the decision requires: contract() holds the model and effort of every call of every scenario against the roster tier or the override (the survey call excepted, D20), so a spelling the lint misses fails a scenario test. The story.js body references no TIER, ROLE or OVERRIDE and assigns the tier only through the two adoption lines.",
+   "where": "next/tests/workflows/story_scenario.mjs (contract, tierTable); next/tests/workflows/story.test.mjs ('a tier override reaches every step after the survey', 'the contract refuses a wrong tier and a foreign agent')",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -13375,6 +13424,23 @@
   }
  },
  {
+  "id": "ORCH-12",
+  "origin": "orchestrating session, from the second confirming read of the wave 1 unit init-detect (WR-init-detect-C2-2), which measured the gap through the trial runner and named its owner",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (JobContext.run, the deadline branch)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A command cut at its deadline can leave processes running. JobContext.run sends TERM to the command's process group, polls the leader for five seconds, and sends KILL to the group only if the leader is still alive (`if process.poll() is None`). A leader that dies of TERM is reaped by that poll, the KILL is skipped, and a member of the group that ignores TERM lives on. Measured by the init-detect confirmer through the same runner: `(trap '' TERM; sh -c 'sleep 20') & sleep 30` cut after one second left two survivors. For a gate command (a test or lint command of the project, or a product started by a test) this means a timed-out job leaves processes behind that hold ports and files, and the next attempt meets them. Not on the path of the first story run: the sample project's commands end by themselves and none ignores TERM.",
+  "proposed_resolution": "In the one job loop that jobs-rest (G1) writes: at the deadline TERM the group, wait the grace by observing the leader WITHOUT reaping it (os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT), or polling a pidfd), then send KILL to the group in every case, and only then reap the leader. While the leader is unreaped its id cannot be reused, so the KILL reaches only this command's group. A test with a member that ignores TERM under a leader that dies of it: nothing of the command is left after the cut; its break is the conditional KILL. The trial runner of init-detect kills the group itself after JobTimeout (its plan 5.3, amended 2026-11-26); once the runner is fixed that second kill is redundant and jobs-rest may remove it with its test adjusted.",
+  "packages": [
+   "G1"
+  ],
+  "unit": "jobs-rest",
+  "triaged": false,
+  "status": "open"
+ },
+ {
   "id": "ORCH-1",
   "origin": "orchestrating session, 2026-11-24",
   "severity": "minor",
@@ -13464,13 +13530,13 @@
    "W2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "probes-4-apply-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "B4a (the prelude's relay text) with W2: limit relay's 'if it prints no JSON' sentence to a call that finished, and say what the clerk does with a call that was moved to the background. PR4C-13 must not be read as saying relay retries: it retries only on a null return.",
-   "where": "next/workflow-lib/prelude.js (relay); rewrite/spec/topics/prelude-steps.md",
-   "recorded_in": "orchestrator-probes.json"
+   "outcome": "fixed",
+   "what_was_done": "relay()'s no-JSON sentence is limited to a call that finished, and the two background sentences (a moved vsdd story deliver call is run again; any other moved call is waited for) are part of the task text; topics/prelude-steps.md, which owns the relay text, says the same. The clerk file already held the two sentences word for word.",
+   "where": "next/workflow-lib/prelude.js (relay prompt); rewrite/spec/topics/prelude-steps.md (relay); next/tests/workflows/story.test.mjs ('every clerk prompt carries the relay text'); next/tests/workflows/story_scenario.mjs (BACKGROUND_SENTENCES, checked by contract() on every clerk call)",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -13850,13 +13916,13 @@
    "W2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "PR4C-12",
-   "outcome": "left-for-builder",
-   "what_was_done": "Not a change to a plan of steps 3 to 5 or to a built unit: it belongs to the packages named in the triage (E2, W2), and is carried into the step 6 plan where it concerns the first headless run.",
-   "where": "Every headless driver: E2's run (step-4 ORDER.md \u00a77-8), the story-ready fixture and W2 (step 6), the scheduler recipe (item 25), probe harnesses",
-   "recorded_in": "probes-4-check.json"
+   "outcome": "fixed",
+   "what_was_done": "The driver sets CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 in the session environment and test_command_line_and_environment asserts it is there, with the other 3.5 rows, on every attempt.",
+   "where": "next/tests/e2e/probe.py (_environment); next/tests/unit/test_e2e_probe.py::test_command_line_and_environment",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -13946,13 +14012,13 @@
    "K1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "PR4C-16",
-   "outcome": "left-for-builder",
-   "what_was_done": "Not a change to a plan of steps 3 to 5 or to a built unit: it belongs to the packages named in the triage (E2, K1), and is carried into the step 6 plan where it concerns the first headless run.",
-   "where": "Typed-command gates (item 2, K1 decide) and headless drivers",
-   "recorded_in": "probes-4-check.json"
+   "outcome": "fixed",
+   "what_was_done": "session_ended treats num_turns 0 with is_error false as a block (item 46), the cause is blocked_before_first_turn, and test_block_is_loud shows exit 1, the failed check in report.json and the resume line.",
+   "where": "next/tests/e2e/probe.py (check_session_ended, diagnose); next/tests/unit/test_e2e_probe.py::test_block_is_loud",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -13971,13 +14037,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "PR4C-17",
-   "outcome": "left-for-builder",
-   "what_was_done": "The bypass recurs on 2.1.332 unprompted (round 7's check: two of four typed launches, the improvised text naming itself after the requested workflow). The driver check is unbuilt: the first run's driver builds it for the story tier (PR7-6; E2), and B8 keeps the fact in the platform record.",
-   "where": "rewrite/spike/probes-round-7/CHECK.md section 5; PR7-6",
-   "recorded_in": "orchestrator-probes-7.json"
+   "outcome": "fixed",
+   "what_was_done": "Beyond the byte comparison, an improvised launch is a failed attempt with its own cause (improvised_launch/inline_script in the diagnosis); the driver reports the count of improvised attempts and spends one more attempt inside the total.",
+   "where": "next/tests/e2e/run.py (_improvised, _report.improvised); next/tests/e2e/probe.py (diagnose)",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -14058,9 +14124,9 @@
   "outcome": {
    "id": "PR4-2",
    "outcome": "left-for-builder",
-   "what_was_done": "G1: the job record, not the tool's timeout, is what reaps a job. E2: its eleven-minute gate must measure that a call moved to the background is followed by a re-run of the same command, which re-attaches.",
-   "where": "rewrite/spec/topics/long-commands.md; rewrite/spec/packaging/e2e-story-tier.md",
-   "recorded_in": "orchestrator-probes.json"
+   "what_was_done": "Not at slice depth (plan 6): the eleven-minute gate is not built; the driver's own 45/120-minute limit with SIGTERM stands in and marks the attempt killed with cause timeout.",
+   "where": "packages E2 and G1 (the widened gate); next/tests/e2e/probe.py (run_attempt)",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -14082,13 +14148,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "PR4-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "Same evidence as PR4C-17: a workflow name is no evidence of the named run; the run record's script field is. E2 builds the comparison (PR7-6).",
-   "where": "rewrite/spike/probes-round-7/CHECK.md section 5; PR7-6",
-   "recorded_in": "orchestrator-probes-7.json"
+   "outcome": "fixed",
+   "what_was_done": "The named_workflow_ran check compares the run record's script, and the file at its scriptPath, with the plugin's workflows/story.js byte for byte on every attempt, and trusts no workflow name and no result text; test_no_workflow_and_inline_script_fail covers both failures.",
+   "where": "next/tests/e2e/probe.py (check_named_workflow_ran, diagnose); next/tests/unit/test_e2e_probe.py",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -14561,9 +14627,9 @@
   "outcome": {
    "id": "PR5C-14",
    "outcome": "fixed",
-   "what_was_done": "first-run.md 3.6, session_ended: 'no permission_denials, and no refused step call (item 52) in the step transcripts, one per workflow_agent entry' (an agent of the run record with no transcript makes the check not measurable, so it cannot pass on nothing). 3.7, the cause denied: 'a permission_denials entry or a refused step call: agent, tool and input are named'. ORDER.md section 7, the row denied: look first at the failed session_ended check and the step transcripts in attempt-n/platform/; a step's refusal is never in permission_denials (item 52). The rule the check uses is stated once, in item 52: a tool_result with is_error true whose transcript record has permissionDecision.decision reject from a source other than hook, or whose text has 'requires approval'; the transcript is the agent's and the tool_use entry with the result's tool_use_id names the tool and its input. Tests (first-run.md section 7, test_each_check_fails_when_its_fact_is_broken): 'a step's refused call in a transcript, each form of item 52, with no denial (denied names agent, tool and input; a hook's reject passes); an agent with no transcript'; section 6 lists PR5C-14. Rejected from the proposed fix: naming the call from 'any PreToolUse payload with no PostToolUse'. Reason a reviewer can check: in leg D's hook log lines 5, 7, 19 and 24 to 26 are PreToolUse payloads with no PostToolUse that are a hook's block and schema refusals, not permission refusals, and the 2-cent rerun's cut-off StructuredOutput leaves the same trace; and the runner's capture is not relied on for Read, Grep and Glob (holdout_wall reads those from transcripts). The transcript alone names the call. Not shown, and recorded as such in item 52 and under B8 in ORDER.md 8.4: what a refused Read, Write or Edit leaves in a step's transcript.",
-   "where": "rewrite/plans/step-6/first-run.md",
-   "recorded_in": "probes-5-apply.json"
+   "what_was_done": "session_ended reads the step transcripts: a tool_result with is_error true whose record carries permissionDecision reject from a source other than hook, or whose text has 'requires approval', fails the check and names the agent, tool and input; a hook's reject passes; an agent of the run record with no transcript is 'not measurable'. Tests cover each form of item 52, the hook's reject, and the missing transcript.",
+   "where": "next/tests/e2e/probe.py (_refused_step_calls, _transcript_missing); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -14615,9 +14681,9 @@
   "outcome": {
    "id": "PR5C-16",
    "outcome": "fixed",
-   "what_was_done": "first-run.md 3.7, the cause budget_stop: subtype error_max_budget_usd; no result key, so the driver reads result.get(\"result\"); the run record gives the shape of item 54 and is printed, completed with its result or killed with the step left in progress. ORDER.md section 7, the row budget_stop, gives the finding's words in full: exit 1, no result key, errors naming the cap; completed with the whole result when the cap was passed after the workflow ended; killed, error 'Workflow aborted', result null and a step left in progress when it was passed during that step, with standard error 'Budget limit reached ...; stopping background agents.'; the step is named and its result may be in attempt-n/hooks/ with no PostToolUse. The caps: first-run.md 3.5's --max-budget-usd row is 'Item 54: a soft cap; two shapes of stop (3.7)', D14 says both caps are soft, and ORDER.md has a sentence under the caps table (in flight is charged past a cap, 2.7 times a 2-cent cap in the probe, so one attempt's overshoot can take a session past its cap and the run past its total). Two corrections beyond the proposed text, both needed for the diagnosis to be right. (1) budget_stop moves up the 'first that applies' list, after blocked_before_first_turn, in first-run.md 3.7 and in ORDER.md's table: a stop that kills the survey step would otherwise be named tier_not_applied or no_workflow. (2) 'Resume with --dir' alone would always be refused: a stop comes only after the cap is passed, so the recorded cost plus the same cap is over refusal 8's default total. D14, ORDER.md's row and the test say a resume at the same cap needs --total. Test: test_budget_stop_shapes (both shapes, no result key: exit 1, budget_stop, the record printed, --total in the resume line); section 6 lists PR5-1 and PR5C-16.",
-   "where": "rewrite/plans/step-6/first-run.md",
-   "recorded_in": "probes-5-apply.json"
+   "what_was_done": "Together with PR5-1: both caps are soft and the resume line adds --total when the cause is budget_stop; refusal 8 bounds the total over all attempts and test_refuses_to_start's rows cover the refusal path.",
+   "where": "next/tests/e2e/run.py (_within_total, _print_report); next/tests/unit/test_e2e_probe.py::test_refuses_to_start",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -14690,7 +14756,14 @@
    "E2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "PR5-1",
+   "outcome": "fixed",
+   "what_was_done": "The driver reads result.get('result') and gives the cause budget_stop from the session's error_max_budget_usd or from standard error naming the budget, on every attempt whatever the exit code and subtype; test_budget_stop_shapes runs both shapes (error_max_budget_usd exit 1, and exit 0 success with a result key while the record says killed), asserts the record printed and --total in the resume line. STEP_EFFORT_PROVEN ships True and the effort leg of tier_applied counts (D11).",
+   "where": "next/tests/e2e/probe.py (diagnose, check_tier_applied); next/tests/e2e/run.py (diagnose_one); next/tests/unit/test_e2e_probe.py::test_budget_stop_shapes",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "probes-6-apply-C1-1",
@@ -15159,24 +15232,96 @@
    "E2"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "PR7-6",
+   "outcome": "fixed",
+   "what_was_done": "named_workflow_ran compares the run record's script, and the file at its scriptPath, with the plugin's workflows/story.js byte for byte on every attempt and trusts no name or result text; an improvised launch is a failed attempt with cause improvised_launch/inline_script, retried once inside the cap and counted in report.json. The cause budget_stop is read from result.subtype error_max_budget_usd or standard error naming the budget on every attempt, whatever the exit and subtype, and the killed record's shape is printed. A killed attempt (PR7-6 item 3: no result, mid-run no record) diagnoses as timeout, not blocked_before_first_turn.",
+   "where": "next/tests/e2e/probe.py (check_named_workflow_ran, diagnose); next/tests/e2e/run.py (_improvised, _report, diagnose_one); next/tests/unit/test_e2e_probe.py (test_no_workflow_and_inline_script_fail, test_budget_stop_shapes, test_timeout_kills_and_resume_continues)",
+   "recorded_in": "step6-first-run.json"
+  }
+ },
+ {
+  "id": "probes-8-apply-C1-1",
+  "origin": "probes-8-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven.md (item 16, last sentence); rewrite/spec/topics/risks-state.md (table 'Platform behaviour this design relies on and has not seen'); rewrite/spec/topics/hook-platform-facts.md (the paragraph 'Six facts share one status')",
+  "sections": [],
+  "spec_files": [
+   "topics/hook-platform-facts.md",
+   "topics/platform-proven.md",
+   "topics/risks-state.md"
+  ],
+  "problem": "The correction records item 83 (one manual compaction: the plugin's PreCompact hook ran git add and a commit in the .factory worktree, rc 0, 0 s inside a 55 s timeout) and item 74 (a plugin PreToolUse hook declared onFailure 'block' refuses the call past its timeout and on a nonzero exit), and it removes leg 16's remaining-leg block from platform.md as answered. Three spec files outside the round's writable set still say otherwise. platform-proven.md item 16 ends: a PreCompact hook running git inside its time limit before an actual compaction 'needs a compaction to fire and stays open'. It has no pointer to item 83, and platform.md no longer lists that leg. risks-state.md lists 'A hook may run git in the state worktree within its time limit on PreCompact' under behaviour the design 'has not seen', each needing 'a recorded run'; its Grep row has been out of date since item 14. hook-platform-facts.md gives onFailure 'block' the status 'hooks documentation, read 2026-11-23'. The corrector named all three and left them because the round's may_write excluded them. No ledger entry carries them: PR8-1 to PR8-7 and P3OPS-18 name other files.",
+  "proposed_resolution": "In a round whose writable set includes these three files, change only these passages. Item 16's last sentence: one manual compaction ran the hook's git in the state worktree within its limit (item 83 of platform-proven-6); an automatic compaction and a state with much to commit are not shown. risks-state.md's row: the PreCompact half was seen once, manual (item 83); SubagentStop's background flush stays unseen. hook-platform-facts.md: onFailure 'block' is probed for a plugin PreToolUse hook (item 74); the other five facts keep their status. The orchestrating session either adds these passages to the next platform apply's may_write or routes the entry to B8.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-8-apply-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session, with the confirming read's adjustments: item 16 of topics/platform-proven.md points to item 83 for the PreCompact leg; the first row of the 'has not seen' table of topics/risks-state.md keeps SubagentStop and the automatic or large-state compaction as unseen and names the one manual compaction seen; the Grep row is gone from that table (seen: item 14) and the worktree row is narrowed to a kept worktree; topics/hook-platform-facts.md says the six facts share one fallback and that onFailure block is also probed (item 74).",
+   "where": "rewrite/spec/topics/platform-proven.md; rewrite/spec/topics/risks-state.md; rewrite/spec/topics/hook-platform-facts.md",
+   "recorded_in": "orchestrator-probes-8-apply.json"
+  }
+ },
+ {
+  "id": "probes-8-apply-C1-2",
+  "origin": "probes-8-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/platform.md (index row 6); rewrite/spec/topics/platform-proven.md (item 6)",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven.md"
+  ],
+  "problem": "Item 83 of the new platform-proven-6.md records three workflow steps, each running `sleep 12 && echo ...` as its one Bash call. The hook log shows each call ran to its PostToolUse: P8-11/hooklog-part01.jsonl, NA1 from 04:33:04.703 to 04:33:18.803, and hooklog-part02.jsonl, NA2 and NA3 alike. This was an interactive session on 2.1.332. Index row 6 of platform.md, a slice-deciding item, says 'a leading `sleep` is guard-refused'. Item 6 says 'the Bash tool refuses commands that begin with `sleep`'. Both rest on one refusal of `sleep 240 && echo LONGDONE` (round 3, headless, 2.1.331). The record now holds both outcomes, and nothing shows what decides: the duration, the version, the mode or a hook. The corrector saw this and left it for the orchestrating session. No ledger entry records it.",
+  "proposed_resolution": "Narrow both to what was seen, with no rule claimed. Row 6 might read 'a leading `sleep 240` was guard-refused; `sleep 12` ran (item 83)' or shorter, inside the file's 16 KB limit (18 bytes spare now; the rewording of C1-3 frees 12 more). Item 6's sentence says the same, in a round that may write platform-proven.md. No design file depends on the guard, because the long-command design detaches its jobs either way. So only the wording of the slice-deciding row changes, and the headless section is not touched.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-8-apply-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session: item 6 of topics/platform-proven.md no longer states the general rule; it says the tool refused that command, which begins with sleep 240, and points to item 83 for the sleep calls that ran and what is not shown of the guard.",
+   "where": "rewrite/spec/topics/platform-proven.md",
+   "recorded_in": "orchestrator-probes-8-apply.json"
+  }
+ },
+ {
+  "id": "probes-8-apply-C1-3",
+  "origin": "probes-8-apply, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/platform.md (the paragraph that lists the finding files, after the index)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The correction extends the sentence 'each names the fallback the design already carries or, for PR7-3, the choice still to make' to extra-probes-8.json (PR8-1 to PR8-7). PR8-6 names no fallback the design carries. It adds a new check to the packing unit (the manifest exists, names the plugin, and matches the agentType prefix) and a packaging test that runs a copy with no manifest. So the sentence overstates what that file holds.",
+  "proposed_resolution": "Reword it as 'each names what follows for the design or, for PR7-3, the choice still to make', which is 12 bytes shorter. Or name PR8-6 as the one entry that adds a check. Change nothing else in the paragraph.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "probes-8-apply-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "The sentence after the list of finding files in platform.md now reads 'each names what follows for the design or, for PR7-3, the choice still to make', in place of 'each names the fallback the design already carries or, for PR7-3, the choice still to make'. That holds for every file listed: PR8-6 adds a check and a packaging test, PR8-3 a live check in a unit's build, PR7-6 two readings a driver must make, and the earlier entries a fallback. PR8-6 is not singled out, since it is not the only entry that names something other than a fallback. Nothing else in the paragraph changed. PR7-3 is still open in the ledger, so 'the choice still to make' stands. The head of topics/platform-proven-6.md says the same in its own words ('What follows for the design is ledger entries PR8-1 to PR8-7; nothing is settled here'); no other file describes what the finding files hold.",
+   "where": "rewrite/spec/platform.md",
+   "recorded_in": "probes-8-apply-2.json"
+  }
  },
  {
   "id": "PR8-1",
-  "origin": "platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-4)",
-  "severity": "major",
+  "origin": "platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md)",
+  "severity": "minor",
   "on_slice_path": false,
-  "where": "rewrite/spec/topics/platform-proven-5.md item 76 (proposed); walls-read D10's transcript-fallback frequency; the SubagentStop reading of walls-read",
+  "where": "rewrite/plans/widen/wave-1/walls-read.md D10 (the final message at a stop); the platform record",
   "sections": [],
-  "spec_files": [
-   "topics/platform-proven-5.md"
-  ],
-  "problem": "SubagentStop.last_assistant_message exists only when the agent's reply ends with an assistant text record. Over 25 stops it was present for all 21 text-ending Agent dispatches and absent (the key itself missing) for all 3 workflow step agents whose transcript ends on the assistant tool_use of StructuredOutput - which is every schema-returning step. The plan's expectation that the transcript fallback is needed rarely is inverted: for the stack's own clerk steps the hook payload is empty and the transcript fallback is the ordinary path, so the refusal final_message_unreadable with a second ask rides on nearly every step whose stop hook reads the reply.",
-  "proposed_resolution": "Build walls-read D10 exactly as built (transcript fallback first for step agents, not last resort), and keep the reading of StructuredOutput out of the hook path. Carry item 76 into SP/topics/agent-design-rules.md's stop-reading rows.",
+  "spec_files": [],
+  "problem": "Over one session's 21 Agent-tool dispatches, SubagentStop carried last_assistant_message every time; none of them ended after a tool call, though half were told to, so the case the plan asked about was not produced. The key was missing on the 4 workflow step agents that ended on StructuredOutput, whose transcripts lie under subagents/workflows/, and present on a step with no schema that ended in text. walls-read D10 reads the stop of an Agent-tool dispatch and leaves workflow steps out, so it is unaffected. (The prober's conclusion that the transcript fallback is the ordinary path was wrong: it counted workflow steps.)",
+  "proposed_resolution": "walls-read is built as planned: the payload's message first, the transcript as the fallback, final_message_unreadable when both are empty. A later probe produces an Agent-tool dispatch that ends after a tool call. Platform item 76, in the check's wording.",
   "packages": [
-   "H3",
-   "H6"
+   "B8",
+   "H3"
   ],
+  "unit": "walls-read",
   "triaged": false,
   "status": "open"
  },
@@ -15188,33 +15333,35 @@
   "where": "registers-spikes D15 (prepared stricter answer: payload cwd \"\")",
   "sections": [],
   "spec_files": [],
-  "problem": "A workflow step that passes isolation: 'worktree' itself gets <project>/.claude/worktrees/wf_<run>-<n> created for it, and every payload of the step agent (PreToolUse calls, SubagentStop) carries cwd equal to that worktree path, not \"\" and not the project root; the worktree is removed at the run's end. The stricter default D15 prepared would record less than the platform gives.",
+  "problem": "A workflow step that passes isolation: 'worktree' itself gets <project>/.claude/worktrees/wf_<run>-<n> created for it, and every payload of the step agent (PreToolUse calls, SubagentStop) carries cwd equal to that worktree path, not \"\" and not the project root; that the worktree is removed at the run's end is not recorded. The stricter default D15 prepared would record less than the platform gives.",
   "proposed_resolution": "D15 records the observed value: the payload cwd of an isolated step is the step's worktree path while the worktree lives, and the worktree is platform-cleaned. Platform item 81.",
   "packages": [
    "S6"
   ],
+  "unit": "registers-spikes",
   "triaged": false,
   "status": "open"
  },
  {
   "id": "PR8-3",
-  "origin": "platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-1 and P8-8)",
-  "severity": "major",
+  "origin": "platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md)",
+  "severity": "minor",
   "on_slice_path": false,
-  "where": "preview's skill-body design (RESOLUTIONS.md section 4, P8-1); any plan writing state under ${CLAUDE_PLUGIN_DATA}",
+  "where": "rewrite/plans/widen/wave-1/preview.md (the data directory of the skill); the platform record",
   "sections": [],
   "spec_files": [],
-  "problem": "For a --plugin-dir plugin, CLAUDE_PLUGIN_DATA resolves to <config>/plugins/data/<plugin-inline> in hook processes and in substituted skill text, but the variable is not exported into Bash tool children, and a Write or Bash touch into that directory is refused before the sandbox is exercised, as a sensitive-file edit under ~/.claude/plugins (seen in three sessions: P8-1's data-dir Write, P8-8's two data-dir attempts; the directory stayed empty). A skill body can reference the path, but no tool under default permissions can create files there; any unit that stores probe or state files under the plugin data directory stores nothing.",
-  "proposed_resolution": "Route state that a session must write into the project (or a scratch directory), never into the plugin data directory; the data directory is treated as platform-owned, read-only to tools. Record in SP/topics/skill-file.md: substitution in bodies is real, writability of the data directory is not.",
+  "problem": "${CLAUDE_PLUGIN_ROOT} and ${CLAUDE_PLUGIN_DATA} are both substituted in the body of a typed plugin skill before the model sees it (shown from the transcript's own record of the body). For a plugin loaded with --plugin-dir the data folder is <config>/plugins/data/<name>-inline. Neither variable is set in a Bash tool child, with the sandbox on or off, and a step prompt's ${CLAUDE_PLUGIN_ROOT} is not substituted. The model's own Write and Bash mkdir into the data folder were refused even with Write and Bash allowed; the reason text is not recorded. Not shown: a program that is given the substituted path and writes there by itself, which is what preview's W1 does; a skill the model invokes; an installed plugin.",
+  "proposed_resolution": "preview is built as planned, its command keeping the substituted literal path (plan 1.4). Its build carries one live check: the preview program, given the substituted --data path, creates and writes its files there by itself. If that write is refused, the data go under the project's ignored local state and the plan changes before the unit is closed. Platform item 73, in the check's wording.",
   "packages": [
    "K3a"
   ],
+  "unit": "preview",
   "triaged": false,
   "status": "open"
  },
  {
   "id": "PR8-4",
-  "origin": "platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-8)",
+  "origin": "platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md)",
   "severity": "minor",
   "on_slice_path": false,
   "where": "SP/packaging/sandbox-needs.md rows (doctor, wave 2); preview and export's sandbox-off limit",
@@ -15222,11 +15369,11 @@
   "spec_files": [
    "packaging/sandbox-needs.md"
   ],
-  "problem": "With the Bash sandbox enabled, one session each showed: loopback bind refused (Errno 1; the platform names sandbox.network.allowLocalBinding as the relief); a detached child impossible to leave (the launch itself failed with nice(5) operation not permitted, no survivor after the session); Bash TMPDIR is /tmp/claude-501 while hook processes see the macOS /var/folders per-user tmp, so the two environments disagree on the scratch root; npx fails on a registry 403 because the sandbox network proxy refuses registry.npmjs.org by default; Chrome's cache directory is read-only, Safari's inaccessible, the Playwright cache readable. Writes into browser caches were not attempted.",
-  "proposed_resolution": "Fill sandbox-needs.md with these rows: allowLocalBinding for any listening step, a network-proxy allowance for the npm registry if a step ever installs, no reliance on detached survivors under the sandbox (the no-detached-children rule of the gates stands), and per-tmpdir awareness in anything that compares hook and tool scratch paths. Keep 'sandbox off' in preview and export.",
+  "problem": "With the Bash sandbox on (default sandbox settings, one session), a Bash child's TMPDIR is /tmp/claude-<uid> while hooks and unsandboxed Bash see the per-user temporary folder, so the two disagree on the scratch root; CLAUDE_PLUGIN_DATA is unset in the child. A loopback bind and an npx call failed, with the error texts only in the model's reply. Not shown: whether a detached child survives (the 'nice(5)' line is the shell's warning, not a failed launch), writes to the npm, Playwright and Puppeteer caches, a write to the plugin data folder, and any allowance.",
+  "proposed_resolution": "preview and export keep the limit 'sandbox off'. Only the TMPDIR difference goes into packaging/sandbox-needs.md now; the cache writes and the named allowances wait for a later leg, with the sandbox legs of ledger entry PR7-4.",
   "packages": [
+   "B8",
    "K3a",
-   "T3",
    "T5"
   ],
   "triaged": false,
@@ -15234,20 +15381,21 @@
  },
  {
   "id": "PR8-5",
-  "origin": "platform probes, round 8 (rewrite/spike/probes-round-8/RESULTS.md, P8-7)",
+  "origin": "platform probes, round 8, as corrected by the independent check (rewrite/spike/probes-round-8/CHECK.md)",
   "severity": "minor",
   "on_slice_path": false,
-  "where": "SP/rules/auto-allow.md row set; auto-allow D6's assumptions about what default mode denies",
+  "where": "rewrite/plans/widen/wave-1/auto-allow.md (the rows); rewrite/spec/rules/auto-allow.md",
   "sections": [],
   "spec_files": [
    "rules/auto-allow.md"
   ],
-  "problem": "In default mode headless with no allowedTools and no hook decision, an in-project Edit and a compound read-only Bash call (joined by && and |) run without any permission decision, while a project Write and a project-outside Read are refused and appear in the envelope's permission_denials. Any auto-allow row that assumes default mode prompts for in-project edits or for compound read-only Bash is wrong for headless runs, and a hook's allow for those two cases is indistinguishable from the default's own grant.",
-  "proposed_resolution": "Write the observed grant set into SP/rules/auto-allow.md (headless default: in-project Edit and read-only Bash auto-run; Write and outside Reads need a decision), and drop the auto-allow rows that claim hook credit for cases the default grants anyway. Platform item 79.",
+  "problem": "In default mode, headless, with no allowedTools, a PreToolUse hook's permissionDecision allow ran four calls that the paired control without the allow refused (they appear in permission_denials): an in-project Edit, a Write of a new file, a Read outside the project, and a compound Bash call joined by && and | with writing parts (git add and commit). A read-only compound runs without any decision. (The prober's control ran in a project its first leg had already changed, so its conclusion that Edit and compound Bash run without a decision was wrong; the check reran with fresh projects.)",
+  "proposed_resolution": "auto-allow builds its rows as planned; none is dropped. rules/auto-allow.md may note that a read-only command runs without any decision in that mode. Platform item 79, in the check's wording.",
   "packages": [
    "H3",
    "H6"
   ],
+  "unit": "auto-allow",
   "triaged": false,
   "status": "open"
  },
@@ -15281,6 +15429,7 @@
    "H3",
    "H6"
   ],
+  "unit": "gate-guard",
   "triaged": false,
   "status": "open"
  },
@@ -15352,6 +15501,7 @@
    "topics/platform-proven-3.md",
    "topics/platform-proven-4.md",
    "topics/platform-proven-5.md",
+   "topics/platform-proven-6.md",
    "topics/platform-proven.md",
    "topics/rule-model.md"
   ],
@@ -17505,7 +17655,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S3P-1",
+   "outcome": "fixed",
+   "what_was_done": "The story script's half: every relay of the script (survey, deliver, close) hands the clerk the shipped schema's own empty object as the dictated no-JSON answer, and every scripted path that carries that dictation validates it through the harness's schema check, so a command that printed no JSON can never strand a result the platform refuses. The dictation itself is the generated emptyOf() over enums that admit '' (the prelude half, built with the step 4 units).",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (survey, deliver and close relays); next/tests/workflows/story.test.mjs ('survey prints nothing', 'deliver prints nothing', 'close prints nothing once', 'close never answers'); next/tests/workflows/universal.test.mjs ('the dictated no-JSON answer is a valid result of every relayed schema')",
+   "recorded_in": "step6-story-workflow.json"
+  }
  },
  {
   "id": "S3R-records-C2-1",
@@ -19141,7 +19298,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S3B-state-core-1",
+   "outcome": "fixed",
+   "what_was_done": "The shipped sample factory.toml carries a [hooks] block (main_session_wall=true, log_retention_days=30), and test_sample_config_states_every_key holds the sample to every section and leaf key of config.SPECS, so a new key cannot silently leave the sample out.",
+   "where": "next/tests/e2e/sample-project/.factory/factory.toml; next/tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key; rewrite/spec/packaging/sample-project.md",
+   "recorded_in": "step6-first-run.json"
+  }
  },
  {
   "id": "S3B-state-core-2",
@@ -20233,13 +20397,13 @@
    "E1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "step4-gates-fix-3-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the step 6 unit first-run (E1's part), which edits the sample project and gets this in its launch notes: in tools/junit_runner.py, _function_cases_of collects functions only from modules already in sys.modules and never imports a module again; the source-tree loop catches (Exception, SystemExit) as discovery's bare except does and leaves KeyboardInterrupt alone. Runner-level tests: a tests/ module and a tally/ module that call sys.exit(3) at import each still give a report, with an ImportError case beside the tests that ran.",
-   "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py",
-   "recorded_in": "orchestrator-gates.json"
+   "outcome": "fixed",
+   "what_was_done": "_function_cases_of reads only modules already in sys.modules (no second import of a module that failed under discovery) and the source-tree loop catches (Exception, SystemExit) as discovery's bare except does; runner-level tests put a SystemExit module in both trees and assert the report stands with an ImportError case beside the tests that ran.",
+   "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py::test_system_exit_at_import_costs_one_case_not_the_report",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -20258,13 +20422,13 @@
    "E1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "step4-gates-fix-3-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the step 6 unit first-run (E1's part), in the same change as step4-gates-fix-3-C2-1: build_suite catches unittest.SkipTest before the general handler and adds one skipped case for the module, with no file attribute, as the loader's own skipped test does. Runner-level test: a tally/test_*.py that raises SkipTest at import is reported as skipped and the runner exits 0 when nothing else fails.",
-   "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py",
-   "recorded_in": "orchestrator-gates.json"
+   "outcome": "fixed",
+   "what_was_done": "build_suite catches unittest.SkipTest before the general handler and adds one skipped case with no file attribute, the twin of discovery's loader; the runner-level test raises SkipTest at import in a tally/test_*.py and gets a skipped case, no error, exit 0.",
+   "where": "next/tests/e2e/sample-project/tools/junit_runner.py; next/tests/unit/test_sample_runner.py::test_skip_test_at_import_is_a_skip_not_an_error",
+   "recorded_in": "step6-first-run.json"
   }
  },
  {
@@ -22865,13 +23029,13 @@
    "W2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "S4B-survey-2-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For W2 (the story workflow of step 6), given in its launch notes: the step text skips an empty member of bc_paths, and the schema description of bc_paths says a member is empty when the contract id derives to no project file. The step 5 method files are told the same in their launch notes.",
-   "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/workflows/story.js",
-   "recorded_in": "orchestrator-survey-2.json"
+   "outcome": "fixed",
+   "what_was_done": "The script's half: the where text skips an empty bc_paths member. The schema description's half was given with survey-2.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('the where text skips an empty contract path')",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -23709,13 +23873,13 @@
    "W2"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "S5B-agents-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For W2 (step 6, story-workflow, which owns tests/workflows and puts story.js under the harness): the universal stubs answer every gated step with a gate result named green, so a script that gates on red or demo, as story.js does, runs out of attempts under the harness. Either the default stub reads the gate's name from the closing line of the prompt (the 'Finish by running' sentence) and gives a result for that gate, or the story's harness tests register a stub that knows the gates. A test shows a red-gated and a demo-gated step passing under the stub, and that a stub answering the wrong gate still fails. In the step 6 launch notes.",
-   "where": "next/tests/workflows/harness.mjs",
-   "recorded_in": "orchestrator-step5.json"
+   "outcome": "fixed",
+   "what_was_done": "The story scenario harness registers a stub that answers the gate named in the step's closing line (red, green or demo, honouring --refreeze and --since), so story.js runs to its ends under the harness; a stub answering the wrong gate still fails the step, which the red-gate scenarios demonstrate. Universal tests 3 and 6 now hold their deep assertions against the shipped story.js after toy-steps.js was deleted.",
+   "where": "next/tests/workflows/story_scenario.mjs (defaultStep); next/tests/workflows/story.test.mjs ('a failing red gate is retried with its failures', 'two failing red gates end the run', 'a failing green gate is retried', 'a demo story records evidence'); next/tests/workflows/universal.test.mjs (tests 3 and 6 run story.js)",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -23765,9 +23929,9 @@
   "outcome": {
    "id": "S5P-N1",
    "outcome": "fixed",
-   "what_was_done": "The tool's half: the story unit carries the paths the methods need - conventions (absolute path of .factory/specs/architecture/conventions.md, empty when the project has none, like review_rules) and demo_dir (absolute .factory/demo/<cycle>/<story>, not created by the survey). Schema story-unit.schema.json gained the three required properties (with bc_paths), tools/build.py regenerated the prelude and the stamped toys, and the fixtures and the universal harness literal carry them. W2 passes them to the steps when it is built.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py, next/plugins/vsdd-factory/schemas/story-unit.schema.json; tests/unit/test_survey_decisions.py::test_unit_paths",
-   "recorded_in": "step4-survey-2.json"
+   "what_was_done": "The where text carries the story id, the worktree, the story file, each contract as '<id> at <bc_paths[i]>', the conventions or 'none', and the person's guidance, so every non-clerk step reads it.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('guidance reaches every step')",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -23835,7 +23999,14 @@
    "S6"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "S5P-N7",
+   "outcome": "left-for-builder",
+   "what_was_done": "Reopened by review (S6R-story-workflow-5): the earlier 'fixed' claimed the whole resolution, whose packages are A3, E2, H8 and S6, none of them W2. Remaining: A3 builds the spike-runner with its spike method, S6 builds vsdd spike open and record, H8 the spike-bounds rule, and E2 then gains the spike probe of the first run. Done and kept as the note (D18): story.js sets neither spike limit and takes both from the survey, so a needs_spike step at the fixture's limits of 0 ends blocked, spike_limit, from step() - tested by 'a spike request ends blocked at the survey limit of 0'.",
+   "where": "packages A3, S6, H8, then E2; the done script half is next/plugins/vsdd-factory/workflows/story.js (no spike limit assigned) with its test in next/tests/workflows/story.test.mjs",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
  },
  {
   "id": "S5P-N8",
@@ -23900,7 +24071,14 @@
    "W2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S5P-N10",
+   "outcome": "fixed",
+   "what_was_done": "The fix step and the repair step dispatch the story kind's implement agent (u.impl_agent) with the method fix-findings; the review task names the owner of each finding (the kind's implement agent for every category when the kind has no red gate). No kind table in the script.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (fix() and the delivery repair); next/tests/workflows/story.test.mjs ('each kind is fixed by its own builder', 'each kind dispatches its row')",
+   "recorded_in": "step6-story-workflow.json"
+  }
  },
  {
   "id": "S5P-N11",
@@ -23924,9 +24102,9 @@
   "outcome": {
    "id": "S5P-N11",
    "outcome": "fixed",
-   "what_was_done": "The unit carries bc_paths: the absolute project path of each id in bcs, in the same order, derived by S1's artifacts.path_for; an id that derives to no project file leaves an empty path in its place. No reviewer needs a shell to resolve a contract id. W2's where text is the consumer when that plan is built.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py; tests/unit/test_survey_decisions.py::test_unit_paths",
-   "recorded_in": "step4-survey-2.json"
+   "what_was_done": "The contracts are paired with bc_paths in the order of bcs, and a member whose path is the empty string is skipped, so a step never opens a contract that derives to no project file.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (where); next/tests/workflows/story.test.mjs ('the where text skips an empty contract path')",
+   "recorded_in": "step6-story-workflow.json"
   }
  },
  {
@@ -23952,9 +24130,781 @@
   "outcome": {
    "id": "S5P-N12",
    "outcome": "left-for-builder",
-   "what_was_done": "Half 1 is settled by evidence (probe round 7, and platform item 44): a Glob run by a workflow step finds and reads a file under the .factory mount. Half 2, a browser screenshot written into the demo directory by a step, was not run: E2 probes it with the demo overlay, before a story with demo: true is delivered on the real platform. The slice's story has no demo, so the first run does not depend on it.",
-   "where": "rewrite/spike/probes-round-7/CHECK.md section 5",
-   "recorded_in": "orchestrator-probes-7.json"
+   "what_was_done": "Restated rationale (supersedes the earlier entry): the fixture's story is demo:false, so its run has no evidence stage at all -- that is why nothing here exercises B8's evidence-stage probe; the holdout probe arrives with the holdout overlay and H2, and the demo probe with a demo:true story. B8 keeps both probes because neither is reachable on the slice, not because they were tried.",
+   "where": "next/tests/e2e/probe.py (check_holdout_wall, counted=False); package B8 (the widened probes)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-C2-1",
+  "origin": "slice step 6, first-run, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "collect() can still raise UnicodeDecodeError, this time on a captured hook payload rather than a transcript. The fix for S6R-first-run-21 sends transcripts, run records and the event log through _read_quiet (errors='replace'). The hook payload readers still call path.read_text(encoding='utf-8') and catch only JSONDecodeError (or OSError and JSONDecodeError). The hook runner's _capture writes each payload with a plain write_text, not atomically, so a session killed mid-write can leave a payload cut inside a multibyte character. Shown on a scratch copy: a run directory whose attempt-1/hooks/PreToolUse/Bash-1.json ends in the bytes \\xe9\\x96 made collect() raise \"UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 43-44: unexpected end of data\". This is next to the fix rather than caused by it: the payload readers were never changed.",
+  "proposed_resolution": "Read payloads through _read_quiet (or catch ValueError, which covers both decode and JSON errors) in _attempt_from_dir, _session_id_of and _captured_agent_starts. Skip a payload that does not parse. Add a test with a payload cut mid-character beside the truncated-transcript test.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "S6R-first-run-C1-1",
+  "origin": "slice step 6, first-run, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "tests_first now fails every delivered run that had a review fix loop. _stored_gates takes the passing gate entries in steps_list order (run start, then the record path), so the 'last passing green' is implement.1, because 'fix-implementer-l1-p1' sorts before 'implement'. The closure's implement stage is at the green at delivery.head, which is the fix's commit (unit_outcome._delivered_record). Shown on a scratch copy of the scripted delivery, with a fix step's green at H' (a child of G) and the closure at H': 'the closure's implement stage is at c944538c2724, the last passing record is at 2c777f7ab04e'. In the same way reds[0] picks a fix-test-writer or test-defects re-freeze ahead of tests.1, so R is not the earliest red. A first paid run whose adversary asks for one fix fails a counted check over a correct delivery.",
+  "proposed_resolution": "Order the passing entries by time: the step.recorded line's ts, or the evidence record's seq and at. Take R as the earliest passing red. Compare the closure's implement stage with the passing green at delivery.head (or the one carrying delivery.patch_id), and its tests stage with the latest passing red or re-freeze, as unit_outcome does. Add a scripted case with one implementer fix and one test-writer re-freeze, and require it to pass.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "_stored_gates orders greens by time, so greens[-1] is the fix loop's green, not 'implement.1' by alphabet. The D35 stage comparison goes through _stage_at, which accepts the record's sha or its patch id against delivery.base -- the cover test unit_outcome applies -- so the closure's implement stage at the fix's green passes. e2e_scripted grew fix_loop=True, which commits a review fix, re-closes the green gate and stores the fix-findings step and its step.recorded line.",
+   "where": "next/tests/e2e/probes/story.py (_stored_gates, _stage_at, check_tests_first); next/tests/unit/e2e_scripted.py (_fix_loop); next/tests/unit/test_e2e_probe.py test_tests_first_survives_a_fix_loop",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-C1-2",
+  "origin": "slice step 6, first-run, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_e2e_probe.py (test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt); next/tests/unit/fixtures/e2e/fake_claude.py",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "Since the driver stopped setting CLAUDE_CONFIG_DIR, two new driver tests run main() with neither --claude-home nor CLAUDE_CONFIG_DIR. The stand-in then falls back to ~/.claude and writes its fake session folders, with workflows/ and subagents/ transcripts, into the person's real ~/.claude/projects/ on every pytest run, and collect() reads the platform records back from the real home. Shown: 21 folders named -private-var-folders-...-pytest-of-jmagady-pytest-<n>-test_..., including sess-resume-3 and sess-improv-3 from pytest-11517 at 06:18 today.",
+  "proposed_resolution": "Pass --claude-home <tmp> (or set CLAUDE_CONFIG_DIR with monkeypatch) in every driver test that starts the stand-in. Make fake_claude.py refuse to write under Path.home()/'.claude'. Add a guard test that the real home gains no projects/ entry.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-C1-2",
+   "outcome": "not-fixed",
+   "what_was_done": "The two named tests now pass --claude-home <tmp>, and the guard in fake_claude works: test_fake_claude_refuses_the_real_home fails without it. collect() still reads the real home in test_the_driver_never_sets_a_config_dir, which runs main() with no --claude-home and session id sess-driver-1. Its attempt-1/command.json records claude_home /Users/<user>/.claude, and collect() copied the stale fake folders under ~/.claude/projects/*/sess-driver-1 (wf_budget1, wf_driver1, wf_sleep2, wf_16165664b541, wf_budget2) into attempt-1/platform. This was shown with --basetemp on a scratch copy. The test cannot pass --claude-home or CLAUDE_CONFIG_DIR, because their absence is what it tests. The guard test itself runs the stand-in against the real HOME, so if the guard regresses, the test writes into ~/.claude/projects before it fails. The 21 stale pytest-* folders from earlier runs (5 sess-driver-1, 8 sess-improv-3, 8 sess-resume-3) are still in ~/.claude/projects. To do: monkeypatch HOME to a temporary directory in test_the_driver_never_sets_a_config_dir and in the guard test's subprocess environment (Path.home() reads $HOME), so that neither the stand-in nor collect() touches the user's home. Removing the stale folders is the person's call.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_the_driver_never_sets_a_config_dir, test_fake_claude_refuses_the_real_home)",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-C1-3",
+  "origin": "slice step 6, first-run, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (main, _run_record: 'resumed')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The PR7-6 retry is gated on run.json's 'resumed' field, but that field is set once, at creation, to bool(args.dir), so it records how the run was created, not whether this call resumes it. A fresh run given --dir never gets the retry, and a run created without --dir retries again on every later --dir resume.",
+  "proposed_resolution": "Gate the retry on this call. A call is fresh when run.json was absent when it started. Store nothing about the call in the run record. Test a fresh run started with --dir, and also a resume.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "The PR7-6 retry is gated on whether this call found no run.json when it started (fresh_start computed in main()), not on run.json's 'resumed' field, which was bool(--dir) set once: a fresh run given --dir now retries, and a run created without --dir no longer retries on every later resume. The stale 'resumed' key is gone from the fresh record.",
+   "where": "next/tests/e2e/run.py (main); next/tests/unit/test_e2e_probe.py test_the_retry_starts_one_more_attempt (a fresh call WITH --dir starts attempt-2; a resumed call starts none)",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-C1-4",
+  "origin": "slice step 6, first-run, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (_over_cap_records)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The new path map holds every file under local/evidence to EVIDENCE_CAP (8,000 bytes). That includes the gate's raw .log output (cut at 256 KB), the .xml report copies and the diff .patch files, although the cap belongs to the JSON evidence records. A run that stops before the close, where the evidence has not yet been dropped, fails caps on its own logs and patches, which sends the diagnosis the wrong way.",
+  "proposed_resolution": "Apply EVIDENCE_CAP to the *.json records only. List the logs, reports and patches as unclaimed, or skip them. Test a run that stops before the close with a red log over 8 KB.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "_over_cap_records' evidence row is now 'local/evidence/*.json', so EVIDENCE_CAP (a cap for JSON records) holds only records; the gate .log, .xml reports and .patch files are outside it and a run that stops before the close no longer caps on its own logs.",
+   "where": "next/tests/e2e/probe.py (_over_cap_records); next/tests/unit/test_e2e_probe.py test_evidence_cap_holds_json_only (20 KB .log/.xml/.patch pass, a 9 KB .json fails caps)",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-1",
+  "origin": "slice step 6, first-run, review",
+  "severity": "blocker",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_options); next/tests/e2e/probe.py (run_attempt, _environment, _claude_home, _attempt_from_dir)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The real session is started with CLAUDE_CONFIG_DIR set, a variable 3.5 does not list. _options always passes claude_home = args.claude_home or <run>/claude-home, and _environment then sets CLAUDE_CONFIG_DIR to it, so by default `claude -p` runs with an empty configuration directory under the run directory (shown: the stand-in's environment holds CLAUDE_CONFIG_DIR=<run>/claude-home). Nothing proves a model session can sign in from an empty config directory: the clean-room CLAUDE_CONFIG_DIR in packaging/install-check.md (N3) is used only for commands that need no credentials, and every probe of items 50 to 55 ran with the person's own home. It also undoes D8 (the person's user-level CLAUDE.md, which reaches the session in the proven setup) and the --user-settings fallback, which would then read settings from the empty directory. Passing --claude-home H does not help: _claude_home() ignores H and looks only at <run>/claude-home, so with the person's real home the run records are never copied and every attempt reads as no_workflow. No setting runs the session as the person and also collects its records. test_command_line_and_environment ('3.5 exactly') does not assert that the variable is absent.",
+  "proposed_resolution": "Never set CLAUDE_CONFIG_DIR. Read records from the home the session actually used: $CLAUDE_CONFIG_DIR if the person set it, else ~/.claude, or --claude-home H when given. Record that home in command.json or run.json, have _claude_home read it from there, or take the folder from a captured payload's transcript_path (item 55). The tests pass an explicit home to the stand-in through plan_env. test_command_line_and_environment asserts the session environment equals the parent's, less VSDD_*, CLAUDE_PLUGIN_ROOT and CLAUDE_PROJECT_DIR, plus the four 3.5 rows, and nothing else.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-1",
+   "outcome": "fixed",
+   "what_was_done": "The driver never sets CLAUDE_CONFIG_DIR: _options takes only the explicit --claude-home (the default <run>/claude-home is gone), and _environment exports the variable only when that option was passed, so a real session signs in from the person's own home with the user CLAUDE.md and the --user-settings fallback intact. collect() reads the platform records from the home recorded per attempt in command.json, falling back to $CLAUDE_CONFIG_DIR and ~/.claude; test_command_line_and_environment asserts the session environment key for key (CLAUDE_CONFIG_DIR absent without the option, equal to the option with it).",
+   "where": "next/tests/e2e/probe.py (_environment, _claude_home, run_attempt, _home_of_environ); next/tests/e2e/run.py (_options); next/tests/unit/test_e2e_probe.py::test_command_line_and_environment, test_the_driver_never_sets_a_config_dir",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-2",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (run_attempt, OPTIONS_DEFAULTS cost_usd); next/tests/e2e/run.py (_options, _within_total, _report); next/tests/unit/e2e_scripted.py and fake_claude.py (cost_usd)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The cost of a session is never recorded. run_attempt stores cost_usd = opts['cost_usd'], which defaults to 0.0, and _options never sets it. The session result's total_cost_usd (the field claude -p prints, per rewrite/spike/probes-round-5) is not read anywhere. Shown with the stand-in: three sessions each reporting total_cost_usd 4.75 were recorded at 0.0, and no third attempt was refused although 3 x 4.75 is over the cheap total of 12. Refusal 8 (D14: spend bounded over all attempts, the safeguard on the spend D37 approved) therefore never fires. The PR7-6 retry 'inside the cap' always runs, report.json and run.json report $0, and the AU-P2-14 outcome's claim that cost_usd is recorded per attempt is false. The scripted world writes cost_usd in the session result, a field the platform does not use, which hides the gap.",
+  "proposed_resolution": "After the session ends, record float(result.get('total_cost_usd') or 0) as the attempt's cost. Give a killed attempt with no result the session cap as a conservative charge, and say so in run.json. Have the stand-in and the scripted world emit total_cost_usd. Add a test: two attempts whose results report 5 dollars each make refusal 8 refuse a third at the cheap cap and total.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-2",
+   "outcome": "fixed",
+   "what_was_done": "run_attempt books result.total_cost_usd as the attempt's cost (the opts cost_usd is only a fall-back) and charges a killed attempt the session cap; --max-budget-usd reaches run_attempt as options.budget_usd; the scripted world and the stand-in's plan carry total_cost_usd; refusal 8 refuses once the booked spend plus the cap is over the total.",
+   "where": "next/tests/e2e/probe.py (run_attempt); next/tests/e2e/run.py (_options, _refusal_problems_late row 8); next/tests/unit/e2e_scripted.py (_fake_plan); next/tests/unit/test_e2e_probe.py::test_the_cost_reported_is_the_sessions_own, test_timeout_kills_and_resume_continues (killed attempt charged the cap), test_refuses_to_start row 8",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-3",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (_command, _budget); next/tests/e2e/run.py (_session_budget, _total_cap, _timeout_minutes, _refusal_problems)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Three interfaces of 3.4 and 3.5 differ. (1) --budget USD is stored in run.json but ignored for the session: _command takes --max-budget-usd from the probe's tier table (shown: --budget 2 still passes 6.0). (2) On a resume, refusal 8, the improvised retry and the driver's time limit take the budget, the total and the timeout from the command line's defaults (args.tier defaults to cheap), not from run.json. A roster run resumed without --tier is therefore bounded at 6/12 dollars and killed at 45 minutes, while the session itself runs at the stored tier. (3) 'run.json gives the tier (another is refused)': no refusal compares --tier with the stored tier.",
+  "proposed_resolution": "Store the session budget, the total and the timeout in run.json on the first run. Read all three, and the tier, from run.json on every later attempt, and pass the stored budget to --max-budget-usd. Make argparse defaults None so an explicit --tier can be told apart, and refuse one that differs from run.json. An explicit --budget, --total or --timeout on a resume overrides the stored value and is recorded. Test each.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-3",
+   "outcome": "fixed",
+   "what_was_done": "run.py _parse gives --tier default None; main() resolves the tier from run.json when the flag is absent (cheap only on a fresh run), and _refusal_problems_late refuses only an explicit --tier that differs from the run's. _run_record no longer plants 'cheap' over a stored tier.",
+   "where": "next/tests/e2e/run.py; next/tests/unit/test_e2e_probe.py test_resume_keeps_the_stored_caps_and_refuses_another_tier (now resumes a roster run without --tier: no refusal, stored 30.0 budget used; an explicit --tier cheap is refused)",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-4",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (main, _refusal_problems rows 4 to 6)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "3.4 says the eight refusals are made before every attempt. On a fresh run, which is how the first real run is made, rows 4 (the sandbox, this process), 5 (the project's settings files) and 6 (sh plugin/bin/vsdd -C project validate --json) are evaluated before the fixture is loaded. At that point project/ does not exist, so each one passes vacuously, and none is made again before attempt-1 starts. In the Bash sandbox the driver therefore fails inside the loader with a permission error, without the word sandbox that row 4 promises (D7). The plugin copy's launcher and validate are never tried before the first paid session.",
+  "proposed_resolution": "Split the refusals. Make rows 1 to 3 before anything is created, load the fixture, then make rows 4 to 8 against the loaded project and the plugin copy before run_attempt, on every attempt. For a fresh run, add a test that a sandboxed state worktree (the row-4 setup) refuses with 'sandbox' after the load.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-4",
+   "outcome": "not-fixed",
+   "what_was_done": "The load leg is fixed: _load_problems catches OSError and _load_problem_line names a write wall as the sandbox, and test_fresh_run_load_meeting_a_write_wall fails without the OSError catch (shown on a scratch copy). The retry leg has no test. On a scratch copy, replacing the retry's `late = _refusal_problems_late(args, run_dir, record)` with `late = []` left every retry, improvised and resume test passing (6 passed). The fix account says test_the_retry asserts the late-refusal path on the retry; it does not, because it only counts attempt directories. To do: add a test where the late rows refuse the retry. For example, monkeypatch _refusal_problems_late so that it returns a problem on its second call, or hold a run lock after attempt-1. Then assert that no attempt-2 is made and that the problem is printed.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_the_retry_starts_one_more_attempt); next/tests/e2e/run.py (main)",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-5",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_refusal_problems: _save_run_record after row 1; _directory_problem)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "_refusal_problems writes run.json into the run directory right after row 1, before rows 2 to 8 are evaluated. A refused run therefore leaves a run.json behind, and the next call finds it, counts as a resume, and skips rows 2 and 3. Shown: --dir naming a non-empty directory that holds someone's file is refused (exit 2) but gets a run.json. The same command a second time loads project/ into that directory and starts a session (exit 1, project/.factory present). A refusal with exit 2 is meant to create nothing. Every refused fresh run without --dir also leaves a stamped directory in ~/.cache. Row 3 also omits the loader's 'lies inside a git work tree' refusal, although 3.4 says '--dir is one 3.1 refuses'.",
+  "proposed_resolution": "Hold warnings in memory and write run.json only after every refusal has passed. Make row 3 call load.py's own _refuse_bad_directory check (characters, emptiness, git work tree on the resolved path) so both commands refuse the same set. Add a test: a refused --dir holds no new file afterwards and is refused again on the second call.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-5",
+   "outcome": "fixed",
+   "what_was_done": "run.json is saved only after every refusal passes (the claude version measured in row 1 is stored in the record then, so a refused run writes nothing at all). Row 3 is load.py's own _refuse_bad_directory, so a --dir inside a git work tree is refused with the loader's message. The test shows a refused fresh run leaves no run.json and is refused again on the next call.",
+   "where": "next/tests/e2e/run.py (_refusal_problems_early, _directory_problem, main); next/tests/unit/test_e2e_probe.py::test_refuses_to_start (the fresh-run block)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-6",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held, _pid_alive)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Refusal 7 refuses when the last attempt's pid is alive, then goes on regardless: if the lock is held it runs `vsdd lock release --force` and asks the person to break the lock of the session that is still running. The release also runs the repository's plugin (_plugin_source), not the run's copy, contrary to D6. _run_lock_held swallows every exception and answers 'not held', so a store error silently skips the refusal. _pid_alive runs ps twice; the first call is dead code.",
+  "proposed_resolution": "Return as soon as a live pid is found. Release through run_dir/plugin/bin/vsdd. Let a failure to read the lock store be a refusal with its message. Test both legs: a live pid refuses without touching the lock, and a dead pid with a held lock runs the release, using a stub plugin bin in the test.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-6",
+   "outcome": "fixed",
+   "what_was_done": "_resume_problems returns at once when the last attempt's pid is alive (no release is offered a live session); a held lock is released through run_dir/plugin/bin/vsdd, the run's own copy (D6); _run_lock_held no longer swallows exceptions, so a store error surfaces; _pid_alive's dead first ps call is gone.",
+   "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held, _pid_alive); next/tests/unit/test_e2e_probe.py::test_resume_problems_both_legs",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-7",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (run_attempt, _terminate)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "3.5 says that on the driver's limit and on Ctrl-C the driver sends SIGTERM to the session's group, sends SIGKILL after 30 s, and records killed. Ctrl-C is not handled: nothing catches KeyboardInterrupt or SIGINT, and the session runs in its own session (start_new_session=True), so it never sees the terminal's SIGINT. The driver exits with a traceback. `claude -p` keeps running and spending, unattended. No result.json, stderr.txt or run.json entry is written for the attempt, so its cost is never counted. In addition, stdout and stderr go through pipes, read only after exit by a poll loop: a session result larger than the pipe buffer (permission_denials carry whole tool inputs) blocks the child until the driver's 45-minute limit kills it, and the result is lost. A driver that dies for any reason loses the session's output entirely.",
+  "proposed_resolution": "Wrap the wait in try/except KeyboardInterrupt (and install a SIGTERM handler for the driver itself) that calls _terminate, writes result.json, stderr.txt and the run.json entry with killed true, then re-raises or returns 1. Send the session's stdout and stderr to attempt-n/stdout.json and attempt-n/stderr.txt files opened before Popen, so nothing blocks and a dead driver leaves them behind. Test: a SIGINT delivered to the driver while the stand-in sleeps leaves no live child and a killed attempt recorded.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-7",
+   "outcome": "fixed",
+   "what_was_done": "run_attempt opens stdout.txt and stderr.txt in attempt-<n> before Popen (pipes read only after exit can deadlock), and both Ctrl-C and SIGTERM (raised as KeyboardInterrupt by a handler installed around the wait) terminate the process group and record killed, with the result and standard error the session managed to write; the interrupt is re-raised once the record is safe. The test sends SIGINT mid-session and asserts the killed record, the files and the cap charged.",
+   "where": "next/tests/e2e/probe.py (run_attempt, _raise_interrupt, STDOUT_TXT/STDERR_TXT); next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-8",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (check_session_ended, check_named_workflow_ran); next/tests/e2e/run.py (main improvised retry, _improvised, _report.improvised)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "After any failed attempt, a run can never pass. check_session_ended requires every attempt to exit 0 with subtype success. check_named_workflow_ran requires every attempt to hold exactly one record carrying the plugin's script. A resume after a budget stop or a timeout (ORDER-6 section 7: 'run the same command with --dir') therefore always fails on attempt-1. So does the PR7-6 retry: shown with an improvised attempt-1 and a good attempt-2, named_workflow_ran fails on attempt-1. The automatic retry spends up to one more session cap (with refusal 8 inert, S6R-first-run-2) for a result that cannot be ok. report.json's 'improvised' counts failed check results, at most 1, not the improvised attempts PR7-6 asks for. No test exercises main()'s retry path. PR4C-17 and PR7-6 are marked fixed, but the retry they describe does not work.",
+  "proposed_resolution": "Decide in the plan which facts each check judges per attempt and which on the last attempt. Session-level facts (exit, subtype, turns, denials, exactly one record carrying the shipped script, status completed) belong to the last attempt, or to every attempt whose cause is not inline_script, killed or budget_stop. Agent starts and cost stay totals over all attempts, and earlier failures stay reported. Count improvised attempts by attempt. Test main() with a stand-in that improvises on attempt-1 and runs the script on attempt-2, and a resume after a timeout, each able to exit 0.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-8",
+   "outcome": "fixed",
+   "what_was_done": "session_ended, named_workflow_ran, hooks_healthy and tier_applied judge the last attempt (earlier attempts owe at most one run record apiece), so a killed, budget-stopped or improvised attempt does not sink a run the last attempt settled; totals (cost, agent starts) still span all attempts. report.json's improvised count is per attempt. Tests: a resume after a killed attempt exits 0, an improvised attempt under a good last attempt exits 0 with improvised == 1, and the in-command retry starts exactly one more attempt.",
+   "where": "next/tests/e2e/probe.py (check_session_ended, check_named_workflow_ran, check_hooks_healthy, check_tier_applied); next/tests/e2e/run.py (_report, _improvised, _improvised_attempt); next/tests/unit/test_e2e_probe.py::test_resume_after_a_kill_can_exit_zero, test_improvised_attempt_is_counted_per_attempt, test_the_retry_starts_one_more_attempt",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-9",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (check_tier_applied: agent.get('label') == 'survey'); next/tests/unit/e2e_scripted.py and fake_claude.py (label 'survey')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "tier_applied exempts the survey step (rule 3 of ORDER-6, W2 D20) by `label == 'survey'`. The built story.js labels its relay `${subject} \u00b7 ${name}`, giving `S-1.01 \u00b7 survey`, or `S-1.01 \u00b7 survey (retry)`, and item 55 says the record's label is the agent() label. In a real run the survey clerk is therefore never exempt. Under any explicit model tier, tier_applied fails on the survey step: shown with the real label under opus:low, 'agent a-survey runs on claude-sonnet-5-5; the tier asks for opus'. The cheap tier passes only because the clerk tier is also sonnet/low. The scripted world and the stand-in use the label 'survey', so test_tier_check_exempts_the_first_survey_step passes on a record shape the platform never writes.",
+  "proposed_resolution": "Identify the survey step by the agent whose captured StructuredOutput payload is the survey answer (its agent_id), or by a label ending in ' \u00b7 survey' or ' \u00b7 survey (retry)'. Have the scripted world and the stand-in write labels as story.js forms them (`S-1.01 \u00b7 survey`, `S-1.01 \u00b7 tests #1`, ...).",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-9",
+   "outcome": "fixed",
+   "what_was_done": "The survey exemption recognises the platform's label shape: the survey step is exempt when its label ends in ' \u00b7 survey' or ' \u00b7 survey (retry)', is exactly 'survey', or its agentId is the survey clerk payload's own agent_id. The scripted world writes the labels story.js writes (S-1.01 \u00b7 survey, ... \u00b7 implement, ...), and test_survey_label_is_the_relays_own_shape holds the predicate to that shape.",
+   "where": "next/tests/e2e/probe.py (check_tier_applied, _is_survey_agent); next/tests/unit/e2e_scripted.py (_fake_plan labels); next/tests/unit/test_e2e_probe.py::test_survey_label_is_the_relays_own_shape",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-10",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (_roster)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "_roster() reads Path(__file__).resolve().parent.parent / 'tests' / 'lint' / 'roster.toml', which is next/tests/tests/lint/roster.toml, a path that does not exist. It swallows the OSError and returns {}. Under --tier roster, tier_applied therefore always fails with 'not measurable: the roster names no tier for vsdd-factory:test-writer' (shown on the scripted run with the survey's override set to null). The roster-tier run that D37 approved to follow the cheap run with no further word can never pass. No test covers the roster tier.",
+  "proposed_resolution": "Read Path(__file__).resolve().parents[1] / 'lint' / 'roster.toml' (next/tests/lint/roster.toml) and fail loudly, not with {}, when it is missing. Add a roster-tier case to the tier tests: each agent on its own roster tier, the survey's override null, the clerk's step exempt.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-10",
+   "outcome": "fixed",
+   "what_was_done": "_roster reads tests/lint/roster.toml (the path was tests/tests/lint) and lets a missing or malformed file raise, so the failure is loud through run_checks; test_the_roster_tier_holds_each_agent_to_its_roster_row runs the tier on the scripted world with each agent at its roster row and breaks one effort.",
+   "where": "next/tests/e2e/probe.py (_roster); next/tests/unit/test_e2e_probe.py::test_the_roster_tier_holds_each_agent_to_its_roster_row",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-11",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (_over_cap_records, _files_no_cap_claims)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "caps applies the wrong caps. RUN_CAP (2,000 bytes) is applied to every *.json under .factory/local/runs, and that tree holds the step records (runs/<run>/steps/<workflow>/<subject>/*.json, steps.steps_dir), whose cap is STEP_CAP (64,000). STEP_CAP is mapped to .factory/local/steps, which never exists. Any real step record over 2 KB, such as a review with findings or a green result with its gate entry, fails the counted check: shown, a 3.7 KB review step record gives 'is 3696 bytes; the cap is 2000'. Closures (CLOSURE_CAP), cycles (CYCLE_CAP) and decisions and packets (decisions.RECORD_CAP, PACKET_CAP) are never checked, although those constants exist. The over-cap test pads run.json, the one file the mapping gets right.",
+  "proposed_resolution": "Map caps by record kind: runs/*/run.json to RUN_CAP, runs/*/steps/** to STEP_CAP, evidence/** to EVIDENCE_CAP, cycles/*/cycle.json to CYCLE_CAP, cycles/*/units/*.json to CLOSURE_CAP, decision records to decisions.RECORD_CAP, and packets to PACKET_CAP. List only what no cap claims. Test that a 3 KB step record passes and a 65 KB one fails.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-11",
+   "outcome": "fixed",
+   "what_was_done": "_over_cap_records maps each record kind to its cap constant by path under .factory: step records under local/runs/<run>/steps take STEP_CAP, run records RUN_CAP, evidence EVIDENCE_CAP, cycle.json CYCLE_CAP, units CLOSURE_CAP, decision records RECORD_CAP and packets PACKET_CAP; files no row claims are listed. A 3 KB step record passes the caps and a 65 KB one fails.",
+   "where": "next/tests/e2e/probe.py (_over_cap_records, _files_no_cap_claims); next/tests/unit/test_e2e_probe.py::test_step_records_are_measured_against_their_own_cap",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-12",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed, _last_review, _patch_of, _pr_merged_head)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "merged_is_reviewed, a counted 'enforceable' check, passes when its facts are missing. The review-stage leg is skipped when the closure has no review stage. _last_review globs .factory/local/steps, which never exists; the stored review step is at runs/<run>/steps/story/S-1.01/review-*.json and survives the close, so the 'last stored review result has that reviewed_sha' leg is dead. An empty reviewed_sha is accepted. A missing pr.merged line, or one naming nothing, passes. Empty merged_sha or head skips the tree and pr.merged legs. Shown on the scripted run: with no review stage, no review record and no pr.merged line, ok is true. With the stored review's reviewed_sha set to another commit, ok is true. _patch_of compares `git show --format='%m %t'` (a boundary mark and an abbreviated tree), not gate_evidence.patch_id, which plan section 4 names. No test breaks any fact of this check.",
+  "proposed_resolution": "Fail ('not measurable: ...', D12) when the review stage, the stored review step, the pr.merged line, merged_sha or head is missing. Read the review step through steps.steps_list(project, workflow='story', subject=story) and take the newest by its stored order. Compare patch ids with gate_evidence.patch_id(tree, base, sha). Add broken-fact tests: no review stage; a review of another sha; a missing pr.merged line; a pr.merged naming a commit with another tree.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-12",
+   "outcome": "fixed",
+   "what_was_done": "check_merged_is_reviewed fails when the pr.merged line names no head (the shown hole), besides the already-built missing-review, reviewed_sha, tree-mismatch and no-pr.merged legs.",
+   "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed); next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken adds the five broken-fact cases: no stored review, another reviewed_sha, tree mismatch, no pr.merged line, pr.merged with no head",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-13",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_closure_delivered)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "closure_delivered's '.factory has nothing uncommitted' leg runs `git status --porcelain .factory` in the project's main checkout. There .factory/ is gitignored (it is the factory-artifacts worktree), so the output is always empty and the leg can never fail. Shown: an untracked .factory/stray.md, which `git -C .factory status` lists, leaves closure_delivered ok. An empty merged_sha also skips 'M is the head of main' silently.",
+  "proposed_resolution": "Run `git -C <project>/.factory status --porcelain`, and fail when merged_sha is empty. Add broken-fact tests: an untracked file in .factory, and a closure without merged_sha.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-13",
+   "outcome": "fixed",
+   "what_was_done": "closure_delivered reads the state worktree from inside it (git -C .factory status --porcelain), where uncommitted files are visible, instead of the main checkout where .factory is gitignored; it fails on an empty merged_sha and on a worktree that cannot be read. Tests: a stray .factory/stray.md breaks the check; a missing merged_sha is refused.",
+   "where": "next/tests/e2e/probes/story.py (check_closure_delivered); next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (dirty-state, and the loud guards)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-14",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_tests_first, _gate_stages, _recorded_line); next/tests/unit/e2e_scripted.py (_store_gate_steps writes sha into step.recorded)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "tests_first does not check what 3.6 asks. 3.6 reads R and G from 'the step records' gates'. The code reads the evidence store, which the close drops, and falls back to the closure's own tests and implement stages. In a delivered run, the one that matters, the D35 leg ('the stages are at the last passing red and green shas') therefore compares the stages with themselves and cannot fail. The step records do survive the close: the scripted run keeps runs/<run>/steps/story/S-1.01/{tests,implement,review}.1.json. 'R's step.recorded line precedes G's' matches lines by a sha key that the real rule (rules/step_results.py _identity: run, workflow, subject, name, attempt) never writes, so in a real run the leg falls back to empty stamps and is skipped. Shown: with the real event shape and G's line stamped first, tests_first is ok. The scripted world writes sha into the events itself, which hides this. While evidence exists, 'earliest' is the file sorted first by sha, not by time. When delivery.head or delivery.base is empty, those legs are skipped silently.",
+  "proposed_resolution": "Read R and G from steps.steps_list(project, workflow='story', subject=story): the earliest and last passing red and green entries of their gates, ordered by the stored step order. Match each step's step.recorded line by its identity (run, name, attempt). Compare the closure stages with the last passing entries. Fail when head or base is empty. Drop sha from the scripted step.recorded lines. Add a broken-fact test: a closure tests stage that differs from the last passing red in the step records.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-14",
+   "outcome": "not-fixed",
+   "what_was_done": "The ordering is now by step.recorded ts, and R's missing line is loud. G's missing-line leg cannot fire when the story has more than one green. A passing entry with no line gets ts '', which sorts first, so the true last green drops out of greens[-1] without a word and an earlier green stands in. On a scratch copy of the fix-loop world (build_scripted_run(fix_loop=True)), dropping only the fix-findings step.recorded line gave 'the closure's implement stage is at 9ade407883ce, the last passing record is at d05126d39859', a wrong cause, and not 'G has no step.recorded line'. No test covers the G leg: on a scratch copy, deleting the `if not green_step` refusal left test_each_check_fails_when_its_fact_is_broken passing, because no-recorded-line drops every line and R's leg fires first. To do: fail 'not measurable' when any passing red or green entry has no step.recorded line, before picking R and G, and do not let '' sort first. Add a case that drops only the green's line, or only the fix step's line in the fix-loop world.",
+   "where": "next/tests/e2e/probes/story.py (_stored_gates, check_tests_first); next/tests/unit/test_e2e_probe.py",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-15",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_print_report); next/tests/e2e/probe.py (_attempt_from_dir for a killed attempt)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "Most of the diagnosis that 3.7 and ORDER-6 section 7 promise is not printed. On failure the driver prints the checks, each attempt's exit, turns and cause, and the resume line. It does not print: the session's subtype, cost and denials; each step of the run record (label, agent type, model, state) and the result's verdicts; the vsdd run and the lock holder; the story's position, delivery.state and detail; open decisions' packet paths; the worktree's head and uncommitted files; the last ten block and error events. For budget_stop, 3.7 says the run record's shape (completed with its result, or killed with the step left in progress) is printed and the step named; none of that is. The PR5-1 outcome says test_budget_stop_shapes 'asserts the record printed'; it asserts only 'budget_stop' and '--total'. A killed attempt has no session result and so no session id, and its platform records are never collected, although the id is in its captured payloads. The 'step that was running' (ORDER-6, ceiling/timeout row) can therefore never be named.",
+  "proposed_resolution": "Build the printed diagnosis of 3.7 from files: the result fields; the run record's workflow_agent entries; result.verdicts; runs_list and lock_entries; closure_find; decisions_list with packet paths; git -C .worktrees/<story>; the last ten block and error events. For a killed attempt, take the session id from the captured payloads and collect its folder. Test that a budget_stop with a killed record prints the record's status and the step left in progress.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-15",
+   "outcome": "not-fixed",
+   "what_was_done": "Block events are now filtered by severity. Open decisions are listed with their packet path, .factory/cycles/<cycle>/decisions/<id>.md, which matches decision_open. test_diagnosis_prints_block_events_and_open_decisions fails when the old type-prefix filter is put back. The limit to open decisions, the third part of the finding, is untested. On a scratch copy, replacing `record.get(\"status\") == \"open\"` with `True` left the test passing, although the template's approved brief and spec decisions would then be printed as open. To do: in the same test, assert that brief.md and spec.md (the approved decisions) are absent from the 'open decisions:' line.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_diagnosis_prints_block_events_and_open_decisions); next/tests/e2e/run.py (_project_state_sections)",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-16",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (diagnose, _override_seen, _survey_error); next/tests/e2e/run.py (diagnose_one, _survey_error_text)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The causes of 3.7 are written twice, differently. probe.diagnose is what test_no_workflow_and_inline_script_fail asserts; run.diagnose_one is what report.json uses. They differ: spike_limit is only in diagnose_one, the survey-error 'sandbox' leg only in diagnose, budget_stop comes before blocked in diagnose_one and after it in diagnose, and a non-killed ceiling exists only in diagnose. Both read tier_not_applied as 'no survey payload at all' (_override_seen tests only that the key is present). A survey that answered tier_override null, which is item 18's failure and the very case the cause is named for, is therefore diagnosed failed:tier_applied or workflow_<status>. 'denied' names nothing, although 3.7 says agent, tool and input are named. The check text names the agent, the tool and the tool_result's JSON, not the tool_use input.",
+  "proposed_resolution": "Keep one diagnoser in probe.py, in 3.7's order with the reported killed-first departure, and test it through main(). Read tier_not_applied as 'the survey's tier_override differs from the asked tier' (null under a model tier). Have denied print the agent type, the tool and the tool_use input of each refusal.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-16",
+   "outcome": "fixed",
+   "what_was_done": "_refused_step_calls now returns the refused tool_use call's own input, via _tool_use_of (which resolves the result's tool_use_id to the assistant's tool_use record); the serialised tool_result item is no longer printed.",
+   "where": "next/tests/e2e/probe.py (_refused_step_calls, _tool_use_of); next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken asserts the agent type, the tool name and '{\"command\": \"echo ok\"}' exactly, and that 'tool_use_id' is absent",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-17",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/fixtures/story-ready/factory/specs/product/contracts/1.01/BC-1.01.001.md",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The fixture's contract contradicts itself and the plan. Its Postconditions say 'There is no value for which median raises an error', and its Preconditions add 'There is at least one value'. Yet its own test vector says `[]` raises ValueError(\"median() requires at least one value\"). The plan's postcondition is that no value, meaning an empty input, raises that ValueError, as mean and variance word theirs. The edge case 'Repeated values count each once more' is garbled. The contract is what the test writer, the implementer and the review's claim checks read. A spec-scope finding raised against the fixture's own text can cost the paid first run a review loop or a needs_person stop, a failure that has nothing to do with the platform.",
+  "proposed_resolution": "Preconditions: 'values is any iterable of int or float, read once.' Postconditions: 'A list passed in is unchanged. With no values, median raises ValueError(\"median() requires at least one value\"), as mean and variance word theirs.' Edge cases: 'One value returns that value; repeated values each count; a generator is accepted and consumed.' Add a fixture test that the contract's vectors and its postcondition sentence agree, for example that no sentence says median never raises.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-17",
+   "outcome": "fixed",
+   "what_was_done": "The contract's postcondition now reads: with no values, median raises ValueError(\"median() requires at least one value\"), as mean and variance word theirs; the added existence precondition is gone; the edge case reads 'Repeated values each count, so [2, 2, 3, 9] is one four-element list.' test_contract_is_self_consistent holds the text together (vector agrees with postcondition, no precondition sentence, no contradictory sentence).",
+   "where": "next/tests/e2e/fixtures/story-ready/factory/specs/product/contracts/1.01/BC-1.01.001.md; next/tests/unit/test_e2e_fixture.py::test_contract_is_self_consistent",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-18",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_e2e_probe.py (test_refuses_to_start, test_command_line_and_environment, test_each_check_fails_when_its_fact_is_broken, test_timeout_kills_and_resume_continues)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Section 7's tests are missing or cannot fail. test_refuses_to_start covers rows 1 to 5 only: rows 6 (validate), 7 (live pid, held lock) and 8 (the total) are untested, though section 7 says 'each row of 3.4'. The PR5C-16 outcome claims the rows cover refusal 8. Row 3 passes for the wrong reason: --claude names fake_claude.py, which is not executable, so row 1 ('printed no version') also fires (shown), and the test asserts only exit 2. test_command_line_and_environment sets no VSDD_*, CLAUDE_PLUGIN_ROOT or CLAUDE_PROJECT_DIR in the parent environment, so the stripping is never exercised. It also does not check that no extra variable is added. The refused-call case puts both item-52 forms (reject from config, and 'requires approval') in one record, so removing either leg fails no test, contrary to PR5C-14's 'each form'. No broken fact is given for run_closed, merged_is_reviewed or integration_holds_change: the 'second commit on main' case asserts closure_delivered. test_timeout_kills_and_resume_continues asserts neither the second call's exit, nor that nothing was reloaded, nor a lock release.",
+  "proposed_resolution": "Add rows 6 to 8, each asserting its own message. Use the executable stand-in for row 3 and assert its message. Set the three variable kinds in os.environ for the environment test and assert the environment exactly. Split the item-52 case into one record per form. Add a broken fact for each of the three story checks. In the resume test, hold a lock from attempt-1 and assert that release was invoked and that project/ was not loaded again.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-18",
+   "outcome": "fixed",
+   "what_was_done": "test_timeout_kills_and_resume_continues now asserts the resumed call's exit code (1), takes a real run lock through run_begin after the killed attempt and asserts that the resumed main() releases it through the run's plugin copy (lock_entries empty afterwards; the release runs with a pty on standard input because --force is person-only).",
+   "where": "next/tests/unit/test_e2e_probe.py test_timeout_kills_and_resume_continues",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-19",
+  "origin": "slice step 6, first-run, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/fixtures/load.py (_inside_git_work_tree)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The refusal 'the directory lies inside a git work tree' (3.1) is tested on the path as given, unresolved. For a relative path the parent walk stops at '.', so a directory inside a work tree is accepted whenever the current directory is not the work tree's root. Shown from next/: 'tmp-x/proj' gives False, while the same absolute path gives True. The loader would then create a nested repository inside the vsdd-factory checkout. test_loader_refuses_nonempty_repo_and_unsafe_directories uses an absolute tmp path only.",
+  "proposed_resolution": "Resolve the target first (Path(directory).expanduser().resolve()), check characters on the resolved text that is passed on to `vsdd -C`, or ask git (`git -C <nearest existing ancestor> rev-parse --is-inside-work-tree`). Add a relative-path case to the test.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-19",
+   "outcome": "fixed",
+   "what_was_done": "_inside_git_work_tree resolves the path before walking (Path.resolve), so a relative directory inside the checkout is refused; the test loads with 'tmp-x/proj-rel' from next/ and is refused with nothing created.",
+   "where": "next/tests/e2e/fixtures/load.py (_inside_git_work_tree); next/tests/unit/test_e2e_fixture.py::test_loader_refuses_nonempty_repo_and_unsafe_directories",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-20",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/fixtures/load.py (set_key)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "set_key's pattern ends in a greedy DOTALL '.*', so its one match runs to the end of the file, and findall can never count a second line of the key. Shown: a [delivery] holding mode twice is not refused; the first line is replaced and the second kept. The docstring's 'fails unless the section holds exactly one line of that key' does not hold. tomllib catches the duplicate afterwards as a config failure, so the load still fails, but with the wrong reason.",
+  "proposed_resolution": "Slice the section's text (from its header to the next line starting '[') and count the lines matching '^key\\s*=' in it. Refuse unless there is exactly one, and replace that line. Add a duplicate-key case to the test.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-20",
+   "outcome": "fixed",
+   "what_was_done": "set_key slices the section, counts the ^key = lines of that slice and requires exactly one, refusing a duplicate key inside a section by name instead of letting tomllib catch it later under the wrong reason; test_set_key_refuses_a_duplicate_key covers replace, duplicate and missing section.",
+   "where": "next/tests/e2e/fixtures/load.py (set_key); next/tests/unit/test_e2e_fixture.py::test_set_key_refuses_a_duplicate_key",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-21",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_save_run_record, _run_record); next/tests/e2e/probe.py (run_attempt run.json write, _attempt_from_dir)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "run.json is rewritten in place with write_text in three places. A kill during the write leaves truncated JSON, and every later command, a resume or --assert-only alike, then crashes in json.loads instead of answering, so the run directory cannot be restarted. collect() also raises on a truncated transcript line or run record (shown: a partial last line gives JSONDecodeError and no report.json), against 3.3's 'a missing file never raises: not measurable'.",
+  "proposed_resolution": "Write run.json, report.json and result.json through a temporary file in the same directory followed by os.replace. Skip unparsable transcript lines and records, and make the affected checks 'not measurable: <file> is not JSON'.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-21",
+   "outcome": "fixed",
+   "what_was_done": "_read_quiet reads bytes and decodes utf-8 with errors='replace', so a transcript cut inside a multibyte character reads instead of raising UnicodeDecodeError out of collect(); _records_of parses the tolerant text so an unparsable run record is kept as {'error': 'unparsable'}. _event_lines reads through the same helper.",
+   "where": "next/tests/e2e/probe.py; next/tests/unit/test_e2e_probe.py test_truncated_transcript_and_record_read_on (both shapes: a cut multibyte transcript and an unparsable record)",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-22",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (MAX_LINE_BYTES); next/tests/e2e/run.py (MIN_CLAUDE_CODE); next/tests/unit/test_e2e_fixture.py and test_e2e_probe.py (test_story_touches_nothing_delivery_refuses)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Facts are stated in two places. MAX_LINE_BYTES = 4096 is copied, under a comment saying py/vsdd/events.py is the one definition. MIN_CLAUDE_CODE = '2.1.331' copies roster.toml's [platform] min_claude_code, which 3.4 row 1 names as the source. test_story_touches_nothing_delivery_refuses exists in both test files.",
+  "proposed_resolution": "Import MAX_LINE_BYTES from vsdd.events, read min_claude_code from tests/lint/roster.toml, and keep the delivery test in one file.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-22",
+   "outcome": "fixed",
+   "what_was_done": "Deleted the dead MAX_LINE_BYTES = 4096 copy from probe.py (the cap comes from vsdd.events through _max_line_bytes). _roster_min_claude_code no longer falls back to '2.1.331': a missing or malformed roster raises, loudly.",
+   "where": "next/tests/e2e/probe.py, next/tests/e2e/run.py; next/tests/unit/test_e2e_probe.py test_probe_has_no_dead_line_cap_and_roster_fails_loudly",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-23",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/unit/e2e_scripted.py (deliver_scripted, _scripted); next/tests/unit/test_e2e_fixture.py (test_spec_digest_is_computed_not_stored); next/tests/unit/test_e2e_probe.py (test_tier_check_exempts_the_first_survey_step)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "deliver_scripted caches with lru_cache keyed by str(tmp_path). Every test passes its own tmp_path, so the cache never hits and each of five tests rebuilds the whole scripted delivery, against the docstring's 'later calls of one pytest session get the same'. Each build goes to tempfile.mkdtemp outside pytest's tmp tree and is never removed: 120 vsdd-e2e-scripted-* directories, about 2.8 MB each, now sit in $TMPDIR on this machine. test_spec_digest_is_computed_not_stored holds an `assert ... or True`, and the tier test a dead `if False else None` line.",
+  "proposed_resolution": "Use a session-scoped pytest fixture built in tmp_path_factory (copies for tests that mutate), and remove the dead assertion and line.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-23",
+   "outcome": "fixed",
+   "what_was_done": "deliver_scripted builds once per process into one mkdtemp scratch directory that atexit removes, instead of a cache keyed by each test's tmp_path that never hit and leaked ~2.8 MB per test; the 'assert ... or True' line in test_e2e_spec_digest test and the dead 'if False' line in the tier test are gone.",
+   "where": "next/tests/unit/e2e_scripted.py (deliver_scripted, _SCRIPTED_RUN); next/tests/unit/test_e2e_fixture.py (test_spec_digest_is_computed_not_stored); next/tests/unit/test_e2e_probe.py (test_tier_check_exempts_the_first_survey_step)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-24",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (_refusal_problems row 1, _report); next/tests/e2e/probe.py (_attempt_from_dir, run_attempt)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "run.json never records the claude version that 3.4 lists: row 1 reads it and stores only a warning. report.json's seconds is always 0.0, because _attempt_from_dir never reads the seconds run_attempt stored, and the driver prints 'in 0s'. run_attempt stores agent_starts 0 in run.json. agentCount and the result's agents, which 3.6 agent_budget says are recorded, are recorded nowhere.",
+  "proposed_resolution": "Store the version in run.json, read seconds back into Attempt, and record agentCount, the result's agents and the counted starts per attempt in report.json and run.json.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-24",
+   "outcome": "not-fixed",
+   "what_was_done": "agent_count, result_agents and report.json's seconds are asserted, and removing their recording fails the test. The claude_version assertion proves nothing. Run(...) seeds run.json with \"claude_version\": \"2.1.332\", the same value the stand-in prints, so the test passes whether or not the driver records the version. On a scratch copy, replacing `record[\"claude_version\"] = version` in _refusal_problems_early with `pass` left test_run_record_and_report_carry_the_measured_fields passing. To do: seed the run.json with claude_version '' (or let the stand-in print a version different from the seed through the plan's 'version' key), then assert the recorded value.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_run_record_and_report_carry_the_measured_fields, Run.__init__)",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-25",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/spec/packaging/sample-project.md (the story-ready fixture paragraph); next/tests/e2e/fixtures/load.py (docstring); rewrite/findings/outcomes/step6-first-run.json (VSA-15)",
+  "sections": [],
+  "spec_files": [
+   "packaging/sample-project.md"
+  ],
+  "problem": "The spec now says that without --local 'the sample's shipped delivery.mode = \"pr\" and delivery.ci = \"none\" stay'. The same paragraph, and the code, refuse a load without --local before anything is made, so the sentence describes a form that does not exist. The loader's docstring says the same. VSA-15's outcome says test_loader_sets_its_five_keys 'asserts both sides'; it asserts the --local side only.",
+  "proposed_resolution": "Say that --local is the only form built and that the widening's pull-request form will keep the shipped pr and none. Correct the outcome's wording.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-25",
+   "outcome": "fixed",
+   "what_was_done": "Removed both 'Without --local the project keeps the sample's shipped values (pr/none)' sentences from the loader's docstring step 3 and the _step_config comment; the docstring keeps '--local (the only form built)'.",
+   "where": "next/tests/e2e/fixtures/load.py",
+   "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-26",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probes/story.py (check_integration_holds_change); next/tests/unit/test_e2e_fixture.py (test_sample_commands_run_offline_and_leave_nothing)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "integration_holds_change checks only that 'Factory-Story: S-1.01' appears somewhere in the message, not 3.6's 'a blank line, Factory-Story: S-1.01'. With an empty delivery.base it silently skips 'base plus one commit'. test_sample_commands_run_offline_and_leave_nothing hard-codes the three `uv run --no-project ...` commands instead of reading the sample's [commands], so a regression of the configured form, which is the SL1-26 hazard, would fail no test. SL1-26 is therefore marked fixed without a test that guards it.",
+  "proposed_resolution": "Assert lines[1] == '' and that the trailer is the last paragraph, and fail on an empty base. Have the sample test run config.command('test'), command('lint') and command('format_check') from the sample's factory.toml.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "S6R-first-run-26",
+   "outcome": "not-fixed",
+   "what_was_done": "The no-base and no-merged cases each fail their own leg, and message-one-line fails the trailer leg. The blank-line leg is still untested. `git log -1 --format=%B` on a commit made with `-m title` prints 'title' followed by a blank line, so in the message-one-line case lines[1] is '' and only `trailer not in lines[2:]` fires. On a scratch copy, changing the condition to `len(lines) < 2 or trailer not in lines[1:]` (no blank-line test) left test_each_check_fails_when_its_fact_is_broken passing. To do: add a case whose message is the title with the trailer on the next line and no blank line between them (for example, `git commit --amend -F` with 'S-1.01: Add median() to tally.stats\\nFactory-Story: S-1.01'), and assert 'title, blank line'.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken); next/tests/e2e/probes/story.py (check_integration_holds_change)",
+   "recorded_in": "step6-first-run-confirm-2.json"
+  }
+ },
+ {
+  "id": "S6R-first-run-27",
+  "origin": "slice step 6, first-run, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3, S6B-first-run-4); rewrite/findings/outcomes/step6-first-run.json (S5P-N12, AU-P2-14)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two of the builder's new findings rest on false premises. S6B-first-run-3 says closing a delivered story drops the run's step records, but after the real checkpoint the scripted run still holds runs/<run>/steps/story/S-1.01/{tests,implement,review-a-l1-p1}.1.json; only the evidence goes. S6B-first-run-4 says cycles and decisions are claimed by no cap constant, but cycles.CYCLE_CAP, CLOSURE_CAP, decisions.RECORD_CAP and PACKET_CAP exist. S5P-N12's what_was_done talks about holdout_wall, which is not that finding: S5P-N12 is the unprobed Glob under .factory/ and a demo screenshot, left per the plan because demo is false and B8 keeps both probes. AU-P2-14's rests on cost being recorded per attempt, which it is not (S6R-first-run-2).",
+  "proposed_resolution": "Withdraw S6B-first-run-3 and correct S6B-first-run-4 to 'the driver does not map the existing caps', which is S6R-first-run-11. Rewrite S5P-N12's and AU-P2-14's what_was_done to the plan's reasons.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-27",
+   "outcome": "fixed",
+   "what_was_done": "S6B-first-run-3 is withdrawn: the checkpoint drops only the evidence store, the step records survive the close (the check now reads them there), and the source entry says so. S6B-first-run-4 is corrected: CYCLE_CAP, CLOSURE_CAP, RECORD_CAP and PACKET_CAP exist; what stands is the one-table wish, and the entry says that. The superseding entries below restate the S5P-N12 and AU-P2-14 rationales and VSA-15's claim.",
+   "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3, S6B-first-run-4)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6B-first-run-1",
+  "origin": "slice step 6, first-run, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/plans/step-6/first-run.md 3.6 (merged_is_reviewed); rewrite/spec/packaging/build-plan.md not touched",
+  "sections": [],
+  "spec_files": [
+   "packaging/build-plan.md"
+  ],
+  "problem": "merged_is_reviewed read 'the pr.merged line names H' literally, but after a local squash merge the event names M (the squash commit on main), not H (the story head the review covered); with the shipped merge_strategy=squash the literal reading is unfalsifiable-as-written and the check would fail a correct run.",
+  "proposed_resolution": "The check passes when the line names H or a commit with H's tree, which is M's definition after a squash; built so in tests/e2e/probes/story.py (_pr_merged_head). When the widened build reads delivery events for real (G4a's pr mode), the spec of the pr.merged event should state which commit it names for each merge_strategy.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6B-first-run-1",
+   "outcome": "fixed",
+   "what_was_done": "Verified in the fix run: merged_is_reviewed passes when the event's pr.merged line names H or a commit with H's tree (the squash's M), in _pr_merged_head beside the tree comparison the check now makes against H directly.",
+   "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed, _pr_merged_head); next/tests/unit/test_e2e_probe.py::test_all_checks_pass_on_scripted_delivery",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6B-first-run-2",
+  "origin": "slice step 6, first-run, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/plans/step-6/first-run.md 3.4 refusal 7; next/plugins/vsdd-factory/py/vsdd/state/cmd_lock.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Refusal 7 runs `vsdd lock release --force` with the terminal's standard input, but the command is person-only and refuses outright when standard input is not a terminal, so a driver (or any script) invoking it can never release a stuck lock; the refusal would make resume impossible exactly when the lock is held.",
+  "proposed_resolution": "Built so: the driver checks the lock store itself (vsdd.state.locks.lock_entries) and runs the release only when a lock is genuinely held, letting it be refused with its message for the person to answer in a terminal. If a driver-held release is wanted later, vsdd lock release --force needs a documented non-interactive form.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6B-first-run-2",
+   "outcome": "fixed",
+   "what_was_done": "Verified in the fix run: the driver reads the lock store itself and runs `vsdd lock release --force` only when a lock is genuinely held, with this terminal's standard input, through the run's own plugin copy; a live pid returns before any release is offered. test_resume_problems_both_legs covers both legs and the refusal message.",
+   "where": "next/tests/e2e/run.py (_resume_problems, _run_lock_held); next/tests/unit/test_e2e_probe.py::test_resume_problems_both_legs",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6B-first-run-3",
+  "origin": "slice step 6, first-run, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (the close of a delivered story); rewrite/spec/records/closure.md (decision D35)",
+  "sections": [],
+  "spec_files": [
+   "records/closure.md"
+  ],
+  "problem": "WITHDRAWN (S6R-first-run-27): closing a delivered story does not touch the step records. The checkpoint drops only the evidence store (gate_evidence.evidence_drop); the run's step records survive under local/runs/<run>/steps/, as the first run's check now reads them (tests_first reads the stored gates and compares the closure's D35 entries with the last passing ones). The claimed hazard for the widened probes does not exist.",
+  "proposed_resolution": "Withdrawn: no statement about dropped step records belongs in records/step.md or the checkpoint command, and the drivers' checks cite the step records directly.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6B-first-run-3",
+   "outcome": "fixed",
+   "what_was_done": "Withdrawn in the fix run: the finding's premise was false -- the checkpoint drops only the evidence store; the run's step records survive the close under local/runs/<run>/steps/ and the first run's tests_first reads its gates from them, citing the closure's D35 entries only as the second half. The source entry (extra-step6-first-run.json) is corrected, so no statement that step records die with the close goes into records/step.md.",
+   "where": "rewrite/findings/sources/extra-step6-first-run.json (S6B-first-run-3); next/tests/e2e/probes/story.py (check_tests_first, _stored_gates)",
+   "recorded_in": "step6-first-run-fix.json"
+  }
+ },
+ {
+  "id": "S6B-first-run-4",
+  "origin": "slice step 6, first-run, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/packaging/sample-project.md; next/tests/e2e/probes/story.py (check_caps)",
+  "sections": [],
+  "spec_files": [
+   "topics/machine-records.md"
+  ],
+  "problem": "PARTIALLY FALSE (S6R-first-run-27): the cap constants the driver needs all exist as module constants, including cycles.CYCLE_CAP, cycles.CLOSURE_CAP, decisions.RECORD_CAP and decisions.PACKET_CAP -- the original entry named only STEP_CAP, EVIDENCE_CAP and RUN_CAP and wrongly said cycle and decision records are claimed by no constant. What stands is the wish for one table: the constants live in six modules and a driver maps record kinds to them by hand (the first run's check_caps now does, by path under .factory).",
+  "proposed_resolution": "Kept, narrowed: one table of record kind to cap (policy/ or the records' spec files, one fact one place) loaded by the store and read by drivers, replacing the per-module constants and the path map the first run's check carries meanwhile.",
+  "packages": [
+   "S2a"
+  ],
+  "triaged": true,
+  "status": "open"
+ },
+ {
+  "id": "S6B-first-run-5",
+  "origin": "slice step 6, first-run, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (diagnose); next/tests/e2e/run.py (diagnose_one)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Both diagnosers ordered the killed-attempt legs after the block leg (num_turns 0 with is_error false). A kill mid-run leaves no session result at all (PR7-6 item 3), so num_turns is 0 and the diagnosis answered blocked_before_first_turn -- pointing the person at a result file that does not exist -- instead of timeout. Found by tracing, not by a failing test: the timeout test had asserted only the killed flag, not the cause.",
+  "proposed_resolution": "Built so: the killed legs (ceiling from standard error, else timeout) are decided before the block leg in both diagnosers, and test_timeout_kills_and_resume_continues asserts report.json's cause is timeout. The dup 'agent_starts' key in report.json's attempt dict (silent duplicate in a dict literal) is also gone.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6B-first-run-5",
+   "outcome": "fixed",
+   "what_was_done": "Verified in the fix run: the one diagnoser (probe.diagnose_attempt) decides the killed legs -- ceiling from standard error, else timeout -- before the block leg, test_timeout_kills_and_resume_continues asserts report.json's cause is timeout, and report.json's attempt dict carries agent_starts once.",
+   "where": "next/tests/e2e/probe.py (diagnose_attempt); next/tests/e2e/run.py (diagnose_one, _report); next/tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues",
+   "recorded_in": "step6-first-run-fix.json"
   }
  },
  {
@@ -24383,6 +25333,279 @@
    "what_was_done": "Both vacuous halves of the D35 test coverage are closed, the code untouched (it was right). test_delivered_docs_story_has_no_tests_entry now gives the docs story a passing green record at its delivered head (story_progress.evidence with sha=head and story=docs, through evidence_write), sets delivery.head besides merged_sha, and asserts there is no tests entry, that the implement entry sits at that head, that notes == [] and that no note names a tests entry: with the kind_has_red_gate check removed (mutant run in place, then reverted), the red lookup finds green evidence but no red record and emits 'the delivered story S-9.02 carries no tests entry: no passing red record remains for the story', so the test fails. The green lookup's patch-id fallback has its own assess test now, test_delivered_green_record_found_by_patch_id: red and green evidence written (green carrying patch_id mark), while delivery.head names no stored record; the test asserts the implement entry sits at the passing green record's sha and notes == []. With `if mark:` set to False (mutant run, then reverted) the green lookup answers None, the loud note is emitted and the test fails with KeyError 'implement'. Full delivered set (5 tests) passes with the fixes in.",
    "where": "next/tests/unit/test_unit_outcome.py (test_delivered_docs_story_has_no_tests_entry strengthened; test_delivered_green_record_found_by_patch_id added); the D35 code in next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_stages, _delivered_record) needed no change",
    "recorded_in": "step4-survey-2-fix-3-2.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-1",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop, line 4051)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A review loop after a delivery round turns every verdict that did not converge into 'blocked': `if (v.outcome !== 'converged') return end('blocked', ...)`. Loop 1 (line 3998) maps `failed` to `failed`. So when loop 2 or later ends `no_result` (a lens on another commit, a lens with no result, or a fixer that returned `failed`), the run closes without `--outcome failed`. That breaks D2 ('--outcome failed is sent exactly when the script's word is failed: ... a review with none') and path 6 ('no_result ... ends failed'). I reproduced it in a scratch copy: with a conflict delivery and review-adversary-l2-p1 answering reviewed_sha 'elsewhere', the close is `vsdd -C /proj checkpoint story --run r1 --json` and the summary is 'Review of the repair did not converge (no_result).' A failed fix-implementer-l2-p1 gives the same close. No scenario covers a failure in a later loop.",
+  "proposed_resolution": "Use loop 1's mapping in the delivery loop too: `end(v.outcome === 'failed' ? 'failed' : 'blocked', ...)`. Add two scenarios: 'a reviewer on another commit in a repair loop ends failed' and 'a failed fixer in a repair loop ends failed'. Each asserts --outcome failed on the close.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-1",
+   "outcome": "fixed",
+   "what_was_done": "The delivery loop now maps a non-converged verdict exactly as loop 1 does: end(v.outcome === 'failed' ? 'failed' : 'blocked', ...), so a lens that answered on another commit, a fixer that returned failed, or any no_result verdict of a repair loop closes the run with --outcome failed (D2, path 6). Scenarios added for both cases, each asserting the close's --outcome failed and the verdict reason.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (delivery loop); next/tests/workflows/story.test.mjs 'a repair loop with no result ends failed' with scenarios repairForeignSha and repairFixerFailed in next/tests/workflows/story_scenario.mjs",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-2",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/workflows/story_scenario.mjs (contract, stepRows)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Plan section 7 says contract() fails a call that 'matches no row of 3.4 by name, agent and method'. The code works out row.method (and row.gate, row.refreeze, row.since) but never compares any of them with the call. It only checks that the prompt's method has a file and appears in the agent's list. In a scratch copy, dispatching repair-<r> with method 'tdd' or test-defects with 'failing-tests' left all 64 scenario tests passing. The contract is what replaced toy-steps.js and is the behavioural authority layer-2a-fix-3-C1-1's outcome relies on, so a wrong method on the fix, repair or test-defects rows would ship unseen. Universal test 6 does not catch it either: under identityStub the shipped story.js only gets as far as tests and tests-retry1, because the red gate never passes.",
+  "proposed_resolution": "In contract(), compare the prompt's method with row.method for every non-relay row. Compare the closing line's gate name with row.gate, and require --refreeze or --since where the row says so. Add a wrong-method case and a wrong-gate case to 'the contract refuses a wrong tier and a foreign agent'.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-2",
+   "outcome": "fixed",
+   "what_was_done": "contract() now compares the prompt's method with the row's method for every non-relay call, compares the call's closing gate with the row's gate, and requires --refreeze and --since where the row carries refreeze or since. A wrong-method and wrong-gate case joined the contract self-test. A dispatch with the right agent at the wrong method or gate now fails the scenario's contract.",
+   "where": "next/tests/workflows/story_scenario.mjs (contract, closing-line check); next/tests/workflows/story.test.mjs 'the contract refuses a wrong method and a wrong gate'",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-3",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/workflows/story_scenario.mjs (SCENARIOS.strengthenedTest); next/tests/workflows/story.test.mjs",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The realistic strengthened-test case is never exercised. In that case the test-writer re-freezes, runs the commanded green, and returns that green entry with passed: false. The strengthenedTest scenario deletes the green entry instead of failing it. As a result the `x.passed` and `x.sha === r.head` conditions of takeGreen have no test: removing either from story.js leaves all 64 tests passing. In a real run, dropping `passed` would take the failing run's patch and log and set strengthenedFail to false. The implement agent would then not follow, and the next pass would review code whose re-frozen tests fail. The P3BLD-16 outcome claims the patch and output are replaced 'only from a green gate entry that passed with sha equal to the step's own head', and workflows/story.md asks for 'a harness scenario ... with a strengthened test that fails until the implementer changes the code'.",
+  "proposed_resolution": "Add a scenario in which fix-test-writer-l1-p1 returns its green entry with passed: false and failures, and a second one in which that entry has a different sha. Assert that fix-implementer-l1-p1 follows with the 're-froze now fail' sentence, and that the next pass reads the implementer's patch and log, not the failing run's.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-3",
+   "outcome": "fixed",
+   "what_was_done": "The strengthenedTest scenario now returns the test-writer's green entry with passed: false (a real failing re-frozen test), and a second scenario, strengthenedOtherSha, returns it passed at a sha other than the step's head. The tests assert the builder follows with the 're-froze now fail' sentence and that the next pass reads the builder's own patch and log. Removing either condition of takeGreen from the script now fails its test (verified by mutation).",
+   "where": "next/tests/workflows/story_scenario.mjs (strengthenedTest rewritten, strengthenedOtherSha added); next/tests/workflows/story.test.mjs 'a strengthened test that fails puts the builder on the fixer that follows', 'a green entry at another sha is not the test-writer evidence'",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-4",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "rewrite/findings/outcomes/step6-story-workflow.json (L2-catchup-fix-1)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "L2-catchup-fix-1 is recorded as fixed, but its proposed resolution has not been done. That resolution is to type config's members (tier_override, review_rules, holdout with its three thresholds) in survey.schema.json and require them. next/plugins/vsdd-factory/schemas/survey.schema.json still gives config as {\"type\": \"object\"} with only a description. The finding's packages are C1, W2 and W3, and only W2's script half was done. 'fixed' closes the C1 and W3 halves too. The new S6B-story-workflow-2 carries only the shape of tier_override. It does not carry the finding's main problem, holdout thresholds silently falling back to the prelude's defaults in the wave script, and it does not carry review_rules.",
+  "proposed_resolution": "Record L2-catchup-fix-1 as left-for-builder (C1 for the schema typing of all three members, W3 for the wave's holdout read), with the script half as the note. Alternatively, widen S6B-story-workflow-2 to the whole config typing and the holdout defaults.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-4",
+   "outcome": "fixed",
+   "what_was_done": "L2-catchup-fix-1 is recorded as left-for-builder again, with the packages it names: C1 types config (tier_override, review_rules, holdout with the three thresholds) in survey.schema.json and requires them, and W3's wave script reads s.config.holdout without silent defaults. The story script's half (tier_override never defaulted silently) is done and stays as the note; S6B-story-workflow-2 carried only the shape.",
+   "where": "rewrite/findings/outcomes/step6-story-workflow-fix.json (this entry, overriding the earlier fixed)",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-5",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/outcomes/step6-story-workflow.json (S5P-N7)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "S5P-N7 is recorded as fixed, but its resolution has not been done. That resolution is to build A3's spike-runner with its spike method, then S6 and H8, then add a spike scenario at the story tier. W2 is not one of the finding's packages (A3, E2, H8, S6). ORDER-6 section 8.4 does not list S5P-N7 among the outcomes the plans claim. It also says the finding stays with those packages: 'With A3, S6 and H8 the fixture's zero limits go and E2 gains the spike probe (S5P-N7)'. The script's part (D18: no spike limit of its own, so a spike request ends blocked, kind spike_limit) is done and tested, but the slice still cannot serve a spike.",
+  "proposed_resolution": "Change the outcome to left-for-builder (A3, S6, H8, then E2's spike probe), with the D18 behaviour as the note, so the ledger keeps the finding open for the widening.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-5",
+   "outcome": "fixed",
+   "what_was_done": "S5P-N7 is recorded as left-for-builder again with its own packages (A3's spike-runner, S6, H8, then E2's spike probe), as ORDER-6 8.4 keeps it. What is done is the story script's D18 part and its test: story.js sets neither spike limit, and a needs_spike step at the fixture's limits of 0 ends blocked, spike_limit, from step().",
+   "where": "rewrite/findings/outcomes/step6-story-workflow-fix.json (this entry, overriding the earlier fixed)",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-6",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/workflows/story.test.mjs ('guidance reaches every step', 'paths reach the steps')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "S5P-N1 is recorded as fixed, but the conventions path, the story file and the worktree in the `where` text have no test. Removing any one of those three lines from `where` left all 64 tests passing. Only the guidance, the contract paths and the evidence directory are asserted. The test the plan names 'paths reach the steps' checks the loop and pass in the identity and the step names, not paths.",
+  "proposed_resolution": "Have one scenario set a non-empty u.conventions and assert on every non-clerk prompt: the worktree line, the story file, each '<bc> at <path>', and the conventions path.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-6",
+   "outcome": "fixed",
+   "what_was_done": "A scenario with a non-empty conventions now asserts on every non-clerk call of its run that the where text carries the worktree, the story file, the contract with its path, and the conventions.",
+   "where": "next/tests/workflows/story.test.mjs 'the where text reaches every non-clerk step'",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-7",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/workflows/story.test.mjs (kind tests)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The S5P-N10 outcome says the repair step, too, dispatches the story kind's implement agent. No scenario delivers a non-implementer kind through a repair, so hard-coding 'implementer' for repair-<r> left every test passing. The later-loop cap of 2 is also untested: changing it to 5 left every test passing.",
+  "proposed_resolution": "Run the conflictRepaired deliveries with the kindDocs unit and assert that repair-1 goes to vsdd-factory:technical-writer with fix-findings. In a repair loop with an open finding at the cap, assert that arbitrate-l2 runs after pass 2.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-7",
+   "outcome": "fixed",
+   "what_was_done": "A docs story whose delivery conflicts now runs the repair: the test asserts repair-1 is dispatched to technical-writer with method fix-findings. A second scenario holds a finding through the repair loop and asserts arbitrate-l2 sits exactly once between pass 2 and pass 3, that no fourth pass runs, and that the loop ends blocked, cap - the later-loop cap of 2, which changing to 5 now fails (verified by mutation).",
+   "where": "next/tests/workflows/story.test.mjs 'a repair of a non-implementer kind goes to the kind builder', 'a repair loop with a finding held to the cap arbitrates after pass 2'; scenarios kindDocsRepaired and repairLoopAtCap in next/tests/workflows/story_scenario.mjs",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-8",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (runEvidence and its two callers)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "runEvidence returns end(...) and its callers `await` it inside try. D5 says 'Inside try, end() is returned, never awaited, so a close that throws is not run twice'. Here the catch runs the close a second time. The caller also judges the evidence step's stop by the checkpoint's status (`if (r.status !== 'done') return r`). A close that answers done would let the run carry on: in a scratch probe, a blocked evidence step whose close answered done ran close, deliver-1, close. With the built checkpoint this is unreachable, because done needs the story delivered. No scenario covers a blocked or failed recorder.",
+  "proposed_resolution": "Have runEvidence return the step result. Each caller should then `return end(...)` itself when the status is not done. Add a scenario: 'a blocked recorder ends blocked through one close'.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-8",
+   "outcome": "fixed",
+   "what_was_done": "The code was already right at both evidence call sites (each returns end(...) itself); the gap was the missing second-site test. Added scenario blockedSecondRecorder, built on demoAfterRepair (conflict delivery, repair, a scoped loop-2 review with a finding) whose evidence-2 step returns blocked with the recorder's summary. The test asserts evidence-2 ran, exactly one close, no deliver-2, and that the summary is kept. Verified by mutation: restoring the old await-and-fall-through pattern at the evidence-2 site alone (story.js line 4064) makes exactly this test fail - the run then closes, delivers again and closes a second time, the D5 failure the finding describes. 75 of 75 story tests pass with the correct code.",
+   "where": "next/tests/workflows/story.test.mjs 'a blocked second recorder ends the run through one close'; scenario blockedSecondRecorder in next/tests/workflows/story_scenario.mjs",
+   "recorded_in": "step6-story-workflow-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-9",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (tests stage, dirty)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two promises in plan 3.4 are not kept, and neither is reported as a departure. (a) The tests row says its task adds 'the criteria ids u.acs'. The tests prompt carries no AC id (probe: no 'AC-1' in the tests prompt). The method reads them from the story, so the effect is small. (b) 'The first builder step of a run passes dirty: u.dirty' holds only for tests and implement. A run that starts at green or reviewed with a dirty worktree never tells its first builder step, whether that is a fix, an evidence or a repair step. Probe: position green, dirty true; the fix-implementer-l1-p1 prompt lacks the 'uncommitted' sentence.",
+  "proposed_resolution": "Add `Acceptance criteria: ${u.acs.join(', ')}.` to the tests task. Pass dirty to the first builder step of the run whatever its stage, for example with a flag consumed once. Test both, including a dirty start at green.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-9",
+   "outcome": "fixed",
+   "what_was_done": "The tests task now carries the criteria ids ('Acceptance criteria: AC-1, AC-2.'). The dirty announcement is a run-wide flag consumed by the first builder step that actually runs: tests, implement, the first fix of a review loop, the evidence step or the delivery repair, whatever the position. Tested for the criteria ids, and for a dirty start at green reaching the first fix, the evidence step and the repair, with the reviewer asserted clean (both mutations fail their tests).",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (dirtyLeft, tests task); next/tests/workflows/story.test.mjs 'the tests task carries the criteria ids', 'a dirty start at green or later reaches the first fix, evidence or repair'",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-10",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (standalone survey classification); next/tests/workflows/story_scenario.mjs (surveyOpenedRun)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The checks run in this order: the tier_override check and applyLimits come before the D4 branch (ok false with a run_id: close with --outcome failed). A survey failure in the survey's own failure shape (survey.py _empty: config {}, limits {}) with a run id therefore ends blocked, with the misleading reason 'no usable tier_override' and no --outcome failed (probe). The test 'a failed survey that opened a run closes it' passes only because its stub keeps the success answer's config {tier_override: null}. The same ordering sends an ok-true answer with unmet preconditions and no run id to a close with an empty --run, where table 3.3 row 2 promises 'blocked'. Neither case is reachable with today's survey.",
+  "proposed_resolution": "Classify the survey before adopting anything. If there is no run id, return the row-2 result (blocked, the error or the unmet rows). If there is a run id and the answer is ok false or has unmet rows, end('failed'). Only then check tier_override and call applyLimits. Make the surveyOpenedRun stub answer config {} and limits {}.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-10",
+   "outcome": "fixed",
+   "what_was_done": "The classification order was already right (the row-2 branch takes !s.ok or unmet rows with no run_id, before any adoption); the gap was the missing ok-true case. Added scenario surveyUnmetNoRun, whose survey answers ok: true, run_id: '' and preconditions [{name: 'spec', met: false, detail: 'not approved'}]. The test asserts status blocked, summary 'spec: not approved', exactly one call (the survey) and no close. Verified by mutation: restoring the old condition (!s.ok && !s.run_id) at story.js line 3809 alone makes exactly this test fail - the answer then falls to the D4 branch and closes with an empty --run, the shape the finding's probe saw. 75 of 75 story tests pass with the correct code.",
+   "where": "next/tests/workflows/story.test.mjs 'an unmet precondition with no run ends blocked without a close'; scenario surveyUnmetNoRun in next/tests/workflows/story_scenario.mjs",
+   "recorded_in": "step6-story-workflow-fix-2.json"
+  }
+ },
+ {
+  "id": "S6R-story-workflow-11",
+  "origin": "slice step 6, story-workflow, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/workflows/story.md (review and deliver sections)",
+  "sections": [],
+  "spec_files": [
+   "workflows/story.md"
+  ],
+  "problem": "The edited review bullet now gives the fix routing to the kind's implement agent. The paragraph after it ('A pass with both test findings and code findings runs the test-writer first and the implementer second. The implementer also runs ...') states the same rule a second time and still names the implementer. So do line 94 ('the implementer follows the test-writer') and the deliver bullet ('repair-<n>: implementer (builder)'), while story.js sends the repair to u.impl_agent with fix-findings. The evidence bullet also does not mention the second recording, evidence-<r+1>, after a repair (D9).",
+  "proposed_resolution": "Remove the duplicated paragraph, or reduce it to a link to the bullet. Name the kind's implement agent with fix-findings for repair-<n> and in line 94. Add evidence-<r+1> to the evidence bullet.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-story-workflow-11",
+   "outcome": "fixed",
+   "what_was_done": "The duplicated test-writer-first paragraph after the review bullet is dropped (the bullet holds the rule); line 94 now says the story kind's implement agent follows the test-writer; the deliver bullet names the story kind's implement agent with fix-findings for repair-<n>; the evidence section says the recording is made again as evidence-<r+1> after a repair (D9).",
+   "where": "rewrite/spec/workflows/story.md (review bullet and its paragraph, the wrong-frozen-test paragraph, the deliver bullet, the evidence section)",
+   "recorded_in": "step6-story-workflow-fix.json"
+  }
+ },
+ {
+  "id": "S6B-story-workflow-1",
+  "origin": "slice step 6, story-workflow, builder",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/workflows/universal.test.mjs (tests 4, 5 and 6)",
+  "sections": [],
+  "spec_files": [
+   "topics/workflow-tests.md"
+  ],
+  "problem": "The plan allowed this unit to touch universal.test.mjs only on lines naming toy-steps, and ORDER-6 row 8 claimed tests 3 and 6 already reach workflow files by listing directories. Listing was true, but three universal tests could not run the plugin's story.js at all: tests 4 and 5 resolve every file name against the toys directory (only test 2 passes the directory option), and test 6's deep branch requires a run that reaches its steps while identityStub answers the survey with workflow '' (which triggers the script's D3 re-ask and then, with empty units, the no-unit close of P3BLD-17), so a plugin story.js would end the run before any step and fail the non-clerk assertion.",
+  "proposed_resolution": "Applied here: tests 4, 5 and 6 pass directory: path.dirname(file) the way test 2 does, and test 6 sets a story unit for the plugin's story.js run (the toys ignore units, so their runs are unchanged). Recorded because both edits go beyond the plan's stated allowance.",
+  "packages": [
+   "B5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "S6B-story-workflow-1",
+   "outcome": "fixed",
+   "what_was_done": "Applied by the story-workflow unit and judged right by its reviewer: tests 4, 5 and 6 of universal.test.mjs pass directory: path.dirname(file) as test 2 does, and test 6 gives the plugin's story.js a story unit so its run reaches the steps; the toys' runs are unchanged. The edits went beyond the plan's allowance for that file, which is why the unit recorded them.",
+   "where": "next/tests/workflows/universal.test.mjs",
+   "recorded_in": "orchestrator-step6.json"
+  }
+ },
+ {
+  "id": "S6B-story-workflow-2",
+  "origin": "slice step 6, story-workflow, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/prelude-steps.md (emptyOf); next/plugins/vsdd-factory/py/vsdd/state/survey.py (_tier_override)",
+  "sections": [],
+  "spec_files": [
+   "schemas/survey.schema.json"
+  ],
+  "problem": "L2-catchup-fix-1's promised shape for config.tier_override was never settled in the schema (C1's file), and the task wording ('holds something that is no string') disagrees with the built survey, which answers an object with model and effort, or null. The script now blocks on anything that is neither that object nor null and defaults nothing silently, but the one place the value's shape is defined is still the survey command's code, not the schema, so the platform's schema check cannot witness it.",
+  "proposed_resolution": "When C1 types config in survey.schema.json, give tier_override a oneOf of null and the {model, effort} object with string members, required, and re-run the story scenarios; the script's block then matches a schema-checked promise.",
+  "unit": "schemas",
+  "packages": [
+   "C1"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "S6B-story-workflow-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For C1 (the unit schemas, wave 2), with L2-catchup-fix-1: type config in survey.schema.json and give tier_override a oneOf of null and an object {model, effort} with string members, required; then run the story scenarios again, so that the script's block on any other value matches a promise the platform's schema check holds. The script already blocks on anything that is neither, and defaults nothing. (The orchestrating session's launch note called the value a string; the built survey answers the object or null, and the unit followed the code.)",
+   "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/workflows/story.js",
+   "recorded_in": "orchestrator-step6.json"
   }
  },
  {
@@ -25880,7 +27103,14 @@
    "E1"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "AU-P2-14",
+   "outcome": "left-for-builder",
+   "what_was_done": "Restated rationale (supersedes the earlier entry): what the slice books is the session's own total_cost_usd per attempt, a killed attempt charged its session cap, and the caps stored in run.json -- the earlier entry's 'cost_usd per attempt and per tier' described a figure the driver never read from the session. The widened E1 collects these booked figures into the tier cost tables.",
+   "where": "next/tests/e2e/probe.py (run_attempt); next/tests/e2e/run.py (run.json, report.json); package E1's widened build",
+   "recorded_in": "step6-first-run-fix.json"
+  }
  },
  {
   "id": "AU-P2-15",

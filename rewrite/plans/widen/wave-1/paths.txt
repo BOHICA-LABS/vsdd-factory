@@ -26,6 +26,11 @@ seam-1  hunk next/tests/hooks/test_caller.py
 seam-1  hunk next/tests/hooks/fixture_cases/probe.toml
 seam-1  hunk next/tests/hooks/payloads/PreToolUse/bash-vsdd.json
 seam-1  hunk next/tests/hooks/test_liveness.py
+# Added when seam 1 was closed (seam-1-C2-1): the README of the cases folder names the corpus file,
+# and the two spec files that own the facts the seam changed.
+seam-1  hunk next/tests/hooks/cases/README.md
+seam-1  hunk rewrite/spec/packaging/tests-python.md
+seam-1  hunk rewrite/spec/topics/rule-testing.md
 
 records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/store.py
 records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/runs.py
@@ -96,6 +101,7 @@ catalogue  own  next/tests/unit/test_catalogue_*.py
 catalogue  own  next/tests/cross/test_records_locks__catalogue*.py
 # The class TestEveryKindRow, at the end of the file.
 catalogue  hunk next/tests/unit/test_policy.py
+catalogue  hunk next/tests/unit/test_unit_outcome.py
 catalogue  hunk rewrite/spec/commands/new.md
 catalogue  hunk rewrite/spec/commands/list.md
 catalogue  hunk rewrite/spec/commands/refs.md

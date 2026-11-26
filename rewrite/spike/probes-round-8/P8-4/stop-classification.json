@@ -1,0 +1,12 @@
+{
+ "leg": "P8-4",
+ "sessions": {
+  "p4b": "21 dispatches, all SubagentStops carry last_assistant_message; every agent's last transcript record is assistant text",
+  "p11": "of 4 SubagentStops, 3 end on an assistant tool_use (StructuredOutput) and lack last_assistant_message entirely; 1 (a text-ending attempt analysis) carries it"
+ },
+ "tally": {
+  "stops": 25,
+  "last_assistant_message_present": 22,
+  "absent_with_tool_use_ending": 3
+ }
+}

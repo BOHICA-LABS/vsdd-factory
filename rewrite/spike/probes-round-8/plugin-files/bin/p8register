@@ -1,0 +1,6 @@
+#!/bin/sh
+n=$(wc -c </dev/stdin)
+h=$(shasum -a 256 </dev/stdin | cut -d' ' -f1)
+printf 'P8REG bytes=%s sha256=%s\n' "$n" "$h"
+[ -n "${P8_REGLOG:-}" ] && printf '{"note":"p8register","bytes":%s,"sha256":"%s"}\n' "$n" "$h" >>"${P8_REGLOG}"
+exit 0

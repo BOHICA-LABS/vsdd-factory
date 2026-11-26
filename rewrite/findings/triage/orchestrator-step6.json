@@ -1,0 +1,22 @@
+[
+ {
+  "id": "S6B-story-workflow-2",
+  "files": [
+   "schemas/survey.schema.json"
+  ],
+  "packages": [
+   "C1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S6B-story-workflow-1",
+  "files": [
+   "topics/workflow-tests.md"
+  ],
+  "packages": [
+   "B5"
+  ],
+  "on_slice_path": false
+ }
+]

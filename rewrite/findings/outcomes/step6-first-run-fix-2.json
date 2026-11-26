@@ -1,0 +1,98 @@
+[
+  {
+    "id": "S6R-first-run-3",
+    "outcome": "fixed",
+    "what_was_done": "run.py _parse gives --tier default None; main() resolves the tier from run.json when the flag is absent (cheap only on a fresh run), and _refusal_problems_late refuses only an explicit --tier that differs from the run's. _run_record no longer plants 'cheap' over a stored tier.",
+    "where": "next/tests/e2e/run.py; next/tests/unit/test_e2e_probe.py test_resume_keeps_the_stored_caps_and_refuses_another_tier (now resumes a roster run without --tier: no refusal, stored 30.0 budget used; an explicit --tier cheap is refused)"
+  },
+  {
+    "id": "S6R-first-run-4",
+    "outcome": "fixed",
+    "what_was_done": "_load_problems catches OSError from the load and maps 'Operation not permitted'/'permission denied' to a refusal line with the word sandbox (item 41), so a sandboxed driver fails loudly before row 4 instead of with a bare 'load:' line or a traceback. The PR7-6 retry now re-runs _refusal_problems_late (rows 4 to 8) before starting the extra attempt.",
+    "where": "next/tests/e2e/run.py (_load_problems, _load_problem_line, main); next/tests/unit/test_e2e_probe.py test_fresh_run_load_meeting_a_write_wall (a fresh run whose load raises PermissionError exits 2 naming sandbox, nothing written)"
+  },
+  {
+    "id": "S6R-first-run-12",
+    "outcome": "fixed",
+    "what_was_done": "check_merged_is_reviewed fails when the pr.merged line names no head (the shown hole), besides the already-built missing-review, reviewed_sha, tree-mismatch and no-pr.merged legs.",
+    "where": "next/tests/e2e/probes/story.py (check_merged_is_reviewed); next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken adds the five broken-fact cases: no stored review, another reviewed_sha, tree mismatch, no pr.merged line, pr.merged with no head"
+  },
+  {
+    "id": "S6R-first-run-14",
+    "outcome": "fixed",
+    "what_was_done": "_stored_gates orders the passing entries by the step.recorded ts of the entry's own step (path order is alphabetical, not time); _recorded_line takes the last matching line. check_tests_first fails loudly when R's or G's step.recorded line is missing instead of skipping the ordering leg.",
+    "where": "next/tests/e2e/probes/story.py (_stored_gates, _recorded_line, check_tests_first); next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken adds green-recorded-first and no-recorded-line cases"
+  },
+  {
+    "id": "S6R-first-run-15",
+    "outcome": "fixed",
+    "what_was_done": "_last_block_error_events filters on severity in ('block','error') -- a block event is type 'rule.block', which the old type-prefix test never matched. _project_state_sections lists the OPEN decisions with the path of their .md packet ('open decisions: <kind>: .factory/cycles/<cycle>/decisions/<kind>.md'); closed ones are not listed.",
+    "where": "next/tests/e2e/run.py; next/tests/unit/test_e2e_probe.py test_diagnosis_prints_block_events_and_open_decisions (a rule.block line and an open decision reach the printout)"
+  },
+  {
+    "id": "S6R-first-run-16",
+    "outcome": "fixed",
+    "what_was_done": "_refused_step_calls now returns the refused tool_use call's own input, via _tool_use_of (which resolves the result's tool_use_id to the assistant's tool_use record); the serialised tool_result item is no longer printed.",
+    "where": "next/tests/e2e/probe.py (_refused_step_calls, _tool_use_of); next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken asserts the agent type, the tool name and '{\"command\": \"echo ok\"}' exactly, and that 'tool_use_id' is absent"
+  },
+  {
+    "id": "S6R-first-run-18",
+    "outcome": "fixed",
+    "what_was_done": "test_timeout_kills_and_resume_continues now asserts the resumed call's exit code (1), takes a real run lock through run_begin after the killed attempt and asserts that the resumed main() releases it through the run's plugin copy (lock_entries empty afterwards; the release runs with a pty on standard input because --force is person-only).",
+    "where": "next/tests/unit/test_e2e_probe.py test_timeout_kills_and_resume_continues"
+  },
+  {
+    "id": "S6R-first-run-21",
+    "outcome": "fixed",
+    "what_was_done": "_read_quiet reads bytes and decodes utf-8 with errors='replace', so a transcript cut inside a multibyte character reads instead of raising UnicodeDecodeError out of collect(); _records_of parses the tolerant text so an unparsable run record is kept as {'error': 'unparsable'}. _event_lines reads through the same helper.",
+    "where": "next/tests/e2e/probe.py; next/tests/unit/test_e2e_probe.py test_truncated_transcript_and_record_read_on (both shapes: a cut multibyte transcript and an unparsable record)"
+  },
+  {
+    "id": "S6R-first-run-22",
+    "outcome": "fixed",
+    "what_was_done": "Deleted the dead MAX_LINE_BYTES = 4096 copy from probe.py (the cap comes from vsdd.events through _max_line_bytes). _roster_min_claude_code no longer falls back to '2.1.331': a missing or malformed roster raises, loudly.",
+    "where": "next/tests/e2e/probe.py, next/tests/e2e/run.py; next/tests/unit/test_e2e_probe.py test_probe_has_no_dead_line_cap_and_roster_fails_loudly"
+  },
+  {
+    "id": "S6R-first-run-24",
+    "outcome": "fixed",
+    "what_was_done": "A driver test now asserts claude_version in run.json, agent_count and result_agents on the attempt entry, and the seconds in report.json, after a real driver run with the stand-in (the recording side already existed in run_attempt; the test was the gap).",
+    "where": "next/tests/unit/test_e2e_probe.py test_run_record_and_report_carry_the_measured_fields"
+  },
+  {
+    "id": "S6R-first-run-25",
+    "outcome": "fixed",
+    "what_was_done": "Removed both 'Without --local the project keeps the sample's shipped values (pr/none)' sentences from the loader's docstring step 3 and the _step_config comment; the docstring keeps '--local (the only form built)'.",
+    "where": "next/tests/e2e/fixtures/load.py"
+  },
+  {
+    "id": "S6R-first-run-26",
+    "outcome": "fixed",
+    "what_was_done": "Added the broken-fact cases for the message and delivery legs: a commit message amended to one line (no blank line, no trailer), an empty delivery.base and an empty merged_sha in the closure.",
+    "where": "next/tests/unit/test_e2e_probe.py test_each_check_fails_when_its_fact_is_broken (message-one-line, no-base, no-merged)"
+  },
+  {
+    "id": "S6R-first-run-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_stored_gates orders greens by time, so greens[-1] is the fix loop's green, not 'implement.1' by alphabet. The D35 stage comparison goes through _stage_at, which accepts the record's sha or its patch id against delivery.base -- the cover test unit_outcome applies -- so the closure's implement stage at the fix's green passes. e2e_scripted grew fix_loop=True, which commits a review fix, re-closes the green gate and stores the fix-findings step and its step.recorded line.",
+    "where": "next/tests/e2e/probes/story.py (_stored_gates, _stage_at, check_tests_first); next/tests/unit/e2e_scripted.py (_fix_loop); next/tests/unit/test_e2e_probe.py test_tests_first_survives_a_fix_loop"
+  },
+  {
+    "id": "S6R-first-run-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_resume_after_a_kill_can_exit_zero and test_improvised_attempt_is_counted_per_attempt now pass --claude-home <tmp>. fake_claude refuses to write the fake world under the real ~/.claude (_guard_real_home; the binary form exits 3 with the reason on standard error) whenever the plan would write records, payloads or events.",
+    "where": "next/tests/unit/test_e2e_probe.py (both tests), next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py test_fake_claude_refuses_the_real_home (guard test: exit 3, nothing under ~/.claude/projects)"
+  },
+  {
+    "id": "S6R-first-run-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The PR7-6 retry is gated on whether this call found no run.json when it started (fresh_start computed in main()), not on run.json's 'resumed' field, which was bool(--dir) set once: a fresh run given --dir now retries, and a run created without --dir no longer retries on every later resume. The stale 'resumed' key is gone from the fresh record.",
+    "where": "next/tests/e2e/run.py (main); next/tests/unit/test_e2e_probe.py test_the_retry_starts_one_more_attempt (a fresh call WITH --dir starts attempt-2; a resumed call starts none)"
+  },
+  {
+    "id": "S6R-first-run-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_over_cap_records' evidence row is now 'local/evidence/*.json', so EVIDENCE_CAP (a cap for JSON records) holds only records; the gate .log, .xml reports and .patch files are outside it and a run that stops before the close no longer caps on its own logs.",
+    "where": "next/tests/e2e/probe.py (_over_cap_records); next/tests/unit/test_e2e_probe.py test_evidence_cap_holds_json_only (20 KB .log/.xml/.patch pass, a 9 KB .json fails caps)"
+  }
+]

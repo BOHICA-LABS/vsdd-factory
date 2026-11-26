@@ -1,0 +1,469 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "2",
+  "group": "agents",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "agents-product",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-product.md",
+    "summary": "Plan for package A2a (27.9 KB, eight sections): the agent files product-owner.md and ux-designer.md, their eleven method files, a unit lint and one cross test. Planned against trunk f8db295b with seam 1 on the stack; the wave 1 units catalogue, export, gate-guard, walls-write and walls-read are taken as promises. The frame is step 5's, as architect.md and arbitrate.md hold it; six common planner sentences (P1 to P6) carry id-to-path, skeletons, validate-then-closing-gate, the result and the fix pass. The shared methods intake and score-ideas are written here for every owner. The unit cannot be built as ORDER.md has it (After \"-\"): it needs seam 2 or lint to give test_agent_files.py rows for both agents; catalogue and export below it (skeletons, list/refs/coverage, the design-system starter); gate-plan below it (the methods name `gate spec`, which the subcommand lint requires to be registered); and agents-architect and agents-reviewers after it. One group-wide defect found while reading: toy-build.js names method `evaluate` (the table has `holdout-eval`), so universal test 6 fails when the twentieth agent file is stacked and fullRoster widens. The only ledger entry is P3BLD-24, of which the A2a part is built and the rest handed on. Two open questions: an MCP tool-list probe, and whether ingest scenario seeds are evaluated.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/agents/product-owner.md",
+     "next/plugins/vsdd-factory/agents/ux-designer.md",
+     "next/plugins/vsdd-factory/methods/domain-spec.md",
+     "next/plugins/vsdd-factory/methods/requirements.md",
+     "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+     "next/plugins/vsdd-factory/methods/spec-delta.md",
+     "next/plugins/vsdd-factory/methods/recover-contracts.md",
+     "next/plugins/vsdd-factory/methods/brief.md",
+     "next/plugins/vsdd-factory/methods/intake.md",
+     "next/plugins/vsdd-factory/methods/score-ideas.md",
+     "next/plugins/vsdd-factory/methods/ux-spec.md",
+     "next/plugins/vsdd-factory/methods/design-system.md",
+     "next/plugins/vsdd-factory/methods/design-variants.md",
+     "next/tests/lint/test_agents_product_files.py",
+     "next/tests/cross/test_walls_read__agents_product.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/methods/intake.md",
+     "next/plugins/vsdd-factory/methods/score-ideas.md",
+     "next/tests/lint/test_agent_files.py"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe: does an agent with an explicit `tools` list get an MCP tool named in both spellings, and mcp__storybook__<tool>? (platform-proven-5 records it as not probed.) Yes: both tools lines stand as planned. No: the fallback of rewrite/spec/topics/risks-agents.md applies (the agents with MCP sets drop `tools`), which changes both tools lines and the lint's tool-set rows",
+     "The user: are the scenario seeds an ingest writes evaluated like any other scenario? Default planned: yes, they are `active` holdout scenarios with must_pass: false. A no needs a status the registry lacks, and `holdout-scenarios` would complete them before they count"
+    ]
+   },
+   {
+    "unit": "agents-analysis",
+    "path": "rewrite/plans/widen/wave-2/agents-analysis.md",
+    "summary": "Plan written (27,989 bytes, eight sections) for package A3: the agent files codebase-analyzer, researcher and spike-runner and their eleven methods (ingest-broad, ingest-deepen, ingest-synthesis, port-analysis, disposition, research, market-intel, discovery, risk-sweep, retrospective, spike), one lint file, one hook-runner test file, two cross tests, and edits to the three agent spec files. Planned against trunk f8db295b with seam 1; the wave 1 units it leans on (registers-spikes, catalogue, walls-write, gate-guard) are taken as promises and named. Nothing was built or run; only the plan file was written.\n\nWhere this leaves the unit, for the question that started the run: when the planning workflows finish, this unit has a plan and no code. Left before it can be built: the group's seam review and the planning close (paths.txt, the needs below); the four wave 1 units on the stack; seam 2 or `lint` giving the shared agent lint rows for the three agents (without that the base lint `tests/lint/test_agent_files.py` fails on the new files); then the build, review and fix round. The spike-runner only works end to end once `spike-bounds` (same wave) is on the stack.\n\nThings the close should look at: (1) ORDER.md gives this unit no After, but it needs four wave 1 units in its base. (2) Finding S5P-N7 is on A3's list and in no triage entry; the plan takes its A3 part. (3) Both this unit (PR3-4) and agents-support (L2-c2-b6-fix-1) want to edit rewrite/spec/topics/research-and-browser-tools.md. (4) Five new findings: AA-1 no step or skill names `ingest-synthesis` (W9); AA-2 when the last agent file lands, `fullRoster` in tests/workflows/universal.test.mjs turns true and test 6 reads every toy, and toy-build.js gives the holdout-evaluator the method `evaluate`, which does not exist (B5/prelude) - this will turn the stack red when the sixth agent unit is stacked; AA-3 the `research` skill gives no report path and no method file (K3b); AA-4 the corpus of ordinary commands has no `where` for a spike worktree (seam 1); AA-5 a retrospective's facts must arrive inline because every wall row denies `runs` (W7, K3b).",
+    "files_owned": [
+     "next/plugins/vsdd-factory/agents/codebase-analyzer.md",
+     "next/plugins/vsdd-factory/agents/researcher.md",
+     "next/plugins/vsdd-factory/agents/spike-runner.md",
+     "next/plugins/vsdd-factory/methods/ingest-broad.md",
+     "next/plugins/vsdd-factory/methods/ingest-deepen.md",
+     "next/plugins/vsdd-factory/methods/ingest-synthesis.md",
+     "next/plugins/vsdd-factory/methods/port-analysis.md",
+     "next/plugins/vsdd-factory/methods/disposition.md",
+     "next/plugins/vsdd-factory/methods/research.md",
+     "next/plugins/vsdd-factory/methods/market-intel.md",
+     "next/plugins/vsdd-factory/methods/discovery.md",
+     "next/plugins/vsdd-factory/methods/risk-sweep.md",
+     "next/plugins/vsdd-factory/methods/retrospective.md",
+     "next/plugins/vsdd-factory/methods/spike.md",
+     "next/tests/lint/test_agents_analysis_files.py",
+     "next/tests/hooks/test_agents_analysis_calls.py",
+     "next/tests/cross/test_spike_bounds__agents_analysis.py",
+     "next/tests/cross/test_baseline__agents_analysis.py"
+    ],
+    "shared_files": [
+     "next/tests/lint/test_agent_files.py (not edited; needs rows from seam 2 or lint, N1)",
+     "next/tests/hooks/cases/ordinary-commands.toml (a hunk asked for, not taken, N6: entries with caller vsdd-factory:codebase-analyzer)",
+     "next/tests/lint/test_roster_lint.py (read only: check_all runs over the new agent files)",
+     "next/tools/build.py (run only: stamps the shared block; the spike-runner variant exists)",
+     "next/tests/workflows/universal.test.mjs (not edited; fullRoster flips when the last agent file of the group lands, AA-2)"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Probe Q1: in a forked skill (context: fork, agent: vsdd-factory:researcher) does the agent body's ${CLAUDE_PLUGIN_ROOT} arrive substituted? The record shows it for a dispatched agent and leaves a forked skill open (item 73). Yes: /vsdd-factory:research and :retro work as planned. No: skills-tools must write the method file's path into the skill body.",
+     "Probe Q2: under the Bash sandbox, can a Bash child (`vsdd spike record --json-file /tmp/...`) read a file the Write tool created directly under /tmp? Item 80 shows only that the child's TMPDIR differs from the hook's. Yes: D7 stands. No: the method must name a directory the child may read, and spike-bounds must allow a Write there before the entry is open."
+    ]
+   },
+   {
+    "unit": "agents-architect",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-architect.md",
+    "summary": "Plan for package A2b written (27,978 bytes, eight sections). The unit ships the story-writer agent file, fourteen method files (twelve of the architect, `decompose` and `story`), and grows `agents/architect.md` by additions only, because the story run dispatches it for `arbitrate`. No ledger finding is assigned to it; the builder writes five new ones (AA-1 to AA-5).\n\nPlanned against trunk f8db295b with seam 1 on it, and against section 3 of the wave 1 plans `catalogue`, `gate-guard`, `walls-write` and `walls-read` as promises. No uncommitted file was planned against.\n\nThree things the planning close must settle, because the unit cannot be green on today's base:\n- **The agent lint pins ten agents and fifteen methods.** `tests/lint/test_agent_files.py` raises `KeyError` on `AGENT_TOOL_SETS[\"story-writer\"]`; seam 2 or `lint` must widen both tables to all 20 agents and make the two exact-set tests one-sided. Every agent unit of the wave has this need.\n- **The method files name commands `gate-plan` builds in the same wave.** The lint's subcommand test reads the real dispatcher, so I recommend cutting this unit After `gate-plan` (not in ORDER.md section 6 today). `vsdd gate spec` exits 2 at the stack's top: \"no command matches\".\n- **`intake.md` and `score-ideas.md` are `agents-product`'s**, but `architect.md` lists them. A promise with a cross test works only if the widened lint lets an agent list a method that has no file yet; otherwise After.\n\nOne hazard for the whole Agents group: when the twentieth agent file lands, `fullRoster` in `tests/workflows/universal.test.mjs` widens tests 3 and 6 to every toy, and `toy-build.js` names a method `evaluate` that does not exist. Whichever agent unit is stacked last goes red on a fenced file (AA-2).\n\n`delta-analysis` is planned against the proposed resolution of P3SEAM-01 (`feature route --delta-file <path>`), which is `gate-plan`'s finding and still open; the flag name is corrected once that unit is built.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/agents/story-writer.md",
+     "next/plugins/vsdd-factory/methods/architecture.md",
+     "next/plugins/vsdd-factory/methods/decision-record.md",
+     "next/plugins/vsdd-factory/methods/verification-properties.md",
+     "next/plugins/vsdd-factory/methods/feasibility.md",
+     "next/plugins/vsdd-factory/methods/clone-assessment.md",
+     "next/plugins/vsdd-factory/methods/port-assessment.md",
+     "next/plugins/vsdd-factory/methods/verification-assessment.md",
+     "next/plugins/vsdd-factory/methods/conventions.md",
+     "next/plugins/vsdd-factory/methods/delta-analysis.md",
+     "next/plugins/vsdd-factory/methods/data-model.md",
+     "next/plugins/vsdd-factory/methods/multi-repo-synthesis.md",
+     "next/plugins/vsdd-factory/methods/diagram.md",
+     "next/plugins/vsdd-factory/methods/decompose.md",
+     "next/plugins/vsdd-factory/methods/story.md",
+     "next/tests/lint/test_agents_architect_files.py",
+     "next/tests/hooks/test_agents_architect_walls.py",
+     "next/tests/cross/test_schemas__agents_architect.py",
+     "next/tests/cross/test_agents_product__agents_architect.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/agents/architect.md (story-path file: extended by additions only; its stamped region is regenerated by next/tools/build.py)",
+     "next/tests/lint/test_agent_files.py (not edited here; need N1 asks seam 2 or lint to widen it)",
+     "next/tests/hooks/cases/ordinary-commands.toml (not edited here; the Bash rows of plan 1.4 are offered as corpus entries to its owner)"
+    ],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe (with gate-plan, macOS and Linux, Bash sandbox on): a tool_only planner Writes /tmp/<name>.json with the Write tool and then runs `vsdd -C <dir> feature route --run <id> --delta-file /tmp/<name>.json` as its one Bash call. Does the tool read the file? Platform item 70 shows only the Write and a later Read; item 80 shows a sandboxed Bash child has a different TMPDIR. Yes: `delta-analysis` stands as planned. No: the delta data must travel another way (a state path the architect may write before the route marks the amendment), which changes step 3 of `delta-analysis`, rows o2 and o3 of ordinary use, and gate-plan's command"
+    ]
+   },
+   {
+    "unit": "agents-builders",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-builders.md",
+    "summary": "Plan for package A4 (27,980 bytes, eight sections): the ten builder methods the story path did not need (test-writer: ui-tests, e2e-tests; implementer: ui-implementation, data-migration, sdk-generation; verifier: fuzzing, mutation, security-scan, performance, clone-fidelity), the three agent files' method lists made whole (only the names after `Your methods:` change), one line added to methods/proofs.md, and one lint file, tests/lint/test_agents_builders.py, that reuses the base checker of test_agent_files.py under the unit's own rows and ties the methods to walls.toml, to the real `vsdd config --json` output and to the agents' tool lines. Planned against trunk f8db295b with seam 1; the uncommitted checkout touches none of the unit's files. Verified by experiment in a scratch copy: (a) at the base the agent-files lint fails as soon as a new method file or a new listed name exists, so seam 2 (the method table made whole and one-sided) must be below this unit although it adds no schema; (b) `listed_methods` in test_agent_files.py reads names with `[a-z-]+` and silently drops `e2e-tests`: a one-line hunk in lint's file is asked for, not taken; (c) the three list edits leave build.py --check clean. The one assigned finding, L2-b6-1, is planned in parts with outcome left-for-builder: A4's part is built (no need row changes; a test fails the day a method names a class outside its agent's grants), the remainder goes to A5 (agents-support) and B6. Five new findings are handed on (N1 B6 reader; N2 G6a: nothing says how the fidelity check finds a harness; N3 B6: step-methods note lacks security-scan; N4 S3/W2/G6b: no screen or property paths reach a step; N5 G5: impl_method and tests_method are unchecked free strings). No open surface, no cross test, no kill point, no destructive action in code.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/methods/ui-tests.md",
+     "next/plugins/vsdd-factory/methods/e2e-tests.md",
+     "next/plugins/vsdd-factory/methods/ui-implementation.md",
+     "next/plugins/vsdd-factory/methods/data-migration.md",
+     "next/plugins/vsdd-factory/methods/sdk-generation.md",
+     "next/plugins/vsdd-factory/methods/fuzzing.md",
+     "next/plugins/vsdd-factory/methods/mutation.md",
+     "next/plugins/vsdd-factory/methods/security-scan.md",
+     "next/plugins/vsdd-factory/methods/performance.md",
+     "next/plugins/vsdd-factory/methods/clone-fidelity.md",
+     "next/tests/lint/test_agents_builders.py"
+    ],
+    "shared_files": [
+     "next/tests/lint/test_agent_files.py (lint's; the one-line hunk above; seam 2 changes its method table)",
+     "next/plugins/vsdd-factory/methods/fix-findings.md (listed by A4's implementer and verifier and by A5's technical-writer and devops; owned here, not changed by this plan)",
+     "next/plugins/vsdd-factory/agents/{test-writer,implementer,verifier}.md (stamped regions regenerated by tools/build.py; flags-duties and hand-commits add sections to the method files in wave 6)"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe (rides on open platform item 33): do the tools of a Storybook server the project itself registered (`mcp__storybook__<tool>`) reach a typed workflow step whose agent lists them? Item 10 showed it only for a plugin's server. Yes: nothing changes. No: ui-tests and ui-implementation always take sentence C4's fallback (Storybook's index.json), and the tools-line entries stay as spellings the platform drops silently."
+    ]
+   },
+   {
+    "unit": "agents-support",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-support.md",
+    "summary": "Plan written (27,983 bytes, eight sections) for packages A5 and A1, against trunk f8db295b with seam 1. The unit ships six method files (devops: ci, toolchain, observability; technical-writer: docs-drift, claude-md, release-notes), lists them in the two agent files, makes demo, repo-setup and ci cite the plugin assets, and adds its own lint, one unit test through the real survey, and one cross test. No product code: the only code is tests. Verified by experiment at seam 1: the real survey resolves a chore story with impl_method ci to devops/ci and a docs story with release-notes to technical-writer; the shipped frontmatter reader refuses a bare tools line that holds an MCP name and accepts it quoted. Most of both assigned findings is already built at the base. L2-c2-b6-fix-1 is fixed here except one sentence in a spec file no package owns (asked of the spec pass). probes-4-apply-C2-3 is recorded left-for-builder: the clerk's re-run sentence covers only story deliver, clerk.md is on the first run's path and its sentences are pinned by the lint, so the general form goes to the prelude unit with a concrete resolution. Three things the unit cannot be built without, none listed in ORDER.md: seam 2 must make test_agent_files.py one-sided over the whole methods table (today its exact-set test fails on the first new method file); the unit must be cut after export (wave 1), whose asset files the methods cite; the schemas unit must ship sweep-data. Three new findings are written by the unit: AS-1 (nothing checks a story's impl_method against its agent's methods), AS-2 (a sweep run by a non-reviewer has no stamped severity table or key rule), AS-3 (no file says who sets delivery.ci after a CI chore).",
+    "files_owned": [
+     "next/plugins/vsdd-factory/methods/ci.md",
+     "next/plugins/vsdd-factory/methods/toolchain.md",
+     "next/plugins/vsdd-factory/methods/observability.md",
+     "next/plugins/vsdd-factory/methods/docs-drift.md",
+     "next/plugins/vsdd-factory/methods/claude-md.md",
+     "next/plugins/vsdd-factory/methods/release-notes.md",
+     "next/tests/lint/test_agents_support_files.py",
+     "next/tests/unit/test_agents_support_story.py",
+     "next/tests/cross/test_schemas__agents_support.py"
+    ],
+    "shared_files": [
+     "next/tests/lint/test_agent_files.py",
+     "next/tests/lint/test_roster_lint.py",
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the user: does 'runs the observability stack' in the devops role mean the product's own monitoring configuration built in a chore story (planned, D1), or running the plugin's own stack? The second needs obs commands in the devops wall row (walls.toml, not this unit's) and a rewritten method",
+     "Probe: an agent whose tools line is double-quoted and names an MCP tool can call its plain tools such as Read. No platform item records it; the first real run shows it for the implementer. Yes changes nothing; no changes the quoting rule for every agent with an MCP set and the reader the lint uses"
+    ]
+   },
+   {
+    "unit": "agents-reviewers",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/agents-reviewers.md",
+    "summary": "Plan written (27,957 bytes, eight sections) for packages A6a and A6b, against trunk f8db295b with seam 1; neither seam 1 nor the uncommitted step 6 files touch the agent files, method files or agent lint. The unit builds four new agent files (code-reviewer, holdout-evaluator, scenario-reviewer, ui-reviewer), ten new method files, word-additive extensions to the two shipped reviewer agents and their two methods, one lint file (t1 to t9) and three cross tests. It edits the six spec files rewrite/spec/agents/<reviewer>.md. No ledger finding is assigned to it. Three things the planning close must act on: (1) the unit cannot be built until seam 2 changes next/tests/lint/test_agent_files.py, which at the base fails on any new agent or method file; (2) methods/score-ideas.md is listed by the adversary but written by agents-product, so either the shared lint tolerates a listed method with no file or this unit is cut after agents-product; (3) a hazard for the whole Agents group, found by experiment: once all 20 roster agents are on disk, universal harness test 6 fails ('S-1.01 \u00b7 holdout #1: methods/evaluate.md does not exist') because the fenced toy-build.js names the method 'evaluate'; with 'holdout-eval' there, all 27 tests pass. After this unit, what is left of A6a and A6b is the Feature flags sections (flags-duties) and the hand-commit items (hand-commits), both wave 6; each new method file is capped at 100 lines to leave room.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/agents/code-reviewer.md",
+     "next/plugins/vsdd-factory/agents/holdout-evaluator.md",
+     "next/plugins/vsdd-factory/agents/scenario-reviewer.md",
+     "next/plugins/vsdd-factory/agents/ui-reviewer.md",
+     "next/plugins/vsdd-factory/methods/review-specs.md",
+     "next/plugins/vsdd-factory/methods/review-stories.md",
+     "next/plugins/vsdd-factory/methods/review-wave.md",
+     "next/plugins/vsdd-factory/methods/review-system.md",
+     "next/plugins/vsdd-factory/methods/review-extraction.md",
+     "next/plugins/vsdd-factory/methods/review-diff.md",
+     "next/plugins/vsdd-factory/methods/pattern-sweep.md",
+     "next/plugins/vsdd-factory/methods/holdout-eval.md",
+     "next/plugins/vsdd-factory/methods/review-scenarios.md",
+     "next/plugins/vsdd-factory/methods/ui-review.md",
+     "next/tests/lint/test_agents_reviewers_files.py",
+     "next/tests/cross/test_gate_guard__agents_reviewers.py",
+     "next/tests/cross/test_agents_product__agents_reviewers.py",
+     "next/tests/cross/test_schemas__agents_reviewers.py"
+    ],
+    "shared_files": [
+     "next/tests/lint/test_agent_files.py (not edited by this unit; seam 2 and lint must change it, need N1)",
+     "next/tests/workflows/toys/toy-build.js (fenced, not edited; its owner must rename the method 'evaluate' to 'holdout-eval')",
+     "next/plugins/vsdd-factory/agents/*.md stamped regions (generated by next/tools/build.py, never hand-edited)"
+    ],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: the spec gives an on-demand UI review 'one review report with screenshots', but no artifact kind holds an image under .factory/reviews/. Built default: screenshots stay in the temporary directory and the report names them. Keeping them in state needs a new artifact kind (C2) and a write grant.",
+     "Probe (not blocking): with no browser MCP tool resolved, does the Playwright command line run from an agent's Bash under the sandbox? Yes: the fallback sentence in holdout-eval and ui-review stands. No: the sentence is dropped and such items end not_checkable (ui-review) or ran: false (holdout-eval), which the plan already makes the last resort."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/REVIEW-agents.md",
+   "verdict": "The six plans do not fit together as written: 3 blockers, 8 majors, 10 minors. Blockers: (1) test_agent_files.py must hold twenty agents (KeyError on any new agent file, exact sets, no DEEP/VSDD/lone-tool sets, a method-name reader that drops e2e-tests) and no unit below the six owns that change: seam 2 has only the method table and lint is in the same wave; (2) lint's E4 rule for the id sentence and the stop sentence contradicts ten planned method files (researcher methods, spike, review-diff, pattern-sweep, review-scenarios, holdout-eval); (3) toy-build.js names method 'evaluate', so universal test 6 fails when the twentieth agent file is stacked, and the file is fenced from every unit of the wave. Their own files are disjoint once the AF hunk moves to seam 2. Order: seam 2 (with the agent tables) and the wave 1 After units first; gate-plan before agents-product and agents-architect; agents-product before agents-architect and agents-reviewers; the fence fix before the last agent-file unit is stacked.",
+   "findings": 21,
+   "blockers": 3,
+   "majors": 8
+  },
+  "integrated": {
+   "summary": "All 21 findings of REVIEW-agents.md are decided and the six plans corrected with Edit (each under 28,000 bytes, eight sections). /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-2/RESOLUTIONS-agents.md holds one line a finding, the rulings SA to SF the plans cite, and the close's list (its section 3). Departures from the review: the planner text is homed in agents-product's lint, not agents-architect's (agents-product is below it); agents-product is also After gate-guard; agents-architect is also After agents-builders and agents-support; the two cross tests on agents-product became own-run lint tests (t10, L10).",
+   "units": [
+    {
+     "unit": "agents-product",
+     "files": [
+      "next/plugins/vsdd-factory/agents/product-owner.md",
+      "next/plugins/vsdd-factory/agents/ux-designer.md",
+      "next/plugins/vsdd-factory/methods/domain-spec.md",
+      "next/plugins/vsdd-factory/methods/requirements.md",
+      "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+      "next/plugins/vsdd-factory/methods/spec-delta.md",
+      "next/plugins/vsdd-factory/methods/recover-contracts.md",
+      "next/plugins/vsdd-factory/methods/brief.md",
+      "next/plugins/vsdd-factory/methods/intake.md",
+      "next/plugins/vsdd-factory/methods/score-ideas.md",
+      "next/plugins/vsdd-factory/methods/ux-spec.md",
+      "next/plugins/vsdd-factory/methods/design-system.md",
+      "next/plugins/vsdd-factory/methods/design-variants.md",
+      "next/tests/lint/test_agents_product_files.py",
+      "next/tests/cross/test_walls_read__agents_product.py",
+      "next/tests/cross/test_schemas__agents_product.py"
+     ],
+     "findings_claimed": [
+      "P3BLD-24"
+     ],
+     "shared_rows": [],
+     "edits": [
+      "rewrite/spec/agents/product-owner.md: the 'Returns in data' sentence; three added sentences (no author group, criticality in prd.md, scenario seed)",
+      "rewrite/spec/agents/ux-designer.md: the 'Returns in data' sentence (recommended); two added sentences (variants in the screen file, design-system starter)"
+     ]
+    },
+    {
+     "unit": "agents-analysis",
+     "files": [
+      "next/plugins/vsdd-factory/agents/codebase-analyzer.md",
+      "next/plugins/vsdd-factory/agents/researcher.md",
+      "next/plugins/vsdd-factory/agents/spike-runner.md",
+      "next/plugins/vsdd-factory/methods/ingest-broad.md",
+      "next/plugins/vsdd-factory/methods/ingest-deepen.md",
+      "next/plugins/vsdd-factory/methods/ingest-synthesis.md",
+      "next/plugins/vsdd-factory/methods/port-analysis.md",
+      "next/plugins/vsdd-factory/methods/disposition.md",
+      "next/plugins/vsdd-factory/methods/research.md",
+      "next/plugins/vsdd-factory/methods/market-intel.md",
+      "next/plugins/vsdd-factory/methods/discovery.md",
+      "next/plugins/vsdd-factory/methods/risk-sweep.md",
+      "next/plugins/vsdd-factory/methods/retrospective.md",
+      "next/plugins/vsdd-factory/methods/spike.md",
+      "next/tests/lint/test_agents_analysis_files.py",
+      "next/tests/hooks/test_agents_analysis_calls.py",
+      "next/tests/cross/test_spike_bounds__agents_analysis.py",
+      "next/tests/cross/test_baseline__agents_analysis.py",
+      "next/tests/cross/test_schemas__agents_analysis.py"
+     ],
+     "findings_claimed": [
+      "PR3-4",
+      "S5P-N7"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: three entries agents-analysis-<n>, caller codebase-analyzer, where root (git ls-files | wc -l; git log --oneline -20 -- src; grep -rn \"def \" src | head -50)"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: three entries appended, none changed",
+      "rewrite/spec/agents/codebase-analyzer.md: Is given (scope), Writes (path, pass, citation form), Returns in data (modules, resolutions; counts to summary)",
+      "rewrite/spec/agents/researcher.md: Returns in data (superseded only; score data removed), Writes (report path, SUPERSEDED), Tools (local hosts)",
+      "rewrite/spec/agents/spike-runner.md: Writes (the two /tmp files), Tools (curl for a local server)",
+      "rewrite/spec/topics/research-and-browser-tools.md: the PR3-4 localhost sentence; the sources_count sentence reworded to summary; the quoting sentence for agents-support"
+     ]
+    },
+    {
+     "unit": "agents-architect",
+     "files": [
+      "next/plugins/vsdd-factory/agents/story-writer.md",
+      "next/plugins/vsdd-factory/methods/architecture.md",
+      "next/plugins/vsdd-factory/methods/decision-record.md",
+      "next/plugins/vsdd-factory/methods/verification-properties.md",
+      "next/plugins/vsdd-factory/methods/feasibility.md",
+      "next/plugins/vsdd-factory/methods/clone-assessment.md",
+      "next/plugins/vsdd-factory/methods/port-assessment.md",
+      "next/plugins/vsdd-factory/methods/verification-assessment.md",
+      "next/plugins/vsdd-factory/methods/data-model.md",
+      "next/plugins/vsdd-factory/methods/conventions.md",
+      "next/plugins/vsdd-factory/methods/delta-analysis.md",
+      "next/plugins/vsdd-factory/methods/multi-repo-synthesis.md",
+      "next/plugins/vsdd-factory/methods/diagram.md",
+      "next/plugins/vsdd-factory/methods/decompose.md",
+      "next/plugins/vsdd-factory/methods/story.md",
+      "next/tests/lint/test_agents_architect_files.py",
+      "next/tests/hooks/test_agents_architect_walls.py",
+      "next/tests/cross/test_schemas__agents_architect.py"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries agents-architect-<n>, one a Bash row of o1 (path --json, list, validate, refs, coverage, config --json, as architect and as story-writer) and o2 (gate spec --only, feature route --delta-file, gate plan --story), where root"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/agents/architect.md: additions only: four rules, an Inputs sentence, the fifteen-method list, a Result sentence, the builders' closing line",
+      "next/tests/hooks/cases/ordinary-commands.toml: its entries appended, none changed",
+      "rewrite/spec/agents/architect.md: Is given (architecture directory), Writes (module map, diagram sources), the delta-analysis and fix-step sentences, Returns in data (recommended, resolutions; decisions, properties, requests to summary)",
+      "rewrite/spec/agents/story-writer.md: two new sentences (outline ids, fix uses story), Returns in data (resolutions; stories, oversized, untraced to summary)"
+     ]
+    },
+    {
+     "unit": "agents-builders",
+     "files": [
+      "next/plugins/vsdd-factory/methods/ui-tests.md",
+      "next/plugins/vsdd-factory/methods/e2e-tests.md",
+      "next/plugins/vsdd-factory/methods/ui-implementation.md",
+      "next/plugins/vsdd-factory/methods/data-migration.md",
+      "next/plugins/vsdd-factory/methods/sdk-generation.md",
+      "next/plugins/vsdd-factory/methods/fuzzing.md",
+      "next/plugins/vsdd-factory/methods/mutation.md",
+      "next/plugins/vsdd-factory/methods/security-scan.md",
+      "next/plugins/vsdd-factory/methods/performance.md",
+      "next/plugins/vsdd-factory/methods/clone-fidelity.md",
+      "next/tests/lint/test_agents_builders.py"
+     ],
+     "findings_claimed": [
+      "L2-b6-1"
+     ],
+     "shared_rows": [],
+     "edits": [
+      "next/plugins/vsdd-factory/agents/test-writer.md: the names after 'Your methods:' (adds ui-tests, e2e-tests)",
+      "next/plugins/vsdd-factory/agents/implementer.md: the names after 'Your methods:' (adds ui-implementation, data-migration, sdk-generation)",
+      "next/plugins/vsdd-factory/agents/verifier.md: the names after 'Your methods:' (adds fuzzing, mutation, security-scan, performance, clone-fidelity)",
+      "next/plugins/vsdd-factory/methods/proofs.md: one Steps line (commands.proofs runs the harness, in a gate) and the missing-command sentence C1",
+      "rewrite/spec/agents/test-writer.md: Methods note on e2e-tests; Returns in data row",
+      "rewrite/spec/agents/implementer.md: Methods note on data-migration; Returns in data row",
+      "rewrite/spec/agents/verifier.md: Methods sentence on the configured commands; Returns in data row"
+     ]
+    },
+    {
+     "unit": "agents-support",
+     "files": [
+      "next/plugins/vsdd-factory/methods/ci.md",
+      "next/plugins/vsdd-factory/methods/toolchain.md",
+      "next/plugins/vsdd-factory/methods/observability.md",
+      "next/plugins/vsdd-factory/methods/docs-drift.md",
+      "next/plugins/vsdd-factory/methods/claude-md.md",
+      "next/plugins/vsdd-factory/methods/release-notes.md",
+      "next/tests/lint/test_agents_support_files.py",
+      "next/tests/unit/test_agents_support_story.py",
+      "next/tests/cross/test_schemas__agents_support.py"
+     ],
+     "findings_claimed": [
+      "L2-c2-b6-fix-1",
+      "probes-4-apply-C2-3"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: two entries agents-support-<n>: vsdd -C {root} config --json as technical-writer at root and as devops at worktree"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/agents/devops.md: method list (adds ci, toolchain, observability), description, opening",
+      "next/plugins/vsdd-factory/agents/technical-writer.md: method list (adds docs-drift, claude-md, release-notes), description, one rule, an Inputs clause, a Result sentence",
+      "next/plugins/vsdd-factory/methods/demo.md: one sentence in step 2 (assets/demo starters)",
+      "next/plugins/vsdd-factory/methods/repo-setup.md: one sentence in step 2 (assets/scaffold/justfile)",
+      "next/tests/hooks/cases/ordinary-commands.toml: its two entries appended, none changed",
+      "rewrite/spec/topics/agent-file.md: template (quoted tools, clerk values, blocked sentence, Method paragraph with the closing line, stamped pair), the quoting rule under 'Two more keys', a new section 'Method files', the complete example",
+      "rewrite/spec/agents/devops.md: the observability sentences; When of the three methods; Returns as built",
+      "rewrite/spec/agents/technical-writer.md: docs-drift inputs; When of two methods; the severity and key sentences; Returns as built",
+      "rewrite/spec/agents/demo-recorder.md: scripts may start from assets/demo; Returns as built"
+     ]
+    },
+    {
+     "unit": "agents-reviewers",
+     "files": [
+      "next/plugins/vsdd-factory/agents/code-reviewer.md",
+      "next/plugins/vsdd-factory/agents/holdout-evaluator.md",
+      "next/plugins/vsdd-factory/agents/scenario-reviewer.md",
+      "next/plugins/vsdd-factory/agents/ui-reviewer.md",
+      "next/plugins/vsdd-factory/methods/review-specs.md",
+      "next/plugins/vsdd-factory/methods/review-stories.md",
+      "next/plugins/vsdd-factory/methods/review-wave.md",
+      "next/plugins/vsdd-factory/methods/review-system.md",
+      "next/plugins/vsdd-factory/methods/review-extraction.md",
+      "next/plugins/vsdd-factory/methods/review-diff.md",
+      "next/plugins/vsdd-factory/methods/pattern-sweep.md",
+      "next/plugins/vsdd-factory/methods/holdout-eval.md",
+      "next/plugins/vsdd-factory/methods/review-scenarios.md",
+      "next/plugins/vsdd-factory/methods/ui-review.md",
+      "next/tests/lint/test_agents_reviewers_files.py",
+      "next/tests/cross/test_gate_guard__agents_reviewers.py",
+      "next/tests/cross/test_schemas__agents_reviewers.py"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [],
+     "edits": [
+      "next/plugins/vsdd-factory/agents/adversary.md: the method list becomes seven; one Inputs sentence; one Result sentence (scores)",
+      "next/plugins/vsdd-factory/agents/security-reviewer.md: one Inputs sentence",
+      "next/plugins/vsdd-factory/methods/review-story-diff.md: a When line (lens code); step 6 with the report sentence",
+      "next/plugins/vsdd-factory/methods/security-review.md: a When line; steps 5 (ingest audit) and 6 (report); the sweep-data sentence in Result",
+      "rewrite/spec/agents/holdout-evaluator.md: where the scenario files are",
+      "rewrite/spec/agents/ui-reviewer.md: screenshots stay in the temporary directory; measurements in summary",
+      "rewrite/spec/agents/code-reviewer.md: repro anchors a critical or high finding of review-diff",
+      "rewrite/spec/agents/adversary.md: reviewed_sha is copied from the task",
+      "rewrite/spec/agents/scenario-reviewer.md: owner always product-owner, counts only; sweep data in maintain",
+      "rewrite/spec/agents/security-reviewer.md: sweep data in maintain"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "workflow units: data.superseded list[str]; data.feasibility {ok, issues}; data.clones_required; data.port_candidates; data.recommended list[str]; other role facts are labelled summary lines (SB)",
+    "survey-plan: packet rows read data.feasibility.issues and data.recommended (list[str])",
+    "gate-plan: modules.toml [[module]] rows carry criticality; the delta file holds the nine delta-data keys",
+    "baseline: citation `<path>:<line>` or `<path>:<first>-<last>` in one pair of backticks, path relative to the codebase root",
+    "spike-bounds: runner opens with Read methods/spike.md, Write /tmp/vsdd-spike-question-*.json, `vsdd spike open --question-file <path> --json`",
+    "lint-close: per-method rows stay in test_agents_builders.py (SET) and test_agents_support_files.py (SUPPORT_METHODS)"
+   ],
+   "needs_other_groups": [
+    "seam 2: test_agent_files.py per SA: AGENT_METHODS (20 agents), one-sided checks with 'a listed method has a file', AGENT_TOOL_SETS (20 rows), listed_methods [a-z0-9-]+, ID_FORM: dict[str,str] (path|glob|none), stop sentence by tier, section(text, heading) -> str, PLUGIN_DIR_PHRASE, SPIKE_STOP_SENTENCE",
+    "lint: drops E3/E4; T29 takes holdout-eval as none; publishes grant_parts and stamping_sources",
+    "gate-plan (After): `gate spec --only <part>`; `gate plan --story <id> --run <id>`; `feature route --run <id> --delta-file <path>` registered",
+    "schemas (promises): score-data, module-map-data, delta-data, outline-data, sweep-data, every property required; its result-schemas.md sentence gains 'except a field a script reads'",
+    "wave 1 (After): catalogue, export, gate-guard (tool_call, decide_tool_call), walls-write, walls-read, registers-spikes",
+    "spike-bounds, baseline: the promises of agents-analysis N2, N3",
+    "fence owner: toy-build.js 'evaluate' -> 'holdout-eval'; close: additive-files.txt and paths.txt lines (RESOLUTIONS-agents.md 3.6, 3.7)"
+   ],
+   "new_shared_names": [
+    "PLANNER_TEXT (P1 to P6): next/tests/lint/test_agents_product_files.py",
+    "ID_FORM, section, PLUGIN_DIR_PHRASE, SPIKE_STOP_SENTENCE, MCP_DEEP: next/tests/lint/test_agent_files.py (seam 2)",
+    "ON_STOP, RESEARCH_NO_SHELL, LOCAL_SHELL, LOCAL_NONE: test_agents_analysis_files.py; citation form: methods/ingest-deepen.md; /tmp spike file names: methods/spike.md",
+    "PS, PE, PL, FLAG: agents-architect's methods",
+    "C1 to C5, KEYS, SET: test_agents_builders.py; SUPPORT_METHODS: test_agents_support_files.py",
+    "summary labels and the score-ideas role lines: the method files"
+   ],
+   "needs_inside_wave": [
+    "agents-product and agents-architect After gate-plan: the three commands above",
+    "agents-architect After agents-product: PLANNER_TEXT; intake.md 'for the architect, the architecture directory'; score-ideas.md 'architect: `feasibility` and `effort`.'",
+    "agents-reviewers After agents-product: score-ideas.md 'adversary: `novelty` and `challenge`.'",
+    "agents-architect After agents-builders and agents-support: their agent files list the methods story.md names",
+    "schemas to product (score-data), analysis (module-map-data), architect (delta-data, outline-data), support and reviewers (sweep-data): X/test_schemas__<unit>.py",
+    "agents-support to agents-analysis: the quoting sentence in research-and-browser-tools.md"
+   ],
+   "open_findings": [
+    "WG2-agents-1 (seam 2's task, ORDER.md 3)",
+    "WG2-agents-2 (lint E4, T29)",
+    "WG2-agents-3 (toy-build.js, the fence)",
+    "WG2-agents-5 (ORDER.md 4 and 6)",
+    "WG2-agents-6 (schemas' sentence, survey-plan's rows)",
+    "WG2-agents-11 (paths.txt)",
+    "WG2-agents-12 (lint's public names)",
+    "WG2-agents-13 (additive-files.txt, paths.txt)",
+    "WG2-agents-14 (paths.txt)",
+    "WG2-agents-19 (probe)"
+   ],
+   "open_questions": [
+    "Probe: does a sandboxed Bash child read a file the Write tool made under /tmp (spike record --json-file, feature route --delta-file)?",
+    "Probe: MCP tools under an explicit quoted tools list; ${CLAUDE_PLUGIN_ROOT} in a forked skill's agent body",
+    "User: are an ingest's scenario seeds evaluated like any scenario (default: yes)?",
+    "User: does devops' observability mean the product's monitoring configuration (planned) or running the plugin's stack?"
+   ]
+  }
+ }
+}
