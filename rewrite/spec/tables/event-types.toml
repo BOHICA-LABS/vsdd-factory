@@ -4,10 +4,10 @@
 
 [event-types]
 "session.start" = "session start (extra: source)"
-"session.end" = "session end (extra: reason)"
+"session.end" = "session end, after the prune (extra: reason, pruned, prune_skipped)"
 "agent.start" = "a factory agent or workflow step starts (extra: agent_type, agent_id, cwd)"
-"agent.stop" = "a factory agent or workflow step stops (extra: agent_type, agent_id, cwd)"
-"rule.block" = "a rule returns Block (extra: id, rule, code, reason, fix, target or command)"
+"agent.stop" = "a factory agent or workflow step stops; a refused stop writes none (extra: agent_type, agent_id, cwd, stopped)"
+"rule.block" = "a rule returns Block (extra: id, rule, code, reason, fix, looked, target or command)"
 "rule.advise" = "a rule returns Advise (extra: id, rule, code, reason, fix, target or command)"
 "rule.would_block" = "a rule would have blocked at advise strength (extra: id, rule, code, reason, fix, target or command)"
 "rule.error" = "a rule crashed (extra: rule, error, fail)"
@@ -31,7 +31,7 @@
 "spike.stop_unrecorded" = "a spike runner stopped without a finding (extra: agent_id, worktree)"
 "compaction.start" = "around a compaction (extra: trigger)"
 "compaction.done" = "around a compaction (extra: trigger)"
-"compaction.flush_failed" = "around a compaction (extra: trigger)"
+"compaction.flush_failed" = "the flush before a compaction failed, raised or passed its limit (extra: trigger, state, error)"
 "commit.made" = "written by the tool, not by a hook: a gate measured a commit, with the head it measured (extra: head, branch, story, url)"
 "pr.created" = "written by the tool: vsdd story deliver opened a pull request (extra: head, branch, story, url)"
 "pr.merged" = "written by the tool: vsdd story deliver merged a pull request (extra: head, branch, story, url)"

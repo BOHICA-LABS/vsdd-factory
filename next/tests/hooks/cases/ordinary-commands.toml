@@ -460,3 +460,62 @@ name = "preview-status"
 command = 'node "{plugin}/skills/preview/app/preview.mjs" status --project {root}'
 where = "root"
 caller = ""
+
+# --- the tools this unit ships to agents (session-rules; WR-review 15) -------
+# vsdd explain (every block's last line, run by the blocked agent), its --last
+# form, and the rule table, for the main session and for the implementer in
+# the story worktree; vsdd hooks selftest is the operator's, main session only.
+
+[[entry]]
+name = "explain-last"
+command = "vsdd explain --last"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "explain-last-worktree"
+command = "vsdd explain --last"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "explain-block-id"
+command = "vsdd explain b-000000"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "explain-block-id-worktree"
+command = "vsdd explain b-000000"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-table"
+command = "vsdd rules"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-table-worktree"
+command = "vsdd rules"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "rules-table-json"
+command = "vsdd rules --json"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "rules-table-json-worktree"
+command = "vsdd rules --json"
+where = "worktree"
+caller = "vsdd-factory:implementer"
+
+[[entry]]
+name = "hooks-selftest"
+command = "vsdd hooks selftest"
+where = "root"
+caller = ""

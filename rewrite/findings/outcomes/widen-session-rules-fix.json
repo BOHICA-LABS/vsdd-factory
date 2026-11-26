@@ -1,0 +1,104 @@
+[
+  {
+    "id": "WR-session-rules-1",
+    "outcome": "fixed",
+    "what_was_done": "test_blocking_rules_are_wired_blocking now selects each gate row's (event, atoms) pairs by the event's mode: on a gate event the wire carries onFailure \"block\", is not asynchronous, and every atom of the row is checked against the shipped wire's own matcher (alternatives of the split; an atom that is itself an alternation must reach the matcher through a sample tool), no longer against _pre_tool_atoms() computed from the same rows; on a notify event the wire must carry no onFailure and no async, pinned also with a fixture SubagentStop gate row wired through registry.wiring (D39 question 8). Verified: with onFailure dropped from the shipped PreToolUse wire the lint fails; a fixture SubagentStop gate row passes.",
+    "where": "next/tests/lint/test_hooks_wiring.py::test_blocking_rules_are_wired_blocking"
+  },
+  {
+    "id": "WR-session-rules-2",
+    "outcome": "fixed",
+    "what_was_done": "compaction.check now flushes for every caller (a step's or subagent's PreCompact commits pending state, as hooks.md 2.11.9 and the round-8 probe say), logs compaction.flush_failed for any caller, and appends the FLUSH_FAILED sentence to the MAIN text only; the step's text stays the identity block. Verified: skipping the flush for a step leaves changed_paths non-empty and fails tc::test_flush_commits.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/compaction.py (check); next/tests/hooks/test_session_rules_compaction.py::test_flush_commits (a step with pending state ends clean; a step's failed flush is logged without the sentence)"
+  },
+  {
+    "id": "WR-session-rules-3",
+    "outcome": "fixed",
+    "what_was_done": "_negative now builds the record of plan 3.2 for negative answers too — every key an empty string but error, which carries the message — and returns it as data, so under --json an unknown id, --last with no block and a missing event directory all print the full record with ok=false, exit 1. Verified under --json with the key set and the error text asserted for all three paths; dropping the data reverts to {\"ok\": false} and fails the key-set assertions.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py (_negative, _KEYS); next/tests/unit/test_session_rules_explain.py::test_paths (the three --json negative answers)"
+  },
+  {
+    "id": "WR-session-rules-4",
+    "outcome": "fixed",
+    "what_was_done": "The first of the two sanctioned orders: _stop logs agent.stop before stop_products, with stopped = the live product records of this session and agent counted before the stop (_live_products applies stop_products' own filter to jobs.list_jobs), so a stop cut off part-way — a BaseException the rule cannot catch, or Claude Code's cancel — has still recorded the stop (P11). The spec file's wording was already the plan's; the registry row summary was not the part at issue. Verified: a stop_products double that raises KeyboardInterrupt (a BaseException, uncaught) leaves agent.stop on the log in the new order; with the log after the stop the new test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py (_stop, _live_products); next/tests/hooks/test_session_rules_lifecycle.py::test_stop_cut_off_still_recorded"
+  },
+  {
+    "id": "WR-session-rules-5",
+    "outcome": "fixed",
+    "what_was_done": "All six: (1) test_notify_order's recorder sleeps 10 s, outliving the 4 s SubagentStop deadline, so the row order kept eats the deadline and the gate never runs (the gate-first order passes; keeping row order fails). (2) test_judges adds the quarantined case (the switch naming gg over two seeded rule.error events), the spike-exempt row in a spike, and a fault raised by applies — each false only through the applies step; the un-quarantined and exemption-less twins still judge. (3) test_last seeds a newer rule.would_block line and --last still answers the newest rule.block. (4) test_clean monkeypatches tempfile.tempdir to a watched directory and asserts it is empty after. (5) rules gains test_scope_strength over a fixture auto-allow row: scope:off, scope:core, scope:extended, and a strength set beside the scope changes nothing. (6) test_environment reaches the timeout status through a shortened CASE_TIMEOUT against a sleeping launcher, and refuses with no sh and with a TemporaryDirectory that cannot be created.",
+    "where": "next/tests/hooks/test_session_rules_core.py (::test_notify_order, ::test_judges); next/tests/unit/test_session_rules_explain.py::test_last; next/tests/unit/test_session_rules_selftest.py (::test_clean, ::test_environment); next/tests/unit/test_session_rules_rules_cmd.py::test_scope_strength"
+  },
+  {
+    "id": "WR-session-rules-6",
+    "outcome": "fixed",
+    "what_was_done": "test_launch_project now monkeypatches CLAUDE_PROJECT_DIR to the decoy in the test process's own environment, calls launch(project=real, env={VSDD_EVENTS_DIR: ''}) and asserts session.end in real's log: the child's project comes from the assignment in helpers.launch, and the events come from the launcher's walk, not from a VSDD_EVENTS_DIR the test handed through env. Verified: removing the assignment from runner_helpers.launch sends the event to the decoy's log and fails the test.",
+    "where": "next/tests/hooks/test_session_rules_core.py::test_launch_project (with next/tests/hooks/runner_helpers.py unchanged, its assignment now under test)"
+  },
+  {
+    "id": "WR-session-rules-7",
+    "outcome": "fixed",
+    "what_was_done": "The advice collects patterns in the configured order: the pattern loop is on the outside and the written texts are searched per pattern, so a MultiEdit writing fetch(x) in one edit and std::fs::read in another advises 'writes std::fs, fetch('. Verified by the MultiEdit case in the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py (check); next/tests/hooks/test_session_rules_purity.py::test_written_text"
+  },
+  {
+    "id": "WR-session-rules-8",
+    "outcome": "fixed",
+    "what_was_done": "_relative_path resolves the project root the way it resolves the target (os.path.realpath), so a project reached through a symlinked directory is compared like for like and a story-worktree file on a pure path gets its advice. Verified with a project behind a symlink: the same call through the link advises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py (_relative_path); next/tests/hooks/test_session_rules_purity.py::test_symlinked_project"
+  },
+  {
+    "id": "WR-session-rules-9",
+    "outcome": "fixed",
+    "what_was_done": "The three broad handlers: purity-advice's _fullmatch now raises what the compile names and _pure_globs reports a glob that does not compile as rule.error ('bad pure_paths glob ...'), the remaining globs still answering; Ctx.main_session_wall catches only the faults of the configuration read (KeyError, TypeError, ValueError, OSError) and stands the wall, never an all-exception swallow; cmd_rules' empty-table catch is narrowed to KeyError, the ordinary un-tuned project, so a fault of the loaded tables is a crash (exit 2), and model.rule_config and main._notices lost their TypeError arms the same way. The bad-glob sentence is in rules/purity-advice.md. The spec sentence is in rewrite/spec/rules/purity-advice.md; the bad glob is stood up as a double because the tool's glob compiler escapes literal text and practically never raises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py (_fullmatch, _pure_globs); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (main_session_wall, rule_config); next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_notices); next/plugins/vsdd-factory/py/vsdd/cli/cmd_rules.py (_run); next/tests/hooks/test_session_rules_purity.py::test_bad_glob_reported"
+  },
+  {
+    "id": "WR-session-rules-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) The extra keys are documented, not dropped: the hooks-selftest spec now states that --json carries confirmed and gates (integers: gates confirmed, gates covered) beside the promised launcher, cases and uncovered, and that selftest()'s own dict holds the per-gate statuses under gates as a list. (2) The gate's FAIL line now carries each case's own detail, so the text names VSDD_FACTORY_HOOKS=off when that is the cause. (3) _cases_of validates the module's SELFTEST_CASES and reports a malformed table as that gate's one launch_failed case instead of crashing the command. Each with its test: the detail in the gate record under the switch; the malformed-module case; the timeout and refusals in test_environment.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_run, _cases_of); rewrite/spec/commands/hooks-selftest.md; next/tests/unit/test_session_rules_selftest.py (::test_not_blocked, ::test_malformed_module_cases, ::test_environment)"
+  },
+  {
+    "id": "WR-session-rules-11",
+    "outcome": "fixed",
+    "what_was_done": "compaction.flush_failed is logged at 'error', the severity plan 3.1 gives it, and tc asserts the severity on both the main session's and a step's failed flush. Over the day cap the log keeps errors, so a failed flush survives.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/compaction.py (check); next/tests/hooks/test_session_rules_compaction.py::test_flush_commits (the severity assertions)"
+  },
+  {
+    "id": "WR-session-rules-12",
+    "outcome": "fixed",
+    "what_was_done": "The stale texts: _notices' docstring says six things and names them; _rule_cfg's docstring says only the locked set is declared twice and lint-tied (the untunable set lives on the row alone); rules/lifecycle-log.md's lead, registration row and bullet now carry D1's division (the lock liveness is the core's, wired with no rule) and the registry row summary with it, and the spec's stop bullet records the log-before-stop order of WR-4; hook-failure.md's timeout row cites probe round 8, platform items 74 and 83, says only a hook without onFailure fails open past its timeout, and that no watchdog is built; WB-session-rules-1's record now names next/tests/hooks/test_session_rules_core.py::test_tables_agree, the file it meant; te's project is built under a path with a space and a non-ASCII letter ('expläin pröjekt'), as its docstring claims. The two core docstrings are one-line edits as sanctioned.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_notices, _rule_cfg docstrings); rewrite/spec/rules/lifecycle-log.md; rewrite/spec/topics/hook-failure.md; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (row summary); rewrite/findings/sources/extra-widen-session-rules.json (WB-1 where); next/tests/unit/test_session_rules_explain.py::test_paths"
+  },
+  {
+    "id": "WR-session-rules-13",
+    "outcome": "fixed",
+    "what_was_done": "One home each: RuleEntry.module_name (the row's module or the vsdd.rules.<id> default), used by RuleEntry.load and cmd_hooks._cases_of; DEFAULT_STRENGTH and DEFAULT_SCOPE on hooks.model, read by RuleConfig's default, the runner's forcing, rule_config and vsdd rules; relax_class on hooks.model, read by explain's record and rules' table alike; MAIN_WALL_SECTION and MAIN_WALL_FIELD split once from MAIN_WALL_KEY and used by Ctx.main_session_wall; and the runner's applies and rule_config made public names in main.__all__, which Ctx.judges reads — no more private imports of _applies and _rule_cfg.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py; next/plugins/vsdd-factory/py/vsdd/hooks/main.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_rules.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py"
+  },
+  {
+    "id": "WR-session-rules-14",
+    "outcome": "fixed",
+    "what_was_done": "The reader opens each daily file with errors=\"replace\" — one non-UTF-8 byte costs its line, never the command — and streams the days newest first as a generator, so _answer stops at the first match instead of parsing every daily file in full. Verified: a torn multi-byte byte line before the good block still answers, and with a strict decode the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py (_rule_blocks, _blocks_newest_first); next/tests/unit/test_session_rules_explain.py::test_unreadable"
+  },
+  {
+    "id": "WR-session-rules-15",
+    "outcome": "fixed",
+    "what_was_done": "Nine corpus entries: vsdd explain --last, vsdd explain b-000000, vsdd rules and vsdd rules --json, each for the main session at the root and for vsdd-factory:implementer in the story worktree, and vsdd hooks selftest for the main session. The corpus test runs them all unblocked through the real runner with the full registry.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (the session-rules section); run by next/tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked"
+  },
+  {
+    "id": "WR-session-rules-16",
+    "outcome": "fixed",
+    "what_was_done": "WSR-1, WSR-2 and WSR-3 now have source records in the fix's sources file, each with its origin, problem and resolution; P3OPS-18 has its outcome below (lint built, no watchdog per round 8); and the fixer's one foreign defect — the stale D1 text in rewrite/spec/tables/rules.toml, whose table is not a hunk of this unit — is recorded in the same file with its proposed resolution.",
+    "where": "rewrite/findings/sources/extra-widen-session-rules-fix.json; the WB-1 correction in rewrite/findings/sources/extra-widen-session-rules.json"
+  },
+  {
+    "id": "P3OPS-18",
+    "outcome": "fixed",
+    "what_was_done": "Probe round 8 settled the question (platform items 74 and 83): a hook that outlives the platform's timeout is refused at the deadline only when its wired entry carries onFailure \"block\"; a hook without the key is cancelled and the call runs. No watchdog is built. The widened spec sentence is in topics/hook-failure.md, and the lint the finding asked for is the computed wiring test's test_blocking_rules_are_wired_blocking: every wired entry of a blocking rule declares the key, is never asynchronous, and its matcher names every tool the rule's row reads.",
+    "where": "rewrite/spec/topics/hook-failure.md (the timeout row); next/tests/lint/test_hooks_wiring.py::test_blocking_rules_are_wired_blocking"
+  }
+]

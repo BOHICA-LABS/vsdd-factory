@@ -33,6 +33,11 @@ A marker is deleted when the tool reads it, and unread markers older than ten mi
 rewrite is one more thing `auto-allow` and `tool_only` must accept: the runner adds the prefix after
 every rule has judged the command as the caller typed it.
 
+The marker rewrite is the only rewrite of a `vsdd` call: two composed rewrites would send text no rule
+judged. A rule that returns a `Rewrite` for a `vsdd` call the runner marks has crashed — a fail-closed
+gate blocks `rule_error` and no marker is written; a fail-open rule's rewrite is dropped, and the
+marker is sent (finding S3B-hook-runner-4, decision D8 of the widening).
+
 ## What a plain `vsdd` call is
 
 Which Bash calls the runner may mark and approve — "a command of exactly one segment, not opaque,

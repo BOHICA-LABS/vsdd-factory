@@ -23,10 +23,13 @@ is announced at the next opportunity.
 | Hook input is not valid JSON | Block `runner_bad_input` | Fallback briefing | Logged |
 | A gate rule raises an exception, or its module cannot be imported | Block `rule_error` naming the rule and the exception type, with the restart line below; the other rules still run | n/a | n/a |
 | The runner's deadline passes | Block `runner_timeout` naming the rule that was running | Fallback briefing | Logged, exit 0 |
-| Claude Code's own timeout passes, or the hook process dies before it can exit | Blocked by `onFailure: "block"` | Claude Code shows a hook error | Ignored |
+| Claude Code's own timeout passes, or the hook process dies before it can exit | A hook without `onFailure: "block"` is cancelled and the call runs; a wired blocking gate carries the key, which refuses the call at the deadline (probe round 8, items 74 and 83). Only a hook without the key fails open past its timeout; no watchdog is built (P3OPS-18) | Claude Code shows a hook error | Ignored |
 | The event log cannot be written | The decision is unchanged; the block message is still printed | Briefing adds "event log not writable" | Ignored |
 | Project configuration is invalid | Built-in defaults (the strictest setting) | Briefing says so | Defaults |
 | A policy table is missing or invalid | Block `policy_invalid` for the rules that need it | Briefing says so | Logged |
+
+The wiring test holds every shipped blocking rule's wired entry to the round-8 shape: the key
+declared, never asynchronous, and a matcher that names every tool the rule reads.
 
 Both of those rows reach the launcher as uv's exit code 2. The launcher tells them apart on that failure
 path only, so a successful call pays nothing: it runs `uv python find --no-python-downloads '>=3.11'` with a
@@ -74,7 +77,7 @@ it without reading an agent's output. When the quarantine applies is in [[topic:
    what happened to the old pre-compaction hooks.
 6. Every gate rule has a case that must produce exit 2 through the real launcher, and one that must
    pass. The meta-test in `packaging.md` enforces that such cases exist; `vsdd hooks selftest` runs
-   them against an installed plugin.
+   the shipped blocking case of each gate against an installed plugin.
 7. If hooks are switched off at the platform level, which the runner cannot see, a workflow still
    finds out: the runner writes a caller marker for every `vsdd` call, and `vsdd survey` refuses to
    start a run when its own call has none (see [[topic:caller-identity]]). `vsdd doctor`, run through

@@ -375,25 +375,23 @@ def test_release_logs_a_busy_store(locked_run, monkeypatch):
 
 
 def test_flush_lock_held_never_blocks_session_end(tmp_path):
-    """With the flush lock held, the session end still returns 0 promptly and
-    says so (a StoreBusy is caught; the lock then goes stale by time)."""
+    """With the flush lock held, the session end still returns 0 and says so
+    (a StoreBusy is caught; the lock then goes stale by time). The wall-clock
+    bound lives in ``test_release_wait_bounded``, which runs in process: a
+    launcher start-up is the machine's to give, and timing one failed under
+    load (WSR-1)."""
     project = repo_make_project(tmp_path)
     begun = _begin(project, "sess_end")
 
     launch, _plugin = helpers.launch_copy(tmp_path / "copy")
     with run_store.locked(project, "flush.lock", wait=5.0):
-        started = time.monotonic()
         result = helpers.launch(
             "sh", launch, ["hook", "notify"], cwd=project,
             stdin_text=json.dumps(_end(project, session="sess_end", reason="exit")),
             env={"VSDD_FACTORY_ROOT": str(project)},
         )
-        elapsed = time.monotonic() - started
     assert result.returncode == 0, result.stderr
     assert "Traceback" not in result.stderr
-    # Promptly: the store's wait is bounded by RELEASE_WAIT, on top of the
-    # launcher's start-up — nothing near the stale window.
-    assert elapsed < 1.5, elapsed
     # It says so, and the store's busy release kept the entry: the entry
     # stands and its run is not ended.
     sessions = [entry["session"] for entry in run_locks.lock_entries(project)]
@@ -405,6 +403,49 @@ def test_flush_lock_held_never_blocks_session_end(tmp_path):
         if event.get("type") == "runner.liveness_error"
     ]
     assert any("StoreBusy" in str(event.get("error")) for event in faults)
+
+
+def test_release_wait_bounded(tmp_path, monkeypatch):
+    """The release waits no longer than ``RELEASE_WAIT`` for a held flush
+    lock, in process, where no launcher start-up perturbs the clock (WSR-1).
+    The lock is held by another thread — the store's lock is re-entrant in
+    one process, so the test's own thread would never block it: the session
+    end comes back between ``RELEASE_WAIT`` and ``RELEASE_WAIT`` + 1.5 s,
+    after the store has given up on the lock."""
+    import threading
+    from vsdd.hooks.liveness import RELEASE_WAIT
+
+    project = repo_make_project(tmp_path)
+    begun = _begin(project, "sess_end")
+    held = threading.Event()
+    release = threading.Event()
+
+    def hold():
+        with run_store.locked(project, "flush.lock", wait=5.0):
+            held.set()
+            release.wait(10.0)
+
+    thread = threading.Thread(target=hold, daemon=True)
+    thread.start()
+    assert held.wait(5.0), "the probe thread never took the flush lock"
+    started = time.monotonic()
+    try:
+        code, out, err = helpers.run_hook(
+            _end(project, session="sess_end", reason="exit"), "notify",
+            env=base_env(project),
+        )
+        elapsed = time.monotonic() - started
+    finally:
+        release.set()
+        thread.join(5.0)
+    assert code == 0, err
+    assert out == "" and err == ""
+    assert elapsed >= RELEASE_WAIT, elapsed
+    assert elapsed < RELEASE_WAIT + 1.5, elapsed
+    # The busy release kept the entry, its run not ended.
+    sessions = [entry["session"] for entry in run_locks.lock_entries(project)]
+    assert sessions == ["sess_end"]
+    assert runs_store.run_read(project, begun["run"]["id"])["ended"] == ""
 
 
 class _LocalCtx:

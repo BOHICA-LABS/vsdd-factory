@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-session-rules-5",
+    "outcome": "fixed",
+    "what_was_done": "test_judges gained the missing strength case: a project whose [hooks.rules.gg] sets strength = \"advise\", built through _wall_project with the fixture gate selected, and asserts judges('gg') is False (the docstring now separates the advisor-kind case from the advise-strength one). Break verified: with Ctx.judges' last line changed to `.strength != \"off\"` the new advise assertion is the one that fails; with the code as delivered it passes.",
+    "where": "next/tests/hooks/test_session_rules_core.py::test_judges"
+  },
+  {
+    "id": "WR-session-rules-8",
+    "outcome": "fixed",
+    "what_was_done": "Replaced the link half of test_symlinked_project with the checker's worktree form: the project sits under a path reached through a symlink, a story worktree whose .git pointer is spelled through the link, the call's cwd inside that worktree, and an Edit of worktree/src/pure/m.rs that must advise. The project walk keeps the link's spelling while the edited file resolves to the real spelling, so only the rule's resolved root settles it. Break verified: dropping the realpath (root = project.root) makes the test fail.",
+    "where": "next/tests/hooks/test_session_rules_purity.py::test_symlinked_project"
+  },
+  {
+    "id": "WR-session-rules-10",
+    "outcome": "fixed",
+    "what_was_done": "Took the shape-check approach: a new _checked_case in cmd_hooks.py checks each module case whole in _cases_of — case is a mapping, code a string, payload a mapping json.dumps accepts, files a mapping of relative non-'..' paths (no absolute path) to string text — and any malformation becomes that gate's one launch_failed case; _run_case's prepare keeps its OSError handler. test_malformed_module_cases is parametrised over the three malformations (not a mapping; files {'a.txt': 5}; payload {'k': {1, 2}}), each yielding launch_failed. Break verified: narrowing back to the round-1 construction fails exactly the two new malformations and passes the not-a-mapping one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_cases_of/_checked_case; next/tests/unit/test_session_rules_selftest.py::test_malformed_module_cases"
+  },
+  {
+    "id": "WR-session-rules-12",
+    "outcome": "fixed",
+    "what_was_done": "Added the te helper `spaced` and built every te project under the one spaced, non-ASCII parent 'expläin pröjekt': test_paths (main and 'empty'), test_last (main and 'empty'), test_unreadable and test_remedy ('remedy' leaf; still helpers.make_project, which the flush/lock tests need). Changed WB-session-rules-1's proposed_resolution in extra-widen-session-rules.json to name test_session_rules_core.py::test_tables_agree (its `where` was already correct).",
+    "where": "next/tests/unit/test_session_rules_explain.py (::spaced used by every test); rewrite/findings/sources/extra-widen-session-rules.json (WB-session-rules-1)"
+  },
+  {
+    "id": "WR-session-rules-13",
+    "outcome": "fixed",
+    "what_was_done": "Corrected the comment above model.DEFAULT_STRENGTH/DEFAULT_SCOPE: it no longer claims the loader reads these names; it says the loader keeps its own spellings until the config unit exposes the public pair, and names the test that holds the tie. New tr test test_scope_default_ties_to_loader loads an empty [hooks.rules.auto-allow] table through vsdd.config and asserts the loader's scope equals DEFAULT_SCOPE (break verified: DEFAULT_SCOPE = \"core\" fails it). The forced strength got its own name, LOCKED_STRENGTH = \"block\" in hooks/main.py, used by the untunable forcing (added this wave); the locked forcing line was restored to its base literal, so DEFAULT_STRENGTH is no longer the name of the forced strength. Deriving model.DEFAULT_* from public config names stays with S1 (recorded as foreign defect WR-session-rules-F2-1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (comment); next/plugins/vsdd-factory/py/vsdd/hooks/main.py (LOCKED_STRENGTH); next/tests/unit/test_session_rules_rules_cmd.py::test_scope_default_ties_to_loader"
+  },
+  {
+    "id": "WR-session-rules-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "cmd_explain._run now calls _answer inside the same try that wraps the lazy read, so a daily file that cannot be opened raises into the plan's Refuse ('cannot read the event log at <dir>: <error>', exit 2) instead of an internal error; _blocks_newest_first lists the daily files with os.scandir, which raises, in place of Path.glob, keeping the newest-first stop. test_unreadable gained both cases: a chmod-000 daily file and a chmod-000 events directory, each exit 2 with the message. Breaks verified: moving _answer out of the try fails the file case; going back to Path.glob fails the directory case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py (_run, _blocks_newest_first); next/tests/unit/test_session_rules_explain.py::test_unreadable"
+  },
+  {
+    "id": "WR-session-rules-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The live-product count in lifecycle_log._stop is wrapped in try/except Exception: the fault is logged as rule.error (fail open), the count reads 0, and agent.stop is then logged and the stop work runs — plan 5.1's promise that the record survives stop-work faults now covers the count too. New tl test test_count_crash_still_stops stands a list_jobs double that raises RuntimeError and asserts agent.stop with stopped 0, one rule.error naming it, and stop_products called once. Break verified: removing the try fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py::_stop; next/tests/hooks/test_session_rules_lifecycle.py::test_count_crash_still_stops"
+  },
+  {
+    "id": "WR-session-rules-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Took the restore option: the five lines fix round 1 had changed are back in their base form — _rule_cfg's locked forcing (literal \"block\"), the `except (KeyError, TypeError)` handlers of _notices and _HookProject.rule_config, RuleConfig's `strength: str = \"block\"` default, and RuleEntry.load's body — and the now-unused DEFAULT_STRENGTH import left main.py. Kept as additions only: module_name, relax_class, DEFAULT_STRENGTH/DEFAULT_SCOPE, SelfCase, the EVENT_/MAIN_WALL_ names, the Ctx members, the sanctioned untunable forcing in _rule_cfg (through the new LOCKED_STRENGTH), and the applies/rule_config aliases — beside the two sanctioned docstrings. Behaviour is unchanged (the base's own test files pass).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/{model,main}.py (diff against 49c010cb is additions plus the two docstrings again)"
+  },
+  {
+    "id": "WR-session-rules-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "hook-failure.md: the wiring-test sentence moved into its own paragraph placed immediately after the failure table, before 'Both of those rows reach the launcher as uv's exit code 2.', so 'them' refers to those rows again. compaction.md: the failure sentence now reads '...the instruction itself names the failure, so the model tells the person — for the main session; a step's failed flush is logged only, and its instruction keeps the identity block word for word.' spec_lint passes after both edits.",
+    "where": "rewrite/spec/topics/hook-failure.md; rewrite/spec/rules/compaction.md"
+  },
+  {
+    "id": "WR-session-rules-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing to change in code: the nine ordinary-commands entries are correct and tests/hooks/test_ordinary_commands.py passes (4 passed) on the delivered tree. The remedy is a record amendment in rewrite/plans/widen/wave-1/paths.txt — either 'session-rules  hunk  next/tests/hooks/cases/ordinary-commands.toml' or taking the entries into seam 1's record — and paths.txt is under rewrite/plans/, which this unit must not edit. Left to the orchestrating session to amend before stacking.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (unowned hunk, verified); rewrite/plans/widen/wave-1/paths.txt (the orchestrator's edit)"
+  }
+]

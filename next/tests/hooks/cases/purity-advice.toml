@@ -1,0 +1,18 @@
+# The purity-advice case table (rules/purity-advice.md): main-session edits in
+# the bare project, which every wave 1 gate passes. The rule is an advisor: an
+# "allow" outcome covers both the advice and the silence.
+
+[[case]]
+name = "an edit on a pure path with a side effect is allowed with advice"
+module = "vsdd.rules.purity_advice"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/src/pure/m.rs", "tool_input.new_string" = "fn main() { println!(\"hi\"); }\n" }
+expect = { outcome = "allow", rule = "purity-advice" }
+launcher = true
+
+[[case]]
+name = "an edit outside the pure paths is allowed without advice"
+module = "vsdd.rules.purity_advice"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/src/m.rs", "tool_input.new_string" = "fn main() { println!(\"hi\"); }\n" }
+expect = { outcome = "allow", rule = "purity-advice" }

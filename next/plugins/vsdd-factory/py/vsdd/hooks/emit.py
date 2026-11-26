@@ -104,6 +104,7 @@ def _log_block(ctx, rule: str, outcome: Block, block_id: str) -> None:
         code=outcome.code,
         reason=outcome.reason,
         fix=outcome.fix,
+        looked=outcome.looked or None,
         **context_target_fields(ctx),
     )
 

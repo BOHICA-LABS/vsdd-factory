@@ -27,4 +27,11 @@ with the views "any caller, subject to its wall".
 
 ## Output and failure cases
 
-The rule table as text, or as one JSON object under `--json`; writes nothing.
+One line a rule — id, events and tools, kind, fail, strength, summary — then the configuration
+problems; `--json` carries `rules`, one object per row in row order (`id`, `events`, `tools`, `kind`,
+`fail`, `summary`, `strength`) and `problems`, a list of strings. The `strength` is `locked` for a
+locked rule, `fixed` for one whose row sets `tunable=False` ("Relax: No"),
+`scope:<off|core|extended>` for `auto-allow`, else `block`, `advise` or `off`. The `problems` are the
+loader's `hook_problems` as `[<rule>] <text>`, `unknown rule <id>`, and `[<id>] takes no strength` —
+the same faulty rule ids the session-start notice names. Writes nothing. An invalid configuration or
+no project is exit 2.

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "SL1-21",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the redact-then-cut order was already implemented in events.py and pinned by a test at the base (U/test_events.py); confirmed built. Part 2: topics/event-log.md 'Hygiene' now carries the sentence the finding asked for: 'Every string field passes through a redactor that masks NAME=value pairs with secret-shaped names and common token formats; a command is then cut to 200 characters.'",
+    "where": "rewrite/spec/topics/event-log.md (Hygiene); the order itself was built at the base with its pinning test in next/tests/unit/test_events.py"
+  },
+  {
+    "id": "S3B-hook-runner-1",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 and 2: tests/hooks/runner_helpers.py (the shared launcher helper this unit owns) takes stdin_text, and the launcher-driving tests pass payloads through it; the three base call sites already collapsed onto it at seam 1. Part 3 rejected as the plan says: a second launch definition inside TH/_helpers.py would duplicate, not replace.",
+    "where": "next/tests/hooks/runner_helpers.py launch(stdin_text=...); next/tests/hooks/test_session_rules_compaction.py::test_launcher, next/tests/hooks/test_session_rules_lifecycle.py::test_launcher"
+  },
+  {
+    "id": "S3B-hook-runner-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the pairing is D8 — the marker rewrite is the only rewrite of a vsdd call. main._refuse_rule_rewrites turns a rule's Rewrite of a marked vsdd call into that rule's crash (a fail-closed gate blocks rule_error and no marker is written; a fail-open rule's rewrite is dropped and the marker is sent), before the marker step. Part 2: the probe-table gap is covered by tk::test_rewrite_refused and tk::test_rewrite_launcher, which injects the row through a launch copy because the shipped probe table cannot carry one. Part 3: the spec sentences are in topics/caller-identity.md and topics/rule-model.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_refuse_rule_rewrites); next/tests/hooks/test_session_rules_core.py::test_rewrite_refused, ::test_rewrite_launcher; rewrite/spec/topics/caller-identity.md, rewrite/spec/topics/rule-model.md"
+  },
+  {
+    "id": "S4B-rules-3",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: runner_helpers.launch takes project=None, sets CLAUDE_PROJECT_DIR to project or cwd and defaults VSDD_EVENTS_DIR to that project's events directory; a key in env still wins (tk::test_launch_project, ::test_launch_worktree prove an inherited value does not win and a worktree cwd logs to the main project). Part 2: the worktree case is proven. Part 3 confirmed: no spec file named the launch helper's environment, so no sentence was added.",
+    "where": "next/tests/hooks/runner_helpers.py launch(project=...); next/tests/hooks/test_session_rules_core.py::test_launch_project, ::test_launch_worktree"
+  },
+  {
+    "id": "WSR-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: new TH test test_release_wait_bounded runs the session end in process with the flush lock held and bounds the release between RELEASE_WAIT and RELEASE_WAIT + 1.5 s — no launcher start-up in the clock. Part 2: test_flush_lock_held_never_blocks_session_end loses its wall-clock assertion and keeps the behaviour assertions (exit 0, the StoreBusy named, the entry kept); its N1 calls already pass entries=() on seam 1's version.",
+    "where": "next/tests/hooks/test_liveness.py::test_release_wait_bounded (new), ::test_flush_lock_held_never_blocks_session_end (clock removed)"
+  },
+  {
+    "id": "WSR-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Untouched: Ctx.new_content still raises ContextUnavailable, and purity-advice does not read it (it judges the written text, D4). The decision whether purity-advice reads Ctx.new_content once H4 builds it belongs to package H9's status unit (wave 2), with hook-core's H4.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (new_content); next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py — for the status unit, wave 2"
+  },
+  {
+    "id": "WSR-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Untouched: the case tables of tests/hooks/cases/ run in gate mode, so the recorder rows compaction and lifecycle-log have none; their behaviour is pinned by tc (tests/hooks/test_session_rules_compaction.py) and tl (tests/hooks/test_session_rules_lifecycle.py) instead. Whether case tables ever run on notify events belongs to package H5's rules-order unit (wave 2).",
+    "where": "next/tests/hooks/test_session_rules_compaction.py, next/tests/hooks/test_session_rules_lifecycle.py — for the rules-order unit, wave 2"
+  }
+]

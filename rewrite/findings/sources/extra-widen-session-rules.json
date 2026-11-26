@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-session-rules-1",
+    "origin": "widening session-rules, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_session_rules_core.py::test_tables_agree (tk::test_tables_agree)",
+    "problem": "The plan's tk::test_tables_agree reads rewrite/spec/tables/rules.toml and rewrite/spec/tables/event-types.toml. Rule 6 of wave-1/ORDER.md section 7 says a test that reads rewrite/spec breaks at cutover step X3 and each must be named in ci's finding CI-F2; this test is such a reader and is reported here so the orchestrating session can put it on that list.",
+    "proposed_resolution": "Add test_session_rules_core.py::test_tables_agree to CI-F2's list, or turn the two spec tables into a tests-shipped copy at cutover X3.",
+    "packages": [
+      "B7"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-session-rules-2",
+    "origin": "widening session-rules, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (EventLog.prune)",
+    "problem": "EventLog.prune deletes only files whose stem parses as a date and is older than the cutoff; a retained-but-renamed file (<date>.jsonl.bak, notes.txt) is left, which the plan's tl::test_prune_examples pins. But prune silently swallows OSError on unlink, so a file that cannot be deleted vanishes from the pruned count without any event; a stuck mount would prune nothing and session.end would report pruned=N with no way to see which names failed.",
+    "proposed_resolution": "Have prune collect the names it could not delete and log one warn event (or return them as a second list) when the count disagrees with the directory listing; owner package H1, with the observe unit as the consumer.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

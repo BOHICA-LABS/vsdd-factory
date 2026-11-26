@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-session-rules-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 4, 5 and 6 confirmed: each break applied in a scratch copy fails its test (row order kept fails test_notify_order, exit 0 for 10; reading rule.would_block fails test_last; mkdtemp without cleanup fails test_clean; a constant scope fails test_scope_strength; the timeout status, the no-sh check, the TemporaryDirectory handler and the import handler each fail test_environment or test_malformed_module_cases). Part 2 is not closed: test_judges has no gate at strength advise (its 'advise' case is an advisor row, kind=advisor), so with Ctx.judges' last line changed to `_runner.rule_config(entry, self).strength != \"off\"` (model.py line 518) test_judges still passes (1 passed). A probe case, `[hooks.rules.gg] strength = \"advise\"` through _wall_project with the fixture gate selected, passes on the code and fails under that break. Dropping the applies step is caught (quarantined case).",
+    "where": "next/tests/hooks/test_session_rules_core.py::test_judges"
+  },
+  {
+    "id": "WR-session-rules-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The code fix is right: a probe with a project under an unresolved mkdtemp (/var/folders/...), a story worktree whose .git pointer is spelt through /var, cwd in the worktree and an Edit of the worktree's src/pure/m.rs advises with realpath and gives no advice without it. But the shipped test does not fail on the break: with `root = Path(project.root)` restored, test_symlinked_project passes (1 passed), because from a cwd that is the symlink the project walk already resolves the root (both calls recorded ROOT as the real path). The reviewer's test (a worktree file, the pointer spelt through the link) was not built.",
+    "where": "next/tests/hooks/test_session_rules_purity.py::test_symlinked_project"
+  },
+  {
+    "id": "WR-session-rules-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 confirmed (the keys are documented in commands/hooks-selftest.md; dropping the case detail from the gate line fails test_not_blocked). Part 3, class not closed: the validation in _cases_of covers only a case that is not a mapping. The other two malformations the reviewer named still crash the whole command, each reproduced through cmd_hooks.selftest with a fixture module: files {'a.txt': 5} raises AttributeError: 'int' object has no attribute 'replace' at cmd_hooks.py:173 (_run_case's prepare step catches only OSError), and payload {'k': {1, 2}} raises TypeError: Object of type set is not JSON serializable from json.dumps; neither becomes that gate's launch_failed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_cases_of, _run_case)"
+  },
+  {
+    "id": "WR-session-rules-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 4 confirmed (_notices and _rule_cfg docstrings; lifecycle-log.md and the registry summary carry D1; hook-failure.md cites round 8, items 74 and 83). Part 5 only in part: test_paths builds its project under 'expläin pröjekt', but test_last (line 160), test_unreadable (line 192), the 'empty' projects (lines 141, 183) and test_remedy ('proj', line 230) use plain paths, while te's module docstring still says te's project path carries a space and a non-ASCII letter (plan section 7: tp and te). Part 6 only in part: WB-session-rules-1's where now names test_session_rules_core.py::test_tables_agree, but its proposed_resolution still says 'Add test_hooks_wiring.py::test_tables_agree to CI-F2's list'.",
+    "where": "next/tests/unit/test_session_rules_explain.py; rewrite/findings/sources/extra-widen-session-rules.json (WB-session-rules-1)"
+  },
+  {
+    "id": "WR-session-rules-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 4 and 5 confirmed (RuleEntry.module_name used by load and _cases_of; model.relax_class used by explain and rules; MAIN_WALL_SECTION/FIELD split from MAIN_WALL_KEY; main.applies and main.rule_config read by Ctx.judges). Part 2 not fixed: model.DEFAULT_STRENGTH and DEFAULT_SCOPE are a new spelling of the loader's defaults, not a read of them. The loader still writes its own (vsdd/config.py line 401 `table.get(\"scope\", \"off\")`, line 435 `strength != \"block\"`, _AUTO_ALLOW_SCOPES, _HOOK_RULE_STRENGTHS) and does not import the new names, so the comment above them in model.py ('The loader's validation and the vsdd rules table read these, never a retyped literal') is false. No test ties DEFAULT_SCOPE to the loader: test_scope_strength compares with the literal 'scope:off'. And main._rule_cfg now forces locked and untunable rules to DEFAULT_STRENGTH, so the strength a locked rule is forced to (block, plan 3.2) and the default strength of an unconfigured rule became one name.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (DEFAULT_STRENGTH, DEFAULT_SCOPE); next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_rule_cfg)"
+  }
+]

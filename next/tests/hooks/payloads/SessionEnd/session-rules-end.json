@@ -1,0 +1,6 @@
+{
+  "hook_event_name": "SessionEnd",
+  "session_id": "sess_9f83ab",
+  "reason": "exit",
+  "cwd": "{root}"
+}

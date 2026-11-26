@@ -37,5 +37,12 @@ send a person when a session cannot help".
 
 ## Output, exit behaviour and failure cases
 
-Human-readable block explanation; nothing is written. An unknown id or no recorded block is the negative
-answer (exit 1).
+The answer is one record with string keys — `id, at, tool, target, command, agent_type, rule, kind,
+relax, code, reason, fix, looked, error` — where `relax` is `locked`, `fixed` (`tunable=False`),
+`tunable`, `runner` (the hook runner itself) or `unknown` (`<id> (not a rule of this plugin version)`),
+`at` is `YYYY-MM-DD HH:MM:SS` UTC, and a missing field prints `(not recorded)`. Human-readable block
+explanation; nothing is written. An unknown id or no recorded block is the negative answer (exit 1);
+neither or both arguments, and an unreadable event log ("cannot read the event log at \<dir\>"), are
+usage errors (exit 2). It reads the governing project's event log through the runner's
+`events_dir_of`, newest line first, skipping every line that is not a `rule.block` object. The event
+carries what the rule examined in `looked`, when the rule said.

@@ -50,6 +50,18 @@ __all__ = [
     "EVENT_POLICY_INVALID",
     "EVENT_LOCK_RELEASED",
     "EVENT_RUNNER_LIVENESS_ERROR",
+    "EVENT_AGENT_START",
+    "EVENT_AGENT_STOP",
+    "EVENT_SESSION_END",
+    "EVENT_COMPACTION_START",
+    "EVENT_COMPACTION_FLUSH_FAILED",
+    "MAIN_WALL_KEY",
+    "MAIN_WALL_RELAXED_READ",
+    "MAIN_WALL_RELAXED_WRITE",
+    "DEFAULT_STRENGTH",
+    "DEFAULT_SCOPE",
+    "SelfCase",
+    "relax_class",
 ]
 
 
@@ -71,6 +83,37 @@ EVENT_CONFIG_INVALID = "config.invalid"      # the project configuration is inva
 EVENT_POLICY_INVALID = "policy.invalid"      # a policy table is invalid
 EVENT_LOCK_RELEASED = "lock.released"        # a run-lock entry released at session end
 EVENT_RUNNER_LIVENESS_ERROR = "runner.liveness_error"  # the lock liveness duty faulted
+EVENT_AGENT_START = "agent.start"            # a factory agent or workflow step starts
+EVENT_AGENT_STOP = "agent.stop"              # an agent stops; its products were stopped
+EVENT_SESSION_END = "session.end"            # a session ended; the log was pruned
+EVENT_COMPACTION_START = "compaction.start"  # around a compaction
+EVENT_COMPACTION_FLUSH_FAILED = "compaction.flush_failed"  # the flush before a compaction failed
+
+#: The main wall ([[topic:rule-model]], decision D6 of the widening): the
+#: ``[hooks] main_session_wall`` key of the governing project. ``False``
+#: relaxes the wall row's ``relaxed_by`` read and write classes, by the two
+#: tuples here — read_deny loses ``holdout``, write gains the ``spec-*``
+#: classes — and the relaxation is announced at the session start.
+MAIN_WALL_KEY = "hooks.main_session_wall"
+#: The key's section and field, derived once: the configuration read of the
+#: wall spells them through this split, never beside it.
+MAIN_WALL_SECTION, MAIN_WALL_FIELD = MAIN_WALL_KEY.split(".")
+MAIN_WALL_RELAXED_READ = ("holdout",)
+MAIN_WALL_RELAXED_WRITE = ("spec-product", "spec-arch", "spec-ux")
+
+#: The configuration defaults one spelling each ([[topic:rule-tuning]]): the
+#: strength a rule with no configured table runs at, and the scope
+#: ``auto-allow`` answers with when none is set. The loader of
+#: ``vsdd.config`` does not read these names yet — it keeps its own spellings
+#: of both defaults until the config unit exposes the public pair this module
+#: would then derive them from (WR-review 13; finding F2-1). Until the names
+#: are tied in code, a test ties them in fact: ``tr`` holds the loader's
+#: answer for an empty ``[hooks.rules.auto-allow]`` table to
+#: :data:`DEFAULT_SCOPE` (``test_scope_default_ties_to_loader``), and the
+#: ``vsdd rules`` table reads :data:`DEFAULT_STRENGTH` and
+#: :data:`DEFAULT_SCOPE` — never a third literal.
+DEFAULT_STRENGTH = "block"
+DEFAULT_SCOPE = "off"
 
 
 # --- outcomes -------------------------------------------------------------
@@ -78,11 +121,14 @@ EVENT_RUNNER_LIVENESS_ERROR = "runner.liveness_error"  # the lock liveness duty 
 @dataclass(frozen=True)
 class Block:
     """Stop the action. ``reason`` says what was attempted and why it is not
-    allowed; ``fix`` names the correct route."""
+    allowed; ``fix`` names the correct route; ``looked``, what the rule
+    examined to reach the block, lands in the ``rule.block`` event, where
+    ``vsdd explain`` reads it (D6)."""
 
     code: str
     reason: str
     fix: str = ""
+    looked: str = ""
 
 
 @dataclass(frozen=True)
@@ -152,6 +198,7 @@ class RuleEntry:
     rewrites: bool = False  # may return Rewrite; step-results only
     summary: str = ""
     module: str = ""
+    tunable: bool = True  # False is the rule table's "Relax: No" (D2)
 
     def load(self) -> Callable:
         """Import the rule module and return its ``check``. Called inside the
@@ -159,6 +206,39 @@ class RuleEntry:
         name = self.module or ("vsdd.rules." + self.id.replace("-", "_"))
         module = importlib.import_module(name)
         return module.check
+
+    @property
+    def module_name(self) -> str:
+        """The module a rule's ``check`` is imported from: ``module`` when the
+        row sets it, else ``vsdd.rules.<id with dashes as underscores>``."""
+        return self.module or ("vsdd.rules." + self.id.replace("-", "_"))
+
+
+def relax_class(entry: RuleEntry) -> str:
+    """The relaxation class of one row, one spelling for the two readers that
+    show it (D6): ``vsdd explain``'s record and ``vsdd rules``' table.
+    ``locked`` overrides ``fixed``: a locked rule is locked wherever it is
+    declared, and a locked row is not tunable besides."""
+    if entry.locked:
+        return "locked"
+    if not entry.tunable:
+        return "fixed"
+    return "tunable"
+
+
+@dataclass(frozen=True)
+class SelfCase:
+    """One gate's selftest case ([[command:hooks-selftest]], 3.6): the rule's
+    id, the code the gate must block with, the payload to send through the
+    launcher, and the files the case's project starts with. Strings hold
+    ``{root}`` for the case project, replaced before the run. A gate whose
+    module defines ``SELFTEST_CASES`` carries its cases there; the fenced
+    slice rules' cases live in ``registry.SELFTEST`` as rows of this class."""
+
+    rule: str
+    code: str
+    payload: dict
+    files: Mapping[str, str] = field(default_factory=dict)
 
 
 # --- the context ----------------------------------------------------------
@@ -362,13 +442,18 @@ class Ctx:
 
     @property
     def row(self):
-        """The wall-table row for ``agent_type`` (hooks.md 2.7)."""
+        """The wall-table row for ``agent_type`` (hooks.md 2.7). When the main
+        session's wall is relaxed (``[hooks] main_session_wall = false``), the
+        row named ``main`` whose ``relaxed_by`` is :data:`MAIN_WALL_KEY` is
+        returned with :data:`MAIN_WALL_RELAXED_READ` dropped from
+        ``read_deny`` and :data:`MAIN_WALL_RELAXED_WRITE` added to ``write``;
+        no other row changes."""
         cached = self._cache.get("row")
         if cached is None:
             from . import policy
 
             try:
-                cached = policy.tables().row(self.agent_type)
+                cached = self._relaxed_main_wall(policy.tables().row(self.agent_type))
             except Exception as exc:  # a missing table is the reading rule's crash
                 cached = _RowFault(exc)
                 self._cache["row_fault"] = exc
@@ -377,6 +462,70 @@ class Ctx:
         if fault is not None:
             raise fault
         return cached
+
+    def _relaxed_main_wall(self, row):
+        """The wall-relaxed ``main`` row, when the wall is off (3.5). A row
+        with another name or another ``relaxed_by`` is never relaxed."""
+        if row.name != "main":
+            return row
+        if row.data.get("relaxed_by") != MAIN_WALL_KEY:
+            return row
+        if self.main_session_wall:
+            return row
+        data = dict(row.data)
+        data["read_deny"] = [
+            name for name in data.get("read_deny", ()) if name not in MAIN_WALL_RELAXED_READ
+        ]
+        data["write"] = list(data.get("write", ())) + list(MAIN_WALL_RELAXED_WRITE)
+        from .policy import PolicyRow
+
+        return PolicyRow(row.name, data, row.spike)
+
+    @property
+    def main_session_wall(self) -> bool:
+        """``[hooks] main_session_wall`` of the call's governing project;
+        ``True`` with no project or an invalid configuration — the wall stands
+        unless the project relaxed it (3.5). A fault of the configuration read
+        (a missing section, a value ``bool`` rejects, a project walk that
+        cannot read the filesystem) stands the wall too: relaxing it is the
+        project configuration's own act."""
+        try:
+            project = self.project
+            if project is None:
+                return True
+            if project.config_error is not None:
+                return True
+            return bool(project.config.get(MAIN_WALL_SECTION, MAIN_WALL_FIELD))
+        except (KeyError, TypeError, ValueError, OSError):
+            return True
+
+    @property
+    def blocked(self) -> bool:
+        """A ``Block`` already stands among the call's outcomes; the runner
+        keeps it current before each rule (3.5)."""
+        return bool(self._cache.get("blocked"))
+
+    def judges(self, rule_id: str) -> bool:
+        """Whether the rule ``rule_id`` is judging this call: the rows
+        selected for the call hold a row with that id, of kind ``gate`` and
+        fail ``closed``, that applies at strength ``block`` (3.5). ``False``
+        for any other id and on any exception."""
+        try:
+            from . import main as _runner
+
+            entry = next(
+                (item for item in self._cache.get("selection", ()) if item.id == rule_id),
+                None,
+            )
+            if entry is None:
+                return False
+            if entry.kind != "gate" or entry.fail != "closed":
+                return False
+            if not _runner.applies(entry, self):
+                return False
+            return _runner.rule_config(entry, self).strength == "block"
+        except Exception:
+            return False
 
     @property
     def classes(self) -> tuple[str, ...]:

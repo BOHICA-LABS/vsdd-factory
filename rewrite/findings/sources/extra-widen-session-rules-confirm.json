@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-session-rules-C1-1",
+    "origin": "widening session-rules, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py (_run, _rule_blocks, _blocks_newest_first)",
+    "problem": "Plan 3.2: the log unreadable is a Refuse, exit 2, 'cannot read the event log at <dir>: <error>'. (1) Caused by WR-session-rules-14's fix: the reader is now a lazy generator that _answer drives, outside _run's `except OSError`. A daily file that cannot be opened (chmod 000 on .factory/local/events/2026-11-25.jsonl) now prints 'vsdd explain: internal error: PermissionError: [Errno 13] Permission denied: ...', exit 2; the built round, run against the same project, printed 'vsdd explain: cannot read the event log at <dir>: [Errno 13] ...', exit 2. (2) Older than the fix, the same rule: an events directory that cannot be listed (chmod 000) answers 'no block is recorded for this project', exit 1, in both rounds, because Path.glob swallows the PermissionError. No test reaches either path; test_unreadable covers only the directory being a file.",
+    "proposed_resolution": "In _run, call _answer inside the same `try: ... except OSError as error: raise Refuse(f\"cannot read the event log at {directory}: {error}\")`, so the lazy read keeps the newest-first stop and the plan's message. In _blocks_newest_first list the days with os.scandir(directory) (which raises PermissionError) in place of Path.glob, keeping the *.jsonl filter and the reverse name order. Tests in te::test_unreadable: a daily file whose open raises PermissionError (monkeypatch, or chmod with a skip when os.geteuid() == 0) gives exit 2 with 'cannot read the event log at'; a directory whose listing raises gives exit 2. Breaks: move _answer out of the try; go back to Path.glob.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-C1-2",
+    "origin": "widening session-rules, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py (_stop, _live_products)",
+    "problem": "Caused by WR-session-rules-4's fix: `pending = _live_products(ctx)` runs before the agent.stop record and outside any try, and calls _jobs() and list_jobs. A fault there (the jobs module failing to import, or list_jobs raising) now costs both the record and the stop, where plan 5.1 promises 'agent.stop logged, rule.error, exit 0' when the stop work raises. Probe: a _JOBS double whose list_jobs raises RuntimeError('probe-list-boom') and whose stop_products records its calls gives exit 0, one rule.error 'RuntimeError: probe-list-boom', no agent.stop, and stop_products never called.",
+    "proposed_resolution": "In _stop, count inside `try: pending = _live_products(ctx) except Exception as exc:` that logs rule.error (rule lifecycle-log, fail open) and sets pending = 0; then log agent.stop and run the stop as now. Test in tl: the double above; agent.stop is on the log with stopped 0, rule.error names the fault, stop_products is called once. Break: remove the try; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-C1-3",
+    "origin": "widening session-rules, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_rule_cfg, _notices); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (RuleConfig, RuleEntry.load, _HookProject.rule_config)",
+    "problem": "The fix round changed existing lines of the hook core that plan section 2 ('additions only; no existing line changes') and section 8 ('Not to touch: ... any existing line of the hook core') hold, beyond the two docstrings the orchestrating session sanctioned: in main.py the locked forcing of _rule_cfg ('block' to DEFAULT_STRENGTH) and _notices' `except (KeyError, TypeError)` narrowed to `except KeyError`; in model.py RuleConfig.strength's default, the body of RuleEntry.load, and _HookProject.rule_config's handler (narrowed to KeyError) and strength default. `git diff 49c010cb` shows each as a removed base line. The account of WR-session-rules-13 says 'Additive names only'. Behaviour on a loaded configuration is unchanged, because the defaults always carry hooks.rules = {}, so the narrowed handlers can no longer be reached.",
+    "proposed_resolution": "The orchestrating session either records these edits as sanctioned in the unit's record, or has them restored to the base lines. In that case keep only additions: module_name, relax_class, the DEFAULT_* names, and the applies/rule_config aliases, with load and rule_config left as at the base. No test changes either way: the full suite passes on both.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-C1-4",
+    "origin": "widening session-rules, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-failure.md (the paragraph after the table); rewrite/spec/rules/compaction.md (the failure paragraph)",
+    "problem": "Spec text the fixes made wrong. (1) The new sentence 'The wiring test holds every shipped blocking rule's wired entry to the round-8 shape: ...' sits between 'Both of those rows reach the launcher as uv's exit code 2.' and 'The launcher tells them apart on that failure path only, ...', so 'them' now follows the wiring-test sentence and the uv paragraph no longer reads. (2) compaction.md: 'the instruction itself names the failure, so the model tells the person'. Since WR-session-rules-2 a step's flush runs and can fail too, and its instruction stays the identity block. Only the main session's instruction carries FLUSH_FAILED (plan 3.1).",
+    "proposed_resolution": "(1) Move the wiring-test sentence out of the uv paragraph, into its own paragraph directly after the table (or into the timeout row). (2) In compaction.md, after 'the instruction itself names the failure', add 'for the main session; a step's failed flush is logged only, and its instruction keeps the identity block word for word'. spec_lint after both edits.",
+    "packages": ["H1", "H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-C1-5",
+    "origin": "widening session-rules, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (the session-rules section)",
+    "problem": "WR-session-rules-15's fix appended nine entries to a file that rewrite/plans/widen/wave-1/paths.txt line 19 gives to seam-1 ('seam-1  own'). session-rules has no line for it, and the account names the file but not that it is another unit's. The entries themselves are right: they are the remedy line 'More: vsdd explain <id>' (emit.py line 68), --last, vsdd rules [--json] and vsdd hooks selftest, and tests/hooks/test_ordinary_commands.py passes (4 passed).",
+    "proposed_resolution": "Before the unit is stacked, the orchestrating session adds 'session-rules  hunk  next/tests/hooks/cases/ordinary-commands.toml' to the wave's paths record, or takes the nine entries into seam 1's record as an addendum. Nothing changes in the code or tests.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

@@ -22,12 +22,13 @@ import json
 import re
 from dataclasses import dataclass
 
-from .model import RuleEntry
+from .model import RuleEntry, SelfCase
 
 __all__ = [
     "EVENTS",
     "TOOL_ATOMS",
     "RULES",
+    "SELFTEST",
     "EventSpec",
     "WiringError",
     "select",
@@ -322,5 +323,103 @@ RULES: tuple[RuleEntry, ...] = (
             "ungrounded findings sent back once marked advisory"
         ),
     ),
+    RuleEntry(
+        id="compaction",
+        on=(("PreCompact", ()),),
+        kind="recorder",
+        fail="open",
+        tunable=False,
+        summary="Flushes state before compaction and tells the summariser what to keep",
+    ),
+    RuleEntry(
+        id="lifecycle-log",
+        on=(("SubagentStart", ()), ("SubagentStop", ()), ("SessionEnd", ())),
+        kind="recorder",
+        fail="open",
+        tunable=False,
+        summary=(
+            "Records agent and session lifecycle, and stops products an agent "
+            "left running; the run lock's liveness is the hook core's (D1)"
+        ),
+    ),
+    RuleEntry(
+        id="purity-advice",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit")),),
+        kind="advisor",
+        fail="open",
+        spike_exempt=True,
+        summary="Advises on side-effect patterns in files on configured pure-core paths",
+    ),
     # <<< rules
+)
+
+#: The selftest cases of the fenced slice gates (3.6, D7): a gate whose module
+#: defines ``SELFTEST_CASES`` carries its cases there instead. ``vsdd hooks
+#: selftest`` runs each case through the real launcher and expects the gate to
+#: block with the case's code. Every string holds ``{root}`` for the case
+#: project; each payload is one call of the gate mode, ``session_id``
+#: ``selftest``, ``cwd`` ``{root}``.
+SELFTEST: tuple[SelfCase, ...] = (
+    SelfCase(
+        rule="merge-guard",
+        code="commit_on_guarded",
+        payload={
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": "git commit -m x"},
+            "session_id": "selftest",
+            "cwd": "{root}",
+        },
+        files={".git/HEAD": "ref: refs/heads/develop\n"},
+    ),
+    SelfCase(
+        rule="tests-first",
+        code="no_red_evidence",
+        payload={
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Edit",
+            "tool_input": {
+                "file_path": "{root}/.worktrees/S-0.01/src/lib.rs",
+                "old_string": "fn main() {}\n",
+                "new_string": "fn main() { println!(\"hi\"); }\n",
+            },
+            "session_id": "selftest",
+            "agent_type": "vsdd-factory:implementer",
+            "agent_id": "selftest",
+            "cwd": "{root}",
+        },
+        files={
+            ".git/HEAD": "ref: refs/heads/develop\n",
+            ".factory/factory.toml": 'schema = 1\n[paths]\nsource = ["src/**"]\n',
+            ".git/worktrees/S-0.01/HEAD": "ref: refs/heads/story/S-0.01\n",
+            ".worktrees/S-0.01/.git": "gitdir: {root}/.git/worktrees/S-0.01\n",
+            ".worktrees/S-0.01/src/lib.rs": "fn main() {}\n",
+        },
+    ),
+    SelfCase(
+        rule="step-results",
+        code="run_not_live",
+        payload={
+            "hook_event_name": "PreToolUse",
+            "tool_name": "StructuredOutput",
+            "tool_input": {
+                "step": {
+                    "run": "r-selftest",
+                    "workflow": "story",
+                    "subject": "S-0.01",
+                    "name": "selftest",
+                    "attempt": 1,
+                },
+                "status": "done",
+                "summary": "selftest",
+                "head": "",
+                "data": {},
+            },
+            "session_id": "selftest",
+            "agent_type": "workflow-subagent",
+            "agent_id": "selftest",
+            "cwd": "{root}",
+        },
+        files={},
+    ),
 )

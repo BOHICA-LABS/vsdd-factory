@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-session-rules-C2-1",
+    "origin": "widening session-rules, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_rule_cfg, LOCKED_STRENGTH; next/plugins/vsdd-factory/py/vsdd/hooks/model.py::RuleConfig, RuleEntry.load, _HookProject.rule_config",
+    "problem": "This comes from the fixes of WR-session-rules-13 and C1-3 taken together, and it is a second definition that agrees today. C1-3 restored the base lines, so the new names are each read by one branch only. (1) _rule_cfg's locked branch keeps the literal 'block'. Its untunable branch reads main.LOCKED_STRENGTH, yet the comment above LOCKED_STRENGTH calls it the strength forced on a row that is 'locked, or declared with tunable=False'. (2) RuleConfig.strength's default and _HookProject.rule_config's `entry.get(\"strength\", \"block\")` spell the default beside model.DEFAULT_STRENGTH, which only `vsdd rules` reads. (3) RuleEntry.load spells the default module `vsdd.rules.<id>` beside RuleEntry.module_name, which _cases_of reads. All of these are base lines that plan sections 2 and 8 forbid this unit to change.",
+    "proposed_resolution": "The wave-2 hook-core unit of H1, which may change existing lines of the hook core, makes four changes. _rule_cfg's locked branch reads LOCKED_STRENGTH. RuleConfig.strength's default and _HookProject.rule_config's default read model.DEFAULT_STRENGTH. RuleEntry.load imports self.module_name. Test in tk: with main.LOCKED_STRENGTH monkeypatched to 'advise', a locked fixture row configured 'off' gets _rule_cfg(...).strength == 'advise', and with RuleEntry.module_name patched, load imports the patched name. Break: re-type the literal in either place, and the test fails.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

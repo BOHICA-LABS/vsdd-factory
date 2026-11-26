@@ -36,12 +36,18 @@ from .model import (
     EVENT_RUNNER_SLOW,
 )
 
-__all__ = ["main", "run"]
+__all__ = ["main", "run", "events_dir_of", "applies", "rule_config", "LOCKED_STRENGTH"]
 
 #: The fixed fallback briefing of brief mode (HD3): a crash, the deadline or
 #: unreadable input never silences the session start.
 FALLBACK_TEXT = "vsdd-factory: the session briefing could not run; the gates still run."
 FALLBACK_SYSTEM = "vsdd-factory: the session briefing failed"
+
+#: The strength the runner forces on a row a configuration cannot relax —
+#: locked, or declared with ``tunable=False`` (D2). Its own name, beside the
+#: configuration default (:data:`model.DEFAULT_STRENGTH`): the two hold the
+#: same value today, but a rule the runner forces is not a rule defaulting.
+LOCKED_STRENGTH = "block"
 
 _QUARANTINE_ENV = "VSDD_FACTORY_HOOKS_QUARANTINE"
 _DEBUG_ENV = "VSDD_FACTORY_HOOKS_DEBUG"
@@ -110,8 +116,18 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
             if (governing is not None or chosen is not None)
             else []
         )
+        if spec is not None and spec.mode == "notify":
+            # 3.5: on a notify event, gate rows run first, each group in row
+            # order — a slow recorder must not starve a gate (D10). Stable, so
+            # the order inside each group is the table's.
+            selected = sorted(selected, key=lambda entry: entry.kind != "gate")
+        # The selection a rule reads back through ``ctx.judges`` (3.5); the
+        # ``blocked`` flag is kept current before each rule runs.
+        ctx._cache["selection"] = tuple(selected)
+        ctx._cache["blocked"] = False
         for entry in selected:
             ctx.git_budget_reset()
+            ctx._cache["blocked"] = any(isinstance(o, Block) for _, o in outcomes)
             alarm.current = entry.id
             try:
                 if not _applies(entry, ctx):
@@ -160,6 +176,7 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
         # brief a crash or deadline appends no Block of its own.
         outcomes.append(("runner", Context(FALLBACK_TEXT, FALLBACK_SYSTEM)))
 
+    _refuse_rule_rewrites(ctx, selected, outcomes)
     if not any(isinstance(outcome, Block) for _, outcome in outcomes):
         marker_outcome = _marker_outcome(ctx, outcomes)
         if marker_outcome is not None:
@@ -181,13 +198,16 @@ def _entries(entries):
 
 def _rule_cfg(entry: RuleEntry, ctx: Ctx) -> RuleConfig:
     """The configuration of one rule, with the locked set enforced (plan 3.2:
-    a locked rule always gets ``block``, whatever its table says). The locked
-    set is declared twice — here through the row, and in
-    ``vsdd.config._LOCKED_HOOK_RULES`` for the loader's own validation — and
-    tests/lint/test_hooks_wiring.py checks the two agree."""
+    a locked rule always gets ``block``, whatever its table says). The same
+    forcing holds for a row with ``tunable=False``, the rule table's
+    "Relax: No" (D2). Of the two only the locked set is declared twice — here
+    through the row, and in ``vsdd.config._LOCKED_HOOK_RULES`` for the loader's
+    own validation — and tests/lint/test_hooks_wiring.py checks the two agree."""
     cfg = ctx.project.rule_config(entry.id)
     if entry.locked and cfg.strength != "block":
         cfg = RuleConfig("block", cfg.options)
+    if not entry.tunable and cfg.strength != LOCKED_STRENGTH:
+        cfg = RuleConfig(LOCKED_STRENGTH, cfg.options)
     return cfg
 
 
@@ -285,6 +305,12 @@ def _applies(entry: RuleEntry, ctx: Ctx) -> bool:
     return True
 
 
+#: The public names ``Ctx.judges`` reads the two helpers through (3.5): the
+#: rule-facing predicates of the runner, beside the private implementations.
+applies = _applies
+rule_config = _rule_cfg
+
+
 def _quarantined(entry: RuleEntry, ctx: Ctx) -> bool:
     """HD5: the switch names the rule and the two newest daily log files show
     two or more ``rule.error`` or ``rule.timeout`` events for it."""
@@ -328,9 +354,12 @@ def _recent_rule_faults(ctx: Ctx) -> int:
 
 
 def _notices(ctx: Ctx) -> list[tuple[str, object]]:
-    """Until H9's briefing exists the core says four things on SessionStart,
-    each a ``Context`` with ``system`` set; ``config.invalid`` and
-    ``policy.invalid`` are logged here only."""
+    """Until H9's briefing exists the core says six things on SessionStart,
+    each a ``Context`` with ``system`` set: the invalid configuration, the
+    invalid policy table, a quarantine in force, the rules below full
+    strength, the strengths set for untunable rules, and the relaxed
+    main-session wall. ``config.invalid`` and ``policy.invalid`` are logged
+    here only."""
     notices: list[tuple[str, object]] = []
     project = ctx.project
     if project is None:
@@ -401,10 +430,20 @@ def _notices(ctx: Ctx) -> list[tuple[str, object]]:
         )
 
     relaxed = []
+    untunable = []
+    entries_by_id = {entry.id: entry for entry in registry.RULES}
     for rule_id, options in sorted(rules_table.items()):
         # Only registered rules are announced as relaxations; an unknown id is
         # the configuration fault above, never a working relaxation.
         if rule_id not in registered:
+            continue
+        entry = entries_by_id.get(rule_id)
+        strength_set = isinstance(options, dict) and "strength" in options
+        if entry is not None and not entry.tunable and not entry.locked:
+            # "Relax: No" (D2): the strength is ignored — the rule runs at
+            # block whatever the table says — and the setting is announced.
+            if strength_set:
+                untunable.append(rule_id)
             continue
         if isinstance(options, dict) and options.get("strength") in ("advise", "off"):
             relaxed.append(f"{rule_id} ({options.get('strength')})")
@@ -420,10 +459,73 @@ def _notices(ctx: Ctx) -> list[tuple[str, object]]:
                 ),
             )
         )
+    if untunable:
+        detail = ", ".join(untunable)
+        notices.append(
+            (
+                "runner",
+                Context(
+                    f"vsdd-factory: a strength is set for {detail}, which "
+                    "cannot be relaxed; it is ignored.",
+                    "vsdd-factory: a rule's strength cannot be relaxed",
+                ),
+            )
+        )
+        ctx.log(EVENT_CONFIG_INVALID, "warn", detail=f"strength set for untunable rules: {detail}")
+
+    if ctx.main_session_wall is False:
+        notices.append(
+            (
+                "runner",
+                Context(
+                    "vsdd-factory: the main session's wall is relaxed "
+                    "([hooks] main_session_wall = false).",
+                    "vsdd-factory: the main session's wall is relaxed",
+                ),
+            )
+        )
     return notices
 
 
 # --- the caller marker --------------------------------------------------------
+
+
+def _refuse_rule_rewrites(ctx: Ctx, selected, outcomes) -> None:
+    """D8 (finding S3B-hook-runner-4): the marker rewrite is the only rewrite
+    of a ``vsdd`` call — two composed would send text no rule judged. A rule's
+    ``Rewrite`` of a call the runner marks is that rule's crash: a fail-closed
+    gate blocks ``rule_error`` and no marker is written; a fail-open rule's
+    rewrite is dropped, and the marker is sent."""
+    if ctx.event != "PreToolUse" or ctx.tool != "Bash":
+        return
+    command = ctx.command
+    if command is None or not caller.is_vsdd_call(command):
+        return
+    if caller.forged(str(ctx.tool_input.get("command", ""))):  # decided by its own block
+        return
+    by_id = {entry.id: entry for entry in selected or ()}
+    offenders = [
+        (rule_id, outcome)
+        for rule_id, outcome in outcomes
+        if isinstance(outcome, Rewrite) and rule_id in by_id
+    ]
+    if not offenders:
+        return
+    outcomes[:] = [
+        (rule_id, outcome)
+        for rule_id, outcome in outcomes
+        if not (isinstance(outcome, Rewrite) and rule_id in by_id)
+    ]
+    for rule_id, _outcome in offenders:
+        _rule_crashed(
+            by_id[rule_id],
+            ctx,
+            RuntimeError(
+                "returned a Rewrite for a vsdd call; the marker is the only "
+                "rewrite of one (the caller-identity design)"
+            ),
+            outcomes,
+        )
 
 
 def _marker_outcome(ctx: Ctx, outcomes) -> tuple[str, object] | None:
@@ -519,6 +621,11 @@ def _events_dir_of(env: dict, root: str | None) -> Path | None:
     if override:
         return Path(override)
     return _events.events_dir_for(root) if root else None
+
+
+#: The public name ``vsdd explain`` and the lifecycle rule read the directory
+#: through (3.1, 3.2; OBS-2 moves it to ``V/events.py`` in wave 2).
+events_dir_of = _events_dir_of
 
 
 def _bad_input(mode: str, root: str | None, env: dict) -> int:

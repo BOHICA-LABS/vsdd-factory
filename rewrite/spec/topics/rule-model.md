@@ -21,6 +21,7 @@ RuleEntry(id="tests-first",
           fail="closed",          # what a crash or the deadline turns into: closed = block, open = log and continue
           locked=False,           # locked rules cannot be relaxed in project configuration
           spike_exempt=True,      # skipped when the work is inside a spike
+          tunable=True,           # False is the rule table's "Relax: No" (D2)
           summary="Product source in a story is written only after a failing test run is recorded.")
 ```
 
@@ -48,6 +49,9 @@ The individual declarations are in each rule file: [[rule:gate-guard]], [[rule:s
 | `story` | The story whose branch is checked out in the worktree that contains `where`, if any; `story_at(dir)` answers for one segment's directory, `branch_at(dir)` reads that directory's branch. |
 | `in_spike` | True when the caller's row is the spike row, or the worktree that contains `where` is a spike (`spike_at(dir)`, by `vsdd.project.detect`: worktree name or `spike/*` branch). |
 | `log(type, severity="info", **fields)` | Adds an event to the session project's event log, adding `agent_type`, `agent_id`, `event`, `tool` and `ms` (the call's age in milliseconds). A field the caller names wins over the automatic one. Write errors are swallowed: the event log cannot take a call down with it. |
+| `main_session_wall` | `[hooks] main_session_wall` of the governing project; `True` with no project or an invalid configuration. |
+| `blocked` | A `Block` already stands among the call's outcomes; the runner keeps it current before each rule. |
+| `judges(rule_id)` | The rule `rule_id` is judging this call — selected row, kind `gate`, fail `closed`, applying at strength `block`; `False` for any other id and on any exception. |
 
 The project object is a `vsdd.project.Project` subclass, so a state function that takes a project
 takes it, and adds:
@@ -62,8 +66,11 @@ Path classes. `classes` and `classes_of(path)` come from the hook runner's `path
 [[table:path-classes]]: in the state directory every class whose globs match, innermost first (a
 contained class before its container, so `brief` before `spec-product`); elsewhere the product class
 by S1's `path_class`, `unclassified` when no glob matches; plus the computed classes `project`,
-`own-worktree` (by the caller's working directory — the payload `cwd` — or the directory passed to `classes_of`), `tmp` and `outside`. A policy table
-that does not load raises `PolicyInvalid`, which is the reading rule's crash.
+`own-worktree` (by the caller's working directory — the payload `cwd` — or the directory passed to
+`classes_of`), `tmp` and `outside`. A path under `.reference/` is in the `reference` class and no
+product class; `tmp` is the system temporary directory and `/tmp`; where the filesystem folds case
+a path is classed by its spelling on disk; `paths.forms_of` gives the classes of each form apart.
+A policy table that does not load raises `PolicyInvalid`, which is the reading rule's crash.
 
 The effective directory. A workflow step that is not isolated starts every call in the project root, so the
 payload's `cwd` is the same for every story running at once and says nothing about which worktree a call
@@ -81,13 +88,14 @@ allowed, and a bare `git commit` there is blocked ([[rule:merge-guard]]).
 | Outcome | Meaning | How `emit.py` delivers it |
 |---|---|---|
 | `None` | Allow; the rule has no opinion. | Nothing. |
-| `Block(code, reason, fix)` | Stop the action. `reason` says what was attempted and why it is not allowed; `fix` names the correct route. | Exit 10 from the runner, which the launcher turns into exit 2, with the message on stderr. Nothing on stdout. This is the path the spike proved, and it is the same for every blocking event. |
+| `Block(code, reason, fix)` | Stop the action. `reason` says what was attempted and why it is not allowed; `fix` names the correct route; `looked` (optional) says what the rule examined. | Exit 10 from the runner, which the launcher turns into exit 2, with the message on stderr; nothing on stdout, as the spike proved. On a notify event a `Block` exits 10 as well. |
 | `Advise(code, message)` | Allow, and tell the model something. | Exit 0 with `hookSpecificOutput.additionalContext`. |
 | `Context(text)` | Add context (briefing, compaction instructions). | `additionalContext` on `SessionStart`, `UserPromptExpansion` and `SubagentStart`; plain stdout on `PreCompact`, where Claude Code uses it as instructions for the summary; dropped on the other events. A context's `system` becomes the output's `systemMessage`. |
 | `Permit(reason)` | `PreToolUse` only: skip the permission prompt for this call. | `permissionDecision: "allow"`. Honoured only if no rule returned `Block` or `Advise`. Only `auto-allow` returns it. |
 | `Rewrite(tool_input, reason)` | Return `updatedInput` for the call; `tool_input` is the whole replacement input. | On `PreToolUse`, inside the one `hookSpecificOutput` object, paired with a permission decision (below). A rule may return it only when its row sets `rewrites` — otherwise it is that rule's crash. |
 
-All rules selected for a call run, even after one blocks, so the model sees every reason at once.
+All rules selected for a call run, even after one blocks, so the model sees every reason at once. On
+a notify event the gate rows run first (D10).
 
 ## What the runner itself says
 
@@ -115,10 +123,10 @@ for command output. The pairing is never dropped: the platform applies a rewrite
 decision travels with it, so a rewrite that reached the output step unpaired would silently change
 what runs — the runner refuses one instead, as the rewriting rule's crash (probed in round 4, Q4).
 
-On `SessionStart`, beside the briefing, the core says four things, each with a `systemMessage`:
-an invalid configuration (logged there only as `config.invalid`), an invalid policy table
-(`policy.invalid`), a quarantine in force, and the rules below full strength. A healthy project says
-nothing.
+On `SessionStart`, beside the briefing, the core says six things, each with a `systemMessage`:
+an invalid configuration (`config.invalid`), an invalid policy table
+(`policy.invalid`), a quarantine in force, the rules below full strength, a strength set for a rule
+that cannot be relaxed (D2), and a relaxed main-session wall. A healthy project says nothing.
 
 ## The main loop
 

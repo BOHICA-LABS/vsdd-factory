@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-session-rules-1",
+    "origin": "widening session-rules, review",
+    "severity": "blocker",
+    "where": "next/tests/lint/test_hooks_wiring.py::test_blocking_rules_are_wired_blocking",
+    "problem": "The broken rule: the P3OPS-18 lint must hold the wired entries of the blocking rules on gate events. As built it requires every event of every gate row to be a gate event, so it rejects a gate row on a notify event, which this unit's own D10 and walls-read's plan require. Part 1: `assert event.mode == \"gate\" and event.on_failure, (entry.id, event_name)` runs for every (event, atoms) pair of a gate row. walls-read is built on this unit's stack, and its plan (walls-read.md section 2; ORDER.md 6.3; this plan's D10) adds `RuleEntry(id=\"read-walls\", on=((\"PreToolUse\", (...)), (\"SubagentStop\", ())), kind=\"gate\", fail=\"closed\", locked=True)`. Reproduction in a scratch copy: a gate row with ((\"PreToolUse\", (\"Bash\",)), (\"SubagentStop\", ())) added before `# <<< rules`, then tools/build.py, then pytest tests/lint/test_hooks_wiring.py gives `AssertionError: ('read-walls-probe', 'SubagentStop')`, `assert ('notify' == 'gate'`, 1 failed, 8 passed. walls-read has no hunk line for test_hooks_wiring.py in wave-1/paths.txt, and RESOLUTIONS-rules.md (WG1-rules-7) keeps SubagentStop in notify mode. The lint also contradicts D39 question 8 (a stop check that crashes or times out is only logged) and the timeout row of topics/hook-failure.md ('On other events: Ignored'): onFailure \"block\" on the SubagentStop wire would refuse a stop at the platform's timeout. Part 2: the matcher half cannot fail. `covered = set(_pre_tool_atoms())` is computed from the same registry rows the loop reads, never from `wire[\"matcher\"]`, so `atom in covered` holds by construction. Only test_shape guards the shipped matcher today.",
+    "proposed_resolution": "In test_blocking_rules_are_wired_blocking, select the pairs by the event's mode. For a gate row on an event whose EventSpec mode is \"gate\": assert onFailure \"block\" and not async on every wire of the event, and that each of the row's atoms is in `wire[\"matcher\"].split(\"|\")`, or that the wire has no matcher. For a gate row on a notify event (SubagentStop): assert the wire is not async and carries no onFailure, as D39 question 8 asks. Breaks: a fixture gate row on SubagentStop passes the lint; dropping onFailure from the PreToolUse wire fails it; removing one of a gate row's atoms from the PreToolUse wire's matcher fails it.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-2",
+    "origin": "widening session-rules, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/compaction.py::check",
+    "problem": "The compaction rule skips the state flush when a step or subagent compacts. Step 1 of rules/compaction.md 'What it does' and of hooks.md 2.11.9 ('the rule does two things') runs the flush for every caller; only the instruction text depends on the caller. Plan 1.4 row 4 says 'main session or step, state pending or clean'. The orchestrating session's probe note says the same ('PreCompact inside a step is as your plan has it: ... the hook's git commit in the state worktree returned in 0 s and the step survived'). `check` returns `Context(_STEP)` before `_flush_bounded(ctx)` whenever `ctx.agent_type` is set. Reproduction (in process, repo project, a pending change to `.factory/factory.toml`): a PreCompact with agent_type workflow-subagent exits 0 and leaves `changed_paths == ['.factory/factory.toml']`, while the main session's PreCompact leaves `[]`. tc::test_instructions asserts that a step logs no compaction.flush_failed, which fits the missing flush. The builder did not report this as a departure.",
+    "proposed_resolution": "In compaction.check, call `_flush_bounded(ctx)` for every caller, after the compaction.start log. Log compaction.flush_failed for a failed flush whoever the caller is. Append FLUSH_FAILED to the MAIN text only, as plan 3.1 says, and keep STEP unchanged. Test: in tc::test_flush_commits, a step PreCompact with a pending tracked state file must leave changed_paths == []. Break: skip the flush when agent_type is set; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-session-rules-3",
+    "origin": "widening session-rules, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py::_negative",
+    "problem": "Under --json, the negative answers of `vsdd explain` carry no `error` and no other key. Plan 3.2 promises one key set, all strings: id, at, tool, target, command, agent_type, rule, kind, relax, code, reason, fix, looked, error. For an unknown id it promises `error` = 'no block <id> is recorded for this project; vsdd explain --last shows the most recent block'. For --last with no block, or no event directory, it promises 'no block is recorded for this project'. `_negative` returns `Reply(ok=False, text=error)` with empty data. Reproduction through bin/vsdd in a fresh project: `vsdd explain b-nonesuch --json` prints `{\"ok\": false}` and exits 1; `vsdd explain --last --json` prints `{\"ok\": false}` and exits 1. An agent that reads the JSON never sees the remedy. te::test_paths checks the unknown id in text mode only.",
+    "proposed_resolution": "Have `_answer` (the one builder of 3.2) produce the full record for a negative answer too: the fourteen keys, each an empty string, with `error` set. Have `_negative` return `Reply(ok=False, data=that record, text=error)`. Test in te::test_paths: for an unknown id, --last with none, and a missing event directory, under --json, assert the key set equals the found path's key set, the error text, and exit 1. Break: return the Reply without data; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-session-rules-4",
+    "origin": "widening session-rules, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py::_stop",
+    "problem": "The kill-point order of plan 5.2 is not built, and no test can tell the two orders apart. Plan 3.1 says agent.stop is logged 'before the stop'. Plan 5.2 says 'SubagentStop: the event, then the stop; killed between, the checkpoint stops the product (tl::test_stop_crash)'. Section 7 gives test_stop_crash the break 'log after the stop'. `_stop` calls `stop_products(...)` first and logs agent.stop afterwards, so the code already has the break's shape. In a scratch copy, adding an agent.stop log before the stop still passes test_stop_crash. Consequence: if the stop is cut off part-way, no agent.stop is ever written. The cut can be the runner's 4 s SubagentStop deadline, a `_Deadline` (a BaseException that the `except Exception` of `_stop` does not catch), or Claude Code's 5 s cancel. Each product takes about 0.55 s (`_terminate`: TERM, 0.5 s grace, KILL, 0.05 s). observe (P11) then sees an agent that never stopped. The builder did not report the departure. The plan itself is in tension, since `stopped` is a count that is only known after the stop.",
+    "proposed_resolution": "Choose one, record it in plan 3.1/5.2 and rules/lifecycle-log.md, and pin it with a test. (a) The plan's order: count the live product records of this session and agent in the job store, log agent.stop with that count as `stopped`, then call stop_products. (b) Keep the built order: amend 3.1 and 5.2, and state the limit in rules/lifecycle-log.md (a stop cut off part-way leaves no agent.stop; the checkpoint stops the rest). For (a), the test is a stop_products double that raises a BaseException subclass; agent.stop must be on the log. Break: log after the stop; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-session-rules-5",
+    "origin": "widening session-rules, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_session_rules_core.py, next/tests/unit/test_session_rules_explain.py, next/tests/unit/test_session_rules_selftest.py, next/tests/unit/test_session_rules_rules_cmd.py",
+    "problem": "Some guards and paths of sections 3 and 5 have no test that fails when they are broken. Each part below was applied in a scratch copy and the named test passed. (1) tk::test_notify_order, plan break 'keep row order' (the sort in `_run_guarded` removed): the test still passes, because the 1.5 s fixture recorder finishes inside the 4 s SubagentStop deadline, so the gate runs and blocks in either order. (2) tk::test_judges: replacing `strength == \"block\"` with `!= \"off\"` passes, and so does dropping the `_applies` test. Four of the promised false cases are never exercised: quarantined, advise, spike-exempt in a spike, and `_applies` raising. `selection = None` raises inside `judges` itself, not in `_applies`. (3) te, plan break 'read rule.would_block' (accept both event types in `_rule_blocks`): all four te tests pass, because no test seeds a would_block line. (4) ts::test_clean, with `TemporaryDirectory` replaced by `mkdtemp` and no cleanup: the test passes, because the case projects are made in tempfile.gettempdir(), not under tmp_path. The break left three directories there; the reviewer removed them. (5) tr: the `scope:<off|core|extended>` strength of auto-allow has no test, though the test_paths docstring claims 'with a fixture row'. Returning a constant 'scope:core' passes both tr tests. (6) ts: no test reaches four branches named in 3.4 and 5.1: the `timeout` status of `_run_case`, `no sh` (Refuse), `no temporary directory` (Refuse), and a gate module that does not import (`launch_failed`). The test_environment docstring says the timeout 'is pinned by the judge', but `_judge` has no timeout branch.",
+    "proposed_resolution": "(1) Make the fixture recorder outlive the SubagentStop deadline: sleep longer than registry.EVENTS' 4.0 s, or patch the event's deadline down to 0.5 s with a 1 s recorder. Row order then ends in exit 0 with no block; gate-first ends in exit 10. (2) Add to tk::test_judges, each asserted False: a quarantined gate (VSDD_FACTORY_HOOKS_QUARANTINE plus two rule.error lines), [hooks.rules.gg] strength = \"advise\", a spike-exempt gate on a spike-worktree target, and an `_applies` that raises (monkeypatched). (3) In te::test_last, seed a rule.would_block line newer than the newest rule.block; --last must still answer the rule.block. (4) In ts::test_clean, monkeypatch tempfile.tempdir to an empty tmp_path subdirectory for the call, and assert it is empty afterwards. (5) In tr, add a fixture auto-allow row (in-process dispatch.main with registry.RULES monkeypatched). With no table, assert 'scope:off', read from the loader's default; with [hooks.rules.auto-allow] scope = \"core\", assert 'scope:core'. (6) In ts::test_environment: CASE_TIMEOUT patched to 0.5 with a launcher that sleeps 5 gives `timeout`; shutil.which patched to return None gives Refuse; tempfile.TemporaryDirectory patched to raise OSError gives Refuse; a gate row whose module raises ImportError gives one `launch_failed` case. Each test with its break.",
+    "packages": ["H9", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-6",
+    "origin": "widening session-rules, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_session_rules_core.py::test_launch_project",
+    "problem": "S4B-rules-3 is marked fixed, but the test for its part 1 cannot fail on the plan's break. In a scratch copy, removing `environment[\"CLAUDE_PROJECT_DIR\"] = str(where)` from runner_helpers.launch leaves test_launch_project passing (1 passed). The test passes CLAUDE_PROJECT_DIR=decoy through `env`, which wins over the assignment by design (3.7), so the assignment is overridden with or without the break. The event reaches the real project's log only because VSDD_EVENTS_DIR defaults to `project`. The finding's case is a CLAUDE_PROJECT_DIR inherited from the pytest process, for example pytest run inside a Claude Code session, and the test never sets that up. Part 2 (tk::test_launch_worktree) is sound: its break, defaulting the events to cwd, fails it.",
+    "proposed_resolution": "Rewrite tk::test_launch_project. monkeypatch.setenv(\"CLAUDE_PROJECT_DIR\", str(decoy)), call `helpers.launch(..., cwd=decoy, project=real, env={\"VSDD_EVENTS_DIR\": \"\"})` so the runner picks the log from its own root, and assert session.end is in real's log and decoy has no events. Break: remove the CLAUDE_PROJECT_DIR assignment in launch; the child resolves decoy and the test fails. Reopen S4B-rules-3's outcome until then.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-7",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py::check",
+    "problem": "The advice does not always name its patterns in the configured order. Plan 3.1 says 'patterns, in list order', and rules/purity-advice.md D5 says 'reported in the configured order'. The loop takes each written text in turn and appends patterns as they first appear, so a MultiEdit reports them in the order of its edits. Reproduction: a MultiEdit on src/pure/m.rs with edits ['fetch(x)', 'std::fs::read'] advises 'writes fetch(, std::fs', but DEFAULT_PATTERNS lists std::fs first. tp::test_configured checks order with a single text only.",
+    "proposed_resolution": "Iterate the patterns in the outer loop: `hits = [p for p in patterns if p and any(isinstance(t, str) and p in t for t in texts)]`. Test: the MultiEdit above advises 'writes std::fs, fetch('. Break: loop over texts first; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-8",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py::_relative_path",
+    "problem": "purity-advice compares a symlink-resolved target (`ctx.target`, realpath) with a project root that is not resolved (`project.root`; containing_worktree uses abspath). When the main root's spelling goes through a symlink, a file in a story worktree's pure path silently gets no advice. Such spellings come from a linked worktree whose gitdir pointer is spelt that way, as runner_helpers.make_project writes them under an unresolved macOS /var. Reproduction (in process, a project under an unresolved mkdtemp): root=/var/folders/.../factory-project, target=/private/var/folders/.../.worktrees/S-0.01/src/pure/m.rs, `_relative_path` gives (None, None), and there is no advice. With the temp directory resolved, the same edit advises. `git worktree add` (git 2.50.1) writes the real path, so ordinary use is not affected; the tp tests pass only because pytest's tmp_path is resolved.",
+    "proposed_resolution": "In _relative_path, use `root = Path(os.path.realpath(project.root))` before containing_worktree and relative_to. Test: a tp case whose project is reached through a symlinked directory, with a hand-written worktree pointer spelt through the symlink; a worktree file on src/pure must advise. Break: drop the realpath; the test fails.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-9",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py::_fullmatch; next/plugins/vsdd-factory/py/vsdd/hooks/model.py::Ctx.main_session_wall; next/plugins/vsdd-factory/py/vsdd/cli/cmd_rules.py::_run",
+    "problem": "Plan 5.1 says 'One broad except is added, around the flush thread's body'. Broad handlers that return a default and are not rows of 5.1 [K4][K15]: (1) `_fullmatch`: `except Exception: return False`, so a configured pure_paths glob that glob_regex refuses silently never matches, with no rule.error and no configuration problem. (2) `Ctx.main_session_wall`: `except Exception: return True`; 3.5 promises True only for no project and an invalid configuration. (3) `cmd_rules._run`: `except (KeyError, TypeError): rules_table = {}` around config.hook_rules(), which shows every strength as its default.",
+    "proposed_resolution": "(1) Catch only the exception glob_regex raises for a bad glob, and report it: a rule.error of purity-advice, or better a loader problem `[purity-advice] pure_paths: <glob>`. Add that row to 5.1 with a test. (2) Narrow the handler to the faults 3.5 names, or add 'any fault: the wall stands' to 3.5 and 5.1 with a test. (3) Remove the handler: a loaded configuration's hook_rules() does not raise, and an invalid one is already exit 2.",
+    "packages": ["H9", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-10",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "problem": "(1) The key set is wider than 3.4 promises, and the departure is not reported. 3.4 promises `launcher`, `cases`, `uncovered`. The --json reply adds `confirmed` and `gates` (an int), and the dict `selftest()` returns adds `gates` as a list: one name with two types. commands/hooks-selftest.md names only the three keys. No key is dropped, so no consumer breaks. (2) The text FAIL line prints the gate's summary ('tests-first: FAIL not_blocked (no_red_evidence: not_blocked)'), not the case's detail. With VSDD_FACTORY_HOOKS=off, the text therefore never names the switch, though 3.4 and 5.1 promise 'exit 1 naming it'; only the JSON case detail does. (3) A malformed module case (a non-dict entry, a non-string text in `files`, a payload that is not JSON) raises out of `_cases_of` or `_run_case`. The whole command then becomes 'internal error', exit 2, instead of that gate's `launch_failed`; three gate units of this wave are about to write SELFTEST_CASES.",
+    "proposed_resolution": "(1) Either drop `confirmed` and `gates` from the reply and rename the function's per-gate list, or add them to plan 3.4 and commands/hooks-selftest.md and pass the change on to gate-guard and walls-write. (2) Print each failing case's `detail` in the FAIL line. (3) Validate each case in `_cases_of`, and widen `_run_case`'s prepare step to TypeError and ValueError, so that a bad case becomes one `launch_failed` case with the error. Tests: a run with VSDD_FACTORY_HOOKS=off whose text names the switch, and a fixture module whose case is not a dict.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-11",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/compaction.py::check",
+    "problem": "Plan 3.1 lists the failed-flush event as '`compaction.flush_failed`, `error` (...)', with the severity beside the type, but the rule logs it at 'warn'. Over a day's 20 MB cap the event log keeps only blocks and errors (EventLog.log; topics/event-log.md 'Hygiene'). On a busy day a failed flush is therefore dropped from the log that the next briefing reads.",
+    "proposed_resolution": "Log compaction.flush_failed at severity 'error'. In tc::test_flush_raises and tc::test_flush_limit, assert severity == 'error'. Break: log at 'warn'; the tests fail.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-12",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py; rewrite/spec/rules/lifecycle-log.md; rewrite/spec/topics/hook-failure.md; next/tests/unit/test_session_rules_explain.py; rewrite/findings/sources/extra-widen-session-rules.json",
+    "problem": "Text that now says something the code does not do. (1) main.py `_notices` docstring: 'Until H9's briefing exists the core says four things on SessionStart'; it says six (topics/rule-model.md now says six). (2) `_rule_cfg` docstring: 'Both sets are declared twice ... and tests/lint/test_hooks_wiring.py checks the two agree'. The untunable set is declared once, on the rows only, and no lint ties it to anything. (3) rules/lifecycle-log.md still says the rule 'Runs on ... and every guarded call for the lock's liveness' and 'It keeps the run lock alive ... refreshes ... releases', beside the new 'The run lock and liveness are the core's, not the rule's (decision D1)'. The registry row's summary, printed by `vsdd rules`, repeats 'keeps the run lock alive, releases it at session end'. (4) The timeout row of topics/hook-failure.md cites '(probe P8-2, item 71)'. Item 71 is round 7's cancel; the onFailure \"block\" proof is probe round 8, platform items 74 and 83 (P3OPS-18). (5) te's module docstring says its project path 'carries a space and a non-ASCII letter (the plan's environment)', but tests/unit/_repo.make_project makes `<tmp>/proj`, so plan section 7's environment line is not met for te. (6) The builder's WB-session-rules-1 names `next/tests/lint/test_hooks_wiring.py::test_tables_agree`; the test is next/tests/hooks/test_session_rules_core.py::test_tables_agree.",
+    "proposed_resolution": "(1)(2) Sanctioned one-line edits of these two existing docstrings (the plan allows additions only): 'six things'; 'the locked set is declared twice ...; the untunable set lives on the rows only'. (3) In rules/lifecycle-log.md, set the Runs-on row to the three events; reword the lock bullet as the core's duty (D1), or move it under the D1 sentence. Give the row's summary the rule's own duties. (4) Cite 'probe round 8, platform items 74 and 83; P3OPS-18' in place of 'P8-2, item 71' for the onFailure clause. (5) Build te's projects under `tmp_path / \"pr ôj\"`: make_project accepts any parent. (6) Correct WB-session-rules-1's `where`.",
+    "packages": ["H1", "H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-13",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py::_cases_of; next/plugins/vsdd-factory/py/vsdd/cli/cmd_rules.py::_strength; next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py::_record; next/plugins/vsdd-factory/py/vsdd/hooks/model.py",
+    "problem": "Facts that have, or should have, one home [K8]: (1) `_cases_of` derives the rule module name again (`entry.module or \"vsdd.rules.\" + entry.id.replace(\"-\", \"_\")`) beside RuleEntry.load. (2) `_strength` retypes the loader's defaults: the auto-allow scope 'off' (config._apply_hook_rules) and the strength 'block'. Plan 4 says 'the loader's defaults: read, never retyped'. (3) `cmd_explain._record` (locked/fixed/tunable) and `cmd_rules._strength` (locked/fixed) each work out the same relax class of a row. (4) `Ctx.main_session_wall` spells `(\"hooks\", \"main_session_wall\")` beside MAIN_WALL_KEY = \"hooks.main_session_wall\". (5) `Ctx.judges` imports the underscore names `main._applies` and `main._rule_cfg`; 3.5 names them, but they have no public form.",
+    "proposed_resolution": "(1) Add a `RuleEntry.module_name` property and use it in load and _cases_of. (2) Expose named defaults in vsdd.config (e.g. AUTO_ALLOW_DEFAULT_SCOPE = \"off\" and DEFAULT_HOOK_STRENGTH = \"block\") and have both the loader and cmd_rules._strength read them. Test: tr::test_paths compares the strength of an unconfigured tunable row with config.DEFAULT_HOOK_STRENGTH. (3) Add one `relax_class(entry)` helper in hooks/model.py or registry.py, used by both commands. (4) Derive the section and key from MAIN_WALL_KEY.split('.'). (5) Export `applies` and `rule_config` from hooks/main.py, which judges imports. Tie each with a test or one shared constant.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-14",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py::_rule_blocks",
+    "problem": "(1) One byte that is not UTF-8 in any daily file breaks `vsdd explain` for the whole project. Such a byte comes from a line torn inside a multi-byte character, since the writer uses ensure_ascii=False. `read_text(encoding=\"utf-8\")` raises UnicodeDecodeError, which is not caught, so every explain answers internal error, exit 2, until the file ages out. Plan 5.1's row 'a torn line' says exit 1 or '(not recorded)'. Reproduction through bin/vsdd: append `{\"v\":1,\"type\":\"rule.advise\",\"reason\":\"caf\\xc3` and a newline to today's file, then `vsdd explain --last` prints 'vsdd explain: internal error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc3 ...', exit 2. The same read pattern, which predates this unit, is in main._recent_rule_faults and EventLog.read. (2) It reads and parses every daily file in full before answering, though the newest file usually holds the answer: up to 30 files of up to 20 MB on each explain.",
+    "proposed_resolution": "Read each file with errors=\"replace\", or read bytes and decode per line, skipping lines that do not decode; walk the files newest first and stop at the first match. Test in te::test_unreadable: a day file with a torn multi-byte line before a good block; --last exits 0 with that block. Break: strict decode; the test fails. Pass the read pattern of main._recent_rule_faults and EventLog.read on to H1.",
+    "packages": ["H9", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-15",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "The corpus of ordinary commands lacks the commands this unit ships to agents. Every block's last line tells the blocked agent to run `vsdd explain <id>` (1.4 row 1), and P10 promises it 'works for a caller whose row holds the group read'. walls.toml [callers].read already holds 'explain' and 'rules'. No rule registered here blocks them, but the wave's gate-guard, walls-read and auto-allow judge vsdd calls, and they are tested against the corpus.",
+    "proposed_resolution": "Add these entries (caller \"\" where \"root\", and caller \"vsdd-factory:implementer\" where \"worktree\"): `vsdd explain b-7f3a2c`, `vsdd explain --last`, `vsdd explain --last --json`, `vsdd rules`, `vsdd rules --json`; and, for the main session only, `vsdd hooks selftest` and `vsdd hooks selftest --json`.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-16",
+    "origin": "widening session-rules, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-session-rules.json; rewrite/findings/sources/extra-widen-session-rules.json",
+    "problem": "Two gaps in the unit's records. (1) WSR-1, WSR-2 and WSR-3 have outcomes in outcomes/widen-session-rules.json but no source record: they are not in ledger.json, not in sources/extra-widen-session-rules.json, and not in triage/widen-wave1.json; only the plans name them. (2) The P3OPS-18 lint is built (test_blocking_rules_are_wired_blocking), and the timeout sentence of topics/hook-failure.md is narrowed as the orchestrating session asked, but no outcome records either. The ledger therefore still says 'The watchdog of the finding's resolution is therefore needed: B8 records the fact, B2 builds the watchdog'.",
+    "proposed_resolution": "Add WSR-1, WSR-2 and WSR-3 to sources/extra-widen-session-rules.json (origin 'widening session-rules, plan'; packages H1, H9 and H5 as plan section 6 gives them). Add an outcome for P3OPS-18: the lint is built (after WR-session-rules-1's fix), the spec sentence is narrowed, and per probe round 8 (items 74 and 83) no watchdog is built.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

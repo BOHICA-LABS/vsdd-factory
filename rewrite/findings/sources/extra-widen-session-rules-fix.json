@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WSR-1",
+    "origin": "widening session-rules, builder (source record added by the fixer; WR-review 16)",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end",
+    "problem": "The test times a whole launcher start while the flush lock is held and asserts a bound, so it fails when the machine is loaded — the launch dominates the clock, not the release wait.",
+    "proposed_resolution": "Split it: test_release_wait_bounded runs the session end in process with flush.lock held and bounds the release between RELEASE_WAIT and RELEASE_WAIT + 1.5 s; the launcher test keeps the behaviour assertions and loses its clock.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WSR-2",
+    "origin": "widening session-rules, builder (source record added by the fixer; WR-review 16)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.new_content); next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py",
+    "problem": "Decide whether purity-advice reads Ctx.new_content once H4 builds it; until then new_content raises ContextUnavailable and the rule judges the written text (D4).",
+    "proposed_resolution": "Left for the status unit (H9, wave 2) with hook-core's H4; purity-advice judges the written text meanwhile.",
+    "packages": ["H9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WSR-3",
+    "origin": "widening session-rules, builder (source record added by the fixer; WR-review 16)",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ (the case tables); next/tests/hooks/test_session_rules_compaction.py, next/tests/hooks/test_session_rules_lifecycle.py",
+    "problem": "The case tables run in gate mode, so the recorder rows compaction and lifecycle-log have no cases; their behaviour is pinned by the rule tests instead. Whether case tables ever run on notify events is undecided.",
+    "proposed_resolution": "Left for the rules-order unit (H5, wave 2); the recorders stay pinned by tc and tl.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-session-rules-F1-1",
+    "origin": "widening session-rules, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml ([rules.lifecycle-log])",
+    "problem": "The row's tools list still carries 'every guarded call for the lock's liveness' and its checks text still says 'keeps the run lock alive and releases it at session end', against decision D1 (the lock duties stayed with the hook core, wired with no rule). The rules.toml table is not a hunk of the session-rules unit, so the fixer left it alone; the rule's own spec file, the registry row summary and the code were corrected. No test reads the stale text.",
+    "proposed_resolution": "Drop 'every guarded call for the lock's liveness' from the tools list; rewrite the checks text to 'Records agent and session lifecycle; stops a product an agent left running; prunes old logs. The run lock's liveness is the hook core's (D1). Commit and pull-request events are written by the tool'.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

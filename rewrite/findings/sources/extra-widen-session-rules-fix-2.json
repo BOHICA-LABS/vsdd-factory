@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-session-rules-F2-1",
+    "origin": "widening session-rules, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "problem": "The loader keeps the hook defaults as private literals of its own — the auto-allow scope fallback `table.get(\"scope\", \"off\")` and the strength test `strength != \"block\"` — so hooks/model.py's DEFAULT_STRENGTH and DEFAULT_SCOPE are re-spellings, and the comment above them can only point at a test for the tie (WR-review 13 could not be closed in code from this unit: config.py is outside its paths).",
+    "proposed_resolution": "The config unit (S1) exposes public defaults in vsdd.config for the hook strength and the auto-allow scope; hooks/model.py then sets DEFAULT_STRENGTH and DEFAULT_SCOPE from those, and vsdd.rules' table reads keep working unchanged. The tr tie test (test_session_rules_rules_cmd.py::test_scope_default_ties_to_loader) holds the loader's answer to DEFAULT_SCOPE meanwhile.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  }
+]

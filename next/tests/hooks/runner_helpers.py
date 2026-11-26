@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from vsdd.hooks import main as hook_main
@@ -125,11 +126,19 @@ def launch_copy(tmp: Path, rules: list[tuple[dict, str]] | None = None) -> tuple
 
 
 def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
-           stdin_text: str = "", env: dict | None = None) -> subprocess.CompletedProcess:
-    """Run one launcher under one interpreter, real uv included."""
+           stdin_text: str = "", env: dict | None = None,
+           project: Path | None = None) -> subprocess.CompletedProcess:
+    """Run one launcher under one interpreter, real uv included.
+
+    ``CLAUDE_PROJECT_DIR`` is set to ``project or cwd`` and
+    ``VSDD_EVENTS_DIR`` defaults to that project's events directory, so a
+    test's notion of the project is the launcher child's (S4B-rules-3); a key
+    given in ``env`` wins over both."""
+    where = Path(project) if project is not None else Path(cwd)
     environment = os.environ.copy()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
-    environment.setdefault("VSDD_EVENTS_DIR", str(Path(cwd) / ".factory" / "local" / "events"))
+    environment["CLAUDE_PROJECT_DIR"] = str(where)
+    environment.setdefault("VSDD_EVENTS_DIR", str(where / ".factory" / "local" / "events"))
     if env:
         environment.update(env)
     return subprocess.run(
@@ -141,6 +150,25 @@ def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
         env=environment,
         timeout=120,
     )
+
+
+def rule_module(name: str, check) -> object:
+    """A throw-away rule module registered in ``sys.modules`` as
+    ``vsdd.rules.<name>`` and returned, so a fixture rule needs no file.
+    ``check`` is the callable the module exposes as ``check``, or its source,
+    compiled into the module (a source text also feeds ``launch_copy``)."""
+    import types
+
+    full = f"vsdd.rules.{name}"
+    module = types.ModuleType(full)
+    module.__dict__["__name__"] = full
+    if isinstance(check, str):
+        compile(check, f"{name}.py", "exec")
+        exec(compile(check, f"{name}.py", "exec"), module.__dict__)
+    else:
+        module.check = check
+    sys.modules[full] = module
+    return module
 
 
 def entries_for(*rules: tuple[str, str, dict]) -> tuple[RuleEntry, ...]:

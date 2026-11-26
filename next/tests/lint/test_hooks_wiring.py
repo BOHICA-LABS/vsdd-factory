@@ -304,6 +304,69 @@ def test_generator_refusals():
         registry.wiring((unknown_event,))
 
 
+def test_blocking_rules_are_wired_blocking():
+    """P3OPS-18's lint (probe round 8, platform items 74 and 83): a hook that
+    outlives the platform's timeout refuses the call only when its wired entry
+    carries ``onFailure: "block"``. So every wired entry of a blocking rule is
+    never asynchronous; on a gate event it declares ``onFailure: "block"`` and
+    its matcher names every tool the row reads — checked against the shipped
+    matcher itself, not against the rows the matcher was computed from; on a
+    notify event the wire carries no ``onFailure`` (D39 question 8: on other
+    events, ignored), which a fixture stop-refusing gate is wired with too."""
+    document = json.loads(HOOKS_JSON.read_text())["hooks"]
+    for entry in registry.RULES:
+        if entry.kind != "gate":
+            continue
+        for event_name, atoms in entry.on:
+            event = next(e for e in registry.EVENTS if e.name == event_name)
+            for wire in document[event_name]:
+                handler = wire["hooks"][0]
+                assert not handler.get("async"), (entry.id, event_name)
+                if event.mode == "gate":
+                    assert handler.get("onFailure") == "block", (entry.id, event_name)
+                    matcher = wire.get("matcher")
+                    if matcher is None:
+                        continue  # a fixed matcher reaches every call of the event
+                    alternatives = matcher.split("|")
+                    for atom in atoms:
+                        # An atom that is itself an alternation cannot be
+                        # recovered from the split; a call it selects must
+                        # still reach the shipped matcher.
+                        if "|" in atom:
+                            assert _reaches(matcher, atom), (entry.id, atom, matcher)
+                        else:
+                            assert atom in alternatives, (entry.id, atom, matcher)
+
+    # A gate row on a notify event is wired in notify form: no onFailure —
+    # a hook past its timeout without the key is cancelled and the call runs
+    # (round 8) — and never asynchronous (the platform ignores decisions
+    # from background hooks; D39 question 8 wants this wire without the key).
+    stop_refuser = RuleEntry(
+        id="stop-refuser", on=(("SubagentStop", ()),), kind="gate", fail="closed",
+    )
+    for wire in registry.wiring((stop_refuser,))["hooks"]["SubagentStop"]:
+        handler = wire["hooks"][0]
+        assert "onFailure" not in handler
+        assert not handler.get("async")
+
+
+# Matcher samples for the alternation branch: one tool a text atom selects,
+# and one an MCP atom selects.
+_MATCHER_SAMPLES = (
+    "Bash", "Edit", "Write", "MultiEdit", "StructuredOutput",
+    "mcp__tavily__search", "mcp__playwright__browser_navigate",
+)
+
+
+def _reaches(matcher: str, atom: str) -> bool:
+    """Whether some real tool name both the row's atom and the shipped
+    matcher select whole."""
+    return any(
+        re.fullmatch(atom, tool) and re.fullmatch(matcher, tool)
+        for tool in _MATCHER_SAMPLES
+    )
+
+
 def test_locked_rows_match_config():
     """HD1: a locked rule is locked where it is declared. The runner's rows
     and config._LOCKED_HOOK_RULES state one set; the lint checks the two
