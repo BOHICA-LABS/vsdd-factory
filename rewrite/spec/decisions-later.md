@@ -1,7 +1,7 @@
 ---
 kind: doc
 id: decisions-later
-sources: [decisions.md#D31, decisions.md#D32, decisions.md#D33, decisions.md#D34, decisions.md#D35, decisions.md#D36, decisions.md#D37]
+sources: [decisions.md#D31, decisions.md#D32, decisions.md#D33, decisions.md#D34, decisions.md#D35, decisions.md#D36, decisions.md#D37, decisions.md#D38]
 ---
 
 # Decisions adopted after 2026-11-23
@@ -9,8 +9,8 @@ sources: [decisions.md#D31, decisions.md#D32, decisions.md#D33, decisions.md#D34
 The decisions D1 to D30 are in [[doc:decisions]]. These were adopted later, each on the date it gives, and
 are fixed in the same way. Under each, "Decided" is what was decided and "What the answer changes" records
 what the other answer would have changed. A later answer to a point a decision left open is added under
-that decision, with its date. [[topic:decisions-built]] says where D31 to D33 are built; D34 onwards name
-the files that hold them.
+that decision, with its date. [[topic:decisions-built]] says where D31 to D33 and D36 are built; the others
+from D34 onwards name the files that hold them.
 
 ### D31
 
@@ -141,16 +141,31 @@ the words "adopt recommendation" or "adopt as recommended"; D37 carries more of 
 - **Question.** In an interactive session nothing tells which workflow script ran, so a script the main
   session improvised could produce step results that the gates and delivery count. Should the tool count
   only step results that come from a shipped workflow script?
-- **Decided.** Yes, in principle and in the narrow form, adopted 2026-11-25. Decided: a step result from
-  a script that is not a shipped one is not counted, so an improvised script cannot produce a
-  deliverable story, while a person's own ad-hoc workflows keep working. Not decided: how the tool tells
-  which script a step belongs to, which waits for a probe of whether a hook can know it; and where the
-  refusal sits. It is a new capability, so it is mirrored back to you with its questions before anything
-  is designed, and it is built after the first story run. Until then the design holds no rule, record
-  field or package for it.
-- **What the answer changes.** Without it only a headless driver can show that the shipped script ran,
-  by reading the platform's run record afterwards. The wider form, a rule that refuses every `Workflow`
-  call carrying its own script, would also stop a person's own workflows in a factory project.
+- **Decided.** Yes, in the narrow form, adopted 2026-11-25 ("adopt recommendation"): "The tool only
+  counts step results that come from a shipped workflow script, so an improvised script cannot produce
+  a deliverable story. Your own ad-hoc workflows in a factory project keep working; they just cannot
+  stand in for a factory run." In five clauses; 2 to 4 with the words "adopt recommendations".
+  1. A story may be delivered only by a run of a workflow script that ships with the plugin. If the
+     model, or anyone, runs an improvised script that dispatches the factory's agents, the tool
+     accepts nothing from that run: no step result that counts, and so no delivery.
+  2. It refuses early: `vsdd survey` opens no run unless a shipped script called it, and its message
+     names the right command. Nothing is recorded. Storing results with a mark and ignoring them later
+     is a backstop only, and only if the probe shows that the early check can be got around.
+  3. "Shipped" means a script in the installed plugin, matched byte for byte. A project's own scripts
+     are put off past 1.0 (`rewrite/BACKLOG.md`, item 3).
+  4. It is locked like the other integrity rules: no configuration key relaxes it and 1.0 has no
+     override. Someone who wants a different flow changes the plugin's own script.
+  5. It is built after the first story run and is not on the thin slice.
+
+  The whole of it is [[topic:script-origin]], with where each clause ends as a check.
+- **Open.** The backstop of clause 2. The probe showed two ways round the early check, both by forging
+  the files a hook reads. Whether that calls for the backstop is put to you, and nothing builds it or
+  rules it out until your answer is added here ([[topic:script-origin-limit]]).
+- **What the answer changes.** With it, a session that improvises a script, or edits one, cannot get
+  its results counted. Which script ran is still shown only by a headless driver's check of the
+  platform's run record afterwards. The wider form, a rule that refuses every `Workflow` call carrying
+  its own script, would also stop a person's own workflows in a factory project. It adds five build
+  packages, P1 to P5, and nothing on the thin slice path.
 
 ### D37
 
@@ -165,3 +180,38 @@ the words "adopt recommendation" or "adopt as recommended"; D37 carries more of 
   (`rewrite/plans/step-6/ORDER.md`, section 7).
 - **What the answer changes.** Without it each roster-tier run waits for your word, and the cost of a
   story on the shipped models stays unmeasured until you give it.
+
+## Decided on 2026-11-25, on what protects the integration and release branches
+
+### D38
+
+- **Question.** The rule `merge-guard` reads the text of each Bash call and blocks the git commands that
+  would commit on, merge into or push to the integration or release branch. It cannot see git run by a
+  script, by make or by an interpreter, and a command can be written in more ways than a rule over text
+  can list. Should `vsdd init` install a guard at the ref itself, a git hook that refuses any move of
+  those branches that delivery does not make? You asked: "our repository protections can prevent a
+  direct push to develop, shouldnt that be enough?"
+- **Decided.** They are enough where they exist, adopted 2026-11-25 ("adopt"). No guard at the ref is
+  built for 1.0. What keeps a move that delivery did not make off the two branches depends on
+  `delivery.mode`, and this entry is the one place that says it:
+  - **`pr`:** the repository's own branch protection. The factory relies on it and does not provide
+    it. Delivery reaches both branches through pull requests only, a story's base is the remote head
+    ([[topic:worktrees]]), and a commit an agent leaves on its local copy of a protected branch cannot
+    be pushed. The factory checks that the protection is there: `vsdd doctor` asks the host about each
+    branch and answers `protected`, `not protected` or `unmeasured`, and `setup` shows the answer
+    ([[command:doctor]], [[skill:setup]]). The check only reads, refuses nothing, and is for GitHub
+    only, as team delivery is (D33, answer 2). What a project does about an unprotected branch is your
+    choice.
+  - **`local`:** the rule and nothing else, with the limit its file states ([[rule:merge-guard]]). No
+    remote is there to refuse anything. Local mode is therefore for a project with no remote, or for
+    one person who accepts that limit.
+
+  The rule runs in both modes; in `pr` mode it is not the guarantee. `vsdd doctor` prints which of the
+  two holds for the project, and `docs/configuration.md` says both in plain words where it describes
+  `delivery.mode` ([[packaging:documentation]]). Built by [[package:T1]] (the check and the lines),
+  [[package:K1]] (the step of `setup`) and [[package:D2]] (the documents, a duty of its builder that
+  its reviewer checks against this entry). None is on the thin slice, which runs in local mode.
+- **What the answer changes.** The guard would have closed the gap in local mode as well, at the price
+  of a git hook installed in every product repository. It is put off past 1.0. With this answer
+  nothing new is built into a product repository, a project in `pr` mode learns whether its branches
+  are protected, and a project in local mode is told what it has.

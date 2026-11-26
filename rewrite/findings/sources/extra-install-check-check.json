@@ -1,0 +1,51 @@
+[
+ {
+  "id": "INST-3",
+  "origin": "marketplace install check, independent check",
+  "severity": "major",
+  "where": "rewrite/spike/install-check/.github/workflows/install-check.yml; the marketplace entry secops-factory; rewrite/spec/packaging/install-check.md and packaging-assumptions.md (N3)",
+  "problem": "The check as patched fails when it runs with no credentials: the source repository of the marketplace entry secops-factory is private, and in a true clean room (env -i, a fake HOME, system and global git configuration off) claude plugin install secops-factory@claude-mp prints 'fatal: unable to get password from user'. The builder's run passed only because its wrapper kept the real HOME, so git reached a credential helper. The workflow's first CI run would fail at that install. It is also what a person without access to that repository meets when they install the plugin from the marketplace.",
+  "proposed_resolution": "The user decides how the check treats a private source: make the source public; or give the marketplace repository a read-only token as a secret, with a git step that uses it, and restate N3 as 'no Anthropic credential; a git read credential for private sources'; or remove the entry. Until then the pull request is not opened. Asked 2026-11-25.",
+  "packages": [
+   "R0"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "INST-4",
+  "origin": "marketplace install check, independent check",
+  "severity": "minor",
+  "where": "rewrite/spike/install-check/.github/workflows/install-check.yml; rewrite/spec/packaging/install-check.md; the release tooling that writes ref and sha into the marketplace entry",
+  "problem": "When a git-subdir entry's ref and sha name different commits, the sha silently wins and the ref is ignored, with no warning (claude 2.1.332; ref = an old tag, sha = HEAD installed HEAD's tree). A stale sha would install the wrong commit and report success. The builder's claim 'ref and sha honoured together' rested on a leg where both named the same commit.",
+  "proposed_resolution": "The workflow asserts, for an entry that sets sha, that the installed record's gitCommitSha equals it, and for an entry that sets both ref and sha, that the ref resolves to that sha in the source repository (git ls-remote), so a disagreement fails the check. The file that holds gitCommitSha is observed, not documented: the step says so and fails loudly if the field is absent. R1 writes ref and sha from the same tag.",
+  "packages": [
+   "R0",
+   "R1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "INST-5",
+  "origin": "marketplace install check, independent check",
+  "severity": "minor",
+  "where": "rewrite/spike/install-check/RESULTS.md, COMMANDS.md",
+  "problem": "The record says more than the commands showed. 'No credentials anywhere', 'every step passed, credential-free' and 'the wrapper guarantees the credential-free state' are false (the wrapper kept the real HOME and git read ~/.gitconfig). 'Nothing leaked out' was not shown by the builder's output. Attempt 2's 'validate passed' is not in the recorded output. 'ref and sha genuinely honoured together' does not follow (INST-4). Variant B was mislabeled 'sha only': its entry set neither ref nor sha. The validate output of the rewrite plugin is understated: README_MISSING is printed as a problem the plugin directory refuses a submission for, and PRIVACY_URL_MISSING is printed on every validate of the rewrite plugin and is left out. The builder never ran the workflow file itself.",
+  "proposed_resolution": "Correct RESULTS.md and COMMANDS.md from rewrite/spike/install-check/CHECK.md, which holds the reruns: say what each command printed and no more; state that the true clean room is env -i with a fake HOME and git's system and global configuration off, and give that wrapper; relabel variant B and add the real sha-only leg; record the workflow step run verbatim.",
+  "packages": [
+   "R0"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "INST-6",
+  "origin": "marketplace install check, independent check",
+  "severity": "minor",
+  "where": "rewrite/spike/install-check/.github/workflows/install-check.yml",
+  "problem": "The workflow sets no permissions block and installs whatever Claude Code version is newest on the day it runs, so a platform change shows up as a marketplace failure with no record of the version that passed.",
+  "proposed_resolution": "Add 'permissions: contents: read'. Print claude --version in the job. Pin the Claude Code version the install step installs where the installer allows it, in one variable at the top of the file; if it cannot be pinned, say so in a comment and keep the printed version.",
+  "packages": [
+   "R0"
+  ],
+  "on_slice_path": false
+ }
+]

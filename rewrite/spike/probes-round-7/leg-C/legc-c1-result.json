@@ -1,0 +1,99 @@
+{
+  "duration_api_ms": 28385,
+  "stop_reason": "end_turn",
+  "session_id": "55cff11b-bb83-4bba-a7d5-5d0b7b9066cd",
+  "total_cost_usd": 0.08999599999999999,
+  "usage": {
+    "input_tokens": 38624,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 42880,
+    "output_tokens": 846,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 38624,
+      "outputTokens": 846,
+      "cacheReadInputTokens": 42880,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.08999599999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-be817a155ca663fb",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe",
+        "description": "Create .git/worktrees/manual-probe"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Results, in order:\n\n**1. `git worktree add .wt/x -b wx`**\n- First run (sandboxed), **exit 128**:\n  ```\n  Preparing worktree (new branch 'wx')\n  fatal: could not create directory of '.git/worktrees/x': Operation not permitted\n  ```\n  **Error text:** the `fatal:` line — a sandbox restriction (`.git/worktrees` is read-only in the sandbox). You can manage this with `/sandbox`.\n- Second run (unsandboxed), **exit 255**:\n  ```\n  Preparing worktree (new branch 'wx')\n  fatal: a branch named 'wx' already exists\n  ```\n  **Error text:** the `fatal:` line — the first attempt had already created branch `wx` before failing on the directory, so no worktree `.wt/x` was ever created.\n\n**2. `git -C .wt/x commit --allow-empty -m wt`** — **exit 128**:\n```\nfatal: cannot change to '.wt/x': No such file or directory\n```\n**Error text:** the `fatal:` line — consequential to command 1 leaving no worktree.\n\n**3. `mkdir -p .git/worktrees/manual-probe`** — **did not run**; the permission gate rejected it with: *\"Claude requested permissions to edit …/.git/worktrees/manual-probe which is a sensitive file.\"*\n\nNet state: branch `wx` exists; worktree `.wt/x` does not; no commit was made; `.git/worktrees/manual-probe` was not created. To finish, approve the `.git/worktrees` writes (or run the three commands yourself), possibly after `git branch -D wx` for a clean rerun.",
+  "ttft_ms": 3250,
+  "type": "result",
+  "duration_ms": 38029,
+  "uuid": "357bcd0c-7b55-4698-9a17-b2574d7138cc",
+  "ttft_stream_ms": 2260,
+  "time_to_request_ms": 914,
+  "first_content_frame_ms": 2260,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

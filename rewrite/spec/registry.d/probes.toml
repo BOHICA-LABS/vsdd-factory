@@ -12,11 +12,16 @@ group = "index"
 sources = ["BLUEPRINT.md#10"]
 
 [topic.platform-proven-3]
-summary = "Round-5 platform probes as their independent check left them (items 50 to 55): the typed workflow command with no skill, the plugin under the isolation flags, bare tool names and a step's refused call, the effort a step's payloads carry, the two shapes of a budget stop, a session's records; evidence in rewrite/spike/probes-round-5/."
+summary = "Round-5 platform probes as their independent check left them (items 50 to 55): the typed workflow command with no skill, the plugin under the isolation flags, bare tool names and a step's refused call, the effort a step's payloads carry, the shapes of a budget stop, a session's records; evidence in rewrite/spike/probes-round-5/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]
 
 [topic.platform-proven-4]
-summary = "Round-6 platform probes (items 56 to 61): how a step's hook ties to its workflow run (transcript-directory tie, run record only at run end, saved script copy from the launch, in-hook byte comparison), inline and scriptPath invocation routes, nested child attribution, and the exit-2 refusal a step sees; evidence in rewrite/spike/probes-round-6."
+summary = "Round-6 platform probes as their independent check left them (items 56 to 66): how a step's hook ties to its workflow run, what exists at launch and at run end, the Workflow call's payloads and key precedence, nested children, an exit-2 refusal, a plugin workflow as loaded, a resume, and the tamper routes that pass a script comparison; evidence in rewrite/spike/probes-round-6/."
+group = "index"
+sources = ["BLUEPRINT.md#10"]
+
+[topic.platform-proven-5]
+summary = "Round-7 platform probes as their independent check left them (items 67 to 72): a marketplace-installed plugin's agent type, /clear and SIGTERM under a running workflow, a resume, a step's writes outside the project, the overshoot of a budget cap, a hook past its timeout, what lifts the sandbox's wall around .git/worktrees/; evidence in rewrite/spike/probes-round-7/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]

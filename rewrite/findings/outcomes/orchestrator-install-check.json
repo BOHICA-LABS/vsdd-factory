@@ -1,0 +1,32 @@
+[
+ {
+  "id": "INST-1",
+  "outcome": "rejected",
+  "what_was_done": "Withdrawn by the independent check (rewrite/spike/install-check/CHECK.md): the leg called 'sha only' set neither ref nor sha, so the branch tip was the expected result. A real sha-only entry installs the tree of that sha and records it as gitCommitSha. The fallback of assumption N4, 'pin by sha alone', stands as written.",
+  "where": "rewrite/spike/install-check/CHECK.md"
+ },
+ {
+  "id": "INST-C-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/packaging/install-check.md states the two pin assertions (the recorded commit equals the entry's sha, with a loud failure when the observed field is absent; the ref names the sha in the source repository), what an entry with no clone address is checked for, the read-only permissions, the version variable, and where the tried file and its record are; N3 and N4 say what the trial held; packaging-assumptions.md N4 notes that a disagreeing sha wins silently and that the check fails on it.",
+  "where": "rewrite/spec/packaging/install-check.md; rewrite/spec/packaging/packaging-assumptions.md"
+ },
+ {
+  "id": "INST-7",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: step X1 of rewrite/spec/packaging/cutover-steps.md sets the entry's sha to the commit the tag v1.0.0-rc.25 names (51023185658350afaacaa931a175103d915d14ba, read with git ls-remote on 2026-11-25) beside the ref, so the X1 pull request exercises N4 and the check's sha assertions. Told to the user.",
+  "where": "rewrite/spec/packaging/cutover-steps.md"
+ },
+ {
+  "id": "INST-C-1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For R0, in the short round that applies the user's answer to INST-3, before the pull request is opened: in the single jq block of the workflow file, rewrite a scheme-less owner/repo url as https://github.com/<owner>/<repo>.git, or print the existing skip note for a url git cannot reach. Rerun in a true clean room: an entry with the shorthand (must pass), the same with a wrong sha (must fail), and the legs N1, P1 to P4, F1 to F6, G1 and GF of rewrite/spike/install-check/CONFIRM-2.md. Regenerate PATCH.diff and the mirror. Today's two entries use full https addresses and are not affected.",
+  "where": "rewrite/spike/install-check/.github/workflows/install-check.yml; PATCH.diff"
+ },
+ {
+  "id": "INST-C-2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For R0, in the same round: in RESULTS.md and COMMANDS.md change the count of runs to 24; mark the ordinary-shell clone's 'no credential' as an inference or rerun it in a room; attribute the 'fatal: bad repository' quote to the confirmation's own leg; label the leg C quote block as .out and .err; call P4 'an rc.25 entry with a sha'. CONFIRM-2.md holds over both files meanwhile.",
+  "where": "rewrite/spike/install-check/RESULTS.md; COMMANDS.md"
+ }
+]

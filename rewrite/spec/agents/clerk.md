@@ -8,7 +8,9 @@ sources: [agents-skills.md#2.4, agents-skills.md#2.5, agents-skills.md#2.6, agen
 # clerk
 
 Clerk. Runs one `vsdd` command and returns its JSON output unchanged. While the output says `pending` it runs
-the same command again.
+the same command again. If a `vsdd story deliver` call is moved to the background it runs the same command
+again, which re-attaches to its job; a moved call of any other command it waits for, as the platform's notice
+says.
 
 ## Tier and effort
 

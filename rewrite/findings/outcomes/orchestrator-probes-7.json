@@ -1,0 +1,50 @@
+[
+ {
+  "id": "S5P-N12",
+  "outcome": "left-for-builder",
+  "what_was_done": "Half 1 is settled by evidence (probe round 7, and platform item 44): a Glob run by a workflow step finds and reads a file under the .factory mount. Half 2, a browser screenshot written into the demo directory by a step, was not run: E2 probes it with the demo overlay, before a story with demo: true is delivered on the real platform. The slice's story has no demo, so the first run does not depend on it.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5"
+ },
+ {
+  "id": "D33-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "The probe part (B8) is done: a UserPromptExpansion hook's detached child outlived its session by 40 s (macOS, headless, once), and the event fires for a typed command only (PR7-5). M3 and H7 build the job start from the hook, with the fallback that the next sync publishes.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5"
+ },
+ {
+  "id": "P3OPS-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Settled by probe round 7: a hook past its timeout is cancelled at the deadline (the transcript holds hook_cancelled with timedOut true) and the tool call runs, so it fails open. The watchdog of the finding's resolution is therefore needed: B8 records the fact, B2 builds the watchdog. Platform item 71.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5"
+ },
+ {
+  "id": "P3OPS-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "The clear half is probed (round 7, twice): a workflow survives /clear and runs on under a new session id, its records split between the two session folders. The decision whether the lock is kept on reason clear or the survivor is refused is PR7-3, for B8 with S2b, H9 and P4.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5; PR7-3"
+ },
+ {
+  "id": "PR4C-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "The interactive probe it asked for has run twice with the same shape (round 7). The release choice goes with P3OPS-20 and PR7-3.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5"
+ },
+ {
+  "id": "P3COV-09",
+  "outcome": "left-for-builder",
+  "what_was_done": "Three of four parts are settled by evidence (round 7): ${CLAUDE_PLUGIN_ROOT} is substituted in agent bodies; SubagentStop carries last_assistant_message; a typed context: fork skill returns its reply as the result. MCP tools under explicit tool lists were not probed: K3b probes that part when it builds the skills that use them.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5"
+ },
+ {
+  "id": "PR4C-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "The bypass recurs on 2.1.332 unprompted (round 7's check: two of four typed launches, the improvised text naming itself after the requested workflow). The driver check is unbuilt: the first run's driver builds it for the story tier (PR7-6; E2), and B8 keeps the fact in the platform record.",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5; PR7-6"
+ },
+ {
+  "id": "PR4-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Same evidence as PR4C-17: a workflow name is no evidence of the named run; the run record's script field is. E2 builds the comparison (PR7-6).",
+  "where": "rewrite/spike/probes-round-7/CHECK.md section 5; PR7-6"
+ }
+]

@@ -1,0 +1,478 @@
+[
+ {
+  "id": "P3SEAM-19",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3COV-06",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3OPS-08",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3OPS-10",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3OPS-24",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3REQ-01",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3REQ-08",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "CL-R5",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "S3B-survey-3",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "step4-survey-2-fix-3-C2-1",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "AU-P2-05",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3OPS-14",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "CL-R2",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "P3COV-11",
+  "unit": "status"
+ },
+ {
+  "id": "P3OPS-19",
+  "unit": "status"
+ },
+ {
+  "id": "P3OPS-20",
+  "unit": "status"
+ },
+ {
+  "id": "P3OPS-23",
+  "unit": "status"
+ },
+ {
+  "id": "P3REQ-13",
+  "unit": "status"
+ },
+ {
+  "id": "PR7-3",
+  "unit": "status"
+ },
+ {
+  "id": "P3COV-04",
+  "unit": "config-set"
+ },
+ {
+  "id": "AU-T2-13",
+  "unit": "config-set"
+ },
+ {
+  "id": "AU-S2-03",
+  "unit": "config-set"
+ },
+ {
+  "id": "P3REQ-14",
+  "unit": "importer"
+ },
+ {
+  "id": "AU-S2-07",
+  "unit": "importer"
+ },
+ {
+  "id": "SL1-17",
+  "unit": "artifacts-rule"
+ },
+ {
+  "id": "SL1-18",
+  "unit": "artifacts-rule"
+ },
+ {
+  "id": "P3COV-08",
+  "unit": "spike-bounds"
+ },
+ {
+  "id": "P3REQ-09",
+  "unit": "spike-bounds"
+ },
+ {
+  "id": "P3REQ-11",
+  "unit": "spike-bounds"
+ },
+ {
+  "id": "P3OPS-16",
+  "unit": "rules-secrets"
+ },
+ {
+  "id": "AU-P2-18",
+  "unit": "rules-secrets"
+ },
+ {
+  "id": "step3-hook-runner-fix-6-C2-1",
+  "unit": "hook-core"
+ },
+ {
+  "id": "AU-S2-06",
+  "unit": "hook-core"
+ },
+ {
+  "id": "L2-catchup-fix-3",
+  "unit": "hook-core"
+ },
+ {
+  "id": "P3COV-12",
+  "unit": "doctor"
+ },
+ {
+  "id": "P3COV-13",
+  "unit": "doctor"
+ },
+ {
+  "id": "D36-14",
+  "unit": "doctor"
+ },
+ {
+  "id": "ORCH-7",
+  "unit": "doctor"
+ },
+ {
+  "id": "PR4C-06",
+  "unit": "doctor"
+ },
+ {
+  "id": "PR4-1",
+  "unit": "doctor"
+ },
+ {
+  "id": "P3SEAM-01",
+  "unit": "gate-plan"
+ },
+ {
+  "id": "P3REQ-02",
+  "unit": "gate-plan"
+ },
+ {
+  "id": "CL-R1",
+  "unit": "gate-plan"
+ },
+ {
+  "id": "CL-R3",
+  "unit": "gate-plan"
+ },
+ {
+  "id": "P3OPS-11",
+  "unit": "baseline"
+ },
+ {
+  "id": "P3OPS-12",
+  "unit": "baseline"
+ },
+ {
+  "id": "P3REQ-04",
+  "unit": "baseline"
+ },
+ {
+  "id": "S4B-survey-2-1",
+  "unit": "baseline"
+ },
+ {
+  "id": "AU-P2-03",
+  "unit": "baseline"
+ },
+ {
+  "id": "AU-P2-06",
+  "unit": "baseline"
+ },
+ {
+  "id": "S3B-survey-1",
+  "unit": "gate-wave"
+ },
+ {
+  "id": "P3REQ-03",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "VSA-01",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "D33-17",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "D33-18",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "S4R-verdicts-15",
+  "unit": "verdicts-rest"
+ },
+ {
+  "id": "S4B-verdicts-1",
+  "unit": "verdicts-rest"
+ },
+ {
+  "id": "PR4-2",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "step3-jobs-fix-4-C2-1",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "step3-jobs-fix-4-C2-2",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "VSA-14",
+  "unit": "schemas"
+ },
+ {
+  "id": "L2-catchup-fix-1",
+  "unit": "schemas"
+ },
+ {
+  "id": "S4B-survey-2-3",
+  "unit": "schemas"
+ },
+ {
+  "id": "S5P-N2",
+  "unit": "schemas"
+ },
+ {
+  "id": "S5P-N8",
+  "unit": "schemas"
+ },
+ {
+  "id": "L2-b6-1",
+  "unit": "agents-builders"
+ },
+ {
+  "id": "L2-c2-b6-fix-1",
+  "unit": "agents-support"
+ },
+ {
+  "id": "probes-4-apply-C2-3",
+  "unit": "agents-support"
+ },
+ {
+  "id": "PR3-4",
+  "unit": "agents-analysis"
+ },
+ {
+  "id": "SL1-15",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-16",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-32",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-35",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-38",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-39",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-42",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-43",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-44",
+  "unit": "lint"
+ },
+ {
+  "id": "SL1-45",
+  "unit": "lint"
+ },
+ {
+  "id": "layer-2a-fix-3-C1-1",
+  "unit": "lint"
+ },
+ {
+  "id": "AU-S2-09",
+  "unit": "lint"
+ },
+ {
+  "id": "AU-S2-11",
+  "unit": "lint"
+ },
+ {
+  "id": "S4B-verdicts-2",
+  "unit": "lint"
+ },
+ {
+  "id": "P3OPS-18",
+  "unit": "lint"
+ },
+ {
+  "id": "d33-fix-2-C2-3",
+  "unit": "team-core"
+ },
+ {
+  "id": "D33-1",
+  "unit": "team-core"
+ },
+ {
+  "id": "D33-2",
+  "unit": "team-core"
+ },
+ {
+  "id": "D33-12",
+  "unit": "team-core"
+ },
+ {
+  "id": "D33-14",
+  "unit": "team-core"
+ },
+ {
+  "id": "D33-22",
+  "unit": "team-core"
+ },
+ {
+  "id": "D31R-F-15",
+  "unit": "flags-core"
+ },
+ {
+  "id": "D31-1",
+  "unit": "flags-core"
+ },
+ {
+  "id": "D31-2",
+  "unit": "flags-core"
+ },
+ {
+  "id": "D31-3",
+  "unit": "flags-core"
+ },
+ {
+  "id": "D31-6",
+  "unit": "flags-core"
+ },
+ {
+  "id": "ORCH-10",
+  "unit": "rules-order"
+ },
+ {
+  "id": "S3B-hook-runner-b-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "AU-P2-17",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-4",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-5",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-6",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-7",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-8",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C2-9",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C1-4",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-3-C1-5",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-5",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-4-C1-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-4-C1-2",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-5-C2-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "step4-rules-fix-5-C2-2",
+  "unit": "rules-order"
+ },
+ {
+  "id": "D36-5",
+  "unit": "origin-manifest"
+ },
+ {
+  "id": "D36-16",
+  "unit": "origin-manifest"
+ },
+ {
+  "id": "S4B-delivery-1",
+  "unit": "verdicts-rest"
+ },
+ {
+  "id": "S4B-delivery-2",
+  "unit": "baseline"
+ },
+ {
+  "id": "S4R-delivery-15",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "S4R-delivery-C1-2",
+  "unit": "delivery-pr"
+ },
+ {
+  "id": "S4R-delivery-C2-1",
+  "unit": "delivery-pr"
+ }
+]

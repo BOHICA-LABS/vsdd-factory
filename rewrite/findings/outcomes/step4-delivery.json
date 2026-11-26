@@ -1,0 +1,56 @@
+[
+  {
+    "id": "AU-S2-01",
+    "outcome": "fixed",
+    "what_was_done": "At slice depth the refusal list of vsdd story deliver exists once, in vsdd.delivery.checks: every row's text is built there, in the plan's order, and deliver.py emits the first failing row without restating any condition. The spec text is the orchestrator's to collapse to links.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py; next/tests/unit/test_delivery_checks.py::test_refusal_order_names_the_first, test_refuses_pr_mode_and_rebase_strategy, test_green_missing_refuses and the row tests of that file"
+  },
+  {
+    "id": "AU-P2-13",
+    "outcome": "fixed",
+    "what_was_done": "The trailer is one constant, vsdd.delivery.local.TRAILER = 'Factory-Story', used by the message builder (commit_staged) and by the adoption check (carries_trailer); the message is '<id>: <title>', a blank line and the trailer, nothing else.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (TRAILER); next/tests/unit/test_delivery_local.py::test_merge_message_is_title_and_trailer_only"
+  },
+  {
+    "id": "VSA-09",
+    "outcome": "fixed",
+    "what_was_done": "Delivery's half: every outcome after row 2 is written into the story closure's delivery keys - state, detail (at most 400 characters), needs_person, run, at - and a merge adds merged_sha, pr (empty in local mode), head and patch_id. Delivery never sets the closure's state, position, closed or stages. The checkpoint mapping is S3's, recorded in step4-survey-2.json.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remembered, _remember_merged); next/tests/unit/test_delivery_cmd.py::test_every_outcome_is_recorded_in_closure"
+  },
+  {
+    "id": "VSA-03",
+    "outcome": "fixed",
+    "what_was_done": "Delivery computes 'the files changed' only through vsdd.state.verdicts.changed_files (with --no-renames), never with a git call of its own: for conflict, as the union of reviewed_sha..head and merge-base..old, and for review_stale the range reviewed_sha..head. A rename lists both names.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, _stale_output); next/tests/unit/test_delivery_local.py::test_rename_lists_both_names"
+  },
+  {
+    "id": "VSA-10",
+    "outcome": "fixed",
+    "what_was_done": "After a refused fast-forward move_branch re-reads the branch: not at the read head answers ('stale', <head now>) and the delivery starts again from reading the target, five times at most; still at the read head answers ('dirty', the checkout_dirty text naming the checkout project-relatively or as the main checkout (D33-21)). The lock is .factory/local/deliver.lock and the commit message is '<id>: <title>' plus the Factory-Story trailer; both are named in commands/story-deliver.md now.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (move_branch); next/tests/unit/test_delivery_local.py::test_branch_moved_between_read_and_move_merges_again, test_move_branch_three_answers, test_branch_that_keeps_moving_refuses"
+  },
+  {
+    "id": "VSA-18",
+    "outcome": "fixed",
+    "what_was_done": "The tool, not the walls, brings the integration head into the story branch: after a conflict the integration worktree is reset to the head it read and the story worktree receives 'git merge --no-ff --no-commit <old>', whose conflicts stay as markers with the merge in progress; a clean direction is committed by the tool and said so in detail; a commit git refuses there is aborted and answered refused. The recorded base and the red record survive it, and a story with a merge in progress is answered conflict again before the clean-worktree check.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (merge_in), deliver.py (_conflict_from_merge, the MERGE_HEAD re-answer); next/tests/unit/test_delivery_local.py::test_conflict_leaves_merge_in_progress_in_story_worktree, test_conflict_answered_again_while_merge_in_progress, test_refused_merge_in_commit_is_aborted, test_deliver_after_conflict_repair_merges"
+  },
+  {
+    "id": "VSA-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth: local mode never rebases, so the red lookup after a rebase cannot arise; the fix needs G4a built wide (pr mode with the rebase) and S2a's lookup change. The pieces hold: the conflict merge-in keeps the recorded base and the red record, shown by test.",
+    "where": "next/tests/unit/test_delivery_local.py::test_conflict_merge_in_keeps_base_and_red_record; the rebase half goes to G4a with pr mode, the lookup change to S2a"
+  },
+  {
+    "id": "P3REQ-03",
+    "outcome": "left-for-builder",
+    "what_was_done": "Not at slice depth: local delivery never reads delivery.ci, so a CI chore can never merge at slice depth and the derived-fact change has nothing to attach to. Goes to G4a with the CI wait, with S3 and G5 for readiness.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (no delivery.ci read in local mode); taken when pr mode and the CI wait are built"
+  },
+  {
+    "id": "D33-21",
+    "outcome": "fixed",
+    "what_was_done": "Delivery's half: text stored in the story closure's delivery.detail and carried into packets is project-relative - the story worktree as .worktrees/<story>, the integration worktree as .worktrees/_integration, the job log as .factory/local/jobs/<key>.log - and the person's checkout is named 'the main checkout'; a sandbox refusal at the fast-forward is answered refused with the same wording. Only the command's own output may stay absolute. commands/story-deliver.md says it now.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (relative, checkout_message, sandbox_refusal), deliver.py; next/tests/unit/test_delivery_checks.py::test_stored_detail_holds_no_absolute_path, test_delivery_local.py::test_overlapping_change_is_checkout_dirty, test_sandbox_refusal_at_the_fast_forward_is_refused"
+  }
+]

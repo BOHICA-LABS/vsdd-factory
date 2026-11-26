@@ -1,0 +1,32 @@
+[
+  {
+    "id": "INST-C-1",
+    "origin": "marketplace install check, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spike/install-check/.github/workflows/install-check.yml lines 82-90 (and PATCH.diff), the entry_url/entry_ref/entry_sha reads added for INST-4",
+    "problem": "The INST-4 fix reads .source.url, .source.ref and .source.sha with no type guard. jq's // does not catch the indexing error, so a valid relative-path entry (\"source\": \"./plugins/demo\") makes the step die with 'jq: error ... Cannot index string with string \"url\"' (exit 5) after its install and validate have passed. The confirmation ran this as leg N1. The builder's pre-fix step passes the same entry (leg N1pre, exit 0), so this is a regression. A github-type source that sets ref and sha has no url, so the ref/sha check would run git ls-remote \"\", which prints 'fatal: bad repository ''' and exits 128. The current marketplace has only git-subdir entries, so the X1 and release pull requests are not affected, but any later relative-path or github entry would fail the check for no reason.",
+    "proposed_resolution": "Read each entry's source once, guarding its type (for example .source | if type == \"object\" then (.url // \"\") else \"\" end, and the same for ref and sha). Derive https://github.com/<repo>.git for a github source, or skip the ls-remote check with a printed note when no URL can be derived. Then rerun the confirmation legs N1, P1-P4 and F1-F6 in a clean room, regenerate PATCH.diff and update the mirror.",
+    "packages": ["R0"],
+    "on_slice_path": false
+  },
+  {
+    "id": "INST-C-2",
+    "origin": "marketplace install check, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spike/install-check/RESULTS.md lines 5-9, 108-114, 146-147, 158-162",
+    "problem": "The correction adds claims its commands do not show. (1) 'The full check passing end to end was shown on a marketplace whose two entries were correct and readable (leg A, exit 0)' is false: leg A's marketplace (mkt-A.json) had one entry, because secops-factory was removed. With both entries the step has never passed without a credential. (2) 'the x1 pull request does' write ref and sha from the same tag: X1 is a future manual pull request, and cutover-steps.md X1 changes only the ref. (3) The INST-6 sentence implies the pinned install ran ('the step still prints the version it ran: 2.1.332'). The install step was never run; that 2.1.332 is the local CLI. (4) The N4 verdict drops CHECK.md's caveat that only file:// was tested. (5) 'runs this check on every pull request and push' describes an unmerged workflow whose first run would fail at secops-factory. (6) 'Every quoted line below was printed by a command whose log sits in ic-fix.sMBitU' and 'closed findings INST-2, INST-4, INST-5 and INST-6' are not accurate.",
+    "proposed_resolution": "Withdraw sentence (1) and say that leg A ran on a one-entry marketplace. Say the release rule lives in plugin-release.md (R1) and that X1's entry must set sha to the tag's commit (51023185...). The confirmation's leg P4 shows that shape passing over https. Say that the pin rests on install.sh and the 2.1.332 release manifest (linux-x64 present) and that the install step has not run. Restore the N4 caveat, or cite the confirmation's https legs P4 and F4. Write 'would run', and say the first run fails until INST-3 is decided. Fix the provenance sentence, and say the findings were addressed, pending confirmation.",
+    "packages": ["R0"],
+    "on_slice_path": false
+  },
+  {
+    "id": "INST-C-3",
+    "origin": "marketplace install check, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/install-check.md (it fixes what the workflow does); packaging-assumptions.md N4",
+    "problem": "The fix round made the workflow do more than its spec says. The spec does not describe the sha assertion (the installed record's gitCommitSha must equal the entry's sha, the record format is observed in claude 2.1.332 and not documented, and the step fails loudly when the field is absent). It does not describe the ref/sha check (git ls-remote must resolve a ref set next to a sha, peeled tags included, to that sha). It also leaves out the pinned CLAUDE_CODE_VERSION and 'permissions: contents: read'. The fix round could not edit the spec, because it was outside its bounds.",
+    "proposed_resolution": "The orchestrator adds the two assertions, the pinned-version variable and the permissions block to install-check.md. It notes in N4 that when ref and sha disagree, the sha wins silently and the check now catches it. The confirmation's https leg P4 (the annotated tag v1.0.0-rc.25 plus sha 51023185) is local evidence for N4; the X1 pull request's run remains the test of record.",
+    "packages": ["R0"],
+    "on_slice_path": false
+  }
+]

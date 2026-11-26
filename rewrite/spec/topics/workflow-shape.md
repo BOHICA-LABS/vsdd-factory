@@ -105,3 +105,11 @@ Once preconditions pass, the survey takes a lock scoped to the repository and br
 `maintain` with `report_only` and `spike` take no lock: a spike writes only its own worktree and the
 ledger, so one can start while a wave runs. A critical bug fix takes a separate lock because it works
 from the release tag, on the branch `hotfix/<version>` ([[topic:hotfix-cycle]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path, and no script changes. A survey refused because its run is not a shipped
+script's is an unmet precondition like any other: the script returns `blocked` at its first step with
+the reason and `next`. A script passes `workflow()` a literal name of this plugin's roster and nothing
+else. Two universal tests hold every script to both (O-SCRIPT in
+[[table:script-origin-proof-checks]]).

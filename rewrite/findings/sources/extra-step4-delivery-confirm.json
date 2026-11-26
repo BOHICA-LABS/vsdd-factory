@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S4R-delivery-C1-1",
+    "origin": "slice step 4, delivery, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/step4-delivery.json (VSA-10 'where'); next/tests/unit/test_delivery_local.py",
+    "problem": "The S4R-delivery-9 fix deleted test_ff_refused_because_branch_moved_merges_again, but VSA-10's recorded outcome (step4-delivery.json, and so the ledger) still cites it as evidence. Plan sections 6 and 7 name it as well. The fix corrected the other dangling pointers (S4R-delivery-4) and left this new one.",
+    "proposed_resolution": "Re-record VSA-10's outcome with 'where' citing test_branch_moved_between_read_and_move_merges_again, test_move_branch_three_answers and test_branch_that_keeps_moving_refuses. Tell the orchestrator that the plan's test name is gone.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-C1-2",
+    "origin": "slice step 4, delivery, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run's merged_sha resumption, _cleaned; the D5 trailer route in _under_lock)",
+    "problem": "S4R-delivery-15a keeps the intent alive so a late pr.merged can carry the branch. But the resumption reads the intent and drops it before _cleaned runs the cleanup and then the event. A kill during the resumption's cleanup leaves no intent, and the next call emits pr.merged with branch ''. Probe in a scratch copy: kill before the event, then kill in the resumption's _cleanup; the third call's only event is ('S-9.01', branch ''). The D5 trailer route writes no intent at all, so a kill between its record and its event gives the same empty branch. Plan 3.4 and the spec paragraph still say the intent is present only between the merge commit and the record, which is no longer true.",
+    "proposed_resolution": "Drop the intent only after _cleaned has emitted the event. When there is no intent, take the branch from the story's target (the admission record or config) rather than ''. Add a test with two kills, the second in the resumption's cleanup, that asserts the event's branch is the target. Have the orchestrator amend 3.4's wording on the intent's lifetime.",
+    "on_slice_path": true
+  }
+]

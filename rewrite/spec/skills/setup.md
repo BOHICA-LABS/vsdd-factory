@@ -34,7 +34,15 @@ Instructs the main session, in this order.
 3. Show the detected configuration, any tracked file that falls in no path class, and which lines of
    `factory.toml` to edit if a value is wrong (no tool call can write that file).
 4. Run `vsdd doctor` ([[command:doctor]]).
-5. Offer, each with the person's confirmation: the terminal shim; the setting that disables Claude Code's
+5. Tell the person what `doctor` printed about the integration and release branches ([[command:doctor]],
+   "The integration and release branches"), in words and not only as output. In `pr` mode: for a branch
+   that is `not protected`, say that the factory relies on the repository's own protection there
+   (decision D38, [[doc:decisions-later]]), give the fix `doctor` names and leave the choice to the
+   person; for one that is `unmeasured`, say that it may be unprotected, never that it is fine, and give
+   what would let `doctor` measure it. In `local` mode, pass on the one line. Ask nothing, go on to the
+   next step whatever the answers are, and make no call that changes the repository's rules on the
+   host: that is the person's act.
+6. Offer, each with the person's confirmation: the terminal shim; the setting that disables Claude Code's
    commit attribution; moving build conventions out of the project's `CLAUDE.md`, by dispatching the
    `architect` with the method `conventions`, because the main session may not write `conventions.md`; and
    moving the sections of `CLAUDE.md` that describe the old process to `docs/archive/CLAUDE-pre-1.0.md`, which

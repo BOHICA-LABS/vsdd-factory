@@ -25,7 +25,7 @@ Owned:
 
 - `E/__init__.py`, `E/fixtures/__init__.py`, `E/probes/__init__.py`: empty, so `tests.e2e.*` imports.
 - `E/fixtures/load.py`: `load`, `make_ready`, `set_key`, `main` (3.1); standard library and `vsdd`.
-- `E/fixtures/story-ready/`: the five files of 3.2.
+- `E/fixtures/story-ready/`: the seven files of 3.2.
 - `E/probe.py`: `Probe`, `Evidence`, `Result`, `run_attempt`, `collect`, the seven general checks.
 - `E/probes/story.py`: `PROBE` and the five story checks (3.6). `E/run.py`: the command (3.4, 3.5, 3.7).
 - `U/e2e_scripted.py`, `U/fixtures/e2e/fake_claude.py`, `U/test_e2e_fixture.py`,
@@ -86,6 +86,8 @@ which must answer `committed` or `clean` with nothing rejected.
 |---|---|
 | `overlay.toml` | `sample = "sample-project"`, `story = "S-1.01"`, `[cycle]` with `id = "c-1"` and `title`, `[plan.waves]` with `"W-01" = ["S-1.01"]`. No record, digest or configuration (D2, D3) |
 | `factory/specs/product/contracts/1.01/BC-1.01.001.md` | Kind `contract`: `id`, `title`, `status: draft`, `subsystem: SS-01`, `capability: CAP-001`, `origin: new`; the six headings; the text below |
+| `factory/specs/architecture/SS-01.md` | Kind `subsystem`: `id: SS-01`, `title: Statistics`, `status: active`; one sentence. The contract's `subsystem` names it |
+| `factory/specs/product/domain/capabilities.md` | Kind `domain-spec`: `title: Capabilities`; one heading `## CAP-001: Order statistics` and one sentence. The contract's `capability` and the epic's `capabilities` name it |
 | `factory/stories/E-1/epic.md` | `id: E-1`, `title: Order statistics`, `cycle: c-1`, `capabilities: [CAP-001]`, `status: open`; one sentence |
 | `factory/stories/E-1/S-1.01.md` | `id: S-1.01`, `title: Add median() to tally.stats`, `status: draft`, `cycle: c-1`, `kind: feature`, `priority: P1`, `criticality: low`, `contracts: [BC-1.01.001]`, `demo: false`; the text below |
 | `oracle.py` | Never copied into the project. Run in the checkout: imports `median` from `tally`, checks every test vector of the contract, the unchanged list and the generator; exit 1 on a miss |
@@ -105,6 +107,12 @@ element of the sorted values (`median([3, 1, 2])` is `2`, `median([5])` is `5`);
 the mean of the two middle elements (`median([4, 1, 3, 2])` is `2.5`); AC-3, no value raises `ValueError`
 with the message `median() requires at least one value`; AC-4, any iterable is accepted, a generator
 included, and a list passed in is left unchanged.
+
+The subsystem and the capability file are in the overlay so that every reference the contract and the
+epic make resolves: the base's loader does not follow those two, but the widening's `catalogue` unit
+checks them, and a story run from a stack that holds it would fail at load without the files
+(`rewrite/plans/widen/wave-1/REVIEW-state.md`, WG1-state-11). A test of the loader asserts that
+`artifacts.check_paths` over the loaded project is empty and that both files are present.
 
 Each names a value a test asserts, so its test is red against a stub; tests named `ac<N>` give the
 demo gate its table. `feature` runs the whole path, `low` keeps one review lens, `demo: false` leaves

@@ -70,3 +70,7 @@ Decision D33, built when the build widens: `cycles/<cycle>/claims/<scope>.json` 
 ([[record:evidence]]), both in the class `control`; `local/clone.json`, `local/aside/` and
 `local/sync.lock` are one clone's own ([[record:clone]], [[command:sync]]). The tree above is unchanged
 until then.
+
+Decision D36, built when the build widens: `local/hooks/launches/<session id>.jsonl` holds the launch
+record, among the hook runner's own records ([[record:workflow-launch]]). The tree above is unchanged
+until then.

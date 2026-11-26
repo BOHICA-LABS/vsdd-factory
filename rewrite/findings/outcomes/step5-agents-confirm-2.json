@@ -1,0 +1,8 @@
+[
+  {
+    "id": "S5R-agents-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Half done. The drift is closed: the block in topics/agent-shared-block.md now matches workflow-lib/agent-shared.md, and test_the_spec_block_matches_the_stamping_source pins this (in memory, removing the sentence from the block breaks the equality). The rest is still open. The finding asked B4a or the spec steward to decide whether to keep the rule. Instead the fixer decided to keep it ('taken here because no B4a run or spec steward was available'). The decision is written only in the prose of an outcome file. Because the status is fixed, the item is in no by-package list, so B4a.md does not carry it and B4a will never see it. The stated reason is still circular. D34 (decisions-later.md) says only that at 0 an agent's request is refused with spike_limit; it gives no 'carry on' rule. The config/spikes.md sentence the fixer cites as D34's consequence (lines 25-26) is not in HEAD: the first build round added it. The rule now stands as design text in three places: workflow-lib/agent-shared.md line 13, topics/agent-shared-block.md line 35 and config/spikes.md lines 25-26. Proposed fix: record S5R-agents-11 as left-for-builder for B4a, so B4a.md lists it. Name those three places and say that D34 does not state the rule. B4a or the spec steward then confirms it, or reverts it from all three and rebuilds the stamped agent files. Or put it to the user as an addition under D34.",
+    "where": "next/workflow-lib/agent-shared.md; rewrite/spec/topics/agent-shared-block.md; rewrite/spec/config/spikes.md; rewrite/findings/outcomes/step5-agents-fix-2.json"
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "S4R-delivery-1",
+    "outcome": "fixed",
+    "what_was_done": "D5's second route adopts the trailer commit as it sits: when the merge leaves nothing to commit and trailer_commit finds a commit of <base>..<target> carrying the story's trailer, delivery checks is_ancestor(found, target head now) and returns the merged answer directly - the record, the event, the flush, the cleanup. No intent is written and move_branch is never called, so the branch is never moved back onto the older commit and a later person's commit survives. A target that moves as the check runs restarts the attempt from reading the target.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_under_lock, the NO_CHANGES_MARKS branch and _merged_answer); next/tests/unit/test_delivery_local.py::test_trailer_adoption_never_moves_the_target - kill at moved, intent lost, a person's commit on the target, target checked out nowhere: merged_sha is the first merge, the target head still holds the person's commit"
+  },
+  {
+    "id": "S4R-delivery-2",
+    "outcome": "fixed",
+    "what_was_done": "_remember_merged returns the failure cause instead of swallowing it: on a failed merged record the caller keeps the intent, does no cleanup, logs the cause to ctx.log and answers refused naming it ('the merge landed as <sha> on <branch> but the closure could not record it: <cause>; run the story again to finish the delivery'), so the next call adopts the intent. _remembered logs its own failure to ctx.log too. The failure surface is any exception of closure_update (StoreBusy and StoreRefused included).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remember_merged, _merged_answer, _adopt, _remembered); next/tests/unit/test_delivery_local.py::test_merged_record_failure_keeps_the_intent - StoreBusy on the first closure_update: refused with the cause, intent left, worktree kept, cause in the log; the next call merges with no second merge"
+  },
+  {
+    "id": "S4R-delivery-3",
+    "outcome": "fixed",
+    "what_was_done": "The rows run in plan 3.3's order: admission (3), mode (4), strategy (5), the MERGE_HEAD re-answer, dirty (6), red (7), green (8), row 9, demo (10), needs-person (11), target (12). The verdict match (row 9) is computed before rows 6 to 8 because D2's conflict answer needs it, but its refusal is returned after them. Departure reported here rather than by silent amendment.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run); next/tests/unit/test_delivery_checks.py::test_refusal_order_dirty_before_verdict, test_refusal_order_red_before_verdict, test_refusal_order_admission_before_mode"
+  },
+  {
+    "id": "S4R-delivery-4",
+    "outcome": "fixed",
+    "what_was_done": "Both outcomes are re-recorded by this file: AU-S2-01 is left-for-builder (the spec half - collapsing workflows/story.md's restatement of the command-file conditions - stays with the spec steward, as the gates unit recorded; the code half, the one refusal list in checks.py, is done) and AU-P2-13 is fixed for good (the trailer example moved out of the quotation on line 21 of rewrite/spec/commands/story-deliver.md, its source named: pipeline.md#2.9.1 for the quotation, state.md#2.11 for the form Factory-Story: S-7.03). The wrong 'where' pointers are corrected: AU-S2-01 cites test_refuses_when_green_does_not_cover_head, not test_green_missing_refuses, and VSA-03's test_rename_lists_both_names is cited in test_delivery_checks.py.",
+    "where": "rewrite/findings/outcomes/step4-delivery-fix.json (AU-S2-01, AU-P2-13, VSA-03); rewrite/spec/commands/story-deliver.md (What it does)"
+  },
+  {
+    "id": "S4R-delivery-5",
+    "outcome": "fixed",
+    "what_was_done": "Every row's text is built in checks.py: dirty_refusal (6), needs_person_refusal (11), target_missing_refusal (12, the one text for the pre-lock check and the under-lock re-read), no_changes_refusal (13's second), target_moved_refusal and story_moved_refusal (14), lock_refusal (15). deliver.py calls them and restates no wording. refused_row is deleted. mode and strategy carry '-> dict | None' and '-> str | dict | None'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py; no dedicated test - the wording is exercised by every refusal test of test_delivery_checks.py"
+  },
+  {
+    "id": "S4R-delivery-6",
+    "outcome": "fixed",
+    "what_was_done": "test_result_of_ended_run_is_not_served now runs the probe's scenario: --wait 0 for run A, the test waits for run A's uncollected result file (a merged result carrying run A), then the CLI is called with a second live run B and the printed answer must be B's own row-2 refusal (run <id>: story_not_in_run) with the private run key removed. A mutation that drops the D1 re-attach leaves A's merged result printing and fails the test.",
+    "where": "next/tests/unit/test_delivery_cmd.py::test_result_of_ended_run_is_not_served"
+  },
+  {
+    "id": "S4R-delivery-7",
+    "outcome": "fixed",
+    "what_was_done": "hook_git appends the whole output file (git's and the hooks' output) to ctx.log after every call, so row 13's 'log: .factory/local/jobs/<key>.log' holds what the refusal is about; the next hook_git call still truncates only the output file, never the log.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (hook_git, _log_lines); next/tests/unit/test_delivery_local.py::test_hook_output_is_in_the_named_log - a two-line refusing pre-commit hook: both lines are in the named log, the error still carries the last"
+  },
+  {
+    "id": "S4R-delivery-8",
+    "outcome": "fixed",
+    "what_was_done": "Rows 1 and 2 now sit in _deliver; _after_run - everything from the resumption on - runs inside a try that answers a WorktreeError through _remembered, so every outcome after row 2 reaches the closure's delivery keys, set_integration's not_permitted included. Rows 1 and 2 still write nothing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_deliver, _after_run); next/tests/unit/test_delivery_local.py::test_set_integration_not_permitted_is_recorded - set_integration raising not_permitted: refused with 'sandbox' in the error AND delivery.state, delivery.run and delivery.detail recorded in the closure"
+  },
+  {
+    "id": "S4R-delivery-9",
+    "outcome": "fixed",
+    "what_was_done": "Added the race with the target checked out nowhere (a person's commit between the read and the update-ref: stale, then the second attempt moves from the head that is, and the person's commit stays on the target) and a direct move_branch call with a wrong old (the update-ref carries old as its verifier: stale, the branch unmoved). Dropped test_ff_refused_because_branch_moved_merges_again, which used the same mechanism as test_branch_moved_between_read_and_move_merges_again.",
+    "where": "next/tests/unit/test_delivery_local.py::test_target_moved_while_checked_out_nowhere_merges_again, test_move_branch_wrong_old_is_stale"
+  },
+  {
+    "id": "S4R-delivery-10",
+    "outcome": "fixed",
+    "what_was_done": "merge_in claims 'the merge is in progress' only when git says so - MERGE_HEAD set or unmerged entries (local.merge_in_progress); any other merge-in refusal (the sandbox, an untracked file in the way) is answered refused naming its cause. The sandbox is detected by local.sandbox_in, which searches the last line and the whole output of the call, and is used by merge_in, move_branch and deliver._merge_refusal alike.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (merge_in, merge_in_progress, sandbox_in), deliver.py (_merge_refusal); next/tests/unit/test_delivery_local.py::test_merge_in_refused_without_merge_in_progress, test_sandbox_seen_beyond_the_last_output_line"
+  },
+  {
+    "id": "S4R-delivery-11",
+    "outcome": "fixed",
+    "what_was_done": "_remembered strips the project root, resolved and as given, from the stored detail through local.without_root, so git's own verbatim line (an absolute git dir or index.lock path) is stored project-relative. relative() compares resolved paths on both sides, so a symlinked project root names the main checkout and a holder outside the root stays as it was.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (without_root, relative), deliver.py (_remembered); next/tests/unit/test_delivery_local.py::test_stored_detail_carries_no_machine_path, test_relative_names_the_main_checkout_through_a_symlink"
+  },
+  {
+    "id": "S4R-delivery-12",
+    "outcome": "fixed",
+    "what_was_done": "work() checks its result against delivery-data before returning (deliver._checked) and raises on a defect, which the job layer turns into the '' row with the log at exit 1. The command no longer validates and no longer raises Refuse for a schema problem, so a real result can never be lost behind a usage exit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (work, _checked), cmd_story_deliver.py (run); covered by every CLI test of test_delivery_cmd.py, which all print results through this path"
+  },
+  {
+    "id": "S4R-delivery-13",
+    "outcome": "fixed",
+    "what_was_done": "(a) test_demo_table_built_through_registry deletes the stored demo record, asserts none is stored at the head, and that the registered demo gate's table measurement wrote a passing record during the delivery. (b) test_merge_left_in_integration_worktree_is_cleared now spies on gitrun.git and asserts D2's reset --hard ran against the integration worktree it found. (c) test_every_outcome_is_recorded_in_closure uses a second live run for the later outcomes and asserts the closure's run is that run's. (d) test_computed_verdict_at_head_overrules_closure stores its pass with an open finding at the head itself. (e) the missing-worktree test is renamed test_refuses_missing_worktree.",
+    "where": "next/tests/unit/test_delivery_checks.py (test_demo_table_built_through_registry, test_computed_verdict_at_head_overrules_closure, test_refuses_missing_worktree), next/tests/unit/test_delivery_local.py (test_merge_left_in_integration_worktree_is_cleared), next/tests/unit/test_delivery_cmd.py (test_every_outcome_is_recorded_in_closure)"
+  },
+  {
+    "id": "S4R-delivery-14",
+    "outcome": "fixed",
+    "what_was_done": "Row 9's second form ('the reviewed commit <sha12> is not in the story's history') is returned only when the verdict names a reviewed commit that is neither the head nor an ancestor of it. An empty head answers 'no converged review verdict for <id>: the record names no reviewed commit'; a converged verdict at the head that still does not cover it answers 'the converged review is at the head <head12> and does not cover it: run the review again'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (review_state); next/tests/unit/test_delivery_checks.py::test_verdict_without_head_names_no_reviewed_commit"
+  },
+  {
+    "id": "S4R-delivery-15",
+    "outcome": "fixed",
+    "what_was_done": "(a) The intent now outlives the event - it is dropped only after _events_and_flush - and the resumption (_cleaned, through the closure-with-merged_sha path) consults the event log and emits pr.merged with the intent's branch when the delivered commit has none; _events_and_flush never duplicates an event for a story and commit. (b) _conflict_files takes the merged-in commit: _conflict_from_merge passes the old the integration worktree was reset to, and the MERGE_HEAD re-answer passes the merge's own MERGE_HEAD commit - the target head now is never read for the range. (c) _refresh_detail writes the cleanup note into the merged closure's detail after the cleanup.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run, _cleaned, _merged_answer, _conflict_again, _conflict_from_merge, _conflict_files, _events_and_flush, _merged_event_fired, _merge_head_commit, _refresh_detail); next/tests/unit/test_delivery_local.py::test_kill_between_record_and_event_still_emits, test_cleanup_note_is_stored_in_the_closure_detail, and the conflict tests"
+  },
+  {
+    "id": "AU-S2-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "Code half done: the refusal list of vsdd story deliver exists once, in vsdd.delivery.checks, in the plan's order, and deliver.py emits the first failing row without restating any condition (S4R-delivery-3 and -5 fixed it thoroughly). Left for the spec steward or the orchestrator: workflows/story.md still restates the command-file conditions (lines 76, 146, 157 and others) and is the orchestrator's text to collapse to links, as the gates unit's left-for-builder record says; this unit's earlier 'fixed' closed the ledger entry wrongly and is superseded by this one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py; next/tests/unit/test_delivery_checks.py::test_refusal_order_names_the_first, test_refuses_pr_mode_and_rebase_strategy, test_refuses_when_green_does_not_cover_head, and the row tests of that file"
+  },
+  {
+    "id": "AU-P2-13",
+    "outcome": "fixed",
+    "what_was_done": "Both halves. Code: the trailer is one constant, vsdd.delivery.local.TRAILER = 'Factory-Story', used by the message builder (commit_staged) and by the adoption checks (carries_trailer, trailer_commit). Spec: the trailer example is out of the quotation on line 21 of commands/story-deliver.md - the quotation is now pipeline.md#2.9.1's sentence alone, and the example form 'Factory-Story: S-7.03' is named after it with its source, state.md#2.11.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (TRAILER); next/tests/unit/test_delivery_local.py::test_merge_message_is_title_and_trailer_only; rewrite/spec/commands/story-deliver.md (What it does)"
+  },
+  {
+    "id": "VSA-03",
+    "outcome": "fixed",
+    "what_was_done": "Correction of the outcome's 'where' pointer only (S4R-delivery-4): test_rename_lists_both_names is in next/tests/unit/test_delivery_checks.py, not test_delivery_local.py. The substance stands: delivery computes 'the files changed' only through vsdd.state.verdicts.changed_files, for conflict as the union of reviewed_sha..head and merge-base..old (the old the integration worktree was reset to, or the merge's MERGE_HEAD commit), and for review_stale the range reviewed_sha..head; a rename lists both names.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files, _stale_output); next/tests/unit/test_delivery_checks.py::test_rename_lists_both_names"
+  }
+]

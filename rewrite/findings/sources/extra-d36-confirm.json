@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D36R-C-1",
+    "origin": "decision D36, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/script-origin-codes.toml",
+    "problem": "The correction to D36R-F-17 removed every exemption from O-RUN, so a run command typed at a terminal, or run under a pseudo-terminal wrapper, has no marker and is refused with the code unjudged. The row unjudged covers only 'the call was not one whole Bash command, or the rule did not run, or it crashed'. Its 'do' tells the person to 'Run the command as the whole Bash command. If it was, vsdd status shows whether the rule is failing or switched off'. A person at a terminal did run a whole command, and vsdd status shows nothing wrong, so they are sent round in a loop and never told that a run command is made only by a step of a factory workflow.",
+    "proposed_resolution": "Add the terminal and wrapper case to the 'when' of unjudged. Make its 'do' say that a run command is made only by a step of a factory workflow, then the start line. Keep the whole-command advice for a call made from a step. Add the case to P2's test over every code's message.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-C-2",
+    "origin": "decision D36, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/registry.d/d36.toml",
+    "problem": "D36R-F-12 split P1 because it was too large for one builder. The corrections then moved more work into P2. P2 now has the three refusals (O-OPEN, O-RUN, O-STORE in two places); the message builder and its test over every code; the event origin.refused; the report function and its lines in status, the briefing and doctor; the two universal harness tests; the switch, missing-verdict and syntax-tree tests of O-LOCK; a failing and a passing case for each refusal, with the state directory compared; and the one marker helper with every in-process test moved onto it, at least 21 files (D36-9). It may also have to rewrite smoke probes 7 and 10 and drop a flag from the layer-4 command line (D36-18). That is larger than the P1 that was split, and the build plan sizes each package for one builder and one reviewer.",
+    "proposed_resolution": "Split P2 along the line between the refusals and what reports them. One package takes O-OPEN, O-RUN, O-STORE, the message builder, the O-LOCK tests, the refusal cases, the marker helper with the test migration, and D36-18, which must land with the refusals. A second, built after it, takes O-REPORT (status, briefing and the function doctor uses) and the O-SCRIPT harness tests. Update registry.d/d36.toml, the order of work and the package count in packaging/build-plan.md, and the packages named in the D36 ledger entries.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-C-3",
+    "origin": "decision D36, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-e2e.md",
+    "problem": "The D36 section opens 'Four things change when package P2 is built (ledger entry D36-18)'. But the third and fourth bullets, the probe with nine legs and the conformance probes of O-FACTS, are delivered by P3 (registry.d/d36.toml; packaging/proof-script-origin.md; O-FACTS built_by P3). A builder of E1 or P2 reading this section would take on P3's work, or wait for it.",
+    "proposed_resolution": "Say that the first two bullets change when P2 is built (D36-18) and the last two come with P3.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-C-4",
+    "origin": "decision D36, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/script-origin.md",
+    "problem": "Section (f) says 'A person's own workflows are not judged at the launch and meet nothing unless...'. O-LAUNCH in tables/script-origin-checks.toml says the recorder judges every launch against the manifest at that moment ('This is where \"shipped\" is judged'), and writes the result as the entry's workflow field, empty for a person's own script. topics/script-origin-routes.md says their launch 'is recorded as one line'. The topic therefore contradicts the checks table it points to.",
+    "proposed_resolution": "Reword (f): a person's own workflows are recorded at the launch like any other, are refused nothing there, and meet nothing unless they ask the tool to accept something for a run.",
+    "on_slice_path": false
+  }
+]

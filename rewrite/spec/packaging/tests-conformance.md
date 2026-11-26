@@ -41,7 +41,7 @@ package G3 writes them before it ports the code. A port of an older reading fail
 
 Scenario tests, written by whoever builds each workflow, cover what the universal tests cannot: resuming (the recon
 stub reports steps already done, and the test asserts no agent ran for them), each gate, each human stop, and the
-spike round trip. Each of these is a path that could not run as first designed: one
+spike round trip. Each of these is a path that needs a scenario of its own: one
 scenario for each fast route of `feature` (`trivial`, `bugfix`, `hotfix`), in which the story is written after the
 survey and admitted by `vsdd gate plan --story`; a fast route with two stories in which the second fails its plan
 gate once, where the step is retried and both stories are delivered; the amendment run inside an open cycle; a

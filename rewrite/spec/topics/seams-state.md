@@ -6,7 +6,7 @@ sources: [state.md#4, state.md#5, state.md#2.18]
 
 # Interfaces the state design provides and needs
 
-Every interface the state design stated is now defined by the thing that owns it. This file is the map; it
+Every interface the state design stated is defined by the thing that owns it. This file is the map; it
 defines nothing itself.
 
 ## What this design provides

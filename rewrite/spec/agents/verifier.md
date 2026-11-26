@@ -41,6 +41,7 @@ denied: it verifies independently, not led by what a reviewer already found).
 
 ## Methods
 
-`proofs`, `fuzzing`, `mutation`, `security-scan`, `performance`, `clone-fidelity`.
+`proofs`, `fuzzing`, `mutation`, `security-scan`, `performance`, `clone-fidelity`. It also carries
+`fix-findings`, the fix pass of a harness story.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].

@@ -77,3 +77,26 @@ narrow question, whether each model-invocable skill triggers on the prompts it s
 
 The team proof adds one run to the story tier, with two sessions in two clones; its scenarios on the tool
 alone are a Python suite ([[packaging:proof-team]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. Two things change when package P2 is built (ledger entry `D36-18`); where
+the second part of package E1 is built after P2, E1 builds them this way.
+
+- The command line above loses `--no-session-persistence`. The verdict reads the session folder and
+  the driver's check reads the run records in it (O-VERDICT in [[table:script-origin-checks]], O-DRIVER
+  in [[table:script-origin-proof-checks]]), and the platform documents that flag as not saving the
+  session to disk. The driver removes a probe's session records once the probe has been judged.
+- A smoke probe that reaches the survey, a run command or a stored step result starts a shipped
+  workflow by its name: a step of an inline or toy script is refused there. Probe 7 takes its builder
+  steps from the `story` workflow on the `story-ready` fixture, stopped by the driver once the
+  implement step has returned, and its experiment from the `spike` workflow started by its command.
+  Probe 10 starts the `story` workflow on the same fixture in two sessions, the second once the first
+  holds the lock: the second is refused with the first as holder, and the driver then stops the first.
+  Probe 8 is unchanged: with the hooks off its survey has no marker, and `hooks_alive` refuses.
+
+Two more come with package P3 ([[packaging:proof-script-origin]]).
+
+- One probe with nine legs runs where the story tier runs.
+- The conformance tier gains the probes of the platform facts the rule rests on, on macOS and on
+  Linux (O-FACTS).

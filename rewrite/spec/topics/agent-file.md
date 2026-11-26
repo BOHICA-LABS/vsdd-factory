@@ -6,7 +6,7 @@ sources: [agents-skills.md#2.7, agents-skills.md#2.6, BLUEPRINT.md#5.3]
 
 # The standard agent file
 
-An agent file is `<plugin>/agents/<name>.md`, flat, 20 files. It has a six-key frontmatter and six sections:
+An agent file is `<plugin>/agents/<name>.md`, flat, 20 files. It has a seven-key frontmatter and six sections:
 the opening paragraph, Rules, Inputs, Method, Result and the shared block. Lint rejects any other key and any
 file whose body is longer than 60 lines; the stamped regions (the shared block, and in reviewer files the
 severity table) are not counted in the 60. The roster budget is 70 lines for the whole file: frontmatter plus
@@ -20,6 +20,7 @@ model: <fable | sonnet | opus>
 effort: xhigh
 tools: <explicit comma-separated list; never omitted>
 color: <blue for planner | green for builder | red for reviewer>
+omitClaudeMd: true
 ---
 
 You are the <role> of a vsdd-factory project. <Two or three sentences: the mission and what a good result is.>
@@ -48,6 +49,9 @@ If you were given none, end your reply with the same facts under the headings ST
 rules, it would be loaded into every agent start, and for the holdout evaluator it describes internals it must
 not see. Project conventions reach agents through `conventions.md` and build commands through project
 configuration. `isolation: worktree` is set on `spike-runner` alone.
+
+A frontmatter value that holds a colon followed by a space is written in double quotes, a `description`
+above all: the tool's frontmatter reader refuses such a value written bare ([[topic:artifact-rules]], flat frontmatter).
 
 ## What the Result section carries
 

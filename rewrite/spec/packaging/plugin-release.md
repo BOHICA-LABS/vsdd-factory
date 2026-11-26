@@ -52,3 +52,10 @@ follows semantic versioning over what a project depends on: the state layout and
 skills and workflows, and the `vsdd` commands.
 
 Delivered by package R1: `tools/release.py` and `release.yml` ([[package:R1]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. `tools/release.py prepare` also writes the version of Claude Code the
+release is tested through, and the `verify` step fails when the Claude Code its end-to-end run used
+is another one ([[packaging:proof-script-origin]], "The version it was tested through"). A manual run
+with `skip_e2e: true` checks nothing of it, and says so in the run's summary.

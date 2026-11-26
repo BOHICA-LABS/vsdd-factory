@@ -42,3 +42,12 @@ that would fail ordinary runs.
 
 Delivered by package E2 ([[package:E2]]): story delivery, kill and resume, the budgets, `e2e.yml`
 ([[packaging:ci]]). The tier is a model-driven gate in the release workflow ([[packaging:plugin-release]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Around each session of an attempt the tier's driver makes the check O-DRIVER of
+[[table:script-origin-proof-checks]]: it takes the manifest before the session starts, and afterwards
+every run record of the session must hold a script of that manifest. A session the tier killed may
+leave no record; it is reported `unmeasured`, and the process that takes the work up again must leave
+one that passes. The stricter check the first story run makes on its one run record stays
+(`named_workflow_ran` in `rewrite/plans/step-6/first-run.md`).

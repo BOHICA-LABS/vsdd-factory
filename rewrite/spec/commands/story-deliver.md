@@ -18,9 +18,10 @@ removal.
 ## What it does
 
 "Does everything mechanical, as one detached job ... push, open the pull request with a body rendered from
-the story and its evidence and a trailer naming the story (`Factory-Story: S-7.03`) (or adopt one that is
-already open), wait for CI, merge under a file lock, remove the worktree. It rebases only when the pull
-request conflicts with the integration branch." The governed merge passes `--match-head-commit`, "and only
+the story and its evidence and a trailer naming the story (or adopt one that is already open), wait for CI,
+merge under a file lock, remove the worktree. It rebases only when the pull request conflicts with the
+integration branch." (pipeline.md#2.9.1) The trailer names the story in the form `Factory-Story: S-7.03`
+(state.md#2.11). The governed merge passes `--match-head-commit`, "and only
 when that head's patch id equals the one the verdict covers" ([[topic:governed-delivery]]).
 
 Agents cannot merge or push to the integration branch any other way ([[rule:merge-guard]]). "Delivery never
@@ -78,6 +79,22 @@ merge is made away from every checkout a person works in and then handed to the 
 That fast-forward is the one thing the tool ever does in a checkout it does not own. `vsdd release` moves
 the release branch the same way in local mode ([[command:release]]).
 
+The mechanics of the built local delivery, stated once: the merge commit's message is `<id>: <title>`, a
+blank line and the `Factory-Story: <id>` trailer, and nothing else — no squashed message and no
+attribution line is carried over, and `pre-merge-commit` never runs. The delivery holds the file lock
+`.factory/local/deliver.lock` around the merge, the branch move and the conflict merge-in. From the
+merge commit until the event that follows the record an intent sits at `.factory/local/delivery/<story>.json` (`story`, `run`,
+`branch`, `old`, `new`, `head`, `patch_id`, `at`); a delivery that finds one adopts the commit it names
+when that commit sits on the target and carries the trailer, and otherwise deletes the intent and merges
+again — with the intent lost, a commit in `<base>..<target>` whose trailer names the story is adopted,
+and an empty merge with none is refused. After the record the story worktree is removed and the story
+branch is deleted while it still sits at the delivered commit: a squashed branch is unmerged to git, so
+the deletion is `git update-ref -d` and asks no merged check; a branch that moved is kept. Text that
+reaches a tracked record or a decision packet is project-relative (`.worktrees/<story>`,
+`.worktrees/_integration`, `.factory/local/jobs/<key>.log`), and the person's checkout is named "the main
+checkout"; only the command's own output may stay absolute. A story worktree with a merge in progress is
+answered `conflict` again before the clean-worktree check, so a repair step that died is simply run again.
+
 The delivery tests cover, in local mode: the target branch checked out in the person's checkout and clean;
 with an uncommitted change the merge would overwrite; with an uncommitted change it does not touch; checked
 out nowhere; and moved by a person between step 1 and step 2.
@@ -125,7 +142,9 @@ pull request of every project, and "Feature flags", for a story that names a fla
 ## Team use (decision D33; built when the build widens)
 
 Not on the thin slice path, and local mode is untouched. In `pr` mode the host is reached through one
-module, which opens, reads, merges and closes a pull request and answers whether it can serve a remote.
+module, which opens, reads, merges and closes a pull request and answers whether it can serve a remote,
+and, for `vsdd doctor`, whether a branch is protected, a read-only question that package T1 adds
+([[command:doctor]], "The integration and release branches").
 Nothing else in the tool names the host's tool, and no configuration key names the module.
 
 With team use on or off: the branch is pushed under its own name to the remote of its target, never

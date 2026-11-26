@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Decided by the user on 2026-11-25 ('our repository protections can prevent a direct push to develop, shouldnt that be enough?', then 'adopt'): the guard at the ref goes to the backlog (rewrite/BACKLOG.md item 4). A project that delivers through pull requests relies on the repository's branch protection; setup and vsdd doctor check that the integration and release branches are protected on GitHub and say so loudly when they are not (T1 and K1 build the check; read-only); the user documents (D2) and rules/merge-guard.md say that local delivery mode is protected by the text rule only. H5 does not extend merge-guard for the unusual spellings recorded against it unless one proves to be a form agents write in ordinary work.",
+  "where": "rewrite/spec/decisions-later.md; rewrite/spec/commands/doctor.md; rewrite/spec/skills/setup.md; rewrite/spec/rules/merge-guard.md"
+ }
+]

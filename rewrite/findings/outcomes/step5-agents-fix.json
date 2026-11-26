@@ -1,0 +1,110 @@
+[
+  {
+    "id": "S5R-agents-1",
+    "outcome": "fixed",
+    "what_was_done": "Test 6 of universal.test.mjs now answers every agent with identityStub instead of THE_AGENT, so the survey succeeds and the deep assertions of plan 7.4 actually run on every non-clerk step; a deep file whose every call is the clerk's now fails loudly ('every call was the clerk's; the run stopped at its survey relay'). Verified in a scratch copy: removing `gate demo` from demo.md's Finish, `test_defects` from tdd.md's Result or `arbitrate` from architect.md's method list each fails test 6 with the defect named; the shipped tree passes. Interface note for W2: when story.js lands it inherits the stronger test, as the finding expected.",
+    "where": "next/tests/workflows/universal.test.mjs (test 6)"
+  },
+  {
+    "id": "S5R-agents-2",
+    "outcome": "fixed",
+    "what_was_done": "AU-S2-10 is now genuinely fixed: the two remaining history phrases are gone from the spec (rules/secrets.md 65 'The blueprint amendment' became 'The design (its sources, above)'; topics/seams-state.md 9 dropped 'is now defined'). P3BLD-24's residual edits are package-brief edits that the generated-brief machinery owns (the Delivers/Depends blocks come from the blueprint's section 9 tables and gen_packages.py's DEPENDS_DEPARTURES, and only a ## Notes section survives regeneration), so they cannot be made by hand here; recorded as left-for-builder in the P3BLD-24 entry below.",
+    "where": "rewrite/spec/rules/secrets.md, rewrite/spec/topics/seams-state.md; rewrite/findings/outcomes/step5-agents-fix.json (P3BLD-24 entry)"
+  },
+  {
+    "id": "S5R-agents-3",
+    "outcome": "fixed",
+    "what_was_done": "Made the three spec edits the marked-fixed entries promised. P3SEAM-17: topics/agent-file.md now says 'a seven-key frontmatter' and its template carries omitClaudeMd: true. AU-P2-21: spec agents/security-reviewer.md 'Writes' states the pipeline-versus-on-demand sentence (nothing in the pipeline, except analysis/<scope>/security.md once during an ingest; on demand one report at the path the task gives); the W3 runStories sentence stays with W3 as before. AU-S2-22: the spec's Walls paragraph lists the full denial (holdout, reviews, runs, outside, from the walls row), and the shipped security-reviewer and adversary Rules bullets now point at their walls row ('the walls row vsdd-factory:<name> holds the rest of the wall'). New live-tree assertions: test_agent_files.py pins the security-reviewer's pipeline-writes bullet word for word, and pins that Inputs end with the blocked sentence.",
+    "where": "rewrite/spec/topics/agent-file.md; rewrite/spec/agents/security-reviewer.md; next/plugins/vsdd-factory/agents/{security-reviewer,adversary}.md; next/tests/lint/test_agent_files.py (TestShippedAgentAndMethodFiles)"
+  },
+  {
+    "id": "S5R-agents-4",
+    "outcome": "fixed",
+    "what_was_done": "Spec brought to what was built. The Methods sections of spec agents/verifier.md, technical-writer.md and devops.md each list `fix-findings` (ORDER correction 1) beside their own methods; tables/methods.toml gives fix-findings owner [implementer, verifier, technical-writer, devops]; topics/single-sources.md gains the two rows naming workflow-lib/finding-key.md (the stamped:keyrule source) and workflow-lib/agent-shared-clerk.md (the clerk's stamped:shared source); packaging/build-step.md line 20 no longer says the variants come from the source file: the clerk's region is stamped from agent-shared-clerk.md and the spike-runner's is derived from agent-shared.md as the block less the first bullet of When you cannot proceed.",
+    "where": "rewrite/spec/agents/{verifier,technical-writer,devops}.md; rewrite/spec/tables/methods.toml; rewrite/spec/topics/single-sources.md; rewrite/spec/packaging/build-step.md"
+  },
+  {
+    "id": "S5R-agents-5",
+    "outcome": "fixed",
+    "what_was_done": "toy-steps.js now mirrors story.js (step-6 plan 3.4). implement-fix carries S_IMPLEMENT_DATA, not S_FIX_DATA; tests-fix (regression-test) and tests-port (equivalence-tests) run through gated() with the gate red closing, as every kind's tests stage does; the missing steps are in: test-defects (test-writer, test-fixes, gate red --refreeze, no data), implement-2 (tdd, gate green, S_IMPLEMENT_DATA) and repair-1 (fix-findings, gate green --since h1, no data); the deliver relay is `vsdd story deliver --story <s> --run <id> --wait 540 --json`; the close relay runs on every path that holds a run id, under a new 'Close' phase that meta.phases lists, with --outcome failed only on the failed path. Interface note: the toy's call set grew by three steps; universal tests 2 to 6 exercise it and pass (27/27).",
+    "where": "next/tests/workflows/toys/toy-steps.js"
+  },
+  {
+    "id": "S5R-agents-6",
+    "outcome": "fixed",
+    "what_was_done": "Added the fullRoster condition: a top-level computation that parses the generated ROLE table and is true when every ROLE name has an agent file. Test 3 ORs it into needsAgentFiles and test 6 into deep, so the narrowed file checks widen to every toy exactly when agents/ holds the whole roster (plan 7.4, PL5-18), and the comments now say what the code does.",
+    "where": "next/tests/workflows/universal.test.mjs (fullRoster, tests 3 and 6)"
+  },
+  {
+    "id": "S5R-agents-7",
+    "outcome": "fixed",
+    "what_was_done": "In both reviewer files the empty stamped:keyrule pair now sits directly after the stamped:severity pair under ## Severity (plan section 2 item 3), no longer after the shared block; tools/build.py restamped and --check is clean. The departure is reported by this entry, as the plan requires.",
+    "where": "next/plugins/vsdd-factory/agents/adversary.md, next/plugins/vsdd-factory/agents/security-reviewer.md"
+  },
+  {
+    "id": "S5R-agents-8",
+    "outcome": "fixed",
+    "what_was_done": "The common texts now sit wherever they apply, in the plan's words. M2 in the four test-writer methods (failing-tests, regression-test, equivalence-tests, test-fixes), which carried none: the cd form, the git allow-list, the no-attribution sentence and the Operation-not-permitted sentence. The no-attribution sentence added to fix-findings, port-translation, service-clone, proofs, docs and repo-setup; the Operation-not-permitted sentence added to the same six minus fix-findings, which had it. M1's id-to-path sentence added to the seven builder methods that lacked it (fix-findings, port-translation, service-clone, proofs, docs, repo-setup, demo). M4's stop-kinds sentence added to the Result of all twelve builder methods. M3's retry line ('On passed: false act on failures, commit and run again, twice at most; return the last output.') added to test-fixes' Finish. The M2 sentences are linted: method_file_problems requires the cd sentence in every builder method's Inputs and the two git sentences in every committing one (demo excepted, it commits nothing), with fixture tests proving each sentence's absence fails.",
+    "where": "next/plugins/vsdd-factory/methods/*.md; next/tests/lint/test_agent_files.py (method_file_problems, TestAgentFileFixtureLoudness)"
+  },
+  {
+    "id": "S5R-agents-9",
+    "outcome": "fixed",
+    "what_was_done": "test-fixes.md's ## When names `fix-test-writer-l<n>-p<k>`, so the head and the following sentence ('Both are the test-writer's') agree.",
+    "where": "next/plugins/vsdd-factory/methods/test-fixes.md"
+  },
+  {
+    "id": "S5R-agents-10",
+    "outcome": "fixed",
+    "what_was_done": "demo.md step 2 marks the browser filename route as not yet proven in this environment and gives the fallback: if the AC-<k>.png file does not land in the evidence directory, the criterion is reported in criteria_missing with that reason instead of faked (the Result already routes criteria_missing through the summary).",
+    "where": "next/plugins/vsdd-factory/methods/demo.md"
+  },
+  {
+    "id": "S5R-agents-11",
+    "outcome": "fixed",
+    "what_was_done": "Kept the rule, with one source. The spike_limit sentence now lives once in workflow-lib/agent-shared.md's first 'When you cannot proceed' bullet (beside the spike-dispatch guidance it qualifies), the nine hand copies are dropped from the agents' Inputs sections, which again end with the blocked sentence of frame item 4, and the per-file test constant is gone. tools/build.py restamped every non-clerk agent; the drift checks hold. Interface note for B4a: the shared block's text changed, so the build sources and every stamped agent file differ from what step 5 first shipped; the spike-runner variant still excludes exactly that first bullet, and the config/spikes.md sentence stands now that the rule is a built fact of decision D34.",
+    "where": "next/workflow-lib/agent-shared.md; next/plugins/vsdd-factory/agents/*.md (restamped); next/tests/lint/test_agent_files.py (SPIKE_LIMIT_RULE checked against the source, live tree)"
+  },
+  {
+    "id": "S5R-agents-12",
+    "outcome": "fixed",
+    "what_was_done": "security-reviewer.md's Inputs are now the adversary's plus the scanner output paths (tree root and target paths, diff patch and commit range, test output when a path is given, story and contract paths), which its method and the review task give. Rules bullets 4 and 7 are merged into one writes bullet, and the coverage bullet keeps the read-nothing clause ('A review that read nothing is a failure, not a clean pass.'); the Rules section stays at eight bullets.",
+    "where": "next/plugins/vsdd-factory/agents/security-reviewer.md"
+  },
+  {
+    "id": "S5R-agents-13",
+    "outcome": "fixed",
+    "what_was_done": "The missing fixtures are in. test_roster_lint.py: an unknown MCP server (mcp__ghost-server__scrape) and a plugin-spelling tool of an unbundled server (mcp__plugin_vsdd-factory_storybook__preview-stories) each fail. test_build.py: the stamped severity and keyrule regions must equal their sources byte for byte, and a sonnet-model adversary is stamped by tier (D6), the fixture that separates the tier rule from the opus-model fallback. test_agent_files.py: the '# ' heading check is now the whole-line title '^# <stem>$' (a missing or wrong title fails, with a fixture); failing fixtures for the subcommand check (gate seance), the dead-word check (Gemini), the tools check (a line short of its sets) and the Rules-count check (nine bullets).",
+    "where": "next/tests/lint/test_roster_lint.py, next/tests/lint/test_build.py, next/tests/lint/test_agent_files.py"
+  },
+  {
+    "id": "P3BLD-24",
+    "outcome": "left-for-builder",
+    "what_was_done": "The code half is done and was already reported: the stamped texts stay in the build step, no method cites assets/, the demo writes the unit's demo_dir, and D5's single sources carry the shared blocks. The remaining edits are package-brief edits only, and the briefs are generated: the Delivers and Depends on blocks come from the blueprint's section 9 tables and gen_packages.py's DEPENDS_DEPARTURES, and only ## Notes survives regeneration, so the orchestrator (with the blueprint or the departures table) must: (1) give H7 an S3 dependency, because step-results stores unit_tree which S3 delivers (frontmatter, the bullet list and the build-plan row); (2) say which package's brief owns the [reveals] generation that build-step.md assigns to the build (C2 delivers the walls table, B4a the build step; one of the briefs must say so); (3) drop the shared-block and severity-table delivery from A1's brief or B4a's, which still both claim it; (4) settle T5's delivery of assets/ now that no shipped method cites it.",
+    "where": "rewrite/spec/packages/{H7,A1,B4a,T5}.md (generated blocks), rewrite/tools/gen_packages.py DEPENDS_DEPARTURES, rewrite/BLUEPRINT.md section 9"
+  },
+  {
+    "id": "P3SEAM-17",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's reservation: the code already carried the seven keys, and the spec prose now agrees. topics/agent-file.md says 'a seven-key frontmatter' and its template block carries omitClaudeMd: true, so a file built from the template passes the lint.",
+    "where": "rewrite/spec/topics/agent-file.md"
+  },
+  {
+    "id": "AU-P2-21",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's reservation: the shipped security-reviewer carries the pipeline-versus-on-demand writes bullet, and the spec's agents/security-reviewer.md now states it too; a live-tree test pins the shipped bullet. The wave-script runStories sentence remains W3's, as before.",
+    "where": "rewrite/spec/agents/security-reviewer.md; next/plugins/vsdd-factory/agents/security-reviewer.md; next/tests/lint/test_agent_files.py"
+  },
+  {
+    "id": "AU-S2-22",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's reservation: the spec's Walls paragraph lists the full denial of the walls row (holdout, reviews, runs, outside), and both shipped reviewer files point at their walls row instead of resting on a partial enumeration, as PL5-8 asked.",
+    "where": "rewrite/spec/agents/security-reviewer.md; next/plugins/vsdd-factory/agents/{security-reviewer,adversary}.md"
+  },
+  {
+    "id": "AU-S2-10",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's reservation: the last two history phrases are gone from the spec (rules/secrets.md 65, topics/seams-state.md 9), beside the code-side stubs rule the earlier round already shipped.",
+    "where": "rewrite/spec/rules/secrets.md, rewrite/spec/topics/seams-state.md"
+  }
+]

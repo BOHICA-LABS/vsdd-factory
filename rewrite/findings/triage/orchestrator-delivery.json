@@ -1,0 +1,32 @@
+[
+ {
+  "id": "S4R-delivery-15",
+  "files": [
+   "commands/story-deliver.md"
+  ],
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S4R-delivery-C1-2",
+  "files": [
+   "commands/story-deliver.md"
+  ],
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S4R-delivery-C2-1",
+  "files": [
+   "commands/story-deliver.md"
+  ],
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": false
+ }
+]

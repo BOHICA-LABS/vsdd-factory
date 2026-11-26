@@ -22,6 +22,8 @@ outside one. Two things enforce it, as they enforce every value of these keys ([
   reason ([[topic:human-stops]]);
 - `vsdd spike open`, the backstop: with `per_run` at 0 it refuses, with the same reason, the two
   entrances an agent uses, which are `--step` and `--question-file` ([[command:spike-open]]).
+  An agent whose request is refused with `spike_limit` carries on without the spike, and says in its
+  result what it could not settle.
 
 A spike a person starts is not counted against `per_step` or `per_run`, at any value. That is the
 entrance of the `spike` workflow a person types, `vsdd spike open --run <id>` with or without `--name`

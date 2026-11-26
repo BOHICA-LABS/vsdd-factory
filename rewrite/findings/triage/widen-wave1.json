@@ -1,0 +1,146 @@
+[
+ {
+  "id": "P3SEAM-24",
+  "unit": "records-locks"
+ },
+ {
+  "id": "AU-P2-11",
+  "unit": "records-locks"
+ },
+ {
+  "id": "AU-S2-15",
+  "unit": "records-locks"
+ },
+ {
+  "id": "P3OPS-14",
+  "unit": "cycles"
+ },
+ {
+  "id": "AU-S2-04",
+  "unit": "cycles"
+ },
+ {
+  "id": "CL-R2",
+  "unit": "cycles"
+ },
+ {
+  "id": "S3B-state-core-2",
+  "unit": "catalogue"
+ },
+ {
+  "id": "S3B-state-core-4",
+  "unit": "init-detect"
+ },
+ {
+  "id": "AU-P2-16",
+  "unit": "init-detect"
+ },
+ {
+  "id": "P3SEAM-18",
+  "unit": "registers-spikes"
+ },
+ {
+  "id": "AU-P2-15",
+  "unit": "registers-spikes"
+ },
+ {
+  "id": "AU-S2-14",
+  "unit": "registers-spikes"
+ },
+ {
+  "id": "L2-c2-2",
+  "unit": "walls-read"
+ },
+ {
+  "id": "P3SEAM-23",
+  "unit": "walls-write"
+ },
+ {
+  "id": "SL1-29",
+  "unit": "walls-write"
+ },
+ {
+  "id": "S3R-hook-runner-b-6",
+  "unit": "walls-write"
+ },
+ {
+  "id": "P3SEAM-09",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "P3OPS-15",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "P3BLD-25",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "ORCH-3",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "SL1-21",
+  "unit": "session-rules"
+ },
+ {
+  "id": "S3B-hook-runner-1",
+  "unit": "session-rules"
+ },
+ {
+  "id": "S3B-hook-runner-4",
+  "unit": "session-rules"
+ },
+ {
+  "id": "S4B-rules-3",
+  "unit": "session-rules"
+ },
+ {
+  "id": "L2-catchup-fix-3",
+  "unit": "observe"
+ },
+ {
+  "id": "P3COV-09",
+  "unit": "probes-7"
+ },
+ {
+  "id": "P3OPS-18",
+  "unit": "probes-7"
+ },
+ {
+  "id": "P3OPS-20",
+  "unit": "probes-7"
+ },
+ {
+  "id": "D33-20",
+  "unit": "probes-7"
+ },
+ {
+  "id": "PR4C-15",
+  "unit": "probes-7"
+ },
+ {
+  "id": "PR4C-17",
+  "unit": "probes-7"
+ },
+ {
+  "id": "PR4-3",
+  "unit": "probes-7"
+ },
+ {
+  "id": "S5P-N12",
+  "unit": "probes-7"
+ },
+ {
+  "id": "ORCH-9",
+  "unit": "ci"
+ },
+ {
+  "id": "D36-15",
+  "unit": "auto-allow"
+ },
+ {
+  "id": "D36-19",
+  "unit": "walls-write"
+ }
+]

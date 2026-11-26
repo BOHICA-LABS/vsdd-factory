@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens. The rules unit is closed for the slice after five rounds: every ordinary command of a builder passes and every plain direct command blocks (about 150 commands probed through the real hook by the last confirmation), and what protects the integration branch in each delivery mode is settled by the user's decision of 2026-11-25 (repository protection in pull-request mode; the text rule with its stated limit in local mode). H5 applies this resolution when it next touches the file: Add blocked cases whose $(( span holds a quote; the (( branch declines a quote. Measured to need the skips: echo $(( \"1\" << 2 )) followed by git push origin develop from the worktree, and the same span followed by echo x > tests/test_sample.py after red (red_test_frozen); both need the main-scan skip. cat <<EOF > n.md $(( \"1\" << 2 )), a body, EOF, then git push origin develop needs the opener-line skip. bash and zsh run that span. Add test_shell rows for the same texts, and check each fails with its own skip removed.",
+  "where": "next/tests/hooks/test_shell.py; next/tests/hooks/test_merge_guard.py; next/tests/hooks/test_tests_first.py; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs and _line_openers, the $(( branches)"
+ },
+ {
+  "id": "step4-rules-fix-5-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens. The rules unit is closed for the slice after five rounds: every ordinary command of a builder passes and every plain direct command blocks (about 150 commands probed through the real hook by the last confirmation), and what protects the integration branch in each delivery mode is settled by the user's decision of 2026-11-25 (repository protection in pull-request mode; the text rule with its stated limit in local mode). H5 applies this resolution when it next touches the file: In merge-guard, test a segment whose program word starts with (( on that word's _chunks, as an opaque segment's text is tested. A git word inside then blocks unless position shows it harmless. Alternatively, mark the segment opaque in shell.py; neither the caller check nor tests-first's per-segment targets changes. Keep the << of the span out of _consume_bodies. Add ((git push origin develop)) and (( git push origin develop )) from the worktree, and ((git commit -m x)) from the main checkout, as blocked cases. Keep (( x << 1 )) followed by the notes here-document passing.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_lex, the (( branch); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing); next/tests/hooks/test_merge_guard.py"
+ },
+ {
+  "id": "step4-rules-fix-5-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for H5 when the build widens. The rules unit is closed for the slice after five rounds: every ordinary command of a builder passes and every plain direct command blocks (about 150 commands probed through the real hook by the last confirmation), and what protects the integration branch in each delivery mode is settled by the user's decision of 2026-11-25 (repository protection in pull-request mode; the text rule with its stated limit in local mode). H5 applies this resolution when it next touches the file: For H5: read a subshell's interior, or at least the redirects of its own tokens, for write targets. Add the two subshell writes as blocked cases.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_parse, the subshell Segment); next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py"
+ }
+]

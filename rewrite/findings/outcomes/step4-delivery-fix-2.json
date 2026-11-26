@@ -1,0 +1,50 @@
+[
+  {
+    "id": "S4R-delivery-5",
+    "outcome": "fixed",
+    "what_was_done": "Row 12 has one text again: checks.target_exists returns target_missing_refusal(target_branch) instead of a second literal. The record-failure refusal ('the merge landed as ... but the closure could not record it') is built once, in the new checks.record_failure_refusal(new, branch, cause), called by both deliver._merged_answer and deliver._adopt; deliver.py restates no wording. checks.strategy is annotated '-> str | dict' (it never returned None).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (target_exists, record_failure_refusal, strategy); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_merged_answer, _adopt); next/tests/unit/test_delivery_checks.py::test_refusal_order_names_the_first and next/tests/unit/test_delivery_local.py::test_merged_record_failure_keeps_the_intent pin both texts"
+  },
+  {
+    "id": "S4R-delivery-9",
+    "outcome": "fixed",
+    "what_was_done": "The redundant 'current != old' pre-check is deleted from local.move_branch: the update-ref's <old> argument is now the only guard, which test_move_branch_wrong_old_is_stale then really exercises. Verified by mutation: with <old> dropped from the update-ref, test_move_branch_wrong_old_is_stale and test_target_moved_while_checked_out_nowhere_merges_again both fail (the branch would be clobbered, not answered stale); with the old pre-check present they pass even without the verifier, which was the finding.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (move_branch); next/tests/unit/test_delivery_local.py::test_move_branch_wrong_old_is_stale, test_target_moved_while_checked_out_nowhere_merges_again"
+  },
+  {
+    "id": "S4R-delivery-11",
+    "outcome": "fixed",
+    "what_was_done": "The tracked detail is now derived through local.for_record(root, text) — without_root plus a reducer that names any checkout outside the project 'a checkout outside the project (<basename>)' — used by deliver._remembered and deliver._refresh_detail. The command's output keeps the absolute path of the outside holder; the closure's delivery.detail does not (D33-21: only the command's own output may stay absolute). New test builds a real worktree outside the project holding develop, dirty over the story's file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (for_record), next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remembered, _refresh_detail); next/tests/unit/test_delivery_checks.py::test_checkout_outside_the_project_is_stored_without_its_path"
+  },
+  {
+    "id": "S4R-delivery-12",
+    "outcome": "fixed",
+    "what_was_done": "Two tests added. test_off_schema_row_makes_work_raise monkeypatches a row into returning a string for changed_files and asserts work() raises, naming delivery-data; it fails when _checked is removed from work() (verified by mutation). test_a_defective_result_is_never_exit_2 lets the worker finish (--wait 0), plants a delivery-data-breaking result in the job store, and asserts the command serves and prints it at exit 0, never exit 2 — the schema check lives in work(), whose defects become the job layer's '' row.",
+    "where": "next/tests/unit/test_delivery_cmd.py::test_off_schema_row_makes_work_raise, test_a_defective_result_is_never_exit_2; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_checked, unchanged)"
+  },
+  {
+    "id": "S4R-delivery-14",
+    "outcome": "fixed",
+    "what_was_done": "New review_state test: verdicts.covering monkeypatched to return None, verdicts.summary to None, so the closure's converged verdict (head == the spec's head) is matched — asserting the third text 'the converged review is at the head <12> and does not cover it: run the review again'. It fails when that text is reverted to the false 'not in the story's history' (verified by mutation). For the orchestrator: the two new row-9 texts (this one, and 'the record names no reviewed commit') are still outside plan 3.3's word-for-word row 9 — please add them there or collapse row 9 to the first form.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (review_state); next/tests/unit/test_delivery_checks.py::test_converged_at_head_not_covering_names_the_head"
+  },
+  {
+    "id": "S4R-delivery-15",
+    "outcome": "fixed",
+    "what_was_done": "New conflict test: after the first conflict answer, a person commits a new file (later.md) on the target; the re-run while MERGE_HEAD is set answers conflict again and its changed_files lists neither later.md nor any other file of the target's head now — the files stay those of the merge the tool made and threw away, against D10's old. It fails when _conflict_files reads the target's current head (verified by mutation).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_again, _conflict_files, unchanged); next/tests/unit/test_delivery_local.py::test_conflict_files_do_not_chase_the_target_now"
+  },
+  {
+    "id": "S4R-delivery-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "VSA-10's recorded outcome in rewrite/findings/outcomes/step4-delivery.json now cites test_branch_moved_between_read_and_move_merges_again, test_move_branch_three_answers and test_branch_that_keeps_moving_refuses; rewrite/tools/findings.py build regenerates the ledger from it. For the orchestrator: plan delivery.md sections 6 and 7 still name test_ff_refused_because_branch_moved_merges_again, which the S4R-delivery-9 fix deleted — the plan's test name is gone.",
+    "where": "rewrite/findings/outcomes/step4-delivery.json (VSA-10); rewrite/findings/ledger.json via findings.py build"
+  },
+  {
+    "id": "S4R-delivery-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The intent is dropped only after the event: deliver._cleaned drops it after _events_and_flush (the pre-drop in the resumption is gone), and deliver._adopt drops it after the event too. When no intent is there (D5's trailer route writes none, or an earlier resumption lost it), the event's branch comes from the closure's delivery.branch — the story's target, which admission recorded. New two-kill test: a kill before the event, then a kill in the resumption's cleanup, and the third call still emits pr.merged with branch 'develop' (fails against the old drop order, verified by mutation). For the orchestrator: plan 3.4 and the spec still say the intent lasts only until the record — please amend to 'until the event after the record', as local.py's module docstring now says.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run resumption, _cleaned, _adopt); next/tests/unit/test_delivery_local.py::test_two_kills_still_emit_the_branch"
+  }
+]

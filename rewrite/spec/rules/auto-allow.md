@@ -63,8 +63,13 @@ What decision D4 lists, made to work unattended.
   effective directory in one ([[topic:rule-model]]).
 - A `vsdd` call the caller's row grants, including for the main session `vsdd driver`,
   `vsdd checkpoint brief` and `vsdd note`, which the driver and the brief skill run.
-- A `Workflow` call by the main session that starts one of this plugin's workflows (`vsdd-factory:*`),
-  so the driver is not stopped at each workflow boundary.
+- A `Workflow` call by the main session that starts one of this plugin's workflows by its name and
+  nothing else: its `name` is `vsdd-factory:<workflow>` and it carries neither `script` nor
+  `scriptPath`. A call that names a shipped workflow runs another text when it also carries
+  `scriptPath` ([[topic:platform-proven-4]], item 63), so the name alone approves nothing. Every other
+  `Workflow` call, a resume included, is left to the ordinary permission prompt. This is so the driver
+  is not stopped at each workflow boundary; whether a run counts is [[rule:script-origin]]'s to
+  decide, not this rule's.
 
 ### `extended`
 

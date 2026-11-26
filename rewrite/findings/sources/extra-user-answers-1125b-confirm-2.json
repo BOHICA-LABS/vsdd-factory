@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user-answers-1125b-C2-1",
+    "origin": "user-answers-1125b, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/ORDER.md (section 4, wave 2: the units `doctor` and `delivery-pr`; section 3, the ORCH-7 sentence)",
+    "problem": "This round made commands/doctor.md say that package T1 adds the protection question to the delivery's host module, and the question's answers to the module's test stand-in, 'once package G4a has built the module for `pr` mode'. The widening plan has not caught up. Its wave 2 unit `doctor` (T1) builds 'the branch-protection check (`ORCH-7`)' after session-rules and init-detect only. The unit `delivery-pr` (G4a, the host module and the `gh` double) is in the same wave with no After, and no wave 2 unit waits for another. Built as planned, `doctor` would need a module that is not there yet. The corrector named this in its design choices and inside the outcome text of user-answers-1125b-C1-1, but nothing tracks it as a finding of its own. Unit `skills-control` (K1, wave 3, after `doctor`) is where setup shows the answer, so it depends on the same order. The design itself already orders the two: build-plan.md puts T1 in item 7, after the G packages of item 3.",
+    "proposed_resolution": "The orchestrating session orders the protection lines after `delivery-pr` in rewrite/plans/widen/ORDER.md. One way: take the branch-protection check out of the `doctor` row and give it a unit of its own in wave 3 (T1, Owns: the protection lines of `C/cmd_doctor.py` and their cases, After: doctor, delivery-pr). Then add that unit to the After of `skills-control`. The other way: add `delivery-pr` to the After of `doctor` and move `doctor`, and the units after it, on by a wave. Change nothing in rewrite/spec/.",
+    "on_slice_path": false
+  },
+  {
+    "id": "user-answers-1125b-C2-2",
+    "origin": "user-answers-1125b, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/merge-guard.md (section 'Limit', second paragraph)",
+    "problem": "This round wrote the second paragraph of 'Limit'. It says that a form found to pass, if it is not ordinary, 'stays inside this limit and gets neither' a reading nor a blocked case. Among such forms it lists 'a configuration key or environment variable that redirects a verb or a place', an alias and a function. But 'What it checks' in the same file already reads those very forms: an aliased verb and an alias.*, push.* or remote.<name>.push key are not plain; a GIT_DIR or GIT_WORK_TREE spelling, or a -C in the text, fails the position test; a git call in a function body is not plain. So where the code does not do what 'What it checks' says, the form passes, and 'Limit' as written tells H5 to give it no case. The two sections then say opposite things about the same command. One case is live today, step4-rules-fix-4-C2-2, a regression of the fix-4 round. From the story worktree, `sh -c 'GIT_DIR=<root>/.git git commit --allow-empty -m x'` and `sh -c 'env -C <root> git commit --allow-empty -m x'` pass, and real git commits them on develop. The cause: merge_guard._readable_string_chunks keeps only assignment values, and the wrapper's options are consumed, so _redirects sees neither GIT_DIR nor -C. The governing entry user-answers-1125b-C1-2 reads that case as 'inside the limit'. The carve-out that would keep the reading whole ('code that does not do what the rule's own text says' is applied) exists only in that ledger entry, not in the file H5 implements. That is also against the round's own design choice that D38 changes nothing in what the rule reads.",
+    "proposed_resolution": "In 'Limit', second paragraph, after 'Every other form found stays inside this limit and gets neither.', add: 'This limit covers only the forms the reading above does not follow. Where \"What it checks\" covers a form and the code does not do what it says, that is a defect: the code is fixed and the form gets a blocked case, whatever the form.' Change nothing else in the file. The passage is not one the slice built from.",
+    "on_slice_path": false
+  }
+]

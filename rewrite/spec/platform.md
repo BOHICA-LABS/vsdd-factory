@@ -6,13 +6,13 @@ sources: [BLUEPRINT.md#10]
 
 # Platform facts: proven and not yet proven
 
-Everything below is platform-documented or design-assumed. Six rounds of probes have been run
-against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-6: 2026-11-25, 2.1.332;
-macOS, headless, `--plugin-dir`; recorded in `rewrite/STATE.md`). Package [[package:B8]] tests each open item
+Everything below is platform-documented or design-assumed. Seven rounds of probes have been run
+against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-7: 2026-11-25, 2.1.332;
+macOS, headless, `--plugin-dir`, but where a round-7 item says otherwise). Package [[package:B8]] tests each open item
 before the packages that depend on it. Every settled item, its result, mode and evidence are in
 [[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to
-49, round 4), [[topic:platform-proven-3]] (50 to 55, round 5) and [[topic:platform-proven-4]] (56 to 61,
-round 6); the table below is the index.
+49, round 4), [[topic:platform-proven-3]] (50 to 55, round 5), [[topic:platform-proven-4]] (56 to 66,
+round 6) and [[topic:platform-proven-5]] (67 to 72, round 7); the table below is the index.
 Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
 CLAUDE.md observation (round 3).
 
@@ -44,7 +44,9 @@ CLAUDE.md observation (round 3).
 | 24 PDF and diagram engines | Open | First T5 task; see the block below |
 | 25 scheduled headless commands | Open | Needs the scheduler recipe; see the block below |
 | 26 step inherits agent effort | Open | Moot: every step is dispatched with its effort, which its payloads carry (item 53) |
-| 50-61 rounds 5-6 probes | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records; run-id tie; record at run end; inline/scriptPath/nested-child routes; exit-2 refusal |
+| 50-55 round 5 | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records |
+| 56-66 round 6 | Checked | Proven: 56, 59, 60, 62; as corrected: 57, 58; not supported: 61; seen by the check only: 63-66 |
+| 67-72 round 7 | Checked | Marketplace `agent_type`; `/clear`, SIGTERM; resume; a step's writes; the cap; a hook's timeout; the sandbox wall |
 | 27 hook rewrite through updatedInput | Proven | Bash rewritten in main, dispatch and step, and a `StructuredOutput` field, in auto mode; the default mode is item 38; nested slot is the honoured spelling |
 | 28 session id inside steps | Proven | Every hook event, step events included, carries the main session's id |
 | 29 platform process among ancestors | Partly | On macOS with no sandbox, a Bash call in a step finds the session's `claude` as its nearest `claude` ancestor; hook, sandbox-on and Linux legs untested |
@@ -59,12 +61,12 @@ CLAUDE.md observation (round 3).
 | 38 allow plus rewrite, default mode | Proven | Bash and `StructuredOutput` in a step run rewritten; the silent-hook control is refused |
 | 39 rewrite with no decision | Proven | Applied, then permission-checked as rewritten: it grants nothing and always changes what runs |
 | 40 hook before the schema check | Proven | The hook sees a result first, the platform checks the rewritten input after; a block arrives wrapped |
-| 41 Bash sandbox against git | Proven | Every write under `.git/worktrees/` is refused: nothing commits in a linked worktree or in `.factory`; a refused `worktree add -b` leaves its branch |
+| 41 Bash sandbox against git | Proven | Sandbox on, nothing granted: every write under `.git/worktrees/` is refused (what lifts it: item 72); a refused `worktree add -b` leaves its branch |
 | 42 ten-minute foreground call | Proven | A 590 s call with timeout 600000 ran to its end in a step |
 | 43 call past its timeout | Proven, macOS | Backgrounded, then killed at the step's final response; a double-forked `setsid` worker survives; Linux open |
 | 44 Glob and Read on `.factory` | Proven | From a project-root working directory; from a story worktree unprobed |
 | 45 git hooks in a linked worktree | Proven | An automatic merge runs `pre-merge-commit`, an explicit commit `pre-commit`; a hook sees the worktree's tracked files only |
-| 46 expansion block; session end | Partly | Exit 2 ends a typed plugin command at zero turns; SIGTERM ends session and workflow; `/clear` open |
+| 46 expansion block; session end | Proven | Exit 2 ends a typed plugin command at zero turns; SIGTERM ends session and workflow; a workflow survives `/clear` (item 68) |
 | 47 headless ten-minute ceiling | Proven | `claude -p` stops background workflows ten minutes after the last turn unless a variable is set (below) |
 | 48 effort in hook payloads | Seen | Every payload of a step carries `effort.level` |
 | 49 inline Workflow script | Proven | The tool accepts a `script`; a typed skill does not guarantee the named workflow runs |
@@ -73,8 +75,8 @@ Where a probe did not land as assumed, the deviation is a finding in `rewrite/fi
 `extra-probes.json` (PR3-1 the temp-tree CLAUDE.md gap, PR3-2 fail-open launchers, PR3-3 `ask` in auto
 mode, PR3-4 WebFetch and localhost), `extra-probes-4.json` (PR4-1 sandbox vs git,
 PR4-2 the past-timeout call, PR4-3 the inline script), `extra-probes-5.json` (PR5-1 the
-budget stop) and `extra-probes-6.json` (PR6-1 to PR6-3, round 6); each names the fallback the design
-already carries.
+budget stop), `extra-probes-6.json` (PR6-1 to PR6-3) and `extra-probes-7.json` (PR7-1 to PR7-6); each
+names the fallback the design already carries or, for PR7-3, the choice still to make.
 
 ## Headless runs: what the first one (step 6) must set
 
@@ -84,13 +86,14 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 - **`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`** (item 47): `0`, or more than the longest run, in the driver's
   environment; without it the run is stopped ten minutes after the last turn, leaving no result.
-- **The Bash sandbox off** (item 41), unless an allowance for `.git/worktrees/` is shown
-  ([[packaging:sandbox-needs]]): with it on the survey, every builder's commit and delivery are refused.
+- **The Bash sandbox off** (item 41) in 1.0 ([[packaging:sandbox-needs]]): with it on and nothing
+  granted, the survey, every builder's commit and delivery are refused.
 - **A block is not an error** (item 46): the driver tests `num_turns == 0` and the result text.
-- **The named workflow ran** (items 49, 50): the driver checks the run record's script against the
-  plugin's file.
+- **The named workflow ran** (items 49, 50, 66): the driver checks the run record's `script` field
+  against the plugin's file.
 - **A step's refusal** (item 52) is not in `permission_denials`: the driver reads the step transcripts.
-- **A budget stop** (item 54) has no `result` key, and the cap is soft: the driver reads the run record,
+- **A budget stop** (item 54) can exit 0 as `success` with a `result` key, and the cap is soft: on every
+  run, whatever the exit code and subtype, the driver reads standard error and the run record,
   `completed` with the result, or `killed` with the running step's result lost.
 
 ## Items still open
@@ -188,27 +191,27 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 ### 36 (remaining leg)
 
-- **The design relies on.** A step of the marketplace-installed plugin carries `agent_type`
-  `vsdd-factory:<agent>`, as a `--plugin-dir` copy does
+- **The design relies on.** A step of the plugin installed from a remote marketplace, its root in the
+  plugin cache, carries `agent_type` `vsdd-factory:<agent>`, as a `--plugin-dir` copy does
 - **How to test.** One typed step from an installed copy, its payload logged ([[packaging:install-check]])
 - **If it fails.** No review pass counts and delivery refuses, listing each uncounted pass and its type
-- **Why still open.** No installed copy exists before R0
+- **Why still open.** Round 7 saw it from a local marketplace, the root its source folder (item 67)
 
 ### 41 (remaining legs)
 
-- **The design relies on.** A sandboxed Bash call can write under `.git/worktrees/` once the project allows
-  it; a hook runs outside the sandbox, as documented; whether a detached job worker does
-- **How to test.** With an allowance in the project's settings file, commit in a linked worktree from a
+- **The design relies on.** The factory's own git writes reach `.git/worktrees/` with the sandbox on; a
+  hook runs outside the sandbox, as documented; whether a detached job worker does
+- **How to test.** By the route of [[packaging:sandbox-needs]], commit in a linked worktree from a
   step, a hook and a detached worker
 - **If it fails.** Factory runs need the Bash sandbox off ([[packaging:sandbox-needs]])
-- **Why still open.** Round 4 set the sandbox with `--settings` and found no allowance that works
+- **Why still open.** Round 7 lifted the wall from the main session only, for no factory git call (item 72)
 
 ### 43 (remaining leg)
 
 - **The design relies on.** The detached job worker survives the kill of its starting call on Linux too
 - **How to test.** The rerun of item 43 on a Linux machine, sandbox off and on
 - **If it fails.** A job cannot outlive its step there, and a long gate fails out loud ([[topic:long-commands]])
-- **Why still open.** No Linux machine in the probe round
+- **Why still open.** No Linux route with credentials, round 7 included
 
 ### 44 (remaining leg)
 
@@ -217,14 +220,6 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 - **How to test.** One step with that working directory and the tools Glob and Read
 - **If it fails.** Contracts reach reviewers as paths in the story unit
 - **Why still open.** Round 4 probed the project root only
-
-### 46 (remaining leg)
-
-- **The design relies on.** Whether a running workflow survives `/clear` (a session end with reason
-  `clear`), which decides whether the run lock is released on that reason ([[topic:run-lock]])
-- **How to test.** Interactively, under tmux: start a workflow, type `/clear`, watch the step
-- **If it fails.** A workflow that survives finds its run ended by the release; its next gate refuses out loud
-- **Why still open.** Headless `-p` cannot type `/clear`; round 4 tested SIGTERM, a different event
 
 Related lists: the packaging assumptions behind item 19 are [[packaging:packaging-assumptions]], and the hook
 design's own platform facts are [[topic:hook-platform-facts]]. The caller-identity fallbacks that item 27 feeds

@@ -71,3 +71,8 @@ runner uses the built-in defaults for that rule, logs `config.invalid`, and says
 Project-specific paths and limits that rules read (the integration and release branches, source and
 test globs, the spike time box) are ordinary project configuration owned by the state design (need
 S3), not `[hooks]` settings.
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+[[rule:script-origin]] joins the locked rules and takes no key at all. The quarantine can skip it like
+any rule and relaxes nothing by doing so; that rule's file says what follows.

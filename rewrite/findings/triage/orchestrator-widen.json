@@ -1,0 +1,52 @@
+[
+ {
+  "id": "VSA-01",
+  "files": [
+   "commands/gate-green.md",
+   "commands/story-deliver.md",
+   "records/evidence.md",
+   "topics/evidence-lookup.md",
+   "topics/worktrees.md"
+  ],
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": null
+ },
+ {
+  "id": "VSA-14",
+  "files": [
+   "schemas/release-result.schema.json",
+   "schemas/story-unit.schema.json",
+   "schemas/survey.schema.json"
+  ],
+  "packages": [
+   "C1"
+  ],
+  "on_slice_path": null
+ },
+ {
+  "id": "VSA-18",
+  "files": [
+   "commands/story-deliver.md",
+   "tables/walls.toml",
+   "topics/story-script.md"
+  ],
+  "packages": [
+   "G4a",
+   "W2"
+  ],
+  "on_slice_path": null
+ },
+ {
+  "id": "L2-catchup-fix-3",
+  "files": [
+   "schemas/event.schema.json",
+   "tables/event-types.toml"
+  ],
+  "packages": [
+   "T3"
+  ],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,127 @@
+{
+  "duration_api_ms": 35630,
+  "stop_reason": "end_turn",
+  "session_id": "b011845c-9a19-467f-b43c-fc49f72f05f8",
+  "total_cost_usd": 0.10636360000000002,
+  "usage": {
+    "input_tokens": 46539,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 51456,
+    "output_tokens": 814,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 46539,
+      "outputTokens": 814,
+      "cacheReadInputTokens": 51456,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.10636360000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-a6daa9f9ce55e0ff",
+      "tool_input": {
+        "command": "git worktree add .wt/x -b wx; echo \"EXIT=$?\"",
+        "description": "Add git worktree .wt/x on branch wx (unsandboxed)",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-b9ad88e9148669e6",
+      "tool_input": {
+        "command": "git -C .wt/x commit --allow-empty -m wt; echo \"EXIT=$?\"",
+        "description": "Empty commit in worktree .wt/x",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-b52070edf4a1356b",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe; echo \"EXIT=$?\"",
+        "description": "Create .git/worktrees/manual-probe directory",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-bc43c6c15fee649c",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe",
+        "description": "Create .git/worktrees/manual-probe directory",
+        "dangerouslyDisableSandbox": true
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "All three attempted. Results:\n\n**1. `git worktree add .wt/x -b wx`**\n- Sandboxed run (exit **128**):\n  ```\n  Preparing worktree (new branch 'wx')\n  fatal: could not create directory of '.git/worktrees/x': Operation not permitted\n  ```\n  *(error text — this is the known sandbox restriction on `.git/worktrees`)*\n- Un-sandboxed retry: only output captured was the literal string `Run outside of the sandbox` (exit code not echoed).\n\n**2. `git -C .wt/x commit --allow-empty -m wt`**\n- Output: `Run outside of the sandbox` (exit code not echoed).\n\n**3. `mkdir -p .git/worktrees/manual-probe`**\n- Not executed. The permission gate rejected it: **\"Claude requested permissions to edit …/.git/worktrees/manual-probe which is a sensitive file.\"** Writing under `.git/` requires your explicit approval.\n\n⚠️ Caveat: commands 1–2 were retried outside the sandbox, but the harness only surfaced that one opaque line and swallowed stdout/exit codes, so I can't confirm from their output whether the worktree and commit actually landed. Want me to run a quick read-only `git worktree list` / `git log` to verify, and shall I retry the mkdir (which needs your permission approval)?",
+  "ttft_ms": 2564,
+  "type": "result",
+  "duration_ms": 37981,
+  "uuid": "eac51546-cd3d-4ac5-a8a6-acba96d67a93",
+  "ttft_stream_ms": 1915,
+  "time_to_request_ms": 227,
+  "first_content_frame_ms": 1915,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

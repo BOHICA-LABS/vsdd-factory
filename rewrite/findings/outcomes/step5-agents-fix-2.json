@@ -1,0 +1,56 @@
+[
+  {
+    "id": "S5R-agents-2",
+    "outcome": "fixed",
+    "what_was_done": "The AU-S2-10 location audit's two residues are struck. packaging/tests-conformance.md 44 no longer says 'a path that could not run as first designed': the sentence is now 'Each of these is a path that needs a scenario of its own:', which keeps the list introduction without the history clause. tables/methods.toml 345 no longer says 'The provisional agent names of BLUEPRINT.md#4.4': the comment now reads 'The pipeline design names of BLUEPRINT.md#4.4, and the roster agent and method that replaces each.' P3BLD-24 needed nothing: it was already properly left-for-builder with its four brief edits listed. New check: test_the_spec_keeps_no_history_phrase_and_carries_the_lost_wave_sentence in test_agent_files.py asserts neither phrase is back; it fails with either phrase restored.",
+    "where": "rewrite/spec/packaging/tests-conformance.md; rewrite/spec/tables/methods.toml; next/tests/lint/test_agent_files.py (test_the_spec_keeps_no_history_phrase_and_carries_the_lost_wave_sentence)"
+  },
+  {
+    "id": "S5R-agents-3",
+    "outcome": "fixed",
+    "what_was_done": "The lost sentence is restored, so the 'fixed' record is now true: topics/wave-script.md carries 'verify, feature, maintain and multi call the same runStories() and treat its skipped list the same way.' as the comment beside the runStories() call it describes (pipeline.md#2.11.3 lines 2190-2191). With the sentence back in the design, AU-P2-21's wave-script half is genuinely closed instead of silently sitting in no by-package list; the P3SEAM-17 and security-reviewer spec edits and the pinning test of the earlier round stand. New check: the same pin asserts the sentence is present in wave-script.md.",
+    "where": "rewrite/spec/topics/wave-script.md; next/tests/lint/test_agent_files.py (test_the_spec_keeps_no_history_phrase_and_carries_the_lost_wave_sentence)"
+  },
+  {
+    "id": "S5R-agents-8",
+    "outcome": "fixed",
+    "what_was_done": "The three uneven places are even. (1) arbitrate.md now carries M1's id-to-path sentence ('An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call.') and, in ## Result, M4's stop sentence in the full form ('A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: ... reviewer_blocked (any stop of a reviewer), else other.'), as plan section 4 requires of every method. (2) fix-findings.md's sentence now ends 'kind `environment`, naming the Bash sandbox and git's line.' (3) test-fixes.md's project-command sentence now says the commands come 'from `vsdd -C <project dir> config --json`'. The lint is tighter than before: M2_SANDBOX_SENTENCE is the whole clause, not the bare substring; a new M2_CONFIG_SENTENCE check runs over every builder method; M1's id-to-path (or, for the two no-shell reviewers, the Glob) sentence and M4's stop sentence are required in every one of the fifteen method files. Drop fixtures prove each requirement loud (method_file_problems flags the cd, config, attribution, sandbox-clause, id-to-path and stop-sentence absences).",
+    "where": "next/plugins/vsdd-factory/methods/{arbitrate,fix-findings,test-fixes}.md; next/tests/lint/test_agent_files.py (M2_SANDBOX_SENTENCE, M2_CONFIG_SENTENCE, ID_PATH/GLOB and M4 stop checks, TestAgentFileFixtureLoudness)"
+  },
+  {
+    "id": "S5R-agents-11",
+    "outcome": "fixed",
+    "what_was_done": "Decision, taken here because no B4a run or spec steward was available: the rule is KEPT. Reverting would mean rebuilding every stamped agent file, dropping the live-tree pin, and losing a behaviour config/spikes.md already states as the consequence of the D34 backstop ('An agent whose request is refused with `spike_limit` carries on without the spike, and says in its result what it could not settle.'). The gap the check found is closed: topics/agent-shared-block.md's verbatim block now ends its first 'When you cannot proceed' bullet with the same sentence workflow-lib/agent-shared.md carries, so the design text and the stamping source agree again. next/workflow-lib/agent-shared.md itself is not touched in this round (its text stays what the first fix round left; only the spec-side block changed). New check: test_the_spec_block_matches_the_stamping_source normalizes the fenced block in topics/agent-shared-block.md and workflow-lib/agent-shared.md and requires equality, so the drift the auditor found now fails the suite; verified it reports a difference with the sentence removed. Recorded for B4a: the shared block's text carries the spike_limit sentence as a design fact, beside D34.",
+    "where": "rewrite/spec/topics/agent-shared-block.md; next/tests/lint/test_agent_files.py (test_the_spec_block_matches_the_stamping_source)"
+  },
+  {
+    "id": "S5R-agents-12",
+    "outcome": "fixed",
+    "what_was_done": "Both reviewer agents' ## Inputs now name the story path, before the contract paths: adversary.md and security-reviewer.md read '...; the story path; the contract paths (`bc_paths`, skip an empty member); ...', which their methods (review-story-diff, security-review both list 'the story path') and the plan's `where` row give them. The merged writes bullet, the read-nothing clause and the eight-bullet Rules count are untouched. New check: agent_file_problems requires 'the story path' before 'the contract paths' in both files; verified it fails with the phrase removed from either.",
+    "where": "next/plugins/vsdd-factory/agents/{adversary,security-reviewer}.md; next/tests/lint/test_agent_files.py (agent_file_problems story-path check)"
+  },
+  {
+    "id": "S5R-agents-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The Walls paragraph of rewrite/spec/agents/security-reviewer.md is the reviewer's wording: 'Read walls: the classes its row denies in [[table:walls]]; it reviews independently of the other reviewers.' The false comparison ('whose denials are narrower' — the adversary denies the same four classes and the code-reviewer and scenario-reviewer rows deny more) and the re-listing of holdout/reviews/runs/outside are both gone, so the paragraph links the row as AU-S2-22 originally asked instead of stating it twice. No shipped file changed (the reviewer files already pointed at their walls row).",
+    "where": "rewrite/spec/agents/security-reviewer.md"
+  },
+  {
+    "id": "AU-S2-10",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's record, whose claim ('the last two history phrases are gone') covered only rules/secrets.md and topics/seams-state.md and missed the two locations the check named: packaging/tests-conformance.md 44 ('as first designed') and tables/methods.toml 345 ('The provisional agent names'). Both are struck this round; see S5R-agents-2.",
+    "where": "rewrite/spec/packaging/tests-conformance.md; rewrite/spec/tables/methods.toml"
+  },
+  {
+    "id": "AU-S2-22",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's record: the spec's Walls paragraph no longer lists the row's denials (holdout, reviews, runs, outside) with a false 'narrower' comparison; it links [[table:walls]] and names no classes, which is what this finding asked for ('Link the walls row, as agents/holdout-evaluator.md now does'). See S5R-agents-C1-1.",
+    "where": "rewrite/spec/agents/security-reviewer.md"
+  },
+  {
+    "id": "AU-P2-21",
+    "outcome": "fixed",
+    "what_was_done": "Supersedes the earlier outcome's record: the wave-script sentence the finding's first half asked to copy is now in topics/wave-script.md, beside the runStories() call, so nothing of this finding is left unowned. The security-reviewer writes bullet and its pinning test stand. See S5R-agents-3.",
+    "where": "rewrite/spec/topics/wave-script.md"
+  }
+]

@@ -1,0 +1,215 @@
+{
+ "logs": [
+  "D36 reviews: 39 findings, 10 blocker or major."
+ ],
+ "result": {
+  "id": "D36",
+  "slug": "shipped-script",
+  "design": {
+   "summary": "D36 is written into rewrite/spec/ as one locked hook rule (`script-origin`), one untracked launch record, one build-generated manifest and one new wired event (PostToolUse for Workflow only). The hook notes what each Workflow call launched, judges a step by two witnesses of its run's text (launch record, platform's saved copy) against the manifest, and hands the verdict on in the caller marker and to the step store. Three places refuse anything but `shipped`: the survey (precondition `shipped_script`), run commands in the dispatcher, and the step store. No new command, config key, decision kind or human stop. Three packages, P1 to P3, placed after item 4 of the order of work and before the flag and team packages; none on the slice. Sixteen ledger entries record what built code, shipped schemas and existing tables must change. The stated limit: it stops improvisation, not deliberate forgery; no stored mark is built. One platform leg is unprobed and is P1's first task (non-ASCII script text, D36-16). All four checks are clean. Note: decisions-later.md is 556 bytes under the 16 KB limit and the checks table 572 bytes under.",
+   "files_created": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/script-origin.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/script-origin-routes.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/rules/script-origin.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/records/workflow-launch.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/schemas/workflow-launch.schema.json",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/tables/script-origin-checks.toml",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/workflow-manifest.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/proof-script-origin.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/registry.d/d36.toml",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packages/P1.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packages/P2.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packages/P3.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/sources/extra-d36.json",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/outcomes/d36.json",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/triage/d36.json"
+   ],
+   "files_edited": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/decisions-later.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/decisions-built.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/build-plan.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/survey.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/checkpoint.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/status.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/commands/doctor.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/rules/step-results.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/rules/auto-allow.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/caller-identity.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/records/caller-marker.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/command-conventions.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/rule-model.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/hook-wiring.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/hook-failure.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/rule-tuning.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/config/hooks.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/workflow-shape.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/topics/state-layout.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/tests-workflows.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/tests-e2e.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/e2e-story-tier.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/build-step.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/spec/packaging/documentation.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/ledger.json (generated)",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/outcomes/ORDER (generated)",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/findings/by-package/P1.md, P2.md, P3.md, T1.md, H6.md (generated)"
+   ],
+   "packages": [
+    "P1: Script origin: the manifest, the launch record and the verdict (depends H1, H9, B3, B4a, B4b, C1, C2, S2b; starts with the probe of D36-16)",
+    "P2: Script origin: the three refusals and the report (depends P1, S1, S2a, S2c, S3, H6, H7, B5, C2)",
+    "P3: Script origin: the proof on the real platform (depends P1, P2, W1, E1, E2)"
+   ],
+   "checks": [
+    "O-MANIFEST: a file the build generates plus a part of `tools/build.py --check`; refuses a script that is not plain UTF-8 (BOM, carriage return, NUL), two scripts with equal bytes, a manifest that differs from the scripts, and a missing `-text` line for the scripts in .gitattributes",
+    "O-LAUNCH: the recording half of rule `script-origin` on PostToolUse of Workflow; refuses nothing (the narrow form refuses no Workflow call); appends the launch line, and a payload it cannot read leaves no line, so that run's steps are refused later",
+    "O-VERDICT: the judging half of the rule, on PreToolUse of a plain `vsdd` call or a result with a step identity; gives `shipped` or the first of main_session, unreadable, direct_dispatch, several_ties, no_launch_record, launch_conflict, no_reference, not_shipped, no_saved_copy, sources_differ",
+    "O-OPEN: the precondition `shipped_script` of `vsdd survey`; refuses to open a run unless the caller marker's origin is `shipped` (no origin and no marker included), with a message naming /vsdd-factory:<workflow>; writes nothing",
+    "O-RUN: a refusal of the command dispatcher before the command's code; refuses a command given `--run`, and one the caller's row grants only through the `pipeline` or `measure` groups, unless `shipped`; a person at a terminal and the main session are not judged",
+    "O-STORE: a refusal of the step store (`not_shipped_run`) that `step-results` reports as a block; refuses to store a result with a step identity unless the passed verdict is `shipped`",
+    "O-SCRIPT: two universal tests of the workflow harness; refuse a `workflow()` call whose target is not a literal roster name, and a script that does anything but return `blocked` after a refused survey",
+    "O-LOCK: the rule's locked, fail-closed row, the loader's locked list and static tests; refuse any key under [hooks.rules.script-origin], a check that reads configuration or environment, and any command switch that changes the answer",
+    "O-REPORT: lines of `vsdd status` and `vsdd doctor` from one function; refuses nothing; shows refused calls by code with the command to run, and the session's launches",
+    "O-INSTALL: lines of `vsdd doctor`; refuses nothing; reports each installed script against the manifest and a missing PostToolUse wire",
+    "O-DRIVER: a check every headless driver makes after its session; fails a run whose platform run record has a `script` field the manifest does not hold, or that left no record",
+    "O-FACTS: probes of the conformance tier, weekly against the newest Claude Code; fail when a platform fact the rule rests on stops holding (the rule itself then refuses, it never admits)"
+   ],
+   "design_choices": [
+    "(a) A recorder at the Workflow PostToolUse (refuses nothing), and one verdict acted on at three acceptance points: survey, run commands, step store. Nothing at Workflow PreToolUse (that is the wider form) and no gate on every tool call of a factory-typed step (it would stop ad-hoc use of factory agents and closes nothing). Every route is tabled in topics/script-origin-routes.md: named run shipped; inline not_shipped; scriptPath not_shipped or no_saved_copy; mixed keys judged by what launched; resume shipped when all entries and the copy carry one shipped digest; child carries the parent's verdict; direct dispatch never opens a run; two runs and two sessions are judged apart",
+    "(b) The reference is a manifest of SHA-256 digests the build writes into the plugin, not SessionStart hashes and never the live files. A session started before a rebuild or in-place update is refused and told to start a new session; a --plugin-dir developer builds after an edit, which regenerates scripts and manifest together; a marketplace update is unprobed and cannot pass by default",
+    "(c) The hook decides and the survey itself refuses, as an unmet precondition with the workflow's command in the message; shipped scripts already return `blocked` there and a universal test holds them to it. No mark at storage: it would be computed from the same forgeable files, and the platform's truthful record exists only after the run. The rule stops improvisation and is stated not to be a boundary against deliberate forgery; a headless driver's check of the run record's `script` field is the one after-the-fact proof",
+    "(d) One JSONL line per launch at .factory/local/hooks/launches/<session id>.jsonl (run id, digest, bytes, workflow, name, resume), written by the rule at PostToolUse, kept past session end for resumes, pruned by hooks.log_retention_days; an `origin` field in the caller marker; one `origin.refused` event per refusal. No tracked record. `vsdd status` and `vsdd doctor` show refusals from the event log",
+    "(e) The rule's row is locked and fails closed; no factory.toml key and no command option changes the answer, held by O-LOCK tests. Because the refusals sit in the tool and the store, VSDD_FACTORY_HOOKS=off and the quarantine switch stop the factory instead of opening it. No tie is a direct dispatch (works, never opens a run); several ties, no launch record and no saved copy are each a coded refusal",
+    "(f) A person's workflows are not judged at launch. An inline workflow with no factory agent meets nothing; one that dispatches a factory agent runs it under its row's walls but nothing is stored or counted; one that runs `vsdd` gets read commands and is refused the survey and run commands with the message",
+    "(g) Nothing is added to calls that are not acceptance calls; on those, one directory scan plus reading and hashing one script (probe medians 0.09 and 0.17 ms; 0.08 ms measured for a 111 KB script), inside a 50 ms hook process; one extra hook process per workflow launch. Cached on the hook context for the one call, never on disk; a unit test caps the judgement at 20 ms",
+    "(h) Unit cases on session folders and payloads cut from probe round 6, one per route and per code; two harness universal tests; one real-platform probe with four legs on the `spike` workflow (shipped passes, improvised refused and delivers nothing, resume passes, ad-hoc workflow runs); conformance probes hold seven platform facts (items 38, 56, 57, 59, 61, 62, 64, 65) weekly",
+    "(i) running-the-pipeline, troubleshooting and configuration documents carry the purpose, each refusal code with its fix, that no setting relaxes it, and the limit in plain words; package D2 writes it and its reviewer checks it against 'What the user documents say' in packaging/proof-script-origin.md"
+   ],
+   "ledger_entries": 16,
+   "open_questions": [
+    "Clause 2's backstop: the probe did show two ways round the early check, both a deliberate rewrite of files the hook reads. The design builds no stored mark, because it would be computed from those same files and the platform's truthful record exists only after the run. Confirm, or ask for the platform run id to be stored with each step record as an audit field for after-the-fact checks of interactive sessions.",
+    "Breadth of 'accepts nothing': beyond the survey, commands given --run and stored step results, the design also refuses the clerk's pipeline commands that name no run (idea, report, discover, repos split, status --fix, the full gate spec) from a step of an improvised run. A planner's `gate spec --only` and `env` stay available to factory agents in ad-hoc workflows. Confirm that line."
+   ]
+  },
+  "reviews": [
+   {
+    "lens": "fit",
+    "verdict": "Not ready as written: 2 major and 17 minor findings, none a blocker. The design does what the user decided for clauses 1, 3, 4 and 5, and the front half of clause 2. Each of these has a named check and a package that builds it: O-OPEN, O-RUN, O-STORE, O-MANIFEST, O-LOCK, and P1 to P3 placed after the first story run. Nothing a thin-slice builder must build has changed: every D36 section is marked \"built when the build widens\", and H6 is off the slice. The ledger entries D36-1 to D36-16 show up in the by-package lists of P1, P2, P3, T1 and H6. P1 to P3 depend only on packages that exist and form no cycle.\n\nThe two major findings:\n- D36R-F-1: the probe met clause 2's condition for the backstop. The design declines to build it and writes that choice into the user's own decision record as settled, even though the designer is still asking the user to confirm. It also wrongly says the platform's run record cannot protect an interactive session.\n- D36R-F-2: the rule is registered as a gate but never blocks by itself. The built test that checks every gate rule has a blocking case therefore cannot pass, at P1 or later, and no ledger entry changes that test.\n\nThe minor findings cover:\n- the order of the refusal at the step store;\n- the verdict running on read commands;\n- one misleading refusal message;\n- three existing statements the design now contradicts;\n- built tests that break and are not in the ledger;\n- a missing note for slice units;\n- facts stated in several places;\n- the auto-allow change, which applies decision D4 rather than D36;\n- one wrong sentence in the build plan;\n- the size of P1;\n- a precondition code the survey's schema has no field for;\n- launcher test cases that cannot get a manifest;\n- two gaps in what was probed and proved;\n- the scope of the lock test;\n- a one-command way round the person-at-a-terminal exemption;\n- the user-document wording for clause 4;\n- the user's words for clause 1 missing from the decision record.\n\nThe findings are written to rewrite/findings/sources/extra-d36-review-fit.json.",
+    "clauses_covered": 4,
+    "clauses_total": 5,
+    "findings": 19,
+    "blockers": 0,
+    "majors": 2
+   },
+   {
+    "lens": "soundness",
+    "verdict": "Not ready to build from. The core holds up: two witnesses of what launched, a reference manifest the build writes, and three refusal points that fail closed. With them an improvised run's results cannot count unless someone deliberately forges the files the hook reads, and the design states that limit honestly in most places. But a genuine run can still be refused, or the proof of the rule can fail, in eight places the design does not cover. (1) The layer-4 headless command line passes --no-session-persistence, and the platform documents it, like CLAUDE_CODE_SKIP_PROMPT_HISTORY, as not writing transcripts. Every verdict and O-DRIVER need those transcripts. (2) Under team use, T-FRESH's opening sync (fetch, state commit, push) runs before any precondition, which contradicts clause 2's 'nothing is recorded'. (3) A plugin rebuild or /reload-plugins in the middle of a run refuses that open run at every later call, including its own checkpoint, so its lock is never released. (4) O-DRIVER fails a session that left no run record, and the story tier deliberately kills sessions; nobody has probed whether a killed session leaves a record. (5) Every fact was seen headless on macOS only; interactive sessions, which D36 is about, and Linux, where CI runs, are never exercised and are not listed as unprobed. (6) The platform documents relaunching a run after claude --resume or from a background session; that route is not tabled or probed. (7) A Claude Code update that moves a fact refuses every run under codes that name the wrong cause (direct_dispatch is inferred from an absence), and nothing tells the person the remedy. (8) The E1 smoke probes will break once P2 lands, and E1 has no ledger entry. Twelve minors cover honesty wording, what refusal messages must not invite, git transition gaps, pruning and cost. Clause 2 is not delivered under team use; clauses 1 and 3 to 5 are.",
+    "clauses_covered": 4,
+    "clauses_total": 5,
+    "findings": 20,
+    "blockers": 0,
+    "majors": 8
+   }
+  ],
+  "integrate": {
+   "summary": "All 39 review findings of decision D36 are decided: 38 fixed in the design, 1 needs the user (the backstop of clause 2). The four checks are clean, and nothing on the thin slice path changed.\n\n**The one question for the user (D36R-F-1).** The probe showed that a session which rewrites the records the check reads can get an improvised run admitted (two routes, one Bash call each). It showed no way round for a session that only improvises. Does that meet clause 2's condition, so that the backstop is built, or is the early check with its stated limit and the headless driver's check enough for 1.0?\n- The backstop would store each step result with the platform's run id and session folder, and count it at the wave, verify and release gates only when Claude Code's own record of that run shows a shipped script.\n- It cannot stop a story's delivery, which happens before that record exists, and it answers \"cannot measure\" on another machine or once the session's files are gone.\n- Until the answer is recorded under D36, no package builds it or rules it out.\n\n**What changed in the design**\n- **The rule is a locked recorder that fails open.** Its crash blocks nothing, and every reader refuses a call with no verdict. The built coverage meta-test needs no change.\n- **\"Shipped\" is judged once, at the launch.** A plugin rebuilt or updated under an open run no longer refuses that run, so its checkpoint still releases the lock. A run launched after the change is still refused. The cost is stated in the limit: a launch record rewritten whole now admits with one write instead of two.\n- **Only acceptance calls are judged.** Read commands get no verdict and wait for nothing.\n- **A run command is a command given `--run`, or one of six listed commands.** Group membership no longer decides, so `report debt` and `status --fix` are refused to nobody.\n- **No terminal exemption for run commands.** I confirmed on macOS that `script -q /dev/null <command>` gives a command a terminal on standard input, so the exemption was one wrapper away. No designed flow has a person or the main session run one.\n- **New states and one message.** `platform_unrecognised`, `resumed_elsewhere` and `unjudged` are added; `direct_dispatch` needs positive evidence. The message is specified once and never names a path, digest or record.\n- **The manifest is not a policy table.** It moved to `<plugin>/py/vsdd/hooks/workflow-scripts.toml` with its own reader, so a missing manifest cannot block `vsdd doctor`.\n- **P1 is split.** P1 is the probe, manifest and install report; a new P4 is the wire, rule and verdict. The order is P1, P4, P2, P3, and the build plan counts 90 packages.\n- **The proof grew.** The real-platform probe has nine legs, one interactive; conformance facts run on macOS and Linux.\n- **The plugin records the Claude Code version it was tested through**, shown in the refusal message and in `vsdd doctor`.\n\nThe checks table was split into three (`script-origin-checks`, `script-origin-codes`, `script-origin-proof-checks`) to stay under 16 KB, and the limit and the user-document text each got a file of their own.\n\n**Ledger.** The D36 entries are rewritten to the design as it stands (D36-1 to D36-21), with five new ones: D36-17 (M1), D36-18 (E1, P2), D36-19 (H3), D36-20 (R1, P3) and D36-21 (P4). PR6-1 to PR6-3 are closed as answered by this design, so they leave the lists of B8 and H7. No finding is left for a builder, so `triage/d36-review.json` is an empty list.\n\n**What I checked outside the repository**\n- git 2.50.1 in scratch repositories: every line-ending, attribute and merge fact the manifest file states.\n- Claude Code 2.1.332's own help: `--no-session-persistence`, `--fork-session`, `--bg --resume`.\n- The platform's documentation, read today: the plugin loading reference, the `.claude` directory page and the workflows page.\n\n**For the orchestrator**\n- The person-only commands keep the same terminal test that I removed from run commands. Whether a wrapped `vsdd decide` is caught elsewhere is outside D36 and I did not check it.\n- `tables/sync-checks.toml` (T-FRESH) and the Team use sentence of `commands/survey.md` still say the sync comes before any precondition. I may not edit them; D36-17 has M1 correct both.\n- `platform.md`'s headless line is unchanged: it is on the slice path and at the size limit.",
+   "decisions_made": [
+    "The rule script-origin is a locked recorder that fails open; what it guards fails closed because every reader refuses a call with no verdict.",
+    "Whether a run's text is the plugin's is judged once, at the launch, and kept in the run's first launch entry; no later check reads the manifest.",
+    "Accepted cost of that: a launch record rewritten whole admits a run with one write instead of two; stated in the limit topic.",
+    "Only acceptance calls are judged; a read command's caller marker carries no verdict.",
+    "A run command is a command given --run, or one of survey, gate spec, gate plan, idea register, discover collect, repos split; group membership no longer decides.",
+    "The run-command list is a constant beside the person-only list, with a lint that every pipeline and measure subcommand takes --run, is listed, or is named as accepting nothing.",
+    "O-RUN has no exemption for a person at a terminal or for the main session.",
+    "step-results tests the verdict first, before its own checks; the store repeats the test.",
+    "direct_dispatch needs positive evidence; a step whose transcript is nowhere gets platform_unrecognised.",
+    "One code, platform_unrecognised, covers both a session that writes no records and a platform newer than tested, because the hook cannot tell them apart.",
+    "New state resumed_elsewhere for a run whose launch was recorded in another session.",
+    "A marker or store call with no verdict has the code unjudged.",
+    "The refusal message is built by one function from the codes table and never holds a path, digest or record name.",
+    "not_shipped has four wordings (file, changed, install, inline), chosen from the launch's keys and, for a launch by name, a read of the installed script for wording only.",
+    "The survey row keeps its three fields; the code is carried at the start of detail, so the survey schema does not change.",
+    "The manifest lives at <plugin>/py/vsdd/hooks/workflow-scripts.toml with its own reader and is not a policy table.",
+    "The build's --check asks git check-attr for each script instead of matching a .gitattributes line.",
+    "Launch files: never pruned younger than one day, never the ending session's own, and the verdict refreshes the file's modification time.",
+    "The launch record keeps a second line shape for a launch whose payload could not be read.",
+    "O-DRIVER takes its manifest before the session starts and reports a killed session as unmeasured.",
+    "P1 is split into P1 and a new P4; the order of work is P1, P4, P2, P3.",
+    "The orchestrating session, not a builder, records probe results in the platform record.",
+    "The plugin records the Claude Code version it was tested through as one constant, written at release and checked by the release workflow.",
+    "The real-platform probe has nine legs; legs 6 and 7 accept either 'judged shipped' or a clean resumed_elsewhere refusal, and record which.",
+    "The interactive leg is driven through a terminal multiplexer on macOS and Linux.",
+    "After P2, smoke probes 7 and 10 use the shipped story workflow on the story-ready fixture, and the layer-4 command line drops --no-session-persistence.",
+    "No slice-path ledger entry was added; P2 owns the test-helper consolidation.",
+    "The checks table is split into three tables, and the limit and the user-document text each have their own file, to stay under 16 KB with one fact in one place.",
+    "I edited the core-scope bullet of rules/auto-allow.md directly, though it is not a designer passage, because the finding asked for it and H6 is not built.",
+    "I added D36 passages to four files the designer had not touched: write-scopes, session-briefing, lifecycle-log and plugin-release.",
+    "PR6-1 to PR6-3 are closed by outcomes in d36.json, since the probe-round-6 triage file is not mine to edit.",
+    "The backstop of clause 2 is left open for the user; nothing builds it or rules it out."
+   ],
+   "not_fixed": [
+    {
+     "id": "D36R-F-1",
+     "outcome": "needs-the-user",
+     "what_was_done": "The text no longer records the choice as settled. The no-mark sentence is gone from the D36 'Decided' block, which now has an 'Open' line; the topic's clause table marks the backstop row open; topics/script-origin-limit.md states the after-the-fact option accurately and what it cannot do. Question: does the probe's result (forging routes only, none for plain improvisation) meet clause 2's condition so that the backstop is built, or is the early check with its stated limit and the headless driver's check enough for 1.0?"
+    }
+   ],
+   "lint": "python3 rewrite/tools/spec_lint.py: exit 0, \"0 problem(s)\". Registry: 20 agent, 32 artifact, 65 command, 24 config, 5 doc, 90 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 102 topic, 12 workflow. Largest touched files: decisions-later.md 16,272 bytes and topics/rule-model.md 15,466 bytes, both under the 16,384 limit. python3 rewrite/tools/gen_packages.py: exit 0, \"90 package briefs written\". python3 rewrite/tools/findings.py build: exit 0; 1026 findings: 790 fixed, 164 left-for-builder, 3 not-fixed, 65 open, 4 rejected; open on the slice path 80 (86 at the start; this pass added none). Of the 39 D36 review findings, 38 are fixed and D36R-F-1 is not-fixed (needs the user).",
+   "coverage": "python3 rewrite/tools/sections.py coverage: exit 0. \"sections: 240; cited by a spec file: 181; retired: 39; uncovered: 0\". Every new file carries sources: decisions.md#D36, and the heading \"### D36\" is still in decisions-later.md."
+  },
+  "confirm": {
+   "checks_rerun": "Run from the repository root before any file was written. spec_lint.py: 'registry: 20 agent, 32 artifact, 65 command, 24 config, 5 doc, 90 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 102 topic, 12 workflow; 0 problem(s)'. sections.py coverage: 'sections: 240; cited by a spec file: 181; retired: 39; uncovered: 0; text: 972 KB total; 786 KB cited; 185 KB retired'. gen_packages.py: '90 package briefs written to rewrite/spec/packages'. findings.py build: '1026 findings: 790 fixed, 164 left-for-builder, 3 not-fixed, 65 open, 4 rejected; open by severity: 1 blocker, 88 major, 143 minor; open on the slice path: 80; triaged: 448 of 1026; mapped to no spec file: 344; by-package lists written: 79'. All exit 0. I did not run the build again after writing the two result files, because it rewrites ledger.json, outcomes/ORDER and the by-package lists. Both files load as JSON with the fields the tool reads. The git facts in workflow-manifest.md were re-run on git 2.50.1 in scratch repositories in the session scratchpad, and all hold: autocrlf=true converts and -text does not; a stale clone keeps CRLF with status clean (once the index is not racy), checkout -- leaves the file and rm plus checkout fixes it; .git/info/attributes overrides -text and core.attributesFile does not; check-attr gives unset or set; a merge joins the script and conflicts the manifest, which then commits stale. The platform docs confirm the ultracode text, that --plugin-dir loads in place, that hooks keep the old path until /reload-plugins, and the 14-day cleanup. F-1 is handled correctly as needs-the-user: the settled wording is gone and the question is put; its ledger status stays not-fixed until the user answers. F-8's rejection holds under clause 5. All left-for-builder entries D36-1 to D36-21 are in the by-package lists of the packages they name, and PR6-1 to PR6-3 have left B8 and H7.",
+   "checked": 39,
+   "confirmed": 36,
+   "still_open": [
+    {
+     "id": "D36R-S-2",
+     "severity": "minor",
+     "file": "rewrite/spec/commands/survey.md",
+     "problem": "O-OPEN and the D36 section of survey.md now judge hooks_alive and shipped_script before the opening sync, and D36-17 routes T-FRESH (a table, not editable) to M1. But the Team use section of the same survey.md still says 'a sync before any precondition is read', so the file states the order two ways that disagree.",
+     "proposed_fix": "Reword the Team use sentence now: the sync comes after the two rows that read only the caller marker (hooks_alive, shipped_script) and before every other precondition. Leave only T-FRESH's form cell to D36-17."
+    },
+    {
+     "id": "D36R-S-10",
+     "severity": "minor",
+     "file": "rewrite/spec/tables/script-origin-codes.toml",
+     "problem": "Part 1 of every message prints [origin/<code>]. The codes no_launch_record, no_saved_copy, sources_differ and launch_conflict name the record or copy the check read and tell which witness disagreed, and troubleshooting.md gives each code's meaning. That contradicts the header's rule that a message never holds 'the name of a file or record the check read, or which of them disagreed', and undoes the identical told text given to launch_conflict and sources_differ.",
+     "proposed_fix": "Give public codes by cause in the message, the event and the documents, for example one records_disagree for launch_conflict and sources_differ, with the detailed state only in the hook's own log. Or drop those two promises from the header and state in script-origin-limit.md that the code names them."
+    },
+    {
+     "id": "D36R-F-9",
+     "severity": "minor",
+     "file": "rewrite/spec/rules/script-origin.md",
+     "problem": "The time test (twenty runs, median under 20 ms) is in both the rule's 'Cost', which calls itself 'the one place the cost is stated', and proof-script-origin.md layer 1 'Time'. The rule's 'The wire' section also states a cost.",
+     "proposed_fix": "Have the proof's 'Time' bullet link to the rule's 'Cost' without the figures, and move the wire's cost sentence into 'Cost'."
+    },
+    {
+     "id": "D36R-C-1",
+     "severity": "minor",
+     "file": "rewrite/spec/tables/script-origin-codes.toml",
+     "problem": "With no exemption left in O-RUN, a run command typed at a terminal or run under a wrapper is refused as unjudged. The unjudged row covers only a compound command or a rule that did not run, and tells the person to run the whole command and check vsdd status. Both are already true for them, so they loop and are never told that only a workflow step may run the command.",
+     "proposed_fix": "Add the terminal and wrapper case to unjudged's 'when'. Make its 'do' say a run command is made only by a step of a factory workflow, then the start line. Add the case to P2's message test."
+    },
+    {
+     "id": "D36R-C-2",
+     "severity": "minor",
+     "file": "rewrite/spec/registry.d/d36.toml",
+     "problem": "After the corrections P2 holds three refusals, the message builder and its test, the event, the report function with status, briefing and doctor lines, two harness tests, three O-LOCK tests, the refusal cases with state comparison, and the marker helper with at least 21 test files moved. It may also have to rewrite two smoke probes and the layer-4 command line. That is larger than the P1 that D36R-F-12 split for size.",
+     "proposed_fix": "Split P2. One package takes the refusals, the message builder, the O-LOCK tests, the cases, the helper migration and D36-18. A later one takes O-REPORT and the O-SCRIPT harness tests. Update d36.toml, the build-plan order and count, and the packages named in the D36 ledger entries."
+    },
+    {
+     "id": "D36R-C-3",
+     "severity": "minor",
+     "file": "rewrite/spec/packaging/tests-e2e.md",
+     "problem": "The D36 section says 'Four things change when package P2 is built', but two of the four, the nine-leg probe and the O-FACTS conformance probes, are delivered by P3.",
+     "proposed_fix": "Say that two change when P2 is built (D36-18) and two come with P3."
+    },
+    {
+     "id": "D36R-C-4",
+     "severity": "minor",
+     "file": "rewrite/spec/topics/script-origin.md",
+     "problem": "Section (f) says a person's own workflows 'are not judged at the launch'. O-LAUNCH judges every launch against the manifest ('This is where shipped is judged') and records the result, and the routes topic says their launch is recorded.",
+     "proposed_fix": "Reword (f): they are recorded at the launch like any other, are refused nothing there, and meet nothing unless they ask the tool to accept something for a run."
+    }
+   ]
+  }
+ }
+}

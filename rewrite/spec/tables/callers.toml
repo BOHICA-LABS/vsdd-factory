@@ -5,13 +5,14 @@
 # pointer is kept valid TOML.
 #
 # The person-only (HUMAN_ONLY) and governed (GOVERNED) subcommand lists are constants of the
-# tool's code (vsdd/hooks/model.py once the hook rules ship, package H6), because they change only
-# when the tool's code changes. Until that module exists, the values live here, and this file is
-# the one copy that test_policy.py and tools/check.py read; neither repeats the lists.
+# tool's code: `HUMAN_ONLY` in `vsdd/rules/gate_guard.py`, `GOVERNED` in `vsdd/rules/merge_guard.py`.
+# They change only when the tool's code changes. This file keeps the design's copy; a test holds it
+# equal to the code, and it is the copy `test_policy.py` and `tools/check.py` read until they read
+# the code.
 # Both are matched on the longest subcommand, so "import" is person-only while "import --dry-run"
 # is not. GOVERNED names the only routes onto the integration and release branches
 # ([[rule:merge-guard]]); HUMAN_ONLY is refused for every caller, the main session's model included.
 # Sources: hooks.md#2.7, hooks.md#2.11.10, BLUEPRINT.md#4.9.
 
-HUMAN_ONLY = ["decide", "config set", "cycle close", "lock release --force", "init --fresh", "import"]
+HUMAN_ONLY = ["decide", "config set", "cycle close", "lock release --force", "init --fresh", "import", "obs up --adopt"]
 GOVERNED = ["story deliver", "release"]

@@ -1,0 +1,7 @@
+{"type":"launched"}
+{"type":"started","key":"v2:12947dfdcaef921c93fe792ecc2e02628889720af0d4af5eda8047b4b8c378a8","agentId":"a69eb3f3b96e42008","label":"NB1","phase":"P"}
+{"type":"result","key":"v2:12947dfdcaef921c93fe792ecc2e02628889720af0d4af5eda8047b4b8c378a8","agentId":"a69eb3f3b96e42008","result":{"out":"NB1-TICK"},"remoteControlDeviceReport":false,"toolsUsed":["Read","Bash","StructuredOutput"],"sessionId":"ece554b9-45de-4066-97d9-f5773e01eba8"}
+{"type":"started","key":"v2:2310c43876c8ee045cfe8a620a2d3ba066cbdffc2c60e80d8589baf8df06fc4a","agentId":"a1d54d9f6a9154683","label":"NB2","phase":"P"}
+{"type":"result","key":"v2:2310c43876c8ee045cfe8a620a2d3ba066cbdffc2c60e80d8589baf8df06fc4a","agentId":"a1d54d9f6a9154683","result":{"out":"NB2-TICK"},"remoteControlDeviceReport":false,"toolsUsed":["Read","Bash","StructuredOutput"],"sessionId":"ece554b9-45de-4066-97d9-f5773e01eba8"}
+{"type":"started","key":"v2:59c4a35efa42d878501b4d11ed1e3b5c243c91ad0476266682761b529a7859ae","agentId":"a3c53443dac0448eb","label":"NB3","phase":"P"}
+{"type":"result","key":"v2:59c4a35efa42d878501b4d11ed1e3b5c243c91ad0476266682761b529a7859ae","agentId":"a3c53443dac0448eb","result":{"out":"NB3-TICK"},"remoteControlDeviceReport":false,"toolsUsed":["Read","Bash","StructuredOutput"],"sessionId":"ece554b9-45de-4066-97d9-f5773e01eba8"}

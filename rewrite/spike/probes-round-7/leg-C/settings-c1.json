@@ -1,0 +1,1 @@
+{"sandbox":{"enabled":true},"permissions":{"allow":["Bash(git worktree add:*)","Bash(git -C .wt/x commit:*)","Bash(mkdir -p .git/worktrees/manual-probe)"]}}

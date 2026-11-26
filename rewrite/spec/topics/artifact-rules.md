@@ -13,7 +13,16 @@ reads it before a write, `vsdd validate` reads it for a whole tree, and `vsdd ne
 skeleton ([[topic:templates]]). This design owns its content: one row per artifact kind, and the kinds are
 the files under [[table:artifacts]] — the rows carry their paths, frontmatter keys, writers, caps and
 lifecycles. The registry needs one column beyond the hook design's list: `template` (the skeleton file under
-`<plugin>/templates/`). The story kinds, with whether each has a red gate, are a table in this file
+`<plugin>/templates/`). Its cells are ones a program checks. `id` is a regular expression the identifier
+matches; `mint` is a format ending in `{n}` that renders the next identifier, with `{group}` where the row has
+`group`, a regular expression for the group argument; `dir` is the parent directory, derived from the
+identifier. `frontmatter` holds one entry per allowed key: `"str"`, `"bool"`, `"ref:<kind>"`, `"list[str]"` or
+`"list[ref:<kind>]"`, optional with a final `?`; or the list of allowed values, optional when it holds `""`.
+`format` is `toml`, `json` or `raw`, and absent for Markdown with frontmatter: a `toml` or `json` file must
+parse, and a `raw` file is checked for its size only. `max_files` is the number of files of the kind one
+directory holds before `vsdd validate` warns. An `[[item]]` row (`id`, `pattern`, `in`, `mint`) names an
+identified item that a file of kind `in` defines with a heading `## <id>: <title>`. `_outside` lists paths
+under the state directory that are no artifact. The story kinds, with whether each has a red gate, are a table in this file
 too ([[table:story-kinds]]).
 
 ## Flat frontmatter
@@ -22,6 +31,9 @@ Every agent-written artifact starts with one `---` block of `key: value` lines. 
 integer, `true` or `false`, a date, or a flow list such as `[BC-2.03.007, BC-2.03.008]`. There are no nested
 maps and no multi-line values, and a line is at most 200 characters. This is inside the subset the hook
 design's reader accepts. Only the keys the registry lists for the kind are allowed.
+
+For a kind with a `template`, a line of the frontmatter block over 200 characters, or starting with a space
+or `-`, is `frontmatter_invalid`.
 
 Frontmatter carries an identifier, a title, a status and the links to what the artifact depends on. It
 carries nothing else.

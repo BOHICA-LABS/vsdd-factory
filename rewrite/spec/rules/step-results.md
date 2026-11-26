@@ -88,3 +88,12 @@ in the agent can stand in. If a later platform release changes the behaviour, th
 needs no tool in the agent: the runner stores the result at `SubagentStop` from the subagent's
 transcript (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool
 computes the verdict. The weekly conformance tier re-checks the two facts.
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. For a result that carries a step identity the rule first reads the verdict
+of [[rule:script-origin]], which runs before it in the same call. Unless that verdict is `shipped` it
+blocks at once with the code `not_shipped_run`, before the sender, gate-result and grounding checks
+above, so a step of a run that cannot count is not first asked to correct a citation. It passes the
+verdict to the store function with the result, and the store makes the same test at its door (O-STORE
+in [[table:script-origin-checks]]). A result with no step identity still passes untouched.

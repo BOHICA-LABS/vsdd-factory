@@ -1,0 +1,15 @@
+[
+ {
+  "id": "probes-7-apply-C1-2",
+  "files": [
+   "packaging/proof-script-origin.md",
+   "topics/script-origin-routes.md",
+   "tables/script-origin-proof-checks.toml",
+   "topics/script-origin-limit.md"
+  ],
+  "packages": [
+   "P3"
+  ],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "S4R-delivery-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4a (the unit delivery-pr, wave 2, which owns py/vsdd/delivery/): a test only. Add a conflict test that wraps local.merge_in (or local.merge_story) so that a person commits a new file on the target after the tool has read `old` and before the conflict answer, and assert that the first answer's changed_files does not list that file; show that making _conflict_from_merge read the target's current head then fails it. The code is right today (read); the other half of the finding is fixed and tested.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_from_merge); next/tests/unit/test_delivery_local.py"
+ },
+ {
+  "id": "S4R-delivery-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4a (delivery-pr, wave 2): a test only. The trailer route with the intent lost: kill at 'moved', remove the intent, kill the trailer-route delivery before its event, resume, and assert that the single pr.merged event's branch is the integration branch; show that removing the fallback to the closure's delivery.branch in _after_run then fails it. The drop order is fixed and tested. The plan (delivery.md D5) and commands/story-deliver.md now say that the intent lasts until the event after the record (the orchestrating session, 2026-11-25).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run); next/tests/unit/test_delivery_local.py; rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "S4R-delivery-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4a (delivery-pr, wave 2): local.for_record must not rename every absolute path in a stored detail. Name the holder of a dirty checkout by its exact path: the checkout_dirty answer carries the holder, or the exact paths of `git worktree list` are replaced by 'a checkout outside the project (<basename>)'; any other absolute path in git's or a hook's line is named neutrally ('a path outside the project (<basename>)') or left as it is. Tests: a hook line that names a tool path ('error: /usr/local/bin/black: not found') is not stored as a checkout; a holder path that contains a space is stored whole under its right basename; D33-21's test (no absolute path of this machine in a stored detail) still passes. Until then a refused delivery's stored detail can misname a tool path as a checkout: a wrong word in a record, on a failure path only.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (for_record); next/tests/unit/test_delivery_local.py"
+ },
+ {
+  "id": "S4R-delivery-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The second fix round corrected VSA-10's recorded outcome, which now cites test_branch_moved_between_read_and_move_merges_again, test_move_branch_three_answers and test_branch_that_keeps_moving_refuses; the orchestrating session corrected the two places of rewrite/plans/step-4/delivery.md that still named the deleted test.",
+  "where": "rewrite/findings/outcomes/step4-delivery.json; rewrite/plans/step-4/delivery.md"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "id": "ORCH-11",
+  "origin": "orchestrating session, a consequence of decision D34 written into the launch notes of step 5's agents unit (S5R-agents-11)",
+  "severity": "minor",
+  "where": "next/workflow-lib/agent-shared.md; rewrite/spec/topics/agent-shared-block.md; rewrite/spec/config/spikes.md",
+  "problem": "Decision D34 lets a project switch spikes off (spikes.per_step and spikes.per_run of 0): an agent's spike request is then refused with spike_limit. D34 does not say what the agent does next. The orchestrating session decided it when it launched the agents unit: the refusal is not a stop; the agent carries on without the spike and says in its result what it could not settle. The alternative, ending the step blocked, would stall every story in a project that has spikes off, which is the opposite of what switching them off is for. The second confirmation of the unit found that the rule stands in three places and rests on nothing but that note.",
+  "proposed_resolution": "Keep the rule. Its one statement in the design is rewrite/spec/config/spikes.md; the shared block (workflow-lib/agent-shared.md, mirrored word for word in topics/agent-shared-block.md and pinned by a test) carries it to every agent. Told to the user. B4a builds the wrapper's side as config/spikes.md gives it: a step that returns needs_spike under a zero limit ends blocked with the kind spike_limit.",
+  "packages": [
+   "B4a",
+   "A1"
+  ],
+  "on_slice_path": true
+ }
+]

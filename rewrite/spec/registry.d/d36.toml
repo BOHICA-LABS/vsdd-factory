@@ -1,0 +1,140 @@
+# Registrations added by decision D36 (only a run of a shipped workflow script can deliver a story),
+# adopted 2026-11-25. Same format as rewrite/spec/registry.toml. None of these is on the thin slice path;
+# they are built when the build widens, after the first story run (packaging/build-plan.md). The order of
+# work is P1, P4, P2, P5, P3: the ids say when a package was added, not when it is built.
+
+[package.P1]
+summary = "Script origin: the reference"
+delivers = """
+Its first task is the probe of ledger entry D36-16, on macOS and on Linux; it reports the result to the
+orchestrating session, which records it in the platform record. The workflow manifest as the seventh
+product of `tools/build.py`, with its own reader, the refusals and the `--check` of O-MANIFEST and the
+`.gitattributes` line. The function behind O-INSTALL, with one case for each of its lines. Takes ledger
+entries D36-5 and D36-16"""
+depends = "B3, B4a, B4b"
+source = "decisions.md#D36"
+
+[package.P4]
+summary = "Script origin: the launch record and the verdict"
+delivers = """
+The `PostToolUse` wire for `Workflow`, in the event table, the registry and the generated `hooks.json`.
+The rule `script-origin`, a locked recorder, with its row before the row of `step-results`: the
+recorder, with the launch record, its schema and its two events (O-LAUNCH); the verdict with every state
+of the codes table and its wait, on acceptance calls only (O-VERDICT). The list of run
+commands, with its lint. `origin` on the hook context, in the caller marker with its schema, and in what
+`caller()` returns to a command. The pruning of old launch files at session end. The loader's refusal of
+`[hooks.rules.script-origin]`, the row test and the syntax-tree test of O-LOCK over its own functions.
+The fixtures cut from the probe evidence, and the unit cases of the verdict, the recorder, the wait and
+the time. Takes ledger entries D36-1 to D36-4, D36-6, D36-21 and the two `workflow` events of D36-7"""
+depends = "P1, H1, H6, H9, B3, C1, S2b"
+source = "decisions.md#D36"
+
+[package.P2]
+summary = "Script origin: the three refusals"
+delivers = """
+The precondition `shipped_script` of `vsdd survey`, judged first with `hooks_alive` (O-OPEN). The
+dispatcher's refusal of a run command (O-RUN). The refusal `not_shipped_run`, first in the rule
+`step-results` and again in the step store (O-STORE). The one function that builds the message from the
+codes table, with the test over every state, wording and code. The event `origin.refused`, with the
+code and the state. The switch test, the missing-verdict test and the syntax-tree test of O-LOCK over
+its own functions. One failing and one passing case for each refusal, each with the state directory
+compared before and after, and the case of a run started from a file. The one test helper that writes
+a caller marker, with every in-process test moved onto it. The smoke probes of ledger entry D36-18,
+where the second part of E1 is built before it.
+Takes ledger entries D36-8, D36-9, D36-10, D36-18 and the event `origin.refused` of D36-7"""
+depends = "P4, S1, S2a, S3, H6, H7"
+source = "decisions.md#D36"
+
+[package.P5]
+summary = "Script origin: the report and the harness tests"
+delivers = """
+The one function behind the lines that report refused calls, launches that could not be read and the
+session's launches, with one case for each line. The lines of `vsdd status`, with the optional field of
+the status schema, and the line of the session briefing; `vsdd doctor` takes the function when package
+T1 is built (O-REPORT). The two universal tests of the workflow harness, numbers 14 and 15 (O-SCRIPT).
+It is built after P2, whose event and message function the report reads. Takes ledger entries D36-11
+and D36-12"""
+depends = "P2, P4, S2c, H9, B5"
+source = "decisions.md#D36"
+
+[package.P3]
+summary = "Script origin: the proof on the real platform"
+delivers = """
+The check every headless driver makes around a session, and its use in the story tier (O-DRIVER). The
+probe of proof-script-origin on the real platform, with its nine legs, one of them interactive. The
+conformance probes of the platform facts the rule rests on, on macOS and on Linux (O-FACTS). The version
+of Claude Code the plugin was tested through, with the release check of ledger entry D36-20. It needs
+the second part of E1 and the `spike` and `story` workflows, and comes last, so that the proof is of the
+whole. Takes ledger entries D36-13 and D36-20"""
+depends = "P1, P4, P2, P5, W1, W2, E1, E2"
+source = "decisions.md#D36"
+
+[topic.script-origin]
+summary = "Shipped scripts only (decision D36), end to end: the parts, how one step is judged, what was decided for each question and where it is defined, and where each clause is enforced."
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[topic.script-origin-routes]
+summary = "Every way a step of a factory agent can come to run and what each meets; direct dispatches and a person's own workflows; why not every call is gated."
+package = "P2"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[topic.script-origin-limit]
+summary = "What decision D36 does not stop: a session that forges the records the check reads. What the design does about the two routes seen, the backstop of clause 2 as an open question, and what was not probed."
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[rule.script-origin]
+summary = "Notes what each Workflow call launched and judges whether a step belongs to a run of a shipped script; hands the verdict to the tool and the step store. A locked recorder."
+package = "P4"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[record.workflow-launch]
+summary = "One line for each Workflow launch of a session: the run id, the digest of the text that launched and whether the manifest held it then."
+package = "P4"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[schema.workflow-launch]
+summary = "Fields of one line of the launch record."
+package = "P4"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[table.script-origin-checks]
+summary = "The checks of decision D36 that decide: the manifest, the launch, the verdict, the three refusals and the lock. The form each takes, when it runs, what it reads, what it refuses and what it cannot measure."
+package = "P4"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[table.script-origin-codes]
+summary = "The states of the verdict of decision D36 in the order they are tested, the code each is told as, and what a person is told for each code; the rules every refusal message follows."
+package = "P4"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[table.script-origin-proof-checks]
+summary = "The checks of decision D36 that test, report and prove: the harness tests, the lines of status and doctor, the driver's check and the platform facts."
+package = "P5"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[packaging.workflow-manifest]
+summary = "The digests of the workflow scripts the plugin ships: where the file is, who writes, checks and reads it, why it is the reference, and what follows for a developer, a merge and an update."
+package = "P1"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[packaging.proof-script-origin]
+summary = "The proof of decision D36: unit cases on the probe evidence, the harness tests, the probe on the real platform, the conformance probes of the platform facts, and the version the plugin was tested through."
+package = "P3"
+group = "origin"
+sources = ["decisions.md#D36"]
+
+[packaging.script-origin-docs]
+summary = "What the user documents say about shipped scripts only: what the rule is for, each refusal and its remedy, where a different flow is made, and the limit in plain words."
+package = "D2"
+group = "origin"
+sources = ["decisions.md#D36"]

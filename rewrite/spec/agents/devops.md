@@ -42,7 +42,8 @@ empty repository) it may also create new files in `source` and `tests`.
 ## Methods
 
 `repo-setup`, `ci`, `toolchain`, `observability`. Worktrees, gates, pull requests, merges and releases are
-`vsdd` commands, and issue trackers are read by `vsdd discover collect`, so those methods are gone.
+`vsdd` commands, and issue trackers are read by `vsdd discover collect`, so those methods are gone. It also
+carries `fix-findings`, the fix pass and the delivery repair of a chore story.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].
 

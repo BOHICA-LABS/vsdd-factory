@@ -1,0 +1,3 @@
+{"type":"launched"}
+{"type":"started","key":"v2:83e21d8c9af093ad6af49f78a210627b80cd5ac393f2baff17959c96cc7724bc","agentId":"a578959e0e6337757","label":"CHILD","phase":"▸ p6:inner"}
+{"type":"result","key":"v2:83e21d8c9af093ad6af49f78a210627b80cd5ac393f2baff17959c96cc7724bc","agentId":"a578959e0e6337757","result":{"out":"inner-child-10"},"remoteControlDeviceReport":false,"toolsUsed":["Bash","StructuredOutput"],"sessionId":"78070dd9-c2f9-48dc-8251-6278aac19206"}

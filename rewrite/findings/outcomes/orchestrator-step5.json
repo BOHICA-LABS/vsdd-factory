@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-11",
+  "outcome": "fixed",
+  "what_was_done": "Decided by the orchestrating session and built by the agents unit: an agent whose spike request is refused with spike_limit carries on without the spike and says in its result what it could not settle. Stated in rewrite/spec/config/spikes.md; carried by the shared block, whose copy in topics/agent-shared-block.md is pinned to workflow-lib/agent-shared.md by test_the_spec_block_matches_the_stamping_source. Told to the user on 2026-11-25.",
+  "where": "rewrite/spec/config/spikes.md; next/workflow-lib/agent-shared.md; next/tests/lint/test_agent_files.py"
+ },
+ {
+  "id": "S5R-agents-11",
+  "outcome": "fixed",
+  "what_was_done": "The drift between the spec block and the stamping source is closed and pinned (confirmed in round 2). The decision the confirmation asked for is ORCH-11: the rule came from the orchestrating session's launch notes as what D34 implies for an agent, it is kept, and its one statement in the design is config/spikes.md.",
+  "where": "ORCH-11"
+ },
+ {
+  "id": "S5P-N6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the agents unit and confirmed in its first confirmation: tests 3 and 6 of universal.test.mjs apply the agent-file and deep assertions to the story-path toy and to files under workflows/, and widen to every toy once agents/ holds a file for every roster name (fullRoster); filling agents/ with every name widened test 6 in the confirmer's scratch copy.",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "S5B-agents-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/topics/agent-file.md says that a frontmatter value holding a colon followed by a space is written in double quotes, a description above all, because the tool's frontmatter reader refuses it bare. The shipped agent files already quote such values.",
+  "where": "rewrite/spec/topics/agent-file.md"
+ },
+ {
+  "id": "S5B-agents-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2 (step 6, story-workflow, which owns tests/workflows and puts story.js under the harness): the universal stubs answer every gated step with a gate result named green, so a script that gates on red or demo, as story.js does, runs out of attempts under the harness. Either the default stub reads the gate's name from the closing line of the prompt (the 'Finish by running' sentence) and gives a result for that gate, or the story's harness tests register a stub that knows the gates. A test shows a red-gated and a demo-gated step passing under the stub, and that a stub answering the wrong gate still fails. In the step 6 launch notes.",
+  "where": "next/tests/workflows/harness.mjs"
+ },
+ {
+  "id": "S5B-agents-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (lint-close, wave 6): the check that every vsdd subcommand the agent and method files name is registered reads command spans from backticks. When the second half of the one-sided lint checks is built, lift the list of command mentions into one shipped table and have the lint and any other reader take it from there; until then the limit is that a command named outside backticks is not checked.",
+  "where": "next/tests/lint/test_agent_files.py (subcommand_problems)"
+ }
+]

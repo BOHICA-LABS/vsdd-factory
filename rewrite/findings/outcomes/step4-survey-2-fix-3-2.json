@@ -1,0 +1,26 @@
+[
+  {
+    "id": "PL6-16",
+    "outcome": "fixed",
+    "what_was_done": "Both vacuous halves of the D35 test coverage are closed, the code untouched (it was right). test_delivered_docs_story_has_no_tests_entry now gives the docs story a passing green record at its delivered head (story_progress.evidence with sha=head and story=docs, through evidence_write), sets delivery.head besides merged_sha, and asserts there is no tests entry, that the implement entry sits at that head, that notes == [] and that no note names a tests entry: with the kind_has_red_gate check removed (mutant run in place, then reverted), the red lookup finds green evidence but no red record and emits 'the delivered story S-9.02 carries no tests entry: no passing red record remains for the story', so the test fails. The green lookup's patch-id fallback has its own assess test now, test_delivered_green_record_found_by_patch_id: red and green evidence written (green carrying patch_id mark), while delivery.head names no stored record; the test asserts the implement entry sits at the passing green record's sha and notes == []. With `if mark:` set to False (mutant run, then reverted) the green lookup answers None, the loud note is emitted and the test fails with KeyError 'implement'. Full delivered set (5 tests) passes with the fixes in.",
+    "where": "next/tests/unit/test_unit_outcome.py (test_delivered_docs_story_has_no_tests_entry strengthened; test_delivered_green_record_found_by_patch_id added); the D35 code in next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_stages, _delivered_record) needed no change"
+  },
+  {
+    "id": "S4R-survey-2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The needs_person half of test_stuck_delivery_detail_scrubbed_before_clipped now carries the same shape as the detail: 375 three-byte characters, then ' at ' + str(root) + '/.factory', so the 1,200-byte cut falls inside the root's path there too. The test keeps asserting str(root)[:20] is not in the packet and now checks the 'A person is needed:' line holds the scrubbed '.factory' or the clip marker, instead of the old whole-line equality that short needs_person made trivial. Verified by mutation: with needs_person put back to clip-then-scrub in packets._stuck_extra (mutant run in place, then reverted) the test fails on 'str(root)[:20] not in packet' with the leaked fragment '/private/var/folders...' visible in the packet's needs_person line; with the fix restored the test passes and the line reads the scrubbed relative form. The detail half and packets.py were already right and are untouched.",
+    "where": "next/tests/unit/test_packets.py (test_stuck_delivery_detail_scrubbed_before_clipped); the scrub-before-clip order in next/plugins/vsdd-factory/py/vsdd/state/packets.py (_stuck_extra) needed no change"
+  },
+  {
+    "id": "step4-survey-2-fix-3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_delivered_record's inline copy of the evidence read and ordering is gone: it now takes the subject's records from gate_evidence._evidence_records(root, story, gate) — the one reader and (seq, at, file name) order that S3B-records-1 settled — with a cross-module private import of the kind vsdd.state already uses (admission imports story_unit._kind_row; verdicts imports steps._under_holdout). The quiet case is decided from _evidence_records(root, story) being empty, per the finding's resolution. The inline glob, read_record call and sort are dropped, and the worktree-free selection rule (red: latest passing or re-freeze; green: passing at delivery.head, else by patch id) stays in unit_outcome. The D35 tests pass unchanged: 46 tests across test_unit_outcome.py, test_checkpoint_mapping.py and test_checkpoint.py all green after the refactor.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_record reads gate_evidence._evidence_records); held by next/tests/unit/test_unit_outcome.py unchanged"
+  },
+  {
+    "id": "step4-survey-2-fix-3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The because-clause in checkpoint.md's mapping paragraph now says what records/run.md, run-record.schema.json and unit_outcome.failed_runs say: the count is 'because step records carry no time', not 'because run records carry no time' — run records carry start and ended, and failed_runs reads exactly those stamps; it is the step records that carry none. python3 rewrite/tools/spec_lint.py reports 0 problems.",
+    "where": "rewrite/spec/commands/checkpoint.md (the mapping paragraph, the sentence added for S4B-survey-2-2)"
+  }
+]

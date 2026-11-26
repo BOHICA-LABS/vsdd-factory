@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S4B-delivery-1",
+    "origin": "slice step 4, delivery, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/evidence-lookup.md; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (the red branch of evidence)",
+    "problem": "The green and demo lookups cover a later commit by git patch-id, and verdicts.covering does the same, but the red lookup matches only by commit or ancestry. A message-only amend (or any re-commit of an unchanged tree) moves the head off the red record's commit, so a red-gated story must re-run the red gate although its diff is byte-identical - while the green and demo records at the old commit still cover. The delivery test for the amended message therefore had to use a kind without a red gate.",
+    "proposed_resolution": "Either accept the latest passing red (or re-freeze) record whose patch_id equals the head's diff from the recorded base when the frozen files' hashes still match, as VSA-01's resolution sketches, or state in evidence-lookup.md that an amend always re-runs the red gate so the asymmetry is a decided rule and not an oversight. Belongs to S2a's lookup change; the slice's story path never amends, so nothing here blocks it.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S4B-delivery-2",
+    "origin": "slice step 4, delivery, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_cached); next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py (_demo)",
+    "problem": "The demo gate's table mode reads the JUnit report copy of the green evidence (green.<sha12>.xml) but the evidence lookup can hand it a green record found by patch id at a different commit, whose .xml copy may not exist at the demo gate's own head; the table then fails with 'the green report copy is missing' and names an absolute path in a result that is echoed into repair loops. Any caller that reaches demo after a patch-id-covered head movement (an empty commit over an evidenced story) trips on this until the gates are re-run.",
+    "proposed_resolution": "Have _green_cases fall back to reading the report from the demo head's evidence directory when the record's own copy is absent, or copy the report beside every patch-id-covered rewrite; whichever is chosen, gate-demo's spec sentence about the table's results source should name it.",
+    "on_slice_path": false
+  }
+]

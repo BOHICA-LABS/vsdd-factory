@@ -26,7 +26,8 @@ sets are defined in [[topic:tool-sets]]; how MCP tools are named in [[topic:rese
 Is given: method name; the diff patch or module list; scanner output paths; architecture path; claims from a
 second pass. On demand only: a report path.
 
-Writes: only what the wall row in [[table:walls]] grants. On demand only: one review report.
+Writes: in the pipeline nothing, except `analysis/<scope>/security.md` once during an ingest; on demand, one
+report at the path the task gives. Beyond that, only what the wall row in [[table:walls]] grants.
 
 Returns in `data`: review data, as `adversary` ([[schema:review-data]]), with a CWE identifier in each
 finding's `title`.
@@ -36,9 +37,10 @@ fail decision.
 
 ## Walls
 
-Read walls: `holdout` and `reviews` — independent of the other reviewers. Write scope: the grants of the row
-in [[table:walls]]. Refusals in security work are a recorded risk: a step that returns no result must count
-as a failed step and reach a person, never as a clean review ([[topic:risks-agents]]).
+Read walls: the classes its row denies in [[table:walls]]; it reviews independently of the other reviewers.
+Write scope: the grants of the row in [[table:walls]]. Refusals in security work are a recorded risk: a step
+that returns no result must count as a failed step and reach a person, never as a clean review
+([[topic:risks-agents]]).
 
 ## Methods
 

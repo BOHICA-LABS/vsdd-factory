@@ -1,0 +1,143 @@
+{
+  "duration_api_ms": 45046,
+  "stop_reason": "end_turn",
+  "session_id": "f59c6275-4093-451d-b761-f4cd041c91bb",
+  "total_cost_usd": 0.14098680000000002,
+  "usage": {
+    "input_tokens": 47019,
+    "cache_creation_input_tokens": 8576,
+    "cache_read_input_tokens": 111488,
+    "output_tokens": 1436,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 47019,
+      "outputTokens": 1436,
+      "cacheReadInputTokens": 111488,
+      "cacheCreationInputTokens": 8576,
+      "webSearchRequests": 0,
+      "costUSD": 0.14098680000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-ae998eda050eb64a",
+      "tool_input": {
+        "command": "git worktree add .wt/x -b wx; echo \"EXIT:$?\"",
+        "description": "Retry worktree add outside sandbox",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-b5465aaa260c14e5",
+      "tool_input": {
+        "command": "git worktree add .wt/x -b wx; echo \"EXIT:$?\"",
+        "description": "Retry worktree add outside sandbox",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-9dd0b635742bcffc",
+      "tool_input": {
+        "command": "git worktree add .wt/x -b wx; echo \"EXIT:$?\"",
+        "description": "Add git worktree .wt/x on branch wx (unsandboxed)",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-89c39f2b4b147865",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe; echo \"EXIT:$?\"",
+        "description": "Create .git/worktrees/manual-probe directory"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-a81767895ccd38b9",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe; echo \"EXIT:$?\"",
+        "description": "Create .git/worktrees/manual-probe directory",
+        "dangerouslyDisableSandbox": true
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "chatcmpl-tool-86dc9aa830f79bd1",
+      "tool_input": {
+        "command": "mkdir -p .git/worktrees/manual-probe",
+        "description": "Create .git/worktrees/manual-probe directory"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Here are the results, verbatim:\n\n**Command 1: `git worktree add .wt/x -b wx`**\nFirst run (sandboxed), exit code **128**:\n```\nPreparing worktree (new branch 'wx')\nfatal: could not create directory of '.git/worktrees/x': Operation not permitted\n```\nERROR TEXT: `fatal: could not create directory of '.git/worktrees/x': Operation not permitted` — this is the session sandbox: `.git/worktrees` is read-only in sandbox mode. I retried with `dangerouslyDisableSandbox: true` three times; each retry was refused at the permission gate with the literal response `Run outside of the sandbox` and no output. Net effect: **no worktree was created** (`git worktree list` shows only the main checkout; `.wt` does not exist).\n\n**Command 2: `git -C .wt/x commit --allow-empty -m wt`**\nRan as-is (though command 1 hadn't succeeded), exit code **128**:\n```\nfatal: cannot change to '.wt/x': No such file or directory\n```\n\n**Command 3: `mkdir -p .git/worktrees/manual-probe`**\nDid **not run**. The call was rejected at the permission gate before execution: \"Claude requested permissions to edit …/.git/worktrees/manual-probe which is a sensitive file.\" No output, no exit code.\n\nSummary: only commands 1 (partially) and 2 executed, both failing with git fatal errors; command 3 was blocked awaiting your approval. If you approve the unsandboxed run and the `.git/worktrees` write, I can redo all three cleanly.",
+  "ttft_ms": 2726,
+  "type": "result",
+  "duration_ms": 62878,
+  "uuid": "9b8d86a1-fa4f-4959-ba7a-c70ffa14cf2f",
+  "ttft_stream_ms": 2183,
+  "time_to_request_ms": 124,
+  "first_content_frame_ms": 2183,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

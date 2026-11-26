@@ -143,6 +143,9 @@ acceptance criterion, `HS-NNN` for a hidden scenario, `W-NN` for a wave, `SP-NNN
 idea, and `CR-NNN` for a queued change request (new). A path is a function of its identifier, identifiers are
 never reused, and nothing stores a reverse link, a count or a version.
 
+`NNN` is three digits at least: a sequence grows a fourth digit past 999 and is never full, except where the
+pattern caps it: the contract number in its group, the story number in its epic, `SS-NN`, `CAP-NNN`, `SCR-NNN`.
+
 A finding's identity is its `key`, `<category>:<path>:<symbol or clause>`, the same in every pass (outside the
 holdout wall a walled finding is named by a hash of its key, [[topic:walled-findings]]). A finding
 built from hidden-scenario scores has the key `holdout:<HS id>`, or `holdout:<unit>:mean` or

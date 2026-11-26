@@ -1,0 +1,44 @@
+[
+ {
+  "id": "D36-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the two workflow events with the recorder; package P2 adds origin.refused with the refusals, carrying the code a person is told and the verdict's state (tables/script-origin-codes.toml).",
+  "where": "rewrite/spec/tables/event-types.toml"
+ },
+ {
+  "id": "D36-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P5 adds the function, the lines of status and the line of the briefing when it is built, after P2. No line prints a state.",
+  "where": "rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "D36-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P5 adds the two tests when it is built.",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "D36-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package T1 takes the two functions when it is built; P1 and P5, which deliver them, are built before it.",
+  "where": "rewrite/spec/commands/doctor.md"
+ },
+ {
+  "id": "D36-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package H6 builds the approval this way; the core-scope bullet of the rule's file says it. It is independent of packages P1 to P5.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "D36-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package M1 builds the survey's order this way and corrects the form cell of T-FRESH when it is built; the Team use section of commands/survey.md already gives the order. Packages P1 to P5 are built before it and judge the two rows first already.",
+  "where": "rewrite/spec/tables/sync-checks.toml"
+ },
+ {
+  "id": "PR6-3",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the design of decision D36. A child's steps carry the verdict of the parent's run, a shipped child under an improvised parent is refused as not_shipped (rewrite/spec/topics/script-origin-routes.md, the two workflow() rows), and what makes the parent's verdict sound for a child is a universal test: every workflow() call names a workflow of this plugin's roster by a string literal (O-SCRIPT in tables/script-origin-proof-checks.toml; ledger entry D36-12, package P5). Nothing is left for B8 or H7.",
+  "where": "rewrite/spec/topics/script-origin-routes.md"
+ }
+]

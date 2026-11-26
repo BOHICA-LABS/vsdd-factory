@@ -105,3 +105,10 @@ The harness counts agents the way the platform does: a parent and the children i
 Delivered by package B5 with the schema validator, the two answer generators, self-tests on two toy workflows
 ([[package:B5]]). The harness is a second implementation of the platform's rules; the conformance tier pins each
 row to the real platform ([[packaging:tests-e2e]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Two universal tests are added, numbers 14 and 15. Every `workflow()` call names a workflow of this
+plugin's roster by a string literal. And with the survey stub answering the precondition
+`shipped_script` unmet, the run ends `blocked` after that one step. Both are O-SCRIPT in
+[[table:script-origin-proof-checks]]; package P5 writes them ([[package:P5]]).

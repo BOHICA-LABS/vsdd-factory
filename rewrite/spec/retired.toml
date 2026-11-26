@@ -15,10 +15,6 @@ id = "BLUEPRINT.md#11.1"
 reason = "history"  # second-pass finding table
 
 [[retired]]
-id = "BLUEPRINT.md#11.2"
-reason = "history"  # cuts offered, applied and reversed during the second pass
-
-[[retired]]
 id = "BLUEPRINT.md#11.3"
 reason = "duplicate"  # the three consequences are carried by hooks.md#2.11.10, pipeline.md#2.9.8 and pipeline.md#2.8 (rules/auto-allow.md, workflows/ingest.md, topics/spikes.md)
 

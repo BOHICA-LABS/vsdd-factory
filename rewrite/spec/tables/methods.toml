@@ -206,7 +206,7 @@ owner = ["implementer"]
 
 [[method]]
 name = "fix-findings"
-owner = ["implementer"]
+owner = ["implementer", "verifier", "technical-writer", "devops"]
 description = "Includes root-cause debugging."
 
 [[method]]
@@ -342,7 +342,7 @@ name = "ui-review"
 owner = ["ui-reviewer"]
 description = "Lenses: accessibility, visual, responsive, heuristics, completeness, design drift."
 
-# The provisional agent names of BLUEPRINT.md#4.4, and the roster agent and
+# The pipeline design names of BLUEPRINT.md#4.4, and the roster agent and
 # method that replace each. Every workflow uses roster names, and each step names
 # a method file. agent and method are arrays; a cell that carries a qualifier keeps
 # it inside its one element.

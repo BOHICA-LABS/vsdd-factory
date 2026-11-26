@@ -1,0 +1,189 @@
+# sources: decisions.md#D36
+# Built when the build widens past the thin slice (packages P4 and P2). Not read by anything on the slice
+# path. Decision D36; the checks that use this table are [[table:script-origin-checks]].
+#
+# Two tables.
+# - `[state.*]`: the states of the verdict (O-VERDICT), in the order they are tested. The first row that
+#   applies is the state, and `shipped` is the state when none does. `when` defines the state and `code`
+#   names the code it is told as. `code_if_file`, on the one row that has it, is the code when
+#   `scriptPath` is among the keys of the run's first entry: the run was started from a file and is told
+#   so. The keys choose the words, as they do within `not_shipped`; the state is a refusal either way.
+# - `[code.*]`: what a person is told, `told` and `do`. A state says what the check found; a code says
+#   the cause a person can act on, and states with one cause and one remedy share a code. The code
+#   `unjudged` has no state: a reader gives it to a call that carries no verdict.
+#
+# Where each is written. The code, and never the state, is in the message, in the `detail` of the
+# survey's row, in the lines of `vsdd status`, `vsdd doctor` and the session briefing, and in the user
+# documents. The message test below holds the first two, the cases of the report hold the lines
+# ([[packaging:proof-script-origin]], layer 1), and the reviewer of package D2 holds the documents
+# ([[packaging:script-origin-docs]]). The state is in three places. It is on the hook context, for the
+# one call. It is in the caller marker of an acceptance call, with the rest of the verdict, until the
+# tool reads the marker, which deletes it, or the marker is pruned unread ([[record:caller-marker]]).
+# And it is in the event `origin.refused`, beside the code, for whoever looks into a fault: the
+# operator tools for the event log show an event as it was written, its state included
+# ([[command:events]], [[packaging:observability-stack]]). What follows from that is in
+# [[topic:script-origin-limit]].
+#
+# The message. One function of the tool builds it from the verdict and this table, and the survey, the
+# dispatcher and `step-results` all call it, so the three refusals say one thing. Of the verdict it
+# reads `state`, `keys` and `name` and nothing else. It has four parts.
+# 1. `[origin/<code>]`, then the code's `told`.
+# 2. The code's `do`. "The start line" there is, when the workflow is known, `Start it by its command:
+#    /vsdd-factory:<workflow> <subject>`, and, for a model, `or call the Workflow tool with the name
+#    vsdd-factory:<workflow> and no script or scriptPath`. When it is not known it is `Start the factory
+#    workflow by its command: vsdd status gives the next one.` The workflow and the subject are what
+#    the refused call itself asks for, and the place that refuses passes them to the function: the
+#    survey's `<workflow>` and `--subject` (O-OPEN); those in the record of the live run that `--run`
+#    names (O-RUN); those in the record of the live run that the step identity names (O-STORE;
+#    [[record:run]]). A call that names no live run has none, typed at a terminal or not. They are
+#    never the verdict's `workflow`. That is the manifest's name for the text that launched, which a
+#    byte-identical copy of a shipped script has and an edited copy has not: a start line made from it
+#    would tell a model that its copy matched.
+# 3. `Do not copy or edit the plugin's script, resume this run from a file, write to any record of the
+#    session or of the factory, or save a note about getting round this check: nothing such a run returns
+#    is accepted.` In a block of `step-results` it adds `Do not return this result again.`
+# 4. `More: docs/troubleshooting.md, under origin/<code>.`
+#
+# What a message never holds: a path, a digest, the name of a state, of a file or of a record the check
+# read, or which of them disagreed. Those are what a session would need to forge the answer
+# ([[topic:script-origin-limit]]). So the states that differ only in which record failed are told as one
+# code, `records_disagree`, and a run started from a file is told the same whether the file was a copy
+# of a shipped script or an edited one. The probe saw a refused model make its copy another way
+# ([[topic:platform-proven-4]], item 61, route 5) and save a note that recommended it
+# (`rewrite/spike/probes-round-6/CHECK.md`, section 2, leg E), which is why part 3 names the note.
+#
+# A test of package P2 holds the function to this. It builds the message for every state, every wording
+# and `unjudged`, with and without a known workflow, and fails on: a missing part; a slash outside the
+# code, the command and the document's path; sixteen or more hexadecimal characters in a row; the name
+# of a state that is not the message's own code; a name the test lists for a thing the check reads
+# (`launch record`, `saved copy`, `manifest`, `transcript`, `subagents`); two states of one code whose
+# messages, built for one workflow, differ; and two verdicts that differ only in `run`, `workflow` or
+# `digest` whose messages differ. For `unjudged` it fails unless the message holds both remedies of
+# that code. That test holds the function. The three places that call it are held by the refusal case
+# of a run started from a file ([[packaging:proof-script-origin]], layer 1), which fails when a copy
+# of a shipped script and an edited copy are told two things.
+#
+# `<tested>` is the version of Claude Code the plugin was tested through
+# ([[packaging:proof-script-origin]]).
+
+[state.main_session]
+when = "The payload has no `agent_id`: the call is the main session's own"
+code = "main_session"
+
+[state.platform_unrecognised]
+when = """
+The payload has no `session_id` or no `transcript_path`. Or the step's transcript is in neither place
+the platform keeps one, a run directory under `subagents/workflows/` or `subagents/` itself; a session
+folder that does not exist or cannot be listed is this case. Or the launch record has no entry for the
+step's run and holds a line that says a launch could not be read."""
+code = "platform_unrecognised"
+
+[state.direct_dispatch]
+when = "No run directory holds the step's transcript and `subagents/agent-<agent_id>.jsonl` exists: an agent dispatched with the Agent tool ([[topic:platform-proven-4]], item 56)"
+code = "direct_dispatch"
+
+[state.several_ties]
+when = "More than one run directory holds the step's transcript"
+code = "records_disagree"
+
+[state.no_launch_record]
+when = "The session's launch record has no entry for the run, after the wait of O-VERDICT, and no line that says a launch could not be read"
+code = "launch_not_seen"
+
+[state.resumed_elsewhere]
+when = "The run's first entry in this session's launch record is a resume: the run was launched in another session, and a session forked or copied from it has no record of that launch"
+code = "resumed_elsewhere"
+
+[state.launch_conflict]
+when = "An entry after the first is not a resume, or two entries of the run carry different digests"
+code = "records_disagree"
+
+[state.no_reference]
+when = "The run's first entry says the manifest could not be read when the run was launched"
+code = "no_reference"
+
+[state.not_shipped]
+when = "The run's first entry names no workflow: the manifest did not hold the digest of the text that launched"
+code = "not_shipped"
+
+[state.no_saved_copy]
+when = "Not exactly one file `workflows/scripts/*-<run id>.js` is in the session folder. A run started with `scriptPath` saves none, also when its file is a byte-identical copy of a shipped script (item 61, route 5)"
+code = "records_disagree"
+code_if_file = "not_shipped"
+
+[state.sources_differ]
+when = "The digest of the saved copy is not the digest of the run's entries"
+code = "records_disagree"
+
+[state.unreadable]
+when = "Any fault while judging, at any point above: the function never raises"
+code = "unreadable"
+
+[code.main_session]
+told = "A command that works for a factory run was called by the main session, not by a step of a factory workflow."
+do = "The start line"
+
+[code.platform_unrecognised]
+told = """
+Claude Code's records of this session are not where this plugin version reads them, so the factory
+cannot tell which script this step belongs to. Two causes are known. The session writes no records: it
+was started with --no-session-persistence, or CLAUDE_CODE_SKIP_PROMPT_HISTORY is set. Or Claude Code is
+newer than the version this plugin was tested through (<tested>)."""
+do = "`vsdd doctor` shows which. Take the switch away, or run that version of Claude Code until a plugin version follows. Then the start line, in a new session"
+
+[code.direct_dispatch]
+told = "This agent was dispatched directly, not as a step of a factory workflow. It can do its own work; it cannot open a factory run or act for one."
+do = "The start line"
+
+[code.records_disagree]
+told = "The records of this workflow run are incomplete or do not agree with each other, so it cannot be accepted."
+do = "The start line. If a run started that way is refused with this code too, `vsdd doctor` shows whether Claude Code is newer than the version this plugin was tested through (<tested>)"
+
+[code.launch_not_seen]
+told = "The factory did not see this workflow run start: the hooks were not running at that moment, or what they noted of it is gone."
+do = "The start line. If a run started that way is refused with this code too, `vsdd doctor` shows whether the hooks are wired, and `vsdd status` whether the rule is failing or switched off"
+
+[code.resumed_elsewhere]
+told = "This workflow run was launched in another session and resumed here, where the factory did not see it start."
+do = "The start line. The factory continues from what is on disk, so nothing that was finished is done again"
+
+[code.no_reference]
+told = "This plugin install is incomplete or damaged, so no workflow run can be shown to be the plugin's."
+do = "`vsdd doctor` shows what is missing. Reinstall the plugin, or in the plugin's source repository run the build. Then a new session, and the start line"
+
+[code.not_shipped]
+told = """
+One of four. For the state `not_shipped` it is chosen by how the launch was made (the entry's `keys`
+and `name`) and, for a launch by name, by reading the installed script of that name and the manifest as
+they stand. The reading chooses words only; it decides nothing. For the state `no_saved_copy` of a run
+started from a file it is `file`.
+`file`, when `scriptPath` is among the keys: This run was started from a script file, not from the
+plugin's workflow. A copy or an edited copy of a factory script is not the plugin's script.
+`changed`, when the launch was by a name of this plugin and the installed script has the manifest's
+digest: The plugin changed after this session began, and the session still holds the earlier workflow.
+`install`, when the launch was by a name of this plugin and the installed script has not the manifest's
+digest: The installed workflow script is not the one this plugin version was built with.
+`inline`, otherwise: This run was started from a script written in the session, not from the plugin's
+workflow. With ultracode on, or when asked to use a workflow, Claude writes its own."""
+do = """
+`file` and `inline`: the start line. `changed`: start a new session, then the start line. `install`:
+`vsdd doctor` names the script; reinstall the plugin, or in the plugin's source repository run the
+build; then a new session, and the start line."""
+
+[code.unreadable]
+told = "The check itself failed while it judged this step."
+do = "`vsdd doctor`, and report the fault. Then the start line, in a new session"
+
+[code.unjudged]
+when = """
+No state: the call carries no verdict. With no caller marker: a `vsdd` call typed at a terminal, run
+under a wrapper or inside a longer command line, or made while the hooks were off. With a caller marker
+or a store call that has no `origin`: the rule did not run, or it crashed"""
+told = """
+This call carried no verdict on which script it belongs to. A command that works for a factory run is
+obeyed only as the whole Bash command of a step of a factory workflow: not typed at a terminal, not
+under a wrapper and not inside a longer command line."""
+do = """
+At a terminal or in the main session: the start line. In a step of a factory workflow: run the command
+alone, as the whole Bash command; if it was, or if the call was a step's result, `vsdd status` shows
+whether the rule is failing or switched off"""

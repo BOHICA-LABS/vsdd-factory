@@ -1,0 +1,265 @@
+[
+ {
+  "id": "D36-1",
+  "files": [
+   "tables/events.toml",
+   "topics/hook-wiring.md",
+   "topics/hook-runner.md",
+   "rules/script-origin.md"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-2",
+  "files": [
+   "tables/rules.toml",
+   "rules/script-origin.md",
+   "tables/script-origin-checks.toml",
+   "topics/rule-tuning.md",
+   "config/hooks.md",
+   "topics/hook-runner.md",
+   "topics/hook-failure.md"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-3",
+  "files": [
+   "topics/rule-model.md",
+   "rules/script-origin.md",
+   "tables/script-origin-checks.toml"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-4",
+  "files": [
+   "schemas/caller-marker.schema.json",
+   "records/caller-marker.md",
+   "topics/caller-identity.md",
+   "tables/script-origin-checks.toml"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-5",
+  "files": [
+   "packaging/workflow-manifest.md",
+   "packaging/build-step.md",
+   "tables/script-origin-checks.toml"
+  ],
+  "packages": [
+   "P1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-6",
+  "files": [
+   "records/workflow-launch.md",
+   "rules/lifecycle-log.md",
+   "tables/config-keys.toml"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-7",
+  "files": [
+   "tables/event-types.toml",
+   "tables/script-origin-checks.toml",
+   "tables/script-origin-proof-checks.toml",
+   "tables/script-origin-codes.toml"
+  ],
+  "packages": [
+   "P4",
+   "P2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-8",
+  "files": [
+   "commands/survey.md",
+   "tables/preconditions.toml",
+   "tables/script-origin-checks.toml",
+   "tables/script-origin-codes.toml"
+  ],
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-9",
+  "files": [
+   "topics/command-conventions.md",
+   "tables/script-origin-checks.toml",
+   "tables/script-origin-codes.toml",
+   "commands/checkpoint.md",
+   "packaging/proof-script-origin.md"
+  ],
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-10",
+  "files": [
+   "rules/step-results.md",
+   "topics/state-api.md",
+   "tables/script-origin-checks.toml",
+   "tables/script-origin-codes.toml"
+  ],
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-11",
+  "files": [
+   "commands/status.md",
+   "rules/session-briefing.md",
+   "tables/script-origin-codes.toml",
+   "tables/script-origin-proof-checks.toml",
+   "topics/status-report.md",
+   "packaging/proof-script-origin.md"
+  ],
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-12",
+  "files": [
+   "packaging/tests-workflows.md",
+   "topics/workflow-shape.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-13",
+  "files": [
+   "packaging/proof-script-origin.md",
+   "packaging/e2e-story-tier.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "packages": [
+   "P3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-14",
+  "files": [
+   "commands/doctor.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "packages": [
+   "T1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-15",
+  "files": [
+   "rules/auto-allow.md"
+  ],
+  "packages": [
+   "H6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-16",
+  "files": [
+   "packaging/workflow-manifest.md",
+   "packaging/proof-script-origin.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "packages": [
+   "P1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-17",
+  "files": [
+   "tables/sync-checks.toml",
+   "commands/survey.md",
+   "tables/script-origin-checks.toml"
+  ],
+  "packages": [
+   "M1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-18",
+  "files": [
+   "packaging/tests-e2e.md",
+   "packaging/proof-script-origin.md"
+  ],
+  "packages": [
+   "E1",
+   "P2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-19",
+  "files": [
+   "rules/write-scopes.md"
+  ],
+  "packages": [
+   "H3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-20",
+  "files": [
+   "packaging/plugin-release.md",
+   "packaging/proof-script-origin.md",
+   "tables/script-origin-proof-checks.toml"
+  ],
+  "packages": [
+   "R1",
+   "P3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "D36-21",
+  "files": [
+   "tables/callers.toml",
+   "tables/script-origin-checks.toml",
+   "rules/gate-guard.md"
+  ],
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ }
+]

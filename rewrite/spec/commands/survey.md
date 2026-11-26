@@ -80,10 +80,20 @@ approved flag settings in `factory.toml` and records the flags the code already 
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. On a team the survey gains two steps: a sync before any precondition is
-read, without which no run starts (T-FRESH), and a claim for each scope the run needs once the lock is
-taken (T-CLAIM). Wherever the target branch has an upstream it lists the hand commits on it (T-NOTICE),
+Not on the thin slice path. On a team the survey gains two steps: a sync after the two rows that read
+only the caller marker (`hooks_alive` and `shipped_script`) and before every other precondition,
+without which no run starts (T-FRESH), and a claim for each scope the run needs once the lock is taken
+(T-CLAIM). Wherever the target branch has an upstream it lists the hand commits on it (T-NOTICE),
 and for a story branch that T-BRANCH's `runs` cell has it look for on the remote, it brings in what
 arrived (T-BRANCH); there the adoption rule above gives way to the claim ([[topic:run-lock]]). Its
 object gains `elsewhere` and `hand_commits`. The checks are [[table:sync-checks]], [[table:work-claim-checks]] and
 [[table:team-delivery-checks]].
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The survey gains one precondition for every workflow, `shipped_script`: it
+opens a run only when the caller marker of its own call says the calling step belongs to a run of a
+script the plugin ships. It is judged first, with `hooks_alive`, before every other precondition. Under
+team use the opening sync comes after both, where the section above places it, so a survey that either
+row refuses fetches, commits and pushes nothing. The row, its message and what the survey must not
+write are O-OPEN in [[table:script-origin-checks]]; the capability is [[topic:script-origin]].

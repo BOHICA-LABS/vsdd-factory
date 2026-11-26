@@ -1,0 +1,11 @@
+[
+  {
+    "id": "S5R-agents-C1-1",
+    "origin": "slice step 5, agents, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/security-reviewer.md (## Walls)",
+    "problem": "The fix for AU-S2-22 rewrote the Walls paragraph as: 'the row in [[table:walls]] denies `holdout`, `reviews`, `runs` and `outside` — independent of the other reviewers, whose denials are narrower.' The comparison is false. In walls.toml the adversary's row denies the same four classes, and the code-reviewer and scenario-reviewer rows deny far more. Listing the row's classes again also keeps the defined-twice problem that AU-S2-22 was raised to remove. Its resolution was to link the walls row, as agents/holdout-evaluator.md and agents/adversary.md do.",
+    "proposed_resolution": "Replace the sentence with a link and no list, for example: 'Read walls: the classes its row denies in [[table:walls]]; it reviews independently of the other reviewers.' Drop the enumeration and the 'whose denials are narrower' clause.",
+    "on_slice_path": true
+  }
+]

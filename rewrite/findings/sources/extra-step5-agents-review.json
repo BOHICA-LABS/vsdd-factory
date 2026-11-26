@@ -1,0 +1,119 @@
+[
+  {
+    "id": "S5R-agents-1",
+    "origin": "slice step 5, agents, review",
+    "severity": "major",
+    "where": "next/tests/workflows/universal.test.mjs (test 6)",
+    "problem": "The deep assertions of test 6 (plan 7.4, ORDER correction 4) never run on a non-clerk step, so they cannot fail. Test 6 answers every agent with THE_AGENT (doneResult), which leaves the survey's minimal object at ok: false. toy-steps.js then returns 'The survey failed.' after its one clerk call. A probe of toy-steps under that stub logged exactly one call, 'S-1.01 · survey'. In a scratch copy, three edits each left node at 27 passed, 0 failed: removing `test_defects` from tdd.md's Result, removing `gate demo` from demo.md's Finish, and removing `arbitrate` from architect.md's method list. The same will hold for story.js once W2 puts it under the same assertions, since its survey also needs ok: true. Test 3 uses identityStub and does reach every step.",
+    "proposed_resolution": "Run test 6 with identityStub, as tests 3 and 4 do. In the scratch copy that change made each of the three edits fail with the expected message (e.g. 'methods/tdd.md does not name `data.test_defects` in its Result'), and the shipped files pass. Also assert that each deep file made at least one non-clerk call, so a toy or workflow that stops at its survey fails loudly instead of passing.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-2",
+    "origin": "slice step 5, agents, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/step5-agents.json (P3BLD-24, AU-S2-10)",
+    "problem": "Two findings that were left-for-builder, with their remaining spec edits written into the earlier outcomes, are now marked fixed, but none of those edits has been made. P3BLD-24: packages/H7.md still has depends_on [H1, S2a, S4] with no S3. No package owns the [reveals] generator. packages/T5.md still delivers <plugin>/assets/ against the finding's move of scaffold/ and demo/ to A5 and design-system/ to A2a. The stamped texts are still delivered by both B4a and A1. AU-S2-10: history phrases remain in the files it names, for example rules/secrets.md 65 ('The blueprint amendment (sources, above)') and topics/seams-state.md 9 ('is now defined'). This unit touched only the product files, which never had the defect. No test would fail if either regressed.",
+    "proposed_resolution": "Record both as left-for-builder again, keeping the list of remaining spec edits (H7 depends_on, the [reveals] owner, assets/ ownership, the B4a/A1 duplicate; the two history phrases). Or make those spec edits and then mark them fixed.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-3",
+    "origin": "slice step 5, agents, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/step5-agents.json (P3SEAM-17, AU-P2-21, AU-S2-22); rewrite/spec/topics/agent-file.md; rewrite/spec/agents/security-reviewer.md",
+    "problem": "Three findings are marked fixed, but the spec text each one names is unchanged. P3SEAM-17: topics/agent-file.md line 9 still says 'a six-key frontmatter' and 'Lint rejects any other key', and its template (lines 16-23) still lacks omitClaudeMd, so an agent built from the template still fails the lint. The builder's own deferred list says this was left for the spec steward. AU-P2-21: spec agents/security-reviewer.md line 29 still reads 'Writes: only what the wall row ... grants', so the lost sentence was not copied back. The runStories sentence for topics/wave-script.md (W3) is not done either. No test pins the new Rules bullet in the shipped file. AU-S2-22: spec agents/security-reviewer.md line 39 still reads 'Read walls: `holdout` and `reviews`', the incomplete list the finding objects to. The shipped reviewer files say 'You cannot read earlier reviews or holdout scenarios (enforced)' and do not say that the full wall is the agent's row, as PL5-8's resolution asked.",
+    "proposed_resolution": "Make the spec edits: seven keys, and omitClaudeMd in the template of topics/agent-file.md; the 'Nothing in the pipeline, except analysis/<scope>/security.md once, during an ingest; on demand only, one review report' sentence and a link to the walls row in spec agents/security-reviewer.md. Or mark the three not-fixed (left for the spec steward, with AU-P2-21's wave-script half for W3). Add a live-tree assertion that security-reviewer.md holds its pipeline-writes bullet.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-4",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/verifier.md, technical-writer.md, devops.md; rewrite/spec/tables/methods.toml; rewrite/spec/topics/single-sources.md; rewrite/spec/packaging/build-step.md",
+    "problem": "The spec now differs from what was built. ORDER correction 1 gives fix-findings to the verifier, technical-writer and devops, but their spec files' Methods sections do not list it, and tables/methods.toml gives fix-findings owner = [\"implementer\"] only. A later L-METHOD lint built from that table would refuse the shipped files. The single sources of D5 (workflow-lib/finding-key.md and agent-shared-clerk.md) appear in no spec file. build-step.md line 20 still says spike-runner and clerk 'take the variants the source file defines', which is no longer how the build works, and single-sources.md row 21 omits both files. That leaves the design half of SL1-53 open.",
+    "proposed_resolution": "Add fix-findings to the three agents' spec Methods sections and to the methods.toml owner list. Name finding-key.md and agent-shared-clerk.md in single-sources.md and build-step.md, and say that the spike-runner variant is the shared block less its first 'When you cannot proceed' bullet.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-5",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/toys/toy-steps.js",
+    "problem": "The toy does not use the data options and closings story.js uses (plan 7.4, ORDER correction 4). implement-fix passes S_FIX_DATA, but story.js passes S_IMPLEMENT_DATA to every implement step, the fix kind's fix-findings included. tests-fix (regression-test) and tests-port (equivalence-tests) run through step() with no `gate red` closing, although every tests step closes with gate red. There is no test-defects, implement-2 or repair-<n> step (repair is fix-findings with no data schema and `gate green --since <sha>`). The close relay runs only in the catch branch, with phase('Close'), a phase not in meta.phases, so test 2 would fail if that branch ever ran. The deliver relay lacks `--run` and `--wait 540`.",
+    "proposed_resolution": "Mirror story.js: S_IMPLEMENT_DATA on every implement step; gated(..., 'red', { closing: gate('red') }) for each tests method; add test-defects (test-fixes, `--refreeze`, no data) and repair-1 (fix-findings, `--since`, no data). Run the close relay on every path under a phase meta lists (story.js uses 'Deliver'). Use the story script's deliver command.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-6",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/universal.test.mjs (tests 3 and 6)",
+    "problem": "The comments say the narrowed file check 'widens to every toy when agents/ holds the whole roster', but nothing in the code does that: needsAgentFiles and deep depend only on meta.steps === 'story-path' or a path under workflows/. Plan 7.4 and PL5-18 state the narrowing as temporary, with that restore condition, so the relaxed check would never be restored by itself.",
+    "proposed_resolution": "Compute fullRoster (every ROLE name has agents/<name>.md) and use needsAgentFiles = fullRoster || meta.steps === 'story-path' || inWorkflows; do the same for test 6's deep flag.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S5R-agents-7",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/agents/adversary.md, security-reviewer.md",
+    "problem": "Plan section 2 item 3 puts both empty marker pairs under `## Severity`, stamped:severity then stamped:keyrule. In both reviewer files the keyrule pair sits after the shared block, the place _stamp_region appends a missing pair. This departure was not reported.",
+    "proposed_resolution": "Put the empty keyrule pair directly after the severity pair under `## Severity` in both files and rebuild. Optionally make the lint require the keyrule region inside the Severity section.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-8",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/*.md",
+    "problem": "Plan section 4 says each method applies M1 and M4, builder methods also M2 and M3, 'in the same words wherever it applies'. The built files apply them unevenly. failing-tests, regression-test, equivalence-tests and test-fixes carry no M2: no 'project commands run as cd <worktree> && ...', no git allow-list, no 'no attribution line', and no 'Operation not permitted' means blocked, kind environment, naming the sandbox. port-translation, service-clone, proofs, docs and repo-setup drop the attribution and Operation-not-permitted sentences. fix-findings drops the attribution sentence and the naming of the sandbox and git's line. fix-findings, port-translation, service-clone, proofs, docs, repo-setup and demo drop M1's id-to-path sentence. No builder method states M4's stop kinds, 'else other'. test-fixes' Finish lacks M3's 'On passed: false act on failures, commit and run again, twice at most', though a skipped changed frozen test fails the re-freeze (correction 5).",
+    "proposed_resolution": "Add the M1, M2 and M4 sentences, in the plan's words, to every method they apply to, and M3's retry line to test-fixes. Add a test_agent_files check that each builder method holds the M2 sentences, as it already does for the re-run sentence.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-9",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/test-fixes.md (## When)",
+    "problem": "The When section names 'the `fix-<implement agent>-l<n>-p<k>` step (findings about tests)', which is the builder's fix step. The test-writer's fix step is fix-test-writer-l<n>-p<k> (story.js; toy-steps.js 'fix-test-writer-l2-p1'). ORDER correction 1 renames only the implementer's row. The next sentence, 'Both are the test-writer's', then contradicts it.",
+    "proposed_resolution": "Write 'The `fix-test-writer-l<n>-p<k>` step (findings about tests)'.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-10",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/demo.md",
+    "problem": "The builder's deferred list says 'the demo method carries the caveat' for N12, and plan section 4 and PL5-4 mark the screenshot through the browser tool's `filename` argument as unproven. demo.md step 2 states that route as fact, with no caveat and no fallback if the file does not land in the evidence directory.",
+    "proposed_resolution": "Add the caveat with a fallback: if the screenshot is not saved in the evidence directory, report that criterion as missing in report.md. Or correct the claim in the builder's result.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-11",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/agents/*.md (## Inputs); next/tests/lint/test_agent_files.py (SPIKE_LIMIT_SENTENCE); rewrite/spec/config/spikes.md",
+    "problem": "The sentence 'A spike request refused with `spike_limit` is not a stop: carry on without the spike...' is a rule neither the plan nor the design gave the agents. It is copied by hand into nine agent files and held there by a test constant. Text every agent carries has a single source, the stamped shared block. It also makes `## Inputs` no longer end with the blocked sentence, as frame item 4 requires. In a workflow step it is inert: step() ends the step blocked spike_limit before the agent sees any refusal. It sits awkwardly beside the shared block's 'do not guess'. The builder also added it to spec config/spikes.md, which is a design change, not a built fact.",
+    "proposed_resolution": "Have the owner of agent-shared.md (B4a) decide. If kept, put it once in agent-shared.md, at the end of the first 'When you cannot proceed' bullet, so the spike-runner variant drops it. Then remove the nine copies and the test constant. If not kept, revert the spikes.md sentence.",
+    "on_slice_path": false
+  },
+  {
+    "id": "S5R-agents-12",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/agents/security-reviewer.md",
+    "problem": "The agent's Inputs leave out the tree root, the commit range, the test output and the story path. methods/security-review.md lists those, and story.js's review task gives them. Both files say 'a required input that is missing means blocked', so the two lists should agree. Rules bullet 4 ('Write a report file only if your task gives you a report path, which happens only in an on-demand review') also contradicts bullet 7, which allows analysis/<scope>/security.md during an ingest. The adversary bullet 'A review that read nothing is a failure, not a clean pass' was dropped from the five.",
+    "proposed_resolution": "Give the agent the adversary's Inputs plus the scanner output paths, as plan section 3 says. Merge bullets 4 and 7 into one statement of what it writes, and keep the 'read nothing' clause.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5R-agents-13",
+    "origin": "slice step 5, agents, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_roster_lint.py; next/tests/lint/test_build.py (TestAgentStamping); next/tests/lint/test_agent_files.py",
+    "problem": "Several gaps in the tests. Plan 7 item 2 asks for an 'unknown server fails' fixture for D8: no test covers an mcp__ name on a server outside MCP_SERVER_TOOLS, or the 'names a server the plugin does not bundle' and 'names no bundled or project Storybook server' branches. TestAgentStamping's reviewer test checks only that the marker strings are present, not that the regions hold severity.md and finding-key.md. Its fixture adversary carries the reviewer tier's model, so it cannot tell the D6 tier rule from the model fallback. method_file_problems finds '# ' with text.find, which also matches inside '## When', so a method with no '# <name>' title, or the wrong name, passes. subcommand_problems, word_problems, the tools-line check and the Rules-count check have no failing fixture.",
+    "proposed_resolution": "Add fixtures for: mcp__nosuch__x, a plugin-form name on an unbundled server, a reviewer with a non-reviewer model stamped by tier, region contents equal to their sources, a method missing its title or titled with another name (match '^# <stem>$'), and one failing case each for the subcommand, word, tools and Rules-count checks.",
+    "on_slice_path": false
+  }
+]

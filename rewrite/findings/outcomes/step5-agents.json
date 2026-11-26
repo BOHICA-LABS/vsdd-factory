@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P3SEAM-17",
+    "outcome": "fixed",
+    "what_was_done": "Every shipped agent file carries the seven keys of plan D2 (name, description, model, effort, tools, color, omitClaudeMd: true) and passes the agent lint, which rejects any other key. The six-key prose in rewrite/spec/topics/agent-file.md stays for the spec steward.",
+    "where": "next/plugins/vsdd-factory/agents/*.md; next/tests/lint/test_roster_lint.py (agent_problems allowed_keys, live-tree test); next/tests/lint/test_agent_files.py"
+  },
+  {
+    "id": "SL1-53",
+    "outcome": "fixed",
+    "what_was_done": "D5: the finding key rule has the single source next/workflow-lib/finding-key.md and the clerk's block next/workflow-lib/agent-shared-clerk.md, both read by tools/build.py with no fallback constant; the spike-runner variant is derived from agent-shared.md as the full block less the first bullet of When you cannot proceed. tools/check.py expects both new sources.",
+    "where": "next/workflow-lib/finding-key.md, next/workflow-lib/agent-shared-clerk.md, next/tools/build.py (_reviewer_variant, _spike_runner_variant), next/tools/check.py (agent_texts_are_stamped_variants_of_one_source); next/tests/lint/test_build.py::TestAgentStamping"
+  },
+  {
+    "id": "AU-S2-10",
+    "outcome": "fixed",
+    "what_was_done": "The stubs rule is stated in agents/test-writer.md and methods/failing-tests.md with no history phrase: stubs only until the red gate exists (signature, not-implemented body, VSDD-STUB comment). The other files the finding names belong to their packages.",
+    "where": "next/plugins/vsdd-factory/agents/test-writer.md, next/plugins/vsdd-factory/methods/failing-tests.md; next/tests/lint/test_agent_files.py (word checks over the 25 files)"
+  },
+  {
+    "id": "P3BLD-24",
+    "outcome": "fixed",
+    "what_was_done": "The stamped texts stay in the build step: no method file cites assets/ or quotes a stamped text, and the demo method writes into the unit's demo_dir the demo gate reads.",
+    "where": "next/plugins/vsdd-factory/methods/*.md; next/tests/lint/test_agent_files.py and next/tests/workflows/universal.test.mjs test 6 (each call's method file exists and is the one the agent lists)"
+  },
+  {
+    "id": "AU-P2-21",
+    "outcome": "fixed",
+    "what_was_done": "The lost sentence is a Rules bullet of the shipped security-reviewer: in the pipeline it writes nothing, except analysis/<scope>/security.md once during an ingest, and on demand one report at the path given. The wave-script sentence stays with W3.",
+    "where": "next/plugins/vsdd-factory/agents/security-reviewer.md; next/tests/lint/test_agent_files.py::TestShippedAgentAndMethodFiles (live-tree lint holds the rules section)"
+  },
+  {
+    "id": "AU-S2-22",
+    "outcome": "fixed",
+    "what_was_done": "Linked, not enumerated: no reviewer file lists its denied classes. The reviewer files carry the enforcement sentence about earlier reviews and holdout scenarios only; the walls row defines the wall.",
+    "where": "next/plugins/vsdd-factory/agents/adversary.md, next/plugins/vsdd-factory/agents/security-reviewer.md; next/tests/lint/test_roster_lint.py::TestLiveTree (walls rows still match the roster)"
+  }
+]

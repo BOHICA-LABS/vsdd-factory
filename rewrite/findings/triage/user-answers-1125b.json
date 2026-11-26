@@ -1,0 +1,24 @@
+[
+ {
+  "id": "user-answers-1125b-C1-1",
+  "files": [
+   "commands/doctor.md",
+   "commands/story-deliver.md"
+  ],
+  "packages": [
+   "G4a",
+   "T1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "user-answers-1125b-C1-2",
+  "files": [
+   "rules/merge-guard.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ }
+]

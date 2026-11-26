@@ -26,8 +26,8 @@ open ([[doc:platform]]). An agent whose call is moved to the background runs the
 re-attaches, and does not wait for or read the background task. The platform's notice at that moment tells
 it the opposite, to wait for the result and not to start a second copy; a job command starts none. So the
 agent is given the rule together with that reason, where it will have read it before the notice arrives: in
-every method that ends with a gate command and in the clerk's rules. A lint test checks the sentence is
-there.
+every method whose closing command is a job command (the list above), and in the clerk's rules, where it
+applies to the job commands the clerk relays. A lint test checks the sentence is there.
 
 The pending answer, from the state design, which owns the tool's behaviour: "returns either the command's
 ordinary result or `{ok: true, state: "pending", retry: "<the same command>"}`. The caller runs the same

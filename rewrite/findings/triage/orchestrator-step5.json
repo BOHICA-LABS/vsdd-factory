@@ -1,0 +1,33 @@
+[
+ {
+  "id": "S5B-agents-2",
+  "files": [
+   "topics/workflow-harness.md"
+  ],
+  "packages": [
+   "W2",
+   "B5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "S5B-agents-3",
+  "files": [
+   "topics/agent-file.md"
+  ],
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S5B-agents-1",
+  "files": [
+   "topics/agent-file.md"
+  ],
+  "packages": [
+   "A1"
+  ],
+  "on_slice_path": false
+ }
+]

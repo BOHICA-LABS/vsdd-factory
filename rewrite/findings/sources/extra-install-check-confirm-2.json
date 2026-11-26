@@ -1,0 +1,22 @@
+[
+  {
+    "id": "INST-C-1-1",
+    "origin": "marketplace install check, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spike/install-check/.github/workflows/install-check.yml (the ref/sha block, lines 89-140) and PATCH.diff",
+    "problem": "A valid entry whose source url is GitHub owner/repo shorthand makes the step die after a good install. The validator accepts a git-subdir (or url) source with \"url\": \"bohica-labs/vsdd-factory\" plus ref and sha, and the CLI installs it at the pinned sha. But the step then runs git ls-remote \"bohica-labs/vsdd-factory\" ..., which git reads as a local path: 'fatal: ... does not appear to be a git repository', exit 128, with no message from the step (confirmation-2 leg X1). The fix-round step behaves the same way (leg X1old), so this predates the second correction pass, which derived a url only for github-type sources. Today's marketplace entries use full https urls and are not affected.",
+    "proposed_resolution": "In the step's single jq block, rewrite a scheme-less owner/repo url to https://github.com/<owner>/<repo>.git, or print the existing skip note for any url git cannot reach. Then rerun in a clean room: X1 (must pass), X1 with a wrong sha (must fail with the disagreement message), and N1, P1-P4, F1-F6, G1 and GF. Regenerate PATCH.diff and the mirror.",
+    "packages": ["R0"],
+    "on_slice_path": false
+  },
+  {
+    "id": "INST-C-2-1",
+    "origin": "marketplace install check, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spike/install-check/RESULTS.md lines 44-45, 83, 131, 74 and 178-180, 217; rewrite/spike/install-check/COMMANDS.md lines 37-39, 110",
+    "problem": "The second correction pass added five small inaccuracies. (1) 'all 23 fake HOMEs and all 23 fake TMPDIRs of this pass's 23 runs' (also COMMANDS 37 and 110, and RESULTS 217) is wrong: the fixer's rooms.txt lists 24 runs, with 24 HOMEs and 24 TMPDIRs. All 48 are empty, so the 0-files claim still holds. (2) COMMANDS 37-39 says the round-3 setup git commands, including the https clone, 'ran in the ordinary shell and touch no credential'. The user's gh credential helper was reachable there, and no run shows that it went unused; that is an inference, the same class INST-5(3) corrected. (3) RESULTS 131 quotes 'fatal: bad repository', but no log in ic-fix2.dVj7KI holds that text; it comes from the confirmation's probe, which goes against the provenance sentence (RESULTS 10-15). (4) RESULTS 83 attributes the leg C quote block to logs/leg-C.out, but two of its three lines are in leg-C.err. (5) P4 is called 'the X1 shape' and 'an X1-shaped entry' with a sha set, but cutover-steps.md's X1 changes only the ref. X1's entry carries no sha, so neither sha assertion will run on it.",
+    "proposed_resolution": "Make five corrections. (1) Change 23 to 24, or name the time of the census. (2) Mark 'touch no credential' as an inference, or rerun the clone in a clean room. (3) Attribute the 'bad repository' quote to the confirmation's probe, or to the confirmation-2 leg G1old. (4) Label the leg C quote block as leg-C.out and leg-C.err. (5) Call P4 'an rc.25 entry with a sha', and say that X1 as specified exercises neither sha assertion.",
+    "packages": ["R0"],
+    "on_slice_path": false
+  }
+]

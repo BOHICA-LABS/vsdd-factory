@@ -62,3 +62,9 @@ for an answer; a claim this clone lost; the hand commits noticed on the target b
 preflight; and a plugin older than the one that last wrote state. All of it is read from files
 ([[record:clone]], [[record:work-claim]]). With team use on, `--fix` also runs the sync
 ([[command:sync]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The report gains the calls refused because their run was not judged
+shipped, by code, with the newest in full and the command to run instead; the launches that could not
+be read; and this session's launches (O-REPORT in [[table:script-origin-proof-checks]]).

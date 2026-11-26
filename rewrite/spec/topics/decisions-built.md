@@ -105,3 +105,17 @@ and [[command:claim-release]]; who is recorded, decisions across clones and hand
 [[table:team-delivery-checks]]; the proof is [[packaging:proof-team]]. Packages [[package:M1]] to
 [[package:M6]], built when the build widens past the thin slice ([[packaging:build-plan]]). What the
 slice's own units must not assume is in the ledger as `D33-<n>`.
+
+## D36
+
+Only a step of a run of a shipped workflow script can open a factory run, act on one or have its result
+stored, as judged from records the session itself can write: [[topic:script-origin]], and its limit,
+[[topic:script-origin-limit]]. Which script ran is shown only by a headless driver's check afterwards.
+The rule is [[rule:script-origin]], with [[record:workflow-launch]]; the reference is
+[[packaging:workflow-manifest]]; the checks are [[table:script-origin-checks]] and
+[[table:script-origin-proof-checks]], with the states and messages in [[table:script-origin-codes]];
+every way a step comes to run is [[topic:script-origin-routes]]; the proof is
+[[packaging:proof-script-origin]], and what the user documents say is [[packaging:script-origin-docs]].
+Packages [[package:P1]], [[package:P4]], [[package:P2]], [[package:P5]] and [[package:P3]], in that order, built after
+the first story run, when the build widens ([[packaging:build-plan]]). What built code must change is
+in the ledger as `D36-<n>`. The backstop of clause 2 is open ([[doc:decisions-later]]).

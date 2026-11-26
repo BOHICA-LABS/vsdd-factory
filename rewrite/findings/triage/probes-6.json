@@ -1,0 +1,101 @@
+[
+ {
+  "id": "PR6C-1",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-2",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-3",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-4",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-5",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-6",
+  "files": [
+   "platform.md",
+   "topics/platform-proven-4.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6-1",
+  "files": [
+   "platform.md"
+  ],
+  "packages": [
+   "B8",
+   "H7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6-2",
+  "files": [
+   "platform.md"
+  ],
+  "packages": [
+   "B8",
+   "H7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6-3",
+  "files": [
+   "platform.md"
+  ],
+  "packages": [
+   "B8",
+   "H7"
+  ],
+  "on_slice_path": false
+ }
+]

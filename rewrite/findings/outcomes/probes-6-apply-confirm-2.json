@@ -1,0 +1,8 @@
+[
+  {
+    "id": "probes-6-apply-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "One part of three is done: the first paragraph of topics/platform-proven-4.md now says items 61, 63 and 66 qualify item 49 of platform-proven-2, beside items 57, 62, 65 and 66 for item 55. Still wrong, and unchanged on disk: item 49 of topics/platform-proven-2.md says a driver checks 'by the run record's `scriptPath` and `script`, or a hook refuses a `Workflow` call that carries `script`', and item 55 of topics/platform-proven-3.md says the saved copy is 'the file `scriptPath` names: the bytes of `script`'. A reader of either file alone is still misled, and the headless line of platform.md still cites item 49 first. Neither the corrector's round nor this check may write those two files, so the fix needs a run whose write scope includes them. The check reread the corrector's two replacement sentences (rewrite/findings/outcomes/probes-6-apply-2.json) against the evidence and found them correct. leg-E3/platform-e3b/wf_95148449-07a.json has `scriptPath` at the project's named-copy.js, and that session saved no copy. The check's E1 and E1clean records hold a `script` of 1120 bytes while the file at their `scriptPath` holds 727. A scriptPath call that names a shipped workflow ran the improvised file (item 63). To do: apply those two sentences as written, changing nothing else in either item. Both files stay under 16 KB (14452 and 15468 bytes now).",
+    "where": "rewrite/spec/topics/platform-proven-2.md (item 49); rewrite/spec/topics/platform-proven-3.md (item 55)"
+  }
+]

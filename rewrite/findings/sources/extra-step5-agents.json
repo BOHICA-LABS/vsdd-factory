@@ -1,0 +1,29 @@
+[
+  {
+    "id": "S5B-agents-1",
+    "origin": "slice step 5, agents, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/agent-file.md; next/plugins/vsdd-factory/py/vsdd/frontmatter.py",
+    "problem": "The shipped frontmatter reader refuses any bare scalar holding ': ', so an agent description written unquoted with a colon (the template's 'what it does and when to use it' invites one) does not parse. The step 5 agent files quote such values, but the design's example and template do not say to.",
+    "proposed_resolution": "In topics/agent-file.md, show the description quoted and say a description holding a colon is written quoted, beside the existing tools-line rule (L2-c2-b6-fix-1). Spec steward.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5B-agents-2",
+    "origin": "slice step 5, agents, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/harness.mjs (the universal stubs' DONE_GATE)",
+    "problem": "The universal stubs answer every gated step with a gate result named 'green', so a workflow that gates on 'red' or 'demo' (as story.js does) exhausts the attempts budget and returns blocked under the harness, even though each step itself succeeded. toy-steps.js tolerates this; a harness run of story.js cannot.",
+    "proposed_resolution": "Teach the default stub to read the gate name out of the prompt's closing line (the 'Finish by running' sentence) and echo it in its gate result, or have W2's story harness register a gate-aware stub.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S5B-agents-3",
+    "origin": "slice step 5, agents, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agent_files.py (subcommand_problems)",
+    "problem": "The check that every vsdd subcommand the 25 agent and method files name is registered reads command spans from backticks. A command named outside backticks, or built by prose, would be missed; the extraction is the third hand-written reader of the files' command mentions.",
+    "proposed_resolution": "When a third reader of the files' command mentions appears, lift the mention list into a shipped table next to walls.toml and have the lint read that.",
+    "on_slice_path": false
+  }
+]

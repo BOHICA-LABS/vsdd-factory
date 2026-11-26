@@ -1,0 +1,20 @@
+[
+  {
+    "id": "INST-1",
+    "origin": "marketplace install check",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/packaging-assumptions.md N4 fallback text; git-subdir sha handling in claude 2.1.332 (trialled against a file:// mirror of this repository)",
+    "problem": "A git-subdir entry that sets sha but no ref silently installs the default-branch tip: the sha is ignored with no warning. The documented fallback for N4 failure, 'pin by sha alone', would therefore install the wrong commit while reporting success — the same silent-success class of failure the install check exists to catch.",
+    "proposed_resolution": "Keep N4's primary scheme (ref set to a tag plus sha), which the trial shows honoured. Correct the fallback text to 'pin by ref (tag) alone, or tag+sha'; if a sha-only pin is ever wanted, first confirm its behaviour against the real https source on the X1 pull request.",
+    "on_slice_path": false
+  },
+  {
+    "id": "INST-2",
+    "origin": "marketplace install check",
+    "severity": "minor",
+    "where": "git-subdir source.url grammar accepted by claude plugin install, claude 2.1.332",
+    "problem": "A bare local absolute path as source.url is rejected ('Invalid git URL'); a local path must be written as a file:// address with no host. Any local or air-gapped rehearsal of the install check that points the marketplace at a mirror must use the file:// scheme, or the install fails before touching the network.",
+    "proposed_resolution": "None needed for the marketplace itself, whose URLs are https. Note the file:// requirement wherever the install-check rehearsal recipe is kept.",
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "PR6C-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The index rows of platform.md, its headless line naming the run record's script field, and the rewrites of PR6-1 and PR6-2 (PR6-2 no longer degrades to store-and-mark) are in place and correct. Still wrong: the resolution both findings now name has not been shown to survive CHECK.md. Each keeps 'the headless driver ... compares its script field with the plugin's file' without saying which file, and after the session that is the plugin's file as it then stands. PR6-1 withdraws its earlier resolution because 'after a mid-session edit of the plugin's file the live file no longer equals the text the platform loaded and runs, so a genuine run is refused (item 64)', and the same holds for the driver's after-session comparison with that file. PR6-2 says the check 'has already defeated a design that trusts ... the live plugin file', then names that comparison as the fallback. CHECK.md section 6 says 'Never compare with the live files', and section 5 lists the plugin's files among those the same user can rewrite (in item 64 the main session wrote one). So a session that writes its improvised text into the plugin's file would also pass the driver's comparison. That follows from items 64 and 66 but was not tried. To do, in PR6-1 and PR6-2 only: name this limit of the kept fallback. It holds against the plugin's files as they stood before the session, not as they stand after it. Which reference the driver uses is for decision D36 to design (its O-DRIVER reads the manifest of the plugin copy the driver loaded). No spec file needs to change for this.",
+    "where": "rewrite/findings/sources/extra-probes-6.json (PR6-1, PR6-2)"
+  }
+]

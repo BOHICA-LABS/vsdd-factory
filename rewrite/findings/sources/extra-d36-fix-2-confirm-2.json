@@ -1,0 +1,11 @@
+[
+ {
+  "id": "d36-fix-2-C2-1",
+  "origin": "d36-fix-2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-codes.toml",
+  "problem": "The corrections of d36-fix-2-C1-1 and d36-fix-2-C1-2 each put one fact in two files, against rule 1 of rewrite/spec/README.md. (1) The header's 'Where each is written' ends 'So the state is kept out of what a refusal says; it is not hidden. A session that reads a marker or the event log finds it, as it can find every file the check reads ([[topic:script-origin-limit]])'. topics/script-origin-limit.md, 'What a refusal says', says the same: 'The state is kept out of what a refusal says, and it is not hidden: [[table:script-origin-codes]] lists the places that hold it ... and a session that reads them finds it, as it can find every other file the check reads'. Each file states it and links to the other. The proposed fix asked the header for the list of places and the limit topic for the consequence, not both for both. (2) Part 2 of the message says 'The `workflow` of the event `origin.refused` is the start line's too, not the verdict's, because the report builds its lines from the event'. O-REPORT in tables/script-origin-proof-checks.toml, which lists what each refusal is logged with, already says 'the workflow of the message's start line where it has one' and links back to the codes table for why that workflow is never the verdict's. A later change to the event's field would have to be made in both places.",
+  "proposed_resolution": "In tables/script-origin-codes.toml, end 'Where each is written' after the list of the three places that hold the state. Replace its last two sentences with at most a link ('what that means for a session that goes looking is in [[topic:script-origin-limit]]'), and leave the limit topic as the one place that says it. In part 2 of the message, drop the sentence about the `workflow` of `origin.refused`, and keep the reason a start line is never made from the verdict's `workflow`. O-REPORT stays the one place that says what the event's `workflow` is, and its link to the codes table still finds the reason. Nothing else changes.",
+  "on_slice_path": false
+ }
+]

@@ -87,3 +87,11 @@ convenience: a lock left by a stopped run is then freed only when it goes stale 
 
 The marker store and the spike admission store are machine records ([[record:caller-marker]],
 [[record:spike-admission]]) in the state layout; the liveness contract is in [[topic:run-lock]].
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The marker of an acceptance call gains one field, `origin`: the verdict of
+[[rule:script-origin]] on whether the caller is a step of a run of a shipped workflow script. It is
+how that verdict reaches the tool, for the reason this file opens with. The survey and every run
+command read it (O-OPEN and O-RUN in [[table:script-origin-checks]], where "acceptance call" and "run
+command" are defined).

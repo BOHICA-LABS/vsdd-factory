@@ -1,0 +1,176 @@
+# sources: decisions.md#D36
+# Built when the build widens past the thin slice, after the first story run (packages P1, P4, P2, P5 and
+# P3, in that order; each row names its package). Not read by anything on the slice path. The capability from
+# end to end: [[topic:script-origin]].
+#
+# The checks of decision D36 that decide: only a step of a run of a workflow script that ships with the
+# plugin can open a factory run, act on one or have its result stored. The checks that test, report and
+# prove are [[table:script-origin-proof-checks]]; the states of the verdict, the code each is told as and
+# what a person is told for each code are [[table:script-origin-codes]].
+#
+# `form` is what a check is in this design. No check is a gate name, a command or a configuration key of
+# its own. Three terms are defined in this file and nowhere else.
+# - "The verdict" is the object O-VERDICT computes.
+# - "A run command" is defined in the row O-RUN.
+# - "An acceptance call" is a call that asks the tool to accept something for a run: a plain `vsdd` call
+#   ([[topic:caller-identity]]) of `vsdd survey` or of a run command, and a `StructuredOutput` call whose
+#   input carries a step identity ([[rule:step-results]]).
+#
+# Rules every row follows.
+# - Only `shipped` admits. Every other state, and no verdict at all, is a refusal. "Cannot measure" is
+#   one of the refusals, with a code of its own; nothing passes by default.
+# - Nothing is decided by a name: not by `meta.name`, the `name` key of a `Workflow` call, a file name or
+#   an agent's word. Digests of the text are compared and nothing else ([[topic:platform-proven-4]], items
+#   58 and 63).
+# - A digest is the SHA-256 of bytes; for a text a hook receives, of its UTF-8 encoding. O-MANIFEST keeps
+#   the two equal for every shipped script.
+# - Whether a run's text is the plugin's is judged once, at the launch, against the manifest as the hook
+#   reads it then (O-LAUNCH). No later check reads the manifest to decide. So a plugin rebuilt or updated
+#   under a run that is open does not refuse that run, and a run launched after the change is judged
+#   against the new manifest ([[packaging:workflow-manifest]]).
+# - No check that decides reads the plugin's workflow files as they stand: the platform runs a plugin's
+#   workflow as the session loaded it (item 64). They are read for a report (O-INSTALL) and for the
+#   wording of one message ([[table:script-origin-codes]], `not_shipped`).
+# - No check reads the main transcript, which reaches disk late (item 57), or the platform's run record
+#   during a run: it is absent on a first launch and a stopped run's on a resume (items 57 and 65).
+#   O-DRIVER reads the record after the run.
+# - No check reads a configuration key, a command option, or an environment variable other than the
+#   caller key the runner itself sets (O-LOCK).
+# - A refusal writes one line to the event log, `origin.refused`, and nothing else: no run, no lock, no
+#   record, no commit and, under team use, no fetch and no push (O-OPEN).
+# - The package that builds a check ships one case that must fail and one that must pass for every clause
+#   of `refuses` ([[packaging:proof-script-origin]]).
+
+[O-MANIFEST]
+built_by = "P1"
+form = "A file the build generates, and a part of `tools/build.py --check`"
+runs = "At every build, after the prelude is stamped. `--check` runs in `tools/check.py`, in the CI `static` job and in the release workflow, and on a merged tree before any session loads it"
+reads = "The bytes of every `*.js` file in `<plugin>/workflows/`; git's own answer for the `text` attribute of each of them"
+refuses = """
+The build stops at a script that is not valid UTF-8, begins with a byte-order mark or holds a carriage
+return or a NUL, so that the text a hook receives has the file's digest; which characters beyond ASCII
+a script may hold is settled by a probe ([[packaging:workflow-manifest]], which also gives the remedy
+the carriage-return refusal prints). It stops at two scripts with the same bytes. `--check` fails,
+naming the file, when the manifest differs from the one the files give: a script changed, added or
+removed without the build, or a merge that git made cleanly in the scripts and not in the manifest. It
+also fails when git does not answer `unset` for the `text` attribute of a script (`git check-attr`),
+which catches a missing `.gitattributes` line and an override in the clone's own attributes alike."""
+unmeasured = "Whether an installed copy still holds what was built: O-INSTALL reports that, and no decision reads the installed scripts. The attribute, outside a git work tree"
+
+[O-LAUNCH]
+built_by = "P4"
+form = "The recording half of the rule `script-origin`, on `PostToolUse` of `Workflow`"
+runs = "After every `Workflow` call the tool accepted, a resume included. The handler is in `notify` mode"
+reads = "The payload's `session_id`, `tool_response.runId`, and of `tool_input` the `script` text, the names of the other keys, `name` and `resumeFromRunId`; the manifest"
+refuses = """
+Nothing: the run has started, and decision D36 refuses no `Workflow` call (its wider form was not
+chosen). It appends one entry to the session's launch record ([[record:workflow-launch]]): the run id,
+the digest of the text, the manifest's name for that digest at this moment or none, the names of the
+call's keys and whether it is a resume. It logs `workflow.launched`. This is where "shipped" is judged:
+the manifest is read here and by no later check. A manifest that is missing or does not parse is written
+into the entry, and that run's steps meet `no_reference`. A payload with no `runId` or no `script` text
+gets a line that says what was missing and logs `workflow.launch_unread`; that session's steps then meet
+`platform_unrecognised`. A write that fails logs the same event, and the run's steps meet
+`no_launch_record`."""
+unmeasured = "A launch made while the hooks were off leaves no entry, and its steps are refused. A call the `Workflow` tool rejects fires no hook; it starts no run either (item 61, route 4)"
+
+[O-VERDICT]
+built_by = "P4"
+form = "The judging half of the rule `script-origin`: one object, `origin`, on the hook context"
+runs = """
+On `PreToolUse`, for an acceptance call and for no other: a plain `vsdd` call whose words make it
+`survey` or a run command, by the function of O-RUN, and a `StructuredOutput` call that carries a step
+identity. At most once per hook call. Every other call, a read command included, is not judged, gets no
+`origin` and waits for nothing."""
+reads = "The payload's `agent_id`, `session_id` and `transcript_path`; the names under `<session folder>/subagents/`; the session's launch record; the bytes of the run's saved copy. The session folder is `transcript_path` without `.jsonl`. Not the manifest"
+refuses = """
+`origin` is `{state, run, workflow, digest, keys, name}`. `state` is `shipped` only when no `[state]` row
+of [[table:script-origin-codes]] applies; otherwise it is the first that does, in that table's order,
+which is where each state is defined. `run` is the platform's run id; the other four are the run's first
+entry's. The procedure is in [[rule:script-origin]]. Before it answers `no_launch_record` the check
+looks again every 50 ms for up to one second, because the recorder is another process. When it has read
+a launch record whose modification time is more than an hour old it sets that time to now, so that a
+session still working a run keeps its record ([[record:workflow-launch]], "Its life")."""
+unmeasured = "Whether the files it reads are as the platform and the recorder wrote them: any process of the same user can rewrite them ([[topic:script-origin-limit]]). Which file of a shipped parent dispatched a child's step: the child carries the parent's verdict, and O-SCRIPT keeps the children shipped"
+
+[O-OPEN]
+built_by = "P2"
+form = "A precondition of every workflow in `vsdd survey`: the row `shipped_script`"
+runs = """
+First, with `hooks_alive`: the two rows that read only the caller marker are judged before any other
+precondition and, under team use, before the opening sync (T-FRESH in [[table:sync-checks]]), so that a
+refused survey fetches, commits and pushes nothing. The route's "could run" test leaves the row out, as
+it leaves `hooks_alive` out."""
+reads = "`origin` in the caller marker of the survey's own call ([[record:caller-marker]]); the survey's `<workflow>` and `--subject`, for the message"
+refuses = """
+Opening a run unless `origin.state` is `shipped`. The row has the three fields every row has: `met` is
+false and `detail` is the message of [[table:script-origin-codes]] for the verdict, which begins with
+its code. The survey then answers as for any unmet precondition: `ok: false`, every row listed, exit 1, and
+`next` naming the workflow asked for, in the route's own form. It opens no run, takes no lock, flushes
+nothing, makes no worktree and starts no sync. A marker with no `origin` gives the code `unjudged`; with
+no marker the row `hooks_alive` refuses as before and this row says `unjudged` too."""
+unmeasured = "Nothing of its own: it acts on O-VERDICT's object"
+
+[O-RUN]
+built_by = "P2"
+form = "A refusal of the command dispatcher, made before the command's own code runs"
+runs = """
+For every run command but `survey`, which O-OPEN refuses as a precondition so that its answer lists
+every row. A run command is a `vsdd` command given `--run`, or one of `commands` below: the commands
+that only a workflow's clerk step is given (the groups `pipeline` and `measure` of [[table:walls]]),
+that write, and that take no `--run`. The list is a constant of the tool's code beside the person-only
+list ([[table:callers]]) and is matched as that list is, on the longest subcommand, by the function
+`gate-guard` decides a subcommand with; so `gate spec --only`, which another group grants, is not one.
+A lint holds the list to its rule: every subcommand of the two groups takes `--run`, is on the list, or
+is named in the lint as accepting nothing (`report debt`, a derived view; `status --fix`, a repair).
+Whoever calls: no caller is exempt. No designed flow has a person or the main session run one, and a
+test for "a person at a terminal" is met by any step that runs the command under a pseudo-terminal
+wrapper ([[topic:script-origin-limit]])."""
+commands = ["survey", "gate spec", "gate plan", "idea register", "discover collect", "repos split"]
+reads = "`origin` in the call's caller marker; whether the parsed arguments carry `--run`; the list; the record of the run `--run` names, for the message's start line and for nothing else"
+refuses = """
+The command, as the dispatcher refuses any call (`ok: false`, the message of
+[[table:script-origin-codes]], exit 2), unless `origin.state` is `shipped`. A marker with no `origin`
+and a call with no marker are refused with the code `unjudged`: a `vsdd` call inside a compound command
+gets no marker, and so does one typed at a terminal or run under a wrapper. Nothing is measured, written
+or started, and no job is attached to; a detached job's worker is not judged again, because the check
+sits at the command's entry. A clerk's command is always a whole command, so a clerk of a shipped run
+always has a marker ([[rule:gate-guard]])."""
+unmeasured = "Commands that are not run commands, which open, advance and close no run: `report debt`, `status --fix`, a planner's `gate spec --only`, the spike commands that name no run, `env`"
+
+[O-STORE]
+built_by = "P2"
+form = "A refusal made first by the rule `step-results` and again by the step store"
+runs = """
+When `step-results` meets a result that carries a step identity: before its sender, gate-result and
+grounding checks, so that a step of a run that cannot count is told so at once and is not first asked
+to correct a citation or run its gate again. The store makes the same test at its door, whoever calls
+it."""
+reads = "The `origin` on the hook context, which the rule passes to the store with the result; the record of the run the step identity names, for the message's start line and for nothing else"
+refuses = """
+Storing the record unless `origin.state` is `shipped`. `step-results` blocks the call with the code
+`not_shipped_run` and the message of [[table:script-origin-codes]] for the verdict; the store refuses
+with the same code, and with no `origin` at all.
+Nothing is written, so no verdict counts the pass and no checkpoint reads it. The block repeats on each
+retry, the platform's retry limit bounds the loop, and the message says not to return the result again.
+A result with no step identity passes untouched, as before: an ad-hoc workflow's own results are not
+the tool's business."""
+unmeasured = "Nothing of its own"
+
+[O-LOCK]
+built_by = "P4, P2"
+form = "The rule's row, the loader's list of locked rules, and static tests"
+runs = "In the lint and unit layers; the loader at every load of `factory.toml`. Package P4 builds the row, the loader's part and the tests over its own functions; package P2 the rest"
+reads = "The registry row of `script-origin`; `factory.toml`; the functions that record, judge, refuse and build the message, each with every function it calls; every command's parser"
+refuses = """
+A row that is not `locked`. Any key under `[hooks.rules.script-origin]`: the loader reports it as a
+configuration error and nothing changes. A read of the configuration or of an environment variable in
+one of those functions or in a function it calls: a test walks the syntax trees from the named
+functions, not over whole modules, and exempts two things only, the caller key the dispatcher reads and
+the two files the message builder reads for its wording. A command option that changes the answer: a
+test runs `survey` and every run command, with each of its switches set in turn, against a marker that
+is not `shipped`, and each must refuse. A reader that admits a call with no verdict: a test gives the
+survey, the dispatcher, `step-results` and the store such a call, and each must refuse. That test is
+what "fails closed" means for a rule whose own crash is only logged ([[rule:script-origin]], which also
+says what the two person-only switches of decision D12 do)."""
+unmeasured = "Nothing"

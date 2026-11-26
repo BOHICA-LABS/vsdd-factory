@@ -19,6 +19,8 @@ Section 4.14 of the blueprint is the authority on which copy of a shared fact is
 | Artifact kinds and story kinds, path classes, walls with callers and reveals | The three policy tables | Read by the hook rules and `vsdd validate` |
 | Convergence rule | `judge()` and `converge()` in the prelude | The tool's Python copy, held to it by shared fixtures run in Node and Python |
 | The agents' shared block; the severity table | `workflow-lib/agent-shared.md`; `workflow-lib/severity.md` | Every agent file (build, checked byte for byte by lint) |
+| The finding key rule | `workflow-lib/finding-key.md` | The `stamped:keyrule` region of every reviewer file (build, checked byte for byte by lint) |
+| The clerk's shared block | `workflow-lib/agent-shared-clerk.md` | The `stamped:shared` region of the clerk file (build, checked byte for byte by lint) |
 
 One row the packaging design adds (it calls the same build under the same `--check`):
 

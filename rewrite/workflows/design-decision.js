@@ -28,13 +28,13 @@ Where things are:
 - Two capabilities were added across the design after it was first written, and show how that is done here: research spikes (rewrite/spec/topics/spikes.md and what it links to) and feature flags (decision D31: rewrite/spec/topics/feature-flags.md, its registrations in rewrite/spec/registry.d/d31.toml, and the short linked passages it left in the files it touches).
 - Working code is under next/. Some packages are built: for those the shipped file under next/ is the truth and the spec file is a pointer to it. The thin slice (rewrite/spec/packaging/build-plan.md, section "The thin slice") is being built now from the plans in rewrite/plans/; builders and planners are reading rewrite/spec/ as they work.
 - Known problems are in a ledger under rewrite/findings/: raw findings in sources/, the packages that must act in triage/, outcomes in outcomes/. python3 rewrite/tools/findings.py build writes ledger.json and one list per package in by-package/.
-- The platform facts that were proven by experiment are rewrite/spec/platform.md and rewrite/spec/topics/platform-proven.md and platform-proven-2.md.
+- The platform facts that were proven by experiment are rewrite/spec/platform.md and rewrite/spec/topics/platform-proven.md and platform-proven-2.md to platform-proven-4.md.
 
 The checks on the design, run from the repository root: python3 rewrite/tools/spec_lint.py ; python3 rewrite/tools/sections.py coverage ; python3 rewrite/tools/gen_packages.py ; python3 rewrite/tools/findings.py build. They are clean today. A new file takes "sources: [decisions.md#${ID}]" in its frontmatter; the coverage check accepts that once rewrite/spec/decisions-later.md has the heading "### ${ID}".
 
 Do not edit anything under next/, plugins/, crates/, rewrite/history/, rewrite/tools/ or rewrite/plans/. Do not edit rewrite/spec/registry.toml, any existing file under rewrite/spec/tables/ or rewrite/spec/schemas/, or a package brief by hand. Do not commit, branch, stash or push, and never use git in this repository to discard or restore files: almost all of the work in this tree is uncommitted and other people are working in it.`
 
-const DECISION = `DECISION ${ID}, adopted by the user on 2026-11-24. The clauses are the user's; do not weaken or widen them.
+const DECISION = `DECISION ${ID}, adopted by the user on ${A.adopted || '2026-11-24'}. The clauses are the user's; do not weaken or widen them.
 ${A.decision}`
 
 const LOOKUP = `Anything you state as fact about git, a Git host or another outside system must be something you have checked: run it in a scratch repository outside this one (mktemp -d), or look it up with a web or documentation tool (find them with ToolSearch), using generic queries that contain nothing about this user, this repository or this project. If you cannot check a claim, do not make it. Nothing a program reads may depend on the name of a Git host or vendor.`

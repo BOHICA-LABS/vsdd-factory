@@ -1,0 +1,26 @@
+[
+  {
+    "id": "INST-4",
+    "outcome": "fixed",
+    "what_was_done": "The check step now asserts, for an entry that sets sha, that the installed record's gitCommitSha (plugins/installed_plugins.json, format observed in claude 2.1.332, not documented) equals the entry's sha, failing loudly when the field is absent or unequal; and for an entry that sets both ref and sha, that git ls-remote resolves the ref to that sha in the source repository, so a stale sha fails the check instead of winning silently. The release-side rule (ref and sha written from the same tag) is a property of R1's release tooling, which this package does not touch; the spec files are outside this task's edit bounds.",
+    "where": "rewrite/spike/install-check/.github/workflows/install-check.yml (mirror) and PATCH.diff; shown by scratch runs in /Users/jmagady/.vsdd-installs/ic-fix.sMBitU: leg A (logs-legA.out, exit 0, both assertions pass on a correct entry), leg B (logs-legB.out, exit 1, ref/sha disagreement fails loudly; the room's own record shows the sha winning), and probes P3a/P3b (logs-p3a.out, logs-p3b.out, exit 1, absent and mismatched gitCommitSha fail loudly)"
+  },
+  {
+    "id": "INST-5",
+    "outcome": "fixed",
+    "what_was_done": "RESULTS.md rewritten from CHECK.md and the fix-round runs: it says what each command printed and no more; defines the true clean room (env -i, fake empty HOME, CLAUDE_CONFIG_DIR fresh, GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null) and gives the wrapper; drops 'no credentials anywhere', 'every step passed, credential-free', 'nothing leaked out' and 'ref and sha honoured together' as unsupported, replacing them with what the reruns show (fake HOMEs stayed empty — shown; the sha wins and the ref is ignored when ref and sha disagree — shown by leg B's room); relabels variant B as an entry with neither ref nor sha; records attempt 2's validate as not shown in the builder's output (CHECK.md's rerun validates, exit 0); records README_MISSING and the PRIVACY_URL_MISSING warning of the rewrite plugin's validate; states that the builder never ran the workflow file itself and that the verbatim step run is what shows the check; notes INST-1 withdrawn (a real sha-only entry pins). COMMANDS.md records the round-1 wrapper honestly.",
+    "where": "rewrite/spike/install-check/RESULTS.md and rewrite/spike/install-check/COMMANDS.md, corrected from rewrite/spike/install-check/CHECK.md (logs 10, 22-26 there) and the fix-round logs in /Users/jmagady/.vsdd-installs/ic-fix.sMBitU/"
+  },
+  {
+    "id": "INST-6",
+    "outcome": "fixed",
+    "what_was_done": "Added 'permissions: contents: read' at workflow level; pinned the Claude Code version the install step installs in one variable, CLAUDE_CODE_VERSION: \"2.1.332\", at the top of the file, passed to the installer as 'curl -fsSL https://claude.ai/install.sh | bash -s \"$CLAUDE_CODE_VERSION\"' (the installer's usage is '[stable|latest|VERSION]', verified against the fetched install.sh); the step still prints 'claude --version', so the version that passed is on the record either way.",
+    "where": "rewrite/spike/install-check/.github/workflows/install-check.yml (mirror) and PATCH.diff; actionlint exit 0 on the workflow file and shellcheck exit 0 on the extracted step; leg A of the clean-room run (logs-legA.out) shows the pinned version printed: '2.1.332 (Claude Code)'"
+  },
+  {
+    "id": "INST-2",
+    "outcome": "fixed",
+    "what_was_done": "The rehearsal recipe of COMMANDS.md now states that a local mirror used as a source must be written as a file:// address with no host, because a bare absolute path as source.url is rejected ('Invalid git URL ... Supported: https, http, ssh ..., user@host:path, or a local file:// address with no host'), so a local or air-gapped rehearsal fails before the network is touched; the mirror setup and every leg that points the marketplace at the mirror are recorded with their file:// URLs.",
+    "where": "rewrite/spike/install-check/COMMANDS.md (sections 'Round 2: clone, branch, mirror (setup)' and 'Round 1 (builder)', rehearsal recipe); corroborated by the round-1 rejection output quoted there (run2-n4.log, held by CHECK.md) and by legs A/B of the fix round, whose entries use file:// URLs"
+  }
+]

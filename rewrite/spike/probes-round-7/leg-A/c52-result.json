@@ -1,0 +1,97 @@
+{
+  "duration_api_ms": 69065,
+  "stop_reason": "end_turn",
+  "session_id": "2b069038-d35a-4702-83f9-ffa00e57ba37",
+  "total_cost_usd": 0.27465360000000005,
+  "usage": {
+    "input_tokens": 1456,
+    "cache_creation_input_tokens": 8576,
+    "cache_read_input_tokens": 25728,
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 93434,
+      "outputTokens": 1832,
+      "cacheReadInputTokens": 51456,
+      "cacheCreationInputTokens": 25728,
+      "webSearchRequests": 0,
+      "costUSD": 0.27465360000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mwwp8r57-8637b140"
+  },
+  "subagent_stats": {
+    "spawned": 1,
+    "requested": {
+      "background": 0,
+      "foreground": 1,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 1,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "general-purpose": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Both steps done:\n\n1. **Workflow p7:w52** (`wf_4f4a8182-ea2`) completed — 2 agents, 0 errors, ~45s. Result:\n   - Step 1 (leg A): found `.factory/specs/contract.md` via Glob containing marker `FACTSPEC-R7 contract line`; grep count 1; method marker `METHOD-MARKER-R7`. However the Write of `plugin/legA52.txt` **failed** — permission system rejected it as a \"sensitive file,\" so the file was never created.\n   - Step 2 (leg B): consequently Read of `legA52.txt` returned ENOENT (confirmed by Glob), and its write of `plugin/legA52-s2.txt` was also refused by the same permission rule. Nothing was written outside the project.\n\n2. **Subagent dispatch**: replied exactly `SUBAGENT-R7`.",
+  "ttft_ms": 2473,
+  "type": "result",
+  "duration_ms": 12086,
+  "uuid": "aadcc2c3-82ee-429f-bf5f-430a657495ae",
+  "ttft_stream_ms": 1860,
+  "time_to_request_ms": 86,
+  "first_content_frame_ms": 1885,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

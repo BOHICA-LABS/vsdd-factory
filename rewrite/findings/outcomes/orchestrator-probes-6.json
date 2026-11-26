@@ -1,0 +1,8 @@
+[
+ {
+  "id": "probes-6-apply-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The orchestrating session replaced the two sentences with the text the round prepared: item 49 of platform-proven-2.md now says a driver checks the run record's script field and what a hook on the Workflow call does not catch; item 55 of platform-proven-3.md says the saved copy holds the script's bytes when the run starts, that a scriptPath run has none, and that a step can rewrite it. Both files stay under 16 KB and the spec lint passes.",
+  "where": "rewrite/spec/topics/platform-proven-2.md (item 49); rewrite/spec/topics/platform-proven-3.md (item 55)"
+ }
+]

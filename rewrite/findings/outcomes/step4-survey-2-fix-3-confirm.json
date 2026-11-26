@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PL6-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: _delivered_stages writes tests at the latest passing or re-freeze red record and implement at the passing green record, before review and deliver; a missing record while other evidence is there leaves the entry out and puts a LOUD note in the answer (exit 1); an entry already written keeps its sha and at. Mutants checked in a scratch copy: no notes, earliest red instead of latest, re-stamping a kept at, tests and implement after review, and both lookups None. Each one fails a test. One prescribed test does not hold its part. test_delivered_docs_story_has_no_tests_entry gives the docs story no evidence at all, so _delivered_record returns quietly whatever the kind. With the kind_has_red_gate check replaced by `if True:`, all 46 tests in test_unit_outcome.py, test_checkpoint_mapping.py and test_checkpoint.py still pass. Also untested: the green lookup's patch-id fallback. With `if mark:` replaced by `if False:`, all 32 tests in test_unit_outcome.py and test_checkpoint_mapping.py pass.",
+    "where": "next/tests/unit/test_unit_outcome.py (test_delivered_docs_story_has_no_tests_entry); next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_stages, _delivered_record)"
+  },
+  {
+    "id": "S4R-survey-2-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now scrubs before the byte clip for both the delivery detail and needs_person. The detail half is held: restoring clip-then-scrub on the detail fails test_stuck_delivery_detail_scrubbed_before_clipped. The needs_person half has no test that fails without it. The test's needs_person is str(root) + '/.factory', far under 1,200 bytes, so the cut never lands in the root. With needs_person put back to _scrub(_clip_bytes(...)), that test and test_stuck_packet_keeps_decide_lines_within_budget both pass.",
+    "where": "next/tests/unit/test_packets.py (test_stuck_delivery_detail_scrubbed_before_clipped); next/plugins/vsdd-factory/py/vsdd/state/packets.py (_stuck_extra)"
+  }
+]

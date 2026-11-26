@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D36R-S-2",
+    "outcome": "not-fixed",
+    "what_was_done": "O-OPEN and the D36 section of commands/survey.md now put hooks_alive and shipped_script before the opening sync, and ledger entry D36-17 tells M1 to correct T-FRESH, which is a table and could not be edited. But the Team use section of the same file, commands/survey.md, still says the survey gains 'a sync before any precondition is read'. That sentence is not a table and was not changed, so one file states the order two ways that disagree. To do: reword that sentence now, for example 'a sync after the two rows that read only the caller marker (hooks_alive and shipped_script) and before every other precondition', and leave only T-FRESH's form cell to D36-17.",
+    "where": "rewrite/spec/commands/survey.md"
+  },
+  {
+    "id": "D36R-S-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The message is now built by one function, holds no path or digest, and has the sentence against workarounds and notes. But part 1 of every message is [origin/<code>], and the codes no_launch_record, no_saved_copy, sources_differ and launch_conflict name the record or the copy the check read, and tell whether the saved copy or the launch lines disagreed. docs/troubleshooting.md is to give 'that row's meaning' for each code. That contradicts the header's own rule that a message never holds 'the name of a file or record the check read, or which of them disagreed', and it undoes the identical 'told' text given to launch_conflict and sources_differ. To do: either give the public code (in the message, the origin.refused event and the documents) by cause, for example one records_disagree for launch_conflict and sources_differ and cause names for the others, keeping the detailed state only in the hook's own log; or drop 'which of them disagreed' and 'the name of a record' from the rule and say in topics/script-origin-limit.md that the code names them.",
+    "where": "rewrite/spec/tables/script-origin-codes.toml"
+  },
+  {
+    "id": "D36R-F-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Most facts now have one home: the manifest reasons, the two switches, the characters beyond ASCII and the definition of a run command, and O-LOCK is built_by 'P4, P2'. But the time test is still stated twice. rules/script-origin.md, 'Cost', says it is 'the one place the cost is stated' and gives 'twenty times and the median must be under 20 ms'. packaging/proof-script-origin.md, layer 1, 'Time', repeats 'the median of twenty judgements ... is under 20 ms'. The rule's own 'The wire' section also states a cost ('one hook process for each workflow launch'). To do: have the proof's 'Time' bullet link to the rule's 'Cost' without the figures, and move the wire's cost sentence into 'Cost'.",
+    "where": "rewrite/spec/rules/script-origin.md"
+  }
+]

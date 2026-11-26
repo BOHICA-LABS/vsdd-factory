@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WS-25",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/tools/gen_packages.py carries the two departures in its own source (DEPENDS_DEPARTURES; 'X*' names every package of a letter), so the briefs of E4 and D2 are generated with depends_on [W9, W12, S5] and with every A, K, W, H and T package and M5; each brief keeps the build plan's cell as written beside the departure. The toml block is gone from E4's Notes and registry.d/departures.toml gives the reasons only. The blueprint, which is history, was not edited.",
+  "where": "rewrite/tools/gen_packages.py; rewrite/spec/packages/E4.md, D2.md; rewrite/spec/registry.d/departures.toml"
+ },
+ {
+  "id": "WS-20b",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the group return of widen-plan-wave.js carries a required units[].edits (each file a plan changes but does not own, with its hunk), asked for in the integrator's return text; the close reviewer of widen-plan-close.js runs the 'both edit' check from units[].files with units[].edits.",
+  "where": "rewrite/workflows/widen-plan-wave.js, widen-plan-close.js"
+ },
+ {
+  "id": "WS-20b-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the four lists of a group return are stated to be complete and never shortened; the 4 KB limit applies to the prose fields only.",
+  "where": "rewrite/workflows/widen-plan-wave.js"
+ },
+ {
+  "id": "WS-20b-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the close reviewer checks findings_claimed against rewrite/findings/triage/widen-wave<N>.json (assigned but unclaimed; claimed but assigned elsewhere or nowhere; claimed twice) and falls back to the ledger's packages only when that file is absent.",
+  "where": "rewrite/workflows/widen-plan-close.js"
+ },
+ {
+  "id": "WS-15b-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: an empty landed_since or in_flight renders as nothing, so no prompt says a landing happened when none did; run under stub agents with [] and {}.",
+  "where": "rewrite/workflows/widen-build-unit.js, widen-fix-open.js"
+ },
+ {
+  "id": "WS-13-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the name of a fix round must be KEY, KEY-r<number> or widen-KEY-r<number>, so the name of one unit can no longer reach the record files of a unit whose key it prefixes; the build-stem check is kept. Shown under stub agents: widen-lint-close is refused for key lint. The record globs of unit_scope.py are left as they are: each unit's scope is read in its own worktree, which holds no other unit's record files.",
+  "where": "rewrite/workflows/widen-fix-open.js"
+ },
+ {
+  "id": "WS-10b",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: with no mark from this fixer and none before it, the build script reads the working files against refs/widen/KEY/last and the fix script against where the run began (HEAD, or the conflict mark of a stopped replay), and each prompt says plainly which earlier change the diff also holds. Shown under stub agents with every mark empty.",
+  "where": "rewrite/workflows/widen-build-unit.js, widen-fix-open.js"
+ },
+ {
+  "id": "WS-19-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: a wave after the first without base throws, naming base.trunk and base.stack_top; the default text says no stack top was named for this run.",
+  "where": "rewrite/workflows/widen-plan-wave.js"
+ },
+ {
+  "id": "WS-2b-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the may-change set names the files and the generated regions tools/build.py rewrites (prelude.js, the workflow, toy and agent files), in WHERE and in the fixer's prompt, and tells the fixer never to hand-revert generated text.",
+  "where": "rewrite/workflows/widen-fix-open.js"
+ }
+]

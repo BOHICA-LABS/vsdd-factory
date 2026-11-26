@@ -71,3 +71,10 @@ The self-guarding command, as generated into `hooks.json`:
 - `async: true` is used only for recorders. The generator refuses to put `async` on a handler that has
   a gate rule, because Claude Code ignores decisions from background hooks.
 - The shell form of the command is used because the spike proved it. The path is quoted.
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. Decision D36 wires an eighth event: `PostToolUse`, for the matcher
+`Workflow` and nothing else, in `notify` mode, where [[rule:script-origin]] notes what each call
+launched. The reason `PostToolUse` is otherwise unwired stands: no commit and no other tool call pays
+for it. `Workflow` then reaches the runner for `auto-allow` and for that rule.

@@ -1,0 +1,2 @@
+next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+next/plugins/vsdd-factory/py/vsdd/config.py

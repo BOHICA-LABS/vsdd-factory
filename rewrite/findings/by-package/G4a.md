@@ -7,7 +7,7 @@ left-for-builder means the design was settled and the code must now follow it.
 
 ## AU-S2-01 (major; restructure audit 2 (earlier-finding-not-fixed); left-for-builder)
 
-Earlier outcome: No code owed: the red and green pass conditions live in gatelib's _red/_green/_refreeze and the workflow files' restatement is prose for the spec steward to collapse to links, as the finding's own resolution directs.
+Earlier outcome: Code half done: the refusal list of vsdd story deliver exists once, in vsdd.delivery.checks, in the plan's order, and deliver.py emits the first failing row without restating any condition (S4R-delivery-3 and -5 fixed it thoroughly). Left for the spec steward or the orchestrator: workflows/story.md still restates the command-file conditions (lines 76, 146, 157 and others) and is the orchestrator's text to collapse to links, as the gates unit's left-for-builder record says; this unit's earlier 'fixed' closed the ledger entry wrongly and is superseded by this one.
 
 Files: commands/gate-green.md, commands/gate-red.md, commands/story-deliver.md, workflows/story.md
 
@@ -43,7 +43,7 @@ Proposed resolution: G4a puts the operations on the host (find or open the pull 
 
 ## P3REQ-03 (major; review pass 3; left-for-builder)
 
-Earlier outcome: delivery.ci='none' staying true until a CI chore merges: a derived-fact change in the survey and delivery design; nothing at slice depth computes readiness. Waits for G4a and S3.
+Earlier outcome: Not at slice depth: local delivery never reads delivery.ci, so a CI chore can never merge at slice depth and the derived-fact change has nothing to attach to. Goes to G4a with the CI wait, with S3 and G5 for readiness.
 
 Files: commands/story-deliver.md, config/delivery.md, workflows/feature.md
 
@@ -67,9 +67,9 @@ Proposed resolution: sandbox-needs.md gains two rows: write access to .git/workt
 
 ## VSA-01 (major; verification of the slice amendment; left-for-builder)
 
-Earlier outcome: Not at slice depth: the red lookup after a rebase stays G4a's (delivery re-records delivery.base) with S2a's lookup change. The pieces the fix needs are in place: gatelib's cached record is read by exact head, evidence() looks up red by ancestry between base and head, and patch_id(tree, base, head) is computed per record.
+Earlier outcome: Not at slice depth: local mode never rebases, so the red lookup after a rebase cannot arise; the fix needs G4a built wide (pr mode with the rebase) and S2a's lookup change. The pieces hold: the conflict merge-in keeps the recorded base and the red record, shown by test.
 
-Files: commands/story-deliver.md
+Files: commands/gate-green.md, commands/story-deliver.md, records/evidence.md, topics/evidence-lookup.md, topics/worktrees.md
 
 Where it was found: topics/worktrees.md (The base of a story branch); topics/evidence-lookup.md; commands/story-deliver.md (What it refuses, verdict binding); commands/gate-green.md; records/evidence.md
 
@@ -77,34 +77,38 @@ Caused by P3SEAM-03 and P3OPS-02. Every measure now uses the fixed recorded base
 
 Proposed resolution: On a rebase, delivery re-records delivery.base as the commit it rebased onto. The red lookup also accepts the latest red or re-freeze record whose frozen files' SHA-256 match the head and whose patch id equals the head's diff from the new base. State this once in worktrees.md and evidence-lookup.md. Add a G4a fixture: pr mode, integration moved, clean rebase, merged with no re-review.
 
-## AU-P2-13 (minor; restructure audit 2 (altered); open)
+## S4R-delivery-15 (minor; slice step 4, delivery, review; left-for-builder)
+
+Earlier outcome: For G4a (the unit delivery-pr, wave 2, which owns py/vsdd/delivery/): a test only. Add a conflict test that wraps local.merge_in (or local.merge_story) so that a person commits a new file on the target after the tool has read `old` and before the conflict answer, and assert that the first answer's changed_files does not list that file; show that making _conflict_from_merge read the target's current head then fails it. The code is right today (read); the other half of the finding is fixed and tested.
 
 Files: commands/story-deliver.md
 
-Where it was found: Original: pipeline.md#2.9.1 line 858; state.md#2.11 line 1019. New: commands/story-deliver.md line 21.
+Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_deliver's merged_sha resumption, _cleaned; _conflict_files)
 
-The trailer value '(`Factory-Story: S-7.03`)', which comes from a different section, was inserted inside a sentence quoted from pipeline.md#2.9.1.
+(a) A kill after the merged record and before _events_and_flush loses the pr.merged event for good: the resumed call goes through _cleaned, which neither logs the event nor flushes. (b) D10 makes the target half of changed_files merge-base..old, the head the delivery read and merged in. _conflict_files reads the target head at the time of the call instead, so a commit landing after the read is listed although the merge-in never brought it. (c) The merged closure's detail is always '', though plan 3.4 says it is the output's detail, which carries D12's cleanup note.
 
-Proposed resolution: Move the trailer outside the quotation marks and cite its source.
+Proposed resolution: (a) Keep an 'evented' mark in the closure's delivery (or emit from _cleaned when the mark is missing). (b) Pass old into _conflict_files from _conflict_from_merge. (c) Update delivery.detail with the cleanup note after the cleanup, or state in 3.4 that the merged detail is empty.
 
-## VSA-10 (minor; verification of the slice amendment; open)
+## S4R-delivery-C1-2 (minor; slice step 4, delivery, confirmation; left-for-builder)
 
-Files: commands/story-deliver.md
-
-Where it was found: commands/story-deliver.md (Local mode)
-
-In local delivery, a person who commits between the read and merge --ff-only makes git refuse, and step 4 reports that as checkout_dirty instead of going back to step 1. The local merge commit message (squash default) and the delivery lock path are not stated.
-
-Proposed resolution: After a refusal, re-read the branch: if it moved, go back to step 1; otherwise return checkout_dirty. Name the commit message and the lock file.
-
-## VSA-18 (minor; verification of the slice amendment; left-for-builder)
-
-Earlier outcome: Resolved by the first of the two proposed readings: the tool, not the walls, brings the integration head into the story branch before the repair step, so the builder rows keep their least-privilege git-commit and git-read grants and no new command family is needed. Carried the builder rows as the design gives them; the choice is now written into commands/story-deliver.md (Conflict repair), so G4a builds the repair step with it stated rather than facing the open question again.
+Earlier outcome: For G4a (delivery-pr, wave 2): a test only. The trailer route with the intent lost: kill at 'moved', remove the intent, kill the trailer-route delivery before its event, resume, and assert that the single pr.merged event's branch is the integration branch; show that removing the fallback to the closure's delivery.branch in _after_run then fails it. The drop order is fixed and tested. The plan (delivery.md D5) and commands/story-deliver.md now say that the intent lasts until the event after the record (the orchestrating session, 2026-11-25).
 
 Files: commands/story-deliver.md
 
-Where it was found: tables/walls.toml (builder rows); commands/story-deliver.md; topics/story-script.md (repair)
+Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run's merged_sha resumption, _cleaned; the D5 trailer route in _under_lock)
 
-Left by P3SEAM-05: builders hold only git-commit and git-read, so after a conflict the repair step cannot bring the integration head into the story branch, and the automated repair can only fail.
+S4R-delivery-15a keeps the intent alive so a late pr.merged can carry the branch. But the resumption reads the intent and drops it before _cleaned runs the cleanup and then the event. A kill during the resumption's cleanup leaves no intent, and the next call emits pr.merged with branch ''. Probe in a scratch copy: kill before the event, then kill in the resumption's _cleanup; the third call's only event is ('S-9.01', branch ''). The D5 trailer route writes no intent at all, so a kill between its record and its event gives the same empty branch. Plan 3.4 and the spec paragraph still say the intent is present only between the merge commit and the record, which is no longer true.
 
-Proposed resolution: Have the tool merge the integration head into the story branch before the repair step, or grant a scoped git-integrate inside story worktrees.
+Proposed resolution: Drop the intent only after _cleaned has emitted the event. When there is no intent, take the branch from the story's target (the admission record or config) rather than ''. Add a test with two kills, the second in the resumption's cleanup, that asserts the event's branch is the target. Have the orchestrator amend 3.4's wording on the intent's lifetime.
+
+## S4R-delivery-C2-1 (minor; slice step 4, delivery, confirmation; left-for-builder)
+
+Earlier outcome: For G4a (delivery-pr, wave 2): local.for_record must not rename every absolute path in a stored detail. Name the holder of a dirty checkout by its exact path: the checkout_dirty answer carries the holder, or the exact paths of `git worktree list` are replaced by 'a checkout outside the project (<basename>)'; any other absolute path in git's or a hook's line is named neutrally ('a path outside the project (<basename>)') or left as it is. Tests: a hook line that names a tool path ('error: /usr/local/bin/black: not found') is not stored as a checkout; a holder path that contains a space is stored whole under its right basename; D33-21's test (no absolute path of this machine in a stored detail) still passes. Until then a refused delivery's stored detail can misname a tool path as a checkout: a wrong word in a record, on a failure path only.
+
+Files: commands/story-deliver.md
+
+Where it was found: next/plugins/vsdd-factory/py/vsdd/delivery/local.py (for_record, _ABSOLUTE_TOKEN)
+
+The S4R-delivery-11 fix runs a regex over every stored detail and renames any absolute path in it 'a checkout outside the project (<basename>)'. Its docstring says the only absolute paths left are an outside holder's, but row 13 and the sandbox refusal store git's or a hook's last line verbatim. A scratch probe gives 'error: /usr/local/bin/black: not found' -> 'error: a checkout outside the project (black): not found', and "unable to access '/Users/x/.config/git/attributes'" -> "unable to access 'a checkout outside the project (attributes)'". Both are false texts in the tracked closure. The regex also stops at a space: a holder at '/Users/John Smith/co' is stored as 'a checkout outside the project (John) Smith/co', which names the wrong basename and keeps part of the path.
+
+Proposed resolution: Name the holder by its exact path, not by a pattern. For example, have the checkout_dirty answer carry the holder, or have for_record take the paths of `git worktree list` and replace those exact strings with 'a checkout outside the project (<basename>)'. Name any other absolute path neutrally (for example 'a path outside the project (<basename>)') or leave it alone. Add tests for a hook line that names a tool path, and for a holder path that contains a space.

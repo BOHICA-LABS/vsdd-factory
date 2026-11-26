@@ -33,9 +33,10 @@ entry for that runner, matched by agent id first, with `opened`, `verdict`, `ask
 `spike_attach(project, agent_id, cwd)` pairs a starting runner with it. `story_kind(project, story)`
 reads the story's `kind`, and `kind_has_red_gate(kind)` reads the story-kind table.
 `spec_locked(project)` is true when the latest `spec` decision is approved and no live run record
-holds an amendment; it takes no path, because the lock covers the whole specification set.
+holds an amendment; it takes no path, because the lock covers the whole specification set. A run holds
+an amendment for this only while its lock entry, or its parent's, is not stale.
 `artifact_locked(project, path)` is true for an accepted decision record, a proven property and a done
-story. `guidance_locked(project)` is true while a cycle is open and no live run holds an amendment; it
+story. `guidance_locked(project)` is true when `spec_locked(project)` is true and a cycle is open; it
 governs `conventions.md` and `review-rules.md`. `unit_tree(project, workflow, subject)` returns the
 root that a unit's finding paths are relative to. `caller(key)` reads the caller marker for a `vsdd`
 call ([[record:caller-marker]], [[topic:caller-identity]]). `lock_seen` and `lock_release` serve the

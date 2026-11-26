@@ -1,0 +1,34 @@
+[
+ {
+  "id": "S4B-delivery-1",
+  "files": [
+   "topics/evidence-lookup.md"
+  ],
+  "packages": [
+   "G3",
+   "S2a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "S4B-delivery-2",
+  "files": [
+   "commands/gate-demo.md"
+  ],
+  "packages": [
+   "G2",
+   "G7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "user-answers-1125b-C2-1",
+  "files": [
+   "commands/doctor.md"
+  ],
+  "packages": [
+   "T1"
+  ],
+  "on_slice_path": false
+ }
+]

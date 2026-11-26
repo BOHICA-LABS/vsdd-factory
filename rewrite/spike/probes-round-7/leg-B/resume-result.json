@@ -1,0 +1,90 @@
+{
+  "duration_api_ms": 5378,
+  "stop_reason": "end_turn",
+  "session_id": "f80821c3-5c7b-4e22-98fc-92fa97c211ed",
+  "total_cost_usd": 0.0242292,
+  "usage": {
+    "input_tokens": 10387,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 17152,
+    "output_tokens": 174,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 10387,
+      "outputTokens": 174,
+      "cacheReadInputTokens": 17152,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0242292,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The resume failed before starting: the Workflow tool requires `resumeFromRunId` to match `wf_` followed by at least 6 characters, and an empty string is rejected with `InputValidationError`.\n\nTo resume the run I need the actual run id of the stopped workflow (the `wf_…` id from when it was started, e.g. from a `p7:na`/`p7:term` invocation or its saved metadata). Do you have it? Alternatively I can run `./na-saved.js` as a fresh (non-resumed) workflow instead.",
+  "ttft_ms": 4087,
+  "type": "result",
+  "duration_ms": 7782,
+  "uuid": "db741ad9-eb93-411f-a8f5-dcf8a2bbf3f1",
+  "ttft_stream_ms": 3644,
+  "time_to_request_ms": 2325,
+  "first_content_frame_ms": 3644,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

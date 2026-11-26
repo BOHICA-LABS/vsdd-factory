@@ -1,0 +1,11 @@
+[
+  {
+    "id": "step4-survey-2-fix-3-C2-1",
+    "origin": "step4-survey-2-fix-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_unit_outcome.py (test_delivered_green_record_found_by_patch_id); next/tests/unit/test_checkpoint_mapping.py (test_checkpoint_delivered_without_green_record_says_so); next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_record, the green lookup)",
+    "problem": "The tests check that the green lookup's head match and patch-id fallback exist. They do not check which record either one picks. Every delivered test gives the story at most one green record, so 'the latest passing green record' passes them all. Two mutants were checked in a scratch copy. In one, the head equality `str(record.get(\"sha\", \"\")) == head` is dropped. In the other, the patch-id equality `str(record.get(\"patch_id\", \"\") or \"\") == mark` is dropped. Each reduces its loop to `if record.get(\"passed\")`, and all 12 delivered tests in test_unit_outcome.py, test_checkpoint_mapping.py and test_checkpoint.py still pass. The LOUD case 'no passing green record at the delivered head or with its patch id' is only held when the story has no green record left at all (the without-green test deletes the only one). A story whose delivered head has no green record, but which still holds an older passing green record with another patch id, would quietly get an implement entry at that older commit. D35 says the closure records the commit the green gate passed at for the delivered work.",
+    "proposed_resolution": "In test_delivered_green_record_found_by_patch_id, write a second passing green record after the matching one: newer seq, at another commit, with a different patch_id. Assert implement is at the matching record's sha. Add one case, in test_unit_outcome.py or the without-green checkpoint test, where an older passing green record remains at a commit other than delivery.head, its patch_id differs from delivery.patch_id, and delivery.head names no record. Assert there is no implement entry and the note or LOUD error names it. Check in a scratch copy that both mutants above then fail. unit_outcome.py needs no change.",
+    "on_slice_path": true
+  }
+]

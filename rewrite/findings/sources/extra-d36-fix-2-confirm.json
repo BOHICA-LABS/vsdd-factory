@@ -1,0 +1,20 @@
+[
+ {
+  "id": "d36-fix-2-C1-1",
+  "origin": "d36-fix-2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-codes.toml",
+  "problem": "The header of tables/script-origin-codes.toml says the event log is 'the one place the state is written' and 'no command prints it from there'. topics/script-origin-limit.md ('What a refusal says') says 'the state itself is written only to the event log'. Both claims are contradicted by other files. (1) O-VERDICT defines origin as {state, run, workflow, digest, keys, name}, and records/caller-marker.md has the runner write that origin into the caller marker of every acceptance call, so the state and the digest are on disk in the marker until the tool reads it. (2) commands/events.md (package T3) gives the main session `vsdd events recent`, `grep` and `replay` over the event log, and packaging/observability-stack.md feeds the same fields to the collector. Nothing tells T3 to leave out the `state` of origin.refused, and the header itself says the state is kept 'for whoever looks into a fault', which is what those tools are for. The design choice behind this ('the state is hidden from the message and documents, not from a session that goes looking') is sound. Only these two sentences overclaim.",
+  "proposed_resolution": "Reword the header sentence to say that no message, no line of status, doctor or the briefing, and no user document holds the state. Say that it is on the hook context, in the caller marker until the tool reads it, and in the origin.refused event, which the operator tools for the event log (`vsdd events`, the observability stack) show as written. In topics/script-origin-limit.md, 'What a refusal says', replace 'written only to the event log' with the same places, and add that a session that reads those files finds it, as it can find every other file the check reads.",
+  "on_slice_path": false
+ },
+ {
+  "id": "d36-fix-2-C1-2",
+  "origin": "d36-fix-2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/script-origin-codes.toml",
+  "problem": "The correction promises that a run started from a file is told the same whether the file is a byte-identical copy of a shipped script (state no_saved_copy, told as not_shipped 'file') or an edited copy (state not_shipped, 'file'). It says this in the codes header, in the routes table row for scriptPath and in the d36-fix-2 outcome, 'so a refusal no longer tells a model that its copy matched'. Part 2 of the message has two forms of the start line: one names the workflow when 'the workflow is known', the other ('vsdd status gives the next one') is used when it is not. Nothing says where O-RUN and O-STORE learn the workflow. The verdict's `workflow` field is the first entry's. O-LAUNCH fills it with the manifest's name for the digest, so it is 'spike' for the byte-identical copy and empty for the edited one. A builder who takes the start line's workflow from the verdict gives the matching copy '/vsdd-factory:spike' and the edited copy the second form, which tells the model its copy matched. P2's message test builds every state 'for one workflow', so it passes either way. O-OPEN is not affected, because it takes the workflow from the survey's own argument.",
+  "proposed_resolution": "In part 2 of the codes header, say where the start line's workflow and subject come from: the survey's `<workflow>` and `--subject` for O-OPEN; for O-RUN and O-STORE, the open run that `--run` or the step identity names, where there is one; never the verdict's `workflow`. Add one case to P2's message test (or the refusal cases of proof layer 1). It refuses a run command and a stored result from two verdicts with `scriptPath` among the keys: no_saved_copy with workflow 'spike', and not_shipped with an empty workflow. The case fails if the two messages differ.",
+  "on_slice_path": false
+ }
+]

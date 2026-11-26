@@ -1,0 +1,38 @@
+[
+  {
+    "id": "S4R-delivery-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: refused_row is gone and rows 6, 11, 13b, 14 and 15 are built in checks.py, but row 12 still has two literal texts: checks.target_missing_refusal (line 57) and checks.target_exists (line 315), which does not call it. The new record-failure refusal of S4R-delivery-2 ('the merge landed as <sha> on <branch> but the closure could not record it: ...') is built twice in deliver.py (_merged_answer and _adopt), although the outcome says deliver.py restates no wording. strategy() is annotated '-> str | dict | None' but never returns None. To do: have target_exists return target_missing_refusal(target_branch), move the record-failure text into one checks.py function that both callers use, and annotate strategy '-> str | dict'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (target_exists, strategy); next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_merged_answer, _adopt)"
+  },
+  {
+    "id": "S4R-delivery-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation by mutation in a scratch copy: dropping <old> from 'git update-ref refs/heads/<b> <new> <old>' leaves all 10 move/race/trailer tests passing, and so does removing the 'current != old -> stale' pre-check. Only removing both fails the new tests, so the problem as stated is still there. test_move_branch_wrong_old_is_stale says the update-ref verifier stops the move, but the pre-check answers it and the verifier is never reached. To do: delete the redundant pre-check so the update-ref verifier is the only guard (the wrong-old test then fails when <old> is dropped), or add a race that lands a commit between the pre-check's rev-parse and the update-ref (wrap gitrun.git) and assert stale with the person's commit kept.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (move_branch); next/tests/unit/test_delivery_local.py (test_move_branch_wrong_old_is_stale, test_target_moved_while_checked_out_nowhere_merges_again)"
+  },
+  {
+    "id": "S4R-delivery-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: the root stripping and the resolved relative() hold, and tests fail without them. But the finding's third case, a holder outside the root stored absolute, is unchanged (the outcome says it 'stays as it was'). Probe in a scratch copy: a worktree outside the project holds develop with an uncommitted change to the story's file; checkout_dirty is answered, and the tracked closure's delivery.detail holds '/private/var/folders/.../elsewhere-wt'. That breaks D33-21 and the spec paragraph ('only the command's own output may stay absolute'). To do: in the stored detail, name a checkout outside the project without its absolute path (for example 'a checkout outside the project (<basename>)'), keep the absolute path only in the output's error, and add a test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remembered); next/plugins/vsdd-factory/py/vsdd/delivery/local.py (relative, without_root)"
+  },
+  {
+    "id": "S4R-delivery-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: the code change is right. work() calls _checked and the command no longer raises Refuse for a result. But no test can fail without it: removing the _checked call from work() leaves all 10 tests of test_delivery_cmd.py passing (scratch-copy mutation), and nothing asserts that a defective result gives the '' row at exit 1 rather than exit 2. To do: add a test that makes one row return an off-schema value (for example monkeypatch checks.refused to give a non-string error) and asserts that work() raises. Add one that a command-level result is never turned into exit 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (work, _checked); next/tests/unit/test_delivery_cmd.py"
+  },
+  {
+    "id": "S4R-delivery-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: the empty-head text is tested, and a mutation back to 'not in the story's history' fails test_verdict_without_head_names_no_reviewed_commit. The other half, a converged verdict at the head that does not cover it, has no test: changing its text back to the false 'the reviewed commit <head12> is not in the story's history' leaves all 11 verdict/review tests passing (scratch-copy mutation). Both new texts ('...: the record names no reviewed commit', 'the converged review is at the head <head12> and does not cover it: run the review again') are outside plan 3.3's row 9, which promises the error word for word. To do: add a review_state test for reviewed == head with covering() returning None (monkeypatch verdicts.covering), and have the orchestrator add the two texts to plan 3.3 row 9 (or use row 9's first form).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (review_state); next/tests/unit/test_delivery_checks.py"
+  },
+  {
+    "id": "S4R-delivery-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: (a) and (c) hold, and tests fail without them (scratch-copy mutations of _cleaned's event and of _refresh_detail). (b) has no test that can fail. Making both _conflict_again and _conflict_from_merge read the target head now instead of old / MERGE_HEAD leaves all 4 conflict tests passing, because no test moves the target after the read. The outcome's 'plus the conflict tests for (b)' does not hold. To do: add a conflict test in which a person commits a new file on the target after the conflict answer, then re-run while MERGE_HEAD is set. Assert that changed_files does not list the later commit's file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_again, _conflict_from_merge, _conflict_files); next/tests/unit/test_delivery_local.py"
+  }
+]

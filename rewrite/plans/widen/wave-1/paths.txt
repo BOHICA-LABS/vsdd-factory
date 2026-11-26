@@ -1,0 +1,259 @@
+# Wave 1: exact ownership, read by rewrite/tools/unit.sh scope (format: rewrite/tools/unit_scope.py).
+#   <key> own  <glob>   only this unit writes the path
+#   <key> hunk <glob>   a sanctioned edit in a file another unit or the slice owns
+#   *     any  <glob>   a generated file any unit may change through its generator
+# `*` also matches `/`. A unit may always write its own record files under rewrite/findings/.
+# New test files are named for the unit (test_<key>_*.py), so no two units create the same one.
+# Corrected at the planning close of wave 1 (ORDER.md 9.4) from the fifteen plans: each unit's spec
+# files, its cross tests, and every test file a plan names. From here on a path outside these lines
+# is a finding.
+# A unit's spec files are `hunk` lines: the unit edits the file its package implements, and the
+# file stays the orchestrating session's to edit in the main checkout (a decision's section, the
+# spec pass), which `unit.sh slip` must not report. No two units of the wave edit the same spec file.
+# What each other hunk is: wave-1/ORDER.md, sections 1 (the fence), 3 (seam 1), 6.2 (rows) and 7
+# (rule 5).
+
+*  any  next/plugins/vsdd-factory/hooks/hooks.json
+
+# Seam 1 (ORDER.md section 3), the stack's first level.
+seam-1  own  next/tests/hooks/cases/ordinary-commands.toml
+seam-1  own  next/tests/hooks/test_ordinary_commands.py
+seam-1  own  next/tests/cross/__init__.py
+seam-1  hunk next/tests/lint/test_hooks_wiring.py
+seam-1  hunk next/pyproject.toml
+# Item 3 (N1): four files inside the fence or of session-rules, changed below every rule unit.
+seam-1  hunk next/tests/hooks/test_caller.py
+seam-1  hunk next/tests/hooks/fixture_cases/probe.toml
+seam-1  hunk next/tests/hooks/payloads/PreToolUse/bash-vsdd.json
+seam-1  hunk next/tests/hooks/test_liveness.py
+
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/store.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/runs.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/steps.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/digests.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/locks.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/commits.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/callers.py
+records-locks  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_lock.py
+records-locks  own  next/tests/unit/state_fixtures.py
+records-locks  own  next/tests/unit/test_state_store.py
+records-locks  own  next/tests/unit/test_state_runs.py
+records-locks  own  next/tests/unit/test_state_steps.py
+records-locks  own  next/tests/unit/test_state_digests.py
+records-locks  own  next/tests/unit/test_state_decisions.py
+records-locks  own  next/tests/unit/test_state_locks.py
+records-locks  own  next/tests/unit/test_state_commits.py
+records-locks  own  next/tests/unit/test_state_callers.py
+records-locks  own  next/tests/unit/test_records_locks_*.py
+records-locks  own  next/tests/cross/test_init_detect__records_locks*.py
+# The three test_cmd_decide* tests open their release decision through state_fixtures.open_release.
+records-locks  hunk next/tests/unit/test_state_cmds.py
+records-locks  hunk rewrite/spec/topics/digests.md
+records-locks  hunk rewrite/spec/topics/run-lock.md
+records-locks  hunk rewrite/spec/topics/state-commits.md
+records-locks  hunk rewrite/spec/records/decision.md
+records-locks  hunk rewrite/spec/records/run.md
+records-locks  hunk rewrite/spec/records/lock.md
+records-locks  hunk rewrite/spec/commands/lock-release.md
+
+cycles  own  next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+cycles  own  next/plugins/vsdd-factory/py/vsdd/state/requests.py
+cycles  own  next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
+cycles  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle*.py
+cycles  own  next/tests/unit/test_state_cycles.py
+cycles  own  next/tests/unit/test_cycles_*.py
+cycles  own  next/tests/cross/test_catalogue__cycles*.py
+cycles  own  next/tests/cross/test_records_locks__cycles*.py
+cycles  own  next/tests/cross/test_registers_spikes__cycles*.py
+cycles  hunk rewrite/spec/commands/cycle-close.md
+cycles  hunk rewrite/spec/commands/survey.md
+cycles  hunk rewrite/spec/commands/decide.md
+cycles  hunk rewrite/spec/topics/cycles.md
+cycles  hunk rewrite/spec/topics/decisions.md
+cycles  hunk rewrite/spec/records/cycle.md
+cycles  hunk rewrite/spec/artifacts/change-request.md
+cycles  hunk rewrite/spec/tables/routes.toml
+cycles  hunk rewrite/spec/tables/preconditions.toml
+cycles  hunk rewrite/spec/tables/decision-kinds.toml
+
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/__init__.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_new*.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_list*.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_refs*.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage*.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
+catalogue  own  next/plugins/vsdd-factory/py/cli.py
+catalogue  own  next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml
+catalogue  own  next/plugins/vsdd-factory/templates/*
+catalogue  own  next/tests/unit/test_artifacts.py
+catalogue  own  next/tests/unit/test_dispatch.py
+catalogue  own  next/tests/unit/test_state_facade.py
+catalogue  own  next/tests/unit/test_catalogue_*.py
+catalogue  own  next/tests/cross/test_records_locks__catalogue*.py
+# The class TestEveryKindRow, at the end of the file.
+catalogue  hunk next/tests/unit/test_policy.py
+catalogue  hunk rewrite/spec/commands/new.md
+catalogue  hunk rewrite/spec/commands/list.md
+catalogue  hunk rewrite/spec/commands/refs.md
+catalogue  hunk rewrite/spec/commands/coverage.md
+catalogue  hunk rewrite/spec/commands/validate.md
+catalogue  hunk rewrite/spec/topics/templates.md
+catalogue  hunk rewrite/spec/tables/identifiers.toml
+
+init-detect  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+init-detect  own  next/plugins/vsdd-factory/py/vsdd/state/detection.py
+init-detect  own  next/plugins/vsdd-factory/py/vsdd/state/mount.py
+init-detect  own  next/tests/unit/_fresh_repo.py
+init-detect  own  next/tests/unit/test_init.py
+init-detect  own  next/tests/unit/test_mount.py
+init-detect  own  next/tests/unit/test_init_detect_*.py
+# Functions added; nothing that exists is changed.
+init-detect  hunk next/tests/unit/_repo.py
+init-detect  hunk rewrite/spec/commands/init.md
+init-detect  hunk rewrite/spec/topics/state-directory.md
+
+registers-spikes  own  next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+registers-spikes  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_spike*.py
+registers-spikes  own  next/tests/unit/test_registers_spikes_*.py
+registers-spikes  own  next/tests/cross/test_catalogue__registers_spikes*.py
+registers-spikes  hunk rewrite/spec/commands/spike-open.md
+registers-spikes  hunk rewrite/spec/commands/spike-record.md
+registers-spikes  hunk rewrite/spec/commands/spike-close.md
+registers-spikes  hunk rewrite/spec/artifacts/spike-ledger-entry.md
+
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/registers.py
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_idea*.py
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_defer*.py
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_retire*.py
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_report*.py
+registers-ideas  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_discover*.py
+registers-ideas  own  next/tests/unit/test_registers_ideas_*.py
+registers-ideas  own  next/tests/cross/test_catalogue__registers_ideas*.py
+registers-ideas  hunk rewrite/spec/commands/defer-add.md
+registers-ideas  hunk rewrite/spec/commands/defer-list.md
+registers-ideas  hunk rewrite/spec/commands/retire.md
+registers-ideas  hunk rewrite/spec/commands/idea-register.md
+registers-ideas  hunk rewrite/spec/commands/report-debt.md
+registers-ideas  hunk rewrite/spec/commands/discover-collect.md
+registers-ideas  hunk rewrite/spec/artifacts/idea.md
+registers-ideas  hunk rewrite/spec/artifacts/deferred-item.md
+
+# The hook core is session-rules': the four rule units add one row each to its registry.
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/rules/compaction.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain*.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_rules*.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks*.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/hooks/emit.py
+session-rules  own  next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+session-rules  own  next/tests/lint/test_hooks_wiring.py
+session-rules  own  next/tests/hooks/runner_helpers.py
+session-rules  own  next/tests/hooks/test_liveness.py
+session-rules  own  next/tests/hooks/test_runner.py
+session-rules  own  next/tests/hooks/test_ctx.py
+session-rules  own  next/tests/hooks/test_emit.py
+session-rules  own  next/tests/hooks/test_session_rules_*.py
+session-rules  own  next/tests/hooks/cases/purity-advice.toml
+session-rules  own  next/tests/hooks/payloads/*/session-rules-*.json
+session-rules  own  next/tests/unit/test_session_rules_*.py
+session-rules  hunk rewrite/spec/rules/compaction.md
+session-rules  hunk rewrite/spec/rules/lifecycle-log.md
+session-rules  hunk rewrite/spec/rules/purity-advice.md
+session-rules  hunk rewrite/spec/commands/explain.md
+session-rules  hunk rewrite/spec/commands/rules.md
+session-rules  hunk rewrite/spec/commands/hooks-selftest.md
+session-rules  hunk rewrite/spec/topics/rule-model.md
+session-rules  hunk rewrite/spec/topics/caller-identity.md
+session-rules  hunk rewrite/spec/topics/hook-failure.md
+session-rules  hunk rewrite/spec/topics/event-log.md
+session-rules  hunk rewrite/spec/tables/event-types.toml
+
+walls-write  own  next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+walls-write  own  next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+walls-write  own  next/plugins/vsdd-factory/py/vsdd/policy/classes.toml
+walls-write  own  next/tests/hooks/test_walls_write_*.py
+walls-write  own  next/tests/hooks/test_classes.py
+walls-write  own  next/tests/hooks/cases/write-scopes.toml
+walls-write  own  next/tests/hooks/payloads/*/walls-write-*.json
+walls-write  own  next/tests/cross/test_session_rules__walls_write*.py
+walls-write  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# Three tests in TestPathClasses, after test_product_classes_come_from_the_project_configuration.
+walls-write  hunk next/tests/unit/test_policy.py
+# The one sanctioned edit inside the fence: agent_type = vsdd-factory:verifier in one case's set.
+walls-write  hunk next/tests/hooks/cases/tests-first.toml
+walls-write  hunk rewrite/spec/rules/write-scopes.md
+
+gate-guard  own  next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+gate-guard  own  next/tests/hooks/test_gate_guard_*.py
+gate-guard  own  next/tests/hooks/cases/gate-guard.toml
+gate-guard  own  next/tests/hooks/payloads/*/gate-guard-*.json
+gate-guard  own  next/tests/cross/test_session_rules__gate_guard*.py
+gate-guard  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+gate-guard  hunk rewrite/spec/rules/gate-guard.md
+
+auto-allow  own  next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+auto-allow  own  next/tests/hooks/test_auto_allow_*.py
+auto-allow  own  next/tests/hooks/cases/auto-allow.toml
+auto-allow  own  next/tests/hooks/payloads/*/auto-allow-*.json
+auto-allow  own  next/tests/cross/test_session_rules__auto_allow*.py
+auto-allow  own  next/tests/cross/test_gate_guard__auto_allow*.py
+auto-allow  own  next/tests/cross/test_walls_write__auto_allow*.py
+auto-allow  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+auto-allow  hunk rewrite/spec/rules/auto-allow.md
+
+# walls-read comes After session-rules, walls-write and gate-guard: it owes no cross test.
+walls-read  own  next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+walls-read  own  next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+walls-read  own  next/plugins/vsdd-factory/py/vsdd/scenario_text.py
+walls-read  own  next/plugins/vsdd-factory/py/vsdd/policy/walls.toml
+walls-read  own  next/tests/hooks/test_walls_read_*.py
+walls-read  own  next/tests/hooks/cases/read-walls.toml
+walls-read  own  next/tests/hooks/payloads/*/walls-read-*.json
+walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+# One list: the pinned read group gains --help and -h.
+walls-read  hunk next/tests/unit/test_policy.py
+walls-read  hunk rewrite/spec/rules/read-walls.md
+
+observe  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_events*.py
+observe  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs*.py
+observe  own  next/plugins/vsdd-factory/py/vsdd/observe/*
+observe  own  next/plugins/vsdd-factory/observability/*
+observe  own  next/tests/unit/test_observe_*.py
+observe  own  next/tests/cross/test_session_rules__observe*.py
+observe  hunk rewrite/spec/commands/events.md
+observe  hunk rewrite/spec/commands/events-schema.md
+observe  hunk rewrite/spec/commands/obs.md
+observe  hunk rewrite/spec/packaging/observability-stack.md
+
+export  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_export*.py
+export  own  next/plugins/vsdd-factory/py/vsdd/cli/cmd_render*.py
+export  own  next/plugins/vsdd-factory/py/vsdd/export/*
+export  own  next/plugins/vsdd-factory/assets/*
+export  own  next/tests/unit/test_export_*.py
+export  hunk rewrite/spec/commands/export-pdf.md
+export  hunk rewrite/spec/commands/render-diagram.md
+export  hunk rewrite/spec/packaging/plugin-assets.md
+
+# Tests 1 to 6 start no Node and stay in tests/lint; the others are in tests/unit.
+preview  own  next/plugins/vsdd-factory/skills/preview/*
+preview  own  next/tests/lint/test_preview_*.py
+preview  own  next/tests/unit/test_preview_*.py
+preview  own  next/tests/cross/test_walls_write__preview*.py
+preview  own  next/tests/cross/test_export__preview*.py
+preview  hunk rewrite/spec/skills/preview.md
+
+ci  own  next/.github/workflows/ci.yml
+ci  own  next/tests/lint/test_ci_*.py
+ci  hunk rewrite/spec/packaging/ci.md
+
+# Only if probe P8-2 says no (ORDER.md section 8): the watchdog of P3OPS-18, one widen-fix-open run.
+fix-watchdog  hunk next/plugins/vsdd-factory/py/launch.sh
+fix-watchdog  own  next/tests/hooks/test_fix_watchdog_*.py

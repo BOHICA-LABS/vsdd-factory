@@ -4,35 +4,30 @@ A session starting cold, or one that has just compacted, reads this file first. 
 remembered. The full dated history of how the work got here is in `rewrite/LOG.md`; this file holds only
 what is needed to continue.
 
-Last updated: 2026-11-25 13:18: step 4 has four of five units built and `delivery` in build; step 5 is in build; the user answered the open questions (D34 to D37); the widening is being planned and probe round 6 is running.
+Last updated: 2026-11-25 21:37: steps 1 to 5 of the slice are built and closed (`delivery` reported last); every check is being run on the main checkout before the commit; the step 6 launch arguments are drafted (`scratchpad/launch/story-workflow-args.json`, `first-run-args.json`); the widening is planned, probes P1 and P2 passed, its scripts are written and the planning of wave 1 is closed (15 plans, 87 seam findings decided) and probe round 8 is running; decision D36 is closed in the design (one question is with the user) and has its five units in the widening order; the install check found a private marketplace source (the user decides); the four commits of 2026-11-25 are re-signed and the first two are on the remote.
 
 ## Resume in one breath
 
 vsdd-factory is being rewritten from scratch as version 1.0 on branch `rewrite/v1`: a native Claude Code
 plugin with JavaScript workflows, a standard-library Python tool and hook runner started through `uv`, and
-every agent and skill rewritten. The design is in `rewrite/spec/` (one small file per thing; 86 build
+every agent and skill rewritten. The design is in `rewrite/spec/` (one small file per thing; 91 build
 packages). Working code is under `next/`. The current milestone is the thin slice: one story delivered on
 the sample project through the real platform. Of its 6 steps, steps 1 to 3 are built and closed; step 4 has
 four of its five units built and the last, `delivery`, being built; step 5 (the agent and method files) is
 being built beside it; step 6 is planned, its probe gate passed, and it is built when 4 and 5 report. The
-widening to all 86 packages is being planned in parallel, with builds in isolated git worktrees. Two decisions the user adopted on
+widening to all packages is planned (`rewrite/plans/widen/`), with builds in isolated git worktrees. Two decisions the user adopted on
 2026-11-24 are in the design and are built after the slice: feature flags (D31) and team use (D33).
 
 ## In flight when this was written
 
-Six workflows are running in the background of the session that launched them (the same session, after its
+One workflow is running in the background of the session that launched them (the same session, after its
 second compaction). A workflow keeps running through a compaction of that session and reports back with a
 notification. It cannot be resumed from a new session; there, see which outputs exist on disk and relaunch
 what is missing from the saved script with the same `args`.
 
 | Workflow | Task id | Script and args | Done when | When it reports |
 |---|---|---|---|---|
-| Step 4, stage C: `delivery` (G4a), the last unit of step 4. Launched 13:18 on 2026-11-25 | `w62ja65ld` | `rewrite/workflows/slice-build-unit.js`, `{step: 4, key: "delivery"}`; args saved in the session scratchpad, `launch/delivery-args.json` | `rewrite/findings/outcomes/` holds `step4-delivery.json`, `-fix.json` and `-confirm.json` | Next action 1 |
-| Step 5: `agents`, the ten agent files and fifteen method files. Launched 13:18, beside `delivery` | `wu6aciz2x` | `rewrite/workflows/slice-build-unit.js`, `{step: 5, key: "agents"}`; args in the scratchpad, `launch/agents-args.json`; `rewrite/plans/step-5/ORDER.md` holds the corrections | `rewrite/findings/outcomes/` holds `step5-agents.json`, `-fix.json` and `-confirm.json` | Next action 1 |
-| Step 4, `survey-2` follow-up: the checkpoint writes the `tests` and `implement` entries of a delivered story (decision D35; `PL6-16`), and four minors. Launched 13:18 | `wuri346z5` | `rewrite/workflows/slice-fix-open.js`, `{name: "step4-survey-2-fix-3"}`; args in the scratchpad, `launch/survey-2-fix-3-args.json` | `rewrite/findings/outcomes/` holds `step4-survey-2-fix-3.json` and `-confirm.json` | Save the result; triage what it leaves to S3; it is a precondition of the `story-workflow` build |
-| Step 4, `rules` (H5, H7): a short closing round of four fixes after the fourth round (reported 10:37 on 2026-11-25; its result is in `rewrite/findings/results/step4-rules-fix-4.json`). The four: an argument of `grep`, `rg`, `echo` or `python3 -c` is never read as a command (ordinary commands were blocked); `#` in the middle of a word is not a comment (a regression that hid what followed); a here-string or an arithmetic shift is not a here-document opener (`ORCH-10`); and a crash on a git directory that does not exist. Launched 10:38 | `wnh21030m` | `rewrite/workflows/slice-fix-open.js`, `{name: "step4-rules-fix-5"}`; findings saved in the session scratchpad, `launch/rules-fix-5-findings.json` | `rewrite/findings/outcomes/` holds `step4-rules-fix-5.json` and `-confirm.json` | Save the result. Whatever it leaves is triaged: an ordinary command still blocked goes into the notes of the step 6 `first-run` unit as a known limit to avoid in the story and is fixed with H5; anything else goes to H5. No further round on this unit before the first run |
-| The widening plan: how the rest of 1.0 is built after and beside the slice. Three Fable planners (waves and units for all 86 packages, with a wave 1 that starts while the slice finishes; building units in isolated git worktrees and merging them; the unit plan template and review checklist from what the slice taught), one Opus review that carries the git procedure out in a scratch clone, one Fable integrator. Launched 12:16. Writes only `rewrite/plans/widen/` | `w3kdn3h71` | `rewrite/workflows/widen-plan.js`, no args | `rewrite/plans/widen/` holds `ORDER.md`, `ORCHESTRATION.md`, `UNIT-TEMPLATE.md`, `REVIEW-CHECKLIST.md`, `REVIEW.md` and `RESOLUTIONS.md` | Save the result as `rewrite/findings/results/widen-plan.json`; run the probes it lists; write the scripts it names (`widen-build-unit.js`, `widen-fix-open.js`); launch the planning of wave 1's units; tell the user its questions |
-| Platform probes, round 6: can a hook tell which workflow script a step belongs to (what a step's payload carries, whether the platform's run record exists in time, an inline script against a named one, a nested workflow, the refusal one layer down, and ways an improvised script could pass)? Sonnet probes, Opus checks and reruns the main leg. Launched 12:21 | `w3uiptz3m` | `rewrite/workflows/slice-probes-6.js`, no args | `rewrite/spike/probes-round-6/` holds `RESULTS.md` and `CHECK.md` | Save the result as `rewrite/findings/results/probes-round-6.json`; run the spec checks; then write the decision into the design with `rewrite/workflows/design-decision.js` (the decision text is under "Standing rules from the user"; its number is the one `rewrite/spec/decisions-later.md` gave it in the round `user-answers-1125`; `read_first` names the probe's `CHECK.md`) |
+| Probe round 8: the fourteen questions the planning close of wave 1 left to a probe (`rewrite/plans/widen/wave-1/RESOLUTIONS.md` section 4). P8-1 (a skill body's `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}`) gates the cut of `preview`; P8-2 (a plugin hook with `onFailure: "block"` past its timeout) is due before the stack lands; P8-12 to P8-14 are recorded as not run. The prompt forbids copying or changing the user's configuration and installing anything into it. Launched 20:58 on 2026-11-25 | `wn3pehpbw` | `rewrite/workflows/widen-probes-8.js`, no args | `rewrite/spike/probes-round-8/` holds `RESULTS.md` and `CHECK.md` | Save the result as `rewrite/findings/results/widen-probes-8.json`. Read `check.p8_1` (yes: cut `preview` as planned; no: its plan changes first), `check.p8_2` (`runs`: the `fix-watchdog` run of `wave-1/ORDER.md` 8 before the stack lands) and `left_in_home`. Scan the evidence folder before any commit. Apply the supported texts with `spec-fix-open.js` (a new `platform-proven-6.md`: the five platform files are full) |
 
 When any workflow reports: copy its result to `rewrite/findings/results/<name>.json` (the notification
 gives the output file; the result is its `result` key), run `python3 rewrite/tools/findings.py build`, and
@@ -55,15 +50,23 @@ read `still_open`.
 | Step 3 as a whole | Built. Checked on a quiet tree at 23:40: `tools/build.py --check` clean, 30 of 30 checks, 1,039 tests passed with 1 skipped (`tests/hooks/test_latency.py` among them), 27 workflow harness tests, spec lint clean. Snapshot `rewrite-next-1124-2341.tar.gz` | |
 | Step 4 `gates` (G2) | Built and confirmed (reported 02:57 on 2026-11-25): its review raised 21 findings (1 blocker, 11 major) and its first confirmation 3 more; all 24 are confirmed fixed. Nothing blocker or major open. A third round on test support (reported 04:36) made the sample's test runner collect plain test functions and keep its report on an import error, and made `gate_project.py` build on the fixed `story_ready` and assert the project's delivery mode and path classes (`ORCH-5`). Two edge cases of the runner (a module that exits or skips at import) are left for the step 6 `first-run` unit. Two step 3 tests of the survey's provisional story position (`test_position_ladder`, `test_position_reviewed_from_closure_verdict`) fail now that real gates are registered: `survey-2` updates them, as `ORDER.md` section 4 gives it | `rewrite/findings/results/step4-gates.json`, `step4-gates-fix-3.json` |
 | Step 4 `verdicts` (G3) | Built and confirmed (reported 03:35 on 2026-11-25): its review raised 16 findings (8 major) and its confirmations 5 more; nothing blocker or major is open. Three minors are left for later packages: the replay's round count on a clone with no local records (`S4R-verdicts-15`, for M3 with S3 and G3), one conformance case and a step-name lint. `acs()` in `story_unit.py` is now the one reader of acceptance criteria; `survey-2` keeps it (`ORDER.md` section 4 has the row) | `rewrite/findings/results/step4-verdicts.json` |
-| Step 4 `rules` (H5, H7) | Built: its review raised 27 findings (16 major) and three rounds of confirmation 42 more; 62 are confirmed fixed. `tests-first`, `step-results` and the grounding check have nothing blocker or major open that is not in the last round. The third round (reported 07:05 on 2026-11-25) rebuilt `merge-guard` to pass a git command only on a positive reading, made the hook runner inert outside a factory project (`ORCH-6`) and repaired the twelve step 3 tests; its confirmation ran about 165 commands against real git and left twelve findings, five of them on the path of an ordinary run and seven unusual spellings assigned to H5. The fourth round (reported 10:37) applied `ORCH-8` and fixed those five; its confirmations left eight more, of which four touch ordinary commands (in the round above) and the rest are assigned to H5. Whether `merge-guard` should stop guessing about commands it cannot read at all is to be settled with the user together with `ORCH-7` | `rewrite/findings/results/step4-rules.json`, `step4-rules-fix-3.json`, `step4-rules-fix-4.json` |
+| Step 4 `rules` (H5, H7) | Built and closed for the slice after five rounds (the last reported 13:38 on 2026-11-25). Its last confirmation probed about 150 commands through the real hook: every ordinary command of a builder passes and every plain direct command blocks. Decision `ORCH-8` stands: a text rule blocks what it can positively read; tests-first passes the rest because the green and red gates measure it. What protects the integration branch is settled by the user (item 9 of "Waiting on the user"). About twenty findings on unusual spellings are assigned to H5, which does not chase them unless one is a form agents write in ordinary work. The hook runner is inert outside a factory project (`ORCH-6`) | `rewrite/findings/results/step4-rules.json`, `step4-rules-fix-3.json`, `-fix-4.json`, `-fix-5.json` |
 | Step 4 stage A as a whole | Checked on a quiet tree at 07:16 on 2026-11-25, with the five `rules` findings above still open: `tools/build.py --check` clean, 30 of 30 checks, 1,326 tests passed with 1 skipped, 27 workflow harness tests and 26 conformance tests, `tests/hooks/test_latency.py` alone in 1.5 seconds, spec lint clean. Snapshot `rewrite-next-1125-0716.tar.gz` | |
 | The user's answers of 2026-11-25 | In the design and the step 6 plans: decisions D34 (a spike limit of 0), D35 (the closure records the red and green commits), D36 (only a shipped workflow script delivers a story; adopted, design pending probe round 6) and D37 (speed and quality over cost; the roster-tier run approved), with the team-use answers under D33 and the flag default under D31. Two code changes follow from them: `config.py` accepts 0 for the two spike keys (made by the step 6 `first-run` unit) and the checkpoint writes the `tests` and `implement` entries of a delivered story (the round `step4-survey-2-fix-3`) | `rewrite/spec/decisions-later.md`, `rewrite/findings/results/user-answers-1125.json` |
-| Step 4 `survey-2` (S3, second part) | Built and confirmed (reported 13:01 on 2026-11-25): its review raised 12 findings (3 major) and its confirmations 6 more; nothing blocker or major open. Two minors and decision D35 go to a short follow-up round; two builder findings are assigned (G2, W2) | `rewrite/findings/results/step4-survey-2.json` |
+| Step 4 `survey-2` (S3, second part) | Built and confirmed (reported 13:01 on 2026-11-25): its review raised 12 findings (3 major) and its confirmations 6 more; nothing blocker or major open. Two minors and decision D35 go to a short follow-up round; two builder findings are assigned (G2, W2) **The follow-up for decision D35 is built and confirmed (17:10 on 2026-11-25):** the checkpoint that closes a delivered story writes its `tests` and `implement` entries at the commits of its passing red and green records, and says so loudly when a record is missing; four minors closed with it; one test-only minor (`step4-survey-2-fix-3-C2-1`) is left for S3 (`survey-plan`, wave 2). Row 9 of `rewrite/plans/step-6/ORDER.md` section 5 holds | `rewrite/findings/results/step4-survey-2.json` |
+| Decision D36 (only a shipped workflow script can deliver a story) | Designed, reviewed and closed in the design (39 review findings and 10 from two confirming reads, all dealt with; `D36R-F-1` is the user's): a locked recorder rule `script-origin` on the `PostToolUse` of `Workflow`, a build-made manifest of the plugin's scripts, one verdict, three refusals (the survey, the run commands, the step store), public codes by cause. Five packages in the order of work P1, P4, P2, P5, P3 (91 packages in all), built after the first story run as the units `origin-manifest` (wave 2), `origin-verdict` (3), `origin-refusals` and `origin-report` (4), `origin-proof` (5) of `rewrite/plans/widen/ORDER.md`. The stated limit: it stops improvisation, not a session that forges the check's records. 21 ledger entries (`D36-1` to `D36-21`) are left for those builders | `rewrite/spec/topics/script-origin.md`, `script-origin-routes.md`, `script-origin-limit.md`, `rules/script-origin.md`, `tables/script-origin-*.toml`, `registry.d/d36.toml`; `rewrite/findings/results/d36-shipped-script.json`, `d36-fix-2.json` |
+| Probe round 7 (B8; wave 1, from the main checkout) | Run and checked independently on 2.1.332 (17:42 on 2026-11-25): 9 of 17 of the prober's results held, four were wrong and are corrected in the ledger (`PR7-1` to `PR7-6`, `rewrite/findings/sources/extra-probes-7.json`); `rewrite/spike/probes-round-7/CHECK.md` holds over `RESULTS.md`. **What bears on the first story run (`PR7-6`, in the step 6 notes):** in two of four typed launches the main session improvised an inline script named after the requested workflow, so only the run record's `script` compared with the plugin's file shows the named run; a budget stop can exit 0 with `subtype: success` while the run record says `killed`, so the driver reads the run record and standard error on every run; SIGTERM leaves no run record. **For later packages:** a workflow survives `/clear` under a new session id (`PR7-3`: the run lock and the D36 verdict meet an unknown id; P4, B8, S2b, H9 decide); a resume works only inside the resumed launching session; a hook past its timeout fails open; the sandbox allowance is not ready, so the sandbox stays off. Still open for a round 8: item 43 on Linux, item 36 from a remote marketplace, the browser half of `S5P-N12`. The pane captures were scrubbed of the session's status line before any commit **Applied to the design at 18:49:** platform items 67 to 72 are `rewrite/spec/topics/platform-proven-5.md`; item 54 has three shapes of a budget stop; `platform.md` tells a driver to read the run record and standard error on every run. `platform.md` and the four newer platform files are each within 60 bytes of the 16 KB limit: the next round starts a `platform-proven-6.md` | `rewrite/spike/probes-round-7/`, `rewrite/findings/results/widen-probes-7.json`, `rewrite/findings/outcomes/orchestrator-probes-7.json`, `rewrite/findings/results/probes-7-apply.json` |
+| The marketplace install check (R0; wave 1, from the main checkout) | Built, checked independently and corrected in two passes (18:24 on 2026-11-25). The workflow file installs and validates every marketplace entry in a clean room and asserts the version, that an entry's `sha` is the commit installed, and that its `ref` names that `sha`; it reads the repository only and pins the Claude Code version. Shown each way in a true clean room (`env -i`, an empty HOME, git's own configuration off), over https too. **Not opened as a pull request:** it waits for the user's word and for their answer about the private source (`INST-3`; "Waiting on the user", item 13), at which the check fails, loudly, as built. Left for the short round that applies that answer: `INST-C-1-1` (an `owner/repo` shorthand address) and `INST-C-2-1` (five small corrections of the record). The spec says what the check asserts (`packaging/install-check.md`), and step X1 of the cutover now sets the entry's `sha` beside its `ref` (`INST-7`). Never run: the workflow's own install step, on a GitHub runner | `rewrite/spike/install-check/` (`PATCH.diff`, the workflow file, `RESULTS.md`, `CHECK.md`, `CONFIRM.md`, `CONFIRM-2.md`); `rewrite/findings/results/widen-install-check*.json`; `rewrite/workflows/widen-install-check.js`, `widen-install-check-fix.js` |
+| Wave 1 of the widening, planned | **Planning closed at 20:58 on 2026-11-25.** Fifteen unit plans (`rewrite/plans/widen/wave-1/<key>.md`), each written by a Fable planner, reviewed for its seams by Opus (68 findings in three groups, 4 blockers) and across the groups (19 more, no blocker), and corrected: every finding has a line in `wave-1/RESOLUTIONS.md` (the three `RESOLUTIONS-<group>.md` and four `REVIEW-*.md` hold the detail). `wave-1/ORDER.md` is the wave's order (the fence and its two sanctioned hunks, seam 1 with six items, promises P1 to P15, the stack order); `wave-1/paths.txt` has 215 lines, no path with two owners. **Done by the orchestrating session since:** the spec pass, items 1 to 6 (item 7 waits for `export`'s build); `triage/widen-wave1.json` (36 entries) and `widen-wave2.json` (116); owners for what the close handed back; `doctor` after `delivery-pr` in the master order; the `H/shell.py` row of `SHARED-FILES.md`. **Order of building:** 14 units at once (10 from the trunk; `session-rules`, `walls-write`, `gate-guard`, `auto-allow` from `widen/seam-1`), then `walls-read` from the stack's top; `preview` after probe P8-1. **Not yet cut:** nothing is, until the trunk holds a commit with the spec pass, the plans, the helper and the scripts (after `delivery` reports and the checks pass on a quiet tree) | `rewrite/plans/widen/wave-1/`; `rewrite/findings/results/widen-plan-wave1-*.json`, `widen-plan-close-wave1.json` |
+| The widening plan | Written, reviewed (29 findings, 2 blockers; the reviewer carried the git procedure out in a scratch clone) and corrected: 89 units in seven waves, then cutover; each unit in its own git worktree; a rolling window of about eight in flight; an estimate of 65 to 70 hours of building. Wave 1 (17 units) starts while the slice finishes; nothing of it lands on `rewrite/v1` until the first real run has passed (the hold) | `rewrite/plans/widen/` (`ORDER.md` section 9 says what the orchestrating session does, in order), `rewrite/findings/results/widen-plan.json` |
+| Step 5 `agents` (A1, A2b, A4, A5, A6a; the story path's part) | Built and confirmed (reported 19:48 on 2026-11-25): the ten agent files and fifteen method files, stamped from `workflow-lib/agent-shared.md`; `tests/lint/test_agent_files.py`; the deep tests 3 and 6 of the node harness. Its review raised 13 findings (3 major) and its first confirmation one more; all are fixed and confirmed but one minor, which was a decision of the orchestrating session and is recorded as `ORCH-11`. Left with owners: `S5B-agents-2` (the harness's stub answers every gate as green: W2, in the step 6 notes), `S5B-agents-3` (B6). Rows 5 to 8 of `rewrite/plans/step-6/ORDER.md` section 5 hold | `rewrite/findings/results/step5-agents.json`, `rewrite/findings/outcomes/orchestrator-step5.json` |
+| Step 4 `delivery` (G4a, local mode) | Built and confirmed (reported 21:37 on 2026-11-25): `vsdd story deliver` as a job, the one refusal list in its planned order, the merge through the project's hooks, adoption after a kill, the conflict merge-in, cleanup and the `pr.merged` event. Its review raised 15 findings (8 major, among them a target branch moved back over a person's commits and a swallowed closure failure, both reproduced) and its confirmations 3 more; all majors are fixed and confirmed. Three minors are left for G4a's unit `delivery-pr` (wave 2): two missing tests and one wrong word in a stored detail on a failure path (`S4R-delivery-15`, `-C1-2`, `-C2-1`). `pr` mode and governed delivery refuse out loud. **Step 4 is complete: five of five units** | `rewrite/findings/results/step4-delivery.json`, `rewrite/findings/outcomes/orchestrator-delivery.json` |
 | Step 4 plans | Five plans (`gates`, `verdicts`, `rules`, `survey-2`, `delivery`), corrected twice: for their seam review and for the probe results | `rewrite/plans/step-4/` |
 | Step 6 plans | Two plans (`story-workflow` for W2; `first-run` for the `story-ready` fixture and the driver of the first headless run), reviewed by a walk of one story through the plans of steps 3 to 6 and the built code (16 findings: 1 blocker, 4 major), corrected. `ORDER.md` gives the build order, the exact command of the first run, the changes asked of the step 4 and 5 builds (section 8.1), the probe round (8.2), the questions for the person (8.3) and the ledger entries its build records (8.4) | `rewrite/plans/step-6/`, `rewrite/findings/results/step6-plan.json` |
 | Step 5 plan | One plan for ten agent files and fifteen method files, corrected for the probe results | `rewrite/plans/step-5/` |
 | Platform probes, round 4 | Run, independently checked, and applied to the platform record and to the plans | `rewrite/spike/probes-round-4/CHECK.md`, `rewrite/findings/results/probes-round-4.json`, `probes-4-apply.json` |
 | Platform probes, round 5 | Run and independently checked (the checker reran the main leg whole). **The gate before the first run passed in its primary form**, on Claude Code 2.1.332 in the default permission mode: the plugin's hooks, workflows and `bin/` load with the user's settings kept out; the typed workflow command starts the shipped script with no skill; bare tool names admit a step's read of the plugin's files and its write and commit in a story worktree; a step's hook payload carries the effort it was dispatched with; items 36 to 38 and 40 still hold. Cost about 35 cents plus the check's reruns. The check corrected the prober on leg B (a budget stop mid-workflow kills the workflow and loses the running step; the cap is soft) and on wording; a correction round applied the check to the platform record and to the step 6 plans (18 findings fixed, 3 minors from its confirmation fixed by the orchestrating session) | `rewrite/spike/probes-round-5/CHECK.md`, `rewrite/findings/results/probes-round-5.json`, `probes-5-apply.json` |
+| Platform probes, round 6 | Run and independently checked (reported 13:51 on 2026-11-25). The question: can a hook tell which workflow script a step belongs to? **Yes, with limits.** A step's payload names no run, but its transcript sits in the run's folder, the Workflow call's PostToolUse carries the run id and the text that launched, and a saved copy of the script exists from the launch, so a hook can compare the run's text with the plugin's in about a millisecond. A refusal one layer below `vsdd survey` reaches the step and the run ends cleanly. The limit: the session's own steps can rewrite the saved copy or a launch entry, because the factory needs the sandbox off, so the check stops an improvised script and is not a boundary against deliberate forgery. Also found: the platform loads a plugin's workflows at session start (compare against hashes taken then, not the live file); with mixed keys the precedence is `scriptPath`, then `name`, then `script`; a resume keeps its run id. A probe session left an auto-memory note in the scratch project's memory folder recommending a way round a permission refusal; the orchestrating session deleted it | `rewrite/spike/probes-round-6/CHECK.md`, `rewrite/findings/results/probes-round-6.json` |
 | Feature flags (D31) | In the design and closed for now: 62 findings fixed, 12 left for the packages F1 to F6 that build it. No further round of design fixes | `rewrite/findings/sources/d31-feature-flags-result.json`, `rewrite/findings/results/d31-fix-2.json` |
 | Team use (D33) | In the design and closed for now: `rewrite/spec/topics/team-use.md` explains it and links the rest; packages M1 to M6. Of 105 ledger entries, 70 are fixed and 35 are left for the packages that build it, each with a resolution. The second correction round (reported 23:30) settled which refs a fetch and a push name (T-REMOTE in `tables/sync-checks.toml`), after running each git claim on git 2.34.1 and 2.50.1. No further round of design fixes. Of its entries for the slice units, `D33-9`, `D33-13` and `D33-25` are built; `D33-21` is built for the survey and goes to `delivery`; `D33-33` (a missing `+` in the built `target_head` refspec, pr mode only) goes to `survey-2` | `rewrite/findings/results/d33-team-use.json`, `d33-fix-2.json` |
 | Decision D32 | Written into the design | `rewrite/spec/decisions-later.md` |
@@ -72,6 +75,77 @@ Readings at 07:16 on 2026-11-25, on a quiet tree before `survey-2` started: the 
 stage A as a whole". Ledger: 908 findings, 691 fixed, 140 left for a named package, 4 rejected, 71 open (2
 blockers: the old `P3SEAM-01` outside the slice, and the here-document parser bug that the `rules` round is
 fixing), and every open one has an owner. Latest snapshot: `rewrite-next-1125-0716.tar.gz`.
+
+## Widening
+
+The rest of 1.0 after the slice, run from `rewrite/plans/widen/`: `ORDER.md` (waves, units, section 9 "For
+the orchestrating session"), `ORCHESTRATION.md` (worktrees, merging, resuming: its section 8 has the table
+of what to do for each state a unit can be found in), `HELPER.md` (`rewrite/tools/unit.sh`), `SCRIPTS.md`,
+`UNIT-TEMPLATE.md`, `REVIEW-CHECKLIST.md`, `wave-1/ORDER.md` and `wave-1/paths.txt`.
+
+- **Units:** 94 in seven waves (the five `origin-*` units of D36 added). **Units root (U):** `/Users/jmagady/dev2/vsdd-factory-units`. **Trunk:** `rewrite/v1`, tip `6d2ae47e` (the signed twin of `e382bf2b`, the same tree); the
+  last quiet reading is that commit's tree (checked 13:02 to 13:22 on 2026-11-25: 30 of 30 checks, 1,420
+  tests passed with 1 skipped, 27 and 26 node tests).
+- **The hold is on** (`rewrite/plans/widen/HOLD` exists): nothing of the widening lands on `rewrite/v1`
+  until the slice is complete and the first real run has passed. Closed units wait on a stack; later units
+  are cut from its top. **The stack:** empty. **Landed since the last wave closed:** nothing.
+- **Units allowed in flight:** eight when the slice is done, six while two slice units build; probe P3
+  sets the real number. **Commits:** the repository signs commits (`commit.gpgsign` is true); the helper
+  commits with plain `git commit`, so its commits are signed; P2 records `%G?` of a sealed commit.
+- **Probes** (`ORCHESTRATION.md` 9). **P2 passed** (15:27 on 2026-11-25, log in `scratchpad/widen/p2.log`):
+  from this session's own shell `new`, `check quick`, `check full`, `seal`, `stack`, `list` and the
+  refusal of `land` under the hold all work, and none printed `Operation not permitted`, so this shell is
+  outside the Bash sandbox and can make the story runs itself. A sealed commit is signed (`%G?` is `G`)
+  with no prompt. **`base_checks` at `6d2ae47e` (read at `e382bf2b`, the same tree):** `build.py --check` clean; 30 of 30 checks; both node
+  suites; pytest 1,418 passed, 1 skipped, 1 deselected (the latency test), and 1 that failed in the full
+  run and passes alone (`tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end`,
+  listed as flaky); spec lint clean. The suite took **41 minutes** in the worktree, against 9 on a quiet
+  machine. P2 found one gap in the helper: `drop` refuses a unit that has not landed and leaves its branch
+  and refs; `unit.sh discard <key>` was added for giving up an unlanded unit. **P1 passed** (16:09 on 2026-11-25): a Sonnet step in
+  `U/probe-a` created a file with Write and changed a tracked one with Edit, with no refusal and no
+  prompt; `check.py` gave 30 of 30 there; the status and `git diff --stat <onto> <mark>` listed exactly
+  the two files; a test ran from a reviewer's scratch copy under `mktemp -d` with the worktree's
+  environment; nothing was written in the main checkout. So U stays where it is and needs no `/add-dir`.
+  `discard` refused the probe as "landed" (a branch with marks only sits on its base): fixed in
+  `unit.sh` and noted in `HELPER.md`. P3 (load) is not run; P4: the installed files are the tried
+  copies and P2 exercised them.
+- **Load is the limit, not the number of units.** The machine has 16 cores; at 15:30 on 2026-11-25, with
+  about eight workflows running, the load average was near 580 and a full suite took four to five times
+  its quiet time. Every agent of a unit runs the whole suite, and reviewers add batteries of deliberate
+  breaks in scratch copies. So: plan wave 1 now (planning is light), cut its units only as the slice's
+  heavy work clears, start with four in flight, and raise the number only while a full suite stays under
+  about 15 minutes. If full runs keep colliding, give them a queue (a small wrapper that lets at most four
+  run at once) and name it in the unit prompts.
+- **Close-out list** (limits 1.0 ships with, shown to the user before cutover): the unusual spellings
+  assigned to H5 that `merge-guard` does not read; local delivery mode protected by the text rule only
+  (D38); the shipped-script rule stops improvisation and is not a boundary against forgery (D36).
+- **Units not yet dropped:** none (the probe worktrees are gone).
+
+What to do next, in order (each is `ORDER.md` 9.x):
+1. Housekeeping 9.1: done. The helper is installed in `rewrite/tools/`; the set-up run did items 4 and 5
+   (`rewrite/findings/results/widen-setup.json`), and its nine minor leftovers are all applied by hand
+   and recorded (`rewrite/findings/outcomes/orchestrator-widen-setup.json`): a fix round's `name` is
+   `KEY`, `KEY-r<n>` or `widen-KEY-r<n>`; `rewrite/tools/gen_packages.py` carries the two departures
+   of the order of work (E4, D2) in its own source. Stub harnesses for the unit scripts:
+   `scratchpad/launch/wf_stub.js`, `wf_stub_build.js`.
+2. Probes 9.2: P1 and P2 have passed; P3 (load) when the scripts exist and the slice's load has cleared.
+3. Scripts 9.3: written, all six read by the orchestrating session; the planning scripts, `probes-7`
+   and `install-check` are in use. A unit's findings carry `packages` as a JSON list; record files a script returns are
+   relative to the worktree.
+4. Plans of wave 1 (9.4): done and closed (the row "Wave 1 of the widening, planned").
+5. Launch wave 1 (9.5), in this order: (a) when `delivery` has reported and every check has passed on a
+   quiet tree, commit (`docs(rewrite)` with the spec pass, the plans, the helper and the scripts;
+   `feat(next)`); (b) cut `seam-1` from that commit (`rewrite/tools/unit.sh new seam-1`) and run
+   `rewrite/workflows/widen-fix-open.js` in it with the six items of `wave-1/ORDER.md` 3 as its
+   findings (`name: "seam-1"`); seal, check full, stack; (c) cut units, four in flight at first while
+   step 6 builds in the main checkout: the trunk units first (`init-detect`, `records-locks`,
+   `catalogue`, `registers-spikes`), the rule units from `widen/seam-1` once it is on the stack;
+   `preview` after P8-1; `walls-read` last. Each unit: `unit.sh new <key>`, then
+   `widen-build-unit.js` with `{key, title, packages, worktree, base (the commit of
+   refs/widen/<key>/onto), plan, in_flight, base_checks}`; when it reports, save the result, `unit.sh
+   seal`, `check full`, `stack`, and `unit.sh order` with its `record_files.outcomes`.
+6. Corrections owed to the plan: none (the D36 units and `doctor` after `delivery-pr` are in
+   `ORDER.md`).
 
 ## Next actions, in order
 
@@ -82,10 +156,7 @@ fixing), and every open one has an owner. Latest snapshot: `rewrite-next-1125-07
    package as left-for-builder with a concrete resolution). Record the outcomes the plans claim for older
    findings. When all three and the `rules` closing round have nothing blocker or major open: run every
    check on a quiet tree, commit (see "Commits"), take a snapshot, and launch step 6 (next action 6).
-   **Pending from the check started at 13:02 on 2026-11-25:** the tree as it stood then (snapshot
-   `rewrite-next-1125-1317.tar.gz`, taken before the three launches) is committed from that snapshot with
-   `scratchpad/launch/commit_snapshot.sh` when the check reports clean; a failure in it is routed to the
-   owning unit first.
+   (The tree checked at 13:02 to 13:22 on 2026-11-25 is committed as `b70e50f9` and `6d2ae47e`.)
 2. (Done at 01:44 on 2026-11-25: probe round 5 is applied. The platform record, items 50 to 55 in
    `rewrite/spec/topics/platform-proven-3.md`, says what the evidence shows, and the step 6 plans carry the
    answers. Its evidence extract is in `rewrite/spike/probes-round-5/step-transcripts/`. Only `PR5-1` stays
@@ -197,20 +268,40 @@ The user said on 2026-11-25: "yes commit locally and push our branch to the repo
 as: commit locally at each step boundary from now on, without asking again; the push was asked for once and
 was made; a later push is made when the user asks.
 
-Four commits are on `rewrite/v1`, and the branch is on the remote (`origin/rewrite/v1`, first pushed
+Six commits are on `rewrite/v1`, and the branch is on the remote (`origin/rewrite/v1`, first pushed
 2026-11-25 08:46; the repository is public):
 
 - `2a23827b` and `486b6835`: the first snapshot of `rewrite/` and the `next/` foundations.
-- `7f1c91a4` (`rewrite/`) and `db0d655c` (`next/`): the state that passed every check on a quiet tree at
+- `f60d6672` (`rewrite/`) and `e6d25b0f` (`next/`), first made unsigned as `7f1c91a4` and `db0d655c`: the state that passed every check on a quiet tree at
   07:16 on 2026-11-25, built from the snapshot archive of that moment, so that the commit is a checked state
-  and not the half-edited tree of the units then in flight. A clone of `db0d655c` is run through every
+  and not the half-edited tree of the units then in flight. A clone of `db0d655c` (the same tree as `e6d25b0f`) is run through every
   check to show the commit is complete by itself; the result is in `rewrite/LOG.md`.
 
-How to commit at a step boundary: when nothing is running and every check has passed, `git add -A rewrite
-next` and two commits in the style of the last two (`docs(rewrite): ...`, `feat(next): ...`), with no
-attribution line and no session trailer. If units are in flight, commit the last checked snapshot instead,
-with `scratchpad/launch/commit_snapshot.sh` as the model (a temporary index over the extracted archive,
-`commit-tree`, `update-ref`, then `git read-tree HEAD`; the working tree is never touched).
+How to commit at a step boundary: when nothing is writing to the paths and every check has passed, stage by
+path from the main checkout's own tree (`git add -A rewrite next`, or the paths of the step) and commit with
+plain `git commit`, in the style of the last commits (`docs(rewrite): ...`, `feat(next): ...`), with no
+attribution line and no session trailer. Plain `git commit` signs, as the repository's configuration asks.
+**Never commit from a snapshot archive again** (`rewrite/plans/widen/ORCHESTRATION.md` 5.1): once anything
+has landed after the snapshot was taken, such a commit silently reverts it. **Never use `git commit-tree`
+without `-S`:** the four commits of 2026-11-25 were first made that way and came out unsigned. All four
+were made again signed on 2026-11-25, with the same trees, authors and dates (the user: "lets re-sign"):
+`f60d6672`, `e6d25b0f`, `b70e50f9`, `6d2ae47e` (ids also in `scratchpad/launch/resigned.txt`). The local
+branch points at `6d2ae47e` since 16:04. **The remote holds the signed commits since 16:10 on 2026-11-25:** this
+session's permission layer refused the forced push, so the user ran it themselves (with a lease on the old
+tip). `origin/rewrite/v1` is `e6d25b0f`; every commit on the branch shows `%G?` = `G`. The local branch is
+2 ahead (`b70e50f9`, `6d2ae47e`), pushed when the user asks. A forced push is always the user's to run.
+
+- `b70e50f9` (`rewrite/`) and `6d2ae47e` (`next/`), first made unsigned as `bef43c5e` and `0f52e854` and once re-made as `4cf91d1b` and `e382bf2b`: the state checked between 13:02 and 13:22 on 2026-11-25
+  (1,420 tests), built from the snapshot `rewrite-next-1125-1317.tar.gz`: the second survey unit, the rules
+  unit's rounds three to five as far as written, and the user's answers. Local only: `rewrite/v1` is two
+  commits ahead of `origin/rewrite/v1`. The folders of runs then in flight (`rewrite/plans/widen/`,
+  `rewrite/spike/probes-round-6/`) were left out and go into the next commit.
+
+A caution for every commit: the root `.gitignore` ignores `logs/`, and two ignored files of the round-3
+probe evidence (`rewrite/spike/probes-round-3/logs/r9a-result.json`, `r9b-result.json`) hold the text of the
+user's own user-level `CLAUDE.md`. They are not tracked and must never be force-added. Before each commit,
+scan what is staged for that text (the words `tmux-cli` and `Fast Node Manager` are markers) and for keys;
+`scratchpad/launch/commit_snapshot.sh` and the commands in the session transcript are the model.
 
 Two things found while committing: the sample project's `.factory/factory.toml` was never tracked, because
 the sample's own `.gitignore` ignores `.factory/` (it is force-added now; `ORCH-9`); and two scratch git
@@ -240,28 +331,18 @@ Nothing here blocks the next actions. Each default stands until the user says ot
    assistant: the factory requires the sandbox off for the sessions that run it, `doctor` and the first
    survey say so loudly, and a later probe looks for an allowance that works. The first story run is made
    with the sandbox off.
-3. **Team use (D33), three questions**, being answered one by one on 2026-11-25. (1) Answered: for 1.0
-   every clone inherits the project's answer to D4 silently; asking each person is item 1 of
-   `rewrite/BACKLOG.md` ("lets add this to the backlog. for now, lets do Inherit silently for this first
-   release while we discuss if there is a need for asking each person."). The design already inherits, so
-   nothing changes; a line under D33 in `rewrite/spec/decisions-later.md` records it when the answers are
-   applied. (2) Answered ("adopt recommended"): GitHub only in 1.0, with the host operations behind one
-   module (`D33-18`); other hosts are item 2 of `rewrite/BACKLOG.md`. (3) Answered ("adopt recommended"):
-   **the two-clone proof is a gate for cutover**, beside E3 and E4, so 1.0 ships with team use proven and
-   offered. To apply: `rewrite/spec/packaging/build-plan.md` ("E3 and E4 are the gate for cutover"),
-   `packaging/cutover-steps.md` and `packaging/proof-team.md` (its last section says cutover waits for E3
-   and E4 only).
+3. (Answered on 2026-11-25 and applied; under D33 in `rewrite/spec/decisions-later.md`.) Team use: every
+   clone inherits the project's answer to D4 silently in 1.0 (asking each person is item 1 of
+   `rewrite/BACKLOG.md`); GitHub only in 1.0 (other hosts: item 2); the two-clone proof (M5) gates
+   cutover beside E3 and E4.
 4. **Team use, six limits the design chose:** with team use on, no run starts without a successful fetch (no
    offline runs); team use needs pull-request delivery with CI required; it cannot be turned on in a
    multi-repository hub yet; a fork-only workflow is not supported; the state branch must accept direct,
    unsigned pushes; git 2.34 or later.
-5. **Feature flags.** Answered on 2026-11-25: the default of `flags.require` is `high-risk`, confirmed with
-   the words "yes, as long as we can change the defualt and then do over rides from the defaults, etc im
-   good with it". The design already gives both: a project sets any of the four values (`marked`,
-   `high-risk`, `existing`, `all`) in one line, and a story is taken out with `flag_exempt` and a reason or
-   put in by naming a `flag`, which the person sees when approving the plan. The other three defaults stand
-   unasked: `flags.removal` is `human`; F1 to F6 are built before the proofs; the flagged-story run is not
-   added to CI.
+5. (Answered on 2026-11-25; under D31.) The default of `flags.require` is `high-risk`; a project sets
+   any of the four values, and a story is taken out with `flag_exempt` and a reason or put in by naming
+   a `flag`. Three defaults stand unasked: `flags.removal` is `human`; F1 to F6 are built before the
+   proofs; the flagged-story run is not added to CI.
 6. **Step 4, four defaults for the slice:** until governed delivery (G4b) is built, local delivery refuses a
    story that touches a dependency manifest or `CHANGELOG.md`; a project with `delivery.merge = "human"`
    cannot deliver until G4b; after a local merge the story branch is deleted, so with a squash merge the
@@ -271,41 +352,64 @@ Nothing here blocks the next actions. Each default stands until the user says ot
    is still open; the heartbeat is built. The assistant changed the plan for old findings: they are closed
    in code as each package is built. The user was told and has not objected.
 
-8. **Step 6, four questions**, being answered one by one on 2026-11-25. Answered so far, each with the
-   words "adopt recommendation" / "adopt as recommended"; **none is applied yet**, they are applied together
-   once the list is through (one `spec-fix-open` round for the spec and plans, and the code changes in the
-   notes of the unit named):
-   - (a) **`0` is a legal value for `spikes.per_step` and `spikes.per_run`**, meaning agents in that
-     project start no spikes; a person still can. To apply: the minimum in `config.py` and the key table
-     (S1; in the `first-run` build's notes, with a test); the `story-ready` fixture sets both to 0;
-     `story-workflow.md` D18 loses the script's own zeroing line.
-   - (b) **A delivered story's closure records the commit its red gate passed at and the commit its green
-     gate passed at** (option A); the story branch is still deleted after a local merge, which also
-     settles that question of item 6. To apply: row 8 of `rewrite/plans/step-6/ORDER.md` section 8.1
-     (`survey-2`'s `assess` writes the `tests` and `implement` stage entries of a delivered story at those
-     commits), as a follow-up to `survey-2`; `first-run`'s `tests_first` check may then read the closure.
-   - (c) **The tool counts only step results that come from a shipped workflow script** (option B, the
-     narrow form), so that an improvised script cannot produce a deliverable story, while the person's own
-     ad-hoc workflows keep working. It is a new capability: the assistant mirrors it back with its design
-     questions after this list, designs nothing before the answer, and builds it after the first run. One
-     question needs a probe: can a hook tell which script a step belongs to?
-   - (d) **The full-price (roster tier) run of the first story is approved**, with the words: "adopt,
-     though we dnt have to worry to much about cost at this point, we need to get this done (and done
-     correctlly) as fast as we can, while still delivering on quality and testing". The assistant reads
-     that as: a rerun after a fix needs no further approval, inside the plan's total cap, and costs are
-     reported after the fact; and, for the whole rewrite, as the standing rule now listed under "Standing
-     rules from the user".
-   The list is through (items 3 and 5 hold the team-use and feature-flag answers). The answers are applied
-   by the round `user-answers-1125` (spec and plans) and by code changes named in next action 1.
+8. (Answered on 2026-11-25 and applied by the round `user-answers-1125`; decisions D34 to D37.) `0` is
+   a legal spike limit (D34; the code change is in the `first-run` build's notes). A delivered story's
+   closure records the commits its red and green gates passed at (D35; built by the `survey-2`
+   follow-up). Only a shipped workflow script can deliver a story (D36; designed, built after the first
+   run; item 12 is its one open question). The roster-tier run of the first story is approved and cost
+   is not the constraint (D37; a rerun after a fix needs no further approval inside the plan's cap).
 
-9. **A guard at the ref for the integration branch** (`ORCH-7`). `merge-guard` reads the text of a tool
-   call. However strictly it reads, it cannot see git run by a script, by make or by an interpreter, so it
-   is not a guarantee that only delivery moves the integration branch. Git's `reference-transaction` hook,
-   installed by `vsdd init`, could refuse any move of that branch unless the tool makes it. That is a new
-   mechanism in the product's repository (it must leave a person's own terminal alone, live with a project
-   that sets its own hooks path, and needs git 2.28), so it is mirrored to the user before anyone designs
-   it. Default: no such guard; the text rule, delivery's own checks, and the listing of hand commits that
-   D33 designs for the wave and release gates.
+9. (Answered on 2026-11-25; decision D38, `ORCH-7`.) A project that delivers by pull request relies on
+   the repository's branch protection, which `setup` and `vsdd doctor` check read-only; local delivery
+   mode is protected by the text rule only, and says so; the guard at the ref is item 4 of
+   `rewrite/BACKLOG.md`. For H5: the unusual spellings assigned to it stay inside the documented limit
+   unless one turns out to be a form agents write in ordinary work.
+
+10. (Done at 16:10 on 2026-11-25: the user ran the forced push of the re-signed commits. See "Commits".)
+11. **The widening's nine questions** (`rewrite/plans/widen/ORDER.md` 9.6), each with the default that
+    stands: text rules with no measured backstop pass what they cannot read, with the limit written in
+    the rule's file (yes); a unit's landing is a step boundary, committed locally (so it is done); nothing
+    of the widening lands before the first real run has passed (the hold); the marketplace install check
+    is built in a scratch clone and its pull request waits for the user's word; fixtures cut from real
+    projects are not committed to this public branch (synthetic ones are used); no proof needs a real
+    GitHub repository (the `gh` stand-in); the list of limits 1.0 ships with is shown before cutover; the
+    lock heartbeat stays; a story run is made at each wave's close (up to 12 dollars at the cheap tier).
+
+12. **The backstop of D36, clause 2** (finding `D36R-F-1`, asked 2026-11-25 16:06). Clause 2 adds "storing results
+    with a mark and ignoring them later" only if the probe shows the early check can be got around. The
+    probe showed two ways round, both by a session that forges the records the check reads, and none for
+    a session that only improvises. Does that meet the condition? What the backstop could be, what it
+    cannot do (it cannot stop a delivery; it answers "cannot measure" on another machine or once the
+    session's files are gone) and its cost (one more package after P3) are in
+    `rewrite/spec/topics/script-origin-limit.md`. The assistant's recommendation: not in 1.0; backlog.
+    Default until the user answers: no package builds it and none rules it out.
+
+13. **The private source in the marketplace** (finding `INST-3`, asked 2026-11-25 16:50). The source
+    repository of the marketplace entry `secops-factory` is private, so the install check fails at that
+    install in a true clean room, and would fail on its first CI run; a person without access cannot
+    install that plugin from the marketplace. The user chooses: make the source public; or give the
+    marketplace repository a read-only token as a secret, which the check uses for private sources
+    (assumption N3 is then "no Anthropic credential; a git read credential for private sources"); or
+    remove the entry. Until then the workflow file is left failing there and no pull request is
+    opened (it waits for the user's word in any case; item 11). Evidence:
+    `rewrite/spike/install-check/CHECK.md`.
+
+14. **Leftovers of probe round 7 in the home directory** (told to the user 2026-11-25 17:42; theirs to remove).
+    The prober copied `~/.claude.json` to `~/.vsdd-probes/round-7.JcdxM2/cfg/claude.json` (414 KB; the
+    folder was already private, the file is now mode 600); it left an empty folder
+    `~/.claude/plugins/cache/probe7mkt/`; and two trust entries for scratch folders under
+    `~/.vsdd-probes` are in `~/.claude.json`. Nothing of these is in the repository. Commands offered:
+    `rm ~/.vsdd-probes/round-7.JcdxM2/cfg/claude.json` and `rmdir ~/.claude/plugins/cache/probe7mkt`.
+    Later probe prompts say: never copy a file of the user's configuration, and install nothing into
+    the user's own plugin configuration.
+
+15. (Answered 2026-11-25 21:06: decision D39, `rewrite/spec/decisions-later-2.md`.) The eighteen questions of
+    wave 1's planning were put to the user in one list with two recommended changes; the user answered
+    "adopt". So: `vsdd cycle close` closes a never-released cycle whose `brief` or `spec` decision was
+    settled `drop` (in `wave-1/cycles.md`); a root `.github/workflows/next.yml` is added by the
+    orchestrating session once `ci` has landed (the one file outside `next/`; it runs on a push, which
+    happens when the user asks); the other sixteen defaults stand. Earlier the same day: `vsdd obs
+    reset` is not restricted to a person.
 
 Decisions the assistant made and told the user, recorded in the ledger:
 
@@ -328,6 +432,11 @@ Decisions the assistant made and told the user, recorded in the ledger:
   content changed since it was frozen, and the red gate fails if the new tests do not fail. merge-guard
   has no measured backstop until `ORCH-7` is decided, so it still blocks an unreadable git command where
   position does not show it harmless; seven findings about unusual spellings are left for H5.
+- **An agent refused a spike carries on (`ORCH-11`, told to the user on 2026-11-25).** Decision D34 lets a
+  project switch spikes off; it does not say what an agent does when its request is refused with
+  `spike_limit`. The launch notes of the `agents` unit said: carry on without the spike and say in the
+  result what could not be settled, because ending the step `blocked` would stall every story of a
+  project that has spikes off. Stated once in `rewrite/spec/config/spikes.md`; the shared block carries it.
 - **`survey-2` was launched beside the last `rules` round**, against the planned order, to save two to
   three hours: that round touches only the shell reader and the two rules, not the fixtures `survey-2`
   builds on, and each run is told what the other changes.
@@ -403,6 +512,13 @@ Decisions the assistant made and told the user, recorded in the ledger:
   command guards itself.
 - The assistant's own shell runs sandboxed: it cannot reach the package index without `--system-certs`, and
   a project `CLAUDE.md` is not loaded for a project under `/private/tmp`.
+
+- **Scratch copies get their own directory from `mktemp -d`.** A confirmer of the `survey-2` follow-up
+  named its mutant copies `m1` to `m6` in the session's shared scratchpad and removed older folders of
+  those names, which may have been another run's (reported by itself, 2026-11-25 17:12; nothing in the repository
+  was touched). The widening's scripts already say `S=$(mktemp -d)`; the notes of every slice launch
+  say it too: a scratch copy lives in a directory the agent made with `mktemp -d` in that call, never
+  under a fixed name in a shared directory, and an agent removes only what it made.
 
 ## Where things are
 

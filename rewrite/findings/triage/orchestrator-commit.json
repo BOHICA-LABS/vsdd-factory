@@ -1,0 +1,14 @@
+[
+ {
+  "id": "ORCH-9",
+  "files": [
+   "packaging/ci.md",
+   "packaging/sample-project.md"
+  ],
+  "packages": [
+   "B6",
+   "B7"
+  ],
+  "on_slice_path": true
+ }
+]

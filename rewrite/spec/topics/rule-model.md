@@ -185,3 +185,14 @@ module is imported inside its own rule's `try`, so a module that cannot be impor
 logged as `rule.error` like any other crash, and the other rules still run.
 Failure behaviour per rule is [[topic:hook-failure]]; the full rule list as data is [[table:rules]];
 how a call is dispatched is [[topic:hook-runner]].
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. `Ctx` gains one field, `origin`, which [[rule:script-origin]] sets and
+nothing else writes; it is `None` until that rule has judged the call. The runner copies it into the
+caller marker and `step-results` hands it to the store. It is the one case of a rule leaving something
+on the context for another to read, so that rule's row sits before the row of `step-results`.
+
+Two more exceptions join "Rules do not write files": `script-origin` appends launch lines in the
+runner's own directory and refreshes that file's modification time, and `lifecycle-log` deletes old
+launch files with the old event files ([[record:workflow-launch]]).

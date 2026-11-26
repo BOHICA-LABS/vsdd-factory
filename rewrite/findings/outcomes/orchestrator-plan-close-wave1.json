@@ -1,0 +1,32 @@
+[
+ {
+  "id": "AU-P2-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 2 and 3 are done by the orchestrating session in the spec pass of wave 1's planning close: the entry BLUEPRINT.md#11.2 is gone from retired.toml, and decisions.md cites it and records the three offers once under 'Open offers'. Part 1, the citation in topics/run-lock.md, is the unit records-locks' (wave 1), which owns that file.",
+  "where": "rewrite/spec/retired.toml; rewrite/spec/decisions.md"
+ },
+ {
+  "id": "AU-S2-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "The three offers are recorded once in decisions.md ('Open offers') and the retirement is dropped (the spec pass of wave 1's planning close). What is left is the pointer from topics/run-lock.md, which records-locks (wave 1) writes with AU-P2-11.",
+  "where": "rewrite/spec/decisions.md; rewrite/spec/retired.toml"
+ },
+ {
+  "id": "user-answers-1125b-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1 (the unit doctor, wave 2): the orchestrating session added delivery-pr to doctor's After in rewrite/plans/widen/ORDER.md, so the branch-protection lines are built once the host module of pr mode exists; the planners of wave 2 state the promise.",
+  "where": "rewrite/plans/widen/ORDER.md, section 4, wave 2"
+ },
+ {
+  "id": "S4B-delivery-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G3 (the unit verdicts-rest, wave 2, which owns state/gate_evidence.py): either the red lookup accepts the latest passing red or re-freeze record whose patch id equals the head's diff from the recorded base when the frozen files' hashes still match, or topics/evidence-lookup.md says that an amend always runs the red gate again, so the difference from green and demo is a decided rule. One of the two, with a test of a message-only amend.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py; rewrite/spec/topics/evidence-lookup.md"
+ },
+ {
+  "id": "S4B-delivery-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G2 and G7 (the unit baseline, wave 2, which owns the story gates): the demo gate's table reads the green report from the demo head's own evidence directory when the record found by patch id has no copy at that commit, or the report is copied beside every record a patch id covers; the sentence of commands/gate-demo.md about the table's source names the one chosen. A test: a green record found by patch id at another commit, and the table still has its results.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py, gate_demo.py; rewrite/spec/commands/gate-demo.md"
+ }
+]

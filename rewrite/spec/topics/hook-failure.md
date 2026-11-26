@@ -86,3 +86,13 @@ it without reading an agent's output. When the quarantine applies is in [[topic:
 Time budgets per mode (the deadline a rule crash or overrun collides with): `gate` 10 s Claude Code /
 4 s runner; `brief` 15 s / 8 s; `PreCompact` 30 s / 25 s of which the flush may use 20 s; `notify`
 elsewhere 5 s (1.5 s on `SessionEnd`) / 1 s.
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+[[rule:script-origin]] is a locked recorder, and fails closed in its own way. Its crash is logged and
+blocks nothing, so a fault in it stops no Bash call that asks nothing of a run. A call it could not
+judge carries no verdict, and the survey, the dispatcher, `step-results` and the step store each
+refuse a call that has none; a test holds each of them to it (O-LOCK in
+[[table:script-origin-checks]]). On `PostToolUse` a crash is logged, and the launch it did not record
+is refused at the run's first acceptance call. The runner's own deadline is a block on a gate event
+whichever rule was running, as the table above says.

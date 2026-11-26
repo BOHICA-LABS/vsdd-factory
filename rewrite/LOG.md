@@ -731,3 +731,30 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   suites, the latency test alone in 1.5 seconds, spec lint clean. Snapshot `rewrite-next-1125-1317.tar.gz`.
 - **Launched at 13:18:** `delivery`, step 5 (`agents`) and a `survey-2` follow-up for D35. Also running:
   the widening plan (`rewrite/workflows/widen-plan.js`) and probe round 6.
+
+## 2026-11-25, 13:25 to 16:09: the widening planned, D36 designed, D38, the commits re-signed
+
+- **Probe round 6 (13:51)** answered the question D36 rested on: a hook can tie a step to its run and
+  to the text that launched, so an improvised script can be refused early; a session that forges the
+  check's records gets through. Evidence and the independent check: `rewrite/spike/probes-round-6/`.
+- **D36 mirrored, adopted ("adopt recommendations") and designed (16:04).** One locked recorder rule
+  (`script-origin`), a manifest the build makes, one verdict, three refusals. 39 review findings, all
+  decided; packages P1, P4, P2, P3 after the first story run. A follow-up round (`d36-fix-2`) closes
+  seven minors and splits P2. One question went to the user: the backstop of clause 2 (`D36R-F-1`).
+- **D38 (`ORCH-7`).** The user: "our repository protections can prevent a direct push to develop,
+  shouldnt that be enough?", then "adopt": pull-request projects rely on branch protection, checked by
+  `setup` and `vsdd doctor`; the guard at the ref went to `rewrite/BACKLOG.md`.
+- **The widening plan (14:39)**: 89 units in seven waves, each in its own git worktree, a hold until
+  the first story run has passed. Reviewed (29 findings, 2 blockers) and corrected. The helper
+  `rewrite/tools/unit.sh` is installed; the set-up run writes the six `widen-*.js` scripts.
+- **Probes of the widening.** P2 (15:27): this session's own shell can cut, check, seal and stack units
+  and is outside the Bash sandbox; a full suite took 41 minutes under a load average near 580, against
+  9 quiet. P1 (16:09): a Sonnet step works in a unit worktree outside the repository. Two gaps in the
+  helper were found and closed (`discard`, and its test for "landed").
+- **Commits.** The tree checked at 13:02 to 13:22 was committed in two commits. All four commits of the
+  day had been made with `git commit-tree` and were unsigned; the user said "lets re-sign" and they
+  were made again signed with the same trees (`f60d6672`, `e6d25b0f`, `b70e50f9`, `6d2ae47e`). The
+  forced push of the first two was refused twice by this session's permission layer; the user ran it
+  at 16:10, and `origin/rewrite/v1` is `e6d25b0f`, signed.
+- **Still building at 16:09:** `delivery` (step 4) and `agents` (step 5), both in their builder's full
+  suite; the `survey-2` follow-up in its second fix pass.

@@ -22,6 +22,15 @@ BLUEPRINTS = [REWRITE / "BLUEPRINT.md", REWRITE / "history" / "design-v1" / "BLU
 PACKAGE_ID = re.compile(r"^[A-Z]{1,2}\d+[a-z]?$")
 START, END = "<!-- generated: start -->", "<!-- generated: end -->"
 REG_START, REG_END = "# generated: packages start", "# generated: packages end"
+# Where the order of work departs from a dependency cell of the blueprint's build plan. The blueprint
+# is history and is not edited, so the departure is stated here, and the brief is generated from it:
+# its depends_on and its "Depends on" list then say what the build really waits for. The reasons are
+# in rewrite/spec/registry.d/departures.toml. A value is read like a cell; "X*" names every package
+# whose id is the letters X and a number.
+DEPENDS_DEPARTURES = {
+    "E4": "W9, W12, S5",
+    "D2": "A*, K*, W*, H*, T*, M5",
+}
 
 
 def blueprint_text() -> str:
@@ -55,6 +64,11 @@ def parse_plan() -> list[dict]:
 
 def expand_depends(raw: str, known: set[str]) -> tuple[list[str], str]:
     found: list[str] = []
+    for match in re.finditer(r"\b([A-Z]{1,2})\*", raw):
+        family = [k for k in known if re.fullmatch(rf"{match.group(1)}\d+[a-z]?", k)]
+        for candidate in sorted(family, key=lambda k: (int(re.search(r"\d+", k).group()), k)):
+            if candidate not in found:
+                found.append(candidate)
     for match in re.finditer(r"\b([A-Z]{1,2})(\d+) to ([A-Z]{1,2})?(\d+)\b", raw):
         prefix, first, last = match.group(1), int(match.group(2)), int(match.group(4))
         for number in range(first, last + 1):
@@ -141,7 +155,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     for package in packages:
         ident = package["id"]
-        depends, raw = expand_depends(package["depends_raw"], known - {ident})
+        departure = DEPENDS_DEPARTURES.get(ident)
+        depends, raw = expand_depends(departure or package["depends_raw"], known - {ident})
+        if departure:
+            raw = (f"{package['depends_raw']}. The order of work departs from that cell: {departure} "
+                   "(the reason is in `rewrite/spec/registry.d/departures.toml`)")
         body = [START, "## Delivers", "", package["delivers"] or f"The `{package['title']}` workflow script with its scenario tests.", ""]
         body += ["## Depends on", ""]
         body += [f"- [[package:{d}]]" for d in depends] or ["- nothing"]

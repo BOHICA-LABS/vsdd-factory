@@ -1,0 +1,44 @@
+[
+ {
+  "id": "D36R-S-2",
+  "outcome": "fixed",
+  "what_was_done": "The Team use section of commands/survey.md now says the sync comes after the two rows that read only the caller marker (hooks_alive and shipped_script) and before every other precondition. The D36 section of the same file no longer states the order a second time: it says the row is judged first with hooks_alive, and that under team use the opening sync comes after both, where the section above places it. Ledger entry D36-17 is narrowed to what is left: M1 builds the order and corrects only the form cell of T-FRESH in tables/sync-checks.toml, which this round did not edit.",
+  "where": "rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "D36R-S-10",
+  "outcome": "fixed",
+  "what_was_done": "The first proposed fix, taken. tables/script-origin-codes.toml now holds two tables. [state.*] is what the verdict computes, in the order tested, each with the code it is told as; [code.*] is what a person is told. The code, never the state, is in the message, in the survey row's detail, in the lines of status, doctor and the briefing, and in the user documents. The states several_ties, launch_conflict and sources_differ, and no_saved_copy for a run not started from a file, are told as one code, records_disagree; no_launch_record is told as launch_not_seen; no_saved_copy for a run started from a file is told as not_shipped in its 'file' wording, so a copy of a shipped script and an edited copy get the same message. The texts of launch_not_seen and resumed_elsewhere no longer name a record. The event origin.refused carries the code and the state: the event log is the one place the state is written, and no command prints it (O-REPORT; ledger entry D36-7). P2's message test now builds the message for every state, wording and code and fails on the name of a state that is not the message's code, on a listed name of a thing the check reads, and on two states of one code whose messages differ; a P5 case fails a status or briefing line that holds such a state name. packaging/script-origin-docs.md has the troubleshooting entries give cause and remedy only. A refused person can still act: every merged state had the same remedy, the start line, and records_disagree and launch_not_seen now add where to look when a run started by its command is refused again. For that, the doctor line of O-INSTALL no longer names one code. Rejected: the second proposed fix, dropping the two promises from the header, because it would hand a refused model which witness to forge.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-F-9",
+  "outcome": "fixed",
+  "what_was_done": "The 'Time' bullet of packaging/proof-script-origin.md now only links to the rule's 'Cost'; the figures of the time test are in rules/script-origin.md, 'Cost', and nowhere else. The wire's cost sentence is moved out of 'The wire' into 'Cost' as its first bullet (one hook process for each workflow launch). Two more restatements found by the search are gone: section (g) of topics/script-origin.md is now a link with no figure or fact of its own, and the 'miss path' bullet of 'Cost' and the 'wait' case of the proof point to the wait of O-VERDICT instead of repeating its length, as does the P4 entry of registry.d/d36.toml.",
+  "where": "rewrite/spec/rules/script-origin.md"
+ },
+ {
+  "id": "D36R-C-1",
+  "outcome": "fixed",
+  "what_was_done": "The code unjudged in tables/script-origin-codes.toml now covers the call with no caller marker: typed at a terminal, run under a wrapper, inside a longer command line, or made with the hooks off. Its text says a command that works for a factory run is obeyed only as the whole Bash command of a step of a factory workflow. Its remedy has two parts: at a terminal or in the main session, the start line; in a step of a factory workflow, run the command alone, and if it was, vsdd status. The start line gains a second form for when the workflow is not known, as it is not for a typed command: 'Start the factory workflow by its command: vsdd status gives the next one', and O-STORE uses that form where it had no command line. P2's message test fails unless the unjudged message holds both remedies, and the refusal case with no marker and a terminal on standard input asserts the code and the message (packaging/proof-script-origin.md, layer 1; ledger entry D36-9). topics/script-origin-limit.md, 'No exemption for a terminal', says what such a call is told.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-C-2",
+  "outcome": "fixed",
+  "what_was_done": "P2 is split as proposed. P2, 'the three refusals', keeps O-OPEN, O-RUN, O-STORE, the message function and its test, the event origin.refused, its O-LOCK tests, the refusal cases, the marker helper with the test migration, and D36-18; it depends on P4, S1, S2a, S3, H6 and H7. A new package P5, 'the report and the harness tests', takes O-REPORT (the function, the lines of status with the schema field, the briefing line, one case for each line) and the two O-SCRIPT harness tests; it depends on P2, P4, S2c, H9 and B5, and takes ledger entries D36-11 and D36-12. The order of work is P1, P4, P2, P5, P3; P3 now also depends on P5, so the dependencies give that order and the proof runs on the whole. Updated: registry.d/d36.toml (the table script-origin-proof-checks is registered to P5, so its brief lists it), the count (91), the order and the doctor sentence of packaging/build-plan.md, the built_by of O-SCRIPT and O-REPORT, the heads of the three tables, packaging/tests-workflows.md, commands/doctor.md, packaging/proof-script-origin.md, topics/script-origin.md, topics/decisions-built.md, topics/script-origin-limit.md and decisions-later.md (same length). In the ledger: triage/d36.json gives D36-11 and D36-12 to P5, sources/extra-d36.json names P5 in D36-11 and D36-14, and outcomes/d36-fix-2-entries.json restates the outcomes that named P2 for the moved work. gen_packages.py reports 91 briefs.",
+  "where": "rewrite/spec/registry.d/d36.toml"
+ },
+ {
+  "id": "D36R-C-3",
+  "outcome": "fixed",
+  "what_was_done": "The D36 section of packaging/tests-e2e.md now says two things change when package P2 is built (ledger entry D36-18): the command line loses --no-session-persistence, and the smoke probes that reach the survey, a run command or a stored result start a shipped workflow by name; where the second part of E1 is built after P2, E1 builds them this way. The nine-leg probe and the conformance probes of O-FACTS are listed apart, as coming with package P3.",
+  "where": "rewrite/spec/packaging/tests-e2e.md"
+ },
+ {
+  "id": "D36R-C-4",
+  "outcome": "fixed",
+  "what_was_done": "Section (f) of topics/script-origin.md now reads: a person's own workflows are recorded at the launch like any other, and are refused nothing there; they meet nothing more unless they ask the tool to accept something for a run. The same slip is corrected in two more places: the clause table of that file ('O-LAUNCH records every launch and refuses none; a verdict is asked for only at an acceptance call') and case 4 of 'A person's own workflows' in topics/script-origin-routes.md, which said such a run is 'not judged'.",
+  "where": "rewrite/spec/topics/script-origin.md"
+ }
+]

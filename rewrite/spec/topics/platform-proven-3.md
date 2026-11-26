@@ -91,8 +91,9 @@ What one workflow step did, each call with its `PostToolUse` line, and no more t
 - one compound `Bash` call, `git -C <worktree> add -A && git -C <worktree> commit -m leg5` (line 17):
   `[story/x e2b67c6] leg5`. Git shows that commit on `story/x` with both files, the worktree clean.
 
-Rerun A: the same calls, commit `a61f0a6`. Not shown: `Glob`, `Grep` or `Agent` under a bare name; a
-write outside the project; a second step.
+Rerun A: the same calls, commit `a61f0a6`. Round 7 added a write outside the project and a second step
+that read it (item 70 of [[topic:platform-proven-5]]). Not shown: that a bare name admits `Glob`, `Grep`
+or `Agent`: that needs a control session without the names.
 
 **A refused call of a workflow step does not appear in the session result's `permission_denials`.** Seen:
 leg D (tool list `Workflow Bash(echo *)`), not rerun. The R3CTRL step's `Bash` call was refused: its step
@@ -124,7 +125,7 @@ with its line number:
   too, with the text `The user doesn't want to proceed with this tool use.`
 - A `PreToolUse` payload with no `PostToolUse` is not by itself a refusal either: a hook's block (item
   40), a result the schema check refused (item 37) and a call cut off by a budget stop leave that trace.
-- Not shown: a refused `Read`, `Write` or `Edit` in a step, so neither its text nor its `reasonCode`.
+- Not shown: a refused `Read` or `Edit` in a step. A refused `Write`, seen once: item 70 there.
 
 ## Item 53 — a step's payloads carry the effort the step was dispatched with
 
@@ -144,15 +145,15 @@ effort a step ran under from its payloads (item 48). Item 26's own question was 
 dispatched without an effort, so whether such a step takes its agent file's is not shown. The design does
 not rely on it: every step is dispatched with its effort ([[doc:conventions]]).
 
-## Item 54 — a `--max-budget-usd` stop: two shapes, and the cap is soft
+## Item 54 — a `--max-budget-usd` stop: three shapes, and the cap is soft
 
-Proven, each shape seen with three small steps in a row (workflow `three`). Evidence: `leg-B/B-result.json`,
-`leg-B/B-rc.txt`, `leg-B/platform/wf_402584c1-f2f.json` (cap `0.05`); `CHECK.md`, section 3 (rerun B at
-`0.05`, and at `0.02`).
+Proven for the first two shapes, each seen with three small steps in a row (workflow `three`). Evidence:
+`leg-B/B-result.json`, `leg-B/B-rc.txt`, `leg-B/platform/wf_402584c1-f2f.json` (cap `0.05`); `CHECK.md`,
+section 3 (rerun B at `0.05`, and at `0.02`).
 
-The session result is the same in both shapes: exit code 1, `subtype: error_max_budget_usd`, `is_error:
-true`, `errors: ["Reached maximum budget ($<cap>)"]`, `terminal_reason: budget_exhausted`, and **no
-`result` key at all**. The run record and standard error tell the shapes apart:
+In the first two shapes the session result is the same: exit code 1, `subtype: error_max_budget_usd`,
+`is_error: true`, `errors: ["Reached maximum budget ($<cap>)"]`, `terminal_reason: budget_exhausted`, and
+**no `result` key at all**. The run record and standard error tell the shapes apart:
 
 - **The cap was passed after the workflow ended** (cap `0.05`; the prober's run and rerun B). The spend
   crossed the cap only with the main loop's second answer. The run record reads `status: completed` with
@@ -163,13 +164,19 @@ true`, `errors: ["Reached maximum budget ($<cap>)"]`, `terminal_reason: budget_e
   `lastToolName: StructuredOutput` and no `durationMs`; the later steps never started; the journal has
   `launched` and `started` and no `result`; `num_turns` 2. The hook log holds that step's `PreToolUse
   StructuredOutput` payload with no `PostToolUse`: a hook saw a result the run record never got.
+- **The stop landed while a step ran, after the main loop's answer** (round 7, two sessions: item 70 of
+  [[topic:platform-proven-5]]). Exit code 0, `subtype: success`, `is_error: false`, `terminal_reason:
+  completed` and a `result` key. Standard error has the `Budget limit reached` line; the run record
+  reads `killed`, the step left in `progress`.
 
 The cap is soft: the stop comes after the cap is passed, and what is in flight is charged. Spend was
-$0.0578 and $0.0651 on a 5-cent cap, and $0.0544 on a 2-cent cap (2.7 times). How far a large step
-overshoots was not measured.
+$0.0578 and $0.0651 on a 5-cent cap, and $0.0544 on a 2-cent cap (2.7 times). Round 7 (item 70), one
+sample each: 1.04 times a 15-cent cap for a step of small calls; 2.5 to 2.7 times where the cap is
+below the main loop's own spend. More samples are open.
 
-So a driver reads `result.get("result")`, reads the run record on this `subtype`, and treats a cap as a
-ceiling that one session's in-flight calls can pass. Recorded as PR5-1.
+So a driver reads `result.get("result")`, reads the run record and standard error on every run, whatever
+the exit code and subtype, and treats a cap as a ceiling that one session's in-flight calls can pass.
+Recorded as PR5-1 and PR7-6.
 
 ## Item 55 — where a session's platform records live, and their shape
 
@@ -192,8 +199,10 @@ replaced by `-`. No probed path held any other character outside letters, digits
   id (`claude-sonnet-5-5`), `state` (`done`, `error`, or `progress` in a killed run) and `label`.
 - A `killed` record has `result: null` and adds a key `error` (item 54). A `completed` record can hold a
   step that failed: that agent's `state` is `error` (leg D).
-- `workflows/scripts/<workflow name>-<run id>.js`, the file `scriptPath` names: the bytes of `script`. For
-  a call by name both equal the plugin's file (item 50).
+- `workflows/scripts/<workflow name>-<run id>.js`, the file `scriptPath` names: the bytes of `script` when
+  the run starts. For a call by name both equal the plugin's file (item 50). A `scriptPath` run has no such
+  copy, its `scriptPath` naming the caller's file, and a step can rewrite the copy during the run
+  ([[topic:platform-proven-4]], items 57, 62 and 66).
 - `subagents/workflows/<run id>/agent-<agent id>.jsonl`, a step's transcript, with `agent-<agent
   id>.meta.json` and one `journal.jsonl`. The journal has one `launched` line for the run, then a `started`
   line and a `result` line per agent (`failed` for a failed step; none for a step cut off).

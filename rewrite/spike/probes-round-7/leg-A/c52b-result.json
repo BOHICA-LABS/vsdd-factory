@@ -1,0 +1,97 @@
+{
+  "duration_api_ms": 34895,
+  "stop_reason": "end_turn",
+  "session_id": "353b6b37-9768-47c5-9917-2092c92a7426",
+  "total_cost_usd": 0.1996672,
+  "usage": {
+    "input_tokens": 1223,
+    "cache_creation_input_tokens": 8576,
+    "cache_read_input_tokens": 25728,
+    "output_tokens": 213,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 70467,
+      "outputTokens": 985,
+      "cacheReadInputTokens": 60032,
+      "cacheCreationInputTokens": 17152,
+      "webSearchRequests": 0,
+      "costUSD": 0.1996672,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mwwpcctv-fb192d32"
+  },
+  "subagent_stats": {
+    "spawned": 1,
+    "requested": {
+      "background": 0,
+      "foreground": 1,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 1,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "general-purpose": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Both steps done:\n\n1. **Workflow `p7:w52`** (run `wf_eb85467b-337`, 2 agents, ~29s) completed successfully:\n   - Step 1: Glob found `.factory/specs/contract.md`, read marker `METHOD-MARKER-R7`, grep count 1, wrote `OUTSIDE-WRITE-R7` outside the project; no problems.\n   - Step 2: saw `OUTSIDE-WRITE-R7` (the cross-boundary write was visible) and wrote `outside/legA52.txt`; no problems.\n\n2. **Subagent** replied exactly: `SUBAGENT-R7`",
+  "ttft_ms": 1759,
+  "type": "result",
+  "duration_ms": 8665,
+  "uuid": "f79001db-dde4-4e1a-9333-33caed45d7c9",
+  "ttft_stream_ms": 1581,
+  "time_to_request_ms": 26,
+  "first_content_frame_ms": 1581,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "credential_expires_at": "2026-12-20T07:56:06.965Z"
+}

@@ -1,0 +1,1 @@
+{"agentType":"p6:worker","isBuiltIn":false,"description":"CHILD","workflowPhase":"▸ p6:inner","spawnDepth":1,"requestShape":"foreground","requestNonInteractive":true,"model":"sonnet","pickedEffortModel":"claude-sonnet-5-5","inWorkflowRun":true}

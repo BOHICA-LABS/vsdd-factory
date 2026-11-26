@@ -1,7 +1,7 @@
 ---
 kind: packaging
 id: build-plan
-sources: [BLUEPRINT.md#9, BLUEPRINT.md#9.1, BLUEPRINT.md#9.2, BLUEPRINT.md#9.3, BLUEPRINT.md#9.4, BLUEPRINT.md#9.5, BLUEPRINT.md#9.6, decisions.md#D31, decisions.md#D33]
+sources: [BLUEPRINT.md#9, BLUEPRINT.md#9.1, BLUEPRINT.md#9.2, BLUEPRINT.md#9.3, BLUEPRINT.md#9.4, BLUEPRINT.md#9.5, BLUEPRINT.md#9.6, decisions.md#D31, decisions.md#D33, decisions.md#D36]
 ---
 
 # How the build is ordered
@@ -14,11 +14,13 @@ One file per package — what it delivers and what it depends on — is in `rewr
 contents is the registry's `package` entries. The rule that the per-package briefs are generated from the build plan
 and the registry stands: this file holds the ordering, not the package contents.
 
-There are 86 packages: the 74 of the blueprint's build plan, six that decision D31 added for feature flags,
+There are 91 packages: the 74 of the blueprint's build plan, six that decision D31 added for feature flags,
 F1 to F6 ([[package:F1]], [[package:F2]], [[package:F3]], [[package:F4]], [[package:F5]], [[package:F6]];
-registered in `registry.d/d31.toml`), and six that decision D33 added for team use, M1 to M6
+registered in `registry.d/d31.toml`), six that decision D33 added for team use, M1 to M6
 ([[package:M1]], [[package:M2]], [[package:M3]], [[package:M4]], [[package:M5]], [[package:M6]];
-registered in `registry.d/d33.toml`).
+registered in `registry.d/d33.toml`), and five that decision D36 added for shipped scripts only, P1 to
+P5 ([[package:P1]], [[package:P2]], [[package:P3]], [[package:P4]], [[package:P5]]; registered in
+`registry.d/d36.toml`).
 Each package is sized for one builder and one reviewer. B4 is two packages, to break a dependency cycle with
 H1 ([[package:B4a]], [[package:B4b]], [[package:H1]]). There is no package C3 (stages and routes): there is no
 stage registry, and the route function and the preconditions are part of S3 ([[package:S3]]).
@@ -30,7 +32,19 @@ stage registry, and the route function and the preconditions are part of S3 ([[p
 2. Then B4a and B5 ([[package:B4a]], [[package:B5]]).
 3. Then the S, G, H and A packages run in parallel; B4b follows H1.
 4. Workflows follow the packages they call.
-5. Then the flag packages, in the order F1, F5, F2, F6, F3, F4 ([[topic:feature-flags]]); the ids say when
+5. Then the script-origin packages, in the order P1, P4, P2, P5, P3 ([[topic:script-origin]]), after
+   the first story run; the ids say when a package was added, not when it is built. Each extends
+   packages that must be complete first: P1 the build step, and it starts with one probe (ledger entry
+   `D36-16`); P4 the runner core, the session rules, the rule `gate-guard` and the caller marker; P2 the
+   survey, the command dispatcher, the step store and the rule `step-results`; P5 the status report,
+   the briefing and the harness; P3 the `spike` and `story` workflows. They come before the flag and
+   team packages so that every later headless run, F4's, M5's and those of E3 and E4, runs under the
+   rule and ends with the driver's check (O-DRIVER in [[table:script-origin-proof-checks]]). None of
+   them needs T1: `vsdd doctor` prints its lines from functions P1 and P5 deliver, and takes them when
+   it is built. P3 needs two packages of item 8: the second part of E1, which is then built before it, and
+   the story tier of E2 as the slice builds it. Where the second part of E1 is built before P2, P2
+   changes two of its smoke probes (ledger entry `D36-18`).
+6. Then the flag packages, in the order F1, F5, F2, F6, F3, F4 ([[topic:feature-flags]]); the ids say when
    a package was added, not when it is built. Each extends packages that must be complete first: F1 the
    state core, the policy tables, the survey, the status report and the artifact rule; F5 the planning
    gates; F2 the story gates, the verdict and the rule `secrets`; F6 the wave, release and sweep jobs; F3
@@ -38,20 +52,20 @@ stage registry, and the route function and the preconditions are part of S3 ([[p
    and the workflows its scenarios run. F4 needs only the first part of E1 and the story tier of E2, which
    the slice builds. They come before the proofs so that E3 and E4 run on the tool as it will ship; neither
    proof depends on them.
-6. Then the team packages, in the order M6, M1, M2, M3, M4, M5 ([[topic:team-use]]); here too the ids
+7. Then the team packages, in the order M6, M1, M2, M3, M4, M5 ([[topic:team-use]]); here too the ids
    say when a package was added. Each extends packages that must be complete first: M6 the state core,
    the record stores, the loader, the status report and the configuration fingerprint; M1 the flush, the
    survey and the jobs; M2 the survey and admission, decisions, the wall table and the gate guard; M3
    decisions, the registers, the story gates, the verdict and the `decisions` rule; M4 delivery in `pr`
    mode, governed delivery, the wave and release gates, the release command, the reviewers and the
    `story`, `wave` and `verify` workflows; M5 the harness, the `setup` skill, the first part of E1 and
-   the story tier of E2. None of them needs a package of item 7: `vsdd doctor` (T1) prints its team
+   the story tier of E2. None of them needs a package of item 8: `vsdd doctor` (T1) prints its team
    lines from a function M6 delivers, and takes them when it is built. They come before the proofs for
    the same reason as the flag packages, and neither E3 nor E4 depends on them: both proofs run on one
    clone. M5 is the proof of team use itself: when it passes it writes the
-   passage of `setup` that offers team use, and the user documents of item 7 are written after it and
+   passage of `setup` that offers team use, and the user documents of item 8 are written after it and
    describe team use ([[packaging:proof-team]]).
-7. Operator tools, proofs, documents, release and cutover: T1, T3, T5, E1 to E4, D2, D3, R1, CO1, CO2
+8. Operator tools, proofs, documents, release and cutover: T1, T3, T5, E1 to E4, D2, D3, R1, CO1, CO2
    ([[package:T1]], [[package:T3]], [[package:T5]], [[package:E1]], [[package:E2]], [[package:E3]],
    [[package:E4]], [[package:D2]], [[package:D3]], [[package:R1]], [[package:CO1]], [[package:CO2]]).
    The blueprint gives no order among these beyond each package's own dependencies, and a package here that
@@ -113,6 +127,13 @@ section is built with M1 to M6 and not before. What decision D33 asks of the sli
 that they do not build in the assumption of one clone. Each such point is a ledger entry `D33-<n>` in
 the list of the package that owns it (`rewrite/findings/by-package/`); those marked as on the slice path
 are for the unit to build now, and none of them changes what the slice does on one machine.
+
+No P package is on the slice. Decision D36 changes nothing the slice does: the first story run is made
+without it, and the proof that the shipped script ran stays the driver's check of the platform's run
+record. Where a file the slice reads has a section headed "Shipped scripts only", that section is built
+with P1 to P5 and not before. What built code must change for them is in the ledger as `D36-<n>`, none
+of it on the slice path: the tests the slice's units write are changed by P2 when it is built, through
+one helper, and nothing is asked of those units now.
 
 Foundation packages of the packaging area: B0 (rewrite-mode root), B1 (manifest and shell), B2 (launcher and
 entries), B3 (shared core), B4a and B4b (the two halves of the build step, [[packaging:build-step]]), B5 (workflow

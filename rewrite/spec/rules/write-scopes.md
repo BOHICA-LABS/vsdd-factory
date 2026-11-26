@@ -87,3 +87,13 @@ handled by keeping them off walled agents.
 
 Spike containment (the spike runner may write only its own worktree and `tmp`) is part of
 [[rule:spike-bounds]] and the spike row of [[table:walls]].
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. Every launch result invites the model to edit the run's saved script,
+which lies under the session's own directory, and to launch it again ([[topic:platform-proven-4]],
+item 66). That file is outside the project, so check 2 blocks the edit already. For a target
+`workflows/scripts/*.js` under a session directory the block's fix line says where such a change
+belongs: a workflow of your own is kept as a file in the project and started from there, which
+decision D36 does not judge, and a factory workflow is changed in the plugin's source
+([[topic:script-origin-routes]], "A person's own workflows"). It adds no check and blocks nothing new.

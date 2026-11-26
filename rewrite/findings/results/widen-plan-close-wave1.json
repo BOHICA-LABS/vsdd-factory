@@ -1,0 +1,767 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "1",
+  "groups": [
+   "state",
+   "rules",
+   "tools"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/REVIEW-cross-groups.md",
+   "verdict": "The three groups fit together. There are 0 blockers, 4 majors and 15 minors, and each is fixed by text written at the close.\n\nNo interface is missing or mismatched in signature. No command, table row or helper is defined twice in different shapes. Every new command is found by the dispatcher without collisions, and its words are already in the right [callers] group at 6d2ae47e. No new artifact kind is added, so the [reveals] tests and check.py hold.\n\nThe majors:\n- Seam 1's task carries neither N1, nor the corpus form, nor the tools' corpus entries.\n- 'obs up --adopt' contradicts gate-guard's six-entry HUMAN_ONLY and its s4 tie, and tables/callers.toml has no wave-1 owner who can land the line in time.\n- The state units' tests that go through the hook runner use the full registry, and on the stack the wave's gates block them (registers-spikes seam::hook_marker against read-walls' spike row).\n- Item 71 shows a hook past the platform timeout fails open with nothing logged. RESOLUTIONS-rules and topics/hook-failure.md still treat this as covered, though the ledger's P3OPS-18 says the B2 watchdog is needed.\n\nWith these written, 14 units can be built at once. walls-read is After session-rules, walls-write and gate-guard. preview is cut once probe P8-1 has answered.",
+   "findings": 19,
+   "blockers": 0,
+   "majors": 4
+  },
+  "integrated": {
+   "summary": "Wave 1's planning is closed. All 19 findings of the cross review and the 27 findings the three groups left open are decided; one line each is in rewrite/plans/widen/wave-1/RESOLUTIONS.md, with the three lists the orchestrating session acts on: the spec pass (7 texts, word for word), the probes owed (round 8, P8-1 to P8-14) and 18 questions for the user, each with the default built.\n\nWhat changed in the order of work:\n- walls-read comes After session-rules, walls-write and gate-guard, cut from the stack's top. The other 14 units build at the same time.\n- The spec pass lands on the trunk before seam 1 is cut: gate-guard builds seven person-only entries against rewrite/spec/tables/callers.toml (\"obs up --adopt\" is the seventh).\n- Seam 1 has six items, not three: N1, the corpus form with its loader and placeholders, and the tools' entries joined it. It has not been cut yet (no widen/* branch exists), so the correction is in time.\n- preview is cut after probe P8-1. Probe P8-2 is due before the stack lands; on a no, the P3OPS-18 watchdog is one widen-fix-open run, fix-watchdog, in the launcher. I did not give it to session-rules: the launcher is not the hook core, no wave 1 unit owns it, and that plan has no room.\n- On the stack init-detect stands below records-locks.\n\nTwelve plans were corrected with what the findings named; all fifteen are under 28,000 bytes with eight sections. wave-1/ORDER.md is rewritten (the fence with its sanctioned hunks, the units, seam 1, promises P1 to P15 with signatures and cross tests, rows R1 to R6, the After, nine rules for every unit, the stack order, what is handed to wave 2). paths.txt has 215 lines, checked by script: every file the plans name is covered, no path has two owners, and no spec file is edited by two units.\n\nThings I added beyond the review's proposals:\n- preview's cross test 29 could not fail: its helper built no factory project, and outside one the hook runner is inert. It now runs in a factory project beside the same write outside tmp, which must block. The rule is in ORDER.md 7 for every cross test.\n- observe D13 calls require_person before docker is looked for, so that gate-guard's s7 meets the person-only message and not a missing-docker refusal.\n- walls-read's new test T32 also asserts that the hooks.json matcher names Read and Grep; the lock refresh is the core's and runs whatever the rows are, so without that clause no break in the unit could fail the test.\n- In paths.txt a unit's spec files are hunk lines, not own. Seven of them are modified and uncommitted in the main checkout today (commands/survey.md, rules/{auto-allow,lifecycle-log,write-scopes}.md, topics/{caller-identity,hook-failure,rule-model}.md); a unit cut before they are committed meets them as a conflict at its replay.\n- topics/artifact-rules.md is under no package, so it went to the spec pass and left catalogue's spec files.\n\nFor the wave 2 triage (86 entries):\n- P3REQ-08 goes to survey-plan, not gate-plan as wave-1/ORDER.md had forecast: its ledger outcome says package S3 takes it.\n- P3OPS-18 goes to lint (the ledger outcome says B2 builds the watchdog), though the entry's packages are B8 and H1.\n- S3B-hook-runner-b-1 goes to rules-order (H5) only to be confirmed: walls-write builds the reference class in wave 1.\n- P3OPS-14, CL-R2 and L2-catchup-fix-3 are hand-offs the wave 1 plans state.\n- Findings the wave 1 plans will write (OBS-1 to OBS-3, GG-3 to GG-5, XF2, XF6 and others) have no ledger id yet; they are listed by taker in wave-1/ORDER.md section 9, not in next_triage.\n\nNot done here, because this close may not write the files: the sentence for the H/shell.py row of SHARED-FILES.md (it is in ORDER.md 7), and adding D36-15 and D36-19 to triage/widen-wave1.json. I edited one session-rules plan with a script before switching to the Edit tool; the result was checked the same way as the others.",
+   "resolutions": [
+    {
+     "id": "WC1-1",
+     "outcome": "fixed",
+     "what_was_done": "wave-1/ORDER.md 3 gives seam 1 items 3 to 5. Item 3 is N1 in gate-guard's words, plus: the lists ALLOWED_CALLS, REFUSED_CALLS and LEDGER_BYPASS_FORMS of test_caller.py keep their texts (gate-guard and auto-allow import them). Item 4: array [[entry]] with name, command, where (root|worktree), caller (\"\" for main); placeholders {root}, {wt}, {plugin}, {tmp}; loader corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]; [[corpus_block]] in TH/cases/<rule>.toml, and in the corpus file for the three fenced rule tables; no person-only form. Item 5 lists the tools' entries command by command, observe O6 without --adopt. paths.txt has four seam-1 hunk lines. The rule and tool plans point at the items."
+    },
+    {
+     "id": "WC1-2",
+     "outcome": "fixed",
+     "what_was_done": "Spec pass item 2 adds \"obs up --adopt\" to HUMAN_ONLY in tables/callers.toml with GG-2's pointer sentence, before the cuts. gate-guard 3.2 reads seven entries, s4's break is 'an entry the table lacks', section 4 states the Row to observe. observe D13 calls require_person first, before docker is looked for. ORDER.md 6.2 has Row R1. Checked: the entry is in no [callers] group, so test_policy.py and check.py stay green."
+    },
+    {
+     "id": "WC1-3",
+     "outcome": "fixed",
+     "what_was_done": "registers-spikes seam::hook_marker and records-locks child::hook_refresh pass entries=(). observe T13 uses a vsdd-factory:implementer payload with last_assistant_message set. ORDER.md 7 rule 1 states it for every unit, with one added clause: a cross test through the registry runs in a factory project, since outside one the runner is inert. preview test 29 was such a test and now runs in runner_helpers.make_project beside the same write outside tmp, which must block."
+    },
+    {
+     "id": "WC1-4",
+     "outcome": "fixed",
+     "what_was_done": "Probe P8-2 is on the round-8 list, due before the stack lands. session-rules writes the limit into topics/hook-failure.md. RESOLUTIONS-rules.md WG1-rules-7 no longer calls P3OPS-18 covered. On a no, the watchdog is one widen-fix-open run, fix-watchdog, in P/py/launch.sh (package B2), cut from the stack's top; paths.txt holds its two lines. Not given to session-rules: the launcher is not the hook core and that plan has no room. On a yes nothing is built."
+    },
+    {
+     "id": "WC1-5",
+     "outcome": "fixed",
+     "what_was_done": "walls-read claims P3SEAM-24 part 3 and adds T32 in TH/test_walls_read_rule.py: hooks.json's PreToolUse matcher names Read and Grep, and an implementer's Read in the locked run's story worktree from another session moves the entry's seen; the main session's does not. records-locks section 6 names the taker. ORDER.md 5 records the split; the triage file keeps records-locks for the id."
+    },
+    {
+     "id": "WC1-6",
+     "outcome": "fixed",
+     "what_was_done": "Promise P11 in ORDER.md 6.1 ends: at a SubagentStop that a gate blocks, no agent.stop is written; the agent's next stop writes it. observe D4 says so; session-rules section 4 names the promise and its 3.1 has the rule."
+    },
+    {
+     "id": "WC1-7",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 7 rule 3 for every builder. session-rules: a rule imports each EVENT_* by name. observe section 6: the scan resolves a name and a module.NAME, and counts only a .log call on ctx, on an EventLog(...) or a name bound to one, or a wrapper of such a call."
+    },
+    {
+     "id": "WC1-8",
+     "outcome": "fixed",
+     "what_was_done": "Promise P14 in walls-write's words (region tmp: the resolved gettempdir() or /tmp, not inside the project or the plugin, no .factory component). preview N3 states it whole; walls-write section 4 states it as a promise it gives."
+    },
+    {
+     "id": "WC1-9",
+     "outcome": "fixed",
+     "what_was_done": "No code in wave 1. observe OBS-2 now says H1 moves session-rules' main.events_dir_of(environ, root) into V/events.py, name and signature kept, and explain then reads through OV.log. Handed to hook-core in ORDER.md 9."
+    },
+    {
+     "id": "WC1-10",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 7 rule 5 and the comments of paths.txt name the three places in U/test_policy.py: catalogue's class at the end of the file, walls-write's tests in TestPathClasses after its last test, walls-read's one list. catalogue and walls-write say theirs."
+    },
+    {
+     "id": "WC1-11",
+     "outcome": "fixed",
+     "what_was_done": "ci CI-F2 names tests/hooks/test_{gate_guard_subcommands,session_rules_core,auto_allow_inputs}.py and any other wave 1 test that reads rewrite/spec. ORDER.md 7 rule 6 gives every unit's reviewer the search."
+    },
+    {
+     "id": "WC1-12",
+     "outcome": "fixed",
+     "what_was_done": "walls-read takes catalogue's finding (c), withdraws its own S1 finding, and its limit sentence for rules/read-walls.md gains the refs, coverage and path sentence. The stricter answer (three [reveals] rows) is named there and in ORDER.md 7. catalogue (c) names the taker."
+    },
+    {
+     "id": "WC1-13",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 5 of 'For the user' in RESOLUTIONS.md: may vsdd new stamp into a class its caller may not Write. Default built: yes (catalogue D5, which now states the question)."
+    },
+    {
+     "id": "WC1-14",
+     "outcome": "fixed",
+     "what_was_done": "D36-15 to auto-allow (outcome fixed). D36-19 to walls-write, with the fix line from _outside_fix held by TR::test_platform_paths. PR7-3 is question 18 for the user, built as today; session-rules names it; the lock half goes to status in wave 2's triage, the verdict half to origin-verdict (wave 3). S4B-delivery-1 has no package in the ledger, so it is returned under needs_owner, proposed for verdicts-rest."
+    },
+    {
+     "id": "WC1-15",
+     "outcome": "fixed",
+     "what_was_done": "The test-files rule is ORDER.md 7 rule 4, for the whole wave. session-rules tc::test_flush_commits cites it."
+    },
+    {
+     "id": "WC1-16",
+     "outcome": "fixed",
+     "what_was_done": "No code in wave 1. export XF6 names the three homes of the temporary directory; handed to hook-core in ORDER.md 9; probe P8-8 asks the sandbox question."
+    },
+    {
+     "id": "WC1-17",
+     "outcome": "fixed",
+     "what_was_done": "walls-read: its probe question is the count only (P8-4), the Glob question is P8-3. preview Q1: agent body proven, skill body open (P8-1); cut after the answer. session-rules names PR7-3. gate-guard cites item 67 in D7 and item 70 in 5.4 row 7; auto-allow D7 cites item 67. walls-write D11 cites item 70 and P8-5. RESOLUTIONS-rules.md WG1-rules-7 corrected."
+    },
+    {
+     "id": "WC1-18",
+     "outcome": "fixed",
+     "what_was_done": "records-locks 5.4 surface 2 says False is 'not locked', never 'writable', and that artifacts-rule classifies first and refuses what it cannot place. ORDER.md 9 hands the sentence to artifacts-rule. The master ORDER.md gains no row: artifacts-rule comes After records-locks."
+    },
+    {
+     "id": "WC1-19",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 8 puts init-detect below records-locks; RESOLUTIONS-state.md section 5 is corrected to the same order."
+    },
+    {
+     "id": "WG1-state-11",
+     "outcome": "fixed",
+     "what_was_done": "Done by the orchestrating session (first-run.md 3.2 carries both overlay files). catalogue section 4 says so and its finding (a) is withdrawn."
+    },
+    {
+     "id": "WG1-state-14",
+     "outcome": "fixed",
+     "what_was_done": "P3SEAM-24 part 3 is walls-read's (WC1-5). S4B-delivery-1 has no package in the ledger: returned under needs_owner, proposed for verdicts-rest."
+    },
+    {
+     "id": "WG1-state-24",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 2 for the user: is a detected [paths] value 'unset' for an approved toolchain. Built: no (cycles; cited by init-detect D2)."
+    },
+    {
+     "id": "WG1-rules-2",
+     "outcome": "fixed",
+     "what_was_done": "N1 is item 3 of seam 1, with four seam-1 hunk lines in paths.txt and the reason in RESOLUTIONS.md section 6."
+    },
+    {
+     "id": "WG1-rules-3",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt: walls-write hunk next/tests/hooks/cases/tests-first.toml. ORDER.md 1 and RESOLUTIONS.md section 6 record the one edit and its reason."
+    },
+    {
+     "id": "WG1-rules-7",
+     "outcome": "needs-a-person",
+     "what_was_done": "The three parts the group fixed stand. The clause not taken (a stop refused when a gate crashes or times out there) is question 8 for the user; built: only logged. The sentence about P3OPS-18 is corrected. If the user wants it, the row field is hook-core's."
+    },
+    {
+     "id": "WG1-rules-9",
+     "outcome": "fixed",
+     "what_was_done": "The corpus form is item 4 of seam 1 (WC1-1)."
+    },
+    {
+     "id": "WG1-rules-10",
+     "outcome": "rejected",
+     "what_was_done": "As the group decided: the helper merges an additive file with git merge-file --union --diff3, and three rows in the base's row form came out whole in its trial. Each rule plan adds one whole row before '# <<< rules' (ORDER.md 6.2, R6)."
+    },
+    {
+     "id": "WG1-rules-13",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 6 for the user: what the main session may write outside the project. Built: walls-write D11 (Claude Code's memory and plan files only). Probe P8-5 asks whether those writes reach PreToolUse."
+    },
+    {
+     "id": "WG1-rules-16",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt has walls-read's scenario_text.py, auto-allow's two further cross tests, seam 1's four hunks, walls-write's fence hunk, walls-read's one-line hunk in test_policy.py, every rule unit's spec files, and no cross-test line for walls-read. The lines for cases/compaction.toml and cases/lifecycle-log.toml are dropped: session-rules writes neither."
+    },
+    {
+     "id": "WG1-rules-20",
+     "outcome": "fixed",
+     "what_was_done": "The sentence for the H/shell.py row of SHARED-FILES.md is in ORDER.md 7, word for word. This close may not write SHARED-FILES.md: the orchestrating session adds it."
+    },
+    {
+     "id": "WG1-rules-21",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 7 rule 9: the stack's check reports the median of test_latency.py each time a rule unit goes on, and the four cost bounds the group fixed are stated there (the cost sentences left walls-read and walls-write for room)."
+    },
+    {
+     "id": "WG1-rules-23",
+     "outcome": "fixed",
+     "what_was_done": "As the group decided: F1 only to a row that does not deny reviews. The 'More:' line for a caller with no explain is handed to hook-core in ORDER.md 9."
+    },
+    {
+     "id": "WG1-rules-24",
+     "outcome": "fixed",
+     "what_was_done": "The spike limit is the first accepted limit of ORDER.md 7, in the group's words."
+    },
+    {
+     "id": "WG1-tools-2",
+     "outcome": "needs-a-person",
+     "what_was_done": "Question 12 for the user: vsdd obs up --port. No option is built; the limit is in commands/obs.md."
+    },
+    {
+     "id": "WG1-tools-3",
+     "outcome": "fixed",
+     "what_was_done": "obs reset is not person-only (the user, 2026-11-25). obs up --adopt is Row R1 of gate-guard, with the spec pass entry (WC1-2)."
+    },
+    {
+     "id": "WG1-tools-4",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt: preview own next/tests/unit/test_preview_*.py."
+    },
+    {
+     "id": "WG1-tools-5",
+     "outcome": "fixed",
+     "what_was_done": "Promise P14 and preview's cross-test line in paths.txt (WC1-8, WC1-3)."
+    },
+    {
+     "id": "WG1-tools-6",
+     "outcome": "fixed",
+     "what_was_done": "Done by the orchestrating session (--ignore-glob='tests/cross/*' in the orchestration). ci CI-F3 and observe say it is done."
+    },
+    {
+     "id": "WG1-tools-7",
+     "outcome": "fixed",
+     "what_was_done": "The three probes are P8-1, P8-8 and P8-14 of the round-8 list."
+    },
+    {
+     "id": "WG1-tools-8",
+     "outcome": "fixed",
+     "what_was_done": "Promise P11 with its cross test; the names are in session-rules; paths.txt has observe's cross-test line."
+    },
+    {
+     "id": "WG1-tools-9",
+     "outcome": "fixed",
+     "what_was_done": "OBS-2 reworded (WC1-9). The 'meanwhile' change in observe stays rejected, as the group decided."
+    },
+    {
+     "id": "WG1-tools-10",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md 7 rule 3 for every builder; the hunk of U/test_observe_event_types.py for hook-core is in ORDER.md 9, for wave 2's paths.txt."
+    },
+    {
+     "id": "WG1-tools-13",
+     "outcome": "fixed",
+     "what_was_done": "Promise P15 (NODE_FLOOR) and preview's cross-test line in paths.txt."
+    },
+    {
+     "id": "WG1-tools-15",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt: export own next/plugins/vsdd-factory/py/vsdd/export/*; the plan's first form stands."
+    },
+    {
+     "id": "WG1-tools-17",
+     "outcome": "fixed",
+     "what_was_done": "The tools' corpus entries are item 5 of seam 1 (WC1-1)."
+    },
+    {
+     "id": "WG1-tools-20",
+     "outcome": "fixed",
+     "what_was_done": "paths.txt has every line the four tools plans asked for, and their spec files."
+    }
+   ],
+   "units_moved": [
+    "walls-read: stays in wave 1, now After session-rules, walls-write and gate-guard; cut from the stack's top, not from seam 1. Changed in rewrite/plans/widen/ORDER.md: the wave 1 row of section 3, the wave 1 paragraph of section 4, the wave 1 rows of section 6 (three units by Promise, walls-read After) and 9.5 item 2."
+   ],
+   "needs_inside_wave": [
+    "P1 Promise, records-locks -> cycles: decisions.decision_open(..., accepted=(), ref=\"\"); kind release needs ref (^refs/[A-Za-z0-9][A-Za-z0-9._/-]*$, no ..) and digest = digests.release_digest(project, ref), 40 or 64 hex digits, else StoreRefused(\"bad_digest\"); decision_status reads stale when the ref moves, cannot be read or is absent; the stored status stays approved. Cross test next/tests/cross/test_records_locks__cycles.py",
+    "P2 Promise, records-locks -> catalogue: decisions.story_done(project, story) -> bool; decisions.accepted_records(project) -> frozenset[str]; decisions.spec_locked(project) -> bool; each raises only StoreCorrupt. Cross test next/tests/cross/test_records_locks__catalogue.py",
+    "P3 Promise, catalogue -> cycles: [change-request.frontmatter] keeps id, title, status, received, cycle, amendment and gains optional strings decision and spike; id cell ^CR-(\\d{3,})$. Cross test next/tests/cross/test_catalogue__cycles.py",
+    "P4 Promise, catalogue -> registers-spikes: [spike-ledger-entry.frontmatter].verdict gains a last value \"\" (optional key); id cell ^SP-(\\d{3,})$. Cross test next/tests/cross/test_catalogue__registers_spikes.py",
+    "P5 Promise, catalogue -> registers-ideas: _outside = [\".factory/research/inputs/**\"] (kind_of None, check_text [], flush commits); [idea] id cell ^ID-(\\d{3,})$; vsdd new deferred-item exits 2 naming vsdd defer add. Cross test next/tests/cross/test_catalogue__registers_ideas.py",
+    "P6 Promise, registers-spikes -> cycles: spikes.NAME_RE = ^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$; spikes.named_entry(project, name) -> dict | None, verdict and recorded \"\" until spike close. Cross test next/tests/cross/test_registers_spikes__cycles.py",
+    "P7 Promise, init-detect -> records-locks: mount.rc_push_command(remote: str) -> list[str] = [\"git\", \"-c\", \"core.hooksPath=/dev/null\", \"push\", remote, \"refs/remotes/<remote>/factory-artifacts:refs/heads/factory-artifacts-rc\", \":refs/heads/factory-artifacts\"]. Cross test next/tests/cross/test_init_detect__records_locks.py",
+    "P8 Promise, session-rules -> walls-write: Ctx.main_session_wall -> bool (True with no project or an invalid configuration); Ctx.row returns, when the wall is off, the main row whose relaxed_by is MAIN_WALL_KEY = \"hooks.main_session_wall\" as a PolicyRow copy with (\"holdout\",) dropped from read_deny and (\"spec-product\", \"spec-arch\", \"spec-ux\") added to write. Cross test next/tests/cross/test_session_rules__walls_write.py",
+    "P9 Promise, session-rules -> auto-allow: Ctx.judges(rule_id: str) -> bool, true only when the rows selected for the call hold a row with that id, kind gate, fail closed, _applies true and strength block; false for any other id and on any exception. Cross test next/tests/cross/test_session_rules__auto_allow.py",
+    "P10 Promise, session-rules -> gate-guard, walls-write: vsdd hooks selftest runs each gate module's SELFTEST_CASES and reports the case blocked; vsdd explain <id> and --last answer for a block of the rule; vsdd rules lists the rule with strength locked; a block's More: line works for a caller holding the group read. Cross tests next/tests/cross/test_session_rules__gate_guard.py and test_session_rules__walls_write.py",
+    "P11 Promise, session-rules -> observe: lifecycle-log writes agent.start and agent.stop through Ctx.log with session_id, agent_type, agent_id (non-empty for a subagent) and cwd; names H/model.py::EVENT_AGENT_START, EVENT_AGENT_STOP; at a SubagentStop that a gate blocks no agent.stop is written, the agent's next stop writes it. Cross test next/tests/cross/test_session_rules__observe.py",
+    "P12 Promise, gate-guard -> auto-allow: gate_guard.PLUGIN_ROOT: Path, PLUGIN_NAME = \"vsdd-factory\"; ToolCall(words, flags, option, cut); tool_call(segment: shell.Segment) -> ToolCall | None; decide_tool_call(call, row: policy.PolicyRow, walls: Mapping) -> Decision(verdict, entry, groups), verdict one of none, unreadable, person_only, granted, not_granted; raises only PolicyInvalid; auto-allow permits only on granted. Cross test next/tests/cross/test_gate_guard__auto_allow.py",
+    "P13 Promise, walls-write -> auto-allow: the registry row's id is write-scopes, kind gate, fail closed, locked. Cross test next/tests/cross/test_walls_write__auto_allow.py",
+    "P14 Promise, walls-write -> preview: a file-tool write each of whose forms lies in region tmp (the resolved gettempdir() or the resolved /tmp, not inside the project or the plugin directory) and has no .factory component passes for every caller. Cross test next/tests/cross/test_walls_write__preview.py, in a factory project, beside the same write outside tmp blocked write-scopes/outside_project",
+    "P15 Promise, export -> preview: vsdd.export.engine.NODE_FLOOR: tuple[int, int, int]; NODE_MIN <= NODE_FLOOR[0]. Cross test next/tests/cross/test_export__preview.py",
+    "R1 Row, gate-guard's HUMAN_ONLY <- observe: \"obs up --adopt\", the seventh entry, also in rewrite/spec/tables/callers.toml by the spec pass; observe D13 calls inv.require_person first; held on the stack by gate-guard s4 and s7; no cross test",
+    "R2 Row, session-rules' selftest <- walls-read, walls-write, gate-guard: SELFTEST_CASES: tuple[dict, ...] in the gate's own module, each {code, payload, files}; cases read-walls/class_denied, write-scopes/shell_state_write, gate-guard/person_only",
+    "R3 Row, walls-read's [callers].read <- gate-guard: \"--help\" and \"-h\"; until walls-read lands such a call is not_granted; walls-read T17",
+    "R4 Row, session-rules' rewrite/spec/topics/rule-model.md <- walls-write: the WW-4 sentence on the reference class, tmp, on-disk spelling and paths.forms_of, word for word",
+    "R5 Row, seam 1's corpus <- the tools units and each rule unit: the entries of seam item 5; [[corpus_block]] tables in the rule's own TH/cases/<rule>.toml",
+    "R6 Row, H/registry.py (session-rules; additive list) <- each rule unit: one whole row in the base's row form before '# <<< rules'",
+    "After, walls-read waits for session-rules, walls-write and gate-guard on the stack: Ctx.row, Ctx.main_session_wall, Ctx.blocked and gates first at a stop; gate_guard.tool_call(segment) -> ToolCall | None and carries(call, flag) -> bool; paths.classes_of with its five changed answers and paths.stray_state_path(path, project) -> Path | None; no cross test owed"
+   ],
+   "wave_seam": "Seam 1: one widen-fix-open run in the worktree seam-1, cut from the trunk (which holds the spec pass), before any rule unit is cut; session-rules, walls-write, gate-guard and auto-allow are cut from widen/seam-1. Its own check must be green with the three built rules registered. Six findings (full text: rewrite/plans/widen/wave-1/ORDER.md section 3).\n\n0. A home for cross tests: next/tests/cross/__init__.py, and tests/cross added to testpaths in next/pyproject.toml; a unit's own run leaves them out with --ignore-glob='tests/cross/*'. Nothing else in that file changes.\n\n1. The wiring test computes what it expects: T/lint/test_hooks_wiring.py::test_shape, and any other test there that writes out the wired events or the matcher of the three built rules, computes them from registry.RULES and registry.EVENTS. DESIGN_MATCHER stays the bound: the wired matcher is its atoms, in TOOL_ATOMS order, that some row names. Break: a row naming a tool no atom covers fails the test.\n\n2. The corpus of ordinary commands: TH/cases/ordinary-commands.toml in the form of item 4. Sources: the lists of ordinary commands in TH/test_merge_guard.py and TH/test_tests_first.py (copied; not edited); every Bash command in rewrite/spike/probes-round-5/step-transcripts/ and probes-round-6/step-transcripts/, an absolute path of the probe's project or worktree written as a placeholder; the entries of item 5. TH/test_ordinary_commands.py runs each entry as a PreToolUse Bash call of its own caller through the real hook runner with the full registry, in one test project (a surveyed story with red evidence, built with TH/rule_projects.py, read and not edited), and expects no block, except for an entry a [[corpus_block]] names, which must block with exactly that <rule>/<code>. The first real run's commands are added when that run is closed.\n\n3. N1: TH/test_caller.py, TH/fixture_cases/probe.toml with TH/payloads/PreToolUse/bash-vsdd.json, and TH/test_liveness.py send vsdd survey and vsdd gate --run <id> through the registered rules: calls the wall table refuses, so with gate-guard's row they fail. In-process calls that are about no rule pass entries=(); launcher cases name vsdd status, liveness cases vsdd status --run <id>; a main-session case that asserts ask passes entries=() or names vsdd note x. The lists ALLOWED_CALLS, REFUSED_CALLS and LEDGER_BYPASS_FORMS keep their texts (gate-guard and auto-allow import them). No assertion is weakened. session-rules builds its own change of test_liveness.py on this version.\n\n4. The corpus form: an array [[entry]] (never case). Keys, all required: name (unique), command, where (\"root\" or \"worktree\"), caller (an agent_type; \"\" is the main session, whose payload carries no agent_type and no agent_id). Placeholders in command: {root}, {wt}, {plugin}, {tmp}. The one loader is tests.hooks.test_ordinary_commands.corpus(*, root=None, wt=None, plugin=None, tmp=None) -> list[dict]: entries in file order, each a new dict of the four keys, every placeholder for which an argument is given replaced; plugin defaults to runner_helpers.PLUGIN and tmp to the resolved tempfile.gettempdir(); {root} and {wt} are left as written when not given. An expected block is a table [[corpus_block]] with name, code, reason in TH/cases/<rule>.toml of the rule that blocks; those of the three built rules stand in the corpus file itself under rule, name, code, reason. The test reads them from every TH/cases/*.toml; one that names no entry fails it. No entry carries a person-only form (decide, config set, cycle close, lock release --force, init --fresh, import without --dry-run, obs up --adopt).\n\n5. The tools' entries, each caller = \"\", where = \"root\". observe O1: vsdd events top; recent --limit 5; grep no_red_evidence; rules --json; stats --days 2; reasons; replay; replay --list; durations; summary; open; schema. observe O2: vsdd events report daily; report weekly; report range --from 2026-11-20 --to 2026-11-25. observe O6 without --adopt: vsdd obs up; status; logs --tail 50; dashboard; register {root}; list; unregister {root}; telemetry; down; reset. export W1, W4, W6: vsdd export pdf docs/report.md; the same with --out build/r.pdf; with --out build/r.pdf --replace; vsdd render diagram a.mmd; the same with --format png. preview: node \"{plugin}/skills/preview/app/preview.mjs\" start --project {root} --data \"{tmp}/plugin-data\"; the same with stop --project {root} and with status --project {root}.\n\npaths.txt: seam-1 owns next/tests/hooks/cases/ordinary-commands.toml, next/tests/hooks/test_ordinary_commands.py and next/tests/cross/__init__.py, with hunks in next/tests/lint/test_hooks_wiring.py, next/pyproject.toml, next/tests/hooks/test_caller.py, next/tests/hooks/fixture_cases/probe.toml, next/tests/hooks/payloads/PreToolUse/bash-vsdd.json and next/tests/hooks/test_liveness.py.",
+   "plan_files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/paths.txt",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/RESOLUTIONS.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/RESOLUTIONS-rules.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/RESOLUTIONS-state.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/gate-guard.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/session-rules.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/walls-read.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/walls-write.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/auto-allow.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/observe.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/export.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/preview.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/ci.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/catalogue.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/records-locks.md",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/registers-spikes.md"
+   ],
+   "next_triage": [
+    {
+     "id": "P3SEAM-19",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3COV-06",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3OPS-08",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3OPS-10",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3OPS-24",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3REQ-01",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3REQ-08",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "CL-R5",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "S3B-survey-3",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "step4-survey-2-fix-3-C2-1",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "AU-P2-05",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3OPS-14",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "CL-R2",
+     "unit": "survey-plan"
+    },
+    {
+     "id": "P3COV-11",
+     "unit": "status"
+    },
+    {
+     "id": "P3OPS-19",
+     "unit": "status"
+    },
+    {
+     "id": "P3OPS-20",
+     "unit": "status"
+    },
+    {
+     "id": "P3OPS-23",
+     "unit": "status"
+    },
+    {
+     "id": "P3REQ-13",
+     "unit": "status"
+    },
+    {
+     "id": "PR7-3",
+     "unit": "status"
+    },
+    {
+     "id": "P3COV-04",
+     "unit": "config-set"
+    },
+    {
+     "id": "AU-T2-13",
+     "unit": "config-set"
+    },
+    {
+     "id": "AU-S2-03",
+     "unit": "config-set"
+    },
+    {
+     "id": "P3REQ-14",
+     "unit": "importer"
+    },
+    {
+     "id": "AU-S2-07",
+     "unit": "importer"
+    },
+    {
+     "id": "SL1-17",
+     "unit": "artifacts-rule"
+    },
+    {
+     "id": "SL1-18",
+     "unit": "artifacts-rule"
+    },
+    {
+     "id": "P3COV-08",
+     "unit": "spike-bounds"
+    },
+    {
+     "id": "P3REQ-09",
+     "unit": "spike-bounds"
+    },
+    {
+     "id": "P3REQ-11",
+     "unit": "spike-bounds"
+    },
+    {
+     "id": "P3OPS-16",
+     "unit": "rules-secrets"
+    },
+    {
+     "id": "AU-P2-18",
+     "unit": "rules-secrets"
+    },
+    {
+     "id": "step3-hook-runner-fix-6-C2-1",
+     "unit": "hook-core"
+    },
+    {
+     "id": "AU-S2-06",
+     "unit": "hook-core"
+    },
+    {
+     "id": "L2-catchup-fix-3",
+     "unit": "hook-core"
+    },
+    {
+     "id": "P3COV-12",
+     "unit": "doctor"
+    },
+    {
+     "id": "P3COV-13",
+     "unit": "doctor"
+    },
+    {
+     "id": "D36-14",
+     "unit": "doctor"
+    },
+    {
+     "id": "ORCH-7",
+     "unit": "doctor"
+    },
+    {
+     "id": "PR4C-06",
+     "unit": "doctor"
+    },
+    {
+     "id": "PR4-1",
+     "unit": "doctor"
+    },
+    {
+     "id": "P3SEAM-01",
+     "unit": "gate-plan"
+    },
+    {
+     "id": "P3REQ-02",
+     "unit": "gate-plan"
+    },
+    {
+     "id": "CL-R1",
+     "unit": "gate-plan"
+    },
+    {
+     "id": "CL-R3",
+     "unit": "gate-plan"
+    },
+    {
+     "id": "P3OPS-11",
+     "unit": "baseline"
+    },
+    {
+     "id": "P3OPS-12",
+     "unit": "baseline"
+    },
+    {
+     "id": "P3REQ-04",
+     "unit": "baseline"
+    },
+    {
+     "id": "S4B-survey-2-1",
+     "unit": "baseline"
+    },
+    {
+     "id": "AU-P2-03",
+     "unit": "baseline"
+    },
+    {
+     "id": "AU-P2-06",
+     "unit": "baseline"
+    },
+    {
+     "id": "S3B-survey-1",
+     "unit": "gate-wave"
+    },
+    {
+     "id": "P3REQ-03",
+     "unit": "delivery-pr"
+    },
+    {
+     "id": "VSA-01",
+     "unit": "delivery-pr"
+    },
+    {
+     "id": "D33-17",
+     "unit": "delivery-pr"
+    },
+    {
+     "id": "D33-18",
+     "unit": "delivery-pr"
+    },
+    {
+     "id": "S4R-verdicts-15",
+     "unit": "verdicts-rest"
+    },
+    {
+     "id": "S4B-verdicts-1",
+     "unit": "verdicts-rest"
+    },
+    {
+     "id": "PR4-2",
+     "unit": "jobs-rest"
+    },
+    {
+     "id": "step3-jobs-fix-4-C2-1",
+     "unit": "jobs-rest"
+    },
+    {
+     "id": "step3-jobs-fix-4-C2-2",
+     "unit": "jobs-rest"
+    },
+    {
+     "id": "VSA-14",
+     "unit": "schemas"
+    },
+    {
+     "id": "L2-catchup-fix-1",
+     "unit": "schemas"
+    },
+    {
+     "id": "S4B-survey-2-3",
+     "unit": "schemas"
+    },
+    {
+     "id": "S5P-N2",
+     "unit": "schemas"
+    },
+    {
+     "id": "S5P-N8",
+     "unit": "schemas"
+    },
+    {
+     "id": "L2-b6-1",
+     "unit": "agents-builders"
+    },
+    {
+     "id": "L2-c2-b6-fix-1",
+     "unit": "agents-support"
+    },
+    {
+     "id": "probes-4-apply-C2-3",
+     "unit": "agents-support"
+    },
+    {
+     "id": "PR3-4",
+     "unit": "agents-analysis"
+    },
+    {
+     "id": "SL1-15",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-16",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-32",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-35",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-38",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-39",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-42",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-43",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-44",
+     "unit": "lint"
+    },
+    {
+     "id": "SL1-45",
+     "unit": "lint"
+    },
+    {
+     "id": "layer-2a-fix-3-C1-1",
+     "unit": "lint"
+    },
+    {
+     "id": "AU-S2-09",
+     "unit": "lint"
+    },
+    {
+     "id": "AU-S2-11",
+     "unit": "lint"
+    },
+    {
+     "id": "S4B-verdicts-2",
+     "unit": "lint"
+    },
+    {
+     "id": "P3OPS-18",
+     "unit": "lint"
+    },
+    {
+     "id": "d33-fix-2-C2-3",
+     "unit": "team-core"
+    },
+    {
+     "id": "D33-1",
+     "unit": "team-core"
+    },
+    {
+     "id": "D33-2",
+     "unit": "team-core"
+    },
+    {
+     "id": "D33-12",
+     "unit": "team-core"
+    },
+    {
+     "id": "D33-14",
+     "unit": "team-core"
+    },
+    {
+     "id": "D33-22",
+     "unit": "team-core"
+    },
+    {
+     "id": "D31R-F-15",
+     "unit": "flags-core"
+    },
+    {
+     "id": "D31-1",
+     "unit": "flags-core"
+    },
+    {
+     "id": "D31-2",
+     "unit": "flags-core"
+    },
+    {
+     "id": "D31-3",
+     "unit": "flags-core"
+    },
+    {
+     "id": "D31-6",
+     "unit": "flags-core"
+    },
+    {
+     "id": "ORCH-10",
+     "unit": "rules-order"
+    },
+    {
+     "id": "S3B-hook-runner-b-1",
+     "unit": "rules-order"
+    },
+    {
+     "id": "AU-P2-17",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-4",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-5",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-6",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-7",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-8",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C2-9",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C1-4",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-3-C1-5",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-4-C2-2",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-4-C2-5",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-4-C1-1",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-4-C1-2",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-5-C2-1",
+     "unit": "rules-order"
+    },
+    {
+     "id": "step4-rules-fix-5-C2-2",
+     "unit": "rules-order"
+    },
+    {
+     "id": "D36-5",
+     "unit": "origin-manifest"
+    },
+    {
+     "id": "D36-16",
+     "unit": "origin-manifest"
+    }
+   ],
+   "needs_owner": [
+    "S4B-delivery-1 (open, minor, no package): the red evidence lookup matches only by commit or ancestry, while green and demo also cover a later commit by patch id, so a message-only amend forces the red gate to run again. Proposed by the cross review and by records-locks for verdicts-rest (wave 2), which owns S/gate_evidence.py; or state the asymmetry in topics/evidence-lookup.md.",
+    "S4B-delivery-2 (open, minor, no package): the demo gate's table mode reads the green report copy at its own head, but the evidence lookup can hand it a green record found by patch id at another commit, whose copy may be missing. Files: gates/gatelib.py and gates/gate_demo.py, which baseline (wave 2) owns.",
+    "S4R-delivery-C1-1 (open, minor, no package): VSA-10's recorded outcome still cites the deleted test test_ff_refused_because_branch_moved_merges_again. A correction of the ledger record and of the plan's test name: the orchestrating session's own.",
+    "S4R-delivery-C1-2 (open, minor, no package): delivery drops the intent before _cleaned emits the event, so a kill in the resumption's cleanup gives a later pr.merged with an empty branch; the D5 trailer route writes no intent at all. File: delivery/deliver.py, which delivery-pr (wave 2) owns.",
+    "user-answers-1125b-C2-1 (left-for-builder, minor, no package): the master ORDER.md builds doctor's branch-protection check in wave 2 beside delivery-pr, though commands/doctor.md says T1 adds the protection question to the host module once G4a has built it. Either a small T1 unit in wave 3 after doctor and delivery-pr (and before skills-control), or delivery-pr added to doctor's After. Not changed by this close: it is a wave 2 ordering.",
+    "P3BLD-24 (left-for-builder, minor; packages A2a, A5, B4a, H7): it has packages, but its remainder is edits to the generated package briefs (an S3 dependency for H7, which brief owns the [reveals] generation, and others), which only the orchestrating session can make through the blueprint tables or gen_packages.py. No unit can take it."
+   ]
+  }
+ }
+}

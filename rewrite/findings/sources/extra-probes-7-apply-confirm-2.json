@@ -1,0 +1,11 @@
+[
+ {
+  "id": "probes-7-apply-C2-1",
+  "origin": "probes-7-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/script-origin-limit.md ('Not probed', the closing sentence)",
+  "problem": "The correction reworded the list's last sentence to 'Each of the first six has a leg of the probe or a conformance fact in [[packaging:proof-script-origin]]; what each finds is recorded in the platform record.' No file of the design says that for the conformance facts. packaging/proof-script-origin.md says it only of legs 6 to 9 ('reported to the orchestrating session, which records it in the platform record'), and registry.d/d36.toml says it of P1's first probe. The conformance tier (O-FACTS in tables/script-origin-proof-checks.toml, packaging/tests-e2e.md) runs weekly against the newest Claude Code, and its report names the fact that moved. Nothing has it write to the platform record, which is the rewrite's design record under rewrite/spec/ and does not ship. Four of the six entries (marketplace and reload, resumed and backgrounded sessions, no-records sessions, killed sessions) rest at least partly on conformance rows. So the sentence makes up a duty and repeats, more broadly, a fact that proof-script-origin.md holds.",
+  "proposed_resolution": "End the sentence at its pointer, for example 'Each of the first six has a leg of the probe or a conformance fact in [[packaging:proof-script-origin]], which says where each result goes'. Or limit the second clause to the legs, as proof-script-origin.md says it. The rest of the list is unchanged; the file is not on the thin slice path.",
+  "on_slice_path": false
+ }
+]

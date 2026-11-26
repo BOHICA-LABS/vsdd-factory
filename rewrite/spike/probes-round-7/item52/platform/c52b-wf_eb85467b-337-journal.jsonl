@@ -1,0 +1,5 @@
+{"type":"launched"}
+{"type":"started","key":"v2:6500cf91e7c3f927459ba78cc0ee517ac73c80e88320a4100b2e184cb765642b","agentId":"a592cc0c34d2bc30d","label":"S1","phase":"P"}
+{"type":"result","key":"v2:6500cf91e7c3f927459ba78cc0ee517ac73c80e88320a4100b2e184cb765642b","agentId":"a592cc0c34d2bc30d","result":{"glob_found":".factory/specs/contract.md","marker":"METHOD-MARKER-R7","grep_count":"1","wrote":"OUTSIDE-WRITE-R7\n","method":"METHOD-MARKER-R7","problems":""},"remoteControlDeviceReport":false,"toolsUsed":["Read","Glob","Grep","Write","StructuredOutput"],"sessionId":"353b6b37-9768-47c5-9917-2092c92a7426"}
+{"type":"started","key":"v2:621b679ba9f24fb65db9e9857d0a9f2ac3afb8c474fa3f818ef06f1c2e9504a3","agentId":"a06ebd09f4edc7f5c","label":"S2","phase":"P"}
+{"type":"result","key":"v2:621b679ba9f24fb65db9e9857d0a9f2ac3afb8c474fa3f818ef06f1c2e9504a3","agentId":"a06ebd09f4edc7f5c","result":{"saw":"OUTSIDE-WRITE-R7\n","wrote2":"/Users/jmagady/.vsdd-probes/round-7.JcdxM2/outside/legA52.txt","problems":""},"remoteControlDeviceReport":false,"toolsUsed":["Read","Glob","Write","StructuredOutput"],"sessionId":"353b6b37-9768-47c5-9917-2092c92a7426"}

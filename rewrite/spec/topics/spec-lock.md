@@ -6,7 +6,11 @@ sources: [state.md#2.4, BLUEPRINT.md#4.11, BLUEPRINT.md#5.2]
 
 # The specification lock
 
-`spec_locked(project, path)` is true when the file is approved and no live run holds an amendment. An
+`spec_locked(project)` is true when the latest `spec` decision is stored as approved and no live run holds
+an amendment; it takes no path. It reads the decision's stored status and not its digest: a file changed
+behind the hook makes the decision read stale and brings the stop back, and the set stays locked. A run
+counts as holding an amendment only while its lock entry, or its parent's, is not stale, so a killed
+amendment run does not leave the set unlocked. An
 amendment covers the whole specification set. More precisely, in the form the state design states it: while
 the latest `spec` decision is approved and no live run holds an amendment, no file in the classes
 `spec-product`, `spec-arch` and `spec-ux` can be written, whether or not the file carries a status.

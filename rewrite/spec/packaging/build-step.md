@@ -17,7 +17,7 @@ inside the plugin, and `tools/gen_reference.py` generates the reference pages
 | The workflow prelude | `workflow-lib/prelude.js` | The stamped region of every workflow file |
 | Schema literals (`S_FINDING`, `S_GATE` and the rest) | `<plugin>/schemas/*.schema.json` | A marked block inside the prelude, so scripts, tool and hook runner validate the same shapes |
 | The `TIER`, `ROLE` and `OVERRIDE` tables | `tests/lint/roster.toml` (`[tiers]`, `[agents]`, `[overrides]`) | A marked block inside the prelude, so a workflow cannot use a model or an agent name the roster does not have, and the only step that runs off its agent's tier is one the roster lists |
-| The agents' shared block | `workflow-lib/agent-shared.md` | A marked region of every agent file (`spike-runner` and `clerk` take the variants the source file defines) |
+| The agents' shared block | `workflow-lib/agent-shared.md` | A marked region of every agent file (the clerk's region is stamped from `workflow-lib/agent-shared-clerk.md`, and the spike-runner's is derived from `agent-shared.md`: the block less the first bullet of `When you cannot proceed`) |
 | The severity table | `workflow-lib/severity.md` | A marked region, under `## Severity`, of every reviewer file |
 | `hooks/hooks.json` | `py/vsdd/hooks/registry.py` | The checked-in file, so a rule cannot be registered and left unwired. Built by package B4b, after the rule registry exists |
 
@@ -81,3 +81,10 @@ There is no per-platform variant and no version stamping: the version is edited 
 The build is delivered by two packages: B4a (the prelude build: prelude, schema literals, tier, role and override
 tables, stamped agent text, `--check`) and B4b (`hooks.json`, after the rule registry H1 exists) — the split breaks
 a dependency cycle ([[package:B4a]], [[package:B4b]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+The build gains a seventh product, the workflow manifest, written after the prelude is stamped and held
+by `--check` like the other six ([[packaging:workflow-manifest]]). It is the one thing the build
+generates for the hook runner from the workflows; the sentence above that says there is none holds
+until then. It is not a policy table and the policy loader does not read it.

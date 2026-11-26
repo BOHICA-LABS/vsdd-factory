@@ -27,7 +27,9 @@ to R0, the end-to-end packages and T5 ([[package:B8]], [[package:R0]]).
   `CLAUDE_CONFIG_DIR`. How to test: R0 is the test. If it fails: `install-check` runs with a key, or is run by hand
   before each marketplace merge ([[packaging:install-check]]).
 - **N4** — A `git-subdir` entry whose `ref` is a tag and which also sets `sha` installs correctly. How to test: R0, on
-  the X1 pull request, which pins `v1.0.0-rc.25`. If it fails: pin by `sha` alone.
+  the X1 pull request, which pins `v1.0.0-rc.25`. If it fails: pin by `sha` alone. When `ref` and `sha` name
+  different commits the sha is installed and the ref ignored, silently; `install-check` fails on that
+  ([[packaging:install-check]]).
 - **N5** — `claude plugin tag` works for a plugin in a subdirectory and produces `vsdd-factory--v1.0.0`. How to test:
   `--dry-run` on a clean tree; today it was only seen refusing a dirty one. If it fails:
   `git tag -a vsdd-factory--v1.0.0`.

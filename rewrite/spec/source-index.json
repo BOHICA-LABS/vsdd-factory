@@ -475,11 +475,16 @@
  "BLUEPRINT.md#10": [
   "platform.md",
   "topics/platform-proven-2.md",
+  "topics/platform-proven-3.md",
+  "topics/platform-proven-4.md",
+  "topics/platform-proven-5.md",
   "topics/platform-proven.md"
  ],
  "BLUEPRINT.md#11": [],
  "BLUEPRINT.md#11.1": [],
- "BLUEPRINT.md#11.2": [],
+ "BLUEPRINT.md#11.2": [
+  "decisions.md"
+ ],
  "BLUEPRINT.md#11.3": [],
  "BLUEPRINT.md#11.4": [],
  "pipeline.md#amendments-from-the-blueprint": [],

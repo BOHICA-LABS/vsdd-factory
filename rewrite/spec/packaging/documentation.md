@@ -22,7 +22,9 @@ shipped parts is generated from those parts; nothing documents a mechanism that 
   on a schedule (cron or launchd running `claude -p "/vsdd-factory:maintain"` in the project with the Workflow tool
   allowed).
 - `docs/configuration.md` — for a user. The project configuration file, the three API keys, turning a rule off or
-  tuning it ([[topic:project-configuration]], [[topic:rule-tuning]]).
+  tuning it, and, where it describes `delivery.mode`, what keeps a move that delivery did not make off the
+  integration and release branches in each mode, in plain words (decision D38, [[doc:decisions-later]])
+  ([[topic:project-configuration]], [[topic:rule-tuning]]).
 - `docs/observability.md` — for a user. The event log, `vsdd events`, `vsdd obs`, the dashboards, sending events
   elsewhere ([[command:events]], [[command:obs]], [[packaging:observability-stack]]).
 - `docs/troubleshooting.md` — for a user. "A tool call was blocked": how to read the reason. `uv` missing. The plugin
@@ -44,3 +46,10 @@ shipped parts is generated from those parts; nothing documents a mechanism that 
 Delivered by package D2, together with the generated reference (the former D1), the schedule recipe and
 troubleshooting ([[package:D2]]). The contributor documents (final `CLAUDE.md`, `CONTRIBUTING.md`, `RELEASING.md`,
 `CHANGELOG.md`, `README.md`) are package D3.
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+`docs/running-the-pipeline.md`, `docs/troubleshooting.md` and `docs/configuration.md` say what the rule
+is for, what a person sees when it refuses and what to do, where a different flow is made, and the
+rule's limit in plain words. The text they must carry is [[packaging:script-origin-docs]]: a duty of
+package D2's builder, which its reviewer checks against that file.

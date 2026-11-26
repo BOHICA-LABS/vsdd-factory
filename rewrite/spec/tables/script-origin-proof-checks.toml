@@ -1,0 +1,95 @@
+# sources: decisions.md#D36
+# Built when the build widens past the thin slice (packages P1, P5 and P3; each row names its package).
+# Not read by anything on the slice path. Decision D36; the capability is [[topic:script-origin]].
+#
+# The checks of decision D36 that test, report and prove. The checks that decide, the terms "the verdict",
+# "a run command" and "an acceptance call", and the rules every row follows are
+# [[table:script-origin-checks]]. None of these rows refuses a call of a session: O-SCRIPT fails a test,
+# O-REPORT and O-INSTALL print, O-DRIVER fails a headless attempt after the fact, and O-FACTS fails a
+# run of the conformance tier.
+#
+# One wording rule for every line a person reads: a launch or a run is "judged shipped", never "shipped".
+# The judgement rests on files the session itself can write ([[topic:script-origin-limit]]); only
+# O-DRIVER reads what the platform recorded of the script that ran.
+
+[O-SCRIPT]
+built_by = "P5"
+form = "Two universal tests of the workflow harness ([[packaging:tests-workflows]])"
+runs = "With the workflow tests, against every file in `<plugin>/workflows/`"
+reads = "Each script's text; a run of it in the harness with the survey stub answering `shipped_script` unmet"
+refuses = """
+A `workflow()` call whose first argument is not a string literal that names a workflow of this plugin's
+roster, with the plugin's prefix: a child's steps carry the parent's verdict, so a shipped parent may
+start shipped children only. And a script that, given the refused survey, starts another agent, runs
+another command, or returns anything but `blocked` with the row's `detail` in its summary and the
+survey's `next`: the platform reports a run as completed whatever was refused inside it
+([[topic:platform-proven-4]], item 60), so the refusal must be in the result."""
+unmeasured = "What a script does with any other answer"
+
+[O-REPORT]
+built_by = "P5"
+form = "Lines of `vsdd status`, of `vsdd doctor` and of the session briefing, from one function"
+runs = "When either command runs, and at session start. `vsdd doctor` takes the function when package T1 is built"
+reads = "The `origin.refused` and `workflow.launch_unread` lines of the two newest daily event files; this session's launch record, when the caller marker names a session"
+refuses = """
+Nothing. Each refusal is logged with its check (`open`, `run` or `store`), its code, the verdict's
+state where there was a verdict, the run id, the workflow of the message's start line where it has
+one, the agent type and the command's words or the step's name. `vsdd status` and `vsdd doctor` give
+the refusals by code, with the newest in full and the command to run instead, which is the start line
+for the logged workflow, and print no state ([[table:script-origin-codes]], which also says why that
+workflow is never the verdict's); the launches that could not be read; and how many launches this
+session recorded and how many of them were judged shipped. A launch of a run whose first entry has
+`scriptPath` among its keys is never counted as judged shipped, whatever the manifest held: nothing
+is accepted from such a run, and the count must not tell a model that its copy of a shipped script
+matched. The briefing adds one line when the two files hold three or more refusals of one code: the
+code, the count and that code's `do`, as it lists a rule with repeated `rule.error` events
+([[rule:session-briefing]]). A person meets a refused run here without reading an agent's output."""
+unmeasured = "A refusal older than the two files"
+
+[O-INSTALL]
+built_by = "P1"
+form = "Lines of `vsdd doctor`, from one function"
+runs = "When `vsdd doctor` runs; it takes the function when package T1 is built"
+reads = "The manifest, through its own reader; the bytes of every `*.js` in the installed `<plugin>/workflows/`; `hooks/hooks.json`; the Claude Code version `doctor` already reads, and the version the plugin was tested through; whether `CLAUDE_CODE_SKIP_PROMPT_HISTORY` is set in `doctor`'s own environment"
+refuses = """
+Nothing; each line is a warning that does not change the exit status. One line per script: `matches`,
+`differs`, `not in the manifest` or `missing`. A script that differs is why a genuine run will be
+refused, and the line names the fix: reinstall the plugin, or in the plugin's source repository run the
+build. One line when the manifest is missing or does not parse: `doctor` runs all the same, because
+nothing else loads that file. One line when the `PostToolUse` wire for `Workflow` is absent. One line
+when the running Claude Code is newer than the version the plugin was tested through: it names both
+and says that factory runs may be refused until a plugin version follows.
+One line when the variable is set: every factory run is refused while it is."""
+unmeasured = "Whether the running session loaded the files as they now stand (item 64). Whether the session was started with `--no-session-persistence`, which `doctor` cannot see"
+
+[O-DRIVER]
+built_by = "P3"
+form = "A check every headless driver makes around each session it starts: one function of the end-to-end layer"
+runs = "Before each session of the story tier, of the proofs and of the probe of [[packaging:proof-script-origin]], and after it ends"
+reads = """
+Before the session: the manifest of the plugin copy the driver is about to load, kept in memory, so
+that nothing the session writes can change the reference. After it: every `workflows/wf_*.json` in the
+session folder, for its `script` field."""
+refuses = """
+Passing the attempt when a record's `script` field has a digest that manifest does not hold, or when a
+session that started a factory workflow and ended by itself left no record. The field is the text the
+platform ran, written at the run's end, and in the probe it kept an improvised text after the saved
+copy had been overwritten with a shipped one (item 66): it is read, never the file at `scriptPath`. A
+session the driver killed may leave no record: a first launch writes its record at the run's end (item
+57), and a `SIGTERM` in the middle of a run left none (item 68; `SIGKILL` was not probed). That session is
+reported `unmeasured`, never as passed, and
+the attempt passes only when the session that takes the work up again leaves a record that passes."""
+unmeasured = "A record rewritten after the run (not tried). An interactive session has no driver, so nothing checks it after the fact"
+
+[O-FACTS]
+built_by = "P3"
+form = "Probes of the conformance tier ([[packaging:tests-e2e]])"
+runs = "Weekly, against the newest Claude Code, on macOS and on Linux, and on demand. Package P1 runs the first of them before it writes anything else"
+reads = "The real platform: the payloads and the session folder of tiny workflows"
+refuses = """
+A run of the tier in which one of the platform facts the checks rest on no longer holds; the facts are
+listed in [[packaging:proof-script-origin]]. Until the plugin follows a change, O-VERDICT answers
+`platform_unrecognised`, `no_launch_record` or `no_saved_copy` and no run opens: the rule fails closed,
+and the tier is what finds out first. Its report names the fact that moved and the version of Claude
+Code it moved in."""
+unmeasured = "The Bash sandbox on ([[doc:platform]]). An interactive session beyond the one interactive leg of the probe"

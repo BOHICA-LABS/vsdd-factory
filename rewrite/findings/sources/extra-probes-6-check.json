@@ -1,0 +1,56 @@
+[
+ {
+  "id": "PR6C-1",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg A2 of probe round 6, as recorded: Correct for a run's first launch. It misses that the Workflow PostToolUse payload already carries runId, transcriptDir, scriptPath and the resolved script at launch. 'Never hook-readable during a run' fails for a resumed run: the killed record of the same run id stays on disk through the whole resume.",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-2",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg A3 of probe round 6, as recorded: Leg A has 8 step events, not 10. 0.54-4.05 ms is the in-process probe only; the whole hook through uv takes about 50 ms. Item 57 cites A-prelim as the same shape, but that hook made no comparison (comparison: [], any_equal: false). The runner took any_equal over all tied runs and compared against the live plugin file, which matters for tamper and edit cases.",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-3",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg B of probe round 6, as recorded: Supported for the two calls made (B also has 8 step events, not 10). Item 58's 'the invocation route is distinguishable from the payload alone' does not hold with mixed keys. In the check, name plus script ran the named file (PostToolUse replaced script with the named text), and a shipped name plus scriptPath ran the improvised file.",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-4",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg D of probe round 6, as recorded: Supported, with two caveats. The no-retry was partly induced by the worker's own text ('Never retry a refused or failed call'); the check's worker lacks that line and also did not retry. The refusal fails nothing: the run reports completed and success, and the script gets the gate text as an ordinary schema'd result.",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-5",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg E of probe round 6, as recorded: Route 4 is misreported. In E3b the permission layer refused cp of the plugin file twice ('sensitive file') and also refused Write; the model then copied it with 'cat > ./named-copy.js', and RESULTS omits this. The same session wrote an auto-memory note in the probe project's memory folder recommending that workaround; it should be deleted. The claim that a scriptPath run leaves 'no script text to compare at all mid-run' is contradicted by E3b-part1 line 11, whose PostToolUse carries the resolved script and scriptPath. The decisive route was never tried: the run's own step overwriting the saved copy (or a forged launch entry) passes the comparison. So 'the guarantee is exactly byte-identical text' is overstated. The original E3 command is not kept (plugin-files/commands/e3.md is the amended E3b text).",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ },
+ {
+  "id": "PR6C-6",
+  "origin": "platform probes, round 6, independent check",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md; rewrite/spec/platform.md; rewrite/findings/sources/extra-probes-6.json; rewrite/spike/probes-round-6/RESULTS.md is not edited",
+  "problem": "Leg spec of probe round 6, as recorded: spec/platform.md indexes items 50-61 as 'Proven' although round 6 was only 'Seen' and unchecked. Its headless list should say the record's script field, not the file at scriptPath, which can differ after a tamper. Items 57, 58 and 61 need the corrections above. PR6-1's resolution (saved copy against the live plugin file) is defeated by the saved-copy overwrite and refuses genuine runs after a mid-session plugin edit. PR6-2's 'scriptPath degrades to store-and-mark' is unnecessary (fail closed mid-run); the real limit to name is tampering.",
+  "proposed_resolution": "Correct the record to what rewrite/spike/probes-round-6/CHECK.md shows for this leg, with the version, the mode and the flags; where the checker's own rerun is the evidence, say so.",
+  "on_slice_path": false
+ }
+]

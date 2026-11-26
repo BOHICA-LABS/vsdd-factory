@@ -1,0 +1,14 @@
+[
+  {
+    "id": "S4R-delivery-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation by mutation in a scratch copy: the new test_conflict_files_do_not_chase_the_target_now catches _conflict_again reading the target's head now (it fails), so the re-run half of fix (b) is covered. The other half the finding named is not: changing _conflict_from_merge's '_conflict_files(root, spec, reviewed, old)' to read the target's current head leaves all 5 conflict tests passing, because no test moves the target between the tool's read of old and the first conflict answer. To do: add a conflict test that wraps local.merge_in (or local.merge_story) so a person commits a new file on the target after old is read and before the conflict answer, and assert that the first answer's changed_files does not list that file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_from_merge); next/tests/unit/test_delivery_local.py"
+  },
+  {
+    "id": "S4R-delivery-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmation: the drop order is right and tested. Restoring the old drop in the resumption fails test_two_kills_still_emit_the_branch, and moving _merged_answer's drop before the event fails it and test_kill_between_record_and_event_still_emits. The second half of the fix has no test: the fallback to the closure's delivery.branch when no intent exists, which is the D5 trailer route the finding named. Removing '... or str(delivery.get(\"branch\", \"\"))' from _after_run leaves the whole delivery trio passing in a scratch copy. The two-kill test never reaches the fallback because its intent now survives. A scratch probe shows the case is real. Kill at 'moved', lose the intent, then kill the trailer route's delivery before its event; with the fallback the resumption emits pr.merged with branch 'develop', and without it branch ''. To do: add that trailer-route test (lost intent, kill before the event, resume) and assert that the event's branch is 'develop'. The plan 3.4 and spec wording on the intent's lifetime ('between the merge commit and the record' in commands/story-deliver.md) still awaits the orchestrator.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_after_run resumption); next/tests/unit/test_delivery_local.py"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "step4-survey-2-fix-3-C1-1",
+    "origin": "step4-survey-2-fix-3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_record)",
+    "problem": "_delivered_record reads and orders the subject's evidence records itself: it globs '<gate>.*.json', calls read_record(path, 'evidence-record'), and sorts by (seq, at, file name). That is a line-for-line copy of records' gate_evidence._evidence_records, the one definition of how evidence records are read and ordered (seq was added by S3B-records-1). step-4 ORDER.md section 3 rule 1 calls a second copy a defect, whoever writes it. If the records unit changes the order or the read, the D35 lookup will silently stop agreeing with the evidence lookup. The worktree-free selection rule (red: latest passing or re-freeze; green: passing at delivery.head, else by patch id) has to stay in unit_outcome, because gate_evidence.evidence needs a worktree and gate_evidence.py belongs to step 3's records unit. The read and the ordering do not have to.",
+    "proposed_resolution": "In _delivered_record, take the records from gate_evidence._evidence_records(root, story, gate). Cross-module private imports are already the pattern in vsdd.state (admission imports story_unit._kind_row; verdicts imports steps._under_holdout). Decide the quiet case with _evidence_records(root, story) == [] or the directory check. Drop the inline glob, read_record and sort. The D35 tests must pass unchanged.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-survey-2-fix-3-C1-2",
+    "origin": "step4-survey-2-fix-3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/checkpoint.md (the mapping paragraph, the sentence added for S4B-survey-2-2)",
+    "problem": "The added sentence gives as its reason that 'run records carry no time'. Run records do carry time: records/run.md and run-record.schema.json give every run record `start` and `ended`, and unit_outcome.failed_runs reads exactly those two stamps to place each stored stage entry's `at` inside a run. What carries no time is the step record (step-result and step-record have no time field). As written, the spec contradicts records/run.md and the code it describes.",
+    "proposed_resolution": "In that sentence, change 'because run records carry no time' to 'because step records carry no time', or drop the because-clause and keep the rule: runs without a new stage entry and without a decision, counted from the newest settlement of the story's own decisions. Run python3 rewrite/tools/spec_lint.py afterwards.",
+    "on_slice_path": false
+  }
+]

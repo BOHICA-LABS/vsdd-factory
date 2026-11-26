@@ -1,0 +1,15 @@
+[
+ {
+  "id": "INST-7",
+  "origin": "marketplace install check, the orchestrating session",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/cutover-steps.md (step X1); rewrite/spec/packaging/packaging-assumptions.md (N4)",
+  "problem": "Assumption N4 is about an entry whose ref is a tag and which also sets sha, and names the X1 pull request as its test. Step X1 as written changed only the entry's ref, and the marketplace entry carries no sha, so the X1 pull request would have exercised neither N4 nor the two sha assertions the install check gained (the second confirmation of the install check, CONFIRM-2.md).",
+  "proposed_resolution": "Step X1 sets the entry's sha to the commit the tag v1.0.0-rc.25 names, beside the ref.",
+  "packages": [
+   "R0",
+   "CO2"
+  ],
+  "on_slice_path": false
+ }
+]

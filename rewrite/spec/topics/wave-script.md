@@ -47,6 +47,7 @@ try { // everything after a successful survey is inside try, so the checkpoint a
 phase('Stories')
 const todo = s.units.filter((u) => u.position !== 'delivered' && !u.deferred && !(u.blocked && u.blocked.open))
 // runStories() is in the prelude: each child gets story_agents, and a batch starts only if it fits beside the reserve.
+// verify, feature, maintain and multi call the same runStories() and treat its skipped list the same way.
 const first = todo.length ? await runStories(todo, { repo: a.repo }) : { results: [], skipped: [] }
 const built = first.results
 if (first.skipped.length) {

@@ -89,7 +89,7 @@ Nothing is written before row 2 passes.
 | 6 | the story worktree is clean (G2's `gatelib.dirty_files`) | `uncommitted changes in <worktree>: commit them, then run the gates again: <files>` |
 | 7 | red, for a kind with a red gate | `no passing red or re-freeze record between <base12> and <head12>` |
 | 8 | green covers the head | `green evidence does not cover the head <head12>` |
-| 9 | a converged verdict covers the head (D3) | `no converged review verdict for <id>` (plus `: <outcome>, <reason>`, and `; <n> results not counted: <why>` from G3's `skipped`); or `the reviewed commit <sha12> is not in the story's history` |
+| 9 | a converged verdict covers the head (D3) | `no converged review verdict for <id>` (plus `: <outcome>, <reason>`, and `; <n> results not counted: <why>` from G3's `skipped`); or `the reviewed commit <sha12> is not in the story's history`; or, as built, `the converged review is at the head <sha12> and does not cover it: ...` and `...: the record names no reviewed commit` |
 | 10 | the demo gate holds: `passed` of the registered `demo` function, for every story | `the demo gate did not pass at <head12>: <first failure>`; `the demo gate is not registered` |
 | 11 | no person is needed (D9) | `<id> needs a person's merge decision (<kind>: <what>); governed delivery is not built yet` |
 | 12 | the target branch exists | `target branch <b> does not exist` |
@@ -184,7 +184,8 @@ the work here).
   read again: if it is not `H`, the merge is thrown away and the checks run again from row 3, once; a
   second move is row 14.
 - D5. **Adoption.** After the merge commit `new` exists and before the target moves, delivery writes
-  the intent `{story, run, branch, old, new, head, patch_id, at}`. On the next call,
+  the intent `{story, run, branch, old, new, head, patch_id, at}`. As built, it lasts until the
+  `pr.merged` event after the record, so that a kill in between still names the branch. On the next call,
   if `new` is an ancestor of the target and carries the trailer, it is adopted as `merged_sha` with no
   second merge; otherwise the intent is deleted and the merge is made again. Second route, for a machine
   that lost `local/`: when merging `H` leaves nothing to commit, a commit in `<base>..<target>` whose
@@ -244,7 +245,7 @@ the work here).
   `test_every_outcome_is_recorded_in_closure`. The mapping to a blocked step is S3's second part.
 - VSA-03: the list is G3's `changed_files`, renames included. `test_rename_lists_both_names`.
 - VSA-10: `move_branch` re-reads after a refusal (`stale` against `dirty`); D6 names the message, D11 the
-  lock. `test_ff_refused_because_branch_moved_merges_again`, `test_move_branch_three_answers`.
+  lock. `test_branch_moved_between_read_and_move_merges_again`, `test_move_branch_three_answers`, `test_branch_that_keeps_moving_refuses`.
 - VSA-18 (left-for-builder): D10. `test_conflict_leaves_merge_in_progress_in_story_worktree`,
   `test_deliver_after_conflict_repair_merges`.
 - VSA-01: not at slice depth (G4a with `pr` mode, S2a for the red lookup). Local mode never rebases;
@@ -287,7 +288,7 @@ no-op `local._point(name)`, called at `merged`, `intent`, `moved` and `recorded`
   next call merges.
 - `test_untouched_change_survives_the_merge`; `test_branch_checked_out_nowhere_uses_update_ref`;
   `test_branch_moved_between_read_and_move_merges_again`.
-- `test_ff_refused_because_branch_moved_merges_again`; `test_move_branch_three_answers`.
+- `test_branch_moved_between_read_and_move_merges_again`; `test_move_branch_three_answers`; `test_branch_that_keeps_moving_refuses`.
 - `test_branch_that_keeps_moving_refuses`; `test_story_head_moved_during_merge_rechecks`: row 14, D4.
 - `test_merge_message_is_title_and_trailer_only`: a `commit-msg` hook ran and saw nothing else.
 - `test_merge_hooks_run_in_the_product_environment`: a `pre-commit` hook sees no `VSDD_*` name and not

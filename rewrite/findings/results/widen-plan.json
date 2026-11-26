@@ -1,0 +1,758 @@
+{
+ "logs": [],
+ "result": {
+  "missing": [],
+  "parts": [
+   {
+    "part": "The order of work: waves and units for every package (rewrite/plans/widen/ORDER.md)",
+    "paths": [
+     "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORDER.md"
+    ],
+    "summary": "ORDER.md (29,914 bytes) places all 86 packages in 87 units over seven waves, then cutover: wave 1 has 16 units, wave 2 has 26, wave 3 has 20, then 9, 6 and 4, and wave 7 holds the three proofs and the documents.\n\n- **Package table (section 6):** one row per package with what exists today, what is left, its dependencies, and the unit and wave that finish it. A script check found each of the 86 ids exactly once and every unit key referenced.\n- **Units (section 4):** each has a key, packages, what it builds, the files it owns and the units it comes after. Inside a wave the owned files are disjoint, so any unit may be built beside any other of its wave.\n- **Shared files (section 2):** one owner or one rule for each collision point: hook registry rows, the hook core, the shell and git readers, command registration, schema files and their name sets, generated text, the roster, lint tables, `config.py`, policy tables and test project builders.\n- **Wave 1 (section 5):** starts now from the newest checked commit (`db0d655c` today). It stays behind a fence of the files the remaining slice units and the first real run own, so it adds no schema and does not touch the prelude.\n- **Wave 2** starts once wave 1 is merged and steps 4 and 5 are committed; it does not wait for step 6 or the first real run. Wave 3 needs the slice complete.\n- **Critical path (section 8):** two chains set the length. Team runs `team-core`, `team-sync`, `team-claims`, `team-records`, `team-delivery`, `proof-team`, cutover; flags runs `flags-core` through `flags-duties`. The estimate is six build waves, the proof wave, then cutover, at roughly eight to twelve hours a wave on the slice's timings.\n\nThe wave structure rests on a separate integration branch for the widening, which is the worktree planner's part; I have not seen that plan.",
+    "decisions": [
+     "87 units in seven waves (16, 26, 20, 9, 6, 4, 5), then cutover as a sequence; six build waves and one proof wave.",
+     "Two lines of work: the slice line (main working tree, rewrite/v1) and a widening line in its own worktree; each checked slice commit is merged into the widening line, never the reverse, until the slice is complete.",
+     "Wave 1 base is the newest commit that passed every check on a quiet tree: db0d655c today, or step 4's stage B commit if it exists when the wave 1 plans are done.",
+     "Wave 2 starts at the step 5 boundary and does not wait for step 6 or the first real run; wave 3 needs the slice complete on the widening line. Units that own step 6 files (prelude, story-rest, e2e-story, rules-order, survey-build) are in wave 3.",
+     "Wave 1 fence: no unit writes tools/, workflow-lib/, tests/workflows, tests/e2e, agents, methods, workflows, delivery, schemas, config.py, the survey/checkpoint/verdict modules, the story gates, hooks/shell.py and writes.py, or the three built rules. So no wave 1 unit adds a schema or changes the prelude.",
+     "Hook rule rows: each rule unit adds only its own rows in the order of tables/rules.toml and the merge unites them; a seam commit before wave 1 makes test_shape compute the matcher and wired events from the rows instead of pinning them.",
+     "The hook core (model.py, main.py, emit.py, registry outside the markers, the wiring test, runner_helpers) has one owner per wave: session-rules, then hook-core, then rules-order; other units get one named hunk.",
+     "Schema name sets in tools/check.py and tools/build.py: a seam commit before wave 2 lists all 50 design names with a one-sided check, as the roster lint does; lint-close in wave 6 turns the other half on. Each of the 20 missing schema files has a named owning unit.",
+     "Generated files (prelude generated blocks, stamped regions, hooks.json) are never merged; the merge rebuilds them with tools/build.py.",
+     "No new command package: new cmd_ modules go under vsdd.state, vsdd.gates, vsdd.delivery or vsdd.cli, so dispatch.py is not a shared edit.",
+     "Survey steps, checkpoint steps, packet sections, status sections and wave checks are built as ordered row tables (by survey-plan, status, gate-wave) so that flag and team units add a module and a row instead of editing the same function.",
+     "H2's bash-destructive and bash-git move to wave 4 behind rules-order, which takes one git-command reader out of merge-guard; building them in wave 1 would have meant a second reader beside the 1,467-line merge-guard. secrets is in wave 2 behind walls-read's reader.",
+     "S3's remainder is three units: cycles (wave 1), survey-plan (wave 2: frame plus spec, plan, feature, discover, ingest, spike), survey-build (wave 3: wave, verify, release, maintain).",
+     "The hub layout is cut out as its own vertical across S1, S2a, S3, G1, G2, G7 and W12: hub-state in wave 4, hub-run in wave 5.",
+     "G7 is built in four parts: gate ingest and the baseline record in wave 2 (with G2's baseline comparison), gate sweep in wave 3, vsdd release in wave 4, the hub gates in wave 5.",
+     "M5 is built in two parts: the two-clone harness in wave 3, ahead of the build plan's M order, so the tests of M2 to M4 run on two real clones; the proof itself in wave 7. M4 is split into hand-commits (wave 5) and team-delivery (wave 6).",
+     "M6's status lines move to team-sync and F1's survey step and status lines to flags-plan, so team-core and flags-core can start in wave 2. Finishing order still follows the build plan: F1, F5, F2, F6, F3, F4 and M6, M1, M2, M3, M4, M5.",
+     "Units that need only another unit's data shape are built in the same wave (gate-plan beside survey-plan, gate-wave beside gate-plan, wave-checks beside gate-wave), with fixtures that open runs through locks.run_begin and a cross test at the merge.",
+     "Story-path rule: until the first real run has passed and is on the widening line, no unit renames, moves or reformats code the story run uses; it adds functions, modules and rows.",
+     "Merged and green includes rerunning the story run (cheap tier) after every wave's merge, its pull-request form from wave 3 and the smoke tier from wave 5; the roster-tier run must pass before the proofs.",
+     "E4 is run beside E3 and M5 although its brief lists E3 as a dependency; proof-drivers (wave 6) builds E4's fixtures so it needs no result of E3.",
+     "Documents are written in wave 7 beside the proofs; the team page and anything a proof changes are written after that proof passes. Release tooling and cutover tooling are one unit in wave 3.",
+     "A package added by a later decision gets a row and a unit in the first wave not yet cut."
+    ],
+    "tried": [
+     "Counted the briefs and registry entries: 86 of each. Compared rewrite/spec/schemas (50) with next/plugins/vsdd-factory/schemas (30): 20 missing, 14 of them C1's.",
+     "Read hooks/registry.py and tests/lint/test_hooks_wiring.py: test_shape pins the exact PreToolUse matcher string and the set of wired events, so every rule unit would have edited the same lines.",
+     "Read cli/dispatch.py: commands are discovered from cmd_ modules in four packages, so a new command needs no shared edit unless it adds a package.",
+     "Read tools/check.py and tools/build.py: the schema set is held as exact name sets in both files, which every schema-adding unit had to edit.",
+     "Summarised rewrite/findings/results/step3-*.json and step4-*.json: units of 5 to 11 files needed no extra fix run or two; units of 22 to 45 files needed one to four extra fix runs; the three command-text rules needed the most rounds.",
+     "Counted findings per package from rewrite/findings/by-package/ to size the finishing units (for example S3 25, S1 18, H1 16, H5 14).",
+     "Checked the written file with a script: 29,914 bytes; 86 package ids, each once; 87 unique unit keys; every unit named in the package table; every hyphenated name in an After column is a unit key.",
+     "Made no git experiment and wrote nothing other than rewrite/plans/widen/ORDER.md."
+    ],
+    "open_questions": [
+     "R0's install check belongs in the marketplace repository (bohica-labs/claude-mp). May a builder open the pull request there, and where is its clone? Planned default: build and try it in a scratch clone; the pull request waits for the user's word.",
+     "The importer's fixtures are to be cut from the eight real projects, and E4's import fixture from vantage or opnrynkr. rewrite/v1 is on a public remote: may excerpts of those projects be committed, or must the fixtures be synthetic or scrubbed? And where are the eight projects on this machine?",
+     "ORCH-7 (a guard at the ref for the integration branch) is undecided. rules-order in wave 3 finishes merge-guard on the default of no guard; if the user wants the guard it is a new unit, and the answer is needed before the wave 3 plans are written.",
+     "The shipped-script rule (count only step results from a shipped workflow script) is not one of the 86 packages. It needs a design, a package and a unit, and it depends on the probe in probes-6 of whether a hook can tell which script a step belongs to.",
+     "How many unit worktrees, each running the full suite, can this machine hold at once? Wave 2 has 26 and tests/hooks/test_latency.py is sensitive to load. Wave 1 (16 units) is the measurement.",
+     "Does any proof have to run against a real GitHub repository, given that team delivery is GitHub only in 1.0, or is the gh double enough? As planned, every proof uses the double."
+    ]
+   },
+   {
+    "part": "orchestration: how units are built in isolated git worktrees and merged",
+    "paths": [
+     "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ORCHESTRATION.md",
+     "/private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/widen-proto/unit.sh",
+     "/private/tmp/claude-501/-Users-jmagady-dev2-vsdd-factory/f468fc16-2190-4e04-8bbb-50654bb31906/scratchpad/widen-proto/resolve_generated.py"
+    ],
+    "summary": "ORCHESTRATION.md is written (29,879 bytes). Each unit gets its own worktree beside the repository and its own branch; agents never commit; the orchestrating session seals each unit as one commit, replays it on the trunk, runs every check in the unit's worktree, and only then fast-forwards rewrite/v1. The git mechanics were run end to end in a scratch clone with two prototype helper files, left in the session scratchpad because I may not write under rewrite/tools/.\n\nThree things the orchestrating session should know before acting on it:\n- No Bash sandbox was on in this step: my shell wrote to $HOME and beside the repository, and `git worktree add` worked in the scratch clone. What stops `uv` reaching the package index is a local proxy (HTTPS_PROXY 127.0.0.1:8095), not a sandbox as STATE.md says. The design does not depend on which is true.\n- After a merge, `findings.py build` orders a unit's outcome files wrongly (by checkout time), so a first-round \"fixed\" is applied after the confirmation that reopened it. The orchestrating session must append the names to outcomes/ORDER itself before building.\n- The committed state db0d655c already has generator drift: source-index.json lacks topics/platform-proven-3.md, and ledger.json changes by the same line.\n\nNot run: the full pytest suite on the scratch trunk after the toy landings; anything from a Sonnet step; anything under the planned units root. I did not read the other two planners' files.",
+    "decisions": [
+     "Units root is /Users/jmagady/dev2/vsdd-factory-units (beside the repository, survives a reboot); a unit is worktree <root>/<key>, branch widen/<key>, private refs refs/widen/<key>/*, record name widen-<key>.",
+     "A unit is cut from the trunk's tip, never from the main checkout's uncommitted files; plans, ORDER.md and the helper are committed on the trunk first, as a commit of those paths only.",
+     "The orchestrating session creates and removes worktrees with plain git through one helper, rewrite/tools/unit.sh (new, mark, seal, sync, continue, check, land, order, drop, list), to be installed from the tested prototypes.",
+     "Agents never move a branch or touch an index. Their one git write is a mark: a commit under refs/widen/<key>/ made with a throwaway index, so a reviewer or confirmer can diff exactly what a builder or fixer changed.",
+     "Agents do not commit even though no sandbox was seen, because git here signs every commit and the harness asks agents for a session trailer the user forbids.",
+     "The platform's per-step isolation:'worktree' is not used: it gives each step a fresh worktree the unit's next step would not see. The script takes the worktree path in args and builds every path from it.",
+     "Each worktree gets its own virtual environment at cut time (uv sync --frozen --offline), so agents run exactly the commands the plans already give; UV_PROJECT_ENVIRONMENT is the way to run tests in a reviewer's scratch copy.",
+     "One rule for generated content: never merged, never hand-edited, regenerated from the merged sources. tools/build.py runs in the unit's worktree and again at every sync; findings.py, gen_packages.py and sections.py --write-index run only on the trunk, by the orchestrating session, after a landing.",
+     "A unit writes only its own new record files (outcomes/widen-<key>*.json, sources/extra-widen-<key>*.json); the seal keeps ledger.json, by-package/ and outcomes/ORDER out of its commit.",
+     "The generated ledger files stay tracked: with one writer on one branch they cannot conflict, and a fresh worktree has its by-package lists.",
+     "outcomes/ORDER is appended explicitly by the orchestrating session, in the order the files were written, before findings.py build.",
+     "A unit lands as one commit by rebase onto the trunk then git merge --ff-only; rewrite/v1 moves only to a tree that passed every check in a worktree.",
+     "Several closed units land as a stack (each synced onto the one below, at most six), every level is checked in parallel, and the highest level that is green with all below it is landed with one fast-forward; nothing is taken off a stack.",
+     "Conflicts: a wholly generated file takes the trunk's copy; a generated region is emptied on all three sides and the rest merged; a file on the additive list keeps both sides' rows with git merge-file --union --diff3; all three are followed by regeneration. Anything else stays a stopped rebase for a widen-fix-open run (Sonnet resolves, Opus confirms), then unit.sh continue.",
+     "Plain --union, and so a merge=union attribute, is not used: it spliced two multi-line registry rows into one.",
+     "While slice units still build in the main checkout, nothing lands between slice step boundaries; closed units wait sealed and land right after the next step-boundary commit.",
+     "Early landing is a stack of one whenever the main checkout is free; a unit that departs from a promised interface is held until the change is written as a finding against every dependent unit.",
+     "A wave closes with every check in the main checkout on a quiet machine, the latency test by itself, the rewrite/ generators, a snapshot and a record commit; a unit whose dependencies have landed may be cut before the wave closes.",
+     "A unit that needs something a same-wave unit is building writes no copy or stand-in: it builds the rest, reports needs and deferred (or blocked), and a continuation run finishes it after the provider lands.",
+     "A defect in a file a unit does not own is not edited or worked around: it becomes a finding, with an expected-failure test where possible, routed by owner (a fix-<name> worktree if landed or slice code, the owner's next fix round if in flight, left-for-builder if a later wave).",
+     "Up to 8 units in flight (6 while two slice units build in the main checkout), one workflow of at most six agents each; the number is revised after the first wave.",
+     "widen-build-unit.js takes key, title, packages, worktree, base, plan (plus order, in_flight, landed_since, base_checks, notes, start_at) and returns marks, needs, foreign_defects, blocked and record_files in written order; widen-fix-open.js takes name, about, key, worktree, base, findings.",
+     "Launch args are saved in the repository under rewrite/plans/widen/launch/, not in the scratchpad.",
+     "STATE.md gets a Widening section with one row per unit not yet dropped (state, base, workflow ids and transcript directory, result file, next action); a cold session decides what to do from unit.sh list, refs/widen and the files in the worktree.",
+     "Four probes gate the first wave: a Sonnet step working in a unit worktree; the orchestrating session's own git including whether a commit signs unattended; load with the allowed number of suites and workflows at once; the installed helper on a scratch clone."
+    ],
+    "tried": [
+     "Scratch clone (git clone --depth 1 file://... at db0d655c under $TMPDIR; git 2.50.1, uv 0.12.23, node 24); removed afterwards. Nothing was created in the real repository except ORCHESTRATION.md.",
+     "From this workflow step, with no sandbox key in user or project settings and the shell's parent process being claude: Bash wrote under $TMPDIR, the scratchpad, a new directory beside the repository and $HOME (probe files removed); Write, Edit and Read worked on a file in a linked worktree under $TMPDIR without a prompt.",
+     "git worktree add outside the clone, commit and rebase in the linked worktree, remove, prune after the folder was deleted, re-add from the branch: all worked. Removing a dirty worktree and branch -d on an unlanded branch were refused.",
+     "uv run --no-sync in a worktree with no .venv created an empty one and failed with No module named 'pytest'. uv sync --frozen --offline took 0.24 s and made a .venv of about 40 MB. UV_PROJECT_ENVIRONMENT pointed at the main checkout's .venv also worked and created nothing.",
+     "Checks in a fresh worktree at db0d655c: build.py --check clean, 30 of 30 checks, node 27 plus 26 tests, pytest 1,326 passed and 1 skipped in two worktrees at once. Each suite took 19 minutes with the machine's load average at 120 to 300, mostly from other projects.",
+     "Today's record procedure in two worktrees, each running findings.py build: merging the second conflicted in ledger.json (4 places) and at the end of outcomes/ORDER. With each unit committing only its own new files, both merged cleanly.",
+     "After that merge, findings.py build appended the unlisted outcome files as -confirm-2, -confirm, -fix-2, -fix, then the unit's own file. With the names appended by hand in written order first, the build kept them and a reopened finding read not-fixed.",
+     "At db0d655c, sections.py coverage --write-index changed source-index.json (adds topics/platform-proven-3.md under BLUEPRINT.md#10) and findings.py build then changed ledger.json by the same line; gen_packages.py changed nothing.",
+     "Two units that each added a roster override row, a hook registry row and a line to a different toy workflow, then ran tools/build.py: replaying the second on the first conflicted in 7 files. The resolver prototype cleared all 7, both hand-written toy lines survived, build.py rewrote 5 files and --check was clean; check.py then failed only the check that names the fake override rows.",
+     "git merge-file --union spliced two multi-line RuleEntry rows into one (build.py reported keyword argument repeated: id); --union --diff3 kept each block whole and the file parsed.",
+     "A mark (temporary index, write-tree, commit-tree, update-ref under refs/widen/) took about 2 seconds, wrote only .git/objects and .git/refs/widen/, and left the worktree's index, HEAD and status unchanged; the diff between two marks listed exactly the second phase's files. Plain git status in a linked worktree touched .git/worktrees/<key>/; git --no-optional-locks status did not.",
+     "git merge --ff-only in the main checkout refused, changing nothing, when an uncommitted file there was one the unit changed, and succeeded with only STATE.md dirty; the trunk's tree id after landing equalled the checked tree's.",
+     "The unit.sh prototype end to end on three toy units: mark, a stray findings.py build and __pycache__ kept out by seal, a stacked sync with an additive conflict, quick check green at the top (build --check clean, 30 of 30, node 53, the units' tests), land, order, drop.",
+     "A real hand-written conflict: sync exited 1 and left the rebase stopped with markers; continue refused while markers remained and finished after the file was edited; the unit then landed.",
+     "Taking a unit off the unit beneath it in a stack stopped on a conflict in the additive file, and the resolver refused it because a side had changed existing rows.",
+     "After a worktree folder was deleted before any seal, worktree prune, worktree add from the branch, then git restore --source=refs/widen/<key>/last --staged --worktree plus git reset -q brought the same uncommitted changes back.",
+     "Not run: the full pytest suite on the scratch trunk after the toy landings (one run was started and discarded because my later experiments changed the tree under it); anything from a Sonnet step; anything under the planned units root; more than two suites at once."
+    ],
+    "open_questions": [
+     "Signing (user): git on this machine signs commits (commit.gpgsign=true) and the last two trunk commits, made with commit-tree, are unsigned. Should unit and record commits be signed? Default in the document: whatever a plain git commit does in the orchestrating session's shell; if that prompts or fails, unsigned, recorded in STATE.md.",
+     "Units root outside the repository (probe P1): Write and Edit under /Users/jmagady/dev2/vsdd-factory-units from a Sonnet step in auto mode are not shown. If refused, the user adds the directory with /add-dir; default if the user is away is the session scratchpad, which a reboot can clear.",
+     "Is the Bash sandbox really off in the orchestrating session (probe P2)? This step saw none, which contradicts STATE.md; if it is off there too, the session can also make the first story run itself."
+    ]
+   },
+   {
+    "part": "template: the unit plan template and the review checklist, from what the slice taught",
+    "paths": [
+     "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/UNIT-TEMPLATE.md",
+     "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/REVIEW-CHECKLIST.md"
+    ],
+    "summary": "Both files are written: UNIT-TEMPLATE.md (18,622 bytes) and REVIEW-CHECKLIST.md (11,319 bytes), 29,941 bytes together. I read all 346 findings of the eleven slice units (215 from reviews: 3 blockers, 98 majors; 101 from confirmations; 30 from builders) and sorted them by hand into fifteen kinds that recurred: the nine the orchestrating session named, all confirmed, plus six more. The per-kind unit counts in the template's last table are that hand classification, not a scripted count. The template keeps the eight numbered sections and adds, inside them, what prevents each kind: a closed table of ordinary use (1.4) as the unit's acceptance; a path table per interface built by one result function; four required lists in section 5 (cannot measure and unexpected input, kill points and shared state, destructive actions, text the unit reads); findings split into parts; a break for every test; and a fixed builder return. The checklist gives thirteen reviewer steps, fix rules, five confirmer steps, severities by effect on ordinary use, and the stop rule: a fix round is two passes, then only a blocker or a major on the path of ordinary use gets another round, and the rest is assigned onward with a concrete resolution. Plain logic errors against a spec rule (for example the half rule counting exempt tests) are not prevented by the template; they rely on the checklist's read of the code against the plan.",
+    "decisions": [
+     "The eight sections keep their numbers and meanings; new requirements sit inside them (1.4, the path table in 3, lists 5.1 to 5.4, parts in 6, a break column in 7, the return in 8), so build and review wording that cites sections 1, 3, 6, 7 and the last still holds.",
+     "Fifteen defect kinds, K1 to K15: the nine named in the task plus six from the results: a kill or second process leaving an unfinishable state; a tool that does not behave as the plan assumed; a builder's account that does not match the tree; a message whose remedy does not work; a destructive action with no proof of ownership; legal but unexpected input that crashes or escapes.",
+     "Section 1.4 'Ordinary use' is a closed table of what must work and what must be refused, each row a test through the real entry point; it is the unit's acceptance and the measure the stop rule uses.",
+     "'On the path of ordinary use' is defined as: fails a row of 1.4, 5.1 or 5.2, or a promise of section 3, or the reviewer cites the shipped file that leads there. Input written to get round a rule, a spelling no shipped file uses, and overlapping calls that lose nothing are off the path.",
+     "Every test in section 7 names its break (the smallest code change that must make it fail); the builder returns a break report; the reviewer re-applies every break on a guard and one in three of the rest, and all of them if one does not bite.",
+     "Each interface gets a path table (every way a call can end, with exit code and full key set), one named result builder, an error tree with attribute names, and one test over every path.",
+     "Text the unit does not control is classed as a grant or an early block. A grant needs a positive grammar, refuses everything else, and is tested by an independent checker and a differential test. An early block passes what it cannot read and names where the guarantee is measured. A block with no measured backstop is a question for the user.",
+     "A finding is planned in numbered parts; the outcome is 'fixed' only when every part is built, otherwise 'left-for-builder' with 'Built here: ...; remainder for <package>: ...'; a finding about spec text is fixed only by the spec edit.",
+     "Plans are capped at 28 KB (the step 6 cap) because of the added tables; a part that does not apply is written 'None' with a one-line reason, never omitted.",
+     "A unit edits only the spec files its packages implement; a stale sentence in another package's spec file becomes a finding carrying the replacement text.",
+     "Stop rule as the orchestrating session follows it: a fix round runs two passes; after it only a blocker or a major on the path of ordinary use gets another round; the rest is assigned to the package that must settle it as left-for-builder with a concrete resolution, in an outcome file and a triage file.",
+     "The open list: one minor entry per open surface per unit, addressed to the owning package, replaced by each later confirmation and never multiplied; it does not keep the unit open. The reviewer's sweep of an open surface is capped at thirty cases, one per construct.",
+     "When a confirmation finds a second case of a class already found on the same mechanism, it writes one 'class not closed' finding and the plan's 5.2 or 5.4 is amended (the user asked first if it is a new mechanism in the product); that class gets no further patch pass.",
+     "The confirmer's field is the findings given, the functions the fixer changed with their callers, and the rows of 1.4; it does not sweep the unit again. The fixer must return the files and functions it changed.",
+     "Severity follows effect: a silent pass, a differing promise, a false 'fixed', no can-fail test on a guard, an unfinishable state after a kill and a builder-machine-only test are major wherever found; cases outside 1.4 on an open surface are minor.",
+     "Leftovers go, in order, to the owning package if a unit of it is still to be built, else to the package whose check or proof would catch it (B6, B7, E3, E4, M5), else to a close-out unit; only the user moves anything out of 1.0, via 'Waiting on the user' in STATE.md.",
+     "In a unit's own worktree every failing check is the unit's, including a test of an earlier unit it broke; the slice's 'foreign failure' category is dropped.",
+     "The reviewer and confirmer also run ruff for undefined names (F821, F822) and rerun the unit's tests in a hostile environment (bare git config, non-English locale, closed stdin, TMPDIR behind a symlink with a space).",
+     "The ledger's present file formats and outcome words are kept; routing a remainder to another package is done by the orchestrating session's triage file, because outcome files do not set owners."
+    ],
+    "tried": [
+     "Extracted every finding of steps 3 and 4 from rewrite/findings/sources/extra-step[34]-*.json and read them all: 215 review findings (3 blockers, 98 majors), 101 confirmation findings (1 blocker, 31 majors), 30 builder findings. 57 of the 101 confirmation findings are on the two units that read shell text (hook-runner 19, rules 38). At least 48 of the 101 name a fix as their cause and 14 say they are older.",
+     "Read the saved build results: 8 of the 10 saved builds reported no failing test (state-core reported 1, rules 10; the survey-2 result is not saved yet), so the template says 'most builders reported every test passing'.",
+     "Break in a scratch copy: copied next/ without .venv and caches (4.3 MB) to the session scratchpad and ran tests/unit/test_diffpatch.py there with the repository's next/.venv/bin/python -B -m pytest -q -p no:cacheprovider: 3 passed. Changed the range-patch file name in the copy: test_write_patch_names_by_range failed, 2 passed. Deleted the copy; the repository file was unchanged.",
+     "Hostile environment: GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR set to a symlink to a directory with a space in its name; test_diffpatch.py, test_init.py and test_worktrees.py gave 41 passed in 57 s, with no __pycache__ left under next/plugins.",
+     "ruff: 'uv run --no-sync ruff check --no-cache --select F821,F822 plugins/vsdd-factory/py tests' printed 'All checks passed!'; '--select F' over the same paths reports 45 problems (29 unused imports, 10 unused variables, 5 f-strings, 1 redefinition), so the checklist makes only undefined names a finding. The first two ruff runs were made without --no-cache and refreshed entries in the already present, git-ignored next/.ruff_cache (dated Nov 24); nothing else under next/ was written.",
+     "Scratch clone (git clone --depth 1 into a mktemp -d directory) with a linked worktree whose .git/worktrees/<name> was made read-only: 'git --no-optional-locks status --porcelain --ignored' exited 0 and listed a modified file, a new file and an ignored fixture as a '!!' line. The clone was deleted.",
+     "Checked that all 17 ledger ids cited in the template exist in rewrite/findings/ledger.json, and that every tag K1 to K15 appears in the form.",
+     "Walked the major findings of step4-rules, step4-gates and step3-survey against the template and checklist. That added four things: a general step that reads the code against the plan's decisions, the signature check in the interface step, exceptions beside kills in 5.2, and the loud refusal for left-out cases in 1.3."
+    ],
+    "open_questions": [
+     "Probe: can a reviewing agent, under the Bash sandbox, run 'git --no-optional-locks status --porcelain --ignored' in a linked worktree and run tests from a scratch copy with the main checkout's interpreter? I tried it only with the worktree's git directory made read-only, not under the sandbox itself.",
+     "User: the stop rule lets a unit close with a major that is off the path of ordinary use assigned onward (for example an unusual spelling that gets past merge-guard, tied to ORCH-7). In the widening there may be no later unit of that package. The default written is: it goes to a close-out unit before the proofs, a limit meant to ship is stated in the spec file that owns the fact, and nothing leaves 1.0 without the user saying so. Does the user want to see that list before cutover?"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/REVIEW.md",
+   "verdict": "Not runnable as written: 2 blockers, 13 majors, 14 minors. The git procedure works for the ordinary case. In a scratch clone two units with generated-file and additive-row conflicts went through cut, build, mark, seal, stack, check, land, record and drop, and signing needed no prompt. Two things must be settled before wave 1. (1) ORDER.md's widening line and ORCHESTRATION.md's single fast-forward trunk on rewrite/v1 contradict each other. (2) The slice's snapshot step-boundary commit, which the orchestration keeps \"as today\", silently reverts any unit that landed after the snapshot; this was demonstrated. The majors are: unrecorded same-wave dependencies with no home for cross tests; split-package findings assigned to no single unit; a broken wave 1 fence (_repo.py); a probes-6 unit that collides with probe round 6, which has already run; no close-out unit; a wrong critical path (the rules chain spans all seven waves); contradictory capacity rules and estimate; seams and wave planning with no owner; template 5.4 creating user questions nobody has asked; a definition of ordinary use that misses improvised commands; a wave close without the story run; a wrong confirmer diff after a stopped sync; and a landing condition that cannot be checked mechanically.",
+   "findings": [
+    {
+     "id": "WP-1",
+     "severity": "blocker",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "The two documents describe different trunks. ORDER.md has a widening line in its own worktree that receives merges of each checked slice commit, with wave 2 running beside step 6. ORCHESTRATION.md and its helper cut every unit from rewrite/v1 and land it there by git merge --ff-only in the main checkout, and nothing lands between slice step boundaries. land moves whatever branch R has checked out. No procedure or conflict rule exists for merging slice commits into a second line. With one trunk, the five wave 1 rule units, plus catalogue and init-detect, land before the first real run and are wired into it, against ORDER.md section 5's intent, and wave 2 can only land at the step 6 boundary.",
+     "proposed_resolution": "Keep the single trunk. Amend ORDER.md: delete the widening line and the slice-merge sentence, and say that units land only at slice step boundaries until the slice is complete. Hold walls-read, walls-write, gate-guard, auto-allow, session-rules and init-detect sealed, not landed, until the first real run has passed. Write the hold into ORCHESTRATION.md 5.1. If the user prefers the first run to carry them, record that in STATE.md and add their ordinary-use rows to the first run's notes."
+    },
+    {
+     "id": "WP-2",
+     "severity": "blocker",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/STATE.md"
+     ],
+     "problem": "ORCHESTRATION.md 5.1 keeps the slice's step-boundary commit 'as today'. STATE.md says to commit the last checked snapshot when units are in flight, which in the widening is always true. commit_snapshot.sh runs read-tree HEAD and then add -A over the extracted archive, so it stages a deletion for every path the snapshot lacks. In the scratch clone: a snapshot was taken, unit epsilon landed, then commits were built from the snapshot exactly as the script builds them. They reverted epsilon's six files and deleted rewrite/findings/outcomes/widen-epsilon.json on the trunk, while the working tree still showed them. After unit.sh drop, the branch is gone as well.",
+     "proposed_resolution": "Once any unit has landed, make step-boundary commits only from R's own tree, with git add -A rewrite next on a quiet tree, never from a snapshot. If commit_snapshot.sh is kept, it must record the HEAD the snapshot was taken at and refuse when HEAD has moved since. Write this into ORCHESTRATION.md 5.1 and STATE.md 'Commits'."
+    },
+    {
+     "id": "WP-3",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/plans/widen/UNIT-TEMPLATE.md"
+     ],
+     "problem": "ORDER.md lists only earlier-wave dependencies, yet many units need a unit of their own wave. Wave 2: team-core needs hook-core's fingerprint, config-set's config schema, and status and doctor calling its preflight. flags-core needs the config schema and H4 from artifacts-rule. gate-wave and wave-checks need G5 from gate-plan and G2 from baseline. survey-plan and gate-plan need each other's data shape. Wave 3: e2e-story's pr run needs story-rest's pr states; release-tools (R1) needs e2e-story (E2); skills-control (K1) needs H7 from rules-order; survey-build's descoping and adoption need G4b from delivery-governed; team-sync's fetch reaches survey-build's surveys. Wave 5: hand-commits (M4) needs team-records (M3) and wf-release. ORCHESTRATION.md 6.1 treats each as a planning defect needing a continuation run. The template allows a same-wave need only where ORDER.md allows it, with cross tests 'kept out ... as ORCHESTRATION.md says', and ORCHESTRATION.md says nothing about that.",
+     "proposed_resolution": "Add a 'Needs inside a wave' table to ORDER.md: provider, consumer, promise, cross test, who writes it, when it runs. Put the config schema's section skeleton and the fingerprint's section list into seam 2. Move e2e-story's pr run and release-tools to wave 4, skills-control to wave 4 (or limit the decide skill to H7 at the base), and hand-commits to wave 6. Give cross tests a home: next/tests/cross/test_<provider>__<consumer>.py, written by the consumer's continuation run and run by check full once both units are on a stack, never in either unit's own run."
+    },
+    {
+     "id": "WP-4",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/UNIT-TEMPLATE.md",
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "Template section 6 has each unit plan 'every finding in the by-package lists of the unit's packages'. Packages split across units (S1 over five units with 18 findings, S2a, S3 with 27, G7, C2, H1, F1, M4 and others) would then have two units, often in the same wave, plan and record outcomes for the same findings: catalogue and init-detect, records-locks and cycles, config-set and artifacts-rule, catalogue and walls-read. The later outcome in ORDER wins, so a 'fixed' can overwrite a 'left-for-builder', or the reverse.",
+     "proposed_resolution": "Before a wave's plans are written, write rewrite/findings/triage/widen-wave<N>.json, assigning every open and left-for-builder finding of a split package to exactly one unit key. Template section 6 then reads the findings assigned to the unit there."
+    },
+    {
+     "id": "WP-5",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "The wave 1 fence covers 'the test project builders of the story path', yet init-detect owns tests/unit/_repo.py. That file is the base builder those builders use: story_ready.py imports make_project and set_keys from it, 33 test modules reference it, and step 6's first-run rewrites story_ready.py on top of it. Separately, the wave 1 base 'db0d655c today' is already stale: during the review the trunk moved to 0f52e854, which changes shell.py, writes.py and merge_guard.py by hundreds of lines, and the five rule units read exactly that code.",
+     "proposed_resolution": "init-detect adds its own builder (tests/unit/_fresh_repo.py) and changes _repo.py only by adding functions, as a named hunk under the story-path rule. The wave 1 base is the newest trunk commit that passed every check on a quiet tree (0f52e854 or later), never db0d655c."
+    },
+    {
+     "id": "WP-6",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/spike/probes-round-6/",
+      "rewrite/findings/sources/extra-probes-6.json"
+     ],
+     "problem": "Probe round 6 has already run: rewrite/spike/probes-round-6/ holds COMMANDS.md, RESULTS.md and legs A to E3. Its findings PR6-1 (major), PR6-2 (major) and PR6-3 (minor) are open with no package. ORDER.md's wave 1 unit probes-6 owns the same folder and re-lists 'which script a step belongs to', which that round answered. A probe round is also not a worktree build: it uses headless claude -p sessions outside the sandbox, a Sonnet prober and an Opus checker, and it writes under rewrite/spike, which units may not write.",
+     "proposed_resolution": "Rename the unit probes-7, own rewrite/spike/probes-round-7/, drop the answered item, and run it from R with the probe-script model, outside unit.sh. Give PR6-1 to PR6-3 owners now (B8 and the coming D36 package). Refresh ORDER.md's B8 row."
+    },
+    {
+     "id": "WP-7",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/REVIEW-CHECKLIST.md",
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "The checklist routes leftovers that have no later unit of their package to 'the close-out unit that ORDER.md names'. ORDER.md names none. Many packages finish in early waves (S6 and the walls in wave 1; G5, B0 to B2 and the agents in wave 2; H5 in wave 3), so later leftovers have nowhere to go, against the rule that every finding gets an outcome.",
+     "proposed_resolution": "Add a close-out unit in wave 6, after lint-close and before the proofs. It owns nothing in advance and takes every left-for-builder entry whose package has no later unit, from a list kept in STATE.md. Add it to ORDER.md sections 4 and 6."
+    },
+    {
+     "id": "WP-8",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "Section 8 says the gates chain ends a wave earlier, but proof-drivers (wave 6) comes after wf-release (wave 5), so gates is full length. So are the hub chain (survey-plan, survey-build, hub-state, hub-run, proof-drivers, proof-brown) and the rules chain (session-rules 1, hook-core 2, rules-order 3, rules-bash 4, e2e-smoke 5, proof-drivers 6, the proofs 7). The rules chain is seven waves long and runs through the slowest kind of unit: the slice's rules unit took a build plus five fix rounds. That chain, not team or flags, sets the end date.",
+     "proposed_resolution": "Name all five full-length chains. Shorten the rules chain: start rules-order in wave 2 with the hook core as named hunks, rules-bash in wave 3 and e2e-smoke in wave 4; or split rules-bash so that the command-family table and non-git bash-destructive do not wait for the git reader. Re-time the estimate."
+    },
+    {
+     "id": "WP-9",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "ORDER.md makes waves barriers: launched in batches, with nothing merged between batches. ORCHESTRATION.md has at most 8 units in flight (6 while slice units build), a rolling window, early landing, and units cut before their wave closes. ORDER.md's estimate of 8 to 12 hours per wave assumes a whole wave in parallel. At 8 in flight, wave 2's 26 units are at least four rounds of about 7 to 10 hours each, and the 87 units about eleven such rounds. One full check in a fresh worktree took 15 minutes 41 seconds under this machine's load.",
+     "proposed_resolution": "Adopt the rolling window in ORDER.md: a unit starts when its After units have landed, and a wave becomes a planning batch and a quiet-check point. Fill places by the critical chains first, and recompute the estimate from the window."
+    },
+    {
+     "id": "WP-10",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/plans/widen/UNIT-TEMPLATE.md"
+     ],
+     "problem": "Seams 1 and 2 are defined in ORDER.md but appear nowhere in ORCHESTRATION.md: no script, model, worktree or check. Seam 2 also omits build.py's LITERAL_NAMES, NON_PRELUDE_SCHEMAS and _mapping_problems. Wave plans 'are written while wave N builds', but no planning script is named (only widen-build-unit.js and widen-fix-open.js). Under ten agents per workflow, 16 and 26 planners need several workflows, and one Opus seam review of 26 plans of up to 28 KB (about 730 KB) is more than one agent reads well.",
+     "proposed_resolution": "Name widen-plan-wave.js {wave, units, batch}: up to seven Fable planners per workflow, an Opus seam-review workflow grouped by shared surface, and a Fable integrator writing rewrite/plans/widen/wave-<N>/ORDER.md with exact owned paths and sanctioned edits. Make each seam a widen-fix-open run in a seam-<n> worktree, checked and landed like a unit before the wave's base is cut; seam 2 covers both files' name sets and the mapping check."
+    },
+    {
+     "id": "WP-11",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/UNIT-TEMPLATE.md",
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/STATE.md"
+     ],
+     "problem": "Template 5.4.1 says a block with no measured backstop is a question for the user, not a design. read-walls and write-scopes (their Bash halves), secrets, bash-destructive, bash-git and merge-guard all decide from shell text with no measured backstop, so the plans of walls-read, walls-write, rules-secrets, rules-bash and rules-order cannot be completed. Yet ORDER.md schedules three of them in wave 1 'now' and has rules-order proceed on ORCH-7's default. STATE.md lists only ORCH-7 as waiting on the user.",
+     "proposed_resolution": "Before wave 1 plans, mirror one question to the user: for rules that read shell text with no measured backstop, is an early block that passes what it cannot read, with the limit written in the rule's spec file, right for 1.0, as ORCH-8 made it for tests-first? Write that default into template 5.4.1 meanwhile."
+    },
+    {
+     "id": "WP-12",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/REVIEW-CHECKLIST.md",
+      "rewrite/plans/widen/UNIT-TEMPLATE.md"
+     ],
+     "problem": "The checklist counts a finding as on the path of ordinary use only through a 1.4 row or a cited shipped file, and calls 'a spelling no shipped file uses' off the path. Agents improvise read-only shell that no shipped file names. The slice's last two rules rounds were exactly such cases: step4-rules-fix-4-C2-4, plus fix-5's grep, rg, echo and python3 -c arguments read as commands, '#' inside a word, and here-strings. STATE.md treated them as blocking the story. The checklist would rate them minor and assign them onward.",
+     "proposed_resolution": "Add to template 1.4 a fixed corpus of improvised commands taken from the probe rounds' step transcripts (rewrite/spike/probes-round-5/step-transcripts/) and the first real run. Every rule that reads shell text must pass it, and blocking any command in the corpus counts as on the path."
+    },
+    {
+     "id": "WP-13",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "ORDER.md's 'merged and green' requires the story run after every wave: the cheap tier, its pr form from wave 3, the smoke tier from wave 5, and the roster tier before the proofs. ORCHESTRATION.md 5.2 'Closing a wave' omits it, and nobody says where it runs (outside the Bash sandbox, under a 6-dollar cap) or who fixes its failures before the next units are cut.",
+     "proposed_resolution": "Add the story run to 'Closing a wave' with the tier per wave, the shell, the caps, and the rule that a failure becomes a widen-fix-open run on the owning package in a fix-<name> worktree, landed before the record commit."
+    },
+    {
+     "id": "WP-14",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "For a stopped sync, the confirmer is told the fixer's change is 'git diff <previous mark> <fixed.mark>', or for the first confirmer that the diff starts at HEAD. Shown in the scratch clone: the diff from the previous mark included the landed unit delta's files, and HEAD..fix-1 was the unit's whole change, so neither isolates the resolution. A stopped sync also leaves prelude.js and the toys staged with emptied generated regions, so build --check, check.py and the node harness fail until tools/build.py is run, and build.py cannot run while it holds markers itself. The planned widen-fix-open text does not say so.",
+     "proposed_resolution": "unit.sh sync takes a mark 'conflict' when it stops, and the confirmer's diff is conflict..fix-1. widen-fix-open tells the fixer that generated regions are empty and staged: resolve the hand-written conflicts first, then run tools/build.py before any check."
+    },
+    {
+     "id": "WP-15",
+     "severity": "major",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "Landing requires 'its changed files are within what ORDER.md gives it' and assumes a table of sanctioned edits. ORDER.md gives ownership as 'The same', 'Those files', 'Workflow files', 'Four skill folders', 'rows', 'the hook core' and 'The hub paths of S/ and G/'. Ownership overlaps inside waves: in wave 2, baseline's G/gate_* covers gate-plan's and gate-wave's files, and lint's T/lint/ covers hook-core's test_hooks_wiring.py; in wave 6, lint-close's T/lint/ covers flags-duties' test file. Sanctioned hunks are scattered in prose, and a named hunk in a file another unit of the same wave restructures (the hook core) will conflict at every landing.",
+     "proposed_resolution": "Each wave's ORDER.md lists exact paths or globs per unit that do not overlap within the wave, plus a sanctioned-edits table (file, owner, unit, hunk). seal compares git diff --name-only <onto> against both and reports what falls outside as a finding for the fix round."
+    },
+    {
+     "id": "WP-16",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "The prototype check pipes every command into tail, so it exits 0 on red. In the scratch run, 'check beta quick' printed 29/30 (1 failed) and exited 0, a red tree landed, and later units inherited the failure. 'check gamma full' also exited 0 with a failed pytest test. land does not require a passing check of the exact tree.",
+     "proposed_resolution": "check writes each command's output to a file, exits non-zero on any failure, and on success records the checked tree id as refs/widen/<key>/checked. land refuses unless HEAD^{tree} equals it."
+    },
+    {
+     "id": "WP-17",
+     "severity": "minor",
+     "files": [
+      "rewrite/tools/findings.py",
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/STATE.md"
+     ],
+     "problem": "A unit's finding whose 'where' names only next/ paths maps to no spec file; in the scratch run, WB-alpha-1 landed with no packages and no spec files. A left-for-builder remainder written by a unit therefore appears in no by-package list, and the extra-*.json loader ignores a packages key. STATE.md's 'run findings.py build and read still_open' no longer works for a unit, whose records stay in its worktree until it lands. Nobody decides whether on_slice_path carries the template's 'on the path of ordinary use'.",
+     "proposed_resolution": "After each landing, write triage/widen-<key>.json for every finding of the unit that is not fixed or rejected, or have findings.py read packages from extra entries. Decide what on_slice_path means, and amend STATE.md's instruction."
+    },
+    {
+     "id": "WP-18",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/STATE.md"
+     ],
+     "problem": "ORCHESTRATION section 2 says agents are 'unaffected' if the sandbox is on. Item 41, however, shows the sandbox refusing writes to $HOME, and the units root is under $HOME. This Opus workflow step wrote with Bash, Write and Edit in a new directory beside the repository with no prompt. Neither settings file has a sandbox key, and HTTPS_PROXY is a local mitmproxy, which contradicts STATE.md's 'the assistant's own shell runs sandboxed'. Signed git commit, rebase and amend worked unattended; the signing key's keygrip is unprotected.",
+     "proposed_resolution": "Correct the fallback: with the sandbox on, units go to the scratchpad or the sandbox is turned off. Record the sandbox and signing readings in STATE.md. P1 remains for a Sonnet step."
+    },
+    {
+     "id": "WP-19",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "Record commits regenerate the ledger, briefs and index in R from R's uncommitted slice sources: 115 status entries at the start of this review, 67 at its end. A record commit therefore holds generated files that do not match its committed sources, and outcomes/ORDER names files that are not in it; findings.py silently drops those names when the commit is checked out and rebuilt.",
+     "proposed_resolution": "Until the slice is complete, make record commits only right after a step-boundary commit, or commit only the unit's own record lines and leave the generated files to the next boundary commit."
+    },
+    {
+     "id": "WP-20",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "Agents start every Bash call in R, and R's CLAUDE.md names tools/check.py there. A slip that runs tools/build.py in R would rewrite the slice's generated files. Detection via git -C R status is weak while R holds dozens of uncommitted slice entries.",
+     "proposed_resolution": "Before each unit workflow, record a timestamp and list R's files newer than it afterwards. Run no unit workflow while slice builders work in R, which WP-1's hold largely gives."
+    },
+    {
+     "id": "WP-21",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "Several remainders from the slice plans have no unit: the multi workflow's survey and checkpoint (survey-plan has 6 and survey-build 4 of the 11), the {port} check in init and doctor, lock liveness by process and the marker fallback by argument hash (items 27 and 29), a machine lease, and status --fix removing a delivered story's leftover worktree.",
+     "proposed_resolution": "Name a unit for each in ORDER.md section 4 (multi survey to hub-state; port check to init-detect and doctor), or make the liveness offer a user item."
+    },
+    {
+     "id": "WP-22",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/ORCHESTRATION.md"
+     ],
+     "problem": "ORDER.md says hook rows are united in rules.toml order, while the resolver keeps 'trunk's first', which is landing order. select() runs rules in registry order, and nothing ties that order to rules.toml.",
+     "proposed_resolution": "Drop the sentence, or add a check in tools/check.py and take hook rows off the additive list."
+    },
+    {
+     "id": "WP-23",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/plans/widen/REVIEW-CHECKLIST.md"
+     ],
+     "problem": "ORDER.md's 'reported' means no blocker or major open; the checklist's 'done' means no blocker and no major on the path of ordinary use, with the rest assigned.",
+     "proposed_resolution": "Use the checklist's definition in ORDER.md."
+    },
+    {
+     "id": "WP-24",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/STATE.md"
+     ],
+     "problem": "The user allowed local commits at step boundaries. The orchestration adds a seal commit per unit, a commit and a record commit per landing, and commit objects made by agents (the marks) under refs/widen.",
+     "proposed_resolution": "Mirror once to the user that a landing is a step boundary and that marks are unsigned checkpoint commits under refs/widen/ on no branch, and record the answer in STATE.md 'Commits'."
+    },
+    {
+     "id": "WP-25",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORCHESTRATION.md",
+      "rewrite/plans/widen/REVIEW-CHECKLIST.md",
+      "next/tests/unit/test_env.py"
+     ],
+     "problem": "Units run the full suite with up to eight suites at once, and both the template and the checklist call every failure the unit's own or a defect of the base. Shown: in a fresh worktree at the base, under load, tests/unit/test_env.py::test_start_retries_on_the_next_port failed, then passed alone three times.",
+     "proposed_resolution": "Deselect test_latency in unit runs. Rerun a failure the base is not known to have once alone, and treat only a repeated failure as the unit's. Record load-flaky tests as findings for their owner (G1/jobs-rest). Say so in ORCHESTRATION section 3 and the checklist."
+    },
+    {
+     "id": "WP-26",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "Some units could start earlier: docs-contrib (D3) needs only B7 (wave 1) and R1 (wave 3), so it fits wave 4, not 7. jobs-rest's env start loop needs no schema and could start in wave 1.",
+     "proposed_resolution": "Move docs-contrib to wave 4, and split jobs-rest's env start loop into wave 1."
+    },
+    {
+     "id": "WP-27",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md",
+      "rewrite/spec/packages/E4.md",
+      "rewrite/spec/packages/D2.md"
+     ],
+     "problem": "E4 runs beside E3 although E4's brief depends on E3. D2's brief has depends_on [] while ORDER.md gives a long list. Neither departure is written back into the spec.",
+     "proposed_resolution": "Record each as a triage or registry change, so the briefs do not mislead a cold reader."
+    },
+    {
+     "id": "WP-28",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/ORDER.md"
+     ],
+     "problem": "ci builds R0's install check in a clone of the marketplace repository, outside its worktree. ci.yml has a single owner for the whole widening, although later units (B6 lints, the team suite, the e2e collection) change what CI runs.",
+     "proposed_resolution": "Give later units ci.yml jobs as named hunks. Run R0 outside unit.sh until the user answers about the marketplace pull request."
+    },
+    {
+     "id": "WP-29",
+     "severity": "minor",
+     "files": [
+      "rewrite/plans/widen/UNIT-TEMPLATE.md"
+     ],
+     "problem": "Three gates majors were arithmetic or scope errors in rules the spec states (S4R-gates-4, -7, -8), and none of K1 to K15 covers that kind; a review finds them only by chance in step 10.",
+     "proposed_resolution": "Add to template section 7 a table of worked examples, with boundary cases derived from the spec's sentences, for every rule the spec states as a count, ratio or condition."
+    }
+   ],
+   "blockers": 2,
+   "majors": 13
+  },
+  "integrated": {
+   "summary": "All 29 review findings are decided and the documents in /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/ are corrected: 27 fixed (WP-20 and WP-26 in part rejected, with reasons) and 2 put to the user with a default (WP-11, WP-24). The plan is now 89 units in seven waves, then cutover.\n\nThe main decisions:\n- **One trunk, and a hold.** Nothing of the widening lands on rewrite/v1 until the slice is complete, so the first real run is made on the slice's own code. This is stricter than the review proposed (six held units), because records-locks, cycles and catalogue also change code that run executes. Closed units wait on a stack above the trunk and later units are cut from its top, so the hold delays landings, not building.\n- **No more snapshot commits.** A slice commit is made from the main checkout's own tree from now on; even a commit of the plans moves the trunk enough for a snapshot commit to undo it.\n- **Rolling window** in both documents; a wave is a planning batch and a reading point. At 8 in flight the estimate is about 65 to 70 hours of building, against 45 to 50 hours for the longest chain.\n- **Moves:** rules-order to wave 2, rules-bash to 3, e2e-smoke and e2e-story to 4, release-tools to 5, hand-commits and docs-contrib to 6. New: close-out (wave 6) and install-check (R0, split from ci). probes-6 became probes-7.\n\nI corrected the helper and ran it end to end in a scratch clone of 0f52e854: every land guard refused in turn, a red check exited 1, and the `conflict` mark isolated the fixer's resolution. Not run: the real full suite through `check full` (the trial narrowed pytest to a toy directory), anything from a Sonnet step, anything under the planned units root. Probes P1 to P4 cover these.\n\nTo stay under 30 KB, ORDER.md (29.7 KB) and ORCHESTRATION.md (29.8 KB) each shed tables into new files beside them: SHARED-FILES.md, PACKAGES.md, HELPER.md, SCRIPTS.md, wave-1/ORDER.md and wave-1/paths.txt. Also written: RESOLUTIONS.md, proto/ (unit.sh, resolve_generated.py, unit_scope.py), additive-files.txt and HOLD.\n\nORDER.md section 9 says in order what the orchestrating session does next. Five things I could not write, because they are outside rewrite/plans/widen/, are listed there in 9.1: the STATE.md amendments, the wave 1 triage file, the change to findings.py, owners for four unowned findings, and the two registry departures (E4 without E3; D2's dependencies).\n\nThe user's confirmation of the flag default is carried into the plan: flags-core builds `flags.require` with its four values and `high-risk` as default, plus the per-story overrides `flag` and `flag_exempt`; flags-plan shows each override in status.",
+   "resolutions": [
+    {
+     "id": "WP-1",
+     "outcome": "fixed",
+     "what_was_done": "One trunk; ORDER.md loses the widening line and the merge of slice commits. A stricter hold than proposed: nothing of the widening lands until the slice is complete (records-locks, cycles and catalogue also change code the first real run executes); unit.sh land refuses while the file HOLD exists. Closed units are replayed one on another above the trunk (the stack) and later units are cut from its top; the story run is made from the stack's top before it lands (ORDER.md 1 and 3; ORCHESTRATION.md 5.1 to 5.3). The user is told (ORDER.md 9.6)."
+    },
+    {
+     "id": "WP-2",
+     "outcome": "fixed",
+     "what_was_done": "ORCHESTRATION.md 5.1: a slice commit is made from the main checkout's own tree, never again from a snapshot, from now on and not only after a landing, because a commit of the plans already moves the trunk. A script that ever commits from a snapshot must record its HEAD and refuse when HEAD moved. The STATE.md 'Commits' amendment is listed for the orchestrating session (ORDER.md 9.1); I may not write that file."
+    },
+    {
+     "id": "WP-3",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md section 6 'Needs inside a wave': each need met as a promise with a cross test, a row, or After. Cross tests live in next/tests/cross/test_<provider>__<consumer>.py, written by the consumer, left out of a unit's own run, first run by unit.sh check full on the stack (ORCHESTRATION.md 6.1; template section 4; seam 1 adds the directory to pytest testpaths). e2e-story moves to wave 4, release-tools to 5, hand-commits to 6 (no longer below team-delivery); skills-control now follows rules-order, which moved to wave 2. No seam was needed for the config schema or the fingerprint: config-set writes the schema whole and hook-core fingerprints the spec's whole list."
+    },
+    {
+     "id": "WP-4",
+     "outcome": "fixed",
+     "what_was_done": "Template section 6 takes the findings assigned to the unit in rewrite/findings/triage/widen-wave<N>.json. Wave 1's assignment is written out in wave-1/ORDER.md section 5 and checked against the ledger (every open finding of its packages exactly once). The triage file itself is the orchestrating session's to write (ORDER.md 9.1)."
+    },
+    {
+     "id": "WP-5",
+     "outcome": "fixed",
+     "what_was_done": "init-detect writes tests/unit/_fresh_repo.py and may only add functions to _repo.py (SHARED-FILES.md; wave-1/paths.txt gives it a hunk, not ownership). The base of wave 1 is the newest trunk commit that passed every check, 0f52e854 or later, never db0d655c."
+    },
+    {
+     "id": "WP-6",
+     "outcome": "fixed",
+     "what_was_done": "The unit is probes-7: a probe round run from the main checkout outside unit.sh, in rewrite/spike/probes-round-7/, without the answered item and with the two legs round 6 left (wave-1/ORDER.md 2; SCRIPTS.md 4). PR6-1 to PR6-3 now have owners in the ledger (B8, H7) and go to the packages of decision D36 when registered. B8's row is refreshed in PACKAGES.md."
+    },
+    {
+     "id": "WP-7",
+     "outcome": "fixed",
+     "what_was_done": "close-out is a unit of wave 6 (ORDER.md section 4, PACKAGES.md): widen-fix-open runs for every left-for-builder entry whose package has no unit still to come, from a list kept in STATE.md; the proofs come after it. The checklist's 'Where the rest goes' names it."
+    },
+    {
+     "id": "WP-8",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md section 8 names the five chains. rules-order starts in wave 2 beside hook-core once the first real run has passed (its needs of the hook core are promises hook-core builds), rules-bash in wave 3, e2e-smoke in wave 4, which leaves the rules chain a wave to spare. rules-bash is not split: with that spare wave a split would add a unit and gain nothing."
+    },
+    {
+     "id": "WP-9",
+     "outcome": "fixed",
+     "what_was_done": "The rolling window is the rule in both files: a unit starts when its After units have landed (during the hold: are on the stack); a wave is a planning batch and a reading point; free places go to the critical chains first. The estimate is recomputed from the window (ORDER.md 3 and 8)."
+    },
+    {
+     "id": "WP-10",
+     "outcome": "fixed",
+     "what_was_done": "SCRIPTS.md 3 names widen-plan-wave.js (one workflow per group, at most seven Fable planners, an Opus seam review, a Fable integrator) and widen-plan-close.js (an Opus review across groups, a Fable integrator writing the wave's ORDER.md, paths.txt and RESOLUTIONS.md). A seam is a widen-fix-open run in a seam-<n> worktree, checked and stacked like a unit. Seam 2 covers LITERAL_NAMES, NON_PRELUDE_SCHEMAS and _mapping_problems (SHARED-FILES.md); seam 1's task is in wave-1/ORDER.md."
+    },
+    {
+     "id": "WP-11",
+     "outcome": "needs-a-person",
+     "what_was_done": "The question is first in ORDER.md 9.6. Template 5.4.1 carries the default meanwhile: an early block that passes what it cannot read, the limit stated in the rule's spec file, and the plan lists what a stricter answer would change; merge-guard stays as built."
+    },
+    {
+     "id": "WP-12",
+     "outcome": "fixed",
+     "what_was_done": "Template 1.4 takes the corpus of ordinary commands, next/tests/hooks/cases/ordinary-commands.toml, built by seam 1 from the probe rounds' step transcripts and the ordinary-command lists in the slice's rule tests, and extended by the first real run. Every unit that reads shell text must pass it. The checklist counts a block of a corpus command, or of one of its kind, as on the path of ordinary use."
+    },
+    {
+     "id": "WP-13",
+     "outcome": "fixed",
+     "what_was_done": "ORCHESTRATION.md 5.5 'Closing a wave': the story run with its tier per wave, its shell and its caps; a failure is a widen-fix-open run landed before the record commit, and no unit is cut from a trunk whose close is red. The cost is told to the user (ORDER.md 9.6)."
+    },
+    {
+     "id": "WP-14",
+     "outcome": "fixed",
+     "what_was_done": "unit.sh sync takes the mark 'conflict' when it stops, and the confirmer's diff is conflict..<the fixer's mark>. SCRIPTS.md 2 gives the fixer's text for a stopped replay (generated regions are empty and staged: resolve, then tools/build.py, then the checks). Tried in a scratch clone: that diff held the resolution alone, where the mark before the replay also showed the unit below."
+    },
+    {
+     "id": "WP-15",
+     "outcome": "fixed",
+     "what_was_done": "Exact ownership is wave-<N>/paths.txt (own, hunk, any), disjoint within a wave; proto/unit_scope.py holds a unit's changed files against it at seal and land. Wave 1's file is written and checked against the tree: no path has two owners and none is one the slice is writing. The named overlaps are removed (baseline, lint, lint-close), and while the hook core's owner builds, another unit's only hunk in it is its own rule row."
+    },
+    {
+     "id": "WP-16",
+     "outcome": "fixed",
+     "what_was_done": "In proto/unit.sh: check writes each command's output to a file, exits 1 on any red, and records a green full check of a sealed tree as refs/widen/<key>/checked; land refuses unless that names the commit that would land. Tried in a scratch clone together with the other land guards (HELPER.md)."
+    },
+    {
+     "id": "WP-17",
+     "outcome": "fixed",
+     "what_was_done": "A unit's findings carry 'packages' and 'on_slice_path', which from the widening on means 'on the path of ordinary use' (ORCHESTRATION.md 4; SCRIPTS.md 1). After a landing the session checks each open finding shows in its package's list (5.4). The change to findings.py and to STATE.md's instruction are listed for the orchestrating session (ORDER.md 9.1); I may not write those files."
+    },
+    {
+     "id": "WP-18",
+     "outcome": "fixed",
+     "what_was_done": "ORCHESTRATION.md 2: with the sandbox on, the units root moves to the scratchpad or the sandbox is turned off; the sandbox and signing readings are stated. P1 stays for a Sonnet step; P2 records both readings in STATE.md."
+    },
+    {
+     "id": "WP-19",
+     "outcome": "fixed",
+     "what_was_done": "During the hold nothing lands, so no record commit is made before the slice is complete. After it, a record commit is made only when the main checkout holds nothing else uncommitted under rewrite and next (ORCHESTRATION.md 5.1)."
+    },
+    {
+     "id": "WP-20",
+     "outcome": "fixed",
+     "what_was_done": "The detection half is fixed with a stronger check: unit.sh slip <key>, before and after each workflow, lists the unit's own paths that are modified or untracked in the main checkout; nobody else writes those paths, so it works while the slice's files are uncommitted there (ORCHESTRATION.md 7). The proposal to run no unit workflow while slice builders work in the main checkout is rejected: that is what wave 1 is for."
+    },
+    {
+     "id": "WP-21",
+     "outcome": "fixed",
+     "what_was_done": "The multi survey and checkpoint go to hub-state; the {port} check to init-detect and doctor; status --fix removing a leftover worktree to status; the machine lease is M2's claims (team-claims). Lock liveness by process and the marker fallback stay the user's open offer, with the heartbeat as default (ORDER.md 9.6)."
+    },
+    {
+     "id": "WP-22",
+     "outcome": "fixed",
+     "what_was_done": "The sentence is dropped. Hook rows are additive and their order carries no meaning (every selected rule runs; a deadline blocks whatever ran). lint-close sorts them into rules.toml order once and adds the check that keeps them so."
+    },
+    {
+     "id": "WP-23",
+     "outcome": "fixed",
+     "what_was_done": "ORDER.md uses 'closed': done as the checklist defines it, and sealed."
+    },
+    {
+     "id": "WP-24",
+     "outcome": "needs-a-person",
+     "what_was_done": "Put to the user in ORDER.md 9.6; the default is to proceed (local commits only, nothing pushed unasked). ORCHESTRATION.md 5.1 states it; STATE.md 'Commits' takes the answer."
+    },
+    {
+     "id": "WP-25",
+     "outcome": "fixed",
+     "what_was_done": "The latency test is left out of every unit's run and of unit.sh check, and read alone at a wave's close. A failure the base is not known to have is run once more alone: only one that repeats is the unit's; the other is a finding for the test's owner (ORCHESTRATION.md 3; the checklist; the template's environment list). unit.sh check applies the same rule and lists such tests in flaky.txt (tried). jobs-rest takes the env test."
+    },
+    {
+     "id": "WP-26",
+     "outcome": "fixed",
+     "what_was_done": "docs-contrib moves from wave 7 to wave 6, the wave after release-tools, which now follows e2e-story. The second half is rejected: env start is story-path code, and rewriting it as one loop before the first real run is what the story-path rule forbids; jobs-rest starts when that run has passed."
+    },
+    {
+     "id": "WP-27",
+     "outcome": "fixed",
+     "what_was_done": "PACKAGES.md 'Where this departs from the briefs' states both departures with their reasons (E4 does not wait for E3; D2 has dependencies). Writing them into the registry is listed for the orchestrating session (ORDER.md 9.1); I may not write rewrite/spec."
+    },
+    {
+     "id": "WP-28",
+     "outcome": "fixed",
+     "what_was_done": "ci builds B7 alone, in a worktree. R0 is a separate unit, install-check, run from the main checkout in a scratch clone of the marketplace repository; it opens no pull request, and the question is in ORDER.md 9.6. Later units add their CI jobs as named hunks (SHARED-FILES.md)."
+    },
+    {
+     "id": "WP-29",
+     "outcome": "fixed",
+     "what_was_done": "Kind K16 in the template: for each rule the spec states as a count, a ratio, a threshold or a condition, a table of worked examples from the spec's sentences with the boundaries, each a test (section 7). The checklist's step 10 works them again by hand, and a computed rule that differs from the spec's sentence is a major."
+    }
+   ],
+   "waves": 7,
+   "units": 89,
+   "wave_1": [
+    {
+     "key": "records-locks",
+     "title": "Record stores: the three locked checks, the release digest, a child run under its parent's lock, the hotfix scope, the state push at flush",
+     "packages": "S2a, S2b",
+     "owns": "next/plugins/vsdd-factory/py/vsdd/state/{store,runs,steps,digests,decisions,locks,commits,callers,cmd_lock}.py; next/tests/unit/state_fixtures.py; the matching tests/unit/test_state_*.py; new tests/unit/test_records_locks_*.py",
+     "must_not_touch": "The fence (see wave-1/ORDER.md section 1). Also state/cycles.py (cycles), state/gate_evidence.py, state/cmd_decide.py, and the heartbeat (lock liveness by process is the user's open offer). Adds functions only in the stores; no rename, move or rewrite of story-path code."
+    },
+    {
+     "key": "cycles",
+     "title": "Cycles opened, closed and pruned; the standing cycle; cycle close; an approved toolchain applied; change requests and the spec-gap amend and open-spike request files",
+     "packages": "S3, S2a, S4",
+     "owns": "state/{cycles,requests,toolchain}.py, state/cmd_cycle*.py; tests/unit/test_state_cycles.py, tests/unit/test_cycles_*.py",
+     "must_not_touch": "The fence. Also the stores (records-locks), the survey and its route."
+    },
+    {
+     "key": "catalogue",
+     "title": "The catalogue commands: new with every skeleton, list, refs, coverage; every artifact kind; validate but for the lock",
+     "packages": "S1, C2",
+     "owns": "state/artifacts.py, state/__init__.py, state/cmd_{validate,new,list,refs,coverage}*.py; cli/dispatch.py; py/cli.py; policy/artifacts.toml; templates/; tests/unit/test_{artifacts,dispatch,state_facade}.py, test_catalogue_*.py; a hunk in tests/unit/test_policy.py",
+     "must_not_touch": "The fence. Also state/cmd_init.py and detection.py (init-detect), the other two policy tables, and the lock check of validate (artifacts-rule, wave 2)."
+    },
+    {
+     "key": "init-detect",
+     "title": "init --fresh, command detection with trial runs and its checks, the {port} check of init",
+     "packages": "S1",
+     "owns": "state/{cmd_init,detection,mount}.py; tests/unit/_fresh_repo.py, test_init.py, test_mount.py, test_init_detect_*.py; functions added to tests/unit/_repo.py (a hunk)",
+     "must_not_touch": "The fence. Also anything that exists in tests/unit/_repo.py, state/artifacts.py, the hub (init --hub is hub-state, wave 4), and the team hunk of cmd_init.py (team-core, wave 2)."
+    },
+    {
+     "key": "registers-spikes",
+     "title": "The three spike commands and the spike ledger",
+     "packages": "S6",
+     "owns": "state/spikes.py, state/cmd_spike*.py; tests/unit/test_registers_spikes_*.py",
+     "must_not_touch": "The fence. Also spike worktrees and admission (survey-build, spike-bounds) and state/registers.py."
+    },
+    {
+     "key": "registers-ideas",
+     "title": "idea register, defer, retire, report debt, discover collect",
+     "packages": "S6",
+     "owns": "state/registers.py, state/cmd_{idea,defer,retire,report,discover}*.py; tests/unit/test_registers_ideas_*.py",
+     "must_not_touch": "The fence. Also state/spikes.py and the discover survey (survey-plan, wave 2)."
+    },
+    {
+     "key": "walls-read",
+     "title": "The read-walls rule, with the one reader of what a command reads",
+     "packages": "H3, C2",
+     "owns": "rules/read_walls.py, hooks/reads.py, policy/walls.toml; its row in hooks/registry.py (hunk); tests/hooks/test_walls_read_*.py, cases/read-walls.toml, its payloads; tests/cross/test_session_rules__walls_read*.py; a hunk in tests/unit/test_policy.py",
+     "must_not_touch": "The fence. Also the hook core (what it needs there is a promise session-rules builds), hooks/shell.py (read, never edited), hooks/paths.py, and any second reader of shell text."
+    },
+    {
+     "key": "walls-write",
+     "title": "The write-scopes rule and the reference class",
+     "packages": "H3",
+     "owns": "rules/write_scopes.py, hooks/paths.py, policy/classes.toml; its registry row (hunk); tests/hooks/test_walls_write_*.py, test_classes.py, cases/write-scopes.toml, its payloads; tests/cross/test_session_rules__walls_write*.py; a hunk in tests/unit/test_policy.py",
+     "must_not_touch": "The fence. Also the hook core, hooks/writes.py (read, never edited), policy/walls.toml. Adds only in hooks/paths.py, which the story run executes."
+    },
+    {
+     "key": "gate-guard",
+     "title": "The gate-guard rule and the person-only list",
+     "packages": "H6",
+     "owns": "rules/gate_guard.py; its registry row (hunk); tests/hooks/test_gate_guard_*.py, cases/gate-guard.toml, its payloads; tests/cross/test_session_rules__gate_guard*.py",
+     "must_not_touch": "The fence. Also the hook core, cli/dispatch.py (its require_person stays as it is), and the policy tables but for a row the group's seam review gives it."
+    },
+    {
+     "key": "auto-allow",
+     "title": "The auto-allow rule, by allow-list (ORCH-3)",
+     "packages": "H6",
+     "owns": "rules/auto_allow.py; its registry row (hunk); tests/hooks/test_auto_allow_*.py, cases/auto-allow.toml, its payloads; tests/cross/test_session_rules__auto_allow*.py",
+     "must_not_touch": "The fence. Also the hook core, including the approval of a vsdd call (ORCH-2), and any parser that approves by finding nothing dangerous."
+    },
+    {
+     "key": "session-rules",
+     "title": "compaction, lifecycle-log, purity-advice; explain, rules, hooks selftest; what the four rule units need of the hook core",
+     "packages": "H9, H1",
+     "owns": "rules/{compaction,lifecycle_log,purity_advice}.py; cli/cmd_{explain,rules,hooks}*.py; hooks/{liveness,model,main,emit,registry}.py (the hook core; other rule units add only their rows); tests/lint/test_hooks_wiring.py (after seam 1); tests/hooks/runner_helpers.py, test_{liveness,runner,ctx,emit}.py, test_session_rules_*.py, its cases and payloads; tests/unit/test_session_rules_*.py",
+     "must_not_touch": "The fence. Also hooks/{caller,gitfs,policy}.py and the fingerprint (hook-core, wave 2), the rows of other rules, the session-briefing rule (status, wave 2). Adds only in the hook core; no rename, move or rewrite before the first real run."
+    },
+    {
+     "key": "observe",
+     "title": "Observability: vsdd events and obs",
+     "packages": "T3",
+     "owns": "cli/cmd_events*.py, cli/cmd_obs*.py, py/vsdd/observe/, plugin observability/; tests/unit/test_observe_*.py",
+     "must_not_touch": "The fence. Also py/vsdd/events.py, the event writer and its schema."
+    },
+    {
+     "key": "export",
+     "title": "Export and render; first the PDF and diagram engines (item 24)",
+     "packages": "T5",
+     "owns": "cli/cmd_export*.py, cli/cmd_render*.py, plugin assets/; tests/unit/test_export_*.py",
+     "must_not_touch": "The fence. Also templates/ (catalogue), and installing anything on the machine without a recorded trial."
+    },
+    {
+     "key": "preview",
+     "title": "The preview skill",
+     "packages": "K3a",
+     "owns": "plugin skills/preview/; tests/lint/test_preview_*.py",
+     "must_not_touch": "The fence. Also any other skill folder and tests/lint/roster.toml."
+    },
+    {
+     "key": "ci",
+     "title": "ci.yml with the static, unit, workflows and validate jobs",
+     "packages": "B7",
+     "owns": "next/.github/workflows/ci.yml; tests/lint/test_ci_*.py",
+     "must_not_touch": "The fence. Also the repository's own .github/ outside next/, e2e.yml and release.yml (waves 4 and 5)."
+    },
+    {
+     "key": "probes-7",
+     "title": "Probe round 7, run from the main checkout (not a worktree unit)",
+     "packages": "B8",
+     "owns": "rewrite/spike/probes-round-7/. Items 36, 43 (Linux), 46 (/clear), 52 and 54 as far as open; S5P-N12; D33-20; P3OPS-18; a sandbox allowance for git under .git/worktrees/; two workflow runs at once and a resumed run",
+     "must_not_touch": "Everything under next/ and rewrite/spec/; corrections to the platform record go through spec-fix-open.js. It does not rerun which script a step belongs to, which round 6 answered."
+    },
+    {
+     "key": "install-check",
+     "title": "The marketplace install check, built and tried from the main checkout in a scratch clone (not a worktree unit)",
+     "packages": "R0",
+     "owns": "rewrite/spike/install-check/: the workflow file as a patch, and the record of the trial of assumptions N3 and N4",
+     "must_not_touch": "It pushes nothing and opens no pull request in bohica-labs/claude-mp; that waits for the user. Nothing under next/."
+    }
+   ],
+   "probes_before_wave_1": [
+    "P1: a step works in a unit worktree. Cut U/probe-a under /Users/jmagady/dev2/vsdd-factory-units; a one-step Sonnet workflow creates a file with Write, changes a tracked file with Edit, runs check.py there, runs git --no-optional-locks status --porcelain --ignored, takes the mark, and makes the reviewer's scratch copy with one test run from it. Pass: 30 of 30; status and git diff --stat <base> <mark> list exactly the two files; the test in the copy passes; no prompt reached the user; the main checkout's status is unchanged. If Write or Edit is refused: the user adds the units root with /add-dir, or it moves to the scratchpad.",
+    "P2: the orchestrating session's own git and shell. new probe-b, check probe-b full, an edit, seal; the same for probe-c; stack probe-b probe-c; drop both. Pass: every command exits 0 and none prints 'Operation not permitted'; the check's counts become base_checks for wave 1. Record in STATE.md the signature status of a sealed commit (git log -1 --format=%G?) and whether this shell is outside the Bash sandbox (if so, the session makes the story runs itself). If a commit prompts or fails on signing: UNIT_NOSIGN=1.",
+    "P3: load. The full suite in as many worktrees as units are allowed in flight (8), at once, and as many one-step workflows launched together. Pass: all green, or red only by tests that pass alone; all return; wall time recorded. Over 15 minutes: lower the number or find the other load.",
+    "P4: the installed helper against a scratch clone (UNIT_REPO, UNIT_ROOT): repeat the integrator's trial from rewrite/tools/. Pass: every land guard refuses as listed in HELPER.md; build.py --check clean on the scratch trunk; the ORDER lines in written order."
+   ],
+   "scripts_to_write": [
+    "rewrite/tools/unit.sh, rewrite/tools/resolve_generated.py, rewrite/tools/unit_scope.py: install by copying from /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/proto/ (corrected and tried in a scratch clone; commands in HELPER.md)",
+    "rewrite/workflows/widen-build-unit.js, from slice-build-unit.js (arguments and changed text in SCRIPTS.md section 1)",
+    "rewrite/workflows/widen-fix-open.js, from slice-fix-open.js; also serves seams, a stopped replay, close-out and wave-close failures (SCRIPTS.md section 2)",
+    "rewrite/workflows/widen-plan-wave.js {wave, group, units, read_first}: one workflow per planning group, at most seven Fable planners, one Opus seam reviewer, one Fable integrator (SCRIPTS.md section 3)",
+    "rewrite/workflows/widen-plan-close.js {wave, groups}: one Opus review across groups, one Fable integrator writing the wave's ORDER.md, paths.txt and RESOLUTIONS.md (SCRIPTS.md section 3)",
+    "rewrite/workflows/widen-probes-7.js, from slice-probes-6.js (SCRIPTS.md section 4)",
+    "rewrite/workflows/widen-install-check.js: a Sonnet builder in a scratch clone of the marketplace repository, an Opus check that runs what it built (SCRIPTS.md section 4)",
+    "rewrite/tools/findings.py: one change, to read 'packages' from an entry of extra-*.json",
+    "rewrite/findings/triage/widen-wave1.json, from the table in wave-1/ORDER.md section 5 (each entry repeats files, packages and on_slice_path and adds unit)",
+    "If a snapshot is ever committed from again: commit_snapshot.sh must record the HEAD the snapshot was taken at and refuse when HEAD has moved"
+   ],
+   "questions_for_the_person": [
+    "Rules that read shell text and have no measured backstop (read-walls and write-scopes in Bash, secrets, bash-destructive, bash-git): is an early block that passes what it cannot read, with the limit written in the rule's spec file, right for 1.0, as ORCH-8 made it for tests-first? Default: yes, and merge-guard stays as built; a stricter answer tightens the grammars, not the design.",
+    "In the widening a unit's landing counts as a step boundary: one commit per unit and one record commit per landing, all local; agents make unsigned checkpoint commits under refs/widen/, on no branch. Default: proceed so; nothing is pushed unasked.",
+    "Nothing of the widening lands before the first real run has passed, so that run is made on the slice's code alone; units still build meanwhile and wait on a stack. Default: the hold stands. Say if you would rather the first run carry the wave 1 rules.",
+    "R0's install check belongs in bohica-labs/claude-mp: may a builder open the pull request there, and where is its clone? Default: built and tried in a scratch clone; the pull request waits for your word.",
+    "The importer's fixtures and E4's import fixture were to be cut from real projects (vantage, opnrynkr and the others), and rewrite/v1 is on a public remote: may excerpts be committed, and where are those projects on this machine? Default: synthetic fixtures in the old formats; nothing of a real project is committed.",
+    "Must any proof run against a real GitHub repository, given team delivery is GitHub only in 1.0? Default: no, the gh double in every proof.",
+    "Do you want to see, before cutover, the list of limits 1.0 ships with (what close-out leaves written in a spec file, such as an unusual spelling that gets past merge-guard)? Default: yes, shown before cutover; only you move anything out of 1.0.",
+    "Lock liveness by process instead of the heartbeat (the blueprint's offer 11.2; items 27 and 29) is still open. Default: the heartbeat stays; not built.",
+    "A story run is made at each wave's close, up to 12 dollars per close at the cheap tier (decision D37 already covers reruns). Default: run, and reported after."
+   ]
+  }
+ }
+}

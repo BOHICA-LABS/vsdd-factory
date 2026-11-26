@@ -22,11 +22,15 @@ The tool and the hook runner need these, and `vsdd doctor` ([[command:doctor]]),
 | Network to `api.github.com` | `gh`: pull requests, CI status, the merge |
 
 A sandboxed session lacks the `.git/worktrees/` row by default: with the sandbox on and nothing granted, every
-write there is refused with `Operation not permitted` (a signed commit fails too), and no setting that grants
-it has been shown to work ([[topic:platform-proven-2]], item 41). Until one is, a factory run needs the Bash sandbox off
-([[doc:platform]], "Headless runs"). The doctor tests the row by taking the index lock of an existing linked
-worktree, the `.factory` mount's, as a commit does. Adding a worktree is not the test: a refused
-`git worktree add -b` leaves its branch behind.
+write there is refused with `Operation not permitted` (a signed commit fails too; [[topic:platform-proven-2]],
+item 41). What lifts that wall and what does not is the table of item 72 of [[topic:platform-proven-5]]: an
+exclusion lifts it only for a command it matches as a whole, and no allowance has been shown for the factory's
+own git calls. So the requirement stands in 1.0: a factory run needs the Bash sandbox off ([[doc:platform]],
+"Headless runs"). The route a later probe tries ([[package:B8]], ledger entry PR7-4) is one helper through
+which the factory makes every git write, excluded as a whole command; the requirement is revisited only when
+that probe shows a step, a hook and a detached worker committing in a linked worktree with the sandbox on.
+The doctor tests the row by taking the index lock of an existing linked worktree, the `.factory` mount's, as a
+commit does. Adding a worktree is not the test: a refused `git worktree add -b` leaves its branch behind.
 
 A missing Python 3.11 or newer is not something the plugin fixes. `vsdd doctor` starts through the launcher with
 `--no-python-downloads`, so it cannot start on the very machine that lacks one; the launcher's message names the

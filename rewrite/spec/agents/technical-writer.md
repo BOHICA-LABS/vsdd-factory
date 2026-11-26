@@ -39,7 +39,8 @@ builders must not build to the hidden scenarios).
 ## Methods
 
 `docs`, `docs-drift` (the maintenance sweep: compares the documentation with the code and returns findings and
-which are mechanically fixable), `claude-md`, `release-notes`.
+which are mechanically fixable), `claude-md`, `release-notes`. It also carries `fix-findings`, the
+fix pass of a docs story.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].
 

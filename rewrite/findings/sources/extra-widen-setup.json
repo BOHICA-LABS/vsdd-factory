@@ -1,0 +1,83 @@
+[
+ {
+  "id": "WS-25",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/packages/E4.md, rewrite/spec/packages/D2.md, rewrite/history/design-v1/BLUEPRINT.md",
+  "problem": "Still not fixed, as the fixer reports. Only the duplicate paragraph in departures.toml was removed. E4.md's frontmatter and 'Depends on' list still say depends_on: [E3, W9, W12, S5], and the toml block under its Notes is read by no tool. D2.md still says depends_on: [] and has no machine-readable correction. The source of both is the blueprint's section 9 table: BLUEPRINT.md line 1442 gives E4 'E3, W9, W12, S5' and line 1443 gives D2 'A, K, W, H, T packages'.",
+  "proposed_resolution": "The orchestrating session corrects the two rows of BLUEPRINT.md section 9. E4's cell becomes 'W9, W12, S5'. D2's cell becomes the explicit ids of the A, K, W, H and T packages, with the team page after M5. Then it runs gen_packages.py so that both briefs' depends_on are regenerated. Afterwards drop the toml block and the 'until the build plan is corrected' sentence from E4.md's Notes, and cut departures.toml down to a record that the correction was made. If the blueprint is not to be touched, give gen_packages.py a depends_on override table in its own source instead, and regenerate the same way.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-20b",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-plan-wave.js, rewrite/workflows/widen-plan-close.js",
+  "problem": "Partly fixed. The close reviewer's check now reads 'two plans that both add rows to, or both edit, a shared or generated file'. But the group return carries only units[].files, which are the files a unit owns, and shared_rows, which are rows it adds. A sanctioned edit (a hunk) in a file another unit owns is in neither list. The planner's files_extended is not passed on: the integrator's return text and GROUP_RETURN_SCHEMA leave it out. So two plans in different groups that both edit the same file, say tests/lint/test_hooks_wiring.py or pyproject.toml, which seam-1 holds as hunks, cannot be seen from the returns. The reviewer may not read section 2 of those plans.",
+  "proposed_resolution": "Add a required units[].edits to GROUP_RETURN_SCHEMA. It lists each file the plan changes but does not own, with the hunk in a few words, taken from the plan's files_extended and section 2. Ask for it in the integrator's return text. Tell the close reviewer to run the 'both edit' check from units[].files together with units[].edits.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-20b-2",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-plan-wave.js",
+  "problem": "This gap was opened by the WS-20b fix. The group integrator must still return everything 'in under 4 KB of text altogether', and it must now also return findings_claimed and shared_rows. The close reviewer is told these 'stand in for the plan sections you do not read'. Wave 1's paths.txt alone gives session-rules 23 paths (about 1.1 KB), records-locks 19 and catalogue 16. A five-unit group's file lists fill most of 4 KB before any signature, row or finding id is written. The integrator then has to shorten lists the close review now depends on, and a shortened shared_rows hides a collision without any sign.",
+  "proposed_resolution": "Exempt the units[] lists from the size limit, or raise it to about 12 KB for a group. Say in the return text that files, findings_claimed, shared_rows and edits are complete lists, never shortened to fit, and that the size limit applies only to the prose fields.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-20b-3",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-plan-close.js",
+  "problem": "This gap sits beside the WS-20b fix. The check run from findings_claimed is 'a finding of the ledger whose package is built in this wave but that no plan claims'. Packages span waves: B6 is built by lint and again by lint-close in wave 6, and H1 and S3 are split across units of several waves. So every finding of a split package that is meant for a later wave's unit would be reported as unclaimed. The file that says which findings this wave takes, rewrite/findings/triage/widen-wave<N>.json, is not named in the close reviewer's prompt.",
+  "proposed_resolution": "Name rewrite/findings/triage/widen-wave<WAVE>.json in the close reviewer's prompt. Phrase the check against it: report a finding that file assigns to a unit of this wave but that unit's findings_claimed lacks; a claimed finding the file assigns to no unit or to another unit; and a finding two plans claim. Fall back to the ledger's packages only when the file does not exist.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-15b-2",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-build-unit.js, rewrite/workflows/widen-fix-open.js",
+  "problem": "This gap was opened by the WS-15b fix. RENDER_UNITS returns 'none named' for an empty value, and LIST_LANDED takes that string whenever A.landed_since is truthy. So landed_since: [] or {} makes the builder, fixer and fix-open WHERE say 'Units have landed on the trunk since your work was cut: none named. They are not in your worktree.' That is a false statement that a landing happened. Shown by simulation in both scripts. An empty array is the natural value from a launch template.",
+  "proposed_resolution": "Have RENDER_UNITS return '' for an empty string, array or object. Set IN_FLIGHT = (A.in_flight === undefined ? '' : RENDER_UNITS('in_flight', A.in_flight)) || 'none named'. Set LIST_LANDED = A.landed_since === undefined ? '' : RENDER_UNITS('landed_since', A.landed_since), and print the 'Units have landed' sentence only when LIST_LANDED is non-empty. Make the same change in widen-fix-open.js.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-13-2",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-fix-open.js",
+  "problem": "This gap sits in the new WS-13 guard. A hyphen separator does not make record names disjoint, because some unit keys are hyphen-prefixes of others: lint and lint-close, release and release-tools (ORDER.md lines 127, 175, 158, 170). With key lint, NAME 'widen-lint-close' or 'widen-lint-close-fix' passes both checks, since only lint's own build stems are compared. It then writes outcomes/widen-lint-close.json or widen-lint-close-fix.json, which are the build run's record files of unit lint-close. NAME 'lint-close' collides the same way with a lint-close fix round named for its key. That breaks the guard's stated aim that 'no record file of another run is overwritten'. unit_scope.py's globs outcomes/widen-{key}*.json and outcomes/{key}*.json have the same overlap, so lint's scope accepts lint-close's record files.",
+  "proposed_resolution": "Restrict NAME to a form no other key can produce, for example /^(widen-)?KEY(-r[0-9]+)?$/: the bare record name, or a numbered round such as widen-KEY-r3. Keep the build-stem collision check. Document the form in meta.whenToUse. Optionally tighten unit_scope.py's record globs to widen-{key}.json, widen-{key}-r*.json and the build-run suffixes, so that lint cannot write lint-close's files.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-10b",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-build-unit.js, rewrite/workflows/widen-fix-open.js",
+  "problem": "This gap sits beside the WS-10 fix. In round 2, when neither fix-1's mark nor fix-2's mark came back, build-unit falls back to BUILT_MARK. fix-open falls back to an empty ref and renders 'git -C WT diff  \u2014'. Both say the diff 'also holds earlier work if the worktree held uncommitted changes before the fixer began'. In round 2 that diff always holds the round-1 fixer's change, so the condition is always true, and the hedge reads as 'probably exact'. Shown by simulation for marks B1/''/'' and ''/'' in fix-open. In build-unit, refs/widen/KEY/last is available. It is fix-1's mark when that fixer took one without returning it, so it gives an exact or nearly exact base, and it is not used.",
+  "proposed_resolution": "In build-unit, round 2, with no truePrev and no fixed.mark: use git -C WT diff refs/widen/KEY/last. Say plainly: 'if the round-1 fixer took no mark, this diff also holds its change'. In fix-open, round 2, with no mark: use git -C WT diff HEAD (or refs/widen/KEY/conflict under stopped_sync) in place of the empty ref. Say plainly that it holds the round-1 fixer's change too.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-19-2",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-plan-wave.js",
+  "problem": "This gap was opened by the WS-19 fix. When base is absent, CODE_TO_PLAN_FROM defaults to rewrite/v1's last commit and always adds 'There is no stack yet: the trunk commit is all there is to read'. That is true for wave 1 only. ORDER.md section 3 has wave 2 planned 'while wave 1 builds', with its units cut from the stack's top. A wave-2 or later launch that leaves base out tells every planner that no stack exists, and that the trunk is the whole base. It also contradicts the planner's own line 'Plan from the code on the trunk and the stack's top'.",
+  "proposed_resolution": "Throw when Number(args.wave) > 1 and base is absent, with an Error naming base.trunk and base.stack_top. Otherwise, in the default branch say 'No stack top was named for this run' in place of asserting that there is none.",
+  "on_slice_path": false
+ },
+ {
+  "id": "WS-2b-2",
+  "origin": "widening set-up, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-fix-open.js",
+  "problem": "This gap was opened by the WS-2b fix. The new clause reads 'the generated files tools/build.py rewrites (the * lines of paths.txt)'. Wave 1's paths.txt has a single '* any' line, hooks.json. But build.py also rewrites the generated regions of workflow-lib/prelude.js, P/workflows/*.js, tests/workflows/toys/*.js and P/agents/*.md (ORCHESTRATION.md section 4 table; SHARED-FILES.md 'Generated text' row). The parenthetical tells the fixer that build.py's output is only the * lines. A fixer that changes a table and sees prelude.js regenerated is told it is outside its may-change set, and may mark the finding not-fixed or hand-revert generated text.",
+  "proposed_resolution": "Reword the clause in WHERE and in the fixer prompt. Suggested wording: 'the files and generated regions tools/build.py rewrites when you run it (the wholly generated files are the * lines of paths.txt; generated regions sit in workflow-lib/prelude.js and in the workflow, toy and agent files), the spec file that owns a fact your fix changes, and the record files named below'.",
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,14 @@
+# Where the order of work departs from a dependency cell of the blueprint's build plan, and why
+# (rewrite/plans/widen/PACKAGES.md, "Where this departs from the briefs"). Written as prose on
+# purpose: an entry here of kind "package" must be a package the build plan does not already carry,
+# and a top-level table here must be a kind spec_lint knows. The departures themselves are the table
+# DEPENDS_DEPARTURES in rewrite/tools/gen_packages.py, from which each brief's depends_on and its
+# "Depends on" list are generated; the brief keeps the cell as written beside them.
+#
+# - E4 does not wait for E3. The build plan's cell reads "E3, W9, W12, S5". The two proofs run at
+#   the same time, proof-drivers builds E4's fixtures and drivers with E3's driver, and E4 uses
+#   nothing E3's run produces. A defect E3 finds is fixed in the owning package, after which the
+#   part of E4 that touches the changed files is run again. Dependencies: W9, W12, S5.
+# - D2 has dependencies. The build plan's cell reads "A, K, W, H, T packages", which names no
+#   package id. D2 is written when the A, K, W, H and T packages are built, and its team page after
+#   M5 has passed. Dependencies: every A, K, W, H and T package, and M5.

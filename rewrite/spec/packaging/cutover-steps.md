@@ -15,7 +15,7 @@ proven and offered; when it has passed is stated in its own file.
 | Step | Who | What |
 |---|---|---|
 | X0 | builder | Rehearse. In `~/Dev/vantage` (its old state file is 109 bytes, so it is effectively empty), run `claude --plugin-dir <repo>/next/plugins/vsdd-factory`. Confirm the hooks stay inert on old state and the session starts cleanly with the stale `agent` setting present. Nothing is installed or changed. |
-| X1 | person | Merge a pull request in `claude-mp` that changes the entry's `ref` from `main` to `v1.0.0-rc.25`. This is the same commit, so nothing changes for anyone, but installs no longer follow `main`. |
+| X1 | person | Merge a pull request in `claude-mp` that changes the entry's `ref` from `main` to `v1.0.0-rc.25` and sets its `sha` to the commit that tag names (`51023185658350afaacaa931a175103d915d14ba`), the pin assumption N4 describes, which `install-check` then holds. This is the same commit, so nothing changes for anyone, but installs no longer follow `main`. |
 | X2 | person | Tag `archive/rc-line` at the tip of `origin/develop` and push it. |
 | X3 | builder | The promotion commit on `rewrite/v1`: delete the old tree, `git mv next/* .`, delete `.github/workflows/next.yml`. Then `uv run python tools/check.py` must pass from the root ([[packaging:check-command]]). `git diff --stat -M` should show renames and deletions only. |
 | X4 | person | Open the pull request to the integration branch. Update the required checks ([[packaging:ci]]). Merge. |

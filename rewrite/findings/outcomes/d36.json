@@ -1,0 +1,146 @@
+[
+ {
+  "id": "D36-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the wire with the rule, after the first story run. Until then PostToolUse stays unwired and nothing records a launch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+ },
+ {
+  "id": "D36-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the row, the locked entry and its tests when it is built.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+ },
+ {
+  "id": "D36-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the field with the rule. The slice's runner is unchanged until then.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py"
+ },
+ {
+  "id": "D36-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 extends the schema, the writer, the reader and their tests when it is built. The marker of the slice is unchanged until then.",
+  "where": "next/plugins/vsdd-factory/schemas/caller-marker.schema.json"
+ },
+ {
+  "id": "D36-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P1 adds the product, its reader and its check when it is built. Until then no manifest exists and nothing reads one.",
+  "where": "next/tools/build.py"
+ },
+ {
+  "id": "D36-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the pruning and the refresh, after H9 has built the pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py"
+ },
+ {
+  "id": "D36-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the two workflow events with the recorder; package P2 adds origin.refused with the refusals.",
+  "where": "rewrite/spec/tables/event-types.toml"
+ },
+ {
+  "id": "D36-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 adds the row and the message function when it is built, after the first story run. The slice's survey is unchanged.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+ },
+ {
+  "id": "D36-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 adds the refusal and the one test helper, and moves the tests onto it, when it is built. Commands and tests of the slice are unchanged until then.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py"
+ },
+ {
+  "id": "D36-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 adds the argument, the refusal, the cases and the fixture when it is built. The slice's store is unchanged until then.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/steps.py"
+ },
+ {
+  "id": "D36-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 adds the function, the lines of status and the line of the briefing when it is built.",
+  "where": "rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "D36-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 adds the two tests when it is built.",
+  "where": "next/tests/workflows/universal.test.mjs"
+ },
+ {
+  "id": "D36-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P3 adds the function and rewords the cause when it is built, after the first story run. The first run itself is made as planned.",
+  "where": "rewrite/plans/step-6/first-run.md"
+ },
+ {
+  "id": "D36-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package T1 takes the two functions when it is built; P1 and P2 are built before it.",
+  "where": "rewrite/spec/commands/doctor.md"
+ },
+ {
+  "id": "D36-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package H6 builds the approval this way; the core-scope bullet of the rule's file says it. It is independent of packages P1 to P4.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "D36-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P1 runs the probe as its first task, after the first story run, from a shell outside the Bash sandbox, on macOS and on Linux, and reports the result; the orchestrating session records it in the platform record. The prelude is not changed unless the probe fails.",
+  "where": "rewrite/spec/packaging/workflow-manifest.md"
+ },
+ {
+  "id": "D36-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package M1 builds the survey's order this way and corrects the two texts when it is built. Packages P1 to P4 are built before it and judge the two rows first already.",
+  "where": "rewrite/spec/tables/sync-checks.toml"
+ },
+ {
+  "id": "D36-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P2 changes the command line and the two probes when it is built, where the second part of E1 exists by then; otherwise E1 builds them this way. Nothing changes before P2.",
+  "where": "rewrite/spec/packaging/tests-e2e.md"
+ },
+ {
+  "id": "D36-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package H3 writes the fix line when it builds the rule.",
+  "where": "rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "D36-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P3 adds the constant with the probe; package R1 adds the step of prepare and the check of verify when it is built.",
+  "where": "rewrite/spec/packaging/plugin-release.md"
+ },
+ {
+  "id": "D36-21",
+  "outcome": "left-for-builder",
+  "what_was_done": "Package P4 adds the list, the function's use in the hook and the lint when it is built; package P2 uses the same function in the dispatcher.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "PR6-1",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the design of decision D36 (rewrite/spec/topics/script-origin.md). What a reader of a run can use during the run is what the verdict reads: the tie, the saved copy and the launch payload noted at PostToolUse (rules/script-origin.md; O-LAUNCH and O-VERDICT in tables/script-origin-checks.toml); it reads neither the run record nor the main transcript. The reference is no longer the live plugin file: it is a manifest of digests the build writes, read once at the launch (packaging/workflow-manifest.md). The driver's check reads the record's script field after the session against the manifest it took before the session started, so nothing the session writes can change the reference (O-DRIVER in tables/script-origin-proof-checks.toml). What is left to build is ledger entries D36-1 to D36-5 and D36-13, for packages P1, P4 and P3; nothing is left for B8 or H7.",
+  "where": "rewrite/spec/topics/script-origin.md"
+ },
+ {
+  "id": "PR6-2",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the design of decision D36. The limit is named and not a guarantee: the rule stops improvisation and is no boundary against a session that forges the records it reads (rewrite/spec/topics/script-origin-limit.md, which also says what each tamper route now meets and what still passes). A call's keys decide nothing (topics/script-origin-routes.md; rules/auto-allow.md for the approval, ledger entry D36-15). A scriptPath run is refused during the run, as no_saved_copy or not_shipped (tables/script-origin-codes.toml). The reference and the moment it is read are packaging/workflow-manifest.md, and the driver's reference is taken before the session (O-DRIVER). What is left to build is ledger entries D36-5, D36-8 to D36-10 and D36-13, for packages P1, P2 and P3; nothing is left for B8 or H7.",
+  "where": "rewrite/spec/topics/script-origin-limit.md"
+ },
+ {
+  "id": "PR6-3",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the design of decision D36. A child's steps carry the verdict of the parent's run, a shipped child under an improvised parent is refused as not_shipped (rewrite/spec/topics/script-origin-routes.md, the two workflow() rows), and what makes the parent's verdict sound for a child is a universal test: every workflow() call names a workflow of this plugin's roster by a string literal (O-SCRIPT in tables/script-origin-proof-checks.toml; ledger entry D36-12, package P2). Nothing is left for B8 or H7.",
+  "where": "rewrite/spec/topics/script-origin-routes.md"
+ }
+]

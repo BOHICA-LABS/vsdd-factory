@@ -40,3 +40,9 @@ Long commands. A gate that builds or tests, `story deliver` and `release` run de
 Inputs. "Tool commands take their inputs as arguments or as a file under the temporary directory, never on
 standard input, so a clerk's command never needs a redirect. Free text travels percent-encoded in an
 argument, and the spike commands take files the runner writes."
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The dispatcher refuses a run command, before the command's own code runs,
+unless the caller marker carries the verdict `shipped`. What a run command is, and why no caller is
+exempt, is O-RUN in [[table:script-origin-checks]], and is defined there only.

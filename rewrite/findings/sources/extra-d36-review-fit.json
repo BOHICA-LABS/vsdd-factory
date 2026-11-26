@@ -1,0 +1,173 @@
+[
+  {
+    "id": "D36R-F-1",
+    "origin": "decision D36, review (fit)",
+    "severity": "major",
+    "where": "decisions-later.md",
+    "problem": "Clause 2 makes the backstop conditional: storing results with a mark and ignoring them later is added 'only if the probe shows that the early check can be got around'. Item 66 of topics/platform-proven-4.md shows exactly that. The designer chose not to build the backstop and asks the user to confirm (open question 1), but the design already records that choice as settled. The D36 entry's 'Decided' block, which should hold only the user's words, ends 'which is why no stored mark is built'. The clause table in topics/script-origin.md says 'Not built', and topics/script-origin-routes.md, 'The limit', says the platform's run record is 'no protection of an interactive session'. That last claim confuses 'no hook can read it during the run' with 'nothing can read it later'. The record is on the same machine once the run ends. A run id and session folder stored with each step record could be checked against wf_<run>.json's script field by a later tool command (the wave, verify or release gate, or the next survey). That is the 'mark, ignored later' backstop clause 2 describes, and it is not made from files the session can forge during the run.",
+    "proposed_resolution": "Remove 'which is why no stored mark is built' from the D36 'Decided' block, and in the clause table of topics/script-origin.md mark the backstop row as open, put to the user. In 'The limit', state accurately that a later gate could check the platform's run record through a stored run id and session folder, and that this was not chosen pending the user's answer. When the user answers, add the answer under D36 with its date. Until then no package builds the mark or rules it out.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-2",
+    "origin": "decision D36, review (fit)",
+    "severity": "major",
+    "where": "rules/script-origin.md",
+    "problem": "The rule is registered as kind 'gate', fail 'closed'. The built coverage meta-test (next/tests/hooks/cases/README.md; topics/hook-failure.md, item 6) needs every shipped gate rule to have a blocking launcher case whose block names that rule and a code. script-origin never blocks on its own ('Result: none of its own'). The case the design offers is a block by step-results with code not_shipped_run, which names another rule. Even that case only exists after P2 builds O-STORE, so P1 cannot meet the meta-test. Fail-closed as a gate also means a crash before the rule's early return blocks every Bash call, the main session's and a person's own workflows included. That safety is not needed, because a missing verdict is already refused at every reader. No ledger entry changes the meta-test.",
+    "proposed_resolution": "Option one: register script-origin as kind 'recorder'. A crash or timeout leaves ctx.origin None, which every reader refuses, so the rule still fails closed by absence. Change O-LOCK's row test to 'locked; every reader refuses a missing verdict' instead of 'fail = closed'. Option two: add a ledger entry for P1 and P2 that extends the meta-test, so that a gate rule whose effect goes through another rule names that rule's block, and that moves the rule's blocking case to P2. Option one also keeps a fault in this rule from stopping unrelated Bash calls.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-3",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "tables/script-origin-checks.toml",
+    "problem": "O-STORE runs 'after its own checks'. A step of an improvised run is therefore first blocked by step-results for ungrounded findings or a gate-result mismatch, is asked to fix citations and run its closing command again, and only then meets not_shipped_run. That refusal blocks every retry until the platform's retry limit. This wastes the work clause 2 means to save and gives the step a misleading first message.",
+    "proposed_resolution": "Make the origin check the first thing step-results does with a result that carries a step identity. A verdict other than shipped, or none, blocks at once with O-OPEN's message, before grounding or the gate check. Say so in O-STORE's 'runs' and in the D36 section of rules/step-results.md.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-4",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "topics/script-origin.md",
+    "problem": "Section (g) says 'Nothing on a call that is not an acceptance call'. O-VERDICT and rules/script-origin.md judge every plain vsdd call of a step, read commands such as 'vsdd path', 'vsdd status' and 'vsdd validate' included. When a launch line is missing, each of those calls waits up to one second (no_launch_record). That holds in a person's ad-hoc workflow too, which the narrow form says keeps working.",
+    "proposed_resolution": "Narrow O-VERDICT's trigger to acceptance calls: decide from the plain-call words whether the call is 'survey', carries --run, or is a pipeline or measure command. This is possible because the plain-call grammar is strict. Leave every other vsdd call unjudged, with no origin in its marker. Otherwise, correct (g) and the rule's Cost section to say every plain vsdd call of a step is judged, and drop the wait for read commands.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-5",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "tables/script-origin-checks.toml",
+    "problem": "For not_shipped where the launch named one of this plugin's workflows, O-VERDICT's detail says the plugin changed after the session began and a new session is needed. A shipped name with scriptPath runs the file at scriptPath (item 63). That is the plainest improvisation, and it also names the plugin's workflow, so the message blames a plugin update and sends the model to a new session where it can repeat the call. The launch record does not keep whether the call carried scriptPath or script, so the two causes cannot be told apart.",
+    "proposed_resolution": "Add a field to the launch record and its schema for the keys the call carried ('keys': the sorted key names of tool_input, minus 'script'). Use the plugin-changed text only when the call carried name alone. When it carried scriptPath, say the file at that path is not the plugin's script and name the command.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-6",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "topics/rule-model.md",
+    "problem": "Three existing statements now contradict the design, and neither the D36 sections nor the ledger change them. (1) topics/rule-model.md, 'Rules do not write files', names its exceptions, and script-origin writing the launch record is not one of them; D36-3 lists that section but proposes no change. (2) packaging/build-step.md says 'The build generates nothing for the hook runner from the workflows', and the manifest is exactly that. (3) conventions.md, 'Policy tables', lists the three files of py/vsdd/policy/, and the generated workflow-scripts.toml becomes a fourth there.",
+    "proposed_resolution": "In the D36 section of topics/rule-model.md, add script-origin's launch record to the named exceptions, with lifecycle-log's deletion of old launch files. In the D36 section of packaging/build-step.md, say the manifest is the one product generated from the workflows for the hook runner. Add conventions.md's list to ledger entry D36-5, or state the file's place in the D36 sections, so P1 updates it.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-7",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "rules/step-results.md",
+    "problem": "Built tests that P1 and P2 break are not in the ledger. D36-10 makes store_step refuse without a shipped verdict, but next/tests/hooks/cases/step-results.toml (its stored cases, among them the meta-test's passing case), next/tests/unit/test_state_steps.py and next/tests/unit/test_state_locks.py call store_step with none. D36-4 changes what caller() returns, and next/tests/unit/test_state_callers.py checks that answer. Only D36-9 names the tests it breaks.",
+    "proposed_resolution": "Add these files to D36-10 and D36-4. Each test that stores a step gets a shipped verdict through one fixture: a session folder, a launch line and a manifest made from one script. The storing hook cases get a session folder fixture.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-8",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "packaging/build-plan.md",
+    "problem": "Slice units are writing in-process tests of run commands now: gate red, green and demo (G2, G3), the checkpoint (S3), and story deliver (G4a). Each calls with --run and no marker, and P2 refuses that (D36-9). The ledger tells only P2 to rework them later, so nothing tells the slice units to route such calls through one helper. Decision D33 recorded the same kind of point for slice units as slice-path ledger entries that change nothing the slice does.",
+    "proposed_resolution": "Add one ledger entry for the slice units that write such tests (S3, G2, G3, G4a), marked on the slice path and changing nothing the slice does. It tells them to call a command given --run in tests through one shared helper (today it passes stdin_tty=True), so that P2 changes that one helper to write a marker with a shipped origin.",
+    "on_slice_path": true
+  },
+  {
+    "id": "D36R-F-9",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "topics/script-origin.md",
+    "problem": "Several facts are stated in more than one place. (1) The cost figures (0.09 and 0.17 ms, about 50 ms) appear in section (g) of the topic, in the rule's Cost section and in item 57; the rule also carries a designer's own 111 KB measurement with no recorded source. (2) Why a manifest, and not the live files or SessionStart digests, is in section (b) of the topic and in packaging/workflow-manifest.md. (3) What VSDD_FACTORY_HOOKS=off and the quarantine do is in section (e), rules/script-origin.md, O-LOCK, topics/rule-tuning.md and config/hooks.md. (4) The two characters beyond ASCII are in workflow-manifest.md, O-MANIFEST, the conformance table and D36-16. (5) 'Run command' is defined in the table's header comment, in O-RUN, in topics/command-conventions.md, and in step 4 of the topic, which reads 'one of the clerk's pipeline commands' and leaves out measure. (6) The O-LOCK row says built_by P1, while P2 delivers its switch test.",
+    "proposed_resolution": "Keep each fact in its defining file and link to it from the others. Costs go in item 57 and the rule's Cost section, where the 111 KB figure needs a source or should be dropped. The manifest reasons go in workflow-manifest.md. The switches go in rules/script-origin.md. The non-ASCII question goes in workflow-manifest.md. The definition of a run command goes in O-RUN. In the topic and in command-conventions.md, give only a link. Set O-LOCK's built_by to 'P1, P2', or move the switch test into P1's row.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-10",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "rules/auto-allow.md",
+    "problem": "The new section 'A workflow start is approved by name only' changes auto-allow, which decision D4 governs, and is not one of D36's clauses. It is labelled as found by the probe for D36 and logged as D36-15. It also leaves the core-scope bullet of the same file ('A Workflow call by the main session that starts one of this plugin's workflows') unchanged, so the scope is now stated twice, with the second statement narrowing the first. H6 is not built, so the bullet itself can be corrected.",
+    "proposed_resolution": "Write the narrowing into the core-scope bullet itself: name only, with neither script nor scriptPath. Delete the separate section. In the ledger, mark the entry's origin as a probe finding that applies D4, not as a clause of D36.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-11",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "packaging/build-plan.md",
+    "problem": "Item 5 of the order of work says of P1 to P3 'None of them needs a package of item 8', but P3 depends on E1 and E2, which item 8 lists. The same item explains that E1's second part is built before P3, which is the opposite of the claim. A reader of the rule 'a package here that an earlier one depends on is built before it' gets two answers.",
+    "proposed_resolution": "Reword: 'None of them needs T1. P3 needs the second part of E1, which is then built before it, and the story tier of E2 as the slice builds it.'",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-12",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "registry.d/d36.toml",
+    "problem": "P1 is large for one builder. It touches the code of six existing packages (B4a or B4b build.py, H1's runner loop and event table, S2b's marker writer, reader and schema, C1's loader, C2's policy loader, H9's SessionEnd pass), adds a new rule with two halves, fixtures cut from probe evidence and the unit cases of every route and code. It also starts with a probe on the real platform run from outside the Bash sandbox. D36-16's outcome says P1 'records the result in the platform record', which is under rewrite/, and a builder working under next/ may not edit rewrite/.",
+    "proposed_resolution": "Split P1 into two parts. The first is the D36-16 probe, the manifest with its build check and .gitattributes, and O-INSTALL's function. The second is the wire, the rule, the Ctx field, the marker field and the pruning. Have the probe's result reported to the orchestrator, who records it, as B8's results go to rewrite/STATE.md.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-13",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "tables/script-origin-checks.toml",
+    "problem": "O-OPEN says a marker with no origin is 'met: false with the code unmeasured'. The survey's precondition rows have only name, met and detail (next/plugins/vsdd-factory/schemas/survey.schema.json), so a 'code' would be a schema change that ledger entry D36-8 does not name. O-SCRIPT's test 15 and O-REPORT also need the code machine-readable.",
+    "proposed_resolution": "Either say the code is the first word of 'detail', or add an optional 'code' field to the precondition row in D36-8, with survey.schema.json among the files to change.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-14",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "packaging/proof-script-origin.md",
+    "problem": "Launcher cases through the real launcher, and 'vsdd hooks selftest' against an installed plugin, cannot be given 'the manifest of each case, made from the case's own script files'. The rule reads the installed plugin's own manifest and no environment variable (O-LOCK), so a passing (shipped) launcher case cannot point the rule at a fixture manifest.",
+    "proposed_resolution": "State that a launcher or selftest case builds its session folder, launch line and saved copy from one of the installed plugin's own workflow files at the time it runs. Fixture manifests are only for in-process unit cases that pass the manifest to the verdict function.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-15",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "topics/script-origin-routes.md",
+    "problem": "The launch record's life (records/workflow-launch.md: kept 'because a session can be continued and a stopped run resumed') assumes, without a probe, that a continued or resumed Claude Code session keeps its session id and session folder. A session that is forked or resumed with a new id would refuse every resumed run (no_launch_record or no tie). 'Not probed' does not list this, and O-FACTS does not hold it. Separately, the real-platform probe has no leg for case 2 of 'A person's own workflows', an ad-hoc workflow that dispatches a factory agent by type. That is the case most likely to break 'your own ad-hoc workflows keep working'.",
+    "proposed_resolution": "Add session continuation and fork to 'Not probed' and to the conformance table. Add a fifth leg, or a case of leg 4: an inline workflow whose step dispatches a factory agent by type, which returns a result with no step identity, ends normally and logs no origin.refused.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-16",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "tables/script-origin-checks.toml",
+    "problem": "O-LOCK's 'reads' names 'the modules that hold O-VERDICT, O-OPEN, O-RUN and O-STORE', and its 'refuses' names 'a function of the four checks'. The survey and preconditions modules read factory.toml and VSDD_TEST_TIER (topics/model-tiers.md), and the dispatcher reads the environment, so a test over whole modules cannot pass. The check also calls gate-guard's group function, which the test would need to follow.",
+    "proposed_resolution": "Make the syntax-tree test name the check functions themselves, and the functions they call, and refuse configuration or environment reads there only, the caller key and the standard-input test excepted. Say so in 'reads'.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-17",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "tables/script-origin-checks.toml",
+    "problem": "O-RUN does not judge 'a person at a terminal', tested as no VSDD_CALLER and standard input a terminal. Any step whose row may run a program that allocates a pseudo-terminal can meet that test with one wrapper (for example 'script -q /dev/null vsdd gate green --story S --run X'). The command then carries no marker and is not judged, so refusing a --run command from an improvised run is one command away. It is the person-only commands' existing test, but D36 widens it to every run command, and 'The limit' does not name it.",
+    "proposed_resolution": "Name this route in 'The limit' of topics/script-origin-routes.md and in the user documents' limit text. Also, or instead, make the command families of the untyped 'other' row and of the builder rows refuse programs that run a command under a pseudo-terminal.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-18",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "packaging/proof-script-origin.md",
+    "problem": "Clause 4 says 'Someone who wants a different flow changes the plugin's own script.' Under the manifest design, an edit to the installed copy is refused at its first launch. Only an edit made in the plugin's own repository and followed by tools/build.py counts, and a marketplace install carries no build tool. The user-document text ('change the plugin's script and build it') does not say where, so a person who follows clause 4 literally edits the installed copy and is refused.",
+    "proposed_resolution": "In 'What the user documents say', state that the change is made in the plugin's source repository and built there, then loaded with --plugin-dir or published, and that an edited installed copy is refused and shown by vsdd doctor as 'differs'.",
+    "on_slice_path": false
+  },
+  {
+    "id": "D36R-F-19",
+    "origin": "decision D36, review (fit)",
+    "severity": "minor",
+    "where": "decisions-later.md",
+    "problem": "The D36 entry records the user's words only for clauses 2 to 4 ('adopt recommendations'). It does not give the words for clause 1 ('adopt recommendation', to the narrow form) or quote the narrow form the user chose. It also paraphrases clause 1 without 'or anyone' and without 'dispatches the factory's agents'.",
+    "proposed_resolution": "Record 'adopt recommendation' for clause 1 with the quoted narrow form, and keep 'If the model, or anyone, runs an improvised script that dispatches the factory's agents' in clause 1's text.",
+    "on_slice_path": false
+  }
+]

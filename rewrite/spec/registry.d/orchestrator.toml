@@ -4,3 +4,8 @@
 summary = "The record of the decisions adopted after 2026-11-23, D31 onwards, as decided."
 group = "index"
 sources = ["decisions.md#D31", "decisions.md#D32", "decisions.md#D33"]
+
+[doc.decisions-later-2]
+summary = "The record of the decisions adopted from 2026-11-25, D39 onwards, as decided."
+group = "index"
+sources = ["decisions.md#D39"]

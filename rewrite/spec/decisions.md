@@ -1,7 +1,7 @@
 ---
 kind: doc
 id: decisions
-sources: [BLUEPRINT.md#2, BLUEPRINT.md#2.1, BLUEPRINT.md#2.2, BLUEPRINT.md#2.3]
+sources: [BLUEPRINT.md#2, BLUEPRINT.md#2.1, BLUEPRINT.md#2.2, BLUEPRINT.md#2.3, BLUEPRINT.md#11.2]
 ---
 
 # Decisions
@@ -266,5 +266,16 @@ These are defaults a project can change later.
 
 ## Decided after 2026-11-23
 
-D31 onwards are in [[doc:decisions-later]], each with its own date. A file that comes from one of them
-cites it as `decisions.md#D<number>`.
+D31 to D38 are in [[doc:decisions-later]] and D39 onwards in [[doc:decisions-later-2]], each with its own
+date. A file that comes from one of them cites it as `decisions.md#D<number>`.
+
+## Open offers
+
+Three offers of the second pass are still yours to take. (1) Lock liveness by process, not by heartbeat: the
+run lock would record the Claude Code process that holds it and be stale the moment that process is gone;
+take it if probe 29 passes on macOS and Linux with the Bash sandbox on; until you say, the heartbeat is the
+design ([[topic:run-lock]]). (2) No lessons register: what a cycle taught stays in the retrospective, and an
+adopted proposal lands in the two guidance files; if you count a separate capped list of one-sentence rules
+as a capability, it returns as a register, with the architect folding adopted lessons into conventions at
+release. (3) The importer and the spike rule were kept as packages of their own; say so if you prefer the
+importer merged into the cutover tooling and the spike rule into the spike workflow.

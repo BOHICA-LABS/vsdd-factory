@@ -1,0 +1,8 @@
+[
+  {
+    "id": "INST-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The confirmation (rewrite/spike/install-check/CONFIRM.md, clean-room reruns in /Users/jmagady/.vsdd-installs/ic-confirm.rst9vD) found the corrected record still wrong in five places. (1) RESULTS.md 140-142 says the rewrite plugin's validate prints README_MISSING. That is false: README_MISSING (with ICON_MISSING) is printed for the marketplace's current 1.0.0-rc.25 plugin (legs C, P4, F4) and, per CHECK.md, for secops-factory. The rewrite plugin, at 6d2ae47e and at 486b6835, prints only PRIVACY_URL_MISSING (fix legs A and B; confirm legs P1-P3 and F1). (2) The real sha-only leg was not added; the record only cites 'CHECK.md logs 23, 25', and log 25 is the leg that sets neither ref nor sha. The new step was never run on a sha-only entry; confirm leg P3 now shows it. (3) 'held only because git could use the user's credential' (RESULTS 127-130) and 'Passed because of the credential leak' (COMMANDS 137-138) state as fact what CHECK.md calls an inference it did not rerun. (4) 'Every run of the fix round, like every rerun in CHECK.md, used clean-run.sh' is false: CHECK.md used its own clean.sh, and probes P3a and P3b ran under run-probe.sh with no env -i. The empty fake HOMEs do not show 'nothing leaked in', and TMPDIR=/tmp was not checked. '~/.claude was never touched' goes beyond CHECK.md's 'not pointed at'. (5) 'jq 1.6' is wrong for the clean-room runs: the wrapper's PATH resolves /usr/bin/jq, jq-1.7.1-apple.",
+    "where": "rewrite/spike/install-check/RESULTS.md; rewrite/spike/install-check/COMMANDS.md"
+  }
+]

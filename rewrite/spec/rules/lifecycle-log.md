@@ -32,3 +32,8 @@ products an agent left running. It records no commit or pull-request event: the 
   delivers a story, and the gates write `commit.made` for the commit they measure.
 
 The run lock and liveness are [[topic:run-lock]]; who is calling is [[topic:caller-identity]].
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The pass that deletes old event files at `SessionEnd` also deletes old
+launch files, under the three conditions of [[record:workflow-launch]], "Its life".

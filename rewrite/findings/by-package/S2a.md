@@ -53,18 +53,6 @@ Only vsdd feature route, the delta step's closing command, marks a feature run a
 
 Proposed resolution: The feature survey marks the run as holding the amendment when the cycle's route is standard and the cycle has no approved spec decision of its own (the same predicate closeout-3 proposes for R2). List vsdd feature route and the feature survey as writers of the run record. Apply this in state 2.8 and 2.16 and pipeline 2.9.4.
 
-## VSA-01 (major; verification of the slice amendment; left-for-builder)
-
-Earlier outcome: Not at slice depth: the red lookup after a rebase stays G4a's (delivery re-records delivery.base) with S2a's lookup change. The pieces the fix needs are in place: gatelib's cached record is read by exact head, evidence() looks up red by ancestry between base and head, and patch_id(tree, base, head) is computed per record.
-
-Files: records/evidence.md, topics/evidence-lookup.md
-
-Where it was found: topics/worktrees.md (The base of a story branch); topics/evidence-lookup.md; commands/story-deliver.md (What it refuses, verdict binding); commands/gate-green.md; records/evidence.md
-
-Caused by P3SEAM-03 and P3OPS-02. Every measure now uses the fixed recorded base; patch_id is the diff from that base; delivery and green require a red record on a commit between the base and the head. story-deliver still rebases in pr mode and claims the patch id survives a clean rebase. After a rebase the red record's commit is not an ancestor of the head, so delivery refuses and green fails 'no red record'. The diff also includes stories merged meanwhile, so the patch id changes and every rebase goes review_stale.
-
-Proposed resolution: On a rebase, delivery re-records delivery.base as the commit it rebased onto. The red lookup also accepts the latest red or re-freeze record whose frozen files' SHA-256 match the head and whose patch id equals the head's diff from the new base. State this once in worktrees.md and evidence-lookup.md. Add a G4a fixture: pr mode, integration moved, clean rebase, merged with no re-review.
-
 ## CL-R1 (minor; close-out of pass 2; left-for-builder)
 
 Earlier outcome: Not at slice depth: cycle records carry route and cycle_write is the one path that writes them; vsdd feature route itself (which must only write in the run that opened the cycle) is G5's command.
@@ -112,6 +100,18 @@ Where it was found: rewrite/design/agents-skills.md 3.2 row 8; rewrite/design/ho
 Four mapping rows describe mechanisms that no longer exist. Row 8 (check-input-drift: 'staleness check ... shown by status') and hooks row 18 ('reported by vsdd stale') name staleness and vsdd stale, which the second pass removed. Pipeline 3.5 says ingest 'ends with a report and waits for the person's intent', but it now ends at decision spec. Hooks row 60 says lessons are a workflow artifact, but the lessons register is gone. The mapping is the record that every capability ports, so these rows mislead builders.
 
 Proposed resolution: Rewrite rows 8 and 18 as dropped, because the decision digest and the specification lock make drift impossible after approval (as packaging.md 3 does for compute-input-hash). Correct the Phase 0 row to decision spec, and point row 60 at the retrospective report.
+
+## S4B-delivery-1 (minor; slice step 4, delivery, builder; left-for-builder)
+
+Earlier outcome: For G3 (the unit verdicts-rest, wave 2, which owns state/gate_evidence.py): either the red lookup accepts the latest passing red or re-freeze record whose patch id equals the head's diff from the recorded base when the frozen files' hashes still match, or topics/evidence-lookup.md says that an amend always runs the red gate again, so the difference from green and demo is a decided rule. One of the two, with a test of a message-only amend.
+
+Files: topics/evidence-lookup.md
+
+Where it was found: rewrite/spec/topics/evidence-lookup.md; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (the red branch of evidence)
+
+The green and demo lookups cover a later commit by git patch-id, and verdicts.covering does the same, but the red lookup matches only by commit or ancestry. A message-only amend (or any re-commit of an unchanged tree) moves the head off the red record's commit, so a red-gated story must re-run the red gate although its diff is byte-identical - while the green and demo records at the old commit still cover. The delivery test for the amended message therefore had to use a kind without a red gate.
+
+Proposed resolution: Either accept the latest passing red (or re-freeze) record whose patch_id equals the head's diff from the recorded base when the frozen files' hashes still match, as VSA-01's resolution sketches, or state in evidence-lookup.md that an amend always re-runs the red gate so the asymmetry is a decided rule and not an oversight. Belongs to S2a's lookup change; the slice's story path never amends, so nothing here blocks it.
 
 ## S4B-verdicts-2 (minor; slice step 4, verdicts, builder; left-for-builder)
 

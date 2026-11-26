@@ -1,0 +1,20 @@
+[
+  {
+    "id": "probes-6-apply-C1-1",
+    "origin": "probes-6-apply, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-4.md items 57 and 62",
+    "problem": "The head of the topic defines its states: Proven means seen by the prober and supported by the check, and Seen means observed in the check's sessions only. Items 59, 60 and 61 label every fact that only the check saw as Seen. Items 57 and 62 do not. Item 57 is Proven for a first launch, but its bullet on the main transcript reaching disk late rests on the check's E2 alone. Item 62 is Proven as a whole, but two of its clauses rest on the check's sessions alone. One says the platform adds the launched text to tool_input.script for a resume (the check's E4, item 65; the prober made no resume). The other says the platform replaces a caller's script with the named file's text when the call also passes name (the check's E2, item 63). A reader of item 62 takes both as Proven, which the topic's own definition does not allow.",
+    "proposed_resolution": "Mark those three facts Seen where they stand. Or state the two clauses of item 62 only in items 63 and 65, and leave item 62 to what the prober's own log shows: named, inline and scriptPath launches. Change nothing else.",
+    "on_slice_path": false
+  },
+  {
+    "id": "probes-6-apply-C1-2",
+    "origin": "probes-6-apply, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven-2.md item 49; rewrite/spec/topics/platform-proven-3.md item 55; rewrite/spec/topics/platform-proven-4.md (first paragraph); rewrite/spec/platform.md (the headless list)",
+    "problem": "Round 6 qualifies two earlier items, but both still read without the qualification in their own files. Item 49 says a driver checks that the named workflow ran 'by the run record's scriptPath and script, or a hook refuses a Workflow call that carries script'. Item 66 shows that the file at scriptPath can differ from the record's script field. Items 61 (route 5) and 63 show that a call with no script can run another file: a shipped name with scriptPath at an improvised file ran the improvised file. The headless list in platform.md now says the driver checks the record's script field and cites items 49, 50 and 66 together, so the first item it cites says otherwise. Item 55 says the saved copy workflows/scripts/<name>-<run id>.js is 'the file scriptPath names: the bytes of script'. A scriptPath run has no saved copy, and its scriptPath names the caller's file (items 57 and 62); a run's own step can also overwrite the copy (item 66). The only qualification is one sentence in the first paragraph of platform-proven-4. It names item 55 and not item 49, and a reader of items 49 and 55 never sees it.",
+    "proposed_resolution": "In a run whose write scope includes those files, change only the sentences named here. In item 49, the driver's check reads the run record's script field, not the file at scriptPath (item 66 of topics/platform-proven-4.md), and the hook alternative points to items 61 and 63 for the calls it does not catch. In item 55, the saved-copy line adds that a scriptPath run has none and that the copy can be rewritten during the run (items 57, 62 and 66). Add item 49 to the qualifying sentence in the first paragraph of platform-proven-4. The headless list already says the script field and needs no change.",
+    "on_slice_path": false
+  }
+]

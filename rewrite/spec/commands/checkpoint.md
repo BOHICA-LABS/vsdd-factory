@@ -41,7 +41,9 @@ evidence before it is dropped (decision D35); the closure verdict is the
 recomputed one when a pass is stored and stays as stored when none is; `flaky` accumulates; and at most
 one decision per story is opened, by the mapping of [[topic:human-stops]] — a blocked step by its kind,
 the tool verdict's outcome, and `stuck` after `limits.failed_runs_before_stuck` runs without a stage
-entry or a decision. A last delivery `state` that is not `merged` opens nothing by itself, and the
+entry or a decision. That count is of runs without a new stage entry and without a decision, from the
+newest settlement of the story's own decisions, because step records carry no time and the results the
+script computes itself are never stored. A last delivery `state` that is not `merged` opens nothing by itself, and the
 `stuck` packet quotes that state with its `detail` and, for a refusal, `needs_person`. One
 `closure_update` then
 writes the position, the stage entries (only when new or at a new commit, so `at` dates the commit), the
@@ -81,3 +83,16 @@ longer needs (T-RELEASE), and publishes through the sync. Its result gains the s
 branches the remote did not accept and the story worktrees that hold uncommitted changes. When the sync
 does not end `synced` the run is ended all the same, and the next sync publishes
 ([[table:work-claim-checks]], [[command:sync]]).
+
+## Shipped scripts only (decision D36; built when the build widens)
+
+Not on the thin slice path. The checkpoint gains no check of its own. It is refused like every run
+command when its caller is not a step of a run judged shipped, and the step records it reads were
+stored only for such steps (O-RUN and O-STORE in [[table:script-origin-checks]]).
+
+The promise above that every return after a successful survey goes through the checkpoint, which
+releases the lock, stands. A run is judged at its launch, so a plugin rebuilt or updated under an open
+run does not turn its checkpoint away ([[packaging:workflow-manifest]]); and a run that was never
+judged shipped holds no lock, because its survey opened none. Where the verdict of an open run does
+turn to a refusal, because the session's records are gone, the lock is released as for a run that
+died: at the session's end, or when it goes stale ([[topic:run-lock]]).

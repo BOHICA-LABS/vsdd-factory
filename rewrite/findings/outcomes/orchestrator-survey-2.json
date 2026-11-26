@@ -10,5 +10,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For W2 (the story workflow of step 6), given in its launch notes: the step text skips an empty member of bc_paths, and the schema description of bc_paths says a member is empty when the contract id derives to no project file. The step 5 method files are told the same in their launch notes.",
   "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/workflows/story.js"
+ },
+ {
+  "id": "step4-survey-2-fix-3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 when it widens (the unit survey-plan, wave 2, which owns the survey and checkpoint modules once the slice has run): tests only, no production change. In next/tests/unit/test_unit_outcome.py::test_delivered_green_record_found_by_patch_id add a second passing green record after the matching one (a newer seq, another commit, a different patch_id) and assert the implement entry is at the matching record's sha. Add one case where an older passing green record remains at a commit other than delivery.head with a patch_id that differs from delivery.patch_id: assert there is no implement entry and that the checkpoint's answer names the missing record. Show in a scratch copy that dropping the patch-id equality, and separately the head equality, of unit_outcome._delivered_record then fails a test. The code picks the right record today (confirmed by reading); only the tests do not pin which record is picked.",
+  "where": "next/tests/unit/test_unit_outcome.py; next/tests/unit/test_checkpoint_mapping.py; next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (_delivered_record)"
  }
 ]

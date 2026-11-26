@@ -1,0 +1,11 @@
+[
+  {
+    "id": "S4R-delivery-C2-1",
+    "origin": "slice step 4, delivery, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (for_record, _ABSOLUTE_TOKEN)",
+    "problem": "The S4R-delivery-11 fix runs a regex over every stored detail and renames any absolute path in it 'a checkout outside the project (<basename>)'. Its docstring says the only absolute paths left are an outside holder's, but row 13 and the sandbox refusal store git's or a hook's last line verbatim. A scratch probe gives 'error: /usr/local/bin/black: not found' -> 'error: a checkout outside the project (black): not found', and \"unable to access '/Users/x/.config/git/attributes'\" -> \"unable to access 'a checkout outside the project (attributes)'\". Both are false texts in the tracked closure. The regex also stops at a space: a holder at '/Users/John Smith/co' is stored as 'a checkout outside the project (John) Smith/co', which names the wrong basename and keeps part of the path.",
+    "proposed_resolution": "Name the holder by its exact path, not by a pattern. For example, have the checkout_dirty answer carry the holder, or have for_record take the paths of `git worktree list` and replace those exact strings with 'a checkout outside the project (<basename>)'. Name any other absolute path neutrally (for example 'a path outside the project (<basename>)') or leave it alone. Add tests for a hook line that names a tool path, and for a holder path that contains a space.",
+    "on_slice_path": true
+  }
+]

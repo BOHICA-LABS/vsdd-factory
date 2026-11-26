@@ -1,0 +1,80 @@
+[
+ {
+  "id": "PR7-1",
+  "origin": "platform probes, round 7, as corrected by the independent check (rewrite/spike/probes-round-7/CHECK.md)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-2.md item 46; rewrite/spec/topics/resume.md; the headless drivers' reading of a killed run (E2, B8)",
+  "problem": "A SIGTERM to a headless session with a workflow step in flight fires SessionEnd with reason other at once and leaves no run record at all: the journal ends at the in-flight step's 'started' line, and a session result JSON is still written when the main loop had already answered. (The prober's 'failed' record was that of a later resume attempt.) A driver that waits for a run record after a kill waits for nothing. And a Workflow call with resumeFromRunId from a fresh session is refused, with no hook event: the journal is looked for in the current session's folder only, so a resume needs claude --resume of the launching session first, with the plugin loaded; then finished steps return from the cache with no hook event and the in-flight step reruns under a new agent id.",
+  "proposed_resolution": "A driver reads a killed session from the journal and the absence of a run record, never from a record's status, and resumes by claude --resume <session id> with the same --plugin-dir, then the resumeFromRunId call inside that session. Platform items 68 and 69, in the check's wording.",
+  "packages": [
+   "E2",
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR7-2",
+  "origin": "platform probes, round 7, as corrected by the independent check (rewrite/spike/probes-round-7/CHECK.md)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-4.md item 66; the driver's check of the run record's script field (E2; O-DRIVER of decision D36, package P3)",
+  "problem": "After a resume in which the saved copy of the script was edited, the run record's script field holds the edited text and every step from the first edited call is keyed anew, so nothing of the killed attempt is reused. With no edit, a resume with the plugin loaded reuses the finished steps and the record's script equals the plugin's file. So the driver's comparison of the record's script with the plugin's file refuses a resumed run whose copy was edited, which is the intended answer under D36, and passes an unedited resume.",
+  "proposed_resolution": "No change to the comparison. The driver's diagnosis names the case (a resumed run whose saved copy differs from the plugin's file) so that a refused repair is not read as a platform fault. Platform item 69, in the check's wording.",
+  "packages": [
+   "E2",
+   "P3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR7-3",
+  "origin": "platform probes, round 7, as corrected by the independent check (rewrite/spike/probes-round-7/CHECK.md)",
+  "severity": "major",
+  "where": "rewrite/spec/topics/run-lock.md (release on SessionEnd); rewrite/spec/rules/script-origin.md and tables/script-origin-checks.toml (O-VERDICT); P3OPS-20's clear half; PR4C-15",
+  "problem": "A workflow survives /clear typed while a step is in flight (seen twice, in auto mode and in default mode under the isolation flags): SessionEnd fires with reason clear, SessionStart follows with a new session id (source clear), and the in-flight step's later tool calls and the remaining steps run under the new id. The run record is written in the new session's folder and names the saved copy in the old one; the journal and the saved copy stay in the old folder; the first post-clear event of the in-flight step ties to no run. Two designed mechanisms meet an id they never knew: a run lock or liveness keyed by session id, and the verdict of decision D36, whose launch record for the new session holds no entry and whose folder has no saved copy, so the surviving run's steps fail that check, closed. Whether a cleared session's surviving run is to be refused at its next gate or kept is a design choice the probe does not make: P3OPS-20's own resolution was to keep the lock on reason clear if the run survives.",
+  "proposed_resolution": "Decide once, for the lock and for the verdict together: either a surviving run is carried across a clear (the lock is kept on reason clear, and the SessionStart with source clear hands the old session's launch entries to the new id), or it is refused at its next acceptance call with a message that says the session was cleared and gives the start line. The same answer in topics/run-lock.md, records/workflow-launch.md and the codes table, with a case in each package's tests. Platform item 68, in the check's wording.",
+  "packages": [
+   "P4",
+   "B8",
+   "S2b",
+   "H9"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR7-4",
+  "origin": "platform probes, round 7, as corrected by the independent check (rewrite/spike/probes-round-7/CHECK.md)",
+  "severity": "minor",
+  "where": "rewrite/spec/platform.md 'Headless runs'; topics/platform-proven-2.md item 41; packaging/sandbox-needs.md",
+  "problem": "With the Bash sandbox on, git cannot write under .git/worktrees/ ('Operation not permitted'). What lifts that wall, as the check showed: an excludedCommands pattern that matches the whole command (\"./wt.sh *\" for a helper called as ./wt.sh y, which then adds a worktree and commits in it); filesystem.disabled, which drops all filesystem isolation; and dangerouslyDisableSandbox when an explicit allow rule matches. What does not: filesystem.allowWrite, Edit allow rules, Bash permission rules, and \"git *\" for a compound command or for git -C <dir> commit. Not shown: a pattern for the factory's own git calls, or agents building under a worktree with the sandbox on. (The prober's 'no allowance works' was wrong.)",
+  "proposed_resolution": "The factory keeps requiring the sandbox off in 1.0. Platform item 72 holds the table. A later probe tries one helper through which the factory makes every git write, excluded as a whole command, before the requirement is revisited (packaging/sandbox-needs.md names it as the route).",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "PR7-5",
+  "origin": "platform probes, round 7",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/decisions.md (the settle rule's detached job); D33-20",
+  "problem": "The D33-20 probe (a UserPromptExpansion hook starting a detached job and returning) succeeded: the job outlived the session by 40 s and wrote its marker. Learned with it: a plain prompt fires no UserPromptExpansion event \u2014 the event exists only for typed slash commands \u2014 so the settle rule's detached job will be started only when the decision is typed as the command, which is the rule's only intake anyway. The setsid double-fork shape could not be demonstrated (no setsid on this macOS); the demonstrated shape is a single detached child '( ... ) &' with stdio to /dev/null.",
+  "proposed_resolution": "D33-20 can be marked fixed: the rule may start its sync job from the hook. H7/M3 keep the fallback (next sync publishes) for environments where the detached child dies.",
+  "on_slice_path": false,
+  "packages": [
+   "M3",
+   "H7"
+  ]
+ },
+ {
+  "id": "PR7-6",
+  "origin": "platform probes, round 7, the independent check",
+  "severity": "major",
+  "where": "rewrite/plans/step-6/first-run.md (the check named_workflow_ran, the diagnosis of a budget stop); rewrite/spec/topics/platform-proven-3.md item 54; rewrite/spec/platform.md 'Headless runs'",
+  "problem": "Two things a headless driver must read differently. (1) In two of four typed launches on 2.1.332 the main session (Sonnet, low effort) did not start the named workflow: it passed an improvised inline script whose meta.name was the requested workflow's name, once after being told not to. So neither the result text nor a workflow name shows that the plugin's script ran; only the run record's script field compared with the plugin's file does (PR4C-17, PR4-3). (2) A budget stop has a third shape: when the stop lands after the main loop's answer, the session exits 0 with subtype success and a result key while the run record says killed and standard error carries 'Budget limit reached'. A driver that looks for a budget stop only on error_max_budget_usd reads that run as a success. A step of small calls overshot a 15-cent cap by 1.04 times; a cap below the main loop's own spend is overshot by the main loop (2.5 to 2.7 times at 2 cents).",
+  "proposed_resolution": "The first run's driver compares the run record's script with the plugin's story script byte for byte on every attempt, counts an improvised launch as a failed attempt with its own cause and retries inside the cap, and reports how many attempts improvised. It reads the run record and standard error on every run, whatever the exit code and subtype, and gives the cause budget_stop when the record says killed and standard error names the budget. Platform items 54 and 70, in the check's wording.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ }
+]

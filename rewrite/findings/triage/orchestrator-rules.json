@@ -15,6 +15,9 @@
    "rules/merge-guard.md"
   ],
   "packages": [
+   "T1",
+   "K1",
+   "D2",
    "H5"
   ],
   "on_slice_path": false
@@ -326,6 +329,39 @@
  },
  {
   "id": "step4-rules-fix-4-C2-5",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "ORCH-10",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "step4-rules-fix-5-C2-1",
+  "files": [
+   "rules/merge-guard.md",
+   "rules/tests-first.md"
+  ],
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "step4-rules-fix-5-C2-2",
   "files": [
    "rules/merge-guard.md",
    "rules/tests-first.md"

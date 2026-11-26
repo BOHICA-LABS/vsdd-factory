@@ -116,10 +116,12 @@ def coverage() -> int:
     ids = {s["id"] for s in sections}
     # A decision adopted after the original documents were written is a source in its own right:
     # `decisions.md#D31` is accepted when rewrite/spec/decisions.md has the heading `### D31`.
-    # The decisions are kept in decisions.md (D1 to D30) and decisions-later.md (D31 onwards); the source is
-    # written `decisions.md#D<n>` for either.
+    # The decisions are kept in decisions.md (D1 to D30), decisions-later.md (D31 to D38) and
+    # decisions-later-2.md (D39 onwards); the source is written `decisions.md#D<n>` for each.
     decisions_text = "".join(
-        (SPEC / name).read_text(encoding="utf-8") for name in ("decisions.md", "decisions-later.md") if (SPEC / name).exists()
+        (SPEC / name).read_text(encoding="utf-8")
+        for name in ("decisions.md", "decisions-later.md", "decisions-later-2.md")
+        if (SPEC / name).exists()
     )
     later_decisions = {f"decisions.md#{line[4:].strip()}" for line in decisions_text.split("\n") if line.startswith("### D")}
     cited: dict[str, list[str]] = {}

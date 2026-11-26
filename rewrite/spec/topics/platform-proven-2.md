@@ -30,7 +30,9 @@ Proven. Seen: default mode. Evidence: `q1-q5-followup/s1.jsonl`; rerun A (R1), w
   `prompt_id`, `permission_mode`, `agent_id`, `agent_type`, `effort` (item 48), `hook_event_name`,
   `tool_name`, `tool_input` and `tool_use_id`. `PostToolUse` adds `tool_response` and `duration_ms`.
 
-Not shown: the prefix a marketplace-installed plugin gives ([[doc:platform]], open leg 36).
+Round 7 saw the same string from a plugin installed from a local marketplace, its root the marketplace's
+source folder (item 67 of [[topic:platform-proven-5]]). Not shown: a remote marketplace, with the plugin
+root in the plugin cache ([[doc:platform]], open leg 36).
 
 ## Item 37 — a rewrite may add a key, unless the schema closes the object
 
@@ -119,10 +121,11 @@ calls in a workflow step. Evidence: `q8-sandbox/s4b.jsonl`; reruns D and E2.
   `fatal: a branch named '<branch>' already exists` (rc 255).
 - A commit with the person's global signing on fails too: gpg cannot reach its agent or write its home.
 
-Not shown: any setting that grants the write (`excludedCommands: ["sh"]` did not, in one session); the
-sandbox set in the project's settings file; a write under `.git/worktrees/` from a hook command, which the
-platform documents as running outside the Bash sandbox, or from a detached job worker. The needs are
-[[packaging:sandbox-needs]]. Recorded as PR4-1.
+Round 7 found which settings grant the write and which do not, and met the same wall with the sandbox set
+in the project's settings file (item 72 of [[topic:platform-proven-5]]). Not shown: an allowance for the
+factory's own git calls; a write under `.git/worktrees/` from a hook command, which the platform documents
+as running outside the Bash sandbox, or from a detached job worker. The needs are
+[[packaging:sandbox-needs]]. Recorded as PR4-1 and PR7-4.
 
 ## Item 42 — a 600000 ms foreground call runs to its end
 
@@ -155,7 +158,8 @@ one the worker wrote before the kill, in the other the call was never killed.
 
 So a job outlives its step only because it is detached, and the notice tells the agent to wait and not to
 repeat the command, where a job command is made to be repeated ([[topic:long-commands]]). Not shown: Linux
-([[doc:platform]], open leg 43). Recorded as PR4-2.
+([[doc:platform]], open leg 43); round 7 did not run it, having no Linux route with credentials. Recorded
+as PR4-2.
 
 ## Item 44 — Glob and Read see the `.factory` mount from the project root
 
@@ -182,7 +186,8 @@ with hooks in `.git/hooks` and under a tracked `core.hooksPath`.
 
 ## Item 46 — exit 2 on expansion stops a typed plugin command; SIGTERM ends a workflow
 
-Partly. Seen: default mode. Evidence: `q11-expansion-block/`, `q11a-control/`.
+Proven, the session-end legs with round 7. Seen: default mode. Evidence: `q11-expansion-block/`,
+`q11a-control/`.
 
 - Exit 2 from a `UserPromptExpansion` hook on a typed plugin command ends the headless prompt with
   `num_turns: 0` and no cost; the result text names the event and quotes the hook's message. This extends
@@ -192,8 +197,9 @@ Partly. Seen: default mode. Evidence: `q11-expansion-block/`, `q11a-control/`.
 - `SIGTERM` to a session whose step sat in a long Bash call: session, step agent and call were gone, and
   the result file was never written. The process samples behind the timing were not kept.
 
-Not shown: a session end with reason `clear`. After `/clear` the process lives on, so the SIGTERM leg says
-nothing about it ([[doc:platform]], open leg 46).
+Round 7 settled the session-end legs (item 68 of [[topic:platform-proven-5]]). A running workflow survives
+`/clear`, a session end with reason `clear`, and goes on under a new session id. A SIGTERM leaves no run
+record, and a result file is written when the main loop had already answered.
 
 ## Item 47 — headless print mode stops background workflows ten minutes after the last turn
 
@@ -216,5 +222,7 @@ payload the session's (item 53 of [[topic:platform-proven-3]]).
 Proven. Seen: default mode. Evidence: two lost round-4 runs; rerun E (`E-inline-script`). A main session
 told to start a named workflow can pass its own `script` instead, and the named plugin workflow never runs.
 A typed skill that names the workflow does not prevent it: in rerun E the main session still passed `return
-{}`. A driver therefore checks that the named workflow ran, by the run record's `scriptPath` and `script`,
-or a hook refuses a `Workflow` call that carries `script`. Recorded as PR4-3.
+{}`. A driver therefore checks that the named workflow ran, by the run record's `script` field and not by
+the file at its `scriptPath`, which a step can rewrite ([[topic:platform-proven-4]], item 66); or a hook
+refuses a `Workflow` call that carries `script`, which does not catch a call that runs another file
+through `scriptPath` (items 61 and 63 there). Recorded as PR4-3.

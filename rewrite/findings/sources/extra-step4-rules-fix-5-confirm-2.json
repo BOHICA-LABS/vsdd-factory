@@ -1,0 +1,20 @@
+[
+  {
+    "id": "step4-rules-fix-5-C2-1",
+    "origin": "step4-rules-fix-5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_lex, the (( branch); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_git_bearing); next/tests/hooks/test_merge_guard.py",
+    "problem": "This round's ORCH-10 lexer change introduced this. The lexer now reads any ((...)) that closes with a balanced )) on its line as one plain word, whatever it holds, and that word becomes the segment's program. merge-guard's _git_bearing tests a parsed segment's program and arguments as whole words, and '((git' is not 'git'. So a git call spelled inside double parentheses is no longer git-bearing. From the story worktree, ((git push origin develop)) and (( git push origin develop )) pass merge-guard. From the main checkout on develop, ((git commit -m x)) and (( git commit -m x )) pass. dash reads (( as two nested subshells and runs the command: dash -c '((echo RAN))' prints RAN. bash and zsh read it as an arithmetic command and fail with a syntax error in the expression. In a scratch copy with the new _lex branch removed (the fix-4 reading, nested subshells), all four block opaque_git. tests-first is not affected: ((echo x > tests/test_sample.py)) passed before this round too, because a subshell's segment carries no redirects.",
+    "proposed_resolution": "In merge-guard, test a segment whose program word is an arithmetic command (it starts with (( ) on that word's _chunks, as an opaque segment's text is tested. A git word inside then makes it git-bearing, and it blocks unless position shows it harmless. Alternatively, mark that word's segment opaque in shell.py. The caller check approves only a non-opaque single vsdd segment, and tests-first reads targets per segment, so neither is affected. Keep _consume_bodies seeing no << op in the span. Add ((git push origin develop)) and (( git push origin develop )) from the story worktree, and ((git commit -m x)) from the main checkout, as blocked cases. Keep (( x << 1 )) followed by the notes here-document passing.",
+    "on_slice_path": true
+  },
+  {
+    "id": "step4-rules-fix-5-C2-2",
+    "origin": "step4-rules-fix-5, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_parse, the subshell Segment); next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py",
+    "problem": "Package H5 list: spellings outside the plain forms, met in this confirmation. This entry does not keep the unit open. A redirect inside a subshell passes tests-first, because _parse builds a subshell's segment with no redirects and tests-first reads targets per segment. After red, as the implementer from the story worktree, (echo x > tests/test_sample.py) passes. Before red, (echo x > src/lib.rs) passes. Under dash, ((echo x > tests/test_sample.py)) passes and writes the file. This round did not cause it: the subshell segment's construction is unchanged, and the double-paren form passed the same way before the lexer change.",
+    "proposed_resolution": "For H5 when the build widens: parse a subshell's interior as segments of its own for write targets, or read the redirects of the subshell's own tokens into its segment. Add (echo x > tests/test_sample.py) after red and (echo x > src/lib.rs) before red as blocked cases.",
+    "on_slice_path": true
+  }
+]

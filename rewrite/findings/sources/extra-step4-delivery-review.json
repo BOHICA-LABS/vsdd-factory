@@ -1,0 +1,137 @@
+[
+  {
+    "id": "S4R-delivery-1",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_under_lock, the NO_CHANGES_MARKS branch: new = found, then move_branch)",
+    "problem": "D5's second route does not adopt the trailer commit: it sets new to the commit it found in <base>..<target> and goes on through the intent and local.move_branch(ctx, target, old, found). With the target checked out in no worktree, move_branch runs 'git update-ref refs/heads/<target> <found> <old>', which moves the integration branch back to the older commit and drops every commit made on it since. Reproduced in a scratch copy: kill at 'moved', lose the intent, a person commits on develop, the main checkout switches to another branch, deliver again: the answer is 'merged' and develop is back at the delivery's merge commit, without the person's commit. With the target checked out, 'merge --ff-only <ancestor>' is a no-op, which is why no test sees it. The spec paragraph this unit added says the commit 'is adopted', which the code does not do.",
+    "proposed_resolution": "When the merge leaves nothing to commit and trailer_commit finds a commit, adopt it as _adopt does: check is_ancestor(found, target head), record merged_sha=found through _remember_merged, then the event, the flush and the cleanup. Write no intent and never call move_branch. Add test_lost_intent_adopts_by_trailer_after_later_commits: a person commits on the target after the lost-intent merge, the target is checked out nowhere, and the target head must be unchanged after the second call.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-2",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remember_merged, _remembered: 'except Exception: pass')",
+    "problem": "Every failure of the closure write is swallowed, the merged record included. closure_update takes flush.lock with the store's default 3-second wait, so a concurrent flush raises StoreBusy, and a cap or schema problem raises StoreRefused. When the merged record fails, delivery still answers 'merged', drops the intent, removes the worktree and deletes the branch. The closure then has no merged_sha, so the checkpoint never closes the unit, and every later delivery refuses at row 3 ('.worktrees/<id> is gone; admit the story again'). Reproduced in a scratch copy with closure_update raising StoreBusy on the merged mutation. Nothing is logged. A refusal or conflict whose record fails is equally silent, and that defeats VSA-09.",
+    "proposed_resolution": "Do not swallow a failure of _remember_merged. Keep the intent, do no cleanup, write the cause to ctx.log, and return refused naming the record failure (or raise so the job layer's '' row names the log). The next call then adopts the intent. For _remembered, at least log the failure to ctx.log. Add a test: closure_update raises StoreBusy on the merged write, the intent and the worktree remain, and the next call adopts and records merged_sha.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-3",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_deliver: the order of the rows)",
+    "problem": "The refusals do not run in plan 3.3's order. Rows 4 and 5 (mode, strategy) are checked before row 3 (admission), and row 9's refusal (review_state kind 'none') is returned before rows 6, 7 and 8. Probes in a scratch copy: a dirty worktree with no converged verdict answers row 9 instead of row 6; a missing red record with no converged verdict answers row 9 instead of row 7; a gone worktree in pr mode answers row 4 instead of row 3. The builder did not report this departure, and the AU-S2-01 outcome claims the rows run 'in the plan's order'. test_refusal_order_names_the_first checks only rows 1 before 2 and 4 before 6.",
+    "proposed_resolution": "Keep computing review_state early if the MERGE_HEAD re-answer needs its sha, but return its refusal only after rows 6 to 8, and run admission (row 3) before rows 4 and 5. If the builder's order is the better one, get the plan amended instead. Extend test_refusal_order_names_the_first with the pairs 6/9, 7/9 and 3/4.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-4",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/step4-delivery.json (AU-S2-01, AU-P2-13); rewrite/spec/commands/story-deliver.md line 21; rewrite/spec/workflows/story.md",
+    "problem": "Two findings whose defects are in the spec are recorded as fixed, though the spec was not changed. AU-S2-01 is about workflows/story.md restating the pass conditions of the command files; the restatement is still there (lines 76, 146, 157 and others). The gates unit recorded the same finding left-for-builder for the spec steward, and this unit's 'fixed' now closes it in the ledger. AU-P2-13 is about the trailer '(`Factory-Story: S-7.03`)' inserted inside a quotation from pipeline.md#2.9.1. Line 21 of commands/story-deliver.md still has it there, in the file this unit edited. Plan section 6 says that spec text is the orchestrator's, so the code half alone does not settle either finding. The outcome pointers are also wrong: AU-S2-01 names test_green_missing_refuses, which does not exist, and VSA-03 names test_delivery_local.py::test_rename_lists_both_names, which is in test_delivery_checks.py.",
+    "proposed_resolution": "Re-record AU-S2-01 and AU-P2-13 as left-for-builder (owner: the spec steward or the orchestrator), naming the code half as done. Alternatively, move the trailer out of the quotation on line 21 and cite its source; then AU-P2-13 is fixed. Correct the two 'where' pointers.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-5",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (refused_row, mode, strategy); deliver.py (_deliver, _under_lock)",
+    "problem": "The refusal list is not built in one place as claimed. The texts of rows 6, 11, 13 (second text), 14 and 15 are built in deliver.py. Row 12's text is written twice, in checks.target_exists and in _under_lock. checks.refused_row is never called, and it holds a second, different form of row 11's text ('(<needs_person>)' without the trigger). checks.mode and checks.strategy are annotated '-> str | None' but return refusal dicts.",
+    "proposed_resolution": "Move each row's text into a checks.py function that deliver.py calls; give row 12 one text; delete refused_row; fix the annotations.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-6",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_delivery_cmd.py (test_result_of_ended_run_is_not_served)",
+    "problem": "The D1 test cannot fail. It calls deliver.work in process, so the job store holds no result, and the CLI call for the stranger run starts a fresh job whose result already carries the stranger run. The retry branch of cmd_story_deliver.run is never entered. A scratch-copy mutation that disables the retry leaves this test passing. The behaviour itself works: a probe that leaves run R1's result uncollected (--wait 0, then the job finishes) and then asks with run R2 gets R2's own row-2 refusal. But ORDER.md rule 4 has no test that guards it.",
+    "proposed_resolution": "Replace the test with the probe's scenario. Start the job through the CLI with --wait 0 for run A, wait until <key>.result.json exists without collecting it, then call with run B and assert that B's own answer is printed ('run B: story_not_in_run' when B does not hold the story) and that the key 'run' is absent.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-7",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (hook_git: ctx.run(..., output=.factory/local/tmp/<key>.git.out))",
+    "problem": "Row 13's error ends with 'log: .factory/local/jobs/<key>.log', but hook_git sends git's and the hook's output to .factory/local/tmp/<key>.git.out, and ctx.run writes only '$ git commit -F ...' and '# exit 1' to the job log. The error carries only the hook's last line. The rest of the hook's output is in a file the error does not name and the next hook_git call truncates. Reproduced: a pre-commit hook that prints two problem lines and exits 1 gives an error with the second line, and the named log holds neither. A refusing hook in the integration worktree is the most likely refusal of a local delivery (ORDER.md rule 7), and the log the error points to does not explain it.",
+    "proposed_resolution": "After each hook_git call, append the output file's content to ctx.log (or pass no output= and take the last line from the log's tail), so the named log holds the hook's whole output. Add a test with a multi-line refusing hook that asserts its first line is in the log the error names.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-8",
+    "origin": "slice step 4, delivery, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_guarded: 'except WorktreeError: return checks.refused(exc.message)')",
+    "problem": "A WorktreeError raised after row 2 is answered 'refused' but never goes through _remembered, so the closure's delivery.state, detail and run are not written. The main case is D7's: set_integration's WorktreeError('not_permitted') under the Bash sandbox. Reproduced: set_integration raising not_permitted gives a refused output and a closure with no delivery.state. Plan 3.4 and the VSA-09 outcome say every outcome after row 2 is recorded, so the checkpoint and the stuck packet miss exactly the sandbox refusal that rule 7 makes a priority.",
+    "proposed_resolution": "Record the refusal through _remembered whenever rows 1 and 2 passed, for example by catching WorktreeError around the body after row 2 inside _deliver, or by passing a flag out of _deliver. Add a test: set_integration raises WorktreeError('not_permitted'), the output is refused and names the sandbox, and the closure's delivery.state is refused for the run.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-9",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_local.py (test_branch_moved_between_read_and_move_merges_again, test_ff_refused_because_branch_moved_merges_again); local.py (move_branch, the update-ref branch)",
+    "problem": "The update-ref half of move_branch has no test that can fail. In a scratch copy, dropping <old> from 'git update-ref refs/heads/<b> <new> <old>' leaves all 33 local tests passing, and so does removing the 'current != old -> stale' pre-check. The two race tests use the same mechanism (a commit in the main checkout before the fast-forward), so 'moves from the head that was read and from no other' is shown only for a target that is checked out.",
+    "proposed_resolution": "Add a test with the target checked out nowhere and a commit landing on it between the read and the move: the answer is stale, the delivery merges again, and there are two commits since old. Add a direct move_branch call whose old is not the branch head and assert ('stale', head) with the branch unchanged. Make the second race test differ, or drop it.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-10",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (merge_in, move_branch); deliver.py (_merge_refusal)",
+    "problem": "merge_in returns in_progress=True for any non-zero exit of 'git merge --no-ff --no-commit <old>'. A merge-in git refuses for another reason (the sandbox, an untracked file in the way) is answered 'conflict' with 'the merge is in progress in .worktrees/<id>', although there is no MERGE_HEAD and there are no markers. Reproduced with hook_git refusing the merge-in with an 'Operation not permitted' line. Separately, the sandbox is recognised only when 'Operation not permitted' is on the last output line, in _merge_refusal, merge_in and move_branch alike. A hook or git that prints another line after it is answered as a hook or checkout refusal.",
+    "proposed_resolution": "After a failing merge-in, report in progress only when MERGE_HEAD is set or unmerged entries exist; otherwise answer D7's refused (sandbox or git) and leave nothing in progress. Search the whole output file for 'Operation not permitted', not only the last line.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-11",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_remembered); local.py (relative)",
+    "problem": "D33-21 is met for the paths delivery builds, but git's own line goes into delivery.detail verbatim, and for a linked worktree that line names the absolute git dir. Reproduced: a sandbox line \"unable to create '/private/var/.../proj/.git/worktrees/_integration/index.lock'\" is stored in the tracked closure. Also, relative() tests 'path == root' without resolving. A holder path from 'git worktree list' (resolved) against an unresolved root (a symlinked project directory) is named '.' rather than 'the main checkout'. A holder outside the root is stored absolute.",
+    "proposed_resolution": "In _remembered, replace the project root (resolved and as given) with nothing in the stored detail. In relative(), compare resolved paths before naming the main checkout.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-12",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_deliver.py (_validate); deliver.py (work)",
+    "problem": "Plan 3.5 promises that work() returns an object it has checked against delivery-data. work() checks nothing. The command validates after attach and raises Refuse on a mismatch, which prints the empty object with exit 2, the code 3.1 keeps for usage errors. A schema defect in a real result, a merged one included, is then shown as a usage error and its content is lost. The builder reported moving the check, but not the change of exit code.",
+    "proposed_resolution": "Validate in work() (minus the private run key) and raise on a mismatch, so the job layer gives the '' row naming the log with exit 1. Alternatively, keep the check in the command but answer exit 1 with an error that names the schema problem.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-13",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_checks.py, test_delivery_local.py, test_delivery_cmd.py",
+    "problem": "Several tests cannot fail, or test something other than their name. (a) test_demo_table_built_through_registry: the fixture writes a passing demo record at the head, so demo.measure returns it unmeasured and no table is built. (b) test_merge_left_in_integration_worktree_is_cleared passes with D2's 'git reset --hard' removed, because set_integration's 'checkout --force' already clears the merge, so the reset is untested. (c) test_every_outcome_is_recorded_in_closure asserts delivery.run == ns.run, which admission already wrote; removing 'delivery[\"run\"] = run' from _remembered still passes. (d) test_computed_verdict_at_head_overrules_closure puts both verdicts at an older commit, not at the head as plan section 7 describes (the plan's case does work: probe). (e) test_refuses_missing_worktree_and_rewritten_history now tests only the missing worktree.",
+    "proposed_resolution": "(a) Drop the stored demo record for a demo:false story and assert that the record written carries mode 'table'. (b) Assert that the reset ran (the log line), or drop it as redundant with set_integration. (c) Record the outcome under a second live run and assert delivery.run is that run. (d) Store the open-finding pass at the head. (e) Rename the test.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-14",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py (review_state, the last return)",
+    "problem": "When the last converged verdict stands at the head itself but does not cover it (a computed verdict whose chain does not hold, or one with an empty head), row 9 answers 'the reviewed commit <head12> is not in the story's history'. That statement is false about the head. D3 wants this case to be row 9 and not review_stale, but the text sends the repair to a history problem that does not exist.",
+    "proposed_resolution": "For reviewed == head (or an empty reviewed head), answer row 9's first form, 'no converged review verdict for <id>: <outcome>, <reason>' with the skipped results, or a text agreed in the plan. Keep 'not in the story's history' for a non-ancestor.",
+    "on_slice_path": true
+  },
+  {
+    "id": "S4R-delivery-15",
+    "origin": "slice step 4, delivery, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_deliver's merged_sha resumption, _cleaned; _conflict_files)",
+    "problem": "(a) A kill after the merged record and before _events_and_flush loses the pr.merged event for good: the resumed call goes through _cleaned, which neither logs the event nor flushes. (b) D10 makes the target half of changed_files merge-base..old, the head the delivery read and merged in. _conflict_files reads the target head at the time of the call instead, so a commit landing after the read is listed although the merge-in never brought it. (c) The merged closure's detail is always '', though plan 3.4 says it is the output's detail, which carries D12's cleanup note.",
+    "proposed_resolution": "(a) Keep an 'evented' mark in the closure's delivery (or emit from _cleaned when the mark is missing). (b) Pass old into _conflict_files from _conflict_from_merge. (c) Update delivery.detail with the cleanup note after the cleanup, or state in 3.4 that the merged detail is empty.",
+    "on_slice_path": true
+  }
+]

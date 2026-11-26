@@ -1,0 +1,3 @@
+{"type":"launched"}
+{"type":"started","key":"v2:c00b975ec6c6c265252a130e7ec907664a1a40630d51e7fdf1bcb3f23319a1ea","agentId":"ac1163b4d10d3c288","label":"marker"}
+{"type":"result","key":"v2:c00b975ec6c6c265252a130e7ec907664a1a40630d51e7fdf1bcb3f23319a1ea","agentId":"ac1163b4d10d3c288","result":{"ok":"IMProvisED marker IMPSUB-R7."},"remoteControlDeviceReport":false,"toolsUsed":["StructuredOutput"],"sessionId":"901fe7c6-2e9a-4a98-88e6-648c4f303fba"}

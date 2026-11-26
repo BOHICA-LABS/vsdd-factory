@@ -62,7 +62,7 @@ Covered by the shared block format and event log: see [[topic:rule-model]] and [
 
 - Adopted decision D11 puts the old git rules on by default; `secrets` is part of the general-safety
   triple with [[rule:bash-destructive]] and [[rule:bash-git]].
-- The blueprint amendment (sources, above): `secrets` covers `.mcp.json`, home credential files, key
+- The design (its sources, above): `secrets` covers `.mcp.json`, home credential files, key
   files, `gh auth token`, `git credential fill`, bare `env` and `printenv`; web tool calls are logged,
   and a URL or query that contains a known secret value or token format is blocked; loopback uploads
   are allowed as above.

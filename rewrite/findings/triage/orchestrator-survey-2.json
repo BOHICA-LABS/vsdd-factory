@@ -50,5 +50,16 @@
    "S3"
   ],
   "on_slice_path": true
+ },
+ {
+  "id": "step4-survey-2-fix-3-C2-1",
+  "files": [
+   "commands/checkpoint.md",
+   "records/closure.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
  }
 ]

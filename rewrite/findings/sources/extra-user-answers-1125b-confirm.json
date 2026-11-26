@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user-answers-1125b-C1-1",
+    "origin": "user-answers-1125b, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md (section 'Team use (decision D33; built when the build widens)', first paragraph)",
+    "problem": "The correction made commands/doctor.md say that the question about a branch's protection 'goes through the delivery's host module' and that 'Package T1 adds this one read-only question to the module'. The module's own description in story-deliver.md still lists what it does: it 'opens, reads, merges and closes a pull request and answers whether it can serve a remote'. The module's operations are now given in two files. Whoever builds the module and its test stand-in reads only story-deliver.md, which does not say that the module will carry a protection question or that T1 extends the stand-in. The corrector named this and left it, citing its write list. No lint pins the module's operations, so this is drift and not a broken check.",
+    "proposed_resolution": "In that paragraph of story-deliver.md, after 'answers whether it can serve a remote', add: ', and, for `vsdd doctor`, whether a branch is protected, a read-only question that package T1 adds ([[command:doctor]], \"The integration and release branches\")'. Change nothing else. The passage is marked as not on the thin slice path.",
+    "on_slice_path": false
+  },
+  {
+    "id": "user-answers-1125b-C1-2",
+    "origin": "user-answers-1125b, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/by-package/H5.md (built from the outcomes of step4-rules-fix-3-C1-4, -C1-5, -C2-4, -C2-5, -C2-6, -C2-7, -C2-8, -C2-9 and step4-rules-fix-4-C1-1, -C1-2, -C2-2, -C2-5); rewrite/plans/widen/ORDER.md section 3",
+    "problem": "Twelve entries in H5's list still have an outcome that depends on the guard at the ref. Seven say a guard at the ref '(ORCH-7, an open decision of the person) would close the whole class. If that guard is not adopted, H5 applies this resolution'. Five say the question 'is to be settled with the person together with the guard at the ref. If the present stance is kept, H5 applies this resolution'. D38 now says no guard at the ref is built for 1.0, so each of these, read as written, tells H5 to apply its resolution. ORCH-7's outcome in the same list says H5 does not extend merge-guard for these spellings unless one proves to be a form agents write in ordinary work, which is also what rewrite/STATE.md item 9 records. The H5 builder gets opposite instructions. The corrector wrote no triage, saying ORCH-7 already carries the work to H5. Separately, rewrite/plans/widen/ORDER.md section 3 still names 'a guard at the ref, ORCH-7' as a package a later decision may add.",
+    "proposed_resolution": "The orchestrating session writes an outcome for each of the twelve entries that restates it under D38 and ORCH-7: no guard at the ref is built for 1.0. H5 applies an entry's resolution only where a measured form is one agents write in ordinary work; otherwise the spelling stays inside the limit stated in rules/merge-guard.md. The session decides each entry. The candidates for applying are the entries that call themselves ordinary: step4-rules-fix-3-C2-4 ('git checkout main && git commit', which it calls a natural mistake for a builder), step4-rules-fix-4-C1-1 (plain commits after a checkout that failed) and step4-rules-fix-4-C1-2 (missing tests and dead code, not a spelling). Then rebuild the ledger. In rewrite/plans/widen/ORDER.md section 3, drop 'a guard at the ref, ORCH-7' from the list of packages a later decision may add.",
+    "on_slice_path": false
+  }
+]

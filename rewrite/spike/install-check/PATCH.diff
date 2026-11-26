@@ -1,0 +1,150 @@
+diff --git a/.github/workflows/install-check.yml b/.github/workflows/install-check.yml
+new file mode 100644
+index 0000000..4251005
+--- /dev/null
++++ b/.github/workflows/install-check.yml
+@@ -0,0 +1,144 @@
++# Marketplace install check (package R0 of the vsdd-factory 1.0 rewrite).
++#
++# The check that would have caught the five releases that installed nothing
++# and reported success. In a clean-room CLAUDE_CONFIG_DIR it validates the
++# marketplace, adds it, and then, for every plugin entry of
++# .claude-plugin/marketplace.json: installs it, asserts the install populated
++# the cache, validates the installed plugin, and asserts that the installed
++# manifest's version equals the entry's version. An entry that pins a sha must
++# land on that sha, and a ref set next to a sha must resolve to it.
++#
++# It passes no credentials on purpose: the plugin commands are required to run
++# with no API key (assumption N3). If that fails, run this check with a key,
++# or by hand before each marketplace merge.
++
++name: install-check
++
++on:
++  pull_request:
++  push:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++# The Claude Code version under test, pinned so a platform change shows up as
++# a diff here rather than as a marketplace failure with no record of what
++# passed. The install step feeds it to install.sh (usage: "[stable|latest|
++# VERSION]") and the check step still prints the version it actually ran.
++env:
++  CLAUDE_CODE_VERSION: "2.1.332"
++
++concurrency:
++  group: install-check-${{ github.ref }}
++  cancel-in-progress: true
++
++jobs:
++  install-check:
++    runs-on: ubuntu-latest
++    timeout-minutes: 15
++    steps:
++      - uses: actions/checkout@v4
++
++      - name: Install Claude Code
++        run: |
++          curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_CODE_VERSION"
++          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
++
++      - name: Marketplace install check
++        env:
++          # A clean room; the runner's own state is untouched. Deliberately no
++          # ANTHROPIC_API_KEY / CLAUDE_CODE_OAUTH_TOKEN is passed (assumption N3).
++          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/install-check-claude-home
++        run: |
++          set -euo pipefail
++          mkdir -p "$CLAUDE_CONFIG_DIR"
++          claude --version
++
++          claude plugin validate .
++
++          claude plugin marketplace add "$PWD"
++
++          for p in $(jq -r '.plugins[].name' .claude-plugin/marketplace.json); do
++            claude plugin install "$p@claude-mp"
++
++            manifest=$(find "$CLAUDE_CONFIG_DIR/plugins/cache/claude-mp/$p" \
++              -path '*/.claude-plugin/plugin.json' | head -1 || true)
++            [ -n "$manifest" ] || { echo "install of $p populated nothing"; exit 1; }
++
++            claude plugin validate "$(dirname "$(dirname "$manifest")")"
++
++            entry_version=$(jq -r --arg p "$p" \
++              '.plugins[] | select(.name == $p) | .version // ""' \
++              .claude-plugin/marketplace.json)
++            [ -n "$entry_version" ] || { echo "marketplace entry $p has no version"; exit 1; }
++
++            installed_version=$(jq -r '.version // ""' "$manifest")
++            [ "$installed_version" = "$entry_version" ] || {
++              echo "version mismatch for $p: installed manifest $installed_version != marketplace entry $entry_version";
++              exit 1;
++            }
++
++            # The entry's source is an object (github, git-subdir, ...), a
++            # relative-path string, or absent. Read it once and guard the
++            # type: indexing a string kills jq ("Cannot index string with
++            # string", exit 5), which aborted the check after a good install.
++            # A github source names a repository instead of a url: derive the
++            # https clone url from it. Where no url is derivable, the ref/sha
++            # assertion below is skipped with a printed note.
++            entry_source=$(jq -c --arg p "$p" \
++              '.plugins[] | select(.name == $p) | .source
++               | if type == "object" then . else {} end
++               | if (.source // "") == "github" and (.repo // "") != "" then
++                   {url: "https://github.com/\(.repo).git", ref: (.ref // ""), sha: (.sha // "")}
++                 else
++                   {url: (.url // ""), ref: (.ref // ""), sha: (.sha // "")}
++                 end' \
++              .claude-plugin/marketplace.json)
++            entry_url=$(printf '%s' "$entry_source" | jq -r '.url // ""')
++            entry_ref=$(printf '%s' "$entry_source" | jq -r '.ref // ""')
++            entry_sha=$(printf '%s' "$entry_source" | jq -r '.sha // ""')
++
++            if [ -n "$entry_sha" ]; then
++              # When an entry pins a sha, the install must land on it. The
++              # installed_plugins.json format is observed (claude 2.1.332),
++              # not documented: fail loudly if the field is not there.
++              installed_sha=$(jq -r --arg k "$p@claude-mp" \
++                '.plugins[$k][0].gitCommitSha // ""' \
++                "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json")
++              [ -n "$installed_sha" ] || {
++                echo "sha assertion for $p: no gitCommitSha in $CLAUDE_CONFIG_DIR/plugins/installed_plugins.json for $p@claude-mp (format observed in claude 2.1.332, not documented)";
++                exit 1;
++              }
++              [ "$installed_sha" = "$entry_sha" ] || {
++                echo "sha mismatch for $p: installed record $installed_sha != marketplace entry $entry_sha";
++                exit 1;
++              }
++              echo "$p: installed record gitCommitSha equals marketplace entry sha"
++            fi
++
++            if [ -n "$entry_sha" ] && [ -n "$entry_ref" ] && [ "$entry_ref" != "$entry_sha" ]; then
++              # The ref set next to a sha must name that sha in the source
++              # repository: when the two disagree the sha wins silently and
++              # the ref is ignored, so a stale sha would install the wrong
++              # commit and report success.
++              if [ -z "$entry_url" ]; then
++                echo "$p: source has no clone url; the ref/sha ls-remote assertion is skipped"
++              else
++                resolved=$(git ls-remote "$entry_url" "$entry_ref" "$entry_ref^{}" | cut -f1 | sort -u)
++                [ -n "$resolved" ] || {
++                  echo "ref/sha assertion for $p: $entry_ref not found in $entry_url";
++                  exit 1;
++                }
++                if ! printf '%s\n' "$resolved" | grep -qx "$entry_sha"; then
++                  echo "ref/sha disagreement for $p: $entry_ref in $entry_url resolves to:"
++                  printf '%s\n' "$resolved" | sed 's/^/  /'
++                  echo "but the entry pins sha $entry_sha"
++                  exit 1
++                fi
++                echo "$p: marketplace ref $entry_ref resolves to the entry sha in the source repository"
++              fi
++            fi
++
++            echo "$p@$installed_version: installed, validated, version matches marketplace entry"
++          done

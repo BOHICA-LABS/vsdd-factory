@@ -1,0 +1,459 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "1",
+  "group": "state",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "records-locks",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/records-locks.md",
+    "summary": "Plan written (27,980 bytes, eight sections) against trunk 6d2ae47e; none of this unit's files differs in the checkout's uncommitted work. It builds exactly the row of wave-1/ORDER.md: the three lock predicates (spec_locked, guidance_locked, artifact_locked) with the computed facts under them, in S/decisions.py; the release digest (full commit id plus a `ref` field in the decision record, staleness by one git rev-parse); a child run under its parent's lock entry (run_begin(parent=), lock_holder, liveness by a child's run id, release and takeover end children); the hotfix lock scope (lock_scope(branch=)); and the state push for one clone as T-SOLO has it (commits.push: lists, pushes the commit id with a lease, never rebases, never raises; states named as commands/sync.md names them). All edits to story-path files are additions and added branches. Git behaviour the push rests on was run in mktemp directories with git 2.50.1 (three scripts) and is recorded in section 4. Two things were deliberately kept out to hold the size limit and the ORDER row, and are returned as needs: the request-file call from settle_decision (cycles) and run retention plus temp-file pruning (status, cycles). All three assigned findings end left-for-builder: each has a part built here and a remainder that lies in files this unit may not write. The three text surfaces the unit reads (git's ls-remote listing, the path given to artifact_locked, ref and branch names) are closed by positive grammars; none is open.",
+    "files_owned": [
+     "next/tests/unit/test_records_locks_pred.py",
+     "next/tests/unit/test_records_locks_release.py",
+     "next/tests/unit/test_records_locks_child.py",
+     "next/tests/unit/test_records_locks_scope.py",
+     "next/tests/unit/test_records_locks_push.py",
+     "next/tests/unit/test_records_locks_cmds.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 3,
+    "findings_deferred": 3,
+    "open_questions": [
+     "A child run: the run record has `parent` and wave-1/ORDER.md gives this unit 'a child run under its parent's lock', but no shipped file opens one (child stories share the parent's run id, topics/prelude-run-stories.md). Is the mechanism wanted in 1.0 and who calls it first? It is planned at store level (D5) until answered.",
+     "Unlisted need of cycles on this unit's file: records/decision.md has settle_decision write the request file for `spec-gap amend` (and `blocked open-spike`), cycles builds the request files, and decisions.py is this unit's. Not in ORDER.md section 6. Proposed hook if the close gives it to this unit: settle_decision calls vsdd.state.requests.settle_request(project, *, cycle: str, decision: dict, choice: str, values: dict[str, str], note: str, now: str) -> str under flush.lock before it writes the record, and refuses not_built when the module or the name is absent. Otherwise cycles needs a sanctioned hunk in decisions.py.",
+     "Unlisted need of status (wave 2) and cycles on this unit's files: run retention (records/run.md, 'kept 30 days, or until the cycle closes'; `status --fix`; the cycle close) and pruning of the store's leftover temporary files (.factory/local/tmp/.<name>.<pid>.<4>.tmp, which nothing removes) need functions in runs.py and store.py, which nobody owns after wave 1. Proposed: runs.runs_prune(project, *, cycle=None, older_than_days=None, now=None) -> list[str] and store.prune_tmp(project, *, older_than=86400.0, now=None) -> list[str]. Left out of this plan to hold the size limit; the close should assign them.",
+     "P3SEAM-24: what remains is a test through the hook runner that a Read or Grep in the locked run's story worktree, from a second session with an agent id, refreshes the lock. It needs Read wired (walls-read) and a file under tests/hooks, neither of which this unit may write. Reassign that part to walls-read (or session-rules).",
+     "AU-P2-11 and AU-S2-15 cannot be closed by any unit: beyond the citation in topics/run-lock.md they need edits to retired.toml and decisions.md (and the topic's sources in registry.toml), which no package implements. They belong to the orchestrating session's spec pass.",
+     "S4B-delivery-1 (S2a, open; the red lookup after an amend, in the fenced gate_evidence.py) is in neither findings table of wave-1/ORDER.md.",
+     "next/tests/unit/test_state_cmds.py (tests cmd_lock, this unit's, and the fenced cmd_decide) has no owner line in wave-1/paths.txt; the plan leaves it alone and puts its command tests in test_records_locks_cmds.py.",
+     "Until survey-plan (wave 2) replaces checkpoint._push_gap by commits.push, the checkpoint keeps ending with 'the state push is not built yet' whenever state.push is true and the state repository has a remote, although the push then exists. That text has no test at the base."
+    ]
+   },
+   {
+    "unit": "cycles",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/cycles.md",
+    "summary": "Plan for unit `cycles` (S3, S2a, S4), 27,972 bytes, all eight template sections, planned against trunk 6d2ae47e (the checkout's uncommitted checkpoint/packets/unit_outcome changes are fenced and not called). The unit adds to S/cycles.py (cycle_open, cycle_close with pruning, cycles_unfinished, standing_prune, own_spec_status for CL-R2) and creates S/requests.py (change-request store, queue, status table, and the request files of `spec-gap amend` and `blocked open-spike`), S/toolchain.py (toolchain_plan / toolchain_apply filling unset [commands], [commands.env], [paths] keys of factory.toml, placement measured by parse comparison) and S/cmd_cycle.py (person-only `vsdd cycle close [--cycle] [--version]`). Key finding from reading the base: turning on `amend`/`open-spike` in settle_decision before the survey holds the waiting unit would reproduce P3OPS-14 on the story path (survey._decision_refusal lets a story run once its blocking decision is approved), so the flip and the call stay with survey-plan (wave 2) as a hunk in S/decisions.py; this unit builds the writers and readers and keeps `not_built` meanwhile (tested). No existing line of S/cycles.py changes; no schema, hook row or generated file. All three assigned findings (P3OPS-14, AU-S2-04, CL-R2) end left-for-builder with numbered parts: built parts here, remainders handed to survey-plan, S6, story-rest and close-out with resolutions. Git and tomllib facts were run in a mktemp clone (status needs --ignored to see ignored files; a misplaced TOML key parses silently, so only a parse comparison proves placement). No open surface. 16 tests plus one cross test (catalogue seam), each with a break.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+     "next/tests/unit/test_cycles_open.py",
+     "next/tests/unit/test_cycles_close.py",
+     "next/tests/unit/test_cycles_requests.py",
+     "next/tests/unit/test_cycles_settlement.py",
+     "next/tests/unit/test_cycles_toolchain.py",
+     "next/tests/unit/test_cycles_cmd.py",
+     "next/tests/cross/test_catalogue__cycles.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+     "next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 3,
+    "open_questions": [
+     "User: may `vsdd cycle close` close a cycle that was never released (for example one whose brief or spec decision was settled `drop`)? Built default: no (exit 1). Without it a dropped cycle stays open and refuses the next opening; a yes is one row of the _CLOSABLE table. A finding for S3 records the gap.",
+     "Planning close: the catalogue row for change-request (keys `decision`, `spike`), the paths.txt line for the cross test, the owner of each S2a spec file between records-locks and cycles, and one home for each of the three private helpers (frontmatter emitter, sequential id, TOML value)",
+     "S1 (init-detect): detection always fills paths.source and paths.docs, so an approved toolchain can never supply them under the spec's 'still unset' rule. Is a path class that detection filled meant to count as unset? Built: no, the rule is read literally."
+    ]
+   },
+   {
+    "unit": "catalogue",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/catalogue.md",
+    "summary": "Plan for wave 1 unit `catalogue` (S1 and C2 in part), 27,965 bytes, eight sections, written against trunk 6d2ae47e. It gives every row of the artifact registry cells a program checks, adds 25 skeletons, a new module `state/catalogue.py` (cached index, computed statuses, reverse links, coverage, stamping), the commands `new`, `list`, `refs`, `coverage`, and everything in `validate` but the lock.\n\nDefects found by running the base code, all fixed by added branches only:\n- `Kind.expected_rel` gives `architecture//SS-03.md` for an id row without `dir`, and `E-7/E-7.md` for an epic.\n- `check_paths` reads every file as UTF-8, so a PNG asset or demo screenshot is `unreadable` and never commits.\n- `.factory/research/inputs/**` is `_unknown`, so flush rejects what `discover collect` writes.\n- The shipped `verdict` value list makes an open spike ledger entry invalid at flush.\n\nThree things need a decision outside this unit:\n- **The first-run overlay.** Once references to subsystems and capabilities are checked for existence, the overlay planned in `step-6/first-run.md` fails its own loader check: it names `SS-01` and `CAP-001` and holds neither. Its owner must add two files, which are also valid on the base registry.\n- **`state/catalogue.py`.** No line of `paths.txt` covers it. If the close refuses it, the functions go at the end of `artifacts.py`.\n- **`vsdd new` and the caller's wall.** The plan lets the main session stamp a skeleton of any agent-written kind, because the command table gives `new` to the main session alone. The stricter reading would limit a walled main session to the brief and deferred items.\n\nThe one assigned finding, S3B-state-core-2, is planned as `fixed` in five parts. The unit writes four new findings for other owners (E1, S1 close-out, H3, S3 close-out).\n\nSide effect outside the repository: early on I extracted about 23 trunk-commit files into an existing shared scratchpad directory (`scratchpad/base/next/...`), overwriting whatever another agent had there. They now hold the 6d2ae47e versions. My later work used a directory of its own.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (new; not in paths.txt, asked for)",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_refs.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py",
+     "next/plugins/vsdd-factory/templates/* (25 skeletons: 21 <kind>.md, review.md, module-map.toml, toolchain.toml, dependencies.toml; .gitkeep removed)",
+     "next/tests/unit/test_catalogue_registry.py",
+     "next/tests/unit/test_catalogue_validate.py",
+     "next/tests/unit/test_catalogue_views.py",
+     "next/tests/unit/test_catalogue_new.py",
+     "next/tests/unit/test_catalogue_templates.py",
+     "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (owned, no edit planned)",
+     "next/plugins/vsdd-factory/py/cli.py (owned, no edit planned)",
+     "next/plugins/vsdd-factory/py/vsdd/state/__init__.py (owned, no edit planned)",
+     "next/tests/unit/test_dispatch.py (owned, no edit planned)",
+     "next/tests/unit/test_state_facade.py (owned, no edit planned)",
+     "next/tests/unit/test_artifacts.py (owned, no change needed)"
+    ],
+    "shared_files": [
+     "next/tests/unit/test_policy.py (hunk: class TestEveryKindRow; walls-read and walls-write also hold hunks)"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: should `vsdd new` hold the caller to its write wall? The plan's default (D5) follows the command table, which gives `new` to the main session alone: it may stamp a skeleton of any agent-written kind, with the values it passes, into classes its row does not let it Write. The stricter answer limits a walled main session to the brief and deferred items. `commands/new.md` was ambiguous (\"a state-directory write rule refusal surfaces as the hook's write block\").",
+     "For the orchestrating session: the first-run overlay (`E/fixtures/story-ready`, fenced, not yet built) names `SS-01` and `CAP-001` and holds neither file. With this unit on the stack its loader's `check_paths` and `test_overlay_artifacts_validate` fail. Can `step-6/first-run.md` be corrected now to add the two files (both valid on the base registry), or is it to be a fix round at the replay?",
+     "For the planning close: may `next/plugins/vsdd-factory/py/vsdd/state/catalogue.py` be added to the unit's lines in `paths.txt`? If not, its functions go at the end of `state/artifacts.py` under the same names, which puts the cache and store imports in a module the hook path imports."
+    ]
+   },
+   {
+    "unit": "init-detect",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/init-detect.md",
+    "summary": "Plan written (27,952 bytes, the template's eight sections) for `init-detect`, package S1, against trunk commit 6d2ae47e. None of the unit's files or the interfaces it needs differ in the checkout's uncommitted work; one promise is taken from a plan, not code: step-6/first-run.md 3.1, whose loader calls the real `init` and then needs a clean checkout.\n\nWhat the unit builds:\n- `vsdd init --fresh`: person-only. It unmounts only a mount with nothing uncommitted (ignored files included), renames the old branch to `factory-artifacts-rc` without force, creates and mounts a new one, and reports remote copies without touching them. It is one loop over a step table, so an interrupted run can be finished.\n- Detection of `build`, `test`, `test_report`, `lint`, `format_check` from one toolchain table (Makefile/justfile, Cargo, pyproject, package.json, go.mod). Each candidate gets one trial of at most 12 seconds through the existing `jobs.JobContext.run`; one that does not start stays empty. `test` and `test_report` are written together or not at all.\n- Four checks reported on every path of `init`, never changing the exit code: the JUnit report, the port of `commands.run`, tracked files in no path class, files the trials left.\n- Finding `S3B-state-core-4`: the identity check moves to where a commit is made.\n- Finding `AU-P2-16`: the storage-cost table is restored in `topics/state-directory.md`. One row is linked instead of copied, because its second sentence contradicts `topics/state-commits.md`.\n- A refusal, until `team-core` lands, when the state branch is on a remote not named `origin`; today `init` would create a second, unrelated state branch there.\n\nNot verified: the printed `git push` line that renames the branch on a remote. This session's permission system refused the experiment, also against a scratch repository, and I did not retry it. The plan makes it the builder's first step, with a test and a fallback.\n\nThree text surfaces are read (build files, `commands.run`, git's output); each has a positive grammar and is closed, so none is open. The unit needs nothing of a unit built at the same time, so there is no cross test. The `_repo.py` hunk in `paths.txt` is not used.\n\nTwo things for the planning close:\n- `paths.txt` needs own-lines for `rewrite/spec/commands/init.md` and `rewrite/spec/topics/state-directory.md`.\n- `team-core` (wave 2) will need hunks in `state/mount.py`, not only in `cmd_init.py`, to take `origin` out of `detect` and `mount_state`.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+     "next/tests/unit/_fresh_repo.py",
+     "next/tests/unit/test_init.py",
+     "next/tests/unit/test_mount.py",
+     "next/tests/unit/test_init_detect_fresh.py",
+     "next/tests/unit/test_init_detect_trials.py",
+     "next/tests/unit/test_init_detect_checks.py",
+     "next/tests/unit/test_init_detect_cli.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 2,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Detection of `[release]`: the spec says `vsdd init` detects it, no unit is named, and spec conflicts/records-repair.md part 2 records that the originals do not say which values are detected. A detected version file becomes a protected path, so a story changing Cargo.toml would wait for a person. Who builds it, and for which keys? Default that stands: not detected.",
+     "Probe needed: `git push <remote> refs/remotes/<remote>/factory-artifacts:refs/heads/factory-artifacts-rc :refs/heads/factory-artifacts` against a bare scratch repository. This session's permission system refused the experiment and I did not retry it. The plan has the builder run it first in tmp_path; if git refuses, the line leaves `next` and the departure is reported."
+    ]
+   },
+   {
+    "unit": "registers-spikes",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/registers-spikes.md",
+    "summary": "Plan for the spike half of S6, written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/registers-spikes.md (27,966 bytes, eight sections), planned against trunk 6d2ae47e; no uncommitted file of the checkout touches what it reads. The unit builds `vsdd spike open|record|close` (one new command module, found by the dispatcher) and the project ledger `.factory/spikes/SP-<NNN>.md` in a new `state/spikes.py`, with the state-API function `spike_entry`. It edits no existing file under next/. Four spec files are edited with the code (rewrite/spec/commands/spike-open.md, spike-record.md, spike-close.md, rewrite/spec/artifacts/spike-ledger-entry.md) and should be added to paths.txt for this unit. Main result of reading the base: an OPEN ledger entry cannot be valid today. Run on an archive of the base, `check_text` answers `frontmatter_invalid verdict is required` for an entry with no verdict and `commits.flush` then returns ok false, state partial, with the file rejected, so every flush would fail while any spike is open. That is a need of `catalogue` (owner of policy/artifacts.toml) that ORDER.md section 6 does not list; it is returned as N1 with the exact promise and a cross test, and the unit's own tests stand the row in with a fixture. Three things are left to later units, each with a loud refusal and a test meanwhile: the asker of `--question-file` (admissions, spike-bounds, wave 2: `no_asker`), the walled ledger for askers that may read holdout (P3REQ-09, spike-bounds: `walled_not_built`), and making a named spike's branch and worktree (fenced state/worktrees.py, survey-build, wave 3: `worktree_not_built`, while an existing worktree on the right branch is adopted). Spikes in a hub refuse `hub_not_built` (hub-state). All three assigned findings end `left-for-builder`: their code and S6 spec parts are built here, the remainders are the prelude and spike workflow (P3SEAM-18) and spec text in files no package implements (AU-P2-15, AU-S2-14), carried as findings with the replacement text. One test (`per_run = 0` through the dispatcher) needs step 6's first-run change to config.py, which the base does not hold; it is skipped with the reason there, and the same rule is proved by worked examples on the pure limit function.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py",
+     "next/tests/unit/test_registers_spikes_support.py",
+     "next/tests/unit/test_registers_spikes_ledger.py",
+     "next/tests/unit/test_registers_spikes_open.py",
+     "next/tests/unit/test_registers_spikes_limits.py",
+     "next/tests/unit/test_registers_spikes_record.py",
+     "next/tests/unit/test_registers_spikes_named.py",
+     "next/tests/unit/test_registers_spikes_seam.py",
+     "next/tests/cross/test_catalogue__registers_spikes.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 3,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe (probes-7 or the smoke tier): platform item 15 shows the payload cwd is the worktree for an isolated agent. Is that also so for a workflow step that passes isolation: 'worktree' itself (item 11)? If not, a step-asked spike records worktree \"\" under D15, which is the stricter result (the runner then has no worktree of its own) but would block its writes",
+     "Planning close: N1 is a need of catalogue that ORDER.md section 6 does not list. Without it no open spike entry is valid and every flush is partial while a spike is open; the unit's own tests pass only with the registry row stood in. Promise beside catalogue, or After catalogue?"
+    ]
+   },
+   {
+    "unit": "registers-ideas",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/registers-ideas.md",
+    "summary": "Plan written for the ideas half of package S6: one new module, state/registers.py, and five command modules for `vsdd defer add`, `defer list`, `retire`, `idea register`, `report debt` and `discover collect`. It is 28,469 bytes, under 28 KB as the repository counts it (spec_lint uses 1024 bytes a KB) with about 200 bytes to spare, and it is over 28,000 bytes if KB is read as 1,000. All eight sections are present. Planned against trunk 6d2ae47e; none of the uncommitted files in the checkout is one the plan cites.\n\nS6 has no code at the base, so every file is new and nothing is extended or generated. No finding is assigned to this unit: the triage file gives S6's three wave 1 findings to registers-spikes, and all six open ones are about spikes.\n\nThings the orchestrating session should know:\n\n- **`discover collect` cannot store anything at the base.** The artifact registry has no kind for `.factory/research/inputs/**`, so `kind_of` answers `_unknown` and flush would refuse the file (I ran this against an archive of the base). The plan makes `collect` refuse that source loudly and writes finding RI-1 against catalogue (C2), with a `[reveals]` row for walls-read. The working path is tested with a stand-in registry row; one strict expected-failure test marks the defect.\n- **The need of catalogue is not listed in ORDER.md section 6.** It is returned under needs_same_wave, with a cross test, `tests/cross/test_catalogue__registers_ideas.py`.\n- **paths.txt has no line for the cross test or for the eight spec files the unit edits.** Both are asked for under needs.\n- **Nothing calls `apply_selection` yet.** The spec says an idea's status is set from the settled `ideas` decision but names no writer. The plan builds the function here, because the `ideas` class is code-only, and writes RI-2 for survey-plan (wave 2) to call it.\n- **Four units of this group need a frontmatter writer and a next-free-number rule** (this one, registers-spikes, cycles, catalogue). This unit's are `registers.render_frontmatter` and a private `_next_idea_number`; RI-3 asks the seam review for one home.\n\nThe plan also writes RI-4, a spec-text note that items 14 and 15 of `conflicts/commands.md` are now answered. The spec was silent on the arguments of `defer add` and `idea register`, on what a duplicate and cool-down are, and on the file name, cap and budget of `collect`; the design decisions below settle each. Every surface of section 5.4 is closed, so open_surfaces is empty.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_defer.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_idea.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_report.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_discover.py",
+     "next/tests/unit/test_registers_ideas_support.py",
+     "next/tests/unit/test_registers_ideas_defer.py",
+     "next/tests/unit/test_registers_ideas_retire.py",
+     "next/tests/unit/test_registers_ideas_register.py",
+     "next/tests/unit/test_registers_ideas_debt.py",
+     "next/tests/unit/test_registers_ideas_collect.py",
+     "next/tests/unit/test_registers_ideas_cli.py",
+     "next/tests/cross/test_catalogue__registers_ideas.py"
+    ],
+    "shared_files": [],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe: does a clerk step relay a `vsdd idea register` command whose text is tens of KB (percent-encoded candidates) intact? The platform record says nothing about command length. The command is safe to call in batches, so wf-spike-discover can split if the answer is no.",
+     "For the user, only if wanted: the old system gave rejected ideas a cool-down period; the 1.0 design says rejected and deferred ideas are permanent and has no config key for a period, so the plan builds no period. A period would be a new config key and a new capability."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/REVIEW-state.md",
+   "verdict": "Not ready to build as written: 1 blocker, 10 major, 13 minor. The six units own disjoint files and can all be built at once. That holds only once the planning close records the cross-unit needs as Promises in wave-1/ORDER.md section 6, with their cross tests and paths.txt lines. Without the stand-in that WG1-state-1 proposes, cycles must come after records-locks.",
+   "findings": 24,
+   "blockers": 1,
+   "majors": 10
+  },
+  "integrated": {
+   "summary": "24 findings decided: 21 fixed in the six plans, 3 carried (WG1-state-11, -14, -24). Promises P1-P7 with signatures, their cross tests, the id rule and the lines for paths.txt and ORDER.md section 6 are in /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-1/RESOLUTIONS-state.md. All six units build at once; stack seam-1, then records-locks, catalogue, init-detect, then registers-spikes, then cycles and registers-ideas. Each plan is under 28,000 bytes, eight sections. Probe F7 was run (git 2.50.1): the rc push line works with core.hooksPath=/dev/null.",
+   "units": [
+    {
+     "unit": "records-locks",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/digests.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/locks.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/callers.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_lock.py",
+      "next/tests/unit/state_fixtures.py",
+      "next/tests/unit/test_state_store.py",
+      "next/tests/unit/test_state_runs.py",
+      "next/tests/unit/test_state_steps.py",
+      "next/tests/unit/test_state_digests.py",
+      "next/tests/unit/test_state_decisions.py",
+      "next/tests/unit/test_state_locks.py",
+      "next/tests/unit/test_state_commits.py",
+      "next/tests/unit/test_state_callers.py",
+      "next/tests/unit/test_records_locks_pred.py",
+      "next/tests/unit/test_records_locks_release.py",
+      "next/tests/unit/test_records_locks_child.py",
+      "next/tests/unit/test_records_locks_scope.py",
+      "next/tests/unit/test_records_locks_push.py",
+      "next/tests/unit/test_records_locks_cmds.py",
+      "next/tests/cross/test_init_detect__records_locks.py",
+      "rewrite/spec/topics/digests.md",
+      "rewrite/spec/topics/run-lock.md",
+      "rewrite/spec/topics/state-commits.md",
+      "rewrite/spec/records/decision.md",
+      "rewrite/spec/records/run.md",
+      "rewrite/spec/records/lock.md",
+      "rewrite/spec/commands/lock-release.md"
+     ],
+     "findings_claimed": [
+      "P3SEAM-24",
+      "AU-P2-11",
+      "AU-S2-15"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/state/__init__.py (facade, scanned from __all__ of decisions.py): spec_locked, guidance_locked, artifact_locked",
+      "decision record: new fields ref and accepted (schema unchanged, no additionalProperties)",
+      "closure record: new top-level key proven",
+      "run_begin result: new value entered=\"child\""
+     ],
+     "edits": [
+      "next/tests/unit/test_state_cmds.py: the three test_cmd_decide* open their release decision through state_fixtures.open_release (ref and digest)"
+     ]
+    },
+    {
+     "unit": "cycles",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py",
+      "next/tests/unit/test_state_cycles.py",
+      "next/tests/unit/test_cycles_open.py",
+      "next/tests/unit/test_cycles_close.py",
+      "next/tests/unit/test_cycles_requests.py",
+      "next/tests/unit/test_cycles_settlement.py",
+      "next/tests/unit/test_cycles_toolchain.py",
+      "next/tests/unit/test_cycles_cmd.py",
+      "next/tests/cross/test_catalogue__cycles.py",
+      "next/tests/cross/test_records_locks__cycles.py",
+      "next/tests/cross/test_registers_spikes__cycles.py",
+      "rewrite/spec/commands/cycle-close.md",
+      "rewrite/spec/commands/survey.md",
+      "rewrite/spec/commands/decide.md",
+      "rewrite/spec/topics/cycles.md",
+      "rewrite/spec/topics/decisions.md",
+      "rewrite/spec/records/cycle.md",
+      "rewrite/spec/artifacts/change-request.md",
+      "rewrite/spec/tables/routes.toml",
+      "rewrite/spec/tables/preconditions.toml",
+      "rewrite/spec/tables/decision-kinds.toml"
+     ],
+     "findings_claimed": [
+      "P3OPS-14",
+      "AU-S2-04",
+      "CL-R2"
+     ],
+     "shared_rows": [
+      "dispatcher (module cmd_cycle.py): command `cycle close [--cycle <id>] [--version <v>]`, needs=mounted, person-only (already in HUMAN_ONLY)"
+     ],
+     "edits": []
+    },
+    {
+     "unit": "catalogue",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/__init__.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_list.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_refs.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_coverage.py",
+      "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py",
+      "next/plugins/vsdd-factory/py/cli.py",
+      "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+      "next/plugins/vsdd-factory/templates/* (25 skeletons; .gitkeep removed)",
+      "next/tests/unit/test_artifacts.py",
+      "next/tests/unit/test_dispatch.py",
+      "next/tests/unit/test_state_facade.py",
+      "next/tests/unit/test_catalogue_registry.py",
+      "next/tests/unit/test_catalogue_validate.py",
+      "next/tests/unit/test_catalogue_views.py",
+      "next/tests/unit/test_catalogue_new.py",
+      "next/tests/unit/test_catalogue_templates.py",
+      "next/tests/cross/test_records_locks__catalogue.py",
+      "rewrite/spec/commands/new.md",
+      "rewrite/spec/commands/list.md",
+      "rewrite/spec/commands/refs.md",
+      "rewrite/spec/commands/coverage.md",
+      "rewrite/spec/commands/validate.md",
+      "rewrite/spec/topics/templates.md",
+      "rewrite/spec/topics/artifact-rules.md",
+      "rewrite/spec/tables/identifiers.toml"
+     ],
+     "findings_claimed": [
+      "S3B-state-core-2"
+     ],
+     "shared_rows": [
+      "dispatcher: commands `new` (needs=mounted), `list`, `refs`, `coverage` (needs=initialised)",
+      "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml: id, mint, group cells on 12 rows (open-ended ^<P>-(\\d{3,})$ for ADR, VP, FLOW, HS, ID, SP, CR; capped SS, SCR)",
+      "artifacts.toml: typed frontmatter cells (str, ref:, list[ref:], bool?) on the identified kinds",
+      "artifacts.toml: format cells (toml, json, raw); max_bytes dependencies 16000; max_files deferred-item 40, review-report 50, analysis 40",
+      "artifacts.toml: lock cells adr accepted, verification-property proven; template cells for 25 kinds",
+      "artifacts.toml: [[item]] rows capability, entity, invariant, event, edge-case, assumption, risk, failure-mode, nfr, error-code",
+      "artifacts.toml: top-level _outside = [\".factory/research/inputs/**\"]",
+      "artifacts.toml: [change-request.frontmatter] gains decision and spike, both str?",
+      "artifacts.toml: [spike-ledger-entry.frontmatter] verdict gains \"\" (optional)",
+      "V/config.py::_artifact_caps (no edit): gains the name dependencies by reading the table"
+     ],
+     "edits": [
+      "next/tests/unit/test_policy.py: class TestEveryKindRow added (hunk)"
+     ]
+    },
+    {
+     "unit": "init-detect",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+      "next/tests/unit/_fresh_repo.py",
+      "next/tests/unit/test_init.py",
+      "next/tests/unit/test_mount.py",
+      "next/tests/unit/test_init_detect_fresh.py",
+      "next/tests/unit/test_init_detect_trials.py",
+      "next/tests/unit/test_init_detect_checks.py",
+      "next/tests/unit/test_init_detect_cli.py",
+      "rewrite/spec/commands/init.md",
+      "rewrite/spec/topics/state-directory.md"
+     ],
+     "findings_claimed": [
+      "S3B-state-core-4",
+      "AU-P2-16"
+     ],
+     "shared_rows": [
+      "dispatcher: `init` gains the option --fresh (person-only; already in HUMAN_ONLY)",
+      "`vsdd init` result object: eight new keys (renamed, remote_branches, trials, checks, unclassed, leftovers, unclassed_count, leftovers_count)"
+     ],
+     "edits": []
+    },
+    {
+     "unit": "registers-spikes",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py",
+      "next/tests/unit/test_registers_spikes_support.py",
+      "next/tests/unit/test_registers_spikes_ledger.py",
+      "next/tests/unit/test_registers_spikes_open.py",
+      "next/tests/unit/test_registers_spikes_limits.py",
+      "next/tests/unit/test_registers_spikes_record.py",
+      "next/tests/unit/test_registers_spikes_named.py",
+      "next/tests/unit/test_registers_spikes_seam.py",
+      "next/tests/cross/test_catalogue__registers_spikes.py",
+      "rewrite/spec/commands/spike-open.md",
+      "rewrite/spec/commands/spike-record.md",
+      "rewrite/spec/commands/spike-close.md",
+      "rewrite/spec/artifacts/spike-ledger-entry.md"
+     ],
+     "findings_claimed": [
+      "P3SEAM-18",
+      "AU-P2-15",
+      "AU-S2-14"
+     ],
+     "shared_rows": [
+      "dispatcher (module cmd_spike.py): commands `spike open`, `spike record`, `spike close`, needs=mounted",
+      "next/plugins/vsdd-factory/py/vsdd/state/__init__.py (facade, scanned from __all__ of spikes.py): spike_entry"
+     ],
+     "edits": []
+    },
+    {
+     "unit": "registers-ideas",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_defer.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_idea.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_report.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_discover.py",
+      "next/tests/unit/test_registers_ideas_support.py",
+      "next/tests/unit/test_registers_ideas_defer.py",
+      "next/tests/unit/test_registers_ideas_retire.py",
+      "next/tests/unit/test_registers_ideas_register.py",
+      "next/tests/unit/test_registers_ideas_debt.py",
+      "next/tests/unit/test_registers_ideas_collect.py",
+      "next/tests/unit/test_registers_ideas_cli.py",
+      "next/tests/cross/test_catalogue__registers_ideas.py",
+      "rewrite/spec/commands/defer-add.md",
+      "rewrite/spec/commands/defer-list.md",
+      "rewrite/spec/commands/retire.md",
+      "rewrite/spec/commands/idea-register.md",
+      "rewrite/spec/commands/report-debt.md",
+      "rewrite/spec/commands/discover-collect.md",
+      "rewrite/spec/artifacts/idea.md",
+      "rewrite/spec/artifacts/deferred-item.md"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [
+      "dispatcher: commands `defer add` (mounted), `defer list` (initialised), `retire` (mounted), `idea register` (mounted), `report debt` (initialised), `discover collect` (mounted)"
+     ],
+     "edits": []
+    }
+   ],
+   "provides_other_groups": [
+    "records-locks -> artifacts-rule (2): vsdd.state.spec_locked(project) -> bool; guidance_locked(project) -> bool; artifact_locked(project, path) -> bool; only StoreCorrupt leaves them",
+    "records-locks -> survey-plan (2): commits.push(root, *, budget=60.0) -> dict{ok,state,pushed,remote,branch,head,remote_head,authors,error}; locks.lock_holder(project, run) -> dict | None",
+    "cycles -> survey-plan, status (2): requests.settlement_wants(kind, choice, values) -> str; requests.settlement_sync(project, cycle, record) -> dict | None; requests.requests_queued(project) -> list[dict]; cycles.run_removable(project, run) -> dict | None",
+    "registers-spikes -> spike-bounds (2): vsdd.state.spike_entry(project, agent_id, worktree) -> dict | None",
+    "catalogue -> all: artifacts.next_id(tree, kind, group=\"\") -> str; kind_of gives None for an _outside path"
+   ],
+   "needs_other_groups": [
+    "catalogue <- walls-read: walls.toml [reveals] entries \"refs --include-walled\" and \"coverage --include-walled\" as lists of class names; no row for research inputs",
+    "records-locks <- walls-read: P3SEAM-24 part 3, a Read or Grep in the run's story worktree refreshes the lock (TH/test_walls_read_*.py)",
+    "records-locks, registers-spikes <- session-rules: tests/hooks/runner_helpers.run_hook, read only",
+    "catalogue <- the fence (first-run): overlay files specs/architecture/SS-01.md and specs/product/domain/capabilities.md"
+   ],
+   "new_shared_names": [
+    "S/decisions.py: spec_locked, guidance_locked, artifact_locked, amendment_live, accepted_records, proven_properties, story_done, PROVEN_KEY, FROZEN_KINDS",
+    "S/digests.py: release_digest; S/runs.py: run_children; S/locks.py: lock_holder; S/commits.py: push, push_remote, remote_head, PUSH_BUDGET",
+    "S/cycles.py: STANDING, STANDING_KEEP_DAYS, CYCLE_ID_RE, cycle_next_id, cycle_open, cycle_close, cycles_unfinished, own_spec_status, standing_prune, run_removable",
+    "S/requests.py: REQUEST_ID_RE, request_path, request_new, request_read, requests_list, requests_queued, request_set, settlement_wants, settlement_sync, requests_reconcile; S/toolchain.py: TOOLCHAIN_REL, toolchain_plan, toolchain_apply",
+    "S/artifacts.py: next_id, criteria, defined_items, tree_problems; S/catalogue.py: Entry, index, entries, status, STATUS_ROWS, links, coverage, stamp, skeleton_problems",
+    "S/detection.py: TRIAL_KEYS, TRIAL_SECONDS, LIST_CAP, Detection, candidates, run_trials, detect_and_render, run_port_check, unclassed_files, check_fields; S/mount.py: RC_BRANCH, state_remotes, rc_push_command, is_state_mount",
+    "S/spikes.py: NAME_RE, ID_RE, SpikeRefused, spike_entry, spikes_list, named_entry, finding_of, spike_branch",
+    "S/registers.py: DELETABLE, SELECTION_STATUS, COOLDOWN, INPUT_MAX_BYTES, COLLECT_BUDGET, render_frontmatter, defer_add, deferred, retire, ideas, register_ideas, apply_selection, debt_report, collect"
+   ],
+   "needs_inside_wave": [
+    "P1 cycles <- records-locks: decisions.decision_open(..., accepted=(), ref=\"\"); release needs ref and digest=digests.release_digest(project, ref), else bad_digest; decision_status is stale once the ref moves, stored status stays approved",
+    "P2 catalogue <- records-locks: decisions.story_done(project, story) -> bool; accepted_records(project) -> frozenset[str]; spec_locked(project) -> bool",
+    "P3 cycles <- catalogue: [change-request.frontmatter] optional str keys decision, spike; id cell ^CR-(\\d{3,})$",
+    "P4 registers-spikes <- catalogue: spike-ledger-entry verdict optional; id cell ^SP-(\\d{3,})$",
+    "P5 registers-ideas <- catalogue: _outside=[\".factory/research/inputs/**\"] (kind_of None, check_text [], flush commits); idea id cell ^ID-(\\d{3,})$; `vsdd new deferred-item` exits 2 naming `vsdd defer add`",
+    "P6 cycles <- registers-spikes: spikes.NAME_RE ^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$; spikes.named_entry(project, name) -> dict | None, verdict and recorded \"\" until close",
+    "P7 records-locks <- init-detect: mount.rc_push_command(remote: str) -> list[str]"
+   ],
+   "open_findings": [
+    "WG1-state-11",
+    "WG1-state-14",
+    "WG1-state-24"
+   ],
+   "open_questions": [
+    "Orchestrating session (WG1-state-11): add SS-01.md and capabilities.md to the overlay of step-6/first-run.md 3.2 before first-run is built or stacked with catalogue",
+    "Close (WG1-state-14): give P3SEAM-24 part 3 to walls-read; name an owner for S4B-delivery-1",
+    "Close: apply RESOLUTIONS-state.md section 5 (paths.txt lines, Promise rows, seam-1 below the state units); topics/artifact-rules.md is under no package's Implements though catalogue edits it",
+    "Spec pass before wave 2: state-api.md (guidance_locked), spec-lock.md, conventions.md (id rule)",
+    "User (WG1-state-24): is a detected paths value \"unset\" for an approved toolchain? Built: no",
+    "User, carried by the plans: may `cycle close` close a never-released cycle; is a child run wanted in 1.0; who builds [release] detection"
+   ]
+  }
+ }
+}

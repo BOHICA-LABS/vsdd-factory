@@ -1,0 +1,32 @@
+[
+ {
+  "id": "UA-7",
+  "outcome": "fixed",
+  "what_was_done": "The orchestrating session made the documentation list say it: the entry for docs/configuration.md in packaging/documentation.md now includes what keeps a move that delivery did not make off the integration and release branches in each delivery mode (decision D38). With the round's own edits (D38, the doctor check, the setup step, the limit in merge-guard.md) the answer is in the design.",
+  "where": "rewrite/spec/packaging/documentation.md"
+ },
+ {
+  "id": "user-answers-1125b-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "commands/story-deliver.md now lists the host module's read-only question 'is this branch protected', which package T1 adds for vsdd doctor.",
+  "where": "rewrite/spec/commands/story-deliver.md"
+ },
+ {
+  "id": "user-answers-1125b-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The twelve H5 entries are restated in rewrite/findings/outcomes/orchestrator-rules-6.json (no condition on the guard, no scratchpad path), and step4-rules-fix-4-C2-2 is read as a defect to apply, not as a form inside the limit.",
+  "where": "rewrite/findings/outcomes/orchestrator-rules-6.json"
+ },
+ {
+  "id": "user-answers-1125b-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The 'Limit' section of rules/merge-guard.md now says that the limit covers only forms the reading does not follow, and that a form 'What it checks' covers which the code gets wrong is a defect to fix, whatever the form.",
+  "where": "rewrite/spec/rules/merge-guard.md"
+ },
+ {
+  "id": "user-answers-1125b-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the orchestrating session when the widening plan reports (it is being integrated now and this round may not edit it): in rewrite/plans/widen/ORDER.md, order the branch-protection lines of vsdd doctor after the unit that builds the pull-request host module (delivery-pr), either by a small T1 unit in the following wave or by moving doctor after it, and put that unit before the control skills.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ }
+]

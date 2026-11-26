@@ -1,0 +1,14 @@
+[
+ {
+  "id": "probes-7-apply-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, as the confirming read proposed: in packaging/proof-script-origin.md section 4 the resumed-session row cites item 69 (seen once, headless) and the SIGTERM row item 68 (no run record, the journal ends at the step's 'started'); an interactive or backgrounded resume and SIGKILL stay 'not yet seen'. O-DRIVER in tables/script-origin-proof-checks.toml cites item 68 in place of 'what a kill leaves was not probed'. Nothing of PR7-3 is settled.",
+  "where": "rewrite/spec/packaging/proof-script-origin.md; rewrite/spec/tables/script-origin-proof-checks.toml"
+ },
+ {
+  "id": "probes-7-apply-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the closing sentence of the 'Not probed' list of topics/script-origin-limit.md ends at its pointer to packaging/proof-script-origin.md and no longer says that every result is recorded in the platform record.",
+  "where": "rewrite/spec/topics/script-origin-limit.md"
+ }
+]

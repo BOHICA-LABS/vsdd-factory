@@ -5,7 +5,9 @@
 Status: open means nobody has dealt with it; not-fixed means a fix was tried and a check found it incomplete;
 left-for-builder means the design was settled and the code must now follow it.
 
-## P3COV-09 (minor; review pass 3; open)
+## P3COV-09 (minor; review pass 3; left-for-builder)
+
+Earlier outcome: Three of four parts are settled by evidence (round 7): ${CLAUDE_PLUGIN_ROOT} is substituted in agent bodies; SubagentStop carries last_assistant_message; a typed context: fork skill returns its reply as the result. MCP tools under explicit tool lists were not probed: K3b probes that part when it builds the skills that use them.
 
 Files: platform.md, skills/research.md, skills/retro.md
 

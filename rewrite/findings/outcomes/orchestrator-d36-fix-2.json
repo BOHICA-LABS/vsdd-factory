@@ -1,0 +1,8 @@
+[
+ {
+  "id": "d36-fix-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, as the confirming read proposed: in tables/script-origin-codes.toml the paragraph 'Where each is written' ends after the three places that hold the state, with a link to topics/script-origin-limit.md, which is now the one place that says the state is kept out of the message and is not hidden; part 2 of the message no longer says whose workflow the event origin.refused carries, which O-REPORT in tables/script-origin-proof-checks.toml defines.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ }
+]

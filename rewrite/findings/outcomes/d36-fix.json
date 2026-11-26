@@ -1,0 +1,236 @@
+[
+ {
+  "id": "D36R-F-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Needs the user. The text no longer records the choice as settled: the sentence 'which is why no stored mark is built' is gone from the 'Decided' block of D36, which now carries an 'Open' line; the clause table of topics/script-origin.md marks the backstop row 'Open, put to the user'; and topics/script-origin-limit.md ('What does see past a forgery', 'The backstop of clause 2: open, put to the user') states the after-the-fact option accurately: no hook can read the platform's run record during a first launch, but it is on disk once the run has ended, so a run id and session folder kept with each step record could be checked at the wave, verify and release gates. It also states what that cannot do, so the answer is given on the facts. No package builds the backstop or rules it out; an answer is added under D36 with its date. THE QUESTION: the probe showed that a session which rewrites the records the check reads can get an improvised run admitted (two routes, one Bash call each), and showed no way round for a session that only improvises. Does that meet clause 2's condition, so that the backstop is built (step results stored with the platform's run id and session folder, and counted at the wave, verify and release gates only when Claude Code's own record of that run shows a shipped script; it cannot stop a story's delivery, which happens before that record exists, and answers 'cannot measure' on another machine or once the session's files are gone), or is the early check with its stated limit and the headless driver's check enough for 1.0?",
+  "where": "rewrite/spec/topics/script-origin-limit.md"
+ },
+ {
+  "id": "D36R-F-2",
+  "outcome": "fixed",
+  "what_was_done": "Option one, taken further: the rule is registered kind 'recorder', fail 'open', locked. Its crash is logged and blocks nothing; a call it could not judge carries no verdict and every reader refuses one. The built coverage meta-test asks a recorder for nothing, so P4 passes it unchanged; the two launcher cases for D36 are cases of step-results, added by P2 (ledger entry D36-10). O-LOCK's row test is now 'a row that is not locked', and a new missing-verdict test gives the survey, the dispatcher, step-results and the store a call with no verdict, each of which must refuse. rules/script-origin.md says why it is a recorder (a locked recorder that fails open is what session-briefing already is); topics/hook-failure.md's D36 section and ledger entry D36-2 follow.",
+  "where": "rewrite/spec/rules/script-origin.md"
+ },
+ {
+  "id": "D36R-F-3",
+  "outcome": "fixed",
+  "what_was_done": "The verdict is tested first. O-STORE's 'runs' and the D36 section of rules/step-results.md say that step-results reads the verdict before its sender, gate-result and grounding checks and blocks at once with not_shipped_run; the store makes the same test at its door. The message adds 'Do not return this result again' in a block of step-results (tables/script-origin-codes.toml). Ledger entry D36-10 carries it.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-F-4",
+  "outcome": "fixed",
+  "what_was_done": "Only acceptance calls are judged. O-VERDICT's 'runs' now reads: a plain vsdd call whose words make it survey or a run command, by the function of O-RUN, and a StructuredOutput call with a step identity; every other call, a read command included, is not judged, gets no origin and waits for nothing. Section (g) of the topic and the rule's Cost section say the same, and the marker of a call that is not an acceptance call carries no origin (records/caller-marker.md, topics/caller-identity.md). The list the hook needs is ledger entry D36-21 (package P4).",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-F-5",
+  "outcome": "fixed",
+  "what_was_done": "The launch record gains 'keys': the names of the keys of tool_input, sorted, without script, names only (records/workflow-launch.md and its schema); the verdict object carries keys and name. The message of not_shipped is chosen by them: 'file' when scriptPath is among the keys, the plugin-changed wording only for a launch by a name of this plugin with no scriptPath, 'inline' otherwise (tables/script-origin-codes.toml). The keys word the message and decide nothing.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-F-6",
+  "outcome": "fixed",
+  "what_was_done": "(1) The D36 section of topics/rule-model.md adds two exceptions to 'Rules do not write files': script-origin appends launch lines and refreshes that file's modification time, and lifecycle-log deletes old launch files. (2) The D36 section of packaging/build-step.md says the manifest is the one thing the build generates for the hook runner from the workflows, and that the earlier sentence holds until then. (3) The manifest is no longer a policy table: it is <plugin>/py/vsdd/hooks/workflow-scripts.toml with a reader of its own, so conventions.md's list of three policy tables stays true (packaging/workflow-manifest.md; ledger entry D36-5).",
+  "where": "rewrite/spec/topics/rule-model.md"
+ },
+ {
+  "id": "D36R-F-7",
+  "outcome": "fixed",
+  "what_was_done": "Ledger entry D36-10 now lists the tests that store a step (tests/hooks/cases/step-results.toml with the meta-test's allowing launcher case, tests/hooks/test_step_results.py, and in tests/unit test_state_steps.py, test_state_locks.py, test_verdicts.py, test_survey.py, test_checkpoint.py, story_progress.py, delivery_fixtures.py) and gives them one fixture: the keyword argument for an in-process call; a session folder, a launch line and a saved copy for a hook case. No manifest is needed, because the verdict reads none. D36-4 lists test_state_callers.py and tests/hooks/test_caller.py.",
+  "where": "rewrite/findings/sources/extra-d36.json"
+ },
+ {
+  "id": "D36R-F-8",
+  "outcome": "fixed",
+  "what_was_done": "Fixed without the proposed slice-path entry, which is rejected: decision D36, clause 5, and the brief for this correction keep everything off the slice path, and an entry in the lists of S3, G2, G3 and G4a would put new work before units that are building now. The problem is owned instead by P2: ledger entry D36-9 names every place a caller marker is written by hand today (story_ready.py, gate_project.py, delivery_fixtures.py and the per-file helpers) and has P2 add one helper and move every in-process test of survey or a run command onto it, with the suite's 'unjudged' refusals as the list of what is left. packaging/build-plan.md says so in the thin-slice paragraph. Checked in next/tests/unit: twenty-one files set the caller key or write a marker today.",
+  "where": "rewrite/findings/sources/extra-d36.json"
+ },
+ {
+  "id": "D36R-F-9",
+  "outcome": "fixed",
+  "what_was_done": "Each fact has one home and the others link. (1) Cost: rules/script-origin.md, 'Cost', which cites item 57 for the probe's figures and gives one measurement of its own with its conditions (119,600 bytes read and hashed: median 0.08 ms, worst of 200 runs 43 ms; Python 3.11.7, macOS 26.5, arm64, 2026-11-25); the topic's (g) only links. (2) Why a manifest: packaging/workflow-manifest.md only; the topic's (b) links. (3) The two switches: rules/script-origin.md only; O-LOCK, topics/rule-tuning.md and the topic link. (4) The characters beyond ASCII: packaging/workflow-manifest.md, 'Text and bytes'. (5) 'A run command' is defined in O-RUN and nowhere else; the head of the table, the topic and topics/command-conventions.md link. (6) O-LOCK is built_by 'P4, P2', and its 'runs' says which part is whose. topics/script-origin.md now says it defines nothing and tables each fact's home.",
+  "where": "rewrite/spec/topics/script-origin.md"
+ },
+ {
+  "id": "D36R-F-10",
+  "outcome": "fixed",
+  "what_was_done": "The core-scope bullet of rules/auto-allow.md itself now says the approval is for a call by name and nothing else (neither script nor scriptPath), with item 63 as the reason, and the separate section is deleted, so the scope is stated once. Ledger entry D36-15 keeps its id and now gives its origin as 'probe round 6, item 63 (applies decision D4; found by the probe for decision D36)'.",
+  "where": "rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "D36R-F-11",
+  "outcome": "fixed",
+  "what_was_done": "Item 5 of the order of work now says: none of them needs T1; P3 needs two packages of item 8, the second part of E1, which is then built before it, and the story tier of E2 as the slice builds it; and where the second part of E1 is built before P2, P2 changes two of its smoke probes (ledger entry D36-18).",
+  "where": "rewrite/spec/packaging/build-plan.md"
+ },
+ {
+  "id": "D36R-F-12",
+  "outcome": "fixed",
+  "what_was_done": "P1 is split. P1 is now 'the reference': the probe of D36-16, the manifest with its reader, build check and .gitattributes line, and O-INSTALL's function. A new package P4 is 'the launch record and the verdict': the wire, the rule, the run-command list, the Ctx and marker fields and the pruning. The order of work is P1, P4, P2, P3 (the ids say when a package was added, as for the flag packages); packaging/build-plan.md counts 90 packages. A builder does not write the platform record: P1 reports the probe's result to the orchestrating session, which records it (the package's 'delivers', ledger entry D36-16 and its outcome); the same is said for what legs 6 to 9 of the probe find.",
+  "where": "rewrite/spec/registry.d/d36.toml"
+ },
+ {
+  "id": "D36R-F-13",
+  "outcome": "fixed",
+  "what_was_done": "No schema change. O-OPEN says the row keeps the three fields every row has; 'detail' is the message, which begins with the code as [origin/<code>] (tables/script-origin-codes.toml, part 1 of the message). The code for a marker with no verdict is now 'unjudged'. O-REPORT reads the code from the origin.refused event, not from the survey row. Ledger entry D36-8 says the survey schema does not change.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-F-14",
+  "outcome": "fixed",
+  "what_was_done": "rules/script-origin.md, 'Cases': the verdict reads no manifest, so a case of the verdict needs none (its launch record says what the manifest held), whether in process or through the launcher. A case of the recorder that runs through the real launcher or through vsdd hooks selftest takes its script text from one of the installed plugin's own workflow files when it runs; in-process cases pass the recorder a manifest made from the case's own script files. packaging/proof-script-origin.md points there.",
+  "where": "rewrite/spec/rules/script-origin.md"
+ },
+ {
+  "id": "D36R-F-15",
+  "outcome": "fixed",
+  "what_was_done": "topics/script-origin-limit.md, 'Not probed', lists a session that is continued, resumed, forked or moved to the background, and says what rests on it. The conformance table gains 'a session resumed by its id keeps its session_id and its folder'; legs 6 and 7 of the probe exercise the resume and the background relaunch. Leg 5 is the missing case: an ad-hoc inline workflow that dispatches a factory agent by type ends normally, its result reaches the script, and there is no origin.refused.",
+  "where": "rewrite/spec/packaging/proof-script-origin.md"
+ },
+ {
+  "id": "D36R-F-16",
+  "outcome": "fixed",
+  "what_was_done": "O-LOCK's 'reads' names the functions that record, judge, refuse and build the message, each with every function it calls, and its 'refuses' says the test walks the syntax trees from the named functions, not over whole modules, and exempts two things only: the caller key the dispatcher reads and the two files the message builder reads for its wording.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-F-17",
+  "outcome": "fixed",
+  "what_was_done": "Closed instead of named: O-RUN has no exemption for a terminal or for the main session. A run command is obeyed only on a caller marker whose verdict is shipped, so a call under a pseudo-terminal wrapper, which gets no caller key, is refused like any other call without a verdict. Checked: `script -q /dev/null <command>` gives the command a terminal on standard input (macOS 26.5). Nothing is lost: every command that takes --run is given to a workflow step in its own file ('Who may call it'), and the commands a person is given at a terminal (lock release, config set, explain, doctor, decide and, under team use, claim take and sync) are not run commands. topics/script-origin-limit.md, 'No exemption for a terminal', records the reason. The second proposal, refusing wrapper programs in the command families, is rejected: a list of programs that allocate a terminal cannot be complete. Outside D36 and not changed here: the person-only commands keep the same terminal test.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-F-18",
+  "outcome": "fixed",
+  "what_was_done": "packaging/workflow-manifest.md ('What follows from the choice') and packaging/script-origin-docs.md say where clause 4's change is made: in the plugin's source repository, followed by its build, then loaded with --plugin-dir or published; an installed copy edited in place is refused at its first launch and vsdd doctor shows it as 'differs'. The message of not_shipped has a wording for that case ('install').",
+  "where": "rewrite/spec/packaging/script-origin-docs.md"
+ },
+ {
+  "id": "D36R-F-19",
+  "outcome": "fixed",
+  "what_was_done": "The D36 entry records 'adopt recommendation' for the narrow form and quotes it in full, and clause 1 keeps the user's wording: 'If the model, or anyone, runs an improvised script that dispatches the factory's agents, the tool accepts nothing from that run'.",
+  "where": "rewrite/spec/decisions-later.md"
+ },
+ {
+  "id": "D36R-S-1",
+  "outcome": "fixed",
+  "what_was_done": "Checked: Claude Code 2.1.332's help says '--no-session-persistence  Don't save sessions to disk; they can't be resumed (only works with --print)', and the platform's .claude directory page says CLAUDE_CODE_SKIP_PROMPT_HISTORY skips writing transcripts in any mode (read 2026-11-25). The D36 section of packaging/tests-e2e.md takes the flag off the layer-4 command line when P2 is built and says why (ledger entry D36-18). A step whose transcript is in neither place the platform keeps one is 'platform_unrecognised', never direct_dispatch, which now needs positive evidence; its message names both switches. Two conformance facts record what a session with the flag, and one with the variable, leaves on disk and that a factory step there gets that code. vsdd doctor warns when the variable is set in its environment (O-INSTALL; ledger entry D36-14). The user documents say a headless factory run keeps session records.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-S-2",
+  "outcome": "fixed",
+  "what_was_done": "O-OPEN's 'runs' says the two rows that read only the caller marker, hooks_alive and shipped_script, are judged first, before any other precondition and, under team use, before the opening sync, so a refused survey fetches, commits and pushes nothing; the D36 section of commands/survey.md says the same. tables/sync-checks.toml is an existing table this correction may not edit, so ledger entry D36-17 has M1 build the order, correct T-FRESH's 'form' cell and the Team use sentence of commands/survey.md, and run O-OPEN's refusal cases with team use on against a bare remote, comparing the remote's refs. P2 is built before M1, so the remote comparison is M1's.",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-S-3",
+  "outcome": "fixed",
+  "what_was_done": "Option 1: membership is judged once, at the launch. O-LAUNCH writes into the run's first entry whether the manifest held the text ('workflow', 'manifest'); O-VERDICT reads no manifest and admits a run whose first entry was judged shipped and whose later entries and saved copy carry that digest. A run that is open when the plugin is rebuilt, updated or reloaded therefore goes on, and its checkpoint releases the lock as promised (commands/checkpoint.md); a run launched after the change in an older session is still refused, with the line that says to start a new session. The cost is stated in topics/script-origin-limit.md: a launch record rewritten whole now admits with one write. Leg 8 of the probe changes the plugin under a run. packaging/workflow-manifest.md cites the platform's plugin loading reference (read 2026-11-25): a --plugin-dir plugin loads in place; when a copied plugin updates mid-session hook commands keep the previous version's path until /reload-plugins, and the previous version's directory is removed 14 days later. /reload-plugins is tabled in topics/script-origin-routes.md, and which text a session runs after it is a conformance probe.",
+  "where": "rewrite/spec/packaging/workflow-manifest.md"
+ },
+ {
+  "id": "D36R-S-4",
+  "outcome": "fixed",
+  "what_was_done": "O-DRIVER requires a record only from a session that started a factory workflow and ended by itself. A session the driver killed is reported 'unmeasured', never as passed, and the attempt passes only when the session that takes the work up again leaves a record that passes (the D36 section of packaging/e2e-story-tier.md says the same). A conformance fact probes what a session leaves after SIGTERM and after SIGKILL in the middle of a run. O-DRIVER also now takes its manifest before the session starts, so nothing the session writes can change the reference. Ledger entry D36-13.",
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml"
+ },
+ {
+  "id": "D36R-S-5",
+  "outcome": "fixed",
+  "what_was_done": "topics/script-origin-limit.md lists 'an interactive session' first under 'Not probed'. The probe gains leg 9, driven through a terminal multiplexer on macOS and on Linux, with the assertions of legs 1 and 3. O-FACTS runs on macOS and on Linux, and the probe of D36-16 on both (package P1's first task). The conformance table's second row now holds that a step's payload carries the main session's session_id.",
+  "where": "rewrite/spec/packaging/proof-script-origin.md"
+ },
+ {
+  "id": "D36R-S-6",
+  "outcome": "fixed",
+  "what_was_done": "topics/script-origin-routes.md tables three more routes: a session ended and resumed with claude --resume, then the run relaunched; a relaunch in a background session; and a relaunch in a forked session or in the copy --bg --resume starts of a running session (the flags and their behaviour are from Claude Code 2.1.332's help, and the routes from the platform's workflow documentation). A new state, 'resumed_elsewhere', is the run whose first entry in this session's record is a resume; its message names the workflow's command, which continues the work from disk. Legs 6 and 7 of the probe exercise the first two: each must end judged shipped, or refused as resumed_elsewhere with the same command then finishing the work, and records which; both endings are sound because the factory does not rely on the platform's own resume (topics/resume.md). 'A session resumed by its id keeps its session_id and its folder' is a conformance fact.",
+  "where": "rewrite/spec/topics/script-origin-routes.md"
+ },
+ {
+  "id": "D36R-S-7",
+  "outcome": "fixed",
+  "what_was_done": "direct_dispatch now needs positive evidence, the transcript at subagents/agent-<agent_id>.jsonl. A new state, 'platform_unrecognised', covers a payload without session_id or transcript_path, a step whose transcript is in neither place, and a session whose launch payload could not be read (the launch record keeps a line of a second shape for that). Its message gives the two known causes and the remedy. The plugin records the Claude Code version it was tested through, as one constant written at a release and checked by the release workflow (packaging/proof-script-origin.md, 'The version it was tested through'; the D36 section of packaging/plugin-release.md; ledger entry D36-20); the message prints it and vsdd doctor prints it beside the running version when that one is newer. The session briefing lists three or more refusals of one code (O-REPORT; rules/session-briefing.md). The user documents carry the case at length. Not taken: a line of its own in vsdd status; status already shows the newest refusal in full, with that message.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-S-8",
+  "outcome": "fixed",
+  "what_was_done": "Ledger entry D36-18, for E1 and P2, landed by whichever is built later: every smoke probe that reaches the survey, a run command or a stored step result starts a shipped workflow by its name. Probe 7 takes its builder steps from the story workflow on the story-ready fixture, stopped by the driver once the implement step has returned, and its experiment from the spike workflow started by its command. Probe 10 starts the story workflow on that fixture in two sessions; the second is refused with the first as holder. Probe 8 is unchanged. The D36 section of packaging/tests-e2e.md says the same.",
+  "where": "rewrite/spec/packaging/tests-e2e.md"
+ },
+ {
+  "id": "D36R-S-9",
+  "outcome": "fixed",
+  "what_was_done": "decisions-later.md: 'With it, a session that improvises a script, or edits one, cannot get its results counted. Which script ran is still shown only by a headless driver's check of the platform's run record afterwards.' topics/decisions-built.md opens with 'as judged from records the session itself can write' and names the limit. The head of tables/script-origin-proof-checks.toml makes 'judged shipped' the wording of every line a person reads, and O-REPORT and the user documents use it.",
+  "where": "rewrite/spec/decisions-later.md"
+ },
+ {
+  "id": "D36R-S-10",
+  "outcome": "fixed",
+  "what_was_done": "The message is specified once, at the head of tables/script-origin-codes.toml, for all three refusals: the code and the row's text; the remedy, with the start line as the slash command and as a Workflow call by name with no script or scriptPath; a fixed sentence against copying, editing, resuming from a file, writing to any record, and saving a note about getting round the check; and where to read more. It never holds a path, a digest, the name of a file or record the check read, or which of them disagreed: sources_differ and launch_conflict say only that the run's records do not agree. A test of P2 builds the message for every code and fails on a missing part, a stray slash or a run of sixteen hexadecimal characters. rules/write-scopes.md gains a D36 section: its block of an edit to a saved script carries a fix line that sends a person's own iteration to a project file started with scriptPath (ledger entry D36-19, package H3). Not taken: a code argument for vsdd explain; the code is listed in docs/troubleshooting.md instead.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-S-11",
+  "outcome": "fixed",
+  "what_was_done": "not_shipped has four wordings. For a launch by a name of this plugin, the message builder reads the installed script of that name and the manifest as they stand, for the wording only: 'changed' (the installed script has the manifest's digest: start a new session) or 'install' (it has not: vsdd doctor names the script; reinstall, or build). 'file' and 'inline' cover the improvised cases. The reading decides nothing, and O-LOCK's syntax-tree test exempts those two files.",
+  "where": "rewrite/spec/tables/script-origin-codes.toml"
+ },
+ {
+  "id": "D36R-S-12",
+  "outcome": "fixed",
+  "what_was_done": "Run again here on git 2.50.1 in scratch repositories, and all held: a clone made before the -text line keeps carriage returns in scripts a later pull does not change, with git status clean; git checkout -- leaves the file as it is and deleting it first restores it; a line in .git/info/attributes overrides -text and the same line in core.attributesFile does not; git check-attr answers 'unset' under the line and 'set' under the override; two clones that change one script merge cleanly in the script and conflict in the manifest, and taking one side commits with the manifest stale. packaging/workflow-manifest.md, 'A checkout and a merge', states them; the build's carriage-return refusal names the remedy; --check asks git for each script; and a merged tree passes --check before any session loads it (O-MANIFEST).",
+  "where": "rewrite/spec/packaging/workflow-manifest.md"
+ },
+ {
+  "id": "D36R-S-13",
+  "outcome": "fixed",
+  "what_was_done": "records/workflow-launch.md, 'Its life': a file is never deleted younger than one day whatever the key says, never the ending session's own, and the verdict sets a launch file's modification time to now when it reads one more than an hour old, so the time is that of the session's last judged step and a session still working a run keeps its file. That stands in for the proposed test of the session's folder, which a session ending in another project directory cannot find. A unit case has a second, live session (packaging/proof-script-origin.md; ledger entry D36-6).",
+  "where": "rewrite/spec/records/workflow-launch.md"
+ },
+ {
+  "id": "D36R-S-14",
+  "outcome": "fixed",
+  "what_was_done": "The rule is a recorder that fails open, so a crash blocks no call; on a call that is not an acceptance call it reads no file and sets no verdict. The manifest is not a policy table: it has a reader of its own, so a missing or unparsable manifest is the state no_reference for a run launched then and a line of vsdd doctor, and never a policy_invalid block. Ledger entry D36-14 has T1 ship the case: with the manifest missing, vsdd doctor runs to its end and prints the line.",
+  "where": "rewrite/spec/packaging/workflow-manifest.md"
+ },
+ {
+  "id": "D36R-S-15",
+  "outcome": "fixed",
+  "what_was_done": "Only acceptance calls are judged (see D36R-F-4), so a read command and a builder's other vsdd calls wait for nothing. The time test is the median of twenty judgements of a session folder with twenty runs, under 20 ms (rules/script-origin.md, 'Cost'; packaging/proof-script-origin.md). Measured again here: 119,600 bytes read and hashed, median 0.08 ms, worst of 200 runs 43 ms.",
+  "where": "rewrite/spec/rules/script-origin.md"
+ },
+ {
+  "id": "D36R-S-16",
+  "outcome": "fixed",
+  "what_was_done": "The conformance table has a row for item 63: with name beside script the named file runs and with name beside scriptPath the file runs, and in each the launch payload's text and the saved copy equal the script field of the run record written at the run's end. The sentence now reads: a platform change cannot make the factory accept an improvised run while the platform's two reports of what launched say what ran, and that row is the probe of exactly that.",
+  "where": "rewrite/spec/packaging/proof-script-origin.md"
+ },
+ {
+  "id": "D36R-S-17",
+  "outcome": "fixed",
+  "what_was_done": "The D36 section of topics/rule-model.md adds the exception: script-origin appends launch lines in the runner's own directory and refreshes that file's modification time; lifecycle-log deletes old launch files.",
+  "where": "rewrite/spec/topics/rule-model.md"
+ },
+ {
+  "id": "D36R-S-18",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/findings/outcomes/d36.json now records PR6-1, PR6-2 and PR6-3 as answered by the design of decision D36, each with the files that answer it and the D36 ledger entries that carry what is left to build, so they leave the lists of B8 and H7. The triage file of probe round 6 is not a D36 ledger file and was not edited. O-DRIVER now takes its reference before the session, which PR6-1 and PR6-2 had left to this design.",
+  "where": "rewrite/findings/outcomes/d36.json"
+ },
+ {
+  "id": "D36R-S-19",
+  "outcome": "fixed",
+  "what_was_done": "O-RUN no longer decides by group. A run command is a command given --run, or one on a list in the O-RUN row: survey, gate spec, gate plan, idea register, discover collect, repos split. The list is a constant beside the person-only list, matched on the longest subcommand by the function gate-guard uses, and a lint holds it to its rule: every subcommand of the groups pipeline and measure takes --run, is on the list, or is named as accepting nothing. vsdd report debt, a derived view, and vsdd status --fix, a repair, are the two so named and are refused to nobody. Ledger entry D36-21 (package P4).",
+  "where": "rewrite/spec/tables/script-origin-checks.toml"
+ },
+ {
+  "id": "D36R-S-20",
+  "outcome": "fixed",
+  "what_was_done": "Checked in the platform's workflow documentation (read 2026-11-25): /effort ultracode makes Claude plan a workflow for every substantive task, and the keyword or a request to use a workflow does it for one prompt. packaging/script-origin-docs.md has docs/running-the-pipeline.md say so and tell the person to type the command, and docs/troubleshooting.md name it as the cause of not_shipped when no plugin update happened; the 'inline' wording of the refusal names it too.",
+  "where": "rewrite/spec/packaging/script-origin-docs.md"
+ }
+]

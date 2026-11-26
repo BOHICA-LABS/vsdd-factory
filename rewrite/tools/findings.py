@@ -47,6 +47,15 @@ def section_ids(text: str, known: set[str]) -> list[str]:
     return found
 
 
+def as_packages(value, ident: str, origin: str) -> list[str]:
+    """The packages that must settle a finding: one package id or a list of them, never anything else."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list) and all(isinstance(v, str) for v in value):
+        return sorted(set(value))
+    raise ValueError(f"{origin}: finding {ident}: packages must be a string or a list of strings, not {type(value).__name__}")
+
+
 def load_sources(known: set[str]) -> list[dict]:
     out: list[dict] = []
     src = FINDINGS / "sources"
@@ -86,11 +95,14 @@ def load_sources(known: set[str]) -> list[dict]:
             if f["id"].startswith("VSA-"):
                 add(f["id"], "verification of the slice amendment", f["severity"], f["where"], f["problem"], f.get("proposed_resolution", ""), None)
     # Findings reported while building: any sources/extra-*.json holding a list of
-    # {id, origin, severity, where, problem, proposed_resolution?, on_slice_path?}.
+    # {id, origin, severity, where, problem, proposed_resolution?, on_slice_path?,
+    # packages? (the ids of the packages that must settle it, used as its owners until
+    # a triage file names the entry; a triage file still wins)}.
     for extra in sorted(src.glob("extra-*.json")):
         for f in json.loads(extra.read_text()):
             add(f["id"], f.get("origin", extra.stem), f["severity"], f.get("where", ""), f["problem"],
-                f.get("proposed_resolution", ""), f.get("on_slice_path"))
+                f.get("proposed_resolution", ""), f.get("on_slice_path"),
+                {"packages": as_packages(f["packages"], f["id"], extra.name)} if "packages" in f else None)
     p = src / "restructure-audit-2.json"
     if p.exists():
         for f in json.loads(p.read_text())["findings"]:
@@ -128,20 +140,29 @@ def main() -> int:
     triage: dict[str, dict] = {}
     for path in sorted((FINDINGS / "triage").glob("*.json")):
         for entry in json.loads(path.read_text()):
-            triage[entry["id"]] = entry
+            # Merge entries across files instead of replacing them: a late file (a wave's triage, say)
+            # may carry only the {id, unit} assignment for a finding that an earlier triage file
+            # already described in full, and replacing would strip that finding's files and packages.
+            triage.setdefault(entry["id"], {}).update(entry)
 
     for f in findings:
         files = set(f["spec_files"])
         chosen = triage.get(f["id"])
-        if chosen:
+        if chosen and chosen.get("unit"):
+            f["unit"] = chosen["unit"]  # the wave's assignment, kept even when the entry carries nothing else
+        if chosen and ("files" in chosen or "packages" in chosen):
             files = set(chosen.get("files", []))
-            f["packages"] = sorted(set(chosen.get("packages", [])))
+            f["packages"] = as_packages(chosen.get("packages", []), f["id"], "triage")
             if f["on_slice_path"] is None:
                 f["on_slice_path"] = bool(chosen.get("on_slice_path"))
             f["triaged"] = True
         else:
+            # No full triage entry: an entry of "unit" alone assigns the finding to a wave's unit and
+            # says nothing about files or owners, so the ledger keeps its own.
             for section in f["sections"]:
                 files.update(index.get(section, []))
+            if f.get("packages"):  # carried by the entry itself; a triage file naming it would have won
+                f["packages"] = as_packages(f["packages"], f["id"], f["origin"])
             f["triaged"] = False
         f["spec_files"] = sorted(files)
         outcome = outcomes.get(f["id"])
@@ -176,7 +197,12 @@ def main() -> int:
         mine = [
             f
             for f in findings
-            if f["status"] in ACTIVE and (package in f["packages"] if f.get("triaged") else files & set(f["spec_files"]))
+            if f["status"] in ACTIVE
+            and (
+                package in f["packages"]
+                if f.get("triaged") or f.get("packages")
+                else files & set(f["spec_files"])
+            )
         ]
         if not mine:
             continue
