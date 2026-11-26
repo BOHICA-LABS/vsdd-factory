@@ -1,0 +1,19 @@
+{
+ "key": "ci",
+ "title": "`ci.yml` with the static, unit, workflows and validate jobs",
+ "packages": "B7",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/ci",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/ci.md",
+ "in_flight": [
+  "catalogue (S1, C2)",
+  "registers-spikes (S6)",
+  "cycles (S3, S2a, S4)",
+  "walls-write (H3; cut from widen/seam-1)",
+  "gate-guard (H6; cut from widen/seam-1)",
+  "auto-allow (H6; cut from widen/seam-1)",
+  "export (T5)"
+ ],
+ "base_checks": "at f8db295b: build --check clean; 30 of 30 checks; pytest 1,549 passed, 1 skipped; node 27 and 26; spec lint clean",
+ "notes": "Read rewrite/plans/widen/wave-1/RESOLUTIONS.md section 5 and rewrite/spec/decisions-later-2.md (decision D39) where your plan names a question for the user: the user has answered them, and the plan already carries the answers that change something. Your worktree is cut from the trunk commit f8db295b; the rule units of this wave are cut from another branch, which holds seam 1: you do not see it. The first slice's last step is being built in the main checkout while you work: you do not see it. This machine is very heavily loaded (a load average of 200 to 300): a full pytest run takes 40 to 60 minutes, so run your own test files while you work and the whole suite once before you report, and once more only after a change that could reach beyond your files. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. A command that runs longer than one Bash call may (the whole suite): start it in the background with its output in a file, then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: the run stops there and every command you started dies with it, so never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do; a notification or a monitor does not bring you back. Decision D39, answer 15: a workflow at the repository root that runs your jobs on pushes of the rewrite branch is added by the orchestrating session after your unit has landed; it is not yours to build, and nothing outside next/ is."
+}

@@ -20,8 +20,9 @@ unit, so a converged review still outlives the run that produced it; it always r
 `summary(project, subject)` being None.
 
 `store_step(project, result, agent_type, head)` writes the step record at the path of [[record:step]]
-with the calling agent's type and the worktree head, refuses one over its cap, and writes the full
-form of any walled finding to the evaluation file. `settle_decision(project, id, choice, values,
+with the calling agent's type and the worktree head, and refuses one over its cap. For a walled
+finding the step record keeps its full form, and `vsdd checkpoint` writes it to the evaluation file
+([[topic:walled-findings]]). `settle_decision(project, id, choice, values,
 note, session_id)` writes the decision record and nothing else (and, for `spec-gap amend`, the
 amendment request); it raises with a reason when the decision is not open, the id is ambiguous, the
 choice is not one of its kind's, or the digest of what is being approved no longer matches.
@@ -29,8 +30,9 @@ choice is not one of its kind's, or the digest of what is being approved no long
 [[record:evidence]] (for `red`, the latest passing or re-freeze record on any commit of the story
 branch since its base), or nothing. `spike_entry(project, agent_id, worktree)` returns the open ledger
 entry for that runner, matched by agent id first, with `opened`, `verdict`, `asker_type` and
-`read_deny`. `spike_admit(project, session_id, dispatcher_type)` records an admission, and
-`spike_attach(project, agent_id, cwd)` pairs a starting runner with it. `story_kind(project, story)`
+`read_deny`. `spike_admit` and `asker_types` are functions of `vsdd.hooks.admissions`, not of the
+state API: the first records who dispatched a runner, the second answers `vsdd spike open` with the
+askers it may claim. There is no `spike_attach`. `story_kind(project, story)`
 reads the story's `kind`, and `kind_has_red_gate(kind)` reads the story-kind table.
 `spec_locked(project)` is true when the latest `spec` decision is approved and no live run record
 holds an amendment; it takes no path, because the lock covers the whole specification set. A run holds
@@ -50,5 +52,4 @@ the session-end caller logs the `released` entries as `lock.released`
 
 Used by [[rule:step-results]] (`store_step`, `unit_tree`), [[rule:decisions]] (`settle_decision`),
 [[rule:tests-first]] (`evidence`, `story_kind`, `kind_has_red_gate`), [[rule:artifacts]]
-(`spec_locked`, `artifact_locked`, `guidance_locked`) and [[rule:spike-bounds]] (`spike_entry`,
-`spike_admit`, `spike_attach`).
+(`spec_locked`, `artifact_locked`, `guidance_locked`) and [[rule:spike-bounds]] (`spike_entry`).

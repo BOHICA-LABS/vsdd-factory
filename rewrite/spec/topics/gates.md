@@ -50,6 +50,10 @@ output shape is the gate result schema ([[schema:gate-result]]). Gates that buil
 re-attach ([[topic:long-commands]]). Against a baseline record the measured gates "fail only on what is new
 against it" ([[record:baseline]]).
 
+`vsdd feature route` answers in the gate-result shape under the name `route` and writes an evidence record,
+so that the `step-results` rule can check the relayed result. `route` is not a gate: the gate names stay
+eleven.
+
 ## Feature flags (decision D31; built when the build widens)
 
 Not on the thin slice path. The gate names stay eleven. Decision D31 adds checks inside the existing

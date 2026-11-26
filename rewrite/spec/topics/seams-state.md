@@ -24,7 +24,7 @@ defines nothing itself.
 - The state commands — `[[command:survey]]`, `[[command:checkpoint]]`, `[[command:status]]` and the rest,
   one file each under `commands/` — and the state functions in `<plugin>/py/vsdd/state/`: `detect`,
   `status`, `briefing`, `flush`, `digest`, `verdict`, `caller`, `lock_seen`, `lock_release`, `store_step`,
-  `settle_decision`, `evidence`, `spike_entry`, `spike_admit`, `spike_attach`, `story_kind`,
+  `settle_decision`, `evidence`, `spike_entry`, `story_kind`,
   `kind_has_red_gate`, `spec_locked`, `artifact_locked`, `guidance_locked`, `unit_tree`. Their signatures
   and contracts are carried by [[topic:state-api]], and their behaviours by
   [[topic:state-directory]], [[topic:status-report]], [[topic:briefing]], [[topic:state-commits]],

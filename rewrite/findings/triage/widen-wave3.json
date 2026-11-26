@@ -1,0 +1,218 @@
+[
+ {
+  "id": "P3OPS-07",
+  "unit": "survey-build"
+ },
+ {
+  "id": "P3REQ-07",
+  "unit": "survey-build"
+ },
+ {
+  "id": "P3REQ-12",
+  "unit": "survey-build"
+ },
+ {
+  "id": "P3REQ-04",
+  "unit": "survey-build"
+ },
+ {
+  "id": "S4B-survey-2-1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "D33-26",
+  "unit": "survey-build"
+ },
+ {
+  "id": "AU-S2-07",
+  "unit": "survey-build"
+ },
+ {
+  "id": "P3OPS-13",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-3",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-4",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-6",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-19",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-22",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-29",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-31",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D36-17",
+  "unit": "team-sync"
+ },
+ {
+  "id": "d33-fix-2-C2-3",
+  "unit": "team-sync"
+ },
+ {
+  "id": "D33-24",
+  "unit": "team-harness"
+ },
+ {
+  "id": "P3OPS-25",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "D33-18",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "SL1-22",
+  "unit": "prelude"
+ },
+ {
+  "id": "L2-catchup-fix-2",
+  "unit": "prelude"
+ },
+ {
+  "id": "L2-catchup-fix-1",
+  "unit": "prelude"
+ },
+ {
+  "id": "S6B-story-workflow-2",
+  "unit": "prelude"
+ },
+ {
+  "id": "probes-4-apply-C2-3",
+  "unit": "prelude"
+ },
+ {
+  "id": "CL-R3",
+  "unit": "prelude"
+ },
+ {
+  "id": "P3REQ-09",
+  "unit": "prelude"
+ },
+ {
+  "id": "P3REQ-11",
+  "unit": "prelude"
+ },
+ {
+  "id": "D33-32",
+  "unit": "prelude"
+ },
+ {
+  "id": "D36-5",
+  "unit": "prelude"
+ },
+ {
+  "id": "P3OPS-14",
+  "unit": "story-rest"
+ },
+ {
+  "id": "S5P-N7",
+  "unit": "story-rest"
+ },
+ {
+  "id": "AU-P2-03",
+  "unit": "story-rest"
+ },
+ {
+  "id": "AU-S2-01",
+  "unit": "story-rest"
+ },
+ {
+  "id": "P3SEAM-18",
+  "unit": "wf-spike-discover"
+ },
+ {
+  "id": "P3COV-12",
+  "unit": "skills-control"
+ },
+ {
+  "id": "P3COV-13",
+  "unit": "skills-control"
+ },
+ {
+  "id": "ORCH-7",
+  "unit": "skills-control"
+ },
+ {
+  "id": "D33-30",
+  "unit": "skills-control"
+ },
+ {
+  "id": "PR3-1",
+  "unit": "skills-control"
+ },
+ {
+  "id": "P3COV-09",
+  "unit": "skills-tools"
+ },
+ {
+  "id": "d31-fix-2-C1-2",
+  "unit": "flags-story"
+ },
+ {
+  "id": "D31-8",
+  "unit": "flags-story"
+ },
+ {
+  "id": "D31-9",
+  "unit": "flags-story"
+ },
+ {
+  "id": "D31-11",
+  "unit": "flags-story"
+ },
+ {
+  "id": "D36-1",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-2",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-3",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-4",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-6",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-7",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "D36-21",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "PR7-3",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "P3COV-04",
+  "unit": "gate-release"
+ }
+]

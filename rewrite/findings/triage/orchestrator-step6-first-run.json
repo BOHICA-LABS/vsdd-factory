@@ -78,5 +78,90 @@
    "S2a"
   ],
   "on_slice_path": false
+ },
+ {
+  "id": "E2RUN-1",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-2",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-3",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "W2",
+   "B4a",
+   "A1"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-4",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "P2",
+   "P3",
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-6",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2",
+   "H5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-7",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-8",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "TOY-1",
+  "files": [
+   "topics/workflow-tests.md"
+  ],
+  "packages": [
+   "B5"
+  ],
+  "on_slice_path": false
  }
 ]

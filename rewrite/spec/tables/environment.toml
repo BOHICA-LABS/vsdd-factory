@@ -40,6 +40,22 @@ who = ""
 does = "The port of a product started by vsdd env start: commands.run must take its port from {port} or $VSDD_PORT."
 who = ""
 
+[environment.VSDD_DECISION_ID]
+does = "Set for the notify command only: the id of the decision that was opened."
+who = "The checkpoint's notify worker; no tool call."
+
+[environment.VSDD_DECISION_KIND]
+does = "Set for the notify command only: its kind."
+who = "The checkpoint's notify worker; no tool call."
+
+[environment.VSDD_DECISION_SUMMARY]
+does = "Set for the notify command only: the one-line question of its packet."
+who = "The checkpoint's notify worker; no tool call."
+
+[environment.VSDD_DECISION_PACKET]
+does = "Set for the notify command only: the path of its packet."
+who = "The checkpoint's notify worker; no tool call."
+
 [environment.CLAUDE_PLUGIN_OPTION]
 does = "Each userConfig secret of the plugin manifest, exported to hook processes under its own name: CLAUDE_PLUGIN_OPTION_PERPLEXITY_API_KEY and so on."
 who = "Exported by Claude Code to hook processes."

@@ -1,7 +1,9 @@
 # The widening: order of work
 
-How the rest of 1.0 is built after the thin slice: 91 packages, 94 units in seven waves, then cutover
-(the five packages and units of decision D36 were added on 2026-11-25, after the review).
+How the rest of 1.0 is built after the thin slice: 91 packages, 96 units in seven waves, then cutover
+(the five packages and units of decision D36 were added on 2026-11-25, after the review; the unit
+`survey-story` on 2026-11-26, at the planning close of wave 2; the unit `spike-walled` the same day, by
+decision D40, answer 11).
 Written 2026-11-25 against commit `0f52e854` and `rewrite/STATE.md` of 13:54, and corrected for
 `REVIEW.md` (one line per finding in `RESOLUTIONS.md`). Beside it: `ORCHESTRATION.md` (how a unit is
 built and lands), `HELPER.md` and `SCRIPTS.md` (the git helper; the workflow scripts),
@@ -59,15 +61,17 @@ is longest (section 8), then in table order.
 | Wave | Units | Its plans are written | A unit of it starts when |
 |---|---|---|---|
 | 1 | 15, and 2 run from the main checkout | Now (section 9) | Its plan is corrected; four rule units are cut from seam 1, and `walls-read` from the stack's top once the three it comes after are there (section 6). Base: the newest trunk commit that passed every check on a quiet tree, `0f52e854` or later, never `db0d655c` |
-| 2 | 28 | While wave 1 builds | Its After units are on the stack; steps 4 and 5 of the slice are committed; seam 2 is below it if it adds a schema |
+| 2 | 29 | While wave 1 builds | Its After units are on the stack; steps 4 and 5 of the slice are committed; seam 2 is below it (every unit but `delivery-pr`: `wave-2/ORDER.md` 3) |
 | 3 to 6 | 19, 12, 6, 7 | While the wave before builds | Its After units have landed (during the hold: are on the stack) |
 | 7 | 4 | While wave 6 builds | Wave 6 green; all 91 packages built; the story run passed at the roster tier |
 | End | 1 | | E3, E4 and M5 passed on one commit |
 
-- **These wait for the first real run, whatever else is ready:** `rules-order`, `jobs-rest` (2),
-  `prelude`, `story-rest`, `survey-build` (3). Each rewrites story-path code or owns a file of
+- **These wait for the first real run, whatever else is ready:** `rules-order`, `jobs-rest`,
+  `origin-manifest`, `verdicts-rest`, `survey-story` (2; the last two joined at the planning close
+  of wave 2), `prelude`, `story-rest`, `survey-build` (3). Each rewrites story-path code or owns a file of
   step 6, so its base must hold the slice as that run left it. A unit whose plan finds it must
-  rewrite such code joins them.
+  rewrite such code joins them. No agent unit of wave 2 goes on the stack before that run's fix
+  round is on the trunk (`wave-2/ORDER.md` 8).
 - **If the slice changes what a stacked unit built on,** the unit meets the change when the stack
   is replayed on the new trunk commit: a conflict or a red check there is a fix round in its
   worktree, with confirmation, before anything above it is trusted.
@@ -111,32 +115,33 @@ what it must not touch and the findings it takes.
 
 | Key | Packages | Builds | Owns | After |
 |---|---|---|---|---|
-| `survey-plan` | S3, S4 | The per-workflow frame; survey and checkpoint of `spec`, `plan`, `feature`, `discover`, `ingest`, `spike`; `checkpoint brief`; routes 3 to 11; request queueing; notification; the plan fixture | The survey and checkpoint modules of `S/`, `S/surveys/` | cycles, records-locks, catalogue |
-| `status` | S2c, S2a, S2b, H9 | All of S2c, `status --fix` removing a delivered story's leftover worktree included; the `session-briefing` rule; notes and `vsdd note`; the driver flag and `vsdd driver` | `S/{status,notes,driver}.py` and commands, `R/session_briefing.py` | both registers, session-rules |
+| `survey-plan` | S3, S4 | The per-workflow frame; survey and checkpoint of `spec`, `plan`, `feature`, `discover`, `ingest`, `spike`; `checkpoint brief`; routes 3 to 11; request queueing; notification; the plan fixture | The survey and checkpoint modules of `S/`, `S/surveys/` | cycles, records-locks, catalogue, registers-ideas |
+| `survey-story` | S3, S4 | The story-path part of `survey-plan` (`wave-2/survey-story.md`): `amend` and `open-spike` settled, the story held while its request is active; a stale approved specification opened again by `survey story`; the story checkpoint's push through `survey-plan`'s checkpoint table; route rows 10, 12, 14's clause and the spike line; two rows of `status`'s table (`spec_stale`; the rules with repeated `rule.error` events, HC-3) | `S/surveys/push_rows.py`, `S/status_{spec_stale,rule_errors}.py`; hunks in `S/{decisions,survey,checkpoint,route}.py` | survey-plan, status, hook-core; the first real run |
+| `status` | S2c, S2a, S2b, H9 | All of S2c, `status --fix` removing a delivered story's leftover worktree included; the `session-briefing` rule; notes and `vsdd note`; the driver flag and `vsdd driver` | `S/{status,notes,driver}.py` and commands, `R/session_briefing.py` | both registers, session-rules, cycles, records-locks, catalogue, init-detect; team-core, survey-plan |
 | `config-set` | S1 | `config set`; the config schema with every section of the design; the key-table findings | `V/config.py`, `S/cmd_config*.py`, `C/dispatch.py` | catalogue |
-| `importer` | S5 | All but the feature fixture | `S/imports/`, `S/cmd_import.py` | catalogue, cycles, init-detect |
-| `artifacts-rule` | H4, S1 | All of H4; the lock check of `validate` | `R/artifacts.py`, `H/edits.py`, `S/cmd_validate.py` | catalogue, records-locks |
-| `spike-bounds` | H8, C2 | All of H8 | `R/spike_bounds.py`, `H/admissions.py` | registers-spikes, both walls |
-| `rules-secrets` | H2 | `secrets` | `R/secrets.py` | walls-read |
+| `importer` | S5 | All but the feature fixture | `S/imports/`, `S/cmd_import.py` | catalogue, cycles, init-detect, records-locks; baseline, flags-core |
+| `artifacts-rule` | H4, S1 | All of H4; the lock check of `validate` | `R/artifacts.py`, `H/edits.py`, `S/cmd_validate.py` | catalogue, records-locks, walls-write |
+| `spike-bounds` | H8, C2 | All of H8 | `R/spike_bounds.py`, `H/admissions.py` | registers-spikes, both walls, gate-guard, session-rules |
+| `rules-secrets` | H2 | `secrets` | `R/secrets.py` | walls-read, auto-allow |
 | `hook-core` | H1 | The config fingerprint over every section the spec lists, `[team]` included; the H1 findings; what `rules-order` needs of the core | The hook core, `H/{caller,gitfs,policy}.py` | session-rules |
-| `doctor` | T1 | All of T1 as a table of checks, with the `{port}` check and the branch-protection check (`ORCH-7`) | `C/cmd_doctor.py`, `V/doctor/` | session-rules, init-detect; delivery-pr for the branch-protection lines (inside the wave: After) |
+| `doctor` | T1 | All of T1 as a table of checks, with the `{port}` check and the branch-protection check (`ORCH-7`) | `C/cmd_doctor.py`, `V/doctor/` | session-rules, init-detect, export; team-core and delivery-pr (inside the wave: After) |
 | `gate-plan` | G5 | All of G5; `feature route` takes a file (`P3SEAM-01`) | `G/{gate_spec,gate_plan,schedule}.py` and commands | catalogue, cycles |
 | `baseline` | G7, G2 | `gate ingest`, the baseline record; in the story gates the baseline comparison, the flaky rerun, red at a recorded commit | `G/{gate_red,gate_green,gate_demo,gate_ingest,gatelib,junit,diffpatch,baseline}.py` | - |
-| `gate-wave` | G6a | `gate wave` as one job with its check table: suite, lint, build, rounds, settle, rotation, fix units | `G/{gate_wave,treejob}.py` and command | - |
-| `wave-checks` | G6a | Mutation, clone fidelity, the UI check: three rows joined at the merge | `G/checks/` | - |
+| `gate-wave` | G6a | `gate wave` as one job with its check table: suite, lint, build, rounds, settle, rotation, fix units | `G/{gate_wave,treejob}.py` and command | catalogue |
+| `wave-checks` | G6a | Mutation, clone fidelity, the UI check: three rows joined at the merge | `G/checks/` | gate-wave |
 | `delivery-pr` | G4a | `pr` mode behind one host module (`D33-18`); the `gh` double | `D/`, `T/doubles/gh` | - |
-| `verdicts-rest` | G3 | `review show`, `review prepare`; the other four perimeters; holdout findings; walled findings and the evaluation file | `S/{verdicts,convergence,steps,gate_evidence,cmd_review}.py`, `T/conformance/` | records-locks |
-| `jobs-rest` | G1 | `env start` as one loop under one rule, and its test that fails under load; the readiness probe; the log cap | `G/{jobs,job_worker,env,cmd_env}.py` | the first real run |
+| `verdicts-rest` | G3 | `review show`, `review prepare`; the other four perimeters; holdout findings; walled findings and the evaluation file | `S/{verdicts,convergence,steps,gate_evidence,cmd_review}.py`, `T/conformance/` | records-locks; the first real run |
+| `jobs-rest` | G1 | `env start` as one loop under one rule, and its test that fails under load; the readiness probe; the log cap | `G/{jobs,job_worker,env,cmd_env}.py` | the first real run; doctor |
 | `schemas` | C1 | Seven schemas (section 2) with fixtures; C1's findings | Those files | - |
-| `agents-product`, `agents-analysis` | A2a; A3 | All of each: five agents, 22 methods (two units) | Their files in `P/agents/`, `P/methods/` | - |
-| `agents-architect`, `agents-builders` | A2b; A4 | The methods the story does not use; story-writer (two units) | The same | - |
-| `agents-support` | A5, A1 | The other methods of technical-writer and devops; the frame's findings | The same | - |
-| `agents-reviewers` | A6a, A6b | code-reviewer; the adversary's other methods; all of A6b | The same | - |
-| `lint` | B6, B0, B1, B2 | The ten lint checks not built; the foundation findings | `T/lint/` but the wiring test and the lint files other units own; `tools/check.py` but its schema names | - |
-| `team-core` | M6 | All but the status and doctor lines | `S/{clone,preflight}.py`; `[team]` rows; one hunk in `S/cmd_init.py` | init-detect |
-| `flags-core` | F1 | `[flags]` keys, with `require` in its four values and the default the user confirmed, `high-risk`; the scanner; the `flag` kind; the story keys `flag` and `flag_exempt`, which override the default for one story | `V/flags/scanner.py`, `P/templates/flag.md`; rows | catalogue |
-| `rules-order` | H5, H7 | The git-command reader; H5's findings, hotfix branches, `@method` grants; the `decisions` rule; walled findings in `step-results` | The three built rules, `R/decisions.py`, `H/{shell,writes,gitcmd}.py`, `V/grounding.py` | walls-write, session-rules; the first real run |
-| `origin-manifest` | P1 | First the probe of `D36-16` (macOS and Linux), reported to the orchestrating session; the workflow manifest as the seventh product of `tools/build.py` with its reader, its refusals, its `--check` and the `.gitattributes` line; the function behind the install lines of `doctor` | `H/workflow-scripts.toml` and its reader; one product in `tools/build.py`; a row for `doctor` | the first real run |
+| `agents-product`, `agents-analysis` | A2a; A3 | All of each: five agents, 22 methods (two units) | Their files in `P/agents/`, `P/methods/` | `agents-product`: catalogue, export, gate-guard; gate-plan. `agents-analysis`: registers-spikes, catalogue, walls-write, gate-guard |
+| `agents-architect`, `agents-builders` | A2b; A4 | The methods the story does not use; story-writer (two units) | The same | `agents-architect`: catalogue, gate-guard, walls-write, walls-read; gate-plan, agents-product, agents-builders, agents-support. `agents-builders`: - |
+| `agents-support` | A5, A1 | The other methods of technical-writer and devops; the frame's findings | The same | export |
+| `agents-reviewers` | A6a, A6b | code-reviewer; the adversary's other methods; all of A6b | The same | agents-product |
+| `lint` | B6, B0, B1, B2 | The ten lint checks not built; the foundation findings | `T/lint/` but the wiring test and the lint files other units own; `tools/check.py` but its schema names | catalogue, gate-guard, ci, observe, preview, export |
+| `team-core` | M6 | All but the status and doctor lines | `S/{clone,preflight}.py`; `[team]` rows; one hunk in `S/cmd_init.py` | init-detect, records-locks |
+| `flags-core` | F1 | `[flags]` keys, with `require` in its four values and the default the user confirmed, `high-risk`; the scanner; the `flag` kind; the story keys `flag` and `flag_exempt`, which override the default for one story | `V/flags/scanner.py`, `P/templates/flag.md`; rows | catalogue, records-locks; config-set, artifacts-rule |
+| `rules-order` | H5, H7 | The git-command reader; H5's findings, hotfix branches, `@method` grants; the `decisions` rule; walled findings in `step-results` | The three built rules, `R/decisions.py`, `H/{shell,writes,gitcmd}.py`, `V/grounding.py` | walls-write, session-rules; hook-core; the first real run |
+| `origin-manifest` | P1 | First the probe of `D36-16` (macOS and Linux), reported to the orchestrating session; the workflow manifest as the seventh product of `tools/build.py` with its reader, its refusals, its `--check` and the `.gitattributes` line; the function behind the install lines of `doctor` | `H/workflow-scripts.toml` and its reader; one product in `tools/build.py`; a row for `doctor` | the first real run; doctor |
 
 ### Wave 3
 
@@ -147,9 +152,10 @@ what it must not touch and the findings it takes.
 | `gate-sweep` | G7 | `gate sweep` | `G/gate_sweep.py`, `G/sweeps/` | gate-wave, schemas |
 | `delivery-governed` | G4b | All of G4b | `D/` | delivery-pr |
 | `rules-bash` | H2 | `bash-destructive`, `bash-git`, the command families | `R/{bash_destructive,bash_git}.py`, their table | rules-order |
-| `prelude` | B4a, B5 | Their findings: an empty object per schema, `gated()` with `each`, `direct` after a cap | The hand-written files of section 2 | - |
+| `prelude` | B4a, B5 | Their findings: an empty object per schema, `gated()` with `each`, `direct` after a cap | The hand-written files of section 2 | origin-manifest |
 | `story-rest` | W2 | `ci_failed`, `awaiting_merge`; a re-freeze after a repair; spikes served | `WF/story.js`, `TW/story*` | delivery-pr, spike-bounds |
 | `wf-spike-discover` | W1, W10 | `spike.js`, `discover.js` | Workflow files | survey-plan, spike-bounds, the agents |
+| `spike-walled` | S6, H8, C2 | The walled spike (`P3REQ-09` parts 2 to 4; decision D40, answer 11): a spike whose asker may read `holdout` keeps its ledger entry in the holdout-evaluations class and is named elsewhere by its id only; its kept worktree is denied to callers denied `holdout`; its cached finding is returned only to askers that may read `holdout`; the refusal of such an asker that `spike-bounds` builds meanwhile goes | Hunks named at wave 3's planning in `S/spikes.py`, `S/artifacts.py` (the kind's second place), `R/spike_bounds.py`, `V/policy/walls.toml` | spike-bounds, registers-spikes, catalogue, walls-read |
 | `wf-spec`, `wf-plan` | W4; W5 | `spec.js`; `plan.js` (two units) | Workflow files | survey-plan, gate-plan, the agents |
 | `wf-ingest` | W9 | `ingest.js` | Workflow files | survey-plan, baseline, the agents |
 | `skills-control` | K1 | All of K1; `setup` checks branch protection (`ORCH-7`) | Four skill folders | status, doctor, importer, gate-guard, rules-order |
@@ -166,7 +172,7 @@ what it must not touch and the findings it takes.
 | Key (wave) | Packages | Builds | Owns | After |
 |---|---|---|---|---|
 | `release` (4) | G7 | `vsdd release` | `G/{release,cmd_release}.py` | delivery-governed, gate-release, survey-build |
-| `hub-state` (4) | S1, S2a, S3, G1, G2 | The hub: `init --hub`, `[[repo]]`, names and locks by repository, `--repo`, a worktree per repository; the `multi` survey and checkpoint | The hub paths of `S/` and `G/`; `S/survey.py` | survey-build, config-set, jobs-rest |
+| `hub-state` (4) | S1, S2a, S3, G1, G2 | The hub: `init --hub`, `[[repo]]`, names and locks by repository, `--repo`, a worktree per repository; the `multi` survey and checkpoint; one row in `doctor`'s `delivery` section | The hub paths of `S/` and `G/`; `S/survey.py` | survey-build, config-set, jobs-rest |
 | `wf-wave`, `wf-verify`, `wf-maintain` (4) | W3; W7; W11 | `wave.js`; `verify.js`; `maintain.js` (three units) | Workflow files | story-rest, prelude, survey-build; then delivery-governed and gate-wave; gate-release; gate-sweep |
 | `wf-feature` (4) | W6, S5 | `feature.js`; the import-then-feature fixture | Workflow files | wf-spec, story-rest, prelude, importer |
 | `team-claims` (4) | M2 | All of M2; the "machine lease" the slice's plans left is these claims | `S/{claims,cmd_claim}.py`; rows; a hunk in `R/gate_guard.py` | team-sync, gate-plan, delivery-governed, prelude |
@@ -218,13 +224,19 @@ must first write and is on no chain of section 8.
 |---|---|---|---|
 | 1 | `walls-write`, `gate-guard`, `auto-allow` | What each needs of the hook core, of `session-rules`; `auto-allow` also the reader of a `vsdd` call, of `gate-guard` | Promise: `wave-1/ORDER.md` 6.1, with the wave's other promises |
 | 1 | `walls-read` | `gate_guard.tool_call` and `carries`; `paths.classes_of` as changed and `paths.stray_state_path`; `Ctx.row`, `Ctx.main_session_wall`, the order at a stop: of `gate-guard`, `walls-write` and `session-rules` | After: a fail-closed gate cannot stand in a missing import |
-| 2 | `team-core`, `flags-core` | The `[team]` and `[flags]` sections of the configuration schema, of `config-set` | Promise: `rewrite/spec/config/team.md`, `flags.md`; the test holds loader and schema against each other |
+| 2 | `team-core`, `flags-core` | The `[team]` and `[flags]` sections of the configuration schema, of `config-set` | `team-core`: Promise, `rewrite/spec/config/team.md`; the test holds loader and schema against each other. `flags-core`: After `config-set` (the planning close of wave 2) |
 | 2 | `team-core` | `[team]` among the fingerprinted sections, of `hook-core` | Row: `hook-core` fingerprints the spec's whole list from the start |
 | 2 | `doctor`, `status` | The team lines of M6's preflight | Row: each builds a table; `team-sync` (3) adds the team rows |
-| 2 | `flags-core` | The `flag` kind under the artifact rule, of `artifacts-rule` | Promise: its row in `V/policy/artifacts.toml` |
-| 2 | `gate-wave`, `wave-checks` | The schedule of `gate-plan`; the baseline record and its comparison, of `baseline`; `wave-checks` the check table of `gate-wave` | Promise: `rewrite/spec/schemas/{route-data,baseline}.schema.json`, the table's row form |
+| 2 | `flags-core` | The `flag` kind under the artifact rule, and the lock line of `catalogue.stamp`, of `artifacts-rule` | After: both units change `catalogue.stamp` |
+| 2 | `gate-wave` | The schedule of `gate-plan`; the baseline record and its comparison, of `baseline` | Promise: `wave-2/ORDER.md` 6.1 |
+| 2 | `wave-checks` | The check table and `treejob` of `gate-wave` | After: its three rows are `treejob.Check` objects |
 | 2 | `survey-plan`, `gate-plan` | Each other's data shape | Promise, one cross test |
-| 2 | `rules-order` | The event of the `decisions` rule and what `@method` grants read of the caller, of `hook-core` | Promise; After, if the seam review finds a call into code `hook-core` writes |
+| 2 | `rules-order` | The typed-command event, of `hook-core`; the driver flag of `status` and the walled findings of `verdicts-rest` | After `hook-core`: the rule calls code it writes. Promise for the other two |
+| 2 | `importer` | `baseline.create`, of `baseline`; the pinned story-key count, of `flags-core` | After |
+| 2 | `status` | The checkpoint table, of `survey-plan`; `mount.remote_holders`, of `team-core` | After |
+| 2 | `doctor` | The host module and the `gh` double, of `delivery-pr`; `remotes.branch_remote`, of `team-core` | After; `jobs-rest` and `origin-manifest` come After `doctor` for one row each of its table |
+| 2 | `agents-product`, `agents-architect`, `agents-reviewers` | The gate commands of `gate-plan`; the planner text and shared methods of `agents-product`; the method lists of `agents-builders` and `agents-support` | After (`wave-2/ORDER.md` 6.3) |
+| 2 | Every other need of the wave | | `wave-2/ORDER.md` 6: promises P1 to P30 and P-READY with their cross tests, rows R1 to R8 |
 | 3 | `survey-build` | The `merge` decision and `awaiting_merge` in a story's position; descoping, adoption, the `conflict` unit: of `delivery-governed` | Promise: the records as the spec gives them |
 | 3 | `team-sync` | The fetch before the four surveys `survey-build` adds | Row: the fetch is one row of the survey frame `survey-plan` built |
 | 4 | `e2e-story`, `e2e-smoke` | Both write under `E/` | Disjoint paths in `wave-4/paths.txt` |
@@ -279,7 +291,7 @@ spare; a sixth was added with decision D36. A free place in the window goes to t
 
 **Estimate.** Seven waves and the cutover, but the window sets the date, not the count of waves. A
 slice unit took about four hours for its first run and three more for each further fix round; with
-its landing, about six hours a unit. 94 units through a window of 8 are about twelve windows: 70
+its landing, about six hours a unit. 96 units through a window of 8 are about twelve windows: 70
 to 75 hours of building if no place stands empty. The longest chain is six units and a proof: 45 to
 50 hours. So at 8 in flight the machine is the limit, and from about 12 the chains are; probe P3
 says how many this machine holds. The proofs' own runs and fix rounds come on top.

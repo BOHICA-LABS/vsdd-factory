@@ -61,8 +61,8 @@ enforced them.
 ## Size caps
 
 Caps are in bytes and are enforced before the write (hook rule `artifacts`, reason code `size_cap`). A write
-that makes a file smaller is always allowed. Body lines are at most 1,000 characters. A project may raise a
-cap in `[caps]` to at most twice the default, and every raised cap is listed in `vsdd status`
+that does not make an over-cap file larger is always allowed. Body lines are at most 1,000 characters. A
+project may raise a cap in `[caps]` to at most twice the default, and every raised cap is listed in `vsdd status`
 ([[config:caps]]). The block message says what to do instead, for example: "S-7.03 would be 17,412 bytes;
 the cap is 16,000. Split the story."
 
@@ -74,7 +74,8 @@ Two mechanisms, both enforced by the hook runner from data and records.
    each class has one writer role. A class with `write = "code"` cannot be written by any tool call.
 2. **The lock.** The decision and closure records, through `spec_locked` and `artifact_locked`
    ([[topic:spec-lock]]): the specification set is locked as a whole, and individual files are frozen by
-   their lifecycle.
+   their lifecycle. `vsdd validate` checks the same lock for a whole tree: a locked or frozen file that
+   differs from what was approved is reported ([[command:validate]], 'The lock').
 
 ## Deletion
 

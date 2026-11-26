@@ -1,0 +1,74 @@
+[
+ {
+  "id": "W2SP-1",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "major",
+  "where": "the spec files named in rewrite/plans/widen/wave-2/RESOLUTIONS.md section 4",
+  "problem": "The twelve texts of section 4 ('The spec pass') are not in the design yet: each is a correction or an addition to a spec file that no build package implements, which the plans of wave 2 rest on.",
+  "proposed_resolution": "Apply each text where section 4 says, word for word; where a text no longer fits the file as it reads today, apply its meaning and say what differs. Keep every spec file under 16 KB (rewrite/spec/README.md gives the layout; a file at the limit sheds a section into a new file that is registered and linked). Two spec files are being changed by other rounds right now and are not yours: rewrite/spec/topics/agent-shared-block.md and rewrite/spec/packaging/e2e-story-tier.md; if a text of section 4 belongs in one of them, leave it and list it as not done.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "W2SP-2",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "major",
+  "where": "rewrite/plans/widen/ORDER.md; rewrite/plans/widen/PACKAGES.md",
+  "problem": "The master order has no row for the twenty-ninth unit of wave 2, survey-story, which the close created from the story-path part of survey-plan.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 5 gives it: the row (its text is there, whole), the counts (29 units in wave 2, 95 in all, wherever the file states a count), survey-story in the list of units that wait for the first real run (section 3 of the master order), the hub-state row's addition, and survey-story under S3 and S4 in PACKAGES.md. Change nothing else in the master order: section 7 of rewrite/plans/widen/wave-2/RESOLUTIONS.md lists what the close already changed there.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "W2SP-3",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/SHARED-FILES.md",
+  "problem": "The record of shared files does not yet hold what wave 2's plans settled about them.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 6 lists, each in the section of SHARED-FILES.md it belongs to; the story-path rule is the text of rewrite/plans/widen/wave-2/ORDER.md section 1.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "W2SP-4",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/additive-files.txt",
+  "problem": "Three files that several units add rows to are not on the additive list.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 7: add the three paths, the corpus of ordinary commands only after reading next/tests/hooks/test_ordinary_commands.py (or the loader it uses) to see that no test reads the entries' order. The list's format is at the head of the file and in rewrite/tools/resolve_generated.py, which you read and do not edit.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "W2SP-5",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "where": "rewrite/findings/triage/widen-wave2.json; rewrite/findings/triage/widen-wave3.json; a new rewrite/findings/triage/widen-later.json",
+  "problem": "The triage does not yet name the takers that the close of wave 2 settled.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 8, with rewrite/plans/widen/wave-2/ORDER.md sections 5 and 9: one entry {\"id\": ..., \"unit\": ...} for each finding that is in rewrite/findings/ledger.json today, in widen-wave2.json for a unit of wave 2, widen-wave3.json for a unit of wave 3, and widen-later.json for a later unit or close-out. An id the ledger does not hold yet (a finding a plan will record when its unit is built, or a wave 1 unit's finding that enters the ledger when the unit lands) is not written: list those ids with their takers in your result. Never remove an entry another id relies on; a finding has one unit.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "W2SP-6",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/ORCHESTRATION.md (section 3); rewrite/plans/widen/REVIEW-CHECKLIST.md (section 3)",
+  "problem": "Two process texts that the unit lint's plan changes are not in the process record.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 4: ORCHESTRATION.md section 3 names `tools/check.py static` and gains the sentence about a reviewer's break copy; REVIEW-CHECKLIST.md section 3 gains the ruff sentence. rewrite/tools/unit.sh already names `check.py static` (the orchestrating session changed it); rewrite/tools/resolve_generated.py is not yours.",
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ }
+]

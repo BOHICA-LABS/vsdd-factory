@@ -1,0 +1,29 @@
+[
+ {
+  "id": "widen-wave2-spec-pass-C1-1",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/seams-state.md",
+  "problem": "The spec pass (wave-2 RESOLUTIONS.md 4, item 9) changed topics/state-api.md so that spike_admit and asker_types are functions of vsdd.hooks.admissions, not of the state API, and there is no spike_attach. topics/seams-state.md, under 'What this design provides', still lists spike_admit and spike_attach among 'the state functions in <plugin>/py/vsdd/state/'. Before the pass the two files agreed; now they contradict each other. No unit of wave 2 owns seams-state.md (wave-2/paths.txt has no line for it), and the round was not forbidden to write it, so nobody will correct it. spike-bounds' search of rewrite/spec for spike_attach would only find it after the fact.",
+  "proposed_resolution": "In the list of state functions in topics/seams-state.md, drop spike_admit and spike_attach. Change nothing else: the file is a map, and state-api.md carries the signatures.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave2-spec-pass-C1-2",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/risks-state.md; rewrite/spec/topics/hooks-inert.md",
+  "problem": "The unmounted rows of topics/hooks-inert.md and topics/state-directory.md now say that on SessionStart the launcher prints one fixed line naming /vsdd-factory:setup (decision D40, answer 4). topics/risks-state.md, item 2, still says 'A fresh clone is silent until setup runs' and that 'a one-line briefing hint is possible at the cost of the hook design's \"silent when not initialised\" rule, and is left to that design's open question ([[topic:hooks-inert]])'. A fresh clone whose state branch is on the remote is exactly the unmounted condition, so the risk and its open question contradict the rows and decision D40. Before the pass the two agreed. In hooks-inert.md itself, 'If no root is found the launcher exits 0 immediately: no uv, no Python, no output' is now false for unmounted as well as for legacy.",
+  "proposed_resolution": "topics/risks-state.md item 2: the mitigation says that for an unmounted clone the launcher prints one fixed line naming /vsdd-factory:setup on SessionStart (decision D40, answer 4), and the open question goes. topics/hooks-inert.md: 'no output' makes an exception for the two fixed SessionStart lines of the table below (legacy and unmounted). Change only those sentences.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave2-spec-pass-C1-3",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js",
+  "problem": "ORCHESTRATION.md section 3 now says a reviewer's break copy is a git clone --local or a detached worktree, never an rsync copy, and that the check is tools/check.py static. The workflow scripts, which give reviewers and confirmers their prompts, still say the opposite. widen-build-unit.js line 303 (SCRATCH_COPY) reads 'Make the scratch copy as ORCHESTRATION.md section 3 gives it: S=$(mktemp -d) && rsync -a --exclude .venv ...', so it cites the section and contradicts it in one sentence. widen-fix-open.js line 193 (the confirmer's text) makes the same rsync copy. Both check lists (widen-build-unit.js line 61, widen-fix-open.js line 58) run bare tools/check.py; above the unit lint that command also runs tests/cross, which a unit's own run cannot pass. A wave 2 reviewer follows the script, not the process record, so the record's rule is not enforced.",
+  "proposed_resolution": "Before any unit of wave 2 is cut, the orchestrating session changes SCRATCH_COPY in widen-build-unit.js and the scratch-copy clause of widen-fix-open.js's confirmer text to the clone command of ORCHESTRATION.md section 3 (clone of the unit's last mark). It also changes the check line of both scripts to 'uv run --no-sync python tools/check.py static'.",
+  "on_slice_path": false
+ }
+]

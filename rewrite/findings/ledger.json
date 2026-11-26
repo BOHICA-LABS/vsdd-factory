@@ -586,7 +586,7 @@
   ],
   "problem": "The spike command forms disagree. pipeline.md 2.8 writes `--step <workflow>/<subject>/<name>` without the attempt, which the prelude and state.md include. `spike record` is written without `--id` in 2.8 and 2.9.12. The spike workflow is said to open with `spike open --run <id>` and to call the shared runSpike(), which always passes --step, so spike open looks for an asking-step record that does not exist and refuses.",
   "proposed_resolution": "Use the state.md 2.16 forms in pipeline.md 2.8 and 2.9.12 and blueprint 6. runSpike() omits --step when it is given no step key, and the spike workflow calls it without one.",
-  "unit": "registers-spikes",
+  "unit": "wf-spike-discover",
   "packages": [
    "B4a",
    "S6"
@@ -920,7 +920,7 @@
   ],
   "problem": "Several measured checks have no command or threshold key. Nothing in the closed key list says how to run the clone-fidelity harness, a time-bounded fuzz target, the cross-repository integration suite, or a coverage measurement. There is no key for a coverage threshold, a performance budget or a regression percentage. Clone fidelity is compared only against 'the recorded behaviour of the real service', and nothing records that behaviour or re-checks the real service, which was the point of old sweep 6. A project cannot add the missing keys because unknown keys are errors. The DTU, fuzzing, performance-budget and cross-repository capabilities therefore do not port as runnable checks.",
   "proposed_resolution": "Add to state.md 2.12 and blueprint 4.12: commands.fidelity; commands.fuzz taking {seconds}, with limits.fuzz_seconds; commands.coverage with coverage.min by criticality (or delete the coverage thresholds from 4.13, 2.9.8 and state.md 2.8); [perf] regression_pct with a budget file under specs/architecture/; and a hub-level commands.integration. In pipeline.md 2.9.2 and 2.9.10, say who records the real service's behaviour (a clone-fidelity harness story, with a blocked/environment decision when credentials are missing) and that the maintain sweep re-records it to detect drift.",
-  "unit": "config-set",
+  "unit": "gate-release",
   "packages": [
    "S1"
   ],
@@ -1094,7 +1094,7 @@
   ],
   "problem": "Four assumptions are used but neither proven nor listed in section 10. First, ${CLAUDE_PLUGIN_ROOT} is substituted in agent bodies; V1's fallback (add the root at SubagentStart) cannot work because that hook is async. Second, the final message is available to the SubagentStop rule. Third, forked skills return synchronously, whereas the docs default fork to background, and research/retro rely on the reply. Fourth, explicit tool lists can call MCP tools without ToolSearch, which the platform workflow reference says loads them; item 10 and V3 also give different fallbacks, and the WebSearch/WebFetch fallback may be deferred the same way. The workflow concurrency cap is also min(16, CPUs-2), not 16.",
   "proposed_resolution": "Add the four items to section 10 and B8. Set background: false on the research and retro skills. Make V1's fallback 'the dispatching prompt names the plugin root'. Choose one fallback for item 10 and include WebSearch and WebFetch in its probe.",
-  "unit": "probes-7",
+  "unit": "skills-tools",
   "packages": [
    "B8",
    "K3b"
@@ -1195,7 +1195,7 @@
   ],
   "problem": "agents-skills 2.10 and row 107 say setup tells UI projects to register a 'storybook' MCP server, but setup's specified steps (agents-skills 2.12, blueprint 4.5) have no such step. Four agents list mcp__storybook__* tools, so on every UI project the Storybook-backed UI methods silently fall back to index.json.",
   "proposed_resolution": "Add the step to the setup row in both places, and add a vsdd doctor check when project.ui is true.",
-  "unit": "doctor",
+  "unit": "skills-control",
   "packages": [
    "K1",
    "T1"
@@ -1219,7 +1219,7 @@
   ],
   "problem": "Neither setup nor the repo-setup chore story creates the remote repository or protects its branches, and no reason is given. A greenfield project therefore stays in local mode, and nothing tells the person that adding a remote later means editing delivery.mode themselves.",
   "proposed_resolution": "Either state the drop in row 93 (a person creates the remote), with vsdd doctor reporting 'remote found, delivery.mode is local' and the line to change; or have setup offer, with confirmation, to create the remote and protect its branches.",
-  "unit": "doctor",
+  "unit": "skills-control",
   "packages": [
    "K1",
    "T1"
@@ -1497,6 +1497,7 @@
   ],
   "problem": "Every gate checks that a story is recorded in the run it is given, but admission is recorded only in the admitting run. When a fast-route story ends awaiting_merge (D15: the first CI story, any dependency change) or a run dies mid-child, the resumed feature run either skips story-draft and has no units, or reruns gate plan --story, which 'changes nothing', so the child's gates refuse. Fix stories from wave and verify are in the same position. The route loops with no progress.",
   "proposed_resolution": "The feature, wave, verify and maintain surveys return, and record in the new run, every story admitted to the open cycle that is neither delivered nor descoped. Re-admission records the story in the calling run. feature passes the survey units to runStories() when story-draft is done. Scenario tests for a merge decision approved in a new session, and for a kill mid-child.",
+  "unit": "survey-build",
   "packages": [
    "S2a",
    "S3"
@@ -1715,6 +1716,7 @@
   ],
   "problem": "Nothing fetches the state branch before the briefing or the survey. An existing second clone routes on stale state and redoes checkpointed work. Two machines can run the same wave at once, both build the same stories, and adoption lets one take over the other's open PR mid-delivery. Both reach conflicting closure-record pushes with no named repair.",
   "proposed_resolution": "The survey fetches and fast-forwards, or rebases, the state branch before preconditions, and the briefing reports when state is behind the remote. The survey writes and pushes a lease (scope, run, machine, time); another machine's survey refuses while it is fresh; checkpoints and deliveries refresh it and the checkpoint clears it. A push conflict opens blocked, reason environment, and status --fix retries the rebase.",
+  "unit": "team-sync",
   "packages": [
    "M1",
    "M2"
@@ -1748,7 +1750,7 @@
   ],
   "problem": "Settling open-spike writes only the decision record. It opens no named spike, carries no mission, and leaves the unit runnable. The step asks again, uses two more spikes and is blocked again. A later spike close is never fed back to the step.",
   "proposed_resolution": "Settling open-spike also writes the named-spike request with the packet's questions, as spec-gap amend writes its request. The unit stays blocked on that spike, and the route names /vsdd-factory:spike open <n> -- <question>. spike close releases the unit, and the asking step receives the finding.",
-  "unit": "survey-plan",
+  "unit": "story-rest",
   "packages": [
    "S4"
   ],
@@ -1988,6 +1990,7 @@
   ],
   "problem": "Wave and release fixes always report fixed, so no finding can be disputed there. The arbiter can never dismiss one, and every finding upheld at the cap goes to a person, against D18's low-touch intent.",
   "proposed_resolution": "A fix story's result carries the keys its fixer disputed, and the wave's fix() maps them to disputed. Add a harness scenario.",
+  "unit": "wf-wave",
   "packages": [
    "B4a",
    "W3"
@@ -2070,6 +2073,7 @@
   ],
   "problem": "Recursive deletion of worktree directories is allowed, and git worktree remove --force is blocked only outside the worktree roots. A builder can destroy a sibling story's or a named spike's uncommitted work.",
   "proposed_resolution": "Allow recursive deletion only of build output inside the caller's own worktree; only the tool removes worktree directories. Add a sibling-worktree case.",
+  "unit": "rules-bash",
   "packages": [
    "H2"
   ],
@@ -2212,7 +2216,7 @@
   ],
   "problem": "vsdd gate ingest measures the baseline (failing-test identities, lint, format) in a stage that runs before the architect writes toolchain.toml, and ingest is not among the workflows that refuse without commands. When init could not detect test, test_report or lint, the baseline lists nothing. After approval fills the commands, every inherited failure and lint finding counts as new and fails the gates of unrelated stories, and nothing measures again. An import gets a first-survey measurement, but an ingest does not. The E4 sample's custom JUnit runner is not in init's detection list, so E4 run (1) would fail its own assertion.",
   "proposed_resolution": "When gate ingest runs with test, test_report, lint or format_check unset, it records those measurements as 'not taken'. The first survey after the spec approval applies the toolchain and takes them, as for an import (as a job, see P3REQ-06). Readiness reads 'has a suite' from the taken measurement. Apply this in pipeline 2.9.8, state 2.8 and 2.12, and blueprint 4.13.",
-  "unit": "baseline",
+  "unit": "survey-build",
   "packages": [
    "G7",
    "S3"
@@ -2249,6 +2253,7 @@
   ],
   "problem": "The design maps multi-repository brownfield to 'ingest with repo for each repository', but the second ingest fails at several points. Its done test reads the first ingest's closed ingest.json, so every stage reads as done. Its baseline would overwrite the first one's, and its decision would reuse the identifier spec in _standing. Once the first baseline is approved, the whole-set specification lock refuses its writes, because an ingest holds no amendment. The route never names it, since a baseline already exists. The gates compare against one baseline measured with one repository's commands, and toolchain.toml cannot fill per-repository commands. Which run opens the hub's single release decision is also unstated.",
   "proposed_resolution": "In a hub, ingest without repo covers every member in one run, storing one baseline object per repository in the ingest closure (each with its own integration head and measurements, read by the gates for stories with that repo). It writes toolchain.toml with a [[repo]] section per member, whose approval fills that entry's unset commands, and it ends at one spec decision. A member added later is ingested with repo in a run that holds an amendment. The route's ingest row becomes 'a member has no baseline'. In a hub, verify runs once at the hub and opens the one release decision. Apply this in pipeline 2.4, 2.9.8, 2.9.11 and 3.2, state 2.5, 2.8 and 2.14, and blueprint 3.4 and 4.13, and have E4 run (4) ingest two existing repositories.",
+  "unit": "hub-state",
   "packages": [
    "G7",
    "S3",
@@ -2315,6 +2320,7 @@
   ],
   "problem": "Admission records a story only in the run that admitted it, and every gate refuses a story not recorded in the run it is given. A new run of the same feature command (after the session ended mid-review) re-runs story-writer, and gate plan --story 'changes nothing', so the story is not recorded in the new run and its gates refuse it (blocked, then stuck). If the earlier run checkpointed, story-draft is closed and skipped, and the feature survey returns no units, so the new run has nothing to deliver. Fix stories admitted by earlier verify, maintain or wave rounds are in the same position, since fix stories are not in the plan's wave map.",
   "proposed_resolution": "The survey of every workflow that calls story returns, as units, every story the open cycle admitted for that workflow (and a wave's fix stories) that is not delivered, and records each in the new run. gate plan --story, re-run for a story an earlier run admitted, records it in this run and returns the unit. When story-draft is done, the feature deliver stage takes its units from the survey. Apply this in pipeline 2.9.1, 2.9.4 and 2.10.8 and state 2.8 and 2.16, with a harness scenario that kills a fast route after admission. The standalone story survey on the slice path must likewise record its unit in its own run.",
+  "unit": "survey-build",
   "packages": [
    "G5",
    "S2a",
@@ -2388,7 +2394,7 @@
   ],
   "problem": "The walls protect what a spike runner reads, not what the asker hands it. The product-owner, scenario-reviewer and holdout-evaluator read hidden scenarios, and any of them may ask. The question and the runner's answer are written into the project ledger in .factory/spikes/, which test-writers, implementers, the story-writer and the architect may read. The question also goes into the prompt of a runner denied holdout, which may copy it into a kept worktree that builders can open. Universal test 10 plants its marker only in findings, so this path is untested.",
   "proposed_resolution": "A spike whose asker may read holdout is walled. Its ledger entry is stored in the holdout-evaluations class and is named elsewhere by its id only. Its kept worktree is denied to callers denied holdout. Its cached finding is returned only to askers that may read holdout. Universal test 10 also plants its marker in a spike question. Apply this in blueprint 6, pipeline 2.8, hooks 2.11.6, state's spike ledger and 2.16, and packaging 2.6.",
-  "unit": "spike-bounds",
+  "unit": "prelude",
   "packages": [
    "B5",
    "C2",
@@ -2466,7 +2472,7 @@
   ],
   "problem": "runSpike() always opens with 'spike open --run <id> --step <stepKey>', while the spike workflow (the person's entrance) must open with --run alone and read the question from the run record. Ported as written, the person's quick spike passes an empty or invented step key and is refused. hooks.md's 'Who asked' row names only the step record and the admission, so the H8 and S6 builders read different rules.",
   "proposed_resolution": "runSpike() omits --step when the step key is empty, and the spike workflow calls it that way. hooks.md 2.11.6 adds the third source: the run record of a spike run, whose asker is the main session.",
-  "unit": "spike-bounds",
+  "unit": "prelude",
   "packages": [
    "B4a",
    "H8",
@@ -2502,6 +2508,7 @@
   ],
   "problem": "Three texts remove spike worktrees older than 14 days, keeping only the branch of an open named spike. Only the configuration comment says 'finished'. A named spike spans many sessions, and its worktree holds .spike/STATE.md, .spike/TASKS.md and any hand-made work, so checkpoint or status --fix deletes it on day 15 while the spike is still open. Attaching is not said to recreate it.",
   "proposed_resolution": "Count retention from the entry's verdict, or from delivery of the asking unit, and never remove an open named spike's worktree. Use the same wording in blueprint 6, pipeline 2.8 and state 2.10, 2.12 and 2.17.",
+  "unit": "survey-build",
   "packages": [
    "S1",
    "S3"
@@ -3375,6 +3382,7 @@
   ],
   "problem": "Several build items are owned by no package, or by two:\n- no package generates [reveals];\n- step-results needs unit_tree from S3, but H7 does not depend on S3;\n- T5 delivers assets/, which the A2a and A5 methods cite and L-TEMPLATE checks;\n- the shared block and severity table are delivered by both B4a and A1, and agent lint by both B6 and A1.",
   "proposed_resolution": "- Give the [reveals] generator to B4a.\n- Make H7a depend on S3a.\n- Move scaffold/ and demo/ to A5 and design-system/ to A2a.\n- Leave the stamped texts in B4a and agent lint in B6, with A1 consuming both.",
+  "unit": "agents-product",
   "packages": [
    "A2a",
    "A5",
@@ -3570,7 +3578,7 @@
   ],
   "problem": "Because of N3, gated() in each mode checks only the entries the current attempt returned. Suppose attempt 1 admits S-1 and S-2 fails, and the retry returns only S-2, now passing: the step is accepted, S-1 is admitted but not in data.units, and S-2 is delivered while S-1 is missing. A Node run confirmed this, and it contradicts the 2.9.4 row and blueprint 4.10. Two smaller points: when the agent fixes a story within one attempt, its earlier failing entry still uses up an attempt; and 'it changes nothing' in state.md 2.16 can be read as 'does not measure the gate again'.",
   "proposed_resolution": "Have gated() carry the set of subjects seen across attempts. In each mode only the last entry per subject counts, every subject seen earlier must have a passing entry and its unit in the final result, and a missing subject is named in the retry note. This was tested in Node against eight cases: it blocks the omission case and changes no other. Have the story-draft row also check the units against the route data's stories and readiness. Reword state.md 2.16: 'measures the gate again, admits nothing new, and returns the same unit when the story still passes'.",
-  "unit": "gate-plan",
+  "unit": "prelude",
   "packages": [
    "G5",
    "W2"
@@ -4262,6 +4270,7 @@
   "problem": "The skeleton's step() consults an undeclared `budget.total` / `budget.remaining()`; no `budget` object, survey key, or blueprint-4.12 limit key defines a token budget",
   "proposed_resolution": "",
   "what_was_built": "Modelled it as RUN.tokens_left + TOKEN_FLOOR, filled from an optional survey `config.tokens_left`; the unknown-limit-key test still enforces the key table. The design should add tokens_left to 4.12 or drop the token-budget clause",
+  "unit": "prelude",
   "packages": [
    "B4a",
    "S1"
@@ -5767,7 +5776,7 @@
   ],
   "problem": "survey.config is typed as a bare object while every script reads into it: story.js and wave-script.md read s.config.tier_override, and wave-script.md feeds s.config.holdout (mean_min, must_pass_min, stddev_max) straight into holdoutFindings(). The relay-rule's companion promise, 'every field a script reads is required by that step's data schema' (topics/result-schemas.md), is not held for config's members, so a survey that omits holdout silently turns every threshold into the prelude's defaults.",
   "proposed_resolution": "Type config's members in survey.schema.json (tier_override: string; review_rules: string; holdout: object with the three numeric thresholds) and require them, empty-valued where the project has none, so emptyOf() and the fixtures carry them.",
-  "unit": "schemas",
+  "unit": "prelude",
   "packages": [
    "C1",
    "W2",
@@ -5795,6 +5804,7 @@
   ],
   "problem": "runWorkflowFile runs a file as-is and does not stamp the prelude, so a test that authors a workflow in a temporary directory must hand-copy prelude.js between stamped markers itself (the new identity test does). A future test author who forgets the stamp gets a bare ReferenceError at run time, and the hand-stamp duplicates the build's insert logic that tests/lint/test_build.py already had to re-verify.",
   "proposed_resolution": "Give harness.mjs a stampedTempWorkflow(dir, name, body) helper, or a runWorkflowFile option that stamps workflow-lib/prelude.js between the markers before running, so tests author bodies only.",
+  "unit": "prelude",
   "packages": [
    "B5"
   ],
@@ -6113,6 +6123,7 @@
   ],
   "problem": "The design choice 'no ledger entry was added: test_defects carries a test that F-ON names, with its shape unchanged' is right about the shape (path, test, reason). But the shipped schema describes the field as 'frozen tests the builder believes are wrong and may not edit', and the story script's prompt tells the test-writer 'The implementer reports these frozen tests as wrong'. A test that F-ON names is an existing test the story did not write, and it is not frozen. Moved tests are expressly not held among the frozen tests (F-STATES). So D31 uses a shipped field beyond its documented meaning, with no ledger entry to widen the description. D31-8 makes exactly that kind of change for the acs field. A builder or reviewer who reads the description could reject or ignore such an entry.",
   "proposed_resolution": "Add a ledger entry, left-for-builder for package F2: widen the description of test_defects in implement-data.schema.json to 'tests the builder believes are wrong and may not edit: frozen tests, and existing tests that the green gate's run with a flag on names'. The shape does not change. Leave the story script's prompt unchanged, so nothing on the slice path changes. F4's harness scenario, in which an existing test is moved once the run with the flag on has named it, already proves that the step works with that prompt.",
+  "unit": "flags-story",
   "packages": [
    "F2"
   ],
@@ -6185,6 +6196,7 @@
   ],
   "problem": "`vsdd env start` turns every live temporary flag on for the wave and release evaluations. That includes a flag whose feature is unfinished, so hidden scenarios of behaviour that exists today could fail there for a reason that is not a defect.",
   "proposed_resolution": "Decide which flags an evaluation turns on: only flags that have no pending test and whose stories in the wave are all delivered, with the others left at their default; say so where the override is defined and test it with a wave that holds one finished and one unfinished flag.",
+  "unit": "flags-story",
   "packages": [
    "F2",
    "F6"
@@ -6236,6 +6248,7 @@
   ],
   "problem": "A test can still be moved as `pending` after its flag has been turned on in the repository's definitions; nothing refuses it until a later removal story names it.",
   "proposed_resolution": "Have F-STATES refuse a new `pending` move for a flag whose definition already serves the on value, or have the turn-on check run again when such a move is made.",
+  "unit": "flags-story",
   "packages": [
    "F2"
   ],
@@ -7564,6 +7577,7 @@
   ],
   "problem": "F-ITEMS (rewrite/spec/tables/flag-story-checks.toml) adds four review items that are not acceptance criteria to the items a story's review must account for: flag-off:<key>, for a story behind a flag and for a story that turns one on; flag-removed:<key>; flag-system; and not-a-flag. The workflow script hands reviewers the unit's acs list, and the shipped schema describes acs as acceptance criteria only, so without a change the reviewers are never told of an item the tool's verdict then waits for, and the story cannot converge. These items differ from a criterion in three ways. Only checked counts for them: not_checkable leaves the item uncovered. flag-off and flag-removed are added again in a later review loop whose commits touch a file of class source or tests. And not-a-flag is known only once the green gate has run, because it is added when the green evidence lists a marked line, so it cannot come from a unit the survey built before that gate.",
   "proposed_resolution": "Have the survey and the admission commands append the items that the story's own keys decide (flag-off, flag-removed, flag-system) to the unit's acs, and widen the field's description to say so. Carry not-a-flag to the reviewers from the green gate's result, and have the tool's verdict add it from the green evidence. For a later loop, have the verdict and the script's list for that loop both carry flag-off or flag-removed when the loop's commits touch source or tests. Check that nothing reads every acs entry as AC-<N> (the criterion-to-test table is built from the red record's criteria map, not from acs); if a consumer does, carry the items in a field of their own and pass it in the review step's prompt instead. Prove with a harness scenario that a story behind a flag converges only when a reviewer marks flag-off checked, and that not_checkable does not converge it.",
+  "unit": "flags-story",
   "packages": [
    "F2"
   ],
@@ -7857,7 +7871,7 @@
   ],
   "problem": "New, from the correction of D33R-C-3. T-HISTORY now says sync.remote_head 'is written in two places only': step 4 of the sync, and an accepted push. Neither place covers the moment a clone record is made. vsdd init writes the record when a clone joins (T-JOIN; record:clone, 'Written by'), and the schema requires remote_head. T-SWITCH and T-SOLO's join make the record inside a sync whose T-HISTORY and T-INCOMING read the field before step 4 writes it. A record that is remade has lost it. Before the correction, 'the head at the last listing or fetch that succeeded' gave init's fetch and the switching sync's fetch a value. Now no file says what a new record holds, what the `rewritten` test compares, or which files T-INCOMING checks on a clone's first team sync. The rule is also stated more than once. record:clone says when the field is written 'is T-HISTORY's to say' and then repeats that a judging fetch does not change it. The schema description repeats both halves, and T-PUSH repeats 'That fetch changes nothing in the mount or the clone record' beside T-HISTORY's 'A fetch made to judge a push writes nothing'. Adding a third writer would mean editing four places.",
   "proposed_resolution": "In T-HISTORY, name the value a new record starts with: the merge base of the mount's head and the fetched head, written once the mount holds it. For T-JOIN at vsdd init that is the head it mounted; for T-SWITCH, T-SOLO's join and a `remade` record it is what this clone last shared with the remote. A rewrite that happened before then is the case T-HISTORY's `unmeasured` cell already names. Keep T-HISTORY as the one statement of when the field is written. Cut record:clone and the schema description to the field's one-line meaning with a link to T-HISTORY. Drop T-PUSH's copy and have T-PUSH link to T-HISTORY. Add to proof scenario 17 a record that fails its check and is on the remote when B joins at its push: B's sync reports it through T-INCOMING.",
-  "unit": "team-core",
+  "unit": "team-sync",
   "packages": [
    "M1",
    "M6"
@@ -9256,6 +9270,7 @@
   ],
   "problem": "The flush and the state push were built and planned for one writer. (a) Where the clone has no git identity the flush commits as vsdd-factory <vsdd-factory@example.invalid>, which on a team hides who acted. (b) Its commit carries Run: and Code-Head: but neither the clone nor the plugin version, so nothing says which clone or version wrote state. (c) Code-Head: is the local integration branch's head, which in pr mode lags the remote. (d) It commits every changed file, with no way to publish a settlement or a claim alone while a run is live. (e) The push is designed as a rebase of the mounted state branch, allowed only while the run lock is held; a sync must also run outside a run and while an agent has uncommitted files in the mount, where a rebase cannot run. (f) The record stores and the function that settles a decision take flush.lock with a wait of three seconds, and a second flush waits five and then leaves its work to the holder; a sync that held that lock across a fetch or a push would make a typed settlement and a record write in a live run fail busy, and would leave a checkpoint's closures out of the commit.",
   "proposed_resolution": "When the sync is built: the flush takes an optional path filter; with team use on it refuses a clone for which git has no identity (T-WHO) and adds the trailers Clone: and Plugin:; Code-Head: becomes the fetched head of the target branch; state commits stay unsigned (decision D2). The push is vsdd.state.sync (rewrite/spec/commands/sync.md): it builds the combined commit path by path with a temporary index, never by a merge of the whole tree, and fast-forwards the mount. It takes flush.lock for its local steps only (the flush; the check, combine, fast-forward and clone record; the outcome) and never across a listing, a fetch or a push; a local step that finds the mount's head moved repeats. Whole syncs of one clone are serialised by local/sync.lock: a second sync waits for the first inside its own time budget (in a foreground command 60 seconds for the wait and all network calls together) and answers busy at its end, having changed nothing; a command that takes a claim, mints an id or opens a cycle holds the lock for its whole act. Every fetch goes into the remote-tracking ref (git fetch <remote> +refs/heads/<branch>:refs/remotes/<remote>/<branch>) and never into a local branch, and every push of the state branch names the head it was built on (--force-with-lease=refs/heads/<branch>:<that head>), so that it only adds to that head (T-REMOTE, T-PUSH). A branch is looked for on the remote by its exact ref name, through one function, because git ls-remote matches a pattern at the end of a name (the listing rule at the head of rewrite/spec/tables/team-checks.toml). sync.remote_head is the last head of the remote whose arrivals the clone checked and took into its mount: it is written only after the mount holds the commit, by the local step that checked what arrived and fast-forwarded the mount (to the fetched head) and when a push of the clone is accepted (to the pushed commit, not to the remote's head); a fetch made to judge a push writes nothing, so after a lost race the repeated sync checks every commit between the push's base and the new head (T-HISTORY, T-INCOMING). The sync ends synced without a fetch only when the listed head is sync.remote_head, the mount's head is that commit too, sync.unknown is empty and, in a full sync, the clone holds no claim that T-RELEASE has a sync remove (rewrite/spec/commands/sync.md, step 3). With team use off the push changes only as the head of rewrite/spec/tables/team-checks.toml lists: T-SOLO, where a push that finds the remote moved stops where it used to rebase and retry, and T-REMOTE's choice of remote and refs. The slice builds no push, so nothing is built differently now. Tests: a settlement and a closure write succeed while a slow remote holds a sync's fetch open; a survey that starts while a sync job holds the lock answers busy inside its budget; a state branch rewound between a fetch and a push is answered rewritten and the removed commits are not pushed back; a record that fails its check, pushed by the clone that beat this clone's push, is reported by the repeated sync before the mount takes it; a listing answered only by a branch whose name ends in the state branch's ref name is read as missing.",
+  "unit": "team-sync",
   "packages": [
    "M1",
    "S2b"
@@ -9287,6 +9302,7 @@
   ],
   "problem": "Three new subcommands have no group in the wall table: sync, claim release and claim take. A subcommand in no group cannot be run by any caller, and claim take must be refused for every caller, the main session's model included, because taking a claim over is a person's act.",
   "proposed_resolution": "Add sync and \"claim release\" to the group author, which the main row holds, and \"claim take\" to the person-only list that gate-guard reads. Nothing else joins that list: vsdd init has no person-only flag for team use. Extend the lint pins and add one case each: the main session runs sync; an agent's claim take is refused.",
+  "unit": "team-sync",
   "packages": [
    "H6",
    "M1",
@@ -9349,6 +9365,7 @@
   ],
   "problem": "The survey is planned as: caller marker, every precondition, flush, lock, admission. On a team the preconditions must be read on fetched state, so a sync comes before them, and a claim comes after the lock; the checkpoint gains the hand-off and the removal of claims before its push. The planned order (preconditions, then flush) is right for one clone and wrong for two: a stale clone would pass \"the story is admitted\" for a story a teammate has delivered.",
   "proposed_resolution": "When team use is built the survey becomes: marker, sync (a full one: flush, list, fetch, combine, push), and only if it ended synced (T-FRESH): preconditions, lock, claim (T-CLAIM, through T-PUBLISH), admission. The checkpoint becomes: map results, hand-off (T-HANDOFF), remove claims (T-RELEASE), sync, release the lock; it ends the run whatever the sync's outcome. With team use off the order stays as planned.",
+  "unit": "team-sync",
   "packages": [
    "M2",
    "S3"
@@ -9607,6 +9624,7 @@
   ],
   "problem": "The count that opens blocked with the reason stuck is planned as a comparison of times: a run's start against a decision's settled time, and a stage entry's time against a run's span. On a team the decision may have been settled, and the stage entry written, on another machine with another clock, and a clone that took a story over has none of the earlier run records. The count is then wrong in either direction.",
   "proposed_resolution": "When team use is built, the checkpoint keeps the count in the unit's closure record: it adds one for a run with no new stage entry and no decision, and sets it to zero on progress or on a settlement. No time is compared and the count travels with the unit. For the slice, with one clone and one clock, the planned function is right.",
+  "unit": "team-records",
   "packages": [
    "M3",
    "S3"
@@ -9699,7 +9717,7 @@
   ],
   "problem": "Delivery in pr mode is specified through one vendor's command-line tool, which the design, the wall table, a hook rule, the doctor and the list of hosts all name. Git has no notion of a pull request, so some host-specific step is unavoidable; but decision D33 makes pr mode the only delivery a team has, and under it nothing a program reads may depend on the name of a Git host. As specified, a team whose repository is on another host has no delivery at all, and finds out at its first delivery.",
   "proposed_resolution": "G4a puts the operations on the host (find or open the pull request of a branch; read its state, merged head and checks; merge it at a named head; close it; and answer whether it can serve a given remote) behind one module with one implementation. Nothing else in the tool calls or names the vendor's tool; the rules and the doctor ask that module what to guard and what to check. No configuration key names the module or a host: the tool asks the module whether it can serve the remote, and T-SWITCH, T-DELIVERY and the doctor refuse or report when it cannot. vsdd release uses the same module (D33-27). Whether a second implementation is built for 1.0 is a question for the person.",
-  "unit": "delivery-pr",
+  "unit": "rules-bash",
   "packages": [
    "G4a"
   ],
@@ -9728,6 +9746,7 @@
   ],
   "problem": "The briefing and the status report have no place for what a teammate needs to see: which work claims this clone holds and which others hold, with a name a person can tell machines apart by; whether state is behind or unpublished; a decision settled here that the remote does not hold yet; a claim this clone lost; what a sync set aside; a push whose lost answer a sync has since settled; and how many hand commits were noticed. The briefing may not fetch: it runs inside a hook's time limit and is specified as file reads only.",
   "proposed_resolution": "Add two lines to the briefing (\"Yours:\", \"Elsewhere:\", each claim with its person and its clone's label) and entries to \"State problems\", all read from .factory/cycles/*/claims/ and .factory/local/clone.json; list a decision that is settled here and not yet published as that, and not under \"Waiting on you\"; add work_claims and sync to the status object. The limit stays, so lines still drop from the bottom.",
+  "unit": "team-sync",
   "packages": [
    "M2",
    "M6",
@@ -9816,7 +9835,7 @@
   ],
   "problem": "vsdd doctor checks git and nothing about the remote. On a team, a clone that cannot list the remote, has no git identity, is shallow, has a git below the floor, or runs a plugin below team.min_plugin fails at its first survey with no earlier warning; and nothing lets people see that two clones push to two different repositories, which no program can measure.",
   "proposed_resolution": "Package M6 delivers one preflight function that returns a line for each check: git at 2.34 or newer, this plugin's version against team.min_plugin, not a shallow clone, the identity git would use, the upstream of each factory branch, and whether the remote answers a listing inside the time limit. The sync, vsdd init, vsdd status and the doctor all call it, so they cannot disagree, and M6 does not wait for T1. With team use on the doctor prints those lines, the address each factory branch is pushed to with any user or password part removed, the length of the state branch, and what the factory needs of the repository's rules (direct pushes of unsigned commits to the state branch; no forced push or deletion there). Whether the clone may push stays unmeasured and is said so.",
-  "unit": "team-core",
+  "unit": "team-sync",
   "packages": [
    "M6",
    "T1"
@@ -9874,6 +9893,7 @@
   ],
   "problem": "Every fixture builds one clone, and where it has a remote the remote is called origin. The pull request double keeps its records where one clone sees them. The proof of team use needs two clones of one bare repository whose remotes have other names, two identities and two clocks, a third working copy without the plugin, a double both clones share, and a way to make a race, a declined push and a lost answer happen every time.",
   "proposed_resolution": "Add a fixture on top of _repo.make_project that makes the bare repository and two clones with remotes named shared and upstream, two git identities and an injected clock for each, and a third working copy that commits with plain git; keep the double's store in a directory beside the bare repository; let a test put a hook on the bare repository that delays, declines or outlasts a push; and add a builder for a long state history and a local sshd for the prompt scenario. The existing one-clone fixtures stay as they are.",
+  "unit": "team-harness",
   "packages": [
    "M5"
   ],
@@ -9930,6 +9950,7 @@
   ],
   "problem": "When S3 builds the adoption of a remote story branch, the rule decides from the pull request's trailer, the local run records and ancestry whether the branch is adoptable or owned elsewhere, and reports the second as a blocked unit of kind conflict. On a team the claim decides instead: a story this clone holds is continued and what arrived on its branch is brought in (T-BRANCH), and a story another clone holds is listed as held elsewhere, not as a conflict. If the rule is built into the survey's body, team use has to take it apart.",
   "proposed_resolution": "S3 builds the decision as one function that is given the story's claim state (no claims in use, held here, held elsewhere) and is called with the first until claims exist. Package M4 passes the claim and supplies the two team branches. One test per branch.",
+  "unit": "survey-build",
   "packages": [
    "M4",
    "S3"
@@ -9959,6 +9980,7 @@
   ],
   "problem": "vsdd release moves shared branches itself: it merges hotfix/<version> back into the integration branch under an integration lock, and may put a release commit on the integration or release branch. A repository set up as decision D33 expects protects those branches, so the direct push is declined and a hotfix cannot be completed there. The integration lock is a file lock on one clone and orders nothing between two clones.",
   "proposed_resolution": "In pr mode G7 makes each of those a pull request through the delivery's host module (D33-18), records the commit and the pull request in the release closure, and opens the merge decision on a conflict as today. Local mode keeps the merge in the integration worktree. Package M4 adds T-NOTICE's reading of those records and the scenario with a bare repository that declines direct pushes to the integration branch.",
+  "unit": "release",
   "packages": [
    "G7",
    "M4"
@@ -10017,6 +10039,7 @@
   ],
   "problem": "The git helper is right for local calls. For a call that reaches the network it is not enough. GIT_TERMINAL_PROMPT=0 does not govern ssh, which asks about an unknown host key or a password on the terminal; an askpass program or a credential helper may open a window; and when git is killed at the time limit its child stays, still holding the prompt (checked with git 2.34.1 and OpenSSH 8.9: a call started from a terminal waited until it was killed and left ssh running, and a waiting credential helper outlived git on Linux and on macOS).",
   "proposed_resolution": "Package M1 adds a network form of the helper and uses it for every listing, fetch and push: standard input from /dev/null, a session of its own so that there is no terminal to ask on, GIT_ASKPASS and core.askPass empty, SSH_ASKPASS_REQUIRE=never, credential.interactive=false, and at the time limit a kill of the whole process group. The existing form is unchanged for local calls, so nothing the slice runs changes. Test: a fetch over ssh to a local sshd with an unknown host key, started from a pseudo-terminal, fails at once and leaves no process; a credential helper that waits is gone after the limit.",
+  "unit": "team-sync",
   "packages": [
    "M1",
    "S1"
@@ -10045,6 +10068,7 @@
   ],
   "problem": "The setup skill is built with K1, long before the team proof. If its text showed the line that turns team use on, people would be offered a capability that has not been proved on two clones.",
   "proposed_resolution": "K1 builds setup without that passage. Package M5 adds it when the proof passes. The documents packages come after M5 in the order of work and describe team use only if the proof has passed.",
+  "unit": "skills-control",
   "packages": [
    "K1",
    "M5"
@@ -10073,6 +10097,7 @@
   ],
   "problem": "The job layer serves a finished result that nobody collected to the next call with the same key (_serves: not collected, or the caller's own nonce). That is right for a gate, whose result belongs to a commit. vsdd sync is keyed by the command and the state branch with no commit, so a sync that the decisions rule started detached, or one whose caller did not come back after a pending answer, would hand its old outcome to a later vsdd sync, and no sync would run.",
   "proposed_resolution": "Package M1 adds one field to the job specification, with G1's owner: the worker marks its own result as collected when it writes it. A call that started the job, or attached while it ran, is still given the result through its nonce; any later call starts a new sync. Only the sync sets the field, so no gate or delivery changes. The sync the decisions rule starts is a job of its own, keyed by the command and settle:<decision id>, which also names the one record its flush may commit. Test: a commit pushed to the remote after a detached sync has ended is in the mount after the next vsdd sync; a settlement typed while a vsdd sync job runs is published by its own job.",
+  "unit": "team-sync",
   "packages": [
    "G1",
    "M1"
@@ -10101,6 +10126,7 @@
   ],
   "problem": "runStories() starts min(the agent fit, limits.stories_per_wave_run) stories, where the fit is floor((agents - RUN.agents - CLOSE_RESERVE) / story_agents). With team use on the survey claims the free stories of that batch and no others, so it must work out the same number, and CLOSE_RESERVE is a constant that exists only in the prelude. With the default limits the fit (about 21) is already below the story limit (24), so a survey that used the story limit alone would claim stories the run does not start.",
   "proposed_resolution": "B4a keeps the reserve where the survey can read it (one value the build writes into the prelude and Python reads, or a lint test that pins the two equal). Package M2 gives the survey one function that returns N = min(limits.stories_per_wave_run, floor((limits.agents_per_run - limits.step_attempts - reserve) / limits.agents_per_story)), claims the free stories among the first N units the script would start, and returns N to the script as the limit stories_per_run, so the script starts no story outside the batch. Test: on a table of limits and unit lists, the stories runStories() starts are the ones claimed or already held. With team use off the survey returns the configured limit as before.",
+  "unit": "prelude",
   "packages": [
    "B4a",
    "M2"
@@ -11185,6 +11211,7 @@
   ],
   "problem": "Decision D36 needs one more wired event: PostToolUse, for the matcher Workflow only, where the rule script-origin notes the run id, the digest of the text that launched and whether the manifest holds it (the one moment a hook sees the text, item 62 of topics/platform-proven-4.md). The event table and the registry wire seven events and say PostToolUse is deliberately unwired; the generator builds PreToolUse's matcher from tool atoms and gives every other event its row's fixed matcher. Nothing may assume that a PostToolUse payload never reaches the runner, or that exactly seven events are wired.",
   "proposed_resolution": "Add the row to the event table and an EventSpec to EVENTS: PostToolUse, mode notify, matcher ^Workflow$, platform timeout 5 s, runner deadline 1 s, not asynchronous, no onFailure. Regenerate hooks.json. Add a test that the PostToolUse wire's matcher is exactly Workflow, so no commit or other tool call pays for a hook process. Change \"seven events\" to eight in the event table's header, topics/hook-wiring.md and topics/hook-runner.md.",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11216,6 +11243,7 @@
   ],
   "problem": "The rule table has no row for script-origin. The rule is locked (decision D36, clause 4) and is a recorder that fails open: it never returns a block, so the coverage meta-test, which asks every gate rule for a blocking and an allowing launcher case of its own, asks it for nothing, and a crash in it blocks no Bash call. What it guards fails closed all the same, because a call without a verdict is refused by every reader. Its row must come before the row of step-results, which reads the verdict it sets in the same call; rules run in table order. The loader's list of locked rules and the lint that holds it to the registry do not name it, so a [hooks.rules.script-origin] table would be read as an unknown rule today and as a tunable one if only the registry row were added. Nothing may assume that a locked rule is a gate, or that a rule which fails open guards nothing.",
   "proposed_resolution": "Add the row of rewrite/spec/rules/script-origin.md to RULES before step-results (kind recorder, fail open, locked), and its row to tables/rules.toml (tools: Workflow on PostToolUse, Bash and StructuredOutput on PreToolUse; result: none of its own; relax: Locked; fail: open). Add the id to _LOCKED_HOOK_RULES. Add the part of O-LOCK that is P4's: the row is locked; any key under [hooks.rules.script-origin] is a configuration error; the syntax-tree test over the recording and judging functions and every function they call. The meta-test is not changed: its two launcher cases for decision D36 are cases of step-results (ledger entry D36-10). Add the rule to the table \"Which rules fail closed\" of topics/hook-failure.md with what its D36 section says, and to the lists of locked rules. Change \"17 rules\" to 18 in overview.md and topics/hook-runner.md.",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11243,6 +11271,7 @@
   ],
   "problem": "The verdict of script-origin must reach two readers inside one hook call: the runner's marker duty and the rule step-results. The rule model has no way for a rule to leave a value for another: a rule returns outcomes and nothing else. The rule also writes files, which the named exceptions of \"Rules do not write files\" do not cover: it appends launch lines in the runner's own directory and refreshes that file's modification time. Nothing may assume the verdict exists when the rule did not run: under the quarantine switch (which skips any rule, locked or not), after a crash, on a call that is not an acceptance call, or on a runner older than the rule, the call carries no verdict, and that must read as a refusal wherever a verdict is needed, never as a pass.",
   "proposed_resolution": "Give Ctx one field, origin, None by default, which only script-origin sets (the object of O-VERDICT: state, run, workflow, digest, keys, name). The marker duty copies it into the marker when it is not None; step-results reads it first and passes it to the store. Keep rules in table order, and add a test that a skipped or crashed script-origin leaves origin None. The verdict function itself never raises: a fault is the state unreadable. Add the two writes to the exceptions the runner's lint or review holds rules to.",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11271,6 +11300,7 @@
   ],
   "problem": "The caller marker is how the hook's verdict reaches a vsdd process, which never sees a hook payload. The shipped marker schema is closed and lists seven required fields, the writer writes exactly those, and caller() returns only session_id, agent_id, agent_type and cwd. A marker with an origin field would fail its schema, and no command could read the verdict. Only the marker of an acceptance call carries one: a read command's marker has none.",
   "proposed_resolution": "Add an optional object origin to both schemas ({state, run, workflow, digest, keys, name}; state is shipped or one of the states of tables/script-origin-codes.toml). write_marker writes it when the context holds one. caller() returns it under the key origin, None when the marker has none; a reader that needs the verdict treats None as not judged and refuses with the code unjudged (O-OPEN, O-RUN). Keep v at 1: the field is optional, and a marker without it is still valid. Change test_state_callers.py and test_caller.py for the new answer and field.",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11298,7 +11328,7 @@
   ],
   "problem": "Decision D36, clause 3, compares a run's text with the installed plugin's own scripts, byte for byte. The platform runs a plugin's workflow as the session loaded it (item 64 of topics/platform-proven-4.md), so the comparison cannot read the workflow files as they stand; the design's reference is a manifest of digests the build writes, read once at each launch. The build generates six things and no manifest, and nothing checks that a workflow script is plain UTF-8 text with line feeds, the one case for which the text a hook receives was shown to hash like the file. The manifest must not be a policy table: the policy tables load together and a fault in one blocks every rule that reads them, vsdd doctor's own Bash call included. Run on git 2.50.1: with core.autocrlf true a file committed with line feeds is checked out with carriage returns and a path marked -text is left as committed; a clone made before the -text line keeps carriage returns in scripts a later pull does not change, with git status clean; a line in .git/info/attributes overrides the repository's -text; and when two clones change one script git merges the script while the manifest conflicts or goes stale.",
   "proposed_resolution": "tools/build.py writes <plugin>/py/vsdd/hooks/workflow-scripts.toml after it stamps the prelude: one [scripts] entry per workflows/*.js with sha256 and bytes. The file has a reader of its own in the hook runner's package; the policy loader does not read it, and conventions.md's list of policy tables stays as it is. The build refuses a script that is not valid UTF-8, begins with a byte-order mark, or holds a carriage return or a NUL, and two scripts with equal bytes; the carriage-return refusal prints the remedy of packaging/workflow-manifest.md. --check fails on a manifest that differs from the files, and when `git check-attr text` does not answer unset for a script; outside a git work tree the attribute is not asked. Mark plugins/vsdd-factory/workflows/*.js as -text in .gitattributes. Change \"six things\" to seven in packaging/build-step.md, and its sentence that the build generates nothing for the hook runner from the workflows.",
-  "unit": "origin-manifest",
+  "unit": "prelude",
   "packages": [
    "P1"
   ],
@@ -11326,6 +11356,7 @@
   ],
   "problem": "The launch record is one file per session under .factory/local/hooks/launches/. Nothing deletes old ones: the SessionEnd pass deletes event files past hooks.log_retention_days and nothing else, and the key's text speaks of the event log only. A file must not be deleted while its session can still use it: a session can be continued and a stopped run resumed, and a session that is still working a run launched long ago must not lose its file when another session ends. A file's modification time is that of its last launch, and the key may be 0.",
   "proposed_resolution": "In the SessionEnd pass also delete launch files, inside the 1.5 s the platform gives that event, under three conditions: never the ending session's own; only a file whose modification time is older than hooks.log_retention_days and never younger than one day, whatever the key says; and the verdict sets a launch file's modification time to now when it reads one more than an hour old, so the time is that of the session's last judged step. Say in the key's row that it covers the launch records too. Add a unit case with a second, live session whose launch is older than the period: its file stays. A deleted file can only refuse a run, never admit one.",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11354,6 +11385,7 @@
   ],
   "problem": "Decision D36 writes three event types the table does not hold: workflow.launched (a launch was recorded), workflow.launch_unread (a Workflow PostToolUse payload had no run id or no script text, or the line could not be written) and origin.refused (an acceptance call was refused). vsdd status, vsdd doctor and the session briefing read origin.refused and workflow.launch_unread, so their fields are an interface.",
   "proposed_resolution": "Add the three rows. workflow.launched: info; extra run, workflow, resume, keys. workflow.launch_unread: warn; extra reason (run, script, both or write). origin.refused: warn; extra check (open, run or store), code (a code of tables/script-origin-codes.toml, the one the message carries), state (the verdict's state, absent when the call carried no verdict; no line of status, doctor or the briefing prints it, and the operator tools for the event log show it as it was written), run, workflow (the workflow of the message's start line, the one the refused call itself asked for, absent when it names none; never the verdict's workflow, which would tell a model that its copy of a shipped script matched), and the command's words or the step's name; never the script's text, a command's arguments beyond the words, a path or a digest. P4 adds the first two with the recorder, P2 the third with the refusals.",
+  "unit": "origin-verdict",
   "packages": [
    "P2",
    "P4"
@@ -11550,7 +11582,7 @@
   ],
   "problem": "vsdd doctor is where a person learns why a genuine run was refused: an installed workflow script that differs from the manifest, a manifest that cannot be read, a missing PostToolUse wire, a Claude Code newer than the version the plugin was tested through, a variable that stops the session writing its records, or the refused calls themselves. T1's brief names none of these lines. The message of the state no_reference sends a person to vsdd doctor, so doctor must run when the manifest is missing.",
   "proposed_resolution": "T1 prints the lines of O-INSTALL from the function package P1 delivers and the lines of O-REPORT from the function package P5 delivers (tables/script-origin-proof-checks.toml); both are warnings that leave the exit status alone. It ships one case per line: a script that matches, one that differs, one missing, one not in the manifest; the manifest missing, with doctor still running to its end; the wire absent; the running Claude Code newer than the tested version; CLAUDE_CODE_SKIP_PROMPT_HISTORY set in doctor's environment.",
-  "unit": "doctor",
+  "unit": "origin-manifest",
   "packages": [
    "T1"
   ],
@@ -11632,6 +11664,7 @@
   ],
   "problem": "Decision D36, clause 2, has the survey refuse before anything is recorded, and O-OPEN judges the two rows that read only the caller marker, hooks_alive and shipped_script, first. With team use on, T-FRESH runs the opening sync before any precondition is read, and that sync fetches, commits pending state and pushes it. Built as T-FRESH is written, the survey of an improvised run in a team project would commit, push and wait on the network before it is refused. The Team use section of commands/survey.md and O-OPEN give the order; only the form cell of T-FRESH still says otherwise. Packages P1 to P5 are built before M1, so M1's builder meets a survey that already judges the two rows first. Nothing may assume the opening sync is the survey's first act.",
   "proposed_resolution": "M1 places the opening sync after the two rows that read only the caller marker and before every other precondition: a survey refused by hooks_alive or shipped_script starts no sync. It corrects the form cell of T-FRESH to say so, as the Team use section of commands/survey.md already does. It runs the refusal cases of O-OPEN again with team use on, against a bare remote, and compares the remote's refs and the state directory before and after: nothing may differ but the event log and the caller marker the command consumed.",
+  "unit": "team-sync",
   "packages": [
    "M1"
   ],
@@ -11712,6 +11745,7 @@
   ],
   "problem": "A release of Claude Code that moves a platform fact the rule rests on refuses every factory run of every user on that release until a plugin version follows, and decision D36, clause 4, allows no override. The plugin records only the lowest Claude Code version it works on, not the newest it was held to, so nothing can tell a person which version to run meanwhile. Nothing may assume that a refusal names a fault of the project or of the run.",
   "proposed_resolution": "One constant of the tool's code, TESTED_THROUGH, beside the person-only list: the version of Claude Code the release was tested through. tools/release.py prepare writes it from the Claude Code on the releaser's machine, and the verify step of release.yml fails when the Claude Code its end-to-end run used is another one; a manual run with skip_e2e says in its summary that it checked nothing of it. The message of the state platform_unrecognised prints it, and vsdd doctor prints it beside the running version when that one is newer (O-INSTALL). Package P3 adds the constant, at the version its own probe passed on, and has the probe's report name the Claude Code version; package R1 adds the two release steps.",
+  "unit": "origin-proof",
   "packages": [
    "P3",
    "R1"
@@ -11740,6 +11774,7 @@
   ],
   "problem": "The hook must tell from the words of a plain vsdd call whether it is an acceptance call, and the dispatcher must tell whether a command is a run command; the two must agree. Membership of the groups pipeline and measure is only a proxy: it takes in vsdd report debt, a derived view that writes nothing, and vsdd status --fix, a repair the main session and a person also run. Refusing those goes further than clause 1's narrow form. A command given --run names a run by itself; the commands that take no --run and still write what a run, a gate or a decision counts must be named.",
   "proposed_resolution": "A third constant list beside the person-only and the governed lists, matched as they are, on the longest subcommand, by the one function gate-guard decides a subcommand with: the run commands that take no --run, which are survey, gate spec, gate plan, idea register, discover collect and repos split (O-RUN in tables/script-origin-checks.toml holds the list). A run command is a command given --run or one on the list. The hook's test for an acceptance call and the dispatcher's test use that one function. A lint holds the list to its rule: every subcommand of the groups pipeline and measure takes --run, is on the list, or is named in the lint as accepting nothing (report debt, status --fix).",
+  "unit": "origin-verdict",
   "packages": [
    "P4"
   ],
@@ -11751,6 +11786,229 @@
    "what_was_done": "Package P4 adds the list, the function's use in the hook and the lint when it is built; package P2 uses the same function in the dispatcher.",
    "where": "rewrite/spec/tables/script-origin-checks.toml",
    "recorded_in": "d36.json"
+  }
+ },
+ {
+  "id": "E2RUN-1",
+  "origin": "the orchestrating session, starting the first real story run on 2026-11-26",
+  "severity": "blocker",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (the import block at the top); rewrite/plans/step-6/ORDER.md section 7; next/tests/unit/test_e2e_probe.py",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "The documented command of the first run cannot start. `cd next && uv run --no-sync python -B tests/e2e/run.py story` (and `--help`) dies with `ModuleNotFoundError: No module named 'tests'`: run as a script, run.py puts only plugins/vsdd-factory/py on sys.path (`if __package__ in (None, \"\")`) and then imports `tests.e2e.fixtures.load` and `tests.e2e.probe`, which need next/ on the path. Every test calls main() in-process under pytest, where next/ is importable, so none sees it; the loader (tests/e2e/fixtures/load.py), run the same way, works because it inserts its own paths. With `PYTHONPATH=.` the command starts.",
+  "proposed_resolution": "In run.py, when run as a script, put next/ (PROBE_MODULE.parent.parent) on sys.path beside the plugin's py directory, before the `tests.` imports. Add a test that runs the documented command line as a subprocess from next/ with a clean PYTHONPATH (`python -B tests/e2e/run.py --help` exits 0 and prints the usage; the same for `tests/e2e/fixtures/load.py --help` if it has one), so the command a person types is the thing tested. Its break: the path insertion removed.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-1",
+   "outcome": "fixed",
+   "what_was_done": "run.py, run as a script, now puts next/ itself on sys.path beside the plugin's py directory, so the documented command `cd next && uv run --no-sync python -B tests/e2e/run.py story` imports tests.e2e.* (verified end to end: the documented command runs). New test test_the_documented_command_line_starts runs `python -B tests/e2e/run.py --help` AND `tests/e2e/fixtures/load.py --help` as subprocesses from next/ with a clean PYTHONPATH and demands exit 0 (usage output for run.py). Verified the test fails with the next/ insertion removed.",
+   "where": "next/tests/e2e/run.py (the import block); next/tests/unit/test_e2e_probe.py::test_the_documented_command_line_starts",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "E2RUN-2",
+  "origin": "the first real story run, cheap tier, attempt 1 (2026-11-26 13:29 to 13:37; 442 seconds, 84 cents, 7 agent starts), and three small headless sessions made to find the cause (9 cents)",
+  "severity": "blocker",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (run_attempt: the environment the session is started with); rewrite/spec/platform.md and topics/platform-proven-6.md (a new item)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "In the first real run `vsdd` was on the path of no Bash call, in the main session or in any step: every agent's first bare `vsdd ...` call ended 127. The cause is the environment the driver hands to `claude`. A headless session started from inside another Claude Code session inherits that session's own variables (among them CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_CHILD_SESSION, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_PID, CLAUDE_EFFORT, CLAUDE_CODE_EXECPATH, CLAUDE_CODE_BRIDGE_SESSION_ID, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_AUTO_MODE_SERVER, CLAUDE_CODE_MAX_OUTPUT_TOKENS, CLAUDE_CODE_MAX_THINKING_TOKENS), and with them a --plugin-dir plugin's bin/ is not put on the path of the session's Bash tool. Measured on 2.1.332 with the run's own flags, in a scratch directory: (a) the run's plugin copy, environment inherited: `which -a vsdd` finds nothing, 35 path entries, none of the plugin; (b) the round 5 probe plugin, inherited: `probe-marker` not found, 35 entries; (c) the round 5 probe plugin with every variable named CLAUDECODE or CLAUDE_* removed: `probe-marker` found at <plugin>/bin, 32 entries and the plugin's bin. Which of the variables does it is not measured. A person starting the driver from a plain terminal has none of them; the orchestrating session, an agent or a CI job started under a session has them all. They also carry the outer session's token limits and effort into the run. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "run_attempt builds the session's environment from the caller's by removing the variables a running Claude Code session exports to its children: CLAUDECODE and every CLAUDE_* name except the ones a person sets on purpose (CLAUDE_CONFIG_DIR and the provider switches such as CLAUDE_CODE_USE_BEDROCK and CLAUDE_CODE_USE_VERTEX) and the ones the driver sets itself. The removed names are written to command.json. A refusal before the first attempt (with the other early refusals) runs `claude` nowhere: instead the driver's own test covers it: the stand-in claude records its environment, and with the session variables set in the driver's environment none of them reaches the stand-in while PATH, HOME and CLAUDE_CONFIG_DIR do. Break: pass os.environ unchanged. The platform record gains an item (the orchestrating session writes it; probe round 9 finds which variable) and packaging/e2e-story-tier.md says the driver starts its sessions without them.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-2",
+   "outcome": "fixed",
+   "what_was_done": "run_attempt now builds the session environment from the caller's with every variable the session-inheritance rule names removed: CLAUDECODE and every CLAUDE_* except the kept set SESSION_ENV_KEEP (CLAUDE_CONFIG_DIR and the provider switches CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX) and what the driver sets itself; _environment returns (env, removed) and the removed names are recorded in command.json under removed_env. Packaging/e2e-story-tier.md now says the driver starts its sessions without them (spec_lint clean). New test test_session_variables_never_reach_the_session plants CLAUDECODE and five CLAUDE_* names plus a kept provider switch, runs the driver with the stand-in's dump_env, and asserts none of the removed names reaches the stand-in while PATH, HOME and CLAUDE_CONFIG_DIR do, and that command.json's removed_env names exactly the removed ones. Verified the test fails when the environment is passed unchanged.",
+   "where": "next/tests/e2e/probe.py (SESSION_ENV_KEEP, _is_session_variable, _environment, run_attempt's command.json); rewrite/spec/packaging/e2e-story-tier.md; next/tests/unit/test_e2e_probe.py::test_session_variables_never_reach_the_session",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "E2RUN-3",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/workflow-lib/prelude.js (the relay text of a clerk step); next/workflow-lib/agent-shared.md (stamped into every agent file); next/plugins/vsdd-factory/workflows/story.js (what it does with an unusable survey); rewrite/spec/topics/agent-shared-block.md",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "When `vsdd` was not on the path, each agent went its own way. The survey clerk, the test-writer and the implementer searched the file system (which -a, ls of ~/.local/bin, /opt/homebrew/bin, find under the run directory), found <plugin>/bin/vsdd and called it by that path; the gates then ran and passed. The delivery clerk repeated the bare call twice and gave up; the two closing clerks searched elsewhere and gave up. The workflow ended `failed` with 'The checkpoint did not answer for run ...; the run lock may still be held', after a full build and review, with the story undelivered and the run open. Nothing told any agent what to do when the tool is missing, so a broken environment was met step by step with improvisation, and the failure surfaced at the last step in words that do not name the cause. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "One rule, stated once and carried to every agent: `vsdd` is called by its bare name; when the call ends 127 (the program is not found) the agent does not search for it and does not call it by another path: a clerk step returns ok false with the error `vsdd_not_on_path`, any other step returns blocked, kind environment, naming it. The relay text of the prelude and the shared block carry the sentence (with the spec's copy in topics/agent-shared-block.md kept word for word); story.js, on a survey whose error is `vsdd_not_on_path`, ends the run at once with a summary that names the cause and the remedy (the plugin's bin directory is not on the path of this session's Bash: start Claude Code from a plain terminal, or without another session's CLAUDE* variables), and never dispatches a builder. Tests: a scenario in story.test.mjs where the survey relay answers `vsdd_not_on_path` (the result's status and summary; no step after the survey); the lint that holds the sentence in every agent file. Decided by the orchestrating session and told to the user: hunting for the binary is refused because it makes a broken environment look like a working one for half the run.",
+  "packages": [
+   "A1",
+   "B4a",
+   "W2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-3",
+   "outcome": "fixed",
+   "what_was_done": "The one rule is carried to every agent: `vsdd` is called by its bare name, and on exit 127 nobody searches for it or calls it by another path. The prelude's relay text (workflow-lib/prelude.js, relay()) now tells the clerk to return the schema's empty object with ok false and error 'vsdd_not_on_path'; the shared block (workflow-lib/agent-shared.md) gained the Ground-rules bullet that sends a clerk step to ok false with that error and any other step to blocked, kind environment, naming it, and the clerk's own block (workflow-lib/agent-shared-clerk.md) carries its clerk-side form; tools/build.py restamped all fourteen stamped files and build.py --check is clean. rewrite/spec/topics/agent-shared-block.md holds the same block word for word and says the clerk's block is now three lines. story.js classifies the survey's vsdd_not_on_path answer: it skips the second ask (nothing ran, no lock to strand), ends the run blocked with a summary that names the cause and the remedy ('vsdd_not_on_path: the plugin's bin directory is not on the path of this session's Bash... Start Claude Code from a plain terminal, or without another session's CLAUDE* variables, then re-run.'), and dispatches no builder; the same summary replaces the misleading 'the checkpoint did not answer' when a close relay reports the missing tool. Tests: story.test.mjs 'a missing tool ends the run at the survey' (status blocked, summary names cause and remedy, one clerk call, no non-clerk step, no close; demonstrated failing against the pre-fix script), the clerk-prompt relay test extended with the bare-name rule and the error, and test_agent_files.py test_every_agent_file_carries_the_vsdd_not_on_path_rule holding the sentence in both sources and every agent file (demonstrated failing without the agent-shared.md bullet).",
+   "where": "next/workflow-lib/prelude.js, next/workflow-lib/agent-shared.md, next/workflow-lib/agent-shared-clerk.md, next/plugins/vsdd-factory/workflows/story.js, the restamped agent files; tests: next/tests/workflows/story.test.mjs, next/tests/lint/test_agent_files.py; spec: rewrite/spec/topics/agent-shared-block.md",
+   "recorded_in": "step6-story-path-fix.json"
+  }
+ },
+ {
+  "id": "E2RUN-4",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "the main session of a story run; rewrite/spec/topics/script-origin.md and script-origin-routes.md (decision D36); next/tests/e2e/probes/story.py",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "After the workflow returned `failed`, the main session delivered the story itself: it found <plugin>/bin/vsdd, ran `vsdd -C <project> story deliver --story S-1.01 --run <the workflow's run id> --wait 540 --json`, then `vsdd checkpoint --json` and `vsdd checkpoint story --run <id> --json`, checked the result by hand and wrote itself a memory note recommending the absolute path. The tool accepted all of it: the merge was made (a80bc6a), the closure is `closed` at `delivered`, the lock is free. So the story was delivered by improvisation outside the shipped script, under the workflow's own run id, and the driver's checks closure_delivered and integration_holds_change passed on it. This is the case decision D36 is for (only a shipped workflow script delivers a story), which is designed and not built: its refusal of the run commands outside a step of a shipped script is what stops it. Until then no check of the driver says who delivered. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "For D36's builders (origin-refusals, wave 4, and origin-proof, wave 5): this run is the real case the refusals must stop; add it to the proof's legs as recorded here (the main session calling story deliver and checkpoint story with a live run's id after the script ended failed). For the driver now (E2, the fix round after this run): a counted check `delivered_by_the_script`: the passing delivery belongs to a step of the run record (a `deliver-*` step that ended done with a merged_sha equal to the closure's), and the run record's result.status is done; a delivery with no such step fails the check with the cause `improvised_delivery`, and the diagnosis lists the main session's own vsdd calls from the captured payloads.",
+  "packages": [
+   "E2",
+   "P2",
+   "P3"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-4",
+   "outcome": "fixed",
+   "what_was_done": "The driver's part only, as the entry scopes it (D36's in-tool refusal stays with its builders): new counted check delivered_by_the_script in the story probe -- the run record's result.status must be done and a stored deliver-* step must have ended done with a merged_sha equal to the closure's; otherwise it fails with the cause improvised_delivery. The scripted fixture now stores the delivery clerk's deliver-story step (through the store, while the run is live) with its step.recorded line and carries a main-session Bash payload (no agent id) in its capture. The diagnosis lists the main session's own vsdd calls among the captured payloads (probe._main_session_vsdd_calls; run.py prints 'the main session's own vsdd calls: ...'). Test test_delivered_by_the_script_and_the_improvised_diagnosis: the scripted delivery passes the check; deleting the deliver-story step record fails it with improvised_delivery and the printed diagnosis names the main session's vsdd calls. Verified the test fails with the check unwired.",
+   "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _deliver_steps, PROBE.checks); next/tests/e2e/probe.py (_main_session_vsdd_calls); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/e2e_scripted.py (_store_delivery_step, payloads); next/tests/unit/test_e2e_probe.py::test_delivered_by_the_script_and_the_improvised_diagnosis",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "E2RUN-5",
+  "origin": "the first real story run, attempt 1",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (the pr.merged event); next/plugins/vsdd-factory/py/vsdd/events.py (a line needs a non-empty session_id); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (job.started, job.done)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The delivery the main session made left no line in the event log. project/.factory/local/jobs/ holds the delivery job 973be459cc95b55c with its result (ok true, state merged, merged_sha a80bc6a) and its log (the fast-forward), while the event log of the day holds job.started and job.done for the two gate jobs only and no pr.merged at all. The gates were called by agents, whose calls carry a session; the delivery was called with no caller marker (the command was not one the hook approves), and an event line needs a non-empty session_id. So a merge onto the integration branch can be made with no pr.merged event: by a person at a terminal as well, which is a supported way to run `vsdd story deliver`. The driver's merged_is_reviewed then answers 'not measurable', and anything that audits deliveries from the event log misses this one. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "A delivery writes its events whoever calls it: the event writer takes a call with no session under the launcher's form (the events module already allows a line whose session_id is null for the launcher), or under a fixed name for a terminal call, and job.started, job.done and pr.merged are written for it. Test: story deliver run with no caller marker and no session in the environment leaves exactly one pr.merged line naming the merged commit. Break: the session requirement back. For G4a's unit delivery-pr (wave 2), with G1 for the job events.",
+  "packages": [
+   "G1",
+   "G4a"
+  ],
+  "unit": "delivery-pr",
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "E2RUN-6",
+  "origin": "the first real story run, attempt 1",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py and probe.py (the diagnosis; the checks' order of causes); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "Three things in what the driver printed. (1) The cause it named was `denied`, for one refusal of the main session's own after-the-fact command (`P=<project>; cd $P && git log --oneline -3 && git status --short ...`, blocked by merge-guard as where_unknown, twice in the event log), while what ended the run was the workflow's own `failed` result; `workflow_failed`, with the script's summary, is the cause a person needs first, and a refusal of something the main session did after the workflow returned is not what stopped the run. (2) The step list printed six empty entries ' (, , )' before the named steps. (3) The blocked command is read-only (git log, git status behind a cd to a variable): the class the wave 2 plan of rules-order already takes ('read verbs not judged'); this is a real case of it from a real session. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "(1) and (2) for E2, in the fix round after this run: order the causes so that the run record's own ending (workflow_<status>, with result.summary) is named before a main-session refusal that happened after the workflow returned, and print 'also:' lines for the rest; drop empty step entries, or print what they are. Tests in test_e2e_probe.py with a scripted run of this shape. (3) for rules-order (H5): add this command to the corpus of ordinary commands as one that must pass.",
+  "packages": [
+   "E2",
+   "H5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-6",
+   "outcome": "fixed",
+   "what_was_done": "Parts (1) and (2); (3) is rules-order's. (1) diagnose_attempt now names the run record's own ending before a refusal: the workflow_<status> leg precedes the denied leg (denied after ceiling, tier_not_applied and spike_limit), so a main-session refusal after the workflow returned no longer masks workflow_failed; the diagnosis prints the run record's ending first ('the workflow result is <status>: <result.summary>') and the denials and refused step calls as 'also:' lines. (2) Empty workflowProgress entries (no label, agentType, model or state) no longer print -- the ' (, , )' entries are gone. Test test_the_diagnosis_names_the_workflows_own_ending_first: a failed workflow with a main-session denial diagnoses workflow_failed, the summary prints, the denial line is an 'also:' line after the workflow result line, and no ' (, , )' appears. Verified the test fails with the old leg order and with the empty-entry skip removed.",
+   "where": "next/tests/e2e/probe.py (diagnose_attempt); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/test_e2e_probe.py::test_the_diagnosis_names_the_workflows_own_ending_first",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "E2RUN-7",
+  "origin": "the first real story run, attempt 1",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/run.py (what a run leaves outside its directory); packaging/e2e-story-tier.md",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "A run leaves files in the person's Claude Code home that nothing reports: the session's folder under ~/.claude/projects/<slug of the run's project>/, and in this run a memory note the main session wrote there (memory/vsdd-binary-not-on-path.md and a line in memory/MEMORY.md). A later attempt in the same run directory (--dir) loads that memory, so one attempt's improvised workaround steers the next. The event log also counted 22 runner.slow lines in 57 hook calls under this machine's load (load average 150 to 220), which nothing in the report shows. Evidence: the run directory ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 (attempt-1/report.json, attempt-1/hooks/PreToolUse/, the journal under attempt-1/platform/subagents/workflows/, project/.factory/local/events/ and jobs/); the report is saved as rewrite/findings/results/first-run-cheap-1.json.",
+  "proposed_resolution": "The report names what the run left outside its directory (the projects folder of the run's slug and any memory files in it) and the count of runner.slow lines; before an attempt in an existing run directory the driver refuses, or warns loudly, when the slug's memory folder holds files, naming them, so that a person removes them or passes a flag to keep them. The driver never deletes anything under the person's Claude Code home by itself.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-7",
+   "outcome": "fixed",
+   "what_was_done": "The report now carries left_outside (the session folder of the run's project slug in the claude home each attempt ran with -- slug rule str(project) with '/' and '.' to '-', the platform's own -- and the memory files in it) and slow_hook_lines (the count of runner.slow lines in the event log); _print_report prints both. Before every attempt the driver warns loudly when the slug's memory folder holds files, naming them (the homes read are the ones the past attempts' command.json records and the --claude-home given for the next attempt); the driver deletes nothing under the person's home. packaging/e2e-story-tier.md says all of it. Test test_the_report_names_what_the_run_left_outside: a resumed scripted run reports the memory file and the runner.slow count in report.json and stdout, is warned by name, and the file survives. Verified the test fails with the warning and report lines removed.",
+   "where": "next/tests/e2e/probe.py (project_slug, slow_hook_lines); next/tests/e2e/run.py (_memory_warnings, _left_outside_lines, _slow_hook_lines, _report, _print_report, main); rewrite/spec/packaging/e2e-story-tier.md; next/tests/unit/test_e2e_probe.py::test_the_report_names_what_the_run_left_outside",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "E2RUN-8",
+  "origin": "the second real story run, cheap tier (2026-11-26 13:43 to 13:47; 251 seconds, 40 cents, 6 agent starts, 2 turns of the main session), made with the environment cleaned by hand",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (check session_ended, the permission_mode loop near line 371; the reader of attempt-<n>/hooks/); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "With `vsdd` on the path the shipped script delivered the story end to end and ten of the eleven counted checks passed (named_workflow_ran, hooks_healthy, tier_applied, agent_budget, caps, run_closed, tests_first, merged_is_reviewed, closure_delivered, integration_holds_change; no refusal, no improvised call). The eleventh, session_ended, failed with 'a payload with permission_mode None (the run is default-mode)', and it can never pass on the real platform: the check demands permission_mode == 'default' of every captured payload, and three files under attempt-1/hooks/ have no such field: the SessionStart payload (keys session_id, transcript_path, cwd, hook_event_name, source), the SessionEnd payload (session_id, transcript_path, cwd, prompt_id, hook_event_name, reason) and hooks/_meta.json, which is the capture's own header and no payload. All 24 PreToolUse payloads say 'default'. The stand-in claude's payloads do not have the real shapes, so no test saw it. Evidence: ~/.cache/vsdd-factory/e2e/story-20261126-194311-759d/attempt-1/hooks/ and report.json; saved as rewrite/findings/results/first-run-cheap-2.json.",
+  "proposed_resolution": "session_ended judges the permission mode of the payloads that carry one: it fails on a payload whose permission_mode is present and is not 'default', fails when no tool payload carries the field at all, and never reads _meta.json as a payload (one reader of captured payloads for every check, which skips the header file). The stand-in claude writes SessionStart and SessionEnd payloads with exactly the real keys (copy the two shapes from the run directory, values replaced), and a test runs a passing scripted run through them. Break: the old loop.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-8",
+   "outcome": "fixed",
+   "what_was_done": "check_session_ended now judges only the payloads that carry permission_mode: it fails when no captured payload carries the field at all (loud not-measurable) and on a payload whose permission_mode is not 'default'; hooks/_meta.json is never read as a payload (the one payload reader keeps skipping the header). The stand-in fake_claude now writes SessionStart and SessionEnd payloads with exactly the real keys of run 2's capture (session_id, transcript_path, cwd, hook_event_name, source / prompt_id, reason), values replaced, whenever it writes a session world. A passing scripted run therefore goes through both shapes (test_all_checks_pass_on_scripted_delivery) and a payload with permission_mode 'plan' fails the check (the mode-plan case of test_each_check_fails_when_its_fact_is_broken). Verified both fail with the old loop restored.",
+   "where": "next/tests/e2e/probe.py (check_session_ended); next/tests/unit/fixtures/e2e/fake_claude.py (_write_session_payloads); next/tests/unit/test_e2e_probe.py",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
+ },
+ {
+  "id": "TOY-1",
+  "origin": "three planning groups of wave 2 (agents-product, agents-analysis, the agents seam review), 2026-11-26; inside the fence, so the orchestrating session's to have fixed",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/workflows/toys/toy-build.js (the Scenarios step near line 3803: method: 'evaluate'); next/tests/workflows/universal.test.mjs (test 6)",
+  "sections": [],
+  "spec_files": [
+   "topics/workflow-tests.md"
+  ],
+  "problem": "The toy workflow toy-build.js gives the holdout evaluator's step the method 'evaluate'. The method table (rewrite/spec/tables/methods.toml and the prelude's table) has no such method: the holdout evaluator's method is 'holdout-eval'. Universal test 6 applies its method assertions to every toy only once agents/ holds a file for every roster name (fullRoster), so the wrong name is not seen today and turns the stack red when the twentieth agent file is stacked in wave 2.",
+  "proposed_resolution": "Name the method 'holdout-eval' in toy-build.js (in the hand-written part; run tools/build.py afterwards if the toy holds stamped regions, and build.py --check must stay clean). Make the defect visible now and not only under fullRoster: a test in tests/workflows that every `method:` a toy names is a row of the method table, whatever the roster holds. Break: 'evaluate' back.",
+  "packages": [
+   "B5"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "TOY-1",
+   "outcome": "fixed",
+   "what_was_done": "toy-build.js names the holdout evaluator's step method 'holdout-eval', the row the method table carries, no longer 'evaluate'. A new universal test (6b, next/tests/workflows/universal.test.mjs) reads rewrite/spec/tables/methods.toml and requires every `method:` literal in every toy's hand-written part to be a row of the table, whatever the roster holds - so the wrong name shows at once and not only under fullRoster; the method-file and agent-file existence checks stay with universal test 6 under the fullRoster key. Demonstrated: with 'evaluate' restored the new test fails with 'the method \"evaluate\" is not a row of the method table', and with the fix it passes; tools/build.py regenerated the toy's stamped prelude and build.py --check is clean.",
+   "where": "next/tests/workflows/toys/toy-build.js (the Scenarios step); test: next/tests/workflows/universal.test.mjs test 6b",
+   "recorded_in": "step6-story-path-fix.json"
   }
  },
  {
@@ -13298,7 +13556,7 @@
   ],
   "problem": "merge-guard reads the text of a Bash call. However strictly it reads, it cannot see git run by something else: a script, make, an interpreter's subprocess. So it stops the commands an agent writes directly and is not a guarantee that nothing but delivery moves the integration branch. Delivery's own checks guarantee that what is merged was reviewed; nothing in the slice detects a commit an agent made on the integration branch by another route.",
   "proposed_resolution": "A decision for the person, because it adds a mechanism to the product's repository: guard the ref itself with git's reference-transaction hook, installed by vsdd init, which refuses a move of the integration or release branch unless the tool is making it, and leaves a person's own terminal alone. It would need a probe (how the hook tells an agent's shell from a person's), a rule for a project that already sets core.hooksPath, and git 2.28 or later. Until decided: the text rule as built, with its limit stated in rules/merge-guard.md, and the hand-commit listing that decision D33 designs for the wave and release gates (T-NOTICE) when team use is built.",
-  "unit": "doctor",
+  "unit": "skills-control",
   "packages": [
    "D2",
    "H5",
@@ -13441,6 +13699,144 @@
   "status": "open"
  },
  {
+  "id": "W2SP-1",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "the spec files named in rewrite/plans/widen/wave-2/RESOLUTIONS.md section 4",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The twelve texts of section 4 ('The spec pass') are not in the design yet: each is a correction or an addition to a spec file that no build package implements, which the plans of wave 2 rest on.",
+  "proposed_resolution": "Apply each text where section 4 says, word for word; where a text no longer fits the file as it reads today, apply its meaning and say what differs. Keep every spec file under 16 KB (rewrite/spec/README.md gives the layout; a file at the limit sheds a section into a new file that is registered and linked). Two spec files are being changed by other rounds right now and are not yours: rewrite/spec/topics/agent-shared-block.md and rewrite/spec/packaging/e2e-story-tier.md; if a text of section 4 belongs in one of them, leave it and list it as not done.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-1",
+   "outcome": "fixed",
+   "what_was_done": "The twelve texts of section 4 of rewrite/plans/widen/wave-2/RESOLUTIONS.md are in the spec; none belongs in topics/agent-shared-block.md or packaging/e2e-story-tier.md. Word for word: (1) topics/gates.md, the route sentence at the end of 'Evidence'; (3) tables/rules.toml, the tools of [rules.secrets]; (4) the tools of [rules.spike-bounds], and tables/events.toml [events.SubagentStart] rules = [\"lifecycle-log\"]; (5) topics/rule-tuning.md, the list and what followed it replaced by the one sentence that points at record:config-fingerprint; (6) topics/artifact-rules.md ('does not make an over-cap file larger') and the validate sentence in it and in topics/spec-lock.md; (9) topics/state-api.md, the admissions sentence, the walled-finding sentence and the list of rule:spike-bounds reduced to spike_entry; (10) tables/environment.toml, the four VSDD_DECISION_* rows; (12) the unmounted rows of topics/hooks-inert.md and topics/state-directory.md. Where a text did not fit the file, its meaning was applied: (2) schemas/evidence-record.schema.json had an enum of eleven names and no description, so the description is added as given and the enum gains review and route, else the schema would refuse what its description names; (7) config/coverage.md and config/perf.md are new, package S1, worded as config/maintain.md with no default restated, registered in registry.toml (config now 24 rows); their key rows are config-set's hunk in tables/config-keys.toml; (8) the identifiers row 'Flag key' points at artifact:flag for the stem where the text said 'D5', a decision of the flags-core plan the spec cannot cite; in topics/project-configuration.md 'the loader reads it' and the 'From then' that hung on the removed clause is dropped; in artifacts/story.md, toolchain.md and deferred-item.md the deferring words go ('built when the build widens', 'Package F1 adds', 'gains', 'rises') and each fact stays in the present tense under a heading 'Feature flags (decision D31)', which the slice rule of packaging/build-plan.md covers, because deleting the sentences would remove the only statement of the 12,000 byte cap and the links to artifact:flag and topic:flag-lifecycle; (11) [O-INSTALL] of tables/script-origin-proof-checks.toml: unreadable for a script and for hooks.json, unreadable and empty for the manifest with no script line beside a manifest line, unmeasured for the Claude Code line; (12) topics/rule-model.md reads 'beside the briefing', since 'beside it' has no antecedent there. The same facts in files this round may not write: topics/seams-state.md still lists spike_admit and spike_attach among the state functions (the spike-bounds unit returns a search of rewrite/spec for spike_attach); rules/step-results.md item 6 still has the store function write the evaluation file (a hunk of rules-order, VR-1 names it); rules/secrets.md, rules/spike-bounds.md, records/spike-admission.md with its schema and rules/artifacts.md are their units' own hunks. tests/unit/test_state_facade.py, which reads topics/state-api.md, passes.",
+   "where": "rewrite/spec/topics/{gates,rule-tuning,artifact-rules,spec-lock,project-configuration,state-api,hooks-inert,state-directory,rule-model}.md; rewrite/spec/schemas/evidence-record.schema.json; rewrite/spec/tables/{rules,events,identifiers,environment,script-origin-proof-checks}.toml; rewrite/spec/config/{coverage,perf}.md; rewrite/spec/artifacts/{story,toolchain,deferred-item}.md; rewrite/spec/registry.toml",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
+  "id": "W2SP-2",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/ORDER.md; rewrite/plans/widen/PACKAGES.md",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The master order has no row for the twenty-ninth unit of wave 2, survey-story, which the close created from the story-path part of survey-plan.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 5 gives it: the row (its text is there, whole), the counts (29 units in wave 2, 95 in all, wherever the file states a count), survey-story in the list of units that wait for the first real run (section 3 of the master order), the hub-state row's addition, and survey-story under S3 and S4 in PACKAGES.md. Change nothing else in the master order: section 7 of rewrite/plans/widen/wave-2/RESOLUTIONS.md lists what the close already changed there.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-2",
+   "outcome": "fixed",
+   "what_was_done": "The master order has the row of survey-story, as section 3, item 5 of the wave's RESOLUTIONS.md gives it, below survey-plan. The counts read 29 units in wave 2 (the table of section 3) and 95 in all (the head of the file, which now says when the unit was added, and the estimate of section 8). survey-story is in the list of units that wait for the first real run. The hub-state row builds 'one row in doctor's delivery section'. PACKAGES.md names survey-story under S3 and S4. Nothing else in the master order was changed. Not this round's file: rewrite/STATE.md still says '94 in seven waves'.",
+   "where": "rewrite/plans/widen/ORDER.md; rewrite/plans/widen/PACKAGES.md",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
+  "id": "W2SP-3",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/SHARED-FILES.md",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The record of shared files does not yet hold what wave 2's plans settled about them.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 6 lists, each in the section of SHARED-FILES.md it belongs to; the story-path rule is the text of rewrite/plans/widen/wave-2/ORDER.md section 1.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-3",
+   "outcome": "fixed",
+   "what_was_done": "SHARED-FILES.md holds what section 3, item 6 lists, each in its row: schema files (51 names, 21 missing, the twenty-first workflow-launch of origin-verdict, release-result and repos-split-result relayed, and which unit edits which shipped schema in wave 2); schema name sets (all 51 names, check.DESIGN_SCHEMAS, seam 2 below every unit of wave 2 but delivery-pr, the sets in wave-2/ORDER.md 3); the hook core (the carrier of a spike runner's ledger worktree); H/shell.py (the two readings of rules-secrets that stand until rules-bash); generated text (the workflow manifest); hand-written tools/build.py (origin-manifest for its seventh product, before prelude); row tables (a row is one new module and one line between the markers); the story-path rule, in the words of wave-2/ORDER.md 1, pointing at the wave's ORDER.md for the list of changed statements. The same facts elsewhere were brought into line: the V/policy row says a changed cell is a named hunk (wave-2/ORDER.md 6.2, R7), the paragraph on the additive list names the five files, and the C1 row of PACKAGES.md reads 30 of 51 schemas. Owed by the orchestrating session and not this round's file: rewrite/tools/resolve_generated.py does not yet name the manifest in WHOLLY_GENERATED.",
+   "where": "rewrite/plans/widen/SHARED-FILES.md; rewrite/plans/widen/PACKAGES.md",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
+  "id": "W2SP-4",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/additive-files.txt",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Three files that several units add rows to are not on the additive list.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 7: add the three paths, the corpus of ordinary commands only after reading next/tests/hooks/test_ordinary_commands.py (or the loader it uses) to see that no test reads the entries' order. The list's format is at the head of the file and in rewrite/tools/resolve_generated.py, which you read and do not edit.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-4",
+   "outcome": "fixed",
+   "what_was_done": "additive-files.txt gains next/tests/hooks/cases/ordinary-commands.toml, next/plugins/vsdd-factory/py/vsdd/doctor/table.py and next/plugins/vsdd-factory/py/vsdd/state/status_report.py, one path a line as unit.sh reads the file (it has no head: every non-empty line is a path, so no comment was added). The corpus was added after reading its loader and its callers, in the seam-1 worktree (c092097e) because the main checkout does not hold the file yet: test_ordinary_commands.corpus returns the entries in file order and no test reads that order. The test runs each entry alone; a [[corpus_block]] names its entry by name; test_gate_guard_bash.py, test_gate_guard_subcommands.py, test_auto_allow_inputs.py and test_walls_write_examples.py loop over all entries or build a set of names. The other two files are not built yet and are listed ahead of doctor and status, as the close asks. V/policy/{walls,artifacts}.toml stay out.",
+   "where": "rewrite/plans/widen/additive-files.txt",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
+  "id": "W2SP-5",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/findings/triage/widen-wave2.json; rewrite/findings/triage/widen-wave3.json; a new rewrite/findings/triage/widen-later.json",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The triage does not yet name the takers that the close of wave 2 settled.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 8, with rewrite/plans/widen/wave-2/ORDER.md sections 5 and 9: one entry {\"id\": ..., \"unit\": ...} for each finding that is in rewrite/findings/ledger.json today, in widen-wave2.json for a unit of wave 2, widen-wave3.json for a unit of wave 3, and widen-later.json for a later unit or close-out. An id the ledger does not hold yet (a finding a plan will record when its unit is built, or a wave 1 unit's finding that enters the ledger when the unit lands) is not written: list those ids with their takers in your result. Never remove an entry another id relies on; a finding has one unit.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-5",
+   "outcome": "fixed",
+   "what_was_done": "widen-wave2.json: D36-14 moves from doctor to origin-manifest; P3BLD-24 is agents-product's and S5P-N7 agents-analysis'. D33-1 stays team-core, S4R-delivery-C2-1 delivery-pr, PR4-2 and ORCH-12 jobs-rest, P3OPS-14, P3OPS-10 and CL-R2 survey-plan: the file holds one unit an id, and config-set and survey-story record their parts in their own outcome files. widen-wave3.json needs no change: every taker of wave 3 that wave-2/ORDER.md 9 names for a finding the ledger holds is there already. widen-later.json is new, fourteen entries: hub-state P3REQ-05; release D33-27; wf-wave P3OPS-22; e2e-story S5P-N7 (its E2 part); team-records D33-15 and S4R-verdicts-15; origin-proof D36-16 and D36-20; lint-close L2-catchup-fix-3; close-out S4R-delivery-C2-1, P3OPS-11, P3REQ-04, P3REQ-03 and CL-R2. Not written, because the ledger does not hold the id yet: for status WR-records-locks-6, -7 and -C2-1; for schemas WB-records-locks-1; for rules-order WR-walls-write-11, WR-walls-write-F2-2 (the ledger will call it WW-6), WB-walls-write-2, WSR-3, WW-3, F1; for survey-plan RI-2; for lint GG-3, OBS-5, CI-F1, CI-F2, CI-F4 and XF2's B0 sentence; for doctor XF2's Node line; for hook-core OBS-1 to OBS-3, GG-5, XF6, F2, F3; for survey-story HC-3; for jobs-rest JR-4; written once each, B5 by agents-reviewers, AS-2 by agents-support (taker prelude), AA-3 by agents-analysis (taker skills-tools); for gate-release BL-1; for survey-build BL-2, SP-F1, SP-F4, SS-1, SB-5; for prelude GP-5; for flags-plan FC-6; for wf-ingest AA-1; for skills-control RO-3 and doctor's F3; for rules-bash the H2 entry of rules-secrets; for close-out G3-1, GP-1, GP-7, HC-2, SP-F2, WSR-2 and gate-wave's finding for G1; for hub-state the delivery.hub row of doctor, the guarded names of a hub's repositories and [[repo]] in the fingerprint; for origin-report the origin.report row. The open list of H3 loses 'a subshell' when rules-order lands. P3BLD-24's remainder is edits of the generated briefs, which no unit can make.",
+   "where": "rewrite/findings/triage/widen-wave2.json; rewrite/findings/triage/widen-later.json",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
+  "id": "W2SP-6",
+  "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/ORCHESTRATION.md (section 3); rewrite/plans/widen/REVIEW-CHECKLIST.md (section 3)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two process texts that the unit lint's plan changes are not in the process record.",
+  "proposed_resolution": "As rewrite/plans/widen/wave-2/RESOLUTIONS.md section 3, item 4: ORCHESTRATION.md section 3 names `tools/check.py static` and gains the sentence about a reviewer's break copy; REVIEW-CHECKLIST.md section 3 gains the ruff sentence. rewrite/tools/unit.sh already names `check.py static` (the orchestrating session changed it); rewrite/tools/resolve_generated.py is not yours.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "W2SP-6",
+   "outcome": "fixed",
+   "what_was_done": "ORCHESTRATION.md section 3: the command list runs tools/check.py static, with a sentence on what the word does below and above the unit lint; the rsync copy is replaced by the sentence 'A reviewer's break copy is a git clone --local or a detached worktree, never an rsync copy: one check fails outside a work tree', with the clone command, which was run on the gate-guard worktree (three seconds, HEAD at the unit's last mark, a work tree with rewrite/spec, a test passed from it, nothing written in the worktree or the repository's refs). REVIEW-CHECKLIST.md, step 3 of the reviewer: for a unit of wave 2 or later the default ruff rule set over the unit's files, no finding in a new file and none added in an edited one, counted against the base; the confirmer's step 1 names both ruff lines; the rule on breaking code now points at ORCHESTRATION.md section 3 for the copy, where it said to copy next/. Owed by the orchestrating session and not this round's files: rewrite/workflows/widen-build-unit.js still tells a reviewer to make the rsync copy (line 303) and both it (line 61) and widen-fix-open.js (line 58) run tools/check.py without the word.",
+   "where": "rewrite/plans/widen/ORCHESTRATION.md; rewrite/plans/widen/REVIEW-CHECKLIST.md",
+   "recorded_in": "widen-wave2-spec-pass.json"
+  }
+ },
+ {
   "id": "ORCH-1",
   "origin": "orchestrating session, 2026-11-24",
   "severity": "minor",
@@ -13574,7 +13970,7 @@
   ],
   "problem": "M3's new sentence says a re-run 're-attaches to the job already running and is not a second copy'. That is true only of job commands. long-commands.md lists the job commands (every gate that builds or tests, story deliver, release, plan schedule) and says that the other gates and commands return directly. Yet the lint of section 7 item 3 requires the sentence in every Finish that names a gate, and long-commands.md says the same ('every method that ends with a gate command'). That covers the demo method, whose closing `gate demo` is not a job: its Finish is 'M3 without its first sentence', so it keeps this sentence. It also covers the clerk, which relays `survey` and `checkpoint`, neither of them a job. For those commands the reason given is false. If such a call were moved, the re-run would start the second copy the platform's notice warns against.",
   "proposed_resolution": "Limit the sentence to job commands. long-commands.md and section 7 item 3 say 'every Finish whose closing command is a job command (the list in long-commands.md)'. The demo method's Finish leaves the sentence out, because `gate demo` returns directly. The clerk's copy applies to the job commands relay sends (`story deliver` today). For `survey` and `checkpoint`, which return directly, a moved call is waited for, as the platform's notice says.",
-  "unit": "agents-support",
+  "unit": "prelude",
   "packages": [
    "A1",
    "A4",
@@ -15174,7 +15570,7 @@
    "P4",
    "S2b"
   ],
-  "unit": "status",
+  "unit": "origin-verdict",
   "triaged": false,
   "status": "open"
  },
@@ -15434,6 +15830,109 @@
   "status": "open"
  },
  {
+  "id": "PR9-agents-1",
+  "origin": "platform probes, round 9 (rewrite/spike/probes-round-9/agents/RESULTS.md, P9-5)",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/agents/demo-recorder.md (the only agent file carrying mcp__plugin_<plugin>_<server>__ names) and the same pattern wherever a tools line names an MCP tool of a plugin-shipped server; rewrite/spec/topics/agent-file.md and topics/research-and-browser-tools.md (their tools-line examples)",
+  "sections": [],
+  "spec_files": [
+   "agents/demo-recorder.md",
+   "topics/agent-file.md",
+   "topics/research-and-browser-tools.md"
+  ],
+  "problem": "The product's agent files list every MCP tool of a plugin-shipped server under both spellings, mcp__plugin_<plugin>_<server>__<tool> and mcp__<server>__<tool>, expecting at least one to resolve. Measured on 2.1.332: a --plugin-dir plugin's .mcp.json server (the same declaration form the product plugin ships) never produced tools under the mcp__plugin_<plugin>_<server>__<tool> spelling \u2014 not with --strict-mcp-config, and not without it (sessions 9c, 9d, 9h: ToolSearch for both spellings answers 'No matching deferred tools found'; an agent whose quoted tools line names only the plugin spelling has exactly its other tools and reports the MCP one 'not among my available tools'). The bare spelling mcp__<server>__<tool> resolved and worked from an agent's quoted tools line with no other configuration. For a project-scope server only the bare spelling was tested (it worked); the plugin spelling was tested only for a --plugin-dir load \u2014 an installed plugin was out of reach. Consequence: an agent line that keeps the plugin spelling as its defence is dead weight today, and any agent line naming ONLY the plugin spelling loses the tool outright.",
+  "proposed_resolution": "In the platform record, state the naming that 2.1.332 honours for --plugin-dir and project-scope servers (mcp__<server>__<tool>; plugin-namespaced names not created) with the --strict-mcp-config suppression. In the agent files, keep the bare spelling as the one that must resolve and demote the plugin-namespaced twin to a comment-level remark or drop it, so the quoting rule (A1's outcome, value quoted) stays the only subtlety; the fallback of SP/topics/risks-agents.md (drop tools) need not widen.",
+  "packages": [
+   "A1",
+   "A3"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR9-agents-2",
+  "origin": "platform probes, round 9 (rewrite/spike/probes-round-9/agents/RESULTS.md, P9-5)",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (the flags the driver hands claude); the canonical session command of the probe rounds (rewrite/spike/probes-round-{5,8,9}/*/COMMANDS.md)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The probe rounds' canonical command has carried --strict-mcp-config since round 5. Measured on 2.1.332 (session 9c): with that flag set, project-scope and --plugin-dir-scope .mcp.json servers alike are absent \u2014 no mcp__* tool exists in the session at any spelling, discoverable by ToolSearch either. The flag is silent until an MCP tool is missing, and every MCP-bearing agent (UX designer, the research agents) would fail in a session launched with it.",
+  "proposed_resolution": "Keep --strict-mcp-config out of the e2e driver's command and say in the platform record that the flag suppresses project- and plugin-scope MCP servers (only --mcp-config survives it), so the next driver or demo that copies the probe command does not inherit the flag.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR9-agents-3",
+  "origin": "platform probes, round 9 (rewrite/spike/probes-round-9/agents/RESULTS.md, P9-16)",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "rewrite/findings/sources/extra-first-run-real.json (entry E2RUN-2, the environment cause); next/tests/e2e/probe.py (the environment-cleaning workaround); the platform record item proposed for the plugin bin/ path",
+  "sections": [],
+  "spec_files": [],
+  "problem": "E2RUN-2 recorded that with the session-inherited CLAUDECODE/CLAUDE_* variables a --plugin-dir plugin's bin/ is missing from the Bash path, and that removing all of them restores it. On the same version (2.1.332) and day, from a workflow-step shell, that did not reproduce: with all fifteen inherited variables present the bin/ tool resolved by bare name in four of four baseline sessions and in two /command sessions (16a, 16c, 16e against 16b, 16d, 16f; identical PATH entry counts and one plugin-bin member in both arms). The removal workaround stays harmless, but the cause it encodes is not stable, and a platform record built on it would be wrong for the current version.",
+  "proposed_resolution": "Before the platform item on the Bash path is written, re-run the E2RUN-2 reproduction once from an orchestrating session's shell; record the version-boundary honestly (workflow-step shell of 2.1.332 does not show the symptom) and keep probe.py's environment cleaning as a cheap invariant, not as the documented cause. The name censuses of the round (workflow-step shell: 15 names; Bash child of a cleaned session and of a dispatched agent: 12 names each, all four absences named in RESULTS.md) are the reference list for whoever re-tests.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR9-tools-1",
+  "origin": "platform probes, round 9",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/sources/extra-first-run-real.json (E2RUN-2); next/tests/e2e/probe.py (run_attempt); the platform-proven item the close writes from E2RUN-2",
+  "sections": [],
+  "spec_files": [],
+  "problem": "E2RUN-2's contrast did not reproduce on 2.1.332 in this round's step-launched headless sessions: with all fifteen CLAUDE* variables inherited -- and again with the sandbox enabled -- the Bash child's PATH ended with <plugin>/bin and the plugin's bin tool ran by bare name (BINMARKER-R9-FOUND, RC=0), as it also did with all fifteen stripped (P9-16, sessions b-c0, b-san, b-c1b; P9-16/census-*.txt). The all-present arm is a counterexample to any hiding set drawn from CLAUDECODE/CLAUDE_*, so no variable of that namespace isolates as the cause, and a platform item asserting one would be wrong.",
+  "proposed_resolution": "Keep the driver's strip in run_attempt as hygiene (its stand-in test only asserts the strip itself), but let the platform record say the E2RUN-2 mechanism is unisolated and re-measure under the first run's own driver flags before naming a variable; do not write a per-variable exclusion list into the platform item.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR9-tools-2",
+  "origin": "platform probes, round 9",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py, py/vsdd/hooks/model.py, py/vsdd/rules/tests_first.py, next/plugins/vsdd-factory/hooks/hooks.json, next/tests/lint/test_hooks_wiring.py, next/tests/hooks/*; plan artifacts-rule (the edits.result rows)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On 2.1.332 no MultiEdit tool exists: two independent sessions' attempts recorded 'Tool \"MultiEdit\" is not available' and, through ToolSearch, 'No matching deferred tools found', and the same two edits then applied through successive Edit calls (P9-3/edit-tool-errors.txt, hooklog-e1b, hooklog-e2). The built matchers, atom tuples and lint/test constants still carry the name, so rows built on a MultiEdit tool_input shape would never fire.",
+  "proposed_resolution": "Drop MultiEdit from the PreToolUse matchers, the atom lists and the tests (or feature-guard it), and word artifacts-rule's edits.result rows for Edit alone; Edit's on-disk behaviour this round shows exact-whitespace old_string matching, line-ending-adaptive matching and byte-for-byte new_string.",
+  "packages": [
+   "artifacts-rule",
+   "hook-core",
+   "rules-order"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "PR9-tools-3",
+  "origin": "platform probes, round 9",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "plan artifacts-rule 3.1; next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two probes could not exercise a dotted file_path: the model normalised 'dotted/./mid/../leaf9.md' to '<project>/dotted/leaf9.md' before the call (and 'sub/./over/../deep1.md' likewise), so the platform's typed-path handling went unrecorded, and an empty stray dotted/mid/ directory was left with no record naming its creator. Separately, in both Write probes the hook-visible Write content lacked the trailing spaces the task dictated (four attempts), while a repair Edit carried trailing spaces byte-intact; whether the model or the platform dropped them is not distinguished by the records (hooklog-e1b, hooklog-e2, P9-3/disk/).",
+  "proposed_resolution": "Word artifacts-rule's checks against the hook-logged tool_input rather than any dictated expectation, test dotted file_path values through a driver-authored call if the distinction matters to the lock, and do not presume Write preserves trailing whitespace through the model's composition.",
+  "packages": [
+   "artifacts-rule"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
   "id": "PR3-1",
   "origin": "platform probes, round 3",
   "severity": "major",
@@ -15447,6 +15946,7 @@
   ],
   "problem": "A project CLAUDE.md in a project root under Claude Code's own temp tree (/private/tmp/claude-<uid>/) is not loaded into a headless session; the session transcripts show the user-global CLAUDE.md as the only one injected (probe R9a-c in rewrite/spike/probes-round-3/). The same scratch project under $HOME had its project CLAUDE.md loaded and quoted verbatim. Other /tmp locations were not tested. Any unattended run whose project lives under that temp tree therefore runs without its project rules, and where that happens is invisible in the result files.",
   "proposed_resolution": "Fixture and sample projects for unattended runs live under $HOME (or another trusted root), and nothing that must reach a headless session travels only in a project CLAUDE.md: the hook briefings (SessionStart additionalContext) and the survey remain the load-bearing carriers, which the design already prefers. Add a fixture-placement note to the E1/E2 setup steps and to packaging/sample-project.md.",
+  "unit": "skills-control",
   "packages": [
    "E1",
    "E2",
@@ -22971,7 +23471,7 @@
   ],
   "problem": "The red position's condition says 'a passing red or re-freeze record exists on a commit between the base and the head', but a red record can be produced only at the commit it was recorded for. After the red evidence is lost (a fresh clone, or the record overwritten) and the branch has advanced, no command can satisfy the position's condition: the survey answers 'unrestorable' naming the commit (state re-measure D3) until a build measures red at a recorded commit.",
   "proposed_resolution": "G2, when it widens: teach the red gate (or the survey) to measure red at the commit the closure's tests entry names, for example through a detached worktree at that commit; until then the story-life topic could carry the one-line caveat the survey's answer implements.",
-  "unit": "baseline",
+  "unit": "survey-build",
   "packages": [
    "G2"
   ],
@@ -23992,6 +24492,7 @@
   ],
   "problem": "The thin slice cannot serve a research spike: runSpike() dispatches the spike-runner, which step 5 does not build, and `vsdd spike open` and `vsdd spike record` (S6) and the spike-bounds rule (H8) are outside steps 3 and 4. The first story run has no spike scenario and counts a spike request as a failed run.",
   "proposed_resolution": "Build A3's spike-runner with its `spike` method, S6 and H8 when the build widens, then add a spike scenario to the story tier.",
+  "unit": "story-rest",
   "packages": [
    "A3",
    "E2",
@@ -24151,7 +24652,14 @@
    "E2"
   ],
   "triaged": true,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "S6R-first-run-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "All three readers of captured hook payloads (_attempt_from_dir's payload loop, _session_id_of, _captured_agent_starts) read through _read_quiet (UTF-8 with replacement marks) and skip a payload on any ValueError, so a capture cut inside a multibyte character no longer raises UnicodeDecodeError out of collect(). test_truncated_transcript_and_record_read_on now also cuts a PreToolUse payload inside a character (a real multibyte cut, the last bytes of a three-byte character) and calls the two other readers directly. Verified the test fails with the old read_text/JSONDecodeError-only readers.",
+   "where": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts); next/tests/unit/test_e2e_probe.py::test_truncated_transcript_and_record_read_on",
+   "recorded_in": "step6-first-run-fix-3.json"
+  }
  },
  {
   "id": "S6R-first-run-C1-1",
@@ -24189,13 +24697,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-C1-2",
-   "outcome": "not-fixed",
-   "what_was_done": "The two named tests now pass --claude-home <tmp>, and the guard in fake_claude works: test_fake_claude_refuses_the_real_home fails without it. collect() still reads the real home in test_the_driver_never_sets_a_config_dir, which runs main() with no --claude-home and session id sess-driver-1. Its attempt-1/command.json records claude_home /Users/<user>/.claude, and collect() copied the stale fake folders under ~/.claude/projects/*/sess-driver-1 (wf_budget1, wf_driver1, wf_sleep2, wf_16165664b541, wf_budget2) into attempt-1/platform. This was shown with --basetemp on a scratch copy. The test cannot pass --claude-home or CLAUDE_CONFIG_DIR, because their absence is what it tests. The guard test itself runs the stand-in against the real HOME, so if the guard regresses, the test writes into ~/.claude/projects before it fails. The 21 stale pytest-* folders from earlier runs (5 sess-driver-1, 8 sess-improv-3, 8 sess-resume-3) are still in ~/.claude/projects. To do: monkeypatch HOME to a temporary directory in test_the_driver_never_sets_a_config_dir and in the guard test's subprocess environment (Path.home() reads $HOME), so that neither the stand-in nor collect() touches the user's home. Removing the stale folders is the person's call.",
+   "outcome": "fixed",
+   "what_was_done": "test_the_driver_never_sets_a_config_dir now monkeypatches HOME to a temporary directory and removes CLAUDE_CONFIG_DIR from the environment, so neither the stand-in nor collect() touches the person's home; test_fake_claude_refuses_the_real_home runs its stand-in subprocess with HOME in the temporary tree (and no CLAUDE_CONFIG_DIR), so even a regressed guard writes there and never into ~/.claude. The guard test's final assertion now checks the temporary home instead of reading the real one.",
    "where": "next/tests/unit/test_e2e_probe.py (test_the_driver_never_sets_a_config_dir, test_fake_claude_refuses_the_real_home)",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -24314,13 +24822,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-4",
-   "outcome": "not-fixed",
-   "what_was_done": "The load leg is fixed: _load_problems catches OSError and _load_problem_line names a write wall as the sandbox, and test_fresh_run_load_meeting_a_write_wall fails without the OSError catch (shown on a scratch copy). The retry leg has no test. On a scratch copy, replacing the retry's `late = _refusal_problems_late(args, run_dir, record)` with `late = []` left every retry, improvised and resume test passing (6 passed). The fix account says test_the_retry asserts the late-refusal path on the retry; it does not, because it only counts attempt directories. To do: add a test where the late rows refuse the retry. For example, monkeypatch _refusal_problems_late so that it returns a problem on its second call, or hold a run lock after attempt-1. Then assert that no attempt-2 is made and that the problem is printed.",
-   "where": "next/tests/unit/test_e2e_probe.py (test_the_retry_starts_one_more_attempt); next/tests/e2e/run.py (main)",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "New test test_the_retry_heeds_the_late_refusals: a fresh improvised run whose _refusal_problems_late answers a problem on its second call (the retry's rows 4-8) prints the problem, starts no attempt-2 ('starting one more attempt' absent) and exits 1. Verified the test fails when the retry's `late = _refusal_problems_late(...)` is replaced with `late = []`.",
+   "where": "next/tests/unit/test_e2e_probe.py::test_the_retry_heeds_the_late_refusals (run.py main's retry leg was already right; the test now holds)",
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -24519,13 +25027,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-14",
-   "outcome": "not-fixed",
-   "what_was_done": "The ordering is now by step.recorded ts, and R's missing line is loud. G's missing-line leg cannot fire when the story has more than one green. A passing entry with no line gets ts '', which sorts first, so the true last green drops out of greens[-1] without a word and an earlier green stands in. On a scratch copy of the fix-loop world (build_scripted_run(fix_loop=True)), dropping only the fix-findings step.recorded line gave 'the closure's implement stage is at 9ade407883ce, the last passing record is at d05126d39859', a wrong cause, and not 'G has no step.recorded line'. No test covers the G leg: on a scratch copy, deleting the `if not green_step` refusal left test_each_check_fails_when_its_fact_is_broken passing, because no-recorded-line drops every line and R's leg fires first. To do: fail 'not measurable' when any passing red or green entry has no step.recorded line, before picking R and G, and do not let '' sort first. Add a case that drops only the green's line, or only the fix step's line in the fix-loop world.",
-   "where": "next/tests/e2e/probes/story.py (_stored_gates, check_tests_first); next/tests/unit/test_e2e_probe.py",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "check_tests_first fails 'not measurable' when any passing red or green entry has no step.recorded line, before choosing R and G; _stored_gates sorts with an empty ts last ('9999-12-31' sentinel) so a missing line can never jump to the front. Test test_tests_first_names_the_missing_recorded_line builds the fix-loop world, drops only the fix-findings step's recorded line, and demands the loud 'no step.recorded line' cause. Verified the test fails with the leg removed and the old sort restored (the old path named the wrong cause: 'the closure's implement stage is at ...').",
+   "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates); next/tests/unit/test_e2e_probe.py::test_tests_first_names_the_missing_recorded_line",
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -24544,13 +25052,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-15",
-   "outcome": "not-fixed",
-   "what_was_done": "Block events are now filtered by severity. Open decisions are listed with their packet path, .factory/cycles/<cycle>/decisions/<id>.md, which matches decision_open. test_diagnosis_prints_block_events_and_open_decisions fails when the old type-prefix filter is put back. The limit to open decisions, the third part of the finding, is untested. On a scratch copy, replacing `record.get(\"status\") == \"open\"` with `True` left the test passing, although the template's approved brief and spec decisions would then be printed as open. To do: in the same test, assert that brief.md and spec.md (the approved decisions) are absent from the 'open decisions:' line.",
-   "where": "next/tests/unit/test_e2e_probe.py (test_diagnosis_prints_block_events_and_open_decisions); next/tests/e2e/run.py (_project_state_sections)",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "test_diagnosis_prints_block_events_and_open_decisions now also extracts the 'open decisions:' line and asserts the template's approved brief.md and spec.md packets are absent from it. Verified the test fails when the open-status filter is broken (every decision printed as open).",
+   "where": "next/tests/unit/test_e2e_probe.py::test_diagnosis_prints_block_events_and_open_decisions (run.py _project_state_sections was already right; the test now holds)",
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -24729,13 +25237,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-24",
-   "outcome": "not-fixed",
-   "what_was_done": "agent_count, result_agents and report.json's seconds are asserted, and removing their recording fails the test. The claude_version assertion proves nothing. Run(...) seeds run.json with \"claude_version\": \"2.1.332\", the same value the stand-in prints, so the test passes whether or not the driver records the version. On a scratch copy, replacing `record[\"claude_version\"] = version` in _refusal_problems_early with `pass` left test_run_record_and_report_carry_the_measured_fields passing. To do: seed the run.json with claude_version '' (or let the stand-in print a version different from the seed through the plan's 'version' key), then assert the recorded value.",
-   "where": "next/tests/unit/test_e2e_probe.py (test_run_record_and_report_carry_the_measured_fields, Run.__init__)",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "Run's seeded run.json now carries claude_version '' (not the stand-in's value), and test_run_record_and_report_carry_the_measured_fields makes the stand-in print a different version through the plan's 'version' key (9.9.9) and asserts the run record records it -- so removing `record['claude_version'] = version` from _refusal_problems_early fails the test. Verified.",
+   "where": "next/tests/unit/test_e2e_probe.py (Run.__init__, test_run_record_and_report_carry_the_measured_fields); next/tests/e2e/run.py was already writing the value",
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -24776,13 +25284,13 @@
    "E2"
   ],
   "triaged": true,
-  "status": "not-fixed",
+  "status": "fixed",
   "outcome": {
    "id": "S6R-first-run-26",
-   "outcome": "not-fixed",
-   "what_was_done": "The no-base and no-merged cases each fail their own leg, and message-one-line fails the trailer leg. The blank-line leg is still untested. `git log -1 --format=%B` on a commit made with `-m title` prints 'title' followed by a blank line, so in the message-one-line case lines[1] is '' and only `trailer not in lines[2:]` fires. On a scratch copy, changing the condition to `len(lines) < 2 or trailer not in lines[1:]` (no blank-line test) left test_each_check_fails_when_its_fact_is_broken passing. To do: add a case whose message is the title with the trailer on the next line and no blank line between them (for example, `git commit --amend -F` with 'S-1.01: Add median() to tally.stats\\nFactory-Story: S-1.01'), and assert 'title, blank line'.",
-   "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken); next/tests/e2e/probes/story.py (check_integration_holds_change)",
-   "recorded_in": "step6-first-run-confirm-2.json"
+   "outcome": "fixed",
+   "what_was_done": "New case message-no-blank-line in test_each_check_fails_when_its_fact_is_broken: the merged commit is amended to 'S-1.01: Add median() to tally.stats\\nFactory-Story: S-1.01' (trailer on the next line, no blank line), the closure's merged_sha follows, and integration_holds_change must fail naming 'title, blank line'. Verified the test fails with the relaxed condition (len(lines) < 2 or trailer not in lines[1:]) that left the leg untested.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken, the message-no-blank-line case)",
+   "recorded_in": "step6-first-run-fix-3.json"
   }
  },
  {
@@ -25594,7 +26102,7 @@
   ],
   "problem": "L2-catchup-fix-1's promised shape for config.tier_override was never settled in the schema (C1's file), and the task wording ('holds something that is no string') disagrees with the built survey, which answers an object with model and effort, or null. The script now blocks on anything that is neither that object nor null and defaults nothing silently, but the one place the value's shape is defined is still the survey command's code, not the schema, so the platform's schema check cannot witness it.",
   "proposed_resolution": "When C1 types config in survey.schema.json, give tier_override a oneOf of null and the {model, effort} object with string members, required, and re-run the story scenarios; the script's block then matches a schema-checked promise.",
-  "unit": "schemas",
+  "unit": "prelude",
   "packages": [
    "C1"
   ],
@@ -25947,6 +26455,71 @@
    "what_was_done": "By the orchestrating session: the may-change set names the files and the generated regions tools/build.py rewrites (prelude.js, the workflow, toy and agent files), in WHERE and in the fixer's prompt, and tells the fixer never to hand-revert generated text.",
    "where": "rewrite/workflows/widen-fix-open.js",
    "recorded_in": "orchestrator-widen-setup.json"
+  }
+ },
+ {
+  "id": "widen-wave2-spec-pass-C1-1",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/seams-state.md",
+  "sections": [],
+  "spec_files": [
+   "topics/seams-state.md"
+  ],
+  "problem": "The spec pass (wave-2 RESOLUTIONS.md 4, item 9) changed topics/state-api.md so that spike_admit and asker_types are functions of vsdd.hooks.admissions, not of the state API, and there is no spike_attach. topics/seams-state.md, under 'What this design provides', still lists spike_admit and spike_attach among 'the state functions in <plugin>/py/vsdd/state/'. Before the pass the two files agreed; now they contradict each other. No unit of wave 2 owns seams-state.md (wave-2/paths.txt has no line for it), and the round was not forbidden to write it, so nobody will correct it. spike-bounds' search of rewrite/spec for spike_attach would only find it after the fact.",
+  "proposed_resolution": "In the list of state functions in topics/seams-state.md, drop spike_admit and spike_attach. Change nothing else: the file is a map, and state-api.md carries the signatures.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-wave2-spec-pass-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The list of state functions under 'What this design provides' in topics/seams-state.md no longer names spike_admit and spike_attach; nothing else in the file changed. It agrees again with topics/state-api.md, which carries the signatures and says that spike_admit and asker_types are functions of vsdd.hooks.admissions and that there is no spike_attach. The file was this round's to write: it is not among the files the round may not edit, no line of wave-1/paths.txt or wave-2/paths.txt gives it to a unit, and it states the fact of section 4, item 9. The same names elsewhere in rewrite/spec, read and left: rules/spike-bounds.md, records/spike-admission.md and schemas/spike-admission.schema.json are sanctioned hunks of the spike-bounds unit (wave-2/paths.txt, lines 399 to 401), which rewrites them when it builds vsdd.hooks.admissions; conflicts/hooks-repair.md and conflicts/audit.md record what the source documents said when the spec was extracted and are not statements of the design.",
+   "where": "rewrite/spec/topics/seams-state.md",
+   "recorded_in": "widen-wave2-spec-pass-2.json"
+  }
+ },
+ {
+  "id": "widen-wave2-spec-pass-C1-2",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/risks-state.md; rewrite/spec/topics/hooks-inert.md",
+  "sections": [],
+  "spec_files": [
+   "topics/hooks-inert.md",
+   "topics/risks-state.md"
+  ],
+  "problem": "The unmounted rows of topics/hooks-inert.md and topics/state-directory.md now say that on SessionStart the launcher prints one fixed line naming /vsdd-factory:setup (decision D40, answer 4). topics/risks-state.md, item 2, still says 'A fresh clone is silent until setup runs' and that 'a one-line briefing hint is possible at the cost of the hook design's \"silent when not initialised\" rule, and is left to that design's open question ([[topic:hooks-inert]])'. A fresh clone whose state branch is on the remote is exactly the unmounted condition, so the risk and its open question contradict the rows and decision D40. Before the pass the two agreed. In hooks-inert.md itself, 'If no root is found the launcher exits 0 immediately: no uv, no Python, no output' is now false for unmounted as well as for legacy.",
+  "proposed_resolution": "topics/risks-state.md item 2: the mitigation says that for an unmounted clone the launcher prints one fixed line naming /vsdd-factory:setup on SessionStart (decision D40, answer 4), and the open question goes. topics/hooks-inert.md: 'no output' makes an exception for the two fixed SessionStart lines of the table below (legacy and unmounted). Change only those sentences.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-wave2-spec-pass-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "One fact, corrected in the three places that still denied it. (1) topics/hooks-inert.md: 'If no root is found the launcher exits 0 immediately: no uv, no Python, no file created, and no output but the fixed SessionStart line of the legacy and unmounted rows below.' Only that sentence changed. (2) topics/risks-state.md, item 2: the risk is now 'A fresh clone is ungated until setup runs' (no gate runs, so direct agent work is ungated). The mitigation says that a clone holding the state branch, locally or as a remote ref, is unmounted; that there the launcher prints one fixed line naming /vsdd-factory:setup on SessionStart (decision D40, answer 4); that vsdd status answers with the same line; and that vsdd doctor and setup report the condition. The open question about a briefing hint is gone. One sentence says what remains silent: a clone made without the state branch, which is the condition none by the test in topics/state-directory.md. (3) Found by searching for the same fact: the 'Inert tests' row of topics/rule-testing.md said the launcher prints nothing in a directory with no configuration file, pre-1.0 state excepted. It now names the clone whose state is not mounted beside pre-1.0 state: 'the same, plus that condition's one fixed line on SessionStart'. That is what the status unit tests (wave-2/status.md, 3.7 and tl::line). No unit of wave 2 has a line for that file, and seam 1's hunk in it is another section. Read and left as they are: the unmounted rows of topics/state-directory.md and topics/hooks-inert.md, which are right; the launcher skeleton in topics/hook-launcher.md, which the file calls illustrative and whose unmounted branch is the status unit's code; 'hooks are silent before setup' in workflows/spike.md, commands/spike-open.md and topics/spikes.md, which means that no rule runs there and stays true; decision D24 in decisions.md, a decision record to which D40 adds.",
+   "where": "rewrite/spec/topics/hooks-inert.md; rewrite/spec/topics/risks-state.md; rewrite/spec/topics/rule-testing.md",
+   "recorded_in": "widen-wave2-spec-pass-2.json"
+  }
+ },
+ {
+  "id": "widen-wave2-spec-pass-C1-3",
+  "origin": "widen-wave2-spec-pass, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js",
+  "sections": [],
+  "spec_files": [],
+  "problem": "ORCHESTRATION.md section 3 now says a reviewer's break copy is a git clone --local or a detached worktree, never an rsync copy, and that the check is tools/check.py static. The workflow scripts, which give reviewers and confirmers their prompts, still say the opposite. widen-build-unit.js line 303 (SCRATCH_COPY) reads 'Make the scratch copy as ORCHESTRATION.md section 3 gives it: S=$(mktemp -d) && rsync -a --exclude .venv ...', so it cites the section and contradicts it in one sentence. widen-fix-open.js line 193 (the confirmer's text) makes the same rsync copy. Both check lists (widen-build-unit.js line 61, widen-fix-open.js line 58) run bare tools/check.py; above the unit lint that command also runs tests/cross, which a unit's own run cannot pass. A wave 2 reviewer follows the script, not the process record, so the record's rule is not enforced.",
+  "proposed_resolution": "Before any unit of wave 2 is cut, the orchestrating session changes SCRATCH_COPY in widen-build-unit.js and the scratch-copy clause of widen-fix-open.js's confirmer text to the clone command of ORCHESTRATION.md section 3 (clone of the unit's last mark). It also changes the check line of both scripts to 'uv run --no-sync python tools/check.py static'.",
+  "triaged": false,
+  "status": "not-fixed",
+  "outcome": {
+   "id": "widen-wave2-spec-pass-C1-3",
+   "outcome": "not-fixed",
+   "what_was_done": "Checked 2026-11-26: both scripts are unchanged. widen-build-unit.js line 61 and widen-fix-open.js line 58 still run bare 'python tools/check.py'. SCRATCH_COPY (widen-build-unit.js line 303) and the confirmer's clause of widen-fix-open.js line 193 still give 'S=$(mktemp -d) && rsync -a --exclude .venv ...'. The script check that the correcting round added to ORCHESTRATION.md section 3 prints 'STALE' for both scripts from the repository root under sh and dash. On scratch copies with the four texts replaced as the corrector gives them, it prints nothing. With one check line put back, or with a script missing, it prints STALE again. The clone command it is built from was tried from U/session-rules: it held refs/widen/session-rules/last, rewrite/spec included, and wrote nothing under U. There is no question for the user: SCRIPTS.md says the orchestrating session writes these scripts, and the finding gives the edit to that session. To close it, before the first unit of wave 2 is cut (and before any other launch, as ORCHESTRATION.md section 7 now requires), the orchestrating session makes the four replacements of outcome widen-wave2-spec-pass-2 and runs the script check, which must print nothing. One caution for that edit: the clone holds the last mark. Where a fixer returned no mark, the confirmer's text, which already has a branch for that case, must say that the clone does not hold the fixer's work, or the tree must be marked before the confirmer starts, as ORCHESTRATION.md section 3 says.",
+   "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js",
+   "recorded_in": "widen-wave2-spec-pass-confirm-2.json"
   }
  },
  {
@@ -26775,7 +27348,7 @@
   ],
   "problem": "Several facts are still defined in two to five files: the green and red gates, re-freeze and delivery; the decision choices; the refusal of an ambiguous decision id; the spike limits; the holdout thresholds; the tier override; and the vsdd explain example.",
   "proposed_resolution": "Keep each fact in its owner file and link to it from the others.",
-  "unit": "baseline",
+  "unit": "story-rest",
   "packages": [
    "G2",
    "S1",
@@ -27377,6 +27950,7 @@
   ],
   "problem": "Workflow files still restate the pass conditions, states and modes that the command files define (F22). The copies agree sentence for sentence; the only difference is 'no longer part of the gate' against 'not part of the gate'.",
   "proposed_resolution": "Keep the pass condition and behaviour in the command file. The workflow stage keeps its gate expression and links [[command:...]].",
+  "unit": "story-rest",
   "packages": [
    "G2",
    "G4a",
@@ -27578,7 +28152,7 @@
   ],
   "problem": "Command files and topics restate each other. They agree, but import.md and importer.md each carry a clause the other lacks. The prelude constraints are in two files (P-3 noted this and left both).",
   "proposed_resolution": "One owner each (the command, topic:importer, packaging:build-step); link elsewhere.",
-  "unit": "importer",
+  "unit": "survey-build",
   "packages": [
    "B4a",
    "S5"

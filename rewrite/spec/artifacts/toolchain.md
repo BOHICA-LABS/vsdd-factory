@@ -18,7 +18,8 @@ between `spec` and `wave`.
 Missing commands are a state, not an error: the workflows that measure have "[commands] is configured" as a
 precondition, and the values arrive by approval of this file ([[topic:project-configuration]]).
 
-Decision D31, built when the build widens: the file gains a `[flags]` table, which holds the flag settings
-the project will run with and the proposal of a flag system that a `spec` decision approves
-([[topic:flag-system-choice]], [[table:flag-config-keys]]). Its pattern lists need room, so the row's cap
-rises to 12,000 bytes with it.
+## Feature flags (decision D31)
+
+The file has a `[flags]` table, which holds the flag settings the project will run with and the proposal of
+a flag system that a `spec` decision approves ([[topic:flag-system-choice]], [[table:flag-config-keys]]).
+Its pattern lists need room, so the row's cap is 12,000 bytes.

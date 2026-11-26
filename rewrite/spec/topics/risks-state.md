@@ -11,12 +11,13 @@ sources: [state.md#7]
    is five file reads and runs on every hook call and every `vsdd` command; in that condition state writes
    are blocked instead of landing in the wrong place; `vsdd status --fix` remounts and keeps any
    uncommitted files ([[topic:state-directory]]).
-2. **A fresh clone is silent until `setup` runs.** With no `.factory/`, the hooks are inert, so nothing
-   announces that the project is a factory project. No pipeline work can start there, because every
-   workflow's survey fails, but direct agent work would be ungated. Mitigation: `vsdd doctor` and `setup`
-   detect the unmounted state branch; a one-line briefing hint is possible at the cost of the hook design's
-   "silent when not initialised" rule, and is left to that design's open question
-   ([[topic:hooks-inert]]).
+2. **A fresh clone is ungated until `setup` runs.** With no `.factory/`, the hooks are inert: no gate
+   runs. No pipeline work can start there, because every workflow's survey fails, but direct agent work
+   would be ungated. Mitigation: a clone that holds the state branch, locally or as a remote ref, is
+   `unmounted` ([[topic:state-directory]]); there the launcher prints one fixed line naming
+   `/vsdd-factory:setup` on `SessionStart` (decision D40, answer 4), `vsdd status` answers with the
+   same line, and `vsdd doctor` and `setup` report the condition ([[topic:hooks-inert]]). A clone made
+   without that branch is `none`, and the hooks stay silent there.
 3. **Specification and code have separate histories.** Nobody can check out one commit and get both.
    Mitigation: each state commit carries the integration head as a trailer, and closure records carry the
    product commit each gate passed on. This is recorded once and never updated, so it cannot become the

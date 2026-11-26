@@ -29,7 +29,6 @@ A story that does not come from the plan is admitted by the tool ([[topic:story-
 is not collected in the file: review findings and convergence live in records, which is why story files stay
 small ([[topic:artifact-rules]]).
 
-## Feature flags (decision D31; built when the build widens)
+## Feature flags (decision D31)
 
-Not on the thin slice path, and the slice's story row is unchanged. Package F1 adds the optional keys
-whose names begin `flag`; they are defined in [[artifact:flag]].
+The optional keys whose names begin `flag` are defined in [[artifact:flag]].

@@ -1391,7 +1391,7 @@ package = "H1"
 group = "rules"
 sources = ["hooks.md#2.12"]
 
-# ---- config (22)
+# ---- config (24)
 
 [config.project]
 summary = "The schema key and [project]: name, languages, ui, layout."
@@ -1452,6 +1452,18 @@ summary = "[mutation]: kill rate by module criticality."
 package = "S1"
 group = "records"
 sources = ["state.md#2.12", "pipeline.md#2.7"]
+
+[config.coverage]
+summary = "[coverage]: the coverage floor by module criticality."
+package = "S1"
+group = "records"
+sources = ["state.md#2.12", "BLUEPRINT.md#4.12"]
+
+[config.perf]
+summary = "[perf]: the regression, in percent, that the performance check tolerates."
+package = "S1"
+group = "records"
+sources = ["state.md#2.12", "BLUEPRINT.md#4.12"]
 
 [config.stops]
 summary = "[stops]: when the plan decision opens."

@@ -24,7 +24,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-WHOLLY_GENERATED = ["next/plugins/vsdd-factory/hooks/hooks.json"]
+WHOLLY_GENERATED = ["next/plugins/vsdd-factory/hooks/hooks.json",
+                    # the manifest of the plugin's workflow scripts (decision D36; the unit origin-manifest builds it)
+                    "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"]
 # path pattern -> the marker pairs whose inside is generated (the pairs tools/build.py declares)
 REGIONS = {
     "next/workflow-lib/prelude.js": [("// >>> generated:tables", "// <<< generated:tables"),

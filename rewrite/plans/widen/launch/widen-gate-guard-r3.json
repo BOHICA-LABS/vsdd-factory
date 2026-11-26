@@ -1,0 +1,39 @@
+{
+ "name": "widen-gate-guard-r3",
+ "key": "gate-guard",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/gate-guard",
+ "base": "49c010cbd51400f99b00990a01f6cfb91f4abd23",
+ "plan": "rewrite/plans/widen/wave-1/gate-guard.md",
+ "about": "The unit gate-guard of wave 1 (package H6: the gate-guard rule, the person-only list of seven entries, the wave's one reader of a vsdd call) was built, reviewed, and fixed and confirmed twice. Its second confirming read left six findings open. Four are yours, in the rule's reading of Bash text: two are regressions that this unit's own fixes caused in a locked guard (forms the first fix pass refused now pass), one is three missing tests, one is an open class the confirmer asks to close by a change of approach. None is on the path of ordinary use; they get this round because a guard is not handed on with a hole a fix opened. This is the third and last round for the unit. The worktree is sealed: its work is one commit on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-gate-guard-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+   "problem": "Caused by C1-1's fix: the run-operand grammar takes an option's value for the operand, so fifteen forms that were tool_bypass at the first fix mark now exit 0 (python3 -W ignore <plugin>/py/cli.py decide ..., bash -o errexit <plugin>/py/launch.sh cli ..., uv run -w x python <cli>, uvx --from x python <cli>, python3 -m pdb <cli>, and the others the entry lists). The full statement, with what was measured, is in rewrite/findings/results/widen-gate-guard.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-gate-guard-C1-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+   "problem": "The fixer dropped the rule 'a target whose basename is .claude' without reporting it, which undoes a closure the first confirmation had confirmed: rm -rf .claude and mv .claude .claude.off in a story-worktree session now exit 0; and no test fails when one of the three settings places is dropped alone. The full statement, with what was measured, is in rewrite/findings/results/widen-gate-guard.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-gate-guard-C1-1",
+   "severity": "major",
+   "file": "next/tests/hooks/test_gate_guard_bash.py",
+   "problem": "Three refusal parts of the run-operand grammar have no test: uvx, a shell under uv run, and uv run's value options with a short form. The full statement, with what was measured, is in rewrite/findings/results/widen-gate-guard.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-gate-guard-12",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+   "problem": "The open list for H6: the claude value-option list is a list where the class needs a grammar (eight forms of 'claude <option> <value> plugin disable ...' exit 0), and two forms inside the grammars are open (python3 -Im vsdd.cli, uv run --module vsdd.cli). The full statement, with what was measured, is in rewrite/findings/results/widen-gate-guard.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  }
+ ],
+ "notes": "Three review passes of this unit have each found another spelling. So for WR-gate-guard-C2-1 and WR-gate-guard-12 take the change of approach the entries offer, not another list: one rule that decides for every argument position (for a program that runs a file: every argument that resolves to a protected file of the plugin counts, whatever stands before it; for claude: the word pair wherever it stands), and one differential or generated test that builds the cases from the grammar's own alternatives, so that every alternative has a row by construction. Say in the outcome why no further spelling of the class is outside the rule, and state in rewrite/spec/rules/gate-guard.md exactly what the rule reads and what it does not: the limit sentence must be true. What stays open by the user's answer (decision D39, question 9: the shell checks pass what they cannot read) stays open: do not chase \"$(which vsdd)\", here-documents, eval, xargs or a second -c level; list them once as the documented limit. The ordinary commands of the corpus (next/tests/hooks/cases/ordinary-commands.toml) must all still pass: run test_ordinary_commands after every change, because a wider rule that blocks an ordinary command is a worse defect than the one you are fixing. The other two findings the confirmation left are not yours: WR-gate-guard-11 (unquoted placeholders in two case files) is rules-order's, and WB-gate-guard-1 (a note in policy/walls.toml) is walls-read's; do not edit those files. This machine is very heavily loaded (a load average of 200 to 300): a full pytest run takes 40 to 60 minutes, so run the unit's own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with foreground calls of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done (each with a timeout of 600000). A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean a directory you did not make. Other units are being built in their own worktrees; you see none of them."
+}

@@ -90,7 +90,7 @@ How code tells the conditions apart, with file reads only:
 | Pre-1.0 state | `.factory/STATE.md` exists and `.factory/factory.toml` does not. Hooks are inert except for one briefing line: "Pre-1.0 factory state found. Run /vsdd-factory:setup to import it." |
 | 1.0, ready | `.factory/factory.toml` exists, and `.factory/.git` is a file pointing at a worktree whose `HEAD` is `refs/heads/factory-artifacts`. An invalid file is reported by the loader; the mount test itself reads no configuration. |
 | 1.0, partial | The configuration file is there but the mount test fails. All gates run, state writes are blocked, and the briefing names `/vsdd-factory:status --fix`, which remounts. |
-| State exists but is not mounted | `.factory/` is absent and `refs/heads/factory-artifacts` or `refs/remotes/origin/factory-artifacts` exists. `vsdd doctor` and `setup` report it. Hooks are silent there (decision D24). |
+| State exists but is not mounted | `.factory/` is absent and `refs/heads/factory-artifacts` or `refs/remotes/origin/factory-artifacts` exists. `vsdd doctor` and `setup` report it. No gate runs there. On `SessionStart` the launcher prints one fixed line naming `/vsdd-factory:setup`; `vsdd status` answers with it. |
 
 The function is `vsdd.state.detect(root)` and returns `none`, `legacy`, `ready`, `partial` or `unmounted`.
 These are the five conditions every design uses. `partial` has one cause, a broken mount.

@@ -48,14 +48,8 @@ allow_pr_close = true
 
 ## Nothing is relaxed silently
 
-Every rule that is not at full strength is listed in every session briefing. The runner keeps a
-fingerprint of every section that bears on a gate (`[hooks]`, `[commands]`, `[paths]`, `[branches]`,
-`[delivery]`, `[convergence]`, `[holdout]`, `[mutation]`, `[limits]`, `[[component]]`, `[stops]`,
-`[release]`, `[spikes]`, `[caps]`), and a change since the previous session is announced once, to the
-model and through `systemMessage` to the person. `[[component]]` matters most: its commands override
-`[commands]`, the file travels with the pushed state branch, and a `test = "true"` arriving from
-another machine would otherwise make the green gate pass in silence. A write by code (the toolchain an
-approval applied, a `repos split`) is announced the same way.
+Every rule that is not at full strength is listed in every session briefing. The runner announces a
+change to a gate-bearing section once ([[record:config-fingerprint]] has the list and the rule).
 
 ## Quarantine and defaults
 

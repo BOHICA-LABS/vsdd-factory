@@ -15,5 +15,7 @@ tech-debt register's open entries import as deferred items with `target: unsched
 
 Register limits are warnings and never fail a gate ([[topic:artifact-rules]]).
 
-Decision D31, built when the build widens: `vsdd checkpoint` writes one item for each live temporary
-feature flag and retires it with the flag ([[topic:flag-lifecycle]]).
+## Feature flags (decision D31)
+
+`vsdd checkpoint` writes one item for each live temporary feature flag and retires it with the flag
+([[topic:flag-lifecycle]]).

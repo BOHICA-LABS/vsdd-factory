@@ -144,10 +144,6 @@
   "unit": "doctor"
  },
  {
-  "id": "D36-14",
-  "unit": "doctor"
- },
- {
   "id": "ORCH-7",
   "unit": "doctor"
  },
@@ -260,6 +256,10 @@
   "unit": "schemas"
  },
  {
+  "id": "P3BLD-24",
+  "unit": "agents-product"
+ },
+ {
   "id": "L2-b6-1",
   "unit": "agents-builders"
  },
@@ -273,6 +273,10 @@
  },
  {
   "id": "PR3-4",
+  "unit": "agents-analysis"
+ },
+ {
+  "id": "S5P-N7",
   "unit": "agents-analysis"
  },
  {
@@ -452,6 +456,10 @@
   "unit": "origin-manifest"
  },
  {
+  "id": "D36-14",
+  "unit": "origin-manifest"
+ },
+ {
   "id": "S4B-delivery-1",
   "unit": "verdicts-rest"
  },
@@ -478,5 +486,9 @@
  {
   "id": "ORCH-12",
   "unit": "jobs-rest"
+ },
+ {
+  "id": "E2RUN-5",
+  "unit": "delivery-pr"
  }
 ]

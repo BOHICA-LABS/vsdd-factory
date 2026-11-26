@@ -236,9 +236,8 @@ Sections whose keys and defaults belong to another design, which this file only 
 ## Feature flags (decision D31; built when the build widens)
 
 Not on the thin slice path. Decision D31 adds one section, `[flags]` ([[config:flags]]). It is not in the
-example above, and the loader rejects it as an unknown key, until package F1 adds its keys
-([[table:flag-config-keys]]). From then the survey's third case also keeps the table `[flags.approved]`,
-which only code writes; what it holds is in [[config:flags]].
+example above, and the loader reads it ([[table:flag-config-keys]]). The survey's third case also keeps the
+table `[flags.approved]`, which only code writes; what it holds is in [[config:flags]].
 
 ## Team use (decision D33; built when the build widens)
 

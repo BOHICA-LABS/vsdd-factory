@@ -1,0 +1,58 @@
+[
+ {
+  "id": "P3REQ-05",
+  "unit": "hub-state"
+ },
+ {
+  "id": "D33-27",
+  "unit": "release"
+ },
+ {
+  "id": "P3OPS-22",
+  "unit": "wf-wave"
+ },
+ {
+  "id": "S5P-N7",
+  "unit": "e2e-story"
+ },
+ {
+  "id": "D33-15",
+  "unit": "team-records"
+ },
+ {
+  "id": "S4R-verdicts-15",
+  "unit": "team-records"
+ },
+ {
+  "id": "D36-16",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "D36-20",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "L2-catchup-fix-3",
+  "unit": "lint-close"
+ },
+ {
+  "id": "S4R-delivery-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "P3OPS-11",
+  "unit": "close-out"
+ },
+ {
+  "id": "P3REQ-04",
+  "unit": "close-out"
+ },
+ {
+  "id": "P3REQ-03",
+  "unit": "close-out"
+ },
+ {
+  "id": "CL-R2",
+  "unit": "close-out"
+ }
+]

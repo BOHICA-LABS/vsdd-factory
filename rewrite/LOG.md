@@ -990,3 +990,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   needed is lost. The orchestrating session's working files moved to `U/.orch/`.
 - Load average 300 at 14:53 with two fix rounds in the main checkout and seven unit runs.
 
+### 2026-11-26 15:24: `registers-spikes` reported; `init-detect` closed; four units stacked
+
+- `registers-spikes` (S6) reported at 15:12: two passes left seven findings, one a major on the path of
+  ordinary use that a fix had caused (the cache of recorded findings behind another agent's open entry).
+  Sealed `a3e482ac`; a third round (`wf_fb73afa8-7db`) takes five; two go to `spike-bounds` and
+  `jobs-rest`.
+- `init-detect`'s third round returned at 15:21 with everything confirmed but one minor (a corpus row),
+  left for `config-set`. Its second fixer verified the first fixer's unreported work fix by fix, with
+  each break applied in a scratch copy, and did not start over. Sealed `d16b09b4`.
+- `unit.sh stack seam-1 init-detect records-locks session-rules` replayed the four on `4e146055` with no
+  conflict. The full check of the top was started at 15:24.
+- The user answered "adopt" to the 23 questions of wave 2's planning (decision D40) and asked what should
+  go to the backlog; nine candidates were put to them, none written yet.
+

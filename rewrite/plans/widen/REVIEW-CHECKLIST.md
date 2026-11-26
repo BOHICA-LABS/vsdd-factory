@@ -20,9 +20,12 @@ searched afresh and found new spellings.
 
 - Trust nothing in the account. A claim is a command you ran or a line you read; cite it.
 - Change nothing in the unit's tree. You write only the findings and outcome files your task names. Break
-  code only in a scratch copy outside the repository: copy `next/` without `.venv` and the caches, change
-  the copy, and from the copy's `next/` run the named test with the interpreter the checks use
-  (`<checkout>/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>`).
+  code only in a scratch copy outside the repository, made as `ORCHESTRATION.md` section 3 gives it (a
+  clone of the unit's last mark, never a plain copy of `next/`): change the copy, and from the copy's
+  `next/` run the named test with the interpreter the checks use
+  (`<checkout>/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>`). Where the text of
+  your task gives another copy or another check command than that section, the section stands: follow
+  it and say so in your result.
 - The tree passed every check at the base commit and no other unit writes to it. So a failure is this
   unit's, a broken test of an earlier unit included, with one exception. Up to eight suites run on the
   machine at once, and a test can fail under that load. Run a failing test that is not the unit's own
@@ -53,7 +56,9 @@ searched afresh and found new spellings.
    finding. So is a file the tests read that git ignores (a `!!` line). `[K6]`
 3. Run every check and compare the numbers with the builder's `[K12]`. Also run
    `uv run --no-sync ruff check --no-cache --select F821,F822` over the unit's files: an undefined name is
-   a finding.
+   a finding. For a unit of wave 2 or later, run the default ruff rule set too (`uv run --no-sync ruff
+   check --no-cache`) over the unit's files: a finding in a new file is a finding, and so is one added
+   in an edited file, counted against the same file at the base (`wave-2/ORDER.md` 7, rule 4).
 4. Every test name of section 7 exists, is collected and passes. A cross test the plan names
    (`tests/cross/`) cannot be run here: read it against the promise as the wave's `ORDER.md` states
    it, and against the unit's own fixture that stands the other unit in; a difference is a finding.
@@ -103,7 +108,7 @@ each finding, the files and functions it changed.
 
 ## The confirmer, in order
 
-1. Run every check, the `ruff` line of step 3 included.
+1. Run every check, the `ruff` lines of step 3 included.
 2. For each finding and each numbered part: the problem is gone; the test fails on its break; a
    rejection's reason holds.
 3. Beside the fix `[K7]`. Read every function the fixer changed, and its callers. Look for: a branch no

@@ -204,6 +204,12 @@ example = ""
 allocation = "Sequential, by vsdd"
 
 [[identifier]]
+artifact = "Flag key"
+pattern = "any key existing code reads; ^[a-z0-9][a-z0-9._-]*$ for a new flag"
+example = ""
+allocation = "Chosen by the story-writer for a new flag, read from the code for an inherited one; never reused. The file stem is a function of the key (artifact:flag); the encoded form is table:flag-checks"
+
+[[identifier]]
 artifact = "Step"
 pattern = "run, workflow, subject, name and attempt"
 example = ""

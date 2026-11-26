@@ -44,7 +44,7 @@ matcher = "^vsdd-factory:|^workflow-subagent$"
 mode = "notify"
 timeout_seconds = 5
 other = { async = true }
-rules = "lifecycle-log; spike-bounds (pairs a starting spike runner with its admission)"
+rules = ["lifecycle-log"]
 
 [events.SubagentStop]
 # Synchronous because spike-bounds and read-walls can refuse a stop. Mode notify, so a launch failure

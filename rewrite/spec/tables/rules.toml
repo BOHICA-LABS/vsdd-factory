@@ -18,7 +18,7 @@ relax = "Locked"
 fail = "closed"
 
 [rules.secrets]
-tools = ["Read", "Grep", "Bash"]
+tools = ["Read", "Grep", "Bash", "WebFetch", "WebSearch", "the research tools", "the browser navigation tools"]
 checks = "Reading, copying, archiving or printing .env files and secret-shaped variables"
 result = "Block"
 relax = "Yes"
@@ -76,7 +76,7 @@ relax = "Yes"
 fail = "closed"
 
 [rules.spike-bounds]
-tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent (to record who dispatched a spike runner)", "SubagentStart", "SubagentStop"]
+tools = ["Any guarded tool called by a spike runner, including its StructuredOutput call", "Agent and Task (to record who dispatched a spike runner)", "SubagentStop"]
 checks = "A spike runner works only with an open ledger entry, only inside its time box, under the walls of whoever asked, and may not finish without a recorded finding"
 result = "Block"
 relax = "Time box tunable"

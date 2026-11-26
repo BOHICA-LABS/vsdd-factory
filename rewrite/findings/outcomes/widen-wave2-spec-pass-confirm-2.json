@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-wave2-spec-pass-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "Checked 2026-11-26: both scripts are unchanged. widen-build-unit.js line 61 and widen-fix-open.js line 58 still run bare 'python tools/check.py'. SCRATCH_COPY (widen-build-unit.js line 303) and the confirmer's clause of widen-fix-open.js line 193 still give 'S=$(mktemp -d) && rsync -a --exclude .venv ...'. The script check that the correcting round added to ORCHESTRATION.md section 3 prints 'STALE' for both scripts from the repository root under sh and dash. On scratch copies with the four texts replaced as the corrector gives them, it prints nothing. With one check line put back, or with a script missing, it prints STALE again. The clone command it is built from was tried from U/session-rules: it held refs/widen/session-rules/last, rewrite/spec included, and wrote nothing under U. There is no question for the user: SCRIPTS.md says the orchestrating session writes these scripts, and the finding gives the edit to that session. To close it, before the first unit of wave 2 is cut (and before any other launch, as ORCHESTRATION.md section 7 now requires), the orchestrating session makes the four replacements of outcome widen-wave2-spec-pass-2 and runs the script check, which must print nothing. One caution for that edit: the clone holds the last mark. Where a fixer returned no mark, the confirmer's text, which already has a branch for that case, must say that the clone does not hold the fixer's work, or the tree must be marked before the confirmer starts, as ORCHESTRATION.md section 3 says.",
+  "where": "rewrite/workflows/widen-build-unit.js; rewrite/workflows/widen-fix-open.js"
+ }
+]

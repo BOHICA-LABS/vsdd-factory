@@ -77,19 +77,46 @@ one and fail with `No module named 'pytest'`. Two ways work, both seen:
    `unit.sh new` does it, falling back to `UV_SYSTEM_CERTS=1 uv sync --frozen` if the cache lacks a wheel.
 2. Another checkout's: `UV_PROJECT_ENVIRONMENT=<that>/next/.venv uv run --no-sync ...` used it and created
    nothing. A reviewer who breaks code to see a test fail does it this way in a copy, never in the
-   worktree: `S=$(mktemp -d) && rsync -a --exclude .venv --exclude __pycache__ U/<key>/next $S/` (with
-   `rewrite/spec` beside it when a test reads the spec).
+   worktree. A reviewer's break copy is a `git clone --local` or a detached worktree, never an `rsync`
+   copy: one check fails outside a work tree (`shipped_files_are_not_gitignored`, from the unit `lint`
+   on). The clone, seen: `S=$(mktemp -d) && git clone -q --local --no-checkout U/<key> $S/<key> && git -C
+   $S/<key> fetch -q U/<key> refs/widen/<key>/last && git -C $S/<key> checkout -q --detach FETCH_HEAD`
+   took three seconds, wrote nothing under U, and held the tree of the unit's last mark, `rewrite/spec`
+   included; a test run from its `next/` with the unit's interpreter passed. A tree with no mark, or
+   changed since its last one, is marked first (`unit.sh mark <key> <label>` touches no branch and no
+   index). A detached worktree writes under `R/.git/worktrees/`, so only the orchestrating session
+   makes one.
 
 **The commands**, the same for builder, fixer, reviewer and confirmer, each as one Bash call:
 
 ```
 cd U/<key>/next && uv run --no-sync python tools/build.py --check
-cd U/<key>/next && uv run --no-sync python tools/check.py
+cd U/<key>/next && uv run --no-sync python tools/check.py static
 cd U/<key>/next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py
 cd U/<key>/next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs
 cd U/<key>      && python3 -B rewrite/tools/spec_lint.py
 cd U/<key>/next && uv run --no-sync python tools/build.py        # builder and fixer only (section 4)
 ```
+
+The check is `tools/check.py static`, in `unit.sh check` too. A base without the unit `lint` ignores
+the word and runs the registry; above `lint` the bare command runs three tiers, `tests/cross` among
+them, which a unit's own run leaves out.
+
+**The scripts say the same.** `widen-build-unit.js` and `widen-fix-open.js` give every agent these
+commands, and a reviewer and a confirmer the clone above (`SCRIPTS.md` 1 and 2). Before a launch
+(section 7) the orchestrating session runs this from R, and launches only when it prints nothing:
+
+```
+for f in rewrite/workflows/widen-build-unit.js rewrite/workflows/widen-fix-open.js; do
+  grep -q 'python tools/check.py static' $f && grep -q 'git clone -q --local --no-checkout' $f &&
+  ! grep -qE 'rsync|python tools/check\.py($|[^ ]| [^s])' $f || echo "STALE $f"
+done
+```
+
+A script is `STALE` when it lacks the word or the clone, names `rsync` or the bare command, or cannot
+be read. Seen 2026-11-26: `STALE` for both scripts as they stood (finding `widen-wave2-spec-pass-C1-3`),
+nothing for copies with the two check lines and the two copy texts replaced, `STALE` again for a copy
+with only the check line replaced and for one with the check line removed.
 
 The cross tests are left out with `--ignore-glob='tests/cross/*'`: once `tests/cross` is among the
 `testpaths` (seam 1), `--ignore=tests/cross` leaves nothing out (tried with pytest 8.4.2; `wave-1/REVIEW-tools.md`,
@@ -315,7 +342,8 @@ The scripts themselves (`widen-build-unit.js`, `widen-fix-open.js`, the two plan
 round and the install check) are in `SCRIPTS.md`: their arguments and the text that changes from the
 slice's. Seams, wave planning and work that is not a worktree build are there too.
 
-**Before a launch:** the unit's plan is in the commit it is cut from; `unit.sh new <key> [widen/<top>]`;
+**Before a launch:** the script check of section 3 prints nothing; the unit's plan is in the commit it
+is cut from; `unit.sh new <key> [widen/<top>]`;
 the checks on the base, once per base commit, as `base_checks`; `unit.sh slip <key>` prints nothing; the
 args saved as `rewrite/plans/widen/launch/widen-<key>.json` (in the repository, not the scratchpad); the
 unit's row in STATE.md; launch; task id, run id and transcript directory into the row.

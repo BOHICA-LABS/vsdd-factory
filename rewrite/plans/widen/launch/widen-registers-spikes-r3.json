@@ -1,0 +1,46 @@
+{
+ "name": "widen-registers-spikes-r3",
+ "key": "registers-spikes",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/registers-spikes",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/registers-spikes.md",
+ "about": "The unit registers-spikes of wave 1 (package S6: the three spike commands and the spike ledger) was built, reviewed, and fixed and confirmed twice. Its second confirming read left seven findings open. Five are yours: one major on the path of ordinary use that the second fix pass caused (a recorded finding is no longer returned from the cache when another agent's open entry exists for the same question), two missing tests, two stale spec sentences and one stale record text. This is the third and last round for the unit. The worktree is sealed: its work is one commit on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-registers-spikes-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+   "problem": "Caused by the fix of WR-12: _quick_row takes the open_quick row for any agent's open entry, so with a killed runner's open entry present a recorded finding of the same question and unit is not returned and a new entry is created, which also counts against the limits (topics/spikes.md step 2, D6, 1.4 row O3). The full statement, with what was measured, is in rewrite/findings/results/widen-registers-spikes.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the test and the break it names."
+  },
+  {
+   "id": "WR-registers-spikes-12",
+   "severity": "major",
+   "file": "next/tests/unit/test_registers_spikes_open.py",
+   "problem": "The named open's remedy text has no test that fails when its git call is put back under flush.lock. The full statement, with what was measured, is in rewrite/findings/results/widen-registers-spikes.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the test and the break it names."
+  },
+  {
+   "id": "WR-registers-spikes-C1-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+   "problem": "Reading the ledger with newline='' is built in both readers but only spikes_list has a test: with _read_entry put back to read_text every test passes. The full statement, with what was measured, is in rewrite/findings/results/widen-registers-spikes.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the test and the break it names."
+  },
+  {
+   "id": "WR-registers-spikes-C1-3",
+   "severity": "major",
+   "file": "rewrite/spec/commands/spike-record.md",
+   "problem": "Two spec sentences are stale though the outcome says fixed: named_needs_close is missing from spike-record.md's failure list, and spike-ledger-entry.md's round-trip sentence lacks its fourth condition. The full statement, with what was measured, is in rewrite/findings/results/widen-registers-spikes.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the test and the break it names."
+  },
+  {
+   "id": "WR-registers-spikes-13",
+   "severity": "minor",
+   "file": "rewrite/findings/sources/extra-widen-registers-spikes.json",
+   "problem": "WB-registers-spikes-3's resolution in the unit's own source file claims a round trip that does not hold for a frontmatter string with a control or line-separator character. The full statement, with what was measured, is in rewrite/findings/results/widen-registers-spikes.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the test and the break it names."
+  }
+ ],
+ "notes": "The other two findings the confirmation left are not yours and are recorded for their owners by the orchestrating session: WR-registers-spikes-14 (the asking step is not checked against the dispatch) is spike-bounds' (H8, wave 2); WR-registers-spikes-C2-2 (a test of next/tests/unit/test_jobs.py that races its own job under load) is jobs-rest's (G1): do not edit test_jobs.py. For WR-registers-spikes-13 you may edit the one resolution text in rewrite/findings/sources/extra-widen-registers-spikes.json and nothing else in that file. This machine is very heavily loaded (a load average of 200 to 300): a full pytest run takes 40 minutes or more, so run the unit's own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with foreground calls of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done (each with a timeout of 600000). A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean a directory you did not make. Other units of the wave are being built in their own worktrees and two fix rounds in the main checkout; you see none of them."
+}

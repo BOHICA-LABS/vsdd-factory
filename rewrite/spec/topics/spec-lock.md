@@ -56,4 +56,5 @@ stage the person named with `stage=` or, by default, from the entry named `revie
 ([[topic:amendments]]).
 
 The hook-side enforcement of the lock — reason code `artifact_frozen`, one record read per guarded write —
-is the hook rule `artifacts`.
+is the hook rule `artifacts`. `vsdd validate` checks the same lock for a whole tree: a locked or frozen file
+that differs from what was approved is reported ([[command:validate]], 'The lock').

@@ -20,14 +20,14 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | B7 | - | B2, B5, B6 | ci (1) |
 | R0 | - | none | install-check (1, run from the main checkout) |
 | B8 | Rounds 1 to 6 run; the open items; items 7, 21, 22 with E3 | B2 | probes-7 (1, a probe round) |
-| C1 | S, 30 of 50 schemas; the other 20, each with its unit, are listed in `SHARED-FILES.md`; 4 findings | B3 | schemas (2), and the units named there |
+| C1 | S, 30 of 51 schemas; the other 21, each with its unit, are listed in `SHARED-FILES.md`; 4 findings | B3 | schemas (2), and the units named there |
 | C2 | W; 4 findings | B3, C1 | catalogue, walls-read (1), spike-bounds (2) |
 | S1 | S; the catalogue commands, `--fresh`, detection, `config set`, the hub | B3, C2 | catalogue, init-detect (1), config-set, artifacts-rule (2), hub-state (4) |
 | S2a | S; locks, digest, child run; change requests; notes; hub names | S1 | records-locks, cycles (1), status (2), hub-state (4) |
 | S2b | S; hotfix scope, state push; the driver flag | S2a | records-locks (1), status (2) |
 | S2c | - | S3 | status (2) |
-| S3 | S; cycles, eleven surveys and checkpoints, the other routes, the hub; 26 findings | S2a, S2b, C1, G2, G3 | cycles (1), survey-plan (2), survey-build (3), hub-state (4) |
-| S4 | S; the plan fixture, the open-spike request | S2a | cycles (1), survey-plan (2) |
+| S3 | S; cycles, eleven surveys and checkpoints, the other routes, the hub; 26 findings | S2a, S2b, C1, G2, G3 | cycles (1), survey-plan, survey-story (2), survey-build (3), hub-state (4) |
+| S4 | S; the plan fixture, the open-spike request | S2a | cycles (1), survey-plan, survey-story (2) |
 | S5 | - | S1, S2a | importer (2), wf-feature (4) |
 | S6 | - | S2a, S2b | registers-spikes, registers-ideas (1) |
 | G1 | S; the `env start` loop, readiness, log cap; the hub | B3 | jobs-rest (2), hub-state (4) |

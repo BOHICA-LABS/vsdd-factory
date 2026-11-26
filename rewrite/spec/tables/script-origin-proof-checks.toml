@@ -53,12 +53,15 @@ runs = "When `vsdd doctor` runs; it takes the function when package T1 is built"
 reads = "The manifest, through its own reader; the bytes of every `*.js` in the installed `<plugin>/workflows/`; `hooks/hooks.json`; the Claude Code version `doctor` already reads, and the version the plugin was tested through; whether `CLAUDE_CODE_SKIP_PROMPT_HISTORY` is set in `doctor`'s own environment"
 refuses = """
 Nothing; each line is a warning that does not change the exit status. One line per script: `matches`,
-`differs`, `not in the manifest` or `missing`. A script that differs is why a genuine run will be
-refused, and the line names the fix: reinstall the plugin, or in the plugin's source repository run the
-build. One line when the manifest is missing or does not parse: `doctor` runs all the same, because
-nothing else loads that file. One line when the `PostToolUse` wire for `Workflow` is absent. One line
-when the running Claude Code is newer than the version the plugin was tested through: it names both
-and says that factory runs may be refused until a plugin version follows.
+`differs`, `not in the manifest`, `missing` or, for a script that could not be read, `unreadable`. A
+script that differs is why a genuine run will be refused, and the line names the fix: reinstall the
+plugin, or in the plugin's source repository run the build. One line when the manifest is missing,
+`unreadable`, `empty` or does not parse, and then no script line stands beside it: no run can be judged
+shipped, and `doctor` runs all the same, because nothing else loads that file. One line when the
+`PostToolUse` wire for `Workflow` is absent, or `unreadable` when `hooks/hooks.json` could not be read.
+One line when the running Claude Code is newer than the version the plugin was tested through: it names
+both and says that factory runs may be refused until a plugin version follows; the line is `unmeasured`
+when the plugin names no tested version or the running version could not be read.
 One line when the variable is set: every factory run is refused while it is."""
 unmeasured = "Whether the running session loaded the files as they now stand (item 64). Whether the session was started with `--no-session-persistence`, which `doctor` cannot see"
 

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "E2RUN-1",
+    "outcome": "fixed",
+    "what_was_done": "run.py, run as a script, now puts next/ itself on sys.path beside the plugin's py directory, so the documented command `cd next && uv run --no-sync python -B tests/e2e/run.py story` imports tests.e2e.* (verified end to end: the documented command runs). New test test_the_documented_command_line_starts runs `python -B tests/e2e/run.py --help` AND `tests/e2e/fixtures/load.py --help` as subprocesses from next/ with a clean PYTHONPATH and demands exit 0 (usage output for run.py). Verified the test fails with the next/ insertion removed.",
+    "where": "next/tests/e2e/run.py (the import block); next/tests/unit/test_e2e_probe.py::test_the_documented_command_line_starts"
+  },
+  {
+    "id": "E2RUN-2",
+    "outcome": "fixed",
+    "what_was_done": "run_attempt now builds the session environment from the caller's with every variable the session-inheritance rule names removed: CLAUDECODE and every CLAUDE_* except the kept set SESSION_ENV_KEEP (CLAUDE_CONFIG_DIR and the provider switches CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX) and what the driver sets itself; _environment returns (env, removed) and the removed names are recorded in command.json under removed_env. Packaging/e2e-story-tier.md now says the driver starts its sessions without them (spec_lint clean). New test test_session_variables_never_reach_the_session plants CLAUDECODE and five CLAUDE_* names plus a kept provider switch, runs the driver with the stand-in's dump_env, and asserts none of the removed names reaches the stand-in while PATH, HOME and CLAUDE_CONFIG_DIR do, and that command.json's removed_env names exactly the removed ones. Verified the test fails when the environment is passed unchanged.",
+    "where": "next/tests/e2e/probe.py (SESSION_ENV_KEEP, _is_session_variable, _environment, run_attempt's command.json); rewrite/spec/packaging/e2e-story-tier.md; next/tests/unit/test_e2e_probe.py::test_session_variables_never_reach_the_session"
+  },
+  {
+    "id": "E2RUN-8",
+    "outcome": "fixed",
+    "what_was_done": "check_session_ended now judges only the payloads that carry permission_mode: it fails when no captured payload carries the field at all (loud not-measurable) and on a payload whose permission_mode is not 'default'; hooks/_meta.json is never read as a payload (the one payload reader keeps skipping the header). The stand-in fake_claude now writes SessionStart and SessionEnd payloads with exactly the real keys of run 2's capture (session_id, transcript_path, cwd, hook_event_name, source / prompt_id, reason), values replaced, whenever it writes a session world. A passing scripted run therefore goes through both shapes (test_all_checks_pass_on_scripted_delivery) and a payload with permission_mode 'plan' fails the check (the mode-plan case of test_each_check_fails_when_its_fact_is_broken). Verified both fail with the old loop restored.",
+    "where": "next/tests/e2e/probe.py (check_session_ended); next/tests/unit/fixtures/e2e/fake_claude.py (_write_session_payloads); next/tests/unit/test_e2e_probe.py"
+  },
+  {
+    "id": "E2RUN-4",
+    "outcome": "fixed",
+    "what_was_done": "The driver's part only, as the entry scopes it (D36's in-tool refusal stays with its builders): new counted check delivered_by_the_script in the story probe -- the run record's result.status must be done and a stored deliver-* step must have ended done with a merged_sha equal to the closure's; otherwise it fails with the cause improvised_delivery. The scripted fixture now stores the delivery clerk's deliver-story step (through the store, while the run is live) with its step.recorded line and carries a main-session Bash payload (no agent id) in its capture. The diagnosis lists the main session's own vsdd calls among the captured payloads (probe._main_session_vsdd_calls; run.py prints 'the main session's own vsdd calls: ...'). Test test_delivered_by_the_script_and_the_improvised_diagnosis: the scripted delivery passes the check; deleting the deliver-story step record fails it with improvised_delivery and the printed diagnosis names the main session's vsdd calls. Verified the test fails with the check unwired.",
+    "where": "next/tests/e2e/probes/story.py (check_delivered_by_the_script, _deliver_steps, PROBE.checks); next/tests/e2e/probe.py (_main_session_vsdd_calls); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/e2e_scripted.py (_store_delivery_step, payloads); next/tests/unit/test_e2e_probe.py::test_delivered_by_the_script_and_the_improvised_diagnosis"
+  },
+  {
+    "id": "E2RUN-6",
+    "outcome": "fixed",
+    "what_was_done": "Parts (1) and (2); (3) is rules-order's. (1) diagnose_attempt now names the run record's own ending before a refusal: the workflow_<status> leg precedes the denied leg (denied after ceiling, tier_not_applied and spike_limit), so a main-session refusal after the workflow returned no longer masks workflow_failed; the diagnosis prints the run record's ending first ('the workflow result is <status>: <result.summary>') and the denials and refused step calls as 'also:' lines. (2) Empty workflowProgress entries (no label, agentType, model or state) no longer print -- the ' (, , )' entries are gone. Test test_the_diagnosis_names_the_workflows_own_ending_first: a failed workflow with a main-session denial diagnoses workflow_failed, the summary prints, the denial line is an 'also:' line after the workflow result line, and no ' (, , )' appears. Verified the test fails with the old leg order and with the empty-entry skip removed.",
+    "where": "next/tests/e2e/probe.py (diagnose_attempt); next/tests/e2e/run.py (_print_diagnosis); next/tests/unit/test_e2e_probe.py::test_the_diagnosis_names_the_workflows_own_ending_first"
+  },
+  {
+    "id": "E2RUN-7",
+    "outcome": "fixed",
+    "what_was_done": "The report now carries left_outside (the session folder of the run's project slug in the claude home each attempt ran with -- slug rule str(project) with '/' and '.' to '-', the platform's own -- and the memory files in it) and slow_hook_lines (the count of runner.slow lines in the event log); _print_report prints both. Before every attempt the driver warns loudly when the slug's memory folder holds files, naming them (the homes read are the ones the past attempts' command.json records and the --claude-home given for the next attempt); the driver deletes nothing under the person's home. packaging/e2e-story-tier.md says all of it. Test test_the_report_names_what_the_run_left_outside: a resumed scripted run reports the memory file and the runner.slow count in report.json and stdout, is warned by name, and the file survives. Verified the test fails with the warning and report lines removed.",
+    "where": "next/tests/e2e/probe.py (project_slug, slow_hook_lines); next/tests/e2e/run.py (_memory_warnings, _left_outside_lines, _slow_hook_lines, _report, _print_report, main); rewrite/spec/packaging/e2e-story-tier.md; next/tests/unit/test_e2e_probe.py::test_the_report_names_what_the_run_left_outside"
+  },
+  {
+    "id": "S6R-first-run-4",
+    "outcome": "fixed",
+    "what_was_done": "New test test_the_retry_heeds_the_late_refusals: a fresh improvised run whose _refusal_problems_late answers a problem on its second call (the retry's rows 4-8) prints the problem, starts no attempt-2 ('starting one more attempt' absent) and exits 1. Verified the test fails when the retry's `late = _refusal_problems_late(...)` is replaced with `late = []`.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_the_retry_heeds_the_late_refusals (run.py main's retry leg was already right; the test now holds)"
+  },
+  {
+    "id": "S6R-first-run-14",
+    "outcome": "fixed",
+    "what_was_done": "check_tests_first fails 'not measurable' when any passing red or green entry has no step.recorded line, before choosing R and G; _stored_gates sorts with an empty ts last ('9999-12-31' sentinel) so a missing line can never jump to the front. Test test_tests_first_names_the_missing_recorded_line builds the fix-loop world, drops only the fix-findings step's recorded line, and demands the loud 'no step.recorded line' cause. Verified the test fails with the leg removed and the old sort restored (the old path named the wrong cause: 'the closure's implement stage is at ...').",
+    "where": "next/tests/e2e/probes/story.py (check_tests_first, _stored_gates); next/tests/unit/test_e2e_probe.py::test_tests_first_names_the_missing_recorded_line"
+  },
+  {
+    "id": "S6R-first-run-15",
+    "outcome": "fixed",
+    "what_was_done": "test_diagnosis_prints_block_events_and_open_decisions now also extracts the 'open decisions:' line and asserts the template's approved brief.md and spec.md packets are absent from it. Verified the test fails when the open-status filter is broken (every decision printed as open).",
+    "where": "next/tests/unit/test_e2e_probe.py::test_diagnosis_prints_block_events_and_open_decisions (run.py _project_state_sections was already right; the test now holds)"
+  },
+  {
+    "id": "S6R-first-run-24",
+    "outcome": "fixed",
+    "what_was_done": "Run's seeded run.json now carries claude_version '' (not the stand-in's value), and test_run_record_and_report_carry_the_measured_fields makes the stand-in print a different version through the plan's 'version' key (9.9.9) and asserts the run record records it -- so removing `record['claude_version'] = version` from _refusal_problems_early fails the test. Verified.",
+    "where": "next/tests/unit/test_e2e_probe.py (Run.__init__, test_run_record_and_report_carry_the_measured_fields); next/tests/e2e/run.py was already writing the value"
+  },
+  {
+    "id": "S6R-first-run-26",
+    "outcome": "fixed",
+    "what_was_done": "New case message-no-blank-line in test_each_check_fails_when_its_fact_is_broken: the merged commit is amended to 'S-1.01: Add median() to tally.stats\\nFactory-Story: S-1.01' (trailer on the next line, no blank line), the closure's merged_sha follows, and integration_holds_change must fail naming 'title, blank line'. Verified the test fails with the relaxed condition (len(lines) < 2 or trailer not in lines[1:]) that left the leg untested.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken, the message-no-blank-line case)"
+  },
+  {
+    "id": "S6R-first-run-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_the_driver_never_sets_a_config_dir now monkeypatches HOME to a temporary directory and removes CLAUDE_CONFIG_DIR from the environment, so neither the stand-in nor collect() touches the person's home; test_fake_claude_refuses_the_real_home runs its stand-in subprocess with HOME in the temporary tree (and no CLAUDE_CONFIG_DIR), so even a regressed guard writes there and never into ~/.claude. The guard test's final assertion now checks the temporary home instead of reading the real one.",
+    "where": "next/tests/unit/test_e2e_probe.py (test_the_driver_never_sets_a_config_dir, test_fake_claude_refuses_the_real_home)"
+  },
+  {
+    "id": "S6R-first-run-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "All three readers of captured hook payloads (_attempt_from_dir's payload loop, _session_id_of, _captured_agent_starts) read through _read_quiet (UTF-8 with replacement marks) and skip a payload on any ValueError, so a capture cut inside a multibyte character no longer raises UnicodeDecodeError out of collect(). test_truncated_transcript_and_record_read_on now also cuts a PreToolUse payload inside a character (a real multibyte cut, the last bytes of a three-byte character) and calls the two other readers directly. Verified the test fails with the old read_text/JSONDecodeError-only readers.",
+    "where": "next/tests/e2e/probe.py (_attempt_from_dir payload loop, _session_id_of, _captured_agent_starts); next/tests/unit/test_e2e_probe.py::test_truncated_transcript_and_record_read_on"
+  }
+]

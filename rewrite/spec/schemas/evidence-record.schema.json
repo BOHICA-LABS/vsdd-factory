@@ -10,6 +10,7 @@
     },
     "gate": {
       "type": "string",
+      "description": "A name of gate_evidence.GATES: red, green, demo, spec, plan, wave, release, ingest, contracts, integration, sweep, review or route.",
       "enum": [
         "red",
         "green",
@@ -21,7 +22,9 @@
         "ingest",
         "contracts",
         "integration",
-        "sweep"
+        "sweep",
+        "review",
+        "route"
       ]
     },
     "subject": {

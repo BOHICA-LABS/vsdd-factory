@@ -115,7 +115,7 @@ for command output. The pairing is never dropped: the platform applies a rewrite
 decision travels with it, so a rewrite that reached the output step unpaired would silently change
 what runs — the runner refuses one instead, as the rewriting rule's crash (probed in round 4, Q4).
 
-On `SessionStart`, until H9's briefing exists, the core says four things, each with a `systemMessage`:
+On `SessionStart`, beside the briefing, the core says four things, each with a `systemMessage`:
 an invalid configuration (logged there only as `config.invalid`), an invalid policy table
 (`policy.invalid`), a quarantine in force, and the rules below full strength. A healthy project says
 nothing.
