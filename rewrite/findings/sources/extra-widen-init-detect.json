@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WB-init-detect-1",
+    "origin": "widening init-detect, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (detect_values, _branch_exists, _current_branch)",
+    "problem": "The three built handlers inside detect_values answer the loader's defaults when git fails there (a missing repository reads as 'no remote', no branches read as the current-branch fallback). They are unreachable from init, which runs git before detecting, but any later caller of detect_values gets a plausible-looking configuration instead of an error.",
+    "proposed_resolution": "Let GitError pass out of detect_values and let the caller (init) refuse; init's refusal path is already built and tested in this unit (next/tests/unit/test_init.py::test_init_remotes_blind_refuses). The detection module's own lines are fenced for this unit (plan section 2, 'Not touched': detect_values), so the change belongs to close-out's story-path pass.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-init-detect-2",
+    "origin": "widening init-detect, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_toml_value)",
+    "problem": "_toml_value rendered strings with json.dumps's default ensure_ascii=True, so a character outside the Basic Multilingual Plane (an emoji in a project name or path) was written as a \\ud83d escape that tomllib rejects ('not a Unicode scalar value'); the written factory.toml did not load (fact F6 of the plan).",
+    "proposed_resolution": "Fixed in this unit: _toml_value writes json.dumps(value, ensure_ascii=False), which tomllib reads back. Proven by next/tests/unit/test_init_detect_trials.py::test_names_render_and_reload (a directory with a BMP-external character survives detection, the written file loads, and the file is listed unclassed) and ::test_leftovers.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-init-detect-3",
+    "origin": "widening init-detect, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (run_port_check); rewrite/spec/commands/init.md",
+    "problem": "The {port} check reads text only, and its known outside forms need one place: a quoted '$VSDD_PORT' in the command reads as well-ported, and a product that reads the variable itself (no placeholder in the text) reads as missing though the port would in fact be taken. Without a stated limit the statuses look like a bug of the checker.",
+    "proposed_resolution": "The limit is written into spec commands/init.md (Detection): the grammar is {port}, $VSDD_PORT or ${VSDD_PORT with no name character after, the check is measured again when the product starts, and the checker's reading is by text alone. Covered by next/tests/unit/test_init_detect_checks.py::test_port_grammar_forms.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-init-detect-4",
+    "origin": "widening init-detect, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/init.md (Detection); rewrite/spec/decisions-later-2.md (D39)",
+    "problem": "The design says init detects the release configuration and names no unit, no detected value and no keys (plan D10: conflicts/records-repair.md part 2 asked who builds it and for which keys). Without an owner a detected version file would also have to become a protected path, which no code prepares.",
+    "proposed_resolution": "Settled by the user's answer of 2026-11-25 (decision D39, question 4): the [release] settings are not detected, they are set by hand. This unit's detection fills no [release] key, and commands/init.md's Detection paragraph lists what is detected without one. Nothing further to build; recorded so the open question does not resurface.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

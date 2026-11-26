@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-init-detect-C1-1",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Caused by the fix of WR-init-detect-12. _target_of rejects a line that has '=' anywhere after the colon, which is wider than 'a variable assignment after the colon'. (1) Real rules give no candidate. 'build: $(OBJS:.o=.c)' (a substitution reference among the prerequisites) and 'lint: ; @echo linted --select=E' (a recipe on the rule line) both run under make 3.81 (measured: 'make build' prints built, 'make lint' prints linted), yet _target_of returns None for both and _make_reader returns {}. (2) The new regex lookahead (?!:*=) is now redundant: restoring the old (?!=) alone fails no test (measured), because the '=' check also rejects 'build ::= x' and 'build :::= x'. The account's 'Break verified: restoring the old regex fails it' does not hold.",
+    "proposed_resolution": "In _target_of, keep the lookahead (?!:*=) for the := forms. Replace the '=' anywhere test with a target-specific-variable test on the text after the colon: re.match(r'\\s*[^\\s:;#=]+\\s*(?:[+?!]|:{1,3})?=', after). Tests in t:rows: 'build: $(OBJS:.o=.c)' and 'lint: ; echo a=b' give 'make build' and 'make lint'. Tests in t:bad_files: 'build ::= x', 'build :::= x', 'lint: X = 1' and 'lint: X += 1' give no candidate. Breaks: the '=' anywhere check fails t:rows; the old (?!=) regex fails t:bad_files.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-C1-2",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Caused by the fix of WR-init-detect-15. _tail_of now seeks to the last TAIL_CHARS bytes, so a trial's tail holds 400 bytes, not the 400 characters of plan D9. Measured with python -B on _tail_of: 1000 'é' give a 200-character tail, 1000 emoji give 100, ASCII gives 400. When the seek point splits a multi-byte character, the tail starts with U+FFFD. t:tail uses only ASCII and binary bytes and asserts len <= 400, so it cannot see this.",
+    "proposed_resolution": "In _tail_of, seek to max(0, size - 4 * TAIL_CHARS) (a UTF-8 character is at most 4 bytes), decode with replacement and keep [-TAIL_CHARS:]. Add a multi-byte case to t:tail (printf of 1000 'é') asserting a tail of exactly 400 characters with no U+FFFD. Break: seek to size - TAIL_CHARS.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-C1-3",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+    "problem": "Left by the fix of WR-init-detect-14 (one home, K8). The new _report_path restates gatelib.report_relative's rule line for line: the junit: prefix, strip, empty, isabs and '..'. It also imports another module's underscore name, gatelib._REPORT_PREFIX. The two derivations agree today but can drift apart: the red gate would then read one report path and detection would stamp another.",
+    "proposed_resolution": "In _report_path, call gatelib.report_relative with a stand-in config, types.SimpleNamespace(command=lambda _key: report_value), and return root / relative, or None when it is ''. Drop the import of _REPORT_PREFIX. Add 'junit:../x.xml', 'junit:/abs.xml' and 'junit:' cases to t:pair, each absent with 'the detected report names no path'. Break: a local derivation that accepts '..'.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-C1-4",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "problem": "Caused by the fix of WR-init-detect-11. _refuse_other_remote reads 'git remote' with check=False, and gitrun.git raises GitError with check=False only on a timeout or when git cannot run. So when 'git remote' exits non-zero, it returns no names, origin_exists is False and R2 names the rename remedy. That is the opposite of the fallback's own comment ('an unverifiable name is not a safe remedy'). The except GitError branch is reached only by a timeout, and no test reaches it.",
+    "proposed_resolution": "Call git(root, 'remote') with the default check=True, so a failing listing raises into the fallback and names only vsdd init --fresh. Test in i:other_remote: monkeypatch cmd_init.git so the second 'git remote' fails, and assert R2 names --fresh and not 'git remote rename'. Break: check=False.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-C1-5",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+    "problem": "Pre-existing, not caused by the fix. It is the input class of WR-init-detect-8, reached outside is_state_mount. A .factory/.git holding bytes that are not UTF-8 crashes both plain init and init --fresh. Measured through the launcher: printf 'gitdir: \\377\\376/broken\\n' > .factory/.git; vsdd init and vsdd init --fresh (under a pty) both print 'internal error: UnicodeDecodeError: utf-8 codec can't decode byte 0xff'. The cause is mount._read, which catches OSError only and is read through _resolve_gitdir by detect() and _is_interrupted_mount. WR-8 fixed is_state_mount alone, as that finding directed, because plan section 8 freezes the existing lines of S/mount.py.",
+    "proposed_resolution": "mount._read catches (OSError, ValueError) and returns None. Then plain init refuses '.factory exists and is not empty, but holds no state' and --fresh refuses R5, both exit 2 without 'internal error'. The orchestrating session must lift the plan's freeze for this one line of _read. Test: extend m:is_state_mount's binary-pointer case to run init and init --fresh and assert exit 2 with the refusal text. Break: OSError only in _read.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

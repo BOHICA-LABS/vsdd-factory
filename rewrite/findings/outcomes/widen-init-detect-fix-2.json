@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-init-detect-3",
+    "outcome": "fixed",
+    "what_was_done": "The over-large nextest.toml in the reviewer-shapes test is now a VALID nextest file padded past the 1 MB cap ('[profile.ci.junit]\\npath = 'junit.xml'\\n# ' + 1.1 MB of comment), so without the cap in _read_small the padded file would buy the test pair and the assertion fails; under the cap the pair is absent and the three cargo cells (build, lint, format_check) are asserted intact.",
+    "where": "next/tests/unit/test_init_detect_trials.py::test_bad_files_shapes_named_by_review"
+  },
+  {
+    "id": "WR-init-detect-5",
+    "outcome": "fixed",
+    "what_was_done": "test_leftovers_blind_before_the_trials binds real_git = gitrun.git BEFORE the monkeypatch and the stand-in calls real_git, so later git calls run the real helper instead of recursing into the stand-in (the recursion used to swallow the asserted behaviour inside a RecursionError).",
+    "where": "next/tests/unit/test_init_detect_trials.py::test_leftovers_blind_before_the_trials"
+  },
+  {
+    "id": "WR-init-detect-9",
+    "outcome": "fixed",
+    "what_was_done": "test_state_remotes gained the two tracking refs whose parsed names are not remotes: origin's branch pushed as x/factory-artifacts (fetch creates refs/remotes/origin/x/factory-artifacts, which a strip parse reads as the remote 'origin/x') and a stale refs/remotes/gone/factory-artifacts planted with update-ref, no remote named gone. The expected list stays ['origin', 'team/up']; a prefix-matching parse holds, the strip parse lists 'origin/x' and fails.",
+    "where": "next/tests/unit/test_mount.py::test_state_remotes"
+  },
+  {
+    "id": "WR-init-detect-15",
+    "outcome": "fixed",
+    "what_was_done": "In _one_trial the JobTimeout case moved to its own except clause ahead of the BaseException clause, so the cut path no longer calls _kill_group: the runner has already killed the group (TERM, five seconds, KILL) and reaped the child, and the one kill detection adds is the interrupt path's, as 5.3 names. test_cut_kills_at_deadline now records _kill_group calls through a monkeypatch and asserts none for the cut trial.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial); next/tests/unit/test_init_detect_trials.py::test_cut_kills_at_deadline"
+  },
+  {
+    "id": "WR-init-detect-17",
+    "outcome": "fixed",
+    "what_was_done": "Renamed so each of the 21 uncovered section-7 tags carries test_<tag> or test_<tag>_<suffix>: in test_init_detect_fresh.py the fourteen test_fresh_* defs became test_legacy, test_person, test_uncommitted, test_no_mount, test_rc_exists, test_kills (+ test_kills_finishes_an_interrupted_mount, test_kills_resume_property), test_no_branch (+ test_no_branch_git_error_is_R6), test_lost_race, test_remote_copy, test_quoted, test_blind; in test_init.py the seven test_init_* defs became test_ready_no_identity, test_report_no_identity (+ test_report_no_identity_partial), test_mount_no_identity, test_create_no_identity, test_other_remote (+ test_other_remote_remedy_with_origin_present), test_remotes_blind, test_sample_clean; in test_init_detect_trials.py t:interrupt is test_interrupt and t:env_cwd is test_env_cwd; in test_init_detect_cli.py l:keys is test_keys. No cross-file reference to the old names exists.",
+    "where": "next/tests/unit/test_init_detect_fresh.py, next/tests/unit/test_init.py, next/tests/unit/test_init_detect_trials.py, next/tests/unit/test_init_detect_cli.py"
+  },
+  {
+    "id": "WR-init-detect-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_target_of keeps the old lookahead (?!:*=) in _TARGET_RE and the '= anywhere' check is replaced by _TSVAR_RE, which rejects only a target-specific variable directly after the colon (r'\\s*[^\\s:;#=]+\\s*(?:[+?!]|:{1,3})?='); 'build: $(OBJS:.o=.c)' and 'lint: ; @echo linted --select=E' are accepted again, 'build ::= x', 'build :::= x', 'lint: X = 1' and 'lint: X += 1' are not. New test test_rows_real_rules_carrying_equals and a fourth assignment case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_target_of); next/tests/unit/test_init_detect_trials.py::test_rows_real_rules_carrying_equals, test_assignment_lines_in_makefile_are_no_rule"
+  },
+  {
+    "id": "WR-init-detect-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_tail_of seeks max(0, size - 4 * TAIL_CHARS) — the longest UTF-8 character is four bytes — decodes with replacement and keeps the last TAIL_CHARS characters, so the tail is 400 characters of multi-byte output with no U+FFFD from a character the seek splits. New test test_tail_counts_characters_not_bytes (1000 e-accutes -> exactly 400 characters; 500 astral emoji likewise).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_tail_of); next/tests/unit/test_init_detect_trials.py::test_tail_counts_characters_not_bytes"
+  },
+  {
+    "id": "WR-init-detect-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_report_path no longer restates the rule: it calls gatelib.report_relative with a SimpleNamespace whose command() returns the value, returns root / relative or None on '' , and the private _REPORT_PREFIX import is dropped. New test test_pair_report_value_names_no_path covers 'junit:../x.xml', 'junit:/abs.xml' and 'junit:' as absent with 'names no path', plus a value without the prefix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_report_path); next/tests/unit/test_init_detect_trials.py::test_pair_report_value_names_no_path"
+  },
+  {
+    "id": "WR-init-detect-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_refuse_other_remote's second listing uses check=True, so a failing 'git remote' raises GitError and falls back to naming 'vsdd init --fresh' alone — the fallback its comment already promised. New test test_other_remote_listing_blind_names_fresh_alone sends the second listing to a non-repository (exit 128 under check=True, an empty return under check=False) and asserts the rename remedy is absent while --fresh is named.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_refuse_other_remote); next/tests/unit/test_init.py::test_other_remote_listing_blind_names_fresh_alone"
+  },
+  {
+    "id": "WR-init-detect-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "mount._read catches (OSError, ValueError) and returns None, so a .factory/.git of non-UTF-8 bytes no longer crashes init through _resolve_gitdir: plain init refuses '.factory exists and is not empty, but holds no state' and --fresh refuses R5, both exit 2. test_is_state_mount's binary-pointer case now runs both commands in process and asserts the refusals. NOTE FOR THE ORCHESTRATOR: the plan's section 8 freezes existing lines of S/mount.py — the one-line freeze-lift for _read is hereby asked (the edit is on disk, inside a file this unit owns).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_read); next/tests/unit/test_mount.py::test_is_state_mount"
+  }
+]

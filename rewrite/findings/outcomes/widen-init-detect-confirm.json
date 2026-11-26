@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-init-detect-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed and guarded: dropping the isinstance check in _node_reader, or the (OSError, ValueError) containment in _cargo_reader, fails test_bad_files_shapes_named_by_review. Part 3, the 1 MB cap on .config/nextest.toml, has no test that fails on its break. Reading nextest.toml with path.read_text instead of _read_small passes every test in test_init_detect_trials.py and test_init_detect_checks.py (measured in a scratch copy). The over-large file in the test is x = 'yyy...', which names no junit path, so the test pair is absent with the cap or without it. To do: make the over-large file a valid nextest file padded past 1 MB ('[profile.ci.junit]\\npath = \\'junit.xml\\'\\n# ' followed by 1.1 MB), then assert no test pair and the cargo row intact. Measured: this version passes as built and fails once the cap is removed. Break: read without _read_small.",
+    "where": "next/tests/unit/test_init_detect_trials.py"
+  },
+  {
+    "id": "WR-init-detect-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: before = None when the first status fails, and both handlers are narrowed to (GitError, UnicodeDecodeError). The test test_leftovers_blind_before_the_trials does not guard it. Its stand-in blind_first_status calls gitrun.git, which after the monkeypatch is the stand-in itself, so every git call after the first status recurses. With the break before = set(), the test fails only with a RecursionError inside dirty_files, never on its leftovers assertion. With the original defect restored (both handlers except Exception, before = set()), the RecursionError is swallowed and the test passes (measured). To do: bind real_git = gitrun.git before the monkeypatch and call it in the stand-in. Measured with that change: the test passes as built, fails on 'leftovers is None' with before = set(), and fails on the original code.",
+    "where": "next/tests/unit/test_init_detect_trials.py"
+  },
+  {
+    "id": "WR-init-detect-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Breaks confirm parts 1-3 and 5-9: dropping _kill_group, a far deadline, ensure_ascii=True, a changed clippy, ruff-format, node-lint or go-test cell, the cut pair writing test alone, env=os.environ, trial output under the root, the uncapped leftovers list, a dropped remote_branches key and a wrong renamed on --fresh each fail the named test. Part 4 is not closed. The plan's break 'Parse ref names', in its plainest form, still passes test_state_remotes (measured). That form takes every ref under refs/remotes/ ending in /factory-artifacts and reads the text between as the remote. The added remote team with refs/remotes/team/up/factory-artifacts parses to 'team/up', which is also a real remote, and the x/factory-artifacts case is a local branch, which no refs/remotes parse reads. Only a prefix-matching parse is caught. To do: add remote-tracking refs whose parsed names are not remotes. Push F to origin as x/factory-artifacts and fetch, so refs/remotes/origin/x/factory-artifacts parses to 'origin/x'. Make a stale refs/remotes/gone/factory-artifacts with update-ref, with no remote named gone. Assert the result stays ['origin', 'team/up']. Measured: passes as built, fails under the strip parse.",
+    "where": "next/tests/unit/test_mount.py"
+  },
+  {
+    "id": "WR-init-detect-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Two parts are done: the background-process limit is written in commands/init.md, and _tail_of now seeks instead of reading the whole file (but see WR-init-detect-C1-2). The killpg(pid, 0) probe has no test that fails on its break: dropping it passes all of test_init_detect_trials.py (measured). Plan 5.3's proof ('the child this call started and has not reaped') still does not cover the kill on the JobTimeout path, which runs after jobs.JobContext.run has killed and reaped the group, and 5.3 was not amended. To do: in _one_trial, call _kill_group(seen) only when the exception is not JobTimeout, so the one remaining kill is the interrupt path 5.3 names. In t:cut, monkeypatch detection._kill_group to record its calls and assert it is not called for a cut trial. Break: call it on the cut path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py"
+  },
+  {
+    "id": "WR-init-detect-17",
+    "outcome": "not-fixed",
+    "what_was_done": "These parts hold: f:legacy runs on a mounted state that holds only STATE.md; f:uncommitted has an untracked file that check-ignore proves is not ignored; f:kills runs plain init on the after-unmount row; the two-class case is real (skipping path_class fails it); partial without an identity is covered (putting the early identity check back fails it); ruff reports nothing on the ten files. The names do not hold. The plan names t:x as test_x, and still only the same 5 of the 42 section-7 tags have a test named test_<tag>: m:state_remotes, m:is_state_mount, t:leftovers, t:leftovers_blind and c:unclassed_blind. Another 16 have test_<tag>_<suffix>. The other 21 have neither: the eleven f tags (named test_fresh_<tag>), t:interrupt (test_keyboard_interrupt_kills_the_group_and_raises), t:env_cwd (test_trial_environment_and_cwd), l:keys (test_key_set_and_types_on_every_object_path), and the seven i tags (i:sample_clean, i:other_remote, i:remotes_blind and the four i:*_no_identity, all named test_init_*). The account's claim that all 42 now carry the plan's tags is false. To do: rename so each tag has a test named test_<tag> or test_<tag>_<suffix> in its file, for example test_legacy, test_interrupt, test_env_cwd, test_keys, test_ready_no_identity, test_sample_clean.",
+    "where": "next/tests/unit/test_init_detect_fresh.py"
+  }
+]

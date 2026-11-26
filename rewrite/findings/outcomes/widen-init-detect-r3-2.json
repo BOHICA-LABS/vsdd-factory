@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-init-detect-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The four spellings _TARGET_CORPUS did not reach are corpus rows now, each expected None: 'lint: X ?= 1', 'lint: X != echo 1' and 'lint: unexport X = 1' go through the make differential (GNU make 3.81 on this machine answers 'No rule to make target' for all three, re-measured under LC_ALL=C), and 'lint: X ::= 1' is asserted against _target_of and added to _MAKE_DIFFERENTIAL_SKIPPED with the reason (make 3.81 answers \"target pattern contains no `%'\", make 4.x reads ::=). test_rows_corpus_matches_make passes env={**os.environ, 'LC_ALL': 'C'} to the make call, so the English 'No rule to make target' match cannot break on a gettext-built make answering in another language. Verified: with the corpus grown to 18 lines the unit's six test files pass (118, the new mount case of r3-C1-2 included); then, in scratch copies, each of the four alternatives was dropped from _TSVAR_RE in turn — `unexport`, `?`, `!`, and `:{1,3}` narrowed to `:` — and the corpus test failed every time.",
+  "where": "next/tests/unit/test_init_detect_trials.py (_TARGET_CORPUS, _MAKE_DIFFERENTIAL_SKIPPED, test_rows_corpus_matches_make); production code next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TSVAR_RE) unchanged, only now covered"
+ },
+ {
+  "id": "widen-init-detect-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "m:ensure_excludes' missing-file branch gained its test: test_ensure_excludes_starts_where_there_is_no_exclude makes the repository with `git init -q --template= -b develop`, asserts .git/info/exclude does not exist (the case: no template put one there), calls mount.ensure_excludes(root), and asserts the exclude reads exactly b'.factory/\\n.worktrees/\\n' and that no exclude.vsdd-tmp is left beside it. Verified: the test passes in the unit's run (118 green); with the branch's `current = b\"\"` replaced by a raise in a scratch copy, the test fails.",
+  "where": "next/tests/unit/test_mount.py::test_ensure_excludes_starts_where_there_is_no_exclude; production code next/plugins/vsdd-factory/py/vsdd/state/mount.py (ensure_excludes) unchanged, only now covered"
+ }
+]

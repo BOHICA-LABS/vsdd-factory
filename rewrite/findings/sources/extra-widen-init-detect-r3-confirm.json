@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-init-detect-r3-C1-1",
+    "origin": "widen-init-detect-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TSVAR_RE); next/tests/unit/test_init_detect_trials.py (_TARGET_CORPUS, test_rows_corpus_matches_make)",
+    "problem": "Found beside the fix of WR-init-detect-C2-3. It does not reopen the class: every line tried gives the answer make gives. But part of the new grammar is reached by no test. (1) _TSVAR_RE accepts four spellings that _TARGET_CORPUS does not hold: the `unexport` prefix, the `?` and `!` modifiers, and a `::`/`:::` run before `=`. Measured in a scratch copy: narrowing the regex to `(?:export|override|private)` and `(?:[+]|:)?` passes all 54 tests of test_init_detect_trials.py, _checks.py and _cli.py. Without the `?` alternative, `lint: X ?= 1` is read as the target lint, while make 3.81 answers \"No rule to make target `lint'\" (measured): the class's defect comes back and no test fails. (2) Not measured: test_rows_corpus_matches_make runs make with the inherited locale and matches the English text 'No rule to make target'. macOS make 3.81 has no translations, so the test passes here under LC_ALL=de_DE.UTF-8 (measured). A GNU make built with gettext on Linux translates that message, and then every assignment line would read as a target.",
+    "proposed_resolution": "In test_init_detect_trials.py, add these lines to _TARGET_CORPUS, each expected None: `lint: X ?= 1`, `lint: X != echo 1`, `lint: unexport X = 1` (make 3.81 answers 'No rule to make target' for all three, measured) and `lint: X ::= 1`. Add `lint: X ::= 1` to _MAKE_DIFFERENTIAL_SKIPPED with its reason: make 3.81 answers \"target pattern contains no `%'\", and make 4.x reads `::=`. In test_rows_corpus_matches_make, pass env={**os.environ, 'LC_ALL': 'C'} to the make call, as gates/jobs.py does for its fixed-format read. Break: drop each of `unexport`, `?`, `!` and the `{2,3}` of the colon run from _TSVAR_RE in turn. Each must fail the corpus test.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-init-detect-r3-C1-2",
+    "origin": "widen-init-detect-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (ensure_excludes, the FileNotFoundError branch); next/tests/unit/test_mount.py",
+    "problem": "The fix of WR-init-detect-C2-1 brought in a branch that no test reaches. ensure_excludes now reads with path.read_bytes() and has an explicit `except FileNotFoundError: current = b\"\"` for a repository that has no .git/info/exclude yet. This happens on plain init when the repository was made with `git init --template=` or the person deleted the file. Every test repository gets info/exclude from git's templates. Measured in a scratch copy: with that branch replaced by a raise, all 83 tests of test_mount.py, test_init.py, test_init_detect_fresh.py, _checks.py and _cli.py still pass (49 and 34).",
+    "proposed_resolution": "Add a case to m:ensure_excludes in test_mount.py. Make the repository with `git init -q --template= -b develop` (or unlink .git/info/exclude after git init), call mount.ensure_excludes(root), and assert that the exclude file now reads exactly b'.factory/\\n.worktrees/\\n' and that no exclude.vsdd-tmp is left beside it. Break: replace `current = b\"\"` with a raise, or drop the except clause.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

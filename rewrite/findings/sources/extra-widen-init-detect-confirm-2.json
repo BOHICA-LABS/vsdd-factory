@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-init-detect-C2-1",
+    "origin": "widening init-detect, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (ensure_excludes, through _read)",
+    "problem": "Caused by the fix of WR-init-detect-C1-5. mount._read now catches ValueError and returns None. ensure_excludes reads the person's .git/info/exclude with `current = _read(path) or \"\"`, so an exclude file that is not UTF-8 now reads as empty, and ensure_excludes rewrites it through os.replace with only '.factory/' and '.worktrees/'. The person's own ignore lines are lost, and the file is untracked, so they cannot be recovered. Measured through the real dispatcher (vsdd init, the create path) on a repository whose exclude held b'# my own ignores\\nsecret-caf\\xe9.txt\\n*.log\\n' (a Latin-1 file name). As built: exit 0, created true, and the file afterwards is b'.factory/\\n.worktrees/\\n'. With _read put back to OSError only: exit 2 (internal error UnicodeDecodeError), and the file is unchanged. Before the fix init crashed but kept the file; now it succeeds and destroys it. The other callers of _read only read, and ensure_excludes is the only `_read(...) or \"\"` that writes. Every path of init that calls ensure_excludes is reached: cmd_init.py lines 351, 400, 456 and 458.",
+    "proposed_resolution": "In mount.ensure_excludes, read and write bytes and never rewrite text that could not be decoded. Use `current = path.read_bytes()`, with FileNotFoundError giving b''. Compare lines as bytes (b'.factory/', b'.worktrees/'), repair the missing trailing newline as bytes, write the temporary with write_bytes, then os.replace. Do not use `_read(path) or \"\"` there. The orchestrating session lifts the plan's section-8 freeze for ensure_excludes, as it must for _read. Test: m:ensure_excludes in test_mount.py gains a case that writes the bytes above, calls ensure_excludes, and asserts that the original bytes are the file's prefix and that both lines are appended once. i:create_no_identity's sibling, or a new i: test, runs plain init on the same file and asserts the same. Break: `current = _read(path) or \"\"`.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-C2-2",
+    "origin": "widening init-detect, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial)",
+    "problem": "Caused by the fix of WR-init-detect-15. A trial cut at the deadline no longer has its whole process group killed when a member ignores TERM and the leader dies of it. This fails plan 5.1 row 3 ('Group killed') and makes commands/init.md false: 'a trial that runs past 12 seconds is killed with its whole process group' and 'only a trial cut at the deadline, or interrupted, has its whole group killed'. JobContext.run sends TERM, polls for five seconds, and sends KILL only when the leader is still running. If the leader exits on TERM, poll reaps it and the loop breaks without a KILL. The fix-1 code covered this case with _kill_group(seen) on the JobTimeout path, and this round removed that call. Measured with run_trials(root, {'commands.build': \"(trap '' TERM; sh -c 'sleep 20; : <marker>') & sleep 30; : leader\"}, seconds=1). As built: cut true, and pgrep -f <marker> finds 2 survivors. With _kill_group(seen) back on the JobTimeout path: no survivor. No test covers a group that outlives its leader. t:cut's sleep 60 dies of TERM, and the new `killed_groups == []` assertion pins the regression.",
+    "proposed_resolution": "In detection._one_trial, kill the group on the JobTimeout path too: call _kill_group(seen) before marking the trial cut. The orchestrating session amends plan 5.3 to name this kill and its proof. After JobTimeout the leader has been reaped, but POSIX does not reuse a process-group id while any member of the group lives. So killpg(pgid, SIGKILL) reaches only the trial's own survivors, and raises ESRCH (caught) when none remain. In _kill_group, drop the killpg(pid, 0) probe: it adds nothing to that ESRCH catch, cannot tell a reused pid, and no test can make it fail (this settles WR-init-detect-15 part 1). Test: in t:cut, replace `assert killed_groups == []` with a second trial that runs the command above at seconds=1, then assert that pgrep -f <marker> is empty within the 15-second bound. Break: no kill on the cut path. The same gap exists in JobContext.run for gate commands. It belongs to the package that owns gates/jobs.py and is not measured here.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-C2-3",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TSVAR_RE, _target_of; plan 5.4 S1)",
+    "problem": "The class is not closed. This is the class of WR-init-detect-12, a target-specific variable line read as a rule, and it was reopened by the fix of WR-init-detect-C1-1. _TSVAR_RE needs a variable name right after a single colon. So a directive keyword before the name, or a double-colon target, gets past it. Measured: _target_of returns the target, while GNU make 3.81 answers 'No rule to make target', for `build:: X = 1`, `build: export X = 1`, `build: override X = 1`, `lint: export X := 1` and `lint: override CFLAGS += -O2`. It also accepts `lint: private X = 1`, which GNU make 3.82+ reads as a private target-specific variable and 3.81 reads as a prerequisite 'private' that has no rule. Each case gives a candidate whose trial exits 2, which counts as started, so a command that cannot work is written into factory.toml. The cases so far are WR-12's `lint: X = 1` and these six.",
+    "proposed_resolution": "A change of approach: use a differential test in place of chosen cases. t:rows and t:bad_files run a corpus of rule lines and assignment lines through both _target_of and `make -n -f <file> <target>` in a scratch directory, skipped where make is absent. They assert that _target_of names a target exactly when make does not answer 'No rule to make target'. The corpus holds the six lines above, WR-12's lines, and the two real rules of C1-1. To pass it: strip the colon run before matching (`after = line[line.find(':') + 1:].lstrip(':')`) and admit the directive prefixes, `_TSVAR_RE = re.compile(r\"\\s*(?:(?:export|override|private|unexport)\\s+)*[^\\s:;#=]+\\s*(?:[+?!]|:{1,3})?=\")`. The orchestrating session amends 5.4 S1 to state the grammar. Break: the current _TSVAR_RE.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-C2-4",
+    "origin": "widening init-detect, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_init_detect_trials.py (test_tail_counts_characters_not_bytes)",
+    "problem": "Caused by the fix of WR-init-detect-C1-2: the new test does not test the split it names. (1) Both `assert \"\\\\ufffd\" not in trials[0][\"tail\"]` lines test for the six-character text backslash-u-f-f-f-d, not U+FFFD, so they check nothing. Measured: len(\"\\\\ufffd\") == 6. (2) The 'splitter' `\"abc\" + \"é\" * 1000` is 2003 bytes, so the seek lands at byte 403, which is a character boundary. The emoji case lands at byte 401, also a boundary. Neither case splits a character, either as built or under the break, so the case the finding named, a seek that splits a character, is never exercised. The code is right, and the equality to 'é' * 400 still guards the count: seeking to size - TAIL_CHARS fails the test (measured).",
+    "proposed_resolution": "Write \"\\ufffd\" (the character) in both assertions. Add a case whose seek splits a character: '€' * 1000 is 3000 bytes, the seek lands at byte 1400, and 1400 % 3 == 2. Assert tail == '€' * 400 and that '\\ufffd' is not in the tail. Correct the comment. Break: decode strictly (`raw.decode('utf-8')`), which raises only in the split case.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

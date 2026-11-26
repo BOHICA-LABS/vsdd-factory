@@ -5,16 +5,13 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from vsdd.cli import dispatch
-
-from ._repo import make_project, run_init
 
 SAMPLE_SCRIPT = Path(__file__).resolve().parents[2] / "tests" / "e2e" / "make_sample_repo.sh"
 BIN_VSDD = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "bin" / "vsdd"
@@ -62,6 +59,23 @@ def test_init_creates_and_mounts(tmp_path):
         ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True
     ).stdout
     assert product.strip() == ""
+
+
+def test_init_preserves_a_non_utf8_exclude(tmp_path):
+    """Plain init (the create path) on a .git/info/exclude that is not UTF-8
+    keeps the person's bytes and appends the two exclusion lines once,
+    finding WR-init-detect-C2-1: the exclusion step never reads the file as
+    empty because its decoding failed."""
+    root = sample_copy(tmp_path)
+    exclude = root / ".git" / "info" / "exclude"
+    own = b"# my own ignores\nsecret-caf\xe9.txt\n*.log\n"
+    exclude.write_bytes(own)
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), (err, data)
+    after = exclude.read_bytes()
+    assert after.startswith(own)
+    assert after.count(b".factory/") == 1
+    assert after.count(b".worktrees/") == 1
 
 
 def test_init_is_idempotent(tmp_path):
@@ -119,7 +133,6 @@ def test_init_resumes_after_a_killed_exclusion_step(tmp_path, monkeypatch):
     from vsdd.state import cmd_init
 
     root = sample_copy(tmp_path)
-    real = cmd_init.ensure_excludes
 
     def killed(root):
         return None  # the step that dies before writing anything
@@ -473,3 +486,290 @@ def test_init_through_bin_vsdd(tmp_path):
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert (payload["ok"], payload["state"]) == (True, "ready")
+
+
+# ---------------------------------------------------------------------------
+# The widening's init-detect unit: where the identity is asked, the refusal
+# of a second state branch, and the first-run loader's promise (plan 7).
+
+
+def _drop_identity(root: Path) -> None:
+    for key in ("user.email", "user.name"):
+        subprocess.run(
+            ["git", "config", "--unset", key], cwd=root, capture_output=True, check=False
+        )
+
+
+def _state_branch_plumbed(root: Path) -> str:
+    """The state branch as _create_branch builds it, without running init."""
+    from vsdd.state.cmd_init import _create_branch
+    from vsdd.state.detection import render_config
+
+    text, _, _ = render_config(root, "off")
+    assert _create_branch(root, text) is True
+    return subprocess.run(
+        ["git", "rev-parse", "refs/heads/factory-artifacts"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def _without_global_identity(monkeypatch) -> None:
+    """Blind every git identity but the repository's own (gitrun reads the
+    real environment, so the machine's global config would leak in)."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", "/dev/null")
+
+
+def test_ready_no_identity(tmp_path, monkeypatch):
+    """i:ready_no_identity (S3B-state-core-4, part 1): the ready path writes
+    nothing and asks for no git identity."""
+    _without_global_identity(monkeypatch)
+    root = sample_copy(tmp_path)
+    code, _, err = init(root)
+    assert code == 0, err
+    _drop_identity(root)
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is False and data["mounted"] is False
+
+
+def test_report_no_identity(tmp_path, monkeypatch):
+    """i:report_no_identity (part 2): reporting legacy asks for no identity."""
+    _without_global_identity(monkeypatch)
+    root = sample_copy(tmp_path)
+    state = root / ".factory"
+    state.mkdir()
+    (state / "STATE.md").write_text("# pre-1.0 state\n", encoding="utf-8")
+    _drop_identity(root)
+    code, data, err = init(root)
+    assert (code, data["state"]) == (1, "legacy"), err
+    assert data["mounted"] is False
+
+
+def test_report_no_identity_partial(tmp_path, monkeypatch):
+    """Part 2's partial sibling (the finding on the uncovered path): telling
+    a project it is partial asks for no git identity either."""
+    _without_global_identity(monkeypatch)
+    root = sample_copy(tmp_path)
+    state = root / ".factory"
+    state.mkdir()
+    (state / "factory.toml").write_text("schema = 1\n", encoding="utf-8")
+    _drop_identity(root)
+    code, data, err = init(root)
+    assert (code, data["state"]) == (1, "partial"), err
+    assert data["created"] is False and data["mounted"] is False
+    assert any("status --fix" in step for step in data["next"])
+
+
+def test_mount_no_identity(tmp_path, monkeypatch):
+    """i:mount_no_identity (part 3): mounting an existing branch asks for no
+    identity; only creating does."""
+    _without_global_identity(monkeypatch)
+    root = sample_copy(tmp_path)
+    code, _, err = init(root)
+    assert code == 0, err
+    subprocess.run(
+        ["git", "worktree", "remove", str(root / ".factory")],
+        cwd=root, check=True, capture_output=True,
+    )
+    _drop_identity(root)
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is False and data["mounted"] is True
+
+
+def test_create_no_identity(tmp_path, monkeypatch):
+    """i:create_no_identity (part 4, K13): creating refuses before anything
+    is written; after the remedy — configuring the identity — it creates."""
+    _without_global_identity(monkeypatch)
+    root = sample_copy(tmp_path)
+    _drop_identity(root)
+    code, data, err = init(root)
+    assert code == 2, err
+    assert "git has no identity" in err and "user.email" in err
+    branches = subprocess.run(
+        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
+    ).stdout
+    assert "factory-artifacts" not in branches  # no branch was written
+    # K13: run the remedy in the message, then it creates.
+    subprocess.run(
+        ["git", "config", "user.email", "factory@example.test"],
+        cwd=root, check=True, capture_output=True,
+    )
+    subprocess.run(
+        ["git", "config", "user.name", "Factory Test"], cwd=root, check=True, capture_output=True
+    )
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is True
+
+
+def test_other_remote(tmp_path):
+    """i:other_remote (K13, D8): a remote other than origin holding the state
+    branch refuses to create; first with the remote named origin it mounts;
+    after the message's rename it mounts; --fresh creates."""
+    root = sample_copy(tmp_path)
+    commit_id = _state_branch_plumbed(root)
+    bare = tmp_path / "team.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "remote", "add", "team", str(bare)], cwd=root, check=True, capture_output=True
+    )
+    subprocess.run(["git", "push", "-q", "team", "factory-artifacts"], cwd=root, check=True)
+    subprocess.run(
+        ["git", "update-ref", "-d", "refs/heads/factory-artifacts"],
+        cwd=root, check=True, capture_output=True,
+    )
+    # The refusal: no branch is created, the message names the rename.
+    code, data, err = init(root)
+    assert code == 2, err
+    assert "the state branch is on the remote team, not on origin" in err
+    assert "git remote rename team origin" in err
+    assert "vsdd init --fresh" in err
+    assert "factory-artifacts" not in subprocess.run(
+        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
+    ).stdout
+    # First with the remote named origin — the rename of the message — it
+    # mounts without a refusal.
+    subprocess.run(
+        ["git", "remote", "rename", "team", "origin"], cwd=root, check=True, capture_output=True
+    )
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is False and data["mounted"] is True
+    assert subprocess.run(
+        ["git", "rev-parse", "refs/heads/factory-artifacts"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout.strip() == commit_id
+    # --fresh creates instead of mounting the old branch.
+    code, data, err = init(root, "--fresh")
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is True
+    assert data["renamed"] == "factory-artifacts-rc"
+
+
+def test_other_remote_remedy_with_origin_present(tmp_path):
+    """R2's rename remedy needs a free name (the finding on `remote origin
+    already exists`): with an `origin` that holds no state branch the message
+    names --fresh only, and that remedy works (K13)."""
+    root = sample_copy(tmp_path)
+    _state_branch_plumbed(root)
+    bare = tmp_path / "team.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True, capture_output=True)
+    subprocess.run(["git", "remote", "add", "team", str(bare)], cwd=root, check=True,
+                   capture_output=True)
+    subprocess.run(["git", "push", "-q", "team", "factory-artifacts"], cwd=root, check=True)
+    subprocess.run(
+        ["git", "update-ref", "-d", "refs/heads/factory-artifacts"],
+        cwd=root, check=True, capture_output=True,
+    )
+    # An origin that exists and holds no state branch.
+    other = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(other)], check=True, capture_output=True)
+    subprocess.run(["git", "remote", "add", "origin", str(other)], cwd=root, check=True,
+                   capture_output=True)
+    code, data, err = init(root)
+    assert code == 2, err
+    assert "the state branch is on the remote team, not on origin" in err
+    # The rename would fail with `remote origin already exists`: not named.
+    assert "rename team origin" not in err
+    assert "vsdd init --fresh" in err
+    # K13: the printed remedy runs and creates.
+    code, data, err = init(root, "--fresh")
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["created"] is True
+
+
+def test_other_remote_listing_blind_names_fresh_alone(tmp_path, monkeypatch):
+    """i:other_remote, the listing fallback: when the `git remote` listing of
+    the remedy check fails, R2 does not derive a rename remedy from nothing —
+    it names `vsdd init --fresh` alone (the finding on check=False, which
+    turned a failing listing into an empty one and the rename remedy)."""
+    from vsdd.state import cmd_init
+
+    root = sample_copy(tmp_path)
+    _state_branch_plumbed(root)
+    bare = tmp_path / "team.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "remote", "add", "team", str(bare)], cwd=root, check=True, capture_output=True
+    )
+    subprocess.run(["git", "push", "-q", "team", "factory-artifacts"], cwd=root, check=True)
+    subprocess.run(
+        ["git", "update-ref", "-d", "refs/heads/factory-artifacts"],
+        cwd=root, check=True, capture_output=True,
+    )
+    # The listing fails as a subprocess (exit 128 in a directory that is no
+    # repository), so check=False swallows it and check=True raises — the
+    # difference the finding turns on.
+    nowhere = tmp_path / "not-a-repo"
+    nowhere.mkdir()
+    real_git = cmd_init.git
+
+    def failing_remote_listing(cwd, *args, **kwargs):
+        if args and args[0] == "remote":
+            return real_git(nowhere, *args, **kwargs)
+        return real_git(cwd, *args, **kwargs)
+
+    monkeypatch.setattr(cmd_init, "git", failing_remote_listing)
+    code, data, err = init(root)
+    assert code == 2, err
+    assert "the state branch is on the remote team, not on origin" in err
+    # The remotes were listed once (the holders came from somewhere): this is
+    # the remedy fallback, not a refused listing.
+    assert "cannot list the remotes" not in err
+    assert "git remote rename" not in err
+    assert "vsdd init --fresh" in err
+
+
+def test_remotes_blind(tmp_path, monkeypatch):
+    """i:remotes_blind (5.1 row 10): git failing around the remotes in the
+    create branch is a refusal, never a silent 'no remote'."""
+    from vsdd.state import mount
+    from vsdd.state.gitrun import GitError
+
+    root = sample_copy(tmp_path)
+
+    def blind(cwd, *args, **kwargs):
+        if args and args[0] == "remote":
+            raise GitError("git remote exploded", 1, "exploded")
+        return git_calls(cwd, *args, **kwargs)
+
+    git_calls = mount.git
+    monkeypatch.setattr(mount, "git", blind)
+    code, data, err = init(root)
+    assert code == 2, err
+    assert "cannot list the remotes" in err
+    branches = subprocess.run(
+        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
+    ).stdout
+    assert "factory-artifacts" not in branches
+
+
+def test_sample_clean(tmp_path, monkeypatch):
+    """i:sample_clean: the first-run loader's promise — the checkout is clean
+    after init, and a trial that really runs leaves nothing behind
+    (step-6/first-run.md 3.1; the finding on the trial-less sample)."""
+    root = sample_copy(tmp_path)
+    # A buildable marker and a quiet stand-in make, so one trial really runs
+    # on the sample: cleanliness is proved where trials happened.
+    stub = tmp_path / "bin"
+    stub.mkdir()
+    make = stub / "make"
+    make.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    make.chmod(0o755)
+    (root / "Makefile").write_text("build:\n\ttrue\n", encoding="utf-8")
+    subprocess.run(["git", "add", "Makefile"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "a makefile"], cwd=root, check=True,
+                   capture_output=True)
+    monkeypatch.setenv("PATH", f"{stub}{os.pathsep}{os.environ.get('PATH', '')}")
+    code, data, err = init(root)
+    assert (code, data["state"]) == (0, "ready"), err
+    assert [(t["key"], t["command"]) for t in data["trials"]] == [
+        ("commands.build", "make build"),
+    ], data["trials"]
+    assert data["trials"][0]["started"] is True
+    product = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True
+    ).stdout
+    assert product.strip() == ""  # no log or debris under the project root

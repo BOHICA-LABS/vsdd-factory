@@ -1,0 +1,105 @@
+[
+  {
+    "id": "WR-init-detect-1",
+    "outcome": "fixed",
+    "what_was_done": "check_fields now consults detection.report whenever a trial of commands.test ran, and only after that answers unset (no key) or unmeasured (key set, no trial), so a dropped pair surfaces as absent with its reason instead of a bare unset behind the written test =\"\". Interface of 3.2 unchanged; the check-order inside check_fields was reordered (not itself a promised interface detail). Recorded in outcomes because the plan text says otherwise; no promised signature changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (check_fields); next/tests/unit/test_init_detect_checks.py::test_report_absent_through_init (stand-in cargo writing no report, and a nextest trial exiting 127, both through init); break verified: restoring the old order fails the test."
+  },
+  {
+    "id": "WR-init-detect-2",
+    "outcome": "fixed",
+    "what_was_done": "check_fields catches UnicodeDecodeError beside GitError around unclassed_files (path-classes unmeasured); the two leftovers handlers in detection.py are narrowed from except Exception to (GitError, UnicodeDecodeError) with before = None standing (check unmeasured), never an empty set. The root cause, gitrun's strict decoding, is filed as WR-init-detect-F1-1 for team-sync; rewrite/plans/ is read-only for this unit, so the plan-5.2-style note lives in the extra-findings file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (check_fields, _leftovers_difference, detect_and_render); rewrite/findings/sources/extra-widen-init-detect-fix.json; next/tests/unit/test_init_detect_checks.py::test_non_utf8_tracked_path_unmeasures_never_crashes (latin-1 byte committed through update-index; init exits 0 twice, path-classes unmeasured); break verified: narrowing the catch back fails it."
+  },
+  {
+    "id": "WR-init-detect-3",
+    "outcome": "fixed",
+    "what_was_done": "_node_reader returns {} unless the parsed package.json is a dict; _nextest_junit reads through _read_small (1 MB cap) and _cargo_reader contains its failure so only the test pair is lost, the cargo build/lint/format_check row surviving.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_node_reader, _nextest_junit, _cargo_reader); next/tests/unit/test_init_detect_trials.py::test_bad_files_shapes_named_by_review (package.json '[]' and '\"x\"', malformed nextest.toml, over-large nextest.toml, cargo row asserted intact); break verified: dropping the isinstance guard fails it."
+  },
+  {
+    "id": "WR-init-detect-4",
+    "outcome": "fixed",
+    "what_was_done": "run_trials grew an optional keyword before_trial(dotted_key) called immediately before each trial (signature stays compatible with 3.2), and detect_and_render stamps the report right before the test trial through it; _pair_check answers absent (\"the test trial did not start\") when the test trial did not start. Interface change beyond the plan: the new optional keyword on run_trials - callers by the promised signature are unaffected.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (run_trials, _pair_check, detect_and_render); next/tests/unit/test_init_detect_trials.py::test_pair_never_started_does_not_vouch_for_a_report and next/tests/unit/test_init_detect_checks.py::test_report_absent_through_init (third scenario: the build trial writes the report, the nextest trial writes nothing); breaks verified for both the started check and the stamp timing."
+  },
+  {
+    "id": "WR-init-detect-5",
+    "outcome": "fixed",
+    "what_was_done": "detect_and_render sets before = None when the pre-trial status fails and _leftovers_difference propagates that as an unmeasured check; both handlers narrowed to (GitError, UnicodeDecodeError), so a non-git error no longer reads as 'git status failed'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (detect_and_render, _leftovers_difference); next/tests/unit/test_init_detect_trials.py::test_leftovers_blind_before_the_trials (only the first status call blinded, dirty-before files planted); break verified: with before = set() the person's dirt comes back as leftovers and the test fails."
+  },
+  {
+    "id": "WR-init-detect-6",
+    "outcome": "fixed",
+    "what_was_done": "_fresh_unmount_needed returns is_state_mount(root) and not _is_interrupted_mount(root/'.factory'): an interrupted mount is left to the mount step, which clears a verified pointer and prunes. The plan-5.2 row the finding asks for cannot be written by this unit (rewrite/plans/ is not ours to edit); the row is: after-unmount-plus-pointer-only .factory resumes by mount alone, plain init mounts it too.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_fresh_unmount_needed); next/tests/unit/test_init_detect_fresh.py::test_fresh_finishes_an_interrupted_mount; break verified: dropping the exclusion makes it exit 2 with 'git refused to unmount'."
+  },
+  {
+    "id": "WR-init-detect-7",
+    "outcome": "fixed",
+    "what_was_done": "_fresh_create returns _create_branch's boolean, _run_fresh collects it and passes it to _fields instead of the hard-coded True, and on a lost race checks the winner's tree for factory.toml exactly as the plain path does, refusing otherwise.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_fresh_create, _run_fresh); next/tests/unit/test_init_detect_fresh.py::test_fresh_lost_race (patched _create_branch returning False: created false; hollow winner refused); breaks verified: hard-coding True fails the first half, removing the tree check fails the second."
+  },
+  {
+    "id": "WR-init-detect-8",
+    "outcome": "fixed",
+    "what_was_done": "is_state_mount's outer handler catches (OSError, ValueError) - UnicodeDecodeError included - so a .factory/.git of arbitrary bytes is a false answer, never a raise. _read and _is_interrupted_mount untouched, as the finding directs.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (is_state_mount); next/tests/unit/test_mount.py::test_is_state_mount (binary-pointer case appended); break verified: catching OSError only makes it fail."
+  },
+  {
+    "id": "WR-init-detect-9",
+    "outcome": "fixed",
+    "what_was_done": "All nine weakenings repaired. (1) The kill tests use 'sleep 60; : <marker>', which sh cannot exec away, and assert pgrep finds the trial first; the cut test runs trials in a thread and waits for the sighting. (2) The character outside the BMP now sits in the project directory name, so project.name carries it into factory.toml and the loader reads it back (tomllib and vsdd.config.loads). (3) Every D4 cell is asserted exactly: the full cargo clippy line, python format_check per lockfile, node lint and format:check per package manager, and the go test row with a stand-in go-junit-report. (4) m:state_remotes adds a remote team whose tracking ref is refs/remotes/team/up/factory-artifacts; a ref-name parse would list team, the exact check does not. (5) The cut pair asserts the written dict. (6) t:env_cwd sets VSDD_CALLER first. (7) i:sample_clean gives the sample a Makefile and a quiet stand-in make, so one trial really runs and cleanliness is proved afterwards. (8) c:cap gained a leftovers-cap case: 51 files left by the trials, 50 listed, count 51. (9) l:keys covers remote_branches and walks the --fresh path.",
+    "where": "next/tests/unit/test_init_detect_trials.py (test_cut_kills_at_deadline, test_keyboard_interrupt_kills_the_group_and_raises, test_names_render_and_reload, test_rows_cargo/python_variants/node/go, test_pair_cut_writes_both_as_unmeasured, test_trial_environment_and_cwd, test_leftovers_blind_before_the_trials), test_mount.py::test_state_remotes, test_init_detect_checks.py (test_cap_at_fifty_covers_leftovers, test_report_absent_through_init), test_init.py::test_init_leaves_the_checkout_clean_and_no_trial_writes, test_init_detect_cli.py::test_key_set_and_types_on_every_object_path.",
+    "test": "Each of the ten targeted breaks re-applied and reverted mechanically; all ten tests fail under their break and pass with the fix."
+  },
+  {
+    "id": "WR-init-detect-10",
+    "outcome": "fixed",
+    "what_was_done": "All three unquoted temp-path interpolations are quoted with shlex.quote: the 126 stand-in in test_started_126_127_not_started (including the chmod-then-rerun at the former line 60, which the finding's line numbers undersold) and the cargo stand-in's redirection in the cli launcher test.",
+    "where": "next/tests/unit/test_init_detect_trials.py::test_started_126_127_not_started, next/tests/unit/test_init_detect_cli.py::test_launcher_writes_detected_commands_the_loader_reads; test: both run with TMPDIR pointing at a symlink to a directory whose name holds a space (2 passed; 2 failed there before the quoting)."
+  },
+  {
+    "id": "WR-init-detect-11",
+    "outcome": "fixed",
+    "what_was_done": "_refuse_other_remote names the git remote rename remedy only when no origin exists; with an origin present (holding the state branch or not, since rename would fail with 'remote origin already exists') the message names vsdd init --fresh alone. Unverifiable remote list also falls back to --fresh.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_refuse_other_remote); next/tests/unit/test_init.py::test_init_other_remote_remedy_with_origin_present (origin present without the state branch: no rename named, --fresh run as the remedy, K13); break: the rename remedies as before would fail with git's exit 3, which the test forbids in the message."
+  },
+  {
+    "id": "WR-init-detect-12",
+    "outcome": "fixed",
+    "what_was_done": "The target regex is now ^(build|lint|format-check|fmt-check)([ \\t][^:=\\n]*)?:(?!:*=) and _target_of additionally rejects an '=' anywhere after the colon, so 'build ::= x', 'build :::= x', 'build := x' and 'lint: X = 1' are variable assignments, not rules, and no broken command is written for the trial to exit 2 on.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TARGET_RE, _target_of, _make_reader); next/tests/unit/test_init_detect_trials.py::test_assignment_lines_in_makefile_are_no_rule; break verified: restoring the old regex and dropping the '=' check fails it."
+  },
+  {
+    "id": "WR-init-detect-13",
+    "outcome": "fixed",
+    "what_was_done": "Kept the port check as a hint (no product change) and widened the spec's limit sentence: commands/init.md now says the check parses no further - a comment, an escaped or doubled dollar, and a port handed to another command in the line read as if the port were there, though the product may start with none. The five readings are pinned by a test so the limit cannot drift silently.",
+    "where": "rewrite/spec/commands/init.md (the run-port paragraph); next/tests/unit/test_init_detect_checks.py::test_port_limit_forms_read_ok_as_a_hint."
+  },
+  {
+    "id": "WR-init-detect-14",
+    "outcome": "fixed",
+    "what_was_done": "One home for the report prefix: detection imports gatelib's _REPORT_PREFIX in a new _report_path helper that is the single derivation (strip included; the strip/no-strip mismatch and the dead isabs test at the old line 594 are gone). cmd_init has one _IDENTITY_REFUSAL constant on both create paths and one parameterised _local_branch_exists feeding _branch_tip, _fresh_rename_needed, _fresh_create_needed and _rc_exists. detection._branch_exists (integration/release branch names, pre-existing detect_values code) is out of the finding's scope and stands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_report_path, _pair_check, detect_and_render), cmd_init.py (_IDENTITY_REFUSAL, _local_branch_exists); tests: the whole unit file set re-run green, ruff clean on every file touched."
+  },
+  {
+    "id": "WR-init-detect-15",
+    "outcome": "fixed",
+    "what_was_done": "_kill_group probes each group with killpg(pid, 0) before signalling, so the group jobs.py already killed and reaped is not signalled again; _tail_of seeks to the last TAIL_CHARS bytes instead of reading the file whole; the background-process case is recorded as a limit in the spec (commands/init.md trial paragraph: only a cut or interrupted trial has its group killed). The limit sentence is named in 5.3's terms in the spec text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_kill_group, _tail_of); rewrite/spec/commands/init.md; tests: t:cut and t:interrupt re-run green (and strengthened under WR-init-detect-9 (1))."
+  },
+  {
+    "id": "WR-init-detect-16",
+    "outcome": "fixed",
+    "what_was_done": "commands/init.md gained 'The release configuration is not detected; it is set by hand (D39, question 4).' after the Detection paragraph. In topics/state-directory.md's AU-P2-16 table the [[topic:state-commits]] links are back where the source paragraph put them: row 1 regained its third link, row 3 regained its link, row 2 lost the one it had gained. spec_lint clean.",
+    "where": "rewrite/spec/commands/init.md, rewrite/spec/topics/state-directory.md; python3 -B rewrite/tools/spec_lint.py passes."
+  },
+  {
+    "id": "WR-init-detect-17",
+    "outcome": "fixed",
+    "what_was_done": "Test names now carry the plan's tags: test_fresh_legacy, test_fresh_person, test_fresh_uncommitted, test_fresh_no_mount, test_fresh_rc_exists, test_fresh_kills, test_fresh_no_branch, test_fresh_no_branch_git_error_is_R6, test_fresh_remote_copy, test_fresh_quoted, test_fresh_blind, plus test_fresh_lost_race for the tag that had no test. f:legacy runs on a mounted pre-1.0 state (STATE.md only). f:uncommitted has an untracked-not-ignored file (check-ignore proves it) beside the ignored one. f:kills runs plain init on the after-unmount row. The two-class case is real (docs = [\"src/**\", \"README.md\"] and source = [\"src/**\"]; the twice-classed file is absent from the list, stray.txt listed once) and the dead conditional at the old line 84 is gone. Partial without an identity is covered in test_init.py. Ruff F401/F841/F811 cleaned from all five new or touched test files (explicit fixture imports referenced at module level; unused imports removed; an unused local in test_init.py dropped).",
+    "where": "next/tests/unit/test_init_detect_fresh.py, next/tests/unit/test_init_detect_checks.py, next/tests/unit/test_init.py (::test_init_partial_report_needs_no_identity), ruff output for all touched files."
+  }
+]

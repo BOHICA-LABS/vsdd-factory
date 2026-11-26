@@ -34,7 +34,28 @@ detects a JUnit report for the test command (nextest, `pytest --junitxml`, jest-
 checks that `commands.run`, when set, takes its port from `{port}` or `$VSDD_PORT`. A command it cannot
 detect is left empty and listed in the briefing." Missing commands are a state, not an error. It also lists
 every file those trial runs left untracked and not ignored, because a story gate refuses a worktree that
-holds one ([[topic:gates]]).
+holds one ([[topic:gates]]). The release configuration is not detected; it is set by hand (D39, question 4).
+
+The trial is one command runner with one kill rule: a trial that runs past 12 seconds is killed with
+its whole process group, and its command is written anyway, to be measured by the red gate. A trial
+that exits on its own may leave a background process behind; only a trial cut at the deadline, or
+interrupted, has its whole group killed. A candidate whose trial started — its exit is neither 126
+nor 127, and a cut trial counts as started — is written into the file; one that does not start stays
+empty and undetected. Code never rewrites a
+key that is set. `test` and `test_report` are written together or not at all: the pair is written when
+the trial left a new report — absent before the trial, or changed in size or mtime — that holds at
+least one test; a cut trial writes the pair as unmeasured, for the red gate to measure.
+
+What the trials left is what `git status` lists after them and not before, with the written
+configuration in force: files left modified, or untracked and not ignored. `init` removes none; a
+story gate refuses a worktree that holds one ([[topic:gates]]).
+
+The check of `commands.run` reads the text only: the port's home is `{port}`, `$VSDD_PORT` or
+`${VSDD_PORT` with no name character after. A quoted form still reads well, and a product that reads
+the variable itself reads as missing; the port is measured again when the product starts, where the
+grant is. The check is a hint that parses no further: a comment (`serve # {port}`), an escaped or
+doubled dollar, and a port handed to another command in the same line all read as if the port were
+there, though the product may start with none.
 
 Hub. "Init does not guess a hub. `setup --hub` runs `vsdd repos scan`, shows the repositories it found, and
 passes the confirmed list to `vsdd init --hub`, which writes the `[[repo]]` entries when it creates
@@ -50,12 +71,28 @@ because `init` is the only moment the plugin writes those keys."
 
 `factory.toml` ([[config:project]]), `notes.json` ([[record:notes]]), `.gitignore` and the two exclusion
 lines; with `--fresh` it renames the old branch to `factory-artifacts-rc` and starts a new one.
+`--fresh` deletes nothing uncommitted and touches no remote: it unmounts only a state mount whose
+status is empty, renames the old branch with `git branch -m` (never `-M`, and never over an existing
+`factory-artifacts-rc`), and lists the remotes that still hold the old branch. A step git refuses is
+reported with git's own stderr, and the run is safe to repeat: each step of a killed run is finished
+by the next one, and what the old commit was stays reachable at `factory-artifacts-rc`.
 
 ## Exit behaviour and failure cases
 
 One of the commands that work outside an initialised project ([[topic:command-conventions]]). On pre-1.0
 state it reports `legacy` and prints the dry-run and import commands; it never converts. State exists but
 is not mounted is reported by `vsdd doctor` and `setup`, not repaired here.
+
+The git identity is needed only where a commit is made: the ready, legacy and mount paths run without
+one, and creating refuses before anything is written. Until team use is built, `init` refuses to
+create while a remote other than `origin` holds the state branch — two state histories could never be
+joined; the message names `git remote rename <name> origin` and `init --fresh`. A branch `init`
+creates gets no upstream: with several remotes the first push is refused, naming the `git config` to
+set. On every path that prints an object, the result's keys are the code's: `state`, `root`,
+`config`, `renamed`, `created`, `mounted`, `detected`, `undetected`, `next`, `remote_branches`,
+`trials`, `checks`, `unclassed`, `leftovers`, `unclassed_count`, `leftovers_count`. The checks never
+change `ok` or the exit code: a missing command is a state, and they are measured on every path whose
+mounted file loads.
 
 ## Team use (decision D33; built when the build widens)
 

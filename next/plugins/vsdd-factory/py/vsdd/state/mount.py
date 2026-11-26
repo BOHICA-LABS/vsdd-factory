@@ -19,6 +19,8 @@ from .gitrun import GitError, git
 __all__ = ["detect"]  # the facade publishes the state-api names only
 
 STATE_BRANCH = "factory-artifacts"
+#: Where `init --fresh` parks the old state branch (command:init).
+RC_BRANCH = "factory-artifacts-rc"
 
 _HEAD_LINE = f"ref: refs/heads/{STATE_BRANCH}"
 
@@ -26,7 +28,11 @@ _HEAD_LINE = f"ref: refs/heads/{STATE_BRANCH}"
 def _read(path: Path) -> str | None:
     try:
         return path.read_text(encoding="utf-8")
-    except OSError:
+    except (OSError, ValueError):
+        # ValueError — UnicodeDecodeError among them: bytes that are not
+        # UTF-8 are as unreadable as a missing file, and every caller wants
+        # None, not a crash, for one (the finding on the non-UTF-8
+        # .factory/.git that made plain init die with an internal error).
         return None
 
 
@@ -121,6 +127,9 @@ def mounted(root) -> bool:
 def ensure_excludes(root) -> None:
     """Put ``.factory/`` and ``.worktrees/`` into ``.git/info/exclude``.
 
+    The file is read and written as bytes: an exclude file that is not UTF-8
+    (a Latin-1 file name, say) keeps every byte the person wrote, and is
+    never mistaken for an empty one — the finding on the lost ignore lines.
     The file is rewritten atomically through a temporary file, and a missing
     trailing newline on the person's own lines is repaired first, so an
     appended pattern can never glue onto the last one.
@@ -129,20 +138,23 @@ def ensure_excludes(root) -> None:
     info = root / ".git" / "info"
     info.mkdir(parents=True, exist_ok=True)
     path = info / "exclude"
-    current = _read(path) or ""
+    try:
+        current = path.read_bytes()
+    except FileNotFoundError:
+        current = b""  # no exclude file yet: start one
     lines = current.splitlines()
     wanted = []
-    for directory in (".factory", ".worktrees"):
-        line = f"{directory}/"
+    for directory in (b".factory", b".worktrees"):
+        line = directory + b"/"
         if line not in lines:
             wanted.append(line)
     if wanted:
         text = current
-        if text and not text.endswith("\n"):
-            text += "\n"  # '*.log' must never become '*.log.factory/'
-        text += "\n".join(wanted) + "\n"
+        if text and not text.endswith(b"\n"):
+            text += b"\n"  # b'*.log' must never become b'*.log.factory/'
+        text += b"\n".join(wanted) + b"\n"
         temporary = info / "exclude.vsdd-tmp"
-        temporary.write_text(text, encoding="utf-8")
+        temporary.write_bytes(text)
         os.replace(temporary, path)
 
 
@@ -223,3 +235,93 @@ def mount_state(root) -> None:
         )
         return
     raise GitError(f"no {STATE_BRANCH} branch exists locally or on origin", 1, "")
+
+
+def state_remotes(root) -> list[str]:
+    """The remotes that hold the state branch, sorted (init-detect plan 3.3).
+
+    The names are those ``git remote`` prints; a remote counts when its
+    ``refs/remotes/<name>/`` + ``STATE_BRANCH`` ref exists. Says who holds
+    the branch, never where to push — that is ``commits.push_remote``. A
+    branch name like ``x/factory-artifacts`` never masquerades as a remote:
+    the names come from ``git remote``, not from ref names. Raises
+    ``GitError`` when git fails.
+    """
+    names = [line.strip() for line in git(root, "remote").splitlines() if line.strip()]
+    held = []
+    for name in names:
+        out = git(
+            root,
+            "show-ref",
+            "--verify",
+            f"refs/remotes/{name}/{STATE_BRANCH}",
+            check=False,
+        )
+        if out.strip():
+            held.append(name)
+    return sorted(held)
+
+
+def rc_push_command(remote: str) -> list[str]:
+    """The one push command that moves a remote's state branch aside
+    (init-detect plan 3.3; promise P7 to ``records-locks``).
+
+    It makes ``refs/heads/<RC_BRANCH>`` on the remote from the remote's own
+    ``factory-artifacts`` and deletes that branch there, so the next push
+    creates it afresh. ``core.hooksPath=/dev/null`` keeps a failing ``pre-push``
+    from stopping it (probe F7 of the plan).
+    """
+    return [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "push",
+        remote,
+        f"refs/remotes/{remote}/{STATE_BRANCH}:refs/heads/{RC_BRANCH}",
+        f":refs/heads/{STATE_BRANCH}",
+    ]
+
+
+def is_state_mount(root) -> bool:
+    """True when ``<root>/.factory`` is a state mount of this repository;
+    never raises (init-detect plan 3.3).
+
+    The four facts of :func:`_is_interrupted_mount` without that function's
+    only-the-pointer restriction: the ``.factory/.git`` pointer is a regular
+    file, its gitdir is a registration of this repository (under the common
+    directory's ``worktrees/``), and the registration points back at this
+    ``.factory``. A worktree of some other repository, a nested repository or
+    a plain directory fails one fact.
+    """
+    try:
+        state = Path(root) / ".factory"
+        pointer = state / ".git"
+        if not pointer.is_file():
+            return False
+        gitdir = _resolve_gitdir(pointer)
+        if gitdir is None or not gitdir.is_dir():
+            return False
+        back = _read(gitdir / "gitdir")
+        if back is None:
+            return False
+        target = Path(back.strip())
+        if not target.is_absolute():
+            target = gitdir / target
+        try:
+            if target.resolve() != pointer.resolve():
+                return False
+            common = _read(gitdir / "commondir")
+            common_dir = Path(common.strip()) if common and common.strip() else gitdir.parent
+            if not common_dir.is_absolute():
+                common_dir = gitdir / common_dir
+            if common_dir.resolve() != (state.parent / ".git").resolve():
+                return False
+            return gitdir.resolve().parent == (common_dir / "worktrees").resolve()
+        except OSError:
+            return False
+    except (OSError, ValueError):
+        # OSError: a file the question never needs missing. ValueError —
+        # UnicodeDecodeError among them — bytes in .factory/.git that are
+        # not UTF-8: still only a false answer, never a raise (3.3, the
+        # finding on the OSError-only guards).
+        return False

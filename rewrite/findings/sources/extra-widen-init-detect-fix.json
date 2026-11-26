@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-init-detect-F1-1",
+    "origin": "widening init-detect, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "problem": "git() decodes git's stdout strictly (subprocess.run with text=True, default strict error handling), so one tracked path whose name is not valid UTF-8 makes every reading call raise UnicodeDecodeError. This unit worked around it in its own files: detection.unclassed_files and the dirty_files callers (gatelib imports gitrun the same way) are caught beside GitError in detection.py, so init survives (5.1 rows 5 and 8). But any other consumer of git output that carries paths - status listings, ls-tree, worktree list - still crashes the same way on the same repository, and the Latin-1 fix measured by the reviewer (init exits 2 twice) shows the shape. A replace-decoding or bytes mode of git(), decided in one place, is needed instead of per-caller catches.",
+    "proposed_resolution": "Team-sync to M1 (which owns gitrun.py per the review finding WR-init-detect-2): give git() a decoding mode, either errors='surrogateescape'-decoded output (paths survive as surrogate-escaped strs) or a bytes-returning variant, and migrate the call sites that carry paths. Until then, callers that can meet such a path must catch UnicodeDecodeError beside GitError, as detection.py now does.",
+    "packages": ["M1"],
+    "on_slice_path": true
+  }
+]

@@ -54,13 +54,20 @@ hooks and agents-skills designs both assume a single state directory. A is the o
 option that satisfies all three without a standing constraint.
 
 The justification against low touch is that the branch was never what cost the effort. The chores around it
-were, and each one moves into code: creating, mounting and repairing the branch is [[command:init]] and
-[[command:status]] ([[topic:state-commits]]); the lock lease is the local run lock
-([[topic:run-lock]]); committing is `flush` ([[topic:state-commits]]); pushing is part of
-[[command:checkpoint]]; guarding the branch is one precondition checked by file reads
-([[topic:hooks-inert]]); the `STATE.md` commit-id citations and the `.gitignore` edit become a trailer on
-each state commit and two lines in `.git/info/exclude`, written at mount. What is left for a person: run
-`/vsdd-factory:setup` once per clone.
+were, and each one moves into code.
+
+| What the old design cost | In 1.0 |
+|---|---|
+| Skills to create the branch, mount the worktree, check its health and repair it | `vsdd init` creates or mounts it. `vsdd status --fix` remounts it. No questions are asked. ([[command:init]], [[command:status]], [[topic:state-commits]]) |
+| A lock lease kept in `STATE.md` (two crates, four scripts, two skills, two hooks) | A local run lock taken by the survey command ([[topic:run-lock]]). Two machines are reconciled by git when state is pushed. |
+| One agent allowed to commit, one commit per "burst", commit-message rules, 3,489 state commits made by agents | `flush`, one function. Nobody composes or reads state commit messages. ([[topic:state-commits]]) |
+| A compare-and-swap push script | `vsdd checkpoint` pushes ([[topic:state-commits]], [[command:checkpoint]]). |
+| Hooks guarding the branch, the path root and staging (old registry entries 39, 49, 70) | One precondition checked by file reads: `.factory/` is a worktree whose branch is the state branch. ([[topic:hooks-inert]]) |
+| `STATE.md` citing product commit ids, kept current by hand | No stored commit id is ever updated. Each state commit carries the integration head as a trailer. |
+| A `.gitignore` edit in the product | Two lines in `.git/info/exclude`, written at mount. No product file changes. |
+| CI mounting the branch for validators | Optional. A project that wants `vsdd validate` in CI adds two lines. |
+
+What is left for a person: run `/vsdd-factory:setup` once per clone.
 
 ## Mounting
 

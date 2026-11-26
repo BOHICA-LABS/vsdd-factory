@@ -1,0 +1,14 @@
+[
+  {
+    "id": "S3B-state-core-4",
+    "outcome": "fixed",
+    "what_was_done": "The early identity check was deleted from _run's top and stands at the top of the create branch, after the unmounted refusal and the R2 check (and identically at the top of _run_fresh, before anything is written). All four parts hold: the ready path, the legacy report and the mount path run with no identity; creating refuses before the branch or any file is written; and the sentence 'The git identity is needed only where a commit is made' stands in spec commands/init.md, Exit behaviour.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run, _run_fresh); tests next/tests/unit/test_init.py::test_init_ready_path_needs_no_identity, ::test_init_legacy_report_needs_no_identity, ::test_init_mounting_needs_no_identity, ::test_init_creating_refuses_without_identity"
+  },
+  {
+    "id": "AU-P2-16",
+    "outcome": "fixed",
+    "what_was_done": "The paraphrase paragraph was replaced by its first sentence and the two-column cost table copied from rewrite/history/design-v1/state.md lines 237-246, with '(2.11)' as [[topic:run-lock]], the paragraph's links at the end of their rows, and row 4 reading 'vsdd checkpoint pushes'. The four lost facts (no questions are asked; two machines are reconciled by git when state is pushed; nobody composes or reads state commit messages; CI mounting is optional with two lines) are back in their rows and the column stands as a table. Spec text only; the spec lint is clean.",
+    "where": "rewrite/spec/topics/state-directory.md (Decision section); package S1"
+  }
+]

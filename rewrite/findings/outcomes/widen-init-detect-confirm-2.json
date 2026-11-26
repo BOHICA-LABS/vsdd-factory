@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-init-detect-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The cut path no longer calls _kill_group, and t:cut guards that: putting _kill_group(seen) back on the JobTimeout path fails test_cut_kills_at_deadline ([[pid]] == []), measured in a scratch copy. Two parts are still wrong. (1) The killpg(pid, 0) probe this finding named still has no test that fails on its break: replacing it with pass leaves all 33 tests of test_init_detect_trials.py passing (measured). Its one remaining caller is the interrupt path, where the runner has not reaped the child, and the second killpg's own except OSError already covers a group that is gone, so the probe does nothing there. (2) The account's reason for the change is false. It says the runner 'has already killed and reaped the group'. JobContext.run sends KILL only while the leader is still alive after the five-second grace (gates/jobs.py lines 779-787). A group member that ignores TERM therefore outlives a leader that dies of TERM: 2 survivors were measured, see WR-init-detect-C2-2. Plan 5.3 was not amended, since the plan lies outside the unit, so the account's '5.3's proof extended by this construction' rests on no edit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial, _kill_group)"
+  }
+]

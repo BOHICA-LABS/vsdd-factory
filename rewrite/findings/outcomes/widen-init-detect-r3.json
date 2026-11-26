@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-init-detect-15",
+  "outcome": "fixed",
+  "what_was_done": "Settled together with WR-init-detect-C2-2, as the orchestrator directed. _kill_group no longer probes with killpg(pid, 0): its body is one os.killpg(pid, SIGKILL) whose except OSError catches ESRCH, so the probe cannot regress because it no longer exists. The account's false reason is corrected in the code: _one_trial's comment now states that JobContext.run sends KILL only while the leader still lives after the grace and reaps it, so a member that ignores TERM outlives a leader that dies of TERM; the proof (POSIX does not reuse a process-group id while any member lives, so the signal reaches only what this trial started; ESRCH when none remain, caught) and what is outside it (once no member lives the id is free, and a new process that took it between the runner's reap and this call would be signalled). Plan 5.3 was amended by the orchestrating session to name this kill. Verified this round: the comment's claim was checked against JobContext.run (gates/jobs.py: KILL goes out only when process.poll() is still None after the grace — the leader lives; a leader dead of TERM is reaped with no KILL), and the break (the cut-path _kill_group(seen) call removed) applied to a scratch copy made test_cut_kills_at_deadline fail.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial, _kill_group); test next/tests/unit/test_init_detect_trials.py::test_cut_kills_at_deadline (the stubborn-member trial)"
+ },
+ {
+  "id": "WR-init-detect-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "ensure_excludes reads and writes bytes: path.read_bytes() with FileNotFoundError giving b'', the lines compared as bytes (b'.factory/', b'.worktrees/'), the missing trailing newline repaired as bytes, the temporary written with write_bytes, then os.replace. It never uses _read(path) or \"\", so a non-UTF-8 exclude can no longer read as empty and be rewritten; an unreadable file (another OSError) now propagates instead of being treated as empty. Tests: m:ensure_excludes gained the non-UTF-8 case asserting the original bytes are the file's prefix and both lines are appended once (and idempotence on the bytes file), and a new i: test runs plain init through the real dispatcher on the same bytes. Verified this round: the break (current = _read(path) or \"\") applied to a scratch copy made both tests fail — the exclude read as empty and was rewritten to the two lines alone.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (ensure_excludes); tests next/tests/unit/test_mount.py::test_ensure_excludes_keeps_bytes_that_are_not_utf8 and next/tests/unit/test_init.py::test_init_preserves_a_non_utf8_exclude"
+ },
+ {
+  "id": "WR-init-detect-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "In _one_trial, the JobTimeout path calls _kill_group(seen) before marking the trial cut, so a member that ignores TERM no longer outlives its leader: JobContext.run sends KILL only while the leader still lives and reaps it without a KILL. gates/jobs.py itself is untouched (the runner gap is ORCH-12, jobs-rest's). In t:cut, the `killed_groups == []` assertion (which pinned the regression) is replaced by the finding's command — run_trials at seconds=1 on \"(trap '' TERM; sh -c 'sleep 20; : <marker>') & sleep 30; : leader\" — asserting the trial is cut and pgrep finds no survivor of the marker within the 15-second bound. Verified this round: the break (the cut-path kill removed) applied to a scratch copy made that trial fail past its 15-second bound with survivors alive.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial); test next/tests/unit/test_init_detect_trials.py::test_cut_kills_at_deadline"
+ },
+ {
+  "id": "WR-init-detect-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed with the differential test, in place of hand-picked cases. _target_of strips the colon run after the first colon (after = line[line.find(':')+1:].lstrip(':')), so build:: X = 1 reads as an assignment, and _TSVAR_RE admits the directive prefixes (export|override|private|unexport) before the name, the [+?!] modifiers and the :{1,3} colon run — checked against make 3.81 on this machine: it answers 'No rule to make target' for all six of the finding's lines and both of WR-12's lines' siblings, and builds the two real rules of C1-1. test_rows_corpus_matches_make runs the 14-line corpus through _target_of and through make -n -f <file> <target> (skipped without make) and asserts a target exactly when make does not answer 'No rule to make target'; two lines are exempt from the make comparison because make's verdict is version-dependent there (build :::= x: 3.81 answers 'missing target pattern', 4.4 reads ::=; lint: private X = 1: 3.81 answers 'No rule' for a phantom private prerequisite, 4.x reads the private modifier) and their fixed expectations are asserted directly. Verified this round: the break (the pre-fix _TSVAR_RE and _target_of without the colon-run strip) applied to a scratch copy made the corpus test fail on lint: X += 1 read as a target. Plan 5.4 S1 was amended by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TSVAR_RE, _target_of); test next/tests/unit/test_init_detect_trials.py::test_rows_corpus_matches_make (corpus _TARGET_CORPUS)"
+ },
+ {
+  "id": "WR-init-detect-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "The U+FFFD assertions in test_tail_counts_characters_not_bytes — both originals and the added case's — now test the one replacement CHARACTER (\"�\"), not the six-character text backslash-ufffd. Added the splitting case the old test lacked: '€'*1000 is 3000 bytes, so the seek lands at byte 1400, two bytes into a three-byte character; the test asserts tail == '€'*400 with no U+FFFD. The comments are corrected: the e-acute splitter lands on a boundary (byte 403) and guards the count; the euro case is the split. Verified this round: the break (strict decode in _tail_of) applied to a scratch copy made the test raise UnicodeDecodeError in the euro case alone, as the finding predicts.",
+  "where": "next/tests/unit/test_init_detect_trials.py::test_tail_counts_characters_not_bytes"
+ }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-init-detect-1",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (check_fields, lines 690-703)",
+    "problem": "The test-report check never reports `absent` through init. Rule broken: plan 3.1 (`absent` = the pair was dropped) and 5.1 row 4 (pair dropped; `absent` with the reason). check_fields tests `config.command(\"test\")` before it looks at the detection, and when D3 drops the pair the written file holds `test = \"\"`, so the branch `if not test_cmd` answers `unset` with an empty message and the reason `_pair_check` computed is thrown away. Instances: (1) the report is absent, unchanged, unparsable or holds no test; (2) the test trial exits 126 or 127. Reproduction: a repo with Cargo.toml and `.config/nextest.toml` ([profile.ci.junit] path = 'junit.xml'), a stand-in `cargo` that exits 0 and writes no report, then `vsdd init`: exit 0, `test = \"\"` in factory.toml, and checks[0] = {\"id\": \"test-report\", \"status\": \"unset\", \"message\": \"\"}. The plan's t:pair tests call the private `_pair_check` only, so no test sees what init returns.",
+    "proposed_resolution": "In detection.check_fields, decide test-report from the detection first: when `detection` is not None and it holds a trial of `commands.test`, the check is `detection.report`. Only after that do `unset` when no test command is set, and `unmeasured` when one is set and no trial ran. Test: a `c:` or `l:` test runs `cli(root, \"init\")` on the stand-in cargo project above and asserts test-report `absent` with the message \"the trial left no report\", and the same with a test trial that exits 127. Break: restore the current order.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-2",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (unclassed_files line 630; check_fields)",
+    "problem": "A tracked path that is not UTF-8 makes every init that measures crash, after the work is done. Rules broken: 5.1 row 8 (non-UTF-8 output decoded with replacement) and 3.1 (checks never change the exit code). `unclassed_files` reads `git ls-files -z` through `gitrun.git`, which decodes strictly, so a UnicodeDecodeError (not a GitError) escapes check_fields. Reproduction: commit `caf\\xe9.txt` with `git update-index --add --cacheinfo` (Linux file systems accept such names), then `vsdd init`. The output is `vsdd init: internal error: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9`, exit 2, but refs/heads/factory-artifacts was created and .factory is mounted. Every later `vsdd init`, the ready path included, exits 2 the same way, so the step-6 loader's `run_init` fails on such a project. Instance 2 of the class: `dirty_files` reads the same way, and the broad handler of WR-init-detect-5 turns its failure into the misleading message \"git status failed around the trials\".",
+    "proposed_resolution": "In detection.check_fields, catch UnicodeDecodeError beside GitError around unclassed_files: path-classes becomes `unmeasured`, with a message saying a tracked path is not UTF-8, and the list is empty. In `_leftovers_difference` and detect_and_render, catch GitError and UnicodeDecodeError only (see WR-init-detect-5). The row-8 promise of decoding with replacement needs a bytes or `errors=\"replace\"` mode in S/gitrun.py, which `team-sync` (M1) owns: record that as a need of this unit. Test: a `c:` test commits a latin-1 path through the index; `init` exits 0, then exits 0 again on the ready path, with path-classes `unmeasured`. Break: drop the new except.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-3",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_node_reader line 360, _cargo_reader, _nextest_junit lines 297-308)",
+    "problem": "Build files of an unexpected shape break init or cost unrelated candidates. Rule broken: 5.1 row 1 (a malformed build file gives no candidate, and `candidates` never raises for one). Parts: (1) a `package.json` whose top level is not an object (`[]` or `\"x\"`) raises AttributeError at `data.get(\"scripts\")`, which `except (OSError, ValueError)` does not catch. Measured: `candidates` raises `AttributeError: 'list' object has no attribute 'get'`, and `vsdd init` prints `internal error: AttributeError ...` and exits 2. Nothing is written, and every rerun does the same. (2) An invalid `.config/nextest.toml` raises inside `_cargo_reader`, so a valid Cargo.toml loses its build, lint and format_check candidates too, not only the test pair. (3) `_nextest_junit` reads its file without the 1 MB cap of `_read_small`.",
+    "proposed_resolution": "In `_node_reader`, return {} unless `data` is a dict. In `_cargo_reader`, call `_nextest_junit` inside `try/except (OSError, ValueError)` so that a broken nextest file costs only the test pair. Read nextest.toml through `_read_small`. Test: t:bad_files gains package.json `[]` and `\"x\"` (no candidate, no raise, `init` exits 0) and a broken nextest.toml beside a valid Cargo.toml (the build candidate stays). Break: drop the isinstance check.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-4",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (detect_and_render lines 591-605, _pair_check line 520)",
+    "problem": "The test pair is judged against a stamp taken before any trial, and `_pair_check` never checks `started`. Rules broken: spec commands/init.md, Detection (\"absent before the trial\"; a candidate that does not start stays empty), D2, and 5.1 row 2. TRIAL_KEYS runs build before test, so a report written by the build trial counts as new, and a test command that never started is written with status `ok`. Reproduction (candidates replaced in process): build = `mkdir -p build && printf '<testsuite><testcase classname=\"p\" name=\"t\"/></testsuite>' > build/junit.xml`, test = `nosuch-test-runner-xyz --junitxml=build/junit.xml`. Result: trials [('commands.build', 0, True), ('commands.test', 127, False)], report {'status': 'ok'}, and the written test is `nosuch-test-runner-xyz ...`. The builder's departure 2 (the `before` parameter) is right in kind, but its stamp is \"before any trial\" where the spec says before the test trial.",
+    "proposed_resolution": "Take the report's stamp immediately before the test trial: run the trials in detect_and_render one at a time, or give run_trials a hook that runs before each key. In `_pair_check`, answer `absent` (\"the test command did not start\") when `trial[\"started\"]` is false, before reading any report. Test: t:pair gains the case above, with neither key written and status `absent`. Break: stamp before all trials, or drop the started check.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-5",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (detect_and_render lines 586-589, _leftovers_difference line 572)",
+    "problem": "The trial-leftovers check gives a measured answer when it could not measure. Rule broken: 5.1 row 5 (git status failing around the trials makes the check `unmeasured` with its list empty). Parts: (1) when the status before the trials fails, `before = set()` stands in for it, so every file that was already dirty is reported as left by the trials. Reproduction: README.md modified and an untracked note before init, the first `dirty_files` call failing, the second working. Result: leftovers ['README.md', 'notes-in-progress.txt'] and ('trial-leftovers', 'left', '2 file(s) left by the trials: README.md, notes-in-progress.txt'). (2) Both handlers are `except Exception`, broader than the two broad handlers 5.1 allows, so an error that is not git's (a ConfigError loading the rendered text, a decode error, a programming error) reads as \"git status failed around the trials\". t:leftovers_blind fails both calls at once and so covers neither part.",
+    "proposed_resolution": "In detect_and_render, set `before = None` when the first status fails. `_leftovers_difference` returns None when `before` is None. Narrow both handlers to `(GitError, UnicodeDecodeError)`. Test: t:leftovers_blind gains a case where only the before-status fails, which gives `unmeasured` with an empty list. Break: `before = set()`.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-6",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_fresh_unmount_needed line 187, _check_mount_clean line 246)",
+    "problem": "`init --fresh` dead-ends on an interrupted mount. Rules broken: D6 (an interrupted mount is let through for the mount step to finish), 5.2 (every step of a killed run is finished by the next run), and the remedy of R6. `_check_mount_clean` returns early for a pointer-only `.factory`, but `_fresh_unmount_needed` is `is_state_mount`, which is true for a pointer-only tree. So the unmount step runs `git worktree remove .factory`, and git refuses it because the checkout is missing. Reproduction: run `init`, delete everything in .factory but its .git pointer (with or without the worktree's index), then run `init --fresh`. It exits 2 with \"git refused to unmount: fatal: '.../.factory' contains modified or untracked files, use --force to delete it; run vsdd init --fresh again\". A second `--fresh` repeats it word for word. Only plain `vsdd init` heals it, and no message names that. The state arises when a plain init is killed inside `worktree add`. Plan 5.2's table has no such row.",
+    "proposed_resolution": "In cmd_init, `_fresh_unmount_needed` returns `is_state_mount(root) and not _is_interrupted_mount(root / \".factory\")`. The mount step's `mount_state` already clears a verified pointer and prunes the registration. Test: f:kills gains the row \"plain init killed inside worktree add (F, no RC, pointer only), then init --fresh\", which ends ready with RC at the old commit. Break: drop the interrupted exclusion. Have plan 5.2 gain the row.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-7",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_fresh_create line 211, _run_fresh line 316); next/tests/unit/test_init_detect_fresh.py (test_fresh_lost_race_is_R6)",
+    "problem": "`--fresh` hard-codes `created: true` and ignores a lost create race. Rule broken: plan 3.1 (\"lost the create race: created false\"). Parts: (1) `_fresh_create` discards the False that `_create_branch` returns, and `_run_fresh` passes `True` for `created`. (2) After a lost race, the mount step mounts whatever F won, without the factory.toml check the plain path makes (cmd_init.py lines 390-398). If a concurrent plain `init` mounted origin's old F between the rename and the create, `--fresh` reports a fresh start over the old state. (3) f:lost_race (test_fresh_lost_race_is_R6) tests neither a lost race nor R6: it reruns the after-unmount row and asserts `created is True`.",
+    "proposed_resolution": "`_fresh_create` returns `_create_branch`'s result. `_run_fresh` sets `created` from it, false when the race was lost. On a lost race it checks that the winner's tree holds factory.toml, as `_run` does, and refuses with R6 when it does not. Test: f:lost_race patches `cmd_init._create_branch` to plant F and return False, then asserts `created` false and `trials` from this run. Break: hard-code True.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-8",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (is_state_mount, lines 275-313)",
+    "problem": "`is_state_mount` raises, against the promise of 3.3 (\"never raising\"). `_read` catches OSError only, so a `.factory/.git` regular file that is not UTF-8 raises UnicodeDecodeError, and both handlers of `is_state_mount` also catch OSError only. Reproduction: `.factory/.git` holding b'gitdir: \\xff\\xfe/x\\n' gives `RAISES UnicodeDecodeError 'utf-8' codec can't decode byte 0xff`. A file holding a NUL byte answers False. team-core and status are built against this promise.",
+    "proposed_resolution": "In mount.is_state_mount, catch `(OSError, ValueError)` in both handlers. `_read` and `_is_interrupted_mount` stay as they are: they are existing lines this unit may not touch. Test: m:is_state_mount gains a binary pointer, which answers False. Break: catch OSError only.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-init-detect-9",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_init_detect_trials.py, test_init_detect_cli.py, test_init_detect_checks.py, test_mount.py, test_init.py",
+    "problem": "Tests that cannot fail on the plan's break. The class: the test never feeds the input that its break needs. Each break below was applied in a scratch copy and the named test still passed. (1) t:interrupt (test_keyboard_interrupt_kills_the_group_and_raises), the 5.3 killpg guard. `/bin/sh -c 'sleep 60 # marker'` execs sleep, so `pgrep -f marker` never matches: `pgrep marker: []` while ps shows `sleep 30`. The wait loop always runs its full 10 s and the survivor check is vacuous. Break \"drop the handler\" (remove `_kill_group(seen)`): 1 passed in 10.30s. t:cut's survivor check is just as vacuous; there the elapsed time is the real guard. (2) t:names (test_names_render_and_reload), 5.1 row 9 and section 6 (b). The character outside the BMP is only in a directory name, which is never rendered into factory.toml. Break `ensure_ascii=True`: 1 passed. So WB-init-detect-2's claim \"proven by test_names_render_and_reload\" does not hold. A real init in a directory named 'naïve 😃 proj' does load today. (3) t:rows, 5.4 S1. Some D4 cells are unasserted: the cargo lint cell is checked by prefix only; python format_check, node lint and format:check, and the go-junit-report test row are not checked. Each changed cell: 26 passed. (4) m:state_remotes, 5.4 S3. A careful ref-name parse (`for-each-ref refs/remotes/` stripped of the prefix and suffix) passes, because the local branch x/factory-artifacts does not tell the two apart: 1 passed. (5) t:pair cut (test_pair_cut_writes_both_as_unmeasured) never asserts that the pair is written. Break removing both writes: 26 passed. (6) t:env_cwd. No VSDD_* variable is set, so passing os.environ changes nothing: 1 passed. (7) i:sample_clean. The sample runs no trial, so \"log under the root\" cannot be seen: 1 passed. (8) c:cap caps unclassed only. Dropping the leftovers cap: 39 passed. (9) l:keys. OBJECT_KEYS omits `remote_branches`, and the --fresh and lost-race paths are not walked. Dropping `remote_branches` from `_fields`: l:keys passed.",
+    "proposed_resolution": "(1) Use `sleep 60; : marker` (sh stays alive with the marker in its argv) and assert that pgrep finds it before raising; do the same in t:cut. (2) Name the project directory with the character, so it reaches project.name, and assert that the written file loads. (3) Assert every D4 cell exactly, with a stand-in `go-junit-report` on PATH for the go test row. (4) Add a remote `team` with a tracking ref refs/remotes/team/up/factory-artifacts and no remote `team/up`; `team/up` must not be listed. (5) Pass a `written` dict and assert both keys. (6) Set VSDD_CALLER with monkeypatch before the trial. (7) Either give the sample run a stand-in marker, or have the plan's break replaced, since `trials == []` is the real guard. (8) Give c:cap a 51-leftover case. (9) Add `remote_branches` to OBJECT_KEYS and walk `--fresh`. Each test is then rerun with its break.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-10",
+    "origin": "widening init-detect, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_init_detect_trials.py (test_started_126_127_not_started lines 50 and 56); next/tests/unit/test_init_detect_cli.py (test_launcher_writes_detected_commands_the_loader_reads line 118)",
+    "problem": "Two tests pass only where the temporary path holds no space. Both put a path unquoted into shell text. (1) `run_trials(root, {\"commands.lint\": str(script)})` exits 127 instead of 126. (2) The stand-in `echo \"$@\" >> {ran}` redirects to the first word of the path. Checklist step 12, with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: '2 failed, 95 passed'. The same tests pass without the TMPDIR change. The product code passed every other test under that TMPDIR.",
+    "proposed_resolution": "Write `shlex.quote(str(script))` in t:started and `>> {shlex.quote(str(ran))}` in the l:launcher stand-in, then rerun the step-12 environment.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-11",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_refuse_other_remote)",
+    "problem": "R2's first remedy fails in the usual fork layout. When `origin` exists without the state branch and another remote holds it, the message names `git remote rename team origin`. Measured: `error: remote origin already exists.`, exit 3. The second remedy, `vsdd init --fresh`, works there: it creates, lists `team` and prints its push line.",
+    "proposed_resolution": "In `_refuse_other_remote`, when `git remote` lists `origin`, name `git remote rename origin <other-name>` before the rename of the holder, or name only `--fresh` and the wait for team use. Test: i:other_remote gains a case with an empty `origin` present and runs the printed remedy. team-core replaces R2 later.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-12",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TARGET_RE, 5.4 S1)",
+    "problem": "The closed S1 grammar accepts lines that are not targets. `(?!=)` looks only at the character after the first colon. Measured matches: `build ::= x` and `build :::= x` (POSIX and GNU make variable assignments) and `lint: X = 1` (a target-specific variable). `make build` then becomes a candidate. Its trial exits 2 (\"No rule to make target\"), which counts as started, so a command that cannot work is written into factory.toml.",
+    "proposed_resolution": "In detection._TARGET_RE, reject a colon run followed by '=' (`:(?!:*=)`), and also a line whose text after the colon is a variable assignment (`^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*[:+?!]?=`). Test: t:bad_files gains `build ::= x`, `build :::= x` and `lint: X = 1`, none of which gives a candidate. Break: the current lookahead.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-13",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (run_port_check, 5.4 S2); rewrite/spec/commands/init.md (Detection)",
+    "problem": "Open list for S1, the `commands.run` port check (5.4 S2). It replaces the list in WB-init-detect-3. Inputs that read `ok` while the product receives no port, as measured by run_port_check: 'serve # {port}' ok (a comment); 'serve \\$VSDD_PORT' ok (escaped); 'serve $$VSDD_PORT' ok (sh expands the pid and leaves the text); 'echo {port} >/dev/null; serve' ok (the port goes to another command). The spec already states two cases: a quoted '$VSDD_PORT' reads ok, and a product that reads the variable itself reads missing. Inputs that behave as the grammar says: 'serve $VSDD_PORT_X' missing; 'serve ${VSDD_PORT}x' ok; 'serve ${VSDD_PORT:?}' ok. The check reports a status and grants nothing.",
+    "proposed_resolution": "Keep the check as a text hint, since G/env.py measures the port when the product starts, and widen the limit sentence in commands/init.md's Detection: the text is not parsed as shell, so a comment, an escape or a port handed to another command still reads well. Nothing further is built.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-14",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (lines 212, 523, 594-595); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (lines 62, 196, 234, 293, 386)",
+    "problem": "One home [K8], and dead code. (1) `_REPORT_PREFIX = \"junit:\"` is defined twice, in detection.py:212 and gates/gatelib.py:34. detection re-derives the report path instead of using `gatelib.report_relative`, and its two derivations differ: line 595 strips and line 523 does not. (2) `not os.path.isabs(report_value)` at line 594 is always true, because the value starts with \"junit:\". (3) The identity refusal text is written twice, at cmd_init.py:293 and 386. (4) The local-branch `show-ref` test is repeated in `_branch_tip`, `_local_branch_exists` and `_rc_exists` (cmd_init.py 62, 196, 234) and again in detection `_branch_exists`.",
+    "proposed_resolution": "Import gatelib's prefix, or apply `report_relative` to `loads()` of the candidate configuration, and derive the path in one place. Delete the dead isabs test. Keep one `_IDENTITY_REFUSAL` constant in cmd_init and one `_has_local(root, branch)` helper for the new code (the existing `_branch_tip` line stays as it is).",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-15",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_one_trial line 474, _tail_of line 446)",
+    "problem": "(1) On JobTimeout, `_one_trial` sends SIGKILL to the group of a child that JobContext.run has already polled or waited, and so reaped. That contradicts 5.3's proof (\"the pid on_command gave for the child this call started and has not reaped\") and D1's one kill rule. It does catch a grandchild that ignored TERM after its leader exited, but neither plan nor spec names that. (2) `_tail_of` reads the whole output file into memory to keep 400 characters; a 12-second trial can print hundreds of megabytes. (3) A trial that exits normally and leaves a background process running (an `&` in a recipe) is not killed, and the process outlives `init`.",
+    "proposed_resolution": "(1) Kill only in the non-JobTimeout BaseException path. Otherwise check first that the group still has a member (`os.killpg(pgid, 0)`) and add that kill to plan 5.3. (2) Seek to the last 4*TAIL_CHARS bytes before decoding. (3) Either record it as a limit in commands/init.md, or kill the group after every trial under the same member check. Test (1): t:cut asserts that killpg is not called after the timeout. Break: the current code.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-16",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/init.md (Detection, lines 29-31); rewrite/spec/topics/state-directory.md (the cost table)",
+    "problem": "Spec read-back [K9]. (1) commands/init.md still says init detects \"the release configuration\", but decision D39, question 4 settled that nobody detects `[release]`: it is set by hand. WB-init-detect-4's resolution says the Detection paragraph lists what is detected without [release]; it does not. (2) In the AU-P2-16 table, the paragraph's links did not each go to the end of their own row, as the plan asked. Row 1 lost the [[topic:state-commits]] that followed init and status. Row 3 (`flush`) lost its [[topic:state-commits]]. Row 2 gained a [[topic:state-commits]] that the paragraph never gave it. The four lost facts and the table itself are present, so AU-P2-16 stands as fixed.",
+    "proposed_resolution": "(1) After the quoted Detection paragraph of commands/init.md, add: \"The release configuration is not detected; it is set by hand (decision D39, question 4).\" (2) In topics/state-directory.md, move ([[topic:state-commits]]) from row 2 to rows 1 and 3. Then run spec_lint.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-init-detect-17",
+    "origin": "widening init-detect, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_init_detect_{fresh,trials,checks,cli}.py, next/tests/unit/test_init.py (the unit's added tests)",
+    "problem": "Test naming and smaller gaps. (1) Only 5 of the 42 tests of section 7 carry the plan's names (\"`t:x` is `test_x` there\"): m:state_remotes, m:is_state_mount, t:leftovers, t:leftovers_blind, c:unclassed_blind. The other 37, for example f:legacy, which is test_fresh_renames_and_starts_an_orphan, can be found only through their docstrings. (2) f:legacy runs on a 1.0 state (factory.toml), not on a pre-1.0 one. I ran the row on a mounted STATE.md branch and it holds. (3) f:uncommitted's \"untracked\" case is actually ignored, because local/ is in the state .gitignore. No file that is untracked and not ignored is tried, and \"each kept\" is asserted for one file only. (4) f:kills runs only --fresh on the after-unmount row, not plain init, and no row makes a step raise. (5) c:unclassed's \"one in two classes not listed\" is vacuous: `source = [\"**\"]` classes everything, and the assertion is `ok or names == []`. test_unclassed_paths line 84 holds a dead `if False` conditional. (6) S3B part 2's partial path is not run without an identity. (7) ruff on the new files: F841 for `probe` (trials:249), F401 for `run_port_check` (checks:9) and `TRIAL_KEYS` (trials:17), and F811 for the fixture re-imports.",
+    "proposed_resolution": "Rename the tests to the plan's `test_<tag>` names, keeping one test per tag or a prefix. Give f:legacy a STATE.md state. Add an untracked file that is not ignored to f:uncommitted. Run plain init on f:kills' after-unmount row. Give c:unclassed a real two-class case (two globs matching one file, listed zero times). Add partial to i:report_no_identity. Clean up the ruff findings.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
