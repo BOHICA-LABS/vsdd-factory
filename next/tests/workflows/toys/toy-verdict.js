@@ -3555,8 +3555,8 @@ async function relay(name, subject, command, schema, phaseTitle) {
     const r = await agent(
       'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
         'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
-        'Do not interpret, repair or summarise it. If it prints no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed.\n' + full,
+        'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
+        ' with "error" set to what it printed. If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,

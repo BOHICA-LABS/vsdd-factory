@@ -83,6 +83,12 @@ stddev_max = 0.15
 rotation = 0.8
 batch = 12
 
+[hooks]
+# The hook runner's own two switches (finding S3B-state-core-1): the wall
+# around the main session is on, and the log is pruned after 30 days.
+main_session_wall = true
+log_retention_days = 30
+
 [mutation]
 kill_rate = { critical = 0.95, high = 0.90, medium = 0.80, low = 0.70 }
 

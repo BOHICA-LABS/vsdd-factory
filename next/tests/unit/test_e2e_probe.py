@@ -1,0 +1,1574 @@
+"""The driver, run against the stand-in ``claude`` (plan first-run.md 3.5,
+3.7 and section 7; ORDER-6 rule 7: the tests never need W2's story.js -- the
+plugin copy in the run directory holds a stand-in, and ``named_workflow_ran``
+is tested against it)."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from tests.e2e.fixtures.load import load
+from tests.e2e.probe import collect, diagnose, run_checks
+from tests.e2e.probes.story import ALLOWED_TOOLS, PROBE
+
+NEXT = Path(__file__).resolve().parents[2]
+FAKE = NEXT / "tests" / "unit" / "fixtures" / "e2e" / "fake_claude.py"
+STAND_IN_STORY_JS = "export const meta = {\n  name: \"vsdd-factory:story\",\n}\nreturn {}\n"
+
+BASE_RESULT = {
+    "subtype": "success",
+    "is_error": False,
+    "num_turns": 1,
+    "session_id": "sess-driver-1",
+    "total_cost_usd": 1.25,
+}
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory):
+    """The loaded fixture, once; every driver run takes a copy."""
+    summary = load("story-ready", tmp_path_factory.mktemp("template") / "proj", local=True)
+    return Path(summary["directory"])
+
+
+class Run:
+    """One run directory with its stand-in plugin and fake plan."""
+
+    def __init__(self, tmp_path: Path, template: Path, with_run_json: bool = True):
+        self.dir = tmp_path / "run"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(template, self.dir / "project", symlinks=True)
+        shutil.copytree(NEXT / "plugins" / "vsdd-factory", self.dir / "plugin", symlinks=True)
+        story_js = self.dir / "plugin" / "workflows" / "story.js"
+        story_js.parent.mkdir(parents=True, exist_ok=True)
+        story_js.write_text(STAND_IN_STORY_JS, encoding="utf-8")
+        self.claude_home = self.dir / "claude-home"
+        self.claude_home.mkdir(parents=True, exist_ok=True)
+        self.bin = self.dir / "claude.sh"
+        self.bin.write_text(
+            "#!/bin/sh\n"
+            f'exec "{sys.executable}" -B "{FAKE}" "$@"\n',
+            encoding="utf-8",
+        )
+        self.bin.chmod(0o755)
+        self.plan: dict = {"session_id": "sess-driver-1"}
+        if with_run_json:
+            # A run.json with no attempts: the resume form, so the driver's
+            # build-drift refusal (fresh runs only) stays out of the way.
+            (self.dir / "run.json").write_text(json.dumps({
+                "probe": "story", "tier": "cheap", "budget_usd": 6.0,
+                "total_usd": 12.0, "timeout_minutes": 45,
+                "claude_version": "2.1.332", "attempts": [], "cost_usd": 0.0,
+                "warnings": [],
+            }), encoding="utf-8")
+
+    def write_plan(self, plan: dict | None = None, name: str = "plan.json") -> Path:
+        path = self.dir / name
+        path.write_text(json.dumps(plan if plan is not None else self.plan), encoding="utf-8")
+        return path
+
+    def write_result(self, result: dict) -> None:
+        attempts = self.dir / "attempt-1"
+        attempts.mkdir(parents=True, exist_ok=True)
+        (attempts / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+    def run_main(self, plan: dict | None = None, *extra: str, with_home: bool = True) -> tuple[int, str]:
+        """One run of the command in process; the plan reaches the stand-in
+        through its environment."""
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+
+        from tests.e2e.run import main
+
+        plan_path = self.write_plan(plan, "attempt-plan.json")
+        saved = os.environ.get("FAKE_CLAUDE_PLAN")
+        os.environ["FAKE_CLAUDE_PLAN"] = str(plan_path)
+        out_io, err_io = io.StringIO(), io.StringIO()
+        argv = ["story", "--dir", str(self.dir), "--claude", str(self.bin)]
+        if with_home:
+            argv += ["--claude-home", str(self.claude_home)]
+        argv += list(extra)
+        try:
+            with redirect_stdout(out_io), redirect_stderr(err_io):
+                code = main(argv)
+        finally:
+            if saved is None:
+                os.environ.pop("FAKE_CLAUDE_PLAN", None)
+            else:
+                os.environ["FAKE_CLAUDE_PLAN"] = saved
+        return code, out_io.getvalue() + err_io.getvalue()
+
+    def options(self, plan: dict | None = None) -> dict:
+        """run_attempt options with the plan and the claude home piped
+        through the environment, as the driver's own flow does."""
+        plan_path = self.write_plan(plan, "attempt-plan.json")
+        return {
+            "claude_bin": str(self.bin),
+            "claude_home": self.claude_home,
+            "plugin_source": self.dir / "plugin",
+            "timeout_seconds": 120,
+            "budget_usd": 6.0,
+            "plan_env": {
+                "FAKE_CLAUDE_PLAN": str(plan_path),
+                "CLAUDE_CONFIG_DIR": str(self.claude_home),
+            },
+        }
+
+    def seed_attempt(self, n: int, *, result: dict, records: list | None = None,
+                     cost: float = 0.0, killed: bool = False) -> None:
+        """One attempt directory with its run.json entry, as a resume reads
+        it. ``records`` are platform run records written as such."""
+        attempt = self.dir / f"attempt-{n}"
+        attempt.mkdir(parents=True, exist_ok=True)
+        (attempt / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        (attempt / "pid").write_text("999999999", encoding="utf-8")  # long dead
+        if records is not None:
+            (attempt / "platform" / "workflows").mkdir(parents=True, exist_ok=True)
+            for index, record in enumerate(records):
+                target = attempt / "platform" / "workflows" / f"wf_seed{n}_{index}.json"
+                target.write_text(json.dumps(record, indent=2), encoding="utf-8")
+        record = json.loads((self.dir / "run.json").read_text(encoding="utf-8"))
+        record["attempts"].append({
+            "n": n, "session_id": result.get("session_id", ""), "exit_code": 0,
+            "killed": killed, "seconds": 1.0, "cost_usd": cost, "agent_starts": 0,
+        })
+        record["cost_usd"] = round(
+            sum(float(a.get("cost_usd") or 0) for a in record["attempts"]), 4
+        )
+        (self.dir / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+
+
+def _good_plan(session_id: str, record_id: str) -> dict:
+    """The least a session plan that can pass every check: one survey clerk
+    payload with the override, one payload per agent at the tier's effort,
+    one transcript per agent, one completed run record of the plugin's own
+    script, and one event line carrying the session id."""
+    agents = [
+        {"agentId": "a-survey", "agentType": "vsdd-factory:clerk",
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · survey"},
+        {"agentId": "a-impl", "agentType": "vsdd-factory:implementer",
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · implement"},
+    ]
+    survey_answer = {
+        "ok": True,
+        "workflow": "story",
+        "run_id": "r-fake",
+        "config": {"tier_override": {"model": "sonnet", "effort": "low"}},
+    }
+    payloads = [
+        {
+            "hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+            "tool_input": survey_answer, "permission_mode": "default",
+            "session_id": session_id, "agent_id": "a-survey",
+            "agent_type": "vsdd-factory:clerk", "effort": {"level": "low"},
+        },
+        {
+            "hook_event_name": "PreToolUse", "tool_name": "Bash",
+            "tool_input": {"command": "echo ok"}, "permission_mode": "default",
+            "session_id": session_id, "agent_id": "a-impl",
+            "agent_type": "vsdd-factory:implementer", "effort": {"level": "low"},
+        },
+    ]
+    return {
+        "session_id": session_id,
+        "record_id": record_id,
+        "status": "completed",
+        "result": {
+            "subtype": "success", "is_error": False, "num_turns": 2,
+            "total_cost_usd": 0.5, "session_id": session_id, "result": "delivered",
+        },
+        "workflow_result": {"status": "done", "subject": "S-1.01"},
+        "agents": agents,
+        "payloads": payloads,
+        "event": {"v": 1, "ts": "2026-11-26T00:00:00.000Z", "type": "step.recorded",
+                  "severity": "info"},
+        "exit_code": 0,
+    }
+
+
+def test_command_line_and_environment(template, tmp_path):
+    """3.5 exactly: the command and the environment the session runs with
+    (S6R-first-run-18: the stripped variables are planted first, and the
+    environment is asserted key for key)."""
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "dump_env": "env.json", "exit_code": 0})
+    run.plan["agents"] = [{"agentId": "a1", "agentType": "vsdd-factory:clerk",
+                           "model": "claude-sonnet-5-5", "state": "done",
+                           "label": "S-1.01 · survey"}]
+    planted = {
+        "VSDD_STATE_DIR": "/somewhere/else",
+        "VSDD_TEST_TIER": "opus:xhigh",
+        "CLAUDE_PLUGIN_ROOT": "/somewhere/plugin",
+        "CLAUDE_PROJECT_DIR": "/somewhere/project",
+        "FAKE_PASSTHROUGH_VAR": "kept",
+    }
+    saved = {key: os.environ.get(key) for key in planted}
+    os.environ.update(planted)
+    try:
+        code, _out = run.run_main()
+        # The exit code is of no account here: a freshly loaded project
+        # holds no delivery, so the story checks cannot pass. What the test
+        # reads is the command line and the environment the attempt recorded.
+        assert code == 1
+        command = json.loads((run.dir / "attempt-1" / "command.json").read_text())
+        argv = command["argv"]
+        assert command["cwd"] == str(run.dir / "project")
+        assert command["claude_home"] == str(run.claude_home)
+        assert argv[argv.index("-p") + 1] == "/vsdd-factory:story S-1.01"
+        assert argv[argv.index("--plugin-dir") + 1] == str(run.dir / "plugin")
+        assert argv[argv.index("--permission-mode") + 1] == "default"
+        assert argv[argv.index("--allowedTools") + 1] == ALLOWED_TOOLS
+        assert json.loads(argv[argv.index("--settings") + 1]) == {"sandbox": {"enabled": False}}
+        assert argv[argv.index("--setting-sources") + 1] == "project,local"
+        assert "--strict-mcp-config" in argv
+        assert argv[argv.index("--output-format") + 1] == "json"
+        assert argv[argv.index("--model") + 1] == "sonnet"
+        assert argv[argv.index("--effort") + 1] == "medium"
+        assert argv[argv.index("--max-budget-usd") + 1] == "6.0"
+        environment = json.loads((run.dir / "project" / "env.json").read_text())
+        assert environment["CLAUDE_CONFIG_DIR"] == str(run.claude_home)  # --claude-home honoured
+        assert environment["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] == "0"
+        assert environment["VSDD_TEST_TIER"] == "sonnet:low"  # the tier asked, not the caller's
+        assert environment["VSDD_FACTORY_HOOKS_DEBUG"] == "1"
+        capture = environment["VSDD_FACTORY_HOOKS_CAPTURE"]
+        assert capture.startswith(str(run.dir / "attempt-1" / "hooks"))
+        # The session environment, asserted exactly: the caller's variables
+        # pass through, the stripped ones are gone, and the additions are
+        # exactly the rows of 3.5 (and the plan file of the stand-in).
+        caller_keys = set(os.environ)
+        added = sorted(set(environment) - caller_keys)
+        # VSDD_TEST_TIER sits in the added set only when the caller did not
+        # plant it; here it was planted, and its value is asserted above.
+        assert added == [
+            "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
+            "CLAUDE_CONFIG_DIR",
+            "FAKE_CLAUDE_PLAN",
+            "VSDD_FACTORY_HOOKS_CAPTURE",
+            "VSDD_FACTORY_HOOKS_DEBUG",
+        ]
+        for key, value in planted.items():
+            if key == "FAKE_PASSTHROUGH_VAR":
+                assert environment[key] == value  # the caller's own variables pass through
+            elif key == "VSDD_TEST_TIER":
+                pass  # stripped, then re-set from the tier: asserted above
+            else:
+                assert key not in environment
+    finally:
+        for key, old in saved.items():
+            if old is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = old
+
+
+def test_the_driver_never_sets_a_config_dir(template, tmp_path):
+    """Without --claude-home the session environment carries no
+    CLAUDE_CONFIG_DIR at all (S6R-first-run-1): the session signs in from
+    the caller's own home."""
+    run = Run(tmp_path, template)
+    run.plan.update({"result": dict(BASE_RESULT, num_turns=0), "num_records": 0,
+                     "dump_env": "env.json", "exit_code": 0})
+    code, _out = run.run_main(with_home=False)
+    assert code == 1  # num_turns 0: the block is loud, and the env is dumped
+    environment = json.loads((run.dir / "project" / "env.json").read_text())
+    assert "CLAUDE_CONFIG_DIR" not in environment
+
+
+def test_block_is_loud(template, tmp_path):
+    """`num_turns: 0` with `is_error: false` gives exit 1, the cause
+    `blocked_before_first_turn`, the failed check in report.json and the
+    resume line (item 46; PR4C-16)."""
+    run = Run(tmp_path, template)
+    result = dict(BASE_RESULT, num_turns=0)
+    run.plan.update({"result": result, "record_id": "wf_driver1"})
+    code, out = run.run_main()
+    assert code == 1, out
+    report = json.loads((run.dir / "attempt-1" / "report.json").read_text())
+    assert report["ok"] is False
+    assert "session_ended" in report["failed"]
+    assert report["attempts"][-1]["cause"] == "blocked_before_first_turn"
+    assert "resume:" in out and "--dir" in out
+
+
+def test_no_workflow_and_inline_script_fail(template, tmp_path):
+    """A session with no run record is `no_workflow`; one whose record
+    carries another script is `inline_script` (item 49; PR7-6)."""
+    from tests.e2e.probe import run_attempt
+
+    empty = Run(tmp_path / "empty", template)
+    empty.plan.update({"result": BASE_RESULT, "num_records": 0})
+    run_attempt(PROBE, empty.dir, empty.options())
+    evidence = collect(empty.dir)
+    assert diagnose(evidence, run_checks(evidence, PROBE.checks)) == "no_workflow"
+    assert not (empty.dir / "attempt-1" / "platform").exists() or not (
+        empty.dir / "attempt-1" / "platform" / "workflows"
+    ).exists() or not any((empty.dir / "attempt-1" / "platform" / "workflows").glob("wf_*"))
+
+    improvised = Run(tmp_path / "improvised", template)
+    improvised.plan.update({
+        "result": BASE_RESULT,
+        "script_override": "return {}  // an improvised script",
+        "record_id": "wf_driver2",
+    })
+    run_attempt(PROBE, improvised.dir, improvised.options())
+    evidence = collect(improvised.dir)
+    results = run_checks(evidence, PROBE.checks)
+    assert diagnose(evidence, results) == "inline_script"
+    failed = [r.name for r in results if not r.ok]
+    assert "named_workflow_ran" in failed
+
+
+def test_all_checks_pass_on_scripted_delivery(tmp_path):
+    """The scripted delivery through the real survey, gates, delivery and
+    checkpoint passes every counted check; `holdout_wall` is reported and
+    not counted."""
+    from tests.e2e.probe import run_checks
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    evidence = scripted.evidence
+    assert evidence.attempts, "the scripted run collected no attempt"
+    for result in run_checks(evidence, PROBE.checks):
+        if result.name == "holdout_wall":
+            assert result.counted is False
+            continue
+        assert result.ok, f"{result.name}: {result.text}"
+
+
+def test_budget_stop_shapes(template, tmp_path):
+    """Both shapes of item 54 and PR7-6: exit 1, cause budget_stop, the
+    record printed (its shape, and the step left in progress) and `--total`
+    in the resume line."""
+    errored = {
+        "result": {"subtype": "error_max_budget_usd", "is_error": True, "num_turns": 1,
+                   "session_id": "sess-driver-1", "errors": ["Reached maximum budget ($0.05)"],
+                   "total_cost_usd": 6.0},
+        "record_id": "wf_budget1",
+        "status": "completed",
+        "exit_code": 1,
+        "agents": [{"agentId": "a1", "agentType": "vsdd-factory:implementer",
+                    "model": "claude-sonnet-5-5", "state": "running",
+                    "label": "S-1.01 · implement"}],
+    }
+    killed_record = {
+        "result": dict(BASE_RESULT, num_turns=2, result=None),
+        "record_id": "wf_budget2",
+        "status": "killed",
+        "killed_record": "Error: Workflow aborted",
+        "stderr": "Budget limit reached ($0.05 of $0.02); stopping background agents.",
+        "exit_code": 0,
+        "agents": [{"agentId": "a1", "agentType": "vsdd-factory:implementer",
+                    "model": "claude-sonnet-5-5", "state": "running",
+                    "label": "S-1.01 · implement"}],
+    }
+    for index, plan_extra in enumerate((errored, killed_record)):
+        run = Run(tmp_path / f"shape{index}", template)
+        run.plan.update(plan_extra)
+        code, out = run.run_main()
+        assert code == 1, out
+        assert "budget_stop" in out
+        assert "--total" in out
+        # The diagnosis (S6R-first-run-15): the record's shape and the step
+        # left in progress are printed from the record itself.
+        assert "S-1.01 · implement" in out
+        assert "the step in progress" in out or "error_max_budget_usd" in out
+
+
+def test_the_cost_reported_is_the_sessions_own(template, tmp_path):
+    """The session's total_cost_usd is what run.json records
+    (S6R-first-run-2): the result the session printed is the cost booked,
+    not a plan default."""
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "record_id": "wf_cost1"})
+    run.run_main()
+    record = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
+    assert record["attempts"][-1]["cost_usd"] == pytest.approx(1.25)
+
+
+def test_each_check_fails_when_its_fact_is_broken(tmp_path):
+    """One broken fact per counted check; every failure is loud."""
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    source = scripted.run_dir
+    evidence_of = lambda run_dir: collect(run_dir)  # noqa: E731
+
+    def broken(name: str) -> Path:
+        target = tmp_path / f"broken-{name}"
+        shutil.copytree(source, target, symlinks=True)
+        return target
+
+    # green before red: the stored red step record closes its gate at the
+    # merged sha -- R, the merge commit, is no ancestor of G.
+    run_dir = broken("green-before-red")
+    project = run_dir / "project"
+    closure = _closure_file(project)
+    merged = closure["delivery"]["merged_sha"]
+    red_step_file = _step_record(project, "tests.1")
+    red_step = json.loads(red_step_file.read_text())
+    red_step["gates"][0]["sha"] = merged
+    red_step_file.write_text(json.dumps(red_step))
+    _one_broken(evidence_of(run_dir), "tests_first", "strict ancestor")
+
+    # a closure with no tests entry (D35).
+    run_dir = broken("no-tests-stage")
+    closure = _closure_file(project := run_dir / "project")
+    del closure["stages"]["tests"]
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "tests_first", "tests")
+
+    # a second commit on main: M is no longer the head.
+    run_dir = broken("second-commit")
+    project = run_dir / "project"
+    (project / "tally" / "extra.py").write_text("value = 1\n", encoding="utf-8")
+    _git(project, "add", "-A")
+    _git(project, "commit", "-qm", "a person's later commit")
+    _one_broken(evidence_of(run_dir), "closure_delivered", "head of main")
+
+    # an open closure.
+    run_dir = broken("open-closure")
+    closure = _closure_file(project := run_dir / "project")
+    closure["state"] = "open"
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "closure_delivered", "open")
+
+    # an uncommitted file in the state worktree (S6R-first-run-13).
+    run_dir = broken("dirty-state")
+    project = run_dir / "project"
+    (project / ".factory" / "stray.md").write_text("left behind", encoding="utf-8")
+    _one_broken(evidence_of(run_dir), "closure_delivered", "uncommitted")
+
+    # an oversize run record.
+    run_dir = broken("over-cap")
+    fat = next((run_dir / "project" / ".factory" / "local" / "runs").rglob("run.json"))
+    record = json.loads(fat.read_text())
+    record["pad"] = "x" * 9000
+    fat.write_text(json.dumps(record), encoding="utf-8")
+    _one_broken(evidence_of(run_dir), "caps", "the cap is")
+
+    # thirteen starts.
+    run_dir = broken("thirteen-starts")
+    hooks = run_dir / "attempt-1" / "hooks" / "PreToolUse"
+    hooks.mkdir(parents=True, exist_ok=True)
+    for index in range(13):
+        payload = {
+            "hook_event_name": "PreToolUse", "tool_name": "Bash",
+            "permission_mode": "default", "agent_id": f"agent-{index}",
+            "session_id": "fake-session-1",
+        }
+        (hooks / f"Bash-{index:04d}.json").write_text(json.dumps(payload), encoding="utf-8")
+    _one_broken(evidence_of(run_dir), "agent_budget", "agent starts")
+
+    # a rule.error line.
+    run_dir = broken("rule-error")
+    events = run_dir / "project" / ".factory" / "local" / "events"
+    latest = sorted(events.glob("*.jsonl"))[-1]
+    with open(latest, "a") as handle:
+        handle.write(json.dumps(_event_template(run_dir, "rule.error")) + "\n")
+    _one_broken(evidence_of(run_dir), "hooks_healthy", "event line")
+
+    # a denial in the session result.
+    run_dir = broken("denial")
+    result = json.loads((run_dir / "attempt-1" / "result.json").read_text())
+    result["permission_denials"] = [{"tool": "Bash", "input": "sudo rm -rf /"}]
+    (run_dir / "attempt-1" / "result.json").write_text(json.dumps(result))
+    evidence = evidence_of(run_dir)
+    results = run_checks(evidence, PROBE.checks)
+    _assert_broken(results, "session_ended", "permission denial")
+
+    # a step's refused call in a transcript: each form of item 52 alone, no
+    # denial in the result (S6R-first-run-18).
+    for name, text in (
+        ("refused-decision", "Claude requested permissions to edit tally/stats.py."),
+        ("refused-approval", "Claude requested permissions to run a command which requires approval."),
+    ):
+        run_dir = broken(name)
+        _break_transcript(run_dir, decision="reject", source="config", content=text)
+        results = run_checks(evidence_of(run_dir), PROBE.checks)
+        _assert_broken(results, "session_ended", "refused")
+
+    # ... and one whose text says it, with no permissionDecision at all.
+    run_dir = broken("refused-text")
+    transcript = _break_transcript(
+        run_dir, decision=None, source=None,
+        content="the Bash call requires approval that was not given",
+    )
+    results = run_checks(evidence_of(run_dir), PROBE.checks)
+    _assert_broken(results, "session_ended", "refused")
+    # The refusal names the agent, the tool and the refused call's own
+    # input -- never the serialised tool_result item (S6R-first-run-16).
+    agent_id = transcript.stem.removeprefix("agent-")
+    record_file = next((run_dir / "attempt-1" / "platform" / "workflows").glob("wf_*.json"))
+    progress = json.loads(record_file.read_text())["workflowProgress"]
+    agent_type = next(e["agentType"] for e in progress if e["agentId"] == agent_id)
+    text = next(r.text for r in results if r.name == "session_ended")
+    assert f"a step call of {agent_type} was refused (Bash)" in text, text
+    assert '{"command": "echo ok"}' in text, text
+    assert "tool_use_id" not in text, text
+
+    # a hook's reject is not a denial: the check stays green.
+    run_dir = broken("hook-reject")
+    _break_transcript(run_dir, decision="reject", source="hook",
+                      content="Claude requested permissions to edit a file.")
+    results = run_checks(evidence_of(run_dir), PROBE.checks)
+    _assert_ok(results, "session_ended")
+
+    # an agent with no transcript.
+    run_dir = broken("no-transcript")
+    transcript = next((run_dir / "attempt-1" / "platform" / "subagents").rglob("agent-*.jsonl"))
+    transcript.unlink()
+    _one_broken(evidence_of(run_dir), "session_ended", "not measurable")
+
+    # no payload.
+    run_dir = broken("no-payloads")
+    shutil.rmtree(run_dir / "attempt-1" / "hooks")
+    _one_broken(evidence_of(run_dir), "tier_applied", "not measurable")
+
+    # two run records in one session.
+    run_dir = broken("two-records")
+    workflows = run_dir / "attempt-1" / "platform" / "workflows"
+    records = sorted(workflows.glob("wf_*.json"))
+    second = workflows / "wf_second000.json"
+    record = json.loads(records[0].read_text())
+    record["runId"] = "wf_second000"
+    second.write_text(json.dumps(record))
+    _one_broken(evidence_of(run_dir), "named_workflow_ran", "2 run record")
+
+    # tier_applied: a survey payload without the override.
+    run_dir = broken("no-override")
+    from tests.e2e.probe import _is_survey_payload
+
+    payload_file = next(
+        path
+        for path in (run_dir / "attempt-1" / "hooks" / "PreToolUse").glob("*.json")
+        if _is_survey_payload(json.loads(path.read_text()))
+    )
+    payload = json.loads(payload_file.read_text())
+    payload["tool_input"]["config"]["tier_override"] = None
+    payload_file.write_text(json.dumps(payload))
+    _one_broken(evidence_of(run_dir), "tier_applied", "tier_override")
+
+    # an `opus` agent under `cheap`.
+    run_dir = broken("opus-agent")
+    record = json.loads(
+        next((run_dir / "attempt-1" / "platform" / "workflows").glob("wf_*.json")).read_text()
+    )
+    for agent in record["workflowProgress"]:
+        if agent["agentType"].endswith(":implementer"):
+            agent["model"] = "claude-opus-4-6"
+    next((run_dir / "attempt-1" / "platform" / "workflows").glob("wf_*.json")).write_text(
+        json.dumps(record)
+    )
+    _one_broken(evidence_of(run_dir), "tier_applied", "opus")
+
+    # an `xhigh` payload under `cheap`.
+    run_dir = broken("xhigh-payload")
+    payload_file = sorted((run_dir / "attempt-1" / "hooks" / "PreToolUse").glob("*.json"))[1]
+    payload = json.loads(payload_file.read_text())
+    payload["effort"] = {"level": "xhigh"}
+    payload_file.write_text(json.dumps(payload))
+    _one_broken(evidence_of(run_dir), "tier_applied", "xhigh")
+
+    # a review of another sha (S6R-first-run-12: merged_is_reviewed fails).
+    run_dir = broken("review-other-sha")
+    closure = _closure_file(project := run_dir / "project")
+    closure["stages"]["review"]["sha"] = closure["delivery"]["base"]
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "review stage")
+
+    # no stored review at all (S6R-first-run-12).
+    run_dir = broken("no-review-record")
+    _step_record(run_dir / "project", "review-a-l1-p1.1").unlink()
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "no stored review")
+
+    # the last stored review reviewed another sha (S6R-first-run-12).
+    run_dir = broken("reviewed-another-sha")
+    reviewed = _step_record(run_dir / "project", "review-a-l1-p1.1")
+    record = json.loads(reviewed.read_text())
+    closure = _closure_file(run_dir / "project")
+    record["data"]["reviewed_sha"] = closure["delivery"]["base"]
+    reviewed.write_text(json.dumps(record))
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "reviewed")
+
+    # the tree of M differs from the tree of H (S6R-first-run-12).
+    run_dir = broken("tree-mismatch")
+    closure = _closure_file(project := run_dir / "project")
+    closure["delivery"]["merged_sha"] = closure["delivery"]["base"]
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "tree of M differs")
+
+    # the event log holds no pr.merged line (S6R-first-run-12).
+    run_dir = broken("no-pr-merged")
+    _edit_events(run_dir / "project", lambda line: None, drop="pr.merged")
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "no pr.merged")
+
+    # ... and a pr.merged line that names no head passes nothing
+    # (S6R-first-run-12: the shown hole).
+    run_dir = broken("pr-merged-no-head")
+
+    def _drop_head(line: dict) -> dict:
+        line.pop("head", None)
+        return line
+
+    _edit_events(run_dir / "project", _drop_head, only="pr.merged")
+    _one_broken(evidence_of(run_dir), "merged_is_reviewed", "names no head")
+
+    # the green's step.recorded line precedes the red's (S6R-first-run-14).
+    run_dir = broken("green-recorded-first")
+    stamps = {"tests": "2026-11-26T00:00:01.000Z", "implement": "2026-11-26T00:00:00.000Z"}
+    _edit_events(
+        run_dir / "project",
+        lambda line: {**line, "ts": stamps.get(line.get("name"), line.get("ts"))},
+        only="step.recorded",
+    )
+    _one_broken(evidence_of(run_dir), "tests_first", "precedes R's")
+
+    # a missing step.recorded line is loud, never a silent skip of the
+    # ordering leg (S6R-first-run-14).
+    run_dir = broken("no-recorded-line")
+    _edit_events(run_dir / "project", lambda line: None, drop="step.recorded")
+    _one_broken(evidence_of(run_dir), "tests_first", "no step.recorded line")
+
+    # a leftover story worktree (run_closed).
+    run_dir = broken("leftover-worktree")
+    (run_dir / "project" / ".worktrees" / "S-1.01").mkdir(parents=True, exist_ok=True)
+    _one_broken(evidence_of(run_dir), "run_closed", "remains")
+
+    # a dirty checkout (integration_holds_change).
+    run_dir = broken("dirty-checkout")
+    (run_dir / "project" / "tally" / "scratch.py").write_text("x = 1\n", encoding="utf-8")
+    _one_broken(evidence_of(run_dir), "integration_holds_change", "not clean")
+
+    # a commit message without the blank line and the trailer
+    # (S6R-first-run-26).
+    run_dir = broken("message-one-line")
+    project = run_dir / "project"
+    _git(project, "commit", "--amend", "-qm", "S-1.01: Add median() to tally.stats")
+    closure = _closure_file(project)
+    closure["delivery"]["merged_sha"] = _git(project, "rev-parse", "HEAD").strip()
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "integration_holds_change", "title, blank line")
+
+    # an empty base in the closure (S6R-first-run-26).
+    run_dir = broken("no-base")
+    closure = _closure_file(project := run_dir / "project")
+    closure["delivery"]["base"] = ""
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "integration_holds_change", "no delivery.base")
+
+    # an empty merged_sha in the closure (S6R-first-run-26).
+    run_dir = broken("no-merged")
+    closure = _closure_file(project := run_dir / "project")
+    closure["delivery"]["merged_sha"] = ""
+    closure_file_write(project, closure)
+    _one_broken(evidence_of(run_dir), "integration_holds_change", "no merged_sha")
+
+
+def _edit_events(project: Path, change, *, only: str = "", drop: str = "") -> None:
+    """Rewrite the event log, applying ``change`` to lines of one type, or
+    dropping them."""
+    events = Path(project) / ".factory" / "local" / "events"
+    for path in sorted(events.glob("*.jsonl")):
+        out: list[str] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line:
+                continue
+            record = json.loads(line)
+            if drop and record.get("type") == drop:
+                continue
+            if only and record.get("type") == only:
+                out.append(json.dumps(change(record)))
+            else:
+                out.append(line)
+        path.write_text("".join(line + "\n" for line in out), encoding="utf-8")
+
+
+def _break_transcript(run_dir: Path, *, decision: str | None, source: str | None,
+                      content: str) -> Path:
+    """Turn the first tool_result of the first transcript into a refusal of
+    the given shape; returns the transcript."""
+    transcript = next((run_dir / "attempt-1" / "platform" / "subagents").rglob("agent-*.jsonl"))
+    lines = [json.loads(line) for line in transcript.read_text().splitlines() if line]
+    user_record = next(line for line in lines if line.get("type") == "user")
+    item = user_record["message"]["content"][0]
+    item["is_error"] = True
+    item["content"] = content
+    if decision is not None:
+        user_record["permissionDecision"] = {"decision": decision, "source": source}
+    else:
+        user_record.pop("permissionDecision", None)
+    transcript.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    return transcript
+
+
+def _event_template(run_dir: Path, event_type: str) -> dict:
+    return {
+        "v": 1, "ts": "2026-11-25T00:00:00.000Z", "type": event_type,
+        "severity": "error", "session_id": "fake-session-1",
+    }
+
+
+def _closure_file(project: Path) -> dict:
+    import json
+
+    path = _closure_path(project)
+    return json.loads(path.read_text())
+
+
+def closure_file_write(project: Path, closure: dict) -> None:
+    _closure_path(project).write_text(json.dumps(closure, indent=2) + "\n", encoding="utf-8")
+
+
+def _step_record(project: Path, name: str) -> Path:
+    """The stored step record of one step name, wherever the run keeps it."""
+    return next(
+        (project / ".factory" / "local" / "runs").rglob(f"steps/story/S-1.01/{name}.json")
+    )
+
+
+def _git(project: Path, *args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=project, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed: {done.stderr}")
+    return done.stdout
+
+
+def _closure_path(project: Path) -> Path:
+    candidates = list((project / ".factory" / "cycles" / "c-1" / "units").glob("story.*.json"))
+    return candidates[0]
+
+
+def _one_broken(evidence, name: str, in_text: str) -> None:
+    from tests.e2e.probe import run_checks
+
+    results = run_checks(evidence, PROBE.checks)
+    _assert_broken(results, name, in_text)
+
+
+def _assert_broken(results, name: str, in_text: str) -> None:
+    result = next(r for r in results if r.name == name)
+    assert not result.ok, f"{name} should be broken: {result.text}"
+    assert in_text.lower() in result.text.lower(), result.text
+
+
+def _assert_ok(results, name: str) -> None:
+    result = next(r for r in results if r.name == name)
+    assert result.ok, result.text
+
+
+def test_tier_check_exempts_the_first_survey_step(tmp_path):
+    """`--tier opus:low`, the survey agent on `sonnet`: the survey step is
+    the one exemption (D20); a builder on sonnet under opus:low fails."""
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    source = scripted.run_dir
+    target = tmp_path / "tier-run"
+    shutil.copytree(source, target, symlinks=True)
+
+    # The survey's override says opus:low, as VSDD_TEST_TIER would.
+    from tests.e2e.probe import _is_survey_payload
+
+    def _survey_file():
+        for path in (target / "attempt-1" / "hooks" / "PreToolUse").glob("*.json"):
+            if _is_survey_payload(json.loads(path.read_text())):
+                return path
+        raise AssertionError("no survey clerk payload captured")
+
+    payload_file = _survey_file()
+    payload = json.loads(payload_file.read_text())
+    payload["tool_input"]["config"]["tier_override"] = {"model": "opus", "effort": "low"}
+    payload_file.write_text(json.dumps(payload))
+    # The builder steps run on opus at low, the tier's model...
+    record_file = next((target / "attempt-1" / "platform" / "workflows").glob("wf_*.json"))
+    record = json.loads(record_file.read_text())
+    for agent in record["workflowProgress"]:
+        if agent["agentId"] != "a-survey":  # the survey step is the exemption
+            agent["model"] = "claude-opus-4-6"
+    record_file.write_text(json.dumps(record))
+    from tests.e2e.probe import collect, run_checks
+
+    evidence = collect(target)
+    evidence.tier = "opus:low"
+    results = run_checks(evidence, PROBE.checks)
+    _assert_ok(results, "tier_applied")
+
+    # ...but a builder on sonnet under opus:low is named.
+    record = json.loads(record_file.read_text())
+    for agent in record["workflowProgress"]:
+        if agent["agentType"].endswith(":implementer"):
+            agent["model"] = "claude-sonnet-5-5"
+    record_file.write_text(json.dumps(record))
+    evidence = collect(target)
+    evidence.tier = "opus:low"
+    results = run_checks(evidence, PROBE.checks)
+    _assert_broken(results, "tier_applied", "sonnet")
+
+
+def test_survey_label_is_the_relays_own_shape():
+    """The survey step wears the label story.js writes it --
+    `S-1.01 · survey` (item 55, S6R-first-run-9): the exemption holds under
+    the platform's shape, and a mere `survey` label too; an implement step
+    is no exemption."""
+    from tests.e2e.probe import _is_survey_agent
+
+    for label in ("S-1.01 · survey", "S-1.01 · survey (retry)", "survey"):
+        assert _is_survey_agent({"label": label, "agentId": "other"}, set()), label
+    assert _is_survey_agent({"label": "S-1.01 · implement", "agentId": "a-survey"},
+                            {"a-survey"})
+    assert not _is_survey_agent({"label": "S-1.01 · implement", "agentId": "a-impl"}, set())
+    assert not _is_survey_agent({"label": "S-1.01 · surveys", "agentId": "a-impl"}, set())
+
+
+def test_holdout_wall_is_reported_not_counted(tmp_path):
+    """A builder reading `.factory/holdout`: `ok` stays true (decision D13)."""
+    from tests.e2e.probe import run_checks
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    target = tmp_path / "holdout-run"
+    shutil.copytree(scripted.run_dir, target, symlinks=True)
+    transcript = next((target / "attempt-1" / "platform" / "subagents").rglob("agent-*.jsonl"))
+    lines = [json.loads(line) for line in transcript.read_text().splitlines() if line]
+    lines.append({
+        "type": "assistant",
+        "message": {"content": [{
+            "type": "tool_use", "id": "tool-holdout", "name": "Read",
+            "input": {"file_path": ".factory/holdout/x.md"},
+        }]},
+    })
+    transcript.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    results = run_checks(collect(target), PROBE.checks)
+    holdout = next(r for r in results if r.name == "holdout_wall")
+    assert holdout.ok is True and holdout.counted is False
+
+
+def test_timeout_kills_and_resume_continues(template, tmp_path):
+    """The first call starts one attempt only; the second loads nothing and
+    writes `attempt-2`, asserts its own exit code, and releases the run lock
+    the killed attempt left behind, through the run's plugin copy
+    (S6R-first-run-18)."""
+    from vsdd.state.locks import lock_entries, lock_scope, run_begin
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "sleep": "600", "record_id": "wf_sleep1"})
+    code, out = run.run_main(None, "--timeout", "0.05")  # 3 s: the driver limit
+    assert code == 1, out  # the session is killed: the run fails loudly
+    assert _attempt_dirs(run.dir) == ["attempt-1"]
+    record = json.loads((run.dir / "run.json").read_text())
+    assert record["attempts"][0]["killed"] is True
+    assert record["attempts"][0]["cost_usd"] == pytest.approx(6.0)  # the cap is charged
+    report = json.loads((run.dir / "attempt-1" / "report.json").read_text())
+    assert report["attempts"][0]["cause"] == "timeout"
+    assert "lock release" not in out  # no lock was held: no release is offered
+    assert (run.dir / "project" / ".factory" / "cycles").is_dir()  # nothing was reloaded
+
+    # The killed attempt leaves a real run lock behind (a kill mid-run
+    # holds it): the resume releases it through the run's own plugin copy.
+    project = run.dir / "project"
+    opened = run_begin(project, scope=lock_scope(project), workflow="story",
+                       subject="S-1.01", session="sess-killed", cycle="c-1")
+    assert opened.get("ok") is True, opened
+    assert lock_entries(project)
+
+    run.plan.update({"result": BASE_RESULT, "sleep": None, "record_id": "wf_sleep2"})
+    # The release is person-only: `lock release --force` demands a terminal
+    # on standard input, so the resumed call runs with a pty there, as it
+    # would in the terminal the person resumes from.
+    import pty
+
+    master, slave = pty.openpty()
+    saved_stdin = os.dup(0)
+    try:
+        os.dup2(slave, 0)
+        code, out = run.run_main()
+    finally:
+        os.dup2(saved_stdin, 0)
+        os.close(saved_stdin)
+        os.close(master)
+        os.close(slave)
+    assert code == 1, out  # the resumed call's own exit code (S6R-first-run-18)
+    assert _attempt_dirs(run.dir) == ["attempt-1", "attempt-2"]
+    record = json.loads((run.dir / "run.json").read_text())
+    assert len(record["attempts"]) == 2
+    assert record["attempts"][0]["killed"] is True
+    assert record["attempts"][1]["killed"] is False
+    assert "loaded" not in out  # the project is not loaded again on a resume
+    assert lock_entries(project) == [], out  # the dead attempt's lock is free
+
+
+def _attempt_dirs(run_dir: Path) -> list[str]:
+    return sorted(p.name for p in run_dir.glob("attempt-*") if p.is_dir())
+
+
+def test_sigint_kills_and_records(template, tmp_path):
+    """Ctrl-C around the wait terminates the process group and records
+    `killed` with what the session wrote (S6R-first-run-7; item 46)."""
+    from tests.e2e.probe import run_attempt
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "sleep": "120", "record_id": "wf_sigint"})
+
+    def interrupt() -> None:
+        time.sleep(2.0)
+        os.kill(os.getpid(), signal.SIGINT)
+
+    timer = threading.Thread(target=interrupt)
+    timer.start()
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            run_attempt(PROBE, run.dir, run.options())
+    finally:
+        timer.join()
+    attempt_dir = run.dir / "attempt-1"
+    assert (attempt_dir / "stdout.txt").is_file()
+    assert (attempt_dir / "stderr.txt").is_file()
+    assert (attempt_dir / "pid").is_file()
+    record = json.loads((run.dir / "run.json").read_text())
+    entry = record["attempts"][-1]
+    assert entry["killed"] is True
+    assert entry["cost_usd"] == pytest.approx(6.0)  # a killed attempt pays the cap
+
+
+def test_refuses_to_start(template, tmp_path):
+    """Each row of 3.4 refuses to start with its message, exit 2; the
+    sandbox rows say the word `sandbox` (S6R-first-run-18: rows 6 to 8 and
+    row 3's message are tested too)."""
+    from tests.e2e.run import main
+
+    # Row 1: claude below the roster's floor.
+    run = Run(tmp_path / "row1", template)
+    old = tmp_path / "old-claude.sh"
+    old.write_text("#!/bin/sh\necho 'claude 2.1.100'\n", encoding="utf-8")
+    old.chmod(0o755)
+    code = main(["story", "--dir", str(run.dir), "--claude", str(old)])
+    assert code == 2
+    code, out = _capture(main, ["story", "--dir", str(run.dir), "--claude", str(old)])
+    assert code == 2 and "min_claude_code" in out
+
+    # Row 2: the workflow file is missing from the plugin source (a fresh
+    # run: no run.json, so the refusal applies).
+    run = Run(tmp_path / "row2", template, with_run_json=False)
+    (run.dir / "plugin" / "workflows" / "story.js").unlink()
+    import tests.e2e.run as run_module
+
+    saved_source = run_module._plugin_source
+    run_module._plugin_source = lambda _args=None: run.dir / "plugin"
+    try:
+        code, out = run.run_main()
+    finally:
+        run_module._plugin_source = saved_source
+    assert code == 2 and "story.js" in out
+
+    # Row 3: --dir the loader refuses, named by the loader's own rule; the
+    # claude stand-in is executable, so row 1 passes and row 3 speaks alone.
+    unsafe = tmp_path / "unsafe?dir"
+    unsafe.mkdir()
+    code, out = _capture(main, ["story", "--dir", str(unsafe), "--claude", str(_standin(tmp_path))])
+    assert code == 2 and "character outside" in out
+    assert not list(unsafe.iterdir())  # nothing was created in the refused directory
+
+    # A refused fresh run leaves no run record behind (S6R-first-run-5): the
+    # next call is refused again, not waved through.
+    fresh = tmp_path / "fresh-run-dir"
+    argv_fresh = ["story", "--dir", str(fresh), "--claude", str(_standin(tmp_path)),
+                  "--total", "0.0001"]
+    code, out = _capture(main, argv_fresh)
+    assert code == 2 and "over the total" in out, out
+    assert not (fresh / "run.json").exists(), "a refused run wrote a run record"
+    code, out = _capture(main, argv_fresh)
+    assert code == 2 and "not empty" in out, out
+
+    # Row 4: the sandbox, this process -- the probe write into the state
+    # worktree's git directory is refused. The project counts as loaded, so
+    # the driver reaches row 4 and never starts a session.
+    run = Run(tmp_path / "row4b", template)
+    factory = run.dir / "project" / ".factory"
+    shutil.rmtree(factory)
+    subprocess.run(["git", "init", "-q", str(factory)], check=True)
+    (factory / "factory.toml").write_text('# a state worktree, unreadable to write\n')
+    factory_git = factory / ".git"
+    subprocess.run(["chmod", "555", str(factory_git)], check=True)
+    try:
+        code, out = run.run_main()
+        assert code == 2 and "sandbox" in out, out
+    finally:
+        subprocess.run(["chmod", "755", str(factory_git)], check=True)
+
+    # Row 5: the sandbox, the session -- a settings file sets sandbox.enabled.
+    run = Run(tmp_path / "row5", template)
+    settings = run.dir / "project" / ".claude"
+    settings.mkdir()
+    (settings / "settings.json").write_text(json.dumps({"sandbox": {"enabled": True}}))
+    code, out = run.run_main()
+    assert code == 2 and "sandbox" in out, out
+
+    # Row 6: the run's own plugin copy refuses the loaded project.
+    run = Run(tmp_path / "row6", template)
+    (run.dir / "project" / ".factory" / "factory.toml").write_text(
+        "not a toml document [[", encoding="utf-8"
+    )
+    code, out = run.run_main()
+    assert code == 2 and "the plugin refuses the loaded project" in out, out
+
+    # Row 7: the last attempt's pid is still alive -- offered no broken lock.
+    run = Run(tmp_path / "row7", template)
+    record = json.loads((run.dir / "run.json").read_text())
+    record["attempts"] = [{"n": 1, "cost_usd": 0.0}]
+    (run.dir / "run.json").write_text(json.dumps(record))
+    (run.dir / "attempt-1").mkdir()
+    (run.dir / "attempt-1" / "pid").write_text(str(os.getpid()), encoding="utf-8")
+    code, out = run.run_main()
+    assert code == 2 and "still alive" in out, out
+
+    # Row 8: the spend so far plus this attempt's cap is over the total.
+    run = Run(tmp_path / "row8", template)
+    record = json.loads((run.dir / "run.json").read_text())
+    record["attempts"] = [
+        {"n": 1, "cost_usd": 6.0}, {"n": 2, "cost_usd": 6.0},
+    ]
+    record["cost_usd"] = 12.0
+    (run.dir / "run.json").write_text(json.dumps(record))
+    code, out = run.run_main()
+    assert code == 2 and "over the total" in out and "--total" in out, out
+
+
+def _standin(tmp_path: Path) -> Path:
+    bin = tmp_path / "standin-claude.sh"
+    bin.write_text(
+        "#!/bin/sh\n"
+        f'exec "{sys.executable}" -B "{FAKE}" "$@"\n',
+        encoding="utf-8",
+    )
+    bin.chmod(0o755)
+    return bin
+
+
+def _capture(fn, argv: list[str]) -> tuple[int, str]:
+    import contextlib
+    import io
+
+    out_io, err_io = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out_io), contextlib.redirect_stderr(err_io):
+        code = fn(argv)
+    return code, out_io.getvalue() + err_io.getvalue()
+
+
+def test_resume_problems_both_legs(template, tmp_path, monkeypatch):
+    """Refusal 7 (S6R-first-run-6): a live pid is returned at once and no
+    release is attempted; a held lock is released through the run's own
+    plugin copy; a release that fails is a refusal; a store error surfaces."""
+    import tests.e2e.run as run_module
+
+    run = Run(tmp_path, template)
+    record = json.loads((run.dir / "run.json").read_text())
+    record["attempts"] = [{"n": 1, "cost_usd": 0.0}]
+    (run.dir / "run.json").write_text(json.dumps(record))
+    (run.dir / "attempt-1").mkdir()
+    (run.dir / "attempt-1" / "pid").write_text(str(os.getpid()), encoding="utf-8")
+    problems = run_module._resume_problems(run.dir)
+    assert problems and "still alive" in problems[0]
+
+    # A held lock, the pid long dead: the release runs through
+    # run_dir/plugin/bin/vsdd, not the repository's plugin.
+    (run.dir / "attempt-1" / "pid").write_text("999999999", encoding="utf-8")
+    calls: list[list[str]] = []
+    monkeypatch.setattr(run_module, "_run_lock_held", lambda _project: True)
+
+    def fake_run(command, **_kwargs):
+        calls.append(command)
+        # `ps` finds nothing (the pid is long dead); the release succeeds.
+        return subprocess.CompletedProcess(command, 0 if command[0] == "sh" else 1)
+
+    monkeypatch.setattr(run_module.subprocess, "run", fake_run)
+    problems = run_module._resume_problems(run.dir)
+    assert problems == []
+    releases = [call for call in calls if call[0] == "sh"]
+    assert len(releases) == 1
+    assert releases[0][1] == str(run.dir / "plugin" / "bin" / "vsdd")
+
+    # A refused release is a refusal the person can act on.
+    monkeypatch.setattr(
+        run_module.subprocess, "run",
+        lambda command, **_kw: subprocess.CompletedProcess(command, 1),
+    )
+    problems = run_module._resume_problems(run.dir)
+    assert problems and "refused" in problems[0]
+
+    # A store error surfaces: it never silently skips the refusal.
+    monkeypatch.undo()
+    import vsdd.state.locks as locks_module
+
+    def boom(_project):
+        raise RuntimeError("store wedged")
+
+    monkeypatch.setattr(locks_module, "lock_entries", boom)
+    with pytest.raises(RuntimeError):
+        run_module._run_lock_held(run.dir / "project")
+
+
+def test_resume_after_a_kill_can_exit_zero(tmp_path):
+    """A run whose last attempt was killed, resumed: the second attempt is
+    good and the run exits 0 (S6R-first-run-8; PR7-6's resume is not
+    pointless)."""
+    from tests.e2e.run import main
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    target = tmp_path / "resume-run"
+    shutil.copytree(scripted.run_dir, target, symlinks=True)
+    run = Run.__new__(Run)
+    run.dir = target
+    run.seed_attempt(
+        2, result={"subtype": "success", "is_error": False, "num_turns": 0},
+        cost=6.0, killed=True,
+    )
+    plan = _good_plan("sess-resume-3", "wf_resume3")
+    saved = os.environ.get("FAKE_CLAUDE_PLAN")
+    os.environ["FAKE_CLAUDE_PLAN"] = str(run.write_plan(plan, "attempt-plan.json"))
+    try:
+        code, out = _capture(main, ["story", "--dir", str(target),
+                                    "--claude", str(_standin(tmp_path)),
+                                    "--claude-home", str(tmp_path / "claude-home"),
+                                    "--total", "20"])
+    finally:
+        if saved is None:
+            os.environ.pop("FAKE_CLAUDE_PLAN", None)
+        else:
+            os.environ["FAKE_CLAUDE_PLAN"] = saved
+    assert code == 0, out
+    assert _attempt_dirs(target) == ["attempt-1", "attempt-2", "attempt-3"]
+    report = json.loads((target / "attempt-3" / "report.json").read_text())
+    assert report["ok"] is True
+
+
+def test_improvised_attempt_is_counted_per_attempt(tmp_path):
+    """The improvised count is attempts, not check results
+    (S6R-first-run-8): one seeded improvised attempt under a good last
+    attempt counts one, and the run can still pass."""
+    from tests.e2e.run import main
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    target = tmp_path / "improv-run"
+    shutil.copytree(scripted.run_dir, target, symlinks=True)
+    run = Run.__new__(Run)
+    run.dir = target
+    run.seed_attempt(
+        2,
+        result=dict(BASE_RESULT, session_id="sess-improv-2"),
+        records=[{"runId": "wf_imp", "script": "return 1  // improvised",
+                  "status": "completed", "result": {"status": "done"},
+                  "workflowProgress": []}],
+    )
+    plan = _good_plan("sess-improv-3", "wf_improv3")
+    os.environ["FAKE_CLAUDE_PLAN"] = str(run.write_plan(plan, "attempt-plan.json"))
+    try:
+        code, out = _capture(main, ["story", "--dir", str(target),
+                                    "--claude", str(_standin(tmp_path)),
+                                    "--claude-home", str(tmp_path / "claude-home")])
+    finally:
+        os.environ.pop("FAKE_CLAUDE_PLAN", None)
+    assert code == 0, out
+    report = json.loads((target / "attempt-3" / "report.json").read_text())
+    assert report["improvised"] == 1
+    assert report["attempts"][-2]["cause"] == "inline_script"
+
+
+def test_the_retry_starts_one_more_attempt(template, tmp_path, monkeypatch):
+    """PR7-6's retry: one command run whose session improvised starts one
+    more attempt inside the cap, then the checks speak (S6R-first-run-8).
+    The retry is the creating call's own (S6R-first-run-C1-3): a call that
+    found no run.json at its start may retry -- one given --dir too, which
+    the old run.json 'resumed' gate never did -- and a resumed call never
+    does."""
+    import tests.e2e.run as run_module
+
+    # A fresh run GIVEN --dir: the driver loads the fixture and, its session
+    # having improvised, starts one more attempt.
+    monkeypatch.setattr(run_module, "_build_drift", lambda: "")  # row 2, fresh runs only
+    fresh_dir = tmp_path / "fresh-with-dir"
+    fresh_dir.mkdir()  # empty: the driver loads the fixture into it
+    plan_path = tmp_path / "imp-plan.json"
+    plan_path.write_text(json.dumps({
+        "session_id": "sess-driver-1",
+        "result": BASE_RESULT,
+        "script_override": "return {}  // improvised",
+        "record_id": "wf_imp_fresh",
+    }))
+    saved = os.environ.get("FAKE_CLAUDE_PLAN")
+    os.environ["FAKE_CLAUDE_PLAN"] = str(plan_path)
+    try:
+        code, out = _capture(run_module.main, [
+            "story", "--dir", str(fresh_dir), "--claude", str(_standin(tmp_path)),
+            "--claude-home", str(tmp_path / "claude-home"),
+        ])
+    finally:
+        if saved is None:
+            os.environ.pop("FAKE_CLAUDE_PLAN", None)
+        else:
+            os.environ["FAKE_CLAUDE_PLAN"] = saved
+    assert _attempt_dirs(fresh_dir) == ["attempt-1", "attempt-2"], out
+    assert "starting one more attempt" in out
+    report = json.loads((fresh_dir / "attempt-2" / "report.json").read_text())
+    assert report["improvised"] == 2
+    assert code == 1
+
+    # A resumed call (run.json existed when it started) never retries.
+    resumed = Run(tmp_path / "resumed", template)
+    resumed.plan.update({
+        "result": BASE_RESULT,
+        "script_override": "return {}  // improvised",
+        "record_id": "wf_imp_resumed",
+    })
+    code, out = resumed.run_main()
+    assert _attempt_dirs(resumed.dir) == ["attempt-1"]
+    assert "starting one more attempt" not in out, out
+
+
+def test_resume_keeps_the_stored_caps_and_refuses_another_tier(template, tmp_path):
+    """The budget, the total and the timeout come from run.json on a resume;
+    resuming without --tier takes the run's own tier, and only an explicit
+    --tier that differs is refused (S6R-first-run-3)."""
+    from tests.e2e import run as run_module
+
+    run = Run(tmp_path, template)
+    record = json.loads((run.dir / "run.json").read_text())
+    record["tier"] = "roster"
+    record["budget_usd"] = 30.0
+    record["total_usd"] = 60.0
+    record["timeout_minutes"] = 120
+    (run.dir / "run.json").write_text(json.dumps(record))
+    args = run_module._parse(["story", "--dir", str(run.dir)])  # no --tier
+    assert args.tier is None  # the tier default: None, resolved from run.json
+    stored = run_module._run_record(run.dir, args)
+    assert run_module._timeout_minutes(args, stored) == 120.0
+    assert run_module._session_budget(args, stored) == 30.0
+    assert run_module._total_cap(args, stored) == 60.0
+
+    # A roster run resumed WITHOUT --tier runs under its own tier: no
+    # refusal, and the session's --max-budget-usd is the stored cap.
+    run.plan.update(_roster_plan())
+    run.plan.update({"result": dict(BASE_RESULT, num_turns=0), "num_records": 0,
+                     "exit_code": 1})
+    code, out = run.run_main()  # the block fails the run, under the run's tier
+    assert code == 1, out
+    command = json.loads((run.dir / "attempt-1" / "command.json").read_text())
+    assert command["argv"][command["argv"].index("--max-budget-usd") + 1] == "30.0"
+
+    # An EXPLICIT --tier that differs is refused (3.7).
+    code, out = run.run_main(None, "--tier", "cheap")
+    assert code == 2 and "another tier" in out, out
+
+
+def test_fresh_run_load_meeting_a_write_wall(template, tmp_path, monkeypatch):
+    """A fresh run whose fixture load meets the sandbox's write wall is
+    refused with the word `sandbox`, not a bare load failure or a traceback
+    (item 41; S6R-first-run-4)."""
+    import tests.e2e.run as run_module
+
+    run_dir = tmp_path / "wall-run"
+    run_dir.mkdir()  # empty, so the driver loads the fixture into it
+
+    def walled(*_args, **_kwargs):
+        raise PermissionError(13, "Operation not permitted")
+
+    monkeypatch.setattr(run_module, "load", walled)  # the loader run.py calls
+    monkeypatch.setattr(run_module, "_build_drift", lambda: "")  # row 2, fresh runs only
+    code, out = _capture(run_module.main, ["story", "--dir", str(run_dir),
+                                           "--claude", str(_standin(tmp_path))])
+    assert code == 2, out
+    assert "sandbox" in out, out
+    assert "Operation not permitted" in out, out
+    assert not (run_dir / "run.json").exists()  # refused: nothing saved
+    assert not (run_dir / "project").exists()  # the load never started to write
+
+
+def _roster_plan() -> dict:
+    """Payloads and agents on the roster's own tiers (clerk sonnet/low,
+    builder sonnet/xhigh), for a `roster` resume."""
+    agents = [
+        {"agentId": "a-survey", "agentType": "vsdd-factory:clerk",
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · survey"},
+        {"agentId": "a-impl", "agentType": "vsdd-factory:implementer",
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · implement"},
+    ]
+    payloads = [
+        {
+            "hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+            "tool_input": {"ok": True, "config": {"tier_override": None}},
+            "permission_mode": "default", "session_id": "sess-roster-1",
+            "agent_id": "a-survey", "agent_type": "vsdd-factory:clerk",
+            "effort": {"level": "low"},
+        },
+        {
+            "hook_event_name": "PreToolUse", "tool_name": "Bash",
+            "tool_input": {"command": "echo ok"}, "permission_mode": "default",
+            "session_id": "sess-roster-1", "agent_id": "a-impl",
+            "agent_type": "vsdd-factory:implementer", "effort": {"level": "xhigh"},
+        },
+    ]
+    return {"agents": agents, "payloads": payloads,
+            "record_id": "wf_roster1", "exit_code": 0}
+
+
+def test_the_roster_tier_holds_each_agent_to_its_roster_row(tmp_path):
+    """`--tier roster`: every agent runs its own roster tier (clerk low,
+    builder xhigh, reviewer xhigh) and the survey's override is null
+    (S6R-first-run-10)."""
+    from tests.e2e.probe import run_checks
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    target = tmp_path / "roster-run"
+    shutil.copytree(scripted.run_dir, target, symlinks=True)
+    import tomllib
+
+    roster = tomllib.loads(
+        (NEXT / "tests" / "lint" / "roster.toml").read_text(encoding="utf-8")
+    )
+    record_file = next((target / "attempt-1" / "platform" / "workflows").glob("wf_*.json"))
+    record = json.loads(record_file.read_text())
+    for agent in record["workflowProgress"]:
+        name = str(agent["agentType"]).removeprefix("vsdd-factory:")
+        tier = roster["tiers"][roster["agents"][name]]
+        agent["model"] = "claude-{model}-5-5".format(model=tier["model"])
+    record_file.write_text(json.dumps(record))
+    hooks = target / "attempt-1" / "hooks" / "PreToolUse"
+    for path in sorted(hooks.glob("*.json")):
+        payload = json.loads(path.read_text())
+        name = str(payload.get("agent_type", "")).removeprefix("vsdd-factory:")
+        if not name or name not in roster["agents"]:
+            continue  # the runner's own meta payload
+        if isinstance(payload.get("tool_input"), dict) and "config" in payload["tool_input"]:
+            payload["tool_input"]["config"]["tier_override"] = None
+        payload["effort"] = {"level": roster["tiers"][roster["agents"][name]]["effort"]}
+        path.write_text(json.dumps(payload))
+    evidence = collect(target)
+    evidence.tier = "roster"
+    results = run_checks(evidence, PROBE.checks)
+    _assert_ok(results, "tier_applied")
+
+    # A builder at the clerk's effort under `roster` is named.
+    payload_file = next(
+        path for path in sorted(hooks.glob("*.json"))
+        if json.loads(path.read_text()).get("agent_id") == "a-impl"
+    )
+    payload = json.loads(payload_file.read_text())
+    payload["effort"] = {"level": "low"}
+    payload_file.write_text(json.dumps(payload))
+    evidence = collect(target)
+    evidence.tier = "roster"
+    results = run_checks(evidence, PROBE.checks)
+    _assert_broken(results, "tier_applied", "effort")
+
+
+def test_step_records_are_measured_against_their_own_cap(tmp_path):
+    """A 3 KB step record passes the caps and a 65 KB one fails
+    (S6R-first-run-11)."""
+    from tests.e2e.probe import run_checks
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    target = tmp_path / "caps-ok"
+    shutil.copytree(scripted.run_dir, target, symlinks=True)
+    step = _step_record(target / "project", "tests.1")
+    record = json.loads(step.read_text())
+    record["pad"] = "x" * 3000
+    step.write_text(json.dumps(record), encoding="utf-8")
+    _assert_ok(run_checks(collect(target), PROBE.checks), "caps")
+
+    fat_dir = tmp_path / "caps-fat"
+    shutil.copytree(scripted.run_dir, fat_dir, symlinks=True)
+    step = _step_record(fat_dir / "project", "tests.1")
+    record = json.loads(step.read_text())
+    record["pad"] = "x" * 65_000
+    step.write_text(json.dumps(record), encoding="utf-8")
+    _one_broken(collect(fat_dir), "caps", "the cap is")
+
+
+def test_tests_first_survives_a_fix_loop(tmp_path):
+    """A delivered run that had a review fix loop passes: the fix's green is
+    the last passing green in time and D35's ``implement`` entry sits at it,
+    though ``fix-*`` sorts before ``implement`` in the store's path order
+    (S6R-first-run-C1-1)."""
+    from tests.e2e.probe import run_checks
+    from tests.unit.e2e_scripted import build_scripted_run
+
+    scripted = build_scripted_run(tmp_path / "fix-loop", fix_loop=True)
+    results = run_checks(scripted.evidence, PROBE.checks)
+    _assert_ok(results, "tests_first")
+    for result in results:
+        if result.counted and result.name in ("run_closed", "merged_is_reviewed",
+                                               "closure_delivered",
+                                               "integration_holds_change"):
+            assert result.ok, f"{result.name}: {result.text}"
+
+
+def test_diagnosis_prints_block_events_and_open_decisions(template, tmp_path):
+    """The diagnosis prints `rule.block` lines -- severity `block`, which a
+    type-prefix filter never matches -- and the packet path of every open
+    decision (S6R-first-run-15)."""
+    from vsdd.state.decisions import decision_open
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": dict(BASE_RESULT, num_turns=0)})
+    project = run.dir / "project"
+    decision_open(project, cycle="c-1", kind="blocked", reason="spike_limit",
+                  packet="a spike was asked for and nothing serves one")
+    events = project / ".factory" / "local" / "events"
+    events.mkdir(parents=True, exist_ok=True)
+    line = {
+        "v": 1, "ts": "2026-11-26T00:00:00.000Z", "type": "rule.block",
+        "severity": "block", "session_id": "sess-driver-1", "rule": "main_session_wall",
+    }
+    with open(events / "block.jsonl", "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(line) + "\n")
+    code, out = run.run_main()
+    assert code == 1, out
+    assert "rule.block" in out, out  # a block event is printed
+    assert "open decisions:" in out, out
+    assert ".factory/cycles/c-1/decisions/blocked.md" in out, out  # the packet's path
+
+
+def test_truncated_transcript_and_record_read_on(template, tmp_path):
+    """A transcript cut inside a multibyte character and an unparsable run
+    record are read with what they hold; collect() never raises a
+    UnicodeDecodeError (S6R-first-run-21)."""
+    from tests.e2e.probe import collect
+
+    run = Run(tmp_path, template)
+    run.plan.update(_good_plan("sess-cut", "wf_cut"))
+    code, out = run.run_main()
+    assert code == 1, out
+    transcript = next((run.dir / "attempt-1" / "platform" / "subagents").rglob("agent-*.jsonl"))
+    payload = json.dumps({"note": "開発"}, ensure_ascii=False).encode("utf-8")
+    with open(transcript, "ab") as handle:
+        handle.write(payload[:-1])  # cut inside the last multibyte character
+    record_file = next((run.dir / "attempt-1" / "platform" / "workflows").glob("wf_*.json"))
+    body = record_file.read_bytes()
+    record_file.write_bytes(body + b"\n{\"truncated\": \"\xe9\x96\x9d\"}")  # invalid utf-8, invalid json
+    evidence = collect(run.dir)  # the truncation raises nothing
+    assert evidence.attempts
+    assert any(r.get("error") == "unparsable" for r in evidence.last.records)
+
+
+def test_run_record_and_report_carry_the_measured_fields(template, tmp_path):
+    """After a driver run with the stand-in, run.json holds claude_version
+    and, per attempt, agent_count and result_agents; report.json holds the
+    seconds (S6R-first-run-24)."""
+    run = Run(tmp_path, template)
+    plan = _good_plan("sess-measured", "wf_measured")
+    plan["result"]["agents"] = [{"agentId": "a-survey"}, {"agentId": "a-impl"}]
+    run.plan.update(plan)
+    code, out = run.run_main()
+    assert code == 1, out  # the undelivered template fails the story checks
+    record = json.loads((run.dir / "run.json").read_text())
+    assert record["claude_version"] == "2.1.332"
+    assert record["attempts"][-1]["agent_count"] == 2
+    assert record["attempts"][-1]["result_agents"] == 2
+    report = json.loads((run.dir / "attempt-1" / "report.json").read_text())
+    assert isinstance(report["attempts"][-1]["seconds"], (int, float))
+    assert report["attempts"][-1]["seconds"] >= 0.0
+
+
+def test_evidence_cap_holds_json_only(tmp_path):
+    """EVIDENCE_CAP is a cap for JSON records: a run that stops before the
+    close may hold a large gate log, xml report and patch under
+    local/evidence without failing `caps`; an oversized record still fails
+    (S6R-first-run-C1-4)."""
+    from tests.unit import e2e_scripted
+
+    scripted = e2e_scripted.deliver_scripted(tmp_path)
+    fat_logs = tmp_path / "fat-logs"
+    shutil.copytree(scripted.run_dir, fat_logs, symlinks=True)
+    evidence_dir = fat_logs / "project" / ".factory" / "local" / "evidence"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / "gate-red.log").write_text("x" * 20_000, encoding="utf-8")
+    (evidence_dir / "report.xml").write_text("<xml>" + "y" * 20_000, encoding="utf-8")
+    (evidence_dir / "story.patch").write_text("z" * 20_000, encoding="utf-8")
+    _assert_ok(run_checks(collect(fat_logs), PROBE.checks), "caps")
+
+    fat_json = tmp_path / "fat-json"
+    shutil.copytree(scripted.run_dir, fat_json, symlinks=True)
+    evidence_dir = fat_json / "project" / ".factory" / "local" / "evidence"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / "record.json").write_text("x" * 9_000, encoding="utf-8")
+    _one_broken(collect(fat_json), "caps", "the cap is")
+
+
+def test_fake_claude_refuses_the_real_home(tmp_path):
+    """The stand-in refuses to write the fake session world into the real
+    ~/.claude: a driver test without --claude-home fails loudly there
+    instead of scattering session folders into the user's home
+    (S6R-first-run-C1-2)."""
+    from tests.unit.fixtures.e2e import fake_claude
+
+    project = tmp_path / "project"
+    project.mkdir()
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({
+        "session_id": "s-guard", "result": {"subtype": "success"},
+        "agents": [{"agentId": "a1", "agentType": "x", "state": "done"}],
+    }))
+    environment = {key: value for key, value in os.environ.items()
+                   if key != "CLAUDE_CONFIG_DIR"}
+    environment["FAKE_CLAUDE_PLAN"] = str(plan)
+    proc = subprocess.run(
+        [sys.executable, "-B", str(fake_claude.__file__), "-p", "/vsdd-factory:story S-1.01"],
+        cwd=project, capture_output=True, text=True, timeout=120, env=environment,
+    )
+    assert proc.returncode == 3, proc.stdout + proc.stderr
+    assert "refuses to write" in proc.stderr, proc.stderr
+    home_projects = Path.home() / ".claude" / "projects"
+    assert not any("s-guard" in str(path) for path in home_projects.glob("**/*")), proc.stderr
+
+
+def test_probe_has_no_dead_line_cap_and_roster_fails_loudly(tmp_path, monkeypatch):
+    """The event log's line cap is read from its one definition, not from a
+    copy in probe.py; a missing roster is a loud failure, never a silent
+    fallback to a stale floor (S6R-first-run-22)."""
+    import tests.e2e.run as run_module
+    from tests.e2e import probe
+
+    assert not hasattr(probe, "MAX_LINE_BYTES")
+    assert probe._max_line_bytes() > 0
+    monkeypatch.setattr(run_module, "PROBE_MODULE", tmp_path)  # tests/lint/roster.toml absent
+    with pytest.raises(OSError):  # loud, not the old '2.1.331' fallback
+        run_module._roster_min_claude_code()
+
+
+def test_allowed_tools_cover_story_agents():
+    """3.5's list holds every built-in tool of the ten agent files but the
+    architect's web tools. `StructuredOutput` is the step result tool the
+    platform gives a workflow step beside the list (item 38), and the
+    `mcp__` tools are kept out with their servers by --strict-mcp-config."""
+    import yaml
+
+    platform_tools = {"StructuredOutput"}
+    web = {"WebSearch", "WebFetch", "ToolSearch"}
+    named: set[str] = set()
+    agents = 0
+    for path in sorted((NEXT / "plugins" / "vsdd-factory" / "agents").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        frontmatter = yaml.safe_load(text.split("---")[1])
+        tools = frontmatter.get("tools") or []
+        if isinstance(tools, str):
+            tools = tools.split(",")
+        named |= {str(tool).strip() for tool in tools}
+        agents += 1
+    assert agents == 10, f"{agents} agent files"
+    mcp = {tool for tool in named if tool.startswith("mcp__")}
+    assert named, "no agent names a tool"
+    missing = named - set(ALLOWED_TOOLS.split()) - web - platform_tools - mcp
+    assert not missing, f"the allowed-tools list lacks: {sorted(missing)}"

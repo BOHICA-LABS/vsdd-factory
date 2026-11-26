@@ -313,3 +313,33 @@ def test_red_survives_source_modules_that_die_at_import(tmp_path):
     assert "tally.test_syn::import_error" in cases and "tally.test_ne::import_error" in cases
     assert all("ImportError" in cases[one].error_types for one in ("tally.test_syn::import_error",
                                                                    "tally.test_ne::import_error"))
+
+
+def test_system_exit_at_import_costs_one_case_not_the_report(tmp_path):
+    """A test module raising SystemExit at import — over tests/ or beside the
+    package — costs its ImportError case, never the whole report
+    (step4-gates-fix-3-C2-1)."""
+    project = _copy_project(tmp_path)
+    (project / "tests" / "test_exit.py").write_text("import sys\nsys.exit(3)\n")
+    (project / "tally" / "test_exit.py").write_text("import sys\nsys.exit(3)\n")
+    done = _run_runner(project)
+    assert (project / "build" / "junit.xml").is_file(), done.stdout + done.stderr
+    cases = read_report(project / "build" / "junit.xml")
+    assert any("import_error" in identity for identity in cases), sorted(cases)
+    assert any("test_mean_is_order_independent" in identity for identity in cases), sorted(cases)
+
+
+def test_skip_test_at_import_is_a_skip_not_an_error(tmp_path):
+    """A source-tree test module that raises unittest.SkipTest at import is
+    reported as skipped, not as an ImportError, and the runner exits 0 when
+    nothing else fails (step4-gates-fix-3-C2-2)."""
+    project = _copy_project(tmp_path)
+    (project / "tally" / "test_skip_module.py").write_text(
+        "import unittest\nraise unittest.SkipTest('needs a thing')\n"
+    )
+    done = _run_runner(project)
+    assert done.returncode == 0, done.stdout + done.stderr
+    cases = read_report(project / "build" / "junit.xml")
+    skipped = [case for case in cases.values() if case.skipped]
+    assert skipped, sorted(cases)
+    assert not any(case.error_types for case in cases.values()), sorted(cases)

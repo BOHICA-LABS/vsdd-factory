@@ -331,6 +331,18 @@ class TestRanges:
         with pytest.raises(ConfigError, match="at least 1"):
             loads(EMPTY + "[spikes]\nminutes = 0\n")
 
+    def test_spike_limits_accept_zero(self):
+        # Decision D34: 0 is a legal value of spikes.per_step and spikes.per_run
+        # (agents start no spikes); a negative value is still refused.
+        cfg = loads(EMPTY + "[spikes]\nper_step = 0\nper_run = 0\n")
+        limits = cfg.prelude_limits()
+        assert limits["spikes_per_step"] == 0
+        assert limits["spikes_per_run"] == 0
+        with pytest.raises(ConfigError, match="at least 0"):
+            loads(EMPTY + "[spikes]\nper_step = -1\n")
+        with pytest.raises(ConfigError, match="at least 0"):
+            loads(EMPTY + "[spikes]\nper_run = -1\n")
+
     def test_caps_name_artifact_kinds_with_a_size_limit(self):
         # The cap names and defaults come from the shipped artifact registry
         # (py/vsdd/policy/artifacts.toml); story defaults to 16,000 bytes.

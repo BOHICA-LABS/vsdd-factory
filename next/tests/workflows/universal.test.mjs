@@ -248,6 +248,7 @@ test('4. minimal answers: every workflow ends without an error, its loops ran, a
   for (const file of workflowFiles()) {
     surveyState = { units: [], config: {}, limits: {} }
     const run = await runWorkflow(path.basename(file, '.js'), {
+      directory: path.dirname(file),
       args: { story: 'S-1.01', request: 'r' },
       agents: { '*': identityStub },
       workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },
@@ -263,6 +264,7 @@ test('5. the other answers, and a spike asked for every time: still under the ca
   for (const file of workflowFiles()) {
     surveyState = { units: [], config: {}, limits: {} }
     const run = await runWorkflow(path.basename(file, '.js'), {
+      directory: path.dirname(file),
       args: { story: 'S-1.01', request: 'r' },
       // alternate() first, falling back to the identity answer, so a schema
       // whose alternate is unusable still converges (U3-R13).
@@ -308,10 +310,17 @@ test('6. every non-clerk step prompt begins with its method line', async () => {
   for (const file of workflowFiles()) {
     const source = fs.readFileSync(file, 'utf8')
     const meta = readMeta(source)
+    // The story script reads its one unit from the survey (P3BLD-17: ok with no
+    // unit ends the run at the close), so the deep assertions below would never
+    // see a step of it: give its run the unit the assertions hold against.
+    if (file.startsWith(path.join(PLUGIN, 'workflows') + path.sep)) {
+      surveyState = { units: [storyUnit('S-1.01')], config: { tier_override: null }, limits: {} }
+    }
     // identityStub answers the survey with ok: true, so a workflow that stops at
     // its first relay (a survey failure) fails the non-clerk assertion below,
     // and every step's prompt really reaches the deep assertions.
     const run = await runWorkflow(path.basename(file, '.js'), {
+      directory: path.dirname(file),
       args: { story: 'S-1.01', request: 'r' },
       agents: { '*': identityStub },
       workflows: { 'vsdd-factory:story': path.join(TOYS, 'toy-story.js') },

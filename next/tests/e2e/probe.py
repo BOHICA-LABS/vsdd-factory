@@ -1,0 +1,1221 @@
+"""The probe form and the general checks: what one headless attempt of the
+first run collects, and what is read from it (plan first-run.md 3.3, 3.6;
+platform items 46, 47, 49 to 55).
+
+One command run is one attempt (decision D14). :func:`run_attempt` starts
+one session, waits, and collects; :func:`collect` only collects, for
+``--assert-only`` and for tests. A check is ``fn(evidence) -> Result``; a
+missing file never raises, it is ``ok: False``, "not measurable: ..."
+(decision D12). ``Evidence`` holds ``run_dir``, ``project``, ``plugin``,
+``tier`` and one record per attempt; each record carries the session result,
+its exit code, the ``killed`` flag, the session id, the platform run records
+copied under ``platform/`` and the captured hook payloads.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import time
+from collections import namedtuple
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _max_line_bytes() -> int:
+    """The event log's line cap, from the one definition (S6R-first-run-22)."""
+    from vsdd.events import MAX_LINE_BYTES
+
+    return MAX_LINE_BYTES
+
+# Settled by probe round 5, leg A (item 53; finding PR5-1): a step's hook
+# payloads carry the effort the step was dispatched with, so the effort leg
+# of `tier_applied` counts.
+STEP_EFFORT_PROVEN = True
+
+RESULT = "result.json"  # the session result, exactly as claude printed it
+STDOUT_TXT = "stdout.txt"  # the session's standard output, byte for byte
+STDERR_TXT = "stderr.txt"
+
+_Check = namedtuple("_Check", "name fn")
+
+RESULTS = namedtuple("Results", "name group ok text counted")
+
+
+def Result(name, group, ok, text, counted=True):
+    """One check outcome; ``counted=False`` is reported, never fatal (D13)."""
+    return RESULTS(name, group, bool(ok), text, counted)
+
+
+@dataclass
+class Attempt:
+    """One session: what it answered and what the platform wrote."""
+
+    n: int
+    directory: Path
+    result: dict | None
+    exit_code: int | None
+    killed: bool
+    session_id: str
+    records: list[dict] = field(default_factory=list)
+    payloads: list[dict] = field(default_factory=list)
+    transcripts: dict = field(default_factory=dict)
+    seconds: float = 0.0
+    cost_usd: float = 0.0
+
+    @property
+    def num_turns(self) -> int:
+        return int((self.result or {}).get("num_turns") or 0)
+
+    @property
+    def subtype(self) -> str:
+        return str((self.result or {}).get("subtype") or "")
+
+    @property
+    def platform(self) -> Path:
+        return self.directory / "platform"
+
+
+@dataclass
+class Evidence:
+    """What every check reads: the run directory and, per attempt, the
+    session's answer and the platform's records."""
+
+    run_dir: Path
+    project: Path
+    plugin: Path
+    tier: str
+    agent_budget: int = 12
+    attempts: list[Attempt] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def last(self) -> Attempt:
+        return self.attempts[-1]
+
+
+@dataclass
+class Probe:
+    """One probe: what to start and what to hold it to. The budget and the
+    time limit hold a value per tier (``cheap`` first, then ``*``)."""
+
+    name: str
+    prompt: str
+    overlay: str
+    workflow: str
+    allowed_tools: str
+    budget_usd: dict
+    timeout_minutes: dict
+    agent_budget: int
+    env: dict
+    checks: list
+
+    def for_tier(self, table: dict, tier: str):
+        if tier in table:
+            return table[tier]
+        return table.get("*")
+
+
+OPTIONS_DEFAULTS = {
+    "claude_bin": "claude",
+    "claude_home": None,  # only --claude-home sets it; never a default home
+    "plugin_source": None,  # ORDER-6 rule 7: the plugin the session runs
+    "timeout_seconds": None,  # the driver's own limit for this attempt
+    "budget_usd": None,  # the session's --max-budget-usd, for a killed attempt
+    "refresh_plugin": False,
+    "user_settings": False,
+    "env": {},
+    "plan_env": {},  # extra variables for a stand-in binary (tests)
+    "cost_usd": 0.0,  # the fall-back cost when the result names none
+}
+
+
+def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Attempt:
+    """Start one session in ``run_dir/project``, wait for it, and collect.
+
+    Standard output and error go to files in ``attempt-<n>`` opened before
+    the process starts (S6R-first-run-7: pipes read only after exit can
+    deadlock a large result). Ctrl-C and SIGTERM terminate the process
+    group, then record ``killed`` with what the session managed to write.
+    """
+    run_dir = Path(run_dir)
+    opts = {**OPTIONS_DEFAULTS, **(options or {})}
+    project = run_dir / "project"
+    plugin = _plugin_copy(run_dir, opts)
+    n = _next_attempt(run_dir)
+    attempt_dir = run_dir / f"attempt-{n}"
+    attempt_dir.mkdir(parents=True, exist_ok=True)
+    capture = attempt_dir / "hooks"
+    home = opts["claude_home"] or _home_of_environ()
+
+    command = _command(probe, run_dir=run_dir, plugin=plugin, n=n, attempt_dir=attempt_dir, opts=opts)
+    _atomic_write_json(
+        attempt_dir / "command.json",
+        {"argv": command, "cwd": str(project), "claude_home": str(home or "")},
+    )
+    env = _environment(probe, run_dir=run_dir, n=n, attempt_dir=attempt_dir, home=home, opts=opts)
+
+    started = time.monotonic()
+    with open("/dev/null") as stdin, open(attempt_dir / STDOUT_TXT, "w", encoding="utf-8") as out, \
+            open(attempt_dir / STDERR_TXT, "w", encoding="utf-8") as err:
+        process = subprocess.Popen(
+            command,
+            cwd=str(project),
+            stdin=stdin,
+            stdout=out,
+            stderr=err,
+            env=env,
+            start_new_session=True,
+            text=True,
+        )
+        (attempt_dir / "pid").write_text(str(process.pid), encoding="utf-8")
+        limit = opts["timeout_seconds"]
+        killed = False
+        timed_out = False
+        interrupted = False
+        deadline = time.monotonic() + limit if limit else None
+        previous_term = signal.signal(signal.SIGTERM, _raise_interrupt)
+        try:
+            while True:
+                code = process.poll()
+                if code is not None:
+                    break
+                if deadline is not None and time.monotonic() > deadline:
+                    killed = timed_out = True
+                    _terminate(process)
+                    break
+                time.sleep(0.2)
+        except KeyboardInterrupt:
+            # Ctrl-C or a SIGTERM to the driver: the group is terminated and
+            # the kill recorded below; the interrupt is re-raised once the
+            # record is safe (S6R-first-run-7).
+            killed = True
+            interrupted = True
+            _terminate(process)
+        finally:
+            signal.signal(signal.SIGTERM, previous_term)
+    seconds = time.monotonic() - started
+
+    # Reap before the record: the exit code must be set whoever ended the
+    # session, ours or its own ending.
+    try:
+        process.wait(timeout=45)
+    except subprocess.SubprocessError:
+        pass
+
+    # The cost the session itself reported (S6R-first-run-2); a killed
+    # attempt is charged the session cap, what item 54's overshoot means.
+    result = _session_result_from(attempt_dir / STDOUT_TXT)
+    _atomic_write_json(attempt_dir / RESULT, result)
+    cost = float((result or {}).get("total_cost_usd") or opts["cost_usd"] or 0.0)
+    if killed and opts.get("budget_usd"):
+        cost = float(opts["budget_usd"])
+    record = _run_record(run_dir)
+    record.setdefault("tier", "cheap")
+    record["agent_budget"] = probe.agent_budget
+    record["attempts"].append(
+        {
+            "n": n,
+            "session_id": _session_id_of(attempt_dir, result),
+            "exit_code": process.returncode,
+            "killed": killed,
+            "seconds": round(seconds, 1),
+            "cost_usd": round(cost, 4),
+            "agent_starts": _captured_agent_starts(capture),
+            "timed_out": timed_out,
+        }
+    )
+    record["cost_usd"] = round(sum(float(a["cost_usd"]) for a in record["attempts"]), 4)
+    _atomic_write_json(run_dir / "run.json", record)
+
+    attempt = _attempt_from_dir(run_dir, attempt_dir, killed=killed)
+    # What the platform itself counted, and what the result named, recorded
+    # with the attempt (S6R-first-run-24).
+    if attempt.records:
+        record = _run_record(run_dir)
+        entry = record["attempts"][-1]
+        entry["agent_count"] = attempt.records[0].get("agentCount")
+        entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
+        _atomic_write_json(run_dir / "run.json", record)
+    if interrupted:
+        raise KeyboardInterrupt()
+    return attempt
+
+
+def _raise_interrupt(signum, frame):
+    """Turn a signal into the interruption the wait loop handles."""
+    raise KeyboardInterrupt()
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    """Write through a temporary file and rename, so a kill mid-write cannot
+    leave truncated JSON behind (S6R-first-run-21)."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _atomic_write_json(path: Path, data) -> None:
+    _atomic_write(path, json.dumps(data, indent=2) + "\n")
+
+
+def _home_of_environ() -> Path:
+    """The claude home the session inherits (S6R-first-run-1): the caller's
+    ``CLAUDE_CONFIG_DIR`` when it names one, else ``~/.claude``. The driver
+    never sets the variable itself."""
+    given = os.environ.get("CLAUDE_CONFIG_DIR", "")
+    return Path(given) if given else Path.home() / ".claude"
+
+
+def _session_result_from(path: Path) -> dict:
+    """The session result the attempt's standard output holds."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    return _session_result(text)
+
+
+def _captured_agent_starts(capture: Path) -> int:
+    """Distinct agent ids among the captured PreToolUse payloads (D10)."""
+    ids = set()
+    try:
+        paths = sorted(Path(capture).rglob("*.json"))
+    except OSError:
+        return 0
+    for path in paths:
+        if path.name == "_meta.json":
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if payload.get("hook_event_name") == "PreToolUse" and payload.get("agent_id"):
+            ids.add(payload["agent_id"])
+    return len(ids)
+
+
+def collect(run_dir: Path) -> Evidence:
+    """The evidence of a run directory, without starting anything."""
+    run_dir = Path(run_dir)
+    record = _run_record(run_dir)
+    evidence = Evidence(
+        run_dir=run_dir,
+        project=run_dir / "project",
+        plugin=run_dir / "plugin",
+        tier=str(record.get("tier", "")),
+        agent_budget=int(record.get("agent_budget") or 12),
+    )
+    for attempt_dir in _attempt_dirs(run_dir):
+        killed = any(
+            a.get("n") == _n_of(attempt_dir) and a.get("killed") for a in record.get("attempts", [])
+        )
+        evidence.attempts.append(_attempt_from_dir(run_dir, attempt_dir, killed=killed))
+    return evidence
+
+
+# --------------------------------------------------------------------------
+# Checks: the general seven of first-run.md 3.6. The story checks are in
+# probes/story.py.
+
+
+def check_session_ended(evidence: Evidence) -> Result:
+    """Low touch: the session answered and nothing was refused. The session
+    facts are judged on the last attempt (S6R-first-run-8): an earlier
+    attempt that was killed, stopped for budget or improvised its script
+    must not be able to sink a run the last attempt settled."""
+    if not evidence.attempts:
+        return Result("session_ended", "low touch", False,
+                      "not measurable: the run holds no attempt")
+    attempt = evidence.last
+    if attempt.killed:
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n} was killed")
+    if attempt.exit_code not in (0,):
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n} exited {attempt.exit_code}")
+    result = attempt.result or {}
+    if not result:
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n} printed no session result")
+    if result.get("subtype") != "success" or result.get("is_error"):
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: subtype {result.get('subtype')!r}, "
+                      f"is_error {result.get('is_error')!r}")
+    if attempt.num_turns < 1:
+        # A block is not an error (item 46): num_turns 0, is_error false.
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: num_turns 0 with {result.get('result', '')!r} "
+                      "(a blocked prompt, item 46)")
+    denials = result.get("permission_denials") or []
+    if denials:
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: {len(denials)} permission denial(s)")
+    refused = _refused_step_calls(attempt)
+    if refused:
+        agent, tool, text = refused[0]
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: a step call of {agent} was refused "
+                      f"({tool}): {text}")
+    transcript_missed = _transcript_missing(attempt)
+    if transcript_missed:
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: not measurable: no step transcript "
+                      f"for {transcript_missed} (item 55)")
+    for payload in attempt.payloads:
+        if payload.get("permission_mode") != "default":
+            return Result("session_ended", "low touch", False,
+                          f"attempt-{attempt.n}: a payload with permission_mode "
+                          f"{payload.get('permission_mode')!r} (the run is default-mode)")
+    return Result("session_ended", "low touch", True,
+                  f"attempt-{attempt.n} ended cleanly "
+                  f"({len(evidence.attempts)} attempt(s) in the run)")
+
+
+def check_named_workflow_ran(evidence: Evidence) -> Result:
+    """The shipped script ran (items 49, 50; PR7-6): the last attempt has
+    exactly one run record whose `script` and `scriptPath` file are the
+    plugin's story workflow byte for byte, and the record is `completed`.
+    An earlier attempt is judged only on having at most one record
+    (S6R-first-run-8): a killed, budget-stopped or improvised earlier
+    attempt is what the retry and the resume are for."""
+    story_js = evidence.plugin / "workflows" / f"{_workflow_file(evidence)}.js"
+    if not story_js.is_file():
+        return Result("named_workflow_ran", "", False,
+                      f"not measurable: the plugin copy holds no {story_js.name}")
+    want = story_js.read_text(encoding="utf-8")
+    if not evidence.attempts:
+        return Result("named_workflow_ran", "", False,
+                      "not measurable: the run holds no attempt")
+    for attempt in evidence.attempts[:-1]:
+        if len(attempt.records) > 1:
+            return Result("named_workflow_ran", "", False,
+                          f"attempt-{attempt.n}: {len(attempt.records)} run record(s) in "
+                          "one session")
+    attempt = evidence.last
+    records = attempt.records
+    if len(records) != 1:
+        return Result("named_workflow_ran", "", False,
+                      f"attempt-{attempt.n}: {len(records)} run record(s), expected 1")
+    record = records[0]
+    if record.get("script") != want:
+        return Result("named_workflow_ran", "", False,
+                      f"attempt-{attempt.n}: the run record's script is not the plugin's "
+                      f"{story_js.name} byte for byte (an improvised launch, item 49)")
+    path = record.get("scriptPath", "")
+    body = _read_quiet(Path(path)) if path else ""
+    if body != want:
+        return Result("named_workflow_ran", "", False,
+                      f"attempt-{attempt.n}: the file at scriptPath ({path}) is not the "
+                      "plugin's workflow byte for byte")
+    if record.get("status") != "completed":
+        return Result("named_workflow_ran", "", False,
+                      f"the last attempt's record is {record.get('status')!r} (item 49)")
+    return Result("named_workflow_ran", "", True,
+                  f"attempt-{attempt.n} ran the shipped script "
+                  f"({len(evidence.attempts)} attempt(s) in the run)")
+
+
+def check_hooks_healthy(evidence: Evidence) -> Result:
+    """The event log is live: the last attempt's session has lines, and no
+    line anywhere is of the six bad types."""
+    bad_types = {
+        "rule.error", "rule.timeout", "runner.launch_failed",
+        "runner.disabled", "config.invalid", "policy.invalid",
+    }
+    if not evidence.attempts:
+        return Result("hooks_healthy", "", False,
+                      "not measurable: the run holds no attempt")
+    attempt = evidence.last
+    lines = _event_lines(evidence.project)
+    if not lines:
+        return Result("hooks_healthy", "", False,
+                      "not measurable: the event log has no lines")
+    mine = [line for line in lines if line.get("session_id") == attempt.session_id]
+    if not mine:
+        return Result("hooks_healthy", "", False,
+                      f"attempt-{attempt.n}: no event line carries the session's id")
+    bad = [line for line in lines if str(line.get("type")) in bad_types]
+    if bad:
+        kinds = ",".join(sorted({str(line.get("type")) for line in bad}))
+        return Result("hooks_healthy", "", False, f"{len(bad)} event line(s) of {kinds}")
+    return Result("hooks_healthy", "", True, "the event log is live and clean")
+
+
+def check_tier_applied(evidence: Evidence) -> Result:
+    """(a) the survey clerk's payload carries the override; (b) every agent
+    after the survey runs on the tier's model; (c) each agent's payloads
+    carry the tier's effort (D11), counted only with STEP_EFFORT_PROVEN.
+    Judged on the last attempt (S6R-first-run-8)."""
+    tier_model, tier_effort = _tier_parts(evidence.tier)
+    roster = _roster()
+    if not tier_model and evidence.tier != "roster":
+        return Result("tier_applied", "", False, "not measurable: an unknown tier")
+    if not evidence.attempts:
+        return Result("tier_applied", "", False,
+                      "not measurable: the run holds no attempt")
+    want_override = None if evidence.tier == "roster" else {
+        "model": tier_model, "effort": tier_effort,
+    }
+    attempt = evidence.last
+    survey_payloads = [p for p in attempt.payloads if _is_survey_payload(p)]
+    if not survey_payloads:
+        return Result("tier_applied", "", False,
+                      "not measurable: no survey clerk StructuredOutput payload")
+    override = ((survey_payloads[0].get("tool_input") or {}).get("config") or {}).get(
+        "tier_override"
+    )
+    if override != want_override:
+        return Result("tier_applied", "", False,
+                      f"the survey's tier_override is {override!r}, expected "
+                      f"{want_override!r} (item 18)")
+    survey_ids = {
+        str(p.get("agent_id")) for p in survey_payloads if p.get("agent_id")
+    }
+    for agent in _workflow_agents(attempt):
+        if _is_survey_agent(agent, survey_ids):
+            continue  # D20: the survey step is the one exemption
+        agent_model, agent_effort = tier_model, tier_effort
+        if evidence.tier == "roster":
+            # The roster tier of the agent's own type, from the roster
+            # table (tests/lint/roster.toml): the crew runs at its own
+            # tier, the survey step exempt above.
+            tier_of_agent = roster.get("agents", {}).get(
+                str(agent.get("agentType", "")).removeprefix("vsdd-factory:")
+            )
+            spec = roster.get("tiers", {}).get(tier_of_agent or "", {})
+            agent_model, agent_effort = spec.get("model", ""), spec.get("effort", "")
+            if not agent_model:
+                return Result("tier_applied", "", False,
+                              f"not measurable: the roster names no tier for "
+                              f"{agent.get('agentType')}")
+        model = str(agent.get("model", ""))
+        if f"-{agent_model}-" not in f"-{model}-":
+            return Result("tier_applied", "", False,
+                          f"agent {agent.get('agentId')} runs on {model!r}; the tier asks "
+                          f"for {agent_model!r}")
+        if STEP_EFFORT_PROVEN:
+            for payload in attempt.payloads:
+                if payload.get("agent_id") != agent.get("agentId"):
+                    continue
+                level = ((payload.get("effort") or {}) if isinstance(payload.get("effort"), dict) else {}).get("level")
+                if level is not None and level != agent_effort:
+                    return Result("tier_applied", "", False,
+                                  f"agent {agent.get('agentId')}'s payload carries "
+                                  f"effort {level!r}, the tier's is {agent_effort!r}")
+    return Result("tier_applied", "", True, f"the tier {evidence.tier!r} reached every step")
+
+
+def _is_survey_agent(agent: dict, survey_ids: set[str]) -> bool:
+    """The one exemption (D20): the survey step. The platform labels the
+    step the way story.js writes it -- ``<subject> · survey``, with a
+    `` · survey (retry)`` relay -- and the survey clerk's own payload names
+    its agent id (S6R-first-run-9)."""
+    if str(agent.get("agentId", "")) in survey_ids:
+        return True
+    label = str(agent.get("label", ""))
+    return (
+        label == "survey"
+        or label.endswith(" · survey")
+        or label.endswith(" · survey (retry)")
+    )
+
+
+def _roster() -> dict:
+    """The roster table (tests/lint/roster.toml), for the `roster` tier.
+    Missing is loud: a check that cannot measure fails (D12)."""
+    import tomllib
+
+    path = Path(__file__).resolve().parents[1] / "lint" / "roster.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def check_agent_budget(evidence: Evidence) -> Result:
+    """Lean: agent starts over all attempts, counted from the captured
+    PreToolUse payloads (decision D10)."""
+    budget = evidence.agent_budget
+    total, per_attempt = _agent_starts(evidence)
+    if total > budget:
+        return Result("agent_budget", "lean", False,
+                      f"{total} agent starts over {len(evidence.attempts)} attempt(s); "
+                      f"the cap is {budget}")
+    for attempt, starts in per_attempt.items():
+        if starts > budget:
+            return Result("agent_budget", "lean", False,
+                          f"attempt-{attempt}: {starts} agent starts; the cap is {budget}")
+    return Result("agent_budget", "lean", True, f"{total} agent starts (cap {budget})")
+
+
+def check_caps(evidence: Evidence) -> Result:
+    """Lean: validate finds nothing, every record is within its cap, every
+    event line within the event log's line cap; a state file no cap claims
+    is listed."""
+    code, _out, err = _run_vsdd(evidence.project, "validate", "--json")
+    if code != 0:
+        return Result("caps", "lean", False, f"vsdd validate refused: {err or 'exit %d' % code}")
+    over = _over_cap_records(evidence)
+    if over:
+        return Result("caps", "lean", False, "; ".join(over[:5]))
+    max_line = _max_line_bytes()
+    wide = [
+        path.name
+        for path in sorted((evidence.project / ".factory" / "local" / "events").glob("*.jsonl"))
+        for line in [path.read_text(encoding="utf-8")]
+        if any(len(one.encode("utf-8")) > max_line for one in line.splitlines())
+    ]
+    if wide:
+        return Result("caps", "lean", False, f"event lines over {max_line} bytes: {wide}")
+    unclaimed = _files_no_cap_claims(evidence)
+    note = f"; files no cap claims: {unclaimed}" if unclaimed else ""
+    return Result("caps", "lean", True, "within every cap" + note)
+
+
+def check_holdout_wall(evidence: Evidence) -> Result:
+    """Reported, not counted (decision D13): the overlay has no holdout and
+    H2 is not built."""
+    return Result("holdout_wall", "", True,
+                  "not applicable: the overlay has no holdout and H2 is not built",
+                  counted=False)
+
+
+GENERAL_CHECKS = (
+    _Check("session_ended", check_session_ended),
+    _Check("named_workflow_ran", check_named_workflow_ran),
+    _Check("hooks_healthy", check_hooks_healthy),
+    _Check("tier_applied", check_tier_applied),
+    _Check("agent_budget", check_agent_budget),
+    _Check("caps", check_caps),
+    _Check("holdout_wall", check_holdout_wall),
+)
+
+
+def run_checks(evidence: Evidence, checks) -> list[Result]:
+    """Every check over the evidence; a raising check is a loud failure.
+    A check is a :class:`_Check` or a bare function taking the evidence."""
+    results = []
+    for check in checks:
+        fn = getattr(check, "fn", check)
+        name = getattr(check, "name", getattr(fn, "__name__", "check"))
+        try:
+            result = fn(evidence)
+        except Exception as exc:  # a check that crashes is a failed check
+            result = Result(name, "", False, f"not measurable: {exc!r}")
+        if not result.name:
+            result = result._replace(name=name)
+        results.append(result)
+    return results
+
+
+# --------------------------------------------------------------------------
+# Causes (3.7)
+
+
+def _improvised_attempt(evidence: Evidence, attempt: Attempt) -> bool:
+    """Whether this attempt launched a script of its own instead of the
+    plugin's workflow (item 49; S6R-first-run-8)."""
+    story_js = evidence.plugin / "workflows" / f"{_workflow_file(evidence)}.js"
+    want = story_js.read_text(encoding="utf-8") if story_js.is_file() else ""
+    return bool(attempt.records) and any(record.get("script") != want for record in attempt.records)
+
+
+def diagnose(evidence: Evidence, results: list[Result]) -> str:
+    """The first cause that applies, from files alone, in 3.7's order over
+    every attempt. The one diagnoser (S6R-first-run-16): run.py's report
+    reads per-attempt causes from :func:`diagnose_attempt`."""
+    for attempt in evidence.attempts:
+        cause = diagnose_attempt(evidence, attempt, results)
+        if cause != "unknown" and not cause.startswith("failed:"):
+            return cause
+    failed = [r.name for r in results if r.counted and not r.ok]
+    return f"failed:{failed[0]}" if failed else "unknown"
+
+
+def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]) -> str:
+    """3.7's cause order for one attempt, from files alone: sandbox;
+    blocked_before_first_turn; budget_stop; no_workflow; inline_script;
+    hooks_not_live; denied; ceiling; timeout; tier_not_applied;
+    spike_limit; workflow_<status>; the first failed check."""
+    # A killed attempt (the driver's own limit, Ctrl-C, or a SIGTERM) has no
+    # session result and, mid-run, no run record (PR7-6): its cause is the
+    # kill, and the legs for a session that answered do not apply.
+    if attempt.killed:
+        if "ten-minute" in _stderr(attempt).lower() or "bg wait" in _stderr(attempt).lower():
+            return "ceiling"
+        return "timeout"
+    survey_error = _survey_error(attempt)
+    texts = _all_texts(attempt)
+    if any(mark in text.lower() for text in texts for mark in ("operation not permitted",)):
+        return "sandbox"
+    if survey_error and "sandbox" in survey_error.lower():
+        return "sandbox"
+    if attempt.num_turns == 0 and not (attempt.result or {}).get("is_error"):
+        return "blocked_before_first_turn"
+    if (attempt.result or {}).get("subtype") == "error_max_budget_usd" or (
+        "budget limit reached" in _stderr(attempt).lower()
+    ) or "background agents" in _stderr(attempt):
+        return "budget_stop"
+    if not attempt.records:
+        return "no_workflow"
+    for record in attempt.records:
+        story_js = evidence.plugin / "workflows" / f"{_workflow_file(evidence)}.js"
+        want = story_js.read_text(encoding="utf-8") if story_js.is_file() else ""
+        if record.get("script") != want:
+            return "inline_script"
+    if survey_error and "no caller marker" in survey_error.lower():
+        return "hooks_not_live"
+    denials = (attempt.result or {}).get("permission_denials") or []
+    refused = _refused_step_calls(attempt)
+    if denials or refused:
+        return "denied"
+    if "ten-minute" in _stderr(attempt).lower() or "bg wait" in _stderr(attempt).lower():
+        return "ceiling"
+    # The override is compared with the tier asked for (S6R-first-run-16): a
+    # survey that answered with a null or alien override is the same fault.
+    asked_model, asked_effort = _tier_parts(evidence.tier)
+    if asked_model and evidence.tier != "roster":
+        asked = {"model": asked_model, "effort": asked_effort}
+        override = _override_value(attempt)
+        if override != asked:
+            return "tier_not_applied"
+    if _spike_requested(evidence):
+        return "spike_limit"  # a stored step with status needs_spike (W2 D18)
+    for record in attempt.records:
+        status = record.get("status")
+        if status != "completed":
+            return f"workflow_{status}"
+    failed = [r.name for r in results if r.counted and not r.ok]
+    return f"failed:{failed[0]}" if failed else "unknown"
+
+
+# --------------------------------------------------------------------------
+# Internals
+
+
+def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Attempt:
+    result = None
+    raw = _read_quiet(attempt_dir / RESULT)
+    if raw:
+        try:
+            result = json.loads(raw)
+        except json.JSONDecodeError:
+            result = None
+    session_id = _session_id_of(attempt_dir, result)
+    entry = _attempt_entry(run_dir, attempt_dir)
+    attempt = Attempt(
+        n=_n_of(attempt_dir),
+        directory=attempt_dir,
+        result=result,
+        exit_code=entry.get("exit_code"),
+        killed=killed,
+        session_id=session_id,
+        seconds=float(entry.get("seconds") or 0.0),
+        cost_usd=float(entry.get("cost_usd") or 0.0),
+    )
+    home = _claude_home(run_dir, attempt_dir)
+    platform = attempt_dir / "platform"
+    if not platform.exists() and home is not None:
+        _copy_platform(home, session_id, platform)
+    if platform.exists():
+        attempt.records = _records_of(platform)
+        for path in sorted((platform / "subagents").rglob("agent-*.jsonl")):
+            agent_id = path.stem.removeprefix("agent-")
+            attempt.transcripts[agent_id] = _transcript_of(path)
+    capture = attempt_dir / "hooks"
+    if capture.exists():
+        for path in sorted(capture.rglob("*.json")):
+            if path.name == "_meta.json":
+                continue
+            try:
+                attempt.payloads.append(json.loads(path.read_text(encoding="utf-8")))
+            except json.JSONDecodeError:
+                pass
+    return attempt
+
+
+def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
+    """The session id, from the result or, for a killed attempt that printed
+    none, from the captured payloads (S6R-first-run-15)."""
+    given = (result or {}).get("session_id", "")
+    if given:
+        return str(given)
+    capture = Path(attempt_dir) / "hooks"
+    try:
+        paths = sorted(capture.rglob("*.json"))
+    except OSError:
+        return ""
+    for path in paths:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(payload, dict) and payload.get("session_id"):
+            return str(payload["session_id"])
+    return ""
+
+
+def _attempt_entry(run_dir: Path, attempt_dir: Path) -> dict:
+    """The attempt's entry in run.json: exit code, seconds, cost."""
+    for entry in _run_record(run_dir).get("attempts", []):
+        if entry.get("n") == _n_of(attempt_dir):
+            return entry
+    return {}
+
+
+def _records_of(platform: Path) -> list[dict]:
+    """The platform run records; a truncated or unparsable one is kept
+    readable (S6R-first-run-21) rather than raised over."""
+    records = []
+    for path in sorted((platform / "workflows").glob("wf_*.json")):
+        if not path.is_file():
+            continue
+        try:
+            records.append(json.loads(_read_quiet(path)))
+        except json.JSONDecodeError:
+            records.append({"record": str(path), "error": "unparsable"})
+    return records
+
+
+def _transcript_of(path: Path) -> list[dict]:
+    """The transcript's records; a truncated last line is tolerated."""
+    lines = []
+    for line in _read_quiet(path).splitlines():
+        if not line:
+            continue
+        try:
+            lines.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return lines
+
+
+def _claude_home(run_dir: Path, attempt_dir: Path):
+    """The claude home the attempt ran with, recorded in its command.json
+    (S6R-first-run-1): ``--claude-home``, or the home the caller's own
+    environment carried. ``None`` when nothing recorded one."""
+    recorded = _read_quiet(attempt_dir / "command.json")
+    if recorded:
+        try:
+            home = (json.loads(recorded) or {}).get("claude_home", "")
+        except json.JSONDecodeError:
+            home = ""
+        if home:
+            return Path(home)
+    return _home_of_environ()
+
+
+def _copy_platform(home: Path, session_id: str, platform: Path) -> None:
+    """The session folder of ``<claude home>/projects/*/<session id>/`` (item
+    55), copied to ``attempt-n/platform/``; no naming rule is needed. The
+    folder's contents -- ``workflows/``, ``subagents/`` -- land in
+    ``platform/`` itself."""
+    if not session_id:
+        return
+    for folder in Path(home).glob("projects/*/" + session_id):
+        if folder.is_dir():
+            shutil.copytree(folder, platform, dirs_exist_ok=True)
+
+
+def _plugin_copy(run_dir: Path, opts: dict) -> Path:
+    """The session runs a copy of the plugin (decision D6): made once, reused
+    on a resume unless ``--refresh-plugin``."""
+    plugin = run_dir / "plugin"
+    source = opts["plugin_source"]
+    if not plugin.exists() or opts["refresh_plugin"]:
+        if plugin.exists():
+            shutil.rmtree(plugin)
+        shutil.copytree(Path(source), plugin, symlinks=True)
+    return plugin
+
+
+def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
+             opts: dict) -> list[str]:
+    project = run_dir / "project"
+    command = [
+        str(opts["claude_bin"]),
+        "-p", probe.prompt,
+        "--plugin-dir", str(plugin),
+        "--permission-mode", "default",
+        "--allowedTools", probe.allowed_tools,
+        "--settings", json.dumps({"sandbox": {"enabled": False}}),
+        "--output-format", "json",
+        "--model", _session_model(probe, evidence_tier_of(run_dir)),
+        "--effort", "medium",
+        "--max-budget-usd", str(_budget(probe, run_dir)),
+    ]
+    if not opts["user_settings"]:
+        command += ["--setting-sources", "project,local", "--strict-mcp-config"]
+    return command
+
+
+def _environment(probe: Probe, *, run_dir: Path, n: int, attempt_dir: Path, home: Path,
+                 opts: dict) -> dict:
+    """The session environment: the caller's own, less every ``VSDD_*``,
+    ``CLAUDE_PLUGIN_ROOT`` and ``CLAUDE_PROJECT_DIR``, plus the rows of
+    first-run.md 3.5. ``CLAUDE_CONFIG_DIR`` is never set here (S6R-first-run-1):
+    the session signs in from the caller's own home, where the credentials
+    and the user CLAUDE.md live; only an explicit ``--claude-home`` moves it.
+    """
+    env = {key: value for key, value in os.environ.items() if _keep(key)}
+    tier = evidence_tier_of(run_dir)
+    if tier == "cheap":
+        env["VSDD_TEST_TIER"] = "sonnet:low"
+    elif tier != "roster":
+        env["VSDD_TEST_TIER"] = tier
+    env["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] = "0"
+    env["VSDD_FACTORY_HOOKS_CAPTURE"] = str(attempt_dir / "hooks")
+    env["VSDD_FACTORY_HOOKS_DEBUG"] = "1"
+    if opts["claude_home"]:
+        env["CLAUDE_CONFIG_DIR"] = str(opts["claude_home"])
+    for key, value in opts["plan_env"].items():
+        env[key] = value
+    env.update({k: str(v) for k, v in probe.env.items()})
+    return env
+
+
+def _keep(key: str) -> bool:
+    return not (key.startswith("VSDD_") or key in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR"))
+
+
+def _terminate(process) -> None:
+    """SIGTERM to the group (item 46), SIGKILL after 30 s, ``killed``."""
+    try:
+        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        return
+    try:
+        process.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        process.wait(timeout=30)
+
+
+def _session_result(stdout: str) -> dict:
+    text = stdout.strip()
+    if not text:
+        return {}
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return {"result": text, "subtype": "unparsable", "is_error": True}
+
+
+def _run_record(run_dir: Path) -> dict:
+    path = run_dir / "run.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"tier": _tier_of_arg(run_dir), "budget_usd": 0, "claude_version": "",
+            "attempts": [], "cost_usd": 0.0, "warnings": []}
+
+
+def _attempt_dirs(run_dir: Path) -> list[Path]:
+    return sorted(
+        (path for path in run_dir.glob("attempt-*") if path.is_dir()),
+        key=lambda path: _n_of(path),
+    )
+
+
+def _next_attempt(run_dir: Path) -> int:
+    dirs = _attempt_dirs(run_dir)
+    return _n_of(dirs[-1]) + 1 if dirs else 1
+
+
+def _n_of(attempt_dir: Path) -> int:
+    match = re.fullmatch(r"attempt-(\d+)", attempt_dir.name)
+    return int(match.group(1)) if match else 0
+
+
+def _read_quiet(path: Path) -> str:
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return ""
+    # errors="replace": a transcript or record cut mid-multibyte-character
+    # (a killed session, a full disk) reads back with a replacement mark
+    # instead of raising UnicodeDecodeError out of collect()
+    # (S6R-first-run-21).
+    return data.decode("utf-8", errors="replace")
+
+
+def _stderr(attempt: Attempt) -> str:
+    return _read_quiet(attempt.directory / "stderr.txt")
+
+
+def _all_texts(attempt: Attempt) -> list[str]:
+    texts = [_stderr(attempt)]
+    texts.append(json.dumps(attempt.result or {}))
+    for record in attempt.records:
+        texts.append(json.dumps(record))
+    return texts
+
+
+def _survey_error(attempt: Attempt) -> str:
+    for attempt_line in _event_lines_from(attempt.directory.parent / "project"):
+        if str(attempt_line.get("type")) == "step.rejected":
+            return json.dumps(attempt_line)
+    for payload in attempt.payloads:
+        if _is_survey_payload(payload):
+            answer = payload.get("tool_input") or {}
+            if answer.get("ok") is False and answer.get("error"):
+                return str(answer["error"])
+    return ""
+
+
+def _override_seen(attempt: Attempt) -> bool:
+    return any(_is_survey_payload(payload) for payload in attempt.payloads)
+
+
+def _override_value(attempt: Attempt) -> dict | None:
+    """The survey clerk's tier_override value, ``None`` when no payload
+    carries one or the answer carries none."""
+    for payload in attempt.payloads:
+        if _is_survey_payload(payload):
+            return ((payload.get("tool_input") or {}).get("config") or {}).get("tier_override")
+    return None
+
+
+def _spike_requested(evidence: Evidence) -> bool:
+    """A step record stored with status ``needs_spike``: nothing on the
+    slice can serve a spike, and the fixture's limits are 0 (ORDER-6 rule 4)."""
+    try:
+        from vsdd.state.steps import steps_list
+
+        return any(
+            record.get("status") == "needs_spike" for record in steps_list(evidence.project)
+        )
+    except Exception:
+        return False
+
+
+def _is_survey_payload(payload: dict) -> bool:
+    if payload.get("tool_name") != "StructuredOutput":
+        return False
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, dict):
+        return False
+    config = tool_input.get("config")
+    return isinstance(config, dict) and "tier_override" in config
+
+
+def _workflow_agents(attempt: Attempt) -> list[dict]:
+    agents: list[dict] = []
+    for record in attempt.records:
+        for entry in record.get("workflowProgress", []):
+            if entry.get("agentType"):
+                agents.append(entry)  # workflow_agent entries; never workflow_phase
+    return agents
+
+
+def _transcript_missing(attempt: Attempt) -> str | None:
+    for agent in _workflow_agents(attempt):
+        if agent.get("agentId") and agent["agentId"] not in attempt.transcripts:
+            return agent["agentId"]
+    return None
+
+
+def _refused_step_calls(attempt: Attempt) -> list[tuple[str, str, str]]:
+    """Item 52: a step's refusal is a ``tool_result`` with ``is_error`` true
+    whose record carries a ``permissionDecision`` of ``reject`` from a source
+    other than a hook, or whose text has 'requires approval'. Returns one
+    (agent, tool, input) triple per refusal, the input being the refused
+    ``tool_use`` call's own input (S6R-first-run-16), not the serialised
+    result item."""
+    refusals: list[tuple[str, str, str]] = []
+    for agent_id, lines in attempt.transcripts.items():
+        agent_type = ""
+        for record in attempt.records:
+            for entry in record.get("workflowProgress", []):
+                if entry.get("agentId") == agent_id:
+                    agent_type = str(entry.get("agentType", agent_id))
+        for record in lines:
+            if record.get("type") != "user":
+                continue
+            content = (record.get("message") or {}).get("content") or []
+            for item in content:
+                if not isinstance(item, dict) or not item.get("is_error"):
+                    continue
+                decision = record.get("permissionDecision") or {}
+                refused = (
+                    (decision.get("decision") == "reject" and decision.get("source") != "hook")
+                    or "requires approval" in str(item.get("content", ""))
+                )
+                if refused:
+                    tool, tool_input = _tool_use_of(lines, item)
+                    refusals.append((agent_type, tool, json.dumps(tool_input)[:200]))
+    return refusals
+
+
+def _tool_use_of(lines: list[dict], result_item: dict) -> tuple[str, dict]:
+    """The (tool name, input) of the assistant's ``tool_use`` call that a
+    ``tool_result`` item answers, by its ``tool_use_id``."""
+    wanted = result_item.get("tool_use_id", "")
+    for record in lines:
+        if record.get("type") != "assistant":
+            continue
+        for item in (record.get("message") or {}).get("content") or []:
+            if (
+                isinstance(item, dict)
+                and item.get("type") == "tool_use"
+                and item.get("id") == wanted
+            ):
+                return str(item.get("name", "?")), dict(item.get("input") or {})
+    return "?", {}
+
+
+def _agent_starts(evidence: Evidence) -> tuple[int, dict]:
+    total = 0
+    per_attempt: dict[int, int] = {}
+    for attempt in evidence.attempts:
+        ids = {
+            payload.get("agent_id")
+            for payload in attempt.payloads
+            if payload.get("hook_event_name") == "PreToolUse"
+        }
+        ids.discard(None)
+        per_attempt[attempt.n] = len(ids)
+        total += len(ids)
+    return total, per_attempt
+
+
+def _event_lines(project: Path) -> list[dict]:
+    lines: list[dict] = []
+    directory = Path(project) / ".factory" / "local" / "events"
+    for path in sorted(directory.glob("*.jsonl")):
+        for line in _read_quiet(path).splitlines():
+            if not line:
+                continue
+            try:
+                lines.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return lines
+
+
+def _event_lines_from(project: Path) -> list[dict]:
+    return _event_lines(project)
+
+
+def _over_cap_records(evidence: Evidence) -> list[str]:
+    """Every tracked record held to the cap constant of its kind
+    (S6R-first-run-11): the kind is read from the path under ``.factory`` --
+    step records live under ``local/runs/<run>/steps/``, so they take
+    STEP_CAP, not the run record's cap."""
+    from vsdd.state.cycles import CLOSURE_CAP, CYCLE_CAP
+    from vsdd.state.decisions import PACKET_CAP, RECORD_CAP
+    from vsdd.state.gate_evidence import EVIDENCE_CAP
+    from vsdd.state.runs import RUN_CAP
+    from vsdd.state.steps import STEP_CAP
+
+    # (relative path under .factory, cap), most specific first; a path that
+    # matches no row is unclaimed and listed, not measured (D12). The
+    # evidence cap is a cap for JSON records: a gate's own .log, the .xml
+    # reports and .patch files are not records and are skipped
+    # (S6R-first-run-C1-4).
+    rows = (
+        ("local/evidence/*.json", EVIDENCE_CAP),
+        ("local/runs/*/steps", STEP_CAP),
+        ("local/runs", RUN_CAP),
+        ("cycles/*/cycle.json", CYCLE_CAP),
+        ("cycles/*/units", CLOSURE_CAP),
+        ("cycles/*/decisions/*.md", PACKET_CAP),
+        ("cycles/*/decisions", RECORD_CAP),
+    )
+
+    def cap_of(rel: str):
+        for prefix, cap in rows:
+            parts = prefix.split("*")
+            pattern = "^" + ".+".join(re.escape(part) for part in parts)
+            pattern += r"(/.+)?$" if "*" not in prefix else ""
+            if re.match(pattern, rel):
+                return cap
+        return None
+
+    over: list[str] = []
+    base = evidence.project / ".factory"
+    for path in sorted(base.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(base).as_posix()
+        cap = cap_of(rel)
+        if cap is None:
+            continue
+        size = path.stat().st_size
+        if size > cap:
+            over.append(f"{rel} is {size} bytes; the cap is {cap}")
+    return over
+
+
+def _files_no_cap_claims(evidence: Evidence) -> list[str]:
+    """Tracked state files whose kind no constant in the check claims."""
+    claimed = (
+        "local/evidence",
+        "local/runs",
+        "cycles/",
+        "notes.json",
+    )
+    unclaimed = []
+    base = evidence.project / ".factory"
+    for path in sorted(base.rglob("*.json")):
+        rel = path.relative_to(base).as_posix()
+        if rel.startswith("local/jobs") or rel.startswith("local/hooks"):
+            continue
+        if not any(rel.startswith(prefix) for prefix in claimed):
+            unclaimed.append(rel)
+    return unclaimed[:5]
+
+
+def _run_vsdd(project: Path, *args: str):
+    from vsdd.cli import dispatch
+    import io
+
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(project), *args],
+        stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(project.parent)},
+    )
+    return code, out.getvalue(), err.getvalue()
+
+
+def _tier_parts(tier: str) -> tuple[str, str]:
+    if tier == "cheap" or tier == "sonnet:low":
+        return "sonnet", "low"
+    if tier == "roster":
+        return "", ""
+    if ":" in tier:
+        model, effort = tier.split(":", 1)
+        return model, effort
+    return tier, "low"
+
+
+def _workflow_file(evidence: Evidence) -> str:
+    """The plugin file the probe's workflow names: ``story``."""
+    return "story"
+
+
+def evidence_tier_of(run_dir: Path) -> str:
+    return str(_run_record(run_dir).get("tier", "cheap"))
+
+
+def _tier_of_arg(run_dir: Path) -> str:
+    return "cheap"
+
+
+def _budget(probe: Probe, run_dir: Path) -> float:
+    """The session's budget: what run.json stored (S6R-first-run-3, so a
+    resume keeps the cap it started with), else the tier table's."""
+    stored = _run_record(run_dir).get("budget_usd")
+    if stored:
+        return float(stored)
+    tier = evidence_tier_of(run_dir)
+    return float(probe.for_tier(probe.budget_usd, tier))
+
+
+def _session_model(probe: Probe, tier: str) -> str:
+    return "sonnet"

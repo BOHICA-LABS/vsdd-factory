@@ -11,8 +11,9 @@ opening flush starts from ``clean``.
 ``product`` is a directory or a callable: its contents are copied into the
 project, ``[paths]`` is set, and the product is committed on the integration
 branch — before the story is admitted, so the sample product is in the
-story's base (R1). When E1's ``story-ready`` loader exists this becomes a
-call to it.
+story's base (R1). The record-writing steps are the ``story-ready`` loader's
+``make_ready`` (E1; decision D1): one recipe, called here with ``flush=False``
+and one flush of this builder's own.
 """
 
 from __future__ import annotations
@@ -37,9 +38,19 @@ def make_project(tmp_path, *, product=None, story: str = "S-9.01", cycle: str = 
     root = _make_project(Path(tmp_path), remote=False)
     set_keys(root, "commands", test="python -m pytest -q", test_report="report.xml")
     set_keys(root, "delivery", mode="local")
-    _cycle(root, cycle)
-    _approve_spec(root, cycle)
-    _close_plan(root, cycle, [story])
+    # The record-writing steps are the loader's one recipe (decision D1:
+    # ``tests/e2e/fixtures/load.py`` owns them); this builder calls it and
+    # keeps its own flush, so the story file lands before the state commit.
+    from tests.e2e.fixtures.load import make_ready
+
+    make_ready(
+        root,
+        cycle=cycle,
+        title="Sample cycle",
+        waves={"w1": [story]},
+        session=SESSION,
+        flush=False,
+    )
     _story_file(root, story, cycle=cycle)
     if product is not None:
         _install_product(root, product)
@@ -49,50 +60,6 @@ def make_project(tmp_path, *, product=None, story: str = "S-9.01", cycle: str = 
     if result["state"] not in ("committed", "clean"):
         raise AssertionError(f"story_ready flush did not settle: {result}")
     return root
-
-
-def _cycle(root: Path, cycle: str) -> None:
-    from vsdd.state.cycles import cycle_write
-    from vsdd.state.store import now
-
-    cycle_write(
-        root,
-        {
-            "id": cycle,
-            "kind": "product",
-            "title": "Sample cycle",
-            "route": "standard",
-            "opened": now(),
-            "baseline": "",
-            "request": "brief",
-        },
-    )
-
-
-def _approve_spec(root: Path, cycle: str) -> None:
-    """The brief is approved (it opened the cycle) and the specification set
-    is approved as it stands when the project is made."""
-    from vsdd.state.decisions import decision_open, settle_decision
-    from vsdd.state.digests import spec_digest
-
-    decision_open(root, cycle=cycle, kind="brief", packet="# Brief approved")
-    settle_decision(root, "brief", "approve", [], "", SESSION)
-
-    digest, _files = spec_digest(root)
-    decision_open(root, cycle=cycle, kind="spec", packet="# Specification approval", digest=digest)
-    settle_decision(root, "spec", "approve", [], "", SESSION)
-
-
-def _close_plan(root: Path, cycle: str, stories: list[str]) -> None:
-    """The plan unit is closed: its run ended with the plan gate passed. The
-    waves map is what admission reads (decision D4)."""
-    from vsdd.state.cycles import closure_update
-
-    def close(record: dict) -> None:
-        record["state"] = "closed"
-        record["waves"] = {"w1": list(stories)}
-
-    closure_update(root, cycle, "plan", "", close)
 
 
 def _story_file(root: Path, story: str, *, cycle: str) -> str:

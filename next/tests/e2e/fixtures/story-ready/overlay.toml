@@ -1,0 +1,15 @@
+# The story-ready overlay as data (plan first-run.md 3.2; decisions D2, D3):
+# a manifest, one contract, one epic, the story "add median()" and an oracle
+# no agent sees. No record, no digest and no configuration: the shipped
+# sample carries factory.toml, and the loader's make_ready makes the records
+# through the real stores.
+
+sample = "sample-project"
+story = "S-1.01"
+
+[cycle]
+id = "c-1"
+title = "Statistics, one story"
+
+[plan.waves]
+"W-01" = ["S-1.01"]

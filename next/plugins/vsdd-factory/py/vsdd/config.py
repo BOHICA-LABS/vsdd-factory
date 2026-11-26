@@ -16,7 +16,9 @@ Standard library only (``tomllib`` is 3.11+, the floor). Behaviour notes:
 - defaults: unset keys take their design default, so a project file carries
   only the keys it cares about; arrays of tables replace the default empty
   list; ``caps.waived`` survives a ``[caps]`` that does not name it,
-- ranges: counts, attempts, passes and minutes are at least 1; ratios
+- ranges: counts, attempts, passes and minutes are at least 1 — ``spikes.per_step``
+  and ``spikes.per_run`` also take 0, where 0 means an agent starts no spike
+  (decision D34, config/spikes.md); ratios
   (``holdout.*``, ``mutation.kill_rate``) lie in 0..1 — an out-of-range value
   never loosens a gate silently,
 - floats: ``holdout.*`` and ``mutation.kill_rate`` accept an integer where a
@@ -48,6 +50,7 @@ SCHEMA_VERSION = 1
 # leaf kinds
 STR = "str"
 INT = "int"
+INT0 = "int0"  # an integer of at least 0: a limit where 0 means "none" (decision D34)
 INT1 = "int1"  # an integer of at least 1: a count, attempt, pass or number of minutes
 FLOAT = "float"
 UNIT_RATIO = "unit_ratio"  # a ratio in 0..1
@@ -160,8 +163,8 @@ SPECS: dict[str, dict[str, tuple]] = {
         failed_runs_before_stuck=(2, INT1),
     ),
     "spikes": _sec(
-        per_step=(2, INT1),
-        per_run=(6, INT1),
+        per_step=(2, INT0),
+        per_run=(6, INT0),
         per_day=(20, INT1),
         minutes=(20, INT1),
         max_open=(3, INT1),
@@ -249,6 +252,13 @@ def _check_scalar(value: object, kind: str, where: str) -> object:
     if kind == STR:
         if not isinstance(value, str):
             raise ConfigError(f"{where} must be a string, got {_type(value)}")
+        return value
+    if kind == INT0:
+        # 0 is a legal value where it means "agents start none" (decision D34)
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ConfigError(f"{where} must be an integer, got {_type(value)}")
+        if value < 0:
+            raise ConfigError(f"{where} must be at least 0, got {value}")
         return value
     if kind == INT:
         if isinstance(value, bool) or not isinstance(value, int):

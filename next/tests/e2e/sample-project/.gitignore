@@ -13,3 +13,8 @@ build/
 .worktrees/
 
 .DS_Store
+
+# Test-tool caches: gates and delivery need a clean worktree (M3).
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

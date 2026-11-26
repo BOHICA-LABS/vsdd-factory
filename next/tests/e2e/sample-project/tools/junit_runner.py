@@ -12,7 +12,6 @@ function the runner cannot run as written is an error case, so the report
 never quietly loses a test the story committed.
 """
 
-import importlib
 import inspect
 import sys
 import time
@@ -236,12 +235,27 @@ def function_cases(module):
 
 def _function_cases_of(name):
     """The plain test functions of one test module, or nothing when the
-    module does not import — its import error is in the report already."""
-    try:
-        module = importlib.import_module(name)
-    except Exception:  # any import failure keeps its error case in the report
+    module is not importable — its import error is in the report already.
+    Only modules already in ``sys.modules`` are read: importing again here
+    would run a module that already failed under discovery a second time,
+    and an exception it raises the second time (a ``SystemExit``, say)
+    escapes and costs the whole report (step4-gates-fix-3-C2-1)."""
+    module = sys.modules.get(name)
+    if module is None:
         return []
     return function_cases(module)
+
+
+def _skipped_case(name, reason):
+    """One skipped case for a source-tree test module that raises
+    ``unittest.SkipTest`` at import, with no file attribute, the twin of
+    what discovery's loader gives over ``tests/``
+    (step4-gates-fix-3-C2-2)."""
+    def error(reason=reason):
+        raise unittest.SkipTest(reason)
+    case = _as_case(name, "skipped", error)
+    case.junit_file = ""
+    return case
 
 
 def _import_error_case(name, detail):
@@ -278,7 +292,14 @@ def build_suite(loader):
             continue  # discovery covers tests/ already
         try:
             loaded = loader.loadTestsFromName(name)
-        except Exception:  # not every import failure is an ImportError
+        except unittest.SkipTest as exc:
+            # A module that skips itself at import is one skipped case, not
+            # an error (step4-gates-fix-3-C2-2).
+            suite.addTest(_skipped_case(name, str(exc)))
+        except (Exception, SystemExit):
+            # Not every import failure is an ImportError, and a SystemExit at
+            # import must cost the module's case, never the whole report
+            # (step4-gates-fix-3-C2-1), as discovery's bare except does.
             suite.addTest(_import_error_case(name, traceback.format_exc()))
         else:
             suite.addTests(loaded)

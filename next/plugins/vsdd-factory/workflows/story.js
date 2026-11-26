@@ -1,16 +1,12 @@
 export const meta = {
-  name: 'toy-steps',
-  description: 'Drives every clerk step and every method of the story script once',
-  whenToUse: 'Harness toy for the story path; not a product workflow.',
+  name: 'story',
+  description: 'Deliver one story: failing tests, implementation, review to convergence, evidence, merge',
+  whenToUse: 'Run for one story id. Normally started by the wave, feature, verify, maintain or multi workflows.',
   phases: [
     { title: 'Survey' }, { title: 'Tests' }, { title: 'Implement' },
-    { title: 'Review' }, { title: 'Evidence' }, { title: 'Deliver' }, { title: 'Close' },
+    { title: 'Review' }, { title: 'Evidence' }, { title: 'Deliver' },
   ],
-  // The universal tests hold this toy's calls to the shipped agent and method
-  // files, because it drives the story path end to end (step 5 plan 7.4).
-  steps: 'story-path',
 }
-
 // >>> stamped:prelude
 // workflow-lib/prelude.js — the shared code stamped into every workflow script.
 // tools/build.py regenerates the two marked sub-blocks below (generated:tables, generated:schemas)
@@ -3563,8 +3559,8 @@ async function relay(name, subject, command, schema, phaseTitle) {
     const r = await agent(
       'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
         'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
-        'Do not interpret, repair or summarise it. If it prints no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed.\n' + full,
+        'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
+        ' with "error" set to what it printed. If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
@@ -3740,96 +3736,337 @@ function holdoutFindings(unit, scores, opts = {}) {
 }
 // <<< stamped:prelude // generated from workflow-lib/prelude.js by tools/build.py; do not edit between the markers
 
-// The shape of story.js with every step it dispatches: the clerk relays first,
-// then each method of section 4 of the step 5 plan, with the agent, step name,
-// closing and data option the story script uses (step-6 plan 3.4: the tests
-// stage closes at the red gate for every kind, the implement stage carries the
-// implement-data schema, and the close relay runs on every path). Step results
-// are recorded, not acted on: the toy exists so the universal tests see every
-// call a story makes.
-RUN.wf = 'toy-steps'
-const a = parseArgs(args, 'story', [])
-const sid = safe(a.story) || 'S-1.01'
+RUN.wf = 'story'
+const a = parseArgs(args, 'story', ['repo'])
+const sid = safe(a.story)
+if (!sid) {
+  return {
+    workflow: 'story', subject: '', status: 'failed', summary: 'No valid story id was given.',
+    passes: 0, advisory: 0, deferred: [], pr: '', merged_sha: '', verdicts: [],
+    agents: RUN.agents, spikes: RUN.spikes, counts: { agents: RUN.agents, spikes: RUN.spikes },
+  }
+}
 
+// A child (a.position set) runs no survey and no checkpoint; standalone the status is the
+// checkpoint's (D1) and the result carries progress, decisions and next beside the schema's fields.
 phase('Survey')
-const survey = await relay('survey', sid, `vsdd survey story --subject ${sid} --wait 540 --json`, S_SURVEY, 'Survey')
-if (!survey.ok) {
-  return { workflow: 'toy-steps', subject: sid, status: 'blocked', summary: survey.error || 'The survey failed.', agents: RUN.agents, spikes: RUN.spikes }
+const child = Boolean(a.position)
+const out = {
+  workflow: 'story', subject: sid, status: '', summary: '',
+  passes: 0, advisory: 0, deferred: [], pr: '', merged_sha: '', verdicts: [],
+  agents: RUN.agents, spikes: RUN.spikes, counts: { agents: RUN.agents, spikes: RUN.spikes },
 }
-RUN.id = survey.run_id
-RUN.dir = survey.project_dir
-RUN.root = survey.plugin_root
-RUN.tier = survey.config.tier_override || null
-applyLimits(survey.limits)
-
-const where = `Story ${sid}. Work only in the worktree given. Contracts: bc_paths.`
-const gate = (name, extra = '') => `gate ${name} --story ${sid} --run ${RUN.id}${extra}`
-const taken = []
-const take = (r, label) => {
-  taken.push({ label, status: r && r.status })
-  return r
+const COUNTS = () => ({ agents: RUN.agents, spikes: RUN.spikes })
+let u, surveyNext = null, s = null
+if (child) {
+  u = a.position
+  RUN.id = a.run_id; RUN.dir = a.project_dir; RUN.root = a.plugin_root
+  RUN.tier = a.tier || null
+} else {
+  // The survey answers with its workflow name on any JSON it prints; empty means it printed
+  // nothing or refused on usage, and a lost answer there strands the lock: ask once more (D3).
+  const ask = () => relay('survey', sid, `vsdd survey story --subject ${sid}${a.repo ? ` --repo ${safe(a.repo)}` : ''} --wait 540 --json`, S_SURVEY, 'Survey')
+  s = await ask()
+  if (!s.workflow) s = await ask()
 }
 
-let outcome
-try {
-  phase('Tests')
-  take(await gated('test-writer', 'tests-feature', sid, `${where} Write a failing test for every acceptance criterion, with the stubs the tests need to build, and commit them.`, 'red',
-    { phase: 'Tests', method: 'failing-tests', closing: gate('red') }), 'tests-feature')
-  take(await gated('test-writer', 'tests-fix', sid, `${where} Write the test that reproduces the defect the story answers.`, 'red',
-    { phase: 'Tests', method: 'regression-test', closing: gate('red') }), 'tests-fix')
-  take(await gated('test-writer', 'tests-port', sid, `${where} Freeze the reference behaviour and write the equivalence tests.`, 'red',
-    { phase: 'Tests', method: 'equivalence-tests', closing: gate('red') }), 'tests-port')
-  // A wrong frozen test (path 4 of the story script): the test-writer answers
-  // the implementer's report, then the implement stage runs once more.
-  take(await gated('test-writer', 'test-defects', sid, `${where} The implementer's reported defects are in the task; correct each frozen test named.`, 'red',
-    { phase: 'Implement', method: 'test-fixes', closing: `${gate('red')} --refreeze` }), 'test-defects')
-
-  phase('Implement')
-  take(await gated('implementer', 'implement-feature', sid, `${where} Make the failing tests pass one at a time with the least code.`, 'green',
-    { phase: 'Implement', method: 'tdd', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-feature')
-  take(await gated('implementer', 'implement-fix', sid, `${where} Fix each blocking finding.`, 'green',
-    { phase: 'Implement', method: 'fix-findings', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-fix')
-  // The implement stage's second pass, after the test-writer answered (path 4).
-  take(await gated('implementer', 'implement-2', sid, `${where} The test-writer's summary is in the task; make the failing tests pass again.`, 'green',
-    { phase: 'Implement', method: 'tdd', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-2')
-  take(await gated('implementer', 'implement-port', sid, `${where} Translate the reference into this project's conventions.`, 'green',
-    { phase: 'Implement', method: 'port-translation', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-port')
-  take(await gated('implementer', 'implement-facade', sid, `${where} Build the fake of the service the story names.`, 'green',
-    { phase: 'Implement', method: 'service-clone', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-facade')
-  take(await gated('verifier', 'implement-harness', sid, `${where} Build a harness per property id.`, 'green',
-    { phase: 'Implement', method: 'proofs', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-harness')
-  take(await gated('technical-writer', 'implement-docs', sid, `${where} Document what the code does now.`, 'green',
-    { phase: 'Implement', method: 'docs', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-docs')
-  take(await gated('devops', 'implement-chore', sid, `${where} Set up what the story lists.`, 'green',
-    { phase: 'Implement', method: 'repo-setup', closing: gate('green'), data: S_IMPLEMENT_DATA }), 'implement-chore')
-
-  phase('Review')
-  take(await step('adversary', 'review-adversary-l1-p1', sid, `${where} Tree root given. Review the diff patch against the story and its contracts.`, { phase: 'Review', method: 'review-story-diff', data: S_REVIEW_DATA, loop: 1, pass: 1 }), 'review-adversary')
-  take(await step('security-reviewer', 'review-security-reviewer-l1-p1', sid, `${where} Tree root given. Review the diff patch for security defects.`, { phase: 'Review', method: 'security-review', data: S_REVIEW_DATA, loop: 1, pass: 1 }), 'review-security-reviewer')
-  // A fix step of a later review loop: the test-writer closes with the re-freeze, the
-  // builder that follows with --since, the commit the later loop reviews from.
-  take(await gated('test-writer', 'fix-test-writer-l2-p1', sid, `${where} Correct each frozen test the implementer reports as wrong.`, 'red',
-    { phase: 'Review', method: 'test-fixes', closing: `${gate('red')} --refreeze`, data: S_FIX_DATA, loop: 2, pass: 1 }), 'fix-test-writer')
-  take(await gated('implementer', 'fix-implementer-l2-p1', sid, `${where} Fix each blocking finding of the later loop.`, 'green',
-    { phase: 'Review', method: 'fix-findings', closing: `${gate('green')} --since h1`, data: S_FIX_DATA, loop: 2, pass: 1 }), 'fix-implementer')
-  take(await step('architect', 'arbitrate-l1', sid, `${where} Rule on each open finding the loop left.`, { phase: 'Review', method: 'arbitrate', data: S_RULING_DATA, loop: 1, pass: 1 }), 'arbitrate')
-
-  phase('Evidence')
-  take(await gated('demo-recorder', 'evidence', sid, `${where} Record the demo evidence in the evidence directory.`, 'demo',
-    { phase: 'Evidence', method: 'demo', closing: gate('demo') }), 'evidence')
-  take(await gated('demo-recorder', 'evidence-2', sid, `${where} Record the evidence again after the repair.`, 'demo',
-    { phase: 'Evidence', method: 'demo', closing: gate('demo') }), 'evidence-2')
-
-  phase('Deliver')
-  take(await relay('deliver-1', sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver'), 'deliver-1')
-  // A failed delivery (path 10): the repair step, then the loop turns.
-  take(await gated('implementer', 'repair-1', sid, `${where} The delivery state and its detail are in the task; repair what failed.`, 'green',
-    { phase: 'Deliver', method: 'fix-findings', closing: `${gate('green')} --since h1` }), 'repair-1')
-  outcome = { workflow: 'toy-steps', subject: sid, status: 'done', summary: taken.map((t) => `${t.label}:${t.status}`).join(' '), agents: RUN.agents, spikes: RUN.spikes }
-} catch (err) {
-  outcome = { workflow: 'toy-steps', subject: sid, status: 'failed', summary: String(err && err.message || err), agents: RUN.agents, spikes: RUN.spikes }
+// end(word, why) is the one way out once a run id is known: standalone it runs the checkpoint
+// (D1), as a child it returns at once. The word shapes the close's --outcome and the summary only.
+const ORDER = ['ready', 'red', 'green', 'reviewed', 'evidenced', 'delivered']
+const end = async (word, why) => {
+  out.status = word
+  out.summary = String(why || '').slice(0, 600)
+  out.agents = RUN.agents; out.spikes = RUN.spikes; out.counts = COUNTS()
+  if (child) return out
+  const cmd = `vsdd checkpoint story --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`
+  let c = await relay('close', sid, cmd, S_CLOSE, 'Deliver')
+  if (!c.ok && !c.status) { // a close that printed nothing is asked once more (D3)
+    c = await relay('close-2', sid, cmd, S_CLOSE, 'Deliver')
+    if (!c.ok && !c.status) {
+      // The checkpoint heard nothing twice: the lock may still be held, and the script says so.
+      out.status = 'failed'
+      out.summary = `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
+      return out
+    }
+  }
+  out.status = c.status // standalone, the checkpoint's word is the run's (D1)
+  out.progress = c.progress
+  out.decisions = c.decisions
+  out.next = c.next || surveyNext
+  return out
 }
-// The close runs on every path that holds a run id, under a phase meta lists.
-phase('Close')
-await relay('close', sid, `vsdd checkpoint toy-steps --run ${RUN.id}${outcome.status === 'failed' ? ' --outcome failed' : ''} --json`, S_CLOSE, 'Close')
-return outcome
+
+let head = '', patch = '', log = ''
+try { // everything after a run id is known is inside try, so the checkpoint always runs (D5)
+
+  if (child) {
+    if (a.limits) applyLimits(a.limits)
+    if (ORDER.indexOf(u.position) < 0) throw new Error(`The unit's position "${u.position}" is not one of ${ORDER.join(', ')}.`)
+  } else {
+    // The survey is classified before anything of it is adopted (D4): the run's fate does not
+    // depend on the shape of a config the survey wrote only on success.
+    const unmet = s.ok ? (s.preconditions || []).filter((p) => !p.met) : []
+    if ((!s.ok || unmet.length) && !s.run_id) {
+      // Nothing opened: the reason is the survey's, and no lock is held (the table's row 2).
+      return {
+        ...out, status: 'blocked',
+        summary: String(s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; ')).slice(0, 600),
+        next: s.next,
+        agents: RUN.agents, spikes: RUN.spikes, counts: COUNTS(),
+      }
+    }
+    RUN.id = s.run_id; RUN.dir = s.project_dir; RUN.root = s.plugin_root
+    if (!s.ok || unmet.length) {
+      // A refusal that still holds a run id is not expected (D4): close the run as failed.
+      return end('failed', s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
+    }
+    // The override is the survey's answer: an object with model and effort, or null. A survey
+    // result whose config lacks it or holds another shape is unusable, and the run ends blocked
+    // with that reason; the tier is never defaulted silently (L2-catchup-fix-1's promise).
+    const override = s.config.tier_override
+    if (override !== null && (typeof override !== 'object' || typeof override.model !== 'string' || typeof override.effort !== 'string')) {
+      return end('blocked', 'The survey answered no usable tier_override; config.tier_override is neither an object with model and effort nor null.')
+    }
+    RUN.tier = s.config.tier_override || null
+    applyLimits(s.limits) // an unknown key fails the run, loudly, through the close (D5)
+    // A standalone story is one unit: the parent would have capped it at story_agents already (D13).
+    RUN.limits.agents = Math.min(RUN.limits.agents, RUN.limits.story_agents)
+    if (!s.units.length) return end('failed', `The survey returned no unit for story ${sid}.`)
+    u = s.units[0]
+    surveyNext = s.next
+  }
+  // A run that starts at a position resumes the unit's own patch and test output (path 2).
+  head = u.head
+  patch = u.diff_patch || ''
+  log = u.test_output || ''
+
+  const before = (p) => ORDER.indexOf(u.position) < ORDER.indexOf(p)
+  const gate = (x) => `gate ${x} --story ${sid} --run ${RUN.id}`
+  // Where every builder and reviewer works: the story, its worktree, file and contracts (an empty
+  // bc_paths member derives to no project file and is skipped), the conventions, the person's word.
+  const contracts = (u.bcs || []).map((bc, i) => ((u.bc_paths || [])[i] ? `${bc} at ${u.bc_paths[i]}` : '')).filter(Boolean)
+  const where = [
+    `Story ${sid}.`,
+    `Work only in the worktree ${u.worktree}.`,
+    `Story file: ${u.story_path}.`,
+    `Contracts: ${contracts.length ? contracts.join(', ') : 'none'}.`,
+    `Conventions: ${u.conventions || 'none'}.`,
+    u.guidance ? `Direction from the person: ${u.guidance}.` : '',
+  ].filter(Boolean).join(' ')
+  // The passing green entry, and only one that passed at the step's own head, moves the patch and
+  // the test output (D8); a --since result must also name the files its range changed.
+  const takeGreen = (r, since) => {
+    const g = (r.gates || []).find((x) => x.gate === 'green' && x.passed && x.sha === r.head) || null
+    if (g) {
+      patch = g.diff_patch || patch
+      log = g.test_output || log
+      if (since && !Array.isArray(g.changed_files)) {
+        throw new Error(`The green gate result for ${r.step.name} carries no changed_files; a --since range needs the files it changed.`)
+      }
+    }
+    return g
+  }
+
+  // The run's first builder step announces uncommitted work, whatever its stage (3.4): tests,
+  // implement, the first fix of the review, evidence or the delivery repair. The step that runs
+  // consumes the announcement; a retry of the same step keeps its o, so it announces again.
+  let dirtyLeft = Boolean(u.dirty)
+  if (before('red') && u.tests_agent) {
+    phase('Tests')
+    const r = await gated(u.tests_agent, 'tests', sid,
+      `${where} Write a failing test for every acceptance criterion, with the stubs the tests need to build, and commit them. ` +
+        `Acceptance criteria: ${(u.acs || []).join(', ') || 'none'}.`,
+      'red', { phase: 'Tests', method: u.tests_method, closing: gate('red'), dirty: dirtyLeft })
+    dirtyLeft = false
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+    head = r.head
+  }
+
+  if (before('green')) {
+    phase('Implement')
+    const impl = (name, more) => gated(u.impl_agent, name, sid,
+      `${where} ` + (u.red_gate
+        ? 'Make the failing tests pass one at a time with the least code. The tests frozen at the red gate are read-only for you. ' +
+          'If a frozen test is wrong, stop: return status "blocked" and list it in data.test_defects.'
+        : 'Build what the story asks for.') + (more || ''),
+      'green', {
+        phase: 'Implement', method: u.impl_method, closing: gate('green'),
+        dirty: dirtyLeft, data: S_IMPLEMENT_DATA,
+      })
+    let r = await impl('implement')
+    dirtyLeft = false
+    const defects = (r.data && r.data.test_defects) || []
+    if (u.red_gate && r.status === 'blocked' && defects.length) {
+      // Only the test-writer may change a frozen test. It corrects the wrong ones and re-freezes,
+      // once; then the implement stage runs once more with the test-writer's word (path 4).
+      const t = await gated('test-writer', 'test-defects', sid,
+        `${where} The implementer reports these frozen tests as wrong: ${JSON.stringify(defects)}. ` +
+          'Correct each one that is wrong; for each you leave unchanged, say why in your summary.',
+        'red', { phase: 'Implement', method: 'test-fixes', closing: `${gate('red')} --refreeze` })
+      if (t.status !== 'done') return end(t.status === 'failed' ? 'failed' : 'blocked', t.summary)
+      r = await impl('implement-2', ` The test-writer answered your report of wrong tests: ${t.summary}`)
+    }
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+    head = r.head
+    takeGreen(r, false)
+  }
+
+  // One review loop: the full diff (loop 1), then one loop per delivery round over the new commits
+  // only. Loop and pass ride in every step's name and identity ([[topic:verdicts]]).
+  const lenses = [['adversary', 'review-story-diff']]
+    .concat(['critical', 'high'].includes(u.criticality) || u.security ? [['security-reviewer', 'security-review']] : [])
+  const review = async (loop, from, cap, must, used) => {
+    const items = must || []
+    let fixerStopped = null
+    const v = await converge({
+      perimeter: 'story', subject: sid, cap, used, waived: u.waived || [],
+      review: async (pass, claims, gaps) => {
+        const rs = await parallel(lenses.map(([l, m]) => () => step(l, `review-${l}-l${loop}-p${pass}`, sid,
+          `${where} Tree root: ${u.tree}. Review the diff patch ${patch} (range ${from}...${head}). Test output: ${log || u.test_output}. ` +
+            `Review rules: ${u.review_rules || 'none'}. Account for each of: ${items.join(', ') || 'nothing'}. ` +
+            `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}, whatever its category`}. ` +
+            `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
+          { phase: 'Review', method: m, data: S_REVIEW_DATA, loop, pass })))
+        if (rs.some((r) => r && r.status === 'blocked')) return { ok: false, blocked: true } // a reviewer refused
+        if (rs.some((r) => !r || r.status !== 'done' || (r.data && r.data.reviewed_sha) !== head)) return { ok: false }
+        // Coverage counts from review-story-diff alone (D7): the adversary's rows decide.
+        const seen = (rs[0] && rs[0].data && rs[0].data.coverage) || []
+        const covered = (item) => seen.some((c) => c.item === item && c.state !== 'skipped')
+        return {
+          ok: true, head,
+          findings: rs.flatMap((r) => (r.data && r.data.findings) || []),
+          claim_checks: rs.flatMap((r) => (r.data && r.data.claim_checks) || []),
+          coverage_missing: items.filter((item) => !covered(item)),
+        }
+      },
+      fix: async (open, advisory, pass) => {
+        // Routed on the owner the review named (D6): the test-writer fixes its own findings only
+        // when the kind has a red gate, and the kind's implement agent fixes the rest. The
+        // test-writer goes first: only it may re-freeze, and a strengthened test may then fail on
+        // the code, so the builder follows even with no finding of its own. A later loop stays on
+        // its range: every green here closes with --since, the test-writer's command too (D8).
+        const sinceCmd = loop > 1 ? ` --since ${safe(from)}` : ''
+        const greenCmd = `vsdd -C ${RUN.dir} ${gate('green')}${sinceCmd}`
+        const mineOf = (tw) => (u.red_gate ? open.filter((f) => (f.owner === 'test-writer') === tw) : tw ? [] : open.slice())
+        const adviceOf = (tw) => (u.red_gate ? advisory.filter((f) => (f.owner === 'test-writer') === tw) : tw ? [] : advisory.slice()).slice(0, 10)
+        const resolutions = []
+        let strengthenedFail = false
+        for (const who of u.red_gate ? ['test-writer', u.impl_agent] : [u.impl_agent]) {
+          const tw = who === 'test-writer'
+          const mine = mineOf(tw)
+          if (!mine.length && (tw || !strengthenedFail)) continue
+          const r = await gated(who, `fix-${who}-l${loop}-p${pass}`, sid,
+            `${where} Fix each blocking finding, or dispute it with evidence: ${JSON.stringify(mine)}. ` +
+              (!tw && strengthenedFail ? 'Tests the test-writer strengthened and re-froze now fail on this code: make them pass. ' : '') +
+              `Fix these too where it is cheap: ${JSON.stringify(adviceOf(tw))}.` +
+              (tw ? ` After the re-freeze below, also run: ${greenCmd}  and add its output to gates.` : ''),
+            tw ? 'red' : 'green',
+            {
+              phase: 'Review', method: tw ? 'test-fixes' : 'fix-findings',
+              closing: tw ? `${gate('red')} --refreeze` : `${gate('green')}${sinceCmd}`, data: S_FIX_DATA, loop, pass,
+              dirty: dirtyLeft,
+            })
+          dirtyLeft = false
+          if (r.status !== 'done') {
+            // A fixer that stops opens a decision at the checkpoint: never close it as failed (D10).
+            if (r.status === 'blocked') fixerStopped = r.summary
+            return { ok: false }
+          }
+          head = r.head
+          const g = takeGreen(r, loop > 1) // patch, log, and the --since files the range changed (D8)
+          if (tw) strengthenedFail = !g // a re-freeze with no passing green: the strengthened tests fail
+          resolutions.push(...(((r.data && r.data.resolutions) || [])))
+        }
+        return { ok: true, resolutions }
+      },
+      arbitrate: async (open, pass, notes) => {
+        const disputes = open.map((f) => ({ key: f.key, disputed: notes.get(f.key) || '' }))
+        const r = await step('architect', `arbitrate-l${loop}`, sid,
+          `${where} A reviewer and a builder still disagree after ${cap} passes. Rule on each finding: ${JSON.stringify(open)} ` +
+            `The builder disputed these, with its note: ${JSON.stringify(disputes)}`,
+          { phase: 'Review', method: 'arbitrate', data: S_RULING_DATA, loop, pass })
+        return r.status === 'done' ? r.data : null
+      },
+    })
+    // The result names each loop's verdict (D19), one entry per loop the run ended, in order.
+    out.verdicts.push({
+      loop, outcome: v.outcome, reason: v.reason, passes: v.passes, rounds_used: v.rounds_used,
+      head: v.head, coverage_missing: v.coverage_missing,
+    })
+    out.passes += v.passes
+    out.advisory += v.advisory.length
+    out.deferred = out.deferred.concat(v.deferred)
+    if (fixerStopped) v.fixerStopped = fixerStopped
+    return v
+  }
+
+  if (before('reviewed')) {
+    phase('Review')
+    const v = await review(1, u.base, RUN.limits.passes, u.acs || [], u.rounds_used || 0)
+    if (v.fixerStopped) return end('blocked', v.fixerStopped)
+    if (v.outcome !== 'converged') return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review did not converge (${v.reason}).`)
+  }
+
+  // Only a story with user-visible criteria records a demo; the tool builds the table itself otherwise.
+  const evidence = (n) => gated('demo-recorder', n === 1 ? 'evidence' : `evidence-${n}`, sid,
+    `${where} Evidence directory: ${u.demo_dir}. Record the demo evidence for each user-visible acceptance criterion.`,
+    'demo', { phase: 'Evidence', method: 'demo', closing: gate('demo'), dirty: dirtyLeft })
+  if (before('evidenced') && u.demo_required) {
+    phase('Evidence')
+    const r = await evidence(1)
+    dirtyLeft = false
+    // The caller ends the run itself (D5): end() is returned, never awaited and judged after.
+    if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+  }
+
+  if (before('delivered')) {
+    phase('Deliver')
+    for (let round = 1; ; round++) {
+      // One clerk covers the whole delivery, the CI wait included: the command re-attaches to its
+      // job while it is pending, and the next run re-attaches after a lost run (path 12).
+      const d = await relay(`deliver-${round}`, sid, `vsdd story deliver --story ${sid} --run ${RUN.id} --wait 540 --json`, S_DELIVERY, 'Deliver')
+      if (d.state === 'merged') { out.pr = d.pr; out.merged_sha = d.merged_sha; break }
+      if (d.state === 'awaiting_merge') return end('needs_human', `PR ${d.pr} passed every gate and waits for a person's merge decision.`)
+      if (!d.ok) {
+        // Refused, checkout dirty, or no state at all: no repair. A person's word names the kind.
+        return end('blocked', d.needs_person ? `Delivery needs a person (${d.needs_person}): ${d.error}` : d.error)
+      }
+      if (!['ci_failed', 'conflict', 'review_stale'].includes(d.state)) {
+        return end('blocked', `Delivery stopped in state ${d.state}.`)
+      }
+      if (round >= RUN.limits.delivery_rounds) {
+        return end('blocked', `Delivery did not merge within ${RUN.limits.delivery_rounds} rounds (state ${d.state}).`)
+      }
+      let must = []
+      let repaired = false
+      if (d.state !== 'review_stale') {
+        const r = await gated(u.impl_agent, `repair-${round}`, sid,
+          `${where} Delivery failed (${d.state}): ${d.detail} Repair it.`, 'green',
+          { phase: 'Deliver', method: 'fix-findings', closing: `${gate('green')} --since ${safe(d.reviewed_sha)}`, dirty: dirtyLeft })
+        dirtyLeft = false
+        if (r.status !== 'done') return end(r.status === 'failed' ? 'failed' : 'blocked', r.summary)
+        head = r.head
+        const g = takeGreen(r, true) // the repair's --since result names the files it changed (D8)
+        must = (g && g.changed_files) || []
+        repaired = true
+      } else { // no repair: the delivery data's own items and patch are the scoped loop's (D17)
+        patch = d.diff_patch || patch
+        must = d.changed_files || []
+      }
+      const v = await review(round + 1, d.reviewed_sha, 2, must, 0)
+      if (v.fixerStopped) return end('blocked', v.fixerStopped)
+      // Loop 1's mapping holds here too (D2, path 6): no_result ends failed, with --outcome failed.
+      if (v.outcome !== 'converged') return end(v.outcome === 'failed' ? 'failed' : 'blocked', `Review of the repair did not converge (${v.reason}).`)
+      if (repaired && u.demo_required) { // evidence again for a demo story: the head moved (D9)
+        phase('Evidence')
+        const ev = await evidence(round + 1)
+        dirtyLeft = false
+        if (ev.status !== 'done') return end(ev.status === 'failed' ? 'failed' : 'blocked', ev.summary)
+      }
+    }
+  }
+  return end('done', `Story ${sid} is merged at ${out.merged_sha || u.head}.`)
+
+} catch (e) {
+  return end('failed', `The script stopped on an error: ${String(e && e.message || e).slice(0, 300)}`)
+}
