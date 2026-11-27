@@ -34,7 +34,8 @@ one of the two should yield, the topic is the one to change, keeping the constra
 
 The section's retirement was dropped because its design content is now carried and its id is cited by
 `topics/worktrees.md`, which quotes the retention rule with
-the named-spike branch sentence and reaches the project-ledger reason through `[[config:spikes]]`. The
+the named-spike branch sentence; the project-ledger reason is the sentence in
+`[[artifact:spike-ledger-entry]]`. The
 remaining passages of 2.17 (how the design departed from `rewrite/STATE.md` readings) are history and
 remain uncarried. Recorded because the section cannot be half-retired by the tooling: it is now wholly
 accounted for through the citation.

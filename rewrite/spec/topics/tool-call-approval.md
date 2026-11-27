@@ -40,8 +40,8 @@ the two lines to add. `vsdd config set` is person-only, so an agent cannot chang
 on by itself: `setup` describes both scopes and the person chooses.
 
 The smoke tier counts prompts in the default permission mode for one builder step and one experiment
-spike, and the greenfield proof counts them for a wave; with `extended` both expect none
-([[rule:auto-allow]] has the rationale).
+spike, and the greenfield proof counts them for a wave; an experiment spike still meets prompts for
+commands outside the forms ([[rule:auto-allow]] has the forms and the rationale).
 
 ## Platform facts
 

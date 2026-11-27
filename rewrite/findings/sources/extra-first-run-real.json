@@ -124,5 +124,41 @@
    "H1"
   ],
   "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-12",
+  "origin": "probe round 9, leg P9-16 (rewrite/spike/probes-round-9/CHECK.md), read against the driver as the round step6-first-run-fix-3 left it",
+  "severity": "major",
+  "where": "next/tests/e2e/probe.py (run_attempt: the environment and the path the session is started with; command.json); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py; rewrite/spec/packaging/e2e-story-tier.md (the passage on the session's environment, near line 67)",
+  "problem": "The driver was fixed for a cause that turned out to be wrong. The round step6-first-run-fix-3 made run_attempt remove the launching session's CLAUDECODE and CLAUDE_* variables, on the reading that they keep a --plugin-dir plugin's bin/ off the path of the session's Bash. Probe round 9 showed that no variable does: the tool was found with every one inherited and missed with every one removed. What happened in the first real run is platform item 99 (rewrite/spec/topics/platform-proven-7.md): the shell snapshot that Claude Code takes as the session's first Bash call starts failed at its 10-second limit under this machine's load, and the Bash tool fell back to a login shell whose path holds no entry of the plugin, for the whole session. So the driver as it stands can fail the same way again on a loaded machine, and rewrite/spec/packaging/e2e-story-tier.md and the driver's own comments state a cause that is false. Measured by the check of round 9: a path entry given to the session itself survives the fallback (the login shell moves it behind the system directories, and it is still found).",
+  "proposed_resolution": "run_attempt puts the run's own <plugin>/bin first on the PATH it hands the session, and command.json records that it did (the entry, not the whole path). A test with the stand-in claude shows the entry first on the PATH the stand-in receives, for a plugin directory with a space in its name; break: the entry not added. The removal of the launching session's variables stays, as hygiene (the outer session's token limits, effort and identity do not belong in a run), is tested by itself, and is described nowhere as what puts the tool on the path: correct the comments, the docstrings, the test names and rewrite/spec/packaging/e2e-story-tier.md to say what item 99 says and what each of the two measures is for.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-10",
+  "origin": "probe round 9, leg P9-16, read against the story script as the round step6-story-path-fix left it",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/workflows/story.js (NOT_ON_PATH_SUMMARY, in the hand-written part); next/tests/workflows/story.test.mjs and story_scenario.mjs (the tests that hold the summary's words); rewrite/spec/workflows/story.md",
+  "problem": "The summary the story script writes when the tool is missing ends 'Start Claude Code from a plain terminal, or without another session's CLAUDE* variables, then re-run.' That remedy rests on the first, wrong reading of the cause. A person in a plain terminal can meet the same failure (a slow shell start-up, a loaded machine), and removing variables does nothing for it.",
+  "proposed_resolution": "The summary names the cause as item 99 gives it and a remedy that is true: the session's shell snapshot failed when its first Bash call started, so Bash fell back to a login shell that does not have the plugin's bin directory on its path; start a new session and run the command again; if it happens again the machine is too loaded or the shell's start-up too slow for the snapshot's ten seconds. Keep `vsdd_not_on_path` as the first word (the driver and the tests match it). The tests that pin 'plain terminal' pin the new wording instead; rewrite/spec/workflows/story.md's bullet on the missing tool stays true. Run tools/build.py if a stamped region is touched; build.py --check clean.",
+  "packages": [
+   "W2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-11",
+  "origin": "the confirming reads of the rounds step6-first-run-fix-3 and step6-story-path-fix, 2026-11-26",
+  "severity": "minor",
+  "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records)",
+  "problem": "test_sigint_kills_and_records fails ('DID NOT RAISE KeyboardInterrupt') whenever the suite is started in the background by a non-interactive shell, because such a process inherits SIGINT as ignored and Python then installs no handler for it. It failed that way in four full-suite runs on 2026-11-26 and passes in the foreground. The suite is started in the background by the widening's helper (rewrite/tools/unit.sh check), by rewrite/tools/run_all_checks.sh and by every agent that waits for a long run, so the test turns the suite red for a reason that is not a defect of the driver.",
+  "proposed_resolution": "The test makes its own precondition: it sets SIGINT to Python's default handler for its duration (signal.signal(signal.SIGINT, signal.default_int_handler), restored afterwards), or the driver does so where it must be able to be interrupted, if that is the driver's own duty by its plan. Shown by running the test file both ways: in the foreground, and from `sh -c '... &'` with its output in a file. Break: the line removed, run in the background.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
  }
 ]

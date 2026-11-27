@@ -1,0 +1,46 @@
+{
+ "name": "widen-cycles-r3",
+ "key": "cycles",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/cycles",
+ "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+ "plan": "rewrite/plans/widen/wave-1/cycles.md",
+ "about": "The unit cycles of wave 1 (packages S3, S2a and S4: cycles opened, closed and pruned; vsdd cycle close; the approved toolchain applied; change requests, their queue and the settlement request files) was built, reviewed, and fixed and confirmed twice. Its second confirming read left five findings open. One is a major that needs only a long change request to meet: a queued request within a few bytes of the size cap is accepted and can then never become active, which leaves its cycle unfinished for good. The other four are a missing exact assertion, an unreached branch with a misleading message, an untested cut, and an id returned twice. This is the third and last round for the unit. The worktree is sealed: its work is one commit on the branch, and the tree is clean.",
+ "findings": [
+  {
+   "id": "WR-cycles-C2-1",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+   "problem": "request_new checks the size cap only against the queued file, but a later transition rewrites the file larger (queued to active adds the cycle id; dropped is one character longer), so a change request whose queued file is within len(cycle id)+1 bytes of the 8,000-byte cap is accepted and then refuses over_cap at cycle_open and at every cycle_close, leaving the cycle in cycles_unfinished for good. The full statement, with what was measured, is in rewrite/findings/results/widen-cycles.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-cycles-10",
+   "severity": "major",
+   "file": "next/tests/unit/test_cycles_close.py",
+   "problem": "T5 asserts only the substring 'AC 1' where the plan's T5 says the ignored file is named exactly in the kept reason; dropping -z from the status call leaves T5 passing while the name loses its accents. The full statement, with what was measured, is in rewrite/findings/results/widen-cycles.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-cycles-C2-2",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+   "problem": "The branch 'git would not report on it' added to _status_names is reached by no test, and the kept reason it builds is prefixed misleadingly. The full statement, with what was measured, is in rewrite/findings/results/widen-cycles.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-cycles-C2-3",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+   "problem": "The note-cut branch of the rebuilt _settlement_body is reached by no test. The full statement, with what was measured, is in rewrite/findings/results/widen-cycles.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-cycles-C2-4",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+   "problem": "requests_reconcile returns an id twice when one call both creates a request and makes it done. The full statement, with what was measured, is in rewrite/findings/results/widen-cycles.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  }
+ ],
+ "notes": "For WR-cycles-C2-1 the entry asks for one rule for every write of a request file, not a second special case: head-room is measured against the largest file any later transition can write for that request, at the one place a request is first accepted, so that a request accepted once can always make every transition its status table allows; a test sweeps the sizes around the cap for each transition. This machine is very heavily loaded (a load average of 250 to 300): a full pytest run takes 40 to 60 minutes, so run the unit's own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with foreground calls of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done (each with a timeout of 600000). A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. Other units are being built in their own worktrees; you see none of them."
+}

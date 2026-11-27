@@ -1,0 +1,26 @@
+[
+  {
+    "id": "E2RUN-12",
+    "outcome": "fixed",
+    "what_was_done": "run_attempt now puts the run's own <plugin>/bin first on the PATH it hands the session (_environment in next/tests/e2e/probe.py prepends it; the login-shell fallback of platform item 99 keeps an entry the session is started with), and command.json records the entry under the new key path_entry. The removal of the launching session's CLAUDECODE/CLAUDE_* variables stays as hygiene, is tested by itself, and is no longer described as what puts the tool on the path: the SESSION_ENV_KEEP comment in probe.py, the _environment docstring and the spec passage were rewritten to say what item 99 says (the shell snapshot fails at its ten-second limit under load, Bash falls back to a login shell whose path holds no entry of the plugin). The new test test_the_plugins_bin_leads_the_session_path runs the stand-in against a run directory whose name has a space in it and asserts the entry is first on the PATH the stand-in receives and is recorded in command.json. rewrite/spec/packaging/e2e-story-tier.md's passage on the session's environment now states the true cause and the two measures, each for what it is for.",
+    "where": "next/tests/e2e/probe.py (run_attempt/_environment/SESSION_ENV_KEEP comment); next/tests/unit/test_e2e_probe.py::test_the_plugins_bin_leads_the_session_path; rewrite/spec/packaging/e2e-story-tier.md. Break verified in a scratch copy of next/: with the prepend line removed the new test fails (PATH's first entry is not the plugin's bin); with it, the whole test_e2e_probe.py file passes 38/38."
+  },
+  {
+    "id": "E2RUN-10",
+    "outcome": "fixed",
+    "what_was_done": "NOT_ON_PATH_SUMMARY in next/plugins/vsdd-factory/workflows/story.js now names the cause as item 99 gives it (the session's shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin's bin directory nowhere on its path) and a remedy that is true: start a new session and run the command again, and if it happens again the machine is too loaded or the shell's start-up too slow for the snapshot's ten seconds. vsdd_not_on_path stays the summary's first word. The three tests in next/tests/workflows/story.test.mjs that pinned 'plain terminal' now pin 'Start a new session'; the survey test additionally pins 'shell snapshot' and asserts the disproved remedy is gone. rewrite/spec/workflows/story.md's bullet on the missing tool stays true (it names the cause-and-remedy summary and already cites item 99); no stamped region was touched, so no rebuild was needed and build.py --check is clean.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (NOT_ON_PATH_SUMMARY); next/tests/workflows/story.test.mjs (three summary pins). Break verified in a scratch copy: with the old wording restored, exactly the three summary tests fail; with the new wording, node --test tests/workflows/story.test.mjs passes 78/78."
+  },
+  {
+    "id": "E2RUN-11",
+    "outcome": "fixed",
+    "what_was_done": "test_sigint_kills_and_records now makes its own precondition: it sets SIGINT to Python's default handler (signal.signal(signal.SIGINT, signal.default_int_handler)) for its duration and restores the previous handler in the finally block, so a suite started in the background by a non-interactive shell -- which inherits SIGINT as ignored, leaving Python with no handler to raise KeyboardInterrupt -- no longer turns the test red. The test's docstring says why.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records. Break verified in a scratch copy: with the handler line removed and the test run from `sh -c '... &'` with output in a file, it fails with 'DID NOT RAISE KeyboardInterrupt' after the 120 s stand-in sleep; with the fix, the same background-shell run passes, and it also passes in the foreground."
+  },
+  {
+    "id": "step6-first-run-fix-3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "test_each_check_fails_when_its_fact_is_broken gained one broken fact per still-uncovered leg of check_delivered_by_the_script, each in a copy of the scripted run whose main session runs no vsdd command: (a) the run record's result.status set to 'failed' -- the check fails naming result.status; (b) the run record's result.merged_sha set to the closure's delivery.base -- the check fails naming the closure's merged sha; (c) the `story deliver` payload's agent id set to a-impl's, which is no deliver step of the run record -- the check fails on the deliverer leg. Together with the improvised_delivery case in test_delivered_by_the_script_and_the_improvised_diagnosis, all four legs now have a test.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (cases delivery-failed-result, delivery-other-sha, delivery-stray-agent) against next/tests/e2e/probes/story.py::check_delivered_by_the_script. Break verified in a scratch copy: disabling each leg alone (if False and ...) makes the test fail at that leg's own case, and restoring the leg restores the pass."
+  }
+]

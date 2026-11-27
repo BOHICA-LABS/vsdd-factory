@@ -1,0 +1,11 @@
+[
+  {
+    "id": "step6-first-run-fix-3-C2-1",
+    "origin": "step6-first-run-fix-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken, test_delivered_by_the_script_and_the_improvised_diagnosis); next/tests/e2e/probes/story.py (check_delivered_by_the_script)",
+    "problem": "The rebuilt delivered_by_the_script has four legs: (1) a `story deliver` or `checkpoint story` command of the main session (a captured payload with no agent id) fails with improvised_delivery; (2) the run record's result.status must be done; (3) result.merged_sha must equal the closure's merged_sha; (4) every captured `story deliver` payload must carry the agent id of a `<story> · deliver-<n>` workflowProgress entry. Only leg 1 has a test. In a scratch copy of next/, legs 2, 3 and 4 were all disabled together (`if False:`), and all of tests/unit/test_e2e_probe.py still passed: 36 passed. The one failure was test_sigint_kills_and_records, which fails only because Python ignores SIGINT when a non-interactive shell starts it in the background. So a check that passes whenever the main session did not deliver the story itself, at any sha and through any agent, also passes the suite. The fix account says the merged-sha leg 'was verified to bind by clearing result.merged_sha on a copy'. That was a check made by hand, not a test.",
+    "proposed_resolution": "Add one broken fact per leg, each in a copy of the scripted run with no payload from the main session, to test_each_check_fails_when_its_fact_is_broken or to the delivery test. (a) Set the run record's result.status to 'failed': the check fails naming result.status. (b) Clear result.merged_sha, or set it to the base: the check fails naming the merged sha. (c) Give the `story deliver` payload a-impl's agent id instead of a-deliver's: the check fails with 'is no deliver step'. To confirm, disable each leg alone and check that its own case fails.",
+    "on_slice_path": true
+  }
+]

@@ -11,8 +11,8 @@ when one can run. Named, human-led spikes that span sessions are [[topic:named-s
 that serves them inside a workflow is [[topic:prelude-run-spike]]; the workflow a person invokes is
 [[workflow:spike]].
 
-A spike is an isolated, bounded experiment that answers one question. There are two sizes of the same
-protocol.
+A spike is an isolated, bounded experiment or piece of research that answers one question. There is one
+protocol and one agent, `vsdd-factory:spike-runner`, in two sizes.
 
 - A quick spike is one run of the `spike-runner` agent ([[agent:spike-runner]]) in a throwaway
   worktree. Agents, workflows and people can all start one, and no person has to approve it.
@@ -61,7 +61,7 @@ The full enumeration across callers, from the blueprint:
 
 | Who decides a spike is needed | How it starts |
 |---|---|
-| A person | Types `/vsdd-factory:spike <question>`, which runs the `spike` workflow |
+| A person | Types `/vsdd-factory:spike <question>`, which runs the `spike` workflow. `spike open <name> -- <mission>` opens or advances a named, human-led spike on the branch `spike/<name>` with `.spike/STATE.md` and `.spike/TASKS.md`; `spike close <name>` records its final finding |
 | The main session, on its own judgment | Dispatches the spike agent with the Agent tool. In the platform probe the model never started a workflow unprompted, and did dispatch the agent, so this is the entrance it uses |
 | An agent dispatched in a normal session | Dispatches `vsdd-factory:spike-runner` with the Agent tool. The agent file sets worktree isolation, which the platform honours for a dispatch |
 | A skill | A skill that instructs the main session starts the workflow. A skill that runs in a forked agent dispatches the spike agent like any agent |

@@ -28,8 +28,9 @@ amendment request); it raises with a reason when the decision is not open, the i
 choice is not one of its kind's, or the digest of what is being approved no longer matches.
 `evidence(project, gate, subject)` returns the passing record by the per-gate rule of
 [[record:evidence]] (for `red`, the latest passing or re-freeze record on any commit of the story
-branch since its base), or nothing. `spike_entry(project, agent_id, worktree)` returns the open ledger
-entry for that runner, matched by agent id first, with `opened`, `verdict`, `asker_type` and
+branch since its base), or nothing. `spike_entry(project, agent_id, worktree)` returns the newest ledger
+entry of that agent, recorded or not; else the newest open one at the worktree, both paths resolved; else
+nothing. An entry carries `opened`, `verdict`, `asker_type` and
 `read_deny`. `spike_admit` and `asker_types` are functions of `vsdd.hooks.admissions`, not of the
 state API: the first records who dispatched a runner, the second answers `vsdd spike open` with the
 askers it may claim. There is no `spike_attach`. `story_kind(project, story)`

@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WR-catalogue-F1-1",
+  "unit": "walls-read"
+ },
+ {
+  "id": "WB-catalogue-2",
+  "unit": "walls-read"
+ },
+ {
+  "id": "WB-catalogue-6",
+  "unit": "config-set"
+ },
+ {
+  "id": "WB-catalogue-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-catalogue-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-catalogue-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-catalogue-8",
+  "unit": "close-out"
+ }
+]

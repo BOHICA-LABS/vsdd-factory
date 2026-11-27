@@ -109,6 +109,16 @@ that owns the subject.
 - Used: the table is carried once, in [[table:severity]] (not a workflows-group file); the pipeline
   topics link it. Not a disagreement — recorded so the second copy is not created again.
 
+## C11. What a spike is
+
+- `BLUEPRINT.md#6`: "A spike is an isolated, bounded experiment or piece of research that answers one
+  question. There is one protocol and one agent, `vsdd-factory:spike-runner`."
+- `pipeline.md#2.8`: "A spike is an isolated, bounded experiment that answers one question. There are two
+  sizes of the same protocol."
+- Used: the blueprint's sentence, with the two sizes kept as sizes of that one protocol; the named,
+  human-led size is the blueprint's own (the person row of its entrance table). Carried in
+  `topics/spikes.md`.
+
 ## History in the workflow sources, deliberately not copied
 
 - `pipeline.md#2.3`, final paragraph ("Why these twelve and not one per old file."): a statement of

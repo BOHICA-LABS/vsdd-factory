@@ -1,0 +1,35 @@
+{
+ "name": "step6-first-run-fix-4",
+ "about": "The driver of the headless story run (next/tests/e2e/run.py, probe.py, probes/story.py, with next/tests/unit/test_e2e_probe.py and the stand-in next/tests/unit/fixtures/e2e/fake_claude.py) and one summary text of the story script. Two fix rounds closed in this working tree today (step6-first-run-fix-3 and step6-story-path-fix), both confirmed: the documented command starts, the checks judge the real platform's records (on a copy of the second real run all twelve counted checks pass), an agent that does not find the tool stops and says so. One thing in both rests on a wrong reading of why the tool was missing in the first real run, which probe round 9 has since corrected: read rewrite/spec/topics/platform-proven-7.md, item 99, first. This short round sets that right, makes the driver robust against the real cause, and closes two small leftovers. No other round writes in this tree while you work. The two run directories are read-only evidence: ~/.cache/vsdd-factory/e2e/story-20261126-192958-c4a4 and story-20261126-194311-759d.",
+ "others": "Nothing else writes in this working tree now. Units of the widening are built in worktrees outside this checkout; you touch none of them. Do not change next/plugins/vsdd-factory/py/, the agent files, next/workflow-lib/agent-shared.md or the relay text of the prelude: the rule they carry (the tool is called by its bare name; on exit 127 nobody searches for it) is right and stays. The product's own remedy for the real cause (the hook runner's rewrite of a vsdd call carries the plugin's bin directory) is ledger entry E2RUN-9 for a later unit and is not yours. This machine is very heavily loaded (a load average of 250 to 300): a full pytest run takes about an hour, so run your own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file, then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. No builder, fixer or confirmer starts a real claude session: the real runs are the orchestrating session's. Python runs with -B. tests/hooks/test_latency.py fails under this machine's load and is not yours.",
+ "findings": [
+  {
+   "id": "E2RUN-12",
+   "severity": "major",
+   "file": "next/tests/e2e/probe.py (run_attempt); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py; rewrite/spec/packaging/e2e-story-tier.md",
+   "problem": "The driver removes the launching session's variables on the reading that they keep the plugin's bin directory off the path; that reading is wrong (platform item 99: a failed shell snapshot and the login-shell fallback), so the driver can fail the same way again on a loaded machine, and the spec file and the driver's comments state a false cause. The full statement, with what was measured, is the ledger entry E2RUN-12 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "run_attempt puts the run's own <plugin>/bin first on the PATH it hands the session and records it in command.json; the removal of the variables stays as hygiene, tested by itself; the comments, docstrings, test names and the spec file say what item 99 says. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-10",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/workflows/story.js (NOT_ON_PATH_SUMMARY); next/tests/workflows/story.test.mjs and story_scenario.mjs",
+   "problem": "The summary the story script writes for a missing tool gives a remedy that rests on the wrong cause ('a plain terminal, or without another session's CLAUDE* variables'). The full statement, with what was measured, is the ledger entry E2RUN-10 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "The summary names the cause as item 99 gives it and a true remedy (start a new session and run the command again); `vsdd_not_on_path` stays its first word; the tests pin the new wording. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "E2RUN-11",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records)",
+   "problem": "The test fails whenever the suite is started in the background by a non-interactive shell, which ignores SIGINT; that is how the helper, the all-checks script and every waiting agent start it. The full statement, with what was measured, is the ledger entry E2RUN-11 in rewrite/findings/sources/extra-first-run-real.json (its problem field): read it whole before you start; it is part of this task.",
+   "proposed_fix": "The test sets SIGINT to Python's default handler for its duration; shown by running it both in the foreground and from a background shell. The full proposal is the same entry's proposed_resolution field."
+  },
+  {
+   "id": "step6-first-run-fix-3-C2-1",
+   "severity": "minor",
+   "file": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken, test_delivered_by_the_script_and_the_improvised_diagnosis); next/tests/e2e/probes/story.py (check_delivered_by_the_script)",
+   "problem": "Only one of the four legs of the rebuilt delivered_by_the_script check has a test; with the other three disabled together the test file still passes. The full statement is in rewrite/findings/results/step6-first-run-fix-3.json (result.still_open, the entry with this id): read it whole; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it: one broken fact per leg, with the break it names."
+  }
+ ]
+}

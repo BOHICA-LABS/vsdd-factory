@@ -21,7 +21,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | R0 | - | none | install-check (1, run from the main checkout) |
 | B8 | Rounds 1 to 6 run; the open items; items 7, 21, 22 with E3 | B2 | probes-7 (1, a probe round) |
 | C1 | S, 30 of 51 schemas; the other 21, each with its unit, are listed in `SHARED-FILES.md`; 4 findings | B3 | schemas (2), and the units named there |
-| C2 | W; 4 findings | B3, C1 | catalogue, walls-read (1), spike-bounds (2) |
+| C2 | W; 4 findings | B3, C1 | catalogue, walls-read (1), spike-bounds (2), spike-walled (3) |
 | S1 | S; the catalogue commands, `--fresh`, detection, `config set`, the hub | B3, C2 | catalogue, init-detect (1), config-set, artifacts-rule (2), hub-state (4) |
 | S2a | S; locks, digest, child run; change requests; notes; hub names | S1 | records-locks, cycles (1), status (2), hub-state (4) |
 | S2b | S; hotfix scope, state push; the driver flag | S2a | records-locks (1), status (2) |
@@ -29,7 +29,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | S3 | S; cycles, eleven surveys and checkpoints, the other routes, the hub; 26 findings | S2a, S2b, C1, G2, G3 | cycles (1), survey-plan, survey-story (2), survey-build (3), hub-state (4) |
 | S4 | S; the plan fixture, the open-spike request | S2a | cycles (1), survey-plan, survey-story (2) |
 | S5 | - | S1, S2a | importer (2), wf-feature (4) |
-| S6 | - | S2a, S2b | registers-spikes, registers-ideas (1) |
+| S6 | - | S2a, S2b | registers-spikes, registers-ideas (1), spike-walled (3) |
 | G1 | S; the `env start` loop, readiness, log cap; the hub | B3 | jobs-rest (2), hub-state (4) |
 | G2 | S; baseline comparison, flaky rerun, red at a commit; the hub | S2a, G1 | baseline (2), hub-state (4) |
 | G3 | S; `review show`, `prepare`, four perimeters, holdout, walled findings | S2a, B5 | verdicts-rest (2) |
@@ -40,7 +40,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | H1 | S; fingerprint, lifecycle records, 15 findings | B3 | session-rules (1), hook-core (2) |
 | H2 | - | H1 | rules-secrets (2), rules-bash (3) |
 | H3, H6 | - | H1, C2 | walls-read, walls-write; gate-guard, auto-allow (1) |
-| H4, H8 | - | H1, S1, S2a; H1, S6 | artifacts-rule, spike-bounds (2) |
+| H4, H8 | - | H1, S1, S2a; H1, S6 | artifacts-rule, spike-bounds (2); for H8 also spike-walled (3) |
 | H5 | S; 17 findings, hotfix branches, grants | H1, S2a | rules-order (2) |
 | H7 | S; the `decisions` rule, walled findings | H1, S2a, S4 | rules-order (2) |
 | H9 | - | H1, S2c | session-rules (1), status (2) |

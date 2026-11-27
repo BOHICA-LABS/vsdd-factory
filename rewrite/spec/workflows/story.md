@@ -46,6 +46,9 @@ script skeleton is [[topic:story-script]].
 - Gate: every precondition met — the specification is approved, the story is admitted, its
   dependencies are delivered, `[commands]` is configured.
 - Checked again by: the command refuses otherwise.
+- A missing tool: when the survey's relay answers `ok: false` with the error `vsdd_not_on_path` (the
+  call ended 127: [[topic:platform-proven-7]], item 99), the script does not ask again and dispatches no
+  builder; the run ends `blocked` with a summary that names the cause and the remedy.
 
 ### tests (when the position is before `red`)
 

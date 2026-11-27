@@ -44,13 +44,32 @@ The independent check's list, unit by unit, word for word:
   a named hunk in `S/commits.py`); `WR-session-rules-10` and `-C1-1` (`hooks selftest` and `explain` on
   malformed or unreadable input); `WSR-2`. Texts: `rewrite/findings/pending/`.
 - `hook-core` (H1): `E2RUN-9` (the rewrite of a vsdd call puts the plugin's `bin/` first on that call's
-  path); `WR-session-rules-C2-1`; `WB-session-rules-2`.
+  path); `WR-session-rules-C2-1`; `WB-session-rules-2`; `WR-auto-allow-F1-2` (an `env_only` mode for
+  `runner_helpers.launch` and `run_hook`), `WB-auto-allow-3` (`caller.MARKER_SCHEMA` names a file that does
+  not exist), `WB-auto-allow-4` (the argument pattern of `ORCH-2` published; a named hunk in
+  `rules/auto_allow.py`).
 - `rules-order` (H5): `WR-walls-write-11`, `WR-walls-write-F2-2` (`WW-6`), `WB-walls-write-2`, `WSR-3`,
   `WR-gate-guard-11`, `E2RUN-6` part 3 (the blocked read-only command of the first real run goes into
-  the corpus of ordinary commands).
+  the corpus of ordinary commands); `WB-auto-allow-2` (major: a `cd` in a pipeline moves no later
+  segment), `WR-auto-allow-F1-3` (the `CDPATH` limit of a bare relative `cd`), `WR-auto-allow-F1-1` (four
+  filter-command rows for the corpus).
 - `delivery-pr` (G4a): `E2RUN-5` (a delivery called with no session leaves no `pr.merged` event).
 - `jobs-rest` (G1): `ORCH-12`; `WR-registers-spikes-C2-2` (a test of `tests/unit/test_jobs.py` races its job).
-- `spike-bounds` (H8): `WR-registers-spikes-14` (the asking step is not checked against the dispatch).
+- `spike-bounds` (H8): `WR-registers-spikes-14` with `-F1-1` (the asking step is not checked against the
+  dispatch; `-F1-1` gives the fix and three acceptance tests).
 - `schemas` (C1): `WB-records-locks-1`.
-- `config-set` (S1): `widen-init-detect-r3-C1-1` (one more row of the differential test against `make`).
-- `walls-read` (wave 1, C2): `WB-gate-guard-1` (the note in `policy/walls.toml` names the code homes).
+- `lint` (B0, B6): `WB-auto-allow-7` (`test_auto_allow_inputs.py::test_ties` joins the list of `CI-F2`).
+- `config-set` (S1): `widen-init-detect-r3-C1-1` (one more row of the differential test against `make`);
+  `WB-catalogue-6` (a raw command such as `vsdd new` has no help form, and a value that is exactly the
+  token `--json` is taken by the dispatcher's splitter).
+- `walls-read` (wave 1, C2): `WB-gate-guard-1` (the note in `policy/walls.toml` names the code homes);
+  `WB-catalogue-2` and `WR-catalogue-F1-1` (`vsdd path` of a walled id: a `[reveals]` entry or a stated
+  limit, and `commands/path.md` says the command's own wall rule; a hunk line is in `wave-1/paths.txt`).
+- What `catalogue` built as an interim and names for a later unit (its plan's 1.3, as built):
+  `artifacts-rule` takes the specification lock in `validate` and `new` (until then `vsdd new` carries the
+  interim rule on `.factory/specs`); `verdicts-rest` stamps a review report with `artifacts.next_id`
+  (`vsdd new review-report` exits 2 naming the gap); `flags-core` adds the kind `flag` (its path is
+  `_unknown` today); `survey-build` (wave 3) appends the status `proven` to `catalogue.STATUS_ROWS`, a row
+  `(kinds, name, predicate)` with `predicate(root, entry, ctx) -> bool`; `team-records` mints inside a
+  sync through `next_id`; `close-out` folds the private frontmatter emitters and number allocators, the
+  two criterion readers and the four statements of delivered (`WB-catalogue-1`, `-3`, `-4`, `-8`).

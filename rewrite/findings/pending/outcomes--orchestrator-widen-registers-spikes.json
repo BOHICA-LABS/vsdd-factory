@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WB-registers-spikes-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit catalogue (S1, C2), as promise P4 asks: artifacts._required_key_missing treats a value list that holds \"\" as optional, and the identity derivation takes the spike ledger entry's id cell. Shown on the stack: next/tests/cross/test_catalogue__registers_spikes.py passes with the unit's own seven test files at registers-spikes' level (85 passed, 19:07 on 2026-11-26), unmodified.",
+  "where": "next/tests/cross/test_catalogue__registers_spikes.py"
+ },
+ {
+  "id": "WB-registers-spikes-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/topics/spikes.md opens with the blueprint's sentence (an experiment or piece of research; one protocol and one agent, in two sizes) and its entrance table carries the blueprint's full person row; the difference from pipeline.md 2.8 is recorded as C11 of rewrite/spec/conflicts/workflows.md; P-4 of rewrite/spec/conflicts/people-repair.md names [[artifact:spike-ledger-entry]] as the home of the project-ledger reason. Spec lint clean.",
+  "where": "rewrite/spec/topics/spikes.md; rewrite/spec/conflicts/workflows.md; rewrite/spec/conflicts/people-repair.md"
+ },
+ {
+  "id": "AU-P2-15",
+  "outcome": "fixed",
+  "what_was_done": "Part 2 by the unit registers-spikes (the --ref sentence in commands/spike-open.md, with its test). Parts 1 and 3 by the orchestrating session (the outcome of WB-registers-spikes-2): the blueprint's wording in topics/spikes.md, the difference recorded as C11 of conflicts/workflows.md, the full person row restored.",
+  "where": "rewrite/spec/topics/spikes.md; rewrite/spec/commands/spike-open.md"
+ },
+ {
+  "id": "AU-S2-14",
+  "outcome": "fixed",
+  "what_was_done": "Part 1 by the unit registers-spikes (the one-ledger-per-project sentence in artifacts/spike-ledger-entry.md, citing state.md#2.17). Part 2 by the orchestrating session: P-4 of conflicts/people-repair.md names that file.",
+  "where": "rewrite/spec/artifacts/spike-ledger-entry.md; rewrite/spec/conflicts/people-repair.md"
+ },
+ {
+  "id": "WR-registers-spikes-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the spike_entry sentence of rewrite/spec/topics/state-api.md says what is built (the newest entry of that agent, recorded or not; else the newest open one at the worktree, both paths resolved; else nothing).",
+  "where": "rewrite/spec/topics/state-api.md"
+ },
+ {
+  "id": "WR-registers-spikes-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H8 (the unit spike-bounds, wave 2). The --run and --step text a runner writes decides whose walls it inherits; four cases measured, each accepted. The hook must establish the asking step: the prelude's dispatch records an admission naming the step key, and spike open refuses a --step that differs (asker_mismatch). In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-registers-spikes-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H8 (the unit spike-bounds, wave 2), with WR-registers-spikes-14, whose open surface it restates with the fix and three acceptance tests (a runner sent for a reviewer naming the implementer's step; a runner of another run; a superseded attempt).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-registers-spikes-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2). test_job_outlives_killed_starter of next/tests/unit/test_jobs.py races its own job under load (the job's `echo survivor` can pass from running to done between two polls); the job waits for a gate file the test creates after its checks. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "P3SEAM-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1 to 3 are built by the unit registers-spikes (--step carries the attempt; record takes --id; --run alone reads the run record's request). Part 4 is for B4a and W1 (the unit prelude, wave 3, and the spike workflow's unit): runSpike() omits --step when it is given no step key, and the spike workflow calls it without one.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ }
+]

@@ -163,5 +163,35 @@
    "B5"
   ],
   "on_slice_path": false
+ },
+ {
+  "id": "E2RUN-12",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-10",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "W2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "E2RUN-11",
+  "files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": true
  }
 ]

@@ -1,0 +1,339 @@
+{
+ "logs": [
+  "Review of cycles: Not done. Three majors on the path of ordinary use stay open for a fix round, and eight more majors and six minors are off that path.\n\nOn the path:\n- WR-cycles-1: after a kill between cycle_open's two writes, the close raises bad_transition (queued cannot become done) after writing the close fields, refuses forever, and cycles_unfinished does not list the cycle.\n- WR-cycles-2: a kept target holds a closed cycle unfinished forever, so the ordinary `vsdd cycle close --version` without --cycle exits 2 \"several candidates\".\n- WR-cycles-5: a title holding U+2028 or U+0085 passes bad_title, is written, and leaves the request store corrupt. request_invalid is never raised.\n\nRows of 1.4 measured through bin/vsdd and probes:\n- Rows 1 to 4 hold in the plain case. Row 1 without --cycle fails after an earlier close that kept something (WR-2). Row 2 fails after a kill at 5.2 row 1 (WR-1).\n- Rows 5 to 7, 9 and 10 hold, except for the WR-5 titles under row 7.\n- Row 8's file fails validation under the shipped row, which is expected before catalogue is stacked. The promised request_invalid guard is missing (WR-5).\n\nBuilder departures:\n- Right: T9's CR-999 data, T12's held-event handshake, and requests_reconcile treating not_built as leave-as-is.\n- Not right: X1's CR-1000 reason. X1 runs only on the stack, where the real row is present (WR-11).\n\nThe account's claims are not reliable in four places:\n- T13's break: skipping the parse comparison, or the parse comparison and the old-lines check together, leaves test_cycles_toolchain.py passing.\n- The \"Applying the toolchain\" paragraph is absent from commands/survey.md.\n- D4 is absent from topics/cycles.md.\n- WB-cycles-2 rests on that missing paragraph.\n\nThe scope is clean: every changed path is inside the unit's paths.txt lines plus its findings files, and nothing touched the main checkout. The tree matches mark b7c0085a byte for byte. My only file is rewrite/findings/sources/extra-widen-cycles-review.json (17 findings, parses as an array).\n\nOutcomes: CL-R2 part 1 is confirmed (the T3 break fails). P3OPS-14 part 4 is confirmed (the T11 break fails), but part 1 lacks D3's cut to the cap (WR-4). AU-S2-04 part 2 still leaves the rule restated in commands/decide.md and topics/decisions.md (WR-12).. 17 findings, 11 blocker or major.",
+  "Round 1 for cycles: 8 of 17 fixes confirmed, 11 still open.",
+  "Round 2 for cycles: 10 of 11 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "unit": "widen-cycles",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/cycles",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "b7c0085ab39693d967e9562e426b46b3bb713ef5",
+   "fix-1": "67f23beeda9c7537f1aba525fca8b766df029136",
+   "fix-2": "28f2460fb7a617781bc8601205412a11d085c8bf"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-cycles.json",
+    "widen-cycles-fix.json",
+    "widen-cycles-confirm.json",
+    "widen-cycles-fix-2.json",
+    "widen-cycles-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-cycles.json",
+    "rewrite/findings/sources/extra-widen-cycles-review.json",
+    "rewrite/findings/sources/extra-widen-cycles-confirm.json",
+    "rewrite/findings/sources/extra-widen-cycles-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the cycles unit (S3, S2a, S4) on widen/cycles: S/requests.py (change-request store, settlement request files, reconcile per D10), extensions to S/cycles.py (cycle_open/cycle_close, cycles_unfinished, own_spec_status, standing_prune, run_removable, D4-D8), S/toolchain.py (plan/apply with the 5.4 measurement), S/cmd_cycle.py (vsdd cycle close, D6+D39); 6 unit-test files T1-T16 plus support fixtures, 3 cross tests, 10 spec files, findings records. All section-7 breaks confirmed failing in a scratch copy. Full suite 1564 passed/1 skipped; the one failure was a race in my own T12 (lock-holder handshake), fixed and verified 5/5. Fast checks, spec lint, scope check all green. Mark recorded. Deferred: the survey-plan hunk, release-checkpoint call, status retention, hub, close-out sentences.",
+   "mark": "b7c0085ab39693d967e9562e426b46b3bb713ef5",
+   "files_changed": 26,
+   "tests": [
+    {
+     "test": "tests/unit/test_cycles_open.py::test_t1_cycle_open_table (T1)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_open.py::test_t2_d4_classes (T2)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_open.py::test_t3_own_spec_status_cl_r2 (T3)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_close.py::test_t4_close_table_through_real_flush (T4)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_close.py::test_t5_prunes_a1_a2_a3 (T5)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_close.py::test_t6_kill_recovery_lists_unfinished (T6)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_close.py::test_t7_standing_prune_d8 (T7)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_requests.py::test_t8_request_shape_statuses_and_rows + test_t8_two_processes_mint_two_ids (T8)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_requests.py::test_t9_queue_order (T9)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_settlement.py::test_t10_settlement_wants_and_sync (T10)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_settlement.py::test_t11_reconcile_and_not_built (T11)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_toolchain.py::test_t12_states_and_d9 (T12)",
+     "state": "passed (failed once in the full suite on a holder-thread start race; fixed with a held-event handshake, then 5/5 solo passes)"
+    },
+    {
+     "test": "tests/unit/test_cycles_toolchain.py::test_t13_placement_measurement (T13)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_cmd.py::test_t14_command_rows (T14)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_cmd.py::test_t15_person_only (T15)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_cycles_cmd.py::test_t16_remedy_messages (T16)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_catalogue__cycles.py (X1)",
+     "state": "absent by design: written against promise P3, first runs on a stack over seam 1 + catalogue + cycles"
+    },
+    {
+     "test": "tests/cross/test_records_locks__cycles.py (X2)",
+     "state": "absent by design: written against promise P1, first runs on a stack over seam 1 + records-locks + cycles"
+    },
+    {
+     "test": "tests/cross/test_registers_spikes__cycles.py (X3)",
+     "state": "absent by design: written against promise P6, first runs on a stack over seam 1 + registers-spikes + cycles"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "T1: the re-entry path of cycle_open skips the request-activation write (returns the stored record without _activate)",
+     "test_that_failed": "test_cycles_open.py::test_t1_cycle_open_table"
+    },
+    {
+     "applied": "T2: the same-class clash check disabled (if False and clash:)",
+     "test_that_failed": "test_cycles_open.py::test_t2_d4_classes"
+    },
+    {
+     "applied": "T3: own_spec_status reads latest_decision of any cycle instead of the cycle's own decision",
+     "test_that_failed": "test_cycles_open.py::test_t3_own_spec_status_cl_r2"
+    },
+    {
+     "applied": "T4: HEAD taken before the opening flush instead of after",
+     "test_that_failed": "test_cycles_close.py::test_t4_close_table_through_real_flush"
+    },
+    {
+     "applied": "T5: --ignored dropped from the status proof of _committed_and_unchanged",
+     "test_that_failed": "test_cycles_close.py::test_t5_prunes_a1_a2_a3"
+    },
+    {
+     "applied": "T6: the request-settle step raises when repeated (a done request re-settled)",
+     "test_that_failed": "test_cycles_close.py::test_t6_kill_recovery_lists_unfinished"
+    },
+    {
+     "applied": "T7: the 90-day comparison flipped to >= minus a day",
+     "test_that_failed": "test_cycles_close.py::test_t7_standing_prune_d8"
+    },
+    {
+     "applied": "T8: done-to-active added to the allowed transitions",
+     "test_that_failed": "test_cycles_requests.py::test_t8_request_shape_statuses_and_rows"
+    },
+    {
+     "applied": "T9: the queue sorted by id string instead of number",
+     "test_that_failed": "test_cycles_requests.py::test_t9_queue_order"
+    },
+    {
+     "applied": "T10: the settlement identity keyed on decision alone (received/kind comparison dropped from the drop pass and the match pass)",
+     "test_that_failed": "test_cycles_settlement.py::test_t10_settlement_wants_and_sync"
+    },
+    {
+     "applied": "T10b: a.b accepted (fullmatch replaced by a dot-stripping match)",
+     "test_that_failed": "test_cycles_settlement.py::test_t10_settlement_wants_and_sync"
+    },
+    {
+     "applied": "T11: D10 takes any verdict of the name, ignoring whether it was recorded after the request",
+     "test_that_failed": "test_cycles_settlement.py::test_t11_reconcile_and_not_built"
+    },
+    {
+     "applied": "T12: a [] path value treated as set (only absence plans the key)",
+     "test_that_failed": "test_cycles_toolchain.py::test_t12_states_and_d9"
+    },
+    {
+     "applied": "T13: the comparison of parses skipped in _measure",
+     "test_that_failed": "test_cycles_toolchain.py::test_t13_placement_measurement"
+    },
+    {
+     "applied": "T14: _closable returns True unconditionally (the stored-status read bypassed)",
+     "test_that_failed": "test_cycles_cmd.py::test_t14_command_rows"
+    },
+    {
+     "applied": "T15: require_person moved after the close work",
+     "test_that_failed": "test_cycles_cmd.py::test_t15_person_only"
+    },
+    {
+     "applied": "T16: the live-lock remedy names 'vsdd lock release' without --force",
+     "test_that_failed": "test_cycles_cmd.py::test_t16_remedy_messages"
+    }
+   ],
+   "spec_readback": "Section 2's spec files written as the plan gives them. commands/cycle-close.md: the [--cycle/--version] syntax, the four-row ok/exit/state table, D5's write order with the archive_commit rule, D6's stored-status rule with the D39 second row (brief or spec settled drop closes), and the two remedy messages. topics/cycles.md: the id predicate [a-z0-9][a-z0-9.-]{1,39} with no '..' and never reused, D4's classes and cycle_already_open, D5's close order, D7's request settlement, D8's standing prune (packet first, kept-reason rule). records/cycle.md: the id pattern and route 'written standard by the opening'. artifacts/change-request.md: the CR identity rule (cycle, decision, received), derived kind/body/rel never stored, D3's body shape and fold, the status transition table, the queue order, D10's reconciliation, and both 5.2 kill-point rows. commands/survey.md: the CL-R2 amendment mark ('the cycle has no spec decision of its own') and the new 'Applying the toolchain' paragraph (D9's readable tables, the unset rule including 'a value detection filled is set', the placement grammar and the measured-write guarantee). tables/routes.toml row for spec and tables/preconditions.toml plan row carry CL-R2's sentences. tables/decision-kinds.toml: the blocked note names the spike request and the wait. topics/decisions.md and commands/decide.md: the not_built parenthesis, 'but for one git rev-parse on a release decision', and the one identifier home pointing at conventions. spec_lint: 0 problems.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py: '30/30 checks passed'. node --test: 'pass 53 / fail 0'. pytest (full, suite-level): '1 failed, 1564 passed, 1 skipped, 1 deselected in 1925.83s (0:32:05)' with 'FAILED tests/unit/test_cycles_toolchain.py::test_t12_states_and_d9'; the failure re-run alone reproduced, diagnosed as a holder-thread start race in the test's lock-busy section, fixed with a held-event handshake, then five solo runs '1 passed' each; after the fix my nine files: '45 passed in 66.82s'. build.py: 'build: 0 file(s) regenerated'. spec_lint: '0 problem(s)'. findings parse: 'PARSE_OK'; every path the entries name exists. unit.sh scope cycles: silent, exit 0. mark: 'b7c0085ab39693d967e9562e426b46b3bb713ef5'.",
+   "tests_passed": 1565,
+   "tests_failed": 0,
+   "findings_fixed": 3,
+   "findings_left": [
+    "P3OPS-14 remainder: the decisions.py hunk, the unit-held-while-active rule and route rows 4/10/11 (survey-plan), part 5 (story-rest)",
+    "AU-S2-04 remainder: close-out sentences (choices-only-in-table, hotfix-cycle link)",
+    "CL-R2 remainder: survey-plan calls own_spec_status; close-out writes the topics/resume.md sentence"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "T9's queue-order data gained CR-999 beside CR-1000: the plan's break ('sort the ids as strings') is not discriminating without a pair the two orders disagree on. Data-only, within the row's intent.",
+    "T12's lock-busy section holds the lock behind a held-Event handshake (the plan's row implied a bare holder thread; without it the test raced and failed intermittently in the full suite). Test-support only.",
+    "requests_reconcile treats a not_built refusal from settlement_sync as 'leave the request as it is' (D1 keeps amend/open-spike refusing; T11's 'no spikes module: every request stays as it is' names the behaviour). Reconcile must survive a settled blocked decision before the survey hunk lands.",
+    "X1 holds 'CR-1000 validates' through REQUEST_ID_RE and the row's id-cell equality rather than minting a CR-1000 file, because the pre-stack row has no id cell; the mint-and-validate half runs when the stack's real row is present."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/cycle-close.md",
+    "rewrite/spec/commands/survey.md",
+    "rewrite/spec/commands/decide.md",
+    "rewrite/spec/topics/cycles.md",
+    "rewrite/spec/topics/decisions.md",
+    "rewrite/spec/records/cycle.md",
+    "rewrite/spec/artifacts/change-request.md",
+    "rewrite/spec/tables/routes.toml",
+    "rewrite/spec/tables/preconditions.toml",
+    "rewrite/spec/tables/decision-kinds.toml"
+   ],
+   "deferred": [
+    "survey-plan (S3, S4): the named hunk in S/decisions.py (built=True for amend and open-spike, settlement_wants before the record, settlement_sync after); a unit held while its decision's request is active; route rows 4, 10, 11; requests.requests_queued replacing route._request_queued; the calls of cycle_open, requests_reconcile, toolchain_*, standing_prune, own_spec_status",
+    "survey-build (S3): the release checkpoint calls cycle_close",
+    "status (S2c): run retention through run_removable",
+    "hub-state (S4): hub closing; until then vsdd cycle close and toolchain_* answer 'hub layout is not built yet'",
+    "close-out: AU-S2-04 parts 1 and 3, CL-R2 part 5 (topics/resume.md sentence)",
+    "story-rest (W2): P3OPS-14 part 5, the asking step receives the finding",
+    "C2/S1: the toolchain facts' one home in artifacts/toolchain.md (WB-cycles-2)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-cycles-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/store.py",
+     "package": "S2a",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_catalogue__cycles.py (X1)",
+    "next/tests/cross/test_records_locks__cycles.py (X2)",
+    "next/tests/cross/test_registers_spikes__cycles.py (X3)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Three majors on the path of ordinary use stay open for a fix round, and eight more majors and six minors are off that path.\n\nOn the path:\n- WR-cycles-1: after a kill between cycle_open's two writes, the close raises bad_transition (queued cannot become done) after writing the close fields, refuses forever, and cycles_unfinished does not list the cycle.\n- WR-cycles-2: a kept target holds a closed cycle unfinished forever, so the ordinary `vsdd cycle close --version` without --cycle exits 2 \"several candidates\".\n- WR-cycles-5: a title holding U+2028 or U+0085 passes bad_title, is written, and leaves the request store corrupt. request_invalid is never raised.\n\nRows of 1.4 measured through bin/vsdd and probes:\n- Rows 1 to 4 hold in the plain case. Row 1 without --cycle fails after an earlier close that kept something (WR-2). Row 2 fails after a kill at 5.2 row 1 (WR-1).\n- Rows 5 to 7, 9 and 10 hold, except for the WR-5 titles under row 7.\n- Row 8's file fails validation under the shipped row, which is expected before catalogue is stacked. The promised request_invalid guard is missing (WR-5).\n\nBuilder departures:\n- Right: T9's CR-999 data, T12's held-event handshake, and requests_reconcile treating not_built as leave-as-is.\n- Not right: X1's CR-1000 reason. X1 runs only on the stack, where the real row is present (WR-11).\n\nThe account's claims are not reliable in four places:\n- T13's break: skipping the parse comparison, or the parse comparison and the old-lines check together, leaves test_cycles_toolchain.py passing.\n- The \"Applying the toolchain\" paragraph is absent from commands/survey.md.\n- D4 is absent from topics/cycles.md.\n- WB-cycles-2 rests on that missing paragraph.\n\nThe scope is clean: every changed path is inside the unit's paths.txt lines plus its findings files, and nothing touched the main checkout. The tree matches mark b7c0085a byte for byte. My only file is rewrite/findings/sources/extra-widen-cycles-review.json (17 findings, parses as an array).\n\nOutcomes: CL-R2 part 1 is confirmed (the T3 break fails). P3OPS-14 part 4 is confirmed (the T11 break fails), but part 1 lacks D3's cut to the cap (WR-4). AU-S2-04 part 2 still leaves the rule restated in commands/decide.md and topics/decisions.md (WR-12).",
+   "tests_rerun": "- build.py --check: \"build --check: all generated copies are current\".\n- check.py: \"30/30 checks passed\".\n- Full pytest (--ignore-glob tests/cross/*, latency test deselected): \"1565 passed, 1 skipped, 1 deselected in 2630.55s (0:43:50)\". This matches the builder's numbers after its T12 fix.\n- node --test (workflows and conformance): \"tests 53, pass 53, fail 0\".\n- spec_lint: \"0 problem(s)\".\n- ruff --select F821,F822 over the unit's files: \"All checks passed!\". Plain ruff over the same files reports 10 F401/F841 (WR-17).\n- Step 12 environment run of the 6 unit test files, with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: \"17 passed\".\n- 1.4 rows 1 to 4 through bin/vsdd with a pty: the plain cases hold.\n- Breaks, 24 applied in a mktemp copy of next/. The first pass misread T15 as caught because the copy had no .venv (uv found no interpreter); I linked the worktree's .venv into the copy and reran those breaks.\n  - Caught: T1 '..', T2 class test, T3 latest decision, T4 HEAD before the flush, T5 --ignored, T8 done->active, T9 string sort, T10 identity, T11 any verdict, T12 [] as set, T16 --force.\n  - Not caught: the D8 spec-kind guard, the D8 committed proof, the A3 open-holder check, A3 removed entirely, the 5.4 old-lines check, the T13 parse comparison (alone and with the old-lines check), T15's terminal half, D4's other-cycle refusal, D7's drop of the other active requests, the toolchain no-TOML refusal, and the plan's T14 break (release open closes).",
+   "interfaces_checked": 25,
+   "interfaces_as_promised": 18,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 1,
+   "findings": 17,
+   "blockers": 0,
+   "majors": 11
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 17 review findings for the cycles unit in /Users/jmagady/dev2/vsdd-factory-units/cycles (branch widen/cycles). Source fixes in state/cycles.py, state/requests.py, state/toolchain.py and state/cmd_cycle.py; test corrections and additions in all seven unit test files and all three cross tests; spec amendments in commands/survey.md (new \"Applying the toolchain\" paragraph, placed at the end of \"What it does\", CL-R2 part 1 amendment mark), commands/cycle-close.md (removable-target rule), topics/cycles.md (D4), commands/decide.md and topics/decisions.md (ambiguity as links), artifacts/change-request.md (settle-again drop, cap cut); WB-cycles-2 rewritten to match reality. Breaks verified by scripted revert-and-run for WR-1, WR-5, WR-6, WR-7, WR-9 (both halves), WR-13 and WR-15 \u2014 each new test fails without its fix. One fixture bug uncovered on the way (spikes_stub's monkeypatch.undo also undid the enclosing request_row patch) fixed in test_cycles_support.py. Outcomes written to rewrite/findings/outcomes/widen-cycles-fix.json (17 fixed); no defects found in files outside this unit's ownership, so rewrite/findings/sources/extra-widen-cycles-fix.json is an empty array. One plan-text correction is left to the orchestrator because this unit may not edit rewrite/plans/: cycles.md 5.1 row 3 should read \"a story closure whose subject is missing\" (WR-cycles-9). Checks: build.py regenerated (0 files), build --check clean, check.py 30/30, spec_lint 0 problems, node 53 passed, full pytest 1566 passed / 1 skipped / 1 deselected (34:03, exit 0). Mark commit returned below.",
+     "mark": "67f23beeda9c7537f1aba525fca8b766df029136",
+     "tests_passed": 1566,
+     "tests_failed": 0,
+     "checks": "build.py: 'build: 0 file(s) regenerated'; build --check: 'all generated copies are current'; check.py: '30/30 checks passed'; full pytest (tests/cross and tests/hooks/test_latency.py excluded): '1566 passed, 1 skipped, 1 deselected in 2043.75s (0:34:03)', exit 0 \u2014 up from 1549 on the base commit, the difference being this round's new and extended tests; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'pass 53, fail 0'; spec_lint.py: '0 problem(s)'. ruff clean over the unit's four source files, seven unit test files and three cross test files. Outcome files parse as arrays (validated with the prescribed python3 -B one-liner): rewrite/findings/outcomes/widen-cycles-fix.json (17 objects) and rewrite/findings/sources/extra-widen-cycles-fix.json ([]). The three cross tests compile but are not collected in a single-unit run; they first run on a stack over seam 1. Mark: cd /Users/jmagady/dev2/vsdd-factory-units/cycles && sh rewrite/tools/unit.sh mark cycles fix-1 -> 67f23beeda9c7537f1aba525fca8b766df029136.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All run in /Users/jmagady/dev2/vsdd-factory-units/cycles/next, at snapshot 67f23bee (the working tree matches it byte for byte). build.py --check: 'all generated copies are current', exit 0. check.py: 30/30 checks passed. pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1566 passed, 1 skipped, 1 deselected in 1814.82s, exit 0. node --test (workflows and conformance): 53 tests, 53 pass, 0 fail. spec_lint: 0 problems. ruff --select F821,F822, and a full ruff run over the unit's source, unit tests and cross tests: All checks passed. build.py was not run because I changed no sources. The cross tests were read, not run. Rows 1 to 8 and 10 of 1.4 were run through bin/vsdd (with a pty as the person's terminal) and through the store functions with the unit's promise stand-ins; all of them hold, including the two kill recoveries. Row 9 is T13, which passes in the suite. Breaks: 48 breaks, each applied in a mktemp scratch copy of next/ (with rewrite/spec beside it) and run with the tree's .venv python -B -m pytest -q -p no:cacheprovider. Two copies were used and both were removed afterwards. Breaks that failed a test, as required: WR-1 settle and reconcile activation; WR-2 run half; WR-3 safe_segment catch; WR-4 drop pass, no cut; WR-5 ord list, check_text skipped, read-back skipped; WR-6 both handlers; WR-7 the '' comparison; WR-8 standing_prune lock; WR-9 parts 1-4 and A3 entirely off; WR-10 parse comparison (alone and with the old-lines check), spec-kind guard, both committed checks together, D7 drop, release open, revise, require_person after the close, no-TOML, stale spec, missing factory.toml; WR-13 D39 row; WR-14; WR-15; WR-16; T7's >= comparison. Breaks that passed every test: WR-1 unfinished read; WR-2 tree half; WR-3 is_dir and the old direct read in _run_targets; WR-4 the choice filter re-added and the note cut first; WR-8 the old request_set; WR-9 no open-cycle holders; WR-10 each committed check alone, D4's cycle test, T5 names; the env branch added by WR-7's fix. Reproductions, using the tree's code read-only in temporary projects: standing_prune deleting an uncommitted record when git exits 128; over_cap for one-line packets of 7,767 to 7,773 characters; StoreCorrupt for a stray local/runs/notes.txt. My only writes are rewrite/findings/outcomes/widen-cycles-confirm.json and rewrite/findings/sources/extra-widen-cycles-confirm.json; both parse as JSON arrays.",
+     "checked": 17,
+     "confirmed": 8,
+     "still_open": 11
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all 11 findings of the cycles unit's fix round 2 in /Users/jmagady/dev2/vsdd-factory-units/cycles (worktree widen/cycles, base f8db295b). Every fix carries the test that fails without it: each break was applied to the source, the targeted test observed failing, and the source restored from backup. WR-1: T6's killed-twice case proves cycles_unfinished reads the closed record's named request when its cycle field is empty, and that the next close finishes with the request done. WR-2: T5 asserts a closed cycle whose demo was kept is not unfinished and that the plain `vsdd cycle close --version` closes the one approved candidate (exit 0). WR-3: T5 plants a safe-named stray file (notes.txt) so the walk's directory guard is proven (the ended run is still pruned), and T14 plants .DS_Store, notes.txt and an 'old copy' directory before the plain command, defeating the old blind read in _run_targets. WR-4: _settlement_body now folds exactly as _write does and cuts the packet to the byte budget the cap leaves by binary search over the folded size (character boundary, never a halving), note after, first line kept; the budget reserves the bytes a longer status word ('dropped' over 'active') spends on a later re-write, which the confirm's own reproduction exposed as a real over_cap on the drop pass; T10 adds the 7,770 one-line packet and the 12,000 packet cut within one folded line of the cap with the note whole, T11 drops a re-settled-to-not-a-gap decision's request through the reconcile, and the spec sentence in rewrite/spec/artifacts/change-request.md now states this. WR-8: T8 races a holder that drops under the re-entrant lock against a blocked request_set - bad_transition, drop stands. WR-9: T5 keeps evidence a subject shares with an open cycle. WR-10: T7 isolates both halves of the committed proof (committed record with changed packet; changed record with committed packet), T2 refuses a feature whose CR is active in another cycle, T5's kept reason must name the ignored file ('AC 1'), and T1 counts the cycles directory before the second process runs. WR-11: X3 rewritten to registers-spikes 3.1's grammar (open --run <id> --name with the run carrying the question and a spike-runner caller marker; close --name --json-file with a complete spike-finding), the older-verdict case rebuilt from a second settlement whose settled stamp is later than the entry's recorded; X1, X2 and X3 all pass on a scratch mktemp stack of seam-1, records-locks, catalogue, registers-spikes and this unit (assembled read-only from the provider branches). WR-17: _validate returns None and builds no list. C1-1: _status_output returns None on a git refusal, _committed_and_unchanged reads that as not proven, and T7's broken-worktree-pointer case keeps the qualifying decision while git is broken and removes it after the pointer is restored. C1-2: T13's matrix gains the [commands.env] multi-line-string shape expecting 'applied'. No foreign defects found (rewrite/findings/sources/extra-widen-cycles-fix-2.json is an empty array); the one extra defect found (the status-word head-room) is in this unit's own requests.py and folded into WR-4's fix. No plan section-3 interface signatures changed. Battery: build.py regenerated 0 files and --check is clean; check.py 30/30; pytest (cross and latency excluded) 1,567 passed, 1 skipped, 0 failed in 30:39; node 53 pass, 0 fail; spec_lint 0 problems; ruff clean over the unit's source and test files. Mark commit printed by unit.sh: 28f2460fb7a617781bc8601205412a11d085c8bf.",
+     "mark": "28f2460fb7a617781bc8601205412a11d085c8bf",
+     "tests_passed": 1567,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py: 'build: 0 file(s) regenerated'; build --check: 'all generated copies are current'; tools/check.py: '30/30 checks passed'; pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: '1567 passed, 1 skipped, 1 deselected in 1839.30s'; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 53, fail 0; python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'; ruff clean over the unit's changed source and test files; X1-X3 pass on the scratch stack (seam-1, records-locks, catalogue, registers-spikes, cycles). Both findings JSON files parse as arrays. Mark: sh rewrite/tools/unit.sh mark cycles fix-2 printed 28f2460fb7a617781bc8601205412a11d085c8bf.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check in /Users/jmagady/dev2/vsdd-factory-units/cycles; the working tree is byte for byte the fix-2 mark 28f2460f. build.py --check: 'all generated copies are current', exit 0. check.py: 30/30 checks passed. pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1567 passed, 1 skipped, 1 deselected in 2501.58s, exit 0. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 tests, 53 pass, 0 fail. spec_lint.py: 0 problem(s). ruff --select F821,F822, and plain ruff, over the unit's code and tests: All checks passed.\n\nBreaks were applied in a mktemp scratch copy of next/ and run with the tree's .venv python. Each named break fails its test:\n- WR-cycles-1, named read off: T6 fails.\n- WR-cycles-2, _tree_targets counts any directory: T5 fails.\n- WR-cycles-3a, no is_dir: T5 fails. WR-cycles-3b, the old direct read in _run_targets: T14 fails with StoreCorrupt, exit 2.\n- WR-cycles-4: measuring before the fold fails T10 (over_cap at 8005 bytes); halving fails T10 (6233 bytes); cutting the note first fails T10; restoring the choice filter fails T11; dropping the head-room fails T10 (8001 bytes).\n- WR-cycles-8, the walk before the lock: T8 fails with code 'ok'.\n- WR-cycles-9, no open holders: T5 fails.\n- WR-cycles-10: T7 fails with either committed check dropped alone; T2 fails without the cycle test; T5 fails with empty names; T1 fails when the second process makes a cycle directory ('5' == '4').\n- WR-cycles-C1-1, '' on a refusal: T7 fails. WR-cycles-C1-2, no env branch: T13 fails.\n\nThree breaks still pass every test: dropping -z from _status_output (T5), raising in _status_names' None branch, and dropping the note's cut in _settlement_body.\n\nThe scratch copy has no .venv, so T15, which runs through the launcher bin/vsdd, fails there with 'No interpreter found'; it passes in the tree.\n\nCross tests ran on a mktemp scratch stack. I extracted widen/catalogue with git archive; that branch holds seam-1, init-detect and records-locks beneath it. I overlaid widen/registers-spikes' 10 files and this unit's files; no file overlaps. X1, X2 and X3 pass (3 passed). Breaking D10's recorded-after-received comparison fails X3.\n\nThe rows of 1.4 hold through the real entry points:\n- Rows 1 to 4 ran through the tree's bin/vsdd with a pty: two open without --cycle exits 2; --cycle closes, exit 0; again gives finished; the plain command closes the lone approved hotfix; nothing open exits 1 'none'; no release exits 1 'refused'; VSDD_CALLER set and no terminal each exit 2 with the tree unchanged.\n- Rows 5 to 7 ran through the library and hold.\n- Rows 8 to 10 hold through T10, T13 and T11 and through X1 and X3 on the stack.\n\nI removed both scratch directories.",
+     "checked": 11,
+     "confirmed": 10,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-cycles-10",
+    "severity": "major",
+    "file": "next/tests/unit/test_cycles_close.py",
+    "problem": "Parts 3, 4 and 6 are fixed and their breaks fail. Part 5 is only half fixed. Empty names now fail T5, but T5 asserts only the substring 'AC 1', and the plan's T5 says the ignored file is 'named exactly in kept'. Without -z, git quotes the path and the name loses its accents. Measured with git: '!! \"d/sp ace \\303\\251/AC 1 \\303\\251.txt\"' without -z, and '!! d/sp ace \u00e9/AC 1 \u00e9.txt' with it. Dropping \"-z\" from _status_output's git call (cycles.py) leaves T5 passing (scratch copy: 1 passed) while the kept line names the file wrongly. It is not on the path of ordinary use: the prune's proof (status == '') is unaffected, only the kept reason's names.",
+    "proposed_fix": "T5 asserts the full name 'sp ace \u00e9/AC 1 \u00e9.txt' in the kept reason, as the finding proposed. Breaks: drop -z from _status_output; empty names.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-cycles-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "problem": "This fix round did not cause it; it has been there since the build. It is the class this round's head-room fix closed for settlement requests only. A request file grows when a later transition rewrites it: queued to active writes the cycle id (up to 40 bytes), and dropped is one character longer than the other status words. But request_new checks the cap only against the queued file it writes. So a change request whose queued file is within len(cycle id)+1 bytes of the 8,000-byte cap is accepted and can never become active. Measured with the tree's code: a queued file of 7,995 bytes was accepted by request_new. cycle_open(kind='hotfix') wrote hotfix-1's cycle.json and refused over_cap ('CR-002.md is 8003 bytes; the cap is 8000'). Re-opening refused over_cap. cycle_close wrote the close fields, then refused over_cap. After that, cycles_unfinished == ['hotfix-1'], and every later close refuses again. A sweep found activation refused for queued files of cap-8 to cap bytes with the id 'product-1', and accepted at cap-9 and below. This fails 1.4 row 5 and 5.2 row 1 inside that size band; it needs only a long change request.",
+    "proposed_fix": "One rule for every write: requests._write measures the file with the row's longest status word and, while 'cycle' is empty, a 40-character cycle id, and refuses over_cap at creation against that size. _settlement_body's head-room is derived from the same measure. T8 cases: a body whose queued file would be cap-5 bytes is refused over_cap by request_new and nothing is written. A body 41 bytes shorter is accepted; cycle_open with a 40-character id makes it active and cycle_close makes it done. Break: measure only the queued file as written.",
+    "packages": [
+     "S2a"
+    ]
+   },
+   {
+    "id": "WR-cycles-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "problem": "WR-cycles-C1-1's fix caused this. It added the branch 'if status is None: return \"git would not report on it\"' to _status_names, and no test reaches it: making the branch raise leaves the unit's close, cmd, open, settlement and requests tests passing (16 passed, T15 aside). The kept reason it builds also misleads: _tree_proof prefixes it as 'holds uncommitted, untracked or ignored files: git would not report on it'. The prune's decision itself is right.",
+    "proposed_fix": "_tree_proof calls _status_output once. When it is None, the kept reason is 'git would not report on it' with git's error, and no 'holds uncommitted' prefix. T5 gains a case where cycles._git_output raises StoreRefused('git_failed') for 'status' only: the demo directory is kept with that reason and the cycle is not unfinished. Break: the branch returns ''.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-cycles-C2-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "problem": "This round rebuilt _settlement_body. Its note-cut branch ('note = longest_prefix(note, \"\"); packet = \"\"', taken when the note alone exceeds the budget) is reached by no test: dropping the cut leaves test_cycles_settlement and test_cycles_requests passing (7 passed). Through the real store the branch cannot be reached at today's caps: the note lives in a decision record capped at RECORD_CAP 4,000 bytes, against the request cap of 8,000. The code is right when called directly: a 9,000-character note gave a 7,999-byte file, then a clean drop.",
+    "proposed_fix": "T10 calls settlement_sync with a 9,000-character note and a packet. The file is at most the cap and within one folded line of it, the first line and a prefix of the note are kept, and no packet text is in the body. Break: drop the note's cut.",
+    "packages": [
+     "S4"
+    ]
+   },
+   {
+    "id": "WR-cycles-C2-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/requests.py",
+    "problem": "requests_reconcile returns an id twice when one call both creates a request (counted by the before/after status difference) and makes it done (appended again by _reconcile_spikes). I met it on the scratch stack while breaking D10: X3's reconcile returned ['CR-002', 'CR-002']. The real code reaches it in 5.2 row 3's recovery: an open-spike settlement whose request write was killed, and a spike closed later than the settled stamp.",
+    "proposed_fix": "Return each id once, in first-seen order (dict keys). T11, with the spikes stub: a settled open-spike decision with no request file and a ledger entry recorded after the settled stamp. One reconcile returns the id exactly once, and the request is done. Break: drop the de-duplication.",
+    "packages": [
+     "S4"
+    ]
+   }
+  ]
+ }
+}

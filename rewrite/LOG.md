@@ -1065,3 +1065,74 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the stack is for: each unit passed alone. A `widen-fix-open` round (`widen-walls-write-r4`) in the
   stacked worktree was launched at 17:29 with both as findings.
 
+### 2026-11-26 17:56: the stack is red at `catalogue`; the platform record of round 9 committed
+
+- `unit.sh check session-rules full`, 17:06 to 17:52: build check, 30 of 30, node and spec lint clean;
+  pytest 16 failed, 1,815 passed, 22 errors. All of it comes from `catalogue`'s level: the flush rejects
+  the story-ready fixture's subsystem file (an empty `depends_on` read as a string), which fails every
+  test that loads the fixture; one of the unit's tests imports a helper step 6 removed; its cross test
+  with `records-locks` fails three ways against the built functions. A `widen-fix-open` round
+  (`widen-catalogue-r4`) was launched in the stacked worktree at 17:54.
+- The apply round of probe round 9 returned at 17:53: items 84 to 99 in `platform-proven-7.md`. Its three
+  leftovers for the orchestrating session were applied by hand from the texts it prepared.
+  `PR9-session-2` is rejected (no Write was refused in the copied logs).
+- Committed as `883fd3c1` (17:56), by path, after the scan: 440 files, 365 of them the redacted evidence.
+
+### 2026-11-26 18:55: the driver round is in; a short follow-up for the real cause is running
+
+- `step6-first-run-fix-3` returned at 18:50: all 13 findings fixed and confirmed (9 of 13 in the first
+  pass, 7 of 7 in the second). The confirmer ran the rebuilt checks on scratch copies of the two real
+  runs: run 2 passes all 12 counted checks and the report is ok; run 1 is `workflow_failed` with
+  `improvised_delivery`. One new minor (`-C2-1`: three legs of `delivered_by_the_script` lack tests).
+- The round had been given the first, wrong cause of run 1 (the outer session's variables). Three ledger
+  entries state what is still to set right after probe round 9: `E2RUN-12` (the driver puts the run's
+  `<plugin>/bin` first on the session's PATH; the strip is hygiene only; the spec file and comments say
+  item 99), `E2RUN-10` (the story script's summary for a missing tool), `E2RUN-11` (the SIGINT test fails
+  when the suite is started in the background). With `-C2-1` they are the round `step6-first-run-fix-4`,
+  launched at 18:56 in the main checkout (`wf_570d2e0c-4cf`).
+
+### 2026-11-26 19:07: `registers-spikes` closed and stacked; `catalogue`'s leftovers given owners
+
+- The third round of `registers-spikes` returned at 19:00 with nothing open (5 of 5 confirmed, then a
+  follow-up of the confirmation fixed and confirmed). Sealed, replayed onto the stack's committed top
+  (`walls-write`, `7bbed381`) as `932ce3b3` without a conflict. The cross test with `catalogue` ran for
+  the first time and passed (85 passed with the unit's own files): promise P4 holds as built.
+- Its leftovers: two for `spike-bounds`, one for `jobs-rest`, part 4 of `P3SEAM-18` for `prelude`. The
+  spec sentences no unit owns were applied by hand: the blueprint's definition of a spike and the full
+  person row in `topics/spikes.md`, the difference recorded as C11 of `conflicts/workflows.md`, P-4 of
+  `conflicts/people-repair.md`, the `spike_entry` sentence of `topics/state-api.md`. Spec lint clean.
+- `catalogue`'s pending owner record written at 18:58: three minors answered in the record, three
+  duplicates rejected, one brief line corrected, two findings for `walls-read`, one for `config-set`,
+  four for `close-out`. `PACKAGES.md` names `spike-walled`.
+
+### 2026-11-26 20:53: `gate-guard` and `auto-allow` reported, were stacked, and each met one seam failure
+
+- `widen-gate-guard-r3` returned at 20:43: its four findings closed by a rule per argument position and a
+  generated test; the confirmer broke 19 mutants. Its second pass opened one more regression (an attached
+  `-W` or `-X` value read as an attached `-m` or `-c`), and the open list is restated with exact fixes
+  (`uv run -m` past uv's value options, `-m runpy`). Sealed and replayed onto `registers-spikes`
+  (`987f835f`). Its cross test with `session-rules` ran: 3 of 4; `test_x3` fails because the test's
+  `_dispatch` gives `hooks selftest` no `PATH`, so all five cases are `launch_failed`. A probe through the
+  test's own fixture showed it. `widen-gate-guard-r4` launched at 20:48 with the three findings.
+- `walls-write-r4`'s first pass (read from its journal): the same cause in its cross test (`HOME` set to
+  the project and no `PATH`); fixed in the fixture; its second pass is running on a finding that belongs
+  to `catalogue` (the fixture rejection), so its diff is checked for foreign files before it is sealed.
+- `widen-auto-allow-r3` returned at 20:46 with nothing open. Sealed and replayed onto `gate-guard`
+  (`89484fce`). Its three cross tests ran against the real rules: 204 of 205; one test expects the main
+  session's `vsdd decide x` to ask where the real gate-guard refuses it as person-only (the gate's spec).
+  `widen-auto-allow-r4` launched at 20:52 to correct the test.
+- `auto-allow`'s pending owner record written; `topics/tool-call-approval.md` corrected (`WB-auto-allow-5`).
+
+### 2026-11-26 21:41: the follow-up round is in; the fixes of the first real runs are committed
+
+- `step6-first-run-fix-4` returned at 21:30: 4 of 4 confirmed, nothing open. The driver puts the run's
+  plugin `bin/` first on the session's PATH and records it; the story script's summary and
+  `e2e-story-tier.md` give the cause of platform item 99; the SIGINT test holds in a background run; each
+  leg of the who-delivered check has a test. The confirmer's breaks all bit, and a copy of the second real
+  run asserts clean (`--assert-only`, exit 0).
+- Checks: the whole suite ran twice inside the round with only load failures that pass alone. The
+  orchestrating session ran the driver's and fixture's tests with those two by themselves (102 passed);
+  build check, 30 of 30 and the node suites green. A third whole-suite run (`run_all_checks.sh`) started
+  at 21:33 at a load average of 357.
+- Scan clean (29 files); committed by path, signed, as `b6e149dc`.
+

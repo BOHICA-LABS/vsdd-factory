@@ -50,4 +50,32 @@ Around each session of an attempt the tier's driver makes the check O-DRIVER of
 every run record of the session must hold a script of that manifest. A session the tier killed may
 leave no record; it is reported `unmeasured`, and the process that takes the work up again must leave
 one that passes. The stricter check the first story run makes on its one run record stays
-(`named_workflow_ran` in `rewrite/plans/step-6/first-run.md`).
+(`named_workflow_ran` in `rewrite/plans/step-6/first-run.md`). The driver's own part of the decision
+is built now: the counted check `delivered_by_the_script` judges who delivered from the records the
+platform writes. It passes when the run record's own `result` is `done` at the closure's `merged_sha`
+and every captured `story deliver` payload carries the agent id of a `deliver-<n>` step of the run
+record; a `story deliver` or `checkpoint story` command of the main session (a captured payload with
+no agent id) fails the check with the cause `improvised_delivery`, named before the workflow's own
+ending, and the diagnosis lists the main session's own `vsdd` calls from the captured payloads.
+
+## The session's environment and what a run leaves (the first real runs, 2026-11-26)
+
+The driver puts the run's own `plugin/bin` first on the `PATH` it starts each session with, and
+records the entry in the attempt's `command.json`. The platform takes a shell snapshot as the
+session's first Bash call starts; when the snapshot fails — a slow shell start-up, a loaded
+machine, a ten-second limit — the Bash tool falls back to a login shell whose `PATH` holds no
+entry of the plugin, for the whole session ([[topic:platform-proven-7]], item 99). An entry the
+session itself is started with survives that fallback, so the tool is found whichever shell runs.
+
+As hygiene, the driver also starts the session without the variables a running Claude Code session
+exports to its children (`CLAUDECODE`, `CLAUDE_*`), keeping what a person sets on purpose —
+`CLAUDE_CONFIG_DIR`, the provider switches (`CLAUDE_CODE_USE_*`), the sign-in exemptions
+(`CLAUDE_CODE_SKIP_*_AUTH`) and the headless sign-in token (`CLAUDE_CODE_OAUTH_TOKEN`) — and what
+the driver sets itself; the removed names are recorded in the attempt's `command.json`. No
+variable is what keeps the plugin's `bin` directory off the path (item 99: the tool was found
+with every variable inherited and missed with every one removed, whenever the snapshot failed).
+
+The report names what the run left outside its directory — the session folder of the run's project
+slug in the Claude Code home, and the memory files in it — and the count of `runner.slow` lines in
+the event log. Before an attempt in an existing run directory the driver warns loudly when that
+memory folder holds files, naming them. The driver never deletes anything under the person's home.

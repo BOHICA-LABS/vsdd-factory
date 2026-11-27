@@ -1,0 +1,92 @@
+[
+ {
+  "id": "WR-catalogue-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session's spec pass: the Identifiers section of rewrite/spec/conventions.md keeps only the contract number in its group and the story number in its epic as capped and says that SS-NN, CAP-NNN and SCR-NNN are minimum widths and are never full. Spec lint clean.",
+  "where": "rewrite/spec/conventions.md"
+ },
+ {
+  "id": "WR-catalogue-F2-1",
+  "outcome": "rejected",
+  "what_was_done": "The same finding as WR-catalogue-C1-4, recorded a second time by the fixer; answered there.",
+  "where": "rewrite/spec/conventions.md"
+ },
+ {
+  "id": "WR-catalogue-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the survey-build row of rewrite/plans/widen/wave-1/ORDER.md (section 9) and section 3.2 of rewrite/plans/widen/wave-1/catalogue.md state the row as (kinds, name, predicate) with predicate(root, entry, ctx) -> bool and name the Context members story_done(id), accepted(), spec_files() and spec_approved().",
+  "where": "rewrite/plans/widen/wave-1/ORDER.md; rewrite/plans/widen/wave-1/catalogue.md"
+ },
+ {
+  "id": "WR-catalogue-F2-3",
+  "outcome": "rejected",
+  "what_was_done": "The same finding as WR-catalogue-C1-6, recorded a second time by the fixer; answered there.",
+  "where": "rewrite/plans/widen/wave-1/ORDER.md"
+ },
+ {
+  "id": "WR-catalogue-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/plans/widen/wave-1/paths.txt carries the line `catalogue hunk next/tests/unit/test_unit_outcome.py`, so the unit's change of that test is sanctioned and the scope check passes.",
+  "where": "rewrite/plans/widen/wave-1/paths.txt"
+ },
+ {
+  "id": "WR-catalogue-F2-2",
+  "outcome": "rejected",
+  "what_was_done": "The same finding as WR-catalogue-C1-7, recorded a second time by the fixer; answered there.",
+  "where": "rewrite/plans/widen/wave-1/paths.txt"
+ },
+ {
+  "id": "WR-catalogue-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the [[command:list]] line of rewrite/spec/packages/S1.md no longer says that walled content is left out by default; it reads 'Derived catalogue of one artifact kind, showing computed statuses.', as commands/list.md now has it.",
+  "where": "rewrite/spec/packages/S1.md"
+ },
+ {
+  "id": "WB-catalogue-5",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session's spec pass, before wave 2 planned artifacts-rule: rewrite/spec/conventions.md carries the identifier rule (three digits at least, capped only where a pattern caps it), and rewrite/spec/topics/artifact-rules.md carries the cell grammar (id, mint, group, format, max_files, the [[item]] row, _outside) and a section 'Flat frontmatter'.",
+  "where": "rewrite/spec/conventions.md; rewrite/spec/topics/artifact-rules.md"
+ },
+ {
+  "id": "WR-catalogue-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3 (the unit walls-read). commands/path.md still says 'Wall behaviour as for [[command:list]]', a rule the path command cannot inherit because [reveals] has no path entry. The unit that decides the rule (WB-catalogue-2) states it in that file; rewrite/plans/widen/wave-1/paths.txt gives it the hunk line.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3 (the unit walls-read). `vsdd path HS-014` shows that a scenario exists, and [reveals] has no path entry. The unit takes it as a limit written into rules/read-walls.md or adds a path entry naming the union of classes; in its launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the dispatcher's seam) (the unit config-set). A raw command such as `vsdd new` answers `--help` with a refusal about a kind named --help, and a value that is exactly the token --json is taken by the dispatcher's splitter. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit close-out). artifacts._headings closes only a ``` fence while story_unit.acs closes ~~~ as well, and the two walk the same headings: one reader, with both fences.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 and S3 (the unit close-out). Delivered is stated in checkpoint, preconditions and admission as well as in decisions.story_done; the three move to that one predicate.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit close-out). The wave's private frontmatter emitters and number allocators are folded: artifacts.next_id for numbers, and a render beside split in the frontmatter module that refuses control characters.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-catalogue-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit close-out). The cells `title` and review-report's `commit` are built optional (\"str?\") except in the pinned contract and story rows, because the fenced test tree writes base-valid files with no frontmatter; a stricter answer changes the fence's test tree with it.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ }
+]

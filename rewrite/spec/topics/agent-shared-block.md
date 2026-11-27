@@ -10,7 +10,7 @@ The shared block is the same text in every agent file, checked byte for byte by 
 import, so the build stamps it: the one source is `workflow-lib/agent-shared.md`, and `tools/build.py` copies
 it into every agent file between markers, as it stamps the prelude into workflows. One agent omits the first
 bullet of the second section, because a spike cannot start a spike: `spike-runner`. The `clerk` carries a
-two-line block of its own.
+three-line block of its own.
 
 Reviewer files also carry the severity table and the finding key rule
 (`<category>:<path>:<symbol or clause>`, the same in every pass). The severity table has one source too,
@@ -27,6 +27,7 @@ every reviewer file under the heading `## Severity`; the table itself lives in [
 - Stay in your role. If a fix belongs to another role, describe it in your result and leave it.
 - Use the paths you were given, as given. Do not build a path into the state directory yourself.
 - If a hook blocks a tool call, read its reason and follow it. Do not reach the same effect another way.
+- `vsdd` is called by its bare name. When a call ends 127 (the program is not found), nobody searches for it and nobody calls it by another path: a clerk step answers ok false with the error `vsdd_not_on_path`; any other step returns blocked, kind `environment`, naming it.
 
 ## When you cannot proceed
 - A question that only an experiment or outside research can settle: do not guess. If you have the Agent tool,

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WB-auto-allow-5",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/topics/tool-call-approval.md no longer says that with `extended` the smoke tier and the proof expect no prompt; it carries the rule file's corrected sentence (an experiment spike still meets prompts for commands outside the forms) and points at [[rule:auto-allow]] for the forms. Spec lint clean.",
+  "where": "rewrite/spec/topics/tool-call-approval.md"
+ },
+ {
+  "id": "WR-auto-allow-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5, with its hunk on the corpus of ordinary commands (the unit rules-order). Four rows with the value spellings of the filter commands join next/tests/hooks/cases/ordinary-commands.toml ('cd {wt} && pytest -q tests/test_x.py 2>&1 | tail -n 20', '| head -n 50', '| grep -A 5 FAILED', 'git -C {wt} log --oneline -5 | head -n 3'), so the stacked run exercises them.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-auto-allow-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order). shell.parse resolves a bare relative cd against the working directory and cannot know the caller's CDPATH: the limit is written in its documentation, or a cd segment is marked divertible. auto-allow already approves a leading cd only with an absolute, ./ or ../ argument.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-auto-allow-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order). Major: shell.parse gives a segment after `cd X |` the directory X, and no shell does (each stage of a pipeline runs in its own subshell). A cd whose segment is followed by the joiner | changes no later segment's where. auto-allow is immune; the git reader and write-scopes' shell reading inherit the wrong directory.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-auto-allow-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core). runner_helpers.launch and run_hook copy os.environ and merge the given environment over it, so a child inherits every ambient variable the test does not name: an env_only mode, used by the rule units' launcher tests.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-auto-allow-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core). caller.MARKER_SCHEMA names <plugin>/py/schemas/caller-marker.schema.json, a file that does not exist; the shipped schemas are at <plugin>/schemas/.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-auto-allow-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core). The argument pattern of ORCH-2 is the private _CALL_TEXT_RE of caller.py, and auto-allow's token grammar types the quoted-literal rules a second time: the pattern is published as a public name and auto-allow imports it (a named hunk in rules/auto_allow.py).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-auto-allow-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K1 (wave 3) (the unit skills-control). Setup's explanation of the scopes is written from rules/auto-allow.md: core approves the build and test commands of [commands] and each [[component]], extended the others too but never test_report, and the read-only commands inside the caller's own worktree.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "WB-auto-allow-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B0 (with CI-F2, wave 2 or release-tools) (the unit lint). tests/hooks/test_auto_allow_inputs.py::test_ties reads rewrite/spec/tables/command-families.toml and rules.toml; it joins CI-F2's list of tests that read the spec and reads the tables' shipped homes after cutover step X3.",
+  "where": "rewrite/plans/widen/wave-1/ORDER.md"
+ },
+ {
+  "id": "WB-auto-allow-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H6 (the unit close-out). AA-1: the forms a routine command commonly takes that are outside the token grammar and get no permit (a here-document or multi-line commit message; a tilde in a bare word; a semicolon, || or a redirect to a file; an assignment before a command; python3 -c; an operand beginning /; a cd into a subdirectory of the worktree). They stay the rule's limit, written in rules/auto-allow.md; close-out weighs them after the proofs have counted prompts.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ }
+]

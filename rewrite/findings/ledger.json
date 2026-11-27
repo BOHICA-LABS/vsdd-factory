@@ -12032,6 +12032,81 @@
   "status": "open"
  },
  {
+  "id": "E2RUN-12",
+  "origin": "probe round 9, leg P9-16 (rewrite/spike/probes-round-9/CHECK.md), read against the driver as the round step6-first-run-fix-3 left it",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/e2e/probe.py (run_attempt: the environment and the path the session is started with; command.json); next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py; rewrite/spec/packaging/e2e-story-tier.md (the passage on the session's environment, near line 67)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "The driver was fixed for a cause that turned out to be wrong. The round step6-first-run-fix-3 made run_attempt remove the launching session's CLAUDECODE and CLAUDE_* variables, on the reading that they keep a --plugin-dir plugin's bin/ off the path of the session's Bash. Probe round 9 showed that no variable does: the tool was found with every one inherited and missed with every one removed. What happened in the first real run is platform item 99 (rewrite/spec/topics/platform-proven-7.md): the shell snapshot that Claude Code takes as the session's first Bash call starts failed at its 10-second limit under this machine's load, and the Bash tool fell back to a login shell whose path holds no entry of the plugin, for the whole session. So the driver as it stands can fail the same way again on a loaded machine, and rewrite/spec/packaging/e2e-story-tier.md and the driver's own comments state a cause that is false. Measured by the check of round 9: a path entry given to the session itself survives the fallback (the login shell moves it behind the system directories, and it is still found).",
+  "proposed_resolution": "run_attempt puts the run's own <plugin>/bin first on the PATH it hands the session, and command.json records that it did (the entry, not the whole path). A test with the stand-in claude shows the entry first on the PATH the stand-in receives, for a plugin directory with a space in its name; break: the entry not added. The removal of the launching session's variables stays, as hygiene (the outer session's token limits, effort and identity do not belong in a run), is tested by itself, and is described nowhere as what puts the tool on the path: correct the comments, the docstrings, the test names and rewrite/spec/packaging/e2e-story-tier.md to say what item 99 says and what each of the two measures is for.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-12",
+   "outcome": "fixed",
+   "what_was_done": "run_attempt now puts the run's own <plugin>/bin first on the PATH it hands the session (_environment in next/tests/e2e/probe.py prepends it; the login-shell fallback of platform item 99 keeps an entry the session is started with), and command.json records the entry under the new key path_entry. The removal of the launching session's CLAUDECODE/CLAUDE_* variables stays as hygiene, is tested by itself, and is no longer described as what puts the tool on the path: the SESSION_ENV_KEEP comment in probe.py, the _environment docstring and the spec passage were rewritten to say what item 99 says (the shell snapshot fails at its ten-second limit under load, Bash falls back to a login shell whose path holds no entry of the plugin). The new test test_the_plugins_bin_leads_the_session_path runs the stand-in against a run directory whose name has a space in it and asserts the entry is first on the PATH the stand-in receives and is recorded in command.json. rewrite/spec/packaging/e2e-story-tier.md's passage on the session's environment now states the true cause and the two measures, each for what it is for.",
+   "where": "next/tests/e2e/probe.py (run_attempt/_environment/SESSION_ENV_KEEP comment); next/tests/unit/test_e2e_probe.py::test_the_plugins_bin_leads_the_session_path; rewrite/spec/packaging/e2e-story-tier.md. Break verified in a scratch copy of next/: with the prepend line removed the new test fails (PATH's first entry is not the plugin's bin); with it, the whole test_e2e_probe.py file passes 38/38.",
+   "recorded_in": "step6-first-run-fix-4.json"
+  }
+ },
+ {
+  "id": "E2RUN-10",
+  "origin": "probe round 9, leg P9-16, read against the story script as the round step6-story-path-fix left it",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/workflows/story.js (NOT_ON_PATH_SUMMARY, in the hand-written part); next/tests/workflows/story.test.mjs and story_scenario.mjs (the tests that hold the summary's words); rewrite/spec/workflows/story.md",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "The summary the story script writes when the tool is missing ends 'Start Claude Code from a plain terminal, or without another session's CLAUDE* variables, then re-run.' That remedy rests on the first, wrong reading of the cause. A person in a plain terminal can meet the same failure (a slow shell start-up, a loaded machine), and removing variables does nothing for it.",
+  "proposed_resolution": "The summary names the cause as item 99 gives it and a remedy that is true: the session's shell snapshot failed when its first Bash call started, so Bash fell back to a login shell that does not have the plugin's bin directory on its path; start a new session and run the command again; if it happens again the machine is too loaded or the shell's start-up too slow for the snapshot's ten seconds. Keep `vsdd_not_on_path` as the first word (the driver and the tests match it). The tests that pin 'plain terminal' pin the new wording instead; rewrite/spec/workflows/story.md's bullet on the missing tool stays true. Run tools/build.py if a stamped region is touched; build.py --check clean.",
+  "packages": [
+   "W2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-10",
+   "outcome": "fixed",
+   "what_was_done": "NOT_ON_PATH_SUMMARY in next/plugins/vsdd-factory/workflows/story.js now names the cause as item 99 gives it (the session's shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin's bin directory nowhere on its path) and a remedy that is true: start a new session and run the command again, and if it happens again the machine is too loaded or the shell's start-up too slow for the snapshot's ten seconds. vsdd_not_on_path stays the summary's first word. The three tests in next/tests/workflows/story.test.mjs that pinned 'plain terminal' now pin 'Start a new session'; the survey test additionally pins 'shell snapshot' and asserts the disproved remedy is gone. rewrite/spec/workflows/story.md's bullet on the missing tool stays true (it names the cause-and-remedy summary and already cites item 99); no stamped region was touched, so no rebuild was needed and build.py --check is clean.",
+   "where": "next/plugins/vsdd-factory/workflows/story.js (NOT_ON_PATH_SUMMARY); next/tests/workflows/story.test.mjs (three summary pins). Break verified in a scratch copy: with the old wording restored, exactly the three summary tests fail; with the new wording, node --test tests/workflows/story.test.mjs passes 78/78.",
+   "recorded_in": "step6-first-run-fix-4.json"
+  }
+ },
+ {
+  "id": "E2RUN-11",
+  "origin": "the confirming reads of the rounds step6-first-run-fix-3 and step6-story-path-fix, 2026-11-26",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records)",
+  "sections": [],
+  "spec_files": [
+   "packaging/e2e-story-tier.md"
+  ],
+  "problem": "test_sigint_kills_and_records fails ('DID NOT RAISE KeyboardInterrupt') whenever the suite is started in the background by a non-interactive shell, because such a process inherits SIGINT as ignored and Python then installs no handler for it. It failed that way in four full-suite runs on 2026-11-26 and passes in the foreground. The suite is started in the background by the widening's helper (rewrite/tools/unit.sh check), by rewrite/tools/run_all_checks.sh and by every agent that waits for a long run, so the test turns the suite red for a reason that is not a defect of the driver.",
+  "proposed_resolution": "The test makes its own precondition: it sets SIGINT to Python's default handler for its duration (signal.signal(signal.SIGINT, signal.default_int_handler), restored afterwards), or the driver does so where it must be able to be interrupted, if that is the driver's own duty by its plan. Shown by running the test file both ways: in the foreground, and from `sh -c '... &'` with its output in a file. Break: the line removed, run in the background.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": true,
+  "status": "fixed",
+  "outcome": {
+   "id": "E2RUN-11",
+   "outcome": "fixed",
+   "what_was_done": "test_sigint_kills_and_records now makes its own precondition: it sets SIGINT to Python's default handler (signal.signal(signal.SIGINT, signal.default_int_handler)) for its duration and restores the previous handler in the finally block, so a suite started in the background by a non-interactive shell -- which inherits SIGINT as ignored, leaving Python with no handler to raise KeyboardInterrupt -- no longer turns the test red. The test's docstring says why.",
+   "where": "next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records. Break verified in a scratch copy: with the handler line removed and the test run from `sh -c '... &'` with output in a file, it fails with 'DID NOT RAISE KeyboardInterrupt' after the 120 s stand-in sleep; with the fix, the same background-shell run passes, and it also passes in the foreground.",
+   "recorded_in": "step6-first-run-fix-4.json"
+  }
+ },
+ {
   "id": "INST-3",
   "origin": "marketplace install check, independent check",
   "severity": "major",
@@ -25127,6 +25202,26 @@
    "what_was_done": "_over_cap_records' evidence row is now 'local/evidence/*.json', so EVIDENCE_CAP (a cap for JSON records) holds only records; the gate .log, .xml reports and .patch files are outside it and a run that stops before the close no longer caps on its own logs.",
    "where": "next/tests/e2e/probe.py (_over_cap_records); next/tests/unit/test_e2e_probe.py test_evidence_cap_holds_json_only (20 KB .log/.xml/.patch pass, a 9 KB .json fails caps)",
    "recorded_in": "step6-first-run-fix-2.json"
+  }
+ },
+ {
+  "id": "step6-first-run-fix-3-C2-1",
+  "origin": "step6-first-run-fix-3, confirmation",
+  "severity": "minor",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_e2e_probe.py (test_each_check_fails_when_its_fact_is_broken, test_delivered_by_the_script_and_the_improvised_diagnosis); next/tests/e2e/probes/story.py (check_delivered_by_the_script)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The rebuilt delivered_by_the_script has four legs: (1) a `story deliver` or `checkpoint story` command of the main session (a captured payload with no agent id) fails with improvised_delivery; (2) the run record's result.status must be done; (3) result.merged_sha must equal the closure's merged_sha; (4) every captured `story deliver` payload must carry the agent id of a `<story> \u00b7 deliver-<n>` workflowProgress entry. Only leg 1 has a test. In a scratch copy of next/, legs 2, 3 and 4 were all disabled together (`if False:`), and all of tests/unit/test_e2e_probe.py still passed: 36 passed. The one failure was test_sigint_kills_and_records, which fails only because Python ignores SIGINT when a non-interactive shell starts it in the background. So a check that passes whenever the main session did not deliver the story itself, at any sha and through any agent, also passes the suite. The fix account says the merged-sha leg 'was verified to bind by clearing result.merged_sha on a copy'. That was a check made by hand, not a test.",
+  "proposed_resolution": "Add one broken fact per leg, each in a copy of the scripted run with no payload from the main session, to test_each_check_fails_when_its_fact_is_broken or to the delivery test. (a) Set the run record's result.status to 'failed': the check fails naming result.status. (b) Clear result.merged_sha, or set it to the base: the check fails naming the merged sha. (c) Give the `story deliver` payload a-impl's agent id instead of a-deliver's: the check fails with 'is no deliver step'. To confirm, disable each leg alone and check that its own case fails.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "step6-first-run-fix-3-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "test_each_check_fails_when_its_fact_is_broken gained one broken fact per still-uncovered leg of check_delivered_by_the_script, each in a copy of the scripted run whose main session runs no vsdd command: (a) the run record's result.status set to 'failed' -- the check fails naming result.status; (b) the run record's result.merged_sha set to the closure's delivery.base -- the check fails naming the closure's merged sha; (c) the `story deliver` payload's agent id set to a-impl's, which is no deliver step of the run record -- the check fails on the deliverer leg. Together with the improvised_delivery case in test_delivered_by_the_script_and_the_improvised_diagnosis, all four legs now have a test.",
+   "where": "next/tests/unit/test_e2e_probe.py::test_each_check_fails_when_its_fact_is_broken (cases delivery-failed-result, delivery-other-sha, delivery-stray-agent) against next/tests/e2e/probes/story.py::check_delivered_by_the_script. Break verified in a scratch copy: disabling each leg alone (if False and ...) makes the test fail at that leg's own case, and restoring the leg restores the pass.",
+   "recorded_in": "step6-first-run-fix-4.json"
   }
  },
  {

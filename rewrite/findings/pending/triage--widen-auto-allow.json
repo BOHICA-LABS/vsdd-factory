@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-auto-allow-F1-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WR-auto-allow-F1-3",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WB-auto-allow-2",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WR-auto-allow-F1-2",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-auto-allow-3",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-auto-allow-4",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-auto-allow-6",
+  "unit": "skills-control"
+ },
+ {
+  "id": "WB-auto-allow-7",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-auto-allow-1",
+  "unit": "close-out"
+ }
+]
