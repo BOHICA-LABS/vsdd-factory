@@ -1,0 +1,136 @@
+"""Builds the launch arguments of one wave 2 unit for rewrite/workflows/widen-build-unit.js.
+
+Usage: python3 make_unit_args_w2.py <key> --checks "<the base's check results>" [--base <commit>] [<in-flight key> ...]
+The unit's worktree must exist (rewrite/tools/unit.sh new <key> widen/<the stack's top>), unless --base
+is given (a dry run). Prints the JSON and saves it as rewrite/plans/widen/launch/widen-<key>.json (or
+under $UNIT_ARGS_DIR). The notes carry every line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md that
+names the unit, word for word, so a correction made after the plan was closed reaches the builder.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+R = Path('/Users/jmagady/dev2/vsdd-factory')
+U = '/Users/jmagady/dev2/vsdd-factory-units'
+OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
+W2 = R / 'rewrite/plans/widen/wave-2'
+
+COMMON = (
+    "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "
+    "every default your plan builds stands. Your plan's base line reads the commit you are cut from, not f8db295b. {where} "
+    "The first real story run has passed on the slice at both tiers; the trunk moves under you by landings you do not see, and "
+    "you meet them when your unit is replayed. Where a note below and your plan differ, the note holds; the texts of the "
+    "findings a note names are in rewrite/findings/pending/ and rewrite/findings/results/ of your worktree, or, when a file is "
+    "not there, of the main checkout /Users/jmagady/dev2/vsdd-factory, which you may read and never write. A file you change "
+    "outside your lines of rewrite/plans/widen/wave-2/paths.txt is named in your return as a hunk; the check command is "
+    "tools/check.py static. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes "
+    "under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR) or installs anything into it. "
+    "This machine is very heavily loaded (a load average of 250 to 350): a full pytest run takes about an hour, so run your "
+    "own test files while you work and the whole suite once before you report, and once more only after a change that could "
+    "reach beyond your files. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed "
+    "name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. A "
+    "command that runs longer than one Bash call may (the whole suite): start it in the background with its output in a file "
+    "whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one "
+    "foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; "
+    "tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: the run stops there "
+    "and every command you started dies with it, so never end a turn, and never answer with text alone, while a command you "
+    "started is still running or a step of your task is still to do; a notification or a monitor does not bring you back. "
+    "Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone."
+)
+
+
+def unit_rows() -> dict:
+    rows = {}
+    for line in (W2 / 'ORDER.md').read_text().split('\n'):
+        cells = [c.strip() for c in line.split(' | ')]
+        m = re.match(r'\| `([a-z0-9-]+)`$', cells[0]) if cells else None
+        if m and len(cells) >= 5:
+            rows[m.group(1)] = {'packages': cells[1], 'builds': cells[2], 'after': cells[4].rstrip(' |')}
+    return rows
+
+
+def bullets(text: str) -> list:
+    """The bullets of a section, each with its continuation lines joined."""
+    out, cur = [], None
+    for line in text.split('\n'):
+        if line.startswith('- '):
+            if cur is not None:
+                out.append(cur)
+            cur = line[2:].strip()
+        elif line.startswith('  ') and cur is not None:
+            cur += ' ' + line.strip()
+        else:
+            if cur is not None:
+                out.append(cur)
+            cur = None
+    if cur is not None:
+        out.append(cur)
+    return out
+
+
+def notes_for(key: str) -> list:
+    text = (W2 / 'LAUNCH-NOTES.md').read_text()
+    parts = re.split(r'\n## ', text)
+    found = []
+    for part in parts[2:]:  # the sections after "Every unit"
+        title = part.split('\n', 1)[0]
+        for bullet in bullets(part):
+            head = bullet.split(':', 1)[0]
+            named = re.findall(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)+|status|doctor|lint|schemas|prelude|baseline|importer', head)
+            if key in named or f'`{key}`' in bullet:
+                found.append((title, bullet))
+    return found
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    key = argv.pop(0)
+    checks, base = '', ''
+    while argv and argv[0].startswith('--'):
+        flag = argv.pop(0)
+        if flag == '--checks':
+            checks = argv.pop(0)
+        elif flag == '--base':
+            base = argv.pop(0)
+        else:
+            raise SystemExit(f'unknown option {flag}')
+    others = argv
+    rows = unit_rows()
+    if key not in rows:
+        raise SystemExit(f'{key} is no unit of wave-2/ORDER.md section 2')
+    if not (W2 / f'{key}.md').is_file():
+        raise SystemExit(f'no plan rewrite/plans/widen/wave-2/{key}.md')
+    if not base:
+        base = subprocess.run(['git', '-C', str(R), 'rev-parse', f'refs/widen/{key}/onto'], capture_output=True, text=True).stdout.strip()
+    if not base:
+        raise SystemExit(f'no worktree for {key}: run rewrite/tools/unit.sh new {key} <base> first')
+    if not checks:
+        raise SystemExit('--checks "<the base\'s check results>" is required')
+    row = rows[key]
+    where = (f"Your worktree is cut from the commit {base[:8]}, the top of the stack: it holds the units of wave 1 that are closed "
+             f"and seam 2 of this wave (rewrite/plans/widen/wave-2/ORDER.md section 3), on the trunk as it stood then. What must be "
+             f"below you by your row of section 2 (\"{row['after']}\") is there.")
+    lines = notes_for(key)
+    special = ''
+    if lines:
+        special = " What was learned after your plan was closed, each line word for word from rewrite/plans/widen/wave-2/LAUNCH-NOTES.md: " + ' '.join(
+            f"[{n + 1}] ({title.split(' (')[0].strip()}) {bullet}" for n, (title, bullet) in enumerate(lines))
+    args = {
+        'key': key, 'title': row['builds'], 'packages': row['packages'],
+        'worktree': f'{U}/{key}', 'base': base,
+        'plan': f'rewrite/plans/widen/wave-2/{key}.md',
+        'in_flight': [f"{other} ({rows[other]['packages']})" if other in rows else other for other in others],
+        'base_checks': checks,
+        'notes': COMMON.format(where=where) + special,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f'widen-{key}.json').write_text(json.dumps(args, indent=1))
+    print(json.dumps(args))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

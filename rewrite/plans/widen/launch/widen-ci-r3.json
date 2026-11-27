@@ -1,0 +1,46 @@
+{
+ "name": "widen-ci-r3",
+ "key": "ci",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/ci",
+ "base": "19097ed231bb2941f62a9f3ff5bdf68b7946bbd3",
+ "plan": "rewrite/plans/widen/wave-1/ci.md",
+ "about": "The unit ci of wave 1 (package B7: next/.github/workflows/ci.yml with its static, unit, workflows and validate jobs, and three lint files that hold it) was built, reviewed, and fixed and confirmed twice. It is now sealed and replayed onto the stack of wave 1 (its commit 92e664ea stands on seam 1, eight closed units and seam 2 of wave 2), where the lint suite ran against the stack's tree for the first time: 208 passed, 2 skipped, 1 failed. This is the third and last round: the stack failure, and four findings of the second confirmation that have exact fixes in the same file. None is on the path of ordinary use; the stack must be green at this unit's level, and one of the four would make a later unit edit this unit's test.",
+ "findings": [
+  {
+   "id": "STACK-ci-1",
+   "severity": "major",
+   "file": "next/tests/lint/test_ci_workflow.py (test_coverage_examples, example E2)",
+   "problem": "Measured by the orchestrating session at 23:43 on 2026-11-26 in this worktree (cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/lint): test_coverage_examples fails at 'E2: tests/cross added needs no edit' with ['tests/cross is run by 2 jobs: unit, unit']. The example hands coverage_problems the list pyproject_testpaths() + ['tests/cross']. The unit was cut from a trunk without seam 1; on the stack, seam 1's item 0 has put tests/cross into testpaths (next/pyproject.toml), so the list now names the directory twice and the unit job is counted twice for it. The example's meaning (a directory added to testpaths needs no edit of the workflow, because the unit line runs every testpaths directory but the lint suite) is right; its input is wrong on any tree that holds seam 1, and the trunk will.",
+   "proposed_fix": "E2 adds a directory that testpaths does not hold, built from the list itself so that it cannot go stale again (for example a name that is checked not to be in pyproject_testpaths(), such as 'tests/e2-added'), and asserts []; add the case that the same directory listed twice is reported once per duplicate only if the plan's 5.4 says so, otherwise make coverage_problems count a directory once (state which you did and why, from the plan). Read E1 to E7 and every other example of the three test files for an input that assumes the trunk's testpaths without tests/cross, and say what you found. Then the whole lint suite passes on this tree: give the result before and after. Break: put the literal 'tests/cross' back; E2 fails on this tree."
+  },
+  {
+   "id": "WR-ci-C2-1",
+   "severity": "major",
+   "file": "next/tests/lint/test_ci_workflow.py",
+   "problem": "Four branches of _parse_pytest_line are reached by no test: the directory-word check of --ignore-glob, the refusal of --python with no value, the acceptance of --python=<v> (and no case uses --quiet), and the refusal of a line that does not start with uv run. The full statement, with what was measured, is in rewrite/findings/results/widen-ci.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Four cases in test_coverage_loopholes on the unit's pytest step. As that entry's proposed_fix gives it, with the cases and the breaks it names."
+  },
+  {
+   "id": "WR-ci-C2-2",
+   "severity": "minor",
+   "file": "next/tests/lint/test_ci_workflow.py",
+   "problem": "pytest_calls refuses a job-level if on every job that has a pytest step, so a later job that runs a directory outside testpaths under a job-level if (the e2e-smoke job of wave 4, which runs only when the changed paths call for it) makes coverage_problems raise, and that unit would have to edit this unit's test. The full statement, with what was measured, is in rewrite/findings/results/widen-ci.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Refuse the job-level if only when a pytest call of the job runs a testpaths directory; the e2e case with its if gives []; the unit job's if stays refused. As that entry's proposed_fix gives it, with the cases and the breaks it names."
+  },
+  {
+   "id": "WR-ci-C1-1",
+   "severity": "minor",
+   "file": "next/tests/lint/test_ci_workflow.py",
+   "problem": "check_names and _expected_check_names read only the matrix axes and ignore include and exclude, so an include or an exclude changes the number of check names (nine, or seven) and T2 still passes. The full statement, with what was measured, is in rewrite/findings/results/widen-ci.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "T2 holds the unit matrix's keys to exactly os and python and validate's to exactly claude, so include and exclude are refused; one case each. As that entry's proposed_fix gives it, with the cases and the breaks it names."
+  },
+  {
+   "id": "WR-ci-C1-3",
+   "severity": "minor",
+   "file": "next/tests/lint/test_ci_workflow.py",
+   "problem": "Two action-name comparisons stay case-sensitive (T5's setup-node match, T12's checkout check) while G2, G3 and G8 lower-case the name, so a step spelt with odd capitals passes one and fails the other. The full statement, with what was measured, is in rewrite/findings/results/widen-ci.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "One helper action_name(uses), used by G2, G3, G8, T5 and T12; one case each for Setup-Node and Actions/Checkout. As that entry's proposed_fix gives it, with the cases and the breaks it names."
+  }
+ ],
+ "notes": "Two findings of the second confirmation are not yours and are recorded for lint-close (wave 6): WR-ci-8 (the grammar is closed over the pytest line and its step, not over the job and the workflow around it) and WR-ci-12 (a shape pass that reports a job of the wrong type with a rule id). Do not start on them; if a fix of yours would be simpler with one of them, say so and leave it. WR-ci-11's last sentence is corrected by the orchestrating session in rewrite/spec/packaging/ci.md, in your sealed commit; leave that paragraph as it is. Change only the unit's own files (your lines in rewrite/plans/widen/wave-1/paths.txt). Your worktree stands on the stack, so it holds the units below it: build.py --check, check.py static and the node suites must be green; the full pytest run is NOT green at the levels below you for reasons that are not yours and are being fixed in their own rounds: 13 failures and 22 errors in tests/unit/test_e2e_probe.py, tests/unit/test_e2e_fixture.py and tests/unit/test_catalogue_views.py (the flush rejects the story-ready fixture's SS-01.md, 'depends_on must be a list, got str', and one test imports a helper that no longer exists; catalogue's round); in tests/cross, three tests of test_session_rules__walls_write.py, test_x3 of test_session_rules__gate_guard.py and one test of test_gate_guard__auto_allow.py (their units' rounds). Do not touch those files; report the failures you see by name and count, and treat any failure outside them and tests/hooks/test_latency.py as possibly yours. This machine is very heavily loaded (a load average of 300 to 400): a full pytest run takes an hour or more, so run tests/lint while you work (under a minute) and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone."
+}

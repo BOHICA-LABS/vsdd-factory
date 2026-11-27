@@ -1164,3 +1164,33 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Sealed, replayed onto `auto-allow` (`19097ed2`): static checks green; the lint tests, the gate list
   tests and the corpus (eight new entries against every stacked rule) give 220 passed, 1 skipped.
 
+### 2026-11-26 22:40: the whole-suite check of the committed slice is in; the slice is complete
+
+- `run_all_checks.sh`, 21:33 to 22:39, at a load average of 357 to 397: build check clean, 30 of 30,
+  node suites, spec lint and coverage green; pytest 2 failed, 1,613 passed, 1 skipped; the latency test
+  failed. The two are races under load with owners (`test_job_outlives_killed_starter` for `jobs-rest`;
+  `test_failed_runs_reset_by_progress_and_settlement`, which `catalogue`'s unit already fixes) and passed
+  alone. Record commit `9a357409` (22:07) holds both passed story runs.
+- `rewrite/tools/make_unit_args_w2.py` written for the launch arguments of wave 2 units.
+
+### 2026-11-26 23:43: `ci` reported, was sealed and stacked, and met one seam failure
+
+- The build run of `ci` returned at 23:40: the workflow file and three lints, reviewed, two fix passes,
+  seven findings left, none on the path of ordinary use. One false spec sentence replaced by D39's words
+  before the seal. Replayed onto `seam-2` (`92e664ea`); static checks green; the lint suite 208 passed,
+  2 skipped, 1 failed: an example adds `tests/cross` to a testpaths list that already holds it on any
+  tree with seam 1.
+- `widen-ci-r3` launched at 23:43 with that and four findings with exact fixes; two go to `lint-close`.
+- `spec/packaging/sample-project.md` gains the sentence on the forced add (`WB-ci-5`).
+
+### 2026-11-27 00:03: `cycles` closed its third round, was stacked, and met one seam failure
+
+- `widen-cycles-r3` returned at 23:57 with nothing open (5 of 5, then one follow-up). Sealed, replayed
+  onto `ci` (`06a4d875`). Its three cross tests pass on the stack. Two of its own tests fail: a fixture
+  means 'the row without the D3 keys' by leaving the shipped row alone, and `catalogue`'s row has the
+  keys. `widen-cycles-r4` launched at 00:02 with that one finding.
+- Its leftovers have owners: two builder findings and part of `AU-S2-04` for `close-out`; the rest of
+  `P3OPS-14` and `CL-R2` for the survey units of wave 2, written into their launch notes.
+- The load average is 390 to 440; whole-suite runs now take 60 to 77 minutes, and wall-clock bounds in
+  `test_liveness.py`, `test_check.py` and `test_latency.py` fail under it and pass alone.
+

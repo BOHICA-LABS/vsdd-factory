@@ -57,7 +57,9 @@ A standalone story needs more state than a file copy can make, so the overlay is
 project through the real `init` and the real stores. The overlay, `tests/e2e/fixtures/story-ready/`, holds no
 records, no digest and no `factory.toml` (decisions D2 and D3): the shipped sample carries the configuration —
 including its `[hooks]` block, so the file illustrates the whole key table (S3B-state-core-1) — and a second copy
-would drift. Its files:
+would drift. The sample's `.factory/factory.toml` is tracked by a forced add, because the sample's own
+`.gitignore` ignores `.factory/`; `tests/lint/test_ci_fixtures_tracked.py::test_sample_config_tracked` holds it, so
+regenerating the fixture cannot untrack the file unseen. The overlay's files:
 
 - `overlay.toml`: the sample name, the story `S-1.01`, the cycle (`c-1`, a title) and the plan's waves
   (`"W-01" = ["S-1.01"]`);

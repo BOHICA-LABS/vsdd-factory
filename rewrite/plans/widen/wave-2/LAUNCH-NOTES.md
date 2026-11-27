@@ -79,3 +79,10 @@ The independent check's list, unit by unit, word for word:
   `(kinds, name, predicate)` with `predicate(root, entry, ctx) -> bool`; `team-records` mints inside a
   sync through `next_id`; `close-out` folds the private frontmatter emitters and number allocators, the
   two criterion readers and the four statements of delivered (`WB-catalogue-1`, `-3`, `-4`, `-8`).
+- `survey-plan` and `survey-story` (S3, S4): what `cycles` built and left (`P3OPS-14`, `CL-R2`): the named
+  hunk in `S/decisions.py` (`built=True` for `amend` and `open-spike`, `settlement_wants` before the record
+  and `settlement_sync` after); the unit stays blocked while its decision's request is active; the route
+  rows and `requests.requests_queued` in place of `route._request_queued`; the calls of `cycle_open`,
+  `requests_reconcile`, the toolchain and `standing_prune`; the fenced survey code calls
+  `cycles.own_spec_status` for the amendment mark. Until the hunk lands, settling `amend` or `open-spike`
+  refuses `not_built`. The cycle id width has one name, `cycles.CYCLE_ID_MAX` (40).
