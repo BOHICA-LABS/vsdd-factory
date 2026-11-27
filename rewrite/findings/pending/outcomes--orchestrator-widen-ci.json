@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-ci-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Every case the finding lists is refused since the second pass, by a closed grammar for the pytest line, and each break fails test_coverage_loopholes. What is left is the class: something the verdict does not read can still change what pytest collects (a conftest, a plugin option in pyproject.toml, an environment set outside the workflow). lint-close holds the second half of the check: what pytest really collected in CI against what the verdict expects.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-ci-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Parts (a) to (d) are fixed and each break fails test_general_rules. What is left is the class: a YAML slip of shape in a place the rules do not walk still raises instead of reporting. lint-close gives general_problems one shape check over the whole document before any rule reads it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-ci-11",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal: the last sentence of rewrite/spec/packaging/ci.md says what decision D39, answer 15, says (the root workflow is the one file the rewrite creates outside next/), in place of the false 'the only CI file outside next/'. Spec lint clean.",
+  "where": "rewrite/spec/packaging/ci.md"
+ },
+ {
+  "id": "WB-ci-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 and B0 (the unit lint, wave 2), CI-F1: its plan gives tools/check.py the subcommands of packaging/check-command.md, gets ruff clean, and applies the hunk of wave-1/ci.md 3.2 (the static job drops its lint-suite step; T7 of test_ci_workflow.py counts `tools/check.py static` as the run of tests/lint).",
+  "where": "rewrite/plans/widen/wave-2/lint.md"
+ },
+ {
+  "id": "WB-ci-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B0 (the unit lint, wave 2), CI-F2: after cutover step X3 the checkout has no ../rewrite/spec, so check.py's SPEC_DIR and the tests that read the spec dangle. lint's plan builds design_path, the one reader of a design file, and moves the tests on its list to it; the policy tables the code reads get a home under next/ before X3 (the remainder its plan names for close-out).",
+  "where": "rewrite/plans/widen/wave-2/lint.md"
+ },
+ {
+  "id": "WB-ci-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: from seam 1 onward every pytest line that leaves the cross tests out uses --ignore-glob='tests/cross/*' (ORCHESTRATION.md section 3 and both unit workflow scripts); the helper's full check runs the cross tests.",
+  "where": "rewrite/plans/widen/ORCHESTRATION.md"
+ },
+ {
+  "id": "WB-ci-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "CI-F4, in two parts. The root .github/workflows/next.yml (decision D39, answer 15) is added by the orchestrating session once this unit has landed (rewrite/STATE.md, next action 6): the one file the rewrite creates outside next/, deleted at cutover step X3. The sentence of rewrite/spec/packaging/rewrite-layout.md is the unit lint's by its plan.",
+  "where": "rewrite/plans/widen/wave-2/lint.md"
+ },
+ {
+  "id": "WB-ci-5",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/packaging/sample-project.md says that the sample's .factory/factory.toml is tracked by a forced add, which tests/lint/test_ci_fixtures_tracked.py holds. Spec lint clean.",
+  "where": "rewrite/spec/packaging/sample-project.md"
+ },
+ {
+  "id": "WB-ci-6",
+  "outcome": "fixed",
+  "what_was_done": "Nothing to change in code or spec: T17 (test_sample_report) pins the validator's real report for the base (ten provided agents) and asserts every name it provides is a roster name. The plan's parenthesis ('nothing provided') was wrong, and this entry is its correction for later readers of wave-1/ci.md.",
+  "where": "rewrite/plans/widen/wave-1/ci.md (T17)"
+ },
+ {
+  "id": "WB-ci-7",
+  "outcome": "fixed",
+  "what_was_done": "Nothing to change in code or spec: test_testpaths_coverage states the reading of example E5 it built (tests/team added to the unit line's ignore-globs, the tests/lint glob kept). This entry is the correction of the plan's wording for later readers of wave-1/ci.md.",
+  "where": "rewrite/plans/widen/wave-1/ci.md (E5)"
+ },
+ {
+  "id": "widen-ci-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's and no longer open: the 35 red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90): the story-ready fixture's SS-01.md carries depends_on as a list, and the view test imports a helper that exists. The trunk's full check is green with them (2,247 passed at 61695b43).",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ }
+]

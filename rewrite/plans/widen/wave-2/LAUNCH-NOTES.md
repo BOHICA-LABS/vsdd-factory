@@ -126,3 +126,10 @@ The independent check's list, unit by unit, word for word:
 - `jobs-rest` (G1): `WR-observe-F2-2` (your hunk of `tests/unit/test_env.py`:
   `test_stop_products_by_subject_session_and_ports` saw `stop_products` answer `[]` under load for a product
   whose port `product_ports` had just answered; pin down which side races).
+- `lint` (B6): `WB-preview-3`: with L-SKILL, L-XREF and L-DEAD built for every skill directory, tests 1 and 2 of
+  `tests/lint/test_preview_skill.py` shrink to the preview's own facts (the roster row, the guide classes, the
+  file list); name the hunk in your return.
+- `rules-secrets` (H2, with its hunks in `R/auto_allow.py`): `ORCH-13`: the plugin-read row also approves a `Read`
+  under the plugin's `skills/` directory (the preview skill reads `skills/preview/guide.md`, and a person is
+  prompted for it today); one name in `_plugin_read`, a row in the case table, the sentence of
+  `spec/rules/auto-allow.md`. Text: `rewrite/findings/sources/extra-orchestrator-widen-wave1.json`.

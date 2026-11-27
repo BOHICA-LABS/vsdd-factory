@@ -34,5 +34,9 @@
  {
   "id": "WB-auto-allow-1",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-auto-allow-r4-C2-1",
+  "unit": "e2e-story"
  }
 ]

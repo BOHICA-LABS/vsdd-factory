@@ -58,5 +58,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For H6 (the unit close-out). AA-1: the forms a routine command commonly takes that are outside the token grammar and get no permit (a here-document or multi-line commit message; a tilde in a bare word; a semicolon, || or a redirect to a file; an assignment before a command; python3 -c; an operand beginning /; a cd into a subdirectory of the worktree). They stay the rule's limit, written in rules/auto-allow.md; close-out weighs them after the proofs have counted prompts.",
   "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "widen-auto-allow-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The test's half is for seam 3 of the widening (its finding SEAM3-2; rewrite/plans/widen/wave-2/paths.txt holds its lines): tests/unit/test_e2e_probe.py::test_sigint_kills_and_records sends its SIGINT after a fixed 2.0 s and fails under load; the signal is sent once the attempt is known to be waiting. The same flake is recorded as seam-2-C1-4 and widen-walls-write-r4-C2-2. The other half is for E2 (the unit e2e-story, wave 4, which owns tests/e2e/): run_attempt in tests/e2e/probe.py leaves a window between Popen and the try around its wait loop where an interrupt neither ends the session's process group nor writes run.json; the handler and the try go in place before Popen and the pid write.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3); rewrite/plans/widen/ORDER.md (wave 4, e2e-story)"
  }
 ]

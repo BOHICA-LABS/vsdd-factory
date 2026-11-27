@@ -1,0 +1,365 @@
+{
+ "logs": [
+  "Review of preview: Not done: one blocker and six majors on the path of ordinary use are open, so the unit needs a fix round. The tree equals mark c31f2c8f, and no changed path lies outside paths.txt except the two sanctioned findings files. Nothing shows a read of or a write to the main checkout. The blocker is WR-preview-1: a page open at `/` never reloads when a new screen is written, because the server injects the newest screen's name instead of the root marker. The canvas page gets no helper at all, so a person's edits to a drawing are never saved and the canvas never reloads (rows W3 and W5 fail in a browser). Majors on the path: M2 is never added to the message (WR-2). A data directory that is relative, empty or not writable refuses the whole start instead of starting with viewer missing, which is PR8-3's risky case (WR-3). A `$` in a fragment is rewritten when it is framed (WR-4). Tests 13 and 14 leave `__pycache__` under the plugin, so tests/lint/test_check.py fails in every full run; that is the builder's one failure, wrongly blamed on the run itself (WR-5). Nine plan or guard breaks fail no test, among them test 21's own decode-twice break, W9, W2 and the stop token (WR-8). The name grammar disagrees with the spec sentence and SKILL.md (WR-9). Majors off the path: cross test 30 fails with a NameError (WR-6), and cross test 29 cannot fail on its break (WR-7). 1.4 rows that hold: W1, W2, W4, W6, W7, W8, W9 (holds but untested), W10, W11, B1 (refused, but an upgrade is closed rather than answered 403), B2, B3, B4, B5. W3 and W5 fail. Breaks: 25 applied in a clone of the mark; 16 caught (9 no tick test, 11, 12, 25, 27, 17, 18, 23, 13, 16, 26, 10 no probe, 20, 7, 14, canvas save); 9 not caught (21 decode twice, 9 detached false, 9 always spawn, stop without the token, npm without a time limit, root page reload removed, EVENT_MAX, drawing over FILE_MAX, unmasked frame). Departures: SKILL.md's `--project \"$(pwd)\"` was reported and is partly right (WR-12; the corpus entry goes to H1). Unreported: the lost-race arbitration departs from D4 (WR-11), and test 29 is misnamed (WR-7). Outcomes: PR8-3, left to B8's probe, is right; the program does create a --data directory that does not exist yet, which I proved under mktemp -d, but no test covers it. PR8-4 is right. PR8-6 names no package id. Whether the real plugin data folder admits the program's writes is not shown; that is the orchestrating session's probe. After the full run I removed the three `__pycache__` directories my runs had made under the plugin, and check.py static passes again.. 19 findings, 9 blocker or major.",
+  "Round 1 for preview: 10 of 19 fixes confirmed, 13 still open.",
+  "Round 2 for preview: 9 of 13 fixes confirmed, 8 still open."
+ ],
+ "result": {
+  "unit": "widen-preview",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/preview",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "c31f2c8f0bf168e638439f6e91bc436c04cebb89",
+   "fix-1": "d1cd91dcab0e906ccc6eac269c20d96e3ae23ce0",
+   "fix-2": "2126fc246558221ac16cc96aaffeb430985a8b8c"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-preview.json",
+    "widen-preview-fix.json",
+    "widen-preview-confirm.json",
+    "widen-preview-fix-2.json",
+    "widen-preview-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-preview.json",
+    "rewrite/findings/sources/extra-widen-preview-review.json",
+    "rewrite/findings/sources/extra-widen-preview-confirm.json",
+    "rewrite/findings/sources/extra-widen-preview-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built all of K3a: the preview skill (SKILL.md, guide.md), its app (preview.mjs command, loopback HTTP/WebSocket server, lib modules, web pages, npm-generated lock) and 30 tests per the plan, plus the spec-file paragraphs. All 29 local tests pass; the two cross tests are written against the promises and first run on the stack. Ten plan breaks were applied in a scratch copy, each failing its test. Checks: build --check clean, static 30/30, node 53/0, spec lint clean, full pytest 1576 passed/1 skipped/1 failed, where the failure was the run's own __pycache__ under the plugin; cleaned, the test passes alone. Proved the program creates a nonexistent --data directory itself (mktemp -d proof); whether the real data folder admits that write stays the orchestrator's probe (PR8-3, left-for-builder). Mark recorded.",
+   "mark": "c31f2c8f0bf168e638439f6e91bc436c04cebb89",
+   "files_changed": 24,
+   "tests": [
+    {
+     "test": "tests/lint/test_preview_skill.py::test_frontmatter",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_preview_skill.py::test_words",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_preview_skill.py::test_file_list",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_preview_skill.py::test_lock",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_preview_skill.py::test_no_remote",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_preview_skill.py::test_guide_classes",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_commands",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_node_floor",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_record",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_stop_no_signal",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_stop_remedy",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_private_base",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_temp_root",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_tmp_class",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_install_once",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_viewer_remedy",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_install_fail",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_stage_prune",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_cli.py::test_page_scripts",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_routes",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_path_diff",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_names",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_host_origin_token",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_click_event",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_drawing_save",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_change_once",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_vendor",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_idle_caps",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_preview_server.py::test_frame_and_event_caps",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_walls_write__preview.py::test_preview_screen_writes",
+     "state": "written, not run (stack)"
+    },
+    {
+     "test": "tests/cross/test_export__preview.py::test_node_floor_tie",
+     "state": "written, not run (stack)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "added extra-key to SKILL.md frontmatter",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_frontmatter"
+    },
+    {
+     "applied": "renamed guide.md to reference.md",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_words and ::test_guide_classes"
+    },
+    {
+     "applied": "added app/dist/x.js",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_file_list"
+    },
+    {
+     "applied": "react ^18.3.1 in app/package.json",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_lock"
+    },
+    {
+     "applied": "an https://unpkg.com URL in viewer.html",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_no_remote"
+    },
+    {
+     "applied": "renamed .options to .choices in guide samples",
+     "test_that_failed": "tests/lint/test_preview_skill.py::test_guide_classes"
+    },
+    {
+     "applied": "nodeOk: > for >=",
+     "test_that_failed": "tests/unit/test_preview_cli.py::test_node_floor"
+    },
+    {
+     "applied": "serveScreen allowed FILE_MAX+1",
+     "test_that_failed": "tests/unit/test_preview_server.py::test_names"
+    },
+    {
+     "applied": "event line spreads unknown keys from the page message",
+     "test_that_failed": "tests/unit/test_preview_server.py::test_click_event"
+    },
+    {
+     "applied": "idleExpired: >= for >",
+     "test_that_failed": "tests/unit/test_preview_server.py::test_idle_caps"
+    }
+   ],
+   "spec_readback": "rewrite/spec/skills/preview.md gained the plan's three paragraphs under \"What it does\": the command line with its exit codes 0/1/2 and the Node 20 sandbox-off limit; one server per project on 127.0.0.1 with the 30-idle-minute and record-liveness exits, stop signalling no process, the tmp-class session directory <temp>/vsdd-preview-<uid>/<key>, and the screen grammar (letters/digits/._-, 100 characters, .html or .excalidraw, 5 MiB, none kept); the three packages as browser builds with npm ci into <data>/preview and HTML preview unaffected by install failure. Spec lint: 0 problems.",
+   "check_output": "build --check: all generated copies are current | check.py static: 30/30 checks passed | pytest full: 1576 passed, 1 skipped, 1 failed (0:55:00) -- failure was __pycache__ under the plugin created by the run itself; tests/lint/test_check.py rerun alone: 2 passed | node --test: pass 53, fail 0 | spec_lint: 0 problem(s) | findings JSON check: both parse as arrays | P8-1 proof: node preview.mjs start --project <mktemp>/proj --data <mktemp>/made-up-data -> status started, viewer installed; find shows made-up-data/preview/deps-51c3cb5970d95b10/{node_modules,package.json,package-lock.json} created by the program itself | unit.sh mark: c31f2c8f0bf168e638439f6e91bc436c04cebb89",
+   "tests_passed": 29,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [
+    "PR8-3 (platform half: whether the real plugin data folder admits the program's writes -- orchestrator's probe; left-for-builder, B8)",
+    "PR8-4 (sandbox-needs rows are doctor's, wave 2; left-for-builder)",
+    "PR8-6 (manifest-name packaging check is the packing unit's; left-for-builder)"
+   ],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "SKILL.md expresses 'the directory the session started in' as --project \"$(pwd)\" so each fenced line stays self-contained and runnable as written; test 7 runs those lines with the cwd set to the scratch project. No promise changed."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/skills/preview.md"
+   ],
+   "deferred": [
+    "Sandbox behaviour of the preview (Q2/P8-8): the skill keeps its 'sessions with the Bash sandbox off' limit; the sandbox-needs rows belong to doctor (wave 2)",
+    "Platform probe on the real data folder's writability (F1/PR8-3 remainder): orchestrating session's probe",
+    "General L-SKILL/L-XREF/L-DEAD enforcement across all thirteen skills: lint (B6) folds tests 1-2 in when it lands"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_walls_write__preview.py",
+    "next/tests/cross/test_export__preview.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one blocker and six majors on the path of ordinary use are open, so the unit needs a fix round. The tree equals mark c31f2c8f, and no changed path lies outside paths.txt except the two sanctioned findings files. Nothing shows a read of or a write to the main checkout. The blocker is WR-preview-1: a page open at `/` never reloads when a new screen is written, because the server injects the newest screen's name instead of the root marker. The canvas page gets no helper at all, so a person's edits to a drawing are never saved and the canvas never reloads (rows W3 and W5 fail in a browser). Majors on the path: M2 is never added to the message (WR-2). A data directory that is relative, empty or not writable refuses the whole start instead of starting with viewer missing, which is PR8-3's risky case (WR-3). A `$` in a fragment is rewritten when it is framed (WR-4). Tests 13 and 14 leave `__pycache__` under the plugin, so tests/lint/test_check.py fails in every full run; that is the builder's one failure, wrongly blamed on the run itself (WR-5). Nine plan or guard breaks fail no test, among them test 21's own decode-twice break, W9, W2 and the stop token (WR-8). The name grammar disagrees with the spec sentence and SKILL.md (WR-9). Majors off the path: cross test 30 fails with a NameError (WR-6), and cross test 29 cannot fail on its break (WR-7). 1.4 rows that hold: W1, W2, W4, W6, W7, W8, W9 (holds but untested), W10, W11, B1 (refused, but an upgrade is closed rather than answered 403), B2, B3, B4, B5. W3 and W5 fail. Breaks: 25 applied in a clone of the mark; 16 caught (9 no tick test, 11, 12, 25, 27, 17, 18, 23, 13, 16, 26, 10 no probe, 20, 7, 14, canvas save); 9 not caught (21 decode twice, 9 detached false, 9 always spawn, stop without the token, npm without a time limit, root page reload removed, EVENT_MAX, drawing over FILE_MAX, unmasked frame). Departures: SKILL.md's `--project \"$(pwd)\"` was reported and is partly right (WR-12; the corpus entry goes to H1). Unreported: the lost-race arbitration departs from D4 (WR-11), and test 29 is misnamed (WR-7). Outcomes: PR8-3, left to B8's probe, is right; the program does create a --data directory that does not exist yet, which I proved under mktemp -d, but no test covers it. PR8-4 is right. PR8-6 names no package id. Whether the real plugin data folder admits the program's writes is not shown; that is the orchestrating session's probe. After the full run I removed the three `__pycache__` directories my runs had made under the plugin, and check.py static passes again.",
+   "tests_rerun": "build.py --check: all generated copies are current. check.py static: 30/30 passed before the suite ran, and 30/30 again after I removed the __pycache__ my runs made. Full pytest (--ignore-glob tests/cross/*, latency deselected): 1 failed, 1576 passed, 1 skipped, 1 deselected in 1:21:52. The failure is tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check on __pycache__ under plugins/vsdd-factory/py/vsdd, caused by this unit's tests 13 and 14; reproduced in a clone, where test_temp_root alone creates the bytecode and then test_check fails. node --test workflows and conformance: 53 pass, 0 fail. spec_lint: 0 problems. ruff F821/F822 over the unit's Python: 1 error, the undefined NODE_MIN at tests/cross/test_export__preview.py:34; ruff without --select also finds 16 F401/F541/F841 in test_preview_server.py. The unit's own tests under step 12's environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): 29 passed. Ordinary use through the real entry point under mktemp -d: start, status, stop, stop, and the data, name, upgrade and crash cases each measured. Breaks: 25 applied in a clone of the mark, 16 caught and 9 not caught.",
+   "interfaces_checked": 37,
+   "interfaces_as_promised": 30,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 2,
+   "findings": 19,
+   "blockers": 1,
+   "majors": 8
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 19 review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/preview (worktree, branch widen/preview), each with a test that fails without the fix. Blocker WR-preview-1: injectHelper now stamps window.__PREVIEW_ROOT__ and the concrete screen name; helper.js reloads a root page on every change; viewerPage injects the helper so the canvas saves over the helper's WebSocket \u2014 proved by a new served-pages test that runs the fetched pages' inline scripts in node:vm against a stand-in WebSocket and posts the save to the real server. WR-preview-2/3: M2 is appended with the exact reason on started and already_running, prepareData is gone (a relative or unwritable --data only leaves viewer missing, the server starts), a missing --data directory is created by the command, and the 'the install never ran' fallback is gone. WR-preview-4: all fragment replacements pass functions ($-safe). WR-preview-9: one predicate isScreenName in rules.mjs answers for the listing, /screen/, /drawing/ and the upgrade screen query; the redundant '..' refusal is dropped; spec and SKILL.md add 'starting with a letter or digit'. WR-preview-5/6/7: test children run [sys.executable, -B, ...] with a no-pycache guard test; the cross export test reads preview_min; the cross walls-write test is renamed test_write_allowed and gives the node child a foreign HOME with TMPDIR under the runner's real gettempdir. WR-preview-8: path checker rebuilt from the spec's sentences over 2,000+ generated paths including double encodings, group-signal and event-survival cases, token-less POST stop, hung-npm/off-PATH/unwritable/uncreated --data cases, exact EVENT_MAX bounds, oversized drawing, unmasked frame, unreadable listing reason. Minor 10 to 19 fixed as specified (host-checked 403 upgrades, record-won events emptying per D4, SKILL.md cd wording, named error codes everywhere, stop/status floor and base proofs, dedderived constants and messages, result(status, fields) with derived ok and verb-first parsing, incomplete-target reason, PR8-6 to B6 and PR8-3's proof corrected in the ledger, lint over every text file of K with PyYAML agreement). Interface changes other units build against: result(status, fields) deriving ok; injectHelper(html, name, root); --data environment refusals became viewer reasons (start no longer exits 2 for them); incomplete-deps reason text '<target> is incomplete; remove it'; upgrades answer HTTP 403 lines and validate the screen query. Checks: build --check clean; check.py static 30/30; full pytest 1,579 passed, 1 skipped, 1 failed in 54m21s \u2014 the failure is tests/unit/test_jobs.py::test_job_outlives_killed_starter, a trunk (thin-slice) file no wave-1 unit owns in paths.txt, failing only under the machine's load (a pid vanished between two process probes: ps -o ppid= exited 1) and passing solo in 1.2s; reported here per the task's rule for its owner to harden. node --test 53/53; spec_lint 0 problems. Foreign defects: none beyond that \u2014 extra-widen-preview-fix.json is an empty array. Outcomes in rewrite/findings/outcomes/widen-preview-fix.json (validated as an array). Mark: d1cd91dcab0e906ccc6eac269c20d96e3ae23ce0.",
+     "mark": "d1cd91dcab0e906ccc6eac269c20d96e3ae23ce0",
+     "tests_passed": 1632,
+     "tests_failed": 1,
+     "checks": "build.py --check: all generated copies current (build.py run after the source edits: 0 regenerated). check.py static: 30/30 passed. pytest (minus cross/, minus latency): 1,579 passed, 1 skipped, 1 failed in 54m21s \u2014 the failure is tests/unit/test_jobs.py::test_job_outlives_killed_starter, a trunk thin-slice file no wave-1 unit owns: under the machine's load a pid vanished between two process probes and 'ps -o ppid= -p <pid>' exited 1; it passes solo in 1.2s (reported for its owner, not fixed here). node --test tests/workflows+conformance: 53/53 passed. spec_lint.py: 0 problems. Preview test files alone: 32 passed (11 server, 20 cli incl. lint's 6, plus the no-pycache guard), and the two cross tests compile clean for the stacked run.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree as it is now. It is identical to the mark refs/widen/preview/last (d1cd91dc): every untracked file matched the mark and no tracked file differed. The checks, each run as one Bash call:\n- build.py --check: 'build --check: all generated copies are current', exit 0.\n- check.py static: '30/30 checks passed', run before the suite and again after it. No __pycache__ is under plugins/.\n- pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: '1580 passed, 1 skipped, 1 deselected in 5312.56s (1:28:32)', exit 0.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 53, pass 53, fail 0'.\n- python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'.\n- ruff check --no-cache --select F821,F822 over the six preview test files: 'All checks passed!'.\n- The unit's own test files: '32 passed in 118.75s'.\n\nBreaks: I made 36, each in its own clone of the mark, and ran the named tests with the worktree's .venv python -B. Each of these fails its test:\n- WR-preview-1: four breaks (root flag, helper dropped from the canvas page, two in helper.js).\n- WR-preview-2: the M2 suffix dropped.\n- WR-preview-3: a relative --data refused again.\n- WR-preview-5: -B dropped.\n- WR-preview-7: tempRoot from HOME fails at the new screen_dir assertion. The unbroken cross test passes that assertion and the first hook call; it fails only where walls-write is absent, as expected before stacking.\n- WR-preview-8, parts 1, 2, 4 to 10: decode twice, detached:false, the stop token, the npm timeout, EVENT_MAX with > and with >=, the drawing cap, the unmasked frame, the reload, the unreadable reason.\n- WR-preview-9: two breaks. WR-preview-10: three breaks.\n- WR-preview-16, parts 1 to 3. WR-preview-17. WR-preview-19.\n\nThese pass every test they were run against:\n- WR-preview-2 on the already_running path only. I measured the code right by hand, so WR-preview-2 counts as confirmed.\n- WR-preview-4: the string form of replace.\n- WR-preview-8 part 3: always spawn.\n- WR-preview-11: emptying the events file at load.\n- WR-preview-13: a rethrow put back to a catch-all, two sites tried.\n- WR-preview-14: the base proof dropped from stop and status.\n\nRows of 1.4: I ran them again through the real command in a mktemp -d. W1 to W4, W6, W7, W8 (a path with a space and a non-ASCII letter), W9, W10, W11 and B1 to B5 hold. W5 holds except /vendor/, which answers 404 when the --data path holds a symlink (WR-preview-C1-3).\n\nThe --data proof: with a --data path four levels deep that did not exist, start created it and filled preview/deps-<hash>, and the viewer was installed. Whether the platform lets the skill's Bash call write the real plugin data folder is not shown: I touched no Claude configuration directory and started no claude session.\n\nI wrote rewrite/findings/outcomes/widen-preview-confirm.json (9 entries) and rewrite/findings/sources/extra-widen-preview-confirm.json (4 entries). Both parse as JSON arrays. I removed every scratch directory I made.",
+     "checked": 19,
+     "confirmed": 10,
+     "still_open": 13
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All 13 findings fixed in /Users/jmagady/dev2/vsdd-factory-units/preview (unit K3a, preview). Product changes: server.mjs \u2014 noticePage/viewerPage carry one root flag to every page at / (C1-1), serveVendor compares against the realpath of the vendor root so a symlinked data directory works and its catches name codes (C1-3, 13), screensScan's mkdir names codes, appendEvent uses eventsFile (15); preview.mjs \u2014 lastLines matches /^[A-Za-z]*Error\\b/ (16) and the main try/catch wrapper is gone (13); install.mjs \u2014 ensureDeps runs its data-directory work under one handler turning any coded fault into 'the data directory cannot be written (<code>)' after removing its own stage (C1-2), pruneDeadStages requires the marker pid to equal the name's pid (C1-4), shared isDirectory import (15); ws.mjs \u2014 frame faults carry EFRAME; spec sentence records the lost-race arbitration (a server started against a live one loses and leaves) as a settled departure from D4 (11.2). Tests: test_routes' $-sequence byte-for-byte block (4), test_record's log assertions and hand-spawned rival server (8, 11.1), test_private_base through status/stop on 0755 and symlinked bases (14), test_temp_root via classes_of not _tmp_root (15.3), test_commands' TypeError row (16.4), test_install_fail's 0311/000/dead-stage command cases (C1-2), test_stage_prune's mismatched-pid stage (C1-4), test_vendor and test_viewer_remedy through a symlinked --data (C1-3), test_served_pages_behave as a five-kind root-page table (C1-1), new lint test_preview_catch_lint.py plus the EIO fault-injection trace test (13). Every break was verified by applying it and watching the test fail, then restoring. Outcomes in rewrite/findings/outcomes/widen-preview-fix-2.json; WR-18 corrected widen-preview.json (PR8-6 names B6; PR8-3 names test_install_fail's env_new case); extra defects: none ([]). Interface notes for other units: ensureDeps's answer shape and the twelve-key result are unchanged; install.mjs's internal isDirectoryNoFault was dropped, decodeFrame errors now carry code EFRAME (messages kept), noticePage gained an internal root parameter \u2014 nothing the plan's section 3 promises moved. The two cross tests fail standalone only because the other units of the wave (vsdd.export; walls-write's rules) are not in this worktree; they first run stacked, as the plan intends \u2014 not foreign defects. One full-run failure was my own doing: test_stage_prune's expected `left` list was unsorted and a small pid (2827) reordered it; fixed to a sorted comparison, re-run green. Checks: build.py regenerated 0 files and --check is clean; check.py static 30/30; node --test 53 pass 0 fail; spec_lint 0 problems; full pytest (no tests/cross, no latency test) 1581 passed, 1 skipped, 1 deselected in 51m, with the one failure being that unsorted list, fixed and re-run \u2014 net 1582 passed, 0 failed.",
+     "mark": "2126fc246558221ac16cc96aaffeb430985a8b8c",
+     "tests_passed": 1582,
+     "tests_failed": 0,
+     "checks": "build.py: 0 file(s) regenerated; build.py --check: all generated copies are current. check.py static: 30/30 checks passed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 53 pass, 0 fail. spec_lint.py: 0 problems. Full pytest (-q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py, background, 51m12s): 1581 passed, 1 skipped, 1 deselected, with one failure in test_stage_prune caused by an unsorted expected list in my own new assertion (pid-order dependent); fixed to a sorted comparison and re-run green \u2014 net 1582 passed, 0 failed. The two preview cross tests fail standalone only for the other wave units' absence (no vsdd.export module; walls-write rows not in this worktree) and first run when stacked, per the plan. Mark: sh rewrite/tools/unit.sh mark preview fix-2 printed 2126fc246558221ac16cc96aaffeb430985a8b8c.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Every command was run in /Users/jmagady/dev2/vsdd-factory-units/preview. The tree matches the mark refs/widen/preview/last (2126fc24, tree d2e287af), so the mark's tree is the one judged.\n(1) tools/build.py --check printed \"build --check: all generated copies are current\" (exit 0).\n(2) tools/check.py static printed \"30/30 checks passed\".\n(3) The full pytest run (--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py) printed \"1 failed, 1581 passed, 1 skipped, 1 deselected in 4480.28s (1:14:40)\". The one failure, tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement, is not this unit's test (the file is unchanged since f8db295b). Run by itself it passed (1 passed in 4.30s), so it is recorded as WR-preview-C2-4, minor, for S3.\n(4) node --test over tests/workflows and tests/conformance: 53 tests, 53 pass, 0 fail.\n(5) rewrite/tools/spec_lint.py printed \"0 problem(s)\".\nThe ruff line (F821,F822) over the unit's files printed \"All checks passed!\". tools/build.py itself was not run: no build source was changed.\nBreaks were applied in clones of the mark made with mktemp -d. Each named test was run with next/.venv/bin/python -B -m pytest -q -p no:cacheprovider. Each of these breaks failed its test, as the fix claims: string-form replace (test_routes); always spawn (test_record: lost-race); emptyEvents at load (test_record: \"the losing server left the event line in place\"); a top-level bare catch (the lint, server.mjs:507); readRecord swallowing EIO (test_unexpected_fault_is_a_trace); baseOfStopped's proof dropped (test_private_base); /^Error\\b/ (test_commands row 6b); the notice page at / marked root false (test_served_pages_behave); the handler rethrowing (test_install_fail); the unresolved vendor root (test_vendor); the pid comparison dropped (test_stage_prune); tempRoot's order swapped (test_temp_root).\nThese breaks passed and are reported as gaps:\n- A nested bare catch: the lint passed.\n- isFile's throw turned into return false: the lint, the CLI tests and the server tests passed (28 passed).\n- The handler's stage removal dropped: test_install_fail passed.\n- The unresolved vendor root: test_viewer_remedy passed.\n- The live-pid check dropped: test_stage_prune and test_install_once passed; only the timing-dependent install race in test_install_fail failed.\n- '/' injected as the root page's screen name: test_preview_server.py (12 passed) and test_preview_cli.py (15 passed) passed.\nThe rows of 1.4 were run again through the real preview.mjs under a mktemp -d directory, with a stand-in npm. All 24 rows held: W1-W11, B1, B2, B4, B5, and the symlinked --data case of C1-3. B3 is covered by test 25 in the suite run.\nThe PR8-3 build side holds: given a --data path under mktemp -d that did not exist yet, the program created it and wrote the install there by itself. Whether the platform admits this with the real plugin data folder is not shown here; that is a probe question (B8).\nMeasured outside the tests:\n- A second start whose <DD>/preview was made 000 after a successful install exits 1 with a trace from depsUsable and prints no JSON.\n- A directory on PATH with mode 000 gives \"the data directory cannot be written (EACCES)\", although the data directory is fine.\n- content/ replaced by a file crashes the server at the next tick (EEXIST).\nA departure to pass on (WR-preview-11, part 2, confirmed): the spec now records that a server started against a live one loses the race and leaves, so the later writer does not stay. The plan's D4 still says \"the later writer stays\"; amending the plan is the orchestrating session's job.\nFiles written: rewrite/findings/outcomes/widen-preview-confirm-2.json (4 entries) and rewrite/findings/sources/extra-widen-preview-confirm-2.json (4 entries). Both parse as arrays.",
+     "checked": 13,
+     "confirmed": 9,
+     "still_open": 8
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-preview-13",
+    "severity": "major",
+    "file": "next/tests/lint/test_preview_catch_lint.py",
+    "problem": "Class not closed; the new lint has two holes. (1) _clauses resumes after the outer catch's body (position = body_end + 1), so a try nested inside another try or catch block is never examined. The lint checks 43 of 45 catch clauses. It skips lib/install.mjs:54, a bare catch around fs.rmSync that this round's C1-2 fix added, and preview.mjs:171. Measured: privateBaseProved's nested catch made bare passes the lint. (2) A rethrow decayed to a catch-all passes when its condition names a code. Measured: with paths.mjs isFile's `throw error` replaced by `return false`, the lint, test_preview_cli.py and test_preview_server.py all pass (28 passed), although the lint's docstring says such a catch fails. Confirmed: a top-level bare catch fails the lint, and an EIO swallowed by readRecord fails test_unexpected_fault_is_a_trace. Not on the path.",
+    "proposed_fix": "Examine every try keyword, nested ones included. Make install.mjs:54 name the codes it accepts or rethrow. A bound catch must contain `throw <binding>` unless its answer carries the code (`${<binding>.code` or `<binding>.code ??` in a returned reason or refusal); a reference only in a condition fails. Breaks: a nested bare catch around a file-system call; isFile's throw replaced by return false.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs",
+    "problem": "The three named cases are fixed: <DD>/preview at 0311, at 000, and a 000 dead stage each answer started with the reason. Three parts remain. (1) Class not closed: viewerFields -> depsUsable -> isDirectory reads the data directory outside the handler. Measured: install, stop, chmod <DD>/preview 000, start again gives Node's trace (EACCES, stat <DD>/preview/deps-<hash>/node_modules at preview.mjs:232), exit 1 and no JSON line. (2) No test reaches the handler's removal of the call's own stage. Measured: with the removal dropped, test_install_fail passes, because every case fails before claimStage. The removal does run when a directory on PATH ahead of npm cannot be read. (3) The handler takes any error with a code, not only one from a path under DD. Measured: that PATH case answers 'the data directory cannot be written (EACCES)'. Not on the path.",
+    "proposed_fix": "One rule: a fault whose error.path lies under DD becomes that reason. Apply it in ensureDeps' handler (anything else is rethrown) and in viewerFields (a faulting deps check gives viewer missing with that reason). findNpm skips a PATH directory it cannot search. test_install_fail adds three cases: install, stop, <DD>/preview 000, start gives started, that reason and / answering; a --require stub that makes statSync throw EIO for an entry file under the stage gives that reason and stages()==[]; an unsearchable PATH directory before npm gives installed. Breaks: depsUsable unguarded; the removal dropped; the handler without the path test.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-C1-3",
+    "severity": "major",
+    "file": "next/tests/unit/test_preview_cli.py",
+    "problem": "The code is right: through the real entry point, a --data reached through a symlink gives viewer installed and 200 for each of the three scripts (measured), and test_vendor fails on the break. The account says test_viewer_remedy gained a server whose --data is reached through a symlink. It did not: there is no such case in the round's diff, and with rootReal = rootClaim, test_viewer_remedy passes (measured). An outcome marked fixed is not fixed in this part. Not on the path.",
+    "proposed_fix": "test_viewer_remedy (test 16) adds a start whose --data is a symlink to a directory. It asserts viewer installed and 200 for /vendor/react/umd/react.production.min.js, /vendor/react-dom/umd/react-dom.production.min.js and /vendor/@excalidraw/excalidraw/dist/excalidraw.production.min.js. Break: rootReal = rootClaim.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-C2-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_preview_server.py",
+    "problem": "New, caused by the C1-1 fix's rewrite of test_served_pages_behave, which dropped WR-preview-1's assertion that the root page carries the newest screen's name. Measured: with '/' injected as the name at / in serveScreen and viewerPage, test_preview_server.py (12 passed) and test_preview_cli.py (15 passed) pass. helper.js sends __PREVIEW_SCREEN__ as the WebSocket's screen, so a click on a root page would be logged with screen '/'. That breaks 3.3: the concrete name is used also at /, so an event line names the screen shown. The code is right today (measured). Not on the path.",
+    "proposed_fix": "root_case asserts answer['screen'] on each row: '/' for the waiting page, then a.html, full.html, d.excalidraw and d.excalidraw. Break: inject '/' at / in serveScreen and viewerPage.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-C2-2",
+    "severity": "major",
+    "file": "next/tests/unit/test_preview_cli.py",
+    "problem": "New, caused by the C1-4 fix. Test 18's live stage is named stage-2-bbbbbbbb but its marker holds the test's pid, so the new name-and-marker comparison skips it before kill(pid, 0) runs. The live-pid proof of 5.3 is no longer measured there. Measured: with the live check removed, test_stage_prune and test_install_once pass. Only test_install_fail's install race failed, and that depends on timing. The proof guards against removing another live call's stage. Not on the path.",
+    "proposed_fix": "Name the live stage for the test's own pid with that pid in its marker (stage-<os.getpid()>-bbbbbbbb) and assert it survives; keep the mismatched stage. Break: drop the `continue` after kill(markerPid, 0) in pruneDeadStages.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-12",
+    "severity": "minor",
+    "file": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "K3a's half is confirmed: SKILL.md says to cd back first or give an absolute --project. H1's half is not built and cannot be in this unit: the corpus of ordinary commands (seam 1) lacks the three commands. The 'fixed' in widen-preview-fix-2.json records an assignment, not a fix. Not on the slice path.",
+    "proposed_fix": "H1 adds the corpus rows, caller \"\" and where root: node \"{plugin}/skills/preview/app/preview.mjs\" start --project \"$(pwd)\" --data \"{tmp}/plugin-data\", and the same for stop and status without --data. Test: each corpus row passes every rule. Break: a rule that blocks node with a quoted plugin path. Record this as left-for-builder for H1.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "WR-preview-C2-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/skills/preview/app/server.mjs",
+    "problem": "New, caused by the WR-preview-13 fix. screensScan's mkdir catch handles only EACCES, EPERM, EROFS and ENOTDIR. When content/ is replaced by a regular file, mkdirSync gives EEXIST. Measured: the next tick ends the server with Node's trace and GET / gets no answer. At d1cd91dc the waiting page answered (5.1 row 10). Not ordinary use.",
+    "proposed_fix": "Handle EEXIST with the others so that the waiting page answers. The row-10 test adds content/ replaced by a file: GET / gives the waiting page and the server still answers. Break: drop EEXIST.",
+    "packages": [
+     "K3a"
+    ]
+   },
+   {
+    "id": "WR-preview-C2-4",
+    "severity": "minor",
+    "file": "next/tests/unit/test_unit_outcome.py",
+    "problem": "Not this unit's test: the file is unchanged since f8db295b. test_failed_runs_reset_by_progress_and_settlement failed once in the full run under load (failed_runs(..., 'r-20261127-1006-34', '2026-11-27T10:06:20Z') == 1, expected 0) and passed by itself. Its 0 answer holds only when the stage stamp, run1's end and run2's start fall in the same second, so the clock decides it.",
+    "proposed_fix": "For the 0 case, take the stage entry's stamp after run2 is opened, inside run2's window. Add the case of an entry only inside run1's window, expecting 1. Break: count from the run before the newest.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ]
+ }
+}

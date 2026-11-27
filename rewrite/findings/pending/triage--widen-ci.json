@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-ci-8",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-ci-12",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-ci-1",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-ci-2",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-ci-4",
+  "unit": "lint"
+ }
+]

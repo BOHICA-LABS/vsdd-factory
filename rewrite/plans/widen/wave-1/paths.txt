@@ -261,6 +261,7 @@ preview  own  next/tests/unit/test_preview_*.py
 preview  own  next/tests/cross/test_walls_write__preview*.py
 preview  own  next/tests/cross/test_export__preview*.py
 preview  hunk rewrite/spec/skills/preview.md
+preview  hunk next/tests/hooks/cases/ordinary-commands.toml
 
 ci  own  next/.github/workflows/ci.yml
 ci  own  next/tests/lint/test_ci_*.py

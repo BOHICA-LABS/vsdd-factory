@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-preview-C2-4",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WB-preview-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-preview-3",
+  "unit": "lint"
+ },
+ {
+  "id": "PR8-4",
+  "unit": "doctor"
+ },
+ {
+  "id": "PR8-6",
+  "unit": "lint-close"
+ }
+]

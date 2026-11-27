@@ -13874,6 +13874,26 @@
   "status": "open"
  },
  {
+  "id": "ORCH-13",
+  "origin": "orchestrating session, from the planning of wave 3 (the skills group's return, 2026-11-27), checked against the built units preview and auto-allow",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_plugin_read); next/plugins/vsdd-factory/skills/preview/SKILL.md; rewrite/spec/rules/auto-allow.md",
+  "sections": [],
+  "spec_files": [
+   "rules/auto-allow.md"
+  ],
+  "problem": "The preview skill tells the session to read ${CLAUDE_PLUGIN_ROOT}/skills/preview/guide.md, the reference file that lives in the skill's own folder, as the platform's skills do. auto-allow's plugin-read row approves a Read under the plugin's methods/, templates/ and assets/ directories only (_plugin_read), so that read gets no permit and, the file being outside the project, a person is asked to approve it each time the skill is used. Nothing is blocked; the skill is slower to use than it should be, and every later skill that keeps a reference file beside its SKILL.md meets the same prompt.",
+  "proposed_resolution": "The plugin-read row also approves a Read of a file under the plugin's skills/ directory (the same realpath test as for the three directories it has): one name added in _plugin_read, a row in the rule's case table (a Read of <plugin>/skills/preview/guide.md gets the permit at every scope; a path that only resolves into skills/ through a link out of it does not), and the sentence of rewrite/spec/rules/auto-allow.md names the four directories. Break: drop skills from the list and the new case fails.",
+  "packages": [
+   "H6",
+   "K3a"
+  ],
+  "unit": "rules-secrets",
+  "triaged": false,
+  "status": "open"
+ },
+ {
   "id": "W2SP-1",
   "origin": "the close of wave 2's planning (rewrite/plans/widen/wave-2/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-26",
   "severity": "major",

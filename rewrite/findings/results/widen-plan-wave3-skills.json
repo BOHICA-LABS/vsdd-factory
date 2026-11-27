@@ -1,0 +1,223 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "3",
+  "group": "skills",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "skills-control",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/skills-control.md",
+    "summary": "Plan for K1 (the four control skills: status, setup, decide, drive), 27,930 bytes, eight sections. The unit ships no product code: four SKILL.md files, two test files and a helper module, and appended corpus entries. Planned against trunk 8e1bbf81 (which holds nothing of K1) and, for every command the skills run, against the promised section 3 of status, doctor, importer, rules-order, team-core, lint (wave 2), gate-guard and auto-allow (wave 1) and agents-architect; none is on the trunk, so the plan must be corrected at the cut. Main points: (1) a frame for every skill file (F1-F5: key order, `sh` blocks for what the session runs and `text` blocks for what only a person runs, one `Arguments as typed: $ARGUMENTS` line, a closing failure section) offered to skills-authoring and skills-tools; (2) every `sh` line must lie inside the caller-marker grammar, which I measured on the base code: a double-quoted `vsdd note \"...\"` gets no marker, a single-quoted one does; (3) setup reads the condition first with `vsdd status --json` and follows a table by condition (none, unmounted, legacy, ready, partial), refuses a hub at the scan until hub-run registers `repos scan`, drops the undefined `--repo` from the hint, and carries the branch-protection, Storybook, remote and CLAUDE.md sentences of ORCH-7, P3COV-12, P3COV-13 and PR3-1; (4) decide's body is pinned whole, with RO-3's sentence and a resume by `vsdd driver on`; (5) drive is a five-row table over `next`, with the Workflow call held to the two keys auto-allow permits. Six ledger findings planned (three fixed, three left-for-builder with named remainders) and five new ones written (SC-1 to SC-5). Not verified by me: anything in a real session; the two probes in the open questions say so. The spec files the unit edits are rewrite/spec/skills/{status,setup,decide,drive}.md.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/skills/status/SKILL.md",
+     "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+     "next/plugins/vsdd-factory/skills/decide/SKILL.md",
+     "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+     "next/tests/lint/test_skills_control_files.py",
+     "next/tests/unit/test_skills_control_commands.py",
+     "next/tests/unit/test_skills_control_support.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 6,
+    "findings_deferred": 3,
+    "open_questions": [
+     "Q1 (probe): is `$ARGUMENTS` replaced in the body of a typed plugin skill, and of `status` called through the model's Skill tool? No platform item shows it. Yes: as planned. No: the frame's argument line goes and the status and setup bodies say the arguments are in the person's message",
+     "Q2 (probe): one real session on the unit's plugin running /vsdd-factory:drive over two workflows, a pause, a typed decide and the resume; platform item 4 shows one start only. Yes: as planned. No (the session does not go on by itself after a workflow's result): the \"three human actions\" of rewrite/spec/skills/drive.md do not hold, and what replaces the loop is the user's to decide",
+     "Q3 (user): `--repo` in setup's argument-hint has no meaning anywhere in the design and the plan drops it; giving it a meaning is a new capability"
+    ]
+   },
+   {
+    "unit": "skills-authoring",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/skills-authoring.md",
+    "summary": "Plan for K2 (the skills brief, author, review, defer) written to rewrite/plans/widen/wave-3/skills-authoring.md: 27,909 bytes, eight sections, none left out. Planned against trunk 8e1bbf81 for code (defer add/list, retire, new, validate, path, write-scopes, the hook core, AF.AGENT_METHODS, the roster) and against promises for everything not on the trunk: verdicts-rest 3.5 (review prepare), survey-plan 3.3 (checkpoint brief), status 3.1 (key cycle), export 3.2 (render diagram), gate-guard 3.2, walls-read D8, the six agent plans. Each skill is one SKILL.md that instructs the main session. No test can type a skill, so the tests extract every command line from the files and run it through bin/vsdd and through the hook runner as the main session, and tie the type, conform and lens tables to the agent files and the wall table.\n\nFacts I ran against the base code in a mktemp copy (nothing written in the repository), which shaped the design:\n- A vsdd call is recognised as a plain call (marker, approval) only with single-quoted values. With -C \"<path>\" in double quotes it is not. So every command line is `vsdd -C '<project dir>' ...`, values single-quoted, `%` written `%25` and `'` written `%27`.\n- The technical-writer's write outside a story worktree is blocked `write-scopes/story_only`, so the spec's `author doc` row cannot work in the main checkout. Default taken: `doc <story id>`; the question is the user's (Q2).\n- `vsdd new brief` stamps the skeleton and answers `created` false on a second call; a draft with the seven planned headings validates.\n\nThings the close should know:\n- Two After units are missing from the unit's row in ORDER.md: survey-plan and status. The brief skill cannot be tested without them.\n- wave-3/paths.txt does not exist yet. The unit needs the four skill folders, three test files, one support module, appended entries in the additive corpus file, and the four spec files rewrite/spec/skills/{brief,author,review,defer}.md.\n- The `flag` type of author is F4's (flags-duties, wave 6); the skill refuses it meanwhile.\n- No finding is assigned in triage/widen-wave3.json. The plan builds K2's share of WB-walls-write-4 (the remedy test of the route /vsdd-factory:author holdout) and K2's part of export XF1 (a render goes outside the state directory, per D39 answer 13).\n- It writes four findings: SA-1 (the brief skeleton names no section), SA-2 (doc against story_only), SA-3 (the \"or\" cells of the author table and `[base]` in review.md, fixed here), SA-4 (any method whose Inputs make an on-demand dispatch blocked).\n- No story-path code, rule, script or agent file changes; no fenced file is needed; no cross test.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+     "next/plugins/vsdd-factory/skills/author/SKILL.md",
+     "next/plugins/vsdd-factory/skills/review/SKILL.md",
+     "next/plugins/vsdd-factory/skills/defer/SKILL.md",
+     "next/tests/unit/skills_authoring_support.py",
+     "next/tests/lint/test_skills_authoring_files.py",
+     "next/tests/unit/test_skills_authoring_commands.py",
+     "next/tests/hooks/test_skills_authoring_calls.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Q1 (probe): in a typed plugin skill's body, is `$ARGUMENTS` replaced by the typed text? The spec's research skeleton assumes it and the platform record does not show it. Probe: a scratch plugin's typed skill, its expanded text read from the transcript. Yes: as planned. No: the line leaves the four files and the opening paragraph says \"what the person typed after the command\"; nothing else changes",
+     "Q2 (user): may the technical-writer write documentation outside a story worktree when `author doc` dispatches it? Today its walls row is story_only, so the spec's `doc` row cannot work in the main checkout (measured: write-scopes/story_only). Default taken: no \u2014 `author doc <story id> <what>` works in that story's worktree and is refused otherwise with the two routes. A yes is a change to the technical-writer's row of walls.toml, and the type loses its story id"
+    ]
+   },
+   {
+    "unit": "skills-tools",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/skills-tools.md",
+    "summary": "Plan for K3b (27,959 bytes, eight sections): four SKILL.md files and no product code. `research` and `retro` stay forked skills (context: fork, agent vsdd-factory:researcher); `observe` and `export-pdf` instruct the main session to run one `vsdd obs ... --json` or `vsdd export pdf ... --json` line and relay named keys. Planned against trunk 8e1bbf81 for `vsdd retire`, the dispatcher, the policy tables, the agent lint and the corpus; against promises (not code) for agents-analysis, observe, export, gate-guard, walls-read and lint, none of which is on the trunk. Main finding of the planning: a typed forked skill gives the main session no turn (platform item 89: num_turns 0; confirmed in the round-9 check's logs, which also show the fork's calls carry agent_type <plugin>:researcher), so the spec's 'the main session runs vsdd retire for each superseded path' cannot follow from the skill. The plan keeps the fork, has the reply end with the superseded paths and an exact line naming `vsdd retire <path>`, and corrects the spec sentence; the alternative shape is put to the user (Q2). A hand-run retrospective gets its facts from four places the researcher's wall row may read (checked against the trunk's classes_of), since a fork's body is fixed text. P3COV-09 is taken in four parts and stays left-for-builder: the forked-skill leg of platform item 10 needs one real typed session (Q1), which a builder may not start. Also edits four spec files under rewrite/spec/skills/ and appends 17 corpus entries. No story-path statement changes; nothing fenced is touched. Tests: 8 lint-style, 1 hook-runner, 3 through bin/vsdd with the observe and export doubles, 1 cross test (written, not run).",
+    "files_owned": [
+     "next/plugins/vsdd-factory/skills/research/SKILL.md",
+     "next/plugins/vsdd-factory/skills/retro/SKILL.md",
+     "next/plugins/vsdd-factory/skills/observe/SKILL.md",
+     "next/plugins/vsdd-factory/skills/export-pdf/SKILL.md",
+     "next/tests/lint/test_skills_tools_files.py",
+     "next/tests/hooks/test_skills_tools_calls.py",
+     "next/tests/unit/test_skills_tools_commands.py",
+     "next/tests/cross/test_skills_authoring__skills_tools.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Q1 (probe, for the orchestrating session with the built files): typed `/vsdd-factory:research general <topic>` in a scratch factory project outside the platform's temporary tree, plugin by --plugin-dir, one research server present. Does (a) the fork's task hold the topic where $ARGUMENTS stood, (b) the forked researcher call a listed MCP tool, WebSearch and WebFetch with no ToolSearch, (c) its Write under .factory/research/ carry agent_type vsdd-factory:researcher and pass the hooks? Yes closes P3COV-09. No on any turns both forks into main-session skills that dispatch the researcher (proven by items 10, 87, 88, 98): a fix round changing plan 3.1 to 3.3 and D1",
+     "Q2 (the user): with the fork, a superseded research report is deleted only when the person asks (the reply names `vsdd retire <path>`), and a hand-run retrospective never knows the run's cost. The other shape, the main session dispatching the researcher, would retire by itself but on a subagent's word. Default: the fork"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/REVIEW-skills.md",
+   "verdict": "The three units fit together in files and code: no product code, disjoint paths, one additive corpus file with distinct entry names. But they do not share one frame, which is this group's seam. Four majors: the frame (WG3-skills-1); setup's dispatch of the architect's conventions method, which lacks the required architecture directory and so comes back blocked (WG3-skills-3); and the backtick-span reader, which silently skips every inline vsdd mention after a fenced block (WG3-skills-4). WG3-skills-2 (three SKILL.md readers, each claiming the one home) is rated minor. There are seven more minors. No blocker once the frame is fixed in wave-3/ORDER.md. All three can be built at the same time.",
+   "findings": 11,
+   "blockers": 0,
+   "majors": 3
+  },
+  "integrated": {
+   "summary": "All eleven findings of REVIEW-skills.md are decided and written into the three plans; /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/RESOLUTIONS-skills.md has one line each, the frame, the close's list, the probe. One frame (F-a to F-i) lives in that file's section 2 and each plan's 3.1 cites it with the same sentence (as wave 2's plans cite RA): bare `vsdd <words>` with no -C, `Arguments: $ARGUMENTS`, fences sh/text/prompt, single-quoted values with percent escapes on `defer add` only, one closing `## If something fails`, each method named once as `methods/<name>.md`. setup's architect prompt takes authoring's on-demand form; decide reads no plugin file; drive re-reads status for packets; every reader takes fenced blocks out first (defect reproduced on the base). Sizes: skills-control 27,976, skills-authoring 27,960, skills-tools 27,962 bytes, eight sections each. The three can be built at the same time; none waits on another.",
+   "units": [
+    {
+     "unit": "skills-control",
+     "files": [
+      "next/plugins/vsdd-factory/skills/status/SKILL.md",
+      "next/plugins/vsdd-factory/skills/setup/SKILL.md",
+      "next/plugins/vsdd-factory/skills/decide/SKILL.md",
+      "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+      "next/tests/lint/test_skills_control_files.py",
+      "next/tests/unit/test_skills_control_commands.py",
+      "next/tests/unit/test_skills_control_support.py"
+     ],
+     "findings_claimed": [
+      "P3COV-12 (fixed)",
+      "P3COV-13 (fixed)",
+      "P9A-3c (fixed; K1's list, RO-3)",
+      "ORCH-7 (left-for-builder: part 3 built, remainder for D2)",
+      "PR3-1 (left-for-builder: part 3 built, remainder for E1)",
+      "D33-30 (left-for-builder: part 1 built, remainder for M5)",
+      "RB-4 of rules-bash, K1's part (no ledger entry yet: setup step 11(b) offer and its sentence N20)",
+      "doctor F3 and auto-allow F5, handed on with no ledger entry (built)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries skills-control-<n>, caller \"\", where \"root\", one for each distinct sh line of status, setup, decide and drive (vsdd import --dry-run stays importer-1); additive"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: appended entries skills-control-<n> (additive file)",
+      "rewrite/spec/skills/status.md: frontmatter block gains the description; arguments are nothing or --fix; never starts the next command; a note in single quotes",
+      "rewrite/spec/skills/setup.md: frontmatter block gains the description; hint becomes \"[--hub]\" ([--repo] dropped); the steps as plan 3.3",
+      "rewrite/spec/skills/decide.md: skeleton body gains three paragraphs and an sh block (vsdd driver on, vsdd status --json); two sentences added to What it does",
+      "rewrite/spec/skills/drive.md: frontmatter block gains the description; the next table of plan 3.5; D7 and D8 as sentences"
+     ]
+    },
+    {
+     "unit": "skills-authoring",
+     "files": [
+      "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+      "next/plugins/vsdd-factory/skills/author/SKILL.md",
+      "next/plugins/vsdd-factory/skills/review/SKILL.md",
+      "next/plugins/vsdd-factory/skills/defer/SKILL.md",
+      "next/tests/lint/test_skills_authoring_files.py",
+      "next/tests/unit/test_skills_authoring_commands.py",
+      "next/tests/unit/test_skills_authoring_support.py",
+      "next/tests/hooks/test_skills_authoring_calls.py"
+     ],
+     "findings_claimed": [
+      "WB-walls-write-4 (K2's part 2 only, test h4; the ledger's unit is status, no outcome recorded here)",
+      "export XF1, K2's part (where a render goes; fixed for K2 if the ledger holds it at the cut)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries skills-authoring-<n>, caller \"\", where \"root\", one for each sh line of plan 3.2 to 3.5 filled from SAMPLE (defer add x2, defer list, retire, validate, review prepare x2, path, render diagram, status --json, new brief, validate brief.md, checkpoint brief); additive"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: appended entries skills-authoring-<n> (additive file)",
+      "rewrite/spec/skills/author.md: the type table as plan 3.4; two sentences added (render outside the state directory; prompt names the method alone); the lock sentence reworded",
+      "rewrite/spec/skills/brief.md: one paragraph added (new brief stamps the skeleton, seven headings, cycle open, no supporting file)",
+      "rewrite/spec/skills/defer.md: one paragraph added (body by Edit; resolve gives retire only a listed path; escapes on defer add alone; a path with a single quote is not run)",
+      "rewrite/spec/skills/review.md: [base] becomes [target]; one sentence on the prompt"
+     ]
+    },
+    {
+     "unit": "skills-tools",
+     "files": [
+      "next/plugins/vsdd-factory/skills/research/SKILL.md",
+      "next/plugins/vsdd-factory/skills/retro/SKILL.md",
+      "next/plugins/vsdd-factory/skills/observe/SKILL.md",
+      "next/plugins/vsdd-factory/skills/export-pdf/SKILL.md",
+      "next/tests/lint/test_skills_tools_files.py",
+      "next/tests/hooks/test_skills_tools_calls.py",
+      "next/tests/unit/test_skills_tools_commands.py",
+      "next/tests/cross/test_skills_authoring__skills_tools.py"
+     ],
+     "findings_claimed": [
+      "P3COV-09 (left-for-builder: parts 2 and 3 rejected with tests, part 4's fallback sentence built; remainder for B8: probe Q1)",
+      "AA-3 (handed on by agents-analysis: spec sentence in skills/research.md)",
+      "AA-5, K3b's half (the retrospective's fact places)"
+     ],
+     "shared_rows": [
+      "next/tests/hooks/cases/ordinary-commands.toml: entries skills-tools-1 to skills-tools-17, caller \"\", where \"root\": 1-12 the twelve vsdd obs lines (register and unregister with a single-quoted path), 13-15 the three vsdd export pdf lines with single-quoted paths, 16 vsdd retire '.factory/research/2026-11-01-old-report.md', 17 npx -y playwright@1.65.1 install --no-remove --only-shell chromium; additive"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: appended entries skills-tools-1 to -17 (additive file)",
+      "rewrite/spec/skills/research.md: the body block; sentences (a) retire by the person, (b) summary names sources and tools, (c) first word, not a project root, fork fallback",
+      "rewrite/spec/skills/retro.md: sentence (a) and three sentences (empty argument, fact records, run cost inconclusive)",
+      "rewrite/spec/skills/observe.md: one paragraph (ten words, person's word for reset and telemetry flags, obs up --adopt the person's)",
+      "rewrite/spec/skills/export-pdf.md: one paragraph (--out, --replace, set-up command only on the person's word)"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "Rules group (rules-bash RB-4): skills-control's setup step 11(b) offers doctor M8's attribution setting and says N20 'Without it, a commit whose message carries Claude Code's trailer is refused by the factory's git rule.'",
+    "Rules group (rules-bash, origin-verdict, spike-walled run every corpus entry): entries skills-control-<n>, skills-authoring-<n>, skills-tools-1..17 in ordinary-commands.toml; every one a bare single vsdd call (entry 17 an npx call), none a git or host call, none a person-only form",
+    "flags-duties (wave 6): the type table of skills/author/SKILL.md, where its `flag` row goes; until then `author flag` is refused in words (M3)",
+    "lint-close (wave 6): the frame of RESOLUTIONS-skills.md section 2 as an L-SKILL clause (finding SC-6); each Method named as `<name>` (`methods/<name>.md`) for L-METHOD's reach clause"
+   ],
+   "needs_other_groups": [
+    "State group (survey-build, with status/survey-plan of wave 2): route.next_step(root) -> {kind, command, args}; a `human` next that waits on decisions carries args.decisions: [ids]; `vsdd status --json` gives decisions[].packet (drive pauses at the first id, then re-reads status)",
+    "Workflows group (prelude): a Workflow run of `vsdd-factory:<name>` called with exactly {name, args} returns a result carrying `next` and `progress` (drive reads both)",
+    "Rules group (rules-bash): bash-git with attribution = \"block\" refuses a commit carrying the platform trailer (RB-4), cleared by doctor M8's setting",
+    "lint (wave 2), finding ST-4: AF.subcommand_problems and SL.mention_problems take fenced blocks out before collecting backticked spans; T15 gains that case",
+    "Close, ../ORDER.md After cells: skills-control += auto-allow, agents-architect, team-core, lint; skills-authoring += survey-plan, status, export, gate-guard, walls-read; skills-tools += gate-guard, walls-read, lint",
+    "Close: wave-3/paths.txt lines as RESOLUTIONS-skills.md section 3 item 4; wave-3/ORDER.md Skills row pointing at RESOLUTIONS-skills.md section 2"
+   ],
+   "new_shared_names": [
+    "The skill-file frame F-a to F-i: home rewrite/plans/widen/wave-3/RESOLUTIONS-skills.md section 2 (to rewrite/spec/topics/skill-file.md by finding SC-6)",
+    "The on-demand prompt form and its closing sentence 'This is an on-demand task: no change request, delta record, outline, findings or closing command is given.': home F-h of that section; used by skills/author/SKILL.md and setup's prompt P1",
+    "M1 'To delete a report this one replaces, ask for it in this session or run in a terminal: vsdd retire '<path>'': home skills/research/SKILL.md (skills-tools), repeated in retro",
+    "Corpus entry names skills-control-<n>, skills-authoring-<n>, skills-tools-1..17: home next/tests/hooks/cases/ordinary-commands.toml",
+    "No SKILL.md reader is shared: KS (skills-control), S (skills-authoring) and the checks of test_skills_tools_files.py are each unit's own"
+   ],
+   "needs_inside_wave": [
+    "skills-tools needs of skills-authoring: 'the type table of skills/author/SKILL.md holds the rows `conventions` and `review-rules`, agent `architect`, method `conventions`'; cross test next/tests/cross/test_skills_authoring__skills_tools.py::test_author_types, written by skills-tools, stated in the same words in both plans; not yet in wave-3/ORDER.md section 6",
+    "skills-control needs of rules-bash (Rules group, same wave): RB-4's rule as stated above; no code and no cross test, setup only says what a no costs"
+   ],
+   "open_findings": [
+    "WG3-skills-1: fixed in the plans; the frame's place in wave-3/ORDER.md and in spec topics/skill-file.md (SC-6) is the close's",
+    "WG3-skills-4: fixed in the plans; the fix inside lint's AF and SL is finding ST-4",
+    "WG3-skills-5: fixed by option (a); the close confirms the reading of wave-2/LAUNCH-NOTES.md row 6 (rooted path forbidden, relative file name allowed)",
+    "WG3-skills-8: fixed in the plans; the probe itself is not run",
+    "WG3-skills-11: fixed in the plans; ../ORDER.md After cells, wave-3/ORDER.md section 6 and paths.txt are the close's"
+   ],
+   "open_questions": [
+    "Probe, orchestrating session, before the first of the three units is cut: is $ARGUMENTS replaced (1) in a typed main-session plugin skill, (2) in a model-visible skill called through the Skill tool, (3) in a typed context: fork skill's task? No on 1 or 2: F-b's fallback sentence in the main-session skills; no on 3: both forks of skills-tools become main-session skills that dispatch the researcher",
+    "Probe with built files (skills-tools Q1 b, c): does a forked researcher reach its listed MCP tools, WebSearch and WebFetch, and does its Write carry agent_type vsdd-factory:researcher?",
+    "Probe with built files (skills-control Q2): one real /vsdd-factory:drive session over two workflows, a pause, a typed decide and the resume",
+    "User (skills-control Q3): --repo in setup's hint has no meaning in the design and is dropped; a meaning is a new capability",
+    "User (skills-authoring Q2): may the technical-writer write documentation outside a story worktree when author doc dispatches it? Default no",
+    "User (skills-tools Q2): a superseded research report is deleted only on the person's word because a typed fork gives the main session no turn; default the fork",
+    "Close: accept or reverse skills-tools' rejection of P3COV-09 part 2 (background: false)",
+    "Not this group's: preview (wave 1) reads ${CLAUDE_PLUGIN_ROOT}/skills/preview/guide.md, which auto-allow's plugin-read row does not approve (a prompt each time)"
+   ]
+  }
+ }
+}

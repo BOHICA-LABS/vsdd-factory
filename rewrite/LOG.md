@@ -1333,3 +1333,43 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   rebuilt, spec lint clean. `LANDED` of `make_unit_args_w2.py` extended.
 - Next: the record commit, the worktree dropped, seam 3 cut from the new tip, the five planning runs of wave 3.
 
+### 2026-11-27 03:53: seam 3 and the planning of wave 3 are launched
+
+- Record commit `8e1bbf81` (signed, scanned; 25 ahead of the remote). `registers-ideas`' worktree dropped.
+- Seam 3 cut from `8e1bbf81` and launched (`wf_83676091-e71`): four tests that fail only under load, tests only.
+- The planning of wave 3 launched in five groups (state, gates, rules, workflows, skills; 20 units) against the
+  trunk `8e1bbf81`: `wf_f32838b3-2c6`, `wf_9b64b7d1-72f`, `wf_01f1b402-099`, `wf_a2c91924-ea3`, `wf_535741df-692`.
+  Planners run no test suite, so they do not add to what sets the pace.
+
+### 2026-11-27 04:35: `preview` reported, was replayed onto the trunk, and met one seam failure
+
+- The build run of `preview` returned at 04:29: all of K3a, two fix passes, eight findings left (five majors, none on
+  the path of ordinary use; most are tests a fix dropped or claimed). Sealed, replayed onto `8e1bbf81` (`bca7fa6a`).
+- On the trunk: 222 passed, 1 skipped; the cross test with `export` cannot run before `export` lands; the cross
+  test with `walls-write` fails because its fixture gives the hook no `VSDD_FACTORY_ROOT`, so the runner is inert
+  (measured with the variable set: pass under the temporary root, `outside_project` outside it).
+- `widen-preview-r3` launched (`wf_4befe48e-da3`) with the seam failure, six findings with exact fixes and the
+  skill's three commands as corpus rows. Owner record written; one item for the user: a probe of the plugin's
+  real data folder would write under their configuration, so it is not made without their word (item 18).
+
+### 2026-11-27 05:17: `auto-allow` closed its fourth round; `team-core` is building
+
+- `widen-auto-allow-r4` returned at 05:14 with nothing of its own open: the cross test with `gate-guard` states
+  what the real rules do (no permit; the gate refuses `vsdd decide` as person-only). Its second pass had changed two
+  files of `catalogue`, as foreseen for the rounds launched under the old script: put back, then sealed (`8699a1b6`).
+  One leftover is a load flake that seam 3 fixes. It waits for `gate-guard-r4`, on which it stands.
+- The freed place went to `team-core` (wave 2, the head of the team chain): cut from `8e1bbf81`, launched
+  (`wf_80d51f50-30a`). `make_unit_args_w2.py` now tells every builder which five tests fail only under load.
+
+### 2026-11-27 05:36: the first planning group of wave 3 returned (skills)
+
+- `widen-plan-wave3-skills.json` saved: three plans (`skills-control`, `skills-authoring`, `skills-tools`), a review of 11
+  findings (no blocker, 3 majors: one frame for every skill file; a dispatch that would come back blocked; a reader of
+  backtick spans that skips inline mentions), corrected by the integrator. It asks for a probe of `$ARGUMENTS` in a
+  skill body before its units are cut, two probes with built files, and has three questions for the user.
+- A finding it met that is not wave 3's is recorded as `ORCH-13` (minor): the preview skill reads its guide from its
+  own folder, which `auto-allow`'s plugin-read row does not approve, so a person is prompted each time. Owner:
+  `rules-secrets` (wave 2), in its launch notes. Checked against the built code of both units.
+- The arguments of the planning close are prepared (`U/.orch/plan3_close_args.py`), with what wave 1's builds handed to
+  wave 3 since wave 2's planning closed.
+

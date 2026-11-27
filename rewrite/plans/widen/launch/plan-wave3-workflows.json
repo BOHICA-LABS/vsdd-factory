@@ -1,0 +1,40 @@
+{
+ "wave": 3,
+ "group": "workflows",
+ "units": [
+  {
+   "key": "prelude",
+   "packages": "B4a, B5"
+  },
+  {
+   "key": "story-rest",
+   "packages": "W2"
+  },
+  {
+   "key": "wf-spike-discover",
+   "packages": "W1, W10"
+  },
+  {
+   "key": "wf-spec",
+   "packages": "W4"
+  },
+  {
+   "key": "wf-plan",
+   "packages": "W5"
+  },
+  {
+   "key": "wf-ingest",
+   "packages": "W9"
+  }
+ ],
+ "read_first": [
+  "rewrite/plans/widen/wave-3/ORDER.md, whole: it says what this wave is planned against (the trunk commit, which holds the complete slice and what has landed of the widening; the units of wave 1 that have not landed and every unit of wave 2, as promises and not as code; the fence; the story-path rule from this wave on) and gives your group's row.",
+  "rewrite/plans/widen/wave-2/ORDER.md sections 6, 8 and 9, and section 3 of the plan of every unit your unit comes after: rewrite/plans/widen/wave-2/<key>.md for a unit of wave 2, rewrite/plans/widen/wave-1/<key>.md for one of wave 1, with what the built units handed on in rewrite/plans/widen/wave-2/LAUNCH-NOTES.md. A unit that is not on the trunk is being built now and is not in the code you can read. Plan against the promised signature, say in your plan which promise you planned against, and list it under needs, so that the plan can be corrected for what was built before your unit is cut.",
+  "The findings your unit takes are its entries of rewrite/findings/triage/widen-wave3.json; rewrite/plans/widen/wave-2/ORDER.md section 9 lists what wave 2's plans hand to your unit that no ledger entry carries yet, and rewrite/plans/widen/wave-1/ORDER.md section 9 what wave 1's plans did.",
+  "Decisions: D36 (only a shipped workflow script delivers a story: rewrite/spec/topics/script-origin.md; its packages P1, P4, P2, P5, P3 are the units origin-manifest in wave 2, origin-verdict in this wave, origin-refusals and origin-report in wave 4 and origin-proof in wave 5: no other unit builds any of it, and a unit that edits a file with a D36 section leaves room for it); D31 (feature flags, packages F1 to F6) and D33 (team use, packages M1 to M6) in rewrite/spec/decisions-later.md; D38 (branch protection is the repository's; doctor and setup check it); D39 and D40 (rewrite/spec/decisions-later-2.md: the user's answers to the questions of the planning of waves 1 and 2). Platform items 67 to 99 (rewrite/spec/topics/platform-proven-5.md, -6.md and -7.md) are what probe rounds 7 to 9 showed; where your plan would rest on platform behaviour nobody has shown, say so under open questions as a probe, with what a yes and a no change.",
+  "How units are built here, which a plan must fit: each in its own git worktree, by a Sonnet builder that has only your plan and the files it cites; about ten units are built at once on one machine and a whole-suite run takes about an hour there, so section 7 names the unit's own test files for the builder to run while it works; cross tests go under next/tests/cross/ and are left out of a unit's own run with --ignore-glob='tests/cross/*'; a hook-runner test that is about no rule passes entries=(); no builder and no test starts a real claude session (a stand-in is used; the orchestrating session makes the real story runs); the rules of rewrite/plans/widen/wave-2/ORDER.md section 7 hold for wave 3."
+ ],
+ "base": {
+  "trunk": "8e1bbf81a5978b43e078a4cb743c17c11216c96a"
+ }
+}
