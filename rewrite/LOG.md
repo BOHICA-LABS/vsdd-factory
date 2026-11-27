@@ -1194,3 +1194,44 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The load average is 390 to 440; whole-suite runs now take 60 to 77 minutes, and wall-clock bounds in
   `test_liveness.py`, `test_check.py` and `test_latency.py` fail under it and pass alone.
 
+### 2026-11-27 00:26: `catalogue`'s fourth round is in; the stack's five lowest levels are on the trunk's tip
+
+- `widen-catalogue-r4` returned at 00:22: 3 of 3 confirmed, then a follow-up. The fixture's empty
+  `depends_on: ""` is a form the design admits, so the unit's check was loosened and the rule written
+  into `artifact-rules.md`; a test builds its own cycle; the cross test's fixtures were wrong, not
+  promise P2. Two minors answered here: the spec's cell list (corrected in the unit's commit, the file
+  sanctioned as a hunk) and the SIGINT test (already fixed on the trunk).
+- Sealed. `unit.sh stack seam-1 init-detect records-locks catalogue session-rules` replayed the five
+  onto `d96eaab9` without a conflict, the product commit `b6e149dc` included. A full check at
+  `session-rules`' level started at 00:26.
+
+### 2026-11-27 01:01: `walls-write`'s fourth round is in; its second pass had answered `catalogue`'s finding the other way
+
+- `widen-walls-write-r4` returned at 00:48: the seam with `session-rules` holds (the cross test's
+  fixture: `HOME` beside the project, `PATH` carried), 4 of 4.
+- Its confirmer had recorded `catalogue`'s red level as a finding, and the round's second pass fixed it
+  in the `walls-write` worktree: the story fixture changed to `depends_on: []`, a spec sentence that a
+  quoted empty list is refused, an edit of `catalogue`'s test. `catalogue`'s own round decided the
+  opposite with reasons (the design admits `""`). `unit.sh scope` named the three files; all three
+  were put back before the seal. Lesson: a confirmer's finding about another unit's red level must not
+  reach the same round's second pass; the fix script should drop a finding whose file is outside the
+  unit's lines, or the launch note must say so.
+- Sealed; `walls-write` and `registers-spikes` replayed onto the new chain (`8d6ad636`, `afcc5187`).
+
+### 2026-11-27 01:03: the replayed seven levels are green where they were red
+
+- In `U/registers-spikes` (seam 1, `init-detect`, `records-locks`, `catalogue`, `session-rules`,
+  `walls-write`, `registers-spikes` on `d96eaab9`): the four cross test files and the four test files
+  that failed at `catalogue`'s level give 88 passed. The full check at `session-rules`' level is running.
+- `widen-fix-open.js` and `widen-build-unit.js` now keep a problem in another unit's file out of a
+  round's second pass.
+
+### 2026-11-27 01:36: the five lowest levels pass the full check on the trunk's tip
+
+- `unit.sh check session-rules full`, 00:26 to 01:35: build check clean, 30 of 30, node suites, spec
+  lint, pytest 1,864 passed, 1 skipped. No load failure this time. The level that was red since 17:52
+  is green with the trunk's product commit `b6e149dc` under it.
+- Next: a record commit, then seam 2 is replayed directly above `registers-spikes` so that a top of
+  eight closed levels can be checked, carry the story run and land while `gate-guard`, `auto-allow`,
+  `ci` and `cycles` finish their rounds.
+

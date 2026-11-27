@@ -102,6 +102,7 @@ catalogue  own  next/tests/cross/test_records_locks__catalogue*.py
 # The class TestEveryKindRow, at the end of the file.
 catalogue  hunk next/tests/unit/test_policy.py
 catalogue  hunk next/tests/unit/test_unit_outcome.py
+catalogue  hunk rewrite/spec/topics/artifact-rules.md
 catalogue  hunk rewrite/spec/commands/new.md
 catalogue  hunk rewrite/spec/commands/list.md
 catalogue  hunk rewrite/spec/commands/refs.md

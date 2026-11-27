@@ -88,5 +88,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "For S1 (the unit close-out). The cells `title` and review-report's `commit` are built optional (\"str?\") except in the pinned contract and story rows, because the fenced test tree writes base-valid files with no frontmatter; a stricter answer changes the fence's test tree with it.",
   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-catalogue-r4-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, in the unit's own commit before the seal: the cell list of rewrite/spec/topics/artifact-rules.md (One registry) is written as the code's grammar has it: \"str\", \"int\", \"bool\", \"date\", \"ref:<kind>\" or a list of one of those, optional with a final ?; \"\" or a string that holds a space, an untyped optional key checked for presence only; or the list of allowed values, optional when it holds \"\". Read against artifacts._validate_type_cell and _SCALAR_TYPES. The file is sanctioned as a hunk of the unit in wave-1/paths.txt. Spec lint clean.",
+  "where": "rewrite/spec/topics/artifact-rules.md; rewrite/plans/widen/wave-1/paths.txt"
+ },
+ {
+  "id": "widen-catalogue-r4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "On the trunk, by the fix round step6-first-run-fix-4 (ledger entry E2RUN-11, commit b6e149dc): test_sigint_kills_and_records sets signal.default_int_handler for its duration and restores it, which is the fix this finding proposes; shown passing from a background shell and in the foreground. The unit meets it at its replay onto the trunk.",
+  "where": "next/tests/unit/test_e2e_probe.py"
  }
 ]

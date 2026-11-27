@@ -22,5 +22,23 @@
   "outcome": "left-for-builder",
   "what_was_done": "For G1 (the unit jobs-rest, with a named hunk in the file). Left after the unit's third round; not on the path of ordinary use. What is still wrong: Another unit's test; this unit did not cause it. test_job_outlives_killed_starter failed in the full run at line 187: wait_for_state never saw 'running', because the record was already 'done' and collected, with started and finished in the same second. Run alone it passed (1 passed; file 36 passed). The job's `echo survivor` can start and finish inside one 0.1 s poll, so under load the test never sees 'running'. What to do: Owner G1 (jobs-rest). Hold the job in 'running' until the test has seen it. Make its command `while [ ! -f go ]; do sleep 0.05; done; echo survivor` with cwd {root}, and have the test create {root}/go after os.killpg. Assert that the record is 'running' when the starter is killed. Break: start the worker without its own session, so the starter's killpg takes it down and the test fails every time.",
   "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "widen-walls-write-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit catalogue, whose defect it is (its fourth round, findings STACK-catalogue-1 and STACK-catalogue-2, confirmed): the design admits the story fixture's `depends_on: \"\"`, so the catalogue's check was loosened and the fixture is unchanged; test_catalogue_views.py builds its own cycle. The second pass of walls-write's round had answered the same finding the other way in its own worktree (the fixture changed to `[]`, a sentence in spec/artifacts/subsystem.md, an edit of catalogue's test): those three files are not the unit's, and the orchestrating session put them back before the seal, so the unit's commit holds its cross test's fixture fix only. The mark widen-walls-write-r4-2 keeps the removed change.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; rewrite/spec/topics/artifact-rules.md"
+ },
+ {
+  "id": "widen-walls-write-r4-C2-1",
+  "outcome": "rejected",
+  "what_was_done": "The sentence it corrects no longer exists: the round's addition to rewrite/spec/artifacts/subsystem.md was taken out with the other files outside the unit's lines, and the rule the catalogue's own round settled is the opposite one (a quoted empty string is the flat form of an unset optional list or reference cell; rewrite/spec/topics/artifact-rules.md).",
+  "where": "rewrite/spec/topics/artifact-rules.md"
+ },
+ {
+  "id": "widen-walls-write-r4-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2 (the unit e2e-story, wave 4), with seam-2-C1-4. The cause most runs met (SIGINT inherited as ignored by a background suite) is fixed on the trunk by E2RUN-11 (commit b6e149dc). What is left is the timing: test_sigint_kills_and_records sends its signal after a fixed 2.0 seconds and does not wait for run_attempt to be in its wait loop, which a load average of 400 can outrun. The signal is sent once the attempt's pid file exists (polled, with a 60-second bound), the fake session's sleep stays well above the time limit, and the entry's timed_out is asserted false.",
+  "where": "rewrite/plans/widen/ORDER.md"
  }
 ]
