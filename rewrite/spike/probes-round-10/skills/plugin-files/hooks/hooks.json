@@ -1,0 +1,19 @@
+{
+ "hooks": {
+  "SessionStart": [
+   {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/logger.py\"", "timeout": 30}]}
+  ],
+  "UserPromptExpansion": [
+   {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/logger.py\"", "timeout": 30}]}
+  ],
+  "PreToolUse": [
+   {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/logger.py\"", "timeout": 30}]}
+  ],
+  "PostToolUse": [
+   {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/logger.py\"", "timeout": 30}]}
+  ],
+  "SubagentStop": [
+   {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/logger.py\"", "timeout": 30}]}
+  ]
+ }
+}

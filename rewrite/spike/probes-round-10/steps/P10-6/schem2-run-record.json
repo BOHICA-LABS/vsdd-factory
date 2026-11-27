@@ -1,0 +1,26 @@
+{
+ "stem": "schem2",
+ "runRecord": {
+  "file": "wf_d54c9bde-c24.json",
+  "status": "completed",
+  "workflowName": "schem",
+  "result": {
+   "data": {
+    "key_alpha": "ALPHA-MARKER-310",
+    "key_bravo": "BRAVO-MARKER-310"
+   }
+  },
+  "agentEntries": [
+   {
+    "index": 1,
+    "label": "open schema step",
+    "agentId": "a1621c2f421adaabd",
+    "state": "done",
+    "agentType": "p10s:w",
+    "startedAt": 1795806324659,
+    "durationMs": 2878,
+    "toolCalls": 1
+   }
+  ]
+ }
+}

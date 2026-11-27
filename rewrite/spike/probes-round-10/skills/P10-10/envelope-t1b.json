@@ -1,0 +1,10 @@
+{
+ "session_id": "2133eccf-03ee-43c9-8c30-4c1047f8f575",
+ "num_turns": 1,
+ "duration_api_ms": 39807,
+ "total_cost_usd": 0.054508799999999996,
+ "result": "wf_5fb9c1c7-7c6",
+ "is_error": false,
+ "permission_denials": [],
+ "terminal_reason": "completed"
+}

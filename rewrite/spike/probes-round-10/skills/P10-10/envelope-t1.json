@@ -1,0 +1,10 @@
+{
+ "session_id": "21dc5dfa-d7c7-4f74-b4db-be62f4f2e146",
+ "num_turns": 1,
+ "duration_api_ms": 19158,
+ "total_cost_usd": 0.06344920000000001,
+ "result": "Run ID: wf_853b3155-4d4",
+ "is_error": false,
+ "permission_denials": [],
+ "terminal_reason": "completed"
+}

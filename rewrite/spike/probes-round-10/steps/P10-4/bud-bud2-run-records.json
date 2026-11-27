@@ -1,0 +1,20 @@
+[
+ {
+  "stem": "bud",
+  "sessionMaxBudgetUsd": 1,
+  "session_cost_usd": 0.057272399999999994,
+  "facts": "OP=object TOT=null REM=Infinity KEYS=[\"budget\"]",
+  "echoed": {
+   "echo": "OP=object TOT=null REM=Infinity KEYS=[\"budget\"]"
+  }
+ },
+ {
+  "stem": "bud2",
+  "sessionMaxBudgetUsd": 0.05,
+  "session_cost_usd": 0.058872400000000005,
+  "facts": "OP=object TOT=null REM=Infinity KEYS=[\"budget\"]",
+  "echoed": {
+   "echo": "OP=object TOT=null REM=Infinity KEYS=[\"budget\"]"
+  }
+ }
+]

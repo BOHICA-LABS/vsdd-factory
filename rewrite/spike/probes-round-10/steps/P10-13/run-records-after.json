@@ -1,0 +1,76 @@
+{
+ "sessions": [
+  {
+   "stem": "admA",
+   "sessionIdShort": "5e059ac4",
+   "workflowsEntriesAfter": [
+    "scripts",
+    "wf_7c9cdf95-5fe.json"
+   ],
+   "runRecordAfter": {
+    "file": "wf_7c9cdf95-5fe.json",
+    "status": "completed",
+    "agentEntries": [
+     {
+      "index": 1,
+      "label": "spike 7: probeKey",
+      "agentId": "a3ef448a586ed5ba0",
+      "state": "done",
+      "agentType": "p10s:w"
+     },
+     {
+      "index": 2,
+      "label": "controlLabel two",
+      "agentId": "af6ca50238d93a46d",
+      "state": "done",
+      "agentType": "p10s:w"
+     }
+    ],
+    "result": {
+     "one": {
+      "marker": "ADM-STEP-ONE-OK"
+     },
+     "two": {
+      "marker": "ADM-STEP-TWO-OK"
+     }
+    }
+   }
+  },
+  {
+   "stem": "admB",
+   "sessionIdShort": "3e5aa2e1",
+   "workflowsEntriesAfter": [
+    "scripts",
+    "wf_192a3361-249.json"
+   ],
+   "runRecordAfter": {
+    "file": "wf_192a3361-249.json",
+    "status": "completed",
+    "agentEntries": [
+     {
+      "index": 1,
+      "label": "spike 7: probeKey",
+      "agentId": "a5c4b92907952cfc7",
+      "state": "done",
+      "agentType": "p10s:w"
+     },
+     {
+      "index": 2,
+      "label": "controlLabel two",
+      "agentId": "a81c4556363b71bcd",
+      "state": "done",
+      "agentType": "p10s:w"
+     }
+    ],
+    "result": {
+     "one": {
+      "marker": "ADM-STEP-ONE-OK"
+     },
+     "two": {
+      "marker": "ADM-STEP-TWO-OK"
+     }
+    }
+   }
+  }
+ ]
+}

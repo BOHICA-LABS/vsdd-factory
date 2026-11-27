@@ -1,0 +1,278 @@
+[
+ {
+  "stem": "wid",
+  "session_cost_usd": 0.8163928000000001,
+  "workflowName": "wid",
+  "status": "completed",
+  "entries": 20,
+  "max_concurrent_observed": 14,
+  "first_start_ms": 1795806121339,
+  "last_start_ms": 1795806171139,
+  "span_ms": 79848,
+  "states": {
+   "done": 20
+  },
+  "returned_count": 20,
+  "files_written": "wid-1.txt .. wid-20.txt in the project root, contents WID-CONTENT-<i>",
+  "perEntry": [
+   {
+    "label": "wid step 1",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 23888
+   },
+   {
+    "label": "wid step 2",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 47864
+   },
+   {
+    "label": "wid step 3",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48335
+   },
+   {
+    "label": "wid step 4",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 47837
+   },
+   {
+    "label": "wid step 5",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 35827
+   },
+   {
+    "label": "wid step 6",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48405
+   },
+   {
+    "label": "wid step 7",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48400
+   },
+   {
+    "label": "wid step 8",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 47827
+   },
+   {
+    "label": "wid step 9",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 47856
+   },
+   {
+    "label": "wid step 10",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48403
+   },
+   {
+    "label": "wid step 11",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48347
+   },
+   {
+    "label": "wid step 12",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48339
+   },
+   {
+    "label": "wid step 13",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48353
+   },
+   {
+    "label": "wid step 14",
+    "state": "done",
+    "startedAt": 1795806121339,
+    "durationMs": 48405
+   },
+   {
+    "label": "wid step 15",
+    "state": "done",
+    "startedAt": 1795806145294,
+    "durationMs": 37132
+   },
+   {
+    "label": "wid step 16",
+    "state": "done",
+    "startedAt": 1795806159095,
+    "durationMs": 28593
+   },
+   {
+    "label": "wid step 17",
+    "state": "done",
+    "startedAt": 1795806171102,
+    "durationMs": 29282
+   },
+   {
+    "label": "wid step 18",
+    "state": "done",
+    "startedAt": 1795806171108,
+    "durationMs": 29676
+   },
+   {
+    "label": "wid step 19",
+    "state": "done",
+    "startedAt": 1795806171123,
+    "durationMs": 30064
+   },
+   {
+    "label": "wid step 20",
+    "state": "done",
+    "startedAt": 1795806171139,
+    "durationMs": 23752
+   }
+  ]
+ },
+ {
+  "stem": "wid2",
+  "session_cost_usd": 0.792924,
+  "workflowName": "wid",
+  "status": "completed",
+  "entries": 20,
+  "max_concurrent_observed": 14,
+  "first_start_ms": 1795806397425,
+  "last_start_ms": 1795806435497,
+  "span_ms": 56436,
+  "states": {
+   "done": 20
+  },
+  "returned_count": 20,
+  "files_written": "wid-1.txt .. wid-20.txt in the project root, contents WID-CONTENT-<i>",
+  "perEntry": [
+   {
+    "label": "wid step 1",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 31390
+   },
+   {
+    "label": "wid step 2",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36392
+   },
+   {
+    "label": "wid step 3",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36891
+   },
+   {
+    "label": "wid step 4",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36394
+   },
+   {
+    "label": "wid step 5",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36304
+   },
+   {
+    "label": "wid step 6",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36347
+   },
+   {
+    "label": "wid step 7",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36412
+   },
+   {
+    "label": "wid step 8",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 38086
+   },
+   {
+    "label": "wid step 9",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36416
+   },
+   {
+    "label": "wid step 10",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36415
+   },
+   {
+    "label": "wid step 11",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36416
+   },
+   {
+    "label": "wid step 12",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 38126
+   },
+   {
+    "label": "wid step 13",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36414
+   },
+   {
+    "label": "wid step 14",
+    "state": "done",
+    "startedAt": 1795806397425,
+    "durationMs": 36805
+   },
+   {
+    "label": "wid step 15",
+    "state": "done",
+    "startedAt": 1795806428929,
+    "durationMs": 19497
+   },
+   {
+    "label": "wid step 16",
+    "state": "done",
+    "startedAt": 1795806435389,
+    "durationMs": 17225
+   },
+   {
+    "label": "wid step 17",
+    "state": "done",
+    "startedAt": 1795806435432,
+    "durationMs": 17124
+   },
+   {
+    "label": "wid step 18",
+    "state": "done",
+    "startedAt": 1795806435477,
+    "durationMs": 16925
+   },
+   {
+    "label": "wid step 19",
+    "state": "done",
+    "startedAt": 1795806435479,
+    "durationMs": 17143
+   },
+   {
+    "label": "wid step 20",
+    "state": "done",
+    "startedAt": 1795806435497,
+    "durationMs": 18364
+   }
+  ]
+ }
+]

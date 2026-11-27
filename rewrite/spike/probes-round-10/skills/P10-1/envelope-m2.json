@@ -1,0 +1,10 @@
+{
+ "session_id": "07f42941-1dcf-4e20-b6a3-c67be180a85d",
+ "num_turns": 4,
+ "duration_api_ms": 5594,
+ "total_cost_usd": 0.0273428,
+ "result": "MVSKDONE",
+ "is_error": false,
+ "permission_denials": [],
+ "terminal_reason": "completed"
+}

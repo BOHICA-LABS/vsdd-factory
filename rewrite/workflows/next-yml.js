@@ -123,7 +123,7 @@ const review = await agent(
 let open = [...(build.findings || []), ...((review && review.findings) || [])]
 const rounds = []
 let pass = 0
-while (open.length && pass < 2) {
+while (open.length && pass < 3) {
   pass += 1
   phase('Fix')
   const fix = await agent(

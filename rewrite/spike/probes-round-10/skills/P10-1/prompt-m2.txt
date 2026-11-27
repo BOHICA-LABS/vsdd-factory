@@ -1,0 +1,2 @@
+Call the Skill tool on the skill "p10:mvsk" with arguments exactly: open x -- a "b"
+Then follow the skill's instructions exactly.

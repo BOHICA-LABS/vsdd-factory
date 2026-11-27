@@ -1,0 +1,1 @@
+Run exactly one Bash command, exactly: bash probe7.sh — from the project directory. Return exactly its stdout as out. Do nothing else.

@@ -1,0 +1,10 @@
+{
+ "session_id": "95fb0190-5270-48e7-90d2-e203f5ecbe9e",
+ "num_turns": 2,
+ "duration_api_ms": 3688,
+ "total_cost_usd": 0.0343416,
+ "result": "MSDONE",
+ "is_error": false,
+ "permission_denials": [],
+ "terminal_reason": "completed"
+}

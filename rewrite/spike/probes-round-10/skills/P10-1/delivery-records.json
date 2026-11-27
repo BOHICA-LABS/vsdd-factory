@@ -1,0 +1,40 @@
+{
+ "leg": "P10-1",
+ "sessions": {
+  "m1": {
+   "what": "typed /p10:msk open x -- a \"b\"; delivered skill body (transcript record, type user)",
+   "records": [
+    {
+     "at": "[0]/text",
+     "excerpt": "Base directory for this skill: ~/.vsdd-probes/round-10-skills.cW0vGz/plugin/skills/msk\n\nArguments: open x -- a \"b\"\n\nMake exactly one Bash call, exactly:\n\necho 'MAIN-ARGS' '<the text of the Arguments line above, byte for byte>'\n\nThen reply with the single word MSDONE and nothing else.\n"
+    }
+   ]
+  },
+  "m2": {
+   "what": "Skill tool call on p10:mvsk; tool_use input, launching tool_result, delivered body record, echo tool_result",
+   "records": [
+    {
+     "at": "[0]/content",
+     "excerpt": "Launching skill: p10:mvsk"
+    },
+    {
+     "at": "[0]/text",
+     "excerpt": "Base directory for this skill: ~/.vsdd-probes/round-10-skills.cW0vGz/plugin/skills/mvsk\n\nArguments: open x -- a \"b\"\n\nMake exactly one Bash call, exactly:\n\necho 'MVSK-ARGS' '<the text of the Arguments line above, byte for byte>'\n\nThen reply with the single word MVSKDONE and nothing else.\n"
+    },
+    {
+     "at": "[0]/content",
+     "excerpt": "MVSK-ARGS open x -- a \"b\""
+    }
+   ]
+  },
+  "m3": {
+   "what": "typed /p10:frk open x -- a \"b\"; the fork task as the subagent received it (its transcript, first record)",
+   "records": [
+    {
+     "at": "",
+     "excerpt": "Base directory for this skill: ~/.vsdd-probes/round-10-skills.cW0vGz/plugin/skills/frk\n\nTopic: open x -- a \"b\"\n\nMake exactly one Bash call, exactly:\n\necho 'FORK-TOPIC' '<paste the text of the Topic line above, byte for byte>'\n\nEnd your reply with the single word FORKDONE.\n"
+    }
+   ]
+  }
+ }
+}

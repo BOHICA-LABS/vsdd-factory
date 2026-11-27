@@ -1,0 +1,37 @@
+{
+ "t1": {
+  "workflow_tool_input": {
+   "script": "<inline script the model passed; its args field is what ran>",
+   "name": "p10:wfargs",
+   "args": "open x -- a \"b\""
+  },
+  "run_record": {
+   "runId": "wf_853b3155-4d4",
+   "workflowName": "wfargs",
+   "status": "completed",
+   "args": "open x -- a \"b\"",
+   "result": {
+    "a": {
+     "out": "DONE-10"
+    }
+   }
+  }
+ },
+ "t1b": {
+  "workflow_tool_input": {
+   "name": "p10:wfargs",
+   "args": "open x -- a \"b\""
+  },
+  "run_record": {
+   "runId": "wf_5fb9c1c7-7c6",
+   "workflowName": "wfargs",
+   "status": "completed",
+   "args": "open x -- a \"b\"",
+   "result": {
+    "a": {
+     "out": "DONE-10"
+    }
+   }
+  }
+ }
+}

@@ -1544,3 +1544,25 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   14, 31 and 68 point forward; F-b of `topics/skill-file.md` cites item 100. Spec lint clean; `check.py` 30 of 30 on
   the trunk (run by its confirmer).
 - Ledger sources for `P10A-1` and `-2` added to `extra-orchestrator-widen-wave3.json`. Ledger: 1,537 findings, 62 open.
+
+### 2026-11-27 15:20: the root `next.yml` is generated; a third pass hardens the generator
+
+- `next-yml` reported: `rewrite/tools/gen_next_yml.py` (703 lines), its tests, and `.github/workflows/next.yml`, which
+  differs from `next/.github/workflows/ci.yml` in exactly the planned places. Tests, `--check` and `actionlint` clean.
+- The review found four majors in the generator (shapes it carried silently where it must rewrite or refuse); two fix
+  passes closed them and nine more. Six minors from the second confirmation go into a third pass (the run resumed at
+  15:21 with its cached steps).
+- For others: the `setup-uv` cache that the lint's rule G8 does not see (`NEXTYML-R-11`, for `lint`); whether a
+  workflow-level working directory reaches a container job (`NEXTYML-B-1`, shown by probe P10-11).
+
+### 2026-11-27 15:38: the evidence folder of probe round 10 is complete and committed
+
+- `probes-10-evidence` reported: the home name is out of the steps group's files (73 places), the steps plugin,
+  launcher, reducers and the two scripts that really ran for P10-5 are copied, the session group has its
+  `COMMANDS.md`, `RESULTS.md` and the evidence of P10-7 and P10-8, the pane scripts of P10-9 are what ran, each
+  `RESULTS.md` sends its reader to the check's corrections, and a `README.md` says what the folder is.
+- Verified by Opus in three reads: ten findings (three majors: sentences the check does not support), then five,
+  then three minors. The last two sentences were corrected by hand; the third is a note: a `git status` of the
+  completion pass refreshed the index of one scratch project under `~/.vsdd-probes/` (no content changed).
+- The orchestrating session's own sweep of the 114 files: no home name, no e-mail address, no credential field in a
+  result file, no temporary-folder name, every record parses, no file over 16 KB.

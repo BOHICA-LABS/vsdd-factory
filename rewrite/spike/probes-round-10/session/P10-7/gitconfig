@@ -1,0 +1,7 @@
+[init]
+	defaultBranch = main
+[commit]
+	gpgsign = false
+[user]
+	name = probe
+	email = probe@example.invalid

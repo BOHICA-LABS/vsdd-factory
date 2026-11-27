@@ -1,0 +1,9 @@
+{
+ "session_id": "425e1f6b-2aa1-4904-9373-0560ef66ad16",
+ "num_turns": 0,
+ "duration_api_ms": 0,
+ "total_cost_usd": 0.01378,
+ "result": "FORK-TOPIC open x -- a   \"b\"\n\nFORKDONE",
+ "is_error": false,
+ "permission_denials": []
+}

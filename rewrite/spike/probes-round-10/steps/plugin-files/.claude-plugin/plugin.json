@@ -1,0 +1,5 @@
+{
+  "name": "p10s",
+  "description": "Round-10 steps-group probe plugin (throws away after the round)",
+  "version": "0.1.0"
+}
