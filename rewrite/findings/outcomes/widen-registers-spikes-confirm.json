@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-registers-spikes-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right (_worktree_of compares the resolved toplevel with the resolved root and state directory; the inside-root step worktree is stored relative), but the part 'the resolved and symlinked root spellings' has no test that fails on its break. test_worktree_field only gives a symlinked cwd; the project root itself always comes from pytest's already-resolved tmp_path. Break applied in a scratch copy: compare Path(toplevel) with the unresolved root and state_dir (spikes.py:706); test_worktree_field still passes (1 passed). The behaviour the break changes, measured with a probe: 'vsdd -C <symlink to the root>' with the marker cwd at the link stores '.' under the break (the original WR-4 symptom) and '' with the fix. The account's 'Breaks proved: unresolved comparison' holds only for the old raw-cwd comparison.",
+    "where": "next/tests/unit/test_registers_spikes_open.py"
+  },
+  {
+    "id": "WR-registers-spikes-5",
+    "outcome": "not-fixed",
+    "what_was_done": "lim::per_day still passes only on 2026-11-26 UTC. Its fresh boundary (lines 225-236) seeds with seeded(), i.e. entry_of's fixed stamp '2026-11-26T00:00:00Z'. With that stamp moved one day back in a scratch copy (what the clock does at 2026-11-27T00:00:00Z) the test fails at test_registers_spikes_limits.py:236 (the second open is accepted). So from tomorrow every full suite run fails on every machine. Second part: the 86,399-second case (lines 250-257) ages the entry from a reference store.now() taken before the command, but store.now() has whole seconds. If the clock passes a second boundary between the reference and spike_open's own stamp, the entry is 86,400 s old and the test fails. That happened every time with a 1-second delay inserted in a scratch copy (line 257 fails), and 0 of 20 plain runs failed. The break checks of the aged boundaries ('compare dates', 86399, '<=') do fail as claimed.",
+    "where": "next/tests/unit/test_registers_spikes_limits.py"
+  },
+  {
+    "id": "WR-registers-spikes-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 6 and 8 have tests that fail on their breaks (checked in a scratch copy: per_run '>' and 'default 6'; close no_caller, finding_invalid, second close; refused finding; step attempt; spike_entry unresolved; increment required []; hook_marker reads the hook-written key). Part 7 is half built. The new refusal of --run with --question-file (cmd_spike.py:177) has no failing test: with those two lines deleted, test_option_sets passes, because its case passes the project directory as --question-file and the exit 2 comes from _read_object ('is a directory'). The --name with --step break does fail.",
+    "where": "next/tests/unit/test_registers_spikes_open.py"
+  },
+  {
+    "id": "WR-registers-spikes-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Last ten sessions, ensure-before-write and the branch-exists remedy are built, and each fails a test on its break. The rule 'replace the same agent's line' on attach (spikes.py:1087-1090) has no failing test: with the filter removed, all 13 tests in test_registers_spikes_named.py pass. test_many_sessions' opener retry cannot see the break, because after 13 attaches the last-ten cut has already dropped the opener's first line. test_increment covers only the increment's replacement.",
+    "where": "next/tests/unit/test_registers_spikes_named.py"
+  },
+  {
+    "id": "WR-registers-spikes-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The increment schema is derived, _FILE_CAP_BYTES is gone, and store._registry is no longer imported. Still open: (1) cmd_spike._validate_request still calls load_registry(SCHEMA_DIR) on every call (cmd_spike.py:102), which this finding names; (2) spikes._schema_registry (spikes.py:1097-1104) is a new home of the loaded registry beside store._registry, so there are now three loads; (3) WORKTREES = '.worktrees' (spikes.py:68) and worktree_rel's fallback, which is never reached because classify_worktree('spike-'+name) always classifies a non-empty name, are a second spelling of project.py's path; (4) the new no_asker refusal of a record with no agent_type (spikes.py:657-659) has no test: with the 'or \"main\"' fallback put back, the unit's 71 tests pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+  },
+  {
+    "id": "WR-registers-spikes-11",
+    "outcome": "not-fixed",
+    "what_was_done": "All four code changes are made, but none has a test, and the tests the account cites do not exercise them. test_corrupt_entry has no stray file and no bad minutes or confidence, test_files_never_overwritten raises no OSError, and test_question_file_no_admissions covers only the absent module. Breaks applied one at a time in a scratch copy, each followed by a run of all seven unit files (71 passed, 1 skipped every time): stray .md no longer skipped; corrupt minutes read as 0; corrupt confidence ignored; OSError of the .spike files swallowed; every ImportError mapped to no_asker. Also, the import narrowing tests a substring ('admissions' in exc.name or str(exc)) instead of the module's absence (importlib.util.find_spec('vsdd.hooks.admissions') is None).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+  },
+  {
+    "id": "WR-registers-spikes-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: git inside flush.lock. The attach's git moved out, but git still runs under the lock on every quick open: _worktree_of runs 'git rev-parse --show-toplevel' at spikes.py:1027, inside the 'with locked' of line 996 (row O1). The named pre-check at spikes.py:1005 runs _worktree_remedy's 'git rev-parse --verify' (spikes.py:862) under the lock too. Plan 5.2 says git runs outside it. Also: _TRANSITIONS (spikes.py:1179-1188) drives spike_record only. open and close still decide by branches, and the ('recorded', 'close') row is dead. not_named's printed id has no test (with the placeholder put back, all tests pass). The 200-character bound is not applied to read_deny: a code-reviewer ask writes a 272-character read_deny line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+  },
+  {
+    "id": "WR-registers-spikes-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The spec files' sentences are corrected, except one part. WB-registers-spikes-3's amended resolution in rewrite/findings/sources/extra-widen-registers-spikes.json now claims 'the round trip is exact unconditionally'. That is false: render_entry folds newlines in list items, keeps only the last ten sessions, and since this fix round also cuts any frontmatter string over the line bound. spike-ledger-entry.md itself states the first two conditions.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes.json"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The open list was measured again, by a probe through dispatch.main and the unit's own test_step_attempt. (a) A runner sent for a code-reviewer step names the implementer's needs_spike step: exit 0, asker_type vsdd-factory:implementer, 4 read_deny classes instead of 22. (b) A runner of another run names this run's reviewer step: exit 0. (c) Attempt 1 is named while attempt 2 exists: exit 0. (d) --step omitted on a story run: now refused no_asker, so this case is closed by WR-9. The fixer filed the same item as WR-registers-spikes-F1-1 (major, H8). It is the one open-list entry, minor, for H8, and should keep a single id.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+  }
+]

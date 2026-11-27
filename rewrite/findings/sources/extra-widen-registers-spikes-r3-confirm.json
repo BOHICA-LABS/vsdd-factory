@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-registers-spikes-r3-C1-1",
+    "origin": "widen-registers-spikes-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open lines 1077-1082, _quick_row, _reopened)",
+    "problem": "The fix of WR-registers-spikes-C2-1 caused this. _quick_row now returns 'open_quick' only for an open entry of the asking agent. It uses the same predicate _reopened applies (unnamed, no verdict, same hash and unit, entry['agent'] == marker['agent_id']), over the same entries list read under the lock. So in spike_open's 'reopen_or_create' outcome, _reopened never returns None, and the fall-through to create is a branch nothing can reach. That fall-through is the 'or_create' half, after 'if reopened is not None' at spikes.py:1081. The predicate now has two homes, and _quick_row's returned candidate is thrown away (_candidate). Measured in a scratch copy: with raise RuntimeError placed after the reopen's return, test_registers_spikes_open, _limits, _named, _record, _seam and _ledger all pass (79 passed, 1 skipped). Behaviour is right today: the quick open matches the order at 47eb4ed, the own agent's open entry first, then a cached finding, then create.",
+    "proposed_resolution": "Left for builder; no S6 unit is still to come for spikes.py, so close-out. In spikes.py, give the predicate one home: spike_open uses the entry _quick_row returns for the open_quick row and returns _success('opened', candidate, candidate['id'], None) with no fall-through. Delete _reopened, or have _quick_row's first loop call it. Rename the outcome of ('open_quick', 'open') in _TRANSITIONS from 'reopen_or_create' to 'reopen', which matches plan 5.2's cell: same agent, the same entry; another agent's entry faces the recorded or none row. Tests: opn::reopen_same_agent and opn::cached_behind_stale_open must keep passing. Break: let another agent's open entry take the open_quick row; cached_behind_stale_open then fails (state opened), as measured in this round.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]

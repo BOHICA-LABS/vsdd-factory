@@ -20,6 +20,11 @@ human-led spike: "spike close <name> records its final finding" ([[topic:named-s
 retention then applies, including the branch rule for a named spike
 ([[topic:worktrees]], [[config:spikes]]).
 
+A caller marker is required; unlike `open` and `record` it need not carry an agent id, because the closer
+opened nothing — the rule for spike-bounds lets a runner with no entry run `spike close`. The finding file
+is a whole [[schema:spike-finding]]: the verdict and `recorded` are set here, and only here, for a named
+spike ([[artifact:spike-ledger-entry]]). The name matches the `open` grammar.
+
 ## Who may call it
 
 `spike-runner` (the spike commands' row: "`spike open`, `spike record [--increment]`, `spike close --name` |
@@ -31,5 +36,7 @@ The ledger entry: final finding recorded, entry closed ([[artifact:spike-ledger-
 
 ## Output and failure cases
 
-The closed entry. Failure: no open named entry under that name, or the finding file does not validate
-([[schema:spike-finding]]).
+The closed entry in the reply shape of [[command:spike-open]], `state: closed`, the finding as stored.
+Failure: no open named entry under that name (`no_open_named`; a recorded or closed one is the same
+refusal), a finding naming another entry (`id_mismatch`), or the finding file does not validate
+([[schema:spike-finding]], `finding_invalid`).

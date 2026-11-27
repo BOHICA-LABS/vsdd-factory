@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-registers-spikes-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: every git call of spike_open now runs before the lock. The quick open's worktree, the ref and the named remedy are all computed outside it. not_named names the entry id and fails its break. The ('recorded','open') row is driven by the table and fails its break (test_cached_returned). One part has no failing test: the remedy text of a named open with no worktree and no creator. Break in a scratch copy: pass remedy=None to the in-lock _named_worktree call (spikes.py:1073-1074), so _worktree_remedy's 'git rev-parse --verify refs/heads/<branch>' runs under flush.lock again. test_registers_spikes_open.py, _named.py and _limits.py still pass (53 passed, 1 skipped). test_git_outside_lock covers only an adopted worktree, where the pre-check returns before the remedy. A probe with the same store.git guard over 'spike open --run <id> --name absent' gives exit 1 worktree_not_built with no git under the lock on the tree as it is. Under the break the guard fires: exit 2, 'git ran under the flush.lock: (rev-parse, --verify, ...)'. Also: the routing of the quick open through _TRANSITIONS caused WR-registers-spikes-C2-1.",
+    "where": "next/tests/unit/test_registers_spikes_open.py (test_git_outside_lock); next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open)"
+  },
+  {
+    "id": "WR-registers-spikes-13",
+    "outcome": "not-fixed",
+    "what_was_done": "WB-registers-spikes-3's resolution no longer says 'exact unconditionally'. It now says parse_entry(render_entry(e)) == e holds when three conditions are met: no newline in a list item, sessions within the last ten, and frontmatter strings other than question and method inside the line bound. That is still false for a fourth input: render_entry folds every C0 and C1 control and U+2028/U+2029 in a frontmatter string to a space. Measured: an entry with asker_type 'vsdd-factory:a\\tb' meets all three conditions but reads back as 'vsdd-factory:a b', and parse_entry(render_entry(e)) == e is False.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes.json (WB-registers-spikes-3)"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing in the code changed, and the open list still stands. It was measured again through dispatch.main: (a) a runner sent for a code-reviewer step names the implementer's needs_spike step: exit 0, asker_type vsdd-factory:implementer, read_deny 4 classes (the reviewer's own open has 22); (b) a runner of another run names this run's reviewer step: exit 0; (c) attempt 1 named while attempt 2 exists: exit 0 (test_step_attempt). Yet the outcome says 'fixed'. The finding asked for one open-list entry, left-for-builder H8 with spike-bounds. The fix instead keeps WR-registers-spikes-F1-1 in extra-widen-registers-spikes-fix.json as a second id carrying that text, and marks WR-14 itself fixed. WR-14 should be left-for-builder (H8, S6) with that resolution, and F1-1 recorded as its duplicate.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes-fix.json (WR-registers-spikes-F1-1); next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_step_asker)"
+  },
+  {
+    "id": "WR-registers-spikes-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a), (b) and (c) are built, and each fails its break: fold only C0/DEL fails 3 ledger tests; dropping the _over_bound refusal fails test_long_frontmatter_values, and so does putting the silent cut back. Part (d) is built in both readers, but only the spikes_list half has a test. Break in a scratch copy: _read_entry (spikes.py:1212, the reader spike_record uses) goes back to path.read_text. test_registers_spikes_ledger.py, _record.py and _named.py all pass (36 passed). The effect, measured: after 'spike record' of an entry whose question is 'a\\rb', the stored question is 'a\\nb' under the break and 'a\\rb' on the tree as it is.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_read_entry); next/tests/unit/test_registers_spikes_record.py"
+  },
+  {
+    "id": "WR-registers-spikes-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "spike-close.md now names id_mismatch. spike-record.md's Output now says an increment's finding is null, and its failure list gains id_mismatch, not_named, no_caller and busy. But named_needs_close is not in the failure list (rewrite/spec/commands/spike-record.md lines 53-59), although the account says it was added. The code raises it on every plain record of an open named spike; only the Increment paragraph (line 35) mentions it. spike-ledger-entry.md's round-trip sentence (lines 28-32) also still promises parse_entry(render_entry(e)) == e under its three conditions, though frontmatter strings are folded: a control or line-separator character in them reads back as a space (measured with asker_type 'vsdd-factory:a\\tb').",
+    "where": "rewrite/spec/commands/spike-record.md; rewrite/spec/artifacts/spike-ledger-entry.md"
+  }
+]

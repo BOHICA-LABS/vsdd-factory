@@ -1,0 +1,27 @@
+[
+  {
+    "id": "WR-registers-spikes-F1-1",
+    "origin": "widening registers-spikes, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflow-lib/prelude.js (runSpike) and the hook core's dispatch records",
+    "problem": "The open surface of plan 5.4 (finding WR-registers-spikes-14) is unaddressed because the platform does not say which step started which runner: the runner's own --run/--step text decides whose walls it inherits. Each of these was accepted with exit 0: a runner sent for a reviewer names the implementer's step and gets the implementer's walls; a runner of run A names run B's step; a superseded attempt 1 is named while attempt 2 exists; --step is omitted on a delivery run (also WR-registers-spikes-9, whose run-entrance half is built). The fix needs the hook to establish the asking step: the prelude's dispatch records an admission naming the step key, and spike open then refuses a --step that differs from it (asker_mismatch). spike-bounds (2) owns the admissions module the pairing needs. Consolidated with WR-registers-spikes-14 by fix round 2 (WR-registers-spikes-14): one minor open-list entry, left-for-builder H8 with spike-bounds, not two ids.",
+    "proposed_resolution": "left-for-builder H8 with spike-bounds. In the wave that lands the hook-written step-key admission: the prelude's dispatch records an admission naming the asking step key; vsdd.hooks.admissions gains a call returning it for (session_id, agent_id); spike_open refuses a --step that differs from it as asker_mismatch. Acceptance tests: (a) a runner sent for a code-reviewer step that names the implementer's needs_spike step; (b) a runner of another run naming this run's reviewer step; (c) attempt 1 named while attempt 2 exists — each refused asker_mismatch instead of exiting 0.",
+    "packages": [
+      "H8",
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-F1-2",
+    "origin": "widening registers-spikes, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-api.md",
+    "problem": "The state-api sentence for spike_entry reads 'the open ledger entry for that runner, matched by agent id first'. The built function (and plan 3.2) return the agent's newest entry recorded or not, else the newest open one at the worktree, both resolved. The reviewer's finding WR-registers-spikes-13 assigns the correction to the orchestrating session; the file is no unit's to edit this wave.",
+    "proposed_resolution": "Rewrite the sentence to: 'the newest entry of that agent, recorded or not; else the newest open one at the worktree, both resolved; else nothing'.",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  }
+]

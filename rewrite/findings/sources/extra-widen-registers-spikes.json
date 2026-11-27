@@ -1,0 +1,39 @@
+[
+  {
+    "id": "WB-registers-spikes-1",
+    "origin": "widening registers-spikes, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (P4's mechanics), promise P4 of rewrite/plans/widen/wave-1/ORDER.md",
+    "problem": "Promise P4 says the [spike-ledger-entry] verdict cell gains a last value \"\" which makes the key optional, and the row's id cell is ^SP-(\\d{3,})$. The base's artifacts.py cannot deliver the first half by a row change alone: _required_key_missing returns True for every list cell, so a row change without a code change keeps verdict required, and every open entry (which carries no verdict) fails check_text with frontmatter_invalid. The second half cannot be delivered by the id cell at all: with id_re set, Kind.expected_rel prefixes the dir cell as an extra segment (there is no wildcard directory in the glob '.factory/spikes/SP-<NNN>.md'), so every identity check would report id_mismatch ('.factory/spikes/.factory/spikes/SP-001.md'); the base's only ids-with-directories sit in globs whose wildcard directory the dir cell replaces. catalogue's build must change both _required_key_missing (a list cell is optional when it holds \"\") and the identity derivation for a glob whose wildcard sits in the file segment; this unit's tests stand the promised behaviour in on the test side only (sup.promised_registry), and the cross test next/tests/cross/test_catalogue__registers_spikes.py holds the real table to it on the stack.",
+    "proposed_resolution": "catalogue (S1, C2) changes _required_key_missing and the identity derivation (or ships the row without an id cell and documents the identifier grammar as this unit's ID_RE, which the ledger already enforces) in the same change that edits the row; the cross test then passes unmodified.",
+    "packages": [
+      "S1",
+      "C2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-registers-spikes-2",
+    "origin": "widening registers-spikes, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/spikes.md (AU-P2-15 part 1 and part 3), rewrite/spec/conflicts/workflows.md (AU-P2-15 part 1's record), rewrite/spec/conflicts/people-repair.md (AU-S2-14 part 2)",
+    "problem": "Three ledger remnants of this unit's assigned findings are sentences in spec files that no package implements and no wave-1 unit owns: the blueprint's 'isolated, bounded experiment... one protocol and one agent' wording against the two spike sizes, its recorded difference in conflicts/workflows.md, and P-4 of people-repair.md reading 'through [[artifact:spike-ledger-entry]]'. The built halves of the findings are in the files this unit owns (commands/spike-open.md, artifacts/spike-ledger-entry.md).",
+    "proposed_resolution": "The orchestrating session edits the three sentences in the same pass that lands this unit's spec files, then closes the remainder of AU-P2-15 and AU-S2-14.",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-registers-spikes-3",
+    "origin": "widening registers-spikes, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_body_text)",
+    "problem": "Decision D1 says a body line over 900 characters is wrapped at a space; a line with no space inside its first 900 characters (a long path or token, say) has no wrap point, so the ledger leaves it whole and the file grows past one line's worth of the bound. The reading rule (a space-terminated line continues) keeps the round-trip exact, which a forced break would not.",
+    "proposed_resolution": "Superseded by the fix round (WR-registers-spikes-1) and narrowed by fix round 2 (WR-registers-spikes-13): the 900-character wrap and its space-continuation rule are gone — every line is kept whole in both directions, and the round trip parse_entry(render_entry(e)) == e holds under the conditions artifacts/spike-ledger-entry.md states: no newline in a list item, sessions within the last ten, every frontmatter string other than question and method inside the frontmatter line bound (those two are cut, their whole text in the body; read_deny is written whole by decision), and frontmatter strings carry no control or line-separator character (written as spaces). A longer string of another field is refused entry_invalid, not rounded.",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3SEAM-18",
+    "outcome": "left-for-builder",
+    "what_was_done": "Parts 1 to 3 built: --step carries the attempt (opn::step_entrance, story/S-9.01/implement.1 opens); record takes --id (rec::record_then_flush); --run alone reads the run record's request (opn::run_entrance). Part 4 belongs to B4a (prelude: runSpike() must omit --step for an empty key) and W1 (wf-spike-discover: the spike workflow calls it so); neither file is this unit's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_step_asker, _run_asker), next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py; tests next/tests/unit/test_registers_spikes_open.py, next/tests/unit/test_registers_spikes_record.py"
+  },
+  {
+    "id": "AU-P2-15",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 2 built: the --ref sentence in rewrite/spec/commands/spike-open.md (a platform worktree starts from the main checkout's head, so the runner checks out ref first), with the grammar and resolution (opn::ref_resolved). Parts 1 and 3 are texts of rewrite/spec/topics/spikes.md and rewrite/spec/conflicts/workflows.md, files no package of the wave implements; recorded as WB-registers-spikes-2 for the orchestrating session.",
+    "where": "rewrite/spec/commands/spike-open.md; test next/tests/unit/test_registers_spikes_open.py::test_ref_resolved"
+  },
+  {
+    "id": "AU-S2-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 1 built: the one-ledger-per-project sentence with state.md#2.17 in sources, in rewrite/spec/artifacts/spike-ledger-entry.md. Part 2 is the P-4 sentence of rewrite/spec/conflicts/people-repair.md, a file no package implements; recorded as WB-registers-spikes-2 for the orchestrating session.",
+    "where": "rewrite/spec/artifacts/spike-ledger-entry.md; the fact's test is next/tests/unit/test_registers_spikes_ledger.py::test_empty_ledger and the cross test next/tests/cross/test_catalogue__registers_spikes.py"
+  },
+  {
+    "id": "PR8-2",
+    "outcome": "fixed",
+    "what_was_done": "D15 takes its prepared yes branch: the worktree is read from the caller marker's cwd (git rev-parse --show-toplevel), stored relative to the project root when inside it, empty at the project root and the state directory (opn::worktree_field, opn::cwd_git_fails). That the platform removes the worktree at the run's end is relied on by nothing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_worktree_of); test next/tests/unit/test_registers_spikes_open.py::test_worktree_field"
+  }
+]

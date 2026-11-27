@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-registers-spikes-1",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (render_entry, _body_line, _body_text, _parse_body; spike_record's D14 comparison)",
+    "problem": "Rule broken: the promise of plan 3.2, parse_entry(render_entry(e)) == e, and D1's escape rule. Ordinary texts do not read back, so D14's identical second record is refused. Measured with the real functions on entry_of(...) of the led tests: (1) a blank line inside a text is dropped, because _parse_body skips every empty line: answer 'Paragraph one.\\n\\nParagraph two.' reads back 'Paragraph one.\\nParagraph two.'; a whitespace-only line is dropped the same way. (2) A trailing newline is dropped: 'it holds\\n' -> 'it holds'. (3) A line that really ends in a space is joined to the next, because the wrap's continuation rule reads every space-terminated line as a wrapped one: 'first line \\nsecond line' -> 'first line second line' (so WB-registers-spikes-3's 'the round-trip is exact' is false). (4) A line starting with a backslash and '#' loses the backslash: '\\\\# not a heading' -> '# not a heading'; D1 says a line of backslashes then '#' gains one backslash, the code escapes only a bare leading '#'. (5) An indented heading forges a section, because render escapes only column 0 and the parser strips before testing: answer 'text\\n  ## Evidence\\n- forged' -> answer 'text', evidence ['forged']. (6) An evidence or artifacts item holding a newline forges a section: evidence ['a\\n## Answer\\nforged'] -> evidence ['a'], answer 'forged'. (7) The session line of an entry with no run (the --question-file entrance) is dropped: '- <at>  <agent>' splits into two fields and _parse_body keeps only three-field lines. Consequence on the path of ordinary use (O2 and 5.2's kill recovery): through dispatch.main, a record whose answer has two paragraphs exits 0, and the identical second call exits 1 'already_recorded' (spike_record compares the file's answer with the stored, altered one); a cached finding reaches the next asker with its paragraphs merged. led::round_trip passes because its six chosen inputs avoid every case above.",
+    "proposed_resolution": "One body grammar in spikes.py, read and written by the same table: in text sections keep every line, blank ones included (the parser drops only the one separator line it writes before each heading); escape any line matching ^\\s*\\\\*# by one backslash and unescape exactly one on reading; drop the space-continuation rule (a line over the bound is refused through check_text as entry_invalid, or wrapped with an explicit escaped continuation the parser reverses); in list sections fold newlines in an item to spaces at validation (refuse finding_invalid) or escape them; write a missing run as '-' in a session line and read '-' back as ''. D14 compares the whole stored finding with the file's finding through the same normalisation. Tests: led::round_trip becomes a generated test over random texts from an alphabet with '\\n', ' ', '#', '\\\\', '-', 'é' (break: restore the skip of empty lines); rec::second_record repeats a two-paragraph answer (break: compare the raw answer).",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-spikes-2",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open, _step_asker, _run_asker, _top_ancestor); next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py (_guarded)",
+    "problem": "Rule broken: plan 3.1 (run_unknown and run_ended are exit-1 reasons of the closed list) and 5.1's row 'the run absent or ended -> run_unknown, run_ended'; 3.2 (the operations raise SpikeRefused). Measured through dispatch.main with a runner's marker: (1) 'spike open --run r-nosuch' exits 2, 'internal error: StoreRefused: no run 'r-nosuch''. (2) The run entrance on an ended run exits 2, 'internal error: StoreRefused: run ... ended ...'. (3) 'spike open --run ../x' and '--run ../x --name zz' exit 2, 'internal error: StoreRefused: path segment must not carry a separator'. (4) The step entrance on an unknown run answers no_asker, not run_unknown. (5) The step entrance on an ended run opens a spike (exit 0, state opened): _step_asker reads the step record and never checks the run. In each of 1 to 3 the runner gets no refused finding to return, and spike_open raises a plain StoreRefused from runs.run_require/run_read, which _guarded does not catch.",
+    "proposed_resolution": "spike_open calls runs.run_require(project, run_id) once for every entrance that names a run (step, run, named), before the asker is read, and maps the run store's StoreRefused codes run_unknown and run_ended to SpikeRefused of the same code (and unsafe_id to run_unknown); _top_ancestor's run_read gets the same mapping. Test opn::run_refusals: unknown and ended run on the step and the run entrance, and --run ../x, each exit 1 with its reason and the refused finding (break: drop the run_require call on the step entrance).",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-spikes-3",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_record, spike_close)",
+    "problem": "D14's 'The file's ledger_id is empty or the entry's id' and the closed-list reason id_mismatch (plan 3.1; section 7 names it under rec::refusals) are not built: no code raises id_mismatch. Measured: a finding file with ledger_id 'SP-042' recorded with '--id SP-001' exits 0, state recorded, into SP-001. No test covers it.",
+    "proposed_resolution": "In spike_record, after the schema check: if finding.get('ledger_id') not in ('', ledger_id), raise SpikeRefused('id_mismatch', ...) naming both ids; spike_close does the same against the named entry's id. Test rec::refusals gains the mismatched file, refused id_mismatch, then the honest file recorded (break: drop the check).",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-spikes-4",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_worktree_of); next/tests/unit/test_registers_spikes_open.py (test_worktree_field); outcome PR8-2 in rewrite/findings/outcomes/widen-registers-spikes.json",
+    "problem": "PR8-2 is marked fixed, but D15 is not built as written and its platform case has no test. (1) The PR8-2 case itself, a step worktree inside the project root (<project>/.claude/worktrees/wf_<run>-<n>), takes the 'stored relative to the project root' branch, and no test reaches it: test_worktree_field puts its linked worktree beside the project (tmp_path/wt), so a break that always stores the absolute path passes the test (applied in a scratch copy: 1 passed). Run by hand from such a worktree, O1 stores '.claude/worktrees/wf_r-1-1', which is right. (2) '\"\" at the project root or the state directory' compares the raw cwd with the root: a cwd in a subdirectory of the main checkout (root/src) stores '.', and so does the resolved spelling of the root when -C gave the unresolved one (/private/var/... against /var/... on macOS), or a symlinked spelling. (3) A cwd below the state directory (.factory/<dir>) stores '.factory'. An entry holding '.' is then matched by spike_entry(project, '', <root>) for any caller in the main checkout (measured: spike_entry(root, 'a-stranger', root) returns SP-001), which is the lookup spike-bounds builds its hook on.",
+    "proposed_resolution": "_worktree_of compares the resolved git toplevel, not the cwd: top = Path(toplevel).resolve(); return '' when top equals root.resolve() or the resolved state directory, or lies inside the state directory; else the path relative to root.resolve() when inside it, else absolute. test_worktree_field gains a linked worktree at root/.claude/worktrees/wf_r-1 (expects '.claude/worktrees/wf_r-1'), root/src and the resolved and symlinked spellings of the root (expect ''), and a directory under .factory (expects ''); breaks: always absolute; compare the unresolved cwd.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-5",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_registers_spikes_limits.py (test_per_day, seeded); next/tests/unit/test_registers_spikes_ledger.py (entry_of)",
+    "problem": "lim::per_day passes only on 2026-11-26 UTC and does not measure its boundary. (1) The 18 seeded entries take entry_of's fixed stamp opened = '2026-11-26T00:00:00Z'; from 2026-11-27T00:00:00Z they are more than 24 hours old, so the 20th open passes and the test fails. Measured in a scratch copy with the stamp set one day back: 'assert (0 == 1)', 1 failed. (2) The '23:59:59 refuses' example is vacuous: at that point 20 other fresh entries already reach the limit, so it refuses whatever SP-001's age; the plan's break 'compare dates' and a day shortened by one second (86399) both pass the test (applied: 1 passed each). (3) 'an attach not counted' (plan section 7) is not tested.",
+    "proposed_resolution": "Pass a fixed now to the operation (spike_open takes now) or compute every seeded stamp from one reference time; arrange the ledger so that the aged entry alone decides each boundary case (19 fresh plus the one aged 86400 s passes; 19 fresh plus the one aged 86399 s refuses); add an attach at the limit that is accepted. Breaks: compare dates; 86399 for 86400.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-6",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_registers_spikes_{limits,named,open,ledger,record,seam}.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py (_run_open)",
+    "problem": "Guards, refusals and finding parts with no test that fails on their break (each applied in a scratch copy; every named test still passed): (1) D34 and R1 'and at 0': the by-hand limit-0 examples of lim::per_run were not written and per_run_zero_cli skips, so reading 0 as 'no limit' ('if per_run' for 'if per_run is not None' in limit_reason) passes all of the limits file. (2) spike close's refusals: no marker (no_caller), an invalid finding (finding_invalid), a closed entry closed again (no_open_named): dropping each check passes the named, seam and max_open tests. (3) 3.1's refused row for open: the refused finding is never asserted; writing verdict 'inconclusive' into it passes the open and seam files. (4) P3SEAM-18 part 1, the attempt carried by --step: every test uses attempt 1, so reading attempt 1 whatever the key says passes step_entrance and no_asker. (5) spike_entry's 'both resolved' (3.2): comparing unresolved paths passes spike_entry_paths. (6) D13's increment schema 'required: [answer]': dropping it passes the named and record files. (7) A bad option set, exit 2 by 3.1: allowing --name with --step passes everything, and '--run <id> --question-file <path>' is accepted today as a dispatch (measured: exit 1 no_asker instead of exit 2). (8) seam::hook_marker never runs the rewritten 'spike open' with the hook-written marker; it runs 'spike close', which needs no agent id (run by hand in process: the open with the hook's marker works, agent a-hook, worktree from the payload cwd).",
+    "proposed_resolution": "Add: lim::per_run_zero (limit_reason and _apply_limits at per_run 0 for the step, dispatch and run entrances, by hand); nam::close_refusals (no marker, an invalid finding, a second close); opn::refused_finding (verdict refused, answer '<reason>: <message>', valid against spike-finding); opn::step_attempt (a record at attempt 2 only: implement.2 opens, implement.1 is no_asker); led::spike_entry_resolved (a symlinked spelling of the worktree); rec::increment_schema (an increment without answer is finding_invalid); opn::option_sets (--name with --step, --run with --question-file, --step without --run: exit 2), with _run_open refusing --run together with --question-file; seam::hook_marker runs the rewritten open in process with the hook's key. Each with the break listed.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-7",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py (_guarded)",
+    "problem": "Unreported departure from plan 3.1: the closed exit-1 list carries the worktree maker's codes (not_permitted, which only WorktreeError produces, and git, occupied, branch_mismatch), and 3.2 lets create_spike's WorktreeError pass through the library, but _guarded turns a WorktreeError into Refuse, exit 2 with no reply. A runner whose open --name fails in the maker then gets no refused finding to return. Not reachable until survey-build (3) lands create_spike; no test raises WorktreeError from the creator stand-in.",
+    "proposed_resolution": "_guarded maps WorktreeError to _reply(_refused(exc.code, str(exc)), command=...) when exc.code is in the closed list, else to 'git'; nam::creator_stand_in gains a creator raising WorktreeError('not_permitted', ...) and expects exit 1, reason not_permitted, the refused finding, and no worktree files (break: Refuse again).",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-8",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (render_entry Sessions, _attach, _named_worktree's worktree_not_built message)",
+    "problem": "The attach path breaks D1 and 5.2. (1) D1 and the spec say the Sessions section keeps the last ten lines; render_entry writes every session and _attach adds one per runner, so a named spike refuses its 58th attach with entry_invalid (measured: '.factory/spikes/SP-001.md would be 4,058 bytes; the cap is 4,000') and the remedy 'Shorten the answer, the method or the evidence in the finding file' names a file an attach does not have; the spike can take no further session. (2) A refused attach still writes: with the worktree removed and no creator, _attach writes its session line and then refuses worktree_not_built, and each retry adds another line for the same agent (measured sessions: ['a-first', 'a-retry', 'a-retry']). (3) That refusal's remedy 'git worktree add -b spike/<name> .worktrees/spike-<name> <commit>' fails when the branch already exists, as it does here.",
+    "proposed_resolution": "render_entry keeps the last ten sessions (the opener stays in 'agent'); _attach ensures the worktree and the two files first and writes the session line only after, replacing the same agent's line as the increment does; the worktree_not_built message names 'git worktree add .worktrees/spike-<name> spike/<name>' when the branch exists. Tests: nam::many_sessions (60 attaches; the file holds ten lines; the 60th attach is accepted; break: drop the trim) and nam::attach_refused_writes_nothing (break: write before the ensure).",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-9",
+    "origin": "widening registers-spikes, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_run_asker); next/tests/unit/test_registers_spikes_open.py (test_no_asker)",
+    "problem": "The run entrance accepts any run with a request, not only a spike run: plan 3.1's no_asker remedy is for 'a run that is no spike run' and the spec's syntax gives '--run <id>' to the spike workflow. A runner that omits --step in a delivery run gets the main session as its asker: measured on a 'story' run with request 'Deliver S-9.01': exit 0, asker 'spike', asker_type 'main', question 'Deliver S-9.01'. For a code-reviewer's spike the runner then works under the runner's row joined with main's instead of with the reviewer's 22 classes: the grant 'whose walls the runner inherits' (5.4) is loosened. test_no_asker checks the remedy on a spike run with an empty request, so the case the plan names is not built.",
+    "proposed_resolution": "_run_asker refuses no_asker with the --step remedy unless the run record's workflow is 'spike' (an empty request on a spike run stays no_asker too); test_no_asker gains a story run with a request (break: drop the workflow check).",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-10",
+    "origin": "widening registers-spikes, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_INCREMENT_SCHEMA, _validate_finding, _named_worktree, spike_open, _FILE_CAP_BYTES, _step_asker); next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py (_validate_request)",
+    "problem": "One home [K8]: (1) _INCREMENT_SCHEMA restates the spike-finding schema's caps (1200, 800, 300, 10 items, 400); the plan gives the field caps one home, the shipped schema. (2) _validate_finding imports store._registry, another module's underscore name; _validate_request loads the registry afresh with load_registry(SCHEMA_DIR) on every call. (3) The directory '.worktrees/spike-<name>' is spelled twice in spikes.py while project.py holds _SPIKE_PREFIX and classify_worktree, which the plan lists as the interface to use. (4) _FILE_CAP_BYTES = 64_000 in spikes.py is dead; cmd_spike has its own _FILE_LIMIT. (5) _step_asker's 'or \"main\"' fallback for a record's agent_type is unreachable (store_step refuses an empty agent_type) and would grant main's walls if it were reached.",
+    "proposed_resolution": "Derive the increment schema from schema_of('spike-finding') (required ['answer'], verdict removed); use a public registry accessor of store (or add one there); build the spike worktree path once, through project's prefix; delete _FILE_CAP_BYTES; refuse no_asker when the record has no agent_type.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-11",
+    "origin": "widening registers-spikes, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_ensure_spike_files, _admission_types, _as_int, _parse_body, spikes_list)",
+    "problem": "Silent failures and broad catches [K4]: (1) _ensure_spike_files catches OSError and continues, so an open that could not create .spike/STATE.md or TASKS.md reports opened. (2) _admission_types catches every ImportError; once spike-bounds lands, an ImportError raised inside vsdd.hooks.admissions reads as no_asker (the plan: 'A ModuleNotFoundError of that name is no_asker'). (3) _as_int and the confidence parse read a corrupt minutes or confidence as 0 without a word. (4) spikes_list parses every *.md under .factory/spikes, so a stray notes.md there makes every spike command exit 2 (StoreCorrupt); the ledger's files are the ones whose stem matches ID_RE.",
+    "proposed_resolution": "(1) Let OSError other than FileExistsError pass to the command as an environment fault, or report the files not made in the reply; (2) catch ModuleNotFoundError and re-raise unless exc.name == 'vsdd.hooks.admissions'; (3) raise StoreCorrupt naming the path for an unparseable minutes or confidence; (4) list only files whose stem matches ID_RE. Tests: one per part with its break.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-12",
+    "origin": "widening registers-spikes, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py; next/tests/unit/test_registers_spikes_*.py; the builder's account",
+    "problem": "Departures and account claims not reported: (1) 5.2 says 'The code is one table, _TRANSITIONS[(state, event)]'; there is no table, the rows are branches spread over spike_open, _attach, spike_record and spike_close. (2) Section 7's rec::reply_shape is test_rec_reply_shape in the open file, and nam::increment and nam::close are one test, test_increment_and_close; the account lists rec::reply_shape, nam::increment and nam::close as passed tests that do not exist. (3) On the attach path read_branch and create_spike run inside flush.lock (5.2: git outside it). (4) not_named's remedy prints the placeholder '<id>' where named_needs_close prints the entry's id. (5) D1's 200-character bound is applied to question and method only; an absolute worktree path outside the root or a long asker can pass it, and check_text checks body lines only. (6) ruff over the unit's files: F821/F822 clean, but 11 others (F811 for each 'import promised_registry' redefined by the autouse fixture, F401 dispatch/sys/store, F841 env, E731).",
+    "proposed_resolution": "Build 5.2 as the one table and dispatch through it; rename the tests to the plan's names (or record the mapping); move the attach's git out of the lock; print the entry's id in not_named; cut every frontmatter string to the bound or refuse; clean the ruff warnings.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-13",
+    "origin": "widening registers-spikes, review",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/spike-ledger-entry.md; rewrite/spec/commands/spike-open.md; rewrite/spec/commands/spike-record.md; rewrite/spec/topics/state-api.md; rewrite/findings/sources/extra-widen-registers-spikes.json (WB-registers-spikes-3)",
+    "problem": "Spec read-back [K9]: (1) spike-ledger-entry.md now states the lossy rule 'A body line starting with # carries one \\\\ before it, lost on reading, so the text cannot forge a heading' in place of the plan's D1 (a line of backslashes then # gains one), and the claim is false (WR-registers-spikes-1 parts 4 to 6). (2) It says Sessions keeps 'the last ten'; the code keeps all (WR-registers-spikes-8). (3) spike-open.md says 'Every command takes the runner's agent id from a caller marker carrying one', which spike-close.md contradicts (close needs a marker only). (4) topics/state-api.md says spike_entry returns 'the open ledger entry for that runner, matched by agent id first'; the plan and the code return the agent's newest entry, recorded or not. (5) spike-record.md's Output still promises 'the ledger's current state and next action' for the named-spike flow; the reply has no next action. (6) WB-registers-spikes-3 says the round trip is exact; it is not. (7) not_permitted stands in the closed list and nothing produces it (WR-registers-spikes-7 would make it WorktreeError's).",
+    "proposed_resolution": "With the fixes of WR-1 and WR-8 the two artifact sentences state the built rule; spike-open.md says 'open and record take the runner's agent id'; spike-record.md's Output names the reply; WB-registers-spikes-3 is corrected; state-api.md (no owning unit this wave) is corrected by the orchestrating session to 'the newest entry of that agent, recorded or not; else the newest open one at the worktree'.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "origin": "widening registers-spikes, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_step_asker, _run_asker); plan 5.4's open surface",
+    "problem": "Open list for H8 (and S6): the --run/--step grant, whose walls the runner inherits, rests on text the runner writes. The plan's section 6 asked the builder to record this open surface as a new finding; its record (extra-widen-registers-spikes.json) does not hold it. Cases measured through dispatch.main with a runner's marker, each exit 0, state opened: (1) a runner sent for a code-reviewer's step names the implementer's step of the same run ('--run <A> --step story/S-9.01/implement.1'): asker_type vsdd-factory:implementer, read_deny the runner's row only, not the reviewer's 22 classes; (2) a runner of run A names run B's step ('--run <B> --step story/S-9.02/implement.1'): accepted; (3) a superseded attempt is named while attempt 2 exists ('--step story/S-9.01/implement.1'): accepted; (4) --step omitted on a delivery run: asker 'spike', asker_type 'main' (this case is also WR-registers-spikes-9, which a check closes).",
+    "proposed_resolution": "Change of approach: establish the asking step by the hook, not by the runner's argument: the prelude's dispatch of a spike runner records an admission naming the step key (the pairing spike-bounds builds for --question-file, extended to workflow steps), and spike open takes the step from that admission, refusing a --step that differs (asker_mismatch). Until then the case list stays here.",
+    "packages": ["H8", "S6"],
+    "on_slice_path": false
+  }
+]

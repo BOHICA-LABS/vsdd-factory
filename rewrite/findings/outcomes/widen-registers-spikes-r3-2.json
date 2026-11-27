@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-registers-spikes-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The row decision has one home. In spike_open's quick branch, the open_quick row now returns _success(\"opened\", candidate, candidate[\"id\"], None) for the entry _quick_row chose — no fall-through to create, no second search. _reopened is deleted (it repeated _quick_row's first loop over the same entries list, so it never returned None and the fall-through after 'if reopened is not None' was unreachable; its killed-run sentence lives on in _quick_row's docstring). The outcome of ('open_quick', 'open') in _TRANSITIONS is renamed 'reopen_or_create' -> 'reopen', matching plan 5.2's cell (same agent: the same entry; another agent's open entry faces the recorded or none row). The candidate is no longer discarded (_candidate -> candidate). New test opn::test_quick_row_reopens_the_candidate pins the row contract (own agent's open entry is the open_quick row, a stranger's takes the none row), the transition name, and — through a stand-in row decision returning a planted candidate — that the command returns exactly the chosen entry (sessions and all); verified to fail on the pre-fix code at the transition assertion and to fail the stand-in assertion while _reopened re-decided. opn::reopen_same_agent and opn::cached_behind_stale_open keep passing; all seven registers-spikes test files pass (82 passed, 1 skipped, the per_run-zero CLI skip).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open quick branch, _quick_row, _TRANSITIONS); next/tests/unit/test_registers_spikes_open.py::test_quick_row_reopens_the_candidate"
+  }
+]

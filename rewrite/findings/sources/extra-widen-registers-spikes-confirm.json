@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-registers-spikes-C1-1",
+    "origin": "widening registers-spikes, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_RUN_CODES, _run_checked, _top_ancestor)",
+    "problem": "Caused by the fix of WR-registers-spikes-2, and not reported: 'vsdd spike open --run ../x' is refused with reason 'unsafe_id'. That code is in neither 3.1's closed list of exit-1 reasons nor the closed list in rewrite/spec/commands/spike-open.md (lines 77-80), so the promised reply interface differs on this path. test_run_refusals asserts the out-of-list code. Not on the path of ordinary use: it takes a run id no workflow writes.",
+    "proposed_resolution": "In spikes.py, map runs' 'unsafe_id' onto 'run_unknown' in _run_checked and _top_ancestor, with a message that names the run-id grammar, so the closed list stays as promised. 5.1 does the same for --id ../../x, which is unknown_id. Change test_registers_spikes_open.py::test_run_refusals to expect run_unknown for --run ../x (break: pass exc.code through).",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-C1-2",
+    "origin": "widening registers-spikes, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_fold_controls, _front_value, render_entry, spikes_list/_read_entry)",
+    "problem": "The frontmatter writer and its reader or rule disagree in four ways. Part 1 was caused by the fix of WR-registers-spikes-12. (1) Every frontmatter string other than question and method that exceeds the line bound is now cut silently, and no copy is kept in the body. Measured: eight admission types (201 characters) give a reply whose entry has asker_type of 201 characters, while the stored entry has 160 characters ending '+vsdd-'. worktree, asker, agent and run lose data the same way. (2) read_deny is not bounded: a step asked by a vsdd-factory:code-reviewer, an ordinary ask, writes a 272-character read_deny line. topics/artifact-rules.md says a frontmatter line is at most 200 characters. (3) _fold_controls folds C0 controls and DEL only. U+0085, U+2028 and U+2029 in question, method or any frontmatter string make the reader (splitlines) split the line. spike open of the question 'Does a<U+2028>b hold?' is then refused entry_invalid with 'Shorten the answer, the method or the evidence in the finding file', a remedy that cannot work, since an opener has no finding file. (4) A carriage return in a text section reads back as a newline, because the ledger is read with read_text's newline translation. The round trip is exact in memory only.",
+    "proposed_resolution": "In spikes.py use one rule. (a) _fold_controls folds to a space every character str.splitlines splits on, and every C0 and C1 control. (b) Only question and method are cut, because their whole text is in the body. Any other string over the bound refuses entry_invalid naming the field, not 'the finding file'. (c) rewrite/spec/artifacts/spike-ledger-entry.md says that read_deny is written whole as one flow list and may pass 200 characters (the kind has no template, and the reader accepts the line). (d) spikes_list and _read_entry read with newline='' (open(path, encoding='utf-8', newline='')). Tests: led::round_trip run through the file (write_entry, then spikes_list) over an alphabet with '\\r', U+0085 and U+2028 (break: read_text); led::frontmatter_lines with an eight-type asker_type expecting entry_invalid (break: cut it) and a code-reviewer entry whose read_deny reads back whole.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-C1-3",
+    "origin": "widening registers-spikes, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/spike-record.md, rewrite/spec/commands/spike-close.md, rewrite/spec/artifacts/spike-ledger-entry.md",
+    "problem": "Spec sentences the fix round made stale. (1) The fix of WR-registers-spikes-3 makes record and close refuse id_mismatch, but neither spike-record.md's failure list (lines 52-55) nor spike-close.md's (lines 40-41) names it. spike-record.md's list also omits not_named, named_needs_close, no_caller and busy, which record produces. (2) spike-record.md's new Output sentence says the reply carries 'the finding as stored', but an increment's reply ('incremented') carries finding null. (3) spike-ledger-entry.md's round-trip sentence lists the folded list items and the last ten sessions as its only conditions, but frontmatter strings over the line bound are now cut, and only question and method keep their whole text in the body.",
+    "proposed_resolution": "spike-record.md: add id_mismatch ('the finding names another entry'), not_named, named_needs_close, no_caller and busy to the failure list, and say the finding is null for 'incremented'. spike-close.md: add id_mismatch. spike-ledger-entry.md: state the rule C1-2 settles for long frontmatter values in the round-trip sentence. Check with rewrite/tools/spec_lint.py, and grep each reason code of spikes.py against the three files.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]

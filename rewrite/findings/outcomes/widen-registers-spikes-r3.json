@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-registers-spikes-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "_quick_row now takes the open_quick row only when the facing open entry is the asking agent's own (entry['agent'] == marker['agent_id']); otherwise the row comes from the recorded loop, so spike_open's cached_or_create reaches _cached_finding and returns the newest covered finding of the same hash and unit (topics/spikes.md step 2, D6, plan 1.4 row O3), else 'none'. Added opn::cached_behind_stale_open, the finding's reproduction through dispatch.main: a-killed opens SP-001 and never records, a-second opens SP-002 and records it confirmed, a-third opens the same question — the reply is cached with ledger_id SP-002, entry null, finding cached, and the ledger holds two entries, so nothing of the exchange is written or counted again against the limits. Verified to fail on the break that lets another agent's open entry take the open_quick row: state opened, a third entry.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_quick_row); next/tests/unit/test_registers_spikes_open.py::test_cached_behind_stale_open"
+  },
+  {
+    "id": "WR-registers-spikes-12",
+    "outcome": "fixed",
+    "what_was_done": "opn::git_outside_lock gained the two missing cases: a named open whose worktree is absent and no creator exists (exit 1, worktree_not_built, and the store.git guard proves no git ran under the flush.lock), and the same where refs/heads/spike/<name> already exists — the remedy without -b is asserted ('git worktree add .worktrees/spike-branched spike/branched in the project root', no ' -b '), still with no git under the lock. Verified to fail on the break that passes remedy=None to the in-lock _named_worktree call: the guard fires with exit 2, 'git ran under the flush.lock', exactly as the finding measured.",
+    "where": "next/tests/unit/test_registers_spikes_open.py::test_git_outside_lock (the two named-absent cases)"
+  },
+  {
+    "id": "WR-registers-spikes-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Added rec::record_keeps_line_endings for the _read_entry half: an entry whose question is 'a\\rb' is written with sup.write_entry, spike record --id SP-001 records a matching finding through the front door, and both the reply's entry and spikes_list(root)[0]['question'] read back 'a\\rb'. Verified to fail on the break that reads _read_entry through path.read_text: the stored question becomes 'a\\nb', the finding's measured symptom. (led::round_trip_through_the_file already covered the spikes_list half.)",
+    "where": "next/tests/unit/test_registers_spikes_record.py::test_record_keeps_line_endings"
+  },
+  {
+    "id": "WR-registers-spikes-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Both stale sentences rewritten. spike-record.md's failure list now carries 'a plain record on an open named spike (named_needs_close, which names the two commands that apply)' between not_named and no_caller; checked by listing every code spike_record and its command layer can refuse (finding_invalid, unknown_id, not_your_entry, id_mismatch, already_recorded, not_named, named_needs_close, no_caller, busy, entry_invalid) against the list — all present. spike-ledger-entry.md's round-trip sentence gained the fourth condition, 'and whose frontmatter strings carry no control or line-separator character, which are written as spaces', before its closing sentence on the file's own line endings. spec_lint passes.",
+    "where": "rewrite/spec/commands/spike-record.md (failure list); rewrite/spec/artifacts/spike-ledger-entry.md (round-trip sentence)"
+  },
+  {
+    "id": "WR-registers-spikes-13",
+    "outcome": "fixed",
+    "what_was_done": "WB-registers-spikes-3's proposed_resolution gained the fourth condition in the same words as C1-3's spec sentence: '..., and frontmatter strings carry no control or line-separator character (written as spaces)'. Made as a single-string edit; nothing else in the file changed.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes.json (WB-registers-spikes-3's proposed_resolution)"
+  }
+]

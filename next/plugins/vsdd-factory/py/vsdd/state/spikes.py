@@ -1,0 +1,1429 @@
+"""The spike ledger (commands/spike-{open,record,close}.md; artifact
+spike-ledger-entry.md; plan widen/wave-1/registers-spikes.md).
+
+One ledger per project, ``.factory/spikes/SP-<NNN>.md``, outside every spike
+worktree: a ledger that lived in a throwaway worktree could not stop a
+question being asked twice. The three operations — :func:`spike_open`,
+:func:`spike_record`, :func:`spike_close` — read, decide and write inside one
+``flush.lock`` hold each (:sect:`5.2` of the plan); git and the two named-spike
+files run outside it. Each command makes one write, so a kill leaves the next
+call a state the transition table takes from the row above.
+
+On the hook path: the top-level imports are the standard library, ``.store``
+and ``..frontmatter`` only; configuration, policy, git and the schema registry
+are imported inside functions.
+
+Names of the artifact row (sixteen frontmatter keys) come from
+``py/vsdd/policy/artifacts.toml``; the size cap is enforced through
+:func:`vsdd.state.artifacts.check_text`, never duplicated here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import unicodedata
+from pathlib import Path
+
+from ..frontmatter import FrontmatterError, split as split_frontmatter
+from .store import (
+    StoreCorrupt,
+    StoreRefused,
+    locked,
+    now as now_stamp,
+    parse_time,
+    root_of,
+    write_via_tmp,
+)
+
+__all__ = ["spike_entry"]
+
+#: The one grammar of a ledger identifier (decision D3 of the plan). Minted
+#: ``SP-<n:03d>``; a fourth digit grows past 999; never full. This is the
+#: pattern the registry row's ``id`` cell carries (promise P4).
+ID_RE = re.compile(r"^SP-(\d{3,})$")
+
+#: The one grammar of a named spike's name (decision D12; fact 4: a branch
+#: ``spike/<name>`` must pass ``git check-ref-format --branch``). Shared with
+#: ``cycles``, whose ``open-spike name=<n>`` request file carries a name.
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$")
+
+#: ``--ref``: the prelude's ``safe`` grammar (decision D9). ``integration`` and
+#: the absent option mean ``[branches].integration``.
+REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$")
+
+_LEDGER = ".factory/spikes"
+_KIND = "spike-ledger-entry"
+_MAX_FRONTMATTER_LINE = 200
+_QUESTION_CUT = 160
+_PER_DAY_SECONDS = 24 * 60 * 60
+_PARENT_HOPS = 4
+#: How many session lines the file keeps (decision D1: the last ten).
+_SESSIONS_KEPT = 10
+
+def worktree_rel(name: str) -> str:
+    """The project-relative worktree directory of the named spike, built once
+    from ``project``'s own worktree classification. ``project`` owns the one
+    ``.worktrees`` spelling (finding WR-registers-spikes-10); a name that
+    classifies to nothing is refused, so no second literal is kept here."""
+    from .. import project as project_module
+
+    classified = project_module.classify_worktree(f"spike-{name}")
+    if classified is None:
+        raise SpikeRefused("bad_name", f"{name!r} is not a spike name")
+    return classified.path.as_posix()
+
+
+#: Verdicts a cached return may carry (decision D6). ``inconclusive`` and
+#: ``refused`` are never returned: an inconclusive experiment taught nothing a
+#: second one would not redo, and a refused spike never ran.
+ANSWERED_VERDICTS = ("confirmed", "refuted", "answered")
+
+_SESSION_FIELDS = ("at", "run", "agent")
+
+#: The codes of ``runs.run_require`` that map onto the closed refusal list
+#: for every entrance that names a run. ``unsafe_id`` maps onto
+#: ``run_unknown`` (it is outside the closed list; the message names the
+#: run-id grammar, as 5.1 does for a ledger id), the others pass through
+#: (finding WR-registers-spikes-C1-1).
+_RUN_CODES = ("run_unknown", "run_ended")
+_RUN_ID_GRAMMAR = "a run id looks like r-20261126-0930-ab"
+
+
+def _run_code(exc: StoreRefused) -> SpikeRefused | None:
+    """``runs``' refusal of an entrance's run id, mapped onto the closed list;
+    ``None`` for a code that is not ours to map. The caller raises it chained
+    to ``exc``."""
+    if exc.code == "unsafe_id":
+        return SpikeRefused("run_unknown", f"{exc}; {_RUN_ID_GRAMMAR}")
+    if exc.code in _RUN_CODES:
+        return SpikeRefused(exc.code, str(exc))
+    return None
+
+
+class SpikeRefused(StoreRefused):
+    """A spike refusal; ``code`` is one of the closed reason list in the
+    plan's section 3.1. The command layer turns it into the exit-1 reply."""
+
+
+# --------------------------------------------------------------- entries ----
+
+_ENTRY_STRINGS = (
+    "id",
+    "name",
+    "asker",
+    "asker_type",
+    "agent",
+    "run",
+    "ref",
+    "opened",
+    "verdict",
+    "method",
+    "answer",
+    "follow_up",
+    "recorded",
+    "worktree",
+    "branch",
+    "question_hash",
+)
+
+
+def _blank_entry(path) -> dict:
+    entry = {key: "" for key in _ENTRY_STRINGS}
+    entry.update(
+        {
+            # ``question`` comes from the body on reading, never from the cut
+            # frontmatter line; an empty one is a real empty string.
+            "question": "",
+            "minutes": 0,
+            "read_deny": [],
+            "evidence": [],
+            "artifacts": [],
+            "confidence": 0,
+            "sessions": [],
+            "path": str(path),
+        }
+    )
+    return entry
+
+
+def ledger_dir(project) -> Path:
+    return root_of(project) / _LEDGER
+
+
+def _entry_rel(ledger_id: str) -> str:
+    """The project-relative path of one entry — what the reply carries and
+    what ``check_text`` judges (an absolute path matches no kind)."""
+    return f"{_LEDGER}/{ledger_id}.md"
+
+
+def spikes_list(project, *, open_only: bool = False, named_only: bool = False) -> list[dict]:
+    """Every ledger entry by identifier; ``[]`` when there is no ledger yet.
+
+    A file that does not parse, or that carries no ``id``, raises
+    :class:`StoreCorrupt` naming the path — nothing is silently dropped. Files
+    whose stem is no ledger identifier are not ledger entries and are skipped.
+    """
+    directory = ledger_dir(project)
+    if not directory.is_dir():
+        return []
+    found: list[tuple[str, dict]] = []
+    for path in sorted(directory.glob("*.md")):
+        if not ID_RE.fullmatch(path.stem):
+            continue
+        try:
+            # newline='' keeps the file's carriage returns exact, so a text
+            # section's round trip is the file's, not read_text's translation
+            # (finding WR-registers-spikes-C1-2, part 4).
+            with open(path, encoding="utf-8", newline="") as handle:
+                text = handle.read()
+        except OSError as exc:
+            raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
+        entry = parse_entry(text, _entry_rel(path.stem))
+        if open_only and entry["verdict"]:
+            continue
+        if named_only and not entry["name"]:
+            continue
+        found.append((entry["id"], entry))
+    found.sort(key=lambda pair: (_id_number(pair[0]), pair[0]))
+    return [entry for _, entry in found]
+
+
+def _id_number(identifier: str) -> int:
+    match = ID_RE.fullmatch(identifier)
+    return int(match.group(1)) if match else 0
+
+
+def named_entry(project, name: str) -> dict | None:
+    """The newest entry of that name, or ``None``; its ``verdict`` and
+    ``recorded`` are ``""`` until ``spike close`` sets both."""
+    if not isinstance(name, str) or not name:
+        return None
+    matches = [e for e in spikes_list(project) if e["name"] == name]
+    return matches[-1] if matches else None
+
+
+def spike_entry(project, agent_id: str, worktree):
+    """The entry a spike runner must finish (the state-API hook path).
+
+    The newest entry whose ``agent`` is the non-empty ``agent_id``, recorded
+    or not; else the newest open one whose ``worktree`` is the given
+    ``worktree``, both resolved; else ``None``. Never writes; raises only
+    :class:`StoreCorrupt`, naming the path.
+    """
+    entries = spikes_list(project)
+    if agent_id:
+        mine = [e for e in entries if e["agent"] == agent_id]
+        if mine:
+            return mine[-1]
+    if worktree:
+        wanted = _resolved(worktree)
+        for entry in reversed(entries):
+            if entry["verdict"]:
+                continue
+            if entry["worktree"] and _resolved(_absolute(project, entry["worktree"])) == wanted:
+                return entry
+    return None
+
+
+def _resolved(path) -> str:
+    return os.path.realpath(str(path))
+
+
+def _absolute(project, stored: str) -> Path:
+    path = Path(stored)
+    if not path.is_absolute():
+        path = root_of(project) / path
+    return path
+
+
+def finding_of(entry: dict) -> dict:
+    """The ``spike-finding`` of a recorded entry; else ``not_recorded``."""
+    if not entry.get("verdict"):
+        raise SpikeRefused("not_recorded", f"spike {entry.get('id', '')} has no finding yet")
+    finding = {
+        "ledger_id": entry["id"],
+        "question": entry["question"],
+        "verdict": entry["verdict"],
+        "answer": entry["answer"],
+        "method": entry["method"],
+        "evidence": list(entry["evidence"]),
+        "confidence": entry["confidence"],
+        "cached": False,
+        "artifacts": list(entry["artifacts"]),
+        "follow_up": entry["follow_up"],
+    }
+    return finding
+
+
+# ------------------------------------------------------------- pure bits ----
+
+def normalise(question: str) -> str:
+    """Decision D5: NFKC, casefold, whitespace runs to one space, stripped."""
+    text = unicodedata.normalize("NFKC", str(question)).casefold()
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def question_hash(question: str) -> str:
+    """SHA-256 of the normalised question, in hex."""
+    return hashlib.sha256(normalise(question).encode("utf-8")).hexdigest()
+
+
+def unit_of(asker: str) -> str:
+    """A step key's first two segments (workflow/subject), else the word."""
+    parts = str(asker).split("/")
+    if len(parts) >= 2:
+        return "/".join(parts[:2])
+    return str(asker)
+
+
+def covers(entry_deny, asker_deny) -> bool:
+    """Decision D6, one direction only: every class the asker's rows deny is
+    in the entry's ``read_deny``. An asker's ``read_allow`` is not carried —
+    the stricter result."""
+    return set(asker_deny or ()) <= set(entry_deny or ())
+
+
+def limit_reason(entrance: str, limits, counts) -> str:
+    """The first limit the counts have reached, or ``""`` (decision D7).
+
+    ``counts`` maps ``per_run``/``per_day``/``max_open`` to the count to
+    compare. A count at least the limit refuses (decision D34: 0 means none,
+    so it refuses at 0 too). ``per_run`` binds the step and dispatch
+    entrances only; the run entrance — a person's spike — is never counted.
+    """
+    per_run, per_day, max_open = limits
+    if entrance in ("step", "dispatch"):
+        if per_run is not None and counts.get("per_run", 0) >= per_run:
+            return "per_run"
+    if per_day is not None and counts.get("per_day", 0) >= per_day:
+        return "per_day"
+    if max_open is not None and counts.get("max_open", 0) >= max_open:
+        return "max_open"
+    return ""
+
+
+def spike_branch(config, name: str) -> str:
+    """The branch of the named spike: ``[branches].spike`` with the name in it."""
+    return str(config.get("branches", "spike")).replace("{name}", name)
+
+
+# ---------------------------------------------------------------- render ----
+#
+# The one body grammar (decision D1). Writing and reading are exact inverses:
+# every line of a text section is kept, blank ones included; a line that
+# begins with a run of backslashes and then ``#`` is written with one ``\``
+# prefixed and reading removes exactly one, so a text line cannot forge a
+# heading; list items fold their newlines to spaces; an empty run in a
+# session line is written ``-``.
+
+_ORDER = (
+    "id",
+    "question",
+    "asker",
+    "run",
+    "ref",
+    "opened",
+    "minutes",
+    "verdict",
+    "method",
+    "agent",
+    "asker_type",
+    "read_deny",
+    "question_hash",
+    "worktree",
+    "branch",
+    "name",
+)
+
+
+#: Every character that would break the one-line-per-value grammar: the C0
+#: controls, DEL, the C1 controls (U+0085 among them — ``str.splitlines``
+#: splits on it) and the Unicode line separators U+2028 and U+2029 (finding
+#: WR-registers-spikes-C1-2, part 3).
+_CONTROLS = re.compile("[\x00-\x1f\x7f-\u009f\u2028\u2029]")
+
+
+def _fold_controls(text: str) -> str:
+    return _CONTROLS.sub(" ", str(text))
+
+
+def _quote(value: str) -> str:
+    text = _fold_controls(value).replace("\\", "\\\\").replace('"', '\\"')
+    return '"' + text + '"'
+
+
+def _front_value(label: str, value: str) -> str:
+    """The frontmatter form of one text value: cut so the rendered line stays
+    inside the frontmatter line bound with the escape inflation accounted for
+    (decision D1)."""
+    folded = _fold_controls(value)
+    cut = min(len(folded), _QUESTION_CUT)
+    while cut > 0:
+        line = f"{label}: {_quote(folded[:cut])}"
+        if len(line) <= _MAX_FRONTMATTER_LINE:
+            return folded[:cut]
+        cut = max(1, cut - max(1, (len(line) - _MAX_FRONTMATTER_LINE) // 2))
+    return ""
+
+
+_ESCAPE_RE = re.compile(r"\\*#")
+_UNESCAPE_RE = re.compile(r"\\+#")
+
+
+def _escape_body_line(line: str) -> str:
+    """A text line that begins with a run of backslashes and then ``#`` is
+    written with one backslash prefixed; reading removes exactly one."""
+    if _ESCAPE_RE.match(line):
+        return "\\" + line
+    return line
+
+
+def _fold_item(item: str) -> str:
+    """A list item holds no newline: runs of them are folded to one space."""
+    return re.sub(r"\r\n?|\n", " ", str(item))
+
+
+def _body_text(value: str) -> list[str]:
+    """The body lines of one text value, every line kept."""
+    return [_escape_body_line(line) for line in str(value or "").split("\n")]
+
+
+def render_entry(entry: dict) -> str:
+    """Decision D1: the frontmatter's sixteen keys — strings double-quoted,
+    control characters as spaces, ``read_deny`` a flow list, ``question`` and
+    ``method`` cut to one line, the whole text in the body — then the body's
+    sections, empty ones left out."""
+    lines = ["---"]
+    for key in _ORDER:
+        value = entry.get(key, "")
+        if key in ("question", "method"):
+            value = _front_value(key, entry.get(key, ""))
+            if value:
+                lines.append(f"{key}: {_quote(value)}")
+            continue
+        if key == "read_deny":
+            if value:
+                rendered = ", ".join(_quote(item) for item in value)
+                lines.append(f"read_deny: [{rendered}]")
+            continue
+        if isinstance(value, int) and not isinstance(value, bool):
+            if value:
+                lines.append(f"{key}: {int(value)}")
+            continue
+        if value:
+            # Only question and method are cut (decision D1): their whole text
+            # is in the body. Every other string is written whole, and
+            # ``_check_text`` refuses one whose line would pass the bound —
+            # nothing is cut silently (finding WR-registers-spikes-C1-2).
+            lines.append(f"{key}: {_quote(_fold_controls(str(value)))}")
+    lines.append("---")
+
+    body: list[str] = []
+    for heading, key in (
+        ("Question", "question"),
+        ("Answer", "answer"),
+        ("Method", "method"),
+        ("Follow-up", "follow_up"),
+    ):
+        text = _body_text(entry.get(key, ""))
+        if entry.get(key, ""):
+            body += [f"## {heading}", *text]
+    for heading, key in (("Evidence", "evidence"), ("Artifacts", "artifacts")):
+        if entry.get(key):
+            body.append(f"## {heading}")
+            body += [f"- {_fold_item(item)}" for item in entry[key]]
+    if entry.get("recorded") or entry.get("confidence"):
+        body.append("## Record")
+        if entry.get("recorded"):
+            body.append(f"recorded: {entry['recorded']}")
+        if entry.get("confidence"):
+            body.append(f"confidence: {entry['confidence']}")
+    sessions = [s for s in (entry.get("sessions") or [])][-_SESSIONS_KEPT:]
+    if sessions:
+        body.append("## Sessions")
+        for session in sessions:
+            body.append(
+                # An empty run is written '-', so the line always has three
+                # fields (decision D1).
+                "- {at} {run} {agent}".format(
+                    at=session.get("at", ""),
+                    run=session.get("run", "") or "-",
+                    agent=session.get("agent", ""),
+                )
+            )
+    return "\n".join(lines + body) + "\n"
+
+
+def parse_entry(text: str, path) -> dict:
+    """One ledger entry from its file text; :class:`StoreCorrupt` naming the
+    path when the frontmatter does not parse or the entry carries no ``id``."""
+    path = Path(path)
+    try:
+        frontmatter, body = split_frontmatter(text)
+    except FrontmatterError as exc:
+        raise StoreCorrupt("corrupt", f"{path}: does not parse: {exc}") from exc
+    if not isinstance(frontmatter, dict) or not frontmatter.get("id"):
+        raise StoreCorrupt("corrupt", f"{path}: a spike ledger entry carries no id")
+    entry = _blank_entry(path)
+    for key in _ENTRY_STRINGS:
+        if key in ("method",):
+            continue
+        value = frontmatter.get(key)
+        if isinstance(value, str):
+            entry[key] = value
+    deny = frontmatter.get("read_deny")
+    if isinstance(deny, list):
+        entry["read_deny"] = [str(item) for item in deny]
+    entry["minutes"] = _as_int(frontmatter.get("minutes"), path, "minutes")
+    _parse_body(body, entry, path)
+    return entry
+
+
+def _as_int(value, path, field: str) -> int:
+    if value is None or value == "":
+        return 0
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise StoreCorrupt("corrupt", f"{path}: {field} is not a number: {value!r}") from exc
+
+
+def _parse_body(body: str, entry: dict, path) -> None:
+    section = ""
+    texts: dict[str, list[str]] = {}
+    lists: dict[str, list[str]] = {}
+    lines = body.split("\n")
+    if lines and lines[-1] == "":
+        # The file's own final newline, not a lost character.
+        lines.pop()
+    for line in lines:
+        if line.startswith("## ") and not line.startswith("\\"):
+            # The heading is a column-zero ``## `` that no text line can
+            # forge: an escaped text line starts with the backslash, and an
+            # indented one is not a heading.
+            section = line[3:].strip()
+            continue
+        if not line:
+            # Every line is kept, blank ones included.
+            if section in ("Question", "Answer", "Method", "Follow-up"):
+                texts.setdefault(section, []).append("")
+            continue
+        if section in ("Evidence", "Artifacts"):
+            if line.startswith("- "):
+                lists.setdefault(section, []).append(line[2:])
+            continue
+        if section == "Sessions":
+            if line.startswith("- "):
+                parts = line[2:].split(None, 2)
+                if len(parts) >= 3:
+                    session = dict(zip(_SESSION_FIELDS, parts))
+                    # The empty run is written '-' (decision D1).
+                    session["run"] = "" if session["run"] == "-" else session["run"]
+                    entry["sessions"].append(session)
+            continue
+        if section == "Record":
+            stripped = line.strip()
+            key, _, value = stripped.partition(":")
+            value = value.strip()
+            if key.strip() == "recorded" and value:
+                entry["recorded"] = value
+            elif key.strip() == "confidence" and value:
+                try:
+                    entry["confidence"] = float(value)
+                except ValueError as exc:
+                    raise StoreCorrupt(
+                        "corrupt", f"{path}: confidence is not a number: {value!r}"
+                    ) from exc
+            continue
+        if section in ("Question", "Answer", "Method", "Follow-up"):
+            if _UNESCAPE_RE.match(line):
+                # Exactly one backslash comes off, the one writing added.
+                line = line[1:]
+            texts.setdefault(section, []).append(line)
+    if texts.get("Question"):
+        entry["question"] = "\n".join(texts["Question"])
+    for key, heading in (("answer", "Answer"), ("method", "Method"), ("follow_up", "Follow-up")):
+        if texts.get(heading):
+            entry[key] = "\n".join(texts[heading])
+    entry["evidence"] = lists.get("Evidence", [])
+    entry["artifacts"] = lists.get("Artifacts", [])
+
+
+# -------------------------------------------------------------- openings ----
+
+def _success(state: str, entry: dict | None, ledger_id: str, finding: dict | None) -> dict:
+    return {
+        "state": state,
+        "ledger_id": ledger_id,
+        "entry": entry,
+        "finding": finding,
+        "reason": "",
+        "error": "",
+    }
+
+
+def _check_name(name: str) -> None:
+    if not NAME_RE.fullmatch(name or ""):
+        raise SpikeRefused(
+            "bad_name",
+            f"{name!r} is not a spike name ([A-Za-z0-9][A-Za-z0-9_-]{{0,47}})",
+        )
+
+
+def _resolve_ref(root: Path, config, ref: str) -> str:
+    """Decision D9: the commit ``--ref`` names, resolved. ``integration`` and
+    the absent option mean ``[branches].integration``."""
+    if not ref or ref == "integration":
+        ref = str(config.get("branches", "integration"))
+    if not REF_RE.fullmatch(ref):
+        raise SpikeRefused("bad_ref", f"{ref!r} is not a valid ref")
+    from . import store as store_module
+
+    try:
+        commit = store_module.git(
+            root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"
+        ).strip()
+    except StoreRefused as exc:
+        raise SpikeRefused("bad_ref", f"cannot resolve {ref!r}: {exc}") from exc
+    if not commit:
+        raise SpikeRefused("bad_ref", f"cannot resolve {ref!r}")
+    return commit
+
+
+def _asker_deny(config, asker_type: str) -> list[str]:
+    """The classes the asker's rows deny (decision D4: the row name; several
+    joined by ``+``). The main row's relief — decision D6 of the hooks design —
+    drops ``holdout`` while ``[hooks] main_session_wall`` is false."""
+    from ..hooks.policy import tables
+
+    types = [t for t in asker_type.split("+") if t] or ["main"]
+    deny: list[str] = []
+    for one in types:
+        row = tables().row(one)
+        for klass in row.get("read_deny") or []:
+            if klass not in deny:
+                deny.append(klass)
+    if "main" in types and not config.get("hooks", "main_session_wall"):
+        deny = [klass for klass in deny if klass != "holdout"]
+    return deny
+
+
+def _admission_types(project, marker: dict) -> list[str]:
+    """The paired admission's dispatcher types, from the hook's records; the
+    module's absence is ``no_asker`` until spike-bounds builds. A module that
+    exists but fails to import is not mapped: its failure is no answer about
+    admissions and propagates (finding WR-registers-spikes-11)."""
+    try:
+        from ..hooks import admissions
+    except ImportError:
+        import importlib.util
+
+        # The module's absence, not the exception's text, is what maps: a
+        # broken import whose message or name mentions the module must not
+        # become a no_asker refusal.
+        if importlib.util.find_spec("vsdd.hooks.admissions") is None:
+            raise SpikeRefused(
+                "no_asker", "no hook-written admission records the dispatcher of this runner"
+            ) from None
+        raise
+    session_id = marker.get("session_id", "")
+    agent_id = marker.get("agent_id", "")
+    types = admissions.asker_types(project, session_id=session_id, agent_id=agent_id)
+    if not types:
+        raise SpikeRefused(
+            "no_asker", "no hook-written admission records the dispatcher of this runner"
+        )
+    return list(types)
+
+
+def _run_checked(project, run_id: str) -> dict:
+    """``runs.run_require`` with its codes mapped onto the closed refusal
+    list: every entrance that names a run goes through here."""
+    from . import runs as runs_store
+
+    try:
+        return runs_store.run_require(project, run_id)
+    except StoreRefused as exc:
+        mapped = _run_code(exc)
+        if mapped is not None:
+            raise mapped from exc
+        raise
+
+
+def _step_asker(project, run_id: str, step: str) -> tuple[str, str, str]:
+    """(question, asker, asker_type) of a step-asked spike, from the stored
+    ``needs_spike`` record the hook wrote. The runner's word establishes
+    nothing (topics/spikes.md, "Who asked")."""
+    from . import steps as steps_store
+
+    _run_checked(project, run_id)
+    try:
+        record = steps_store.step_read(project, run_id, step)
+    except StoreRefused as exc:
+        raise SpikeRefused("no_asker", str(exc)) from exc
+    if record is None:
+        raise SpikeRefused(
+            "no_asker",
+            f"no stored record for step {step!r} in run {run_id!r}; add "
+            f"--step <workflow>/<subject>/<name>.<attempt>",
+        )
+    if record.get("status") != "needs_spike":
+        raise SpikeRefused(
+            "no_asker", f"the record of step {step!r} does not ask for a spike"
+        )
+    request = record.get("spike_request") or {}
+    question = str(request.get("question", "") or "")
+    if not question:
+        raise SpikeRefused("no_asker", "the spike request carries no question")
+    agent_type = str(record.get("agent_type", "") or "")
+    if not agent_type:
+        raise SpikeRefused("no_asker", f"the record of step {step!r} carries no agent type")
+    return question, step, agent_type
+
+
+def _run_asker(project, run_id: str) -> tuple[str, str, str]:
+    record = _run_checked(project, run_id)
+    workflow = str(record.get("workflow", "") or "")
+    if workflow != "spike":
+        raise SpikeRefused(
+            "no_asker",
+            f"run {run_id!r} is a {workflow!r} run, not a spike run; add "
+            "--step <workflow>/<subject>/<name>.<attempt>",
+        )
+    question = str(record.get("request", "") or "")
+    if not question:
+        raise SpikeRefused(
+            "no_asker",
+            f"run {run_id!r} carries no question; add "
+            "--step <workflow>/<subject>/<name>.<attempt>",
+        )
+    return question, "spike", "main"
+
+
+def _worktree_of(root: Path, cwd: str, state_dir: Path) -> str:
+    """Decision D15 with its prepared yes branch (platform probe round 8):
+    the payload cwd of an isolated step agent is that step's worktree, so the
+    worktree is read from the marker's cwd. ``""`` for the project root and
+    the state directory — compared resolved, so a symlinked or relative
+    spelling of either reads the same — and for any directory of the main
+    checkout; stored relative to the root when inside it."""
+    if not cwd:
+        return ""
+    here = Path(cwd)
+    from . import store as store_module
+
+    try:
+        toplevel = store_module.git(here, "rev-parse", "--show-toplevel").strip()
+    except StoreRefused as exc:
+        raise SpikeRefused("git", f"cannot read the worktree of {here}: {exc}") from exc
+    if not toplevel:
+        raise SpikeRefused("git", f"cannot read the worktree of {here}")
+    try:
+        resolved = Path(toplevel).resolve()
+        project_root = root.resolve()
+        state = Path(state_dir).resolve()
+    except OSError:
+        resolved, project_root, state = Path(toplevel), root, Path(state_dir)
+    if resolved == project_root or resolved == state:
+        return ""
+    try:
+        return resolved.relative_to(project_root).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
+def _over_bound(entry: dict) -> list[str]:
+    """The frontmatter strings whose rendered line would pass the line bound.
+    Only ``question`` and ``method`` are cut (their whole text is in the
+    body), and ``read_deny`` is written whole by decision; any other string
+    over the bound refuses ``entry_invalid`` naming the field (finding
+    WR-registers-spikes-C1-2, part 1)."""
+    over = []
+    for key in _ORDER:
+        if key in ("question", "method", "read_deny"):
+            continue
+        value = entry.get(key, "")
+        if not value or (isinstance(value, int) and not isinstance(value, bool)):
+            continue
+        if len(f"{key}: {_quote(_fold_controls(str(value)))}") > _MAX_FRONTMATTER_LINE:
+            over.append(key)
+    return over
+
+
+def _check_text(entry: dict, config) -> None:
+    """Decision D2: the registry, through ``check_text``, is the one cap and
+    the one frontmatter check; any error refuses ``entry_invalid`` so a flush
+    never rejects what the tool wrote. A frontmatter string other than
+    ``question`` and ``method`` whose line would pass the bound is refused
+    naming the field (finding WR-registers-spikes-C1-2)."""
+    over = _over_bound(entry)
+    if over:
+        raise SpikeRefused(
+            "entry_invalid",
+            "the frontmatter line of "
+            + ", ".join(repr(key) for key in over)
+            + f" is over {_MAX_FRONTMATTER_LINE} characters; the stored value is too long",
+        )
+    from .artifacts import check_text
+
+    problems = check_text(entry["path"], render_entry(entry), config=config)
+    errors = [str(problem.message) for problem in problems if problem.severity == "error"]
+    if errors:
+        raise SpikeRefused(
+            "entry_invalid",
+            "Shorten the answer, the method or the evidence in the finding file "
+            "and run the same command again. " + "; ".join(errors),
+        )
+
+
+def _write_entry(root: Path, entry: dict, config) -> dict:
+    _check_text(entry, config)
+    path = root / entry["path"]
+    write_via_tmp(path, render_entry(entry).encode("utf-8"))
+    return entry
+
+
+def _next_id(project) -> str:
+    """Decision D3: the highest identifier on disk plus one, under the lock;
+    a gap is not filled."""
+    highest = 0
+    directory = ledger_dir(project)
+    if directory.is_dir():
+        for path in directory.glob("*.md"):
+            match = ID_RE.fullmatch(path.stem)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    return f"SP-{highest + 1:03d}"
+
+
+def _top_ancestor(project, run_id: str) -> str:
+    """The top of a run's parent chain, at most four hops (decision D7)."""
+    from . import runs as runs_store
+
+    current = run_id
+    for _ in range(_PARENT_HOPS):
+        try:
+            record = runs_store.run_read(project, current)
+        except StoreRefused as exc:
+            mapped = _run_code(exc)
+            if mapped is not None:
+                raise mapped from exc
+            raise
+        if record is None:
+            return current
+        parent = str(record.get("parent", "") or "")
+        if not parent:
+            return current
+        current = parent
+    return current
+
+
+def _cached_finding(project, question: str, asker: str, asker_deny: list[str]) -> dict | None:
+    """Decision D6: the newest entry of the same hash and unit whose verdict
+    is one worth returning and whose walls cover this asker's."""
+    hash_of = question_hash(question)
+    unit = unit_of(asker)
+    for entry in reversed(spikes_list(project)):
+        if entry["verdict"] not in ANSWERED_VERDICTS:
+            continue
+        if entry["question_hash"] != hash_of or unit_of(entry["asker"]) != unit:
+            continue
+        if covers(entry["read_deny"], asker_deny):
+            finding = finding_of(entry)
+            finding["cached"] = True
+            return {"finding": finding, "ledger_id": entry["id"]}
+    return None
+
+
+def _count_per_run(project, run_id: str, entries: list[dict]) -> int:
+    top = _top_ancestor(project, run_id)
+    count = 0
+    for entry in entries:
+        if "/" not in entry["asker"] or not entry["run"]:
+            continue
+        if _top_ancestor(project, entry["run"]) == top:
+            count += 1
+    return count
+
+
+def _count_per_day(entries: list[dict], now: str) -> int:
+    epoch = parse_time(now)
+    return sum(
+        1
+        for entry in entries
+        if epoch - parse_time(entry["opened"]) < _PER_DAY_SECONDS
+        and epoch - parse_time(entry["opened"]) >= 0
+    )
+
+
+def _apply_limits(project, entrance: str, config, entries: list[dict], run_id: str,
+                  now: str, named_create: bool = False) -> None:
+    spikes = config.get("spikes")
+    counts = {
+        "per_day": _count_per_day(entries, now),
+    }
+    if named_create:
+        counts["max_open"] = sum(1 for e in entries if e["name"] and not e["verdict"])
+    if entrance in ("step", "dispatch"):
+        counts["per_run"] = _count_per_run(project, run_id, entries) if run_id else 0
+    reason = limit_reason(
+        entrance,
+        (spikes["per_run"], spikes["per_day"], spikes["max_open"] if named_create else None),
+        counts,
+    )
+    if reason:
+        raise SpikeRefused("spike_limit", f"the {reason} limit of [spikes] is reached")
+
+
+def _ensure_spike_files(worktree: Path, question: str) -> None:
+    """The two files of the user's own convention, created if absent, never
+    overwritten: ``O_CREAT | O_EXCL`` in a real ``.spike`` directory; an
+    existing file, or a ``.spike`` that is not a real directory, stays as it is."""
+    spike_dir = worktree / ".spike"
+    if spike_dir.exists() and not (spike_dir.is_dir() and not spike_dir.is_symlink()):
+        return
+    try:
+        if not spike_dir.exists():
+            spike_dir.mkdir(parents=True, exist_ok=True)
+        seeds = {
+            "STATE.md": f"# Spike mission\n\n{question}\n",
+            "TASKS.md": "# Tasks\n\n- [ ] answer the mission\n",
+        }
+        for name, text in seeds.items():
+            path = spike_dir / name
+            try:
+                handle = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o644)
+                with os.fdopen(handle, "w", encoding="utf-8") as writer:
+                    writer.write(text)
+            except FileExistsError:
+                continue
+    except OSError as exc:
+        # Reported, never swallowed: the two files are the spike's own state.
+        raise StoreCorrupt("corrupt", f"{spike_dir}: cannot be created: {exc}") from exc
+
+
+def _worktree_remedy(root: Path, branch: str, name: str, commit: str) -> str:
+    """The person's remedy for a missing spike worktree. With the branch
+    already in the repository, ``git worktree add`` takes it without
+    ``-b`` — a second ``-b`` would fail."""
+    from . import store as store_module
+
+    try:
+        existing = store_module.git(
+            root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"
+        ).strip()
+    except StoreRefused:
+        existing = ""
+    if existing:
+        return (
+            "a person can run "
+            f"git worktree add {worktree_rel(name)} {branch} in the project root"
+        )
+    return (
+        "a person can run "
+        f"git worktree add -b {branch} {worktree_rel(name)} {commit} in the project root"
+    )
+
+
+def _named_worktree(project, root: Path, config, name: str, commit: str, create: bool,
+                    remedy: str | None = None) -> Path:
+    """The worktree of a named spike, adopted or created (decision D12).
+
+    Present, it is adopted only when its branch is the spike's; a plain
+    directory is ``occupied``. Absent, the pre-check (``create=False``)
+    refuses ``worktree_not_built`` when no creator exists; after the entry,
+    the call with ``create=True`` makes it through ``create_spike`` at the
+    stored ref — reached through ``getattr``, survey-build (3) owns the maker.
+    ``remedy`` is the git-derived refusal text, computed by the caller before
+    the lock (finding WR-registers-spikes-12). A ``WorktreeError`` of the
+    maker carries one of the maker's own codes of the closed list; anything
+    else of it is ``git``.
+    """
+    from . import worktrees as worktrees_store
+
+    branch = spike_branch(config, name)
+    directory = root / worktree_rel(name)
+    if directory.exists():
+        from .. import project as project_module
+
+        existing = project_module.read_branch(directory)
+        if existing != branch:
+            if existing is None and not (directory / ".git").exists():
+                raise SpikeRefused(
+                    "occupied", f"{directory} is a plain directory, not a spike worktree"
+                )
+            raise SpikeRefused(
+                "branch_mismatch",
+                f"{directory} is on {existing!r}, not {branch!r}",
+            )
+        return directory
+    creator = getattr(worktrees_store, "create_spike", None)
+    if creator is None:
+        if remedy is None:
+            remedy = _worktree_remedy(root, branch, name, commit)
+        raise SpikeRefused("worktree_not_built", remedy)
+    if not create:
+        return directory
+    from .worktrees import WorktreeError
+
+    try:
+        return creator(root, name, branch, commit)
+    except WorktreeError as exc:
+        code = str(getattr(exc, "code", ""))
+        raise SpikeRefused(
+            code if code in ("not_permitted", "occupied", "branch_mismatch", "git") else "git",
+            str(exc),
+        ) from exc
+
+
+# ------------------------------------------------------------------ open ----
+
+def spike_open(
+    project,
+    *,
+    run_id: str,
+    step: str,
+    question_file: dict | None,
+    name: str,
+    ref: str,
+    asker_type: str,
+    config,
+    marker: dict | None,
+    now: str | None = None,
+) -> dict:
+    """``spike open``: establish who asked, check the ledger and the limits,
+    write the entry (decisions D4 to D15). Returns the reply's data or raises
+    :class:`SpikeRefused`; :class:`StoreBusy`, :class:`StoreCorrupt` and a
+    ``WorktreeError`` of ``create_spike`` pass through as mapped."""
+    stamped = now or now_stamp()
+    root = root_of(project)
+    if name:
+        _check_name(name)
+    if ref and not REF_RE.fullmatch(ref):
+        raise SpikeRefused("bad_ref", f"{ref!r} is not a valid ref")
+    if config.get("project", "layout") == "hub":
+        raise SpikeRefused("hub_not_built", "spikes in a hub are not built yet")
+    if marker is None or not marker.get("agent_id"):
+        raise SpikeRefused(
+            "no_caller", "the calling agent is not established; no caller marker with an agent id"
+        )
+
+    if question_file is not None:
+        question = str((question_file or {}).get("question", "") or "")
+        if not question:
+            raise SpikeRefused("no_asker", "the spike request carries no question")
+        asker = "dispatch"
+        established = "+".join(_admission_types(project, marker))
+        entrance = "dispatch"
+    elif step:
+        question, asker, established = _step_asker(project, run_id, step)
+        entrance = "step"
+    else:
+        question, asker, established = _run_asker(project, run_id)
+        entrance = "run"
+    if asker_type and asker_type != established:
+        raise SpikeRefused(
+            "asker_mismatch",
+            f"the record says the asker is {established!r}, not {asker_type!r}",
+        )
+    asker_deny = _asker_deny(config, established)
+    if "holdout" not in asker_deny:
+        raise SpikeRefused(
+            "walled_not_built",
+            "the walled ledger for an asker that may read holdout is not built yet",
+        )
+    commit = _resolve_ref(root, config, ref)
+
+    # Every git-derived value is computed before the lock and passed in —
+    # the ref above, a quick open's worktree, a named open's remedy text —
+    # because git runs outside the lock (plan 5.2; finding
+    # WR-registers-spikes-12).
+    branch = spike_branch(config, name) if name else ""
+    remedy = None
+    worktree_of_cwd = ""
+    if name:
+        from . import worktrees as worktrees_store
+
+        if getattr(worktrees_store, "create_spike", None) is None:
+            remedy = _worktree_remedy(root, branch, name, commit)
+        # The attach's worktree and files are ensured before the lock, and a
+        # refused ensure writes no session line.
+        preview = [e for e in spikes_list(project) if e["name"] == name]
+        current = preview[-1] if preview else None
+        if current is not None and not current["verdict"]:
+            worktree_path = _named_worktree(
+                project, root, config, name, current["ref"], create=True, remedy=remedy
+            )
+            _ensure_spike_files(worktree_path, current["question"])
+    else:
+        worktree_of_cwd = _worktree_of(root, marker.get("cwd", ""), root / ".factory")
+
+    with locked(project, "flush.lock"):
+        entries = spikes_list(project)
+        if name:
+            existing = [e for e in entries if e["name"] == name]
+            current = existing[-1] if existing else None
+            outcome = _TRANSITIONS[(_named_row(current), "open_name")]
+            if outcome == "attach":
+                return _attach(project, current, marker, stamped, config)
+            # The pre-check refuses before the entry: an absent worktree with
+            # no creator, an occupied directory, a branch that does not match.
+            _named_worktree(project, root, config, name, commit, create=False,
+                            remedy=remedy)
+            worktree = worktree_rel(name)
+        else:
+            state, candidate = _quick_row(entries, question, asker, marker)
+            outcome = _TRANSITIONS[(state, "open")]
+            # The row's candidate is the answer: the same agent's open entry
+            # is the same entry, and no second search re-decides behind it
+            # (5.2; finding widen-registers-spikes-r3-C1-1).
+            if outcome == "reopen":
+                return _success("opened", candidate, candidate["id"], None)
+            if outcome == "cached_or_create":
+                cached = _cached_finding(project, question, asker, asker_deny)
+                if cached is not None:
+                    return {
+                        "state": "cached",
+                        "ledger_id": cached["ledger_id"],
+                        "entry": None,
+                        "finding": cached["finding"],
+                        "reason": "",
+                        "error": "",
+                    }
+            worktree = worktree_of_cwd
+        _apply_limits(project, entrance, config, entries, run_id, stamped,
+                      named_create=bool(name))
+
+        identifier = _next_id(project)
+        entry = _blank_entry(f"{_LEDGER}/{identifier}.md")
+        entry["id"] = identifier
+        entry.update(
+            {
+                "question": question,
+                "asker": asker,
+                "asker_type": established,
+                # The runner's row joined with the asker's (decision D6).
+                "read_deny": list(dict.fromkeys(
+                    [*(_asker_deny(config, "vsdd-factory:spike-runner")), *asker_deny]
+                )),
+                "agent": marker.get("agent_id", ""),
+                "run": run_id,
+                "ref": commit,
+                "opened": stamped,
+                "minutes": int(config.get("spikes", "minutes")),
+                "worktree": worktree,
+                "branch": branch,
+                "name": name,
+                "question_hash": question_hash(question),
+                "sessions": [
+                    {"at": stamped, "run": run_id, "agent": marker.get("agent_id", "")}
+                ],
+            }
+        )
+        entry["path"] = f"{_LEDGER}/{entry['id']}.md"
+        _write_entry(root, entry, config)
+    if name:
+        # The entry is on disk; now the branch's worktree and the two files.
+        worktree_path = _named_worktree(project, root, config, name, commit,
+                                        create=True, remedy=remedy)
+        _ensure_spike_files(worktree_path, question)
+    return _success("opened", entry, entry["id"], None)
+
+
+def _quick_row(entries: list[dict], question: str, asker: str, marker: dict):
+    """The table's row a quick open faces (5.2's ``open`` column) — the one
+    home of that decision (finding widen-registers-spikes-r3-C1-1): the newest
+    unnamed open entry of the same hash and unit when it is this agent's own,
+    whose candidate ``spike_open`` returns — the same agent's open entry is the
+    same entry; a kill after the write does not make a second. When no open
+    entry of the agent's is facing it, the ``recorded`` row that may return a
+    finding, or no entry at all. Another agent's open entry takes neither row
+    (5.2: counted, never returned), so a recorded finding of the same question
+    behind it still comes back instead of a second entry (topics/spikes.md
+    step 2; finding WR-registers-spikes-C2-1)."""
+    hash_of = question_hash(question)
+    unit = unit_of(asker)
+    agent_id = marker.get("agent_id", "")
+    for entry in reversed(entries):
+        if entry["verdict"] or entry["name"]:
+            continue
+        if entry["question_hash"] == hash_of and unit_of(entry["asker"]) == unit:
+            if entry["agent"] == agent_id:
+                return "open_quick", entry
+    for entry in reversed(entries):
+        if not entry["verdict"]:
+            continue
+        if entry["question_hash"] == hash_of and unit_of(entry["asker"]) == unit:
+            return "recorded", None
+    return "none", None
+
+
+def _attach(project, entry: dict, marker: dict, stamped: str, config) -> dict:
+    """Attach this runner's agent id to the open named spike: a session line,
+    never a search for an earlier finding and never a count against
+    ``max_open`` (topics/named-spikes.md). The worktree and the two files were
+    ensured before the lock; the same agent's line is replaced, so a retried
+    attach does not pile up lines, and the file keeps the last ten only."""
+    root = root_of(project)
+    agent_id = marker.get("agent_id", "")
+    entry["sessions"] = [
+        *[s for s in entry["sessions"] if s.get("agent", "") != agent_id],
+        {"at": stamped, "run": entry["run"], "agent": agent_id},
+    ]
+    _write_entry(root, entry, config)
+    return _success("attached", entry, entry["id"], None)
+
+
+# ---------------------------------------------------------------- record ----
+
+def registry() -> dict:
+    """The one loaded schema registry (finding WR-registers-spikes-10): the
+    store's cached load, public beside its :func:`.store.schema_of`, so the
+    loaded registry has one home and no command loads a second."""
+    from . import store as store_module
+
+    # A package-sibling accessor: ``store`` is the registry's home this wave
+    # (records-locks owns the file), and its loader caches at module level.
+    return store_module._registry()
+
+
+def _increment_schema() -> dict:
+    """Decision D13: the ``spike-finding`` schema with ``required`` cut to
+    ``answer`` and no ``verdict`` — derived, never restated."""
+    base = registry()["spike-finding.schema.json"]
+    return {
+        **base,
+        "$id": "spike-increment.schema.json",
+        "required": ["answer"],
+        "properties": {
+            key: value for key, value in base.get("properties", {}).items() if key != "verdict"
+        },
+    }
+
+
+def _read_entry(project, ledger_id: str) -> dict:
+    if not ID_RE.fullmatch(ledger_id or ""):
+        raise SpikeRefused("unknown_id", f"{ledger_id!r} is not a spike ledger id")
+    path = root_of(project) / _LEDGER / f"{ledger_id}.md"
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            text = handle.read()
+    except FileNotFoundError as exc:
+        raise SpikeRefused("unknown_id", f"no spike {ledger_id!r} in the ledger") from exc
+    except OSError as exc:
+        raise StoreCorrupt("corrupt", f"{path}: cannot be read: {exc}") from exc
+    parsed = parse_entry(text, _entry_rel(ledger_id))
+    return parsed
+
+
+def _owns(entry: dict, marker: dict | None) -> bool:
+    if marker is None:
+        return False
+    agent_id = marker.get("agent_id", "")
+    if not agent_id:
+        return False
+    if entry["agent"] == agent_id:
+        return True
+    return any(session.get("agent", "") == agent_id for session in entry["sessions"])
+
+
+def _validate_finding(finding: dict, increment: bool) -> None:
+    from ..schema import validate
+
+    schema = _increment_schema() if increment else registry()["spike-finding.schema.json"]
+    problems = validate(finding, schema, registry())
+    if problems:
+        detail = "; ".join(str(problem) for problem in problems[:5])
+        raise SpikeRefused("finding_invalid", f"the finding does not validate: {detail}")
+
+
+def _same_finding(finding: dict, entry: dict) -> bool:
+    """Decision D14: the identical second record repeats the same answer.
+    The whole finding is compared, normalised — the file's text and the
+    entry's stored text agree whatever the paragraphs' spelling."""
+    same_strings = all(
+        normalise(left) == normalise(right)
+        for left, right in (
+            (str(finding.get("answer", "")), entry["answer"]),
+            (str(finding.get("method", "") or ""), entry["method"]),
+            (str(finding.get("follow_up", "") or ""), entry["follow_up"]),
+        )
+    )
+    same_verdict = str(finding.get("verdict", "")) == entry["verdict"]
+    same_evidence = [normalise(str(item)) for item in (finding.get("evidence") or [])] == [
+        normalise(str(item)) for item in entry["evidence"]
+    ]
+    return same_strings and same_verdict and same_evidence
+
+
+#: 5.2's one transition table: ``(state, event) -> outcome``. States are the
+#: table's rows — no entry, open quick, open named, recorded or closed — and
+#: events the table's columns: ``open`` (a quick entrance), ``open_name``,
+#: ``record``, ``increment`` and ``close``. All three commands route through
+#: it (finding WR-registers-spikes-12). ``record_other`` is a plain record by
+#: an agent that owns nothing of the entry.
+_TRANSITIONS = {
+    # The "open" column: a quick entrance.
+    ("none", "open"): "create",
+    ("open_quick", "open"): "reopen",
+    ("recorded", "open"): "cached_or_create",
+    # The "open --name" column: a named entrance.
+    ("none", "open_name"): "name_create",
+    ("open_named", "open_name"): "attach",
+    ("recorded", "open_name"): "name_create",
+    # The "record" and "--increment" columns: spike_record.
+    ("open_quick", "record"): "record_now",
+    ("open_quick", "increment"): "not_named",
+    ("open_named", "record"): "named_needs_close",
+    ("open_named", "increment"): "incremented",
+    ("recorded", "record_same"): "recorded",
+    ("recorded", "record_diff"): "already_recorded",
+    ("recorded", "increment"): "already_recorded",
+    # The "close" column: spike_close.
+    ("open_named", "close"): "closed",
+    ("recorded", "close"): "no_open_named",
+    ("none", "close"): "no_open_named",
+}
+
+
+def _named_row(current: dict | None) -> str:
+    """The table's row a named entrance or a close faces: the newest entry of
+    the name, open, recorded or absent."""
+    if current is None:
+        return "none"
+    return "open_named" if not current["verdict"] else "recorded"
+
+
+def spike_record(
+    project,
+    *,
+    ledger_id: str,
+    finding: dict,
+    increment: bool = False,
+    config,
+    marker: dict | None,
+    now: str | None = None,
+) -> dict:
+    """``spike record``: validate the finding, complete the entry; with
+    ``--increment``, one session of a named spike (decisions D13, D14)."""
+    stamped = now or now_stamp()
+    root = root_of(project)
+    if marker is None or not marker.get("agent_id"):
+        raise SpikeRefused(
+            "no_caller", "the calling agent is not established; no caller marker with an agent id"
+        )
+    _validate_finding(finding or {}, increment)
+    entry = _read_entry(project, ledger_id)
+    if not _owns(entry, marker):
+        raise SpikeRefused(
+            "not_your_entry", f"spike {entry['id']} was opened by agent {entry['agent']!r}"
+        )
+    with locked(project, "flush.lock"):
+        entry = _read_entry(project, ledger_id)
+        declared = str((finding or {}).get("ledger_id", "") or "")
+        if declared and declared != entry["id"]:
+            raise SpikeRefused(
+                "id_mismatch",
+                f"the finding names {declared!r}, not this entry's {entry['id']!r}",
+            )
+        if not _owns(entry, marker):
+            raise SpikeRefused(
+                "not_your_entry", f"spike {entry['id']} was opened by agent {entry['agent']!r}"
+            )
+        state = "recorded" if entry["verdict"] else ("open_named" if entry["name"] else "open_quick")
+        if entry["verdict"]:
+            event = "increment" if increment else (
+                "record_same" if _same_finding(finding or {}, entry) else "record_diff"
+            )
+        else:
+            event = "increment" if increment else "record"
+        outcome = _TRANSITIONS[(state, event)]
+        if outcome == "already_recorded":
+            raise SpikeRefused(
+                "already_recorded",
+                f"spike {entry['id']} is already recorded with verdict {entry['verdict']!r}",
+            )
+        if outcome == "not_named":
+            raise SpikeRefused(
+                "not_named",
+                f"spike {entry['id']} is not a named spike; run "
+                f"vsdd spike record --id {entry['id']} --json-file <path> without --increment",
+            )
+        if outcome == "named_needs_close":
+            raise SpikeRefused(
+                "named_needs_close",
+                "this named spike takes one session at a time: run "
+                f"vsdd spike record --id {entry['id']} --json-file <path> --increment, or "
+                f"vsdd spike close --name {entry['name']} --json-file <path>",
+            )
+        if outcome == "record_now":
+            _complete(entry, finding, stamped)
+            _write_entry(root, entry, config)
+            return _success("recorded", entry, entry["id"], finding_of(entry))
+        if outcome == "recorded":
+            return _success("recorded", entry, entry["id"], finding_of(entry))
+        # incremented: one session's progress of a named spike.
+        entry["answer"] = str(finding.get("answer", ""))
+        entry["follow_up"] = str(finding.get("follow_up", "") or "")
+        entry["sessions"] = [
+            session
+            for session in entry["sessions"]
+            if session.get("agent", "") != marker.get("agent_id", "")
+        ]
+        entry["sessions"].append(
+            {"at": stamped, "run": entry["run"], "agent": marker.get("agent_id", "")}
+        )
+        _write_entry(root, entry, config)
+        return _success("incremented", entry, entry["id"], None)
+
+
+def _complete(entry: dict, finding: dict, stamped: str) -> None:
+    """Complete the entry from the finding: verdict, answer and the rest
+    (topics/spikes.md step 4), ``recorded`` from ``store.now``."""
+    entry["verdict"] = str(finding.get("verdict", ""))
+    entry["answer"] = str(finding.get("answer", ""))
+    entry["method"] = str(finding.get("method", "") or "")
+    entry["evidence"] = [str(item) for item in (finding.get("evidence") or [])]
+    entry["artifacts"] = [str(item) for item in (finding.get("artifacts") or [])]
+    entry["follow_up"] = str(finding.get("follow_up", "") or "")
+    entry["confidence"] = finding.get("confidence", 0)
+    entry["recorded"] = stamped
+
+
+# ----------------------------------------------------------------- close ----
+
+def spike_close(
+    project,
+    *,
+    name: str,
+    finding: dict,
+    config,
+    marker: dict | None,
+    now: str | None = None,
+) -> dict:
+    """``spike close``: the final finding of a named spike, entry closed.
+    Needs a marker only: its runner opened nothing (decision D8)."""
+    stamped = now or now_stamp()
+    root = root_of(project)
+    _check_name(name)
+    if marker is None:
+        raise SpikeRefused("no_caller", "no caller marker: the caller is not established")
+    _validate_finding(finding or {}, increment=False)
+    with locked(project, "flush.lock"):
+        entry = named_entry(project, name)
+        outcome = _TRANSITIONS[(_named_row(entry), "close")]
+        if outcome == "no_open_named":
+            raise SpikeRefused(
+                "no_open_named", f"no open named spike {name!r} in the ledger"
+            )
+        declared = str((finding or {}).get("ledger_id", "") or "")
+        if declared and declared != entry["id"]:
+            raise SpikeRefused(
+                "id_mismatch",
+                f"the finding names {declared!r}, not this entry's {entry['id']!r}",
+            )
+        _complete(entry, finding, stamped)
+        _write_entry(root, entry, config)
+        return _success("closed", entry, entry["id"], finding_of(entry))

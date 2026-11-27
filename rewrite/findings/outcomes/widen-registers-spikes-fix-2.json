@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-registers-spikes-5",
+    "outcome": "fixed",
+    "what_was_done": "lim::per_day rebuilt off the wall clock. The fresh boundary seeds its entries from store.now() at seeding time (seeded() gained an opened= parameter), never from entry_of's literal 2026-11-26 stamp, so a day rolled over or moved back leaves the test green. The 86,400 and 86,399 second boundaries now run spike_open in process with a fixed now ('2026-11-26T12:00:00Z' — the plan's 'now is passed in') and stamp the single deciding entry from that same value through _aged_entry, so a second boundary between a reference and the command's stamp cannot decide either way; the attach-at-the-binding-limit part is kept, its seeded entry stamped from store.now() too.",
+    "where": "next/tests/unit/test_registers_spikes_limits.py::test_per_day (helpers _open_in_process, _aged_from-> _aged_entry, seeded)"
+  },
+  {
+    "id": "WR-registers-spikes-4",
+    "outcome": "fixed",
+    "what_was_done": "test_worktree_field gains the ninth case: the project root is passed through the symlink (-C <root-link>, HOME derived from the link) with the marker cwd at the link, and worktree '' is expected. Verified to fail on the break that compares the unresolved toplevel with the unresolved root and state directory (the B14b spelling).",
+    "where": "next/tests/unit/test_registers_spikes_open.py::test_worktree_field (ninth case); breaks.py WR4-unresolved-compare"
+  },
+  {
+    "id": "WR-registers-spikes-6",
+    "outcome": "fixed",
+    "what_was_done": "test_option_sets now builds a valid spike-request file (sup.spike_request) and passes it for the --run with --question-file case, so exit 2 can come only from the option check; it asserts exit 2, ok false, and 'takes no --run' in the error. Verified to fail on the break that deletes the refusal at cmd_spike.py (the fallback then is the admissions no_asker, exit 1).",
+    "where": "next/tests/unit/test_registers_spikes_open.py::test_option_sets; breaks.py WR6-delete-option-refusal"
+  },
+  {
+    "id": "WR-registers-spikes-8",
+    "outcome": "fixed",
+    "what_was_done": "Added nam::attach_retry: open --name with agent a-one, attach a-two, attach a-two again; sessions must read [a-one, a-two], each once — no last-ten cut involved (three lines total). Verified to fail on the break that replaces the same-agent filter with a plain append.",
+    "where": "next/tests/unit/test_registers_spikes_named.py::test_attach_retry; breaks.py WR8-append-sessions"
+  },
+  {
+    "id": "WR-registers-spikes-11",
+    "outcome": "fixed",
+    "what_was_done": "All five unwitnessed behaviours now have their failing tests. led::corrupt_entry: a stray .factory/spikes/notes.md is ignored by spikes_list and spike_entry (break: parse every *.md); minutes \"x\" and confidence x each raise StoreCorrupt naming the path (breaks: read minutes as 0; ignore the confidence error). nam::files_unwritable: a read-only worktree directory makes the open exit 2 naming .spike and write no state file (break: swallow the OSError of _ensure_spike_files). opn::admissions_broken: a stand-in vsdd.hooks.admissions located by a meta-path finder whose exec_module raises ModuleNotFoundError('No module named vsdd.hooks.admissions_pairing') propagates the ImportError instead of collapsing into no_asker; the mapping in _admission_types is narrowed to the module's absence via importlib.util.find_spec('vsdd.hooks.admissions') is None (break: map the exception by substring). Every break verified by mutation.",
+    "where": "next/tests/unit/test_registers_spikes_ledger.py::test_corrupt_entry, next/tests/unit/test_registers_spikes_named.py::test_files_unwritable, next/tests/unit/test_registers_spikes_open.py::test_admissions_broken; next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_admission_types); breaks.py WR11-*"
+  },
+  {
+    "id": "WR-registers-spikes-12",
+    "outcome": "fixed",
+    "what_was_done": "spike_open now computes every git-derived value before taking the lock and passes the values in: the ref (already), the quick open's worktree (_worktree_of moved before locked), and the named open's worktree remedy text (_worktree_remedy runs before the lock when no creator exists; _named_worktree takes remedy=). opn::git_outside_lock is the guarantee test: store.git is monkeypatched to assert store._held_locks holds no flush.lock entry during any call, over a quick open, an open --name, a record and a close; verified to fail on the break that moves _worktree_of back inside the lock. _TRANSITIONS is extended to 5.2's open and open --name and close columns (create, reopen_or_create, cached_or_create, name_create, attach, closed, no_open_named) and all three commands route through it; the new _quick_row and _named_row derive the row. nam::named_remedies asserts the entry id in the not_named message. The read_deny bound is settled by WR-registers-spikes-C1-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open, spike_close, _TRANSITIONS, _quick_row, _named_row, _named_worktree); next/tests/unit/test_registers_spikes_open.py::test_git_outside_lock; next/tests/unit/test_registers_spikes_named.py::test_named_remedies; breaks.py WR12-git-under-lock"
+  },
+  {
+    "id": "WR-registers-spikes-10",
+    "outcome": "fixed",
+    "what_was_done": "One registry: spikes.registry() is the one public accessor over the store's cached load, used by spikes (_increment_schema, _validate_finding) and cmd_spike._validate_request; _schema_registry and the per-call load_registry(SCHEMA_DIR) are deleted (cmd_spike validates through store.schema_of plus the accessor). WORKTREES and worktree_rel's fallback literal are deleted: worktree_rel returns classify_worktree('spike-' + name).path.as_posix() and refuses a None result as bad_name. opn::no_agent_type proves the no-agent-type refusal: the record is blanked at the step_read seam (the step-record schema demands a non-empty agent_type, so no legal stored record can carry ''), spike_open refuses no_asker, and the test fails on the 'or main' fallback break. Interface note for other units: spikes.WORKTREES (a module constant) is gone and worktree_rel can raise SpikeRefused('bad_name'); cycles' promised NAME_RE and named_entry are unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (registry, worktree_rel), next/plugins/vsdd-factory/py/vsdd/state/cmd_spike.py (_validate_request); next/tests/unit/test_registers_spikes_open.py::test_no_agent_type; breaks.py WR10-main-fallback"
+  },
+  {
+    "id": "WR-registers-spikes-13",
+    "outcome": "fixed",
+    "what_was_done": "WB-registers-spikes-3's resolution is reworded to the conditions artifacts/spike-ledger-entry.md states (no newline in a list item; sessions within the last ten) plus the rule C1-2 settles: every frontmatter string other than question and method must sit inside the line bound, those two are cut with the whole text in the body, and read_deny is written whole by decision — a longer string of another field is refused entry_invalid, not rounded. The 'exact unconditionally' claim is gone.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes.json (WB-registers-spikes-3); rewrite/spec/artifacts/spike-ledger-entry.md"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "fixed",
+    "what_was_done": "The open-list entry is one id, not two: WR-registers-spikes-F1-1 in extra-widen-registers-spikes-fix.json is consolidated into WR-registers-spikes-14 as one minor entry, packages [H8, S6], disposition left-for-builder H8 with spike-bounds. Its proposed resolution now carries the acceptance tests: (a) a runner sent for a code-reviewer step that names the implementer's needs_spike step, (b) a runner of another run naming this run's reviewer step, (c) attempt 1 named while attempt 2 exists — each refused asker_mismatch once the hook records the asking step key. No code change in this unit: the S6-side refusal would compare against a record format no hook writes in this wave.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes-fix.json (WR-registers-spikes-F1-1)"
+  },
+  {
+    "id": "WR-registers-spikes-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "runs' unsafe_id is mapped onto run_unknown in _run_checked and _top_ancestor (the shared _run_code helper), the message naming the run-id grammar ('a run id looks like r-20261126-0930-ab'), so 3.1's closed list holds. test_run_refusals expects run_unknown for --run ../x and asserts the grammar is named; verified to fail on the break that passes exc.code through.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_run_code, _RUN_ID_GRAMMAR); next/tests/unit/test_registers_spikes_open.py::test_run_refusals; breaks.py C11-pass-code-through"
+  },
+  {
+    "id": "WR-registers-spikes-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(a) _fold_controls folds every character a line split would break on and every C0 and C1 control to a space — U+0085, U+2028 and U+2029 included (one regex, _CONTROLS). (b) Only question and method are cut; render_entry writes every other string whole, and _check_text refuses entry_invalid naming the field (_over_bound) when its line would pass 200 — nothing is cut silently, and the refusal's message does not point at a finding file. (c) artifacts/spike-ledger-entry.md states read_deny is written whole and may pass 200 characters (the kind has no template). (d) spikes_list and _read_entry read with newline='', so a carriage return round trips as the file carries it. Tests: led::round_trip_through_the_file over \\r, \\r\\n, U+0085 and U+2028 through write and read (break: read_text); led::frontmatter_folds_line_separators asserting the separators never reach the frontmatter block (break: fold only C0 and DEL); led::long_frontmatter_values with a nine-type asker_type expecting entry_invalid naming the field (break: reinstate the cut) and a read_deny line of 240-plus characters read back whole. ROUNDTRIP_INPUTS grew the separator cases; led::round_trip covers them in memory.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_CONTROLS, _over_bound, _check_text, render_entry, spikes_list, _read_entry); next/tests/unit/test_registers_spikes_ledger.py (three new tests, extended inputs); rewrite/spec/artifacts/spike-ledger-entry.md; breaks.py WR11-fold-only-c0, WR11-read-text, C12-cut-other-values"
+  },
+  {
+    "id": "WR-registers-spikes-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "spike-record.md's failure list gains id_mismatch, not_named, named_needs_close, no_caller and busy, and the Output sentence says an increment's finding is null; spike-close.md's list gains id_mismatch; spike-ledger-entry.md's round-trip sentence carries the conditions (list items without newline, sessions within the last ten, other frontmatter strings inside the line bound) and the control-folding and whole-read_deny rules. spec_lint passes and every reason code of spikes.py greps in the three files.",
+    "where": "rewrite/spec/commands/spike-record.md, rewrite/spec/commands/spike-close.md, rewrite/spec/artifacts/spike-ledger-entry.md"
+  },
+  {
+    "id": "WB-registers-spikes-3",
+    "outcome": "fixed",
+    "what_was_done": "Additional outcome: this unit's fix round 2 reworded the resolution this ledger entry carries (the false 'exact unconditionally' claim) — see WR-registers-spikes-13.",
+    "where": "rewrite/findings/sources/extra-widen-registers-spikes.json (WB-registers-spikes-3)"
+  }
+]

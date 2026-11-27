@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-registers-spikes-C2-1",
+    "origin": "widening registers-spikes, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_quick_row, spike_open lines 1076-1094)",
+    "problem": "Caused by the fix of WR-registers-spikes-12, which routes the quick open through _TRANSITIONS. A recorded finding is no longer returned when another agent's open entry exists for the same question and unit. _quick_row takes the open_quick row for any agent's open entry. Its outcome reopen_or_create then reopens only the same agent's entry and never reaches _cached_finding, so a new entry is created. The spec says otherwise: rewrite/spec/topics/spikes.md step 2 ('If the same question already has a finding in the same unit ... it returns that finding'), D6 and plan 1.4 row O3. Plan 5.2 names the state: 'A runner that never records leaves an open entry'. Reproduction through dispatch.main, all three runners asking 'story/S-9.01/implement.1' the same question with the same walls: runner a-killed opens SP-001 and never records; runner a-second opens SP-002 and records it confirmed; runner a-third opens. Before this fix round (spikes.py at 47eb4ed) the third open gives state cached, ledger_id SP-002. Now it gives state opened, a new entry SP-003 that counts against per_run and per_day. On the path of ordinary use: O3 fails after a killed or timed-out runner, or while two steps of one story ask the same question at once. No test covers an open entry beside a recorded one: test_cache_examples checks each on its own.",
+    "proposed_resolution": "In spikes.py _quick_row, take the open_quick row only for the same agent's open entry (entry['agent'] == marker['agent_id']). Otherwise take the recorded row when any entry of the same hash and unit has a verdict, so the outcome cached_or_create reaches _cached_finding; else none. This keeps 5.2's 'same agent: the same entry; else create' and D6's return of the newest answered entry. It was checked in a scratch copy: the reproduction then gives cached SP-002, and test_registers_spikes_open.py and _limits.py pass. Add opn::cached_behind_stale_open: a-killed opens and never records; a-second opens and records confirmed; a-third's open must be state cached with ledger_id equal to a-second's entry. Break: let another agent's open entry take the open_quick row (the code as it is now).",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-spikes-C2-2",
+    "origin": "widening registers-spikes, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, wait_for_state)",
+    "problem": "Not this unit's code. It failed once under load, in the confirmer's full run (1 failed, 1626 passed, 2 skipped, 1 deselected), and passed when run again by itself (1 passed). The failure was AssertionError at test_jobs.py:86: 'the job never reached state running', with the record already in state done. The job's command is 'echo survivor', which can pass from running to done between two 0.1 s polls of wait_for_state, so the test races its own job.",
+    "proposed_resolution": "In test_job_outlives_killed_starter, make the job's command wait for a gate file under tmp_path, for example 'while [ ! -e <tmp>/go ]; do sleep 0.05; done; echo survivor'. The test checks state running and the worker's parent, kills the starter's process group, and only then creates the gate; it then attaches as it does today. Break: keep the instant 'echo survivor' and poll every 0.5 s, which fails today and passes with the gate.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  }
+]
