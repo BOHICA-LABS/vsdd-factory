@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-registers-ideas-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. defer_add now runs _title_problem on target, source and severity, but _title_problem judges the trimmed text while defer_add stores the value untrimmed, so a control character at either edge passes the check and reaches the file. Measured through bin/vsdd on the mark's tree: --target $'\\tS-7.03' exit 0 with the tab written (target: \"\\tS-7.03\"); --source $'a review\\t' exit 0 with the tab written; --target $'S-7.04\\n' exit 1 artifact_invalid (frontmatter_invalid), not exit 2 bad_text; --severity $'\\x1cminor' (U+001C, which str.strip removes) exit 1 artifact_invalid; --target '  padded  ' stored untrimmed. d::text_grammar has interior cases only (tab\\there, bell\\ahere, esc\\x1bhere), so none of these fails it. defer-add.md says the four texts hold no control characters. Resolution: pass target (always) and source and severity (when non-empty) through _checked_title and store the trimmed text it returns, so the checked text is the stored text; replace the chosen cases with a differential over the four keys with Cc, U+2028/2029 and whitespace at the start, middle and end (bad_text before the lock, or a value that reads back equal to the trimmed input; break: store the untrimmed value).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py"
+  },
+  {
+    "id": "WR-registers-ideas-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Repeated keys, overflowing and over-wide scores and the trimmed title are fixed and fail on their breaks. Still wrong: (a) the rendered-title-line guard has no failing test. The test's title '\"'*150 holds no letter or digit, so _title_problem refuses it first; with the title guard's length set to 0 in a clone of the mark, test_grammar_differential passes (1 passed). A title such as 'a\"'*75 (a 234-character line) needs the guard: with it bad_candidate before the lock, without it bad_text inside the lock. (b) The guard measures the untrimmed title although register_ideas stores title.strip(): 'p'*150 + ' '*100, inside the grammar, exits 2 bad_candidate ('the rendered title line is 259 characters') though the stored line would be 159, against idea-register.md (stored trimmed; the rendered lines validated). (c) _own_checker holds no line rule and the JSON-text cases sit beside the differential, so the differential cannot see this class. Resolution: measure _rendered_length('title', candidate['title'].strip()); add the line rule to _own_checker and seed the differential with JSON texts through cmd_idea._candidates (letter titles with quotes and backslashes near 200, padded titles, big integers, 1e200); breaks: measure the untrimmed title, drop the title-line guard.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py"
+  }
+]

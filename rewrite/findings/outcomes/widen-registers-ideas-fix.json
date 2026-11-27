@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-registers-ideas-1",
+    "outcome": "fixed",
+    "what_was_done": "retire's _deletable_leaf keeps only the leaf proofs (not islink and is_file); the class decision is classes_of's exact ('deferred',) or ('research',), and no product code compares a resolved path with the root any more. Added r::linked_root (vsdd -C <symlinked spelling> retire .factory/deferred/a.md through the in-process dispatcher deletes) and r::class_proof (classes_of answering ('deferred', 'spec-product') for a regular file gives not_deletable with the file kept). Break-verified: the old prefix checker fails r::linked_root; a first-class-only judgement fails r::class_proof and r::class_examples; the old reads-outside-lock order fails r::reads_under_lock.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py; next/tests/unit/test_registers_ideas_retire.py (test_linked_root, test_class_proof, test_reads_under_lock)"
+  },
+  {
+    "id": "WR-registers-ideas-2",
+    "outcome": "fixed",
+    "what_was_done": "_idea_text takes the summary and writes the trimmed summary as the body, so check_text sees the body under the [idea] 3,000-byte cap and line limit; register_ideas stores title.strip() and passes the summary. _rewritten_idea keeps the body from split_frontmatter and raises bad_selection naming the file when the stored score is missing, instead of writing 0.00. idea-register.md and artifacts/idea.md say the summary is the body. Break-verified: dropping the body from _idea_text fails g::register_paths and g::apply_selection.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_idea_text, register_ideas, _rewritten_idea); next/tests/unit/test_registers_ideas_register.py (g::register_paths body assertion, g::apply_selection body-survives assertion, scoreless-id case); rewrite/spec/commands/idea-register.md; rewrite/spec/artifacts/idea.md"
+  },
+  {
+    "id": "WR-registers-ideas-3",
+    "outcome": "fixed",
+    "what_was_done": "defer_add applies _title_problem to target always (so --target '' is bad_text) and to source and severity when non-empty, raising bad_text that names the key, before the lock. d::text_grammar is parametrised over the four keys (14 cases); the refusal message names the key. defer-add.md names the four keys and the grammar. Break-verified: reverting the check fails the six non-title cases.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (defer_add); next/tests/unit/test_registers_ideas_defer.py (test_text_grammar_refusals, test_text_grammar_plain_passes); rewrite/spec/commands/defer-add.md"
+  },
+  {
+    "id": "WR-registers-ideas-4",
+    "outcome": "fixed",
+    "what_was_done": "cmd_idea._candidates parses with an object_pairs_hook that refuses a repeated key with a Refuse naming the key. _check_candidate refuses a score float() cannot carry (bad_candidate, not an internal OverflowError) and a title or score whose rendered frontmatter line passes 200 characters, all before the lock. register_ideas stores the trimmed title. Extended g::grammar_differential with the JSON-text cases (repeated keys, 10**400, 1e200, quote-heavy title, padded title stored trimmed) and the dispatcher test gained a big-int exit-2 case. Break-verified: dropping the hook and the two guards fails g::grammar_differential.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_idea.py (_object_once, _candidates); next/plugins/vsdd-factory/py/vsdd/state/registers.py (_rendered_length, _check_candidate, register_ideas); next/tests/unit/test_registers_ideas_register.py (test_grammar_differential, test_register_exits_through_dispatcher)"
+  },
+  {
+    "id": "WR-registers-ideas-5",
+    "outcome": "fixed",
+    "what_was_done": "g::apply_selection gained the mixed refusals ({'pursue': 'ID-001', 'reject': 'ID-999'} unknown_idea, and the same beside the linked ID-003 not_owned) each asserting ID-001's bytes are unchanged; the copy-003.md self-comparison is replaced by a before/after snapshot; a link inside the class (ID-005 -> ideas/sub/ID-005.md) is refused not_a_file with the link surviving, which catches dropping is_symlink on the replace path; busy and artifact_invalid paths of apply_selection are covered; a scoreless idea is refused bad_selection. b::paths gained a closure that parses but fails closure-record (no subject: exit 2 naming it) and a vanishing closure. c::not_owned gained the same link shape under inputs/feed/. New collect tests: busy, spawn_failed (registers._SH a missing path), exit_-15 (kill -TERM $$), the day's file a directory, and a write_via_tmp OSError that is not spawn_failed. l gained test_broken_policy_table. every code path asserted with its break named in the docstrings.",
+    "where": "next/tests/unit/test_registers_ideas_register.py (test_apply_selection); next/tests/unit/test_registers_ideas_debt.py (test_paths); next/tests/unit/test_registers_ideas_collect.py (test_not_owned, test_busy_source, test_spawn_failed, test_signal_death, test_day_file_is_a_directory, test_write_failure_is_not_spawn_failed); next/tests/unit/test_registers_ideas_cli.py (test_broken_policy_table)"
+  },
+  {
+    "id": "WR-registers-ideas-6",
+    "outcome": "fixed",
+    "what_was_done": "shlex.quote wraps every path interpolated into a source command in the collect tests (pidfile, pidfile2, marker). test_names gained a safe control case proving the quoted marker path can be written (the project path holds a space and an e-acute), which fails unquoted. Break-verified by inverting quote() for the marker. The unit's test files were rerun with TMPDIR set to a symlink to a directory holding a space: 75 passed.",
+    "where": "next/tests/unit/test_registers_ideas_collect.py (test_group_kill, test_names)"
+  },
+  {
+    "id": "WR-registers-ideas-7",
+    "outcome": "fixed",
+    "what_was_done": "apply_selection tests the settled date against the ASCII [0-9] pattern (the shared _DATE_RE is now digit-explicit) and parses it with date.fromisoformat before the lock, raising bad_selection on ValueError; the parsed date goes to _rewritten_idea. g::apply_selection tries '2026-13-45' and the Arabic-Indic-digit date, asserting bad_selection and unchanged bytes. Break-verified: the old check fails the mixed case with a naked ValueError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (apply_selection, _rewritten_idea, _DATE_RE); next/tests/unit/test_registers_ideas_register.py (test_apply_selection)"
+  },
+  {
+    "id": "WR-registers-ideas-8",
+    "outcome": "fixed",
+    "what_was_done": "_run_source's outer except OSError is gone: spawn_failed is Popen's OSError alone, and a write failure (ENOSPC, EACCES) leaves the collector, per 5.1's no-broad-except rule. The output is measured with fstat against INPUT_MAX_BYTES before reading, and at most INPUT_MAX_BYTES + 1 bytes are read. Test: write_via_tmp raising OSError is not spawn_failed but propagates (fails against the old broad handler by construction). discover-collect.md notes spawn_failed is the shell's failure to spawn.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_run_source); next/tests/unit/test_registers_ideas_collect.py (test_write_failure_is_not_spawn_failed); rewrite/spec/commands/discover-collect.md"
+  },
+  {
+    "id": "WR-registers-ideas-9",
+    "outcome": "fixed",
+    "what_was_done": "retire runs classes_of, the lexists check and the leaf proofs inside the locked block, with only the result builders outside; the unlink and the read share the lock as 5.2 demands. Added r::reads_under_lock, which probes flush.lock from a wrapped classes_of. Break-verified: the old outside-the-lock order gives observations == [False] and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (retire); next/tests/unit/test_registers_ideas_retire.py (test_reads_under_lock)"
+  },
+  {
+    "id": "WR-registers-ideas-10",
+    "outcome": "fixed",
+    "what_was_done": "_source_note builds the promised [K13] string for unsafe_name ('[[discover.source]] name <n> cannot be a directory name; use letters, digits, '.', '_', '-', starting with a letter or digit' - the remedy now names the first-character rule), and the failed error line keeps the '(name: note; ...)' form, which discover-collect.md now states. c::names asserts the full remedy text beside an unsafe name, then the rename collecting. Break-verified by reverting the note.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_source_note, collect); next/tests/unit/test_registers_ideas_collect.py (test_names); rewrite/spec/commands/discover-collect.md"
+  },
+  {
+    "id": "WR-registers-ideas-11",
+    "outcome": "fixed",
+    "what_was_done": "debt_report reads closures through cycles.cycles_dir and cycles.closures_list, the one home of the closure layout [K8], which skips a record that vanishes between the glob and the read and raises StoreCorrupt for one that fails its schema. b::paths keeps its corrupt-closure case and gained a schema-failing closure (no subject, exit 2 naming it) and a vanishing closure (a dangling symlink: exit 0, the known waiver rows unchanged). Break-verified by reverting to the private glob.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (debt_report); next/tests/unit/test_registers_ideas_debt.py (test_paths)"
+  },
+  {
+    "id": "WR-registers-ideas-12",
+    "outcome": "fixed",
+    "what_was_done": "Kept _text_of for both date and text cells and deleted _date_text; dropped the never-read seen set in collect; removed the unused Invocation imports (cmd_idea.py, cmd_retire.py), the unused vsdd import (test_registers_ideas_collect.py), the unused local os import (test_registers_ideas_support.py) and the unused target assignment (test_registers_ideas_retire.py); the slug rule now lives in artifacts/deferred-item.md only and defer-add.md links to it. No test renamed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_idea.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_retire.py; next/tests/unit/test_registers_ideas_collect.py; next/tests/unit/test_registers_ideas_support.py; next/tests/unit/test_registers_ideas_retire.py; rewrite/spec/commands/defer-add.md"
+  },
+  {
+    "id": "WR-registers-ideas-13",
+    "outcome": "fixed",
+    "what_was_done": "cmd_defer._add catches decode_text's Refuse and re-raises it with the remedy 'write a literal % as %25, or pass the value through enc()'; defer-add.md states the silent pair (%41 is A). New test_percent_remedy_and_silent_pair: '20%' exits 2 naming %25 and enc(), 'Discount 20%25' stores the literal 'Discount 20%', and 'Support %41 tokens' stores 'Support A tokens'. Break-verified by removing the re-raise.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_defer.py; next/tests/unit/test_registers_ideas_defer.py (test_percent_remedy_and_silent_pair); rewrite/spec/commands/defer-add.md"
+  },
+  {
+    "id": "WR-registers-ideas-14",
+    "outcome": "fixed",
+    "what_was_done": "inputs_are_committed's docstring now says the collector runs through bin/vsdd and the flush in process, as the code does. id_cell_tie additionally writes ID-01.md and expects vsdd validate to report it as an error naming the file, proving the lower bound of ^ID-(\\d{3,})$; the case is exercised when the cross test first runs on the stack over seam 1 and catalogue, where the id cell carries the bound.",
+    "where": "next/tests/cross/test_catalogue__registers_ideas.py (test_id_cell_tie, test_inputs_are_committed)"
+  }
+]

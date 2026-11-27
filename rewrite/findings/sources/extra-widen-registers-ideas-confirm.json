@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-registers-ideas-C1-1",
+    "origin": "widening registers-ideas, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+    "problem": "Caused by the fix of WR-registers-ideas-11. debt_report now calls cycles.closures_list(root, entry.name) for every directory under .factory/cycles/, and closures_list goes through cycle_dir, which runs safe_segment on the name. A directory whose name is not a safe segment makes the whole report exit 2 with a message that names no path. Measured through bin/vsdd: an empty '.factory/cycles/my cycle/units/' gives exit 2 \"'my cycle' is not a safe path segment\"; '.factory/cycles/.trash/' gives the same. Before the fix such a directory was read or skipped. The base's cycles.cycles_open reads such entries without safe_segment, and report-debt.md says the builder runs over every directory under .factory/cycles/. A Finder duplicate ('C1 copy') is one way to get such a directory.",
+    "proposed_resolution": "In registers.debt_report, skip an entry whose name safe_segment refuses: closure_path builds every closure path through safe_segment, so such a directory holds no closure vsdd wrote. Alternatively raise StoreCorrupt naming .factory/cycles/<name>. State the choice in report-debt.md. Test b::paths: a 'C1 copy' directory holding a valid closure gives exit 0 and is not counted in units_read (break: call closures_list without the guard).",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-C1-2",
+    "origin": "widening registers-ideas, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_registers_ideas_cli.py",
+    "problem": "Caused by the fix of WR-registers-ideas-5 (5). test_broken_policy_table still passes when cmd_retire does not catch PolicyInvalid. With PolicyInvalid dropped from cmd_retire._LEAVING in a clone of the mark, the test passes (1 passed): the dispatcher's crash handler gives exit 2 'internal error: PolicyInvalid: a policy table is missing or invalid: stood in', and that text still holds 'policy'. The exit-1 break is caught.",
+    "proposed_resolution": "In test_broken_policy_table, assert that payload['error'] is the loader's message without the internal-error label, for example that it starts with 'a policy table' and does not hold 'internal error'. Break: drop PolicyInvalid from cmd_retire._LEAVING.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]

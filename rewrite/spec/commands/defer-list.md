@@ -24,4 +24,8 @@ Main session; person-invoked through the `defer` skill.
 
 ## Output and failure cases
 
-The register's entries. Read-only; an empty register is the negative answer.
+One JSON object with `ok`, `count`, `entries` and `error`. Each entry is a row of strings
+`{path, slug, title, target, source, severity, decided, problem}`, by slug; an entry that cannot be
+read or parsed is listed with `problem` saying why, the other cells `""`, and the list still exits 1
+naming the first broken entry. Read-only; an empty register, or no register directory, is the
+negative answer: exit 1 with the error "the deferred-work register is empty".

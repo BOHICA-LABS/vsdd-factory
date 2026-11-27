@@ -36,7 +36,16 @@ Nothing: it is a derived view ([[topic:stored-and-derived]]).
 
 ## Output and failure cases
 
-The report; a project with no baseline and no closures has nothing to report.
+One JSON object with `ok`, `units_read`, `waivers`, `advisories`, `flaky` and `baselines`; the report
+holds counts and identities, not finding lists. The builder runs over every closure record of every
+directory under `.factory/cycles/`, `_standing` included: `waivers` and `advisories` are the rows a
+closure's `verdict` counts over 0, `flaky` the rows whose `flaky` list is non-empty, `baselines` the
+rows whose `baseline` object is non-empty, copied as stored. A directory whose name no safe segment
+allows is skipped: every closure's path is built through the segment rule, so such a directory holds
+no closure vsdd wrote. Every row is
+`{cycle, unit, ...}`, the unit the closure's `workflow.subject` or `workflow`. Exit 0 also when every
+list is empty; a project with no baseline and no closures has nothing to report. A closure record
+that does not parse or fails its schema is exit 2 naming it. Read-only: writes nothing.
 
 ## Feature flags (decision D31; built when the build widens)
 

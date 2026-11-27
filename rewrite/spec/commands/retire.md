@@ -36,5 +36,11 @@ Deletion of the named file in the `deferred` or `research` class; nothing else.
 
 ## Output and failure cases
 
-Refusal outside the two deletable classes — "refused anywhere else" — is the designed failure; the hook
-runner blocks shell deletions, so the command is the only route.
+One path, relative to the start directory (an absolute path works). One JSON object with `ok`,
+`code`, `path`, `class` and `error`, the codes checked in this order: `not_deletable` (`<path> is in
+<classes>; vsdd retire deletes only in deferred and research` — the classes of the literal and the
+resolved form of the path, taken together), `not_found`, `not_a_file` (a link or a directory). The
+unlink itself runs under `flush.lock` and sets `class` to `deferred` or `research`; the next
+[[topic:stored-and-derived]] flush commits the deletion. Exit 1 on every refusal code and on `busy`
+(`flush.lock` not had in time); exit 2 when the path is missing from the command line, a policy table
+fails to load or the configuration is invalid.

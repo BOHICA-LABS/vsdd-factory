@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-registers-ideas-3",
+    "outcome": "fixed",
+    "what_was_done": "defer_add now makes the checked text the stored text: target (always) and source and severity (when non-empty) go through _checked_title, and the trimmed value it returns is what render_frontmatter writes — a control character at either edge can no longer ride in on the untrimmed value, and 'S-7.04\\n' is exit 2 bad_text instead of reaching the file. d::text_grammar is replaced by test_text_grammar_differential: 88 enumerated + 40 seeded texts per key over all four keys, every Cc character, U+2028/U+2029 and stripping whitespace at the start, middle and end, ruled by a second checker that mirrors the grammar; each case is bad_text naming the key before the lock, or the file reads back equal to the trimmed input. New d::text_grammar_before_the_lock (refusal with flush.lock held) and extended d::text_grammar_plain_passes (padded keys stored trimmed). defer-add.md says the trimmed text is what is stored. Break-verified: storing the untrimmed value fails all four key variants of the differential and the plain test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (defer_add); next/tests/unit/test_registers_ideas_defer.py (test_text_grammar_differential, test_text_grammar_before_the_lock, test_text_grammar_plain_passes); rewrite/spec/commands/defer-add.md"
+  },
+  {
+    "id": "WR-registers-ideas-4",
+    "outcome": "fixed",
+    "what_was_done": "(a, c) g::grammar_differential now seeds its agreement loop with candidates that travel as JSON text through cmd_idea._candidates: quote-heavy and backslash-heavy titles at the 200-character line ('a\"'*75 renders 234, 'a\"'*63 renders 198), the 10**400 and 1e200 scores, the quote-only title and a padded title; _own_checker (the second checker) gained both rendered-line rules and the float() conversion guard, so the differential sees the class. (b) _check_candidate measures _rendered_length on the trimmed title, the form register_ideas stores: 'p'*150 + ' '*100 is accepted with a 159-character line, and the test reads the stored line back. Break-verified: dropping the guard fails the differential (bad_text instead of bad_candidate); measuring the untrimmed title fails it ('p'*150 + ' '*100 refused); dropping the checker's line rule fails it (checker and command disagree).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_check_candidate); next/tests/unit/test_registers_ideas_register.py (_own_checker, test_grammar_differential)"
+  },
+  {
+    "id": "WR-registers-ideas-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "debt_report skips a directory under .factory/cycles/ whose name safe_segment refuses (the choice, with its reason, is stated in report-debt.md and in the debt_report docstring: closure_path builds every closure through safe_segment, so such a directory holds no closure vsdd wrote). b::paths copies the valid C1 closure into 'C1 copy/units' and '.trash/units' and asserts exit 0, units_read 1 and the unchanged waiver rows. Break-verified: calling closures_list without the guard fails test_paths with the 'C1 copy' unsafe-id refusal.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (debt_report); next/tests/unit/test_registers_ideas_debt.py (test_paths); rewrite/spec/commands/report-debt.md"
+  },
+  {
+    "id": "WR-registers-ideas-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_broken_policy_table now asserts payload['error'] starts with 'a policy table' (the loader's message carried by cmd_retire's PolicyInvalid translation) and holds no 'internal error' — the dispatcher's crash label — so the assertion no longer passes through the crash handler. Break-verified: dropping PolicyInvalid from cmd_retire._LEAVING fails the test at the startswith assertion (error 'internal error: PolicyInvalid: ...').",
+    "where": "next/tests/unit/test_registers_ideas_cli.py (test_broken_policy_table)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-registers-ideas-1",
+    "origin": "widening registers-ideas, builder",
+    "severity": "major",
+    "where": "rewrite/spec/commands/idea-register.md, next/plugins/vsdd-factory/py/vsdd/state/registers.py (apply_selection)",
+    "problem": "RI-2 of the unit plan: nothing built calls the write that sets an idea's own status, so a registered idea stays `proposed` after a person settles the `ideas` decision. The write itself now exists as registers.apply_selection(project, values, decided, *, config, wait=3.0), which raises, before any write, StoreRefused (bad_selection, duplicate_id, unknown_idea) or StoreCorrupt.",
+    "proposed_resolution": "survey-plan (wave 2) calls registers.apply_selection at the settle step with the decision's values and settled date; its unit test needs no fixture beyond a registered idea.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-registers-ideas-2",
+    "origin": "widening registers-ideas, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/conflicts/commands.md items 14 and 15",
+    "problem": "RI-4 of the unit plan: the two command conflicts are settled by the built idea-register.md and defer-add.md, and the conflicts file still lists them as open.",
+    "proposed_resolution": "the orchestrating session's spec pass marks items 14 and 15 settled by [[command:idea-register]] and [[command:defer-add]].",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-registers-ideas-3",
+    "origin": "widening registers-ideas, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/discover.md line 26; rewrite/spec/topics/state-layout.md line 29",
+    "problem": "The stored input path is now <UTC date>.txt (discover-collect.md, the owning file, corrected by this unit), but two spec files this unit does not own still display the older <date>.* form.",
+    "proposed_resolution": "the owning packages' next spec touch rewrites the two display lines to <UTC date>.txt; no code disagrees with discover-collect.md.",
+    "packages": ["W10", "S1"],
+    "on_slice_path": false
+  }
+]

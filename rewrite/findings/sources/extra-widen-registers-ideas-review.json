@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-registers-ideas-1",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_deletable_leaf, retire)",
+    "problem": "retire re-derives the class rule by path prefix in product code, and that copy is wrong when the project root is spelled through a symlink. Rule broken: the plan's section 4, 'Classes: classes.toml through classes_of; REG tests no path prefix'. The plan's 5.4 (1) second checker is a test oracle for r::differential; the builder also put it in REG as _deletable_leaf. That check compares os.path.realpath(literal) with root_of(project), and find_project_root does not resolve symlinks by design. classes_of handles the case (its _anchored resolves project.root, S3R-hook-runner-b-6), so the class proof passes and the copy refuses. Parts: (1) Rows 4 and 5 of 1.4 fail through bin/vsdd when -C names a symlinked spelling. In a project under macOS's /var/folders (a link to /private/var): `vsdd -C <root> retire .factory/deferred/rate-limit-exports.md --json` gives exit 1, {code: not_a_file, class: deferred, error: '<path> is not a regular file of the class deferred'}, and the file is kept. `vsdd -C <root> retire <abs>/.factory/research/2026-11-01-café.md` gives the same not_a_file. A direct call with the root reached through `ln -s <real> link` refuses too, while the resolved spelling deletes. The workflow prelude runs every clerk command as `vsdd -C ${RUN.dir} ...` (workflow-lib/prelude.js:3544), and the research skill's checkpoint retires superseded reports that way. (2) The copy masks the first proof of 5.3. The plan's break for r::class_examples ('judge by the first class only': `classes[:1] not in {...}`) fails no test (r::class_examples and r::differential: 2 passed). The builder's account says it failed test_class_examples. The plan's r::differential break (research-inputs in DELETABLE) fails nothing either, as the builder disclosed. (3) The unit's tests pass only because pytest resolves tmp_path, so no test ever has an unresolved root. retire.md now also reads as if not_a_file meant only 'a link or a directory'.",
+    "proposed_resolution": "In registers.py, _deletable_leaf keeps only the leaf proofs: `not os.path.islink(literal) and literal.is_file()`. The class decision stays with classes_of, whose tuple must be exactly ('deferred',) or ('research',), and no path prefix remains in REG. Keep the prefix checker only in test_registers_ideas_retire.py as the second checker. Add r::linked_root: make the project through a symlinked parent (`os.symlink(tmp_path, tmp_path.parent / 'lnk')`) and run `vsdd -C <lnk>/... retire .factory/deferred/a.md` through bin/vsdd. It deletes and returns class deferred. Break: compare realpath with the unresolved root. Add r::class_proof: monkeypatch registers.classes_of to answer ('deferred', 'spec-product') for a regular file under .factory/deferred/. The result is not_deletable and the file is kept. Break: judge by the first class only.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-2",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_idea_text, register_ideas, _rewritten_idea); rewrite/spec/commands/idea-register.md; rewrite/spec/artifacts/idea.md",
+    "problem": "idea register throws away each candidate's summary. The shipped [idea] row (py/vsdd/policy/artifacts.toml) says 'Body: a summary.', and so does the design (rewrite/history/design-v1/state.md, the Idea row: 'Body: a summary', writer `vsdd idea register`). The candidate grammar requires a summary and _check_candidate checks it. Then _idea_text renders frontmatter only, so the summary is lost on every registration, row 6 of 1.4 included. Reproduction: `vsdd idea register --idea-uri enc({title: 'Summary idea', summary: 'This summary should be the body.', score: 2.5})` writes exactly '---\\nid: \"ID-003\"\\ntitle: \"Summary idea\"\\nstatus: \"proposed\"\\nscore: \"2.50\"\\ndecided: 2026-11-27\\n---\\n'. Part 2: apply_selection's _rewritten_idea rebuilds the file from five frontmatter keys and discards any body, so a summary written later would be erased by the status write. It also writes the made-up score '0.00' when the file has none. Neither spec file says where the summary goes.",
+    "proposed_resolution": "_idea_text takes the candidate's summary and writes it as the body: the trimmed text, ending in a newline. check_text then enforces the 3,000-byte cap and the 1,000-character line limit, and a breach returns artifact_invalid with nothing written. _rewritten_idea keeps the body that split_frontmatter returns and refuses, rather than invents, a missing score. g::register_paths asserts the body equals the summary (break: drop the body). g::apply_selection asserts the body survives a status change (break: rebuild without the body). State in idea-register.md and artifacts/idea.md that the summary is the file's body.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-3",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (defer_add); next/tests/unit/test_registers_ideas_defer.py (test_text_grammar_refusals)",
+    "problem": "defer add holds only --title to the title grammar. Plan 5.4 (3) says 'The texts of defer add follow the title grammar', and 3.1 promises exit 2 (bad_text) for text outside 5.4. --target, --source and --severity are checked only for being strings. Measured through the dispatcher with enc() values: (1) a tab in --target, a BEL in --source and an ESC sequence (\\x1b[31m) in --severity are written to the tracked file with exit 0; (2) a newline in --target and a U+2028 in --source give exit 1 with artifact_invalid (frontmatter_invalid) instead of exit 2 with bad_text; (3) `--target ''` is written. The title grammar requires a letter or digit, and the [deferred-item] target is 'a story, an epic or unscheduled'. d::text_grammar parametrises only the title, so no test can fail for these. defer-add.md says 'Exit 2: text outside the title grammar', which the code does not do for three of the four texts.",
+    "proposed_resolution": "In defer_add, run _title_problem on target always and on source and severity when they are non-empty. Raise StoreRefused('bad_text', 'the <key> ...') naming the key, before the lock. Parametrise d::text_grammar over title, target, source and severity with tab, newline, U+2028, ESC, empty (target) and 151 characters. Break: skip the target check. defer-add.md names the four keys the grammar covers.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-4",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_idea.py (_candidates); next/plugins/vsdd-factory/py/vsdd/state/registers.py (_check_candidate, register_ideas, _idea_text)",
+    "problem": "The candidate grammar of 5.4 (2) differs from what idea register accepts and refuses. Rule: a candidate is one JSON object with exactly title, summary and score and no key twice. Inside the grammar it is registered; outside it, exit 2 with bad_candidate before the lock (3.4, D4). Parts: (1) A key given twice is accepted, because json.loads keeps the last value. `--idea-uri enc('{\"title\": \"First title\", \"title\": \"Second title\", \"summary\": \"s\", \"score\": 1}')` gives exit 0 and registers ID-001 'Second title'. g::grammar_differential builds Python dicts, never JSON text, so this case cannot arise in it. (2) Candidates inside the grammar exit 2 inside the lock, and not as bad_candidate. An integer score of 401 digits gives 'internal error: OverflowError: int too large to convert to float' (math.isfinite on a big int). score 1e200 gives bad_text \"the frontmatter line 'score' is 212 characters\". A 150-character title of 'a' and 149 '\"' gives bad_text at 308 characters (escaping doubles it). A 150-character title followed by 100 spaces gives bad_text at 259 characters. (3) An accepted title is stored untrimmed: '   Padded title   ' is written with its spaces, though the grammar measures the title trimmed and defer add stores it trimmed. idea-register.md says every candidate is validated before flush.lock is taken, which (2) contradicts.",
+    "proposed_resolution": "cmd_idea._candidates parses with an object_pairs_hook that refuses a repeated key as bad_candidate. _check_candidate refuses a score whose float() overflows or whose rendered f\"{score:.2f}\" line would pass 200 characters. It also renders the candidate's frontmatter lines itself, so every refusal is bad_candidate before the lock. register_ideas stores title.strip(). Extend g::grammar_differential with JSON texts: repeated keys, big integers, 1e200, titles full of quotes or backslashes, padded titles. The second checker parses with its own duplicate test. Break: drop the pairs hook.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-5",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_registers_ideas_register.py (test_apply_selection), test_registers_ideas_debt.py (test_paths), test_registers_ideas_collect.py, test_registers_ideas_cli.py (test_environment_errors)",
+    "problem": "Guards, refusals and paths that no test fails for. Rule: each guard, refusal and path has a test that fails on its break [K1]. Breaks applied in a clone of mark f8beb415: (1) apply_selection 'write before all are validated', with each file proved and then written in one loop: g::apply_selection passes, because every refusal in it names one id. The builder's account says this break failed. (2) Closures read without their schema (`read_record(path)`): b::paths and b::examples pass. Only an unparsable closure is tested, never one that parses and fails closure-record, the second half of 5.1's row. The code does raise: 'fails closure-record: $.subject: missing required property'. (3) The link proof of _proofs on the replace path (`absolute.is_symlink()` dropped): g::apply_selection and c::not_owned pass, because the class proof refuses first in both. The linked-file case of g::apply_selection ends with `copy.read_text() == (root / '.factory/local/copy-003.md').read_text()`, a file compared with itself, so it cannot fail. (4) Paths of 3.4 and 3.6 with no test at all. apply_selection: busy, artifact_invalid. collect: busy, spawn_failed, not_a_file (a directory at the day's path gives not_a_file), a source killed by a signal (`kill -TERM $$` gives exit_-15). The [K13] unsafe_name message is never asserted, and 'renamed, it collects' renames the duplicate pair, not an unsafe name. (5) l::environment_errors covers factory.toml, but not 5.1 row 1's 'a policy table does not load'.",
+    "proposed_resolution": "Add to test_apply_selection a mixed refusal: `{'pursue': 'ID-001', 'reject': 'ID-999'}` and `{'pursue': 'ID-001,ID-003'}` with ID-003 a link. Assert ID-001's bytes are unchanged (break: prove and write in one loop). Replace the self-comparison with a check of the link target's bytes taken before the call. Add a closure that parses but lacks 'subject' to b::paths: exit 2 naming it (break: read without the schema). Add a link inside the class: ideas/ID-003.md -> ideas/sub/ID-003.md, whose class tuple is ('ideas',). apply_selection gives not_a_file, as measured in a clone of the mark. Add the same shape for collect: inputs/feed/<date>.txt -> inputs/feed/other.txt (break: drop is_symlink). Add tests for apply_selection busy and artifact_invalid. Add tests for collect busy (hold_flush_lock), spawn_failed (monkeypatch registers._SH to a missing path), not_a_file, a signal, and the unsafe_name message with an unsafe name renamed. Add a broken policy table to l::environment_errors (monkeypatch vsdd.policy loading to raise PolicyInvalid): exit 2 with the loader's message.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-6",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_registers_ideas_collect.py (test_group_kill, test_names)",
+    "problem": "Shell commands in the collect tests embed paths unquoted, so the tests fail, or prove nothing, when a path holds a space. Rule: a test passes in the template's environment (REVIEW-CHECKLIST step 12: TMPDIR a symlink to a directory with a space). Parts: (1) test_group_kill builds `/bin/sleep 30 & echo $! > {pidfile}; /bin/sleep 30` with pidfile under tmp_path. With TMPDIR=<mktemp>/link -> '<mktemp>/real dir', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1 and LC_ALL=de_DE.UTF-8 (stdin /dev/null; then fr_FR.UTF-8 with stdin closed), the unit's six files gave '1 failed, 58 passed' both times: FileNotFoundError '.../real dir/pytest-of-jmagady/pytest-0/test_group_kill0/grandchild.pid'. (2) test_names asserts `not marker.exists()` for `printf x > {marker}`, but marker lies under root, whose path holds 'pro jét'. Run unquoted, the redirect writes '<tmp>/pro', so the assertion cannot fail even when the unsafe source's command runs. The safe_segment break is caught only by the code assertions.",
+    "proposed_resolution": "Quote every path put into a source command with shlex.quote, in test_group_kill (pidfile, pidfile2) and test_names (marker). In test_names, assert the marker for the safe control case first, so that the marker path can be written at all. Rerun the unit's files with TMPDIR set to a symlink to a directory with a space. Break: unquote again, and test_group_kill fails in that environment.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-7",
+    "origin": "widening registers-ideas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (apply_selection, _DATE_RE, _rewritten_idea)",
+    "problem": "apply_selection's date refusal is not the promised one. 3.4 promises StoreRefused('bad_selection', ...) before any write for a bad settled date. _DATE_RE (`\\d{4}-\\d{2}-\\d{2}`) admits dates the calendar refuses and non-ASCII digits. Each then raises ValueError from date.fromisoformat inside the lock, after the registry read: '2026-13-45' gives ValueError 'month must be in 1..12, not 13', and '٢٠٢٦-١١-٢٦' gives ValueError 'Invalid isoformat string'. Nothing is written, but the caller survey-plan (RI-2) is built against the StoreRefused promise and would see an internal error.",
+    "proposed_resolution": "Before the lock, test `re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', decided)` and `datetime.date.fromisoformat(decided)`, raising StoreRefused('bad_selection', ...) on ValueError. Pass the parsed date to _rewritten_idea. Add both dates to g::apply_selection, expecting bad_selection with nothing changed. Break: keep \\d and parse inside the lock.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-8",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_run_source)",
+    "problem": "_run_source's outer `except OSError` returns spawn_failed for every OSError, which is a default returned from a handler that 5.1 does not list (5.1 has 'sh absent' only). The handler covers creating the temporary file in .factory/local/tmp/, reading the output, and the day's write (write_via_tmp: ENOSPC, EACCES), so a failed write is reported as a failed spawn. Also, the output is read whole into memory (`data = out.read()`) before the INPUT_MAX_BYTES test, so a source that prints gigabytes is held in memory before over_cap.",
+    "proposed_resolution": "Keep spawn_failed for the Popen OSError only. Let a write failure leave as its own code, for example write_failed, added to 3.6's list and to discover-collect.md, or let it raise. Before reading, compare os.fstat(out.fileno()).st_size with INPUT_MAX_BYTES, then read at most INPUT_MAX_BYTES + 1 bytes. Test: monkeypatch registers.write_via_tmp to raise OSError; the code is not spawn_failed.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-9",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (retire)",
+    "problem": "retire decides outside flush.lock. 5.2 says 'every write, with the read and the decision before it, is inside it', but classes_of, lexists and the leaf proofs run before `with locked(...)`, and only os.unlink is inside. A path component swapped for a link between the proof and the unlink would send the unlink elsewhere. That needs a concurrent writer, so it is not ordinary use.",
+    "proposed_resolution": "Move the three checks into the locked block, as defer_add does, and return busy before any check when the lock is not had. Add r::reads_under_lock: wrap registers.classes_of to probe flush.lock, which must be held. Break: check before locking.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-10",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (collect, _source_note); rewrite/spec/commands/discover-collect.md",
+    "problem": "collect's messages differ from 3.6 and the [K13] promise. (1) 3.6 and discover-collect.md give the error as '<k> of <n> sources failed'. The code appends a parenthetical, giving '1 of 1 sources failed (feed: exit_3)'. (2) The promised unsafe_name message is \"[[discover.source]] name <n> cannot be a directory name; use letters, digits, '.', '_', '-'\". The code writes '<n>: unsafe_name: the name cannot be a directory name; use ...' inside that parenthetical. Its remedy is incomplete: safe_segment also requires a letter or digit first, so '-feed', '.feed' and '_feed' are still refused, while '_' and '_standing' are accepted. The builder reported no departure.",
+    "proposed_resolution": "Either build the promised strings, or write the parenthetical form and the exact unsafe_name sentence into 3.6's successor text in discover-collect.md, and pass the change on. In both cases the remedy reads 'use letters, digits, '.', '_', '-', starting with a letter or digit'. Assert the full error text in c::names with an unsafe name, then rename it and see it collect.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-11",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (debt_report)",
+    "problem": "debt_report re-implements the closure layout instead of using the cycles functions section 4 names (cycles_dir, closures_list). It globs `.factory/cycles/<entry>/units/*.json` and calls read_record itself, which gives the layout a second home [K8]. A closure that vanishes between the glob and the read returns None from read_record, and the row functions then fail with AttributeError (an internal error).",
+    "proposed_resolution": "Iterate cycles.cycles_dir(root) and take each cycle's records from cycles.closures_list(root, entry.name). Extend closures_list, or add a cycles function returning (cycle, record) pairs, if the cycle name is needed. A missing file is then skipped as closures_list skips it. Test: b::examples is unchanged; one test removes a closure between listing and reading, through a monkeypatched glob.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-12",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py; cmd_idea.py; cmd_retire.py; tests/unit/test_registers_ideas_{collect,support,retire}.py; rewrite/spec/commands/defer-add.md",
+    "problem": "Dead code and facts stated twice. Parts: (1) _date_text and _text_of are the same function. (2) `seen` in collect is built and never read. (3) ruff F401/F841 report: Invocation is imported unused in cmd_idea.py:15 and cmd_retire.py:14; vsdd is imported unused in test_registers_ideas_collect.py:13; os is imported unused in test_registers_ideas_support.py:107; `target` is assigned unused in test_registers_ideas_retire.py:205. (4) The slug rule is written in full both in commands/defer-add.md and in artifacts/deferred-item.md, while defer-add.md says deferred-item.md holds the rules. (5) Plan section 7 names d::text_grammar, but the tests are test_text_grammar_refusals and test_text_grammar_plain_passes.",
+    "proposed_resolution": "Keep one of _date_text and _text_of. Drop `seen` and the unused imports and assignment. Keep the slug rule in artifacts/deferred-item.md only, with defer-add.md linking to it.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-registers-ideas-13",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_defer.py (_add); rewrite/spec/commands/defer-add.md",
+    "problem": "D1 passes typed text through decode_text, so a '%' in a plain title fails without naming the remedy. `vsdd defer add --title 'Cut p99 latency by 20%'` gives exit 2 with \"malformed percent escape in '...' at offset N\". The remedy, %25, is stated only in defer-add.md. A '%' followed by two hex digits is decoded silently: 'Support %41 tokens' is stored as 'Support A tokens'. The refusal itself is D1's design; only the message lacks its remedy.",
+    "proposed_resolution": "In cmd_defer._add, catch the Refuse of decode_text and re-raise it with 'write a literal % as %25, or pass the value through enc()'. State the silent-decoding limit in defer-add.md, and have the defer skill (when its package writes it) pass every value through enc(). Test: the plain '20%' title exits 2 with the remedy, and the %25 spelling stores '20%'.",
+    "packages": ["S6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-registers-ideas-14",
+    "origin": "widening registers-ideas, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_catalogue__registers_ideas.py",
+    "problem": "Read against P5 (wave-1/ORDER.md) and plan section 4. (1) inputs_are_committed's docstring says the flush runs through bin/vsdd, but it calls vsdd.state.commits.flush in process. The plan's '(through bin/vsdd, one source, a flush)' holds for the collect only. (2) id_cell_tie shows that ID-1000 validates but not the cell's lower bound (^ID-(\\d{3,})$), so a cell of \\d+ would pass it. The rest of the file matches seams (a) to (d).",
+    "proposed_resolution": "Correct the docstring. Add to id_cell_tie a file ID-01.md (id 'ID-01') that `vsdd validate` reports as an error.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  }
+]
