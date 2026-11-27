@@ -1,0 +1,318 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "3",
+  "group": "rules",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "rules-bash",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/rules-bash.md",
+    "summary": "Plan for package H2 less `secrets`: the rules `bash-destructive` and `bash-git`, and a new module `hooks/families.py` as the one home of the command families. The file is 27,960 bytes, in the template's eight sections. It is planned against trunk 8e1bbf81 as code, and against five promises that are not on the trunk: rules-order 3.1 to 3.3 (the git reader, `Segment.inner`, its rewrite of merge_guard), delivery-pr 3.4 (`host.MERGE_ARGV`), rules-secrets 3.1 and D11, auto-allow 3.3, config-set D10. Each must be corrected at the cut.\n\nWhat the plan settles:\n- Both rules are early blocks under the default of ORDER 9.6: what they do not read passes, and each spec file gets a \"Limit\" sentence.\n- A recursive delete is judged in seven steps. The last is one `git ls-files` call per command, so build output is \"what git ignores\" and no name list is kept.\n- P3OPS-25 is resolved: a delete in a sibling worktree blocks, only the tool removes a worktree directory, and `git worktree remove --force` blocks wherever it points.\n- D33-18's remainder for the rules: every word of the host tool that a rule reads lives in `delivery/host.py`; merge-guard reads `host.MERGE_ARGV` (six listed story-path statements, held by `test_merge_guard.py::test_case_table`).\n- Handed-on items are built: `secrets` reads `Segment.inner` and the git reader; auto-allow approves `git-read` at scope `extended` through `families.family`.\n- The 124 old destructive-guard tests and the eleven attribution patterns are harvested into `[[row]]` or `[[dropped]]` tables.\n\nThings the close should know:\n- The unit needs four more After units than ORDER gives it (delivery-pr, rules-secrets, config-set, auto-allow).\n- It needs named hunks in six files it does not own, and a hunk in `delivery/host.py`, which delivery-governed owns in this wave.\n- Risks for the story run from this unit's worktree: a commit that carries the platform's attribution trailer will block, and a reviewer row with no `commands` key is refused any git call.\n- Spec files edited, outside `next/`: `rewrite/spec/rules/{bash-destructive,bash-git,secrets}.md` and `tables/command-families.toml`. Two replacement sentences for other packages' spec files are written as findings RB-1 (merge-guard.md) and RB-2 (auto-allow.md).\n- All 5.4 surfaces have a grammar, so none is reported open; the Bash blocks have no measured backstop and rest on the 9.6 default.\n\nMeasured in temp directories for the plan: how the base parser holds here-document commit messages, how `forms_of` classes a directory, and what `git ls-files --cached --others --exclude-standard` prints. Nothing under `next/` was run or changed.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/families.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+     "next/tests/hooks/cases/bash-git.toml",
+     "next/tests/hooks/cases/bash-destructive.toml",
+     "next/tests/hooks/test_rules_bash_families.py",
+     "next/tests/hooks/test_rules_bash_git.py",
+     "next/tests/hooks/test_rules_bash_destructive.py",
+     "next/tests/hooks/test_rules_bash_rows.py",
+     "next/tests/hooks/test_rules_bash_hunks.py",
+     "next/tests/hooks/test_rules_bash_allow.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/host.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 1,
+    "open_questions": [
+     "For the user: may a caller whose row holds git-read run `gh auth status` (D3)? Default built: yes. A no keeps it in git-other, and the secrets rule's fix line must then stop naming it for agents"
+    ]
+   },
+   {
+    "unit": "origin-verdict",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/origin-verdict.md",
+    "summary": "Plan for all of package P4 (decision D36) and the verdict half of PR7-3, 27,975 bytes, in the template's eight sections. Planned against the trunk commit 8e1bbf81 for the hook core, H/caller.py, S/callers.py, V/config.py, R/lifecycle_log.py, the store and the dispatcher; against promises, not code, for gate-guard (wave-1 plan 3.2), hook-core (3.6), origin-manifest (3.1), rules-order and config-set. The unit builds three new modules (hooks/launches.py the launch record, hooks/origin.py the run-command list and the verdict as one ordered table of checks, rules/script_origin.py the rule), the PostToolUse wire for Workflow, Ctx.origin, origin in the caller marker and in caller()'s answer, the pruning of launch files at SessionEnd, the loader's refusal of [hooks.rules.script-origin], the run-command lint and the O-LOCK syntax-tree test over its own functions, with fixtures cut from probe round 6. It never blocks: the three refusals stay with origin-refusals (wave 4). Story-path statements changed: two (the EVENTS tuple gains a row; model.__all__ gains two names), each held by existing tests that pass unchanged; everything else is added statements, rows and branches. Things the close must act on: (1) gate-guard is needed on the base and ORDER.md does not list it under After; (2) a spec pass before the cut must add two event rows to tables/event-types.toml (observe's scan fails on an undocumented type) and the other H1/B4b/S1/C2 sentences listed as OV-1 to OV-3; (3) the rule row is inserted directly above the step-results row, not at the end marker, because order carries meaning here; (4) P9A-3b is an open P4 entry missing from the wave-3 triage: the plan takes it and hands its one remaining part to P2. No open surface: the four text surfaces (a vsdd call's words, the hook payload, the session folder's names, the launch record) are all closed by a grammar, with a second checker and a differential test for the launch record. Facts verified in a scratch directory or in process without writing: single-write O_APPEND appends do not interleave; macOS exists() folds case while listdir does not; the generator gives the PostToolUse wire the matcher ^Workflow$ and selects script-origin before step-results.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/launches.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+     "next/plugins/vsdd-factory/schemas/workflow-launch.schema.json",
+     "next/tests/unit/fixtures/schemas/workflow-launch/**",
+     "next/tests/unit/fixtures/schemas/caller-marker/valid_origin.json",
+     "next/tests/unit/fixtures/schemas/caller-marker/invalid_origin-key.json",
+     "next/tests/unit/fixtures/schemas/caller-marker/invalid_origin-key.expect.txt",
+     "next/tests/unit/fixtures/origin/**",
+     "next/tests/unit/origin_sessions.py",
+     "next/tests/hooks/cases/script-origin.toml",
+     "next/tests/hooks/payloads/PostToolUse/origin-verdict-workflow.json",
+     "next/tests/hooks/payloads/SessionStart/origin-verdict-clear.json",
+     "next/tests/hooks/test_origin_verdict_judge.py",
+     "next/tests/hooks/test_origin_verdict_recorder.py",
+     "next/tests/hooks/test_origin_verdict_runner.py",
+     "next/tests/hooks/test_origin_verdict_cases.py",
+     "next/tests/hooks/test_origin_verdict_differential.py",
+     "next/tests/unit/test_origin_verdict_launches.py",
+     "next/tests/unit/test_origin_verdict_callers.py",
+     "next/tests/lint/test_origin_verdict_wire.py",
+     "next/tests/lint/test_origin_verdict_run_commands.py",
+     "next/tests/cross/test_config_set__origin_verdict.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (hook core: one EVENTS row; rule rows: one row inserted directly above the step-results row, not at the end marker)",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (hook core: two event constants, their names in __all__, one added statement in Ctx.__init__)",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (hook core: one added if in write_marker)",
+     "next/plugins/vsdd-factory/py/vsdd/state/callers.py (one helper and one added statement in caller)",
+     "next/plugins/vsdd-factory/py/vsdd/config.py (additive list file: one entry in _LOCKED_HOOK_RULES and one branch in the rule loop of the hooks check)",
+     "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py (session-rules' file: one function and one added statement in _end_of_session)",
+     "next/plugins/vsdd-factory/schemas/caller-marker.schema.json (shipped schema of H1: one optional property)",
+     "next/plugins/vsdd-factory/hooks/hooks.json (generated by tools/build.py)",
+     "next/tests/lint/test_hooks_wiring.py (hook core test: one dict entry in test_shape, two modules in test_all_names_exist)",
+     "next/tests/unit/test_state_callers.py (one expected key in test_caller)"
+    ],
+    "findings_planned": 9,
+    "findings_deferred": 1,
+    "open_questions": [
+     "Q1 (probe, with origin-proof's legs): after /clear, does the SessionStart hook's began line always land before the in-flight step's next acceptance call, and does a /clear between two steps behave as item 68 (seen once: 0.15 s against 13.5 s)? Yes: as planned. No: that one call is told platform_unrecognised instead of session_cleared; nothing is admitted either way",
+     "Q2 (the user, through the close): D5 adds a state, a code (session_cleared) and SessionStart to the rule's events, beyond D39 answer 18's words 'a message that names the clear'. If wording alone is wanted, D5 becomes a clause in the text of launch_not_seen and the row loses SessionStart"
+    ]
+   },
+   {
+    "unit": "spike-walled",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/spike-walled.md",
+    "summary": "Plan written (27,973 bytes, eight sections) for the walled spike: P3REQ-09 parts 2 to 4, decision D40 answer 11. Planned against the code of trunk 8e1bbf81 for S/spikes.py, S/artifacts.py, S/catalogue.py, H/paths.py, H/model.py and the three policy tables (all read at that commit), and against PROMISES for everything of spike-bounds (R/spike_bounds.py, H/admissions.py, PA.own_roots, PA.linked_worktree_of), walls-read (H/reads.py, the read-walls rule), hook-core (the own_worktrees carrier) and cycles (CYCLE_ID_RE): none of those is on the trunk, so the plan must be corrected for what they built before the unit is cut.\n\nDesign in brief. A spike is walled when ANY type of its hook-established asker may read holdout. Its ledger entry is written at .factory/holdout/evaluations/_spikes/SP-<NNN>.md: the class holdout-evaluations by the shipped glob, and a directory name no cycle id can have (verified against cycles' grammar), in one id sequence with .factory/spikes under flush.lock; an entry is never moved. Every public reader of S/spikes.py (spikes_list, named_entry, spike_entry) and every command reply gives a walled entry SEALED (same 24 keys, the seven text fields blanked), so the hook, status, cycles and the survey cannot print its text; its frontmatter carries no question or method line because the catalogue's index cache copies frontmatter into the class local. The one release of walled text is the cached finding, returned only when EVERY type of the asking asker may read holdout, and covers() as built. The kept worktree is denied by a new bound in the spike-bounds rule (code walled_worktree) for any caller whose row denies holdout, with the spike's own runners excepted by agent id or own roots; it is an early block that reads paths through walls-read's one reader, with its limit written for the rule's spec file. The refusal walled_not_built goes.\n\nVerified by experiment in a mktemp copy of the base: the second glob alternative alone still fails _check_identity with id_mismatch (hence Kind.alternate_rels and one added branch); no other kind with an id has two alternatives; classes_of gives ('holdout-evaluations','holdout'); catalogue refs already hides the walled file and list shows only id and path; the base's union test hides a holdout reader in a joined asker and drops the main session of a joined admission.\n\nAsked of the planning close (beyond the row of ORDER.md): named hunks in V/policy/artifacts.toml (the glob and lifecycle cells of [spike-ledger-entry]) and V/policy/classes.toml (the writer cell of [holdout-evaluations]); one changed test each in U/test_registers_spikes_open.py and TH/test_spike_bounds_seam.py (both assert walled_not_built); cycles added to this unit's After. No registry row, schema, event, config key or generated file changes.\n\nAcross groups: provides sealed ledger readers to the state group (status, survey-build, cycles, survey-story keep every field they read) and the rule that holdout/evaluations/_spikes/ is no cycle directory (survey-build, gate-sweep, verdicts-rest must filter a walk by CYCLE_ID_RE); needs nothing in code from a unit built at the same time. Six findings are to be written by the builder (SW-1 to SW-6), among them: runSpike()'s step label carries 48 characters of the question (prelude); the index cache holds hidden-scenario titles readable in class local (S1); an attached runner of a named spike gets no own_worktrees under the hook-core/spike-bounds promise (H1, H8).",
+    "files_owned": [
+     "next/tests/unit/test_spike_walled_ledger.py",
+     "next/tests/unit/test_spike_walled_open.py",
+     "next/tests/unit/test_spike_walled_policy.py",
+     "next/tests/hooks/test_spike_walled_worktree.py",
+     "next/tests/hooks/test_spike_walled_corpus.py",
+     "next/tests/hooks/test_spike_walled_seam.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+     "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+     "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml",
+     "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py",
+     "next/tests/unit/test_registers_spikes_open.py",
+     "next/tests/hooks/test_spike_bounds_seam.py"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "PROBE (for e2e-smoke; platform items 14, 81, 84 leave it unshown): does the platform's Grep, run from the project root, print lines of a file in a kept worktree under .claude/worktrees/? Yes: init's mount.ensure_excludes gains the line .claude/worktrees/ (finding SW-6, package S1) and the bound blocks a search from above a walled worktree while that line is missing. No: the limit sentence in rules/spike-bounds.md loses its clause about searches from above.",
+     "FOR THE USER: a walled spike's cached finding is released on a command the runner types (--run/--step), which nothing binds to the step the runner serves. Default built: returned only when every type of the established asker may read holdout (D5), with all other replies sealed. The stricter answer returns no walled finding from the ledger at all, so a walled question always runs again: one line of _cached_finding, at the cost of repeating experiments for holdout readers."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/REVIEW-rules.md",
+   "verdict": "The three plans fit together within the group. They share only H/registry.py, with rules-bash's rows at the end marker and origin-verdict's row above step-results plus its EVENTS row, and the generated hooks.json, and all three can be built at the same time. Seven major findings need correction before the cut. The shared-file rule must be amended for script-origin's ordered row. origin-verdict's write_marker hunk breaks stand-in contexts (team-harness, state_fixtures). WSD-1/SW-4 has no taker, and spike-walled's O6 overstates what is built. The walled question still leaks through the prelude's spike label. P3OPS-25 is not resolved for platform-kept worktrees (measured: git lists a nested worktree as one directory entry, so the delete passes). The 2,000-path cap blocks the ordinary find clean-ups in real-sized worktrees. RB-4 contradicts platform item 93, and the attribution codes have no fix line. Nine minor findings: the git-credential program form, tool_named_once against secrets.py, the secrets.check adjacency with flags-story, two family tables in auto-allow, the unstated 'options' why, the [other] row and platform subagents, flags-core's changes to artifacts.py, the shared latency budget, and the After/paths.txt list for the close.",
+   "findings": 16,
+   "blockers": 0,
+   "majors": 7
+  },
+  "integrated": {
+   "summary": "All 16 findings of REVIEW-rules.md are decided. The three plans were corrected with Edit (rules-bash 27,971, origin-verdict 27,946, spike-walled 27,970 bytes; eight sections each) and /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/RESOLUTIONS-rules.md was written. 14 fixed; WG3-rules-13 needs the user, -16 the close. Choices: -9 and -11 take the review's second option; -10 puts flags-story After rules-bash; -3 is built by spike-walled; -5 also blocks targets at or above <root>/.claude/worktrees (measured). To stay under the cap, quoted spec sentences, finding texts and fact commands moved unchanged into RESOLUTIONS-rules.md sections 4 to 6, which the plans cite as RES: a builder reads its section with its plan. The three units build at the same time. Paths below are relative to /Users/jmagady/dev2/vsdd-factory.",
+   "units": [
+    {
+     "unit": "rules-bash",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/families.py",
+      "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py",
+      "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+      "next/tests/hooks/test_rules_bash_families.py",
+      "next/tests/hooks/test_rules_bash_git.py",
+      "next/tests/hooks/test_rules_bash_destructive.py",
+      "next/tests/hooks/test_rules_bash_rows.py",
+      "next/tests/hooks/test_rules_bash_hunks.py",
+      "next/tests/hooks/test_rules_bash_allow.py",
+      "next/tests/hooks/cases/bash-git.toml",
+      "next/tests/hooks/cases/bash-destructive.toml"
+     ],
+     "findings_claimed": [
+      "P3OPS-25 (fixed)",
+      "D33-18 (left-for-builder: the rules' part; remainder G7, M2, and close-out for the host-tool rows of the secrets rule)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: rule row bash-destructive (PreToolUse Bash, gate, fail closed), before the end marker `# <<< rules`",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: rule row bash-git (PreToolUse Bash, gate, fail closed), before the end marker `# <<< rules`",
+      "next/tests/hooks/cases/ordinary-commands.toml: eight corpus entries rules-bash-1 to rules-bash-8",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/host.py: seven tables after MERGE_ARGV: FAMILY_ARGV, DESTRUCTIVE_ARGV, PULL_TEXT_ARGV, PULL_TEXT_OPTIONS, PULL_TEXT_FILE_OPTIONS, PULL_OPEN_ARGV, PULL_HEAD_OPTIONS",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: only if the user says yes to question 2: cell commands = [\"git-read\"] under [other]"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: the two rule rows before `# <<< rules`",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py: walk(segments) after parse, its name in __all__",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/host.py: the seven tables after MERGE_ARGV (granted by delivery-governed, owner of D/ this wave)",
+      "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py: six statements read host.MERGE_ARGV through families.argv_match (two ifs of _segment, the if of _is_gh_pr_merge, three message literals); new guarded_branch(project, name)",
+      "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py: check's segment loop becomes shell.walk(ctx.command.segments); the git branch of D11's test becomes gitcmd.read(seg); the git-credential-* program branch and the host-tool rows stay",
+      "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py: GIT_READ table and the extended git form asking families.family and families.granted",
+      "next/tests/hooks/cases/ordinary-commands.toml: the eight entries",
+      "next/tests/unit/test_delivery_pr_host.py: tool_named_once loses its exemption of merge_guard.py",
+      "next/tests/hooks/test_rules_secrets_*.py: T11 rows for a subshell and a substitution expect env_file_read_shell",
+      "next/tests/hooks/cases/auto-allow.toml: row git-show turns approved",
+      "next/plugins/vsdd-factory/hooks/hooks.json: regenerated by tools/build.py, same bytes",
+      "rewrite/spec/rules/bash-destructive.md: recursive bullet, worktree remove --force, restore --staged, spike paragraph, section Limit",
+      "rewrite/spec/rules/bash-git.md: force and attribution sentences, 3.2's texts, section Limit",
+      "rewrite/spec/tables/command-families.toml: families.py classifies; git send-pack in git-push; gh auth status in git-read",
+      "rewrite/spec/rules/secrets.md: the limit sentence",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: conditional cell under [other] (question 2)"
+     ]
+    },
+    {
+     "unit": "origin-verdict",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/launches.py",
+      "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+      "next/plugins/vsdd-factory/schemas/workflow-launch.schema.json",
+      "next/tests/unit/fixtures/schemas/workflow-launch/ (its fixtures)",
+      "next/tests/hooks/cases/script-origin.toml",
+      "next/tests/hooks/payloads/PostToolUse/origin-verdict-workflow.json",
+      "next/tests/hooks/payloads/SessionStart/origin-verdict-clear.json",
+      "next/tests/unit/fixtures/origin/{A,B,C,E2,E3b}/ (payloads.jsonl, folder.json, scripts/*.js)",
+      "next/tests/unit/origin_sessions.py",
+      "next/tests/hooks/test_origin_verdict_judge.py",
+      "next/tests/hooks/test_origin_verdict_recorder.py",
+      "next/tests/hooks/test_origin_verdict_runner.py",
+      "next/tests/hooks/test_origin_verdict_cases.py",
+      "next/tests/hooks/test_origin_verdict_differential.py",
+      "next/tests/unit/test_origin_verdict_launches.py",
+      "next/tests/unit/test_origin_verdict_callers.py",
+      "next/tests/lint/test_origin_verdict_wire.py",
+      "next/tests/lint/test_origin_verdict_run_commands.py",
+      "next/tests/cross/test_config_set__origin_verdict.py"
+     ],
+     "findings_claimed": [
+      "D36-1 (left-for-builder)",
+      "D36-2 (left-for-builder)",
+      "D36-3 (left-for-builder)",
+      "D36-4 (left-for-builder)",
+      "D36-6 (left-for-builder)",
+      "D36-7 (left-for-builder)",
+      "D36-21 (left-for-builder)",
+      "PR7-3 (part 3; fixed only if status built parts 1 and 2)",
+      "P9A-3b (nothing built here; remainder P2)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: EVENTS row EventSpec(\"PostToolUse\", \"notify\", \"^Workflow$\", 5, 1.0) after the PreToolUse row; hook core, outside the row markers, not additive",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: rule row script-origin (PostToolUse Workflow; PreToolUse Bash, StructuredOutput; SessionStart; recorder, fail open, locked), inserted directly above the step-results row, not at the end marker",
+      "next/plugins/vsdd-factory/py/vsdd/config.py: \"script-origin\" in _LOCKED_HOOK_RULES",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/model.py: event constants EVENT_WORKFLOW_LAUNCHED, EVENT_WORKFLOW_LAUNCH_UNREAD",
+      "next/plugins/vsdd-factory/schemas/caller-marker.schema.json: optional property origin",
+      "next/tests/unit/fixtures/schemas/caller-marker/: two new fixtures",
+      "rewrite/spec/tables/{event-types,events,rules}.toml: OV-1's rows (the spec pass before the cut, not the builder)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py: the EVENTS row (changed hook-core statement) and the placed rule row",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/model.py: two event constants, both in __all__; self.origin = None in Ctx.__init__",
+      "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py: write_marker writes origin, read by getattr(ctx, \"origin\", None)",
+      "next/plugins/vsdd-factory/py/vsdd/state/callers.py: _origin_of(marker); caller() answers origin",
+      "next/plugins/vsdd-factory/py/vsdd/config.py: _LOCKED_HOOK_RULES gains script-origin; D7's branch first in the rule loop of the loader",
+      "next/plugins/vsdd-factory/py/vsdd/rules/lifecycle_log.py: _prune_launches(ctx); launches_pruned in _end_of_session",
+      "next/plugins/vsdd-factory/schemas/caller-marker.schema.json: property origin",
+      "next/tests/lint/test_hooks_wiring.py: \"PostToolUse\": 1.0 in expected of test_shape; two modules in test_all_names_exist",
+      "next/tests/unit/test_state_callers.py: test_caller expects \"origin\": None",
+      "next/plugins/vsdd-factory/hooks/hooks.json: regenerated by tools/build.py with the PostToolUse wire",
+      "rewrite/spec/rules/script-origin.md: SessionStart, D1, session_cleared, Cases",
+      "rewrite/spec/records/workflow-launch.md: third shape, D6, unreadable line, 5.3",
+      "rewrite/spec/schemas/workflow-launch.schema.json: third member",
+      "rewrite/spec/tables/script-origin-checks.toml: O-LAUNCH, O-VERDICT, O-RUN, O-LOCK",
+      "rewrite/spec/tables/script-origin-codes.toml: [state.session_cleared] and its code"
+     ]
+    },
+    {
+     "unit": "spike-walled",
+     "files": [
+      "next/tests/unit/test_spike_walled_ledger.py",
+      "next/tests/unit/test_spike_walled_open.py",
+      "next/tests/unit/test_spike_walled_policy.py",
+      "next/tests/hooks/test_spike_walled_worktree.py",
+      "next/tests/hooks/test_spike_walled_corpus.py",
+      "next/tests/hooks/test_spike_walled_seam.py"
+     ],
+     "findings_claimed": [
+      "P3REQ-09 (parts 2 to 4; left-for-builder: part 5 with the step label is prelude's)",
+      "WSD-1 (written by wf-spike-discover, not in the ledger yet; the same defect as this plan's withdrawn SW-4)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml: [spike-ledger-entry] glob cell gains the second place .factory/holdout/evaluations/_spikes/SP-<NNN>.md; lifecycle cell gains one sentence",
+      "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml: [holdout-evaluations].writer gains \"; vsdd spike open, record and close, for a walled spike\"",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: two comment sentences (under the coverage note; at [reveals])",
+      "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py: new block code walled_worktree (no registry row)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/state/spikes.py: WALLED_DIR, entry_walled, sealed, holdout_readers, walled_worktrees, _entries; keywords on _entry_rel and _cached_finding; branches in render_entry, _write_entry, finding_of, _cached_finding, _success; changed statements in spikes_list, _next_id, _read_entry, spike_open (the walled_not_built block, the join of _admission_types, two spikes_list calls, the entry path), _cached_finding, spike_close; _attach sets entry[\"agent\"] to a non-empty attaching agent id",
+      "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py: Kind.alternate_rels; one branch in _check_identity",
+      "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py: _walled_worktree(ctx) and its call first in check on PreToolUse",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: the two comments",
+      "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml: the glob and lifecycle cells of [spike-ledger-entry]",
+      "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml: the writer cell of [holdout-evaluations]",
+      "next/tests/unit/test_registers_spikes_open.py: test_holdout_reader_refused becomes test_holdout_reader_walled",
+      "next/tests/hooks/test_spike_bounds_seam.py: the half of test_dispatch that expects walled_not_built expects opened",
+      "rewrite/spec/artifacts/spike-ledger-entry.md: D1 to D5",
+      "rewrite/spec/commands/spike-open.md: D2, D3, D8, D10; walled_not_built leaves",
+      "rewrite/spec/commands/spike-record.md: D3's last sentence",
+      "rewrite/spec/commands/spike-close.md: D3's last sentence",
+      "rewrite/spec/rules/spike-bounds.md: Runs on, the limit, the code walled_worktree; the refusal sentence goes"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "spike-walled -> wf-spike-discover (RW S3): spikes._attach sets entry[\"agent\"] to the attaching agent, the creator kept in sessions; its writes in .worktrees/spike-<n>/ and `spike record --id <id> --increment` pass",
+    "spike-walled -> prelude (u10): for a walled entry a reply carries the sealed entry and finding null, except on cached",
+    "origin-verdict -> all: caller.write_marker(ctx, key, root) reads getattr(ctx, \"origin\", None); callers.caller()[\"origin\"] is None or {state, run, workflow, digest, keys, name}",
+    "origin-verdict -> command units: origin.RUN_COMMANDS = (\"survey\", \"gate spec\", \"gate plan\", \"idea register\", \"discover collect\", \"repos split\"); a pipeline or measure command without --run joins it or the lint's ACCEPTS_NOTHING",
+    "rules-bash -> agents and skills: bash-git blocks a git family the caller's wall row lacks (family_not_granted) and AI attribution lines in commit or pull request text"
+   ],
+   "needs_other_groups": [
+    "rules-bash <- delivery-governed: grant of the hunk in D/host.py after MERGE_ARGV; D/__init__.py stays free of imports",
+    "rules-bash <- flags-story: cut After rules-bash (adjacent statements of secrets.check); N4 reworded",
+    "rules-bash <- skills-control: RB-4, K1's part (setup's offer says what a no costs)",
+    "spike-walled <- prelude (RW P2): step label `spike <n>: <stepKey>`; u10 over labels (P3REQ-09 part 5)",
+    "spike-walled <- survey-build, gate-sweep: walks of .factory/holdout/evaluations/* take only names matching CYCLE_ID_RE",
+    "origin-verdict <- the spec pass: OV-1 in tables/{event-types,events,rules}.toml before its cut",
+    "After, earlier waves: rules-bash: delivery-pr, rules-secrets, config-set, auto-allow, spike-bounds; origin-verdict: gate-guard; spike-walled: cycles, flags-core"
+   ],
+   "new_shared_names": [
+    "families.{FAMILIES, VERBS, LISTING, family, granted, argv_match, host}: H/families.py",
+    "shell.walk: H/shell.py",
+    "host.{FAMILY_ARGV, DESTRUCTIVE_ARGV, PULL_TEXT_ARGV, PULL_TEXT_OPTIONS, PULL_TEXT_FILE_OPTIONS, PULL_OPEN_ARGV, PULL_HEAD_OPTIONS}: D/host.py",
+    "merge_guard.guarded_branch: R/merge_guard.py; auto_allow.GIT_READ: R/auto_allow.py",
+    "launches.{path, stamp, append, read, refresh, prune, LaunchesUnreadable, MAX_BYTES, REFRESH_SECONDS, MIN_KEEP_DAYS}: H/launches.py",
+    "origin.{SHIPPED, STATES, RUN_COMMANDS, CHECKS, WAIT_SECONDS, WAIT_STEP, step_identity, is_run_command, is_acceptance_call, launch_line, verdict, judge}: H/origin.py",
+    "model.{EVENT_WORKFLOW_LAUNCHED, EVENT_WORKFLOW_LAUNCH_UNREAD}, Ctx.origin: H/model.py; ACCEPTS_NOTHING: T/lint/test_origin_verdict_run_commands.py",
+    "spikes.{WALLED_DIR, entry_walled, sealed, holdout_readers, walled_worktrees}: S/spikes.py; Kind.alternate_rels: S/artifacts.py"
+   ],
+   "needs_inside_wave": [
+    "Inside the group: none; rules-bash and origin-verdict never write the same lines of H/registry.py",
+    "wf-spike-discover <- spike-walled D10 (S3 above): cut After spike-walled",
+    "flags-story <-> rules-bash: R/secrets.py::check, flags-story second",
+    "team-harness and origin-verdict: either order"
+   ],
+   "open_findings": [
+    "WG3-rules-13",
+    "WG3-rules-16"
+   ],
+   "open_questions": [
+    "User (rules-bash 2, WG3-rules-13): may agent types the factory does not list (the platform's Explore, Plan, general-purpose; wall row other) run git's read commands? Default: no, as the table stands; a yes is commands = [\"git-read\"] under [other]",
+    "User (rules-bash 1): may a caller holding git-read run `gh auth status`? Default: yes",
+    "User (origin-verdict Q2): D5 adds the state session_cleared and SessionStart to the rule, beyond D39's wording",
+    "User (spike-walled 2): a walled finding is returned on a command the runner types; default D5",
+    "Probe (origin-verdict Q1): does the began line always land before the in-flight step's next call after /clear?",
+    "Probe (spike-walled 1): does Grep from the project root read files in a kept .claude/worktrees/ worktree?"
+   ]
+  }
+ }
+}

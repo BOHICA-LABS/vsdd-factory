@@ -23,5 +23,18 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_plugin_read); next/plugins/vsdd-factory/skills/preview/SKILL.md; rewrite/spec/rules/auto-allow.md",
   "problem": "The preview skill tells the session to read ${CLAUDE_PLUGIN_ROOT}/skills/preview/guide.md, the reference file that lives in the skill's own folder, as the platform's skills do. auto-allow's plugin-read row approves a Read under the plugin's methods/, templates/ and assets/ directories only (_plugin_read), so that read gets no permit and, the file being outside the project, a person is asked to approve it each time the skill is used. Nothing is blocked; the skill is slower to use than it should be, and every later skill that keeps a reference file beside its SKILL.md meets the same prompt.",
   "proposed_resolution": "The plugin-read row also approves a Read of a file under the plugin's skills/ directory (the same realpath test as for the three directories it has): one name added in _plugin_read, a row in the rule's case table (a Read of <plugin>/skills/preview/guide.md gets the permit at every scope; a path that only resolves into skills/ through a link out of it does not), and the sentence of rewrite/spec/rules/auto-allow.md names the four directories. Break: drop skills from the list and the new case fails."
+ },
+ {
+  "id": "STACK-observe-1",
+  "origin": "orchestrating session, from the confirmation of the round widen-observe-r3 (its record file widen-observe-r3-confirm.json), 2026-11-27",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "T3",
+   "H1"
+  ],
+  "where": "next/tests/unit/test_observe_event_types.py (_scope_chains.function_imports; _sites_of: resolve_attribute and the wrapper-call step)",
+  "problem": "The scan that ties the event-type table to the code resolves an emit's type through the imports in force where the emit stands only for a plain name imported at the top level of the emitting function. Three shapes are not resolved: an import in a nested block of the function (try, if), which this codebase writes (cli/dispatch.py); a wrapper imported inside the calling function, for which no site is produced at all, so the check passes without measuring the call; and a module imported inside a function and used as module.NAME. The failure the round was given (a constant imported inside the emitting function) is fixed and confirmed.",
+  "proposed_resolution": "One lookup of the imports in force at the emit, reading nested blocks, used by the name branch, by resolve_attribute and by the wrapper step; a fixture case for each of the three shapes; breaks: read the top level of the function body only, or the module level only for the wrapper step."
  }
 ]

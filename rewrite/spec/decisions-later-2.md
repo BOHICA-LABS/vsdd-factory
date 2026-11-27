@@ -1,7 +1,7 @@
 ---
 kind: doc
 id: decisions-later-2
-sources: [decisions.md#D39, decisions.md#D40]
+sources: [decisions.md#D39, decisions.md#D40, decisions.md#D41]
 ---
 
 # Decisions adopted from 2026-11-25, D39 onwards
@@ -91,4 +91,60 @@ changes" records what the other answer would have changed. A file that comes fro
   system ports. A no to 16 would make `pr` mode merge the integration branch into the story branch
   where it now rebases. The capabilities the defaults leave out (1, 7, 10, 12 to 14, 17, 18, 22) are
   candidates for `rewrite/BACKLOG.md`, which holds only what you put there.
+
+### D41
+
+- **Question.** The planning of the third wave of the widening left eighteen questions, each with the
+  default its unit builds (section 6 of `rewrite/plans/widen/wave-3/RESOLUTIONS.md`). They were put to
+  you in one list on 2026-11-27, nine of them marked as a new capability. You asked to go through the
+  four whose default was a plain no (3, 6, 9, 17). Each was set out with what a yes adds, and with a
+  recommendation: yes to 3 and to 9, no to 6 and to 17, and 6 onto the backlog.
+- **Decided.** "adopt recommendations", on 2026-11-27. As read back to you: 3 and 9 are yes, 6 and 17
+  stay no, 6 goes into `rewrite/BACKLOG.md`, and the other fourteen defaults stand.
+
+  | # | Question | Decided |
+  |---|---|---|
+  | 1 | A closed named spike's branch | Kept |
+  | 2 | A hotfix's version | The last release's, its last number raised by one |
+  | 3 | In `pr` mode, may the tool put `hotfix/<version>` on the remote? | **Yes**, by one plain push that only creates the branch |
+  | 4 | A dependency "beyond" what was approved | By equality of the constraint's text |
+  | 5 | A file of absolute performance budgets | No: `perf.regression_pct` against the cycle's base only |
+  | 6 | The sweep gate opening the `finding` decision through `commands.audit_report` | No in 1.0; backlog item 5 |
+  | 7 | A sweep with `commands.audit` unset | It passes, and the report says the audit was not measured |
+  | 8 | `gh auth status` for a caller that holds `git-read` | Yes |
+  | 9 | Git's read commands for an agent that is not the plugin's (the wall row `other`) | **Yes**: `commands = ["git-read"]` |
+  | 10 | A walled finding returned on a `--step` the runner types, until the step key is recorded | Yes |
+  | 11 | The `spec` workflow's `variant` | A design variant the person already prefers, read by the `ux` step alone |
+  | 12 | The `source` of an ingest | The name of a clone a person made |
+  | 13 | `ingest-synthesis` | A step of the script |
+  | 14 | The research lanes of a scan | `market` and `competitors` always; others by a stored source's name |
+  | 15 | The discover thresholds, and three literal shapes with no schema file | Constants; the literals |
+  | 16 | `--repo` in `setup`'s argument hint | Dropped |
+  | 17 | The technical-writer writing documentation outside a story worktree | No: `author doc` takes a story id |
+  | 18 | A research report that a new one replaces | Deleted only on the person's word |
+
+- **What 3 and 9 change.** 3: a hotfix cycle works on `hotfix/<version>`, made at the release's tag. In
+  `pr` mode the tool puts that branch on the remote itself: one plain push, never forced, that only
+  creates the branch at the tag's commit and is not made when the branch is already there. Where the
+  repository refuses the push, the tool answers as it did before: a person pushes the branch once, and
+  the message gives the command. This is the one target branch the tool pushes; decision D38 stands for
+  every other. 9: the wall row `other`, which is every agent type the plugin does not list (the
+  platform's own agents, another plugin's, a person's), gains git's read commands. The row keeps its read
+  denials, and `read-walls` blocks what it can read of a command (a walled path named in it). It does
+  not read `git show <state branch>:<path>`, for this row as for every row that holds `git-read`: that
+  is the rule's stated limit, and whether it is accepted is asked of you as finding RB-6 (this entry
+  first said the read walls judge that form; they do not, and you were told on 2026-11-27).
+- **Why.** 3: a hotfix is where a step by hand costs most; a push that only creates a branch at a
+  released commit overwrites nothing; and who may create a branch is the repository's to enforce, as
+  D38 and team use have it. 9: the main session may run every command and the row `other` may already
+  write project files, so refusing `git status` and `git log` to the agents a person's session starts
+  all day would only make ordinary work fail. 6: the release gate already reads a scan report without
+  a model, which is where a critical vulnerability must stop a release; the sweep is upkeep, where the
+  triage step and the person's decision are enough for 1.0. 17: a writer outside a story would be a
+  second way for project files to change, past the story's gates, its review and its delivery.
+- **The other answers.** A no to 3 keeps the person's push. A no to 9 leaves every agent the plugin
+  does not list without git in a factory project. A yes to 6 is a new key and one more judge in the
+  sweep. A yes to 17 widens the technical-writer's row of the wall table and takes the story id out of
+  `author doc`. The capabilities the defaults leave out (5, 6, 11, 12, 14, 16, 17) are candidates for
+  `rewrite/BACKLOG.md`, which holds only what you put there; 6 is there by this decision.
 

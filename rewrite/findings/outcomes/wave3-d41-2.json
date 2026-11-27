@@ -1,0 +1,8 @@
+[
+ {
+  "id": "wave3-d41-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The comment above rules-bash's corpus hunk in paths.txt (line 438, before 'rules-bash  hunk next/tests/hooks/cases/ordinary-commands.toml') now reads '# Entries rules-bash-1 to -9 (the ninth as Explore: D41, answer 9; wave-3/ORDER.md 9.7).' in place of '# Entries rules-bash-1 to -8.'. It agrees with the plan, which is the home of the count (rules-bash.md 1.4, 'New entries rules-bash-1 to -9', and section 2, 'the nine entries'), and with ORDER.md 6.2 ('rules-bash-1 to -9') and 9.7 ('The corpus gains rules-bash-9: caller Explore, where = \"root\"'). Only the comment changed: no rule line was added, removed or reordered, so the file parses as before (every line '<key> own|hunk|any <glob>', no path with two owners). The same count was searched for under rewrite/plans/widen/: one other statement of eight entries remains, RESOLUTIONS-rules.md section 3 ('For the close', the hunk list the planning close took into paths.txt: 'the entries rules-bash-1 to -8'). It is outside this round's write list and is not edited; it is a group record, no builder reads that section with the plan, and ORDER.md's own rule covers it ('Where a group record and this file differ, this file holds', with 6.2 and 9.7 giving nine). ORDER.md, rules-bash.md and the other files of the write list were not edited in this round.",
+  "where": "rewrite/plans/widen/wave-3/paths.txt"
+ }
+]

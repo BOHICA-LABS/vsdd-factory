@@ -1,0 +1,413 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "3",
+  "group": "state",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "survey-build",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/survey-build.md",
+    "summary": "Plan for survey-build (wave 3, package S3), 27,963 bytes, all eight template sections. Planned against trunk 8e1bbf81 as code (the slice, records-locks, catalogue, registers-spikes) and against PROMISES for everything else, none of it on the trunk: survey-plan (3.1-3.6), survey-story (3), verdicts-rest (3.3, 3.4), status (3.3, 5.3), cycles (3.1), baseline (3.2, 3.6), gate-wave (3.5, P20), delivery-pr (3.4, 5.4), team-core (P8), spike-bounds (3.2). The plan must be corrected for what those built before the unit is cut; I ask that all of them be After units (ORDER.md lists only survey-plan and verdicts-rest). What it builds: the story as a real frame of survey-plan's tables (SP-F4, SS-1), with the story-path statements it changes listed by file and statement in section 2; the frames wave, verify, release, maintain; story units under a parent run re-admitted in each new run (P3OPS-07, P3REQ-07); the tool's verdict in every close; holdout evaluations (evaluation_write's caller); the merge decision and descoping; adoption and the conflict unit as one table-driven function given the claim state (D33-26); hotfix cycles (id hotfix-<version>, branch hotfix/<version>, own lock scope, route row 5); route rows 17-19; worktrees.create_spike and spike retention (P3REQ-12); baseline late measurements via take_job and red at a recorded commit (P3REQ-04, S4B-survey-2-1); BL-2; status proven; SP-F1 and SB-5 repairs. Seven findings planned; six end left-for-builder with a named remainder for another package, one (S4B-survey-2-1) is fixed once baseline's part is on the base. Text surfaces (5.4) are all closed: none open. Tool facts were verified by experiment in mktemp -d (git 2.50.1). Paths asked for beyond the unit's own: one hunk in next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (the proven row), one additive row in state/status_report.py, five named existing test cases edited, and the spec files rewrite/spec/commands/{survey,checkpoint}.md, tables/{preconditions,routes}.toml, topics/{worktrees,cycles}.md, records/holdout-evaluation.md. The unit is large; section 8 marks a line where it can be cut in two. Other planners' wave-3 plan files appeared in the directory while I worked; I did not read them.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_spikes.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_packets.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+     "next/tests/unit/survey_build_project.py",
+     "next/tests/unit/test_survey_build_story.py",
+     "next/tests/unit/test_survey_build_frames.py",
+     "next/tests/unit/test_survey_build_units.py",
+     "next/tests/unit/test_survey_build_verdict.py",
+     "next/tests/unit/test_survey_build_merge.py",
+     "next/tests/unit/test_survey_build_adopt.py",
+     "next/tests/unit/test_survey_build_hotfix.py",
+     "next/tests/unit/test_survey_build_routes.py",
+     "next/tests/unit/test_survey_build_spikes.py",
+     "next/tests/unit/test_survey_build_baseline.py",
+     "next/tests/unit/test_survey_build_status.py",
+     "next/tests/cross/test_delivery_governed__survey_build.py",
+     "next/tests/cross/test_gate_release__survey_build.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/survey.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py"
+    ],
+    "findings_planned": 7,
+    "findings_deferred": 6,
+    "open_questions": [
+     "The user: the branch of a closed named spike is kept for good (the default built), or deleted with git branch -D at retention? Deleting can lose a person's hand-made commits; keeping lets branches accumulate.",
+     "The user: a hotfix takes the last release's version with its last number raised by one (D3), so a project that versions otherwise cannot open a hotfix cycle and the request is queued; or should the version be asked for?",
+     "The orchestrating session, at the planning close: the unit is large (story frame, four frames, verdicts, merge and descoping, then hotfix, adoption, spikes, baseline, status). Section 8 marks a line after step 3 where it can be cut into two units; and the After list should grow from survey-plan and verdicts-rest to the ten units section 4 names."
+    ]
+   },
+   {
+    "unit": "team-sync",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/team-sync.md",
+    "summary": "Plan for M1 (the sync) and M6's report lines, 27,993 bytes, in the template's eight sections. Planned against the code of trunk 8e1bbf81 for gitrun, commits (flush, the T-SOLO push, remote_head), jobs, survey, store, artifacts and the policy tables; against promises (not on the trunk, to be corrected at the cut) for team-core, status, survey-plan, doctor, jobs-rest, gate-guard and ci. The sync is one loop over six steps (preflight, flush, fetch, local, push, outcome) with an additive row table for the checks of M2 and M3. The combined commit has two parents (fetched head, mount head), built with a temporary index, so the fast-forward of the mount and the lease on the fetched head both hold; that and the network form (group kill, own session) were run in mktemp directories with git 2.50.1. Four story-path statements change, each named with the base test that holds it; everything else is added. Until team-claims lands, a survey on a team refuses to start a run (one loud refusal for everything M2 has not built). Seven of eleven findings stay left-for-builder with their remainders named for M2, M3, M5 and P2. Not verified here: the CI job at the git floor (GitHub was read, not run), and every promised interface of wave 2, none of which is on the trunk. Two things the close must settle: the new directory next/tests/gitfloor/ (outside pytest's testpaths, so ci's and lint's whole-tree checks must admit it) and the order of hunks in status.schema.json if flags-plan edits it too. The triage file lacks WR-init-detect-F1-1, which the ledger gives to this unit; the plan takes it as M1's.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py",
+     "next/tests/unit/_team_sync.py",
+     "next/tests/unit/test_team_sync_net.py",
+     "next/tests/unit/test_team_sync_flush.py",
+     "next/tests/unit/test_team_sync_outcomes.py",
+     "next/tests/unit/test_team_sync_combine.py",
+     "next/tests/unit/test_team_sync_record.py",
+     "next/tests/unit/test_team_sync_job.py",
+     "next/tests/unit/test_team_sync_cmd.py",
+     "next/tests/unit/test_team_sync_survey.py",
+     "next/tests/unit/test_team_sync_report.py",
+     "next/tests/unit/test_team_sync_facts.py",
+     "next/tests/gitfloor/__init__.py",
+     "next/tests/gitfloor/test_git_facts.py",
+     "next/tests/hooks/test_team_sync_callers.py",
+     "next/tests/cross/test_survey_build__team_sync.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/survey.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/clone.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+     "next/plugins/vsdd-factory/py/vsdd/doctor/table.py",
+     "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+     "next/plugins/vsdd-factory/schemas/status.schema.json",
+     "next/plugins/vsdd-factory/schemas/clone.schema.json",
+     "next/tests/unit/test_policy.py",
+     "next/.github/workflows/ci.yml"
+    ],
+    "findings_planned": 11,
+    "findings_deferred": 7,
+    "open_questions": [
+     "Probe (the first push that runs CI): does a job in the container ubuntu:22.04 get git 2.34.1 and an sshd it can start for fact 10? Yes: the job as planned. No: the job builds git 2.34.1 from its release archive, pinned by digest, and the sshd leg of fact 10 stays a stand-in transport"
+    ]
+   },
+   {
+    "unit": "flags-plan",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/flags-plan.md",
+    "summary": "The plan is written to /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/flags-plan.md: 27,945 bytes, all eight sections. It covers all of F5 and the rest of F1: F-CHOICE as the part `flags` of `vsdd gate spec`; F-RECORD's plan part, F-REQUIRE and F-READY in `vsdd gate plan` (whole plan and `--story`); F-FILL as a survey row; the flag lines of `vsdd status` and the briefing; `vsdd config set flags.<key>` (FC-6); and the scanner reading a commit that is not checked out.\n\n**What it is planned against.** None of the four units it comes after (`flags-core`, `gate-plan`, `survey-plan`, `status`) is on trunk `8e1bbf81`, nor are `config-set` and `cycles` beneath them, so every interface to them is a promise from their plans. Five names the `gate-plan` promise does not give are marked \u2020 and must be read in the built unit before the cut: its finding builder, its lister of a cycle's stories, P-TEXT's criterion reader, its reader of the local integration head, and the place it writes the evidence record. The base-commit interfaces were opened in the code.\n\n**Paths beyond the ORDER row.** ORDER names only `V/flags/plan_checks.py` and \"rows\". The plan asks for three more product modules, a test project builder, eight test files and one cross test, plus named hunks in nine files of other units (listed under files_extended).\n\n**Consequences worth knowing before the cut.**\n- Until `flags-lifecycle` (wave 5) builds F-APPROVE, no `spec` decision can carry `flags=<source>`. F-FILL then writes `[flags.approved]` without `enabled`, and flags turn on only when a person writes `enabled = true`.\n- Every ingested project fails `vsdd gate spec` until its toolchain file's `[flags]` table says `detected`. The architect's method gains that duty only in wave 6 (`flags-duties`); until then the finding's text is the instruction.\n- A hub is refused loudly by F-CHOICE and F-READY; F-FILL copies the table and scans nothing. `hub-state` takes it.\n- The plan and spec packet flag lines are handed to `flags-lifecycle` as a finding, not built here.\n\n**Story path.** No statement of story-path code changes: the unit adds modules, rows, one branch and keywords whose default is today's behaviour.\n\n**Findings.** The wave-3 triage assigns this unit nothing. It plans the two items handed on without a ledger entry (FC-6 and the `rev` keyword) and writes six findings, FP-1 to FP-6, for other packages. All text surfaces the unit reads have a grammar, so none is open.\n\nGit and TOML behaviour the design rests on was run in a scratch directory and is recorded in section 4 of the plan.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+     "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_fill.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+     "next/tests/unit/flags_plan_project.py",
+     "next/tests/unit/test_flags_plan_choice.py",
+     "next/tests/unit/test_flags_plan_record.py",
+     "next/tests/unit/test_flags_plan_require.py",
+     "next/tests/unit/test_flags_plan_ready.py",
+     "next/tests/unit/test_flags_plan_fill.py",
+     "next/tests/unit/test_flags_plan_status.py",
+     "next/tests/unit/test_flags_plan_scan.py",
+     "next/tests/unit/test_flags_plan_leaf.py",
+     "next/tests/cross/test_survey_build__flags_plan.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+     "next/tests/hooks/cases/ordinary-commands.toml",
+     "next/plugins/vsdd-factory/py/vsdd/config.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+     "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py"
+    ],
+    "findings_planned": 2,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe: does a variable set only by the Bash tool's shell start-up (not by the session's process environment or the settings' env) reach a hook process? Platform item 78 shows the settings' env in both a hook and a Bash child. Yes: the briefing's key-variable warning is complete as built. No: the briefing's warning is a lower bound and `vsdd status`, run as a Bash child, is the full check; one sentence is added to rewrite/spec/config/flags.md"
+    ]
+   },
+   {
+    "unit": "flags-story",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/flags-story.md",
+    "summary": "Plan for package F2 (27,963 bytes, eight sections). One new module, vsdd/flags/story_checks.py, holds the nine rows of flag-story-checks in their story forms; the story gates call it through inserted statements in gates/gatelib.py (ORDER names gate_red.py and gate_green.py, but those are six-line wrappers: the hunk is asked for gatelib.py). F-KEY is one inserted call in jobs.command_env (every command of every job) and one in env._launch_locked. F-ITEMS: the tool's verdict judges flag items pass by pass from git alone (no evidence record needed), and the items reach the script as story-unit.review_items and metrics.flags.review_items of the green result. The secrets rule reads flags.key_env and blocks a Bash segment naming a key variable. Planned against trunk 8e1bbf81 for code and against the wave-2 promises of flags-core, baseline, rules-secrets, verdicts-rest and jobs-rest (none on the trunk); corrected at the cut. Only one story-path statement changes (the verdict's store-reading call of _rebuild gains extra=); everything else is insertion. Findings: d31-fix-2-C1-2 and D31-11 fixed; D31-8 and D31-9 left-for-builder with named remainders (the three statements of WF/story.js and the harness scenario for story-rest; the product record key for flags-jobs). Paths asked beyond the ORDER row: hunks in gates/gatelib.py, gates/jobs.py, gates/env.py, state/verdicts.py, state/story_unit.py, three schemas; spec hunks rewrite/spec/tables/flag-story-checks.toml and the Feature flags section of rewrite/spec/rules/secrets.md; an After on jobs-rest that ORDER does not list. The other planners' plans were not read.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+     "next/tests/unit/flags_story_project.py",
+     "next/tests/unit/test_flags_story_tok.py",
+     "next/tests/unit/test_flags_story_red.py",
+     "next/tests/unit/test_flags_story_grn.py",
+     "next/tests/unit/test_flags_story_on.py",
+     "next/tests/unit/test_flags_story_scan.py",
+     "next/tests/unit/test_flags_story_def.py",
+     "next/tests/unit/test_flags_story_key.py",
+     "next/tests/unit/test_flags_story_item.py",
+     "next/tests/unit/test_flags_story_env.py",
+     "next/tests/hooks/test_flags_story_secrets.py",
+     "next/tests/unit/fixtures/schemas/story-unit/valid_review-items.json",
+     "next/tests/unit/fixtures/schemas/evidence-record/valid_flags.json"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+     "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+     "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+     "next/plugins/vsdd-factory/schemas/story-unit.schema.json",
+     "next/plugins/vsdd-factory/schemas/evidence-record.schema.json",
+     "next/plugins/vsdd-factory/schemas/implement-data.schema.json",
+     "next/workflow-lib/prelude.js",
+     "next/plugins/vsdd-factory/workflows/story.js",
+     "next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml"
+    ],
+    "findings_planned": 4,
+    "findings_deferred": 2,
+    "open_questions": [
+     "Probe: does a step's agent return the green gate's result in its step result's `gates` with the `metrics` object whole (nested flags.review_items)? The step-results rule checks only gate, subject, sha and passed, and the repository holds no record that shows it; a step record of the first real run can answer it. Yes: need N1 stands as written. No: the script takes a pass's flag items from the unit alone plus a clerk relay of `vsdd gate green` before each later pass, or review_items moves to a top-level key of the gate result (a property of gate-result.schema.json); story_checks.py is unchanged either way, and meanwhile a dropped item shows as the tool's open verdict and a refused delivery"
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/REVIEW-state.md",
+   "verdict": "The four plans fit together once the close settles eleven majors. None is a blocker: each mismatch is named in at least one plan or has a fix in one place. Inside the group there are four: team-sync's opening-sync branch sits in the story body of S/survey.py, which survey-build deletes; flags-story hands verdicts its F-ITEMS hook for every perimeter, so with flags on no wave, verify, spec or plan verdict can converge; flags-plan and flags-story each build a criterion-text reader and a read/bypass counter, and the two disagree; team-sync and flags-plan add status keys that _fit cannot shorten, and neither has a byte budget. Four are seams with other groups where survey-build is the provider. gate-release provides GR.standing but no review_rounds. delivery-governed needs the merge decision's digest to be the patch id, and it has its own close_pull and run_set(cycle=). The conflict unit is stored in the refused+needs_person form that delivery-governed retires. The Workflows group and gate-sweep ask survey-build for about a dozen things it does not plan, and they contradict its close rule at the cap. Two are flags-plan's own: metrics.flags is over the evidence record's 8,000-byte cap, and F-FILL refuses in silence and writes factory.toml in lock-free frames. The last is flags-story's need of story-rest for the script side of F-ITEMS, which story-rest does not plan, while story-unit.schema.json would get two editors. There are eight minors, chiefly orders that rule 2 requires and no plan names.",
+   "findings": 19,
+   "blockers": 0,
+   "majors": 11
+  },
+  "integrated": {
+   "summary": "All 19 findings of REVIEW-state.md are decided, the four plans corrected with Edit (each under 28,000 bytes, eight sections), and /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/RESOLUTIONS-state.md written: findings; promises P1 to P15, cited by the plans as RS; file orders; what the close carries; one handed hunk. 17 fixed; WG3-state-10 needs the close; WG3-state-3 (d) needs a taker. The plans take the forms of the Gates, Rules and Workflows resolutions. Order: flags-story before flags-plan; the other three at once. Taken out of survey-build: remove_spike, its spike and admission-file repairs, its run_set hunk, baseline_parts. WR-init-detect-F1-1 is now left-for-builder in team-sync (the store's write side goes to S2a, RS 5).",
+   "units": [
+    {
+     "unit": "survey-build",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/{story,wave,verify,release,maintain}.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_{units,baseline,spikes,packets,stages}.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/{survey,checkpoint,story_unit,admission,worktrees,remeasure}.py (owner by ../ORDER.md; its changed story-path statements are listed in its section 2)",
+      "next/tests/unit/survey_build_project.py",
+      "next/tests/unit/test_survey_build_{story,frames,units,verdict,merge,adopt,hotfix,routes,spikes,baseline,status}.py",
+      "next/tests/cross/test_{delivery_governed,gate_release,gate_sweep}__survey_build.py"
+     ],
+     "findings_claimed": [
+      "P3OPS-07",
+      "P3REQ-07",
+      "P3REQ-12",
+      "P3REQ-04",
+      "S4B-survey-2-1",
+      "D33-26",
+      "AU-S2-07"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: one Section for vsdd.state.status_survey_build (problem dead_run; repairs dead_runs, descoped_worktrees)",
+      "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py: _status_rows row (frozenset({\"verification-property\"}), \"proven\", _proven)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (FR.FRAMES, found by the package): frames story, wave, verify, release, maintain",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ survey table: row stages (after done), row baseline_take (after settle), the unit rows of row_units.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ checkpoint table: child_stories (after run), review_verdict (after assess), evaluation, retire, baseline_contracts (after closure), spike_prune (after release)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ packet table: rows merge, report, conflict",
+      "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py ROWS and rewrite/spec/tables/preconditions.toml: baseline_check, earlier_waves_closed, verify_ready, release_approved, and any other row of the wave frame the base lacks",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py and rewrite/spec/tables/routes.toml: route rows 5, 17, 18, 19",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py: option --report-only of vsdd survey; no new command",
+      "survey result config.frame keys: wave {wave}; verify {route, first_release, required}; release {ref, commit}; maintain {report_only}; added by rows: items (perimeters spec, plan), ui and scenario_rounds_used (spec)",
+      "closure record (open schema, not edited): top-level keys adoption and descoped"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py: check: the story rows come from ROWS",
+      "next/plugins/vsdd-factory/py/vsdd/state/route.py: next_step: routes.second_cycle, routes.tail_rows, a wave's open decision before row 16",
+      "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py: _decision: the constant VERDICT_ROWS, a merge branch; new verdict_closes",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py: Frame.steps keyed (table, step), pick_cycle, a hotfix's lock scope, Ctx.hold",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py: the hotfix opening in place of M5; hotfix_version; G-T's remedy noted in pr mode",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py: tail_rows, second_cycle",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py: open_unit_decision gains dependencies=() and ref=\"\"; the review section prints the verdict",
+      "next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py: --report-only",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: one Section row",
+      "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py: one row in _status_rows",
+      "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py: the public name items over the ITEM_SOURCES join, if verdicts-rest built none",
+      "status's spike_worktrees repair (its module under next/plugins/vsdd-factory/py/vsdd/state/, as status built it): the retention clause gains the asking-story clause",
+      "next/tests/unit existing tests, one case each: test_survey_unbuilt_is_exit_2_with_whole_object, test_survey_refuses_descoped, test_red_at_earlier_commit_is_unrestorable, test_unit_tree_story_and_unbuilt, test_unbuilt_state_is_loud",
+      "rewrite/spec/commands/survey.md, commands/checkpoint.md, tables/preconditions.toml, tables/routes.toml, topics/cycles.md, records/holdout-evaluation.md, topics/worktrees.md: the sentences its section 2 names"
+     ]
+    },
+    {
+     "unit": "team-sync",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/state/{sync,sync_combine,sync_push,cmd_sync,status_team}.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/{gitrun,commits}.py (owner by ../ORDER.md; four story-path statements)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_sync.py",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/checks_team.py",
+      "next/tests/unit/test_team_sync_{net,flush,outcomes,combine,record,job,cmd,survey,report,facts}.py",
+      "next/tests/unit/_team_sync.py",
+      "next/tests/gitfloor/{__init__,test_git_facts}.py",
+      "next/tests/hooks/test_team_sync_callers.py",
+      "next/tests/cross/test_survey_build__team_sync.py"
+     ],
+     "findings_claimed": [
+      "D33-3",
+      "D33-29",
+      "D33-22",
+      "D33-31",
+      "D33-4",
+      "D33-6",
+      "P3OPS-13",
+      "D33-19",
+      "D36-17",
+      "d33-fix-2-C2-3",
+      "WR-init-detect-F1-1"
+     ],
+     "shared_rows": [
+      "dispatcher: command vsdd sync [--label <text>] [--json] [--wait <seconds>], needs=mounted, through the new next/plugins/vsdd-factory/py/vsdd/state/cmd_sync.py",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: \"sync\" joins [callers].author",
+      "next/tests/unit/test_policy.py: expected[\"author\"] gains sync",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: Section(\"team\", \"vsdd.state.status_team\") (key sync; repairs team_sync, team_aside)",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py (doctor's CHECKS): rows team.preflight, team.addresses, team.state-length, team.rules; team.pending removed",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ survey table: FR.Row(\"survey\", \"marker\", \"team_sync\", fn)",
+      "next/plugins/vsdd-factory/py/vsdd/state/sync.py sync.ROWS (its own additive table for later units): Row(\"switch\", \"vsdd.state.sync:push_on\")",
+      "next/.github/workflows/ci.yml: the job git-floor, below the marker, before team-harness's job",
+      "next/plugins/vsdd-factory/schemas/clone.schema.json: optional property newer_plugin"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py: JobSpec.self_collect (last field); branches in _spawn_worker and worker_main",
+      "next/plugins/vsdd-factory/py/vsdd/state/clone.py: clone_update",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: one Section row",
+      "next/plugins/vsdd-factory/py/vsdd/doctor/table.py: four rows; team.pending goes",
+      "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml: \"sync\" in [callers].author",
+      "next/tests/unit/test_policy.py: expected[\"author\"]",
+      "next/plugins/vsdd-factory/schemas/clone.schema.json: optional newer_plugin",
+      "next/.github/workflows/ci.yml: the job git-floor",
+      "other units' tests that change: team-core's c:push_team, survey-plan's T19, next/tests/cross/test_team_core__survey_plan.py (no team answer), doctor's tp:team",
+      "rewrite/spec/tables/sync-checks.toml, commands/sync.md, records/clone.md, tables/team-checks.toml, topics/team-git-facts.md: the sentences its section 2 names"
+     ]
+    },
+    {
+     "unit": "flags-plan",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/flags/{plan_checks,fill}.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_fill.py",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+      "next/tests/unit/flags_plan_project.py",
+      "next/tests/unit/test_flags_plan_{choice,record,require,ready,fill,status,scan,leaf}.py",
+      "next/tests/cross/test_{survey_build,team_sync}__flags_plan.py"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py: CHECKS row (\"F-CHOICE\", ...) last; the part --only flags",
+      "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py: three PLAN_CHECKS rows last (F-RECORD's plan part, F-REQUIRE, F-READY), both scopes",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: Section(\"flags\", \"vsdd.state.status_flags\") (key flags; problems flags_requested, flag_key_in_session, flag_defaults_disagree, flags_fill_refused)",
+      "next/plugins/vsdd-factory/py/vsdd/state/surveys/ survey table: FR.Row(\"survey\", \"settle\", \"flags_fill\", step)",
+      "next/tests/hooks/cases/ordinary-commands.toml: entry flags-plan-1 (vsdd gate spec --only flags, root, vsdd-factory:architect)",
+      "next/plugins/vsdd-factory/py/vsdd/config.py: leaf answers for a person's flags.<key>, so vsdd config set writes it; no new command",
+      "rewrite/spec/tables/flag-checks.toml: the header's table of metrics.flags for each gate",
+      "machine state file .factory/local/flags.json: F-FILL's memory (FP-1 for topics/state-layout.md)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py: the CHECKS row, --only flags, one statement putting Outcome.metrics under metrics[\"flags\"] of the result and PC.evidence_form of it in the evidence record",
+      "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py and next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py: three rows; the same statement in measure and measure_story",
+      "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py: scan(..., rev=\"\") and files_at(tree, rev)",
+      "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py: cat_file_batch(cwd) appended; no statement of git() changes",
+      "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py: stamp gains the keyword tidy=True",
+      "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py: headings = _headings",
+      "next/plugins/vsdd-factory/py/vsdd/config.py: a fifth form in leaf",
+      "next/plugins/vsdd-factory/py/vsdd/state/status_report.py: one Section row",
+      "next/tests/hooks/cases/ordinary-commands.toml: one entry",
+      "other units' tests that change: gate-plan's exact metrics key sets and --only parts; config-set's KT::test_leaf_table for a flags.* key",
+      "rewrite/spec/tables/flag-checks.toml, config/flags.md, artifacts/flag.md: the sentences its section 2 names"
+     ]
+    },
+    {
+     "unit": "flags-story",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+      "next/tests/unit/flags_story_project.py",
+      "next/tests/unit/test_flags_story_{tok,red,grn,on,scan,def,key,item,env}.py",
+      "next/tests/hooks/test_flags_story_secrets.py",
+      "next/tests/cross/test_flags_story__story_rest.py",
+      "next/tests/unit/fixtures/schemas/story-unit/valid_review-items.json",
+      "next/tests/unit/fixtures/schemas/evidence-record/valid_flags.json"
+     ],
+     "findings_claimed": [
+      "d31-fix-2-C1-2",
+      "D31-11",
+      "D31-8",
+      "D31-9"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/schemas/story-unit.schema.json: optional property review_items (array of strings); the wave's one editor of this schema",
+      "next/plugins/vsdd-factory/schemas/evidence-record.schema.json: property metrics (object), its description covering both writers of metrics.flags",
+      "next/plugins/vsdd-factory/schemas/implement-data.schema.json: the second sentence of the description",
+      "generated by next/tools/build.py: the prelude's schema block, the stamped region of next/plugins/vsdd-factory/workflows/story.js, the workflow manifest",
+      "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py: the block flag_key_named of the rule secrets; no new rule row",
+      "story unit key review_items; green gate result and red and green evidence: metrics.flags"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py: _flag_gate, _flag_suite, _flag_cached appended; insertions in measure and _measured, _red, _refreeze, _green",
+      "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py: command_env: scrub_env(env, config) before return env",
+      "next/plugins/vsdd-factory/py/vsdd/gates/env.py: _launch_locked: product_env after env[\"VSDD_PORT\"]",
+      "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py: the body of named_secret_variables; _flag_key(ctx) called first in check's Bash path, after rules-bash's rewrite",
+      "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py: rebuild and _rebuild gain extra=None; _extra_review, _flag_extra; the store-reading call passes extra for the story perimeter only",
+      "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py: build: the statement unit[\"review_items\"] = _flag_items(...) before _validate(unit); new _flag_items",
+      "next/plugins/vsdd-factory/schemas/{story-unit,evidence-record,implement-data}.schema.json: as under shared rows",
+      "rewrite/spec/tables/flag-story-checks.toml, rules/secrets.md: the sentences its section 2 names"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "survey-build -> wf-spec, wf-plan, wf-ingest (RS P9; Workflows S1a-S1e): a gated stage is done by its gate with no step record; review by unit_outcome.verdict_closes(verdict, perimeter) -> bool (converged; blocked with cap closes at perimeter spec; finding.plan at a plan's cap); config.frame.items: list[str]; spec: ui: bool, scenario_rounds_used: int, intake's data.covers",
+    "survey-build -> gate-release (Gates Q2, Q3): worktrees.target_of(root, config, cycle: dict) -> tuple[str, str]; surveys.verify.required_checks(route, kind, first_release) -> Required(checks)",
+    "survey-build -> delivery-governed (RS P3): the checkpoint opens merge.<story> with digest=delivery.patch_id, dependencies=delivery.dependencies; descope calls close_pull",
+    "survey-build -> gate-sweep (RS P9c): the maintain checkpoint reads sweep_data, opens finding.maintain, calls drop_run",
+    "flags-story -> story-rest (RS P10): unit key review_items: list[str]; green result metrics.flags.review_items; flags-story writes X/test_flags_story__story_rest.py",
+    "team-sync -> team-harness: vsdd sync; sync.sync(root, reason, paths=(), *, run=\"\", budget=60.0, call_seconds=30) -> dict; the ci.yml job git-floor first"
+   ],
+   "needs_other_groups": [
+    "survey-build <- gate-release (RS P2): GR.standing(project, cycle, *, head=\"\") -> {ok, error, cycle, sha, base, route, required, checks, out_of_date, complete, proven, flaky}; GR.review_rounds(project, subject) -> list[dict]; GR.required(route) -> tuple[str, ...]; GR.reviews(route) -> frozenset[str]; GR.DESIGN_CHECKS",
+    "survey-build <- delivery-governed (RS P3): closure delivery.{state, needs_person, detail, run, at, head, patch_id, dependencies, pr}; governed.close_pull(root, cycle, story) -> {ok, state, pr, error}; run_set(..., cycle=None) is its hunk",
+    "survey-build <- gate-sweep: gate_sweep.sweep_data(project, run) -> list[dict]; gate_sweep.drop_run(project, run) -> None",
+    "survey-build <- prelude: first in S/survey.py (_empty); <- verdicts-rest: verdicts.items(root, workflow, subject) -> list[str] | None; <- status: one clause in its spike_worktrees repair",
+    "flags-story <- story-rest (Workflows S4): WF/story.js carries u.review_items and g.metrics.flags.review_items and counts only checked; <- rules-bash: first in R/secrets.py",
+    "flags-plan <- wf-spec, prelude, origin-verdict, spike-walled: other statements of G/gate_spec.py, V/config.py, S/artifacts.py"
+   ],
+   "new_shared_names": [
+    "verdict_closes, VERDICT_ROWS: state/unit_outcome.py (survey-build)",
+    "Ctx.hold, Frame.steps keyed (table, step), pick_cycle: state/surveys/__init__.py",
+    "cycle_units, admit_units, descope, spikes_used: state/surveys/units.py; look, RULES, decide, apply: state/adoption.py; closure keys adoption, descoped",
+    "VERIFY_REQUIRED, required_checks: state/surveys/verify.py; create_spike, hotfix_branch, target_of: state/worktrees.py",
+    "sync, opening, hold, remedy, ROWS, REASONS: state/sync.py; NETWORK_COMMANDS, subcommand: state/gitrun.py; clone_update: state/clone.py; JobSpec.self_collect: gates/jobs.py; SYNC_BYTES: state/status_team.py (team-sync)",
+    "criteria_texts, names_flag_off, reads, bypasses, review_items, unit_items, scrub_env, product_env, Gate, LIST_MAX, NAME_MAX, EVIDENCE_BYTES, FlagsUnmeasured: flags/story_checks.py (flags-story)",
+    "choice, plan, departures, evidence_form, CHOICE_REQUIRED, HEADINGS: flags/plan_checks.py; fill, MEMORY: flags/fill.py; scan(rev=), files_at: flags/scanner.py; cat_file_batch: state/gitrun.py; FLAGS_BYTES: state/status_flags.py (flags-plan)"
+   ],
+   "needs_inside_wave": [
+    "team-sync <- survey-build (P1): the story is a frame of FR's survey table, so FR.Row(\"survey\", \"marker\", \"team_sync\", fn) runs in survey story; X/test_survey_build__team_sync.py",
+    "flags-plan <- flags-story (After; P6): SCK.criteria_texts(body) -> dict[str, str]; names_flag_off(text) -> bool; reads and bypasses(tree, config, *, added=None, repo=\"\", rev=\"\") -> Found(items, problems); LIST_MAX, NAME_MAX",
+    "flags-plan <- survey-build: survey story runs the survey table's rows (X/test_survey_build__flags_plan.py); <- team-sync (P8): the sync key within SYNC_BYTES = 1500 (X/test_team_sync__flags_plan.py), and first in S/gitrun.py",
+    "survey-build <- flags-story: unit[\"review_items\"] set in its own statement before _validate(unit), first in S/story_unit.py; extra passed for the story perimeter only (P5)",
+    "flags-story <- team-sync: first in G/jobs.py; <- flags-plan: SC.scan(rev=), used only when rev is passed",
+    "flags-plan, flags-story (P11): descoped is story_unit.unit_decisions(root, cycle, story)[\"blocking\"] stored rejected, read at the base"
+   ],
+   "open_findings": [
+    "WG3-state-3",
+    "WG3-state-10"
+   ],
+   "open_questions": [
+    "The close: a taker for maintain's one batched merge decision, and what reject of the batch does (close_pull closes only for a story whose own decision is rejected)",
+    "The close: spike_findings in the story unit (Workflows S2; P3OPS-14 part 5): no table says which agent rows a story dispatches, so spikes.covers cannot be proved; strike it or name a unit that fills it",
+    "The close: Workflows S1f (a discover scan, a spike checkpoint) and wf-ingest's packet rows (WI-1) have no builder in wave 3",
+    "The close: whether team-sync takes the one-keyword hunk in S/store.py (RS 5) instead of S2a",
+    "Unchanged: survey-build's user questions 1 and 2; the probes of team-sync (git 2.34.1 and sshd in ubuntu:22.04), flags-plan and flags-story"
+   ]
+  }
+ }
+}

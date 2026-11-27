@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-ci-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not the landed unit's and no longer open: the red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90). The full check of the commit that landed (dec81946, 12:18 on 2026-11-27) is green with them: 2,380 passed. This entry stands after the rounds' own record files, which were written on the old stack.",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-cycles-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Not the landed unit's and no longer open: the red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90). The full check of the commit that landed (dec81946, 12:18 on 2026-11-27) is green with them: 2,380 passed. This entry stands after the rounds' own record files, which were written on the old stack.",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-cycles-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Not the landed unit's and no longer open: tests/lint/test_ci_workflow.py::test_coverage_examples (example E2 added tests/cross twice on a tree that holds seam 1) is the unit ci's, fixed by its third round (STACK-ci-1) and landed in the same landing (dec81946); the lint suite passes in the full check of that commit. This entry stands after the round's own record files, which were written on the old stack.",
+  "where": "rewrite/findings/results/widen-ci-r3.json"
+ },
+ {
+  "id": "STACK-observe-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2, in the round that follows its replay above observe, where it already takes the exemptions out of the same file). The failure on the trunk is fixed and confirmed (a constant imported inside the emitting function resolves; test_emitted_known passes; three breaks fail). What is left is the class: the scan of tests/unit/test_observe_event_types.py still reads only the top level of a function body and the module-level imports for two of its three lookups, so three shapes are not resolved: an import inside a nested block of the function (cli/dispatch.py writes such imports), a wrapper imported inside the calling function (no site is produced at all, so the check passes without measuring the call), and a module imported inside the function and used as module.NAME. The fix on record: one lookup of the imports in force at the emit, used by the name branch, resolve_attribute and the wrapper step, reading nested blocks; a fixture case for each shape. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ }
+]

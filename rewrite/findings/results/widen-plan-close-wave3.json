@@ -1,0 +1,23 @@
+{
+ "logs": [
+  "[integrate:close] failed: Could not refresh your login: can't save to the Keychain \u00b7 If locked, run security unlock-keychain \u00b7 In a sandbox, run claude outside it \u00b7 Otherwise, retry, then /login"
+ ],
+ "result": {
+  "wave": "3",
+  "groups": [
+   "state",
+   "gates",
+   "rules",
+   "workflows",
+   "skills"
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/REVIEW-cross-groups.md",
+   "verdict": "The twenty units fit together, and there is no blocker. Every interface one group needs is provided by another group's plan in the same words, except three things no plan of the wave builds; each is settled here (WC3-4, WC3-6, WC3-10). Eight majors must be fixed before the cut: (1) prelude edits files of five wave 2 owners its After cell does not name (WC3-1); (2) rule 2 is broken in five story-path files where two units edit and no order is written (WC3-2); (3) team-sync's decoding fix moves a non-UTF-8 crash from reading a record to writing one, and the store's half has no unit to come (WC3-3); (4) the step-key admission WR-registers-spikes-14 needs is defined in no plan (WC3-4); (5) rules-bash's message_unread blocks a commit message it could not read, and the model's own 'Generated with' line is refused unless RB-5 lands first (WC3-5); (6) a trivial-route cycle can never close verify (WC3-6); (7) no cross test names the hook runner's environment, so an inert runner silently passes a pass-expecting test (WC3-7); (8) After cells are missing for nine more units (WC3-8). Eighteen minors follow. Decided here: survey-build is split into survey-build (steps 1-3, every cross-group promise) and a new unit survey-upkeep (hotfix opening, adoption, spike worktrees, late baseline, repairs, S1f, WI-1). delivery-governed, prelude, wf-spike-discover and team-sync stay whole. No seam 4 is needed. units_moved (additions to ../ORDER.md After cells; wave 1 units get none): survey-build += survey-story, gate-wave, prelude; survey-upkeep (new) = survey-build, baseline, delivery-pr, team-core, status; gate-release += verdicts-rest, config-set; gate-sweep += gate-plan, wave-checks, config-set, gate-release; delivery-governed += gate-wave, verdicts-rest, team-core, schemas; rules-bash += delivery-pr, rules-secrets, config-set, spike-bounds; prelude += config-set, survey-plan, schemas, gate-plan, agents-support, lint; story-rest += prelude, agents-analysis; wf-spike-discover += prelude, spike-walled; spike-walled += flags-core; wf-spec += prelude, verdicts-rest, rules-order; wf-plan += prelude, schemas; wf-ingest += prelude, schemas; skills-control += agents-architect, team-core, lint; skills-authoring += survey-plan, status; skills-tools += lint; team-sync += doctor; team-harness += config-set, team-sync; flags-plan += flags-story, team-sync; flags-story += jobs-rest, rules-bash, team-sync, survey-build, gate-release; origin-verdict += config-set; in wave 4, release and team-claims also come After survey-upkeep.",
+   "findings": 26,
+   "blockers": 0,
+   "majors": 8
+  },
+  "integrated": null
+ }
+}

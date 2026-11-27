@@ -1,0 +1,113 @@
+{
+ "logs": [
+  "widen-cycles-r4, round 1: 1 of 1 fixes confirmed, 4 still open.",
+  "[confirm-2] failed: Login expired \u00b7 Please run /login",
+  "The confirmation (round 2) did not return. The fixes are unconfirmed."
+ ],
+ "result": {
+  "name": "widen-cycles-r4",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/cycles",
+  "base": "92e664eae7afd3cec0530ae92b624c9e188e54af",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed STACK-cycles-1 in the cycles worktree (/Users/jmagady/dev2/vsdd-factory-units/cycles). Measured command before the fix: 51 passed, 2 failed (test_t10_settlement_wants_and_sync DID NOT RAISE at line 57; test_t10_drop_pass_cap_cut_and_shipped_row at line 181). Changes: (1) request_row in next/tests/unit/test_cycles_support.py now builds both branches from the shipped row \u2014 with_d3=True sets decision/spike to \"str?\", with_d3=False pops them from a copy of the frontmatter \u2014 so each branch states its own fact on every tree; (2) the fixture also swaps artifacts.load_policy itself and restores it plus the registry-cache clear on exit, because the old monkeypatch-based patch only undid at test teardown and a reader after the block (the new tree-fact assertion) rebuilt the registry through the stale patched loader \u2014 found and fixed while landing the finding's proposed assertion; (3) the failing assertion in test_t10_settlement_wants_and_sync is the not_built case: it deleted vsdd.state.spikes from sys.modules and assumed the import fails, true on the trunk but false on this stack where the registers-spikes unit built vsdd/state/spikes.py; the absence is now staged by putting a module without NAME_RE in its place, which the import refuses exactly as a missing module would; (4) the with_d3=False case and comment say 'a row without the decision and spike keys', not 'the shipped row'; (5) new tree-fact assertion at the end of test_t10_drop_pass_cap_cut_and_shipped_row: reading the shipped row via policy.load, where it carries both keys, a settlement validates under the real registry with no fixture at all \u2014 ran on this tree (widen/cycles at 06a4d875, whose [change-request] row carries decision = \"str?\" and spike = \"str?\"), so not skipped; (6) audit of the unit's other tests and three cross tests: the four with_d3=False uses in test_cycles_requests.py assume nothing of the row (the record's decision/spike keys are hardcoded in _read_path; plain writes render no decision:/spike: lines) and were left alone; test_x1 of test_catalogue__cycles.py holds the mirror fact against the real registry and passes as it stands; _p4_promised of test_registers_spikes__cycles.py derives from the row as it stands; test_records_locks__cycles.py assumes no row. Product code and next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml untouched. Outcomes file rewrite/findings/outcomes/widen-cycles-r4.json written and validated as an array. Breaks (a) and (b) from the finding were respected: reverting the fixture would reintroduce the failure (proven by the before-run) and loosening product acceptance was not done. Mark: 3489f34828a4fca8dab8c6195b3f5fdae377a5b8",
+     "mark": "3489f34828a4fca8dab8c6195b3f5fdae377a5b8",
+     "tests_passed": 2475,
+     "tests_failed": 14,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. check.py static: 30/30 PASS. Full pytest (uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): 2475 passed, 2 skipped, 2 xfailed, 1 deselected, 14 failed + 22 errors in 1:33:32 \u2014 all 14 failures and 22 errors are exactly the pre-declared not-mine set (13 failures + 22 errors across tests/unit/test_e2e_probe.py, tests/unit/test_e2e_fixture.py, tests/unit/test_catalogue_views.py; 1 failure tests/lint/test_ci_workflow.py::test_coverage_examples); nothing failed outside that set and no wall-clock bound tripped (tests/hooks/test_liveness.py, tests/lint/test_check.py launcher bound, tests/unit/test_jobs.py, tests/unit/test_unit_outcome.py all passed). The unit's own files \u2014 tests/unit/test_cycles_*.py, tests/unit/test_state_cycles.py, tests/unit/test_state_decisions.py, tests/unit/test_route.py \u2014 and the three cross files tests/cross/test_{catalogue,records_locks,registers_spikes}__cycles.py all passed (53/53 in the combined command). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 128 pass, 0 fail. rewrite/tools/spec_lint.py: 0 problems. Full pytest log kept at /tmp/cycles-r4-uW3imPyE/full-pytest.log",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks were run in /Users/jmagady/dev2/vsdd-factory-units/cycles; nothing was installed.\n(1) tools/build.py --check: \"all generated copies are current\", exit 0.\n(2) tools/check.py static: \"30/30 checks passed\", exit 0.\n(3) pytest line (--ignore-glob tests/cross/*, latency test deselected): \"14 failed, 2475 passed, 2 skipped, 1 deselected, 2 xfailed, 22 errors in 4946.79s\".\n- None of the 36 failing tests is in this unit's files. They are 34 in tests/unit/test_e2e_fixture.py and test_e2e_probe.py, one in test_catalogue_views.py::test_n22 and one in tests/lint/test_ci_workflow.py::test_coverage_examples.\n- All 36 fail again when run by themselves in the worktree.\n- The same 36 fail identically in a clone at the base 92e664ea, so this unit did not cause them. They are recorded as widen-cycles-r4-C1-2 to C1-4.\n(4) node --test: tests 128, pass 128, fail 0.\n(5) spec_lint.py: \"0 problem(s)\".\n(6) ruff check --select F821,F822 over the unit's 14 code and test files: \"All checks passed!\". Default ruff over the three changed test files: \"All checks passed!\".\n(7) The finding's own measured command (3 cross tests plus test_cycles_*, test_state_cycles, test_state_decisions, test_route):\n- Before, in a clone of the last mark with the three test files from 06a4d875: test_t10_settlement_wants_and_sync fails at line 57 and test_t10_drop_pass_cap_cut_and_shipped_row at line 181, both \"DID NOT RAISE\". The clone also fails test_t15_person_only, because it has no .venv and bin/vsdd finds no Python; the worktree passes it.\n- After, in the worktree: \"53 passed\".\n(8) Fix check: line 57 was not the with_d3=False case. It was the not_built case: the real vsdd/state/spikes.py exists on the stack, so the old sys.modules delete re-imported it and nothing was refused. The fixer found this; the staged module without NAME_RE fixes it.\n(9) Breaks, each in a clone of refs/widen/cycles/last and each restored:\n- (a) with_d3=False leaves the shipped row alone: test_t10_drop_pass fails at line 190.\n- (a2) the old sys.modules delete put back: test_t10_settlement_wants_and_sync fails, DID NOT RAISE at line 64.\n- (b) _validate_written ignores \"unknown key\" errors: test_t10_drop_pass fails at line 190.\n- (c) request_row no longer restores the loader: the new tree-fact assertion fails at line 205 (CR-004 refused, \"decision: unknown key\").\n- (d) the shipped row's decision cell changed to an enum: the tree-fact assertion fails at line 205. With both keys removed from the row, the assertion is skipped by design and all 10 tests pass; X1 holds that side.\n- (e) settlement_wants' except ImportError removed: the not_built case fails with ImportError.\n- (f) _reconcile_spikes' except ImportError removed: nothing fails (19 passed), which is widen-cycles-r4-C1-1.\n(10) Beside the fix: request_row's manual swap is restored in finally. policy.load is not cached, so changing the table pollutes nothing. The unused monkeypatch parameters were removed (ruff finds no undefined names). The four with_d3=False uses in test_cycles_requests.py and the three cross tests make no assumption about the row. No product file, spec file, or file outside section 2 was touched.\n(11) The rows of 1.4 were run again through the real entry points with a driver kept in the scratchpad: dispatch.main and bin/vsdd for cycle close, the cycle_open, request, settlement_sync, toolchain_apply and requests_reconcile functions, and the real spike open and close commands. Rows 1 to 10 all hold. Row 8 used the real shipped registry with no fixture.\n(12) Mark: no mark was made. The task gives no label, and SCRIPTS.md gives the mark to the builder and the fixer only.\n(13) Records:\n- rewrite/findings/outcomes/widen-cycles-r4-confirm.json is [], because STACK-cycles-1 is fixed.\n- rewrite/findings/sources/extra-widen-cycles-r4-confirm.json holds C1-1 to C1-4.\n- Both parse as JSON arrays.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round widen-cycles-r4-2 in /Users/jmagady/dev2/vsdd-factory-units/cycles closed 2 of 4 findings and delegated 2 to their owners. widen-cycles-r4-C1-1 (fixed): added spikes_absent(monkeypatch) to next/tests/unit/test_cycles_support.py (monkeypatch.context setting sys.modules['vsdd.state.spikes'] = None, so the import raises ModuleNotFoundError as a real absence does) and used it for both cases of the closed class \u2014 T10's not_built case in test_t10_settlement_wants_and_sync (replacing the attribute-less ModuleType staging) and T11's 'No spikes module at all' line in test_t11_reconcile_and_not_built (previously unstaged, so it exercised the real registers-spikes module on this stack). Closure verified by break tests: removing _reconcile_spikes' except ImportError fails test_t11 and removing settlement_wants' except ImportError fails test_t10, each with 'ModuleNotFoundError: import of vsdd.state.spikes halted; None in sys.modules'; the product file next/plugins/vsdd-factory/py/vsdd/state/requests.py was restored byte-identical to HEAD (git diff empty) and artifacts.toml was never touched. widen-cycles-r4-C1-2 (fixed): next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md line 5 now writes depends_on: [] (row cell list[ref:subsystem]?); only the fixture changed, and tests/unit/test_e2e_fixture.py plus tests/unit/test_e2e_probe.py went from 34 failures/errors to passing. widen-cycles-r4-C1-3 (not-fixed) and widen-cycles-r4-C1-4 (not-fixed): both files are other active units' own paths.txt regions (catalogue own next/tests/unit/test_catalogue_*.py, ci own next/tests/lint/test_ci_*.py) and on the do-not-touch list, so the outcomes record says exactly what each owner must do. Load-flake findings to report to package owners: tests/unit/test_e2e_probe.py::test_sigint_kills_and_records failed in the full run and passed alone (E1); tests/lint/test_ci_workflow.py::test_launcher_step and ::test_later_job_breaks_nothing failed in the full run and passed in the file run alone (ci). Outcomes written to rewrite/findings/outcomes/widen-cycles-r4-2.json (parse-checked). Mark: ae4544c3def8baa0b3f27e000b279e94f968d4d5.",
+     "mark": "ae4544c3def8baa0b3f27e000b279e94f968d4d5",
+     "tests_passed": 2506,
+     "tests_failed": 5,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: \"build --check: all generated copies are current\". cd next && uv run --no-sync python tools/check.py static: 30/30 checks passed. cd next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 2506 passed, 5 failed, 2 skipped, 2 xfailed in 2h03m; the five by name: tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses (catalogue's round), tests/lint/test_ci_workflow.py::test_coverage_examples (ci's round), tests/unit/test_e2e_probe.py::test_sigint_kills_and_records (load flake, passes alone, reported for E1), tests/lint/test_ci_workflow.py::test_launcher_step and ::test_later_job_breaks_nothing (load flakes, pass in the file run alone, reported for ci). The unit's own ten files passed (74 incl. e2e) and the three cross files passed (3). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 128 passed, 0 failed. python3 -B rewrite/tools/spec_lint.py: 0 problem(s).",
+     "not_fixed": [
+      {
+       "id": "widen-cycles-r4-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Not fixed here: next/tests/unit/test_catalogue_views.py is catalogue's own file (wave-1/paths.txt line 100 'catalogue own next/tests/unit/test_catalogue_*.py') and its round is active in its own worktree. Owner's instruction recorded: in test_n22_epic_adr_and_spec_statuses drop 'from .story_ready import _cycle' (line 80) and open the cycle through a public helper \u2014 state_fixtures.open_cycle(root, cycle), or the cycle story_ready.make_project(..., cycle=...) already opens.",
+       "test": "Owner's break per the finding: import a name story_ready does not define and test_n22 fails with the ImportError; with the fix it passes on the stack. Currently failing in my full run by name: tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses (1 failure)."
+      },
+      {
+       "id": "widen-cycles-r4-C1-4",
+       "outcome": "not-fixed",
+       "what_was_done": "Not fixed here: next/tests/lint/test_ci_workflow.py is the ci unit's own file (wave-1/paths.txt line 261 'ci own next/tests/lint/test_ci_*.py') and its round is active. Owner's instruction recorded: in test_coverage_examples make example E2 append a testpaths directory the tree does not already list (tests/extra, or the first name not in pyproject_testpaths()) instead of tests/cross, which next/pyproject.toml's testpaths has held since seam 1.",
+       "test": "Owner's break per the finding: append a directory already listed and the example fails with 'tests/cross is run by 2 jobs: unit, unit'. Currently failing in my full run by name: tests/lint/test_ci_workflow.py::test_coverage_examples (1 failure; passes contextually everywhere the doubled entry is avoided)."
+      }
+     ]
+    },
+    "confirm": null
+   }
+  ],
+  "still_open": [
+   {
+    "id": "widen-cycles-r4-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_cycles_settlement.py (test_t11_reconcile_and_not_built, 'No spikes module at all'); next/plugins/vsdd-factory/py/vsdd/state/requests.py (_reconcile_spikes)",
+    "problem": "The class is not closed: a case that relies on the base not having vsdd/state/spikes.py. This round staged the module's absence for T10's not_built case but not for T11's 'No spikes module at all' line. On this stack that line runs against the real module, so it passes without testing the path the plan's T11 names. With _reconcile_spikes' except ImportError removed, no test fails (19 passed across the settlement, requests, open and close tests and two cross tests). The fix did not cause this; the stack exposed it. It is not on the path of ordinary use, because the module ships on the stack.",
+    "proposed_fix": "Add spikes_absent(monkeypatch) to test_cycles_support.py, a context that sets sys.modules['vsdd.state.spikes'] = None (the import then raises ModuleNotFoundError). Use it for both T10's not_built case and T11's no-module case. Measured in a clone: with it, T11 passes as the product stands and fails on the _reconcile_spikes break. Alternatively, survey-story can remove both not-built branches once registers-spikes has landed.",
+    "packages": [
+     "S4"
+    ]
+   },
+   {
+    "id": "widen-cycles-r4-C1-2",
+    "severity": "major",
+    "file": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md",
+    "problem": "Present at the base 92e664ea; this unit did not cause it. Thirty-four tests of test_e2e_fixture.py and test_e2e_probe.py fail with LoadFailed: the state flush rejects SS-01.md with 'depends_on must be a list, got str'. The fixture writes depends_on: \"\", which the catalogue's registry now refuses. They fail again alone and fail identically at the base.",
+    "proposed_fix": "Write depends_on: [] in the fixture; the row's cell is list[ref:subsystem]?. Measured in a clone: test_e2e_fixture.py plus test_e2e_probe.py give 48 passed. Break: put \"\" back and they fail. Fix it at the seam that holds the catalogue and the fixture.",
+    "packages": [
+     "E1"
+    ]
+   },
+   {
+    "id": "widen-cycles-r4-C1-3",
+    "severity": "major",
+    "file": "next/tests/unit/test_catalogue_views.py",
+    "problem": "Present at the base; this unit did not cause it. test_n22_epic_adr_and_spec_statuses fails with ImportError: cannot import name '_cycle' from tests.unit.story_ready (line 80). The stack's story_ready.py defines no _cycle, and the test reaches into another module's underscore name. It fails again alone and identically at the base.",
+    "proposed_fix": "Open the cycle through a public helper: state_fixtures.open_cycle(root, cycle), or the cycle story_ready.make_project(cycle=...) already opens. Drop the _cycle import. Test: test_n22 passes. Break: import a name that is not defined and it fails.",
+    "packages": [
+     "C2"
+    ]
+   },
+   {
+    "id": "widen-cycles-r4-C1-4",
+    "severity": "major",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "problem": "Present at the base; this unit did not cause it. test_coverage_examples' E2 appends tests/cross to testpaths and expects no problems. pyproject.toml's testpaths already lists tests/cross (seam 1), so the check reports 'tests/cross is run by 2 jobs: unit, unit'. The example assumes a base whose testpaths lacked tests/cross. It fails again alone and identically at the base.",
+    "proposed_fix": "Make E2 add a directory that pyproject_testpaths() does not already list, such as tests/extra, instead of appending tests/cross unconditionally. Test: test_coverage_examples passes. Break: append a directory that is already listed and it fails with the 'run by 2 jobs' line.",
+    "packages": [
+     "B7"
+    ]
+   }
+  ],
+  "marks": {
+   "widen-cycles-r4-1": "3489f34828a4fca8dab8c6195b3f5fdae377a5b8",
+   "widen-cycles-r4-2": "ae4544c3def8baa0b3f27e000b279e94f968d4d5"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-cycles-r4.json",
+    "widen-cycles-r4-confirm.json",
+    "widen-cycles-r4-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-cycles-r4-confirm.json"
+   ]
+  }
+ }
+}

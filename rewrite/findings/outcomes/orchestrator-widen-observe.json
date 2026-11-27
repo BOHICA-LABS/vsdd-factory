@@ -52,5 +52,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "For T3 (the unit close-out, wave 6; T3 has no unit to come). The owner test of the observability stack compares docker compose ls's comma-joined ConfigFiles string, so a registered path that holds a comma could read as foreign. No registered path of 1.0 carries one. Either `vsdd obs register` refuses a comma in a path (one check), or the limit is written in commands/obs.md.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "STACK-observe-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2, in the round that follows its replay above observe, where it already takes the exemptions out of the same file). The failure on the trunk is fixed and confirmed (a constant imported inside the emitting function resolves; test_emitted_known passes; three breaks fail). What is left is the class: the scan of tests/unit/test_observe_event_types.py still reads only the top level of a function body and the module-level imports for two of its three lookups, so three shapes are not resolved: an import inside a nested block of the function (cli/dispatch.py writes such imports), a wrapper imported inside the calling function (no site is produced at all, so the check passes without measuring the call), and a module imported inside the function and used as module.NAME. The fix on record: one lookup of the imports in force at the emit, used by the name branch, resolve_attribute and the wrapper step, reading nested blocks; a fixture case for each shape. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-observe-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2, in the round that follows its replay above observe, where it already takes the exemptions out of the same file). The scan never resolves an emit argument written as module.NAME: resolve_attribute looks the per-module view up with a tuple key, so it answers None in every case, and `import pkg.m as m` is not read at any level. No site of the tree uses the form today. The fix on record: resolve the alias to its target module and look the attribute up in the package-wide (module, name) table, for `from P import M`, for a name P re-exports and for `import P.M as m`, at module and function level; one fixture with the three cases. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

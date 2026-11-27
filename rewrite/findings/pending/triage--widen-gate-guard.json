@@ -34,5 +34,13 @@
  {
   "id": "D33-4",
   "unit": "team-claims"
+ },
+ {
+  "id": "WR-gate-guard-12",
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-gate-guard-r4-C2-3",
+  "unit": "rules-order"
  }
 ]

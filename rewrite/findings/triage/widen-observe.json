@@ -30,5 +30,13 @@
  {
   "id": "WB-observe-6",
   "unit": "close-out"
+ },
+ {
+  "id": "STACK-observe-1",
+  "unit": "hook-core"
+ },
+ {
+  "id": "widen-observe-r3-C1-1",
+  "unit": "hook-core"
  }
 ]

@@ -1,0 +1,374 @@
+{
+ "logs": [],
+ "result": {
+  "wave": "3",
+  "group": "gates",
+  "missing": [],
+  "plans": [
+   {
+    "unit": "gate-release",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/gate-release.md",
+    "summary": "Plan for G6b written (27,964 bytes, eight sections): `vsdd gate release [--only <check>] --run <id>` as one job over a table of rows grouped into the checks baseline, formal, perf and ui. The trunk commit 8e1bbf81 holds none of the three After units (gate-wave, wave-checks, baseline), so their interfaces are planned against promises (gate-wave 3.3/3.5/3.6, wave-checks 3.1-3.6, baseline 3.2/3.3, config-set D8) and listed as needs N1-N5 for correction at the cut; everything else in section 4 was opened at the base. Main design: subject is the run's cycle; measured in the integration worktree under the delivery lock; one evidence record a commit merged check by check, with a per-check stamp of what is due; `standing()` is the one reader for a grant (survey-build's checkpoint, release) because step-results needs a passing record after `--only baseline` alone; the baseline runs first and alone; route `trivial` runs suite and traceability only (D40 answer 3). New rows: traceability, scan (SARIF level error = critical or high, judged against the baseline), docs, harness/proofs/fuzz (a property has a harness when a tracked harness-class file names its id), perf (JSON report, exact percent rule against the same command at the cycle's base), release ui. Coverage floors are not built: a set `coverage.min` fails the baseline loudly and the choice is an open question for the user (taker proposed: close-out). Things the orchestrating session must act on: (1) After must gain `config-set`; (2) paths beyond the ORDER row: G/cmd_gate_release.py, a hunk in G/baseline.py (one PARTS row, only if the green gate names the parts it takes), two appended entries in TH/cases/ordinary-commands.toml, a keyword hunk in G/checks/__init__.py (wave-checks' command_row), U/release_project.py, U/test_gate_release_*.py, and the spec file rewrite/spec/commands/gate-release.md; (3) `gate_wave.integration_is_ours` has no signature in gate-wave's plan and how a `treejob.Scope` is constructed is not promised: both are read at the cut. No story-path statement is changed; no schema is edited; no same-wave need; no cross test.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/reports.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/formal.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/bench.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+     "next/tests/unit/release_project.py",
+     "next/tests/unit/test_gate_release_cli.py",
+     "next/tests/unit/test_gate_release_serve.py",
+     "next/tests/unit/test_gate_release_job.py",
+     "next/tests/unit/test_gate_release_rows.py",
+     "next/tests/unit/test_gate_release_trace.py",
+     "next/tests/unit/test_gate_release_scan.py",
+     "next/tests/unit/test_gate_release_formal.py",
+     "next/tests/unit/test_gate_release_perf.py",
+     "next/tests/unit/test_gate_release_cmds.py",
+     "next/tests/unit/test_gate_release_part.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml (additive list)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (story-path code of the green gate: a row added, no statement changed)",
+     "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (wave-checks' file, in the directory this unit owns in wave 3)",
+     "rewrite/spec/commands/gate-release.md (the unit's one spec file; not under next/)"
+    ],
+    "findings_planned": 3,
+    "findings_deferred": 1,
+    "open_questions": [
+     "User: the design runs `perf` \"when budgets are configured\" but the only key is perf.regression_pct. Built by default: that percent against the same benchmarks measured at the cycle's base commit. Is a file of absolute performance budgets (a new artifact kind under specs/architecture/, as P3COV-04 proposed) wanted in 1.0? A yes adds an artifact kind and one more comparison.",
+     "User: coverage floors. `commands.coverage` and `coverage.min` are hosted by config-set (empty by default, D40 answer 5) and no gate reads them. Build a `coverage` row in the release baseline (a report form, floors by criticality over the modules the cycle touched), or strike the coverage thresholds from rewrite/spec/records/baseline.md? Built meanwhile: a set floor fails the baseline with a message; proposed taker close-out (wave 6), which ORDER.md does not yet name for it.",
+     "Orchestrating session (not a user question): gate-wave's plan names `integration_is_ours` and the construction of a treejob.Scope without signatures, and baseline's plan gives no signature for PartRow.measure nor says which parts the green gate takes; the plan states what it assumed (N1, N3, N5) and must be corrected from the built code before the unit is cut."
+    ]
+   },
+   {
+    "unit": "gate-sweep",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/gate-sweep.md",
+    "summary": "Plan for `vsdd gate sweep [--only <check>] --run <id>` (package G7), 27,958 bytes, eight sections. The sweep is one job over a table of six `treejob.Check` rows: `audit`, `bench`, `fidelity` (configured commands, run in `.worktrees/_integration` at the integration head under the delivery lock), `spec` (`gate spec --full` in process), `debt` (the counts of `report debt`), `collect` (`discover collect`). The job's subject is the run and no stored record is served, because a sweep answers for a moment and not only for a commit; the gate's own subject stays `sweep` so finding keys are stable. Each measured check's sweep data is kept per run under the evidence directory and read back by `gate_sweep.sweep_data`, which is what `story new-fix --maintain` and the maintain checkpoint need. Planned against the trunk commit 8e1bbf81 for jobs, the evidence store, `registers`, worktrees and the dispatcher, and against four promises of wave 2 units that are not on the trunk (gate-wave's treejob, wave-checks' command rows, gate-plan's `gate_spec.measure`, schemas' `sweep-data`); the plan says which is which and must be corrected for what they built before the unit is cut. No statement of story-path code changes. No finding is assigned to the unit in the triage file; the plan takes the `gate-sweep.md` sentence of wave-checks' WC-2 and writes seven findings (GS-1 to GS-7) for other packages. The unit also edits its one spec file, rewrite/spec/commands/gate-sweep.md (a new section of seven sentences). Wave 3 has no paths.txt yet, so the paths below are asked for, not taken.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_sweep.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/__init__.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/commands.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/spec.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/debt.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/collect.py",
+     "next/tests/unit/sweep_project.py",
+     "next/tests/unit/test_gate_sweep_cli.py",
+     "next/tests/unit/test_gate_sweep_job.py",
+     "next/tests/unit/test_gate_sweep_rows.py",
+     "next/tests/unit/test_gate_sweep_data.py"
+    ],
+    "shared_files": [
+     "next/tests/hooks/cases/ordinary-commands.toml"
+    ],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: commands.audit has no report format, so the gate cannot tell which vulnerability is critical or mechanically fixable, and the `finding` decision for a critical one waits for the security-reviewer's triage step and the maintain checkpoint. If the gate itself must open it, a new key commands.audit_report (SARIF, as scan_report) is needed, plus one more judge. Default built: exit status only."
+    ]
+   },
+   {
+    "unit": "delivery-governed",
+    "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/delivery-governed.md",
+    "summary": "Plan for package G4b written (27,880 bytes, eight sections). Planned against CODE at trunk 8e1bbf81 for D/{deliver,checks,local,cmd_story_deliver}.py, S/ and C/dispatch.py, and against PROMISES (none on the trunk) for delivery-pr (wave-2 plan 3.2-3.6, D6), gate-wave 3.4 (fixstories.fix_units), verdicts-rest 3.3 (verdicts.rebuilt with workflow=), cycles 3.1/3.2 (cycle_open, request_new) and P8 (remotes.branch_remote). The unit turns row 11 of `vsdd story deliver` from a refusal into a measurement: protected paths, `delivery.merge = \"human\"`, and dependency changes beyond the approved list answer `awaiting_merge` (ok true, exit 0) with the closure keys the checkpoint needs to open `merge.<story>`; an approved decision bound to the story's patch id (or, for listed dependencies, the approved list of dependencies.toml plus approved merge decisions newer than the latest approved spec decision) lets the next delivery merge; a rejected one refuses. In pr mode the wait is answered after CI and before the merge. It adds dependency detection over five manifest forms with a closed grammar and a second reader for a differential test, `close_pull` for a descoped story's pull request, a refusal for a hotfix target the remote lacks, and `vsdd story new-fix` in three modes (wave, verify, maintain) printing the survey object, with the maintenance cycle. Found at the base and fixed: `_after_run` reads an unlistable change as no file (`... or []`), a pass when it cannot measure. No ledger finding is assigned to the unit; it writes six of its own (G4B-1 to G4B-6), the most consequential being that nothing in the spec states the form of dependencies.toml. Story-path statements changed are listed by file and statement with the base tests that hold them. The unit is large; steps 1-3 (governed delivery) and step 4 (story new-fix) share only D/__init__.py, so the close may cut it in two.",
+    "files_owned": [
+     "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_new_fix.py",
+     "next/tests/unit/delivery_governed_fixtures.py",
+     "next/tests/unit/delivery_governed_oracle.py",
+     "next/tests/unit/test_delivery_governed_need.py",
+     "next/tests/unit/test_delivery_governed_deps.py",
+     "next/tests/unit/test_delivery_governed_pr.py",
+     "next/tests/unit/test_delivery_governed_newfix.py",
+     "next/tests/unit/test_delivery_governed_cmd.py",
+     "next/tests/cross/test_survey_build__delivery_governed.py",
+     "next/tests/cross/test_gate_sweep__delivery_governed.py"
+    ],
+    "shared_files": [
+     "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+     "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+     "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+     "next/tests/unit/test_delivery_checks.py",
+     "next/tests/unit/test_delivery_pr_flow.py"
+    ],
+    "findings_planned": 0,
+    "findings_deferred": 0,
+    "open_questions": [
+     "For the user: in pr mode, may the tool itself put hotfix/<version> on the remote (one plain push of a new branch at the release tag)? Default planned: no, delivery refuses with 'a person pushes it once (git push <remote> <target>)'. A yes adds one push to governed.remote_target and a sentence to D38.",
+     "For the user: should 'upgrades one beyond what the approved list holds' mean equality of the constraint text (planned default; over-asks on any change of the constraint, never under-asks) or version-range arithmetic per ecosystem? Ranges would change only the match inside dependencies.approved.",
+     "For the user (a consequence of the default above): a lock file changed alone is not asked about, since it stays within the manifest's approved constraints. If every lock change should wait for a person, one line of D5 changes.",
+     "Probe (to join delivery-pr's P-GH on a scratch GitHub repository): `gh pr close` on an open pull request and on one already closed: the exit status and the state read afterwards. A difference changes host.close and the gh double only; close_pull reads the state first either way.",
+     "For the orchestrating session: ORDER.md gives this unit After delivery-pr only; it also calls gate-wave (fix_units), verdicts-rest (rebuilt with workflow=), cycles (cycle_open, request_new), team-core (branch_remote) and schemas (sweep-data). Needs N8 (runs.run_set cycle=, of survey-build) and N9 (gate_sweep.sweep_data, of gate-sweep) are not in ORDER.md section 6 and must be fixed at the close or the --maintain mode refuses.",
+     "For the orchestrating session: the hunk in gate-wave's G/fixstories.py (keyword kind='fix') and the criterion text for a review finding with no command are needs on built code this planner could not read; and the unit may be cut in two (governed delivery; story new-fix), which share only D/__init__.py.",
+     "For the owners of C2 and A2b (finding G4B-1): nothing in the spec states the form of dependencies.toml; until the template and the architecture method write [[dependency]] rows of ecosystem, name, version, the file approves nothing and every new dependency waits for a person."
+    ]
+   },
+   {
+    "unit": "team-harness",
+    "path": "rewrite/plans/widen/wave-3/team-harness.md",
+    "summary": "Plan for M5's first unit (27,959 bytes, eight sections): the two-clone test harness under next/tests/team, nothing shipped. make_team turns any one-clone project into a bare repository with clone A (remote shared), clone B (upstream, mounted by the real vsdd init, clock three hours behind) and a plain working copy C; real vsdd runs in a Python child of each clone (person, agent or neither; alone or at once); the remote's faults are signal-driven hooks (hold with barrier, decline, outlast), a held fetch and a per-clone cut-off; a git wrapper records every call and stamps the clone's clock; the delivery double's store sits beside the bare repository and is shared; plus a long-history builder, a local sshd and a CI job `team` at git 2.34. Planned against the trunk 8e1bbf81 and, for team-core, delivery-pr and ci (none on the trunk), against their plans' promises. Every tool fact the design rests on was run in mktemp directories on macOS (git 2.50.1); Linux/git 2.34.1 and GitHub were not run and are the one open probe. Takes D33-24 whole (outcome fixed) and adds the scenario-17 sentence of d33-fix-2-C2-3 part 4 to proof-team.md. No story-path statement changes. It asks the close for two hunks outside its own files (testpaths in next/pyproject.toml; one option and one job in ci.yml) and for `ci` to be listed among its After units.",
+    "files_owned": [
+     "next/tests/team/__init__.py",
+     "next/tests/team/harness.py",
+     "next/tests/team/remote.py",
+     "next/tests/team/gitlog.py",
+     "next/tests/team/history.py",
+     "next/tests/team/sshd.py",
+     "next/tests/team/clockpath/sitecustomize.py",
+     "next/tests/team/bin/git",
+     "next/tests/team/bin/ssh",
+     "next/tests/team/bin/gh",
+     "next/tests/team/bin/receive-hook",
+     "next/tests/team/bin/upload-pack",
+     "next/tests/team/test_team_harness_clones.py",
+     "next/tests/team/test_team_harness_run.py",
+     "next/tests/team/test_team_harness_clock.py",
+     "next/tests/team/test_team_harness_remote.py",
+     "next/tests/team/test_team_harness_outsider.py",
+     "next/tests/team/test_team_harness_gitlog.py",
+     "next/tests/team/test_team_harness_double.py",
+     "next/tests/team/test_team_harness_history.py",
+     "next/tests/team/test_team_harness_sshd.py",
+     "next/tests/lint/test_team_harness_ci.py"
+    ],
+    "shared_files": [
+     "next/pyproject.toml (testpaths gains \"tests/team\", last; SHARED-FILES says nobody edits it after seam 1: a hunk is asked for)",
+     "next/.github/workflows/ci.yml (ci's file: the unit pytest line gains --ignore-glob='tests/team/*'; the job `team` goes below the marker line; no test of ci changes)"
+    ],
+    "findings_planned": 1,
+    "findings_deferred": 0,
+    "open_questions": [
+     "Probe P-TEAM-CI (not for the user): the first run of the job `team` on GitHub, through the root next.yml. Read and not run: `container: ${{ matrix.image }}` with an empty image runs the macOS leg on the runner; actions/checkout works in an ubuntu:22.04 container that has no git yet; sshd starts as root there once /run/sshd exists; the harness's own tests pass on Linux at git 2.34.1 (all tool facts were measured on macOS, git 2.50.1). Yes: nothing changes. No, for the runner's reasons: only the job's text changes (the Linux leg under `docker run`, or a user that is not root). No, because a harness test fails at git 2.34.1: a fix round of this unit."
+    ]
+   }
+  ],
+  "review": {
+   "path": "/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/REVIEW-gates.md",
+   "verdict": "Not ready to cut. Two blockers: (1) gate-release builds no review_rounds, which verdicts-rest's ROUND_SOURCES[\"release\"] and survey-build's verify close both read, so verify never converges; (2) survey-build opens merge.<story> without digest=delivery.patch_id, so an approval never answers delivery-governed's bound needs. There are also 12 majors, most of them seams with the State group (survey-build, team-sync) that no plan owns, and 11 minors. Inside the group the four units write disjoint files; the only shared file is the additive corpus. The one order inside the group is gate-release before gate-sweep, for the bench row.",
+   "findings": 25,
+   "blockers": 2,
+   "majors": 12
+  },
+  "integrated": {
+   "summary": "All 25 findings of REVIEW-gates.md are decided and written into the four plans (each under 28,000 bytes, eight sections) and rewrite/plans/widen/wave-3/RESOLUTIONS-gates.md, which the plans cite as RG3: section 2 holds the full text of 14 promises (Q1 to Q14), section 3 the cross tests, section 4 what the close must write (ORDER.md 6 rows, After, paths.txt, items carried to the State and Rules groups). 17 findings are fixed outright; 8 are fixed in this group's plans but need another group's plan, the close or the user. Chosen forms: the release rounds are written by the command into the cycle's verify closure and read by gate_release.review_rounds(project, \"\") (P7 shape plus proven); an --only call records under <subject>.<check> in both gates and a not-due --only passes with a record; commands.bench has one grammar (gate-sweep After gate-release); delivery-governed owns the run_set(cycle=) and fixstories hunks; tests/team stays out of testpaths and team-harness comes After team-sync.",
+   "units": [
+    {
+     "unit": "gate-release",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/reports.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/formal.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/bench.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+      "next/tests/unit/release_project.py",
+      "next/tests/unit/test_gate_release_cli.py",
+      "next/tests/unit/test_gate_release_serve.py",
+      "next/tests/unit/test_gate_release_job.py",
+      "next/tests/unit/test_gate_release_rows.py",
+      "next/tests/unit/test_gate_release_rounds.py",
+      "next/tests/unit/test_gate_release_trace.py",
+      "next/tests/unit/test_gate_release_scan.py",
+      "next/tests/unit/test_gate_release_formal.py",
+      "next/tests/unit/test_gate_release_perf.py",
+      "next/tests/unit/test_gate_release_cmds.py",
+      "next/tests/unit/test_gate_release_part.py",
+      "next/tests/cross/test_survey_build__gate_release.py",
+      "rewrite/spec/commands/gate-release.md"
+     ],
+     "findings_claimed": [
+      "P3COV-04 (parts 2 and 4 built; outcome left-for-builder, parts 3 and 7 to close-out, 5 to the hub units)",
+      "BL-1 (fixed)",
+      "N4 of agents-builders (fixed)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py: command `gate release` (needs mounted, output gate-result), found by the dispatcher",
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py registry: register_gate(\"release\", measure), called from gates/gate_release.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: PARTS row `mutation` (baseline_part.ROW, story_gate false), last",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries gate-release-1 and gate-release-2 (clerk, at the root)"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py: command_row gains keywords category, owner, shell (defaults today's behaviour)",
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: field PartRow.story_gate (default true) and the one condition that reads it",
+      "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py: row `mutation` appended to PARTS",
+      "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py: one condition in the green gate's baseline take, only if the reader of story_gate lies there (story-path statement)",
+      "next/tests/hooks/cases/ordinary-commands.toml: two entries appended"
+     ]
+    },
+    {
+     "unit": "gate-sweep",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_sweep.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/__init__.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/commands.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/spec.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/debt.py",
+      "next/plugins/vsdd-factory/py/vsdd/gates/sweeps/collect.py",
+      "next/tests/unit/sweep_project.py",
+      "next/tests/unit/test_gate_sweep_cli.py",
+      "next/tests/unit/test_gate_sweep_job.py",
+      "next/tests/unit/test_gate_sweep_rows.py",
+      "next/tests/unit/test_gate_sweep_data.py",
+      "rewrite/spec/commands/gate-sweep.md"
+     ],
+     "findings_claimed": [
+      "WC-2 of wave-checks (its handed sentence of gate-sweep.md; no triage entry is assigned to the unit)"
+     ],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_sweep.py: command `gate sweep` (needs mounted, output gate-result), found by the dispatcher",
+      "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py registry: register_gate(\"sweep\", measure), called from gates/gate_sweep.py",
+      "next/tests/hooks/cases/ordinary-commands.toml: entries gate-sweep-1 and gate-sweep-2 (clerk, at the root)"
+     ],
+     "edits": [
+      "next/tests/hooks/cases/ordinary-commands.toml: two entries appended"
+     ]
+    },
+    {
+     "unit": "delivery-governed",
+     "files": [
+      "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_new_fix.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/__init__.py",
+      "next/tests/unit/delivery_governed_fixtures.py",
+      "next/tests/unit/delivery_governed_oracle.py",
+      "next/tests/unit/test_delivery_governed_need.py",
+      "next/tests/unit/test_delivery_governed_deps.py",
+      "next/tests/unit/test_delivery_governed_pr.py",
+      "next/tests/unit/test_delivery_governed_newfix.py",
+      "next/tests/unit/test_delivery_governed_cmd.py",
+      "next/tests/cross/test_survey_build__delivery_governed.py",
+      "next/tests/cross/test_gate_sweep__delivery_governed.py",
+      "rewrite/spec/topics/governed-delivery.md",
+      "rewrite/spec/commands/story-new-fix.md"
+     ],
+     "findings_claimed": [],
+     "shared_rows": [
+      "next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_new_fix.py: command `story new-fix` (needs mounted, output survey), found by the dispatcher"
+     ],
+     "edits": [
+      "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py: fix_units keyword kind=\"fix\", written to the frontmatter",
+      "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py: criterion from expected, else title, for a finding naming no command; regression-test criterion only for a red-gate kind",
+      "next/plugins/vsdd-factory/py/vsdd/state/runs.py: run_set keyword cycle=None (story-path file; default today's behaviour)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py: _after_run's five row-11 statements become governed.measure; _remembered gains keyword extra (story-path statements, owned directory)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/checks.py: needs_person, needs_person_refusal, _first_match removed; message builders added (story-path statements, owned directory)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py: row 11 calls measure; measure again under the lock before the merge; remote_target before the target fetch (delivery-pr built the file)",
+      "next/plugins/vsdd-factory/py/vsdd/delivery/__init__.py: the module list",
+      "next/tests/unit/test_delivery_checks.py: test_needs_person_three_kinds_refuse becomes ..._wait",
+      "delivery-pr's test tf::refusals: the case \"a person needed\" removed"
+     ]
+    },
+    {
+     "unit": "team-harness",
+     "files": [
+      "next/tests/team/__init__.py",
+      "next/tests/team/harness.py",
+      "next/tests/team/remote.py",
+      "next/tests/team/gitlog.py",
+      "next/tests/team/history.py",
+      "next/tests/team/sshd.py",
+      "next/tests/team/clockpath/sitecustomize.py",
+      "next/tests/team/bin/git",
+      "next/tests/team/bin/ssh",
+      "next/tests/team/bin/gh",
+      "next/tests/team/bin/receive-hook",
+      "next/tests/team/bin/upload-pack",
+      "next/tests/team/test_team_harness_clones.py",
+      "next/tests/team/test_team_harness_run.py",
+      "next/tests/team/test_team_harness_clock.py",
+      "next/tests/team/test_team_harness_remote.py",
+      "next/tests/team/test_team_harness_outsider.py",
+      "next/tests/team/test_team_harness_gitlog.py",
+      "next/tests/team/test_team_harness_double.py",
+      "next/tests/team/test_team_harness_history.py",
+      "next/tests/team/test_team_harness_sshd.py",
+      "next/tests/lint/test_team_harness_ci.py"
+     ],
+     "findings_claimed": [
+      "D33-24 (fixed)",
+      "d33-fix-2-C2-3 part 4 (team-sync's finding; the sentence of proof-team.md built here)"
+     ],
+     "shared_rows": [
+      "next/.github/workflows/ci.yml: job `team` below the marker, after team-sync's job git-floor"
+     ],
+     "edits": [
+      "next/.github/workflows/ci.yml: the job `team` (no change to the unit job; next/pyproject.toml is not touched)",
+      "rewrite/spec/packaging/proof-team.md: five sentences (four in \"The harness\", one ending scenario 17)"
+     ]
+    }
+   ],
+   "provides_other_groups": [
+    "gate-release to survey-build, verdicts-rest, release, wf-verify: vsdd.gates.gate_release.review_rounds(project, subject) -> list[dict], P7's keys plus proven: list[str]; subject is the verify unit's, \"\"",
+    "gate-release: gate_release.standing(project, cycle, *, head=\"\") -> dict (ok, error, cycle, sha, base, route, required, checks, out_of_date, complete, proven, flaky)",
+    "gate-release: gate_release.required(route) -> tuple[str, ...]; gate_release.reviews(route) -> frozenset[str] of security, ui, scenarios",
+    "gate-sweep to survey-build: vsdd.gates.gate_sweep.sweep_data(project, run) -> list[dict]; gate_sweep.drop_run(project, run) -> None",
+    "delivery-governed to survey-build, story-rest: closure delivery keys state, needs_person, detail, run, at, head, patch_id, dependencies, pr; vsdd.delivery.governed.close_pull(root, cycle, story) -> {ok, state, pr, error}",
+    "delivery-governed: runs.run_set(project, run_id, *, agents=None, amendment=None, request=None, cycle=None) -> dict",
+    "delivery-governed to wf-* (4): vsdd story new-fix (--wave <id> | --verify | --maintain) [--round <k>] --run <id>, output survey",
+    "team-harness to proof-team: tests.team.harness.make_team(directory, *, project=None, team=False, address=ADDRESS, path=()) -> Team"
+   ],
+   "needs_other_groups": [
+    "gate-release of survey-build: worktrees.target_of(root, config, cycle) -> tuple[str, str]",
+    "gate-release of survey-build (a tie in the cross test, no call): surveys.verify.required_checks(route, kind, first_release).checks holds security, ui-review, scenarios exactly where gate_release.reviews(route) does",
+    "delivery-governed of survey-build: the checkpoint opens decision_open(root, cycle=, kind=\"merge\", subject=<story>, packet=, digest=delivery.patch_id, dependencies=delivery.dependencies)",
+    "delivery-governed and gate-sweep of survey-build: the descope calls governed.close_pull; a maintain checkpoint row reads sweep_data, opens the finding decision, calls drop_run; the hotfix opening shows G-T's remedy",
+    "team-harness of team-sync: vsdd sync ending synced; commits.flush(root, reason, *, run=\"\", paths=None) refusing M-NOREC; its git-floor hunk first in ci.yml",
+    "team-harness of team-core: clone.clone_new(project, *, how, label, remote_head) -> dict",
+    "team-harness of origin-verdict: Ctx.origin set to None in Ctx.__init__"
+   ],
+   "new_shared_names": [
+    "GR.review_rounds, standing, required, reviews, ROWS, ROUTES, DESIGN_CHECKS: G/gate_release.py",
+    "reports.placed, reports.shell: G/checks/reports.py; release_rows.MUTATION, baseline_part.ROW: G/checks/",
+    "PartRow.story_gate: G/baseline.py",
+    "GS.sweep_data, drop_run, CHECKS, DESIGN_CHECKS, NO_TREE: G/gate_sweep.py; SW.unmeasured: G/sweeps/__init__.py",
+    "evidence subjects <cycle>.<check> and sweep.<check>: RESOLUTIONS-gates.md Q4",
+    "governed.Need, measure, waiting, record, remote_target, close_pull: D/governed.py; dependencies.*: D/dependencies.py; newfix.kind_of: D/newfix.py",
+    "tests.team.harness (make_team, Team, Clone, Outsider, marker, HarnessError), tests.team.remote (Remote, Hold), the TEAM_* variables: next/tests/team/; the ci job team"
+   ],
+   "needs_inside_wave": [
+    "gate-sweep of gate-release (After): checks.reports.shell(row, key, ext) and checks.command_row(check, key, due, *, category=, owner=, shell=None)",
+    "delivery-governed of gate-sweep (promise, X/test_gate_sweep__delivery_governed.py): gate_sweep.sweep_data(project, run) -> list[dict]",
+    "gate-release of survey-build (promise, X/test_survey_build__gate_release.py): worktrees.target_of(root, config, cycle) -> tuple[str, str]",
+    "delivery-governed of survey-build (promise, X/test_survey_build__delivery_governed.py): merge.<story> opened with digest=delivery.patch_id",
+    "team-harness of team-sync (After): vsdd sync; flush of a team clone"
+   ],
+   "open_findings": [
+    "WG3-gates-2: survey-build's plan must pass the digest (blocker until written)",
+    "WG3-gates-3: survey-build's descope must call close_pull",
+    "WG3-gates-8: survey-build has no maintain checkpoint row for sweep_data, the finding decision and drop_run",
+    "WG3-gates-15: survey-build must read GR.required/GR.reviews and drop baseline_parts",
+    "WG3-gates-5: default built (a person pushes); survey-build's 1.3 row and the user's answer remain",
+    "WG3-gates-19: default built; the user's answer remains",
+    "WG3-gates-22, WG3-gates-25: the close writes paths.txt, ORDER.md 6 and After, and decides whether to fold the two floor jobs"
+   ],
+   "open_questions": [
+    "User: in pr mode, may the tool push hotfix/<version>? Built: no, a person pushes once (D38)",
+    "User: should a sweep with commands.audit unset fail? Built: it passes and the maintain report says no audit was measured",
+    "Close, State group: route trivial launches no review, but verdicts-rest R7 asks a review-system record on every passed round, so a trivial cycle's release verdict cannot converge",
+    "Rules group: U/state_fixtures.py::caller_marker builds a four-attribute context; write_marker reading ctx.origin breaks it",
+    "Probe P-TEAM-CI: first run of the job team on GitHub (container leg as root, checkout without git, sshd)",
+    "Unchanged, for the user: gate-release budget file and coverage floors; gate-sweep audit report format; delivery-governed version ranges"
+   ]
+  }
+ }
+}

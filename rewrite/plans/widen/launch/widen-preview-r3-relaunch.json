@@ -1,0 +1,67 @@
+{
+ "name": "widen-preview-r3",
+ "key": "preview",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/preview",
+ "base": "8e1bbf81a5978b43e078a4cb743c17c11216c96a",
+ "plan": "rewrite/plans/widen/wave-1/preview.md",
+ "about": "The unit preview of wave 1 (package K3a: the preview skill and its app) was built, reviewed, and fixed and confirmed twice; eight findings were left, none on the path of ordinary use: five majors (tests that a fix dropped or claimed without writing, a lint with two holes, a fault path that still ends in a trace) and three minors. It is now sealed and replayed onto the trunk (its commit bca7fa6a stands on 8e1bbf81, which holds seam 1, init-detect, records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas and seam 2), where its cross test with walls-write ran for the first time and fails. This is the third and last round: the failure on the trunk, six of the eight findings, each with an exact fix in the unit's own files, and the skill's three commands added to the corpus of ordinary commands. This launch takes the round up again after its first fixer was cut off.",
+ "findings": [
+  {
+   "id": "STACK-preview-1",
+   "severity": "major",
+   "file": "next/tests/cross/test_walls_write__preview.py (test_write_allowed)",
+   "problem": "The cross test with walls-write fails on the trunk because its fixture gives the hook runner no VSDD_FACTORY_ROOT, so the runner is inert and answers 0 for both writes. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-13",
+   "severity": "major",
+   "file": "next/tests/lint/test_preview_catch_lint.py; next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs",
+   "problem": "The catch lint does not examine a try nested in another block, and passes a rethrow that decayed to a catch-all when its condition names a code. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-C1-2",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs; next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs; next/tests/unit/test_preview_cli.py",
+   "problem": "Three parts remain of the data-directory faults (a read outside the handler that ends in a trace; the handler's removal of the call's own stage is untested; the handler takes any error with a code). The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-C1-3",
+   "severity": "major",
+   "file": "next/tests/unit/test_preview_cli.py (test_viewer_remedy)",
+   "problem": "The test of a --data reached through a symlink was claimed and never written. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-C2-1",
+   "severity": "major",
+   "file": "next/tests/unit/test_preview_server.py (test_served_pages_behave, root_case)",
+   "problem": "The rewritten table test dropped the assertion that the root page carries the newest screen's name. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-C2-2",
+   "severity": "major",
+   "file": "next/tests/unit/test_preview_cli.py (test_stage_prune)",
+   "problem": "The live-stage row of the prune test no longer measures the live-pid proof. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-C2-3",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (screensScan); next/tests/unit/test_preview_server.py",
+   "problem": "screensScan's mkdir catch does not handle EEXIST, so a content/ replaced by a file ends the server with a trace. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-preview-12",
+   "severity": "minor",
+   "file": "next/tests/hooks/cases/ordinary-commands.toml",
+   "problem": "The skill's three commands are not in the corpus of ordinary commands; they are added as rows (a hunk line for this unit is in rewrite/plans/widen/wave-1/paths.txt of the main checkout), and a row that a rule blocks is reported, not bent. The full statement, with what was measured, and the proposed fix are the entry with this id in the field findings of rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout /Users/jmagady/dev2/vsdd-factory: read that entry whole before you start; it is part of this task.",
+   "proposed_fix": "As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  }
+ ],
+ "notes": "AN EARLIER ATTEMPT AT THIS TASK WAS CUT OFF. It ran for some hours and was ended by an expired login before it could report; nothing was wrong with its work. What it did is in your worktree, uncommitted (git status and git diff show it; no mark was recorded for it). Do not start over and do not discard it. It had made its changes and had written its outcome file under rewrite/findings/outcomes/. Read the findings first, then read what is in the worktree and hold every change against them: keep what is right, correct what is wrong, add what is missing (a finding's tests and breaks among them), and treat its outcome file as a draft to check and complete, not as a record of what is true. Then run every check the task asks for yourself, in full, and record the mark. Say in your report what you found already done and what you did. The notes of this round are the field notes of the same file, rewrite/plans/widen/launch/widen-preview-r3.json of the main checkout: read them whole before you start; every sentence of them holds for you (what you may change, what is not yours, the checks, how to wait for a long command inside your turn, the rule that nothing is written under a person's Claude Code configuration and no claude session is started). That file is the one thing you read outside your worktree."
+}

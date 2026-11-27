@@ -28,5 +28,29 @@
   "outcome": "left-for-builder",
   "what_was_done": "Part 1 is built by the unit cycles (the one predicate own_spec_status), with the spec sentences of parts 2 and 3. The remainder is for S3 (the unit survey-plan, wave 2: the fenced survey code calls own_spec_status for the amendment mark) and for close-out (part 5, a sentence in topics/resume.md).",
   "where": "rewrite/plans/widen/wave-2/ORDER.md"
+ },
+ {
+  "id": "widen-cycles-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's and no longer open: the red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90); the trunk's full check is green with them (2,247 passed at 61695b43).",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-cycles-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's and no longer open: the red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90); the trunk's full check is green with them (2,247 passed at 61695b43).",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-cycles-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's and no longer open: tests/lint/test_ci_workflow.py::test_coverage_examples (example E2 added tests/cross twice on a tree that holds seam 1) is the unit ci's, fixed by its third round (STACK-ci-1) and landed with it.",
+  "where": "rewrite/findings/results/widen-ci-r3.json"
+ },
+ {
+  "id": "widen-cycles-r4-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 and S4 (the unit survey-story, wave 2, which takes the not-built branches of the settlement out once the spike store is on the trunk). The staged 'no spikes module' case of tests/unit/test_cycles_settlement.py::test_t11_reconcile_and_not_built runs after the spike request is already done, so it shows only that reconcile does not raise, not that an active request stays active (the plan's T11 row). The fix on record: run the staged absence while the request is still active and assert its status; or, with both not-built branches removed, drop the case. Not on the path of ordinary use: the module ships. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

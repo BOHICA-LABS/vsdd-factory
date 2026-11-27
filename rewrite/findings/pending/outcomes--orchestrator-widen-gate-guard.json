@@ -64,5 +64,23 @@
   "outcome": "left-for-builder",
   "what_was_done": "For M2 (the unit team-claims, wave 4). As the unit recorded it: `claim take` joins the person-only list when team-claims builds the command; the list's home is HUMAN_ONLY in vsdd/rules/gate_guard.py, with the design's copy in tables/callers.toml held equal by a test.",
   "where": "rewrite/plans/widen/wave-1/ORDER.md"
+ },
+ {
+  "id": "WR-gate-guard-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H6 (the unit close-out, wave 6; a limit 1.0 ships with unless the user reverses an answer). The fourth round closed every form of parts (2a), (3a), (4) runpy and (c) that the rule can read, each with a test that fails on its break. What stays open is the list under decision D39, question 9 (the shell checks pass what they cannot read): a `$(which vsdd)` program word, a here-document or a piped body to a shell, eval, xargs, script, a second level of -c, an __import__ inside python -c, npx claude, and an env -u before the tool. Each exits 0 and is in the rule's limit sentence in rewrite/spec/rules/gate-guard.md. Closing the class means blocking a segment that names the tool and cannot be read, which reverses that answer and is the user's call.",
+  "where": "rewrite/spec/rules/gate-guard.md (the limit); rewrite/STATE.md (the close-out list)"
+ },
+ {
+  "id": "widen-gate-guard-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's and no longer open: the 35 red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90). The trunk's full check is green with them (2,247 passed at 61695b43), and this unit now stands on the trunk.",
+  "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-gate-guard-r4-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order, wave 2, which holds hunks in the tests of the three built rules). tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail goes through the runner's 4 s deadline and failed once under load with tests-first/runner_timeout; alone it passes in 6 s. The fix on record: the test takes the deadline out of what it measures (the PreToolUse row's deadline patched to a generous value for its calls, or the verdict asserted through vsdd.rules.tests_first.check in process); the 4 s deadline stays measured in the runner's own tests. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

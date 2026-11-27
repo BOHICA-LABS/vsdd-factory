@@ -1,0 +1,11 @@
+[
+  {
+    "id": "wave3-d41-C1-1",
+    "origin": "wave3-d41, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/paths.txt",
+    "problem": "The comment above rules-bash's corpus hunk (line 438, before 'rules-bash  hunk next/tests/hooks/cases/ordinary-commands.toml') still reads '# Entries rules-bash-1 to -8.'. The D41-9 correction added a ninth entry, rules-bash-9 (caller Explore, where root), and states nine entries in rules-bash.md 1.4 ('New entries rules-bash-1 to -9') and section 2 ('the nine entries'), and in ORDER.md 6.2 ('rules-bash-1 to -9'). So the file that is the one home of who owns what gives a different count, in a file this round edited.",
+    "proposed_resolution": "Change that comment line in paths.txt to '# Entries rules-bash-1 to -9 (the ninth as Explore: D41, answer 9; wave-3/ORDER.md 9.7).' Change nothing else; the rule lines stay as they are.",
+    "on_slice_path": false
+  }
+]

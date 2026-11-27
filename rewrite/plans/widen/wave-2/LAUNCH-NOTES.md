@@ -133,3 +133,18 @@ The independent check's list, unit by unit, word for word:
   under the plugin's `skills/` directory (the preview skill reads `skills/preview/guide.md`, and a person is
   prompted for it today); one name in `_plugin_read`, a row in the case table, the sentence of
   `spec/rules/auto-allow.md`. Text: `rewrite/findings/sources/extra-orchestrator-widen-wave1.json`.
+- `rules-order` (H5): `widen-gate-guard-r4-C2-3`: `tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail`
+  goes through the runner's 4 s deadline and fails under load (`tests-first/runner_timeout`); the test takes the
+  deadline out of what it measures (the row's deadline patched for its calls, or the verdict asserted through
+  `vsdd.rules.tests_first.check` in process); the deadline stays measured in the runner's own tests.
+- `hook-core` (H1), for the round that follows its replay above `observe`: beside the exemptions it takes out of
+  `tests/unit/test_observe_event_types.py`, the scan's two open classes: `STACK-observe-1` (an import in a nested block of a
+  function, a wrapper imported inside the calling function, a module imported inside a function and used as
+  `module.NAME`: one lookup of the imports in force at the emit) and `widen-observe-r3-C1-1` (`module.NAME` is never
+  resolved; `import pkg.m as m` is not read). Texts: `rewrite/findings/pending/outcomes--orchestrator-widen-observe.json`.
+- `lint` (B6): `widen-ci-r3-C2-1` (major): `coverage_problems` and `second_coverage_problems` of
+  `tests/lint/test_ci_workflow.py` each refuse a `testpaths` list in which one entry lies under another (it cannot be
+  measured); example E2c. Text: `rewrite/findings/pending/outcomes--orchestrator-widen-ci.json`.
+- `survey-story` (S3, S4): `widen-cycles-r4-C2-1`: with the not-built branches of the settlement gone, the staged
+  'no spikes module' case of `test_cycles_settlement.py::test_t11_reconcile_and_not_built` goes with them; if a branch
+  stays, the case runs while the spike request is still active and asserts its status.

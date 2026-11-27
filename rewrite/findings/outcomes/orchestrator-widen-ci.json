@@ -64,5 +64,11 @@
   "outcome": "fixed",
   "what_was_done": "Not this unit's and no longer open: the 35 red tests of tests/unit/test_e2e_probe.py, test_e2e_fixture.py and test_catalogue_views.py on the old stack were the unit catalogue's, closed by its fourth round and landed with it (trunk commit 0bc8fa90): the story-ready fixture's SS-01.md carries depends_on as a list, and the view test imports a helper that exists. The trunk's full check is green with them (2,247 passed at 61695b43).",
   "where": "rewrite/findings/results/widen-catalogue-r4.json"
+ },
+ {
+  "id": "widen-ci-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2, which holds a hunk of tests/lint/test_ci_workflow.py). The coverage check passes where it cannot measure: a testpaths list in which one entry lies under another is counted as if its entries were disjoint, which is not what pytest collects (measured with pytest 8.4.2), and the second checker copies the first one's longest-prefix rule, so the differential test approves it. The fix on record: coverage_problems and second_coverage_problems each refuse a nested testpaths list ('pyproject.toml testpaths nest: <outer> holds <inner>: cannot measure'), example E2c, the generator keeps a nested pool so both sides are compared as refusals. Not on the path of ordinary use: the real list is flat. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

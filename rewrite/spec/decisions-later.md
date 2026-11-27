@@ -197,7 +197,8 @@ the words "adopt recommendation" or "adopt as recommended"; D37 carries more of 
   - **`pr`:** the repository's own branch protection. The factory relies on it and does not provide
     it. Delivery reaches both branches through pull requests only, a story's base is the remote head
     ([[topic:worktrees]]), and a commit an agent leaves on its local copy of a protected branch cannot
-    be pushed. The factory checks that the protection is there: `vsdd doctor` asks the host about each
+    be pushed. The one target branch the tool pushes is a new `hotfix/<version>` (D41,
+    [[doc:decisions-later-2]]). The factory checks that the protection is there: `vsdd doctor` asks the host about each
     branch and answers `protected`, `not protected` or `unmeasured`, and `setup` shows the answer
     ([[command:doctor]], [[skill:setup]]). The check only reads, refuses nothing, and is for GitHub
     only, as team delivery is (D33, answer 2). What a project does about an unprotected branch is your

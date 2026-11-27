@@ -206,6 +206,7 @@ gate-guard  own  next/tests/hooks/payloads/*/gate-guard-*.json
 gate-guard  own  next/tests/cross/test_session_rules__gate_guard*.py
 gate-guard  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 gate-guard  hunk rewrite/spec/rules/gate-guard.md
+gate-guard  hunk next/tests/hooks/cases/ordinary-commands.toml
 
 auto-allow  own  next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
 auto-allow  own  next/tests/hooks/test_auto_allow_*.py

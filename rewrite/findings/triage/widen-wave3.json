@@ -214,5 +214,9 @@
  {
   "id": "P3COV-04",
   "unit": "gate-release"
+ },
+ {
+  "id": "P9A-3b",
+  "unit": "origin-verdict"
  }
 ]

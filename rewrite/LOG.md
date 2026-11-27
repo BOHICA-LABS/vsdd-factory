@@ -1373,3 +1373,98 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The arguments of the planning close are prepared (`U/.orch/plan3_close_args.py`), with what wave 1's builds handed to
   wave 3 since wave 2's planning closed.
 
+### 2026-11-27 05:41: record commit `07ee87cc`; the old plugin's hook dispatcher measured
+
+- Record commit `07ee87cc` (signed, scanned; 26 ahead of the remote): the reports of `preview` and `auto-allow`, the
+  owner records of the seven units of wave 1 still out (`ci`'s written at 05:40), `team-core`'s launch, `ORCH-13`.
+  The planners' folder of wave 3 is left out until the planning close.
+- Found while reading what makes the load (594): the installed old plugin's hook dispatcher runs on every tool call of
+  every agent: 146 starts a minute, 314 per cent of a processor on average, more than the test processes in the same
+  samples. It is enabled by the repository's tracked `.claude/settings.json`. Put to the user (item 19); nothing changed.
+
+### 2026-11-27 05:55: `gate-guard`'s fourth round opened a regression in ordinary use; a fifth round and `walls-read` are launched
+
+- `widen-gate-guard-r4` returned at 05:44. Its three findings are closed and its second pass closed the open list of
+  unusual spellings, but that pass made every `uv run -m cProfile|profile|pdb|trace <script>` a `tool_bypass`, for
+  every caller (`-C2-1`, on the path of ordinary use), and left two untested branches (`-C2-2`). `scope` silent.
+- Sealed and replayed onto the trunk's tip (`69f1be63` on `07ee87cc`): static checks green; its own tests, every
+  cross test, the lint suite and the corpus give 494 passed, 1 skipped, 2 expected failures.
+- `widen-gate-guard-r5` launched (`wf_21c2086f-300`) with the two findings and the confirmer's measured fixes, held
+  narrow. If it opens another regression, the unit is sealed at the fourth round's first mark instead.
+- `walls-read`, the last unit of wave 1, cut from `widen/gate-guard` and launched (`wf_50c74568-91d`) rather than
+  after `gate-guard`'s landing: the names it takes from `gate-guard` do not change in the fifth round.
+- The workflows and gates planning groups of wave 3 returned and are saved (ten plans; each review found two
+  blockers, corrected by the group's integrator). The state and rules groups are still integrating.
+
+### 2026-11-27 06:13: the five planning groups of wave 3 are in; the planning close is launched
+
+- Rules returned at 06:00 and state at 06:12. In all: 20 plans, 92 review findings (4 blockers, 42 majors) corrected by the
+  groups' integrators, 18 left for the close, about 30 questions and probes.
+- `widen-plan-close.js` launched (`wf_1565d779-acd`) with seventeen notes: where the build stands, the fence and the
+  story-path rule to keep, seam 3, what wave 1's builds handed to wave 3, the After cells to decide, whether
+  `survey-build` is cut in two, the groups' questions that are the close's, and what the story run's project must set
+  before `rules-bash` meets it (it blocks a commit that carries the platform's attribution trailer).
+- `P9A-3b` added to `triage/widen-wave3.json` for `origin-verdict` (its planner found it missing).
+
+### 2026-11-27 10:06: the login expired and every workflow died; recovery
+
+- Between 07:28 and about 08:00 every one of the thirteen workflows failed at its current step with an expired
+  login. The user logged in again and said "recover" at 10:04. The worktrees hold everything that was done.
+- The planning close of wave 3 had written all its files before it failed (plans corrected, `survey-build` split
+  into `survey-build` and `survey-upkeep`, `wave-3/ORDER.md`, `paths.txt` with 373 rules, `RESOLUTIONS.md`, the After
+  cells of the master order); only its return is missing. It is not rerun.
+- Six runs are resumed from their cached steps (`hook-core`, `observe-r3`, `cycles-r4`, `ci-r3`, seam 3, `export-r3`);
+  six are launched again with a note that the cut-off attempt's work is in the worktree (`gate-guard-r5`,
+  `preview-r3`, `walls-read`, `delivery-pr`, `config-set`, `team-core`).
+
+### 2026-11-27 10:18: recovered: nine runs taken up again, three units closed from their written records and stacked
+
+- Resumed from the cache: `hook-core` (review), seam 3 (confirm), `export-r3` (second fix). Launched again with a note that
+  the cut-off attempt's work is in the worktree: `gate-guard-r5`, `preview-r3`, `walls-read`, `delivery-pr`, `config-set`,
+  `team-core`.
+- `cycles-r4` and `ci-r3` could not be resumed (launched under the fix script as it was before 01:10; the cache keys no
+  longer match). They did not need it: their second confirmations had written their record files before the login
+  expired. `observe-r3`'s confirmation had too. All three units are closed from those records, with owners for what is
+  left (`survey-story`, `lint`, `hook-core`), sealed, and stacked on the trunk's tip without a conflict.
+- The full check of the three (`unit.sh check ci full`) is running.
+
+### 2026-11-27 11:06: the user answered wave 3's questions: decision D41
+
+- The eighteen questions were put to the user at 10:25. The user asked to go through the four with a plain no; each
+  was set out with what a yes adds and a recommendation. Answer: "adopt recommendations". Read back: 3 yes (the
+  tool's create-only push of the hotfix branch in `pr` mode), 9 yes (`git-read` for the wall row `other`), 6 no and
+  onto the backlog (item 5), 17 no, the other fourteen defaults stand. Recorded as D41; spec lint clean.
+- The round `wave3-d41` (`wf_e5af40ec-55f`) corrects the three plans, `ORDER.md` and `paths.txt` of wave 3 for 3 and 9.
+- The stacked `cycles`, `observe` and `ci` passed their own tests with every cross test on the trunk's tip (317
+  passed, 2 skipped, 1 expected failure, 10:25); their full check is running.
+
+### 2026-11-27 11:51: sixth compaction of the session
+
+- `STATE.md` rewritten: the head paragraph, one table of the ten workflows and the background command in flight
+  (in place of the recovery section and the table from before the login expired), what is not committed, the next
+  actions, three lessons (an expired login; a resume needs the script unchanged; the old plugin's hooks in the load).
+  `WARMUP.md` refreshed.
+- State at this moment: trunk `07ee87cc` (26 ahead of the remote, nothing pushed); `cycles`, `observe`, `ci` stacked
+  and at 60 per cent of their full check; `gate-guard-r5`, `export-r3`, `preview-r3`, seam 3 in rounds; `hook-core` in
+  its fix pass; `walls-read`, `delivery-pr`, `config-set`, `team-core` building; `wave3-d41` correcting the plans.
+
+### 2026-11-27 12:07: `wave3-d41` reported; it corrected a wrong statement made to the user
+
+- The round wrote D41 into the plans (the hotfix push is `delivery-governed`'s; `git-read` for the row `other` is in
+  `rules-bash`), confirmed in two passes, nothing open; spec lint clean.
+- It rejected one part of what it was asked: the read walls do not refuse `git show <state branch>:<path>`, for any
+  row with `git-read`. The orchestrating session had told the user they would. D41's text is corrected, and the
+  question whether that limit is accepted is put to the user as `RB-6` (item 21), with the recommendation to refuse
+  the form in `walls-read`.
+
+### 2026-11-27 12:20: the third landing: `cycles`, `observe` and `ci` are on the trunk
+
+- 12:18: `unit.sh check ci full` green on the trunk's tip after 119 minutes: build check, 30 of 30, node, spec lint,
+  pytest 2,380 passed, 2 skipped, 1 expected failure, no load failure.
+- `unit.sh land ci` fast-forwarded `rewrite/v1` from `07ee87cc` to `dec81946`: `cycles` (`f5fb6fcf`), `observe`
+  (`59a5e479`), `ci` (`dec81946`), each one signed commit.
+- The record: 25 outcome files ordered; three foreign findings that the rounds' own files had left `not-fixed` on
+  the old stack given their final outcome after them (`orchestrator-widen-land-3.json`); a ledger source for the
+  open class of `STACK-observe-1`. Ledger: 1,522 findings, 59 open. `LANDED` extended. The record commit also
+  holds the plans of wave 3, decision D41 and backlog item 5.
+

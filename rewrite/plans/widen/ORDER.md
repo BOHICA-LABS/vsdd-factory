@@ -1,9 +1,9 @@
 # The widening: order of work
 
-How the rest of 1.0 is built after the thin slice: 91 packages, 96 units in seven waves, then cutover
+How the rest of 1.0 is built after the thin slice: 91 packages, 97 units in seven waves, then cutover
 (the five packages and units of decision D36 were added on 2026-11-25, after the review; the unit
 `survey-story` on 2026-11-26, at the planning close of wave 2; the unit `spike-walled` the same day, by
-decision D40, answer 11).
+decision D40, answer 11; the unit `survey-upkeep` on 2026-11-27, at the planning close of wave 3).
 Written 2026-11-25 against commit `0f52e854` and `rewrite/STATE.md` of 13:54, and corrected for
 `REVIEW.md` (one line per finding in `RESOLUTIONS.md`). Beside it: `ORCHESTRATION.md` (how a unit is
 built and lands), `HELPER.md` and `SCRIPTS.md` (the git helper; the workflow scripts),
@@ -62,7 +62,7 @@ is longest (section 8), then in table order.
 |---|---|---|---|
 | 1 | 15, and 2 run from the main checkout | Now (section 9) | Its plan is corrected; four rule units are cut from seam 1, and `walls-read` from the stack's top once the three it comes after are there (section 6). Base: the newest trunk commit that passed every check on a quiet tree, `0f52e854` or later, never `db0d655c` |
 | 2 | 29 | While wave 1 builds | Its After units are on the stack; steps 4 and 5 of the slice are committed; seam 2 is below it (every unit but `delivery-pr`: `wave-2/ORDER.md` 3) |
-| 3 to 6 | 19, 12, 6, 7 | While the wave before builds | Its After units have landed (during the hold: are on the stack) |
+| 3 to 6 | 21, 12, 6, 7 | While the wave before builds | Its After units have landed (during the hold: are on the stack) |
 | 7 | 4 | While wave 6 builds | Wave 6 green; all 91 packages built; the story run passed at the roster tier |
 | End | 1 | | E3, E4 and M5 passed on one commit |
 
@@ -147,35 +147,36 @@ what it must not touch and the findings it takes.
 
 | Key | Packages | Builds | Owns | After |
 |---|---|---|---|---|
-| `survey-build` | S3 | Survey and checkpoint of `wave`, `verify`, `release`, `maintain`; holdout evaluations; descoping; adoption and the `conflict` unit; spike worktrees; hotfix cycles; routes 17 to 19 | The same modules, with `S/{story_unit,admission,worktrees,remeasure}.py` | survey-plan, verdicts-rest |
-| `gate-release` | G6b | All of G6b | `G/gate_release.py`, `G/checks/` | gate-wave, wave-checks, baseline |
-| `gate-sweep` | G7 | `gate sweep` | `G/gate_sweep.py`, `G/sweeps/` | gate-wave, schemas |
-| `delivery-governed` | G4b | All of G4b | `D/` | delivery-pr |
-| `rules-bash` | H2 | `bash-destructive`, `bash-git`, the command families | `R/{bash_destructive,bash_git}.py`, their table | rules-order |
-| `prelude` | B4a, B5 | Their findings: an empty object per schema, `gated()` with `each`, `direct` after a cap | The hand-written files of section 2 | origin-manifest |
-| `story-rest` | W2 | `ci_failed`, `awaiting_merge`; a re-freeze after a repair; spikes served | `WF/story.js`, `TW/story*` | delivery-pr, spike-bounds |
-| `wf-spike-discover` | W1, W10 | `spike.js`, `discover.js` | Workflow files | survey-plan, spike-bounds, the agents |
-| `spike-walled` | S6, H8, C2 | The walled spike (`P3REQ-09` parts 2 to 4; decision D40, answer 11): a spike whose asker may read `holdout` keeps its ledger entry in the holdout-evaluations class and is named elsewhere by its id only; its kept worktree is denied to callers denied `holdout`; its cached finding is returned only to askers that may read `holdout`; the refusal of such an asker that `spike-bounds` builds meanwhile goes | Hunks named at wave 3's planning in `S/spikes.py`, `S/artifacts.py` (the kind's second place), `R/spike_bounds.py`, `V/policy/walls.toml` | spike-bounds, registers-spikes, catalogue, walls-read |
-| `wf-spec`, `wf-plan` | W4; W5 | `spec.js`; `plan.js` (two units) | Workflow files | survey-plan, gate-plan, the agents |
-| `wf-ingest` | W9 | `ingest.js` | Workflow files | survey-plan, baseline, the agents |
-| `skills-control` | K1 | All of K1; `setup` checks branch protection (`ORCH-7`) | Four skill folders | status, doctor, importer, gate-guard, rules-order |
-| `skills-authoring` | K2 | All of K2 | Four skill folders | the agents, registers-ideas, verdicts-rest |
-| `skills-tools` | K3b | All of K3b | Four skill folders | agents-analysis, observe, export |
-| `team-sync` | M1, M6 | All of M1; M6's status lines | `S/{sync,cmd_sync,gitrun,commits}.py`; rows; one field in `G/jobs.py` | team-core, status, survey-plan, jobs-rest |
-| `team-harness` | M5 | The two-clone harness and the delivery double | `T/team/` | team-core, delivery-pr |
-| `flags-plan` | F5, F1 | All of F5; F-FILL in the survey; the status lines, which show each story's override of the default | `V/flags/plan_checks.py`; rows | flags-core, gate-plan, survey-plan, status |
-| `flags-story` | F2 | All of F2 | `V/flags/story_checks.py`; hunks in `G/gate_{red,green}.py` and `R/secrets.py` | flags-core, baseline, rules-secrets, verdicts-rest |
-| `origin-verdict` | P4 | All of P4: the `PostToolUse` wire for `Workflow`; the rule `script-origin` (recorder and verdict), its row before `step-results`; the launch record; `origin` in the hook context and the caller marker; the list of run commands with its lint | `R/script_origin.py`, the launch record's module and schema; rows; hunks in the hook core and `H/caller.py` | origin-manifest, hook-core, rules-order, schemas |
+| `survey-build` | S3 | The story as a frame; survey and checkpoint of `wave`, `verify`, `release`, `maintain`; the tool's verdict and the stages it judges in every frame; holdout evaluations; `merge` decisions, descoping; a hotfix cycle's target; routes 5, 17 to 19 | The same modules, with `S/{story_unit,admission,worktrees}.py` | survey-plan, verdicts-rest, survey-story, gate-wave; prelude |
+| `survey-upkeep` | S3 | The part cut out of `survey-build` at the planning close of wave 3 (`wave-3/survey-upkeep.md`): the hotfix opening; adoption and the `conflict` unit; `create_spike`, spike retention; the baseline's late measurements; status `proven`; two repairs; the stage of a scan and of a spike run; the ingest packet's rows | `S/{adoption,status_survey_build}.py`, five row modules of `S/surveys/`; hunks, `S/remeasure.py` among them | survey-build, baseline, delivery-pr, team-core, status |
+| `gate-release` | G6b | All of G6b | `G/gate_release.py`, `G/checks/` | gate-wave, wave-checks, baseline, verdicts-rest, config-set |
+| `gate-sweep` | G7 | `gate sweep` | `G/gate_sweep.py`, `G/sweeps/` | gate-wave, schemas, gate-plan, wave-checks, config-set; gate-release |
+| `delivery-governed` | G4b | All of G4b | `D/` | delivery-pr, gate-wave, verdicts-rest, team-core, schemas |
+| `rules-bash` | H2 | `bash-destructive`, `bash-git`, the command families | `R/{bash_destructive,bash_git}.py`, their table | rules-order, delivery-pr, rules-secrets, config-set, spike-bounds |
+| `prelude` | B4a, B5 | Their findings: an empty object per schema, `gated()` with `each`, `direct` after a cap | The hand-written files of section 2 | origin-manifest, config-set, survey-plan, schemas, gate-plan, agents-support, lint |
+| `story-rest` | W2 | `ci_failed`, `awaiting_merge`; a re-freeze after a repair; spikes served | `WF/story.js`, `TW/story*` | delivery-pr, spike-bounds, agents-analysis; prelude |
+| `wf-spike-discover` | W1, W10 | `spike.js`, `discover.js` | Workflow files | survey-plan, spike-bounds, the agents; prelude, spike-walled |
+| `spike-walled` | S6, H8, C2 | The walled spike (`P3REQ-09` parts 2 to 4; decision D40, answer 11): a spike whose asker may read `holdout` keeps its ledger entry in the holdout-evaluations class and is named elsewhere by its id only; its kept worktree is denied to callers denied `holdout`; its cached finding is returned only to askers that may read `holdout`; the refusal of such an asker that `spike-bounds` builds meanwhile goes | Hunks named at wave 3's planning in `S/spikes.py`, `S/artifacts.py` (the kind's second place), `R/spike_bounds.py`, `V/policy/walls.toml` | spike-bounds, registers-spikes, catalogue, walls-read, flags-core |
+| `wf-spec`, `wf-plan` | W4; W5 | `spec.js`; `plan.js` (two units) | Workflow files | survey-plan, gate-plan, the agents; prelude. `wf-spec` also verdicts-rest, rules-order; `wf-plan` also schemas |
+| `wf-ingest` | W9 | `ingest.js` | Workflow files | survey-plan, baseline, the agents, schemas; prelude |
+| `skills-control` | K1 | All of K1; `setup` checks branch protection (`ORCH-7`) | Four skill folders | status, doctor, importer, gate-guard, rules-order, agents-architect, team-core, lint |
+| `skills-authoring` | K2 | All of K2 | Four skill folders | the agents, registers-ideas, verdicts-rest, survey-plan, status |
+| `skills-tools` | K3b | All of K3b | Four skill folders | agents-analysis, observe, export, lint |
+| `team-sync` | M1, M6 | All of M1; M6's status lines | `S/{sync,cmd_sync,gitrun,commits}.py`; rows; one field in `G/jobs.py` | team-core, status, survey-plan, jobs-rest, doctor |
+| `team-harness` | M5 | The two-clone harness and the delivery double | `T/team/` | team-core, delivery-pr, config-set; team-sync |
+| `flags-plan` | F5, F1 | All of F5; F-FILL in the survey; the status lines, which show each story's override of the default | `V/flags/plan_checks.py`; rows | flags-core, gate-plan, survey-plan, status; flags-story, team-sync |
+| `flags-story` | F2 | All of F2 | `V/flags/story_checks.py`; hunks in `G/gate_{red,green}.py` and `R/secrets.py` | flags-core, baseline, rules-secrets, verdicts-rest, jobs-rest; survey-build, team-sync, rules-bash, gate-release |
+| `origin-verdict` | P4 | All of P4: the `PostToolUse` wire for `Workflow`; the rule `script-origin` (recorder and verdict), its row before `step-results`; the launch record; `origin` in the hook context and the caller marker; the list of run commands with its lint | `R/script_origin.py`, the launch record's module and schema; rows; hunks in the hook core and `H/caller.py` | origin-manifest, hook-core, rules-order, schemas, config-set |
 
 ### Waves 4 to 7 and the end
 
 | Key (wave) | Packages | Builds | Owns | After |
 |---|---|---|---|---|
-| `release` (4) | G7 | `vsdd release` | `G/{release,cmd_release}.py` | delivery-governed, gate-release, survey-build |
+| `release` (4) | G7 | `vsdd release` | `G/{release,cmd_release}.py` | delivery-governed, gate-release, survey-build, survey-upkeep |
 | `hub-state` (4) | S1, S2a, S3, G1, G2 | The hub: `init --hub`, `[[repo]]`, names and locks by repository, `--repo`, a worktree per repository; the `multi` survey and checkpoint; one row in `doctor`'s `delivery` section | The hub paths of `S/` and `G/`; `S/survey.py` | survey-build, config-set, jobs-rest |
 | `wf-wave`, `wf-verify`, `wf-maintain` (4) | W3; W7; W11 | `wave.js`; `verify.js`; `maintain.js` (three units) | Workflow files | story-rest, prelude, survey-build; then delivery-governed and gate-wave; gate-release; gate-sweep |
 | `wf-feature` (4) | W6, S5 | `feature.js`; the import-then-feature fixture | Workflow files | wf-spec, story-rest, prelude, importer |
-| `team-claims` (4) | M2 | All of M2; the "machine lease" the slice's plans left is these claims | `S/{claims,cmd_claim}.py`; rows; a hunk in `R/gate_guard.py` | team-sync, gate-plan, delivery-governed, prelude |
+| `team-claims` (4) | M2 | All of M2; the "machine lease" the slice's plans left is these claims | `S/{claims,cmd_claim}.py`; rows; a hunk in `R/gate_guard.py` | team-sync, gate-plan, delivery-governed, prelude, survey-upkeep |
 | `flags-jobs` (4) | F6 | All of F6 | `V/flags/tree_checks.py`; rows | flags-story, flags-plan, gate-release, gate-sweep |
 | `e2e-story` (4) | E2 | The three kills, the eleven-minute gate, the `pr` run, budgets, `e2e.yml` | `E/` but the smoke files | story-rest, delivery-pr |
 | `e2e-smoke` (4) | E1 | The probe runner, the smoke probes, the other overlays, the prompt counts | The smoke files of `E/` | rules-bash, wf-spike-discover |
@@ -237,8 +238,10 @@ must first write and is on no chain of section 8.
 | 2 | `doctor` | The host module and the `gh` double, of `delivery-pr`; `remotes.branch_remote`, of `team-core` | After; `jobs-rest` and `origin-manifest` come After `doctor` for one row each of its table |
 | 2 | `agents-product`, `agents-architect`, `agents-reviewers` | The gate commands of `gate-plan`; the planner text and shared methods of `agents-product`; the method lists of `agents-builders` and `agents-support` | After (`wave-2/ORDER.md` 6.3) |
 | 2 | Every other need of the wave | | `wave-2/ORDER.md` 6: promises P1 to P30 and P-READY with their cross tests, rows R1 to R8 |
-| 3 | `survey-build` | The `merge` decision and `awaiting_merge` in a story's position; descoping, adoption, the `conflict` unit: of `delivery-governed` | Promise: the records as the spec gives them |
-| 3 | `team-sync` | The fetch before the four surveys `survey-build` adds | Row: the fetch is one row of the survey frame `survey-plan` built |
+| 3 | `survey-build` | The `merge` decision and `awaiting_merge` in a story's position; descoping: of `delivery-governed` | Promise: `wave-3/ORDER.md` 6.1, row 4 |
+| 3 | `team-sync` | The fetch before the four surveys `survey-build` adds | Row: the fetch is one row of the survey frame `survey-plan` built (`wave-3/ORDER.md` 6.1, row 1) |
+| 3 | `survey-build`, `story-rest` and the four `wf-*` units; `survey-upkeep`; `flags-story`, `flags-plan`; `gate-sweep`; `team-harness`; `wf-spike-discover` | What each needs of `prelude`; of `survey-build`; of `survey-build`, `team-sync`, `rules-bash`, `gate-release` and `flags-story`; of `gate-release`; of `team-sync`; of `spike-walled` | After: `wave-3/ORDER.md` 6.3 |
+| 3 | Every other need of the wave | | `wave-3/ORDER.md` 6: promises 1 to 16 with their cross tests, and the rows |
 | 4 | `e2e-story`, `e2e-smoke` | Both write under `E/` | Disjoint paths in `wave-4/paths.txt` |
 | 4 | `origin-report` | The event `origin.refused` and the message function, of `origin-refusals` | After: it is cut when `origin-refusals` is on the stack |
 | 4 | `origin-refusals` | Smoke probes 7 and 10 and the layer-4 command line in the form the refusals need (`D36-18`), of `e2e-smoke` | Promise: `e2e-smoke` writes them as `D36-18` gives them; the wave's planning close fixes the text |
@@ -291,7 +294,7 @@ spare; a sixth was added with decision D36. A free place in the window goes to t
 
 **Estimate.** Seven waves and the cutover, but the window sets the date, not the count of waves. A
 slice unit took about four hours for its first run and three more for each further fix round; with
-its landing, about six hours a unit. 96 units through a window of 8 are about twelve windows: 70
+its landing, about six hours a unit. 97 units through a window of 8 are about twelve windows: 70
 to 75 hours of building if no place stands empty. The longest chain is six units and a proof: 45 to
 50 hours. So at 8 in flight the machine is the limit, and from about 12 the chains are; probe P3
 says how many this machine holds. The proofs' own runs and fix rounds come on top.
