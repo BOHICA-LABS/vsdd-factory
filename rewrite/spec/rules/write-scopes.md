@@ -27,16 +27,33 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    call.
 2. P's class is not one the row's `write` list grants, and P is not in `tmp`: block, with the class's
    `route` sentence as the fix. This is what makes a reviewer read-only apart from its report and stops
-   an architect from rewriting a contract. For a path in the product tree, "P's class" is the one class
+   an architect from rewriting a contract. A state path's classes are every class whose globs match
+   it; the write is granted when the row grants any of them, after check 1 has refused a match that
+   is code-only or none (P3SEAM-23). A `project` or `own-worktree` grant covers every path of that
+   region outside the state directory, classified or not; a path no class matches is blocked for a row
+   that grants neither. A path reached through a symlink is judged where the call names it and where
+   it lands, and both must pass. Where the filesystem folds case, a path is classed by its spelling
+   on disk. A file tool's write outside the project and the temporary directory is blocked for every
+   caller, but the main session's into Claude Code's own memory folder for this project —
+   `<config>/projects/<this project's slug>/memory/`, the slug Claude Code derives from the session
+   directory, every character outside letters and digits becoming a dash (probe round 8), and the
+   memory folder of the directory the payload's `transcript_path` names
+   (`<config>/projects/<slug>/`), in the spelling given and resolved — or into
+   `<config>/plans/`. For a path in
+   the product tree, "P's class" is the one class
    the precedence of [[table:path-classes]] gives it, not every class whose globs match. So
    `src/parser/tests.rs` is in `tests`: the test-writer may write it, before and after red, and the
    implementer, whose row grants `source` and `manifests`, may not. A product path in no class is
-   blocked for every agent with the `[paths]` line to add. A grant with `@<method>` counts only in a
+   blocked, with the `[paths]` line to add, for a row that grants a product class; a row that grants
+   neither a product class nor a region is refused the class. A readable shell write to an
+   unclassified target is not measured (see "What the rule reads in a Bash call"). A grant with
+   `@<method>` counts only in a
    story whose resolved method for the caller's own stage (its `impl_method` for the implement
    agent, `tests_method` for the tests agent) is that one.
 3. The grant is `:create` and P already exists: block.
 4. The call is a `Bash` command that writes into the state directory (a redirect, `tee`, `sed -i`,
-   `perl -i`, `cp`, `mv`, `rm`, `touch`, `truncate`, `dd of=`, `ln`): block for every caller, with the
+   `perl -i`, `cp`, `mv`, `rm`, `touch`, `truncate`, `dd of=`, `ln`, and a `git checkout`, `git
+   restore`, `git rm` or `git mv` of a path): block for every caller, with the
    fix "use the Edit or Write tool, or the vsdd command". A call to the `vsdd` command is not a shell
    write.
 5. P contains a state-directory segment but does not resolve to the project's one state directory (the
@@ -44,12 +61,39 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    correct absolute path.
 6. The row has `story_only` and P is project code outside a story worktree: block. A builder cannot
    change the main checkout or the integration worktree.
-7. P is in the state directory and the project's condition is `partial` because the mount test fails
-   (the state directory is not a worktree on the state branch): block, and name
-   `/vsdd-factory:status --fix`. State is never written into a directory that is not mounted.
+7. P is in the state directory and the project's condition is any condition but `ready`: block, and
+   name `/vsdd-factory:status --fix`. State is never written into a directory that is not mounted.
 
 Check 5 applies to reads as well: [[rule:read-walls]] blocks a `Read`, `Grep` or `Glob` of a `.factory`
 path inside a linked worktree and prints the correct path, so an agent cannot read a stray copy.
+
+## What the rule reads in a Bash call
+
+A shell write is blocked only when its target is read (the forms of
+[[rule:tests-first]] and `vsdd.hooks.writes`) and a check reaches it: the state directory, a stray
+state path (check 5), a class no tool may write, or a product class the caller's row does not
+grant. A shell write to a path no class matches passes (D4), and so does every target outside the
+project of a caller other than the main session. The main session's shell write outside the project
+is measured as check 2 measures a file tool's, with the platform's own allowance widened by probe
+round 8 (platform item 77; D39 answer 6). A `/dev` device is judged form by form: the
+process-relative names — `/dev/stdin`, `/dev/stdout`, `/dev/stderr`, `/dev/fd/<n>` — pass on
+their spelling before the forms exist, because the hook process cannot resolve them; every other
+form of a target spelled under `/dev` runs the checks like any other form, and a main-session form
+in the plugin or outside region passes when the target, normalised lexically, or that form's own
+path is `/dev` or under `/dev/` — the target's spelling because a `/dev` name can resolve outside
+`/dev`, as Linux's `/dev/log` does, and the form's because a project file can be a link to a
+device, `logs/debug.log` -> `/dev/null`. A memory folder passes when
+it is the directory of the payload's `transcript_path` — `<config>/projects/<slug>/`, the project
+folder the platform itself derives (platform-proven-3, item 55) — followed by `memory/`, in the
+spelling the payload gives and resolved; or `<config>/projects/<derived slug>/memory/`, the slug
+computed from the governing project root and the call's directory, each as the core spells it and
+resolved (the slug follows the directory Claude Code itself runs in, whose spelling does not
+follow the call's). Or under `<config>/plans/`. Any other shell
+target outside the project is refused with the `outside_project` block. Nothing else measures a
+shell write: read a story's diff for files outside `[paths]`. The checks a shell write can still
+meet are `stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`,
+`class_code_only`, `create_only`, `method_grant_unread`, `outside_project`, `config_invalid`,
+`story_only` and `class_not_granted`.
 
 ## Grant suffixes
 
@@ -63,13 +107,19 @@ of an empty repository in the scaffold chore story, and nowhere else.
 ## Case table
 
 Cases in `tests/hooks/cases/write-scopes.toml`, because the first wave of every greenfield project
-depends on them:
+depends on them. Every case's expected block carries the code of the rule's block table
+(`stray_state_path`, `shell_state_write`, `state_unmounted`, `class_read_only`, `class_code_only`,
+`outside_project`, `config_invalid`, `story_only`, `unclassified`, `create_only`,
+`method_grant_unread`, `class_not_granted`):
 
 - `devops` creates `Cargo.toml` and `src/main.rs` in a chore story with method `repo-setup` (allowed).
 - `devops` creates `src/main.rs` in a chore story with method `ci` (blocked).
 - `devops` creates `tests/e2e/smoke.sh` in the chore story with method `repo-setup` (allowed:
   `tests:create@repo-setup` matches the story's resolved implement method, which is the caller's own
   stage, although a chore has no tests stage of its own).
+- the three `@repo-setup` cases wait for the build of the `@<method>` grants (rules-order, wave 2):
+  until then the grant never counts, and where only it could grant, the rule answers
+  `method_grant_unread`.
 - the spike runner writes any file into a story worktree (blocked: the story worktree is neither the
   worktree that holds its working directory nor one its ledger entry records — the `own-worktree`
   definition in [[table:path-classes]]).
@@ -79,7 +129,9 @@ depends on them:
 - the verifier creates `fuzz/fuzz_targets/parse.rs` in a harness story (allowed).
 - the test-writer edits `src/parser/tests.rs` after red (allowed).
 - the implementer edits `src/parser/tests.rs` (blocked).
-- any agent writes `scripts/build.sh` when no class matches it (blocked, with the line to add).
+- a row that grants a product class writes `scripts/build.sh` when no class matches it (blocked,
+  with the `[paths]` line to add); a row that grants neither a product class nor a region is
+  refused the class; a readable shell write to an unclassified target passes.
 
 Limits of the walls are stated plainly in [[topic:information-walls]] and [[topic:risks-hooks]]: the
 shell is not sandboxed, so the `Bash` checks are heuristics, and tools the runner cannot inspect are

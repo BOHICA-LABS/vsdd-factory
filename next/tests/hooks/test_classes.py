@@ -6,6 +6,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import pytest
+
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env, read_events
 from vsdd.hooks.model import Advise, Ctx, RuleEntry
@@ -232,6 +234,245 @@ def test_in_project_symlink_outside_stays_outside(tmp_path):
 
     ctx = make_ctx(project, edit(project, "src/wall-peek"))
     assert ctx.classes == ("unclassified", "project", "outside")
+
+
+def test_reference_class(tmp_path):
+    """A path under ``.reference/`` is in the reference class and no product
+    class, wherever its own subdirectories pretend otherwise (D5, F4)."""
+    project = helpers.make_project(tmp_path)
+    (project / ".reference" / "repo" / "src").mkdir(parents=True)
+    ctx = make_ctx(project, edit(project, ".reference/repo/src/x.rs"))
+    assert ctx.classes == ("reference", "project")
+
+
+def test_slash_tmp(tmp_path, monkeypatch):
+    """``/tmp`` is the temporary directory too (D6, F1): a path under it is
+    ``tmp``, not ``outside``."""
+    import shutil
+
+    scratch = Path(tempfile.mkdtemp(prefix="vsdd-classes-slashtmp-", dir="/tmp"))
+    try:
+        (scratch / "x.md").write_text("x\n", encoding="utf-8")
+        project = helpers.make_project(tmp_path)
+        ctx = make_ctx(project, {"tool_input": {"file_path": str(scratch / "x.md")}})
+        assert ctx.classes == ("unclassified", "tmp")
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def test_plugin_under_tmp(tmp_path, monkeypatch):
+    """The plugin directory is tested before the temporary directory: a
+    plugin under ``/tmp`` is ``plugin``, never ``tmp`` (D6)."""
+    import shutil
+
+    plugin = Path(tempfile.mkdtemp(prefix="vsdd-classes-plugtmp-", dir="/tmp"))
+    try:
+        (plugin / "py").mkdir()
+        (plugin / "py" / "x.py").write_text("x\n", encoding="utf-8")
+        project = helpers.make_project(tmp_path)
+        ctx = make_ctx(
+            project,
+            {"tool_input": {"file_path": str(plugin / "py" / "x.py")}},
+            env_extra={"CLAUDE_PLUGIN_ROOT": str(plugin)},
+        )
+        assert ctx.classes == ("unclassified",)
+    finally:
+        shutil.rmtree(plugin, ignore_errors=True)
+
+
+def test_alias_spelled_directory_symlink(tmp_path):
+    """A path spelled through an alias of the root, whose leaf side runs
+    through an in-project directory symlink, classes both forms: the
+    spelling names source inside the project, the destination is outside
+    (S3R-hook-runner-b-6)."""
+    project = helpers.make_project(tmp_path)
+    (project / "src").mkdir()
+    (project / "src" / "dirlink").symlink_to("/etc")
+    (project / ".factory" / "factory.toml").write_text(
+        "schema = 1\n[paths]\nsource = [\"src/**\"]\n", encoding="utf-8"
+    )
+    alias = tmp_path / "alias"
+    alias.symlink_to(tmp_path, target_is_directory=True)
+    spelled = alias / "factory-project" / "src" / "dirlink" / "hosts.conf"
+    ctx = make_ctx(project, {"tool_input": {"file_path": str(spelled)}})
+    assert ctx.classes == ("source", "project", "unclassified", "outside")
+
+
+def test_case_variant(tmp_path, monkeypatch):
+    """Where the filesystem folds case, a path typed with a variant spelling
+    of a stored name is classed by its on-disk spelling (D7, F2). Where
+    nothing folds — the twin, staged here by stubbing the fold test — the
+    typed spelling stands."""
+    from vsdd.hooks import paths
+
+    project = helpers.make_project(tmp_path)
+    if paths._folds(project):
+        ctx = make_ctx(project, edit(project, ".FACTORY/factory.toml"))
+        assert ctx.classes == ("config",)
+    # The twin: a filesystem that does not fold keeps the typed spelling.
+    monkeypatch.setattr(paths, "_folds", lambda root: False)
+    ctx2 = make_ctx(project, edit(project, ".FACTORY/factory.toml"))
+    assert ctx2.classes == ("unclassified", "project")
+
+
+def test_forms_union(tmp_path):
+    """``forms_of`` gives each form's classes apart, the place the call
+    names first, with each form's region; ``classes_of`` is their union."""
+    from vsdd.hooks import paths
+
+    project = helpers.make_project(tmp_path)
+    (project / ".factory" / "specs" / "product").mkdir(parents=True, exist_ok=True)
+    (project / "src").mkdir()
+    (project / "src" / "main.rs").write_text("x\n", encoding="utf-8")
+    (project / ".factory" / "factory.toml").write_text(
+        "schema = 1\n[paths]\nsource = [\"src/**\"]\n", encoding="utf-8"
+    )
+    link = project / ".factory" / "specs" / "product" / "brief.md"
+    link.symlink_to(project / "src" / "main.rs")
+
+    governing = make_ctx(project, edit(project, "src/main.rs")).project
+
+    forms = paths.forms_of(link, None, where=str(project))
+    assert len(forms) == 1  # without a project there is one form
+    assert paths.REGIONS == ("state", "project", "plugin", "tmp", "outside")
+    assert forms[0].region == "tmp"  # the pytest tree is the temporary directory
+
+    forms = paths.forms_of(link, governing, where=str(project))
+    assert [form.region for form in forms] == ["state", "project"]
+    assert forms[0].classes == ("brief", "spec-product")
+    assert forms[1].classes == ("source", "project")
+    assert paths.classes_of(link, governing, where=str(project)) == (
+        "brief",
+        "spec-product",
+        "source",
+        "project",
+    )
+
+
+def test_stray_state_path(tmp_path):
+    """Check 5's one home: a ``.factory`` path inside a worktree strays; the
+    real state path and every path without the segment do not. Where the
+    filesystem folds case, a case variant of the segment strays too (D7,
+    finding WR-walls-write-7)."""
+    from vsdd.hooks import paths
+
+    project = helpers.make_project(tmp_path, story="S-9.01")
+    governing = make_ctx(project, edit(project, "src/lib.rs")).project
+    root = Path(project).resolve()
+    worktree = root / ".worktrees" / "S-9.01"
+
+    strayed = paths.stray_state_path(worktree / ".factory" / "specs" / "prd.md", governing)
+    assert strayed == root / ".factory" / "specs" / "prd.md"
+    # deep nesting returns what follows the last .factory component
+    strayed = paths.stray_state_path(worktree / ".factory" / "a" / "b.md", governing)
+    assert strayed == root / ".factory" / "a" / "b.md"
+    # the real state path, its resolved form and a path without the segment
+    assert paths.stray_state_path(root / ".factory" / "specs" / "prd.md", governing) is None
+    assert paths.stray_state_path(root / "src" / "lib.rs", governing) is None
+    assert paths.stray_state_path(root / "src" / "lib.rs", None) is None
+
+    # a case variant of the segment, where the filesystem folds
+    if paths._folds(root):
+        strayed = paths.stray_state_path(
+            worktree / ".FACTORY" / "specs" / "prd.md", governing
+        )
+        assert strayed == root / ".factory" / "specs" / "prd.md"
+        # a case variant spelled under the state directory itself is inside
+        # it, and strays not (finding WR-walls-write-C1-2)
+        assert paths.stray_state_path(root / ".FACTORY" / "specs" / "brief.md", governing) is None
+        # a case variant spelled through an alias of the project's parent is
+        # inside the state directory too — the resolved form is respelled on
+        # disk beside the typed one — and the worktree case variant under the
+        # same alias still strays (finding WR-walls-write-C1-2, round 3)
+        alias_tree = tmp_path / "factory-alias-tree"
+        alias_tree.symlink_to(tmp_path, target_is_directory=True)
+        alias_root = alias_tree / root.name
+        assert (
+            paths.stray_state_path(alias_root / ".FACTORY" / "specs" / "brief.md", governing)
+            is None
+        )
+        strayed = paths.stray_state_path(
+            alias_root / ".worktrees" / "S-9.01" / ".FACTORY" / "specs" / "prd.md", governing
+        )
+        assert strayed == root / ".factory" / "specs" / "prd.md"
+        # a spelling through a case variant of the root's own name, or of an
+        # ancestor's, is inside the state directory by identity: the on-disk
+        # respell stops at the resolved root and realpath keeps the typed
+        # case, so only samefile of the prefix up to the .factory-named
+        # component decides it (finding WR-walls-write-C1-2; break: dropping
+        # the samefile test in stray_state_path)
+        upper = root.parent / root.name.upper()
+        assert (
+            paths.stray_state_path(upper / ".factory" / "specs" / "brief.md", governing)
+            is None
+        )
+        assert (
+            paths.stray_state_path(upper / ".FACTORY" / "specs" / "brief.md", governing)
+            is None
+        )
+        grand = root.parent.parent / root.parent.name.upper() / root.name
+        assert (
+            paths.stray_state_path(grand / ".factory" / "specs" / "brief.md", governing)
+            is None
+        )
+        assert (
+            paths.stray_state_path(grand / ".FACTORY" / "specs" / "brief.md", governing)
+            is None
+        )
+        # the worktree case variant under the case-variant root still strays
+        strayed = paths.stray_state_path(
+            upper / ".worktrees" / "S-9.01" / ".FACTORY" / "specs" / "prd.md", governing
+        )
+        assert strayed == root / ".factory" / "specs" / "prd.md"
+
+
+def test_unlistable_directory(tmp_path):
+    """On a folding filesystem, a directory that cannot be listed makes
+    ``forms_of`` raise the ``OSError`` of ``os.listdir`` — the typed spelling
+    is not silently kept (plan 3.1, changed promise (e); finding
+    WR-walls-write-3). Skipped where nothing folds."""
+    import os
+
+    from vsdd.hooks import paths
+
+    project = helpers.make_project(tmp_path)
+    (project / "src" / "parser").mkdir(parents=True)
+    (project / "src" / "parser" / "tests.rs").write_text("// x\n", encoding="utf-8")
+    root = Path(project).resolve()
+    if not paths._folds(root):
+        pytest.skip("this filesystem does not fold case")
+    governing = make_ctx(project, edit(project, "src/lib.rs")).project
+    os.chmod(root / "src" / "parser", 0o311)
+    try:
+        with pytest.raises(OSError):
+            paths.forms_of(root / "src" / "parser" / "TESTS.rs", governing)
+    finally:
+        os.chmod(root / "src" / "parser", 0o755)
+
+
+def test_dotdot_after_symlink(tmp_path):
+    """A path typed with ``..`` after a symlinked component adds the
+    physical form: ``realpath`` of the raw text, whose ``..`` binds to the
+    symlink's target, so a state directory reached that way is judged
+    (finding WR-walls-write-8)."""
+    from vsdd.hooks import paths
+
+    project = helpers.make_project(tmp_path)
+    governing = make_ctx(project, edit(project, "src/lib.rs")).project
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    link = scratch / "lnk"
+    link.symlink_to(project / ".factory" / "specs" / "product")
+
+    typed = scratch / "lnk" / ".." / "x.md"
+    forms = paths.forms_of(typed, governing, where=str(scratch), raw=str(typed))
+    regions = [form.region for form in forms]
+    assert regions == ["tmp", "state"], [(str(f.path), f.region) for f in forms]
+    physical = forms[1].path
+    assert physical == (project.resolve() / ".factory" / "specs" / "x.md")
+    # without the raw text the lexical forms alone are judged
+    forms = paths.forms_of(typed, governing, where=str(scratch))
+    assert [form.region for form in forms] == ["tmp"]
 
 
 def test_invalid_policy_is_the_rules_fault(tmp_path, monkeypatch):

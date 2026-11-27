@@ -1,0 +1,26 @@
+[
+  {
+    "id": "P3SEAM-23",
+    "outcome": "fixed",
+    "what_was_done": "The sentence of check 2 is in rewrite/spec/rules/write-scopes.md: a state path's classes are every class whose globs match it, the write is granted when the row grants any of them, after check 1 has refused a match that is code-only or none. The rule (vsdd/rules/write_scopes.py) reads each form's classes and grants on any match, and the region grants cover unclassified project paths.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_grants_verdict, _one_form); next/tests/hooks/test_walls_write_examples.py::test_scope_case[boundary-nested-class], ::test_scope_case[p23-code], ::test_scope_case[w11-main-writes-the-brief]; next/tests/hooks/test_walls_write_differential.py::test_rule_agrees"
+  },
+  {
+    "id": "S3R-hook-runner-b-6",
+    "outcome": "fixed",
+    "what_was_done": "In vsdd/hooks/paths.py::_anchored, before the realpath-of-parent fallback, the first of literal.parents that is the root's own directory (os.path.samefile) anchors the path with its leaf kept literal, so a path spelled through an alias of the root and through an in-project directory symlink classes both forms.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_anchored); next/tests/hooks/test_classes.py::test_alias_spelled_directory_symlink"
+  },
+  {
+    "id": "SL1-29",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 — a project's tool scripts fall in the class its [paths] names, else the rule refuses the write with the unclassified block naming the [paths] line to add (the unit of ORDER wave-1 assigned part 1 to walls-write). Remainder for E1: rewrite/spec/packaging/sample-project.md gains 'The fresh copy is made by tests/e2e/make_sample_repo.sh.' — a packaging fact the E1 unit or the spec pass must write; this unit must not edit that file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (unclassified block, _unclassified_glob); next/tests/hooks/test_walls_write_examples.py::test_scope_case[b3-implementer-writes-an-unclassed-script], ::test_scope_case[b3-devops-writes-an-unclassed-script], ::test_scope_case[b13-main-edits-outside-the-project]; next/tests/hooks/test_walls_write_rule.py::test_remedy (the unclassified remedy); the remainder belongs to package E1"
+  },
+  {
+    "id": "D36-19",
+    "outcome": "fixed",
+    "what_was_done": "The outside_project fix comes from one function, _outside_fix: for a path whose last three components are workflows, scripts and a name ending .js it answers 'Keep a workflow of your own as a file in the project and start it from there; change a factory workflow in the plugin's source.'; otherwise the plain sentence. Nothing new is blocked.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_outside_fix); next/tests/hooks/test_walls_write_rule.py::test_platform_paths; next/tests/hooks/test_walls_write_examples.py::test_scope_case[b13-main-edits-a-saved-workflow-script]"
+  }
+]

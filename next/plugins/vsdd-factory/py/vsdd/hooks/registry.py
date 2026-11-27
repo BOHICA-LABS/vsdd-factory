@@ -350,6 +350,17 @@ RULES: tuple[RuleEntry, ...] = (
         spike_exempt=True,
         summary="Advises on side-effect patterns in files on configured pure-core paths",
     ),
+    RuleEntry(
+        id="write-scopes",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "The caller's row may write this class; code-only and read-only classes; "
+            "shell writes into the state directory; spike containment"
+        ),
+    ),
     # <<< rules
 )
 

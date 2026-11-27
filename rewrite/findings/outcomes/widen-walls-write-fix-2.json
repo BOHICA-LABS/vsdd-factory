@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-walls-write-2",
+    "outcome": "fixed",
+    "what_was_done": "test_invalid_config gained the spike-runner legs: with the broken factory.toml, the spike runner (write = [\"own-worktree\"]) editing {wt}/x.rs with cwd {wt} exits 0 through the runner - the own-worktree leg of _check_region_grant is what passes the form - and the same caller editing {root}/x.rs with cwd {root} exits 10 with write-scopes/config_invalid. Dropping the own-worktree branch fails the first leg (both legs give config_invalid); the main-row and implementer legs already there pin the rest of the order.",
+    "where": "next/tests/hooks/test_walls_write_rule.py::test_invalid_config (the two spike-runner legs after the main-row Bash leg); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_region_grant, unchanged)"
+  },
+  {
+    "id": "WR-walls-write-8",
+    "outcome": "fixed",
+    "what_was_done": "New rule test: the implementer's Write of <tmp>/lnk/../x.md, with lnk a symlink to {root}/.factory/specs/product, through run_rule (the same fixture project and launcher path as the case tests), must exit 10 with write-scopes/class_not_granted. The raw text reaches forms_of through _raw_file_field; returning None there leaves only the lexical form in tmp, the write exits 0, and the test fails.",
+    "where": "next/tests/hooks/test_walls_write_rule.py::test_dotdot_after_symlink_write_blocks; next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_raw_file_field, unchanged)"
+  },
+  {
+    "id": "WR-walls-write-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Left for rules-order (H5), as the finding itself proposes: R/tests_first.py is not this unit's file (paths.txt gives it no line, and the plan's 1.3 has rules-order move the grants in wave 2). Filed as foreign defect WR-walls-write-F2-1 in rewrite/findings/sources/extra-widen-walls-write-fix-2.json: delete the local _FILE_TOOLS, import paths.FILE_TOOLS with the move of _grants, and add the break-test there. The second name the finding notes, paths._tmp_root, is kept: it is paths.py's internal alias over the public tmp_root() the rule's fix lines print, and renaming the six internal callers buys nothing while rules-order is mid-move on the neighbouring file.",
+    "where": "rewrite/findings/sources/extra-widen-walls-write-fix-2.json (WR-walls-write-F2-1); next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py line 20 (untouched)"
+  },
+  {
+    "id": "WR-walls-write-12",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 finished: the Bash section's list of checks a shell write can still meet now carries create_only and method_grant_unread (devops in {wt}: `echo x > src/lib.rs` on an existing file, and `echo x > src/new.rs`, both measured by the reviewer, both reachable for Bash through _check_grants). Check 2's file-tool sentence now names the memory folder of this project's slug - <config>/projects/<this project's slug>/memory/ - with probe 8's slug rule, and <config>/plans/, matching the code's narrowing from the WR-5 fix. Spec lint: 0 problems.",
+    "where": "rewrite/spec/rules/write-scopes.md (check 2; \"What the rule reads in a Bash call\")"
+  },
+  {
+    "id": "WR-walls-write-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The /dev allowance is decided in check() on the reader's target normalised with os.path.abspath - never resolved - before forms_of runs: for the main row, a Bash target that is /dev or under /dev/ passes at once, and every other check still runs for every non-device target exactly as before. The differential checker takes the same decision at the same place, and its platform leg now mirrors _session_slugs' spellings. New test: with os.path.realpath patched to the Linux answer (/dev/stderr -> /proc/12759/fd/pipe:[1882]), main's `echo x > /dev/stderr` and `ps aux | tee /dev/stdout` exit 0; judging form.path instead fails them with outside_project.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (check, _device_path); next/tests/hooks/test_walls_write_shell.py::test_main_session_dev_device_judged_lexically; next/tests/hooks/test_walls_write_differential.py (_bash_checker, _one_form)"
+  },
+  {
+    "id": "WR-walls-write-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In stray_state_path, where _folds(root) holds, the path is respelled on disk with _on_disk(path, root, {}) before the under-state test (the resolved form is then taken from the respelled path), so a case variant of the segment spelled under the state directory is inside it: {root}/.FACTORY/specs/brief.md answers None, while the worktree case variant still strays as WR-walls-write-7 requires. The tail and the returned path are unchanged. New leg in the existing test, inside its folding guard: {root}/.FACTORY/specs/brief.md is None; comparing the typed spelling again makes it return the stray path and fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path); next/tests/hooks/test_classes.py::test_stray_state_path (the under-state case-variant leg)"
+  },
+  {
+    "id": "WR-walls-write-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_session_slugs takes both spellings of each candidate session directory - the governing project root and the call's cwd, as the core spells them and resolved with os.path.realpath - so the memory folder passes from any cwd when the slug names the directory Claude Code itself runs in. New test: from a worktree reached through an alias symlink of the project tree, main's Bash append into <config>/projects/<slug-of-the-physical-root>/memory/MEMORY.md and the same Write by the file tool exit 0; dropping the resolved spellings refuses both with outside_project. The spec's Bash section now states the either-spelling rule and cites probe round 8's slug rule (every character outside letters and digits becomes a dash); check 2 carries the same citation.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_session_slugs); next/tests/hooks/test_walls_write_shell.py::test_main_session_memory_from_an_alias_worktree; rewrite/spec/rules/write-scopes.md (check 2, the Bash section)"
+  },
+  {
+    "id": "WR-walls-write-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The open list stays open, as plan 5.4 and WW-6 order, with the re-measured text: ledger entry WW-6 and its by-package section carry the fixer-round-2 paragraph (the fourteen state-directory forms still exit 0, the eleven blocked forms still give shell_state_write, and the new outside surface since the WR-5 fix - python3 -c, `echo x > $HOME/x`, a subshell redirect, install - all exit 0 for main while a readable redirect outside gives outside_project). The reader's writer-table extension is filed for its owner as foreign defect WR-walls-write-F2-2 (H5 owns H/writes.py); the state guarantee measured where the write lands remains WW-6's proposed resolution for the wave that owns the vsdd command path. No code changed here: the unmeasured forms are the design, and nothing in this round's fixes widens them.",
+    "where": "rewrite/findings/ledger.json (WW-6 problem text); rewrite/findings/by-package/H3.md (WW-6 section); rewrite/findings/sources/extra-widen-walls-write-fix-2.json (WR-walls-write-F2-2)"
+  }
+]

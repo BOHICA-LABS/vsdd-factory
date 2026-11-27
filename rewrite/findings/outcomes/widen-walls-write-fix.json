@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-walls-write-1",
+    "outcome": "fixed",
+    "what_was_done": "In write_scopes.py the checks are the ordered tuple _CHECKS; _check_bash_unclassified sits directly after _check_config_invalid and before _check_story_only, passes any Bash form whose classes hold unclassified, and the old product-grant gate and inner bash branch are gone. A story_only row in the main checkout therefore passes an unclassified shell target, and rows without a product grant (architect, clerk, demo-recorder) pass unclassified shell targets everywhere.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_CHECKS, _check_bash_unclassified); next/tests/hooks/test_walls_write_shell.py::test_unclassified_passes_every_row (every row of walls.toml at the worktree and the main checkout; break: restoring the product-grant condition or moving the pass below story_only); next/tests/hooks/test_walls_write_differential.py (Bash leg, same order); next/tests/hooks/cases/write-scopes.toml (unclassified-shell-target-demo-recorder-builds-with-tee, unclassified-shell-target-architect-trees-dependencies - the reviewer's two commands, added as scope cases because the ordinary-commands corpus file is seam-1's, not this unit's)"
+  },
+  {
+    "id": "WR-walls-write-2",
+    "outcome": "fixed",
+    "what_was_done": "_check_region_grant runs after _check_outside and before _check_config_invalid: a method-free project grant, or an own-worktree grant with own-worktree in the form's classes, passes the form at once in region project. The differential checker's _one_form reads the same order. With a broken factory.toml, main and other are no longer refused every project write; the implementer still is.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_region_grant); next/tests/hooks/test_walls_write_rule.py::test_invalid_config (main Edit of README.md and main Bash echo x > notes.txt exit 0; the implementer's Write and Bash legs keep config_invalid; break: moving the pass below config_invalid); next/tests/hooks/test_walls_write_differential.py::test_rule_agrees"
+  },
+  {
+    "id": "WR-walls-write-3",
+    "outcome": "fixed",
+    "what_was_done": "paths._on_disk lets the OSError of os.listdir propagate - guarded only for FileNotFoundError, because a component that does not exist yet (a file not yet written) must keep the typed spelling, and propagating ENOENT would turn every novel file on a folding filesystem into rule_error; every other fault, the reviewer's chmod 0311 PermissionError included, surfaces. paths._folds no longer swallows a fault of os.path.samefile; a missing file still answers False through the exists() guard.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk, _folds); next/tests/hooks/test_classes.py::test_unlistable_directory (forms_of raises OSError below a 0311 directory, skipped where nothing folds); next/tests/hooks/test_walls_write_rule.py::test_unlistable_directory_is_rule_error (the same Edit through the runner: exit 10, rule_error; break: restoring the except)"
+  },
+  {
+    "id": "WR-walls-write-4",
+    "outcome": "fixed",
+    "what_was_done": "The unclassified fix now prints the merged [paths] line read from project.config - source = [\"src/**\", \"scripts/**\"] - so applying it as printed cannot duplicate the key; for a path of one component below its worktree root the glob is the path itself (build.sh, which glob_regex matches); the \"**\" fallback of _unclassified_glob is dropped (the value error it handled surfaces as rule_error, unreachable in region project).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_unclassified_fix, _merged_paths_line, _unclassified_glob); next/tests/hooks/test_walls_write_rule.py::test_remedy[unclassified] (parametrized over scripts/build.sh and build.sh; the printed text is applied to factory.toml exactly as printed and the same write is retried to exit; break: a root-level glob/** or a bare-key line)"
+  },
+  {
+    "id": "WR-walls-write-5",
+    "outcome": "fixed",
+    "what_was_done": "The orchestrating session's instruction holds and is built. For the main row at region outside or plugin a Bash target passes when it is a /dev device or a platform path - under <config>/projects/<slug>/memory/ or <config>/plans/ - and is refused with outside_project otherwise; other callers' Bash targets outside keep D4's pass. The file tool's platform allowance is narrowed from any one component to this project's slug, the slug Claude Code derives from the session's directory: the slug of the governing project root and of the call's cwd. Plan 3.2's Bash row and the spec's Bash section are amended in words here and in rewrite/spec/rules/write-scopes.md (the plan file itself is not this unit's to edit). The reviewer's measured behaviours now read: the MEMORY.md append exits 0; the notes.md append beside the memory folder and <config>/settings.json exit 10 with outside_project; another project's memory folder is refused, file tool included.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_outside, _platform_path, _session_slugs, _device_path); next/tests/hooks/test_walls_write_shell.py::test_main_session_appends_platform_memory, ::test_main_session_append_beside_the_memory_folder_blocks, ::test_main_session_writes_a_dev_device, ::test_agent_outside_passes; next/tests/hooks/test_walls_write_rule.py::test_platform_paths (slug-aware, another project's memory folder refused); next/tests/hooks/test_walls_write_differential.py (the checker's Bash and platform legs)"
+  },
+  {
+    "id": "WR-walls-write-6",
+    "outcome": "fixed",
+    "what_was_done": "The cross test now runs explain --last --json with the event directory the hook logged to (VSDD_EVENTS_DIR={root}/events beside HOME) and asserts rule, code, reason and fix from the JSON; the absent-key leg of the P8 promise rewrites [hooks] without main_session_wall instead of stacking a second key; vsdd rules --json is asserted for the write-scopes row with strength locked (P10, session-rules 3.3); hooks selftest is read with --json and asserts this rule's case (rule write-scopes, code shell_state_write, status blocked) without asserting the command's overall exit.",
+    "where": "next/tests/cross/test_session_rules__walls_write.py (test_b1_blocks_and_explain_last_answers, test_w11_wall_off_passes_through_the_real_switch, test_rules_lists_the_row_strength_locked, test_selftest_reports_this_rules_case)"
+  },
+  {
+    "id": "WR-walls-write-7",
+    "outcome": "fixed",
+    "what_was_done": "stray_state_path matches the .factory component by NFC casefold where _folds(root) holds, and takes the tail after the last such component, so a .FACTORY spelling in a worktree strays like the plain one; a folding-blind filesystem keeps the literal behaviour.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path, _folded); next/tests/hooks/test_classes.py::test_stray_state_path (the .FACTORY leg, skipped where nothing folds; break: the literal compare)"
+  },
+  {
+    "id": "WR-walls-write-8",
+    "outcome": "fixed",
+    "what_was_done": "forms_of gained the additive keyword raw: the path as the call typed it. When the raw text carries a '..' component, the physical form - os.path.realpath of the raw text, whose '..' binds to the symlink's target - is judged beside the lexical forms, so a state directory reached through lnk/../x.md is measured. The rule feeds the raw text from ctx.tool_input (file_path or notebook_path), so no change to the hook core is needed; model.py is session-rules' file this wave. Whether Claude Code's Write tool hands the raw or the normalised path is still an open platform probe (the defensive physical form is built either way). Interface change, noted: forms_of's signature grew the trailing raw=None keyword; every existing caller keeps its position and meaning.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (forms_of, _forms); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_raw_file_field); next/tests/hooks/test_classes.py::test_dotdot_after_symlink (break: dropping the physical form)"
+  },
+  {
+    "id": "WR-walls-write-9",
+    "outcome": "fixed",
+    "what_was_done": "paths._grant refuses an @ that names no method (source@, source:create@), a method outside [a-z0-9][a-z0-9-]* (source@a@b, source:create@REPO), and a suffix on a class the spec does not bind it to (docs:frozen, tests:before-red, source:frozen); :create, :frozen on tests and :before-red on source keep parsing. A typo in walls.toml now refuses with policy_invalid instead of widening the wall.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_grant, _SUFFIX_CLASSES, _METHOD_PATTERN); next/tests/hooks/test_walls_write_grants.py::test_malformed_grant (the seven new refusals; break: accepting an empty method)"
+  },
+  {
+    "id": "WR-walls-write-10",
+    "outcome": "fixed",
+    "what_was_done": "Removed: _config_error's except Exception (project.config_error is called directly; a raising reader is the runner's rule_error), _platform_path's and _under_platform's except OSError around realpath, _project_root's AttributeError handler, and _unclassified_glob's ValueError/IndexError fallback. _anchored's samefile loop is guarded with os.path.exists instead of an except, and _glob_classes with paths._under. No handler is left that plan 5.1 does not name besides the module's one PolicyInvalid raisers.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_config_error, _platform_path, _under_platform, _project_root, _unclassified_glob); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_anchored, _glob_classes); next/tests/hooks/test_walls_write_rule.py::test_fault_blocks_on_a_raising_config_error (rule_error on a raising config_error; break: restoring the handler)"
+  },
+  {
+    "id": "WR-walls-write-11",
+    "outcome": "fixed",
+    "what_was_done": "One home, with one recorded departure: paths.py gains the public tmp_root() and COMPUTED_CLASSES, _write_mode reads its exemption from COMPUTED_CLASSES, and the rule's _FILE_TOOLS is paths.FILE_TOOLS. The departure: the file-tool tuple's public home is paths.py, not hooks/model.py, because model.py is session-rules' file in paths.txt this wave and a walls-write edit there would collide with the unit building beside it; rules/tests_first.py keeps its own copy until rules-order moves the grants (wave 2), as the plan's 1.3 already orders. _tmp_display is gone; the remedies and fixes name paths.tmp_root().",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (tmp_root, COMPUTED_CLASSES, FILE_TOOLS in __all__); next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_FILE_TOOLS, _write_mode, the fix builders); no new test - the existing suites hold"
+  },
+  {
+    "id": "WR-walls-write-12",
+    "outcome": "fixed",
+    "what_was_done": "Check 2 now reads 'A product path in no class is blocked, with the [paths] line to add, for a row that grants a product class; a row that grants neither a product class nor a region is refused the class. A readable shell write to an unclassified target is not measured.' The case table's scripts/build.sh row says the same three ways. The Bash section lists the further codes a shell write can meet (stray_state_path, config_invalid, story_only, and the platform outside rule) and states the main session's outside allowance with the slug, the /dev devices and the plans folder. The on-disk-spelling fact is now stated where the account claimed it: check 2 of the spec ('Where the filesystem folds case, a path is classed by its spelling on disk') and the closing comment of policy/classes.toml; WB-walls-write-1 carries the correction in rewrite/findings/sources/extra-widen-walls-write.json, with the read-side twin still waiting for WW-4.",
+    "where": "rewrite/spec/rules/write-scopes.md (check 2, 'What the rule reads in a Bash call', the case table); next/plugins/vsdd-factory/py/vsdd/policy/classes.toml (closing comment); rewrite/findings/sources/extra-widen-walls-write.json (WB-walls-write-1 note)"
+  },
+  {
+    "id": "WR-walls-write-13",
+    "outcome": "fixed",
+    "what_was_done": "_CHECKS is built: thirteen check functions in the 3.2 order, each answering a Block, the PASS sentinel or None, run by _one_form. _block(code, **facts) builds every block over _BLOCK_TEXT, the one table of the 3.2 reasons and fixes; the checks pass facts and no message text. test_remedy is parametrized by code (seven params; the unclassified param tries the nested and the root-level path). Recorded departure: test_state_writes_block stays split into _main and _agents, because the two run different command sets and callers; the differential's break comment now names _CHECKS truthfully (the checker's order is what breaks it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_CHECKS, _BLOCK_TEXT, _block); next/tests/hooks/test_walls_write_rule.py::test_remedy[codes]; next/tests/hooks/test_walls_write_differential.py"
+  },
+  {
+    "id": "WR-walls-write-14",
+    "outcome": "fixed",
+    "what_was_done": "The case table gains w5-demo-recorder-writes-the-transcript (AC-1.txt), w5-demo-recorder-writes-the-report (report.md), w5-demo-recorder-cd-and-run-from-the-root (the cd form from {root}), w11-architect-writes-conventions, and multiedit-follows-the-same-walls on walls-write-multiedit.json (implementer, {wt}/tests/test_x.py, class_not_granted). The w12 cases now spell the memory folder of this project's slug, which the runner substitutes as {slug}. All pass.",
+    "where": "next/tests/hooks/cases/write-scopes.toml; next/tests/hooks/test_walls_write_examples.py (the {slug} substitution, cc_slug)"
+  },
+  {
+    "id": "WR-walls-write-15",
+    "outcome": "fixed",
+    "what_was_done": "The open list is in the ledger: entry WW-6 (origin 'widening walls-write, review round 1 (WR-walls-write-15)', status open, packages H3 and H5) with the reviewer's measured forms, the blocked forms, and the proposed resolution - measure the state guarantee where the write lands, and extend H/writes.py's writer table through rules-order, which owns that file. by-package/H3.md carries the section. H/writes.py itself is not this unit's file, so the reader's extension is left-for-builder with its owner.",
+    "where": "rewrite/findings/ledger.json (WW-6); rewrite/findings/by-package/H3.md (WW-6 section)"
+  },
+  {
+    "id": "WB-walls-write-1",
+    "outcome": "fixed",
+    "what_was_done": "Outcome changed by this round, per WR-walls-write-12 part 3: the on-disk-spelling fact the entry claimed is now stated in the spec's check 2 and in classes.toml's closing comment; the sources file carries the correcting note, and the read-side twin remains WW-4 (session-rules).",
+    "where": "rewrite/findings/sources/extra-widen-walls-write.json (WB-walls-write-1); rewrite/spec/rules/write-scopes.md; next/plugins/vsdd-factory/py/vsdd/policy/classes.toml"
+  }
+]

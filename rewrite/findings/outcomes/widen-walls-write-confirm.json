@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-walls-write-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The region-grant pass is built (_check_region_grant directly before _check_config_invalid) and its main-row legs are tested, but the own-worktree leg has no test that fails on its break. Measured in a scratch copy: replacing `if grant.cls == \"own-worktree\" and \"own-worktree\" in form.classes: return PASS` with `pass`, tests/hooks/test_walls_write_rule.py, test_walls_write_shell.py, test_walls_write_examples.py and test_walls_write_differential.py all pass (109 and 54 passed). The leg decides only when factory.toml is invalid (today: spike-runner, cwd {wt}, Edit {wt}/x.rs with factory.toml '= broken[' exits 0; with the leg removed it is config_invalid again, the reviewer's measurement). The differential cannot see this order: swapping _check_region_grant and _check_config_invalid passes it (22 of 22), because it never runs with an invalid configuration. Still to do: add a spike-runner leg to TR::test_invalid_config (cwd {wt}, Edit {wt}/x.rs, broken file: exit 0; cwd {root}, Edit {root}/x.rs: config_invalid), break: drop the own-worktree leg.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_region_grant); next/tests/hooks/test_walls_write_rule.py (test_invalid_config)"
+  },
+  {
+    "id": "WR-walls-write-8",
+    "outcome": "not-fixed",
+    "what_was_done": "forms_of gained raw= and TC::test_dotdot_after_symlink fails when the physical form is dropped, but the rule's use of it is not guarded by any test. Measured in a scratch copy: with write_scopes._raw_file_field returning None, test_walls_write_rule.py, test_walls_write_examples.py, test_walls_write_differential.py and test_classes.py all pass (127 passed), and the reviewer's case would pass again. Today the case is blocked: implementer Write <tmp>/lnk/../x.md with lnk -> {root}/.factory/specs/product gives exit 10 write-scopes/class_not_granted (so does the main session). Still to do: a rule test through run_rule for that Write (exit 10, write-scopes/class_not_granted), break: _raw_file_field returns None. The probe of what Write and Edit do with `..` after a symlink is not run; judging both forms is the strict answer either way.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_raw_file_field, check); next/tests/hooks/test_walls_write_rule.py"
+  },
+  {
+    "id": "WR-walls-write-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The rule now reads paths.tmp_root, paths.COMPUTED_CLASSES and paths.FILE_TOOLS (its own copies are gone; the home in paths.py and not hooks/model.py is a reported departure, right since model.py is session-rules' file). The second definition remains: next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py:20 still has `_FILE_TOOLS = (\"Edit\", \"Write\", \"MultiEdit\", \"NotebookEdit\")`, and no ledger entry gives that remainder an owner (the account cites plan 1.3, which names only the move of tests_first._grants to write_grants). paths._tmp_root also stays as a second name for tmp_root. Resolution for rules-order (H5, owner of R/tests_first.py): import paths.FILE_TOOLS in tests_first.py when it moves _grants to write_grants; a test asserting tests_first reads paths.FILE_TOOLS (break: a separate tuple).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py (_FILE_TOOLS); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_tmp_root)"
+  },
+  {
+    "id": "WR-walls-write-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 3 are fixed (check 2 and the case line give the three-way unclassified answer; the on-disk spelling fact is in check 2 and in classes.toml's closing comment; WB-walls-write-1 is corrected). Part 2 is not. The Bash section's new list, 'The checks a shell write can still meet are stray_state_path, shell_state_write, state_unmounted, class_read_only, class_code_only, outside_project, config_invalid, story_only and class_not_granted', leaves out create_only and method_grant_unread, and a readable shell write meets both. Measured: devops, cwd {wt}, `echo x > src/lib.rs` (an existing file) gives exit 10 write-scopes/create_only, and `echo x > src/new.rs` gives exit 10 write-scopes/method_grant_unread. Also stale since the WR-walls-write-5 fix: check 2's file-tool sentence ('but the main session's into Claude Code's own memory and plan directories') does not say the memory folder must be this project's slug, which the code now requires of the file tool too (main Write <config>/projects/other/memory/M.md gives outside_project). Still to do: add the two codes to the list; reword check 2 to name <config>/projects/<this project's slug>/memory/ and <config>/plans/; spec lint.",
+    "where": "rewrite/spec/rules/write-scopes.md (check 2; What the rule reads in a Bash call)"
+  }
+]

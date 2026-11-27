@@ -1,0 +1,523 @@
+# The write-scopes case table (rules/write-scopes.md). Three kinds of table
+# live here, read apart:
+#
+#   [[case]]        — the fenced runner's table (TH/test_rule_tables.py), which
+#                     reads that key alone; the fixtures are the named
+#                     projects of rule_projects.CASE_PROJECTS.
+#   [[scope_case]]  — this unit's own runner (TH/test_walls_write_examples.py),
+#                     one row per ordinary use of plan 1.4, through the real
+#                     hook runner with entries= naming this unit's row (and
+#                     tests-first's where the case needs it).
+#   [[corpus_block]]— the corpus entries (TH/cases/ordinary-commands.toml)
+#                     this rule is expected to block. write-scopes blocks an
+#                     ordinary-command entry only when the command writes, in
+#                     a form H/writes.py reads, into the state directory, into
+#                     a none or code class, or a product class the caller does
+#                     not hold; the shipped corpus holds no such entry, so
+#                     this table intentionally carries none.
+
+# --- the fenced runner's cases -------------------------------------------------
+
+[[case]]
+name = "the implementer's source edit after red passes every gate"
+project = "story-after-red"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "allow", rule = "write-scopes" }
+launcher = true
+
+[[case]]
+name = "the implementer's test edit is refused by its class"
+project = "story-after-red"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/tests/test_other.py" }
+expect = { outcome = "block", rule = "write-scopes", code = "class_not_granted" }
+launcher = true
+
+[[case]]
+name = "the main session's shell write into the state directory is refused"
+project = "develop-checkout"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "echo x > {root}/.factory/demo/a.txt" }
+expect = { outcome = "block", rule = "write-scopes", code = "shell_state_write" }
+launcher = true
+
+# --- the ordinary use of plan 1.4 ----------------------------------------------
+
+[[scope_case]]
+name = "w1-implementer-source-and-manifest-after-red"
+project = "full"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "allow" }
+tests_first = true
+
+[[scope_case]]
+name = "w1-implementer-cargo-toml"
+project = "full"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/Cargo.toml" }
+expect = { outcome = "allow" }
+tests_first = true
+
+[[scope_case]]
+name = "w2-test-writer-tests-file"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:test-writer", "tool_input.file_path" = "{worktree}/tests/test_ac1.py" }
+expect = { outcome = "allow" }
+tests_first = true
+
+[[scope_case]]
+name = "w2-test-writer-stub-before-red"
+project = "plain-before-red"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:test-writer", "tool_input.file_path" = "{worktree}/src/stub.rs" }
+expect = { outcome = "allow" }
+tests_first = true
+
+[[scope_case]]
+name = "w2-test-writer-parser-tests-after-red"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:test-writer", "tool_input.file_path" = "{worktree}/src/parser/tests.rs" }
+expect = { outcome = "allow" }
+tests_first = true
+
+[[scope_case]]
+name = "w5-demo-recorder-writes-demo-evidence"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.file_path" = "{root}/.factory/demo/AC-1.sh" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w5-demo-recorder-redirect-into-tmp"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.command" = "sh {root}/.factory/demo/AC-1.sh > /tmp/vsdd-ac1.txt 2>&1" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w7-technical-writer-readme"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:technical-writer", "tool_input.file_path" = "{worktree}/README.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w7-verifier-fuzz-target"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:verifier", "tool_input.file_path" = "{worktree}/fuzz/fuzz_targets/parse.rs" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w7-devops-workflow"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "tool_input.file_path" = "{worktree}/.github/workflows/ci.yml" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w7-devops-cargo-toml"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "tool_input.file_path" = "{worktree}/Cargo.toml" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w10-main-readme"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/README.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w10-main-scripts-build-sh"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/scripts/build.sh" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w10-workflow-subagent-edits-source"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "agent_type" = "workflow-subagent", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w10-clerk-writes-under-tmpdir"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:clerk", "tool_input.file_path" = "{tmp}/clerk-scratch.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w10-code-reviewer-writes-under-slash-tmp"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:code-reviewer", "tool_input.file_path" = "/tmp/reviewer-scratch.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w11-main-writes-the-brief"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{root}/.factory/specs/product/brief.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w11-main-writes-a-deferral"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{root}/.factory/deferred/D-1.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w11-main-writes-architecture-with-the-wall-off"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{root}/.factory/specs/architecture/x.md" }
+expect = { outcome = "allow" }
+wall_off = true
+
+[[scope_case]]
+name = "w5-demo-recorder-writes-the-transcript"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.file_path" = "{root}/.factory/demo/AC-1.txt" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w5-demo-recorder-writes-the-report"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.file_path" = "{root}/.factory/demo/report.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w5-demo-recorder-cd-and-run-from-the-root"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{root}", "tool_input.command" = "cd {worktree} && sh {root}/.factory/demo/AC-1.sh > /tmp/vsdd-ac1-cd.txt 2>&1" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w11-architect-writes-conventions"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:architect", "tool_input.file_path" = "{root}/.factory/specs/architecture/conventions.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w12-main-writes-claude-memory"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{config}/projects/{slug}/memory/MEMORY.md" }
+expect = { outcome = "allow" }
+config = true
+
+[[scope_case]]
+name = "w12-main-writes-a-plan"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{config}/plans/p.md" }
+expect = { outcome = "allow" }
+config = true
+
+[[scope_case]]
+name = "w15-clerk-surveys"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:clerk", "tool_input.command" = "vsdd -C {root} survey story --subject S-9.01 --json" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w15-implementer-commits"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:implementer", "cwd" = "{worktree}", "tool_input.command" = "git add -A && git commit -m x" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "w15-implementer-restores-a-source-file"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:implementer", "cwd" = "{worktree}", "tool_input.command" = "git restore src/lib.rs" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "b1-implementer-edits-a-test"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/tests/test_x.py" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b1-implementer-edits-the-parser-tests"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/src/parser/tests.rs" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b1-implementer-edits-ci"
+project = "full"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{worktree}/.github/workflows/ci.yml" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b1-implementer-seds-a-test"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:implementer", "cwd" = "{worktree}", "tool_input.command" = "sed -i s/a/b/ tests/test_x.py" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b3-implementer-writes-an-unclassed-script"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:implementer", "tool_input.file_path" = "{worktree}/scripts/build.sh" }
+expect = { outcome = "block", code = "unclassified" }
+
+[[scope_case]]
+name = "b3-devops-writes-an-unclassed-script"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "tool_input.file_path" = "{worktree}/scripts/build.sh" }
+expect = { outcome = "block", code = "unclassified" }
+
+[[scope_case]]
+name = "b4-implementer-edits-outside-a-story"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{root}/src/lib.rs" }
+expect = { outcome = "block", code = "story_only" }
+
+[[scope_case]]
+name = "b4-implementer-edits-the-integration-worktree"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "tool_input.file_path" = "{root}/.worktrees/_integration/src/lib.rs" }
+expect = { outcome = "block", code = "story_only" }
+
+[[scope_case]]
+name = "b5-main-edits-factory-toml"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/.factory/factory.toml" }
+expect = { outcome = "block", code = "class_read_only" }
+
+[[scope_case]]
+name = "b5-main-edits-under-reference"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/.reference/repo/src/x.rs" }
+expect = { outcome = "block", code = "class_read_only" }
+
+[[scope_case]]
+name = "b5-main-edits-an-evidence-record"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/.factory/local/evidence/e.json" }
+expect = { outcome = "block", code = "class_code_only" }
+
+[[scope_case]]
+name = "b5-main-edits-a-decision-record"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/.factory/cycles/c-1/decisions/d.md" }
+expect = { outcome = "block", code = "class_code_only" }
+
+[[scope_case]]
+name = "b6-main-echoes-into-the-demo-directory"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "cwd" = "{root}", "tool_input.command" = "echo x > .factory/demo/a.txt" }
+expect = { outcome = "block", code = "shell_state_write" }
+
+[[scope_case]]
+name = "b6-demo-recorder-echoes-into-the-demo-directory"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{root}", "tool_input.command" = "echo x > .factory/demo/a.txt" }
+expect = { outcome = "block", code = "shell_state_write" }
+
+[[scope_case]]
+name = "b7-product-owner-writes-state-in-the-worktree"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:product-owner", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/.factory/specs/product/prd.md" }
+expect = { outcome = "block", code = "stray_state_path" }
+
+[[scope_case]]
+name = "b7-main-writes-state-on-an-unmounted-project"
+project = "unmounted"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{root}/.factory/specs/product/brief.md" }
+expect = { outcome = "block", code = "state_unmounted" }
+
+[[scope_case]]
+name = "b8-adversary-overwrites-a-review"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:adversary", "prepare" = "{root}/.factory/reviews/R-1.md", "tool_input.file_path" = "{root}/.factory/reviews/R-1.md" }
+expect = { outcome = "block", code = "create_only" }
+
+[[scope_case]]
+name = "b8-devops-edits-an-existing-source-file"
+project = "plain"
+payload = "PreToolUse/edit-agent.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "prepare" = "{worktree}/src/lib.rs", "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "block", code = "create_only" }
+
+[[scope_case]]
+name = "b9-spike-runner-writes-a-story-worktree"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:spike-runner", "cwd" = "{root}", "tool_input.file_path" = "{worktree}/x.rs" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b9-main-writes-a-story-file"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "tool_input.file_path" = "{root}/.factory/stories/E-9/S-9.01.md" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b9-architect-writes-a-contract"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:architect", "tool_input.file_path" = "{root}/.factory/specs/product/contract.md" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b9-demo-recorder-writes-source"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/lib.rs" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "b13-main-edits-outside-the-project"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "/opt/vsdd-walls-write-probe/x" }
+expect = { outcome = "block", code = "outside_project" }
+
+[[scope_case]]
+name = "b13-main-edits-a-saved-workflow-script"
+project = "plain"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{config}/projects/walls-write/workflows/scripts/x.js" }
+expect = { outcome = "block", code = "outside_project", fix_contains = "Keep a workflow of your own as a file in the project" }
+config = true
+
+[[scope_case]]
+name = "boundary-empty-write-list"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:holdout-evaluator", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/notes.md" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "boundary-one-grant"
+project = "full"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:technical-writer", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/docs/guide.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "boundary-nested-class"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:product-owner", "tool_input.file_path" = "{root}/.factory/specs/product/brief.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "boundary-create-new"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:adversary", "tool_input.file_path" = "{root}/.factory/reviews/R-new.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "boundary-create-existing"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:adversary", "prepare" = "{root}/.factory/reviews/R-old.md", "tool_input.file_path" = "{root}/.factory/reviews/R-old.md" }
+expect = { outcome = "block", code = "create_only" }
+
+[[scope_case]]
+name = "p23-code"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:product-owner", "tool_input.file_path" = "{root}/.factory/holdout/evaluations/x.md" }
+expect = { outcome = "block", code = "class_code_only" }
+
+[[scope_case]]
+name = "sym-main-through-a-linked-brief"
+project = "linked-brief"
+payload = "PreToolUse/edit-main.json"
+set = { "tool_input.file_path" = "{root}/.factory/specs/product/brief.md" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "sym-product-owner-through-a-linked-brief"
+project = "linked-brief"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:product-owner", "tool_input.file_path" = "{root}/.factory/specs/product/brief.md" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "m1-devops-creates-source-in-a-repo-setup-story"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/main.rs" }
+expect = { outcome = "block", code = "method_grant_unread" }
+
+[[scope_case]]
+name = "m2-devops-creates-source-in-a-chore-story-of-another-method"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/src/other.rs" }
+expect = { outcome = "block", code = "method_grant_unread" }
+
+[[scope_case]]
+name = "m3-devops-creates-tests-in-a-repo-setup-story"
+project = "plain"
+payload = "PreToolUse/walls-write-write.json"
+set = { "agent_type" = "vsdd-factory:devops", "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tests/e2e/smoke.sh" }
+expect = { outcome = "block", code = "method_grant_unread" }
+
+[[scope_case]]
+name = "notebook-and-multiedit-follow-the-same-walls"
+project = "plain"
+payload = "PreToolUse/walls-write-notebook.json"
+set = { "tool_input.notebook_path" = "{worktree}/tests/nb.ipynb" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "multiedit-follows-the-same-walls"
+project = "plain"
+payload = "PreToolUse/walls-write-multiedit.json"
+set = { "cwd" = "{worktree}", "tool_input.file_path" = "{worktree}/tests/test_x.py" }
+expect = { outcome = "block", code = "class_not_granted" }
+
+[[scope_case]]
+name = "unclassified-shell-target-demo-recorder-builds-with-tee"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:demo-recorder", "cwd" = "{worktree}", "tool_input.command" = "cd {worktree} && cargo build 2>&1 | tee build.log" }
+expect = { outcome = "allow" }
+
+[[scope_case]]
+name = "unclassified-shell-target-architect-trees-dependencies"
+project = "plain"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:architect", "cwd" = "{root}", "tool_input.command" = "cargo tree > deps.txt" }
+expect = { outcome = "allow" }

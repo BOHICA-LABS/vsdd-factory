@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-walls-write-r3-C1-1",
+    "origin": "widen-walls-write-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "Caused by the WR-walls-write-C2-1 fix; not on the path of ordinary use. The fix decides a main-session /dev target in two places. Each place decides a case of its own, and no test fails when either one is removed. (1) The early skip in check() of the process-relative names (_process_device_path(abspath) -> continue). Replaced in a scratch copy with `if False:`, test_walls_write_shell.py, test_walls_write_rule.py and test_walls_write_differential.py still pass (100 passed). Its own case: os.path.realpath patched so that /dev/stderr and /dev/fd/1 resolve to {root}/.factory/demo/hook-fd.txt (the hook process's own descriptor). Main's `echo x > /dev/stderr` and `ps aux | tee /dev/fd/1` exit 0 in the tree; without the skip they exit 10 with write-scopes/shell_state_write. (2) `_device_path(target)` in _check_outside. Removed in a scratch copy, test_walls_write_shell.py and test_walls_write_rule.py still pass (78 passed), and so do test_walls_write_differential.py, test_walls_write_examples.py, test_ordinary_commands.py, test_rule_tables.py and test_walls_write_grants.py (121 passed). Its own case: realpath patched so that /dev/log resolves to /run/systemd/journal/dev-log, as on Linux. Main's `echo x > /dev/log` exits 0 in the tree; without the leg it exits 10 with write-scopes/outside_project. test_main_session_dev_device_judged_lexically, the guard of WR-walls-write-C1-1, now fails only when both are removed, because either one admits /dev/stderr.",
+    "proposed_resolution": "In next/tests/hooks/test_walls_write_shell.py add two tests. First, test_process_device_into_the_project_passes: patch realpath so that /dev/stderr and /dev/fd/1 resolve into {root}/.factory/demo/; main's `echo x > /dev/stderr` and `ps aux | tee /dev/fd/1` exit 0. Break: drop the _process_device_path skip in check(), which gives shell_state_write. Second, test_dev_name_resolving_outside_passes: patch realpath so that /dev/log resolves to /run/systemd/journal/dev-log; main's `echo x > /dev/log` exits 0. Break: drop `_device_path(target)` from _check_outside, which gives outside_project. Add both probes to test_walls_write_differential.py's command probes under the same patch, so the mirrored checker meets them too.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-write-r3-C1-2",
+    "origin": "widen-walls-write-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "Caused by the WR-walls-write-C2-1 fix; not on the path of ordinary use. (1) Dead code: `if p is None: return False` in _device_path is never reached. _check_outside calls _device_path(target) only in its Bash branch, and check() always passes that branch os.path.abspath(path). Only a file tool passes target=None, and a file tool never reaches the call. (2) A stale docstring: _device_path still says it is 'judged on the lexically normalised spelling of the reader's target, never on a resolved form'. _check_outside now also calls it on form.path, which is a resolved form. (3) A misleading spec reason. rewrite/spec/rules/write-scopes.md, 'What the rule reads in a Bash call', explains the target-or-form device pass with '(on Linux /dev/stderr resolves through /proc/self/fd to a pipe outside /dev, so the destination is judged on its own spelling too)'. But /dev/stderr is decided before any form exists. The target leg exists for a /dev name whose destination lies outside /dev (Linux /dev/log). The form leg exists for a project file linked to a device (logs/debug.log -> /dev/null). The rule the sentence states does match the code.",
+    "proposed_resolution": "In write_scopes.py, remove the None guard from _device_path. Rewrite its docstring: it judges a spelling, either the reader's lexically normalised target or a form's own path, and it is never the reason a process-relative name passes. In rewrite/spec/rules/write-scopes.md, replace the parenthetical with the two real reasons: a /dev name such as /dev/log can resolve outside /dev, so the target's spelling counts; a project file can be a link to a device, so the form's own path counts. No test is needed for (1) to (3). The tests of widen-walls-write-r3-C1-1 cover both legs.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-write-r3-C1-3",
+    "origin": "widen-walls-write-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_unit_outcome.py",
+    "problem": "This test belongs to another unit, and this unit's fix did not cause the failure. In the confirmer's full pytest run, tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement failed at line 196: assert unit_outcome.failed_runs(...) == 0 got 1 (1 failed, 1739 passed, 1 skipped, 1 deselected in 2899.99s). Run again by itself, it passed, and its whole file passed (17 passed), so it failed under the machine's load. Cause, read from the code: stamps have second resolution (now_stamp() gave '2026-11-26T21:12:02Z'). failed_runs walks the runs newest first, this run included. The test stamps its stage entry before run_end(run1) and run_open(run2), so the count is 0 only when that stamp and run2's start fall in the same second. When they straddle a second boundary, run2 counts as failed and the answer is 1. The module was added in 6d2ae47e, the second survey unit.",
+    "proposed_resolution": "The owner settles which answer the spec's sentence gives (commands/checkpoint.md and limits.failed_runs_before_stuck: 'runs without a stage entry'), then makes the test independent of the clock. If the streak counts this run, stamp the entry inside run2's window (take the stamp after run_open) and keep the 0. If a run that has only just opened is not yet a failure, change unit_outcome.failed_runs to leave out the current run when its window is still open, and keep the test as written. Either way, add a case that puts the stamp and run2's start in different seconds (pass explicit stamps rather than now_stamp()), so a same-second coincidence cannot make the test pass. Break: restore the current order.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

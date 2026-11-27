@@ -448,6 +448,27 @@ class TestPathClasses:
         for name in PRODUCT_CLASSES:
             assert CLASSES[name]["from_config"] == "paths." + name.replace("-", "_"), name
 
+    def test_product_routes(self):
+        # D10: every product class names its writer and story, so a
+        # class_not_granted fix can route the caller.
+        for name in PRODUCT_CLASSES:
+            route = CLASSES[name].get("route")
+            assert isinstance(route, str) and route.strip(), name
+
+    def test_write_modes(self):
+        # Every class's write is "tools" (the default), "code" or "none";
+        # the seven product classes carry no write key and default to tools.
+        for name, row in CLASSES.items():
+            if not isinstance(row, dict) or name == "_product":
+                continue
+            assert row.get("write", "tools") in ("tools", "code", "none"), name
+
+    def test_reference_is_read_only(self):
+        # The reference class is matched wherever its glob reaches, so it
+        # must stay unwritable by every tool call (D5, finding F4).
+        assert CLASSES["reference"]["write"] == "none"
+        assert CLASSES["reference"]["globs"] == [".reference/**"]
+
 
 def nested_classes(cls_name: str) -> set[str]:
     """The classes whose every path is also inside ``cls_name`` (classes.toml's nesting)."""

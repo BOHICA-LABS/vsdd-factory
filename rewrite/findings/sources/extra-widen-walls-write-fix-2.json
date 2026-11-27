@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-walls-write-F2-1",
+    "origin": "widening walls-write, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py",
+    "problem": "The remainder of WR-walls-write-11: tests_first.py line 20 still defines its own _FILE_TOOLS tuple, while the one copy lives in vsdd.hooks.paths.FILE_TOOLS (the write-scopes rule reads it there). No ledger entry gives the remainder an owner: plan 1.3 names only the move of tests_first._grants to paths.write_grants.",
+    "proposed_resolution": "Through rules-order (H5), which owns R/tests_first.py: when it moves _grants to write_grants in wave 2, delete the local _FILE_TOOLS and import paths.FILE_TOOLS, and add a test that tests_first reads paths.FILE_TOOLS (break: a separate tuple restored).",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-F2-2",
+    "origin": "widening walls-write, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py",
+    "problem": "The writer table of the one shell reader lacks the programs of ledger entry WW-6 (re-measured at fixer round 2, WR-walls-write-C1-4): install, rsync, tar -C, curl -o, wget -O, patch, `git -C <dir>` naming the state directory, a subshell's redirect, and `rm` of an ancestor of the state directory write unmeasured. Since the WR-5 fix the same forms also write outside the project past outside_project for the main session (python3 -c, `echo x > $HOME/x`, a subshell redirect, install all exit 0).",
+    "proposed_resolution": "Through rules-order (H5), which owns H/writes.py: extend the reader's writer table with those programs, per WW-6's proposed resolution; the state guarantee itself is to be measured where the write lands (a check at the next vsdd command), not in the command text. A program's write and a $ target stay unmeasured by design, as the spec says.",
+    "packages": ["H5"],
+    "on_slice_path": false
+  }
+]

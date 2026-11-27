@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-walls-write-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed here, and rightly so. The file is another unit's test (owner S3; it came from 6d2ae47e) and lies outside walls-write's lines in paths.txt, so this round changed nothing in it (git diff 0f331cfe 216a523e does not touch it). The test passed in this confirmer's full run, but its cause is unchanged. The stage entry is stamped before run_end(run1) and run_open(run2), and stamps have second resolution. failed_runs gives 0 only when that stamp and run2's start fall in the same second; when they straddle a second boundary under load it gives 1. Left for S3: decide from commands/checkpoint.md ('runs without a stage entry') whether the run just opened counts. Then either take the stamp after run_open(run2), or have unit_outcome.failed_runs leave out the current run while its window is open. Add a case with explicit stamps in different seconds. Break: restore the current order.",
+    "where": "next/tests/unit/test_unit_outcome.py"
+  }
+]

@@ -14,7 +14,7 @@ launcher = true
 name = "an unfrozen test file passes after red"
 project = "story-after-red"
 payload = "PreToolUse/edit-agent.json"
-set = { "tool_input.file_path" = "{worktree}/tests/test_other.py" }
+set = { "agent_type" = "vsdd-factory:verifier", "tool_input.file_path" = "{worktree}/tests/test_other.py" }
 expect = { outcome = "allow", rule = "tests-first" }
 launcher = true
 

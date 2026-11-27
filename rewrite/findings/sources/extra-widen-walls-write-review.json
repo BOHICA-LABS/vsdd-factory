@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-walls-write-1",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_one_form, lines 174-185)",
+    "problem": "Rule broken: plan 3.2 ('after config_invalid, for Bash at unclassified' a form passes at once), D4 ('A target in no class, in tmp or outside the project passes') and the new spec section 'What the rule reads in a Bash call' ('A shell write to a path no class matches ... is not blocked'). The code passes a Bash target in no class only (1) when the row grants a product class (`if unclassified and _grants_a_product_class(grants): if bash: return None`), and (2) only after story_only. Every row with Bash and no product grant (architect, clerk, demo-recorder; also holdout-evaluator, scenario-reviewer, story-writer, product-owner, ux-designer, codebase-analyzer, researcher) gets class_not_granted, and a story_only row in the main checkout gets story_only. Measured through helpers.run_hook with entries=(write-scopes,), story_project after red: demo-recorder, cwd {wt}: `cd {wt} && cargo build 2>&1 | tee build.log` -> exit 10 write-scopes/class_not_granted; architect, cwd {root}: `cargo tree > deps.txt` -> exit 10 write-scopes/class_not_granted; clerk, cwd {root}: `git status > status.txt` -> class_not_granted; implementer, cwd {root}: `cargo build > build.log 2>&1` -> exit 10 write-scopes/story_only (the plan passes all four). test_walls_write_shell.py::test_passes runs only the main row (whose project grant passes anyway), and the differential checker covers file tools only, so nothing measures this order. For the corpus (seam 1's file, which holds only main and implementer callers): the demo-recorder build with tee and the architect's `cargo tree > deps.txt` above.",
+    "proposed_resolution": "In write_scopes._one_form, directly after the config_invalid block and before story_only: `if bash and \"unclassified\" in form.classes: return None`; drop the inner `if bash: return None` from the unclassified block. Test: test_walls_write_shell.py gains test_unclassified_passes_every_row, parametrized over every row of walls.toml, `echo x > notes.txt` with cwd {wt} and with cwd {root}, expecting exit 0; break: restore the product-grant condition (fails for architect, clerk, demo-recorder) or move the pass below story_only (fails for implementer at {root}). The differential checker gains a Bash leg with the same order. Add the two commands above to the corpus with callers vsdd-factory:demo-recorder (worktree) and vsdd-factory:architect (root).",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-write-2",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_one_form, the config_invalid block, lines 166-173)",
+    "problem": "Plan 3.2: 'after outside_project, in region project when the row grants project, or own-worktree and the form has it' a form passes at once; plan 5.1: factory.toml invalid gives config_invalid 'where a product class would decide ... the rest holds'. The code has no region-grant pass: config_invalid is checked for every project-region form, so with a broken factory.toml the rows whose region grant decides (main, other, spike-runner) are refused every write in the project, by file tool and by readable redirect. Measured, factory.toml = '= broken[': main Edit {root}/README.md -> exit 10 write-scopes/config_invalid; main Bash `echo x > notes.txt` -> config_invalid; workflow-subagent (row other) Edit {wt}/src/lib.rs -> config_invalid. test_invalid_config only exercises the implementer, and the differential checker copies the code's order, so neither can catch it. This fails a row of 5.1.",
+    "proposed_resolution": "In write_scopes._one_form, right after the outside_project block: return None when region is project and a grant without a method is `project`, or is `own-worktree` and \"own-worktree\" is in form.classes. Correct the differential checker's _one_form to the same order. Test: test_invalid_config gains main Edit {root}/README.md and main Bash `echo x > notes.txt` (exit 0) beside the implementer's config_invalid legs; break: move the region-grant pass below config_invalid.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-write-3",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk `except OSError: listing[key] = None`; _folds `except OSError: return False`)",
+    "problem": "Promised interface differs, unreported: plan 3.1's table ('A directory that cannot be listed, on a folding filesystem' -> forms_of raises OSError), changed promise (e) of classes_of ('It may raise OSError'), and 5.1 ('Story detection or listdir raises -> rule_error'). _on_disk swallows the listdir fault and keeps the typed spelling, so the rule decides on a path it did not measure. Reproduction (macOS, folding): in a story worktree, src/parser/tests.rs exists (tests class); implementer Edit {wt}/src/parser/TESTS.rs -> exit 10 write-scopes/class_not_granted; after chmod 0311 on src/parser (search but no listing; os.path.exists(TESTS.rs) is still True) the same Edit -> exit 0, an edit of the frozen test file. test_fault_blocks covers only Ctx.story_at; nothing tests the listdir row.",
+    "proposed_resolution": "In paths._on_disk let the OSError of os.listdir propagate (no except); in _folds let an OSError other than a missing file propagate. The runner turns it into rule_error. Test: TC::test_unlistable_directory (skipped where nothing folds): forms_of on a typed variant below a 0311 directory raises OSError; TR::test_fault_blocks gains the same Edit through run_hook, exit 10 with rule_error; break: restore the except.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-4",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (the unclassified fix, _unclassified_glob); next/tests/hooks/test_walls_write_rule.py::test_remedy",
+    "problem": "The unclassified remedy (plan 3.2; SL1-29 part 1; the b3 row of 1.4) does not work as printed. (1) It says 'Ask the person to add {key} = [\"{glob}\"] to [paths]', but {key} is the first product class the row grants, which already has a line in any project (detection always fills paths.source, D39 answer 2). Applied literally — `source = [\"scripts/**\"]` added under [paths] beside `source = [\"src/**\"]` — the file no longer parses, and the retried write gets write-scopes/config_invalid ('invalid TOML: Cannot overwrite a value'). (2) For a file directly under the worktree root the glob is the file name and `/**`: implementer Write {wt}/build.sh prints `source = [\"build.sh/**\"]`, and glob_regex(\"build.sh/**\").fullmatch(\"build.sh\") is False, so even a merged line leaves the file unclassified. (3) test_remedy's unclassified leg does not apply the printed line: it sets `manifests = [\"Cargo.toml\", \"scripts/build.sh\"]`, so it can catch neither (1) nor (2). (4) _unclassified_glob's handler returns \"**\", which would print `source = [\"**\"]` and class every path as source.",
+    "proposed_resolution": "In write_scopes._one_form's unclassified block print the merged line, read from project.config: `{key} = [<the existing globs>, \"{glob}\"]` (or the words 'add \"{glob}\" to the {key} list in [paths]'); in _unclassified_glob answer the relative path itself when the path has one component below its worktree root, and drop the \"**\" fallback. Test: test_remedy parametrized over scripts/build.sh and build.sh: take the printed text, apply it to factory.toml as text exactly as printed, retry the same write -> exit 0; break: print `{glob}` with `/**` for a root-level file, or the bare key line.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-write-5",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_one_form Bash branch, _platform_path, _under_platform); next/tests/hooks/test_walls_write_shell.py",
+    "problem": "The orchestrating session's instruction for this unit (probe round 8, platform item 77, D39 answer 6: a readable Bash write by the main session under the memory folder of this project's slug or under the plans folder passes, any other target outside the project is judged as planned; add the test for the append form and one that an append to a file beside the memory folder is still blocked) is neither built, nor tested, nor reported as a departure. (1) No test of `printf 'x\\n' >> <config>/projects/<slug>/memory/MEMORY.md` by the main session; it passes today only because every Bash target outside the project passes. (2) The second test cannot hold: measured with CLAUDE_CONFIG_DIR set, main Bash `printf 'x\\n' >> <config>/projects/<slug>/notes.md` -> exit 0, and `echo x > <config>/settings.json` -> exit 0. (3) The memory folder is not narrowed to this project's slug: _under_platform accepts any `projects/<one component>/memory/`, for the file tool too (main Write <config>/projects/other/memory/M.md -> exit 0). The instruction is at odds with the plan's D4 (Bash at outside passes for every caller), and the account mentions neither.",
+    "proposed_resolution": "The orchestrating session settles which holds. If the instruction: in write_scopes._one_form, for bash and the main row at region outside or plugin, pass when _platform_path holds (memory under the slug Claude Code derives from the session's project directory, or plans) or the target is a device path (/dev/null, /dev/stdout, /dev/stderr, /dev/tty, /dev/fd/*), else outside_project; amend plan 3.2's Bash row and the spec section 'What the rule reads in a Bash call'; tests in test_walls_write_shell.py: the MEMORY.md append passes, the notes.md append beside the memory folder blocks, `cmd 2>/dev/null` passes; break: drop the main-row Bash branch. If D4 holds: add the append test, and record in the outcome that an append beside the memory folder passes unmeasured.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-6",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_session_rules__walls_write.py",
+    "problem": "Read against P8 and P10 of wave-1 ORDER and session-rules 3.2 to 3.4, the cross test cannot pass when first stacked. (1) test_b1_blocks_and_explain_last_answers runs `explain --last` without --json; explain prints text, so `answer` is {} and the rule/code assertions fail. (2) The hook logs to VSDD_EVENTS_DIR={root}/events (base_env), while explain reads main.events_dir_of(inv.environ, inv.root) with environ={'HOME': root}, i.e. {root}/.factory/local/events: no block is found, exit 1. (3) The 'absent' leg of test_w11 sets `spec_example = \"not-a-wall-key\"` and leaves `main_session_wall = true` in place, so the absent key is never tested. (4) P10's `vsdd rules` row (the rule listed with strength locked) is not tested. (5) test_selftest_reports_this_rules_case asserts the command's exit 0, which needs every gate of the stack to have a blocking case, and matches substrings of the text output rather than this rule's case.",
+    "proposed_resolution": "In test_b1: run `explain --last --json` with environ {'HOME': root, 'VSDD_EVENTS_DIR': str(root / 'events')} and assert rule, code, reason and fix. In test_w11: remove the key (rewrite [hooks] without it) for the absent leg. Add `vsdd rules --json`: the write-scopes row has strength locked. In the selftest test: `hooks selftest --json`, assert the case {rule: write-scopes, code: shell_state_write, status: blocked}, not the overall exit.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-7",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path)",
+    "problem": "Check 5 is case-sensitive where the filesystem folds (D7). stray_state_path tests `\".factory\" in path.parts` literally, and _on_disk respells only components that exist, so in a story worktree without a .factory directory a variant spelling is not a stray: measured on macOS, main and the other row Write {wt}/.FACTORY/specs/product/prd.md -> exit 0, main Bash (cwd {wt}) `echo x > .FACTORY/x.md` -> exit 0, while the lower-case spelling is write-scopes/stray_state_path. The written directory is then found by every later `.factory` lookup in that worktree, the stray copy check 5 exists to prevent.",
+    "proposed_resolution": "In paths.stray_state_path, where _folds(root) holds, match the component by unicodedata NFC casefold against \".factory\" (and take the tail after the last such component). Test: TC::test_stray_state_path gains {wt}/.FACTORY/specs/prd.md (skipped where nothing folds); break: compare literally.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-8",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (forms_of, _forms: Path(os.path.abspath(path))); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.target_literal)",
+    "problem": "The file-tool path (a closed surface, 5.4) is judged after lexical normalisation: a `..` after a symlinked component is collapsed by os.path.abspath before realpath, while the operating system resolves it physically. Measured: with `<tmp>/lnk -> {root}/.factory/specs/product` (a Bash ln -s into tmp, which the rule passes), implementer Write `<tmp>/lnk/../x.md` -> exit 0; abspath gives `<tmp>/x.md` (region tmp), os.path.realpath of the raw text gives `{root}/.factory/specs/x.md`. Whether Claude Code's Write tool hands the raw or the normalised path to the filesystem is not proven; if the raw one, any caller writes the state directory past every wall.",
+    "proposed_resolution": "Probe what Write and Edit do with `lnk/../x` (a platform item). Meanwhile: forms_of adds the physical form, os.path.realpath of the un-normalised text joined to the call's cwd, when the text has a `..` component; that needs the raw text from the core (a `raw` keyword of forms_of fed from ctx.tool_input, or Ctx keeping it — H1). Test: TC::test_dotdot_after_symlink; break: drop the physical form.",
+    "packages": ["H3", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-9",
+    "origin": "widening walls-write, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_grant)",
+    "problem": "Promised refusal differs (3.1: a grant outside the grammar `<class>[:create|:frozen|:before-red][@<method>]` is PolicyInvalid). Measured: write_grants accepts 'source@' and 'source:create@' as grants with method '' (an unrestricted grant: the @<method> limit silently vanishes) and 'source@a@b' with method 'a@b'. Also accepted, against the spec's grant-suffix list (':frozen' on tests, ':before-red' on source): 'docs:frozen', 'tests:before-red'. The shipped table holds none of these, so nothing is open today; a typo in walls.toml would widen a wall without a word.",
+    "proposed_resolution": "In paths._grant: when `@` is present, the method must match [a-z0-9][a-z0-9-]* (else PolicyInvalid); ':frozen' only on tests and ':before-red' only on source. Test: test_malformed_grant gains 'source@', 'source:create@', 'source@a@b', 'docs:frozen'; break: accept an empty method.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-10",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_config_error, _platform_path, _under_platform, _project_root, _unclassified_glob); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_anchored, _glob_classes)",
+    "problem": "Plan 5.1: 'No except is added; paths._product_classes keeps its one.' The unit adds eight handlers that are neither rows of 5.1 nor named: (1) _config_error `except Exception: return None`, a default returned from a handler (treats an unreadable configuration as valid); (2) _platform_path `except OSError: return False`; (3) _under_platform `except OSError: pass`; (4) _project_root `except AttributeError`; (5) _unclassified_glob `except (ValueError, IndexError): return \"**\"` (see WR-walls-write-4); (6) _anchored's samefile `except OSError: continue`; (7) _glob_classes `except ValueError: return []`. (The listdir and _folds handlers are WR-walls-write-3.)",
+    "proposed_resolution": "Remove (1) (project.config_error never raises: _load_config_once catches its own faults), (2) to (4) (realpath does not raise OSError; the project always has a root) and (5) (WR-walls-write-4). Keep (6) and (7) by guarding with paths._under instead of an except, or name them as rows of 5.1 in the plan. Test: TR::test_fault_blocks with Ctx.project.config_error patched to raise -> rule_error; break: restore the handler.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-11",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_tmp_display, _FILE_TOOLS, _write_mode)",
+    "problem": "One home [K8]: (1) _tmp_display reads another module's underscore name, paths._tmp_root(), and test_remedy monkeypatches it; (2) _FILE_TOOLS repeats rules/tests_first.py's _FILE_TOOLS (agrees today); (3) _write_mode hard-codes the computed classes ('project', 'own-worktree', 'tmp', 'outside', 'unclassified'), which classes.toml's closing comment and paths.py (_GRANT_PLAIN_CLASSES, REGIONS) also state.",
+    "proposed_resolution": "Export a public `paths.tmp_root()` (the XF6 `tmp_roots()` of hook-core when it lands) and a `paths.COMPUTED_CLASSES`; read _write_mode's exemption and _GRANT_PLAIN_CLASSES from it; take the file-tool tuple from one public name in hooks/model.py (derived from _FILE_TOOL_FIELDS) for both rules. Test: none new; the existing tests hold.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-12",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/write-scopes.md (check 2, 'What the rule reads in a Bash call', case table); rewrite/findings/sources/extra-widen-walls-write.json (WB-walls-write-1)",
+    "problem": "Spec read-back [K9]: (1) check 2 still says 'A product path in no class is blocked for every agent with the [paths] line to add', and the case table 'any agent writes scripts/build.sh when no class matches it (blocked, with the line to add)'; the new sentence and the code give main and the other row a pass (region grant), and a row that grants neither a product class nor a region class_not_granted without the line. (2) The Bash section says a shell write is blocked 'only when' its target lies in the state directory, a class no tool may write, or an ungranted product class; the code also blocks a Bash write with stray_state_path, config_invalid and story_only. (3) The account says 'classed by its spelling on disk' is owned by classes.toml's closing comment, and WB-walls-write-1 says the check 2 sentence of write-scopes.md states it; neither does (grep of rewrite/spec and classes.toml: no hit), so the D7 fact is in no file until WW-4 (session-rules) lands.",
+    "proposed_resolution": "Reword (1) to 'A product path in no class is blocked, with the [paths] line to add, for a row that grants a product class; a row that grants neither a product class nor a region is refused the class'; list (2)'s three further codes in the Bash section (after WR-walls-write-1's fix, story_only no longer applies at an unclassified target); correct WB-walls-write-1's proposed_resolution to say the fact waits for WW-4.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-13",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_one_form, _block); next/tests/hooks/test_walls_write_shell.py; next/tests/hooks/test_walls_write_rule.py",
+    "problem": "Plan 3.2's structure is not built and the departure is not reported: (1) no ordered tuple `_CHECKS` (the checks are an if-chain in _one_form), and the account's breaks 'scratch copy: _CHECKS order swapped' and '_CHECKS loses shell_state_write' name a tuple that does not exist; (2) `_block(code, reason, fix)` instead of `_block(code, **facts)`, each message built at its call site rather than from the 3.2 table; (3) section 7's test names: `test_state_writes_block` is split into `_main` and `_agents`, and `TR::test_remedy[<code>]` is one unparametrized test.",
+    "proposed_resolution": "Either build _CHECKS as an ordered tuple of check functions over (ctx, form, grants, bash) and _block(code, **facts) over one table of the 3.2 reasons and fixes, with test_remedy parametrized by code; or record the departure in the outcome and amend the plan's 3.2. No promise to another unit depends on it.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-14",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/write-scopes.toml; next/tests/hooks/payloads/PreToolUse/walls-write-multiedit.json",
+    "problem": "Rows of 1.4 partly absent from the case table, and one payload unused: (1) w5's Write of AC-1.txt and report.md in demo_dir, and its Bash form with the `cd`: `cd {wt} && sh {demo}/AC-1.sh > /tmp/ac1.txt 2>&1` from cwd {root} (the table's case drops the cd and runs from {wt}); (2) w11's architect Write of .factory/specs/architecture/conventions.md; (3) walls-write-multiedit.json is read by no test, and the case 'notebook-and-multiedit-follow-the-same-walls' runs NotebookEdit only. I ran each through the runner: all four writes pass and MultiEdit blocks {wt}/tests/test_x.py for the implementer (class_not_granted) and passes {wt}/src/lib.rs, as planned.",
+    "proposed_resolution": "Add [[scope_case]] entries w5-demo-recorder-writes-the-transcript (AC-1.txt), w5-demo-recorder-writes-the-report, w5-demo-recorder-cd-and-run (cwd {root}), w11-architect-writes-conventions, and a MultiEdit case on walls-write-multiedit.json (implementer, {wt}/tests/test_x.py, class_not_granted).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-15",
+    "origin": "widening walls-write, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (Bash targets); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the reader)",
+    "problem": "Open list for H3 (plan 5.4 asks for this one ledger entry; the builder wrote none). The Bash surface is an early block over what H/writes.py reads. Measured as the main session, cwd {root}, entries=(write-scopes,), each exit 0 although the command writes the state directory: `python3 -c \"open('.factory/demo/a.txt','w').write('x')\"`; `F=.factory/demo/a.txt; echo x > $F`; `(echo x > .factory/demo/a.txt)` (a subshell); `eval 'echo x > .factory/demo/a.txt'`; `install -m 644 x .factory/demo/a.txt`; `rsync -a x .factory/demo/`; `tar -xf x.tar -C .factory`; `curl -o .factory/demo/a.txt https://example.invalid/x`; `find .factory -name '*.tmp' -delete`; `xargs rm < list.txt`; `patch .factory/demo/a.txt < x.diff`; `git -C .factory commit -am x`; `rm -rf .` (the state directory removed by its parent's name); `git clean -fdx` (passes; with -ff git removes the nested state worktree). Blocked, as wanted: `{ echo x; } > ...`, `echo x >.factory/...`, `1>>`, `exec 3> ...`, `bash -c '...'`, `env sh -c '...'`, `rm -rf ./.fac*`, `sed -i.bak`, `touch --`, `cp -t .factory/demo x`, `mv src .factory/demo/`. Also on this surface: a Bash target through `..` after a symlink is normalised lexically (see WR-walls-write-8).",
+    "proposed_resolution": "Change of approach for the state directory: measure the guarantee where the write lands, not in the command text — the state worktree's own history (a check at the next vsdd command that the state branch's worktree holds no change vsdd did not write, reported by status) — and extend the reader's writer table in H/writes.py (install, rsync, tar -C, curl -o, wget -O, patch, `git -C <dir>` naming the state directory, a subshell's redirect, `rm` of an ancestor of the state directory) through rules-order, which owns H/writes.py.",
+    "packages": ["H3", "H5"],
+    "on_slice_path": false
+  }
+]

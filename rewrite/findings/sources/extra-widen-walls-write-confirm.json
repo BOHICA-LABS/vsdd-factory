@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-walls-write-C1-1",
+    "origin": "widening walls-write, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_check_outside, _device_path); next/tests/hooks/test_walls_write_shell.py (test_main_session_writes_a_dev_device)",
+    "problem": "Caused by the WR-walls-write-5 fix. The main session's device allowance is judged on form.path, the realpath'd form, and on Linux /dev/stderr, /dev/stdout and /dev/fd/N are symlinks into /proc/self/fd. In the hook process fds 1 and 2 are pipes to Claude Code, so realpath gives /proc/<pid>/fd/pipe:[N]: region outside, not under /dev. The main session's `echo x > /dev/stderr`, `cmd | tee /dev/stderr` and `cmd > /dev/stdout` are then refused with outside_project. Before this round every shell target outside the project passed (D4). Measured on macOS with os.path.realpath patched to return the Linux answer `/proc/4242/fd/pipe:[98765]` for /dev/stderr and /dev/stdout: main `echo x > /dev/stderr` gives outside_project; main `cmd | tee /dev/stdout` gives outside_project; the implementer passes both. Unpatched, on macOS, forms_of('/dev/stderr') is /dev/fd/2, which passes. The test passes on macOS. On Linux under pytest's fd capture, /dev/stderr resolves into the capture file under /tmp (region tmp), so the test passes there for the wrong reason.",
+    "proposed_resolution": "In write_scopes.py, decide the device allowance on the target the reader returned, normalised lexically (os.path.abspath, no realpath): for the main row's Bash, a target that is /dev or lies under /dev/ passes before forms_of. Pass the typed target to _check_outside, or test it in check's Bash loop. Add TH/test_walls_write_shell.py::test_main_session_device_on_linux: it patches os.path.realpath to the Linux answer for /dev/stderr and /dev/stdout and asserts that main's `echo x > /dev/stderr` and `cmd | tee /dev/stdout` exit 0. Break: judge the resolved form.path.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-write-C1-2",
+    "origin": "widening walls-write, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path)",
+    "problem": "Caused by the WR-walls-write-7 fix, a promised interface (3.1) changed and not reported. The fix matches a case variant of .factory by NFC casefold but still judges 'lies under the state directory' on the typed spelling. So on a folding filesystem, the real state directory spelled in another case is answered as a stray state path. Measured on macOS (APFS, _folds true): stray_state_path({root}/.FACTORY/specs/brief.md, project) returns {root}/.factory/specs/brief.md, and {root}/.Factory/stories/S-1.md returns {root}/.factory/stories/S-1.md, though both name files in the state directory. Before the fix both answered None. Plan 3.1 promises a path only when neither the path nor its resolved form lies under state_dir. walls-read builds on stray_state_path for reads, so a Read of the state directory in a variant case would be refused as stray. The write rule is not affected: forms are respelled on disk first, and main Write {root}/.FACTORY/specs/brief.md answers as the stored spelling does.",
+    "proposed_resolution": "In paths.stray_state_path, where _folds(root) holds, respell the path on disk with _on_disk(path, root, {}) before the under-state test, or test containment with os.path.samefile between the matched component's directory and state_dir. Add a leg to TC::test_stray_state_path: {root}/.FACTORY/specs/brief.md gives None where the filesystem folds. Break: compare the typed spelling.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-C1-3",
+    "origin": "widening walls-write, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (_session_slugs, _platform_path)",
+    "problem": "Caused by the WR-walls-write-5 fix. The slug candidates are the governing root and the call's cwd, spelled as the core spells them. The core spells the governing root as typed when the cwd is the root, but resolved when the cwd is a story worktree. So with a project under a symlinked directory (macOS /var -> /private/var), the same memory folder passes from one cwd and is refused from the other. Measured with the project at /var/folders/.../proj: main `printf x >> <config>/projects/<slug of the typed root>/memory/MEMORY.md` exits 0 at cwd {root} and 10 (outside_project) at cwd {wt}. With the slug of the resolved root the answers swap. The file tool's Write of <config>/projects/<slug>/memory/M.md behaves the same way. With a physical project path all four pass. The slug rule (Claude Code's own derivation for its memory folder) is not stated in this tree's spec.",
+    "proposed_resolution": "In _session_slugs, take both spellings (typed and os.path.realpath) of the governing root and of cwd. Cite probe round 8's slug rule in rewrite/spec/rules/write-scopes.md. Add legs at cwd {wt} to test_walls_write_shell.py::test_main_session_appends_platform_memory and test_walls_write_rule.py::test_platform_paths, in the pytest temporary tree, which on macOS lies under the /var symlink. Break: drop the resolved spellings.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-write-C1-4",
+    "origin": "widening walls-write, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (Bash targets); next/plugins/vsdd-factory/py/vsdd/hooks/writes.py (the reader)",
+    "problem": "Open list for H3, re-measured at the confirmation of fix round 1; it replaces the text of WW-6. Measured as the main session, cwd the project root, entries=(write-scopes,). Each of these exits 0 although it writes the state directory: `python3 -c \"open('.factory/demo/a.txt','w').write('x')\"`; `F=.factory/demo/a.txt; echo x > $F`; `(echo x > .factory/demo/a.txt)`; `eval 'echo x > .factory/demo/a.txt'`; `install -m 644 x .factory/demo/a.txt`; `rsync -a x .factory/demo/`; `tar -xf x.tar -C .factory`; `curl -o .factory/demo/a.txt https://example.invalid/x`; `find .factory -name '*.tmp' -delete`; `xargs rm < list.txt`; `patch .factory/demo/a.txt < x.diff`; `git -C .factory commit -am x`; `rm -rf .`; `git clean -fdx`. New surface since the WR-walls-write-5 fix, which judges the main session's shell writes outside the project: each of these exits 0 although it writes outside the project: `python3 -c \"open('/opt/vsdd-walls-write-probe/x','w')\"`; `echo x > $HOME/x`; `(echo x > /opt/vsdd-walls-write-probe/x)`; `install -m 644 x /opt/vsdd-walls-write-probe/x`. Blocked as wanted (exit 10, shell_state_write): `{ echo x; } > .factory/demo/a.txt`, `echo x >.factory/demo/a.txt`, `echo x 1>> .factory/demo/a.txt`, `exec 3> .factory/demo/a.txt`, `bash -c 'echo x > .factory/demo/a.txt'`, `env sh -c 'echo x > .factory/demo/a.txt'`, `rm -rf ./.fac*`, `sed -i.bak s/a/b/ .factory/demo/a.txt`, `touch -- .factory/demo/a.txt`, `cp -t .factory/demo x`, `mv src .factory/demo/`. Also blocked (outside_project): main `echo x > /opt/vsdd-walls-write-probe/x` and `printf x >> <config>/projects/<slug>/notes.md`.",
+    "proposed_resolution": "As WW-6, which this text replaces. For the state directory, change of approach: measure the guarantee where the write lands, not in the command text. A check at the next vsdd command finds any change in the state branch's worktree that vsdd did not write, and status reports it. Extend the writer table in H/writes.py through rules-order (H5), which owns it: install, rsync, tar -C, curl -o, wget -O, patch, `git -C <dir>`, a subshell's redirect, and rm of an ancestor of the state directory. The same table closes the install and subshell cases outside the project. A program's write (`python3 -c`) and a `$` target stay unmeasured, under the spec's 'Nothing else measures a shell write'.",
+    "packages": ["H3", "H5"],
+    "on_slice_path": false
+  }
+]

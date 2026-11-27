@@ -141,21 +141,28 @@ write = "none"
 writer = "Nobody. Reference repositories are read-only."
 
 # The seven product classes: globs from [paths] in the project configuration, matched relative to the
-# worktree root.
+# worktree root. A product class's `route` names its writer and story (D10).
 [tests]
 from_config = "paths.tests"
+route = "Tests are written by the test-writer; a wrong test is named in test_defects."
 [harness]
 from_config = "paths.harness"                  # proofs, fuzz targets, benchmarks
+route = "Proofs, fuzz targets and benchmarks are written by the verifier."
 [ci]
 from_config = "paths.ci"
+route = "CI workflows are written by devops in a chore story."
 [repo-config]
 from_config = "paths.repo_config"              # toolchain and repository configuration files
+route = "Repository configuration is written by devops in a chore story."
 [manifests]
 from_config = "paths.manifests"                # build manifests and lock files
+route = "Build manifests and lock files are written by a builder."
 [docs]
 from_config = "paths.docs"
+route = "Documentation is written by the technical-writer."
 [source]
 from_config = "paths.source"
+route = "Product source is written by the implementer."
 
 # A product path has exactly one class: the first in the precedence list whose globs match. So
 # src/parser/tests.rs is in tests although src/** is a source glob. paths.py resolves it once, and
@@ -176,6 +183,12 @@ precedence = ["tests", "harness", "ci", "repo-config", "manifests", "docs", "sou
 # not "the worktree containing the call's effective directory": the effective-directory rule
 # (rule-model) answers where a call runs, while own-worktree answers where this caller may work, so
 # a spike runner writing into a story worktree or the integration worktree is blocked however it
-# spells the path. project is every path outside the state directory; tmp is the system temporary
-# directory and is always writable; and outside is every path outside the project, the plugin
-# directory and the temporary directory.
+# spells the path. A grant of project or own-worktree covers every path of that region outside the
+# state directory, classified or not, or the main session could not edit a README (D1). project is
+# every path outside the state directory; tmp is the system temporary directory and /tmp, and is
+# always writable (D6); and outside is every path outside the project, the plugin directory and the
+# temporary directory.
+#
+# Where the filesystem folds case, a path is classed by its spelling on disk (write-scopes D7): the
+# globs above are matched against the stored names, and a path typed with a variant spelling of a
+# stored name is classed as the directory's own listing spells it.

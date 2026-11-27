@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-walls-write-r4-C2-1",
+    "origin": "widen-walls-write-r4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/subsystem.md (the sentence this round's fix added)",
+    "problem": "The fix caused this. The new sentence ends 'A quoted empty string is a string, not a list, and the loader refuses it.' In the spec, 'the loader' means the configuration loader of factory.toml (packaging/build-plan.md, config/hooks.md, tables/script-origin-checks.toml), and the loader that reads an artifact, load_artifact in next/plugins/vsdd-factory/py/vsdd/state/artifacts.py, reads `depends_on: \"\"` without complaint. The refusal comes from the artifact check: check_text -> _type_problem reports frontmatter_invalid, alongside reference_malformed, and the write-time check, `vsdd validate` and the state flush report the same. Measured with check_text on .factory/specs/architecture/SS-01.md: `depends_on: []` gives the value [] and no problems; a bare `depends_on:` gives None and no problems; `depends_on: \"\"` gives '' and ['frontmatter_invalid', 'reference_malformed']; `depends_on: [SS-02]` gives no problems. The rest of the sentence is true. Not on the path of ordinary use: the shipped templates/subsystem.md writes a bare key.",
+    "proposed_resolution": "In rewrite/spec/artifacts/subsystem.md, replace 'and the loader refuses it' with 'and the artifact check refuses it as `frontmatter_invalid` (with `reference_malformed`)'. Add one test to the catalogue's unit tests (tests/unit/test_catalogue_*.py) that runs vsdd.state.artifacts.check_text over a subsystem file for the three empty forms of a `list[ref:...]?` key: `[]` and a bare key pass, and `\"\"` is refused with frontmatter_invalid. Break: make _type_problem accept '' for a list type, and the test fails.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-write-r4-C2-2",
+    "origin": "widen-walls-write-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records); next/tests/e2e/probe.py (run_attempt)",
+    "problem": "Neither walls-write nor this round's fix caused this. The test failed once under machine load and passed when run alone. The full pytest check printed '1 failed, 2038 passed, 1 skipped, 1 deselected in 7470.16s (2:04:30)'. The failure was tests/unit/test_e2e_probe.py:929 'Failed: DID NOT RAISE <class 'KeyboardInterrupt'>', at a load average of about 400. Run alone in the worktree, the test passed ('1 passed in 9.43s'), and the whole file passed in a clone of the last mark (test_e2e_fixture.py + test_e2e_probe.py: 48 passed). The test sends SIGINT from a thread after a fixed time.sleep(2.0) and expects run_attempt to re-raise it. Neither file has changed since 4ee27b22. No full run could reach the test before this round, because the story-ready template failed to load (widen-walls-write-r4-C1-1). The likely cause is the wall-clock timer: it does not wait for the attempt to enter its wait loop. No code under next/ touches the SIGINT handler.",
+    "proposed_resolution": "In tests/unit/test_e2e_probe.py::test_sigint_kills_and_records, send the SIGINT only once run.dir/'attempt-1'/'pid' exists, polled with a bound of 60 s, instead of after a fixed 2.0 s. Set the fake session's sleep well above the attempt's timeout_seconds (for example sleep 600 and timeout 300), so that a normal return cannot be mistaken for an interrupt. Also assert that the record's entry has timed_out False. Check: the test passes 20 runs in a row alongside a full suite. Break: make run_attempt's `except KeyboardInterrupt` branch not re-raise, and the test fails with DID NOT RAISE.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]
