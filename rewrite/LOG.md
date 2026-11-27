@@ -1468,3 +1468,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   open class of `STACK-observe-1`. Ledger: 1,522 findings, 59 open. `LANDED` extended. The record commit also
   holds the plans of wave 3, decision D41 and backlog item 5.
 
+### 2026-11-27 12:24: record commit `a3dcebe6`; launch files committed before a unit is cut
+
+- Record commit `a3dcebe6` (signed, scanned: 92 files; 30 ahead of the remote): the third landing's record, the plans of
+  wave 3, decision D41, backlog item 5. The three worktrees are dropped.
+- From now on a unit's launch file is written and committed before its worktree is cut (`make_unit_args_w2.py <key>
+  --base <the tip>`), so that the builder reads its notes from `rewrite/plans/widen/launch/widen-<key>.json` in its own
+  worktree and the launch call carries a short pointer in place of the whole text. First used for `gate-wave` and
+  `survey-plan`.
+
