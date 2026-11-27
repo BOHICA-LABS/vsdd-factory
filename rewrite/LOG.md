@@ -1477,3 +1477,28 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   worktree and the launch call carries a short pointer in place of the whole text. First used for `gate-wave` and
   `survey-plan`.
 
+### 2026-11-27 12:26: `gate-wave` and `survey-plan` are building
+
+- Commit `6a63e7b0` (two launch files). Both units cut from it and launched (`wf_34f98e6e-8f2`, `wf_8e8b80ab-b3d`): the heads
+  of the gates chain and of the hub chain. Eleven workflows are in flight: ten unit builds and rounds, and seam 3.
+- `U/.orch/launched_args.py` recovers the exact arguments of any launch of this session from the transcript.
+
+
+### 2026-11-27 12:48: seventh compaction; `next-yml`, the spec pass of wave 3 and probe round 10 are launched
+
+- After the compaction (12:36) all eleven workflows were alive; the window of unit workflows is full, so `gate-plan`
+  waits for a place.
+- 12:41: `next-yml` (`wf_69673d7e-d28`; `rewrite/workflows/next-yml.js`): the root `.github/workflows/next.yml` of
+  decision D39, answer 15, as a generated file. `rewrite/tools/gen_next_yml.py` derives it from
+  `next/.github/workflows/ci.yml` and refuses what it has no rule for, so the root file cannot drift when a later unit
+  adds a job. Sonnet builds, Opus reviews. Nothing is pushed.
+- 12:44: `widen-wave3-spec-pass` (`wf_6f63b9b3-007`; `spec-fix-open.js`): ten of the fourteen texts of
+  `wave-3/RESOLUTIONS.md` section 4 and items 1, 2 and 8 of section 3. Held out of it: OV-1 (it changes spec files
+  `hook-core` changed in its worktree), the `auto-allow.md` sentence (the unit is sealed, not landed), and two texts that
+  are their builders'. The round may not touch a spec file a unit in flight has changed, and runs the tests of `next/`
+  that read what it changes.
+- 12:47: `widen-probes-10` (`wf_96d819ac-071`): the nine scratch probes of section 5 in three groups, then an
+  independent check. P10-12 needs a repository on GitHub the user names (item 22); P10-2, P10-3 and P10-11 need built
+  units.
+- By hand: the last section of `wave-2/LAUNCH-NOTES.md` (seven corrections of wave 2 plans that wave 3's close handed
+  on) and a new `wave-3/LAUNCH-NOTES.md`.

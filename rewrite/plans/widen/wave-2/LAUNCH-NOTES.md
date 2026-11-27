@@ -148,3 +148,37 @@ The independent check's list, unit by unit, word for word:
 - `survey-story` (S3, S4): `widen-cycles-r4-C2-1`: with the not-built branches of the settlement gone, the staged
   'no spikes module' case of `test_cycles_settlement.py::test_t11_reconcile_and_not_built` goes with them; if a branch
   stays, the case runs while the spike request is still active and asserts its status.
+
+## From the planning close of wave 3 (`rewrite/plans/widen/wave-3/RESOLUTIONS.md` section 3, item 4), each a correction of a wave 2 plan at its cut
+
+- `spike-bounds` (H8): the step-key admission, which is the fix of `WR-registers-spikes-14` and `-F1-1`
+  (`rewrite/plans/widen/wave-3/ORDER.md` 9.3, in the main checkout's commit you are cut from). The schema
+  `spike-admission` gains an optional property `step` (string). At the `SubagentStart` of a workflow step the
+  hook reads, in the session's run record `workflows/wf_<run id>.json`, the `label` of the entry whose `agentId`
+  is the payload's `agent_id`; a label that matches `^spike \d+: (.+)$` records an admission of that agent with
+  `step` set to the group. `spike open --run <id> --step <key>` refuses `asker_mismatch` when an admission of
+  the calling agent names another step. A runner with no such admission (no label read) keeps today's reading,
+  and `rewrite/spec/rules/spike-bounds.md` says so in its limit. The mechanism rests on probe P10-13 (round
+  10); the line that follows this one in your notes gives its answer, and where it differs from this text the
+  answer holds.
+- `agents-builders` (A4): RB-5 of wave 3's planning: the commit sentence of `plugins/vsdd-factory/methods/tdd.md`
+  and of each other method of yours that commits ("Git writes: ...") holds the words "with no attribution
+  line". A later rule (bash-git, wave 3) refuses a commit whose message carries an AI attribution line, and
+  each builder commit that carries the model's own "Generated with Claude Code" line would be refused once.
+- `agents-support` (A5): RB-5 of wave 3's planning: the commit sentence ("Git writes: ...") of each method of
+  yours that commits holds the words "with no attribution line", for the reason the builders' methods have it:
+  a later rule (bash-git, wave 3) refuses a commit whose message carries an AI attribution line.
+- `rules-order` (H5): RB-1 of wave 3's planning: in `rewrite/spec/rules/merge-guard.md`, "runs `gh pr merge`"
+  becomes "runs the host tool's merge command (`host.MERGE_ARGV`)".
+- `lint` (B6): ST-4 of wave 3's planning: `AF.subcommand_problems` and `SL.mention_problems` collect spans by
+  `` `([^`]+)` `` over a whole text, so a span after a fenced block is never checked: both take the blocks out
+  first and read them by their lines; T15 gains the case "a misspelt command in backticks after a block is
+  found".
+- `verdicts-rest` (G3): a walk of `.factory/holdout/evaluations/*` takes only names that match `CYCLE_ID_RE`;
+  `_spikes` (the folder a later unit of wave 3 adds for walled spikes) is none. And the join over
+  `ITEM_SOURCES` gets the public name `verdicts.items(root, workflow, subject) -> list[str] | None`, so that
+  the survey of wave 3 needs no hunk there.
+- `status` (S2c): a walk of `.factory/holdout/evaluations/*` takes only names that match `CYCLE_ID_RE`;
+  `_spikes` is none. Your `spike_worktrees` repair is one callable in a file a later unit can name (the survey
+  upkeep of wave 3 calls it). The example of `rewrite/spec/topics/status-report.md` reads `"command": "wave"`
+  (SC-2).

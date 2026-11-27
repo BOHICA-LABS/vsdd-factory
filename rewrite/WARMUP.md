@@ -1,9 +1,9 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-27 at 11:52: nine levels of the widening are on
-the trunk, three more units are in their full check, the rest of wave 1 and four units of wave 2 are in
-flight after the recovery from an expired login, and wave 3 is planned.
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-27 at 12:48: twelve levels of the widening are on
+the trunk, the rest of wave 1 and six units of wave 2 are in flight, wave 3 is planned and committed, and three
+light rounds run beside them (the root `next.yml`, the spec pass of wave 3, probe round 10).
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -18,6 +18,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    - rewrite/plans/widen/wave-2/ORDER.md, sections 2 and 8, and rewrite/plans/widen/wave-2/LAUNCH-NOTES.md;
    - rewrite/plans/widen/wave-3/RESOLUTIONS.md, sections 3 to 6, and rewrite/plans/widen/wave-3/ORDER.md,
      sections 1, 2 and 8;
+   - rewrite/plans/widen/wave-3/LAUNCH-NOTES.md;
    - decision D41 at the end of rewrite/spec/decisions-later-2.md;
    - the last eight entries of rewrite/LOG.md.
 3. Run these and read what they print:
@@ -26,7 +27,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    git rev-list --count origin/rewrite/v1..HEAD
    bash rewrite/tools/unit.sh list
    the wf_status command in the section "In flight" of rewrite/STATE.md
-   tail -n 3 /Users/jmagady/dev2/vsdd-factory-units/.check/ci/pytest.txt
+   ls /Users/jmagady/dev2/vsdd-factory-units/.check/
    python3 rewrite/tools/findings.py build | head -1 ; python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -12
    Do not run the full test suite to warm up: units are being built and checked in their worktrees, the
