@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-ci-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Every construct the finding lists is refused now (--directory tests/unit, --env-file ci.env, tests/./unit, tests//unit, tests/., the unit job's if, the report-named pytest step with continue-on-error), and each of the four breaks fails test_coverage_loopholes (any uv option again, the loose directory regex, the continue-on-error refusal deleted, the job-level if check disabled: 1 failed each). Class not closed a third time: the grammar is closed over the line and the step, not over the job and the workflow the step runs in. On a copy of the real document coverage_problems and general_problems both return [] for: (1) the unit job's defaults.run.working-directory: tests/unit; (2) the workflow's defaults.run.working-directory: tests/unit; (3) the unit job's env UV_WORKING_DIR: tests/unit (uv 0.12.23 --help: '--directory <DIRECTORY> ... [env: UV_WORKING_DIR=]'); (4) the same env at the workflow level; (5) the unit job's env UV_ENV_FILE: ci.env, the twin of --env-file; (6) the unit job's env PYTEST_PLUGINS. Measured in a scratch project whose testpaths are tests/core, tests/hooks and tests/lint: pytest -q --ignore-glob='tests/lint/*' gives 2 passed from the root and 1 passed from tests/core (testpaths applies only from the rootdir), and UV_WORKING_DIR moves the working directory of uv run; so (1) to (4) leave tests/hooks and tests/conformance run by no job while T7 reports nothing.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  },
+  {
+    "id": "WR-ci-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 3 is rewritten and spec_lint gives 0 problems, but the new last sentence says 'It is the only CI file outside next/', which is false: the repository root's .github/workflows/ holds ci.yml, kani.yml, release-branch-guardrail.yml, release.yml and semgrep.yml until the cutover. D39 answer 15 says 'It is the one file the rewrite creates outside next/, and cutover step X3 deletes it'; the deletion at X3 is left out. The paragraph now also disagrees with rewrite/spec/packaging/rewrite-layout.md ('runs the same command with working-directory: next'), whose sentence CI-F4 (B0) owns.",
+    "where": "rewrite/spec/packaging/ci.md"
+  },
+  {
+    "id": "WR-ci-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) to (d) are fixed and each break fails test_general_rules in a scratch copy (G8's guard deleted: AttributeError at line 243; the job guard deleted: AttributeError at line 173; the step loop's guard deleted: TypeError at line 210; the G7 id dropped: the assertion fails). Class not closed: a YAML slip of shape still makes general_problems raise instead of reporting it with a rule id. Measured on a copy of the real document with one added job: steps a mapping gives KeyError: 0; steps 5 gives TypeError; defaults 'bash' gives AttributeError; defaults.run 'bash' gives AttributeError; strategy 'matrix' gives AttributeError; matrix ['a'] gives AttributeError ('list' object has no attribute 'items'); the checkout's with ['fetch-depth'] gives AttributeError. pytest_calls and the core_* tests also call job.get on a job that is not a mapping.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  },
+  {
+    "id": "WR-ci-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The regression is fixed: in scratch copies of ci.yml, static renamed lint, workflows renamed node, windows-latest added to the os list and a third Claude Code leg each fail test_check_names (and test_later_job_breaks_nothing, which replays T2 on the copy); the real file passes both. Class not closed: check_names and _expected_check_names read only the matrix axes and drop include and exclude, so the count of eight is computed from the axes, not held. An include of {os: windows-latest, python: '3.11'} in the unit matrix (nine check names on GitHub) and an exclude of {os: macos-latest, python: '3.11'} (seven, so the required check 'unit (macos-latest, py3.11)' never reports) each give 24 passed, 3 skipped over test_ci_workflow.py, test_ci_validate.py and test_ci_fixtures_tracked.py. What is left needs input written against 3.2 and is minor.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  },
+  {
+    "id": "WR-ci-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "G2, G3 and G8 lower the name now, and each lower() dropped in a scratch copy fails test_general_rules. Class not closed: two other action-name comparisons of the file stay case-sensitive. T5's core_node_from_nvmrc matches 'setup-node' in uses as written: a later job with uses actions/Setup-Node@v7 and with {node-version: '22'} passes T5 and general_problems, while the same step spelt actions/setup-node@v7 fails T5. T12's core_fresh_checkout asserts startswith('actions/checkout@'): a later job whose first step is Actions/Checkout@v6, which G2 now accepts (general_problems returns []), fails T12 with 'job later'.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  }
+]

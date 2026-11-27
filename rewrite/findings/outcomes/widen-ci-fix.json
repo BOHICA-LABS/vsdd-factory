@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-ci-1",
+    "outcome": "fixed",
+    "what_was_done": "T2 now computes check_names(doc, B7_JOB_IDS) over the four B7 jobs only and derives the expected eight from the unit and validate matrices and the roster floors (_expected_check_names), instead of the EXPECTED_CHECK_NAMES literal that pinned py3.15. T5 checks every setup-node step's with (any job) and counts 3 among the B7 jobs (static gained one: WR-ci-10), so a later unit's Node job does not move the count. T7's coverage_with edits the real unit line by one --ignore-glob token (drop_lint_glob/add_glob) and preserves the rest, so a 3.2 edit on that line survives it. New test test_later_job_breaks_nothing replays the cores of T1 to T12 (triggers, check names, floors, node, paths, coverage, workflows step, launcher step, fresh checkout, general_problems) against a copy of ci.yml carrying a Node-using e2e-smoke job and the 3.2 edit (unit line gains --ignore-glob='tests/conformance/*'). Interface change inside the unit: check_names grew an optional job_ids parameter; the per-test cores are new names, not plan promises.",
+    "where": "next/tests/lint/test_ci_workflow.py (core_check_names, core_node_from_nvmrc, core_coverage, test_check_names, test_node_from_nvmrc, test_testpaths_coverage, _doc_with_later_job, test_later_job_breaks_nothing)"
+  },
+  {
+    "id": "WR-ci-2",
+    "outcome": "fixed",
+    "what_was_done": "G4 now also refuses a job-level continue-on-error and any step shell key or job defaults.run.shell other than plain bash; G9 reads each B7 job together with the workflow-level keys outside jobs, so a workflow env secret is counted against all four B7 jobs; G8 matches actions/(cache|download-artifact)(/suffix)@, catching cache/restore and cache/save. T3 gains a case per part (job-level continue-on-error; step shell; job defaults.run.shell; workflow-level secret, asserted once per B7 job; cache/restore), each matching its own clause's message.",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, test_general_rules)"
+  },
+  {
+    "id": "WR-ci-3",
+    "outcome": "fixed",
+    "what_was_done": "The module-level manifest read and its assert are gone: T13 and T15 call _plugin_name(), which reads the manifest afresh. tomllib is imported inside _roster, so on Python 3.9 the script reaches main()'s version guard instead of dying on the import. _roster also catches UnicodeDecodeError (the roster is not valid UTF-8). evaluate turns a RecursionError from json.loads into ReportError (a 200000-deep report exits 2 with 'cannot measure: the report nests too deeply'). main's guard now takes any tuple (version_info[:2]), so tests can pass (3, 10, 0). T14 gains test_script_copy_rows: the script copied into a scratch next-tree with scratch roster, manifest and report files, rows for the manifest absent, not JSON and without a name, the roster absent and not UTF-8, and a report that is not UTF-8; T16 gains the version-guard rows, the manifest-absent row and the deep-recursion row. Breaking (restoring the module-level read) makes the manifest-absent row fail with a traceback instead of exit 2.",
+    "where": "next/tests/lint/test_ci_validate.py (_roster, evaluate, main, test_script_copy_rows, test_cannot_measure, test_compare_examples, test_second_checker)"
+  },
+  {
+    "id": "WR-ci-4",
+    "outcome": "fixed",
+    "what_was_done": "T11 now takes all three validate steps by name from ci.yml with _step_text (Validate the plugin; What the plugin provides is in the roster; Plugin directory profile), so a misspelt --strict in the file fails the live run. New test_validate_step_texts, not opt-in, asserts the two blocking steps call 'claude plugin validate --strict' on plugins/vsdd-factory as written, and runs the leg check step with a stub claude: '2.1.330 (Claude Code)' against matrix 2.1.331 exits 1 with 'Claude Code 2.1.330 is installed, not 2.1.331.', the exact floor exits 0 and latest exits 0. Verified: dropping --strict from ci.yml fails the new test; removing the leg check's exit 1 fails the stub case.",
+    "where": "next/tests/lint/test_ci_workflow.py (test_validate_steps_live, test_validate_step_texts)"
+  },
+  {
+    "id": "WR-ci-5",
+    "outcome": "fixed",
+    "what_was_done": "A new _require_checkout helper runs git rev-parse --is-inside-work-tree and skips only when the standard error says 'not a git repository'; any other non-zero exit fails with git's standard error. ignored_untracked and T21 call it and then hold ls-files' exit 0, so a corrupt index (exit 128) is a failure naming git's error. T19 gains a plain-directory case (the one skip) and a corrupt-index case (write b'abcd' over .git/index), whose assertion carries git's 'index file smaller than expected', so restoring the bare 128 skip makes the case fail rather than skip.",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (_require_checkout, ignored_untracked, test_ignored_fixture_and_remedy, test_sample_config_tracked)"
+  },
+  {
+    "id": "WR-ci-6",
+    "outcome": "fixed",
+    "what_was_done": "Every named row now has a test that fails on its break: (1) T1 runs load_ci on an absent path and expects 'ci.yml: cannot be read'; (2) T5 asserts next/.nvmrc exists and holds a bare major; (3) T16 runs main with version_info=(3, 10, 0) and expects exit 2 with the Python-3.11 message; (4) T14's manifest rows (absent, not JSON, no name) and a T16 manifest-absent row through a patched MANIFEST_PATH; (5) T14's report-not-UTF-8 row; (6) T14's roster-absent row; (7) the corrupt-index case of WR-ci-5.",
+    "where": "next/tests/lint/test_ci_workflow.py (test_triggers, test_node_from_nvmrc); next/tests/lint/test_ci_validate.py (test_script_copy_rows, test_cannot_measure); next/tests/lint/test_ci_fixtures_tracked.py (test_ignored_fixture_and_remedy)"
+  },
+  {
+    "id": "WR-ci-7",
+    "outcome": "fixed",
+    "what_was_done": "compare() returns the problems and nothing else: with nothing wrong it returns []. evaluate() builds the ok line ('ok: <a> agents, <s> skills, <w> workflows provided, all in the roster') and returns (0, [ok]) for an empty problem list. T13's C1, C2, C5 and C6 without --complete expect []; T15's second checker mirrors the contract; the ok line stays covered through evaluate in T14's script rows and T17. Verified: reinstating the ok line in compare fails T13.",
+    "where": "next/tests/lint/test_ci_validate.py (compare, evaluate, test_compare_examples, test_second_checker)"
+  },
+  {
+    "id": "WR-ci-8",
+    "outcome": "fixed",
+    "what_was_done": "pytest_calls refuses a pytest line that is not its step's whole run text, and refuses a pytest step with working-directory, if or env; general_problems gained rule G10 refusing PYTEST_ADDOPTS anywhere (job level and workflow level); coverage_problems maps a run of a directory under a testpaths directory to that directory (longest prefix), so tests/unit/sub counts as a run of tests/unit. New test_coverage_loopholes holds one case per part: the cd line, the working-directory, the step env, the job env, the if: false, the exit 0, and the subdirectory run yielding 'tests/unit is run by 2 jobs: unit, later'.",
+    "where": "next/tests/lint/test_ci_workflow.py (pytest_calls, coverage_problems, general_problems, test_coverage_loopholes)"
+  },
+  {
+    "id": "WR-ci-9",
+    "outcome": "fixed",
+    "what_was_done": "Every general_problems message is prefixed with its rule id ('G1: ' to 'G10: '), and T12 selects its fresh-checkout verdicts with p.startswith(('G2:', 'G8:')). Verified: with clean: false on a checkout in ci.yml, T12 fails; the old substring filter missed that message.",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, core_fresh_checkout)"
+  },
+  {
+    "id": "WR-ci-10",
+    "outcome": "fixed",
+    "what_was_done": "The static job gains actions/setup-node@v7 with node-version-file: .nvmrc, so the lint suite's node runs at the .nvmrc version on the runner too. T5 counts three setup-node steps among the B7 jobs (an adjustment of WR-ci-1's 'count only unit and workflows', superseded by this finding's 'T5 then counts three'); the spec's static row says the job takes Node from .nvmrc. Verified: removing the step fails T5. The plan's sentence 'static sets up no Node' is superseded by this review finding.",
+    "where": "next/.github/workflows/ci.yml (static); next/tests/lint/test_ci_workflow.py (core_node_from_nvmrc); rewrite/spec/packaging/ci.md (static row)"
+  },
+  {
+    "id": "WR-ci-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) The fresh-checkout paragraph now says 'a file git ignores and does not track'. (2) The cutover paragraph gives the check-name patterns (static; unit (<os>, py<v>) per unit-matrix axis; workflows; validate (claude <v>) per validate-matrix axis), points to next/.github/workflows/ci.yml for the concrete values, and keeps the count of eight. (3) The stale closing sentence about next.yml is left to the orchestrating session's D39 spec pass, as the finding directs; nothing changed for it.",
+    "where": "rewrite/spec/packaging/ci.md"
+  },
+  {
+    "id": "WR-ci-12",
+    "outcome": "fixed",
+    "what_was_done": "(1) G3's 40-hex branch requires an owner and a repository before the slash ([A-Za-z0-9_-]+/[A-Za-z0-9._-]+), refusing 'evil@<40 hex>' and './x@<40 hex>'; T3 holds both. (2) G5 reads the workflow-level keys outside jobs; T3 asserts it. (3) G7's message reads 'a step must have exactly one of uses and run'. (4) A non-mapping step is reported ('step N is not a mapping'), also in the G2 first-step check; T3 holds a string step. (5) The unused lint_suite name and the E731 lambdas are gone (T7's rewrite removed lint_suite; T4 uses _version_number; test_cannot_measure lost its unused path; T13's lambda vanished with the ok line). (6) test_ci_workflow.py imports ROSTER_PATH from test_ci_validate.py; check.py's own constant stays (its file is fenced).",
+    "where": "next/tests/lint/test_ci_workflow.py (_pinned_action, general_problems, test_general_rules, test_floors_are_the_rosters); next/tests/lint/test_ci_validate.py"
+  },
+  {
+    "id": "WR-ci-13",
+    "outcome": "fixed",
+    "what_was_done": "tracking_problems quotes the path with shlex.quote(name) and says '(from the directory that holds pyproject.toml)' instead of '(from next)'. T19 gains a fixture whose name contains an apostrophe (tests/owen's.toml, ignored by tests/.gitignore): the printed remedy is extracted and run through sh -c, which parses and tracks the file. Under the old single-quote wrapping the command does not parse and the case fails.",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (tracking_problems, test_ignored_fixture_and_remedy)"
+  },
+  {
+    "id": "WR-ci-14",
+    "outcome": "fixed",
+    "what_was_done": "WB-ci-2's file list in the builder's record is corrected: tests/unit/test_cmd_env.py (the name on disk; test_state_cmd_env.py does not exist) and tests/lint/test_agent_files.py, which reads rewrite/spec/topics/agent-shared-block.md and three more spec files, join the list, so lint's resolution (B0, B6) covers them; the record notes the correction.",
+    "where": "rewrite/findings/sources/extra-widen-ci.json (WB-ci-2)"
+  }
+]

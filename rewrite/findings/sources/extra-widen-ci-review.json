@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-ci-1",
+    "origin": "widening ci, review",
+    "severity": "blocker",
+    "where": "next/tests/lint/test_ci_workflow.py (test_check_names, test_node_from_nvmrc, test_testpaths_coverage)",
+    "problem": "Row U6 of the plan's 1.4 and the promise of 3.2 do not hold: a later unit that appends one well-formed job below the marker line, or makes the one edit 3.2 sanctions, fails tests of this unit, so it must edit test_ci_workflow.py, which it does not own. The rule broken: a test that holds the four B7 jobs reads every job of ci.yml. Parts: (1) T2 test_check_names compares check_names over all jobs with the literal EXPECTED_CHECK_NAMES and asserts len(set(names)) == 8. In a scratch copy, appending below the marker a job e2e-smoke (runs-on ubuntu-latest, timeout-minutes 20, needs the four, actions/checkout@v6, actions/setup-node@v7 with node-version-file .nvmrc, one run step), which general_problems passes, gives 'FAILED test_check_names ... Left contains one more item'. (2) T5 test_node_from_nvmrc asserts steps_seen == 2 over all jobs: the same job gives 'AssertionError: the unit and workflows jobs set up Node: 3 steps seen'. Result of (1) and (2): 2 failed, 10 passed, 1 skipped. (3) T7 test_testpaths_coverage's coverage_with replaces the unit line with a hard-coded literal, so the 3.2 edit (a job 'later' running 'uv run --no-sync pytest -q tests/conformance', and --ignore-glob='tests/conformance/*' added to the unit line) fails 'E1 holds with the steps rebuilt' with ['tests/conformance is run by 2 jobs: unit, later']. T3's U6 case runs only general_problems on the extra job, so no test reaches any of this. T2's literal also holds 'py3.15', which D7 says is moved by hand; the plan's T2 row says the names come 'from the matrices and the roster'.",
+    "proposed_resolution": "In next/tests/lint/test_ci_workflow.py: T2 computes check_names over the B7 jobs only (the document's jobs filtered to B7_JOB_IDS) and derives the expected eight from the unit and validate matrices and the roster's python_floor and min_claude_code, not from a literal; T5 asserts node-version-file .nvmrc as the only with key on every setup-node step of any job, but counts only the steps of unit and workflows (== 2); T7's coverage_with edits the real unit line (removes or adds one --ignore-glob token) instead of substituting a literal, and E3, E4, E5 are stated as the real document's problems plus the one expected line. A new test test_later_job_breaks_nothing (U6): the real ci.yml text with (a) a well-formed job that sets up Node appended after MARKER_LINE and (b) the 3.2 edit with its job, written under tmp_path, and every check of T1 to T12 run against that copy (the checks take the path load_ci reads) with no failure. Break: restore the all-jobs loop in T2, or the literal in coverage_with: the new test fails.",
+    "packages": ["B7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-ci-2",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, test_general_rules)",
+    "problem": "Row R6 of 1.4 (refuse a hidden failure, a job with no fresh checkout, a secret in the four) lets plain forms through, because each rule reads one spelling in one place. general_problems(doc) returns [] for each of these, measured on copy.deepcopy(load_ci()) with one mutation each: (1) G4: continue-on-error: true at the job level of unit, which hides the whole job's failure; G4 checks only steps. (2) A shell override that drops -eo pipefail: shell: 'bash {0}' on the unit's 'Python tests' step, or defaults: {run: {shell: 'bash {0}'}} on the job; a failing line of a multi-line run text is then hidden; T1 checks only the workflow-level default. (3) G9: a workflow-level env: {K: '${{ secrets.ANTHROPIC_API_KEY }}'} reaches all four B7 jobs; G9 reads only repr(job). (4) G8: uses: actions/cache/restore@v4 (and actions/cache/save@v4) in static: the test is startswith('actions/cache@'), so the sub-actions of actions/cache pass, which defeats the fresh checkout of ORCH-9 part 3.",
+    "proposed_resolution": "In general_problems: G4 also refuses continue-on-error on a job; a clause of G4 (a hidden failure) refuses a shell key on any step and a defaults.run.shell on any job unless it is plain bash; G9 reads, for each B7 job, the job together with every workflow-level key other than jobs (env, defaults); G8 matches the regular expression actions/(cache|download-artifact)(/[^@]*)?@ at the start of uses. T3 gains one case per part, each asserting its rule's message. Break: remove each new clause in turn: T3 fails.",
+    "packages": ["B7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-ci-3",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_validate.py (module level, lines 27 and 170-171; _roster; evaluate)",
+    "problem": "The comparison script does not keep the exit-2 rows of 3.3, nor 'main never raises'. Run as python3 -B tests/lint/test_ci_validate.py <report> in a scratch copy, it exits 1 with a traceback on: (1) manifest absent: FileNotFoundError from the module-level _PLUGIN = json.loads(MANIFEST_PATH.read_text(...)) at line 170, which runs at import, before main; (2) manifest not JSON: JSONDecodeError from the same line; (3) a manifest whose name is not vsdd-factory: AssertionError from the module-level assert at line 171 (under python -O the assert vanishes and the run passes); (4) Python below 3.11 (/usr/bin/python3, 3.9.6): ModuleNotFoundError: No module named 'tomllib' from the import at line 27, so main's version guard is unreachable from the script; (5) a roster that is not UTF-8 (first bytes ff fe): UnicodeDecodeError out of main, since _roster catches only TOMLDecodeError and OSError; (6) a report nested 200000 deep: RecursionError out of main, though 5.4 item 1 makes anything outside the grammar ReportError, exit 2. In CI the step fails either way; the exit code and the message are not the promised ones.",
+    "proposed_resolution": "In next/tests/lint/test_ci_validate.py: no I/O and no assert at module level (T13 to T17 take the plugin name from _plugin_name() inside each test); import tomllib inside _roster, so the script reaches main on any Python 3 and the guard prints 'cannot measure: Python 3.11 or newer is needed', exit 2; _roster also catches UnicodeDecodeError; evaluate turns a RecursionError from json.loads into ReportError('the report is nested too deeply'). The tests are WR-ci-6 parts 3 to 6, run through the script as T14 does. Break: restore the module-level manifest read: the manifest-absent script row exits 1 and its test fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-4",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (test_validate_steps_live)",
+    "problem": "T11 runs the strict validation and the profile step from literals typed in the test; only the comparison step is read from ci.yml (_step_text). So a change to ci.yml's 'Validate the plugin' step passes every test, live included: with that step's --strict misspelt --strcit in a scratch copy, CI_LIVE_VALIDATE=1 pytest tests/lint/test_ci_workflow.py gives 13 passed. Dropping --strict from that step (validation then passes with warnings) is unseen the same way, as is any change to the profile step. The leg check 'The installed Claude Code is this leg's' (D8) is run by no test, so its refusal (exit 1 when the floor leg installed another version) is untested. In the default suite, with the variable unset, nothing holds the validate steps' text beyond T6's path words.",
+    "proposed_resolution": "T11 takes all three steps by name with _step_text ('Validate the plugin', 'What the plugin provides is in the roster', 'Plugin directory profile (report, non-blocking)'). A new test test_validate_step_texts, not opt-in, asserts that the first two call 'claude plugin validate --strict' on plugins/vsdd-factory and that the profile step is the job's only continue-on-error step, and runs the leg check through run_step with a stub claude script first on PATH: printing '2.1.330 (Claude Code)' with matrix claude 2.1.331 gives exit 1 and 'Claude Code 2.1.330 is installed, not 2.1.331.'; printing '2.1.331 (Claude Code)' gives exit 0; matrix latest gives exit 0. Break: drop --strict from 'Validate the plugin', or delete the leg check's exit 1: the new test fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-5",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (ignored_untracked, test_sample_config_tracked)",
+    "problem": "Every git exit 128 is read as 'not a git checkout' and skipped, but git exits 128 on every fatal error, so the 5.1 row 'git fails otherwise: failure with git's error' is not built and has no test. Reproduction: a scratch repository whose .git/index holds the word garbage: git ls-files --others --ignored --exclude-standard -z -- tests prints 'fatal: .git/index: index file smaller than expected' and exits 128, and tracking_problems on it raises Skipped('not a git checkout: tracking cannot be told'); a plain directory gives the same 128. So T18 and T21 go green (skipped) on a checkout that git cannot read: a check that passes when it cannot measure. test_sample_config_tracked has the same bare test of 128.",
+    "proposed_resolution": "One helper in test_ci_fixtures_tracked.py decides for T18 and T21: it runs git rev-parse --is-inside-work-tree first and skips only when that exits non-zero with 'not a git repository' in its standard error; any other non-zero exit of rev-parse or of ls-files fails with git's standard error. T19 gains two cases: a plain directory skips with the message; a repository with a corrupt index fails naming git's error. Break: restore the bare returncode == 128 skip: the corrupt-index case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-6",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (T1, T5); next/tests/lint/test_ci_validate.py (T14, T16); next/tests/lint/test_ci_fixtures_tracked.py (T19)",
+    "problem": "Rows of the plan's 5.1 and 3.3 have no test that fails on their break. Each break was applied alone in a scratch copy and the unit's three files run: (1) ci.yml absent: load_ci's cannot-be-read branch changed to pytest.skip: 21 passed, 1 skipped (T1 tries 'jods', a list, bad YAML and an empty file, never an absent path). (2) No .nvmrc: the file deleted: 21 passed, 1 skipped (T5 never reads it; tools/check.py skeleton_layout does catch it, so only the plan's named test is missing). (3) Python below 3.11: main's version guard deleted: test_ci_validate.py 5 passed (no test passes version_info). (4) Manifest absent, not JSON or without a name: _plugin_name short-circuited to return 'vsdd-factory': 5 passed (T16 saves and restores MANIFEST_PATH but never replaces it). (5) Report not UTF-8: its handler in evaluate deleted: 5 passed. (6) Roster absent: _roster's OSError handler deleted: 5 passed. (7) Git fails otherwise (WR-ci-5): no case.",
+    "proposed_resolution": "T1: load_ci(tmp_path / 'absent.yml') raises an AssertionError matching ^ci\\.yml: cannot be read. T5: next/.nvmrc exists and holds a bare major, the message naming the file. T14: script rows, each exit 2 with a first line 'cannot measure: ...', for manifest absent, manifest not JSON, manifest without a name, roster absent, roster not UTF-8 and report not UTF-8, by copying the script to tmp_path/next/tests/lint/ beside a scratch roster and manifest, so that its NEXT resolves to the scratch tree. T16: main([report], version_info=(3, 10, 0)) returns 2 and prints 'cannot measure: Python 3.11 or newer is needed'. T19: the corrupt-index case of WR-ci-5. Break: each branch of parts 1 to 7 removed in turn: its new case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-7",
+    "origin": "widening ci, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_validate.py (compare, evaluate)",
+    "problem": "compare differs from 3.3 and from its own docstring, and the departure is not reported. 3.3 says compare returns problems and evaluate is 'the one builder of every result'; compare's docstring says 'empty means the job passes'. But compare never returns an empty list: with nothing wrong it returns ['ok: 0 agents, 0 skills, 0 workflows provided, all in the roster'] (T13's C1 asserts exactly that), and evaluate tells pass from fail by lines[0].startswith('ok:'). A caller of the promised function that reads a non-empty list as problems (lint-close, when it switches on --complete, or any reuse) fails every passing report.",
+    "proposed_resolution": "compare returns [] when nothing is wrong; evaluate builds the ok line from the report's counts and returns (0, [that line]) when compare's list is empty and (1, problems) otherwise. T13's C1, C2, C5, and C6 without --complete expect []; T14 and T17 keep the printed ok line; T15's second checker compares problem lists only. Break: return the ok line from compare again: T13 fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-8",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (pytest_calls, coverage_problems; plan 5.4 item 2)",
+    "problem": "The coverage verdict (T7) reads each pytest line alone, so context that changes what the line collects is unseen. On this closed surface each case is a text the grammar accepts that then runs something else (a lint verdict, not a grant). coverage_problems and general_problems both return [] for: (1) a line 'cd tests/unit' before the unit's pytest line (pytest then collects 1053 tests, tests/unit only, against 1403); (2) working-directory: tests/unit on the step; (3) env: {PYTEST_ADDOPTS: '--ignore-glob=tests/hooks/*'} on the step, or (4) on the job; (5) if: false on the step; (6) 'exit 0' before the pytest line; (7) a later job running 'uv run --no-sync pytest -q tests/unit/sub', a subdirectory of a testpaths directory the unit job also runs, so those tests run in two jobs.",
+    "proposed_resolution": "pytest_calls refuses as unreadable a pytest line that is not the whole run text of its step, or whose step carries working-directory, if or env; general_problems refuses PYTEST_ADDOPTS anywhere in the document; coverage_problems counts a directory argument under a testpaths directory as a run of that directory, so part 7 reads 'tests/unit is run by 2 jobs: unit, later'. T7 gains one case per part. Break: drop each refusal in turn: its case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-9",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (test_fresh_checkout_first); rewrite/findings/outcomes/widen-ci.json (ORCH-9, part 3)",
+    "problem": "T12, which the ORCH-9 outcome names for part 3, does not fail on its own plan break 'clean: false': it keeps only messages containing 'not actions/checkout' or 'cache', and G2's with-key message is 'checkout takes a with key other than fetch-depth'. With with: {clean: false} on the unit's checkout in a scratch copy, T12 alone gives 1 passed; T3 fails, so the guard exists, but not in the test the outcome cites.",
+    "proposed_resolution": "Prefix each general_problems message with its rule id ('G2: ...', 'G8: ...') and have T12 keep the G2 and G8 messages by prefix rather than by wording. Break: clean: false on any job's checkout: T12 fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-10",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (test_workflows_step); next/.github/workflows/ci.yml (static)",
+    "problem": "Plan 3.2 says 'static sets up no Node: no lint test starts it', a promise later units read when they place tests (preview keeps its Node-starting tests out of tests/lint for this reason). But T9, in tests/lint, starts node (child_env(tmp_path, 'node', 'bash')): in static it runs the runner image's /usr/local/bin/node, not Node from .nvmrc, and on a runner without node it fails 'tool not on PATH: node'. It passes on ubuntu-latest today.",
+    "proposed_resolution": "Add '- uses: actions/setup-node@v7' with 'node-version-file: .nvmrc' to static after setup-uv, so T9 runs the Node of .nvmrc; T5 then counts three setup-node steps among the B7 jobs (with WR-ci-1's restriction to B7 jobs); the spec's static row says it sets up Node for the workflow lint. Break: remove static's setup-node: T5 fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-11",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md",
+    "problem": "Spec read-back: (1) 'Every job starts from a fresh checkout, so a file git does not track fails the job that reads it; tests/lint/test_ci_fixtures_tracked.py fails the same way before the push.' The lint reports only files git ignores and does not track (D10 leaves an untracked file that no rule ignores to the commit), so 'the same way' claims more than the code does. (2) The cutover paragraph now spells out 3.11, 3.15 and 2.1.331, facts whose homes are ci.yml's matrices and the roster; the unit paragraph says the newest CPython is moved by hand, and nothing catches the spec going stale when it is. (3) The last paragraph still says 'During the rewrite there is no CI; if the branch is pushed, one next.yml runs the check command', where D39 answer 15 has a root next.yml run the jobs of ci.yml once this unit lands.",
+    "proposed_resolution": "(1) Say 'a file git ignores and does not track'. (2) Name the check-name patterns (static; unit (<os>, py<v>) over the unit matrix; workflows; validate (claude <v>) over the validate matrix) and point to ci.yml for the values, keeping the count of eight. (3) Left to the orchestrating session's spec pass of D39: the root next.yml runs the jobs of ci.yml.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-12",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, _pinned_action); next/tests/lint/test_ci_validate.py",
+    "problem": "Smaller gaps of the rules and of hygiene: (1) G3 accepts 'evil@' and './x@' followed by 40 hex digits, where the rule is <owner>/<name>@<40 hex>; (2) G5 reads only each job: a workflow-level env: {T: '${{ runner.temp }}'} passes, though runner is not available there either; (3) G7's message reads 'a step has exactly one of uses and run' for a step that lacks exactly that (the wording is inverted); (4) a step that is not a mapping (a YAML slip such as '- uses actions/checkout@v6') makes the uses-or-run test a substring test on a string, and the next index raises TypeError instead of reporting a problem; (5) ruff: F841, lint_suite unused at test_ci_workflow.py:524 and this unused at test_ci_validate.py:332; E731, lambdas at test_ci_workflow.py:458 and test_ci_validate.py:177; (6) ROSTER_PATH is defined three times (tools/check.py:38, test_ci_workflow.py:38, test_ci_validate.py:31), agreeing today.",
+    "proposed_resolution": "(1) For a uses outside actions/, require two path segments before the @ and 40 hex digits after it; (2) G5 also reads the workflow-level keys outside jobs; (3) the message 'must have exactly one of uses and run'; (4) a step that is not a mapping is the problem 'step N is not a mapping'; (5) remove the unused names and turn the lambdas into functions; (6) test_ci_workflow.py imports ROSTER_PATH from test_ci_validate.py (same directory, standard library). T3 gains cases for parts 1, 2 and 4, each failing when its clause is removed.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-13",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (tracking_problems)",
+    "problem": "The remedy of 3.4 puts the path between single quotes without escaping, so for a fixture whose name holds a single quote (tests/it's/x.toml) the printed git add -f command does not parse in sh. And '(from next)' names a directory that stops existing at cutover, when next/ becomes the repository root.",
+    "proposed_resolution": "Build the command with shlex.quote(name), and say 'from the directory that holds pyproject.toml' (or the path of NEXT relative to the git top level). T19 gains a fixture name with a single quote and runs the printed command through sh -c in the scratch checkout, then sees the check pass. Break: return to the bare quotes: the new case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-14",
+    "origin": "widening ci, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-ci.json (WB-ci-2, plan label CI-F2)",
+    "problem": "ORDER.md item 6 makes CI-F2 the one list of tests that read rewrite/spec and break at cutover step X3. The builder's record misnames tests/unit/test_cmd_env.py as tests/unit/test_state_cmd_env.py (no such file) and leaves out tests/lint/test_agent_files.py, which reads rewrite/spec at lines 466 and 474 (topics/agent-shared-block.md and the spec directory). The unit's own three test files read nothing under rewrite/spec (one comment only).",
+    "proposed_resolution": "Correct WB-ci-2: name tests/unit/test_cmd_env.py, and add tests/lint/test_agent_files.py to the list, so that the resolution lint (B0, B6) builds before X3 covers it.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

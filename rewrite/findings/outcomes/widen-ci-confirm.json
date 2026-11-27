@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-ci-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3, 5 and 6 are fixed and each fails its test on its break (module-level manifest read restored: test_script_copy_rows fails, exit 1 against 2; roster UTF-8 handler deleted: the same; RecursionError handler deleted: test_cannot_measure raises RecursionError). Part 4 is fixed in the code (/usr/bin/python3 3.9.6 now prints 'cannot measure: Python 3.11 or newer is needed', exit 2) but no test fails on its break: with import tomllib moved back to the module top in a scratch copy, test_ci_validate.py and test_ci_workflow.py give 21 passed, 1 skipped. T16's version_info=(3, 10, 0) row calls main() after the module has imported, so it cannot see an import-time failure. Still to do: a T14 row that runs the script with tomllib unimportable and sys.version_info set to (3, 9, 6, 'final', 0) through runpy, expecting (2, 'cannot measure: Python 3.11 or newer is needed'); measured: exit 2 now, ModuleNotFoundError and exit 1 with the import at module level.",
+    "where": "next/tests/lint/test_ci_validate.py"
+  },
+  {
+    "id": "WR-ci-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 7 are fixed; each fails its test on its break (.nvmrc deleted or '24.1'; main's version guard deleted; _plugin_name short-circuited: 2 failed; the report's UTF-8 and the roster's OSError handlers deleted; the corrupt index). Part 1 is not: T1's row uses pytest.raises(AssertionError), and with load_ci's OSError branch changed to pytest.skip in a scratch copy (the finding's own break) test_triggers reports '1 skipped', exit 0: the Skipped exception passes through pytest.raises and the run stays green. The same holds for the rows written the same way: load_ci's 'has no jobs' branch changed to a skip gives '1 skipped' for T1, and coverage_problems' E6 'cannot measure' changed to a skip gives '1 skipped' for test_coverage_examples, against 5.1's 'nothing skips'. Still to do: a helper that runs the call under pytest.raises((AssertionError, pytest.skip.Exception)) and asserts taken.errisinstance(AssertionError) and the message (the form T19's corrupt-index case uses), for T1's load_ci rows and T7's E6 and E7.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  },
+  {
+    "id": "WR-ci-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Parts 1 to 7 are each fixed and fail their T7 case on their break. The class (what pytest collects is changed by something the verdict does not read) comes back in other spellings; on a copy of the real document coverage_problems and general_problems both return [] for: (1) uv's own options before pytest: 'uv run --frozen --directory tests/unit --python \"${{ matrix.python }}\" pytest -q --ignore-glob='tests/lint/*'' (the cd of part 1; written into ci.yml in a scratch copy, test_ci_workflow.py gives 15 passed, 1 skipped) and '--env-file ci.env' (the env of part 3); (2) directory words not normalised: a later job running 'pytest -q tests/./unit' or 'tests//unit' (part 7's double run, not seen) or 'tests/.' (all of tests); (3) 'if: false' on the unit job itself (part 5, at job level); (4) the unit pytest step renamed '... (report, non-blocking)' with continue-on-error: true, whose failures fail no job. Still to do: a closed grammar for 5.4 item 2 in place of a list of refusals (see still_open).",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  },
+  {
+    "id": "WR-ci-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are done: the paragraph says 'a file git ignores and does not track', and the cutover paragraph gives the check-name patterns, points to next/.github/workflows/ci.yml for the values and keeps the count of eight. Part 3 is not: the last paragraph still says 'During the rewrite there is no CI; if the branch is pushed, one next.yml runs the check command', stale against D39 answer 15. The finding left part 3 to the orchestrating session's D39 spec pass, which has not yet been done; this entry records that owner.",
+    "where": "rewrite/spec/packaging/ci.md"
+  },
+  {
+    "id": "WR-ci-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3, 5 and 6 are fixed, and the breaks of G3's owner check, G5's workflow level and G7's message each fail T3. Part 4 is fixed only for the first step of a job that is not one of B7's: (a) G8's loop over a B7 job's steps calls step.get unguarded, so 'echo hi' appended to static's steps makes general_problems raise AttributeError: 'str' object has no attribute 'get'; (b) a job that is not a mapping raises the same AttributeError; (c) T3's case g7b makes the first step a string, which G2's 'step 0 is not a mapping' message already covers, so deleting the loop's isinstance guard fails no test (1 passed); with a non-mapping later step (42) the deleted guard raises TypeError; (d) the loop's message 'job X step N is not a mapping' carries no rule id, against general_problems' docstring 'Every message carries its rule id'.",
+    "where": "next/tests/lint/test_ci_workflow.py"
+  }
+]

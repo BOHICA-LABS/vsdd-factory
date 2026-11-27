@@ -1,0 +1,1447 @@
+"""The ci.yml workflow held to the tree (package B7, tests T1 to T12).
+
+Every job of ``next/.github/workflows/ci.yml`` starts from a fresh checkout
+(ORCH-9 part 3), runs one of the check commands, and is written so that a later
+unit can append a job below the marker line without editing this file
+(``general_problems`` is the law it must keep, T3).  The check names are the
+required checks of the repository settings: eight, from the two matrices.
+
+Pure functions, one home each:
+
+- ``load_ci``          the workflow, parsed, with PyYAML's ``True`` back as ``on``
+- ``check_names``      the check names a push or pull request starts
+- ``general_problems`` every reason any job violates the rules G1 to G10
+- ``pytest_calls``     every pytest line of the workflow, parsed
+- ``coverage_problems``every testpaths directory run by no job or by two
+- ``second_coverage_problems``  R2 anew, set arithmetic, the differential twin
+- ``render``           substitute ``${{ matrix.<key> }}``, refuse the rest
+- ``run_step``         run rendered step text the way GitHub's ``shell: bash`` does
+
+Each test's assertions live in a ``core_*`` function of the parsed document, so
+``test_later_job_breaks_nothing`` can run T1 to T12 a second time against a
+copy of the workflow that carries a later unit's appended job (U6).
+"""
+
+from __future__ import annotations
+
+import copy
+import glob
+import itertools
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+import yaml
+
+from test_ci_validate import ROSTER_PATH  # one home for the roster's path (WR-ci-12)
+
+NEXT = Path(__file__).resolve().parents[2]
+CI_PATH = NEXT / ".github" / "workflows" / "ci.yml"
+PYPROJECT_PATH = NEXT / "pyproject.toml"
+LAUNCH_SH = NEXT / "plugins" / "vsdd-factory" / "py" / "launch.sh"
+NVMRC_PATH = NEXT / ".nvmrc"
+
+# The four jobs of B7 (rules G8 and G9 bind only these; a later unit's job may
+# name a secret, and e2e-smoke must: rewrite/spec/packaging/ci.md).
+B7_JOB_IDS = ("static", "unit", "workflows", "validate")
+
+MARKER_LINE = "# Jobs added by later units go below this line, one job each."
+
+UNIT_PYTEST_STEP = "Python tests"
+
+
+# ----------------------------------------------------------------- pure parts
+
+
+def load_ci(path: Path | None = None) -> dict:
+    """Parse the workflow file; refuse loudly instead of skipping (5.1 row 1)."""
+    path = CI_PATH if path is None else Path(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise AssertionError(f"ci.yml: cannot be read: {exc}") from exc
+    try:
+        doc = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise AssertionError(f"ci.yml: not valid YAML: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise AssertionError("ci.yml: not a mapping")
+    if True in doc and "on" not in doc:
+        # PyYAML 6.0.4 reads the trigger key `on` as the boolean True (plan, facts).
+        doc["on"] = doc.pop(True)
+    if "on" not in doc:
+        raise AssertionError("ci.yml: has no triggers")
+    jobs = doc.get("jobs")
+    if not isinstance(jobs, dict) or not jobs:
+        raise AssertionError("ci.yml: has no jobs")
+    return doc
+
+
+def matrix_axes(job: dict) -> dict:
+    """The axes of the job's matrix, in declaration order (include/exclude are not axes)."""
+    matrix = (job.get("strategy") or {}).get("matrix") or {}
+    return {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
+
+
+def render(text: str, matrix: dict) -> str:
+    """Substitute ``${{ matrix.<key> }}``; refuse any other expression."""
+
+    def sub(match: re.Match) -> str:
+        inner = match.group(1).strip()
+        if not inner.startswith("matrix."):
+            raise AssertionError("run text uses an expression other than matrix.<key>: ${{ " + inner + " }}")
+        key = inner[len("matrix."):].strip()
+        if key not in matrix:
+            raise AssertionError(f"run text uses matrix.{key}, which the job's matrix does not name")
+        return str(matrix[key])
+
+    return re.sub(r"\$\{\{(.*?)\}\}", sub, text, flags=re.S)
+
+
+def check_names(doc: dict, job_ids: "list[str] | tuple[str, ...] | None" = None) -> list[str]:
+    """The check names of section 3.1: each job's ``name`` expanded over its matrix.
+
+    With ``job_ids`` given, only those jobs' names are returned — T2 holds the
+    eight B7 names steady while a later unit's jobs come and go.
+    """
+    names: list[str] = []
+    for job_id, job in doc["jobs"].items():
+        if job_ids is not None and job_id not in job_ids:
+            continue
+        template = str(job.get("name", job_id))
+        axes = matrix_axes(job)
+        if not axes:
+            names.append(template)
+            continue
+        for combo in itertools.product(*axes.values()):
+            text = template
+            for key, value in zip(axes, combo):
+                text = text.replace("${{ matrix.%s }}" % key, str(value))
+            names.append(text)
+    return names
+
+
+def action_name(uses: object) -> str:
+    """The owner/repository of a ``uses:`` value, lower-cased, before ``@``.
+
+    One home for an action's name (WR-ci-C1-3): GitHub's are case-insensitive,
+    so G2, G3, G8, T5 and T12 all compare through this.
+    """
+    return str(uses).partition("@")[0].lower()
+
+
+def _pinned_action(uses: str) -> bool:
+    """G3: actions/<name>@v<n> or <owner>/<name>@<40 hex> (an owner before the slash).
+
+    GitHub repository names are case-insensitive, so the comparison reads any
+    capitalisation of the name (WR-ci-C1-3, with G2 and G8).
+    """
+    name = action_name(uses)
+    ref = str(uses).partition("@")[2].lower()
+    if name.startswith("actions/") and re.fullmatch(r"v\d+", ref):
+        return True
+    if not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9._-]+", name):
+        return False  # a bare name or a dot path is not an owner/repo (WR-ci-12)
+    return bool(re.fullmatch(r"[0-9a-f]{40}", ref))
+
+
+def general_problems(doc: dict) -> list[str]:
+    """Every violation of G1 to G7 (any job), G8 to G10 (the four B7 jobs).
+
+    Every message carries its rule id, so a caller may select one rule's
+    verdicts by prefix (T12).
+    """
+    problems: list[str] = []
+    jobs: dict = doc["jobs"]
+    top_level = {k: v for k, v in doc.items() if k != "jobs"}
+
+    # G10: PYTEST_ADDOPTS changes what pytest collects, wherever it is set.
+    if "PYTEST_ADDOPTS" in repr(top_level):
+        problems.append("G10: the workflow sets PYTEST_ADDOPTS outside jobs")
+    for job_id, job in jobs.items():
+        if "PYTEST_ADDOPTS" in repr(job):
+            problems.append(f"G10: job {job_id}: PYTEST_ADDOPTS is set")
+
+    # G5, workflow level: no runner. expression outside steps.
+    if "runner." in repr(top_level):
+        problems.append("G5: the workflow: a runner. expression outside jobs' steps")
+
+    for job_id, job in jobs.items():
+        where = f"job {job_id}"
+
+        # A job that is not a mapping is reported once and skipped (WR-ci-12).
+        if not isinstance(job, dict):
+            problems.append(f"G1: {where}: the job is not a mapping")
+            continue
+
+        # G1: runs-on, and an integer timeout-minutes of at most 60.
+        if not str(job.get("runs-on", "")).strip():
+            problems.append(f"G1: {where}: no runs-on")
+        timeout = job.get("timeout-minutes")
+        if not isinstance(timeout, int) or isinstance(timeout, bool) or not 0 < timeout <= 60:
+            problems.append(f"G1: {where}: timeout-minutes is not an integer of at most 60: {timeout!r}")
+
+        # G4, job level: no blanket continue-on-error.
+        if job.get("continue-on-error"):
+            problems.append(f"G4: {where}: continue-on-error on the job itself")
+
+        # G4, job level: a shell other than plain bash drops -eo pipefail.
+        job_shell = ((job.get("defaults") or {}).get("run") or {}).get("shell")
+        if job_shell is not None and job_shell != "bash":
+            problems.append(f"G4: {where}: defaults.run.shell is not plain bash: {job_shell!r}")
+
+        axes = set(matrix_axes(job))
+        steps = job.get("steps") or []
+
+        # G2: the first step is actions/checkout@v<n>, with no `with` key but fetch-depth.
+        if not steps:
+            problems.append(f"G2: {where}: has no steps")
+        elif not isinstance(steps[0], dict):
+            problems.append(f"G2: {where} step 0 is not a mapping")
+        else:
+            first = steps[0]
+            uses_value = str(first.get("uses", ""))
+            if action_name(uses_value) != "actions/checkout" \
+                    or not re.fullmatch(r"v\d+", uses_value.partition("@")[2].lower()):
+                problems.append(f"G2: {where}: the first step is not actions/checkout@v<n>: {first.get('uses')!r}")
+            with_keys = set((first.get("with") or {}).keys())
+            if not with_keys <= {"fetch-depth"}:
+                problems.append(f"G2: {where}: checkout takes a with key other than fetch-depth: {sorted(with_keys)}")
+
+        for index, step in enumerate(steps):
+            at = f"{where} step {index}"
+            if not isinstance(step, dict):
+                problems.append(f"G7: {at} is not a mapping")  # the id is G7: the step is unusable there
+                continue
+            # G7: each step has exactly one of uses and run.
+            if ("uses" in step) == ("run" in step):
+                problems.append(f"G7: {at}: a step must have exactly one of uses and run")
+                continue
+            # G3: every uses is actions/<name>@v<n> or <owner>/<name>@<40 hex>.
+            if "uses" in step and not _pinned_action(str(step["uses"])):
+                problems.append(f"G3: {at}: unpinned action: {step['uses']!r}")
+            # G4: continue-on-error only on a step whose name ends (report, non-blocking);
+            # a shell other than plain bash drops -eo pipefail.
+            if step.get("continue-on-error") and not str(step.get("name", "")).endswith("(report, non-blocking)"):
+                problems.append(f"G4: {at}: continue-on-error on a step that is not a (report, non-blocking)")
+            step_shell = step.get("shell")
+            if step_shell is not None and step_shell != "bash":
+                problems.append(f"G4: {at}: shell is not plain bash: {step_shell!r}")
+            # G6: in run text the only expressions are ${{ matrix.<key> }} of the job's matrix.
+            run = step.get("run")
+            if isinstance(run, str):
+                for inner in re.findall(r"\$\{\{(.*?)\}\}", run, re.S):
+                    key = inner.strip()
+                    if not key.startswith("matrix.") or key[len("matrix."):].strip() not in axes:
+                        problems.append(f"G6: {at}: an expression other than the job's matrix: {key!r}")
+
+        # G5: no runner. expression outside steps.
+        outside = {k: v for k, v in job.items() if k != "steps"}
+        if "runner." in repr(outside):
+            problems.append(f"G5: {where}: a runner. expression outside steps")
+
+        if job_id in B7_JOB_IDS:
+            # G8: no cache, no artifact download, under any of the actions' suffix
+            # forms and any capitalisation of the name (WR-ci-C1-3).
+            for step in steps:
+                if not isinstance(step, dict):
+                    continue  # the loop above already reported it (WR-ci-12)
+                uses_value = str(step.get("uses", ""))
+                lowered = f"{action_name(uses_value)}@{uses_value.partition('@')[2].lower()}"
+                if re.fullmatch(r"actions/(?:cache|download-artifact)(?:/[\w.-]+)?@\S+", lowered):
+                    problems.append(f"G8: job {job_id}: {lowered} is a cache or download-artifact step")
+            # G9: no secret reaches the four, from the job or from the workflow level.
+            blob = repr(job) + repr(top_level)
+            if "secrets." in blob or "ANTHROPIC_API_KEY" in blob:
+                problems.append(f"G9: job {job_id}: a secret reaches the job (G9)")
+    return problems
+
+
+# The closed uv option set of 5.4 item 2 (WR-ci-8): the only options a pytest
+# line may carry before pytest.  Anything else (--directory, --env-file, a
+# second -c ...) changes what uv, and so pytest, sees behind the line's back.
+_UV_FLAGS = ("--frozen", "--no-sync", "--quiet")
+
+# A directory word: tests/ followed by segments of [A-Za-z0-9_-], no `.`, no
+# `..`, no empty segment, so no spelling of a directory slips past the count of
+# the jobs that run it (tests/./unit, tests//unit, tests/).
+_DIR_WORD = re.compile(r"tests(?:/[A-Za-z0-9_-]+)+")
+
+
+def _parse_pytest_line(job_id: str, line: str) -> dict:
+    """One pytest call of section 5.4 item 2, or `unreadable pytest line: <line>`."""
+    try:
+        tokens = shlex.split(line)
+    except ValueError as exc:
+        raise AssertionError(f"unreadable pytest line: {line} ({exc})") from exc
+    if "pytest" not in tokens:
+        raise AssertionError(f"unreadable pytest line: {line}")
+    at = tokens.index("pytest")
+    before, after = tokens[:at], tokens[at + 1:]
+
+    # Before it only `uv run` with its closed option set.
+    if before[:2] != ["uv", "run"]:
+        raise AssertionError(f"unreadable pytest line: {line}")
+    index = 2
+    while index < len(before):
+        token = before[index]
+        if token in _UV_FLAGS:
+            index += 1
+        elif token == "--python":
+            if index + 1 >= len(before):
+                raise AssertionError(f"unreadable pytest line: {line}")
+            index += 2  # --python takes one value, the expression or the version
+        elif token.startswith("--python="):
+            index += 1
+        else:
+            raise AssertionError(f"unreadable pytest line: {line}")
+
+    dirs: list[str] = []
+    ignores: list[str] = []
+    for token in after:
+        if token == "-q":
+            continue
+        hit = re.fullmatch(r"--ignore-glob=(.+?)/\*", token)
+        if hit:
+            if not _DIR_WORD.fullmatch(hit.group(1)):
+                raise AssertionError(f"unreadable pytest line: {line}")
+            ignores.append(hit.group(1))
+            continue
+        if _DIR_WORD.fullmatch(token):
+            dirs.append(token)
+            continue
+        raise AssertionError(f"unreadable pytest line: {line}")
+    return {"job": job_id, "line": line, "dirs": dirs, "ignores": ignores}
+
+
+def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
+    """Every run line that calls pytest, parsed; a line outside the grammar is loud.
+
+    A pytest line must be its step's whole run text, its step carries no
+    ``working-directory``, ``if``, ``env`` or ``continue-on-error``, and its job
+    no job-level ``if`` when one of its pytest calls runs a testpaths directory
+    (no directory argument, or one inside testpaths): any of those could change
+    what pytest collects, or let the step fail quietly, behind the line's back
+    (WR-ci-8; the job-level if is held only where testpaths is at stake,
+    WR-ci-C2-2, so the conditional e2e-smoke job of the spec may run a directory
+    outside testpaths under a job-level if).
+    """
+    if testpaths is None:
+        testpaths = pyproject_testpaths()
+    calls: list[dict] = []
+    for job_id, job in doc["jobs"].items():
+        job_calls: list[dict] = []
+        for step in job.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str) or "pytest" not in run:
+                continue
+            if (step.get("working-directory") is not None or step.get("if") is not None
+                    or step.get("env") is not None or step.get("continue-on-error") is not None):
+                raise AssertionError(f"job {job_id}: a pytest step carries working-directory, if, "
+                                     f"env or continue-on-error: {run!r}")
+            lines = [line for line in run.splitlines() if line.strip()]
+            if len(lines) != 1:
+                raise AssertionError(f"job {job_id}: a pytest step is not a single pytest line: {run!r}")
+            job_calls.append(_parse_pytest_line(job_id, lines[0]))
+        # WR-ci-C2-2: a job-level if is refused only where a testpaths directory
+        # is at stake; a call over a stranger directory (the e2e-smoke shape)
+        # may stay conditional.
+        covers_testpaths = any(not call["dirs"]
+                               or any(_testpaths_owner(directory, testpaths) is not None
+                                      for directory in call["dirs"])
+                               for call in job_calls)
+        if job_calls and covers_testpaths and job.get("if") is not None:
+            raise AssertionError(f"job {job_id}: a job with a pytest step carries a job-level if: "
+                                 f"{job.get('if')!r}")
+        calls.extend(job_calls)
+    return calls
+
+
+def pyproject_testpaths() -> list[str]:
+    data = tomllib.loads(PYPROJECT_PATH.read_text(encoding="utf-8"))
+    testpaths = data.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("testpaths")
+    if not testpaths:
+        raise AssertionError("pyproject.toml has no testpaths: cannot measure")
+    return list(testpaths)
+
+
+def _testpaths_owner(directory: str, testpaths: list[str]) -> str | None:
+    """The testpaths directory the run of <directory> collects from (the longest prefix)."""
+    owners = [tp for tp in testpaths
+              if directory == tp or directory.startswith(tp.rstrip("/") + "/")]
+    return max(owners, key=len) if owners else None
+
+
+def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
+    """R2 and U7: every testpaths directory in exactly one job (examples E1 to E7).
+
+    A directory is counted once (STACK-ci-1): R2 counts the JOBS that run a
+    directory ("no job runs, or two run"), so a repeated testpaths entry is
+    deduplicated away and a job that reaches one directory through two
+    directory words or two steps enters its list of runners once -- pytest
+    collects a repeated directory once, and neither repetition is a second job.
+    The differential twin of this function is ``second_coverage_problems``.
+    """
+    testpaths = list(dict.fromkeys(testpaths))
+    calls = pytest_calls(doc, testpaths)
+    if any(not call["dirs"] for call in calls) and not testpaths:
+        raise AssertionError("pyproject.toml has no testpaths: cannot measure")
+
+    problems: list[str] = []
+    for call in calls:
+        for ignored in call["ignores"]:
+            if testpaths and ignored not in testpaths:
+                problems.append(f"{call['job']} ignores {ignored}, which is not in testpaths")
+
+    runners: dict[str, list[str]] = {directory: [] for directory in testpaths}
+
+    def enter(directory: str, job: str) -> None:
+        if job not in runners[directory]:  # R2 counts jobs, not collections (STACK-ci-1)
+            runners[directory].append(job)
+
+    for call in calls:
+        if call["dirs"]:
+            for directory in call["dirs"]:
+                # A run of tests/unit/sub is a run of tests/unit too (WR-ci-8).
+                owner = _testpaths_owner(directory, testpaths)
+                if owner is not None:
+                    enter(owner, call["job"])
+            continue
+        for directory in testpaths:
+            excluded = any(directory == ign or directory.startswith(ign.rstrip("/") + "/")
+                           for ign in call["ignores"])
+            if not excluded:
+                enter(directory, call["job"])
+    for directory, jobs in runners.items():
+        if not jobs:
+            problems.append(f"{directory} is run by no job")
+        elif len(jobs) > 1:
+            problems.append(f"{directory} is run by {len(jobs)} jobs: {', '.join(jobs)}")
+    return problems
+
+
+def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
+    """R2 anew, as set arithmetic from the sentence (STACK-ci-1, the class of WR-ci-C2-2).
+
+    The differential twin of ``coverage_problems``: written from R2's sentence
+    alone, it deduplicates testpaths, derives for each directory the set of
+    jobs whose calls collect from it, and refuses a job-level ``if`` wherever
+    one of the job's calls collects from testpaths.  Only the pytest-line
+    grammar and the message texts are shared with the first checker.
+    ``test_second_coverage`` holds the two to agreement over generated
+    workflows and testpaths lists, as T15 holds the roster comparison.
+    """
+
+    def under(word: str, directory: str) -> bool:
+        return word == directory or word.startswith(directory.rstrip("/") + "/")
+
+    # The parse does not carry the job-level ifs; the refusal verdict below is
+    # this checker's own, so it can be compared with the first checker's
+    # refusal case by case instead of riding on pytest_calls' raise.
+    stripped = copy.deepcopy(doc)
+    for job in stripped["jobs"].values():
+        if isinstance(job, dict):
+            job.pop("if", None)
+    calls = pytest_calls(stripped, list(dict.fromkeys(testpaths)))
+
+    testpaths = list(dict.fromkeys(testpaths))
+
+    # The job-level if, refused wherever one of the job's pytest calls
+    # collects from testpaths: a conditional job could hide a directory from
+    # the count (the second half of the rule, WR-ci-C2-2).
+    for job_id, job in doc["jobs"].items():
+        if not isinstance(job, dict) or job.get("if") is None:
+            continue
+        job_calls = [call for call in calls if call["job"] == job_id]
+        collects = any(not call["dirs"] or any(any(under(word, tp) for tp in testpaths)
+                                               for word in call["dirs"])
+                       for call in job_calls)
+        if collects:
+            raise AssertionError(f"job {job_id}: a job with a pytest step carries a job-level if "
+                                 f"(second checker): {job.get('if')!r}")
+
+    problems: list[str] = []
+    for call in calls:
+        for ignored in call["ignores"]:
+            if testpaths and ignored not in testpaths:
+                problems.append(f"{call['job']} ignores {ignored}, which is not in testpaths")
+
+    runners: dict[str, set] = {tp: set() for tp in testpaths}
+    order: dict[str, list[str]] = {tp: [] for tp in testpaths}
+
+    def seen(tp: str, job: str) -> None:
+        if job not in runners[tp]:  # a job that collects twice is still one job
+            runners[tp].add(job)
+            order[tp].append(job)
+
+    for call in calls:
+        if call["dirs"]:
+            for word in call["dirs"]:
+                owners = sorted((tp for tp in testpaths if under(word, tp)),
+                                key=lambda tp: len(tp), reverse=True)
+                if owners:  # the longest testpaths entry that the word sits under
+                    seen(owners[0], call["job"])
+            continue
+        for tp in testpaths:
+            excluded = any(under(tp, ign) for ign in call["ignores"])
+            if not excluded:
+                seen(tp, call["job"])
+
+    for tp, jobs in runners.items():
+        if not jobs:
+            problems.append(f"{tp} is run by no job")
+        elif len(jobs) > 1:
+            problems.append(f"{tp} is run by {len(jobs)} jobs: {', '.join(order[tp])}")
+    return problems
+
+
+_RUN_LINE_WORDS = re.compile(r"(?:tests|tools|plugins)/[^\s'\"}]+")
+
+
+def run_step(text: str, *, matrix: dict, cwd: Path, env: dict, script_home: Path | None = None) -> subprocess.CompletedProcess:
+    """Run rendered step text from a file, as GitHub runs `shell: bash` (plan facts)."""
+    rendered = render(text, matrix)
+    script = (script_home or cwd) / "step.sh"
+    script.write_text(rendered, encoding="utf-8")
+    return subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", str(script)],
+        cwd=cwd, env=env, stdin=subprocess.DEVNULL, timeout=120,
+        capture_output=True, text=True,
+    )
+
+
+def child_env(tmp: Path, *tools: str, first: str | None = None) -> dict:
+    """The template's environment: explicit, closed, a PATH of the named tools."""
+    directories: list[str] = []
+    if first:
+        directories.append(first)
+    for tool in tools:
+        found = shutil.which(tool)
+        if not found:
+            raise AssertionError(f"tool not on PATH: {tool}")
+        directory = str(Path(found).resolve().parent)
+        if directory not in directories:
+            directories.append(directory)
+    for directory in ("/usr/bin", "/bin"):
+        if directory not in directories:
+            directories.append(directory)
+    return {
+        "LC_ALL": "C",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "HOME": str(tmp),
+        "PATH": os.pathsep.join(directories),
+    }
+
+
+def _step_text(doc: dict, job: str, name: str) -> str:
+    return next(s["run"] for s in doc["jobs"][job]["steps"] if s.get("name") == name)
+
+
+def _fails_loudly(call, match: str) -> None:
+    """The call fails with AssertionError and its message matches (5.1: nothing skips).
+
+    ``pytest.skip.Exception`` is caught only to be refused: a failure branch
+    turned into a skip would otherwise sail through
+    ``pytest.raises(AssertionError)``, the test would be reported as skipped,
+    and the run would stay green (WR-ci-6).
+    """
+    with pytest.raises((AssertionError, pytest.skip.Exception)) as taken:
+        call()
+    assert taken.errisinstance(AssertionError), f"the failure became a skip: {taken.value!r}"
+    assert re.search(match, str(taken.value)), str(taken.value)
+
+
+# ------------------------------------------------------- cores, one per test.
+#
+# Each core holds its assertions of one test against any parsed workflow, so
+# test_later_job_breaks_nothing can replay T1 to T12 on a copy that carries a
+# later unit's job (U6, WR-ci-1).
+
+
+def core_triggers(doc: dict) -> None:
+    """T1's document halves: the triggers, the permission, the shell."""
+    on = doc["on"]
+    assert on["push"]["branches"] == ["main", "develop"], "the push triggers are the two integration branches"
+    assert "pull_request" in on, "any pull request starts the jobs"
+    assert doc["permissions"] == {"contents": "read"}
+    assert doc["defaults"]["run"]["shell"] == "bash"
+
+
+def test_triggers(tmp_path: Path) -> None:
+    """U1: a push to main or develop, or any pull request, starts the jobs; and 5.1 row 1."""
+    core_triggers(load_ci())
+
+    # 5.1 row 1: a copy that lost its shape fails loudly, it never skips (WR-ci-6).
+    good = CI_PATH.read_text(encoding="utf-8")
+    copy = tmp_path / "ci.yml"
+    copy.write_text(good.replace("jobs:", "jods:"), encoding="utf-8")
+    _fails_loudly(lambda: load_ci(copy), r"^ci\.yml: has no jobs$")
+    copy.write_text("- a\n- b\n", encoding="utf-8")
+    _fails_loudly(lambda: load_ci(copy), r"^ci\.yml: not a mapping$")
+    copy.write_text("{{{ not yaml", encoding="utf-8")
+    _fails_loudly(lambda: load_ci(copy), r"^ci\.yml: not valid YAML")
+    copy.write_text("", encoding="utf-8")
+    _fails_loudly(lambda: load_ci(copy), r"^ci\.yml:")
+    # WR-ci-6: a missing file is a failure, never a skip.
+    _fails_loudly(lambda: load_ci(tmp_path / "absent" / "ci.yml"), r"^ci\.yml: cannot be read")
+
+
+def _expected_check_names(doc: dict) -> list[str]:
+    """3.1's eight names, closed, not derived wholesale from the document.
+
+    ``static`` and ``workflows`` are literals: the required-check list of 3.1
+    holds them, so a rename of the job's ``name`` is a break of 3.1, not a new
+    truth (WR-ci-C1-1).  The unit matrix's operating systems are held to 3.1's
+    two; the Python floor and the Claude Code floor come from the roster, and
+    only the newest stable CPython is read from the matrix, because the matrix
+    cannot read a file and it is moved by hand (D7).
+    """
+    jobs = doc["jobs"]
+    missing = [job_id for job_id in B7_JOB_IDS if job_id not in jobs]
+    assert not missing, f"the workflow lost B7 jobs: {missing}"
+    assert str(jobs["static"].get("name", "static")) == "static", \
+        "the static job's check name is the literal of 3.1 (WR-ci-C1-1)"
+    assert str(jobs["workflows"].get("name", "workflows")) == "workflows", \
+        "the workflows job's check name is the literal of 3.1 (WR-ci-C1-1)"
+    floors = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
+    unit_matrix = jobs["unit"]["strategy"]["matrix"]
+    # WR-ci-C1-1: the count of legs is the product of the matrix's axes, so an
+    # include or an exclude would change the number of check names behind this
+    # function's back.  The axes are held, and with them the eight names.
+    assert set(unit_matrix) == {"os", "python"}, \
+        "the unit matrix holds exactly the axes os and python, so include and exclude are refused: " \
+        f"{sorted(unit_matrix)}"
+    validate_matrix = jobs["validate"]["strategy"]["matrix"]
+    assert set(validate_matrix) == {"claude"}, \
+        "the validate matrix holds exactly the axis claude, so include and exclude are refused: " \
+        f"{sorted(validate_matrix)}"
+    assert list(unit_matrix["os"]) == ["ubuntu-latest", "macos-latest"], \
+        f"3.1's two operating systems, not {unit_matrix['os']}"
+    pythons = [str(v) for v in unit_matrix["python"]]
+    assert floors["python_floor"] in pythons, \
+        f"the roster's Python floor {floors['python_floor']} is one of the legs"
+    newest = [v for v in pythons if v != floors["python_floor"]]
+    assert len(newest) == 1, f"one other Python beside the floor, the newest of D7: {pythons}"
+    expected = ["static", "workflows"]
+    for os_value in unit_matrix["os"]:
+        for python in (floors["python_floor"], newest[0]):
+            expected.append(f"unit ({os_value}, py{python})")
+    for claude in jobs["validate"]["strategy"]["matrix"]["claude"]:
+        expected.append(f"validate (claude {claude})")
+    return expected
+
+
+def core_check_names(doc: dict) -> None:
+    """T2's assertions, over the B7 jobs only."""
+    names = check_names(doc, B7_JOB_IDS)
+    expected = _expected_check_names(doc)
+    assert sorted(names) == sorted(expected), f"the check names are the eight of 3.1: {names}"
+    assert len(names) == 8, f"the eight check names of 3.1: {names}"  # WR-ci-C1-1
+    assert len(set(names)) == len(names), "each of the eight check names is distinct"
+    floors = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
+    assert any(n.endswith(f"py{floors['python_floor']})") for n in names), \
+        f"the roster's Python floor {floors['python_floor']} is one of the legs"
+    assert f"validate (claude {floors['min_claude_code']})" in names, \
+        "the roster's Claude Code floor is one of the legs"
+
+    # WR-ci-C1-1: an include or an exclude adds or removes legs, so it would
+    # change the number of required checks; the matrices hold plain axes only.
+    extras = (
+        ("unit", "include", [{"os": "windows-latest", "python": "3.11"}]),
+        ("unit", "exclude", [{"os": "macos-latest", "python": "3.11"}]),
+        ("validate", "include", [{"claude": "2.1.331"}]),
+    )
+    for job_id, key, value in extras:
+        altered = copy.deepcopy(doc)
+        altered["jobs"][job_id]["strategy"]["matrix"][key] = value
+        with pytest.raises(AssertionError, match="include and exclude are refused"):
+            _expected_check_names(altered)
+
+
+def test_check_names() -> None:
+    """T2: the eight names of section 3.1, derived from the matrices and the roster."""
+    core_check_names(load_ci())
+
+
+def core_floors(doc: dict) -> None:
+    """T4's assertions."""
+    roster = tomllib.loads(ROSTER_PATH.read_text(encoding="utf-8"))["platform"]
+    pythons = [str(v) for v in doc["jobs"]["unit"]["strategy"]["matrix"]["python"]]
+    claudes = [str(v) for v in doc["jobs"]["validate"]["strategy"]["matrix"]["claude"]]
+
+    assert roster["python_floor"] in pythons, f"the unit matrix holds the roster's Python floor {roster['python_floor']}"
+    assert roster["min_claude_code"] in claudes, "the validate matrix holds the roster's Claude Code floor"
+    others = [v for v in pythons if v != roster["python_floor"]]
+    others_newer = all(_version_number(o) > _version_number(roster["python_floor"]) for o in others)
+    assert others and others_newer, "the other Python of the matrix is newer than the floor"
+    assert "latest" in claudes and claudes.index("latest") != claudes.index(roster["min_claude_code"]), \
+        "the other Claude Code of the matrix is latest"
+    for value in pythons + claudes:
+        assert isinstance(value, str), "a matrix value must stay a string (3.11 unquoted is a float)"
+
+
+def _version_number(value: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in value.split("."))
+
+
+def test_floors_are_the_rosters() -> None:
+    """T4: both floors are strings equal to the roster's; the other leg is newer, or latest."""
+    core_floors(load_ci())
+
+
+def core_node_from_nvmrc(doc: dict) -> None:
+    """T5's assertions: every setup-node step reads .nvmrc and nothing else."""
+    counted = 0
+    for job_id, job in doc["jobs"].items():
+        for step in job.get("steps") or []:
+            # The repository part of the name decides, any owner (widen-ci-r3-C1-1):
+            # a third-party fork of setup-node writes the Node version too.
+            if not isinstance(step, dict) \
+                    or action_name(step.get("uses", "")).rpartition("/")[2] != "setup-node":
+                continue
+            assert step.get("with") == {"node-version-file": ".nvmrc"}, \
+                f"job {job_id}: setup-node reads .nvmrc only, not {step.get('with')!r}"
+            if job_id in B7_JOB_IDS:
+                counted += 1
+    assert counted == 3, f"the static, unit and workflows jobs set up Node: {counted} steps seen"
+
+    # WR-ci-6: .nvmrc exists and holds a bare major (check.py skeleton_layout says so too).
+    assert NVMRC_PATH.is_file(), "next/.nvmrc is the one home of the Node version"
+    version = NVMRC_PATH.read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"\d+", version), f".nvmrc holds a bare major: {version!r}"
+
+
+def test_node_from_nvmrc() -> None:
+    """T5: each setup-node step reads .nvmrc and nothing else; .nvmrc names a bare major."""
+    doc = load_ci()
+    core_node_from_nvmrc(doc)
+
+    # WR-ci-C1-3: setup-node is read in any capitalisation, and held all the same.
+    capped = copy.deepcopy(doc)
+    capped["jobs"]["node-caps"] = {"name": "node-caps", "runs-on": "ubuntu-latest", "timeout-minutes": 10,
+                                   "steps": [{"uses": "Actions/Setup-Node@v7", "with": {"node-version": "22"}}]}
+    with pytest.raises(AssertionError, match=r"reads \.nvmrc only"):
+        core_node_from_nvmrc(capped)
+
+    # widen-ci-r3-C1-1: a third-party fork of setup-node is setup-node still --
+    # the repository part of the name decides, whoever owns it.  A fork that
+    # writes node-version '22' would put a Node version outside .nvmrc, its one
+    # home, past T5.
+    forked = copy.deepcopy(doc)
+    forked["jobs"]["node-fork"] = {"name": "node-fork", "runs-on": "ubuntu-latest", "timeout-minutes": 10,
+                                   "steps": [{"uses": f"some-org/setup-node@{'b' * 40}",
+                                              "with": {"node-version": "22"}}]}
+    with pytest.raises(AssertionError, match=r"reads \.nvmrc only"):
+        core_node_from_nvmrc(forked)
+
+
+def core_paths_exist(doc: dict) -> None:
+    """T6's assertions."""
+    checked = 0
+    for job_id, job in doc["jobs"].items():
+        for step in job.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str):
+                continue
+            for word in _RUN_LINE_WORDS.findall(run):
+                word = word.rstrip(".,;")
+                if any(ch in word for ch in "*?["):
+                    hits = glob.glob(str(NEXT / word))
+                    assert hits, f"job {job_id}: the glob {word} matches nothing under next/"
+                else:
+                    assert (NEXT / word).exists(), f"job {job_id}: the path {word} does not exist under next/"
+                checked += 1
+    assert checked >= 6, f"the workflow names its paths: only {checked} checked"
+
+
+def test_paths_exist() -> None:
+    """T6: every path word exists, every glob matches a file (the globs run under failglob)."""
+    core_paths_exist(load_ci())
+
+
+def core_coverage(doc: dict, tmp_path: Path) -> None:
+    """T7's assertions: E1 as written, then the altered copies E3, E4, E5.
+
+    ``coverage_with`` edits the real unit line by one ``--ignore-glob`` token
+    and keeps the rest of the line, so a later unit's own token on that line
+    survives the edit (WR-ci-1).
+    """
+
+    def coverage_with(*, drop_lint_glob: bool = False, add_glob: str | None = None,
+                      drop_lint_suite: bool = False) -> list[str]:
+        altered = copy.deepcopy(doc)
+        if drop_lint_suite:
+            altered["jobs"]["static"]["steps"] = [
+                s for s in altered["jobs"]["static"]["steps"] if s.get("name") != "Lint suite"
+            ]
+        for step in altered["jobs"]["unit"]["steps"]:
+            if step.get("name") == UNIT_PYTEST_STEP:
+                edited = step["run"]
+                if drop_lint_glob:
+                    edited = edited.replace(" --ignore-glob='tests/lint/*'", "", 1)
+                if add_glob:
+                    edited = f"{edited} --ignore-glob='{add_glob}'"
+                step["run"] = edited
+        return coverage_problems(altered, pyproject_testpaths())
+
+    assert coverage_problems(doc, pyproject_testpaths()) == [], "E1: the four directories, CI as written"
+
+    missing = coverage_with(drop_lint_suite=True)
+    assert missing == ["tests/lint is run by no job"], f"E3: {missing}"
+
+    doubled = coverage_with(drop_lint_glob=True)
+    assert doubled == ["tests/lint is run by 2 jobs: static, unit"], f"E4: {doubled}"
+
+    stranger = coverage_with(add_glob="tests/team/*")
+    assert stranger == ["unit ignores tests/team, which is not in testpaths"], f"E5: {stranger}"
+
+    rebuilt = coverage_with()
+    assert rebuilt == [], "E1 holds with the steps carried over unedited"
+
+
+def test_testpaths_coverage(tmp_path: Path) -> None:
+    """T7: the real tree is covered (E1); one broken copy per E3, E4, E5."""
+    core_coverage(load_ci(), tmp_path)
+
+
+def test_coverage_examples() -> None:
+    """T7 continued: E2, E6, E7."""
+    doc = load_ci()
+    testpaths = pyproject_testpaths()
+
+    # E2 (STACK-ci-1): a directory ADDED to testpaths needs no edit of the
+    # workflow, because the unit line runs every testpaths directory but the
+    # lint suite.  The added directory is checked not to be in testpaths
+    # already, so the example cannot mistake a duplicate for the addition.
+    added = "tests/e2-added"
+    assert added not in testpaths, f"E2's added directory is already in testpaths: {added}"
+    assert coverage_problems(doc, testpaths + [added]) == [], "E2: a directory added to testpaths needs no edit"
+
+    # E2b (STACK-ci-1): a directory REPEATED in testpaths is one directory.  The
+    # first entry of the real list is run by the unit job alone, so the count
+    # must not manufacture a phantom second runner out of the repetition --
+    # without the count-once rule this reads 'tests/unit is run by 2 jobs:
+    # unit, unit', the stack failure that the dedupe answered.
+    assert coverage_problems(doc, testpaths + [testpaths[0]]) == [], \
+        "E2b: a repeated testpaths entry is counted once"
+
+    _fails_loudly(lambda: coverage_problems(doc, []),  # E6, WR-ci-6: never a skip
+                  "pyproject.toml has no testpaths: cannot measure")
+
+    slim = {"jobs": {"static": {"steps": [{"run": "uv run pytest -q -k smoke"}]}}}  # E7
+    _fails_loudly(lambda: coverage_problems(slim, ["tests/unit"]),
+                  r"unreadable pytest line: uv run pytest -q -k smoke")
+
+
+def test_coverage_loopholes(tmp_path: Path) -> None:
+    """T7, WR-ci-8: constructions that change what pytest collects behind a line's back."""
+    def unit_run_variant(run: str) -> dict:
+        doc = load_ci()
+        for step in doc["jobs"]["unit"]["steps"]:
+            if step.get("name") == UNIT_PYTEST_STEP:
+                step["run"] = run
+        return doc
+
+    base_line = _step_text(load_ci(), "unit", UNIT_PYTEST_STEP)
+
+    # (1) a cd before the pytest line, (6) an exit 0: the line is not the whole step.
+    for variant in (f"cd tests/unit\n{base_line}", f"exit 0\n{base_line}"):
+        with pytest.raises(AssertionError, match="not a single pytest line"):
+            coverage_problems(unit_run_variant(variant), pyproject_testpaths())
+
+    # (2) a working-directory, (3) a step env, (5) an if, (8) continue-on-error:
+    # the step is refused outright.
+    for key, value in (("working-directory", "tests/unit"), ("env", {"X": "1"}), ("if", "false"),
+                       ("continue-on-error", True)):
+        doc = load_ci()
+        for step in doc["jobs"]["unit"]["steps"]:
+            if step.get("name") == UNIT_PYTEST_STEP:
+                step[key] = value
+        with pytest.raises(AssertionError, match="carries working-directory, if, env or continue-on-error"):
+            coverage_problems(doc, pyproject_testpaths())
+
+    # (4) PYTEST_ADDOPTS, at the job level or the workflow level: G10 refuses it.
+    doc = load_ci()
+    doc["jobs"]["unit"]["env"] = {"PYTEST_ADDOPTS": "-k smoke"}
+    assert any("PYTEST_ADDOPTS" in p for p in general_problems(doc)), "G10 sees a job-level PYTEST_ADDOPTS"
+    doc = load_ci()
+    doc["env"] = {"PYTEST_ADDOPTS": "-k smoke"}
+    assert any("PYTEST_ADDOPTS" in p for p in general_problems(doc)), "G10 sees a workflow-level PYTEST_ADDOPTS"
+    assert general_problems(load_ci()) == [], "the real workflow sets no PYTEST_ADDOPTS"
+
+    # (7) a later job running a subdirectory of a testpaths directory runs it twice.
+    doc = load_ci()
+    doc["jobs"]["later"] = {"name": "later", "runs-on": "ubuntu-latest", "timeout-minutes": 10,
+                            "steps": [{"uses": "actions/checkout@v6"},
+                                      {"run": "uv run --no-sync pytest -q tests/unit/sub"}]}
+    problems = coverage_problems(doc, pyproject_testpaths())
+    assert "tests/unit is run by 2 jobs: unit, later" in problems, problems
+
+    # (9, WR-ci-8) the uv option set is closed: --directory and --env-file change
+    # what uv, and so pytest, sees, behind the line's back.
+    for inserted in ("--directory tests/unit", "--env-file ci.env"):
+        doc_uv = load_ci()
+        for step in doc_uv["jobs"]["unit"]["steps"]:
+            if step.get("name") == UNIT_PYTEST_STEP:
+                step["run"] = step["run"].replace("uv run ", f"uv run {inserted} ", 1)
+        with pytest.raises(AssertionError, match="unreadable pytest line"):
+            coverage_problems(doc_uv, pyproject_testpaths())
+
+    # (10, WR-ci-8) a directory word is normalised: no '.', '..' or empty segment,
+    # so no spelling dodges the twice-run count and tests/. is not the whole tree.
+    for directory in ("tests/./unit", "tests//unit", "tests/."):
+        doc_dirs = load_ci()
+        doc_dirs["jobs"]["later-dir"] = {"name": "later-dir", "runs-on": "ubuntu-latest",
+                                         "timeout-minutes": 10,
+                                         "steps": [{"uses": "actions/checkout@v6"},
+                                                   {"run": f"uv run --no-sync pytest -q {directory}"}]}
+        with pytest.raises(AssertionError, match="unreadable pytest line"):
+            coverage_problems(doc_dirs, pyproject_testpaths())
+
+    # (11, WR-ci-8) the job whose pytest line runs the testpaths directories
+    # carries no job-level if: the twin of the step-level refusal.
+    doc_if = load_ci()
+    doc_if["jobs"]["unit"]["if"] = "false"
+    with pytest.raises(AssertionError, match="a job with a pytest step carries a job-level if"):
+        coverage_problems(doc_if, pyproject_testpaths())
+
+    # (11b, WR-ci-C2-2) a later job whose pytest call runs a directory OUTSIDE
+    # testpaths may stay conditional: the e2e-smoke shape of the spec, which
+    # runs only when the changed paths call for it.
+    doc_e2e = load_ci()
+    doc_e2e["jobs"]["e2e-smoke"] = {"name": "e2e-smoke", "runs-on": "ubuntu-latest", "timeout-minutes": 30,
+                                    "if": "github.event_name == 'pull_request'",
+                                    "steps": [{"uses": "actions/checkout@v6"},
+                                              {"run": "uv run --no-sync pytest -q tests/e2e"}]}
+    assert coverage_problems(doc_e2e, pyproject_testpaths()) == []
+
+    # (11c, WR-ci-C2-2) the other half of the if-refusal: a call whose DIRECTORY
+    # ARGUMENT is inside testpaths refuses a job-level if too.  hooks-later runs
+    # tests/hooks under an if while the unit line ignores tests/hooks/* -- the
+    # 3.2 shape of a hooks unit.  Without the refusal, tests/hooks would run
+    # only on pull requests and R2 would not see it.
+    doc_hooks = load_ci()
+    for step in doc_hooks["jobs"]["unit"]["steps"]:
+        if step.get("name") == UNIT_PYTEST_STEP:
+            step["run"] = f"{step['run']} --ignore-glob='tests/hooks/*'"
+    doc_hooks["jobs"]["hooks-later"] = {"name": "hooks-later", "runs-on": "ubuntu-latest",
+                                        "timeout-minutes": 10,
+                                        "if": "github.event_name == 'pull_request'",
+                                        "steps": [{"uses": "actions/checkout@v6"},
+                                                  {"run": "uv run --no-sync pytest -q tests/hooks"}]}
+    with pytest.raises(AssertionError, match="a job with a pytest step carries a job-level if"):
+        coverage_problems(doc_hooks, pyproject_testpaths())
+
+    # (12 to 15, WR-ci-C2-1) the four grammar branches no other case reaches.
+    # (12) a pytest line that does not start with `uv run` is refused (5.4: before
+    # it only `uv run` and its options).
+    with pytest.raises(AssertionError, match="unreadable pytest line"):
+        coverage_problems(unit_run_variant("python -m pytest -q --ignore-glob='tests/lint/*'"),
+                          pyproject_testpaths())
+
+    # (13) --python with no value is refused.
+    with pytest.raises(AssertionError, match="unreadable pytest line"):
+        coverage_problems(unit_run_variant("uv run --frozen --python pytest -q --ignore-glob='tests/lint/*'"),
+                          pyproject_testpaths())
+
+    # (14) the --ignore-glob value is held to the directory-word shape.
+    with pytest.raises(AssertionError, match="unreadable pytest line"):
+        coverage_problems(unit_run_variant("uv run --frozen pytest -q --ignore-glob='tests/./lint/*'"),
+                          pyproject_testpaths())
+
+    # (15) --python=<v> and --quiet are accepted, as the grammar spells them.
+    spelled = unit_run_variant("uv run --quiet --python=3.11 pytest -q --ignore-glob='tests/lint/*'")
+    assert coverage_problems(spelled, pyproject_testpaths()) == []
+
+
+def test_second_coverage() -> None:
+    """R2 held to a second checker over generated workflows (STACK-ci-1, WR-ci-C2-2).
+
+    ``coverage_problems`` and ``second_coverage_problems`` must agree case for
+    case -- the same problems, or the same refusal -- over generated workflows
+    and testpaths lists, as T15 holds the roster comparison to its second
+    checker (test_ci_validate.py).  The generated space leans on the branches
+    the fixed cases taught: a duplicated testpaths entry, an entry nested in
+    another, a repeated directory word, two steps of one job over one
+    directory, a stray --ignore-glob, and an if on jobs that do and do not
+    collect from testpaths.
+    """
+    import random
+
+    rng = random.Random(7)
+    word_pool = ["tests/a", "tests/b", "tests/a/sub", "tests/z"]
+    ignore_pool = ["tests/a", "tests/b", "tests/n"]
+
+    for index in range(300):
+        testpaths = rng.sample(["tests/a", "tests/b", "tests/a/sub"], rng.randint(1, 3))
+        if rng.random() < 0.35:  # a repeated entry, the STACK-ci-1 shape
+            testpaths.insert(rng.randrange(len(testpaths) + 1), rng.choice(testpaths))
+
+        jobs: dict = {}
+        for j in range(rng.randint(1, 3)):
+            steps = [{"uses": "actions/checkout@v6"}]
+            for _ in range(rng.randint(1, 2)):  # two steps may cover one directory
+                words = [rng.choice(word_pool) for _ in range(rng.choice((0, 1, 1, 2, 2)))]
+                line = "uv run --no-sync pytest -q " + " ".join(words)
+                if rng.random() < 0.4:
+                    line += f" --ignore-glob='{rng.choice(ignore_pool)}/*'"
+                steps.append({"name": f"step {len(steps)}", "run": line.strip()})
+            job = {"name": f"j{j}", "runs-on": "ubuntu-latest", "timeout-minutes": 10, "steps": steps}
+            if rng.random() < 0.3:
+                job["if"] = "github.event_name == 'pull_request'"
+            jobs[f"j{j}"] = job
+        doc = {"jobs": jobs}
+
+        try:
+            mine, mine_err = coverage_problems(doc, list(testpaths)), None
+        except AssertionError as exc:
+            mine, mine_err = None, exc
+        try:
+            theirs, theirs_err = second_coverage_problems(doc, list(testpaths)), None
+        except AssertionError as exc:
+            theirs, theirs_err = None, exc
+
+        # Agreement first on whether the case is refused at all, then on the
+        # refusal's nature (the grammar refuses read alike; only the second
+        # checker's own if-verdict may differ in wording), then on the list.
+        assert (mine is None) == (theirs is None), \
+            f"case {index} (testpaths {testpaths}): {mine_err or mine} against {theirs_err or theirs}"
+        if mine_err is not None:
+            assert ("job-level if" in str(mine_err)) == ("job-level if" in str(theirs_err)), \
+                f"case {index}: {mine_err} against {theirs_err}"
+        else:
+            assert sorted(mine) == sorted(theirs), f"case {index} (testpaths {testpaths})"
+
+
+def _scratch_pytest_project(tmp_path: Path) -> Path:
+    scratch = tmp_path / "proj"
+    (scratch / "tests" / "core").mkdir(parents=True)
+    (scratch / "tests" / "lint").mkdir(parents=True)
+    (scratch / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\ntestpaths = ["tests/core", "tests/lint"]\n', encoding="utf-8"
+    )
+    (scratch / "tests" / "core" / "test_one.py").write_text("def test_one():\n    assert True\n", encoding="utf-8")
+    (scratch / "tests" / "lint" / "test_linted.py").write_text("def test_linted():\n    assert True\n", encoding="utf-8")
+    return scratch
+
+
+def _run_pytest(scratch: Path, option: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *option],
+        cwd=scratch, stdin=subprocess.DEVNULL, timeout=120, capture_output=True, text=True,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+    )
+
+
+def test_unit_options(tmp_path: Path) -> None:
+    """T8: the unit line's option collects nothing of tests/lint; --ignore= would."""
+    scratch = _scratch_pytest_project(tmp_path)
+
+    good = _run_pytest(scratch, ["--ignore-glob=tests/lint/*"])
+    assert good.returncode == 0, good.stdout + good.stderr
+    assert "test_linted" not in good.stdout, "the ignore-glob collects nothing of tests/lint"
+    assert "1 passed" in good.stdout, good.stdout
+
+    # The same input accepted is the refusal's premise: --ignore= leaves lint in.
+    bad = _run_pytest(scratch, ["--ignore=tests/lint"])
+    assert bad.returncode == 0, bad.stdout + bad.stderr
+    assert "2 passed" in bad.stdout, "the record shows --ignore= does NOT exclude a testpaths directory"
+
+
+def core_workflows_step(doc: dict, tmp_path: Path) -> None:
+    """T9's assertions: the workflows step, run from a file in scratch trees (D3)."""
+    step = next(s for s in doc["jobs"]["workflows"]["steps"] if s.get("name") == "Workflow and conformance tests")
+    text = step["run"]
+
+    root = tmp_path / "tree"
+    (root / "tests" / "workflows").mkdir(parents=True)
+    (root / "tests" / "conformance").mkdir(parents=True)
+    (root / "tests" / "workflows" / "one.test.mjs").write_text(
+        "import test from 'node:test'\ntest('one', () => {})\n", encoding="utf-8"
+    )
+    (root / "tests" / "conformance" / "two.test.mjs").write_text(
+        "import test from 'node:test'\ntest('two', () => {})\n", encoding="utf-8"
+    )
+    env = child_env(tmp_path, "node", "bash")
+    env["HOME"] = str(tmp_path)
+
+    done = run_step(text, matrix={}, cwd=root, env=env)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "pass 2" in done.stdout, done.stdout
+
+    (root / "tests" / "conformance" / "two.test.mjs").unlink()
+    (root / "tests" / "conformance").rmdir()
+    nomatch = run_step(text, matrix={}, cwd=root, env=env)
+    assert nomatch.returncode != 0, "a glob that matches nothing fails the step"
+    assert "no match" in (nomatch.stderr + nomatch.stdout), nomatch.stderr + nomatch.stdout
+
+    (root / "tests" / "conformance").mkdir()
+    (root / "tests" / "conformance" / "boom.test.mjs").write_text(
+        "import test from 'node:test'\ntest('boom', () => { throw new Error('loud') })\n", encoding="utf-8"
+    )
+    failing = run_step(text, matrix={}, cwd=root, env=env)
+    assert failing.returncode != 0, "a failing test fails the step"
+
+
+def test_workflows_step(tmp_path: Path) -> None:
+    """T9: the workflows step, run from a file in scratch trees (D3)."""
+    core_workflows_step(load_ci(), tmp_path)
+
+
+def _launcher_flags_of_launch_sh() -> list[str]:
+    """The five flags of both `"$uv" run` lines of launch.sh (lines 154 and 175 at the base)."""
+    flags = []
+    for line in LAUNCH_SH.read_text(encoding="utf-8").splitlines():
+        if '$uv" run' in line:
+            tokens = shlex.split(line.split("$uv\" run", 1)[1])
+            head = tokens[: tokens.index("--script")]
+            if not flags:
+                flags = head
+            else:
+                assert flags == head, f"the launcher's two run lines carry the same flags: {head}"
+    assert flags, "launch.sh runs its scripts through uv"
+    return flags
+
+
+def core_launcher_step(doc: dict, tmp_path: Path) -> None:
+    """T10's assertions: D4, against the doc's own launcher step."""
+    step = _step_text(doc, "unit", "The launcher's flags select this leg's Python")
+    inner = re.search(r"uv run (.*) python -c", step).group(1)
+    step_flags = shlex.split(inner)
+
+    assert step_flags == _launcher_flags_of_launch_sh(), \
+        f"the step's flags are the launcher's: {step_flags}"
+
+    version = "%d.%d" % sys.version_info[:2]
+    scratch = tmp_path / "runner-temp"
+    scratch.mkdir()
+    venv = subprocess.run(
+        [shutil.which("uv"), "venv", "--python", sys.executable, ".venv"],
+        cwd=scratch, stdin=subprocess.DEVNULL, timeout=120, capture_output=True, text=True,
+        env=child_env(tmp_path, "uv"),
+    )
+    assert venv.returncode == 0, venv.stdout + venv.stderr
+
+    env = child_env(tmp_path, "uv", "bash", first=str(Path(sys.executable).parent))
+    env["RUNNER_TEMP"] = str(scratch)
+    ok = run_step(step, matrix={"python": version, "os": "ubuntu-latest"}, cwd=scratch, env=env)
+    assert ok.returncode == 0, f"the launcher's flags select this interpreter's version: {ok.stdout}{ok.stderr}"
+
+    wrong = run_step(step, matrix={"python": "9.99", "os": "ubuntu-latest"}, cwd=scratch, env=env)
+    assert wrong.returncode != 0, "the step refuses a version the launcher does not pick"
+    assert "The launcher would run Python" in wrong.stdout + wrong.stderr, wrong.stdout + wrong.stderr
+
+
+def test_launcher_step(tmp_path: Path) -> None:
+    """T10: D4. The step's flags are launch.sh's; the step picks the leg's Python, or says so."""
+    core_launcher_step(load_ci(), tmp_path)
+
+
+LIVE_REASON = "set CI_LIVE_VALIDATE=1 to run the validator steps"
+
+
+@pytest.mark.skipif(not os.environ.get("CI_LIVE_VALIDATE"), reason=LIVE_REASON)
+def test_validate_steps_live(tmp_path: Path) -> None:
+    """T11: U5 against the installed Claude Code. Opt-in: D11 (CI_LIVE_VALIDATE=1).
+
+    All three steps are taken by name from ci.yml (WR-ci-4), so a misspelt
+    option in the file fails here too.
+    """
+    claude = shutil.which("claude")
+    assert claude, "CI_LIVE_VALIDATE=1 is set but claude is not on PATH"
+
+    doc = load_ci()
+    config = tmp_path / "claude-config"
+    config.mkdir()
+    runner_temp = tmp_path / "runner-temp"
+    runner_temp.mkdir()
+    (config / "config.json").write_text("{}", encoding="utf-8")
+    env = child_env(tmp_path, "bash", "python3", first=str(Path(claude).parent))
+    env["CLAUDE_CONFIG_DIR"] = str(config)
+    env["DISABLE_AUTOUPDATER"] = "1"
+    env["RUNNER_TEMP"] = str(runner_temp)
+
+    strict = run_step(_step_text(doc, "validate", "Validate the plugin"),
+                      matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path)
+    print(strict.stdout + strict.stderr)
+    assert strict.returncode == 0, "the strict validation of the real plugin passes"
+
+    compared = run_step(_step_text(doc, "validate", "What the plugin provides is in the roster"),
+                        matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path)
+    print(compared.stdout + compared.stderr)
+    assert compared.returncode == 0, "the report of the real plugin passes the comparison"
+
+    profile = run_step(_step_text(doc, "validate", "Plugin directory profile (report, non-blocking)"),
+                       matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path)
+    print(profile.stdout + profile.stderr)
+    assert profile.returncode in (0, 1), "the profile step is a report: it may warn (1) but not crash"
+
+    # Set, but claude gone: a failure that names the tool, never a skip.
+    env_without = child_env(tmp_path, "bash", "python3")
+    env_without["CLAUDE_CONFIG_DIR"] = str(config)
+    lost = run_step(_step_text(doc, "validate", "Validate the plugin"),
+                    matrix={}, cwd=NEXT, env=env_without, script_home=tmp_path)
+    assert lost.returncode != 0, "without claude the step fails"
+
+
+def test_validate_step_texts(tmp_path: Path) -> None:
+    """The validate steps as written call --strict on the plugin, and the leg check holds.
+
+    Not opt-in (WR-ci-4): T11 runs only under CI_LIVE_VALIDATE=1, but these
+    hold from the text alone.  The leg check is run with a stub ``claude``
+    against D8's contract.
+    """
+    doc = load_ci()
+    strict = _step_text(doc, "validate", "Validate the plugin")
+    compared = _step_text(doc, "validate", "What the plugin provides is in the roster")
+    assert strict.strip() == "claude plugin validate --strict plugins/vsdd-factory", strict
+    assert "claude plugin validate --strict --json plugins/vsdd-factory" in compared, compared
+    for text in (strict, compared):
+        assert "--strict" in text, "a blocking step validates strictly"
+        assert "plugins/vsdd-factory" in text, "a blocking step names the plugin directory"
+
+    leg = _step_text(doc, "validate", "The installed Claude Code is this leg's")
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+    workdir = tmp_path / "cwd"
+    workdir.mkdir()
+
+    def leg_exit_for(version_line: str, matrix: dict) -> subprocess.CompletedProcess:
+        (stubs / "claude").write_text("#!/bin/sh\n" + f"printf '%s\\n' '{version_line}'\n", encoding="utf-8")
+        (stubs / "claude").chmod(0o755)
+        env = child_env(tmp_path, "bash", first=str(stubs))
+        done = run_step(leg, matrix=matrix, cwd=workdir, env=env, script_home=tmp_path)
+        print(done.stdout + done.stderr)
+        return done
+
+    # Below the floor, on the floor leg: exit 1 with the message (D8).
+    stale = leg_exit_for("2.1.330 (Claude Code)", {"claude": "2.1.331"})
+    assert stale.returncode != 0, "the leg check refuses a Claude Code below the floor"
+    assert "Claude Code 2.1.330 is installed, not 2.1.331." in stale.stdout + stale.stderr
+
+    # Exactly the floor, and latest on any version: exit 0.
+    exact = leg_exit_for("2.1.331 (Claude Code)", {"claude": "2.1.331"})
+    assert exact.returncode == 0, "the leg check passes the floor leg"
+    newest = leg_exit_for("2.1.999 (Claude Code)", {"claude": "latest"})
+    assert newest.returncode == 0, "the leg check does not hold the latest leg to a version"
+
+
+def core_fresh_checkout(doc: dict) -> None:
+    """T12's assertions, by rule prefix (WR-ci-9)."""
+    problems = [p for p in general_problems(doc) if p.startswith(("G2:", "G8:"))]
+    assert problems == [], "every job starts from a fresh checkout and downloads nothing cached"
+    for job_id, job in doc["jobs"].items():
+        steps = job.get("steps") or []
+        assert steps and isinstance(steps[0], dict) \
+            and action_name(steps[0].get("uses", "")) == "actions/checkout", f"job {job_id}"
+
+
+def test_fresh_checkout_first() -> None:
+    """T12: ORCH-9 part 3. Rules G2 and G8 hold for every job of the real file."""
+    doc = load_ci()
+    core_fresh_checkout(doc)
+    text = CI_PATH.read_text(encoding="utf-8")
+    assert MARKER_LINE in text, "the marker line stands for the units to come"
+
+    # WR-ci-C1-3: a checkout spelt with odd capitals is still the checkout that
+    # G2 accepts, so T12 reads it as one too.
+    capped = copy.deepcopy(doc)
+    capped["jobs"]["checkout-caps"] = {"name": "checkout-caps", "runs-on": "ubuntu-latest",
+                                       "timeout-minutes": 10,
+                                       "steps": [{"uses": "Actions/Checkout@v6"}, {"run": "echo hello"}]}
+    core_fresh_checkout(capped)
+
+
+# ---------------------------------------------------------------------- T3.
+
+
+def _copy_with_extra_job(tmp_path: Path, job: dict) -> dict:
+    doc = load_ci()
+    doc["jobs"]["added-example"] = job
+    copy = tmp_path / "ci-extra.yml"
+    copy.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return load_ci(copy)
+
+
+WELL_FORMED_EXTRA_JOB = {
+    "name": "added-example",
+    "runs-on": "ubuntu-latest",
+    "timeout-minutes": 20,
+    "steps": [
+        {"uses": "actions/checkout@v6"},
+        {"name": "one thing", "run": "echo hello"},
+    ],
+}
+
+
+def test_general_rules(tmp_path: Path) -> None:
+    """T3: U6 and R6. The real file is clean; each rule has a violating case; an extra job is legal."""
+    assert general_problems(load_ci()) == [], "the real workflow breaks no rule"
+
+    # G1: timeout above the ceiling, and a missing runs-on.
+    g1 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB, "timeout-minutes": 90})
+    assert any("timeout-minutes" in p for p in general_problems(g1)), "G1 catches a 90-minute timeout"
+    g1b = _copy_with_extra_job(tmp_path, {k: v for k, v in WELL_FORMED_EXTRA_JOB.items() if k != "runs-on"})
+    assert any("runs-on" in p for p in general_problems(g1b)), "G1 catches a missing runs-on"
+
+    # G2: a step before the checkout; a checkout with another with key.
+    g2 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                         "steps": [{"name": "first", "run": "echo"}] + WELL_FORMED_EXTRA_JOB["steps"]})
+    assert any("not actions/checkout@v<n>" in p for p in general_problems(g2)), "G2 wants the checkout first"
+    g2b = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                          "steps": [{"uses": "actions/checkout@v6", "with": {"clean": False}}]})
+    assert any("fetch-depth" in p for p in general_problems(g2b)), "G2 wants no with key but fetch-depth"
+
+    # G3: an action pinned neither by major tag nor by commit.
+    g3 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                         "steps": WELL_FORMED_EXTRA_JOB["steps"] + [{"uses": "docker/build-push-action@v5"}]})
+    assert any("unpinned action" in p for p in general_problems(g3)), "G3 wants a pinned action"
+    # WR-ci-12: a bare name or a dot path over 40 hex is still not an owner/repo.
+    forty_hex = "a" * 40
+    g3b = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                          "steps": WELL_FORMED_EXTRA_JOB["steps"]
+                                          + [{"uses": f"evil@{forty_hex}"}, {"uses": f"./x@{forty_hex}"}]})
+    assert len([p for p in general_problems(g3b) if "unpinned action" in p]) == 2, \
+        "G3 wants an owner and a repository before the 40-hex ref"
+
+    # G4: continue-on-error on a step of another name; on the job itself (WR-ci-2).
+    g4 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                         "steps": WELL_FORMED_EXTRA_JOB["steps"] + [{"run": "echo", "continue-on-error": True}]})
+    assert any("continue-on-error" in p for p in general_problems(g4)), "G4 holds continue-on-error to the name"
+    g4b = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB, "continue-on-error": True})
+    assert any("continue-on-error" in p for p in general_problems(g4b)), "G4 refuses a job-level continue-on-error"
+
+    # G4 (WR-ci-2): a shell other than plain bash drops -eo pipefail, on a step or the job.
+    g4c = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                          "steps": WELL_FORMED_EXTRA_JOB["steps"] + [{"run": "echo", "shell": "bash {0}"}]})
+    assert any("shell is not plain bash" in p for p in general_problems(g4c)), "G4 refuses a step's custom shell"
+    g4d = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                          "defaults": {"run": {"shell": "bash {0}"}}})
+    assert any("defaults.run.shell is not plain bash" in p for p in general_problems(g4d)), \
+        "G4 refuses a job default's custom shell"
+
+    # G5: a runner. expression outside steps, at the job and at the workflow level (WR-ci-12).
+    g5 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB, "env": {"DIR": "${{ runner.temp }}"}})
+    assert any("runner." in p for p in general_problems(g5)), "G5 bans runner. outside steps"
+    g5b = load_ci()
+    g5b["env"] = {"DIR": "${{ runner.temp }}"}
+    assert any("runner." in p for p in general_problems(g5b)), "G5 reads the workflow-level keys"
+
+    # G6: an expression in run text that is not of the job's matrix.
+    g6 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                         "steps": WELL_FORMED_EXTRA_JOB["steps"] + [{"run": "echo ${{ github.sha }}"}]})
+    assert any("expression other than the job's matrix" in p for p in general_problems(g6)), "G6 holds run text to matrix"
+
+    # G7: a step with both uses and run.
+    g7 = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                         "steps": WELL_FORMED_EXTRA_JOB["steps"] + [{"uses": "actions/checkout@v6", "run": "echo"}]})
+    assert any("exactly one of uses and run" in p for p in general_problems(g7)), "G7 wants exactly one of uses and run"
+
+    # WR-ci-12: a step that is not a mapping is reported, not a TypeError.
+    g7b = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB, "steps": ["echo hi"]})
+    assert any("is not a mapping" in p for p in general_problems(g7b)), "a non-mapping step is reported"
+    # WR-ci-12: the same after the checkout, with its rule id, in a later unit's
+    # job and in a B7 job (whose G8 pass must survive it too).
+    g7c = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                          "steps": WELL_FORMED_EXTRA_JOB["steps"] + [42]})
+    problems_c = general_problems(g7c)
+    assert [p for p in problems_c if "G7: job added-example step 2 is not a mapping" in p] != [], problems_c
+    g7d = load_ci()
+    g7d["jobs"]["static"]["steps"].append("echo hi")
+    problems_d = general_problems(g7d)
+    assert any("G7: job static step 6 is not a mapping" in p for p in problems_d), problems_d
+    # WR-ci-12: a job that is not a mapping is reported and skipped, not an AttributeError.
+    gjob = load_ci()
+    gjob["jobs"]["added-example"] = "oops"
+    assert [p for p in general_problems(gjob) if "not a mapping" in p] == \
+        ["G1: job added-example: the job is not a mapping"], general_problems(gjob)
+
+    # WR-ci-C1-3: GitHub repository names are case-insensitive, so any
+    # capitalisation of the checkout stands, and of a banned action is banned.
+    gcased = _copy_with_extra_job(tmp_path, {**WELL_FORMED_EXTRA_JOB,
+                                             "steps": [{"uses": "Actions/Checkout@v6"},
+                                                       {"name": "one thing", "run": "echo hello"}]})
+    assert general_problems(gcased) == [], "Actions/Checkout@v6 is still the checkout, however it is spelt"
+    gcache = load_ci()
+    gcache["jobs"]["unit"]["steps"].append({"uses": "Actions/Cache@v4", "with": {"path": ".", "key": "x"}})
+    assert any("G8" in p and "cache" in p for p in general_problems(gcache)), "G8 reads any capitalisation"
+    gdl = load_ci()
+    gdl["jobs"]["workflows"]["steps"].append({"uses": "ACTIONS/DOWNLOAD-ARTIFACT@" + "a" * 40})
+    assert any("G8" in p and "download-artifact" in p for p in general_problems(gdl)), \
+        "G8 reads DOWNLOAD-ARTIFACT in capitals too"
+
+    # G8, G9 bind the four B7 jobs: cache and secrets, in every suffix form (WR-ci-2).
+    for b7 in ("static", "unit", "workflows", "validate"):
+        doc = load_ci()
+        doc["jobs"][b7]["steps"].append({"uses": "actions/cache@v4", "with": {"path": ".", "key": "x"}})
+        assert any("G8" in p or "cache" in p for p in general_problems(doc)), f"G8 holds for {b7}"
+        doc = load_ci()
+        doc["jobs"][b7]["steps"].append({"uses": "actions/cache/restore@v4", "with": {"path": ".", "key": "x"}})
+        assert any("G8" in p and "cache" in p for p in general_problems(doc)), f"G8 catches cache/restore for {b7}"
+        doc = load_ci()
+        doc["jobs"][b7]["env"] = {"KEY": "${{ secrets.ANTHROPIC_API_KEY }}"}
+        assert any("G9" in p for p in general_problems(doc)), f"G9 holds for {b7}"
+
+    # WR-ci-2: a secret at the workflow level reaches all four B7 jobs.
+    g9top = load_ci()
+    g9top["env"] = {"TOKEN": "${{ secrets.CI_TOKEN }}"}
+    leaked = [p for p in general_problems(g9top) if "G9" in p]
+    assert len(leaked) == len(B7_JOB_IDS), f"G9 reads the workflow-level keys: {leaked}"
+
+    # U6: a well-formed extra job below the marker breaks nothing.
+    extra = _copy_with_extra_job(tmp_path, WELL_FORMED_EXTRA_JOB)
+    assert general_problems(extra) == [], "a well-formed added job breaks no rule"
+
+
+# ------------------------------------------- U6 end to end: the later job.
+
+
+def _doc_with_later_job(tmp_path: Path) -> dict:
+    """The workflow as a later unit may leave it: one Node-using job appended
+    below the marker, and the 3.2 edit (its directory taken out of the unit's
+    pytest line with an added --ignore-glob token)."""
+    doc = load_ci()
+    doc["jobs"]["e2e-smoke"] = {
+        "name": "e2e-smoke",
+        "runs-on": "ubuntu-latest",
+        "timeout-minutes": 30,
+        "steps": [
+            {"uses": "actions/checkout@v6"},
+            {"uses": "actions/setup-node@v7", "with": {"node-version-file": ".nvmrc"}},
+            {"name": "Conformance smoke", "run": "uv run --no-sync pytest -q tests/conformance"},
+        ],
+    }
+    for step in doc["jobs"]["unit"]["steps"]:
+        if step.get("name") == UNIT_PYTEST_STEP:
+            step["run"] = f"{step['run']} --ignore-glob='tests/conformance/*'"
+    copy = tmp_path / "ci-later.yml"
+    copy.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return load_ci(copy)
+
+
+def test_later_job_breaks_nothing(tmp_path: Path) -> None:
+    """U6 end to end (WR-ci-1): T1 to T12 hold on a copy of ci.yml that carries
+    a later unit's Node-using job below the marker and the 3.2 edit."""
+    doc = _doc_with_later_job(tmp_path)
+    core_triggers(doc)
+    core_check_names(doc)
+    core_floors(doc)
+    core_node_from_nvmrc(doc)
+    core_paths_exist(doc)
+    core_coverage(doc, tmp_path)
+    core_workflows_step(doc, tmp_path)
+    core_launcher_step(doc, tmp_path)
+    core_fresh_checkout(doc)
+    assert general_problems(doc) == [], "the appended job breaks no rule of general_problems"
+    assert pytest_calls(doc), "the copy's pytest lines parse"

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-ci-3",
+    "outcome": "fixed",
+    "what_was_done": "New test test_script_runs_on_old_python (T14 continued): the script is run as a subprocess through a wrapper that disables tomllib (sys.modules['tomllib'] = None) and reports sys.version_info as (3, 9, 6, 'final', 0) before runpy.run_path executes the file, so the whole script is exercised the way a Python 3.9 interpreter would. Expected (2, 'cannot measure: Python 3.11 or newer is needed'). Break verified: with import tomllib moved back to the module top (temporarily), the row fails red - the script dies with ModuleNotFoundError, exit 1, no line on standard output; T16's in-process version_info=(3, 10, 0) row cannot see an import-time failure, as the check observed.",
+    "where": "next/tests/lint/test_ci_validate.py (test_script_runs_on_old_python)"
+  },
+  {
+    "id": "WR-ci-6",
+    "outcome": "fixed",
+    "what_was_done": "New helper _fails_loudly(call, match): runs the call under with pytest.raises((AssertionError, pytest.skip.Exception)) as taken, then asserts taken.errisinstance(AssertionError) and the message - the form T19's corrupt-index case already uses, so a failure branch turned into a skip fails the test red instead of riding green on a skipped outcome. Applied to T1's five load_ci rows (has no jobs, not a mapping, not valid YAML, empty file, cannot be read) and to test_coverage_examples' E6 and E7. Break verified: load_ci's OSError branch temporarily turned into pytest.skip made test_triggers fail with 'the failure became a skip'.",
+    "where": "next/tests/lint/test_ci_workflow.py (_fails_loudly, test_triggers, test_coverage_examples)"
+  },
+  {
+    "id": "WR-ci-8",
+    "outcome": "fixed",
+    "what_was_done": "Approach changed to a closed grammar, as the check directs. _parse_pytest_line: before pytest only `uv run` with --frozen, --no-sync, --quiet, or --python with one value (either spelling); a directory word is tests/ followed by segments of [A-Za-z0-9_-]+, no '.', '..' or empty segment (regex _DIR_WORD), applied to positional directories and to the directory of --ignore-glob. pytest_calls: a pytest step also refuses continue-on-error, and a job that calls pytest refuses a job-level if (the twin). test_coverage_loopholes gains the cases: uv run --directory tests/unit and --env-file ci.env inserted before pytest (refused), tests/./unit, tests//unit and tests/. as directory words (refused), a continue-on-error on the unit pytest step, and unit's job-level if: false. Each break verified red by temporarily opening the grammar, loosening _DIR_WORD, deleting the continue-on-error refusal, or disabling the job-if check. Note for the orchestrating session: plan 5.4 item 2 is to be amended to this closed grammar, as the finding proposes.",
+    "where": "next/tests/lint/test_ci_workflow.py (_UV_FLAGS, _DIR_WORD, _parse_pytest_line, pytest_calls, test_coverage_loopholes)"
+  },
+  {
+    "id": "WR-ci-11",
+    "outcome": "fixed",
+    "what_was_done": "The closing sentence of rewrite/spec/packaging/ci.md no longer says 'During the rewrite there is no CI; if the branch is pushed, one next.yml runs the check command'. It now matches D39 answer 15 ([[doc:decisions-later-2]]): after this unit lands, the orchestrating session adds a workflow at the repository root that runs the four jobs of next/.github/workflows/ci.yml on every push of the rewrite branch, the only CI file outside next/. spec_lint stays at 0 problems.",
+    "where": "rewrite/spec/packaging/ci.md (last paragraph)"
+  },
+  {
+    "id": "WR-ci-12",
+    "outcome": "fixed",
+    "what_was_done": "general_problems reports a job that is not a mapping ('G1: job X: the job is not a mapping') and skips it; the G8 loop skips a step that is not a mapping (the step loop already reported it); the step loop's message carries the rule id ('G7: job X step N is not a mapping'). T3 gains the cases: a non-mapping step (42) after the checkout in an added job (matched with its G7 id), the same appended to static (whose G8 pass must survive it), and a job that is the string 'oops'. Breaks verified red: with the loop's isinstance guard deleted the 42 step raises TypeError; with G8's guard deleted the static case raises AttributeError; with the job guard deleted the string-job case raises AttributeError.",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, test_general_rules)"
+  },
+  {
+    "id": "WR-ci-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_expected_check_names is closed instead of derived: 'static' and 'workflows' are literals; the unit matrix's OS list is held to 3.1's two, ubuntu-latest and macos-latest; the Python floor and the Claude Code floor come from the roster; only the newest stable CPython is read from the unit matrix (D7, asserted to be exactly one leg beside the floor). core_check_names asserts len(names) == 8 on top of the set equality and the roster-floor membership it already held. Break verified: with static's name renamed to 'lint' and windows-latest added to the unit matrix in a mutated copy of ci.yml, T2 fails on the literal assertion (and the rename is no longer waved through); ci.yml was restored byte-for-byte afterwards.",
+    "where": "next/tests/lint/test_ci_workflow.py (_expected_check_names, core_check_names)"
+  },
+  {
+    "id": "WR-ci-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "T19 gains the case: a scratch checkout whose .git/config is '[core\\nbad', run under pytest.raises((AssertionError, pytest.skip.Exception, pytest.fail.Exception)); the case asserts taken.errisinstance(pytest.fail.Exception) and 'bad config line' in the message. Measured first: git rev-parse exits 128 with 'fatal: bad config line 1 in file .git/config' on such a repository, so _require_checkout's loud-failure branch (unreached before) is exercised. Failed is caught only to be distinguished: with pytest.fail turned into pytest.skip (break verified red), errisinstance fails and the case fails instead of skipping green.",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (test_ignored_fixture_and_remedy)"
+  },
+  {
+    "id": "WR-ci-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "G8 matches uses.lower() against actions/(cache|download-artifact)(/suffix)@; G2 lowers the checkout name the same way; G3's _pinned_action lowers too (the same case-insensitivity, so a cased checkout in an added job does not at once pass G2 and fail G3). T3 gains the cases: a first step written Actions/Checkout@v6 leaves general_problems clean, Actions/Cache@v4 and ACTIONS/DOWNLOAD-ARTIFACT@<40 hex> appended to unit and workflows are caught by G8. Breaks verified red: with G8's lower() dropped the cased-cache case fails; with G2/G3's lowering dropped the cased-checkout case fails.",
+    "where": "next/tests/lint/test_ci_workflow.py (_pinned_action, general_problems G2 and G8, test_general_rules)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-ci-C1-1",
+    "origin": "widening ci, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (_expected_check_names, core_check_names)",
+    "problem": "Caused by the fix of WR-ci-1: T2 no longer holds the fixed check names or the count of eight. _expected_check_names takes static's and workflows' names from the document under test, and core_check_names asserts only that the names are distinct, where the T2 the reviewer had passed held the literals 'static' and 'workflows' and len(set(names)) == 8. Measured in scratch copies of ci.yml: 'name: static' changed to 'name: lint' gives 23 passed, 3 skipped over test_ci_workflow.py, test_ci_validate.py and test_ci_fixtures_tracked.py; 'name: workflows' changed to 'name: node' passes T2, T3 and T12; windows-latest added to the unit matrix gives ten check names and passes T2, T3 and T4. Each changes the required-check list of plan 3.1, whose names packaging/ci.md keeps as 'the eight check names'.",
+    "proposed_resolution": "In _expected_check_names, 'static' and 'workflows' are literals and the unit matrix's OS list is held to 3.1's two (ubuntu-latest, macos-latest); the Python floor and the Claude Code floor come from the roster, and only the newest CPython is read from the matrix (it is moved by hand, D7). core_check_names asserts len(names) == 8. Test: T2 and test_later_job_breaks_nothing. Break: rename static's name, or add an OS to the unit matrix; T2 fails, and the later-job test stays green.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-C1-2",
+    "origin": "widening ci, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_fixtures_tracked.py (_require_checkout)",
+    "problem": "Caused by the fix of WR-ci-5: the failure branch of _require_checkout (rev-parse exits non-zero without 'not a git repository' in its standard error) is reached by no test. The corrupt-index case does not reach it: on a repository whose .git/index is 'abcd', git rev-parse --is-inside-work-tree prints 'true' and exits 0, and the case passes through the ls-files assertion in ignored_untracked. In a scratch copy with pytest.fail(...) replaced by pytest.skip(_NOT_A_CHECKOUT), test_ci_fixtures_tracked.py gives 2 passed, 2 skipped. A repository git cannot read before its index, such as a .git/config of '[core\\nbad' (rev-parse: 'fatal: bad config line 1 in file .git/config', exit 128), would then skip T18 and T21: a check that passes when it cannot measure.",
+    "proposed_resolution": "T19 gains a case: a scratch checkout whose .git/config is '[core\\nbad', and with pytest.raises(pytest.fail.Exception, match='bad config line'): tracking_problems(broken). Break: turn _require_checkout's pytest.fail into a skip; the case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-C1-3",
+    "origin": "widening ci, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (general_problems, G8 and G2)",
+    "problem": "Not caused by the fix; met in G8's rewritten match. G8 and G2 compare action names case-sensitively. 'Actions/cache@' + 40 hex, 'actions/Cache@' + 40 hex and 'ACTIONS/DOWNLOAD-ARTIFACT@' + 40 hex appended to unit's steps pass G3 (an owner and a name before 40 hex) and G8: general_problems returns []. GitHub repository names are case-insensitive, so each names the cache or artifact action in a B7 job. The form needs a commit pin and odd capitals written to get round the rule, so it is not on the path of ordinary use.",
+    "proposed_resolution": "G8 matches uses.lower() against actions/(cache|download-artifact)(/suffix)@, and G2 lowers the checkout name the same way; T3 gains one case per form. Break: drop the lower(); the case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

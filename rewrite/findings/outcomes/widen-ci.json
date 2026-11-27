@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-9",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the sample's .factory/factory.toml was already tracked at 6d2ae47e; test_caches_exempt's sibling T21 (tests/lint/test_ci_fixtures_tracked.py::test_sample_config_tracked) holds `git ls-files --error-unmatch` on it. Part 2: tests/lint/test_ci_fixtures_tracked.py builds the check the finding proposes over all of tests/ (ignored_untracked/tracking_problems: git ls-files --others --ignored --exclude-standard -z, cache artefacts exempt, the section-3.4 message with the forced-add remedy); T18 holds the real tree clean, T19 exercises the fixture, the message and the remedy on a scratch checkout with sample pröject/.factory/factory.toml, T20 the cache exemptions. Part 3: every job of next/.github/workflows/ci.yml starts from actions/checkout@v6 with no with-key but fetch-depth and no cache step (rules G2 and G8 of tests/lint/test_ci_workflow.py, test_fresh_checkout_first), so an untracked fixture fails CI.",
+    "where": "next/.github/workflows/ci.yml; next/tests/lint/test_ci_fixtures_tracked.py (T18-T21); next/tests/lint/test_ci_workflow.py (test_fresh_checkout_first); rewrite/spec/packaging/ci.md"
+  }
+]

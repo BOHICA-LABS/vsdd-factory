@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-ci-r3-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Still red, and still not this unit's. Run alone in this worktree, tests/unit/test_catalogue_views.py, tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py give 13 failed, 22 passed, 22 errors. In a scratch clone at the base 19097ed2, with the same interpreter, they give the same counts, and the sorted lists of red node ids are identical. The ci unit's diff 19097ed2..661ad291 touches only next/.github/workflows/ci.yml, next/tests/lint/test_ci_*.py, rewrite/spec/packaging/ci.md and record files, and none of the three files reads them. Both causes are still present. (1) test_catalogue_views.py line 80 does 'from .story_ready import _cycle', and tests/unit/story_ready.py defines no _cycle. (2) test_e2e_fixture.py::test_loader_builds_a_ready_project fails with 'frontmatter_invalid: depends_on must be a list, got str' and \"reference_malformed: depends_on: '' is not a well-formed subsystem identifier\" for the fixture's SS-01.md. The fixer's account of this finding is in rewrite/findings/outcomes/widen-ci-r3-2.json under the id 'widen-ci-r3-C2-2', which names no finding. It belongs to widen-ci-r3-C1-2. The resolution stands as written: the catalogue unit (C2, with S1; E1 for the fixture) settles both, then the three files are rerun on a tree that holds 8ed26feb.",
+    "where": "next/tests/unit/test_catalogue_views.py; next/tests/unit/test_e2e_fixture.py; next/tests/unit/test_e2e_probe.py"
+  }
+]

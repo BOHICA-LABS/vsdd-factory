@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-ci-C2-1",
+    "origin": "widening ci, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (_parse_pytest_line)",
+    "problem": "Caused in part by the fix of WR-ci-8. Four branches of _parse_pytest_line are reached by no test; each break in a scratch copy leaves test_ci_workflow.py at 15 passed, 1 skipped: (1) the directory-word check of --ignore-glob (deleted); (2) the refusal of --python with no value (deleted: 'uv run --frozen --python pytest -q ...' is then a pytest call over the testpaths, where uv would take pytest as the Python and run -q); (3) the acceptance of --python=<v> (deleted), and no case uses --quiet; (4), not caused by the fix, the refusal of a line that does not start with 'uv run' (replaced by 'if False': the unit line \"python -m pytest -q --ignore-glob='tests/lint/*'\" then gives coverage_problems []). 5.4 item 2's 'before it only uv run and its options' has no test that fails on its break.",
+    "proposed_resolution": "test_coverage_loopholes gains four cases on the unit's pytest step: \"python -m pytest -q --ignore-glob='tests/lint/*'\" raises 'unreadable pytest line'; \"uv run --frozen --python pytest -q --ignore-glob='tests/lint/*'\" raises it; \"uv run --frozen pytest -q --ignore-glob='tests/./lint/*'\" raises it; \"uv run --quiet --python=3.11 pytest -q --ignore-glob='tests/lint/*'\" gives coverage_problems []. Break: delete each branch in turn; its case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-ci-C2-2",
+    "origin": "widening ci, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (pytest_calls)",
+    "problem": "Caused by the fix of WR-ci-8: pytest_calls refuses a job-level if on every job that has a pytest step, where the change of approach asked it only of a job whose pytest call runs a testpaths directory. A later job with if: github.event_name == 'pull_request' whose step runs 'uv run --no-sync pytest -q tests/e2e' (a directory outside testpaths, which the coverage count ignores) makes coverage_problems raise \"job e2e-smoke: a job with a pytest step carries a job-level if\"; without the if it gives []. The e2e-smoke job runs 'only when the changed paths call for it' (rewrite/spec/packaging/tests-e2e.md), the natural place for a job-level if, so U6's promise that a later unit edits no test of this unit breaks for it. (The grammar's words after pytest also refuse '-m e2e', the run that pyproject.toml's comment names for that tier; that is the plan's 5.4 grammar, for the e2e-smoke plan to settle.)",
+    "proposed_resolution": "In pytest_calls, refuse the job-level if only when a pytest call of the job runs a testpaths directory: it has no directory argument, or one whose _testpaths_owner is not None. test_coverage_loopholes gains the e2e case above with its if, expecting coverage_problems []; the unit job's if stays refused. Break: widen the refusal to every pytest job again; the e2e case fails.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]
