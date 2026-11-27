@@ -111,8 +111,8 @@ relax = "No"
 fail = "open, announced"
 
 [rules.lifecycle-log]
-tools = ["SubagentStart", "SubagentStop", "SessionEnd", "every guarded call for the lock's liveness"]
-checks = "Nothing; records agent and session lifecycle; keeps the run lock alive and releases it at session end; stops a product an agent left running; prunes old logs. Commit and pull-request events are written by the tool"
+tools = ["SubagentStart", "SubagentStop", "SessionEnd"]
+checks = "Nothing; records agent and session lifecycle; stops a product an agent left running; prunes old logs. The run lock's liveness is the hook core's, wired with no rule (D1). Commit and pull-request events are written by the tool"
 result = "Record"
 relax = "No"
 fail = "open"

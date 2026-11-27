@@ -487,7 +487,8 @@
  "BLUEPRINT.md#11": [],
  "BLUEPRINT.md#11.1": [],
  "BLUEPRINT.md#11.2": [
-  "decisions.md"
+  "decisions.md",
+  "topics/run-lock.md"
  ],
  "BLUEPRINT.md#11.3": [],
  "BLUEPRINT.md#11.4": [],
@@ -961,6 +962,7 @@
   "topics/worktrees.md"
  ],
  "state.md#2.17": [
+  "artifacts/spike-ledger-entry.md",
   "topics/worktrees.md"
  ],
  "state.md#2.18": [

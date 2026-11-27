@@ -26,7 +26,7 @@ Tracked on the state branch, except `local/`:
 ├── demo/<cycle>/<story>/               AC-<k>.<ext>, AC-<k>.txt, AC-<k>.png, report.md
 ├── analysis/<scope>/<slug>.md          brownfield and port analysis; security.md, disposition.md, port.md
 ├── research/<yyyy-mm-dd>-<slug>.md     reports, retrospectives and idea briefs
-├── research/inputs/<source>/<date>.*   collected feedback and analytics (written by vsdd discover collect)
+├── research/inputs/<source>/<UTC date>.txt   collected feedback and analytics (written by vsdd discover collect)
 ├── requests/CR-<NNN>.md                every change request, queued or running (written by code)
 ├── ideas/ID-<NNN>.md                   the idea registry
 ├── spikes/SP-<NNN>.md                  the spike ledger

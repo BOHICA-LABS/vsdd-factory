@@ -179,6 +179,7 @@ preflight runs, and what it refuses is refused. Otherwise the clone gets its rec
 `how = "joined"`, the sync goes on as a team sync, and before it ends the clone claims the stories it
 has in flight as T-SWITCH claims them ([[table:work-claim-checks]]), so that no other clone takes one
 of them as free and starts it again from its base.
-This replaces the unasked rebase and retry of [[topic:state-commits]]. With no second clone the remote
-never moves and T-SOLO never runs."""
+The combination is the person's: the push of [[topic:state-commits]] stops and refuses instead, and
+never rebases or retries (decision D33). With no second clone the remote never moves and T-SOLO never
+runs."""
 unmeasured = "A second clone that has not pushed state yet. Two clones can do the same work until one of them pushes; the notice `vsdd init` gives when it mounts state another clone wrote is the earlier warning (T-JOIN)"

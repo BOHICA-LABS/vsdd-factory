@@ -1,0 +1,134 @@
+[
+ {
+  "id": "WR-init-detect-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 (wave 3), which owns state/gitrun.py (the unit team-sync). Major: git() decodes git's output strictly, so one tracked path whose name is not valid UTF-8 makes every reading call raise UnicodeDecodeError; init-detect worked round it in its own files only. git() gets a decoding mode (surrogate-escaped text, or a bytes-returning variant) and the call sites that read paths move to it.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "WB-init-detect-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit close-out). detect_values answers the loader's defaults when git fails inside it (a missing repository reads as no remote), which init never meets because it runs git first; a later caller would get a plausible configuration. GitError passes out of detect_values and the caller refuses; the detection module's lines were fenced for the unit that found it.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "WB-init-detect-2",
+  "outcome": "fixed",
+  "what_was_done": "By the unit init-detect itself: _toml_value writes json.dumps(value, ensure_ascii=False), which tomllib reads back; tests/unit/test_init_detect_trials.py::test_names_render_and_reload holds it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py"
+ },
+ {
+  "id": "WB-init-detect-3",
+  "outcome": "fixed",
+  "what_was_done": "By the unit init-detect itself: the limit of the {port} check (it reads the command's text alone; the grammar is {port}, $VSDD_PORT or ${VSDD_PORT) is written into rewrite/spec/commands/init.md (Detection), and the check is measured again when the product starts.",
+  "where": "rewrite/spec/commands/init.md"
+ },
+ {
+  "id": "WB-init-detect-4",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the user (decision D39, question 4): the [release] settings are not detected, they are set by hand. The unit's detection fills no [release] key and commands/init.md lists what is detected without one.",
+  "where": "rewrite/spec/decisions-later-2.md"
+ },
+ {
+  "id": "WR-records-locks-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2a (the unit close-out). The lock cells the finding asks for are on the trunk since catalogue landed ([adr] lock = \"accepted\", [verification-property] lock = \"proven\"). What is left is the test: test_records_locks_pred's frozen-kinds tie still asserts one side (locked_rows <= FROZEN_KINDS); it is tightened to the two-way tie its docstring names, read against the cells as catalogue built them.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "WR-records-locks-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: T-SOLO's text in rewrite/spec/tables/sync-checks.toml no longer cites an unasked rebase and retry; it says the push of the state-commits topic stops and refuses and never rebases or retries (decision D33). Spec lint clean.",
+  "where": "rewrite/spec/tables/sync-checks.toml"
+ },
+ {
+  "id": "WR-records-locks-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the [topic.run-lock] row of rewrite/spec/registry.toml lists BLUEPRINT.md#11.2 among its sources, as the topic's own frontmatter does. Spec lint clean.",
+  "where": "rewrite/spec/registry.toml"
+ },
+ {
+  "id": "WR-records-locks-F1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 (with survey-story, wave 2) (the unit survey-plan). The handoff the unit's plan owed S3: commits.push(root) replaces checkpoint._push_gap(root) at the checkpoint; admit asks locks.lock_holder; the five direct reads of delivery.merged_sha give way to decisions.story_done at close-out; worktrees._remote_head stays S3's finding.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-records-locks-F1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6 (wave 2) (the unit team-core). The push keeps two remote readings apart and team-core takes over both behind its own interface: commits.push_remote(root) answers where to push (branch.<B>.remote when set, else the one remote, StoreRefused(\"remote_ambiguous\") for several) and mount.state_remotes answers who holds the state branch; the refusal's code is kept or replaced deliberately, and the choice is recorded in the topic team-core owns.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-records-locks-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1 (wave 2) (the unit schemas). decision-record.schema.json gains `ref` and closure-record.schema.json gains `proven`, with descriptions matching records/decision.md and records/closure.md; both schemas stay open.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-session-rules-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (wave 2), which owns the configuration loader (the unit config-set). The loader keeps the hook defaults as private literals (the auto-allow scope fallback off, the strength test against block), so hooks/model.py's DEFAULT_STRENGTH and DEFAULT_SCOPE are re-spellings held by a test: the loader exposes public defaults and the hook core reads them.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-session-rules-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the [rules.lifecycle-log] row of rewrite/spec/tables/rules.toml no longer lists 'every guarded call for the lock's liveness' among its tools, and its checks text says the run lock's liveness is the hook core's, wired with no rule (D1). The tie test of tests/hooks/test_session_rules_core.py reads the row's relax, spike_exempt and result cells only, and passes.",
+  "where": "rewrite/spec/tables/rules.toml"
+ },
+ {
+  "id": "WB-session-rules-1",
+  "outcome": "fixed",
+  "what_was_done": "Already so: CI-F2's list in rewrite/plans/widen/wave-1/ci.md names tests/hooks/test_session_rules_core.py among the tests that read rewrite/spec, so the test meets cutover step X3 with the others.",
+  "where": "rewrite/plans/widen/wave-1/ci.md"
+ },
+ {
+  "id": "WB-session-rules-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (wave 2) (the unit hook-core). EventLog.prune swallows an OSError on unlink, so a file it could not delete vanishes from the pruned count without a word: it collects the names it could not delete and logs one warn event.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-walls-write-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (wave 2) (the unit rules-order). tests_first.py keeps its own _FILE_TOOLS tuple beside paths.FILE_TOOLS: when rules-order moves _grants to write_grants it deletes the local tuple, imports the one copy and adds the test.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-walls-write-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (wave 2) (the unit rules-order). The writer table of the one shell reader lacks the programs of WW-6 (install, rsync, tar -C, curl -o, wget -O, patch, git -C naming the state directory, a subshell's redirect, rm of an ancestor of the state directory).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-walls-write-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3 and H5 (wave 2) (the unit rules-order). One home for three facts: a public paths.tmp_root() in place of the underscore name another module reads, one public tuple of file tools, and the computed classes read from one name instead of hard-coded in _write_mode.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-walls-write-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (wave 2) (the unit rules-order). WW-3: the @<method> grants are unbuilt, so the rule answers method_grant_unread and devops cannot create the first files of a scaffold chore story; rules-order builds story_unit.stage_method and flips the three @repo-setup cases.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-walls-write-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (wave 2) (the unit hook-core). WW-4: the section Path classes of rewrite/spec/topics/rule-model.md says where the reference class reaches, what tmp is, how case folding is judged and that forms_of keeps the forms apart; the sentence is in the finding, word for word.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-walls-write-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c and K2 (wave 2) (the unit status). WW-5: when rules-order flips the @<method> grants, the remedy of the method_grant_unread block gets its remedy test (the same call, retried in a story whose resolved method matches, passes).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-walls-write-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3 (wave 1) (the unit walls-read). _glob_classes repeats the specificity scan of _state_classes over the same table because the story-path code could not be touched: the next unit that may touch H/paths.py's story-path code folds the two scans into one.",
+  "where": "rewrite/plans/widen/wave-1/LAUNCH-NOTES.md"
+ }
+]

@@ -65,11 +65,13 @@ noticed while copying. Section ids are the originals (`rewrite/history/section-m
 14. **`idea register` has no write target or schema.** `pipeline.md#2.9.9`: "Duplicates and ideas in
     cool-down removed; the rest registered"; `BLUEPRINT.md#4.9`: "Idea registry". No path or record kind for
     the registry is named in these sections (the artifact kind `idea` exists in the registry), and its
-    argument detail is stated nowhere beyond the discover stage that calls it.
+    argument detail is stated nowhere beyond the discover stage that calls it. Settled by
+    [[command:idea-register]] as built (the registry is the `idea` kind's files; the arguments are there).
 15. **Deferred-work register store unnamed.** `vsdd defer add` writes "the deferred-work register"
     (`state.md#2.16`, `agents-skills.md#2.12`), and `validate` warns when the register is over its limit,
     but no file path or record kind for the register itself is given in these sections; the register's
-    store and limit keys are named only through `validate`'s warning.
+    store and limit keys are named only through `validate`'s warning. Settled by [[command:defer-add]]
+    as built (the register is the `deferred-item` kind's files, with the limit `validate` warns at).
 16. **"Three stated cases" lists four.** `state.md#2.12`: "Code writes it in three stated cases" — then
     names `init` and `import` (creation), `repos split`, and the survey's toolchain application, i.e. four
     clauses (init/import counted together).

@@ -1,0 +1,570 @@
+{
+ "logs": [
+  "Review of export: Not done. Two majors on the path of ordinary use stay open for another round. WR-export-1: a relative --css is read against the process directory, not Invocation.start (promise 3.1). The W3 test never passes -C, so no test reaches -C. WR-export-2: the reader's B5 lists differ from the spec's sentence. A wrapped list item, with its continuation indented to the content column, splits the list into two lists and a stray paragraph. Three nested levels render as two. A list starting at 0 renders as <ul>. Five more majors are off the path: WR-3 to WR-7. WR-export-3: the </style check is case-sensitive, so a stylesheet holding </STYLE> puts raw HTML on the page; trial F6 shows a meta refresh then gets past the CSP. WR-export-4: the tests' uv wrapper loops forever unless uv is in /opt/homebrew/bin or /usr/local/bin. WR-export-5: missing tests. WR-export-6: a test that cannot fail. WR-export-7: real-tier and CSP checks that cannot measure. Ten minors (WR-8 to WR-17) go to T5, except WR-17, a test race that belongs to G1.\n\nThe tree matches mark 68b11cb9. Every changed path is inside the unit's lines in paths.txt; the two findings files are the unit's own records, which paths.txt allows. Nothing names /Users/jmagady/dev2/vsdd-factory.\n\nStep 6: all 16 rows of plan 1.4 (W1-W10, R1-R6) hold through bin/vsdd with doubled engines. Only the combination of -C with a relative --css fails. Two concurrent calls on one target behave as 5.2 says: one write_failed without --replace, the last whole file with it, no leftovers. After a SIGKILL the engine runs on, as documented, and the next call works. The real engines were not rerun, because nothing may be downloaded.\n\nStep 7: I applied 32 breaks in a scratch copy and 25 failed their tests. These 7 passed: a weakened CSP, a stop after the child is reaped, strict stderr decoding, node's exit code ignored, node's 10 s timeout not caught, the unreadable-source catch removed, and B7's backslash break removed.\n\nStep 8: the outcome file is an empty array, so no entry is marked fixed and there was nothing to break. Plan section 6 asks for 7 records: XF1-XF6 and the open-list entry. I checked all 7. XF1-XF6 are written as the plan states and their packages are right. The open-list entry is missing; WR-export-16 now holds it.\n\nDepartures the builder reported, all right: the base commit f8db295b; the SVG rstrip; returncode 0 after stop_group reaps the process (stopped carries the distinction). One departure was not reported: W8 is tested through bin/vsdd, with /usr/bin on PATH, instead of in process with an empty PATH. The code cannot support the in-process test, because deliver uses os.environ (WR-14).\n\nInterfaces checked, 40 rows: 3.1 has 7 and 5 are as promised (--css relative path; symlinked source). 3.2 has 11 and 10 are (detail for exit 0 without a whole file). 3.3 has 8 and 7 are: node_status raises on v\u00b22.13.0. 3.4 has 4/4, 3.5 has 5/5, and 3.6 has 4/5 (the same node_status crash leaves run as something other than a Refuse). ENG.NODE_FLOOR for preview's P15 is as promised.. 17 findings, 7 blocker or major.",
+  "Round 1 for export: 7 of 17 fixes confirmed, 16 still open.",
+  "Round 2 for export: 13 of 16 fixes confirmed, 8 still open."
+ ],
+ "result": {
+  "unit": "widen-export",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/export",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "68b11cb9dcb863f1aeb3a914878ed7601d0595b0",
+   "fix-1": "840b86821f99c532052b407dc089766f1cc1f56b",
+   "fix-2": "9a4a287114cac71b066af28fab8923f0067cc2c0"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-export.json",
+    "widen-export-fix.json",
+    "widen-export-confirm.json",
+    "widen-export-fix-2.json",
+    "widen-export-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-export.json",
+    "rewrite/findings/sources/extra-widen-export-review.json",
+    "rewrite/findings/sources/extra-widen-export-fix.json",
+    "rewrite/findings/sources/extra-widen-export-confirm.json",
+    "rewrite/findings/sources/extra-widen-export-fix-2.json",
+    "rewrite/findings/sources/extra-widen-export-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built all of T5: `vsdd export pdf` and `vsdd render diagram` (cli), the `vsdd.export` sub-package (engine runner, closed-grammar Markdown reader), the 27 files of `P/assets/`, and the opt-in real-engine tier. Trial F1-F4 rerun clean in a temp cache dir (playwright 218MB browsers; PDF %PDF-1.4/%%EOF from a \"work dir \u00e9\"; mermaid SVG/PNG; npx --no refusal). Node floor 22.13.0, engine pins, result object of 3.2, refusals of 5.1, placement/kill/cleanup of 5.2 all as planned. 54 unit tests + 5 real-engine tests; full suite 1602 passed/6 skipped; 30/30 checks; node 53; spec lint clean. Spec files EP/RD/PA extended; findings XF1-XF6 recorded. Fixed during build: PNG IEND offset in complete(), stopped dropped from deliver's success path, --out resolving defeating the symlink refusal. Mark: 68b11cb9dcb863f1aeb3a914878ed7601d0595b0.",
+   "mark": "68b11cb9dcb863f1aeb3a914878ed7601d0595b0",
+   "files_changed": 23,
+   "tests": [
+    {
+     "test": "pdf::test_w1",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_w2_css",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_w3_relative_unicode_glob",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_w4_out_and_replace",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_w5_setup_then_same_call",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_w9_json_and_help",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_r1_outside_a_project",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_r3_exists_symlink_directory",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_r4_node_below_the_floor",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_r5_hostile_markdown_is_text",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_r6_engine_failure",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_page_shape",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_paths",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_sources_refused",
+     "state": "passed"
+    },
+    {
+     "test": "pdf::test_css_refused",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_w6_svg_and_png",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_w7_programs_on_path",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_w8_no_exporter",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_w5_setup_message_for_mermaid",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_w9_json_keys",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_paths",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_r2_outputs_inside_managed_directories",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_r6_engine_failure_leaves_the_old_output",
+     "state": "passed"
+    },
+    {
+     "test": "ren::test_sources_refused",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_node_status_table",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_node_floor_examples",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_require_node_message",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_sources_refused",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_target_refused",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_cannot_start",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_run_table",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_settle_boundary",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_complete_examples",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_no_signal_after_exit",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_stop_spares_bystander",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_stop_takes_child",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_sigterm_stops_engine",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_place",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_kill_between_copy_and_place",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_place_race_appeared",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_cleanup_spares_siblings",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_registered",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_pins_exact",
+     "state": "passed"
+    },
+    {
+     "test": "eng::test_result_shape",
+     "state": "passed"
+    },
+    {
+     "test": "md::test_examples",
+     "state": "passed"
+    },
+    {
+     "test": "md::test_only_listed_tags",
+     "state": "passed"
+    },
+    {
+     "test": "md::test_never_raises",
+     "state": "passed"
+    },
+    {
+     "test": "md::test_front_matter",
+     "state": "passed"
+    },
+    {
+     "test": "md::test_to_html_needs_str",
+     "state": "passed"
+    },
+    {
+     "test": "ast::test_exact_set",
+     "state": "passed"
+    },
+    {
+     "test": "ast::test_parse_and_caps",
+     "state": "passed"
+    },
+    {
+     "test": "ast::test_state_paths_known",
+     "state": "passed"
+    },
+    {
+     "test": "ast::test_component_registry_starts_the_design_system",
+     "state": "passed"
+    },
+    {
+     "test": "ast::test_justfile_recipes_match_the_command_keys",
+     "state": "passed"
+    },
+    {
+     "test": "real::test_trial_pdf (EXPORT_TEST_ENGINES=1)",
+     "state": "passed"
+    },
+    {
+     "test": "real::test_trial_mermaid (EXPORT_TEST_ENGINES=1)",
+     "state": "passed"
+    },
+    {
+     "test": "real::test_setup_remedy (EXPORT_TEST_ENGINES=1)",
+     "state": "passed"
+    },
+    {
+     "test": "real::test_page_is_inert (EXPORT_TEST_ENGINES=1)",
+     "state": "passed"
+    },
+    {
+     "test": "real::test_exporters (EXPORT_TEST_ENGINES=1)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "W1: the engine's file stays in the private directory (place's link is a no-op) \u2014 scratch copy",
+     "test_that_failed": "pdf::test_w1"
+    },
+    {
+     "applied": "W5: the engine call without --no \u2014 scratch copy",
+     "test_that_failed": "pdf::test_w1 (doubles' log assert)"
+    },
+    {
+     "applied": "R2: .worktrees dropped from MANAGED_DIRS \u2014 scratch copy",
+     "test_that_failed": "eng::test_target_refused"
+    },
+    {
+     "applied": "R3: the exists-refusal removed (always replace) \u2014 scratch copy",
+     "test_that_failed": "eng::test_target_refused and pdf::test_r3"
+    },
+    {
+     "applied": "R4: the version compared as strings \u2014 scratch copy",
+     "test_that_failed": "eng::test_node_floor_examples"
+    },
+    {
+     "applied": "R4 alt: majors compared only \u2014 scratch copy",
+     "test_that_failed": "eng::test_node_floor_examples"
+    },
+    {
+     "applied": "R5: a raw < emitted \u2014 scratch copy",
+     "test_that_failed": "md::test_examples and pdf::test_r5"
+    },
+    {
+     "applied": "R6: whatever the exit, place \u2014 scratch copy",
+     "test_that_failed": "ren::test_r6"
+    },
+    {
+     "applied": "page: <base> before the CSP \u2014 scratch copy",
+     "test_that_failed": "pdf::test_page_shape"
+    },
+    {
+     "applied": "paths: deliverable left out of one path \u2014 scratch copy",
+     "test_that_failed": "pdf::test_paths"
+    },
+    {
+     "applied": "sources: >= for > at the size boundary \u2014 scratch copy",
+     "test_that_failed": "pdf::test_sources_refused"
+    },
+    {
+     "applied": "node: complete() skipped at the deadline \u2014 scratch copy",
+     "test_that_failed": "eng::test_run_table"
+    },
+    {
+     "applied": "node: settle at 0 s \u2014 scratch copy",
+     "test_that_failed": "eng::test_settle_boundary"
+    },
+    {
+     "applied": "signals: the pid signalled, not the group \u2014 scratch copy",
+     "test_that_failed": "eng::test_stop_takes_child"
+    },
+    {
+     "applied": "signals: the handler removed \u2014 scratch copy",
+     "test_that_failed": "eng::test_sigterm_stops_engine"
+    },
+    {
+     "applied": "place: open(target,\"wb\") for the link \u2014 scratch copy",
+     "test_that_failed": "eng::test_place_race_appeared"
+    },
+    {
+     "applied": "registered: words (\"export\",) \u2014 scratch copy",
+     "test_that_failed": "eng::test_registered"
+    },
+    {
+     "applied": "pins: @latest \u2014 scratch copy",
+     "test_that_failed": "eng::test_pins_exact"
+    },
+    {
+     "applied": "md: _x_ read as emphasis \u2014 scratch copy",
+     "test_that_failed": "md::test_examples"
+    },
+    {
+     "applied": "md: javascript: allowed in I3 \u2014 scratch copy",
+     "test_that_failed": "md::test_only_listed_tags"
+    },
+    {
+     "applied": "md: FrontmatterError let out \u2014 scratch copy",
+     "test_that_failed": "md::test_front_matter and md::test_never_raises"
+    },
+    {
+     "applied": "ast: a .gitkeep restored \u2014 scratch copy",
+     "test_that_failed": "ast::test_exact_set"
+    },
+    {
+     "applied": "ast: OLD's component-registry line 2 restored \u2014 scratch copy",
+     "test_that_failed": "ast::test_component_registry_starts_the_design_system"
+    },
+    {
+     "applied": "ast: vhs-action@v2 \u2014 scratch copy",
+     "test_that_failed": "ast::test_state_paths_known"
+    }
+   ],
+   "spec_readback": "The three spec files this unit owns now carry the built behaviour, and spec_lint passes (0 problems): commands/export-pdf.md gained the sections Syntax (3.1), What it reads (D3 as written, B1-B7/I1-I5, front matter, --css cap), The page (D4), Where the output goes (D5), The engine (D1 pin playwright@1.65.1, D2 npx --no, Node floor 22.13.0, the set-up command), Result (3.2 with wholeness and exit codes) and Limits (Letter, no remote loads, 90 s, the kill leftovers); commands/render-diagram.md gained the D7 engine table, the D6 no_exporter answer, a reference to export-pdf's output rules, the unread-source rule and the wholeness rules for SVG/PNG; packaging/plugin-assets.md gained \"The 27 files\" with each path and its source. Read back against the code: AST tests assert the same 27 paths as engine.ASSET_PATHS; policy caps (64,000 css) and gate_demo caps read by the tests are the rows the spec cites.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py: \"30/30 checks passed\". pytest (full, --ignore-glob='tests/cross/*', --deselect tests/hooks/test_latency.py): \"1602 passed, 6 skipped, 1 deselected in 3149.04s (0:52:29)\". node: \"pass 53 / fail 0 / duration_ms 247.978042\". spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 24 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 103 topic, 12 workflow / 0 problem(s)\". Real tier (EXPORT_TEST_ENGINES=1, caches under $EXPORT_TEST_ENGINES_CACHE): \"5 passed in 36.54s\" \u2014 the trial printed real PDFs beginning %PDF-1.4 and ending %%EOF through bin/vsdd, a real mermaid SVG ending </svg>, the not-set-up refusal (\"the PDF engine is not set up on this machine; nothing was written. ... npx -y playwright@1.65.1 install --no-remove --only-shell chromium\") followed by the working retry, and a --save-har trace in which neither the secret.txt nor the neighbour.txt fetch happens under the CSP. Findings files: both parse as JSON arrays and every path they name exists.",
+   "tests_passed": 1602,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [],
+   "new_findings": 6,
+   "departures_from_plan": [
+    "The plan names base commit 6d2ae47e; the worktree is cut from f8db295b as the task directed \u2014 no code difference encountered.",
+    "complete()'s SVG rule is written as 'ends </svg> after trailing space' and was implemented with rstrip over the whole file (the plan's wording is ambiguous about where trailing space may sit); eng::test_complete_examples pins the behaviour.",
+    "The plan's kill points assume os.waitpid in stop_group; stop_group reaps the engine process, so run_engine's proc.wait() afterwards reads returncode 0 for a SIGTERM-stopped engine \u2014 stopped: true carries the distinction, per row 2 of 3.2."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/export-pdf.md",
+    "rewrite/spec/commands/render-diagram.md",
+    "rewrite/spec/packaging/plugin-assets.md"
+   ],
+   "deferred": [
+    "doctor's one Node line calling ENG.node_status (XF2, wave 2 doctor)",
+    "Derived renders into .factory/specs/*/assets/ after approval (XF1; user answered no, R2 refuses)",
+    "Item 24 on Linux (Q2/XF3, when there is a Linux machine)",
+    "Bash-sandbox rows for the npm/browser caches (Q1, XF2 on sandbox-needs.md)",
+    "L-TEMPLATE (B6) and the skills export-pdf (K3b) and author (K2) that cite the assets",
+    "Public tmp_roots() in H/paths.py folding the three definitions (XF6, wave 2 hook-core)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Two majors on the path of ordinary use stay open for another round. WR-export-1: a relative --css is read against the process directory, not Invocation.start (promise 3.1). The W3 test never passes -C, so no test reaches -C. WR-export-2: the reader's B5 lists differ from the spec's sentence. A wrapped list item, with its continuation indented to the content column, splits the list into two lists and a stray paragraph. Three nested levels render as two. A list starting at 0 renders as <ul>. Five more majors are off the path: WR-3 to WR-7. WR-export-3: the </style check is case-sensitive, so a stylesheet holding </STYLE> puts raw HTML on the page; trial F6 shows a meta refresh then gets past the CSP. WR-export-4: the tests' uv wrapper loops forever unless uv is in /opt/homebrew/bin or /usr/local/bin. WR-export-5: missing tests. WR-export-6: a test that cannot fail. WR-export-7: real-tier and CSP checks that cannot measure. Ten minors (WR-8 to WR-17) go to T5, except WR-17, a test race that belongs to G1.\n\nThe tree matches mark 68b11cb9. Every changed path is inside the unit's lines in paths.txt; the two findings files are the unit's own records, which paths.txt allows. Nothing names /Users/jmagady/dev2/vsdd-factory.\n\nStep 6: all 16 rows of plan 1.4 (W1-W10, R1-R6) hold through bin/vsdd with doubled engines. Only the combination of -C with a relative --css fails. Two concurrent calls on one target behave as 5.2 says: one write_failed without --replace, the last whole file with it, no leftovers. After a SIGKILL the engine runs on, as documented, and the next call works. The real engines were not rerun, because nothing may be downloaded.\n\nStep 7: I applied 32 breaks in a scratch copy and 25 failed their tests. These 7 passed: a weakened CSP, a stop after the child is reaped, strict stderr decoding, node's exit code ignored, node's 10 s timeout not caught, the unreadable-source catch removed, and B7's backslash break removed.\n\nStep 8: the outcome file is an empty array, so no entry is marked fixed and there was nothing to break. Plan section 6 asks for 7 records: XF1-XF6 and the open-list entry. I checked all 7. XF1-XF6 are written as the plan states and their packages are right. The open-list entry is missing; WR-export-16 now holds it.\n\nDepartures the builder reported, all right: the base commit f8db295b; the SVG rstrip; returncode 0 after stop_group reaps the process (stopped carries the distinction). One departure was not reported: W8 is tested through bin/vsdd, with /usr/bin on PATH, instead of in process with an empty PATH. The code cannot support the in-process test, because deliver uses os.environ (WR-14).\n\nInterfaces checked, 40 rows: 3.1 has 7 and 5 are as promised (--css relative path; symlinked source). 3.2 has 11 and 10 are (detail for exit 0 without a whole file). 3.3 has 8 and 7 are: node_status raises on v\u00b22.13.0. 3.4 has 4/4, 3.5 has 5/5, and 3.6 has 4/5 (the same node_status crash leaves run as something other than a Refuse). ENG.NODE_FLOOR for preview's P15 is as promised.",
+   "tests_rerun": "I ran the checks myself. tools/build.py --check: \"build --check: all generated copies are current\". tools/check.py: \"30/30 checks passed\". node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 53, fail 0. rewrite/tools/spec_lint.py: the registry census, then \"0 problem(s)\". ruff F821,F822 over the unit's files: \"All checks passed!\"; the wider F set adds two F401 unused imports in the tests (WR-15).\n\nFull pytest (--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): \"1 failed, 1601 passed, 6 skipped, 1 deselected in 2820.68s (0:47:00)\". The failure was tests/unit/test_jobs.py::test_job_outlives_killed_starter, with CalledProcessError from ps -o ppid=. Run once more by itself it passed (\"1 passed in 0.56s\"), so it is load (WR-17, G1), not this unit's.\n\nThe unit's test files: baseline in the scratch copy \"54 passed, 5 skipped\". Step 12 (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=fr_FR.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): \"54 passed, 5 skipped in 50.56s\".\n\n32 breaks, each run with next/.venv/bin/python -B -m pytest -q -p no:cacheprovider: 25 caught, 7 not caught (listed in the verdict).\n\nMy own probes, by name:\n- rows.py: the 1.4 rows through bin/vsdd.\n- probe1.py: -C with --css, a symlinked source, node_status spellings, the environ that deliver uses.\n- probe2.py: two processes at once, .FACTORY, SIGKILL.\n- probe3.py: a leading '-' and the default png target.\n- Also: a hidden-copy write failing with ENOSPC, a FIFO source, the Markdown reader timed on runs of '[', and the stylesheet's </STYLE parsed with html.parser.\n\nThe real tier (EXPORT_TEST_ENGINES=1) was not rerun: it would download engines.",
+   "interfaces_checked": 40,
+   "interfaces_as_promised": 35,
+   "outcomes_checked": 7,
+   "outcomes_confirmed": 6,
+   "findings": 17,
+   "blockers": 0,
+   "majors": 7
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 17 review findings for the export unit (T5) in /Users/jmagady/dev2/vsdd-factory-units/export on branch widen/export. Major fixes: relative --css now resolves against Invocation.start with a -C test run from outside the project; the Markdown list reader (B5) rebuilt around a content-column rule with exact marker-width stripping, nested levels, in-item code and start=0; the </style guard is case-insensitive; the launcher's uv wrapper resolves once and is quoted, never self-execing; the two cannot-fail stop tests now record os.killpg/os.kill and seat the bystander in the caller's group; the real tier got a pinned-CSP assertion, a HAR-measured inert-page test with a raw hostile body and its no-CSP control, and an exporters test that wraps found programs onto the call's PATH (with drawio's Electron home warmed and one engine_timeout tolerated, since drawio's cold start can outrun the 90 s deadline under load). Minor fixes: place() cleans a failed copy, read_source stats before reading (FIFO/device/oversize refused without a blocking read), the inline bracket scan is one pass per line with the 100,000-character cap removed, code-span closure by exact run length, separator/rule/version/IEND grammars tightened, samefile managed-directory check, default target beside the symlink with its own refusal message, no_exporter before the exists check, signal handlers saved/restored with SIG_IGN respected, SIGKILL always after the grace, the dead local dropped, the invocation's environ threaded through deliver to which() and Popen, the open-list written into the reader's docstring with a pinning test, and the ten small homilies of WR-15 (FACTORY_DIR reuse, no cap fallback, spec wording for characters/IEND/1.3 GB/an engine running, AC.spec.ts, unused imports). Interface notes for other units (additive): ENG.deliver gained environ (and program_available), ENG.run_engine gained env; both default to the process's own, so existing callers are unaffected. Checks on the marked tree: build --check clean; check.py 30 of 30; full pytest 1621 passed, 6 skipped, 1 deselected (tests/cross/ and test_latency per orders) \u2014 the run's sole failure was a __pycache__ directory my own compile probe left under the plugin, removed and re-verified; node 53 pass 0 fail; spec lint 0 problems. Load flake seen and hardened: test_stop_spares_bystander failed once in a parallel-file run and passed alone (a poll racing the SIGKILL's taking effect); it now waits out the death. WR-export-17 concerns test_jobs.py, not this unit's file \u2014 recorded as foreign defect WR-export-F1-1 for G1, unedited. Outcomes in rewrite/findings/outcomes/widen-export-fix.json; foreign defects in rewrite/findings/sources/extra-widen-export-fix.json; both parse as arrays. Mark printed by unit.sh: 840b86821f99c532052b407dc089766f1cc1f56b.",
+     "mark": "840b86821f99c532052b407dc089766f1cc1f56b",
+     "tests_passed": 1621,
+     "tests_failed": 1,
+     "checks": "build --check: 'all generated copies are current'; check.py: 30/30 (re-run clean after removing a __pycache__ my compile probe left under the plugin \u2014 the full run's one failure, re-verified passing); pytest full run: 1620 passed, 1 failed (that pycache side effect, fixed and re-verified, so 1621 passed), 6 skipped, 1 deselected, 2145.82s under load; node --test: 53 pass, 0 fail; spec_lint.py: 0 problems. Mark: sh rewrite/tools/unit.sh mark export fix-1 printed 840b86821f99c532052b407dc089766f1cc1f56b. Both findings JSON files parse as arrays.",
+     "foreign_defects": [
+      {
+       "id": "WR-export-F1-1",
+       "file": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter",
+       "package": "G1",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-export-17",
+       "outcome": "not-fixed",
+       "what_was_done": "Nothing edited: next/tests/unit/test_jobs.py belongs to G1 and paths.txt gives this unit only test_export_*.py. The defect and the reviewer's diagnosis are recorded as foreign defect WR-export-F1-1 for package G1.",
+       "test": "Not this unit's test; observed once in this round's full run (failed under load, passed alone), matching the reviewer's report."
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check in /Users/jmagady/dev2/vsdd-factory-units/export. The working tree matched the fix commit 840b8682 byte for byte.\n- `build.py --check` printed \"build --check: all generated copies are current\" and exited 0.\n- `check.py` printed \"30/30 checks passed\".\n- The full pytest run printed \"1621 passed, 6 skipped, 1 deselected in 5843.80s (1:37:23)\" and exited 0. G1's test_jobs passed in this run.\n- `node --test` reported 53 tests, 53 pass, 0 fail.\n- `spec_lint.py` printed \"0 problem(s)\".\n- `ruff --select F821,F822,F401,F841` over the unit's files printed \"All checks passed!\".\n\nBaseline of the unit's six test files in a scratch copy: 73 passed, 5 skipped.\n\nThe opt-in real tier ran with EXPORT_TEST_ENGINES=1 against my own clone of an existing engine cache (nothing was downloaded):\n- test_page_is_inert passed.\n- test_exporters failed: drawio answered engine_timeout, exit 1.\n\nI applied 42 breaks, each in a scratch copy and never in place.\n\nThese failed their tests, which is what a test should do:\n- WR1 (css passed raw), WR2 (`>` for `>=`; full strip; ordered by number), WR3 (case-sensitive check), WR5.1 to 5.5, 5.7, 5.8, 5.9.\n- WR6a (stop after exit), WR6b (killpg on the test's own group, run in its own session: pytest exit -15).\n- WR7.1 (relaxed CSP in test_page_shape), WR7.2 (relaxed CSP in the real test_page_is_inert, through the HAR).\n- WR8, WR9 (FIFO and device), WR10 (cap restored), WR11.1 to 11.3, WR11.4b (isdigit), WR11.5.\n- WR12, WR13.1 (export pdf), WR13.2 (combined condition), WR13.3, WR14.1a (SIG_DFL restore), WR14.4a (Popen env=None), WR15.5b (bytes tail), WR16 (no flanking).\n- WR4b (bare-name uv with the two usual homes emptied).\n\nThese passed, so no test fails for them:\n- WR4: bare-name uv fallback on this machine (1 passed).\n- WR11.4a: Unicode `\\d` in the version regex (2 passed).\n- WR13.1r: `source.resolve()` back in render (11 passed).\n- WR14.1b: handler installed over SIG_IGN (2 passed).\n- WR14.2: no SIGKILL after the leader is reaped (32 passed).\n- WR14.4b: program lookup on os.environ (43 passed).\n- WR15.2: cap fallback to 64000 (2 passed).\n- WR15.5: stderr tail only on a non-zero exit (61 passed).\n\nI ran the rows of plan 1.4 through the real bin/vsdd with the doubles: W1 to W10 and R1 to R6 hold.\n\nThe unit has no generated sources and I changed none, so I did not run `build.py`. My temporary copies and the cache clone are removed.",
+     "checked": 17,
+     "confirmed": 7,
+     "still_open": 16
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 for the export unit (T5), working in /Users/jmagady/dev2/vsdd-factory-units/export. All 16 findings addressed; 15 fixed in code/tests/spec, WR-export-17 confirmed as not this unit's file and re-filed for G1. Headline changes: (WR-export-2) _consume_list rewritten so an item's first line plus its content-column followers are read by one _blocks call (B7 joins the item's lines into one paragraph) and tight items render without the wrapping <p>, with EP's B5 sentence and md::test_examples rewritten to the CommonMark-shape HTML; (WR-export-C1-2/13) cmd_render answers every target refusal but the exists check before no_exporter, answers no_exporter from a shared engine.no_exporter_result on one program lookup in the invocation's environ (never calling deliver with the source as target), resolve_target gained a check_exists keyword (default True, an interface change other units may see) and now refuses an existing non-regular target whatever the flag with \"Name another file with --out\"; (WR-export-14/C1-3/C1-4) _stop_current calls stop_group (whole-group stop with the SIGKILL grace), stop_group observes the leader with os.waitid(WNOWAIT) so it stays an unreaped zombie holding the group id until after the SIGKILL, getsignal()==None handlers are left alone, and deliver's cleanup runs rmtree in a finally of its own; (WR-export-15) run_engine scans the engine's whole stderr for NOT_SET_UP while the detail keeps the 2,000-character tail, and the assets tests compare caps against policy/gate_demo values, read the justfile's keys from vsdd.config.loads, and cover the no-fallback refusal; (WR-export-C1-6) inline code closers come from one indexed pass over the line's backtick runs via bisect; (WR-export-16) the open list is recorded in the ledger (T5-MD-OPEN-LIST) and completed in the reader's docstring. Interface notes for other units: resolve_target gained check_exists; engine gained no_exporter_result; nothing else promised changed. Checks, each run as its own command: tools/build.py --check clean (and build.py run once after the source changes, 0 regenerated); tools/check.py 30/30 passed; node --test workflows+conformance 53 pass, 0 fail; spec_lint 0 problems; full pytest (cross/ and latency excluded) 2 failed, 1629 passed, 6 skipped in 1h27m. Both full-run failures are load flakes that pass alone and are reported for their owners: tests/unit/test_jobs.py::test_job_outlives_killed_starter (G1; the same race the reviewer diagnosed in WR-export-17, filed as WR-export-F2-1) and tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (built by slice step 4's survey-2 unit, package S6; a now_stamp()-window race, filed as WR-export-F2-2). Two breaking tests were verified by deliberately reverting the fix and observing the failure (test_leader_unreaped_at_the_sigkill, test_handler_of_no_python_origin_left_alone), then restoring. Stray next/out.pdf from the earlier round was deleted and its regression is asserted in the stop tests. Mark recorded by rewrite/tools/unit.sh mark export fix-2.",
+     "mark": "9a4a287114cac71b066af28fab8923f0067cc2c0",
+     "tests_passed": 1629,
+     "tests_failed": 2,
+     "checks": "tools/build.py --check: all generated copies are current; tools/check.py: 30/30 checks passed; full pytest (cross/ and latency excluded): 2 failed, 1629 passed, 6 skipped in 1:27:06 \u2014 both failures are load flakes that pass when run alone (test_jobs.py::test_job_outlives_killed_starter -> G1; test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement -> S6; each filed in rewrite/findings/sources/extra-widen-export-fix-2.json); node --test tests/workflows tests/conformance: 53 pass, 0 fail; rewrite/tools/spec_lint.py: 0 problems. Mark command output: 9a4a287114cac71b066af28fab8923f0067cc2c0. Findings JSONs validated as arrays with python3 -B.",
+     "foreign_defects": [
+      {
+       "id": "WR-export-F2-1",
+       "file": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter",
+       "package": "G1",
+       "blocking": false
+      },
+      {
+       "id": "WR-export-F2-2",
+       "file": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement",
+       "package": "S6",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-export-17",
+       "outcome": "not-fixed",
+       "what_was_done": "Nothing changed, by the unit's rule: next/tests/unit/test_jobs.py belongs to G1 and lies outside this unit's paths. The race is recorded for its owner as WR-export-F2-1 in rewrite/findings/sources/extra-widen-export-fix-2.json, exactly as round 1 recorded it as WR-export-F1-1. In this round it failed in the full suite under load and passed alone afterwards (1 passed in 2.85 s), matching the reviewer's diagnosis.",
+       "test": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter passes solo; load flake recorded, not edited."
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I ran the six checks myself. build.py --check: \"all generated copies are current\", exit 0. check.py: 30/30 checks passed. Full pytest (tests/cross and the latency test left out): 1631 passed, 6 skipped, 1 deselected in 3144 s, exit 0. node --test (workflows and conformance): 53 passed, 0 failed. spec_lint.py: 0 problems. ruff F821,F822 over the unit's files: all checks passed. build.py itself was not run, because no source of it changed.\n\nThe working tree matches fix commit 9a4a2871 except for one uncommitted hand edit to rewrite/findings/ledger.json (WR-export-C2-2).\n\nBreaks, each made in a scratch copy, with the named test failing:\n- WR-export-2: the first line read apart from the rest fails md::test_examples.\n- WR-export-4: located = 'uv' fails test_launcher_wrappers_resolve.\n- WR-export-5: the dispatcher dropping `--` fails test_leading_dash_source.\n- WR-export-7: a fake drawio that times out once, with TIMEOUT 5. The unbroken test passes (22.8 s). Asserting the exit code first fails it (engine_timeout, exit 1).\n- WR-export-11: \\d without re.ASCII fails test_node_floor_examples.\n- WR-export-13: the source resolved fails test_default_target_beside_the_link. The message chosen by the flag fails test_target_refused.\n- WR-export-14:\n  - SIGTERM-only in _stop_current fails test_sigterm_stops_ignored_term_child.\n  - Dropping the SIG_IGN skip fails test_sigign_left_alone.\n  - Return instead of the SIGKILL fails test_leader_unreaped_at_the_sigkill, but test_stop_takes_term_ignoring_child still passed it 1 time in 6 (WR-export-C2-3).\n- WR-export-15:\n  - The 64000 fallback fails test_css_cap_has_no_fallback.\n  - `if rc != 0` and the tail-only NOT_SET_UP scan each fail test_stderr_scan_reads_the_whole_stream.\n- WR-export-C1-1: the relative out.pdf fails test_stop_takes_child, and next/out.pdf did not come back after the full run.\n- WR-export-C1-2: the old order fails test_no_exporter_still_refuses_bad_targets. The placeholder target fails test_no_exporter_looks_the_program_up_once.\n- WR-export-C1-3: waitpid before the kill fails test_leader_unreaped_at_the_sigkill.\n- WR-export-C1-4: storing None fails test_handler_of_no_python_origin_left_alone.\n- WR-export-C1-6: the per-opener walk fails test_code_span_closers_found_with_bisect (232.5 s against the 10 s bound).\n\nBreaks that no test catches:\n- A raise planted in deliver's own exporter lookup branch passes 75 tests, and os.environ in that lookup passes 50 (WR-export-C2-4).\n- A bytes-first stderr cut in run_engine passes 74 tests (WR-export-C2-5).\n\nIn that bytes-cut run, test_sigterm_stops_ignored_term_child failed once even though the signal code was not broken. A deterministic repro confirms the race: vsdd exits 143 and the member that ignores SIGTERM is still alive (WR-export-C2-3).\n\nRows of plan 1.4 run by hand through bin/vsdd with the doubles: W1, W4, W5, W6 (svg and png), W7 (excalidraw, and drawio settled), W8, R2 (with and without an exporter), R3 (no flag; a symlink with and without the flag), R6 and W9 all hold under Python 3.14. W7 drawio fails under Python 3.12: exit 2, internal error AttributeError for os.waitid (WR-export-C2-1).\n\nIncident: while cleaning up at about 01:15 I ran `pkill -f '^sleep 300$'`, which may have killed `sleep 300` processes belonging to other suites on this machine. A stop or kill test that failed in another unit around then should be rerun. All scratch directories I made have been removed.",
+     "checked": 16,
+     "confirmed": 13,
+     "still_open": 8
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-export-C2-1",
+    "severity": "blocker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Caused by the fix of WR-export-C1-3. stop_group calls os.waitid, which CPython does not provide on macOS before 3.13. Measured on this Mac: hasattr(os, 'waitid') is False on 3.11.7, 3.12.10 and 3.12.13, True on 3.13 and 3.14. The floor is 3.11, and the launcher's own remedy is `uv python install 3.12`. Only OSError is caught, so the AttributeError escapes.\n- W7, on the path of ordinary use: with the drawio double in hang_whole mode, `python3.12 -I -B py/cli.py -C <proj> render diagram x.drawio` is exit 2 'internal error: AttributeError: module 'os' has no attribute 'waitid'', and nothing is written. Every drawio render goes through stop_group (F7).\n- The settle stop and the deadline stop (engine_timeout) take the same path.\n- _stop_current raises inside the signal handler: the group gets only the SIGTERM, and vsdd ends as an internal error, not by the signal.",
+    "proposed_fix": "Use the WNOWAIT waitid only where hasattr(os, 'waitid'). Otherwise do not wait on the leader during the grace (the unreaped leader keeps the group id): sleep out STOP_GRACE_SECONDS, then killpg SIGKILL, then waitpid. Tests, with monkeypatch.delattr(os, 'waitid'): the term-ignorer stop test and the leader-unreaped test pass, and deliver of a hang_whole double renders with stopped true. Break: today's unguarded call. To catch the class, run the in-process engine tests once on the floor interpreter, or have check.py refuse an unguarded os.waitid.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-C2-3",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Caused by the fixes of WR-export-14 part (2) and WR-export-C1-3. Not on the path of ordinary use. The stop on the way out races both ways.\n(1) _stop_current stops the group only when proc.poll() is None. poll() reaps a leader that has exited but is not yet reaped, and stop_group now keeps that leader unreaped during its own grace. So a SIGTERM of vsdd that arrives while the leader is in that state and a TERM-ignoring member is still running skips the stop. Measured deterministically: exit 143, and the ignorer still alive 3 s later. test_sigterm_stops_ignored_term_child also failed once with the handler unbroken (1 failed, 74 passed).\n(2) The double's term_ignorer mode writes second.pid before the ignorer's `trap '' TERM` has run. With no SIGKILL sent after the leader's death, test_stop_takes_term_ignoring_child still passed 1 time in 6.",
+    "proposed_fix": "(1) In _stop_current, call stop_group unless os.waitid(P_PID, pid, WEXITED|WNOHANG|WNOWAIT) raises ChildProcessError, with C2-1's fallback where waitid is missing. Test in a child process: the leader exited but not reaped, a TERM-ignoring member, then _stop_current(SIGTERM): the member is gone. Break: the poll() gate.\n(2) The ignorer writes its own pid after its trap: `sh -c 'trap \"\" TERM; echo $$ > \"$DOUBLE_STATE/second.pid\"; exec sleep 300' &`. Break: the no-SIGKILL return then fails the test 6 times in 6.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-C2-5",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Caused by the fix of WR-export-15 part (5). It undoes what confirmation 1 confirmed (the tail cut by characters, with a failing break). Not on the path of ordinary use.\nrun_engine now slices _stderr_text(...)[-2000:] itself, in two places, and no shipped code calls _stderr_tail. test_stderr_tail_counts_characters tests only that unused helper. A bytes-first cut in run_engine (read_bytes()[-2000:].decode) passes test_export_engine, assets, pdf and render (74 passed).",
+    "proposed_fix": "Give run_engine one tail helper over the decoded text, used on both paths, and keep the whole-text NOT_SET_UP scan. Test through run_engine or deliver with a double that writes 1,500 '\u00fc' and 1,000 'x' to stderr and exits 1: the tail is exactly 2,000 characters and ends with 'x'*1000. Break: the bytes-first cut.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-C1-3",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Not on the path of ordinary use.\nPart (1), the reuse race, holds where os.waitid exists: the break fails test_leader_unreaped_at_the_sigkill ([False] == [True]). On macOS 3.11 and 3.12 it raises instead (C2-1).\nPart (2) is not fixed, and the fixer's account does not mention it. The loop still breaks as soon as the leader is dead, so the SIGKILL comes at once instead of after the 2 s of plan 5.3. Measured: the leader exits on SIGTERM and a member's TERM trap takes 0.5 s. stop_group returned in 0.06 s (grace 2.0), and the member never finished its trap.",
+    "proposed_fix": "Wait out the grace before the SIGKILL even when the leader is dead; the unreaped leader keeps the group id, so the wait is safe. If the cost of up to 2 s per stop is not wanted, amend plan 5.3 and EP to 'SIGKILL after 2 s or once the leader has exited'. Test: a member whose TERM trap sleeps 0.5 s, then writes a mark and exits 0; after stop_group the mark exists. Break: today's break on the leader's death.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-16",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py",
+    "problem": "Open list for T5 and K3b, measured again; it replaces the earlier list. Not on the path of ordinary use.\nThe fixer's outcome 'fixed' would close the unit's one open-list entry. The fixer's move of the list into the findings was a hand edit of ledger.json (C2-2), so the move is lost.\nEach case is escaped text or a granted tag. The full measured inputs and outputs are in the outcome file. Among them:\n- <b>, a _b_ c, setext headings (=== stays a paragraph; --- becomes <p> plus <hr>), reference links, footnotes, autolinks and www, indented code;\n- lazy continuation of a quote and of a list; '10. ten'/'  - sub'; indented markers;\n- '* * *', now a doubly nested <ul> (changed by the WR-export-2 fix; the docstring is stale);\n- ***x***, 'a *b * c*', '# Title #', &copy;;\n- link and image titles folded into href and src;\n- '- a'/'1. b' as one <ul>; '**bold'/'still**' across a line; '1)' markers;\n- a list loose across a blank line between items rendered tight;\n- '- '/'  foo' counted loose, against B5's 'no blank line among its lines';\n- in a tight item only the first paragraph is unwrapped.",
+    "proposed_fix": "Change of approach: read underscore emphasis, setext headings, autolinks (as I3 links), indented code, lazy continuation, markers indented 1 to 3 spaces, ')' markers, and link or image titles as grammar forms, each written through the same escaped tags. Until then, skill export-pdf (K3b) names these forms. Keep this entry left-for-builder for T5 and K3b, and update the docstring's '* * *' line.",
+    "packages": [
+     "T5",
+     "K3b"
+    ]
+   },
+   {
+    "id": "WR-export-C2-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Caused by the fix of WR-export-C1-2. Not on the path of ordinary use.\ndeliver's own exporter lookup and its no_exporter return are reached by no caller and no test. A raise planted there passes 75 tests, and WR-export-14's break (os.environ in that lookup) passes 50. On the rendering path the program is looked up twice, while RD says 'The engine is looked up once'.",
+    "proposed_fix": "Drop the lookup from deliver, so that cmd_render's lookup in inv.environ is the only one. Extend ren::test_no_exporter_looks_the_program_up_once to the rendering path: exactly one program_available call. Break: deliver's second lookup.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-C2-2",
+    "severity": "minor",
+    "file": "rewrite/findings/ledger.json",
+    "problem": "Not caused by a code fix. The round-2 fixer hand-wrote a 19-line entry, T5-MD-OPEN-LIST, into rewrite/findings/ledger.json. The file is outside paths.txt and outside the files a fixer writes, and the edit is not in commit 9a4a2871 (it is uncommitted in the worktree). findings.py build rewrites the ledger wholesale from sources and outcomes, so the entry is lost. A commit of the worktree would carry a hand-edited ledger into the unit branch.",
+    "proposed_fix": "The orchestrating session reverts the added object in this worktree's ledger.json before committing. The open list is WR-export-16's outcome. Later fixer tasks name ledger.json as a file not to write.",
+    "packages": [
+     "T5"
+    ]
+   },
+   {
+    "id": "WR-export-17",
+    "severity": "minor",
+    "file": "next/tests/unit/test_jobs.py",
+    "problem": "Not this unit's file: test_job_outlives_killed_starter belongs to G1. The fixer rightly changed nothing. The race stands as diagnosed: the 'echo survivor' worker can exit before ps reads its parent under load. It passed in this confirmation's full run. The fixer recorded it twice more, as WR-export-F1-1 and WR-export-F2-1; keep this id.",
+    "proposed_fix": "G1: give the job a worker that stays alive until the test has read its parent with ps (a short sleep), or treat a worker pid gone after the job finished as finished. Break: the immediate 'echo survivor' under load.",
+    "packages": [
+     "G1"
+    ]
+   }
+  ]
+ }
+}

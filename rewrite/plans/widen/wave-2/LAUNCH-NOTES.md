@@ -47,12 +47,18 @@ The independent check's list, unit by unit, word for word:
   path); `WR-session-rules-C2-1`; `WB-session-rules-2`; `WR-auto-allow-F1-2` (an `env_only` mode for
   `runner_helpers.launch` and `run_hook`), `WB-auto-allow-3` (`caller.MARKER_SCHEMA` names a file that does
   not exist), `WB-auto-allow-4` (the argument pattern of `ORCH-2` published; a named hunk in
-  `rules/auto_allow.py`).
+  `rules/auto_allow.py`); from `gate-guard`: `WB-gate-guard-3` (with `Ctx.new_content` built, an
+  Edit of a settings file is judged by its result; `test_p6`'s monkeypatch is retired) and `-4` (one home in
+  the core for 'the program is the tool', the reader of a vsdd call and the plugin's root and name; the
+  rule's names stay as aliases).
 - `rules-order` (H5): `WR-walls-write-11`, `WR-walls-write-F2-2` (`WW-6`), `WB-walls-write-2`, `WSR-3`,
   `WR-gate-guard-11`, `E2RUN-6` part 3 (the blocked read-only command of the first real run goes into
   the corpus of ordinary commands); `WB-auto-allow-2` (major: a `cd` in a pipeline moves no later
   segment), `WR-auto-allow-F1-3` (the `CDPATH` limit of a bare relative `cd`), `WR-auto-allow-F1-1` (four
-  filter-command rows for the corpus).
+  filter-command rows for the corpus); from `gate-guard`: `WR-gate-guard-F2-1` (the four case
+  commands quote their placeholders, or both loaders substitute quoted values; the rule unit's expected
+  failure `test_wr11_foreign_tables_quote_the_placeholders` then passes) and `-F1-1` (two `uv run` entries
+  for the corpus whose arguments are ancestors of the plugin).
 - `delivery-pr` (G4a): `E2RUN-5` (a delivery called with no session leaves no `pr.merged` event).
 - `jobs-rest` (G1): `ORCH-12`; `WR-registers-spikes-C2-2` (a test of `tests/unit/test_jobs.py` races its job).
 - `spike-bounds` (H8): `WR-registers-spikes-14` with `-F1-1` (the asking step is not checked against the
@@ -64,7 +70,8 @@ The independent check's list, unit by unit, word for word:
   `paths.txt`), `seam-2-C1-2` (`method_file_problems` reports the id-to-path sentence in a method with no
   `path`-form owner; SA-e carries the one departure), `seam-2-C1-3` (the `_spec_dir` helpers of
   `test_agent_files.py` and `test_seam_2_schema_names.py` give way to `design_path`; both are on `CI-F2`'s
-  list). Texts: `rewrite/findings/results/widen-seam-2.json`, `result.still_open`.
+  list). Texts: `rewrite/findings/results/widen-seam-2.json`, `result.still_open`. From `gate-guard`: a lint that
+  refuses an unquoted placeholder in the shell text of a case file (`WR-gate-guard-F2-1`).
 - `config-set` (S1): `widen-init-detect-r3-C1-1` (one more row of the differential test against `make`);
   `WB-catalogue-6` (a raw command such as `vsdd new` has no help form, and a value that is exactly the
   token `--json` is taken by the dispatcher's splitter).
@@ -86,3 +93,22 @@ The independent check's list, unit by unit, word for word:
   `requests_reconcile`, the toolchain and `standing_prune`; the fenced survey code calls
   `cycles.own_spec_status` for the amendment mark. Until the hunk lands, settling `amend` or `open-spike`
   refuses `not_built`. The cycle id width has one name, `cycles.CYCLE_ID_MAX` (40).
+- `survey-plan` (S3): `WB-registers-ideas-1` (major): the settle step of the `ideas` decision calls
+  `registers.apply_selection(project, values, decided, *, config, wait=3.0)` with the decision's values and
+  settled date, so that a registered idea leaves `proposed`; it raises `StoreRefused` (`bad_selection`,
+  `duplicate_id`, `unknown_idea`) or `StoreCorrupt` before any write.
+- `jobs-rest` (G1): the race of `test_job_outlives_killed_starter` was met again by `export`'s rounds
+  (`WR-export-17`) and by the whole-suite check of the slice; one fix closes all the records of it.
+- `config-set` (S1): `WR-session-rules-F2-1` (the loader exposes public defaults for the hook strength and
+  the auto-allow scope; `hooks/model.py` reads them in place of its own `DEFAULT_STRENGTH` and
+  `DEFAULT_SCOPE`).
+- `team-core` (M6): `WR-records-locks-F1-5` (it takes over both remote readings of the push:
+  `commits.push_remote(root)`, with its refusal `remote_ambiguous`, and `mount.state_remotes`).
+- `survey-plan` and `survey-story` (S3): `WR-records-locks-F1-4` (`commits.push(root)` replaces
+  `checkpoint._push_gap(root)`; `admit` asks `locks.lock_holder`; the five direct reads of
+  `delivery.merged_sha` become `decisions.story_done` at close-out).
+- `hook-core` (H1): `WB-walls-write-3` (the Path classes sentences of `topics/rule-model.md`, word for word
+  in the finding).
+- `status` (S2c): `WB-walls-write-4` (the remedy test of `method_grant_unread`, once `rules-order` has
+  flipped the `@<method>` grants).
+

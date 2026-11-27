@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WB-registers-ideas-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 (the unit survey-plan, wave 2). Nothing built calls the write that sets an idea's own status, so a registered idea stays proposed after a person settles the ideas decision. The write exists: registers.apply_selection(project, values, decided, *, config, wait=3.0), which raises StoreRefused (bad_selection, duplicate_id, unknown_idea) or StoreCorrupt before any write. survey-plan calls it at the settle step with the decision's values and settled date. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-registers-ideas-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: items 14 and 15 of rewrite/spec/conflicts/commands.md say they are settled by [[command:idea-register]] and [[command:defer-add]] as built. Spec lint clean.",
+  "where": "rewrite/spec/conflicts/commands.md"
+ },
+ {
+  "id": "WB-registers-ideas-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: the two display lines show the stored input path as the owning file discover-collect.md has it, <UTC date>.txt (rewrite/spec/workflows/discover.md and rewrite/spec/topics/state-layout.md). Spec lint clean.",
+  "where": "rewrite/spec/workflows/discover.md; rewrite/spec/topics/state-layout.md"
+ }
+]

@@ -1,0 +1,416 @@
+{
+ "logs": [
+  "Review of registers-ideas: Not done. A fix round is needed: five majors are on the path of ordinary use (WR-1, WR-2, WR-3, WR-4, WR-7), plus two majors off it and seven minors. The findings are in rewrite/findings/sources/extra-widen-registers-ideas-review.json, which parses as an array.\n\nThe tree matches mark f8beb415 byte for byte, so I judged the mark's tree. Every changed file is within the unit's lines in wave-1/paths.txt. Nothing shows that the builder read or wrote under /Users/jmagady/dev2/vsdd-factory.\n\nAll checks pass, and all section 7 test names exist and pass. The rows of 1.4, the breaks and the environment step are what found the defects.\n\nInterfaces, step 5: 17 checked, 12 as promised. The five that differ:\n- defer_add: --target, --source and --severity are not held to the title grammar (WR-3).\n- retire: wrong refusal when the root is spelled through a symlink (WR-1).\n- register_ideas and idea register: a JSON key given twice is accepted, and some candidates inside the grammar exit 2 (WR-4).\n- apply_selection: a bad date raises ValueError, not StoreRefused bad_selection (WR-7).\n- collect: the error text and the unsafe_name message differ from 3.6 and [K13] (WR-10).\nThe busy code is present on every writer.\n\nRows of 1.4, step 6, run through bin/vsdd:\n- Rows 1, 2, 3, 6, 7, 8, 9, 10 and 11 hold. Row 8 with one source gives the registry's unknown_artifact_path, as plan 1.3 expects before catalogue lands.\n- Rows 4 and 5 hold only when the root is spelled without a symlink. With -C naming a project under macOS /var/folders they return not_a_file with exit 1 and the file stays (WR-1).\n\nBreaks, step 7: 26 applied in clones of the mark, 21 caught, 5 caught by no test:\n- 'judge by the first class only' (r::class_examples). The builder's account says this break failed that test; it does not.\n- 'research-inputs in DELETABLE' (r::differential). The builder disclosed this, rightly: the code compares exact tuples, so the change does nothing.\n- apply_selection 'write before all are validated'. The account says this was caught; my version was not.\n- Dropping the link proof on the replace path.\n- Reading closures without their schema.\n\nLedger outcomes, step 8: 0 entries checked, 0 confirmed. The outcome file is [], which is right: the plan assigns no finding, and S6's open findings are about spikes. The builder's new findings are owned correctly: WB-1 (RI-2) goes to S3 survey-plan, WB-2 (RI-4) to S6's spec pass, and WB-3 to W10 and S1.\n\nDepartures that are right: the r::differential break being moot, and the hardened reap poll in c::group_kill. The builder's 'no interface departed' is wrong for the five interfaces above.\n\nEnvironment, step 12, run twice (stdin from /dev/null, then closed): test_group_kill fails with TMPDIR set to a symlink to a directory with a space (WR-6).. 14 findings, 7 blocker or major.",
+  "Round 1 for registers-ideas: 12 of 14 fixes confirmed, 4 still open.",
+  "Round 2 for registers-ideas: 4 of 4 fixes confirmed, 0 still open."
+ ],
+ "result": {
+  "unit": "widen-registers-ideas",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/registers-ideas",
+  "base": "f8db295ba83b7a593bca9f901d1d8464beb1d1d1",
+  "marks": {
+   "built": "f8beb4150a45be5778a667724625967629d9f155",
+   "fix-1": "d4f7e544943ee3705161291382bb519602342637",
+   "fix-2": "0c1a873d419f26473ebdc65fac402efcd10b4dc0"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-registers-ideas.json",
+    "widen-registers-ideas-fix.json",
+    "widen-registers-ideas-confirm.json",
+    "widen-registers-ideas-fix-2.json",
+    "widen-registers-ideas-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-registers-ideas.json",
+    "rewrite/findings/sources/extra-widen-registers-ideas-review.json",
+    "rewrite/findings/sources/extra-widen-registers-ideas-confirm.json"
+   ]
+  },
+  "build": {
+   "summary": "Built S6's five commands as vsdd.state.registers (defer add/list, retire, idea register + apply_selection, report debt, discover collect) with the five cmd_* modules, a helpers/support module, six test files (59 tests) and the cross test. All section-7 tests pass; the one full-suite failure (c::group_kill) was a load flake, hardened with a reap poll and green alone. 30 breaks pressed in scratch copies, each failing its named test. Spec files updated; spec lint clean; build --check clean; static 30/30; node 53/53. RI-2 (apply_selection's caller) and RI-4 recorded; WB-1..3 new findings. Changes after the full suite ran are confined to my own new module's collect path and test files, re-run green. Mark f8beb415.",
+   "mark": "f8beb4150a45be5778a667724625967629d9f155",
+   "files_changed": 24,
+   "tests": [
+    {
+     "test": "d::render_round_trip",
+     "state": "passed"
+    },
+    {
+     "test": "d::text_grammar (test_text_grammar_plain_passes + test_text_grammar_refusals)",
+     "state": "passed"
+    },
+    {
+     "test": "d::slug_examples",
+     "state": "passed"
+    },
+    {
+     "test": "d::add_paths (+ test_add_not_owned_witness, test_add_busy_and_remedy, test_add_exit_codes_through_dispatcher)",
+     "state": "passed"
+    },
+    {
+     "test": "d::41st_add",
+     "state": "passed"
+    },
+    {
+     "test": "d::registry_refusal",
+     "state": "passed"
+    },
+    {
+     "test": "d::list_paths (+ test_list_empty_register)",
+     "state": "passed"
+    },
+    {
+     "test": "r::class_examples",
+     "state": "passed"
+    },
+    {
+     "test": "r::differential",
+     "state": "passed"
+    },
+    {
+     "test": "r::paths",
+     "state": "passed"
+    },
+    {
+     "test": "g::rule_examples",
+     "state": "passed"
+    },
+    {
+     "test": "g::grammar_differential",
+     "state": "passed"
+    },
+    {
+     "test": "g::register_paths",
+     "state": "passed"
+    },
+    {
+     "test": "g::reads_under_lock",
+     "state": "passed"
+    },
+    {
+     "test": "g::kill_between_writes",
+     "state": "passed"
+    },
+    {
+     "test": "g::corrupt_registry",
+     "state": "passed"
+    },
+    {
+     "test": "g::apply_selection",
+     "state": "passed"
+    },
+    {
+     "test": "g::table_ties",
+     "state": "passed"
+    },
+    {
+     "test": "b::examples",
+     "state": "passed"
+    },
+    {
+     "test": "b::paths",
+     "state": "passed"
+    },
+    {
+     "test": "c::examples",
+     "state": "passed"
+    },
+    {
+     "test": "c::budget",
+     "state": "passed"
+    },
+    {
+     "test": "c::group_kill",
+     "state": "passed (failed once in the full run under machine load; passes alone; hardened with a reap poll)"
+    },
+    {
+     "test": "c::bounds",
+     "state": "passed"
+    },
+    {
+     "test": "c::names",
+     "state": "passed"
+    },
+    {
+     "test": "c::registry_refusal",
+     "state": "passed"
+    },
+    {
+     "test": "c::not_owned",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_1",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_2",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_3",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_4",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_5",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_6",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_7",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_8",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_9",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_10",
+     "state": "passed"
+    },
+    {
+     "test": "l::row_11",
+     "state": "passed"
+    },
+    {
+     "test": "l::environment_errors",
+     "state": "passed"
+    },
+    {
+     "test": "cross test X/test_catalogue__registers_ideas.py (4 tests)",
+     "state": "absent here by design \u2014 written, read by the reviewer against promise P5, first runs on a stack over seam 1 and catalogue"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "d::render_round_trip \u2014 dropped the \\\\ escape from render_frontmatter (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_render_round_trip"
+    },
+    {
+     "applied": "d::text_grammar \u2014 dropped the U+2028/U+2029 branch of _title_problem (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_text_grammar_refusals"
+    },
+    {
+     "applied": "d::slug_examples \u2014 skipped NFKD (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_slug_examples"
+    },
+    {
+     "applied": "d::add_paths \u2014 dropped the exists proof (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_add_paths"
+    },
+    {
+     "applied": "d::41st_add \u2014 refuse at 40 entries (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_41st_add"
+    },
+    {
+     "applied": "d::registry_refusal \u2014 write before the check (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_registry_refusal"
+    },
+    {
+     "applied": "d::list_paths \u2014 stopped reporting a broken entry as an error (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_defer.py::test_list_paths"
+    },
+    {
+     "applied": "r::class_examples \u2014 judged by the first class only (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_retire.py::test_class_examples"
+    },
+    {
+     "applied": "r::differential \u2014 added research-inputs to DELETABLE (alone: absorbed by the second checker, no failure; with first-class judgement: no failure either \u2014 the leaf checker dominates, so the differential is insensitive to this break; recorded honestly)",
+     "test_that_failed": "(none \u2014 see notes in summary; all other breaks failed)"
+    },
+    {
+     "applied": "r::paths \u2014 unlinked before the checks (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_retire.py::test_paths"
+    },
+    {
+     "applied": "g::rule_examples \u2014 next id = count + 1 (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_rule_examples"
+    },
+    {
+     "applied": "g::grammar_differential \u2014 accepted an extra candidate key (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_grammar_differential"
+    },
+    {
+     "applied": "g::register_paths \u2014 left cooldown off the busy result (scratch copy, restored; test strengthened first to demand every key on the busy path)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_register_paths"
+    },
+    {
+     "applied": "g::reads_under_lock \u2014 read before locked (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_reads_under_lock"
+    },
+    {
+     "applied": "g::kill_between_writes \u2014 gave a duplicate no id (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_kill_between_writes"
+    },
+    {
+     "applied": "g::corrupt_registry \u2014 skipped unreadable idea files (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_corrupt_registry"
+    },
+    {
+     "applied": "g::apply_selection \u2014 wrote before all candidates were validated (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_apply_selection"
+    },
+    {
+     "applied": "g::table_ties \u2014 renamed the defer key of SELECTION_STATUS (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_register.py::test_table_ties"
+    },
+    {
+     "applied": "b::examples \u2014 listed zero counts (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_debt.py::test_examples"
+    },
+    {
+     "applied": "b::paths \u2014 skipped a closure record failing its schema (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_debt.py::test_paths"
+    },
+    {
+     "applied": "c::examples \u2014 stored on a non-zero status (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_examples"
+    },
+    {
+     "applied": "c::budget \u2014 dropped the deadline (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_budget"
+    },
+    {
+     "applied": "c::group_kill \u2014 proc.kill() for killpg (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_group_kill"
+    },
+    {
+     "applied": "c::bounds \u2014 >= for > on the cap (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_bounds"
+    },
+    {
+     "applied": "c::names \u2014 skipped safe_segment (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_names"
+    },
+    {
+     "applied": "c::registry_refusal \u2014 wrote before the check (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_registry_refusal"
+    },
+    {
+     "applied": "c::not_owned \u2014 dropped the class proof (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_collect.py::test_not_owned"
+    },
+    {
+     "applied": "l::row_1 \u2014 quoted decided (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_cli.py::test_row_1"
+    },
+    {
+     "applied": "l::row_4 \u2014 truncated instead of unlinking (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_cli.py::test_row_4"
+    },
+    {
+     "applied": "l::row_6 \u2014 rendered the score bare (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_cli.py::test_row_6"
+    },
+    {
+     "applied": "l::environment_errors \u2014 exit 1 on ConfigError (scratch copy, restored)",
+     "test_that_failed": "tests/unit/test_registers_ideas_cli.py::test_environment_errors"
+    }
+   ],
+   "spec_readback": "The eight spec files carry the build: defer-add.md (syntax with every flag and decode_text, D1 slug rule, full output/error section incl. busy and no 40-entry refusal); defer-list.md (row shape {path, slug, title, target, source, severity, decided, problem}, corrupt entry listed, empty = exit 1 'the deferred-work register is empty'); retire.md (codes in order not_deletable/not_found/not_a_file, unlink under flush.lock, next flush commits the deletion, exit 2 cases); idea-register.md (--idea-uri candidates with the title/summary/score grammar, key-equality duplicate rule, permanent cooldown, ID highest-plus-one gap-never-filled, output keys, exit paths, apply_selection named as the status writer); report-debt.md (counts not lists, DEBT_ROWS sources, units_read, exit-2 corrupt closure, writes nothing); discover-collect.md (<UTC date>.txt, sequential sh -c with stdin closed/stdout to a nameless temp in .factory/local/tmp//stderr discarded/shared budget, replacement by day, empty output stored, all source codes incl. busy, INPUT_MAX_BYTES 256000, kill-survival limit); artifacts/idea.md (status/decided writers, score as quoted decimal f-string, identifier rule); artifacts/deferred-item.md (slug rule, decided = UTC date of the add). Searches of rewrite/spec/: '<date>.*' remains only in workflows/discover.md:26 and topics/state-layout.md:29 (files this unit does not own \u2014 recorded as WB-registers-ideas-3); 'Not specified' remains only in commands/cycle-close.md (cycles' file). None of the eight files holds either string any more.",
+   "check_output": "build.py --check: 'build --check: all generated copies are current' | check.py static: '30/30 checks passed' | pytest full: '1 failed, 1606 passed, 1 skipped, 1 deselected in 3171.22s (0:52:51)' with the single FAILED line 'tests/unit/test_registers_ideas_collect.py::test_group_kill - Failed...' (load flake; '7 passed' alone and '59 passed in 67.65s' across my six files after hardening) | node --test: 'tests 53\\n pass 53\\n fail 0' | spec_lint.py: '0 problem(s)' | records parse: RECORDS_OK | mark: 'f8beb4150a45be5778a667724625967629d9f155'",
+   "tests_passed": 1653,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "The section-3 promise said the busy code carries error 'another vsdd command is writing state; run the same command again' and full key sets on every path \u2014 implemented as promised; no interface departed from the plan.",
+    "r::differential's named break ('Add research-inputs to DELETABLE') does not change behaviour against the built code because the second checker (the leaf test) independently guards research/inputs/, so no disagreement is reachable by that single break; pressed and recorded rather than forced with a double break.",
+    "c::group_kill was hardened (poll up to 10 s for the reaper instead of one immediate os.kill(pid, 0) probe) after the full-suite load flake; the break c::group_kill still fails the hardened test.",
+    "The plan's section-2 list 'Extended. None. Generated. None.' held: no file outside my paths.txt lines was touched."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/defer-add.md",
+    "rewrite/spec/commands/defer-list.md",
+    "rewrite/spec/commands/retire.md",
+    "rewrite/spec/commands/idea-register.md",
+    "rewrite/spec/commands/report-debt.md",
+    "rewrite/spec/commands/discover-collect.md",
+    "rewrite/spec/artifacts/idea.md",
+    "rewrite/spec/artifacts/deferred-item.md"
+   ],
+   "deferred": [
+    "The call of apply_selection at a settled ideas decision \u2014 survey-plan (wave 2), RI-2, recorded in extra-widen-registers-ideas.json",
+    "The 40-item warning surfaces in validate/status \u2014 their packages (c::41st_add proves defer add never refuses on it)",
+    "T-MINT ids replace _next_idea_number (M3); flag debt row and items (D31, F1/F3); the D36 refusal (P2)",
+    "Who may call: no caller check here; the [callers] rows, the defer/research/discover skills, discover.js and gate sweep belong to gate-guard and wave 3",
+    "Folding registers.render_frontmatter and _next_idea_number into shared homes \u2014 close-out (RS 'Frontmatter emitters and number allocators')"
+   ],
+   "needs": [
+    {
+     "from_unit": "survey-plan (S3, wave 2)",
+     "what": "RI-2: the discover survey must call registers.apply_selection(project, values, decided, *, config, wait=3.0) with the values and the settled date of an approved ideas decision; until then ideas stay proposed",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_catalogue__registers_ideas.py (validate_and_list_read_the_registers, id_cell_tie, new_names_defer_add, inputs_are_committed)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. A fix round is needed: five majors are on the path of ordinary use (WR-1, WR-2, WR-3, WR-4, WR-7), plus two majors off it and seven minors. The findings are in rewrite/findings/sources/extra-widen-registers-ideas-review.json, which parses as an array.\n\nThe tree matches mark f8beb415 byte for byte, so I judged the mark's tree. Every changed file is within the unit's lines in wave-1/paths.txt. Nothing shows that the builder read or wrote under /Users/jmagady/dev2/vsdd-factory.\n\nAll checks pass, and all section 7 test names exist and pass. The rows of 1.4, the breaks and the environment step are what found the defects.\n\nInterfaces, step 5: 17 checked, 12 as promised. The five that differ:\n- defer_add: --target, --source and --severity are not held to the title grammar (WR-3).\n- retire: wrong refusal when the root is spelled through a symlink (WR-1).\n- register_ideas and idea register: a JSON key given twice is accepted, and some candidates inside the grammar exit 2 (WR-4).\n- apply_selection: a bad date raises ValueError, not StoreRefused bad_selection (WR-7).\n- collect: the error text and the unsafe_name message differ from 3.6 and [K13] (WR-10).\nThe busy code is present on every writer.\n\nRows of 1.4, step 6, run through bin/vsdd:\n- Rows 1, 2, 3, 6, 7, 8, 9, 10 and 11 hold. Row 8 with one source gives the registry's unknown_artifact_path, as plan 1.3 expects before catalogue lands.\n- Rows 4 and 5 hold only when the root is spelled without a symlink. With -C naming a project under macOS /var/folders they return not_a_file with exit 1 and the file stays (WR-1).\n\nBreaks, step 7: 26 applied in clones of the mark, 21 caught, 5 caught by no test:\n- 'judge by the first class only' (r::class_examples). The builder's account says this break failed that test; it does not.\n- 'research-inputs in DELETABLE' (r::differential). The builder disclosed this, rightly: the code compares exact tuples, so the change does nothing.\n- apply_selection 'write before all are validated'. The account says this was caught; my version was not.\n- Dropping the link proof on the replace path.\n- Reading closures without their schema.\n\nLedger outcomes, step 8: 0 entries checked, 0 confirmed. The outcome file is [], which is right: the plan assigns no finding, and S6's open findings are about spikes. The builder's new findings are owned correctly: WB-1 (RI-2) goes to S3 survey-plan, WB-2 (RI-4) to S6's spec pass, and WB-3 to W10 and S1.\n\nDepartures that are right: the r::differential break being moot, and the hardened reap poll in c::group_kill. The builder's 'no interface departed' is wrong for the five interfaces above.\n\nEnvironment, step 12, run twice (stdin from /dev/null, then closed): test_group_kill fails with TMPDIR set to a symlink to a directory with a space (WR-6).",
+   "tests_rerun": "- build.py --check: 'build --check: all generated copies are current'.\n- check.py static: '30/30 checks passed'.\n- Full pytest (--ignore-glob='tests/cross/*', --deselect tests/hooks/test_latency.py): '1607 passed, 1 skipped, 1 deselected in 3299.06s (0:54:59)'.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 53, pass 53, fail 0'.\n- rewrite/tools/spec_lint.py: '0 problem(s)'.\n- ruff --select F821,F822 over the unit's files: 'All checks passed!'. The wider ruff --select F reports 5 unused names; these are in WR-12.\n- Step-12 environment over the unit's six test files (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL de_DE or fr_FR, TMPDIR a symlink to '<tmp>/real dir'): '1 failed, 58 passed' both times, with stdin from /dev/null and with stdin closed. The failure is FAILED test_registers_ideas_collect.py::test_group_kill, FileNotFoundError on grandchild.pid.\n- Breaks: 26 applied in two clones of the mark, 21 caught.\n- Concurrency: 4 idea register and 3 defer add runs at once through bin/vsdd gave 13 distinct idea files, no title twice, one deferred entry and two 'exists'.",
+   "interfaces_checked": 17,
+   "interfaces_as_promised": 12,
+   "outcomes_checked": 0,
+   "outcomes_confirmed": 0,
+   "findings": 14,
+   "blockers": 0,
+   "majors": 7
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 14 review findings (WR-registers-ideas-1..14) in the registers-ideas worktree; no foreign defects found (rewrite/findings/sources/extra-widen-registers-ideas-fix.json is an empty array), so nothing to report under foreign_defects. Major fixes: retire's class decision now comes solely from classes_of and its leaf proof from islink/is_file with no path-prefix re-derivation, and reads, decisions and unlink all run inside flush.lock (WR-1, WR-9); summaries are stored as idea bodies by register and preserved by apply_selection, which now refuses rather than invents a missing score (WR-2); the title grammar is enforced on target/source/severity with the key named, before the lock (WR-3); repeated JSON candidate keys are refused via an object_pairs_hook and candidate scores/titles are checked for float overflow and rendered-line length before the lock, titles stored trimmed (WR-4); apply_selection validates the settled date as an ASCII YYYY-MM-DD and parses it before the lock (WR-7). Minor: spawn_failed narrowed to Popen's OSError with an fstat-based cap check (WR-8); the [K13] unsafe_name remedy rebuilt to the promised wording including the first-character rule (WR-10); debt_report reads closures through cycles.cycles_dir/closures_list (WR-11); dead code and duplicated facts removed (_date_text, seen, unused imports, the doubled slug rule) (WR-12); cmd_defer re-raises decode errors with the %25 remedy and documents the silent %-hex pair (WR-13); the cross test's docstring corrected and its ID-01 lower-bound case added (WR-14). Every fix has a break-verified test: I reverted each product change and confirmed the new/extended test fails, then restored. The eight owned spec files (idea-register, defer-add, defer-list, retire, report-debt, discover-collect, artifacts/idea, artifacts/deferred-item) carry the changed facts. Checks: build --check clean; check.py static 30/30; spec_lint 0 problems; node 53 pass/0 fail; full pytest (cross and latency excluded) 1,622 passed, 1 skipped, 1 failed \u2014 the failure was tests/lint test_every_registered_check tripping on a __pycache__ directory my own mid-run python -B -m py_compile call wrote under the plugin (py_compile writes bytecode despite -B); I removed the cache directories, and the test passes by itself, after a launch-heavy test, and after the full check sequence, so it is not a product or lint defect and needs no upstream finding; bin/vsdd itself writes no bytecode. This unit's own six test files: 75 passed. The cross test compiles and is left for the stack as instructed. Mark command succeeded.",
+     "mark": "d4f7e544943ee3705161291382bb519602342637",
+     "tests_passed": 1622,
+     "tests_failed": 1,
+     "checks": "build --check: \"all generated copies are current\". check.py static: \"30/30 checks passed\". Full pytest (cross and latency excluded): \"1 failed, 1622 passed, 1 skipped\" \u2014 the single failure (tests/lint test_every_registered_check) was a __pycache__ directory my own mid-run python -B -m py_compile call wrote under the plugin; after removing the cache dirs the test passes alone, after launch-heavy tests, and in sequence after build --check and check.py static (which write no bytecode), so it is not a code defect. Node: \"tests 53, pass 53, fail 0\". spec_lint: \"0 problem(s)\". Outcomes file rewrite/findings/outcomes/widen-registers-ideas-fix.json and the (empty) sources file both parse as JSON arrays. Mark recorded: d4f7e544943ee3705161291382bb519602342637.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree equals the mark refs/widen/registers-ideas/last (d4f7e544); I judged the mark's tree. build.py --check: \"all generated copies are current\", exit 0. check.py static: 30/30 checks passed. Full pytest (--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): 1623 passed, 1 skipped, 1 deselected in 6658.53s. node --test workflows and conformance: 53 tests, 53 pass, 0 fail. spec_lint: 0 problems. ruff --select F821,F822 and --select F over the unit's files: all checks passed. The unit's 75 tests passed in a clone of the mark. They passed again under the step-12 environment: TMPDIR a symlink to a directory named 'real dir', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed. I ran 33 breaks in copies of the mark. 31 failed their tests as they should. Two did not. (1) Setting the rendered-title-line guard's length to 0 passes test_grammar_differential, because the test's title '\"'*150 is refused first for holding no letter or digit. (2) Dropping PolicyInvalid from cmd_retire._LEAVING passes test_broken_policy_table, because the internal-error message still holds 'policy'. I ran rows 1-9 of 1.4 by hand through bin/vsdd on a /var/folders symlinked path, and all held; rows 4 and 5 now exit 0. l::row_1..11 pass. Measured by hand: defer add with a tab or newline at the edge of --target, --source or --severity gives exit 0 with the tab written, or exit 1 artifact_invalid. idea register with 'p'*150+' '*100 gives exit 2 bad_candidate (line 259 measured untrimmed; the stored line would be 159). report debt with a '.factory/cycles/my cycle' or '.trash' directory gives exit 2 \"'my cycle' is not a safe path segment\". Files written: rewrite/findings/outcomes/widen-registers-ideas-confirm.json and rewrite/findings/sources/extra-widen-registers-ideas-confirm.json. Both parse as arrays.",
+     "checked": 14,
+     "confirmed": 12,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all four review findings of widen registers-ideas round 2 in /Users/jmagady/dev2/vsdd-factory-units/registers-ideas, every fix break-verified. (3) defer_add now stores the trimmed text it checks (target always, source/severity when non-empty, through _checked_title), and d::text_grammar became a seeded differential over the four keys with edge/middle/end placements of every Cc char, U+2028/2029 and stripping whitespace; the spec defer-add.md states stored-trimmed. (4) _check_candidate measures the rendered title line on the trimmed (stored) title; the grammar differential seeds JSON texts through cmd_idea._candidates ('a\\\"'*75 \u2192 234-char line, boundary 63, backslash twins, 'p'*150+' '*100 stored at 159, 10**400, 1e200) and _own_checker gained both rendered-line rules plus the float guard. (C1-1) debt_report skips cycles/ directories whose name safe_segment refuses, choice stated in report-debt.md, proven in b::paths. (C1-2) test_broken_policy_table distinguishes the Refuse path (error starts 'a policy table', no 'internal error'). No plan-section-3 interface changed: signatures, result keys and codes are unchanged; only behavior was tightened to the spec sentences. No foreign defects found (extras file written as an empty array). Outcomes file and extras file both parse as arrays. Full pytest: 2 failures outside this unit's files (test_jobs.py, package G1; test_unit_outcome.py, outcome-mapping package C1) \u2014 both pass on solo re-run, load races on the loaded machine, left for their owners. Mark command succeeded: 0c1a873d419f26473ebdc65fac402efcd10b4dc0.",
+     "mark": "0c1a873d419f26473ebdc65fac402efcd10b4dc0",
+     "tests_passed": 1629,
+     "tests_failed": 2,
+     "checks": "build: 0 file(s) regenerated; build --check: all generated copies are current; check.py static: 30/30 checks passed; pytest full run (--ignore-glob tests/cross/*, latency deselected): 2 failed, 1629 passed, 6 skipped in 87 min \u2014 the two failures are test_jobs.py::test_job_outlives_killed_starter (owner package G1) and test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (owner: the outcome-mapping package, C1), both outside this unit's files and both pass when re-run alone (the jobs test's 'running' state window is shorter than one 0.1s poll under the machine's load); node --test workflows+conformance: 53 pass, 0 fail; spec_lint: 0 problem(s). Unit test files together: 66 passed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I ran every check on the working tree, which is byte-identical to the mark refs/widen/registers-ideas/last (0c1a873d): all 31 changed files hash-equal, and nothing is untracked outside the mark. Results: build.py --check: \"all generated copies are current\". check.py static: \"30/30 checks passed\". Full pytest (no tests/cross, no latency test): \"1614 passed, 1 skipped, 1 deselected in 3348.92s\", exit 0. node --test workflows+conformance: tests 53, pass 53, fail 0. spec_lint.py: \"0 problem(s)\". ruff F821,F822 over the unit's files: \"All checks passed!\". The unit's six test files with -rA: 66 passed, test_row_1 to test_row_11 included. I also ran rows 1, 2 and 10 by hand through bin/vsdd. Row 1: exit 0, file written, validate has no error for it. Row 2: title reads back 'Caf\u00e9 \"quoted\"'. Row 10: a repeated slug is exit 1 'exists' and the bytes are unchanged.\n\nBreaks, each in its own clone of the mark, run with the worktree's .venv python -B -m pytest -q -p no:cacheprovider:\n- WR-3, target/source/severity stored untrimmed: differential[target], [source] and [severity] fail, and so does plain_passes (\"4 failed, 19 passed\").\n- WR-3, title stored untrimmed: differential[title] and plain_passes fail.\n- WR-4a, title-line guard dropped: fails, the case 'a\"'*75 giving bad_text instead of bad_candidate.\n- WR-4b, untrimmed title measured: fails with \"rendered title line is 259 characters\".\n- WR-4c, line rule of _own_checker dropped: fails at 234 characters.\n- Score-line guard dropped (regression check): fails, 1e200 giving bad_text.\n- float overflow guard dropped (regression check): fails with OverflowError.\n- C1-1, safe_segment guard removed from debt_report: test_paths fails with \"'.trash' is not a safe path segment\", exit 2.\n- C1-2, PolicyInvalid dropped from cmd_retire._LEAVING: test_broken_policy_table fails at the startswith assertion ('internal error: PolicyInvalid: ...').\n\nReal entry point:\n- WR-3 cases through bin/vsdd: '\\tS-7.03', 'a review\\t', 'S-7.04\\n', '\\x1cminor', '  padded  ', '\\x85x' and U+2028 at an edge all exit 0 and store the trimmed text. 'in\\tside', '   ' and an empty target are exit 2 naming the key.\n- WR-4: a seeded differential of my own, 300 random titles of letters, quotes and backslashes near the 200-character line, padded on either side, with big ints and 1e180..1e300 scores, run through the real dispatcher: 0 disagreements.\n- Through bin/vsdd: 'a\"'*75 is exit 2 \"rendered title line is 234\"; 'p'*150+' '*100 is exit 0; 10**400 is exit 2 \"finite\"; 1e200 is exit 2 \"rendered score line is 212\".\n\nOne inaccuracy in the fixer's account, not a defect: test_text_grammar_before_the_lock and the [title] param do not fail on the untrimmed-storage break, because that break leaves the title trimmed and the lock test uses an interior tab. The title has its own break, which does fail.\n\nEvery changed file is in the unit's own paths.txt lines, the signatures and result keys of section 3 are unchanged, and the cross test test_new_names_defer_add is unaffected. The spec sentences in defer-add.md and report-debt.md match the code.\n\nWrote rewrite/findings/outcomes/widen-registers-ideas-confirm-2.json as [] and checked that it parses as an array. I wrote no extra-findings file because nothing new was found.",
+     "checked": 4,
+     "confirmed": 4,
+     "still_open": 0
+    }
+   }
+  ],
+  "still_open": []
+ }
+}

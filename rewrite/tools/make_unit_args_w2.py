@@ -1,6 +1,6 @@
 """Builds the launch arguments of one wave 2 unit for rewrite/workflows/widen-build-unit.js.
 
-Usage: python3 make_unit_args_w2.py <key> --checks "<the base's check results>" [--base <commit>] [<in-flight key> ...]
+Usage: python3 make_unit_args_w2.py <key> --checks "<the base's check results>" [--base <commit>] [--trunk] [<in-flight key> ...]
 The unit's worktree must exist (rewrite/tools/unit.sh new <key> widen/<the stack's top>), unless --base
 is given (a dry run). Prints the JSON and saves it as rewrite/plans/widen/launch/widen-<key>.json (or
 under $UNIT_ARGS_DIR). The notes carry every line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md that
@@ -23,8 +23,9 @@ COMMON = (
     "every default your plan builds stands. Your plan's base line reads the commit you are cut from, not f8db295b. {where} "
     "The first real story run has passed on the slice at both tiers; the trunk moves under you by landings you do not see, and "
     "you meet them when your unit is replayed. Where a note below and your plan differ, the note holds; the texts of the "
-    "findings a note names are in rewrite/findings/pending/ and rewrite/findings/results/ of your worktree, or, when a file is "
-    "not there, of the main checkout /Users/jmagady/dev2/vsdd-factory, which you may read and never write. A file you change "
+    "findings a note names are in rewrite/findings/pending/, rewrite/findings/results/ and rewrite/findings/sources/ of your "
+    "own worktree, as your base commit holds them (look an id up there with a search); nothing is read or written outside "
+    "your worktree. A file you change "
     "outside your lines of rewrite/plans/widen/wave-2/paths.txt is named in your return as a hunk; the check command is "
     "tools/check.py static. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes "
     "under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR) or installs anything into it. "
@@ -88,13 +89,15 @@ def notes_for(key: str) -> list:
 def main() -> int:
     argv = sys.argv[1:]
     key = argv.pop(0)
-    checks, base = '', ''
+    checks, base, trunk = '', '', False
     while argv and argv[0].startswith('--'):
         flag = argv.pop(0)
         if flag == '--checks':
             checks = argv.pop(0)
         elif flag == '--base':
             base = argv.pop(0)
+        elif flag == '--trunk':  # a unit cut from the trunk, with no unit of the widening below it
+            trunk = True
         else:
             raise SystemExit(f'unknown option {flag}')
     others = argv
@@ -113,6 +116,13 @@ def main() -> int:
     where = (f"Your worktree is cut from the commit {base[:8]}, the top of the stack: it holds the units of wave 1 that are closed "
              f"and seam 2 of this wave (rewrite/plans/widen/wave-2/ORDER.md section 3), on the trunk as it stood then. What must be "
              f"below you by your row of section 2 (\"{row['after']}\") is there.")
+    if trunk:
+        where = (f"Your worktree is cut from the trunk commit {base[:8]}: the thin slice with the fixes of the first real story "
+                 f"runs and nothing of the widening. Your row of rewrite/plans/widen/wave-2/ORDER.md section 2 needs no unit "
+                 f"below you (\"{row['after']}\"), and seam 2 and the units of wave 1 are not in your tree: you do not see "
+                 f"the corpus of ordinary commands, any rule built in wave 1, or the home seam 1 makes for cross tests "
+                 f"(write the cross test files your plan names all the same; they are not collected in your own runs and "
+                 f"first run when your unit is stacked).")
     lines = notes_for(key)
     special = ''
     if lines:

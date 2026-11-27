@@ -586,7 +586,7 @@ sources = ["BLUEPRINT.md#7", "state.md#2.10"]
 summary = "The run lock and liveness: its scope, how it is taken and released, when it is stale, and two sessions at once."
 package = "S2b"
 group = "state"
-sources = ["state.md#2.11", "BLUEPRINT.md#4.13"]
+sources = ["state.md#2.11", "BLUEPRINT.md#4.13", "BLUEPRINT.md#11.2"]
 
 [topic.importer]
 summary = "Importing pre-1.0 state: what is converted, what the importer writes, and the dry run."

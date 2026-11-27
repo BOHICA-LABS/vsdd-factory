@@ -74,7 +74,7 @@ Proposed resolution: runSpike() omits --step when the step key is empty, and the
 
 ## P3SEAM-18 (minor; review pass 3; left-for-builder)
 
-Earlier outcome: The spec command files already carry the state.md#2.16 forms: commands/spike-open.md gives '--run <id> --step <workflow>/<subject>/<name>.<attempt>' inside a workflow and '--run <id>' for the person, and commands/spike-record.md keeps --id. runSpike's spec text now omits --step for an empty step key (see P3REQ-11). Owed by the spike-workflow package: calling it that way, which no built code exercises yet.
+Earlier outcome: Parts 1 to 3 are built by the unit registers-spikes (--step carries the attempt; record takes --id; --run alone reads the run record's request). Part 4 is for B4a and W1 (the unit prelude, wave 3, and the spike workflow's unit): runSpike() omits --step when it is given no step key, and the spike workflow calls it without one.
 
 Files: commands/spike-open.md, commands/spike-record.md, topics/prelude-run-spike.md
 

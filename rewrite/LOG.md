@@ -1235,3 +1235,47 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   eight closed levels can be checked, carry the story run and land while `gate-guard`, `auto-allow`,
   `ci` and `cycles` finish their rounds.
 
+### 2026-11-27 01:37: eight closed levels on the trunk's tip; their full check is running
+
+- Record commit `752bf834` (signed, scanned). `unit.sh stack` replayed seam 1, `init-detect`,
+  `records-locks`, `catalogue`, `session-rules`, `walls-write`, `registers-spikes` and seam 2 onto it
+  without a conflict; seam 2 was moved below the four units still in rounds so that this stack can land
+  and wave 2 can be cut from the trunk. Every stacked commit is signed.
+- `unit.sh check seam-2 full` started at 01:37. No trunk commit until the landing.
+
+### 2026-11-27 02:10: `registers-ideas` closed and stacked; `export` reported with a blocker and is in its third round
+
+- `registers-ideas` returned at 01:57 with nothing open. Sealed, replayed onto seam 2 (`ca5abcf3`); its
+  cross test with `catalogue` and its own tests pass on the stack (164 passed). One major for
+  `survey-plan` (nothing calls `apply_selection`); two spec leftovers applied by hand.
+- `export` returned at 02:02 with eight open. A blocker on the path of ordinary use, caused by a fix:
+  `os.waitid` does not exist on macOS under Python 3.11 and 3.12, so every drawio render fails there.
+  The last fixer's hand edit of the generated ledger was put back. Sealed, replayed onto
+  `registers-ideas` (`2cf37cfa`); no seam failure (271 passed, 6 skipped). `widen-export-r3` launched
+  at 02:08 with the blocker and four findings in the same code.
+- Found: the root `CLAUDE.md` holds an uncommitted section this session did not write (file time 22:29
+  on 2026-11-26). Left as found; this session's commits are by path and none holds it.
+
+### 2026-11-27 02:12: wave 2's first unit, `delivery-pr`, is building
+
+- `delivery-pr` needs nothing below it (stage A), so it was cut from the trunk's tip `752bf834` and
+  launched at 02:12 while the eight-level stack is checked. `make_unit_args_w2.py` gained `--trunk` for
+  such a unit, and its notes keep a builder inside its own worktree for the texts of findings (the build
+  script's reviewer counts a read under the main checkout as a finding).
+
+### 2026-11-27 02:40: the hold is over: the first eight levels of the widening are on the trunk
+
+- 02:30: `unit.sh check seam-2 full` green on the trunk's tip: build check, 30 of 30, node, spec lint,
+  pytest 2,177 passed, 1 skipped (cross tests included), no load failure.
+- 02:30 to 02:36: the story run from the top's worktree (`U/seam-2`), cheap tier: all 13 checks, one
+  attempt, 353 seconds, 46 cents. The rules of `session-rules` and `walls-write` blocked nothing of it.
+- 02:37: `HOLD` removed; `unit.sh land seam-2` fast-forwarded `rewrite/v1` from `752bf834` to
+  `d8774549`: seam 1, `init-detect`, `records-locks`, `catalogue`, `session-rules`, `walls-write`,
+  `registers-spikes`, seam 2, each one signed commit.
+- The record: the units' outcome files ordered as written with the orchestrating session's owner files
+  last; 22 findings that still had no outcome given one (`orchestrator-widen-land-1.json`: 8 fixed, 14
+  for named units); three spec corrections with them (T-SOLO's sentence, the run-lock row's sources,
+  the lifecycle-log rule's row). Ledger: 1,410 findings, 59 open. `check.py static` 30 of 30.
+- A slip of the shell: zsh does not split a variable into words, so the first `unit.sh order` took the
+  whole list as one name and refused; rerun through `xargs`.
+

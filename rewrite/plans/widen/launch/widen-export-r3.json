@@ -1,0 +1,46 @@
+{
+ "name": "widen-export-r3",
+ "key": "export",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/export",
+ "base": "ca5abcf35874d0a5988f723c26eeed5ba2628e6a",
+ "plan": "rewrite/plans/widen/wave-1/export.md",
+ "about": "The unit export of wave 1 (package T5: vsdd export pdf and vsdd render diagram, the engine runner, the closed-grammar Markdown reader, the plugin's assets, the opt-in real-engine tier) was built, reviewed, and fixed and confirmed twice. Its second confirming read left eight findings open. One is a blocker on the path of ordinary use that a fix caused: stopping an engine's process group calls os.waitid, which CPython does not have on macOS before 3.13, so on the floor interpreters every drawio render ends as an internal error. Three majors and a minor are in the same stopping and reporting code. This is the third and last round for the unit, with those five. The unit is sealed and replayed onto the stack of wave 1 (its commit 2cf37cfa stands on seam 1, the closed units of the wave, seam 2 and registers-ideas); on that tree the unit's own test files, the lint suite and the corpus of ordinary commands pass (271 passed, 6 skipped).",
+ "findings": [
+  {
+   "id": "WR-export-C2-1",
+   "severity": "blocker",
+   "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+   "problem": "Caused by the fix of WR-export-C1-3: stop_group calls os.waitid, which is missing on macOS under CPython 3.11 and 3.12 (the floor is 3.11, and the launcher's own remedy installs 3.12); only OSError is caught, so every drawio render, the settle stop, the deadline stop and the signal handler end in AttributeError. The full statement, with what was measured, is in rewrite/findings/results/widen-export.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "The WNOWAIT waitid only where os has it; otherwise the grace is slept out with the leader left unreaped, then SIGKILL to the group, then waitpid. Tests with the attribute removed. As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-export-C1-3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+   "problem": "Part 2 is not fixed: the stop loop ends as soon as the leader is dead, so the SIGKILL comes at once and a member whose TERM trap needs half a second never finishes it, where plan 5.3 gives the group 2 seconds. The full statement, with what was measured, is in rewrite/findings/results/widen-export.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Wait out the grace before the SIGKILL even when the leader is dead (the unreaped leader keeps the group id), or, if you find the plan's 2 seconds are not wanted, say so and change nothing: the orchestrating session then amends the plan. As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-export-C2-3",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; the engine double's term_ignorer mode in the unit's test support",
+   "problem": "The stop on the way out races both ways: _stop_current stops the group only when proc.poll() is None, and poll() reaps a leader that stop_group keeps unreaped, so a SIGTERM that arrives then skips the stop and a TERM-ignoring member survives; and the double writes its pid file before its trap is set, so the test of the SIGKILL passes one time in six without the SIGKILL. The full statement, with what was measured, is in rewrite/findings/results/widen-export.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Part 1 with C2-1's fallback where waitid is missing; part 2 in the double. As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-export-C2-5",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+   "problem": "run_engine cuts the engine's stderr tail itself in two places and no shipped code calls _stderr_tail, so the test of the tail tests an unused helper and a cut by bytes passes every test. The full statement, with what was measured, is in rewrite/findings/results/widen-export.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "One tail helper over the decoded text, used on both paths, tested through run_engine or deliver. As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  },
+  {
+   "id": "WR-export-C2-4",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+   "problem": "deliver's own exporter lookup and its no_exporter return are reached by no caller and no test, and on the rendering path the program is looked up twice where the spec says once. The full statement, with what was measured, is in rewrite/findings/results/widen-export.json of the main checkout /Users/jmagady/dev2/vsdd-factory (result.still_open, the entry with this id): read it whole before you start; it is part of this task.",
+   "proposed_fix": "Drop the lookup from deliver; the test counts exactly one lookup on the rendering path. As that entry's proposed_fix gives it, with the tests and the breaks it names."
+  }
+ ],
+ "notes": "The four findings in engine.py touch the same few functions (stop_group, _stop_current, run_engine, deliver): read all four before you change any, and make one coherent stopping rule, not four patches. The blocker's class is a call that the floor interpreter does not have: besides the tests the finding names, run the unit's in-process engine tests once under the floor interpreter if one is installed (uv python list shows what is there; do not install anything), and say which interpreters you ran. Three findings are not yours and are recorded for their owners: WR-export-16 (the open list of Markdown forms; for T5's later work and the export skill's unit), WR-export-17 (a race in tests/unit/test_jobs.py; jobs-rest's), WR-export-C2-2 (a hand edit of rewrite/findings/ledger.json by the last fixer, which the orchestrating session has taken out). Never write rewrite/findings/ledger.json: it is generated, and a hand edit is lost and breaks the scope check. Change only the unit's own files (your lines in rewrite/plans/widen/wave-1/paths.txt). Your worktree stands on the stack, so it holds the units below it: build.py --check, check.py static and the node suites must be green, and the full pytest run was green on the levels below you at 01:35 on 2026-11-27 (1,864 passed at session-rules' level; the levels above it are being checked now), so treat any failure outside tests/hooks/test_latency.py as possibly yours unless it is a wall-clock bound in a file that is not yours and passes when run alone (tests/hooks/test_liveness.py, tests/lint/test_check.py's launcher bound, tests/unit/test_jobs.py, tests/unit/test_unit_outcome.py have each failed that way at this load). This machine is very heavily loaded (a load average of 350 to 440): a full pytest run takes an hour or more, so run the unit's own test files while you work and the whole suite once before you report. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone."
+}

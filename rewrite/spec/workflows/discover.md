@@ -23,7 +23,7 @@ Preconditions: none beyond the common one, and it takes no lock ([[table:precond
 
 - Step and agent: clerk running `vsdd discover collect` ([[command:discover-collect]]): the tool runs
   each command configured under `[[discover.source]]` ([[config:discover]]) and stores the output.
-- Produces: files under `.factory/research/inputs/<source>/<date>.*`, which the researcher reads. The
+- Produces: files under `.factory/research/inputs/<source>/<UTC date>.txt`, which the researcher reads. The
   researcher has no shell and never holds a credential.
 
 ### research

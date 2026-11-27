@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-init-detect-F1-1",
+  "unit": "team-sync"
+ },
+ {
+  "id": "WB-init-detect-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-records-locks-F1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-records-locks-F1-4",
+  "unit": "survey-plan"
+ },
+ {
+  "id": "WR-records-locks-F1-5",
+  "unit": "team-core"
+ },
+ {
+  "id": "WR-session-rules-F2-1",
+  "unit": "config-set"
+ }
+]

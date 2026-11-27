@@ -1,6 +1,0 @@
-The hold is on: nothing of the widening lands on rewrite/v1 until the thin slice is complete
-(step 6 reported, the first real run passed, its fixes confirmed, every check passed in the main
-checkout, all of it committed). While this file exists, `unit.sh land` refuses.
-
-The orchestrating session removes it when the slice is complete and the story run has passed on the
-top of the stack: rewrite/plans/widen/ORDER.md section 1, ORCHESTRATION.md 5.1 and 5.3.

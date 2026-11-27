@@ -6,5 +6,33 @@
  {
   "id": "WB-gate-guard-1",
   "unit": "walls-read"
+ },
+ {
+  "id": "WR-gate-guard-F2-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WR-gate-guard-F1-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WR-gate-guard-F2-2",
+  "unit": "walls-read"
+ },
+ {
+  "id": "WB-gate-guard-2",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-gate-guard-3",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-gate-guard-4",
+  "unit": "hook-core"
+ },
+ {
+  "id": "D33-4",
+  "unit": "team-claims"
  }
 ]

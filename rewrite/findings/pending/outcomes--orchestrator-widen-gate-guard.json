@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-gate-guard-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order). With a space in the temporary directory's path, three cases of tests/hooks/cases/tests-first.toml and one of the corpus of ordinary commands fail, because {root}, {worktree} and {wt} are put into shell text unquoted. The substituted paths are single-quoted in the four commands, or both loaders substitute shlex-quoted values.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-gate-guard-F1-2",
+  "outcome": "rejected",
+  "what_was_done": "The same defect as WR-gate-guard-11, recorded again by the first fixer and merged by the second into WR-gate-guard-F2-1; answered there.",
+  "where": "next/tests/hooks/cases/tests-first.toml"
+ },
+ {
+  "id": "WR-gate-guard-F1-3",
+  "outcome": "rejected",
+  "what_was_done": "The same defect as WR-gate-guard-11, recorded again by the first fixer and merged by the second into WR-gate-guard-F2-1; answered there.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml"
+ },
+ {
+  "id": "WR-gate-guard-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5, with B6's lint (the unit rules-order). WR-gate-guard-11 with its two repeats merged: the four commands quote their placeholders (rules-order, which holds hunks in both case files), and a lint of B6 refuses an unquoted placeholder in shell text (the unit lint). The gate-guard unit keeps an expected failure that names the finding, test_wr11_foreign_tables_quote_the_placeholders, which turns into a pass when it is fixed.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-gate-guard-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5, with its hunk on the corpus of ordinary commands (the unit rules-order). Two entries join the corpus: 'uv run --directory <repo> --no-sync python -m pytest -q tests/unit' and 'uv run --project <repo>/next pytest -q', whose arguments are ancestors of the installed plugin; neither meets a gate-guard block.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-gate-guard-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C2 (the unit walls-read). The standing half of WB-gate-guard-1: the closing note of policy/walls.toml still says the person-only and governed lists become constants in vsdd/hooks/model.py; they are HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py. The gate-guard unit keeps an expected failure for it, test_s4_note_names_the_code_homes.",
+  "where": "rewrite/plans/widen/wave-1/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-guard-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint). GG-3: tests/unit/test_policy.py and tools/check.py read the design's copy of HUMAN_ONLY from rewrite/spec/tables/callers.toml; they import vsdd.rules.gate_guard.HUMAN_ONLY, and the unit's tie s4 then drops. In lint's plan.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-guard-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 and H4 (the unit hook-core). GG-4: once Ctx.new_content is built, an Edit of a settings file is judged by its result instead of refused as settings_unmeasured; the rule's Edit branch needs no change, and the monkeypatch of test_p6 is retired.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-guard-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core). GG-5: three facts of the rule's module get one home in the hook core: 'the program is the tool' (caller.py's is_vsdd_call, liveness, is_tool_program here), the reader of a vsdd call (tool_call, which walls-read also uses), and the running plugin's root and name (PLUGIN_ROOT and PLUGIN_NAME here, the dispatcher's _PLUGIN_ROOT, CLAUDE_PLUGIN_ROOT in Ctx.classes_of); the names stay as aliases.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-guard-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B8 (the unit probes (the next probe round)). GG-6: probe round 8 proved disableAllHooks and a settings env entry only for the project's settings.local.json. The user-level, CLAUDE_CONFIG_DIR and managed settings files, the project's settings.json and enabledPlugins are not probed; where an answer differs, the rule's D6 function is the one place that changes. No probe may write under the user's own configuration: such a leg uses a CLAUDE_CONFIG_DIR of its own.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "D33-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M2 (the unit team-claims, wave 4). As the unit recorded it: `claim take` joins the person-only list when team-claims builds the command; the list's home is HUMAN_ONLY in vsdd/rules/gate_guard.py, with the design's copy in tables/callers.toml held equal by a test.",
+  "where": "rewrite/plans/widen/wave-1/ORDER.md"
+ }
+]
