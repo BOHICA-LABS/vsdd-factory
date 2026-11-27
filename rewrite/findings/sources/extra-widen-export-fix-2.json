@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-export-F2-2",
+    "origin": "widening export, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement",
+    "problem": "Failed in this round's full-suite run (2 failed, 1629 passed, 6 skipped) and passed when run alone afterwards (1 passed in 10.83 s), so it failed under the machine's load. The test stamps a stage entry with now_stamp() inside run1's window and then calls unit_outcome.failed_runs(root, ..., run2, now_stamp()): the two wall-clock stamps straddle a wide window on a machine whose load averages 200-400, and failed_runs answered 1 where the window's read expected 0 (assert 1 == 0, with both stamps taken microseconds apart). The window arithmetic of failed_runs around equal or near-equal stamps is fragile under load.",
+    "proposed_resolution": "Have the test drive the stamps it asserts about (inject or freeze now_stamp for one of the two readings), or make failed_runs treat a stage stamped at or after the run's end as inside the older run's window. The file was built by slice step 4's survey-2 unit (package S6, trunk commit f8db295b); no wave-1 unit owns the file.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-F2-1",
+    "origin": "widening export, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter",
+    "problem": "The race the reviewer diagnosed in WR-export-17 stands (the job's worker 'echo survivor' can exit before the test's ps -o ppid= runs, so ps exits 1 and check=True raises CalledProcessError under load). It is this file's alone to fix: test_jobs.py belongs to G1, and the fixer of the export unit rightly changed nothing in it. The test passed in the round's own confirmation run.",
+    "proposed_resolution": "In test_job_outlives_killed_starter, give the job a worker that stays alive until the test has read its parent with ps (for example a short sleep), or treat a worker pid that has gone after the job finished as finished. Break: the immediate `echo survivor` worker, under load.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

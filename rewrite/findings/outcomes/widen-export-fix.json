@@ -1,0 +1,104 @@
+[
+  {
+    "id": "WR-export-1",
+    "outcome": "fixed",
+    "what_was_done": "cmd_export._run now absolutises --css against inv.start before _stylesheet reads it (and builds the source the same way), so every relative path comes from Invocation.start. pdf::test_w3 extends its -C leg: bin/vsdd runs from a directory outside the project with -C, once with the relative odd-named source (--replace) and once with --css docs/house.css in savepage mode, asserting the house stylesheet reached the page.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py; next/tests/unit/test_export_pdf.py::test_w3_relative_unicode_glob"
+  },
+  {
+    "id": "WR-export-2",
+    "outcome": "fixed",
+    "what_was_done": "_consume_list rewritten: a follower belongs to the item when its indent is at least the marker's width (the content column); exactly the marker width is stripped and the rest of the indentation kept, so continuations, second paragraphs, fenced code and a third nesting level keep their shape. Ordered is decided from the first item's marker kind, not from the numbers, so a 0. list is <ol start=\"0\">. md::test_examples gains exact-HTML cases for the content-column continuation, the ordered continuation, the in-item fence, three levels and start=0, and the spec's B5 row was rewritten to match.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py; next/tests/unit/test_export_markdown.py::test_examples; rewrite/spec/commands/export-pdf.md"
+  },
+  {
+    "id": "WR-export-3",
+    "outcome": "fixed",
+    "what_was_done": "_stylesheet refuses with re.search('</style', text, re.IGNORECASE). pdf::test_css_refused gains the </STYLE> and </Style> cases, each asserted to exit 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py; next/tests/unit/test_export_pdf.py::test_css_refused"
+  },
+  {
+    "id": "WR-export-4",
+    "outcome": "fixed",
+    "what_was_done": "_real_uv resolves once (VSDD_REAL_UV, then the two usual homes, then shutil.which on the test process's PATH) and raises with the remedy when nothing is found, so the wrapper can never exec itself; both the uv and the Python wrappers are written with shlex.quote. A self-test asserts the resolved uv is an existing absolute path whose --version exits 0.",
+    "where": "next/tests/unit/test_export_support.py; next/tests/unit/test_export_engine.py::test_launcher_wrappers_resolve"
+  },
+  {
+    "id": "WR-export-5",
+    "outcome": "fixed",
+    "what_was_done": "Added: DOUBLE_NODE_EXIT=1 gives version_unreadable (test_node_status_table's exit case split out as test_node_version_exit_nonzero); DOUBLE_NODE_DELAY past a patched engine.NODE_CHECK_SECONDS gives version_unreadable without hanging (test_node_version_timeout, the double sleeps through /bin/sleep); a node whose interpreter is missing gives version_unreadable (test_node_fails_to_start); 0xff 0xfe on the double's standard error is decoded with replacement into engine_failed's detail (exit_fail_raw mode + test_run_stderr_not_utf8, which also checks the U+FFFD); chmod 000 source and stylesheet answer 'cannot be read' (test_unreadable_sources_refused, skipped for root); export pdf -- -r.md renders a dash-leading name (test_leading_dash_source through bin/vsdd); a backslash before a line end gives <br> (test_examples); render outside a project exits 2 (ren::test_r1_outside_a_project); render diagram --format png with no --out writes a.png (test_w6 extended).",
+    "where": "next/tests/unit/test_export_engine.py; next/tests/unit/test_export_support.py; next/tests/unit/test_export_markdown.py; next/tests/unit/test_export_pdf.py; next/tests/unit/test_export_render.py"
+  },
+  {
+    "id": "WR-export-6",
+    "outcome": "fixed",
+    "what_was_done": "test_no_signal_after_exit now records every os.killpg and os.kill call through monkeypatch and asserts no signal was aimed at a dead target (the old trap-log read could not fail), and test_stop_spares_bystander starts its bystander in the test's own process group so a mistaken killpg of the caller's group would reach it. Both stop tests also wait out the SIGKILL before polling.",
+    "where": "next/tests/unit/test_export_engine.py"
+  },
+  {
+    "id": "WR-export-7",
+    "outcome": "fixed",
+    "what_was_done": "pdf::test_page_shape pins the CSP meta tag byte for byte (any relaxation is a break); real::test_page_is_inert feeds page() a raw hostile body — inline script, an iframe of a neighbouring file, a remote img, no pass through the reader — and asserts from the saved HAR that under the CSP the frame file is never fetched, the script's injected image is never requested (the script did not run) and the remote request does not answer 200, while the control without the CSP fetches both neighbours (its break: remove the CSP and the first half fails); real::test_exporters wraps each found program onto the call's PATH and asserts rendered for the found program (with drawio's home warmed and one engine_timeout tolerated, since drawio's first Electron start can outrun the 90 s under load) and no_exporter for the one that is absent.",
+    "where": "next/tests/unit/test_export_pdf.py; next/tests/unit/test_export_real_engines.py"
+  },
+  {
+    "id": "WR-export-8",
+    "outcome": "fixed",
+    "what_was_done": "place() moved the open, write and fsync of the hidden copy inside the try that unlinks it, so a write failure removes the leftover. eng::test_place patches os.fsync to raise and asserts no .tmp remains beside the target.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/tests/unit/test_export_engine.py::test_place"
+  },
+  {
+    "id": "WR-export-9",
+    "outcome": "fixed",
+    "what_was_done": "read_source stats before reading: a non-regular file is refused (never a FIFO or a device), a size over MAX_SOURCE_BYTES is refused from the stat, and the read is capped at cap+1 bytes. eng::test_fifo_source_refused reads a FIFO on a thread and asserts a refusal inside 10 s; test_device_source_refused follows a symlink to /dev/zero.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/tests/unit/test_export_engine.py"
+  },
+  {
+    "id": "WR-export-10",
+    "outcome": "fixed",
+    "what_was_done": "The [text](target) scan is one pass per line: _paired maps every opener to its closer in a single walk, and _markup consults the map, so _MAX_INLINE_SCAN and its silent cap are gone. md::test_long_lines_measure_one_pass times '[' * 200000 under 60 s and asserts a 150,000-character data URI is embedded, not warned away.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py; next/tests/unit/test_export_markdown.py"
+  },
+  {
+    "id": "WR-export-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) A code span closes only at a run of exactly the opening length (_closing_run); ''a```b'' is one code span, md::test_examples. (2) A separator cell is re.fullmatched ':?-+:?' — at least one dash, a lone ':' is text. (3) A B3 rule is three or more of one character ('-*-' is a paragraph). (4) _version_tuple is a re.ASCII fullmatch of v<n>.<n>.<n>; 'v²2.13.0' no longer raises and never raises holds (test_node_floor_examples extended). (5) complete() compares the last 12 bytes with the fixed IEND chunk (length, type, CRC ae426082); the double's PNG and eng::test_complete_examples carry the true CRC and a wrong-CRC counter-example.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py; next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/tests/unit/test_export_markdown.py; next/tests/unit/test_export_engine.py; next/tests/unit/test_export_support.py"
+  },
+  {
+    "id": "WR-export-12",
+    "outcome": "fixed",
+    "what_was_done": "The managed-directory check compares each existing managed directory with the target's ancestors by os.path.samefile (_managed_ancestor), so a case-folded spelling is classed by the directory on disk. eng::test_target_refused probes .FACTORY and .Git when the filesystem folds case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/tests/unit/test_export_engine.py::test_target_refused"
+  },
+  {
+    "id": "WR-export-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) Both commands build the default target from the unresolved source and give the page's base the resolved directory instead, so the output stands beside the link (tested at pdf::test_default_target_beside_the_link). (2) resolve_target gives a symlink or a directory under --replace its own refusal, which does not offer --replace again (asserted in eng::test_target_refused). (3) render checks the exporter before the target's existence, so no_exporter is answered although the default target exists (ren::test_no_exporter_before_the_exists_check).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_render.py; next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/tests/unit/test_export_engine.py; next/tests/unit/test_export_pdf.py; next/tests/unit/test_export_render.py"
+  },
+  {
+    "id": "WR-export-14",
+    "outcome": "fixed",
+    "what_was_done": "Handlers: _install_handlers saves what was installed and _restore_handlers puts those back, skipping a caller's SIG_IGN (eng::test_handlers_restored, eng::test_sigign_left_alone). stop_group always sends SIGKILL after the grace, break or reap. The dead _RUNNING local in deliver is gone (run_engine's finally resets the global). deliver takes environ, looks the exporter up with the new engine.program_available(program, environ) and hands the invocation's environ to Popen; both commands pass inv.environ (eng::test_deliver_honors_environ runs the engine from an empty process PATH).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_render.py; next/tests/unit/test_export_engine.py"
+  },
+  {
+    "id": "WR-export-15",
+    "outcome": "fixed",
+    "what_was_done": "(1) MANAGED_DIRS reuses project.FACTORY_DIR. (2) _css_cap has no 64000 fallback: an unreadable registry row refuses (and test_css_cap_is_the_registrys pins the value to the registry). (3) ast::test_parse_and_caps compares every design-system asset's size with the cap. (4) The justfile test no longer imports config._COMMAND_KEYS. (5) _stderr_tail decodes then slices, so the detail carries the last 2,000 characters on every engine_failed path, including exit 0 with no whole file (eng::test_stderr_tail_counts_characters; the spec sentence holds as written). (6) export-pdf Limits gained 'or an engine running' after a kill. (7) RD's IEND sentence spells the 12-byte chunk. (8) The Mermaid set-up message and RD say 1.3 GB (SETUP_LABELS carry sizes with units). (9) The unused imports in test_export_pdf.py (sys) and test_export_markdown.py (FrontmatterError) are gone. (10) AC.spec.ts lost screenshot: 'on' and the unused expect import.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py; next/plugins/vsdd-factory/assets/demo/AC.spec.ts; next/tests/unit/test_export_*.py; rewrite/spec/commands/export-pdf.md; rewrite/spec/commands/render-diagram.md"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "fixed",
+    "what_was_done": "The open list is written where the plan put it, in the reader's module docstring: HTML tags, underscore emphasis, setext headings, reference links, footnotes, autolinks, indented code, and a star with no flanking, each named as rendered-as-escaped-text until a grammar change, with the pointer to skill export-pdf (K3b). '*' now requires flanking (both inner sides non-space), so '2 * 3 * 4' is literal by rule rather than by luck. md::test_open_list_forms_are_literal pins every form to its exact escaped HTML.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py; next/tests/unit/test_export_markdown.py"
+  },
+  {
+    "id": "WR-export-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's file (next/tests/unit/test_jobs.py belongs to G1; paths.txt gives this unit test_export_*.py), so nothing was edited. Recorded as a foreign defect, WR-export-F1, with the reviewer's diagnosis and proposed resolution.",
+    "where": "next/tests/unit/test_jobs.py (untouched); rewrite/findings/sources/extra-widen-export-fix.json"
+  }
+]

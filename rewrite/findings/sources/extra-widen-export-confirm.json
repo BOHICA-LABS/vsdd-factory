@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-export-C1-1",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_export_engine.py (test_stop_takes_child, test_stop_spares_bystander); next/out.pdf",
+    "problem": "A test writes into the suite's working directory. test_stop_takes_child starts the npx double with the relative output name 'out.pdf' and no cwd, and the double's hang_whole mode writes it, so every run of the suite from next/ leaves next/out.pdf (42 bytes, '%PDF-1.4 ... %%EOF', the double's write_whole). The file is a new file of the fix commit 840b8682, outside the unit's lines of wave-1/paths.txt; commit 68b11cb9 had removed it and the fix round's suite run put it back; this confirmation's suite run rewrote it again (mtime 21:35, same bytes). test_stop_spares_bystander passes the same relative name (hang_bare writes nothing). Not caused by a fix: the relative name predates this round.",
+    "proposed_resolution": "In test_export_engine.py, test_stop_takes_child and test_stop_spares_bystander pass str(tmp_path / 'out.pdf') to the double (or cwd=str(tmp_path) to the Popen); delete next/out.pdf. Test: after the stop tests, no out.pdf is in os.getcwd() (a fixture that records the cwd's listing before and after). Break: the relative name.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C1-2",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_render.py (_run)",
+    "problem": "The fix of WR-export-13 part (3) moved the no_exporter answer in front of the whole of resolve_target, not only its exists check. (1) With no excalidraw on PATH, measured through bin/vsdd: `render diagram b.excalidraw --out .factory/x.svg`, `--out x.pdf` and `--out /opt/vsdd-x/x.svg` each answer exit 0, reason no_exporter, where plan 5.1 ('--out of another suffix', 'outside the project') and R2 answer exit 2; R2's own case, a source in .factory/specs/arch/assets/ with no exporter, is exit 0 too. (2) With no exporter found, _run passes target=source to engine.deliver as a placeholder, and deliver looks the program up a second time: if the program appears on PATH between the two lookups, deliver runs the engine and places the render on the source; with --replace, os.replace overwrites the person's .excalidraw or .drawio file. A race (it needs the program installed in that window), but a new overwrite that plan 5.3 does not list, made by the fix.",
+    "proposed_resolution": "In cmd_render._run, run resolve_target's suffix, region, managed-directory and directory checks first and skip only the exists check when no exporter is found (a keyword such as check_exists=False on engine.resolve_target), then answer no_exporter with engine.result(...) directly and never call deliver with the source as the target. Tests in test_export_render.py: no exporter with --out x.pdf gives exit 2; no exporter with engine.program_available patched to answer False and then True leaves the source's bytes unchanged and starts no engine. Breaks: no_exporter before the region checks; the placeholder target=source.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C1-3",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (stop_group)",
+    "problem": "The fix of WR-export-14 part (2) sends killpg(pid, SIGKILL) after stop_group's own os.waitpid(pid, WNOHANG) has reaped the leader. Plan 5.3's proof for stopping an engine is 'the group is this call's own and the child is not yet reaped'; it no longer holds for the SIGKILL: once the leader is reaped and no member is left, the group id is free, and the kill reaches whatever group reused the pid (a race between the reap and the kill). The SIGKILL also comes as soon as the leader is reaped, not after the grace.",
+    "proposed_resolution": "In engine.stop_group, wait with os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) (present on this Python 3.14 on macOS, and on Linux), so the leader stays a zombie that holds the group id through the grace; send killpg(pid, SIGKILL) after the grace; then reap. Test in test_export_engine.py: a double whose second process traps TERM; spy os.killpg as test_no_signal_after_exit does and assert that at the SIGKILL the leader is still unreaped (os.waitid with WNOWAIT shows it) and that the second process is gone afterwards. Break: os.waitpid before the SIGKILL.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C1-4",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_install_handlers, _restore_handlers, deliver)",
+    "problem": "The fix of WR-export-14 part (1) stores whatever signal.getsignal answers. For a handler that was not installed from Python getsignal answers None, and _restore_handlers then calls signal.signal(num, None), which raises TypeError (measured: 'signal handler must be signal.SIG_IGN, signal.SIG_DFL, or a callable object'). Only OSError and ValueError are caught, so after a render has been placed deliver's finally raises: shutil.rmtree(private), which follows in the same finally, never runs, and the dispatcher answers an internal error for a call that wrote its file.",
+    "proposed_resolution": "In _install_handlers leave a signal whose getsignal is None alone, as a SIG_IGN one is (or record SIG_DFL for it); in deliver run shutil.rmtree in a finally of its own. Test in test_export_engine.py: signal.getsignal patched to answer None for SIGHUP; deliver returns (result, 0) and its private directory is gone. Break: store None.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C1-5",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/export-pdf.md; rewrite/spec/commands/render-diagram.md",
+    "problem": "Spec sentences the fixes made stale. (1) The fix of WR-export-9 refuses a source that is not a regular file (a FIFO, a device, a symlink to either); render-diagram 'Result' lists the source checks as 'it exists, is no directory, is not empty, is at most 5,000,000 bytes' and export-pdf says nothing of it. (2) The fix of WR-export-13 part (1): export-pdf 'The page' says <base href> is 'the source's directory', while for a symlinked source the base is now the directory of the file the link names and the result's source is the link. (3) Neither spec says that a symlinked source's default target stands beside the link, nor (render-diagram) that a call with no exporter answers before the target checks (WR-export-C1-2).",
+    "proposed_resolution": "export-pdf 'What it reads' and render-diagram 'Result': the source 'is a regular file (no FIFO or device)'; export-pdf 'The page': '<base href> (the directory of the file the source names, a symlink followed)'; both 'Syntax': 'beside the source as named; a symlink is not followed'; render-diagram the order settled by WR-export-C1-2. Check: spec_lint.py, and a read of both files against cmd_export._run, cmd_render._run and engine.read_source.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C1-6",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_closing_run, _inline)",
+    "problem": "The fix of WR-export-11 part (1) replaced str.find with _closing_run, a Python loop that walks from each backtick opener to the end of the line when no run of its width follows. A line of runs of distinct widths costs about sqrt(2N) walks of N characters: measured 6.39 s for a 201,289-character line of runs of widths 1 to 631 (load average about 350). The 5,000,000-byte source cap allows a line about 25 times longer with 5 times the widths, minutes of rendering for one crafted file. The old str.find had the same order at C speed.",
+    "proposed_resolution": "In markdown._inline, find the line's backtick runs once (re.finditer(r'`+')), index their start offsets by width, and take the next run of exactly the opening width with bisect: one pass per line, as _paired does for brackets. Test in test_export_markdown.py: a 1,000,000-character line of distinct-width runs renders within 10 s and renders each run literally. Break: the per-opener walk.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  }
+]

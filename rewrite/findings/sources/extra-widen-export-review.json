@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-export-1",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py (_run, _stylesheet); next/tests/unit/test_export_pdf.py (test_w3_relative_unicode_glob)",
+    "problem": "Rule broken: plan 3.1 (and spec commands/export-pdf.md, Syntax) promise that relative paths are taken from Invocation.start. The source and --out are made absolute against inv.start, but --css is passed raw to _stylesheet, which reads Path(args.css) against the process directory: the dispatcher never changes directory. Reproduction (measured through bin/vsdd from another directory): `vsdd -C <root> export pdf docs/report.md --css docs/house.css --json` gives exit 2, {\"ok\": false, \"error\": \"docs/house.css does not exist\"}, though <root>/docs/house.css exists; the same call with --out docs/r2.pdf and no --css renders. In process, dispatch.main(..., cwd=<root>) with a relative --css fails the same way. Part 2: no test reaches -C at all. Row W3 of 1.4 is 'a relative source ... with -C', and test_w3's second call carries the comment 'the same from another start directory, with -C' but runs `export pdf docs/report.md` from the project directory without -C.",
+    "proposed_resolution": "In cmd_export._run, read the stylesheet through the same helper as --out: `_stylesheet(_absolute(args.css, inv.start))` (and let _stylesheet take a Path; its messages then name the absolute file). Test: pdf::test_w3 runs bin/vsdd with cwd set to a directory outside the project and `-C <root>`, once with the odd-named relative source and once with `--css docs/house.css` (DOUBLE_MODE=savepage, the page carries the house stylesheet). Break: pass args.css raw again; the -C case fails.",
+    "packages": ["T5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-export-2",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_consume_list); next/tests/unit/test_export_markdown.py (test_examples)",
+    "problem": "Rule broken: D3 B5, 'the lines indented past the marker read as blocks' (spec commands/export-pdf.md, What it reads). The reader takes a follower line only when its indent is greater than the whole marker width (2 for '- ', 3 for '1. '), except for a nested item, and then strips all of its indentation. Parts, each measured with to_html: (1) a continuation at the content column ends the list: '- item one' / '  continued here' / '- item two' renders <ul><li>item one</li></ul>, <p>  continued here</p>, a second <ul>; '1. first' / '   wrapped' / '2. second' renders two lists, the second <ol start=\"2\">; an item's second paragraph after a blank line, and a fenced code block indented under an item, leave the list the same way (the fence lines become a paragraph and are read inline). (2) deeper.append(follower[follower_indent:]) removes the whole indentation, so '- a' / '  - b' / '    - c' renders c as b's sibling (three levels become two) and the indentation of code inside an item's fence is lost. (3) An ordered list starting '0.' renders as <ul>, because ordered is decided by all(number > 0). Wrapped list items are the ordinary form of an agent's report, so W1 (`vsdd export pdf docs/report.md`) prints them wrong; the plan's 1.4 and 7 lack a row or example for a list item with a continuation line.",
+    "proposed_resolution": "In _consume_list: a follower belongs to the item when its indent is at least the item's content column (marker width), or it is blank followed by such a line; strip exactly marker-width columns and keep the rest of the indentation; decide ordered from the marker kind and end the list when the kind changes; allow start=\"0\". Tests in md::test_examples, exact HTML for each part: a wrapped '- ' item, a wrapped '1. ' item, an item with a second paragraph, an item holding a fenced block with indented code, three nested levels, a list starting at 0. Breaks: '>' for '>=' at the content column; strip the full indentation; ordered by number > 0.",
+    "packages": ["T5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-export-3",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py (_stylesheet)",
+    "problem": "Closed surface 2 of plan 5.4 (the stylesheet: 'any text without </style; else refused') accepts text that does something else. The check `\"</style\" in text` is case-sensitive, but an HTML parser ends a style element at an ASCII case-insensitive end tag. A stylesheet holding `</STYLE><meta http-equiv=\"refresh\" content=\"0;url=file:///etc/hosts\"><style>` passes the check (measured: True), and html.parser reading the page() output reports a start tag meta http-equiv=refresh between the two style elements. Trial F6 of the plan shows a meta refresh navigates under the CSP, so a hostile house stylesheet in a project makes the exported PDF print a local file in place of the report. Mixed case (`</Style`) passes likewise.",
+    "proposed_resolution": "Refuse ASCII case-insensitively: `re.search(r\"</style\", text, re.IGNORECASE | re.ASCII)` (not casefold, which would also fold non-ASCII letters HTML does not). Test: pdf::test_css_refused gains `</STYLE` and `</Style` files, each exit 2 naming </style. Break: the case-sensitive check; the new cases pass.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-4",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_support.py (_real_uv, launcher_env)",
+    "problem": "Tests that pass only where uv sits in /opt/homebrew/bin or /usr/local/bin. _real_uv() tries VSDD_REAL_UV, then those two paths, then falls back to the bare name \"uv\"; launcher_env writes <private>/uv as `exec uv \"$@\"` and sets PATH=<private>:/usr/bin:/bin, so the wrapper finds itself and execs itself forever. Measured: a wrapper of that text under that PATH, `sh <dir>/uv --version`, is still running when a 5 s timeout kills it (exit 124). On a runner whose uv is in ~/.local/bin, ~/.cargo/bin or a tool cache (the ci unit runs U/), every bin/vsdd test of test_export_pdf.py, test_export_render.py and test_sigterm_stops_engine's launcher hangs to its 120 s timeout and fails. The wrappers also interpolate the uv path and sys.executable unquoted into sh, so a path with a space breaks them.",
+    "proposed_resolution": "In test_export_support: resolve uv once with shutil.which(\"uv\") on the test process's own PATH before launcher_env replaces it (fail with a clear message when none), and write both wrappers with shlex.quote. Test: a sup self-test that, with Path.exists patched to answer False for the two hard-coded places, <private>/uv --version exits 0 under the launcher PATH within 30 s. Break: restore the bare-name fallback; the self-test times out.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-5",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_engine.py (test_node_status_table, test_run_table, test_sources_refused); next/tests/unit/test_export_pdf.py (test_sources_refused, test_css_refused, test_r1_outside_a_project); next/tests/unit/test_export_render.py (test_w6_svg_and_png); next/tests/unit/test_export_markdown.py (test_examples)",
+    "problem": "Paths of 3.3, rows of 5.1 and 1.4, and a rule of D3 that no test fails for. Each break was applied in a scratch copy and the named tests run with the checks' interpreter: (1) 3.3 version_unreadable when node --version exits non-zero: break 'ignore the return code' passes test_node_status_table and test_node_floor_examples (the double's DOUBLE_NODE_EXIT is never set by a test); (2) the same when it takes over 10 s: break 'drop TimeoutExpired from the except' passes both; (3) the same when it cannot start: no case (measured by hand: a node of exit 3 and one with a missing interpreter both give version_unreadable, so the code holds); (4) 5.1 'its standard error is not UTF-8 (decoded with replacement)': break 'strict decode' passes eng::test_run_table; (5) 5.1 an unreadable source and an unreadable --css: break 'the except OSError removed' passes eng::test_sources_refused and pdf::test_sources_refused, and the refusal then reads 'internal error: PermissionError ...' rather than naming the file and the reason; (6) 5.1 a name with a leading '-': no case (measured: `export pdf -r.md` is an argparse error, `export pdf -- -r.md` renders); (7) D3 B7, a line ending in a backslash ends in a break: break 'branch removed' passes md::test_examples, whose input 'three' backslash 'nfour' holds a backslash and the letter n, not a line end; (8) R1 'either command outside an initialised project': only export pdf is run; (9) W6 '--format png, a.png': the test passes --out a.png, so the default png target is never reached (measured by hand: it works).",
+    "proposed_resolution": "Add each case to the named test with its break: node doubles with DOUBLE_NODE_EXIT=1, one that sleeps past NODE_CHECK_SECONDS (patch the constant to 0.5 s), one whose interpreter is missing; an npx double writing bytes 0xff 0xfe to stderr and exiting 3 (engine_failed, U+FFFD in detail); a source and a stylesheet chmod 000 (skip as root), each exit 2 naming the file and 'cannot be read'; `export pdf -- -r.md` rendering -r.pdf; a line 'one' ending in a backslash, then a line 'two', giving one<br>two; render diagram outside a project exit 2; render diagram a.mmd --format png writing a.png.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-6",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_engine.py (test_no_signal_after_exit, test_stop_spares_bystander)",
+    "problem": "The two tests of plan 5.3's proof for stopping an engine cannot fail on the defects they guard. (1) test_no_signal_after_exit reads the double's log for 'signalled', but the double has exited before any signal could reach its trap: break 'stop_group(proc.pid) as soon as poll() returns' (a signal after the child is reaped, the very thing 5.3 forbids) passes it. (2) test_stop_spares_bystander starts its bystander with start_new_session=True, so it only shows that a process of an unrelated session survives; a stop that signalled the caller's own group would not reach it either.",
+    "proposed_resolution": "(1) Record os.killpg and os.kill calls with monkeypatch around one deliver of the ok double and assert none names the engine's pid after poll() returned; break: the stop after exit. (2) Start the bystander in the test process's own group (no new session), and assert it survives stop_group of the engine; break: os.killpg(os.getpgid(0), ...).",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-7",
+    "origin": "widening export, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_pdf.py (test_page_shape, test_r5_hostile_markdown_is_text); next/tests/unit/test_export_real_engines.py (test_page_is_inert, test_exporters)",
+    "problem": "Checks that pass when they cannot measure. (1) No test pins the content of D4's CSP: test_page_shape compares the page with the module's own CSP constant and pdf::test_r5 looks only for http-equiv=\"Content-Security-Policy\"; break 'CSP content default-src *; script-src * unsafe-inline' passes both (measured in a scratch copy). (2) real::test_page_is_inert, the plan's proof that the CSP is the second defence, runs the hostile text through to_html first, so the page it prints holds only escaped text and the CSP has nothing to block: its plan break 'remove CSP from page()' cannot fail it. (3) real::test_exporters decides its skip on the test process's PATH but calls vsdd with _env's PATH (<private>, npx's directory, /usr/bin, /bin); on this machine drawio is /opt/homebrew/bin/drawio and the first npx is fnm's, so both calls would answer no_exporter and the test passes through its `continue` without rendering anything.",
+    "proposed_resolution": "(1) test_page_shape asserts the exact CSP text of plan D4 (default-src 'none'; style-src 'unsafe-inline'; img-src data: file:), not the module constant. (2) test_page_is_inert passes a raw hostile body (a script setting the title, an iframe of neighbour.txt, an img of http://192.0.2.1/x.png) straight to page(), asserts the HAR holds no neighbour or remote request and the PDF's text lacks the neighbour's bytes; break: remove CSP from page(), the test fails. (3) test_exporters puts the directory of each found program on the call's PATH, skips per program on that PATH, and asserts rendered true for an installed one.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-8",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (place)",
+    "problem": "Plan 5.1, row 'Placing fails ... 1 write_failed, hidden file removed': place() opens, writes and fsyncs the hidden copy before the try whose except unlinks it, so a failure while writing it leaves a partial hidden file that no later call removes. Measured: with os.fsync raising ENOSPC, place() raises and .r.pdf.<pid>.<hex>.tmp stays beside the target. The call still answers write_failed and the next call works, so nothing is lost.",
+    "proposed_resolution": "Move the open, write, flush and fsync of the hidden copy inside the try that unlinks it on OSError. Test: eng::test_place with os.fsync patched to raise OSError(ENOSPC): place raises and no .tmp is left beside the target. Break: the write back outside the try.",
+    "packages": ["T5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-export-9",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (read_source)",
+    "problem": "read_source reads the whole file before it checks the file type and the size: a FIFO named x.md blocks the call indefinitely (measured: still blocked after 5 s), a symlink to /dev/zero reads without bound, and a 2 GB file is read into memory before the 5,000,000-byte refusal.",
+    "proposed_resolution": "os.stat first: refuse unless S_ISREG ('is not a regular file'), refuse st_size > MAX_SOURCE_BYTES before reading, then read at most MAX_SOURCE_BYTES + 1 bytes. Test: eng::test_sources_refused with a FIFO (refused within 1 s). Break: read before the stat.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-10",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_markup, _MAX_INLINE_SCAN); next/tests/unit/test_export_markdown.py (test_never_raises)",
+    "problem": "The inline scan for [text](target) is quadratic and capped by _MAX_INLINE_SCAN = 100_000, which no section of the plan asks for. (1) Each unmatched [ scans up to 100,000 characters: measured 0.18 s for 1,000 brackets, 0.52 s for 2,000, 1.91 s for 4,000; a 200,000-character line of [ (5.1's '200,000-character line ... Rendered') would run for hours, while md::test_never_raises uses 'a' * 200000 only. (2) An image whose data:image source is longer than 100,000 characters is silently rendered as its base64 text with no warning (measured with 100,001 characters).",
+    "proposed_resolution": "Find closing brackets and parentheses in one pass per line (a stack of open positions, or a precomputed next-close table), and drop the cap; or keep a cap and add a warning that names the image. Tests: test_never_raises with '[' * 200000 and '[](' * 66000 inside a 5 s bound; test_examples with a 150,000-character data:image/png source giving <img>. Break: the per-bracket scan.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-11",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_inline, _is_align_cell, _is_rule); next/plugins/vsdd-factory/py/vsdd/export/engine.py (_version_tuple, complete)",
+    "problem": "Further sentences of the plan the code answers differently (worked by hand, then run): (1) I1 'code between equal runs of backticks': two backticks, a, three backticks, b, two backticks renders <code>a</code><code>b</code> and a stray backtick (the double run matched inside the triple); (2) B6 cells ':?-+:?': a separator cell of ':' alone (or '::', ':-:-') is accepted; (3) B3 'a line of three or more -, * or _ only' accepts a line mixing them ('-*_'); (4) 3.3 'prints anything but v<n>.<n>.<n>' and 'never raises': node_status raises ValueError on 'v²2.13.0' (str.isdigit accepts the superscript, int() does not), which also leaves a command's run as an internal error, not a Refuse (3.6), and accepts fullwidth digits 'v２２.13.0' as 22; (5) 5.4 item 4 'the last 12 bytes the IEND chunk': complete() compares only the 4-byte type at [-8:-4].",
+    "proposed_resolution": "(1) Close a code span only at a backtick run of exactly the opening length; (2) re.fullmatch(r\":?-+:?\", cell); (3) one repeated character per rule line; (4) re.fullmatch(r\"v(\\d+)\\.(\\d+)\\.(\\d+)\", text, re.ASCII); (5) data[-12:] == b\"\\x00\\x00\\x00\\x00IEND\\xaeB`\\x82\". Each with an example in md::test_examples, eng::test_node_floor_examples or eng::test_complete_examples and its break.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-12",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (resolve_target)",
+    "problem": "D5's 'never inside <root>/.factory, .worktrees or .git' compares spelled path components, and Path.resolve() keeps the spelling given. On macOS's case-folding filesystem `vsdd export pdf docs/report.md --out .FACTORY/x.pdf` exits 0 and writes .factory/x.pdf (measured). The repository's own rule for path classes (spec topics/rule-model.md, row R4 of wave-1 ORDER.md 6.2) classes a path by its spelling on disk where the filesystem folds case. It needs a spelling written to get round the rule.",
+    "proposed_resolution": "For each MANAGED_DIRS entry that exists under the root, compare it with each ancestor of the resolved target by os.path.samefile (or the device and inode pair), in addition to the spelled check. Test: eng::test_target_refused with .FACTORY and .Git, skipped where the filesystem does not fold case. Break: the spelled check alone.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-13",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py and cmd_render.py (_run); next/plugins/vsdd-factory/py/vsdd/export/engine.py (resolve_target, deliver)",
+    "problem": "Targets and messages in unusual cases (each measured in process through dispatch.main): (1) 3.1 'beside the source': a source docs/linked.md that links to notes/real.md writes notes/real.pdf, beside the link's target, because _run resolves the source before the default target is built; (2) the exists refusal names --replace as its remedy even when the call already had --replace and the target is a symlink or a directory, where running it again gives the same refusal; (3) render diagram of an .excalidraw with no exporter and an existing x.svg is refused with exit 2 ('exists ... --replace') though the call would write nothing (D6 answers exit 0 otherwise).",
+    "proposed_resolution": "(1) Build the default target from the absolute, unresolved source and resolve only for the region check; (2) a message of its own for a symlink or a directory: '<target> is a symlink|directory; nothing was written. Name a regular file with --out'; (3) answer no_exporter before resolve_target's exists check. Tests: pdf::test_r3 (the message), a symlinked source in pdf::test_w1, ren::test_w8 with an existing target. Breaks: the resolved source; the shared message; the order.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-14",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_install_handlers, _restore_handlers, _stop_current, stop_group, deliver)",
+    "problem": "Signals and environment: (1) _restore_handlers sets SIG_DFL rather than the handlers it replaced, so after deliver SIGINT no longer raises KeyboardInterrupt in an in-process caller, and _install_handlers overrides a SIGHUP or SIGINT that was SIG_IGN (a call under nohup now dies with its terminal); (2) 5.3 'SIGTERM to its group, SIGKILL after 2 s': stop_group returns as soon as the leader is reaped, and _stop_current sends SIGTERM only, so a group member that ignores SIGTERM outlives the stop; (3) deliver's `_RUNNING = None` in its finally binds a local (no global statement): dead code that reads as a reset; (4) deliver looks the program up on os.environ's PATH and starts the engine with os.environ, while require_node reads inv.environ: dispatch.main(..., environ={\"PATH\": <empty dir>}) still renders an .excalidraw through os.environ's double (measured: exit 0, rendered true). The plan's section 2 test for an absent program, 'in process with environ={PATH: <an empty directory>}', cannot be written against this code; the builder tested W8 through bin/vsdd with /usr/bin on PATH instead and did not report the departure.",
+    "proposed_resolution": "(1) Save each previous handler and restore it, and leave a SIG_IGN signal alone; (2) killpg SIGKILL after the grace whatever the leader did, ending on ProcessLookupError, and have _stop_current call stop_group; (3) drop the local assignment; (4) give deliver an environ argument from inv.environ: shutil.which(program, path=environ PATH) and Popen(env=dict(environ)). Tests: ren::test_w8 in process with environ={PATH: empty}; a group member trapping TERM is gone after stop_group; signal.getsignal(SIGINT) is default_int_handler after a deliver. Breaks: each line reverted.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-15",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py (_css_cap); next/tests/unit/test_export_assets.py; next/tests/unit/test_export_pdf.py; next/tests/unit/test_export_markdown.py; next/plugins/vsdd-factory/assets/demo/AC.spec.ts; rewrite/spec/commands/export-pdf.md; rewrite/spec/commands/render-diagram.md",
+    "problem": "One home and spec read-back: (1) MANAGED_DIRS spells \".factory\" where plan section 2 reuses project.FACTORY_DIR; (2) _css_cap returns 64000 when the artifacts row lacks max_bytes or is malformed: a second copy of the cap and a default returned from a handler; (3) ast::test_parse_and_caps asserts the caps equal literals (8000, 20000, 1,500,000, 64,000), a second copy of each, and never compares an asset's size with a cap; (4) test_export_assets imports vsdd.config._COMMAND_KEYS, another module's underscore name; (5) EP 'Result' says engine_failed carries the last 2,000 characters of standard error: the code appends the last 2,000 bytes, only for a non-zero exit (not for exit 0 without a whole file), and scans NOT_SET_UP only in that tail; (6) EP 'Limits' leaves out the plan's 'or an engine running' after a kill (measured: after SIGKILL of vsdd the engine runs on); (7) RD 'the IEND chunk last' against a 4-byte check (WR-export-11 part 5); (8) the Mermaid set-up message says about 700 MB, while the builder's own trial record (WB-export-3) measured about 1.3 GB of caches on first run; (9) unused imports: sys in test_export_pdf.py, FrontmatterError in test_export_markdown.py (ruff F401); (10) AC.spec.ts keeps screenshot: 'on', which takes a second, automatic screenshot of every test against 'one screenshot a test', and imports expect unused.",
+    "proposed_resolution": "(1) Import FACTORY_DIR; (2) read the row strictly (a missing cap is a Refuse naming the policy file); (3) assert each design-system asset and AC.tape against the caps read from their homes; (4) a public name in vsdd.config, or read the keys from tables/config-keys.toml; (5) scan the whole stderr file for NOT_SET_UP, append the tail on every engine_failed, cut by characters, or change the spec sentence to bytes; (6) add the clause to EP's Limits; (8) measure `npx -y @mermaid-js/mermaid-cli@12.2.0 --version` from an empty cache and set SETUP_LABELS and both spec files from it; (9) remove the imports; (10) screenshot: 'off', drop expect.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-16",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py; rewrite/findings/sources/extra-widen-export.json",
+    "problem": "Open list for T5. Plan 5.4 item 1: 'The forms D3 names as literal are T5's one open-list entry, written with the findings of section 6'; the builder's findings file has none. Measured with to_html: '<b>bold</b>' gives <p>&lt;b&gt;bold&lt;/b&gt;</p>; 'a _b_ c' gives <p>a _b_ c</p>; a setext heading 'Title' over '=====' gives one paragraph holding both lines; a reference link '[x][1]' with its definition gives two paragraphs of literal text; a footnote 'a[^1]' with its definition, likewise; an autolink '<https://e.example>' gives &lt;https://e.example&gt;; four-space indented code gives a paragraph whose spaces collapse in print; '2 * 3 * 4' gives 2 <em> 3 </em> 4 (I2 has no flanking rule); a quote followed by an unmarked line ends the quote. Each is escaped text: nothing reaches the page that D3 does not grant.",
+    "proposed_resolution": "Change of approach that would close the class: read underscore emphasis, setext headings, autolinks (as I3 links on the same schemes) and indented code as grammar forms, each written through the same escaped tags, and require flanking for * emphasis; until then the skill export-pdf (K3b) names the unsupported forms so an author avoids them. Measure the list again at the next confirmation.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-17",
+    "origin": "widening export, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)",
+    "problem": "Not this unit's test; the load rule of the review checklist. In the full suite on this tree (load average about 150 to 320) it failed with subprocess.CalledProcessError: Command ['ps', '-o', 'ppid=', '-p', '62757'] returned non-zero exit status 1, at tests/unit/test_jobs.py line 189; run once more by itself it passed (1 passed in 0.56s). The job's worker runs `echo survivor`, so it can finish between the 'running' state the test waits for and the ps call, and check=True turns the vanished pid into a failure.",
+    "proposed_resolution": "Give the job a worker that stays alive until the test has read its parent (for example `sleep 30`, stopped by the test afterwards), or treat a ps exit of 1 after the job's state is done as the worker having finished; then the assertion on the parent runs only while the worker exists. Break: the echo worker under a sleep injected before ps; the test fails as it did here.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

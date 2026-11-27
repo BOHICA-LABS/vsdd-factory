@@ -1,0 +1,25 @@
+# The project's command file, scaffolded by vsdd-factory.
+#
+# Every recipe is a placeholder: replace the echo with the project's own
+# command. The comment above each recipe names its key under [commands]
+# in the project's factory.toml, which the survey and the gates read.
+
+# commands.build
+build:
+    echo "build: replace me with the project's build command"
+
+# commands.test
+test:
+    echo "test: replace me with the project's test command"
+
+# commands.lint
+lint:
+    echo "lint: replace me with the project's lint command"
+
+# commands.format_check
+format-check:
+    echo "format-check: replace me with the project's format-check command"
+
+# commands.run — the port arrives as the argument
+run port="8080":
+    echo "run: replace me with the project's serve command (port {{port}})"

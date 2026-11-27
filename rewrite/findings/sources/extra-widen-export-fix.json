@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-export-F1-1",
+    "origin": "widening export, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter",
+    "problem": "The test flakes under load (it failed once in this round's full run and passed alone afterwards): the job's worker is 'echo survivor', which can exit before the test's ps -o ppid= runs, so ps exits 1 and check=True raises CalledProcessError. Reviewer WR-export-17 diagnosed the same race.",
+    "proposed_resolution": "Either give the job a worker that stays alive until the test has read its ppid (a short sleep), or treat a vanished worker pid after the job has finished as a finished job.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

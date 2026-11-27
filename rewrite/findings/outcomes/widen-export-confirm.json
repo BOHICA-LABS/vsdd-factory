@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-export-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The list no longer ends at a content-column continuation, three levels nest, fences keep their indentation and 0. starts an ordered list (each break fails md::test_examples). But the item's first line is still read apart from its followers, so a wrapped item still breaks where its author wrapped: '- The build failed because the' / '  cache was stale.' gives <li>The build failed because the<p>cache was stale.</p></li>, and '1. first line' / '   wrapped line' gives <li>first line<p>wrapped line</p></li> (measured with to_html); md::test_examples pins that split as the expected HTML. A wrapped bullet is the ordinary form of an agent's report under W1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_consume_list); next/tests/unit/test_export_markdown.py (test_examples); rewrite/spec/commands/export-pdf.md (B5)"
+  },
+  {
+    "id": "WR-export-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The fallback is gone and the wrappers are quoted, but the self-test cannot fail where uv sits in one of the two hard-coded places: _real_uv returns /opt/homebrew/bin/uv before shutil.which is reached, so restoring the bare-name fallback passes test_launcher_wrappers_resolve on this machine (measured: 1 passed); with UV_PLACES = () the same break fails it. The reviewer's test (the two places answered absent, <private>/uv --version run under the launcher PATH) was not written; the test runs the resolved binary, never the wrapper.",
+    "where": "next/tests/unit/test_export_support.py (_real_uv); next/tests/unit/test_export_engine.py (test_launcher_wrappers_resolve)"
+  },
+  {
+    "id": "WR-export-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1)-(5) and (7)-(9) are fixed: each break fails its new test. Part (6) is not: pdf::test_leading_dash_source passes 'docs/-r.md', an argument that does not begin with '-', so it holds nothing about a leading-dash name. Measured through bin/vsdd: `export pdf --json -- -r.md` renders -r.pdf; `export pdf -r.md --json` is exit 2 'the following arguments are required: <file.md>'.",
+    "where": "next/tests/unit/test_export_pdf.py (test_leading_dash_source)"
+  },
+  {
+    "id": "WR-export-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (2) are fixed: a relaxed CSP fails test_page_shape, and, run with EXPORT_TEST_ENGINES=1, fails test_page_is_inert through the HAR (neighbour.txt fetched); unbroken, test_page_is_inert passes. Part (3): test_exporters now puts drawio on the call's PATH and measures, but its engine_timeout retry is unreachable: `assert proc.returncode == 0` comes before the reason is read, and engine_timeout is exit 1. Measured on this machine: the first drawio call answered engine_timeout and the test failed (1 failed, 1 passed). Its docstring and the fixer's account say an absent program is asserted no_exporter; the loop `continue`s past it.",
+    "where": "next/tests/unit/test_export_real_engines.py (test_exporters)"
+  },
+  {
+    "id": "WR-export-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (2), (3), (5) and the raise of (4) are fixed: each break fails its example. No test fails for accepting non-ASCII decimal digits: the break re.compile(r'v(\\d+)\\.(\\d+)\\.(\\d+)') (Unicode \\d) passes test_node_floor_examples and test_node_status_table (measured: 2 passed). The test's case 'v٣٣.١٣. 出' is unreadable for its space and CJK character, not for its digits.",
+    "where": "next/tests/unit/test_export_engine.py (test_node_floor_examples)"
+  },
+  {
+    "id": "WR-export-13",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) holds for export pdf (its break fails pdf::test_default_target_beside_the_link), but no test holds render's half: putting `source = source.resolve()` back in cmd_render._run passes all of test_export_render.py (measured: 11 passed). (2) Fixed only under --replace: without the flag a symlink or a directory target still gets 'exists; nothing was written. Run the command again with --replace to replace it', and that run then refuses with 'exists and is a symlink, which --replace does not replace' (measured with resolve_target). (3) holds; its reordering brought WR-export-C1-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (resolve_target); next/tests/unit/test_export_render.py"
+  },
+  {
+    "id": "WR-export-14",
+    "outcome": "not-fixed",
+    "what_was_done": "(2) _stop_current still sends SIGTERM only, so a group member that ignores SIGTERM outlives a SIGTERM, SIGINT or SIGHUP of vsdd; the reviewer's 'have _stop_current call stop_group' was not done and the account does not mention it. No test fails for three parts marked fixed: leaving SIG_IGN alone during the call (removing the skip passes test_sigign_left_alone and test_handlers_restored, measured 2 passed: the handler is read only after the call); the SIGKILL after a reaped leader (both breaks back to return pass test_export_engine.py, measured 32 passed); the exporter lookup on the invocation's environ (program_available(program, os.environ) in deliver passes test_export_engine.py and test_export_render.py, measured 43 passed; the in-process W8 test with environ={PATH: empty} was not written). The restore of (1), (3) and the Popen half of (4) are fixed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_stop_current, stop_group, deliver); next/tests/unit/test_export_engine.py; next/tests/unit/test_export_render.py"
+  },
+  {
+    "id": "WR-export-15",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) and (6)-(10) are fixed. (2) No test fails for the fallback: int(row.get('max_bytes', 64000)) passes test_css_cap_is_the_registrys and test_css_refused (measured: 2 passed). (3) test_parse_and_caps still asserts the caps equal literals (8000, 20000, 1,500,000 and 64,000) and does not compare AC.tape with gate_demo.SCRIPT_CAP. (4) The check that the justfile's keys are [commands] keys was deleted, not moved to a public source; vsdd.config.loads('schema = 1\\n').data['commands'] holds them (measured). (5) The tail is cut by characters (its break fails test_stderr_tail_counts_characters), but restoring `if rc != 0:` passes test_export_engine.py, test_export_pdf.py and test_export_render.py (measured: 61 passed), and NOT_SET_UP is still looked for only in the 2,000-character tail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_export.py (_css_cap); next/plugins/vsdd-factory/py/vsdd/export/engine.py (run_engine); next/tests/unit/test_export_assets.py; next/tests/unit/test_export_pdf.py; next/tests/unit/test_export_engine.py"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The open list, measured again with to_html; it replaces the reviewer's list. '*' now needs flanking ('2 * 3 * 4' is literal) and the forms are named in the reader's docstring, not in the findings file plan 5.4 names. Still literal or misread: '<b>bold</b>' -> &lt;b&gt;bold&lt;/b&gt;; 'a _b_ c' literal; 'Title' over '=====' one paragraph; '[x][1]' with its definition, two literal paragraphs; 'a[^1]' with '[^1]: note', likewise; '<https://e.example>' -> &lt;https://e.example&gt;; four-space indented code, a paragraph whose spaces collapse in print; '> quoted' / 'continued' ends the quote (the docstring omits it); '- item' / 'continued lazily' ends the list; '10. ten' / '  - sub' -> <p>  - sub</p>; '  - a' / '  - b' (an indented list) -> one literal paragraph; '* * *' -> <ul><li>* *</li></ul>; '***bold italic***' -> <strong>*bold italic</strong>*; 'a *b * c*' literal; '# Title #' -> <h1>Title #</h1>; '&copy;' printed literally; '![a](img.png \"title\")' -> src=\"img.png &quot;title&quot;\"; '- a' / '1. b' one <ul>. Each is escaped text or a granted tag: nothing reaches the page that D3 does not grant.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py"
+  },
+  {
+    "id": "WR-export-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's file: next/tests/unit/test_jobs.py is G1's and paths.txt gives this unit only test_export_*.py, so the fixer rightly changed nothing and recorded it as WR-export-F1-1 for G1. The race stands as the reviewer diagnosed it; the test passed in this confirmation's full run (1621 passed), so it is a flake under load, G1's to settle.",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)"
+  }
+]

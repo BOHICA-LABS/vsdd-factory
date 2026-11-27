@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-export-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The waitid call left stop_group for one observation helper, _still_ours(pid), which answers whether the pid is still this process's child — running or zombie — and reaps nothing: where os.waitid exists it is waitid(P_PID, WEXITED|WNOHANG|WNOWAIT), where it does not (macOS CPython before 3.13, measured absent on 3.12.10 here) it is os.kill(pid, 0), the same answer without reaping. stop_group and _stop_current ask it at call time, so an absent os.waitid can raise nothing: the AttributeError of the blocker is structurally gone, on the settle stop, the deadline stop and the signal handler alike. Exceptions around the killpg calls still catch only ProcessLookupError/PermissionError, unchanged. Tests: the without_waitid fixture simulates the absence with monkeypatch.delattr(os, 'waitid') and parametrizes test_stop_takes_term_ignoring_child and test_leader_unreaped_at_the_sigkill (ids 'waitid'/'no-waitid'; under the simulation the leader-unreaped spy observes with the kill probe instead of waitid), and test_deliver_without_waitid_still_renders delivers a hanging engine with the attribute deleted and asserts exit 0, rendered true, stopped true — the deliver of the finding's statement. Both the no-waitid parametrizations and the deliver test break when the guard is lifted — verified live with a temporary unguarded _still_ours: the AttributeError of the finding returns at the waitid while the test's delattr is in force — and the whole engine file also ran once under the real floor interpreter CPython 3.12.10, which has no os.waitid at all — 56 passed there (engine + render); the dev runs were on CPython 3.14.8.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_still_ours, stop_group, _stop_current); next/tests/unit/test_export_engine.py::{test_stop_takes_term_ignoring_child,test_leader_unreaped_at_the_sigkill,test_deliver_without_waitid_still_renders} with the without_waitid fixture"
+  },
+  {
+    "id": "WR-export-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (1), the reuse race, keeps its WNOWAIT observation — now inside _still_ours (WR-export-C2-1) — and part (2) is fixed the way the finding proposes: the grace is waited out in full before the SIGKILL, dead leader or not. stop_group's loop runs until the whole STOP_GRACE_SECONDS (2.0, plan 5.3) is spent; the only early way out is the leader having ceased to be this process's child (already reaped elsewhere), never the leader's death — a dead-but-unreaped leader is a zombie that keeps the group id, so the wait is safe and the kill keeps aiming at the group. The plan's 2 seconds stand unamended. Test: test_grace_owed_after_the_leader_dies builds a group whose leader dies of SIGTERM at once and whose member's TERM trap sleeps 0.5 s and then writes a mark; after stop_group the mark exists. Verified failing with the SIGKILL sent at once (temporary emulation of the old break-on-leader-death: the member never finished its trap), passing after restore; with the grace, the mark stands a good second and a half before the SIGKILL.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (stop_group); next/tests/unit/test_export_engine.py::test_grace_owed_after_the_leader_dies"
+  },
+  {
+    "id": "WR-export-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (1): _stop_current no longer gates the stop on proc.poll(), which reaped the leader out from under stop_group; it calls stop_group while _still_ours(proc.pid) — the waitid WNOWAIT observation of WR-export-C2-1, falling back to the unreaping kill probe where waitid is missing — so a leader that exited but is unreaped still counts as ours and its TERM-ignoring members are stopped. Test: test_sigterm_takes_the_unreaped_leader_case runs a child process that starts a group whose leader exits at once and stays unreaped, with a member that ignores TERM and files its pid after its trap, sets engine._RUNNING and calls _stop_current(SIGTERM); the child ends by the signal itself (exit -SIGTERM asserted) and the member is gone. Verified failing against the old poll() gate (temporary edit; the member survived), passing after restore. Part (2): the term_ignorer double's second process now arms its trap before anything else and files its own pid from inside itself — sh -c 'trap \"\" TERM; echo $$ > \"${DOUBLE_STATE:-/tmp}/second.pid\"; exec sleep 300' — so a pid read from second.pid is a member that already ignores TERM, and test_stop_takes_term_ignoring_child can no longer pass on a member that died for lack of a trap (the no-SIGKILL break of the finding).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_stop_current); next/tests/unit/test_export_support.py (term_ignorer double); next/tests/unit/test_export_engine.py::test_sigterm_takes_the_unreaped_leader_case"
+  },
+  {
+    "id": "WR-export-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "run_engine's two hand-rolled [-2000:] slices are gone; both the engine_failed path and the engine_timeout path call the one helper _stderr_tail(stderr_path), whose decoding is with replacement and whose count is in characters; the NOT_SET_UP scan still reads the whole decoded text beside the tail. Test: test_run_engine_stderr_tail_from_the_engine runs run_engine on an engine that writes 1,500 'ü' then 1,000 'x' to stderr and exits 1, and asserts the tail is exactly 'ü'*1000 + 'x'*1000 — 2,000 characters ending in the x's; a bytes-first cut yields 1,500 characters and fails the equality and the length. The helper-level test test_stderr_tail_counts_characters keeps its pin; the helper is now on both shipped paths.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (run_engine, _stderr_tail); next/tests/unit/test_export_engine.py::test_run_engine_stderr_tail_from_the_engine"
+  },
+  {
+    "id": "WR-export-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "deliver lost its program parameter, its program_available lookup and the no_exporter return built on them — no caller reached them and no test exercised them; deliver now always runs the engine, and the command's own lookup in inv.environ is the one lookup of an exporter's name, as RD says ('The engine is looked up once'). program_available's and no_exporter_result's docstrings and deliver's docstring say the same. cmd_render passes no program to deliver. Test: test_no_exporter_looks_the_program_up_once extends to the rendering path — with the double on the invocation's PATH and the counting program_available in place, cmd_render._run renders the .excalidraw file and exactly one lookup is recorded; the second lookup deliver used to make is the break, and the test failed against it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (deliver, program_available, no_exporter_result); next/plugins/vsdd-factory/py/vsdd/cli/cmd_render.py (deliver call); next/tests/unit/test_export_render.py::test_no_exporter_looks_the_program_up_once"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing changed, by the unit's rule and the finding's own proposal: the open list of Markdown forms is left-for-builder for T5's later work and for K3b (the export skill's unit), which is to name the unsupported forms from the skill until the reader learns them as grammar. The measured list stands recorded in this unit's record files; the '_ * _' docstring correction the proposal asks of the owner stays with markdown.py's next worker, since the list itself is theirs to close. markdown.py is untouched this round.",
+    "where": "no edit; owner T5 (later work) and K3b (export skill's unit)"
+  },
+  {
+    "id": "WR-export-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing to do here and nothing done: the hand-written ledger entry the finding describes has already been taken out by the orchestrating session (the worktree at commit 2cf37cfa is clean, and the committed ledger.json carries no such entry). rewrite/findings/ledger.json is generated by findings.py from sources and outcomes; this round wrote only its own outcome file, widen-export-r3.json, and never the ledger.",
+    "where": "no edit; owner the orchestrating session (done there)"
+  },
+  {
+    "id": "WR-export-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing changed, by the unit's rule: next/tests/unit/test_jobs.py belongs to G1 and lies outside this unit's paths. The remedy stands as the finding's proposal gives it — a worker that stays alive until the test's ps read, or treating a vanished worker pid after the job finished as finished — and passes in this round's full run as it stands.",
+    "where": "no edit; owner G1"
+  }
+]

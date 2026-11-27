@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-export-C2-1",
+    "origin": "widening export, confirmation",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (stop_group, _stop_current)",
+    "problem": "Caused by the fix of WR-export-C1-3. stop_group calls os.waitid, which CPython does not provide on macOS before 3.13. Measured on this Mac: hasattr(os, 'waitid') is False on 3.11.7, 3.12.10 and 3.12.13, True on 3.13.14 and 3.14. The floor is 3.11, the launcher runs `uv run --python '>=3.11'`, and its own remedy for a missing Python is `uv python install 3.12`. Only OSError is caught, so the AttributeError escapes. (1) W7: with the drawio double in hang_whole mode, `python3.12 -I -B py/cli.py -C <proj> render diagram x.drawio` is exit 2, 'internal error: AttributeError: module 'os' has no attribute 'waitid'', and nothing is written; under 3.14 the same call renders (stopped true). draw.io never exits (F7), so on these Pythons every drawio render fails. (2) An engine stopped at the settle or at the deadline (engine_timeout) takes the same path. (3) In _stop_current, a SIGINT, SIGTERM or SIGHUP of vsdd during a call raises in the handler: the group gets only the SIGTERM, and the process ends as an internal error, not by the signal.",
+    "proposed_resolution": "In stop_group, call os.waitid(os.P_PID, pid, WEXITED | WNOHANG | WNOWAIT) only where it exists (hasattr(os, 'waitid')). Without it, do not wait on the leader during the grace, since the unreaped leader keeps the group id: sleep out STOP_GRACE_SECONDS, then killpg SIGKILL, then os.waitpid(pid, 0). The gate of WR-export-C2-3 takes the same fallback. Tests, with monkeypatch.delattr(os, 'waitid'): test_stop_takes_term_ignoring_child and test_leader_unreaped_at_the_sigkill pass, and a deliver of a hang_whole double renders with stopped true. Break: today's unguarded call, which raises AttributeError. To catch the class, run the in-process engine tests once under the floor interpreter, or have tools/check.py refuse os.waitid with no hasattr guard.",
+    "packages": ["T5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-export-C2-3",
+    "origin": "widening export, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_stop_current); next/tests/unit/test_export_support.py (the term_ignorer mode of the double)",
+    "problem": "Caused by the fixes of WR-export-14 part (2) and WR-export-C1-3. The stop on the way out races in both directions. (1) _stop_current stops the group only when proc.poll() is None. poll() reaps a leader that has exited, and stop_group now keeps an exited leader unreaped (WNOWAIT) through its own grace. So when vsdd gets a SIGTERM while the engine's leader is a zombie and a member that ignores SIGTERM is still running, the stop is skipped: vsdd takes the signal and the member runs on. Measured deterministically, with the term_ignorer double's leader made a zombie by a group SIGTERM and then engine._stop_current(SIGTERM) called: exit 143, the ignorer still alive 3 s later. In this confirmation, test_sigterm_stops_ignored_term_child failed once with the handler unbroken ('the ignorer outlived its dispatcher's SIGTERM'; 1 failed, 74 passed, in a scratch run whose only break was WR-export-C2-5's stderr cut). Under load, run_engine's own settle stop began before the test's SIGTERM arrived. (2) The double's term_ignorer mode writes second.pid right after it spawns `sh -c 'trap \"\" TERM; sleep 300'`, before the trap is set, so a SIGTERM can kill the ignorer outright. With the break 'no SIGKILL once the leader is dead' (return in place of break), test_stop_takes_term_ignoring_child passed 1 time in 6.",
+    "proposed_resolution": "(1) In _stop_current, gate on the leader being unreaped, not on poll(): call stop_group(proc.pid) unless os.waitid(os.P_PID, pid, WEXITED | WNOHANG | WNOWAIT) raises ChildProcessError. A leader that is alive or a zombie still holds the group id. Use WR-export-C2-1's fallback where waitid is absent. Test, in a child process: the term_ignorer double, its leader made a zombie by a group SIGTERM, then _stop_current(SIGTERM); the member must be gone. Break: the poll() gate. (2) In the double, have the ignorer write its own pid after its trap: `sh -c 'trap \"\" TERM; echo $$ > \"$DOUBLE_STATE/second.pid\"; exec sleep 300' &`. Break: the no-SIGKILL return, which must then fail test_stop_takes_term_ignoring_child 6 times in 6.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C2-5",
+    "origin": "widening export, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (run_engine, _stderr_tail); next/tests/unit/test_export_engine.py (test_stderr_tail_counts_characters)",
+    "problem": "Caused by the fix of WR-export-15 part (5), and a regression of what confirmation 1 confirmed: 'the tail is now cut by characters, and its break fails'. run_engine no longer calls _stderr_tail. It slices _stderr_text(...)[-2000:] itself, in two places. test_stderr_tail_counts_characters tests only _stderr_tail, which no shipped code calls now. The break, a bytes-first cut in run_engine (stderr_path.read_bytes()[-2000:].decode('utf-8', errors='replace')), passes test_export_engine.py, test_export_assets.py, test_export_pdf.py and test_export_render.py: 74 passed, and the one failure was WR-export-C2-3's flake.",
+    "proposed_resolution": "Use one helper for the tail, called by run_engine on both paths, for example _stderr_tail(text, limit=2000) over the decoded text, with the whole text still scanned for NOT_SET_UP. Test it through run_engine or deliver with a double that writes 1,500 'ü' and then 1,000 'x' to standard error and exits 1: the detail's tail is exactly 2,000 characters and ends with 'x' * 1000. Break: the bytes-first cut in run_engine.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C2-4",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (deliver); rewrite/spec/commands/render-diagram.md",
+    "problem": "Caused by the fix of WR-export-C1-2. cmd_render now answers no_exporter itself and calls deliver only when the program is there. So deliver's own lookup, program_available(program, environ), and its no_exporter return are reached by no caller and by no test. A raise planted in that branch passes test_export_render.py, test_export_engine.py, test_export_pdf.py and test_export_assets.py (75 passed). WR-export-14's break, os.environ in that lookup, passes test_export_render.py and test_export_engine.py (50 passed). On the rendering path the program is looked up twice, in cmd_render and then in deliver, while RD now says 'The engine is looked up once'.",
+    "proposed_resolution": "Keep one home for the lookup: drop it from deliver, and drop deliver's program parameter or keep it only for the engine's name. cmd_render's lookup in the invocation's environ is then the only one, and RD's sentence holds. Extend ren::test_no_exporter_looks_the_program_up_once to the rendering path: with the doubles on inv.environ's PATH, exactly one program_available call. Break: deliver's second lookup.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-export-C2-2",
+    "origin": "widening export, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/ledger.json",
+    "problem": "Not caused by a code fix: a file outside the fix. In round 2 the fixer wrote a 19-line entry, T5-MD-OPEN-LIST, into rewrite/findings/ledger.json by hand (git diff f8db295b -- rewrite/findings/ledger.json; file mtime 23:21, during fix round 2). The file is outside the unit's lines of paths.txt and outside the files a fixer writes. It is not in commit 9a4a2871 and stays uncommitted in the worktree. rewrite/tools/findings.py build rewrites ledger.json wholesale from sources/ and outcomes/, so the next build drops the entry, and a commit of the worktree would carry a hand-edited ledger into the unit branch.",
+    "proposed_resolution": "The orchestrating session reverts the hand-added entry in this worktree's rewrite/findings/ledger.json before it commits; the diff shows exactly the added object. The open list is WR-export-16, whose outcome this confirmation records. Fixer tasks of later rounds name ledger.json as a file not to write.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  }
+]

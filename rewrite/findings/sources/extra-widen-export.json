@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-export-1",
+    "origin": "widening export, builder",
+    "severity": "minor",
+    "where": "XF1 (packages K2, A2b, S2b): rewrite/spec/skills/author.md, rewrite/spec/artifacts/story.md",
+    "problem": "`author diagram` must say where a render goes; one in `.factory/specs/*/assets/`, where the `[asset]` kind of `policy/artifacts.toml` expects `svg` and `png` files, needs `spec_locked` awareness in `vsdd render diagram` and a spec sentence that the main session may add a derived asset. The user's answer to question 13 (RESOLUTIONS.md 5) is no, so `render diagram` refuses a target inside `.factory/` until this is settled.",
+    "proposed_resolution": "When K2 and S2b settle where a derived render may live, extend `resolve_target`'s managed-directory rule with the settled answer and give `artifacts.toml`'s `[asset]` row the matching glob; until then the refusal stands.",
+    "packages": ["K2", "A2b", "S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-export-2",
+    "origin": "widening export, builder",
+    "severity": "major",
+    "where": "XF2 (packages T1, B0; for preview too): rewrite/spec/commands/doctor.md, rewrite/spec/packaging/repo-layout.md, rewrite/spec/packaging/sandbox-needs.md",
+    "problem": "`doctor`'s one Node line should call `vsdd.export.engine.node_status` (the higher of the two export floors) and name what needs Node: the `npx` servers, the export engines, the preview server. `packaging/repo-layout.md` says Node is used only to run tests/workflows; the export and preview commands need it at run time too. `packaging/sandbox-needs.md` lacks rows for the npm cache and the two browser caches (question Q1, probe P8-8).",
+    "proposed_resolution": "The `doctor` unit of wave 2 makes its Node line call `node_status` and lists the three consumers; `repo-layout.md` and `sandbox-needs.md` gain the sentences and rows after Q1 is answered.",
+    "packages": ["T1", "B0"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-export-3",
+    "origin": "widening export, builder",
+    "severity": "minor",
+    "where": "XF3 (the spec pass): rewrite/spec/platform.md item 24",
+    "problem": "Platform item 24 ('The PDF and diagram engines work through npx') is still Open; the engines were proved by this unit's trial on macOS (arm64, Node 24.21.0, npm 11.19.0): `npx -y playwright@1.65.1 install --no-remove --only-shell chromium` (218 MB of browsers) then `playwright pdf` from a work directory whose name holds a space and an accented letter (PDF starts %PDF-1.4, ends %%EOF); `npx --no -- playwright@1.64.0 --version` uncached is refused ('npx canceled due to missing packages and no YES option'); `@mermaid-js/mermaid-cli@12.2.0` renders SVG (ends `</svg>`) and PNG (ends the IEND chunk), about 1.3 GB of caches on first run.",
+    "proposed_resolution": "Item 24 becomes 'Proven on macOS | `npx` runs `PW pdf` and `MM`; Linux open'. Linux stays open (question Q2, probe P8-14).",
+    "packages": ["B8", "B0"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-export-4",
+    "origin": "widening export, builder",
+    "severity": "minor",
+    "where": "XF4 (package A5): next/plugins/vsdd-factory/assets/demo/demo-ci.yml",
+    "problem": "`demo-ci.yml` is new in substance: it was assembled from the old demo CI workflow by the plan's five-step cut, and no method cites it yet, so no real run has exercised it.",
+    "proposed_resolution": "Confirm the five steps (including the vhs-action pin of 2026-11-25) when a method first cites the file; evidence is on the state branch.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-export-5",
+    "origin": "widening export, builder",
+    "severity": "minor",
+    "where": "XF5 (package B1; for preview too): rewrite/spec/packaging/plugin-manifest.md (the network.hosts row)",
+    "problem": "`packaging/plugin-manifest.md`'s `registry.npmjs.org` row should name the export engines' set-up commands and, at the first `preview start`, `npm ci` for the preview server's packages. The set-up commands also download browsers from two hosts (in the trial's output) that `network.hosts` lacks; until it lists them or says set-up runs outside the sandbox, a first `export pdf` under the Bash sandbox fails at the download.",
+    "proposed_resolution": "The manifest pass adds the set-up commands to the row and reconciles the host list with the trial's output (the list `lint`'s MANIFEST_HOSTS already has is the form).",
+    "packages": ["B1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-export-6",
+    "origin": "widening export, builder",
+    "severity": "minor",
+    "where": "XF6 (package H3, hook-core wave 2): next/plugins/vsdd-factory/py/vsdd/export/engine.py (tmp_roots), rewrite/plans/widen/wave-1/export.md D5",
+    "problem": "The temporary-directory fact is defined three times: `walls-write`'s D6 (private there), `export`'s D5 (`engine.tmp_roots()` here) and `preview`'s `lib/paths.mjs`. Each definition is local and consistent today, but there is no one home.",
+    "proposed_resolution": "Wave 2's hook-core builds a public `tmp_roots()` in `H/paths.py` and the three surfaces read it; `engine.tmp_roots()` then delegates.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

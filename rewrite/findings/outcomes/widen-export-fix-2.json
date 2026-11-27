@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-export-2",
+    "outcome": "fixed",
+    "what_was_done": "_consume_list rewritten to the proposed approach: an item's content is its first line's text followed by its followers, each stripped of exactly the marker width, read by one call _blocks([content, *deeper]), so B7 joins the item's lines into one paragraph and a wrap breaks where its author wrapped. A tight item (no blank line among its lines) is rendered without the <p> around its single paragraph, via _unwrap_paragraph (the leading <p>...</p> of the item's blocks is dropped; a fence or deeper list after it stays). Loose items keep one <p> per paragraph. md::test_examples now pins the exact HTML of the finding: '- item one\\n  continued here' gives <ul>\\n<li>item one\\ncontinued here</li>\\n</ul>, '1. first\\n   wrapped' gives <ol>\\n<li>first\\nwrapped</li>\\n</ol>, and '- a\\n\\n  b' keeps two paragraphs as <li><p>a</p>\\n<p>b</p></li>; the in-item fence and nested-list pins were reshaped to the CommonMark spelling the fix produces. EP's B5 sentence rewritten to the item's text as one read.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_consume_list, _unwrap_paragraph); next/tests/unit/test_export_markdown.py::test_examples; rewrite/spec/commands/export-pdf.md (B5)"
+  },
+  {
+    "id": "WR-export-4",
+    "outcome": "fixed",
+    "what_was_done": "eng::test_launcher_wrappers_resolve now empties UV_PLACES (monkeypatch of test_export_support.UV_PLACES to ()) and unsets VSDD_REAL_UV before resolving, so _real_uv is exercised through shutil.which on every machine; it then builds launcher_env and runs the written uv wrapper with 'sh', env PATH=<private>:/usr/bin:/bin, timeout 30 s, asserting exit 0. A bare-name fallback makes the wrapper exec itself under that PATH for ever, so the test times out and fails.",
+    "where": "next/tests/unit/test_export_engine.py::test_launcher_wrappers_resolve (support helpers in next/tests/unit/test_export_support.py)"
+  },
+  {
+    "id": "WR-export-5",
+    "outcome": "fixed",
+    "what_was_done": "pdf::test_leading_dash_source now puts -r.md at the project root and runs `export pdf --json -- -r.md` — the argument token itself begins with '-' — asserting exit 0 and -r.pdf, and also runs `export pdf -r.md` without the `--`, asserting exit 2 with 'arguments are required' on stderr.",
+    "where": "next/tests/unit/test_export_pdf.py::test_leading_dash_source"
+  },
+  {
+    "id": "WR-export-7",
+    "outcome": "fixed",
+    "what_was_done": "real::test_exporters rewritten: the result's JSON is read before any exit-code assert; the first attempt accepts exit 1 with reason engine_timeout and retries with --replace; only the final attempt is held to exit 0 with rendered true and the file on disk. A program the machine lacks is answered rather than skipped: exit 0, rendered false, reason no_exporter. The drawio warm-up ends when engine.complete(warm.svg, 'svg') holds (not merely when the file appears), starts its own session, and stops the warm-up's whole process group in its finally.",
+    "where": "next/tests/unit/test_export_real_engines.py::test_exporters"
+  },
+  {
+    "id": "WR-export-11",
+    "outcome": "fixed",
+    "what_was_done": "test_node_floor_examples gained the non-ASCII-decimal spellings v２２.１３.０ (fullwidth) and v٢٢.١٣.٠ (Arabic-Indic) among the unreadable ones; the break (a Unicode \\d without re.ASCII in _VERSION_LINE) would accept them as versions and fail the test. The code at the base already compiles with re.ASCII; the test now fails without it.",
+    "where": "next/tests/unit/test_export_engine.py::test_node_floor_examples"
+  },
+  {
+    "id": "WR-export-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) ren::test_default_target_beside_the_link added: ln.mmd is a symlink to a.mmd and `render diagram ln.mmd` writes ln.svg beside the link, with no a.svg appearing — the resolve break fails it. (2) resolve_target now gives a target that exists and is not a regular file its own refusal whatever the flag, remedy 'Name another file with --out'; eng::test_target_refused asserts it for a symlink without --replace and for a default target that is a directory without --replace. Interface note: resolve_target gained a keyword parameter check_exists (default True) — see WR-export-C1-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (resolve_target); next/tests/unit/test_export_engine.py::test_target_refused; next/tests/unit/test_export_render.py::test_default_target_beside_the_link"
+  },
+  {
+    "id": "WR-export-14",
+    "outcome": "fixed",
+    "what_was_done": "_stop_current now calls stop_group(proc.pid) — SIGTERM to the group, SIGKILL after the grace, the leader unreaped until after the kill — before taking the signal itself. Tests added: a term_ignorer double mode whose second process runs trap '' TERM; sleep 300, with eng::test_stop_takes_term_ignoring_child (the ignorer is gone after stop_group) and test_sigterm_stops_ignored_term_child (the ignorer is gone after SIGTERM of a whole vsdd process); test_sigign_left_alone reads signal.getsignal inside the call's build, so installing over a caller's SIG_IGN during the call fails it; ren::test_no_exporter_looks_the_program_up_once runs the command in process with environ={'PATH': <empty dir>} while the lookup is recorded, answering no_exporter on one lookup in the invocation's environ.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_stop_current); next/tests/unit/test_export_support.py (term_ignorer double); next/tests/unit/test_export_engine.py::{test_stop_takes_term_ignoring_child,test_sigterm_stops_ignored_term_child,test_sigign_left_alone}; next/tests/unit/test_export_render.py::test_no_exporter_looks_the_program_up_once"
+  },
+  {
+    "id": "WR-export-15",
+    "outcome": "fixed",
+    "what_was_done": "(2) ast::test_css_cap_has_no_fallback patches policy.load to return {'design-system': {}} and asserts the cap path refuses (exit 2) naming policy/artifacts.toml — no default of bytes. (3) test_parse_and_caps dropped the literal equalities: each design-system asset is compared against the registry's cap from policy.load('artifacts') and AC.tape against gate_demo.SCRIPT_CAP. (4) test_justfile_recipes_match_the_command_keys parses every commands.<key> the justfile names and asserts each is a key of vsdd.config.loads('schema = 1\\n').data['commands']. (5) engine.run_engine now scans the engine's whole standard error for a NOT_SET_UP phrase while the detail keeps only its last 2,000 characters; ast::test_stderr_scan_reads_the_whole_stream adds a late_not_setup double (phrase at the head, past the tail: the set-up remedy, exit 2) and a stderr_tail double (filler only, exit 0 with a partial file: the detail carries the tail, 'filler line 259').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (run_engine, _stderr_text); next/tests/unit/test_export_assets.py::{test_css_cap_has_no_fallback,test_parse_and_caps,test_justfile_recipes_match_the_command_keys,test_stderr_scan_reads_the_whole_stream}; next/tests/unit/test_export_support.py (double modes)"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "fixed",
+    "what_was_done": "The open list is recorded in the findings ledger as T5-MD-OPEN-LIST (packages T5 and K3b, status open), with every measured form including the ones the docstring omitted — lazy continuation of a quote and of a list, closing heading hashes, entity references, link and image titles, triple emphasis, the starred pair with a * inside, the list-spelled thematic break, list markers indented one to three spaces, and the wider-spelled deeper list. The reader's docstring carries the same complete list until the skill export-pdf (K3b, not yet built) names the unsupported forms; that naming is proposed_resolution on the ledger entry, left-for-builder for K3b. The grammar itself is unchanged — every form still renders as escaped text or a granted tag.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (docstring); rewrite/findings/ledger.json (T5-MD-OPEN-LIST); test pin next/tests/unit/test_export_markdown.py::test_open_list_forms_are_literal"
+  },
+  {
+    "id": "WR-export-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing changed, by the unit's rule: next/tests/unit/test_jobs.py belongs to G1 and lies outside this unit's paths. The race is recorded for its owner as WR-export-F2-1 in rewrite/findings/sources/extra-widen-export-fix-2.json, as round 1 recorded it as WR-export-F1-1. It passed in this round's export-file runs; a full-suite flake under the machine's load remains possible until G1 gives the worker a staying-alive body.",
+    "where": "rewrite/findings/sources/extra-widen-export-fix-2.json (WR-export-F2-1); no edit to next/tests/unit/test_jobs.py"
+  },
+  {
+    "id": "WR-export-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_stop_takes_child and test_stop_spares_bystander now pass str(tmp_path / 'out.pdf') as the double's output (hang_whole writes it into the test's own directory, never the suite's working directory) and both assert after the stop that no out.pdf appears in os.getcwd(). The stray 42-byte next/out.pdf left by the earlier runs was deleted.",
+    "where": "next/tests/unit/test_export_engine.py::{test_stop_takes_child,test_stop_spares_bystander}; next/out.pdf deleted"
+  },
+  {
+    "id": "WR-export-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "cmd_render._run now resolves the target before answering, with resolve_target(check_exists=has_exporter): suffix, region, managed-directory and missing-directory checks stand whatever the exporter's presence (exit 2), only the exists check is waived, and with no exporter the call answers no_exporter from engine.no_exporter_result directly — deliver is never called with the source as the target and the program is looked up exactly once. Tests: ren::test_no_exporter_still_refuses_bad_targets (--out .factory/sub/x.svg, --out x.pdf, --out /opt/vsdd-export-probe/x.svg all exit 2 with no exporter; the merely-existing default target keeps the exit-0 no_exporter answer) and ren::test_no_exporter_looks_the_program_up_once (one lookup, in the invocation's environ; the source's bytes unchanged; run_engine patched to forbid an engine run past the answer). Interface note: resolve_target gained the keyword parameter check_exists (default True); its other behaviour is unchanged, and export pdf passes no check_exists.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_render.py (_run); next/plugins/vsdd-factory/py/vsdd/export/engine.py (resolve_target, no_exporter_result); next/tests/unit/test_export_render.py::{test_no_exporter_still_refuses_bad_targets,test_no_exporter_looks_the_program_up_once}"
+  },
+  {
+    "id": "WR-export-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "stop_group observes the leader with os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) instead of reaping it: a leader that took the SIGTERM stays a zombie, holding the group id, so the killpg of the SIGKILL can never reach a group that reused the pid, and the SIGKILL is sent (after the grace's poll window, or as soon as the death is observed) with the group id still held. The reaping — one plain waitpid — happens after the SIGKILL. eng::test_leader_unreaped_at_the_sigkill runs the term_ignorer double and spies on os.killpg: at the SIGKILL, waitid must still see the leader (verified failing against the reverted waitpid-before-kill shape, and passing after restore), and the TERM-ignoring member is gone afterwards.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (stop_group); next/tests/unit/test_export_engine.py::test_leader_unreaped_at_the_sigkill"
+  },
+  {
+    "id": "WR-export-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "_install_handlers leaves a signal whose getsignal answers None alone, as it leaves a caller's SIG_IGN — a handler not installed from Python must not be restored with signal.signal(num, None), which raises TypeError — and deliver's cleanup runs shutil.rmtree in a finally of its own inside the handlers' finally, so the private directory goes even if a restoration raises. eng::test_handler_of_no_python_origin_left_alone patches getsignal to answer None for SIGHUP and asserts deliver returns (result, 0) with no private directory left (verified failing against the reverted skip, and passing after restore).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (_install_handlers, deliver); next/tests/unit/test_export_engine.py::test_handler_of_no_python_origin_left_alone"
+  },
+  {
+    "id": "WR-export-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Spec sentences made stale by the code fixes were rewritten: EP 'What it reads' opens with 'The source is a regular file (no FIFO or device), checked before it is read'; RD 'Result' checks 'a regular file (no FIFO or device) that exists, is no directory, is not empty, is at most 5,000,000 bytes'; EP 'The page' has <base href> as 'the directory of the file the source names, a symlink followed'; both 'Syntax' sections (and both 'Where the output goes' sections) have the target 'beside the source as named; a symlink is not followed' and the shape refusal whatever the flag with --out as the remedy; RD 'The engines' carries the order settled by WR-export-C1-2 (every refusal but the target's existence before no_exporter, one lookup, no engine past the answer).",
+    "where": "rewrite/spec/commands/export-pdf.md; rewrite/spec/commands/render-diagram.md (spec_lint: 0 problems)"
+  },
+  {
+    "id": "WR-export-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "The per-opener walk is gone: _backtick_runs finds the line's backtick runs once with re.finditer(r'`+') and indexes their starts by width, and _closing_run takes the next run of exactly the opening width with bisect, as _paired does for brackets; _inline builds the index once per line, lazily on the first backtick. md::test_code_span_closers_found_with_bisect renders a 1,000,000-character line of distinct-width unmatched runs and bounds it at 10 s.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (_backtick_runs, _closing_run, _inline); next/tests/unit/test_export_markdown.py::test_code_span_closers_found_with_bisect"
+  }
+]

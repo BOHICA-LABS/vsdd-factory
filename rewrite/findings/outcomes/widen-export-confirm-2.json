@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-export-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1), the reuse race, holds where os.waitid exists: stop_group observes the leader with waitid(WNOWAIT), so the zombie holds the group id at the SIGKILL, and the break (waitpid before the kill) fails test_leader_unreaped_at_the_sigkill ([False] == [True]). On macOS Python 3.11 and 3.12 the call raises instead (WR-export-C2-1). Part (2) is not fixed and the account does not mention it: the loop still breaks as soon as the leader is dead, so the SIGKILL comes at once, not after the 2 s of plan 5.3. Measured: a group whose leader exits on SIGTERM and whose member takes 0.5 s to finish its TERM trap; stop_group returned in 0.06 s (grace 2.0) and the member never finished its trap (no mark file).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (stop_group)"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for T5 (and K3b), measured again with to_html; it replaces the earlier list. It is not closed by design, so the fixer's outcome 'fixed' would close the unit's one open-list entry. The fixer's move of the list 'into the findings' was a hand edit of rewrite/findings/ledger.json (entry T5-MD-OPEN-LIST), which is outside the unit's paths and is not in commit 9a4a2871, and findings.py build rewrites ledger.json from sources/, so the move is lost (WR-export-C2-2). Each case below is escaped text or a granted tag. Still literal or misread: '<b>bold</b>' gives '<p>&lt;b&gt;bold&lt;/b&gt;</p>'; 'a _b_ c' literal; 'Title' over '=====' one paragraph; 'Title' over '-----' gives '<p>Title</p>\\n<hr>'; '[x][1]' with '[1]: http://e.example' two literal paragraphs; 'a[^1]' with '[^1]: note' likewise; '<https://e.example>' escaped, 'www.example.test' literal; four-space indented code a paragraph whose spaces collapse in print; '> quoted' / 'continued' ends the quote; '- item' / 'continued lazily' ends the list; '10. ten' / '  - sub' gives '<p>  - sub</p>'; '  - a' / '  - b' one literal paragraph; '* * *' now gives '<ul><li><ul><li>*</li></ul></li></ul>' (changed by the WR-export-2 fix; the docstring still says 'flanking denies it'); '***bold italic***' gives '<strong>*bold italic</strong>*'; 'a *b * c*' literal; '# Title #' gives '<h1>Title #</h1>'; '&copy;' gives '&amp;copy;'; '![a](img.png \"title\")' gives src=\"img.png &quot;title&quot;\" and '[l](http://e.example \"t\")' gives href=\"http://e.example &quot;t&quot;\"; '- a' / '1. b' one <ul>; '**bold' / 'still** x' literal (emphasis does not cross a line); '1) paren' literal; '- a' / '- b' / blank / '- c' a tight list where CommonMark makes it loose; '- ' / '  foo' (an empty first line) gives '<li><p>foo</p></li>', counted loose against EP B5's 'no blank line among its lines'; '- a' / '  # h' / '  b' gives '<li>a\\n<h1>h</h1>\\n<p>b</p></li>' (only a tight item's first paragraph is unwrapped).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/markdown.py (to_html, the module docstring); rewrite/spec/skills/export-pdf.md (K3b)"
+  },
+  {
+    "id": "WR-export-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, rightly: next/tests/unit/test_jobs.py belongs to G1 and is outside the unit's lines of paths.txt. The race stands as diagnosed (the worker 'echo survivor' can exit before the test's ps -o ppid= reads it). The fixer recorded it a second time as WR-export-F2-1 (after WR-export-F1-1); this entry is the one to keep, assigned to G1.",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)"
+  }
+]

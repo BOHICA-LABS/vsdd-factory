@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-export-r3-C1-1",
+    "origin": "widen-export-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_engine.py (test_grace_owed_after_the_leader_dies); next/plugins/vsdd-factory/py/vsdd/export/engine.py (_still_ours)",
+    "problem": "Caused by the fix of WR-export-C2-1, the fallback for a missing os.waitid. C1-3's grace test was not extended to that fallback. Rule: every branch of the stop's new observer has a test that fails on its break. Two parts are not guarded. (1) The grace of plan 5.3 in the no-waitid shape has no test that fails on its break. This is the shape macOS CPython 3.11 and 3.12, the floor, run. test_grace_owed_after_the_leader_dies runs only with os.waitid present: it is not marked with the without_waitid fixture. Break, in a clone of refs/widen/export/last: stop_group's loop as `while hasattr(os, 'waitid') and time.monotonic() < deadline:`, so the SIGKILL comes at once where waitid is missing. Result: test_export_engine.py, 42 passed. The behaviour itself holds today. On this Mac os.kill(pid, 0) returns 0 for an unreaped zombie under CPython 3.12.10, so the fallback's loop runs the grace out. Under the real 3.12.10 (no os.waitid), test_grace_owed_after_the_leader_dies passes. (2) In _still_ours's waitid branch, `except OSError: return True` is reached by no test. A raise planted there passes test_export_engine.py, test_export_render.py, test_export_pdf.py and test_export_assets.py (81 passed). PEP 475 retries EINTR, and ChildProcessError is caught above it, so waitid(P_PID, pid, WEXITED | WNOHANG | WNOWAIT) has nothing left to raise there.",
+    "proposed_resolution": "(1) Add @pytest.mark.usefixtures('without_waitid') to test_grace_owed_after_the_leader_dies, so it runs in both shapes. Break: the `hasattr(os, 'waitid') and` guard on stop_group's loop. Its [no-waitid] case must fail, and its [waitid] case must still fail on the round's own break (a zeroed grace). (2) Remove the branch from _still_ours, or test it: monkeypatch os.waitid to raise OSError(errno.EINVAL), then assert that stop_group still waits out STOP_GRACE_SECONDS and sends the SIGKILL. Break: return False in place of True.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-export-r3-C1-2",
+    "origin": "widen-export-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/export/engine.py (run_engine, _stop_current)",
+    "problem": "Not caused by a fix: the gap has been there since the build. Plan 5.2 says a SIGINT, SIGTERM or SIGHUP stops the engine's group on the way out. A signal that reaches vsdd after the engine is forked, but before run_engine sets `_RUNNING = proc`, finds no engine. _stop_current then skips the stop and takes the signal itself, and the engine runs on. The window covers Popen's own wait for the child's exec, the rest of Popen.__init__ and the two closes. On a loaded machine the parent can stay there, runnable but not running, while the engine starts. Reproduction: run_engine with the npx double in hang_bare mode, and subprocess.Popen wrapped so that, once the engine's pid file exists, it sends SIGTERM to its own process before it returns. Result: vsdd exits -15; the engine is still alive 3 s later; the double's log has no 'signalled'. Seen once in this confirmation: test_sigterm_stops_engine failed ('the engine outlived its dispatcher's SIGTERM') in a run of test_export_engine.py and test_export_render.py under CPython 3.12.10, at a load average near 600. It passed on three reruns by itself, and in 15 of 15 repetitions of its shape at the same load.",
+    "proposed_resolution": "In engine.run_engine, set a module flag _STARTING before the Popen. In _stop_current, when _RUNNING is None and _STARTING is set, record the signal number in _PENDING and return. Right after `_RUNNING = proc`, run_engine clears _STARTING; when _PENDING holds a signal, it calls _stop_current(_PENDING, None) itself. When the Popen raises, it clears the flag and takes the pending signal. Do not block the signals with pthread_sigmask around the Popen: the engine would inherit the blocked mask. Test in test_export_engine.py: the reproduction above, run as a child process with Popen wrapped to signal its own process before returning. The engine must be gone and the child must end by -SIGTERM. Break: _stop_current without the pending branch, which must fail the test.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  }
+]
