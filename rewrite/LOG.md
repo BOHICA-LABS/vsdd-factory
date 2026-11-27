@@ -1279,3 +1279,57 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - A slip of the shell: zsh does not split a variable into words, so the first `unit.sh order` took the
   whole list as one name and refused; rerun through `xargs`.
 
+### 2026-11-27 02:43: after the landing: the units dropped, `registers-ideas` in its full check, two more of wave 2 building
+
+- Record commit `1500dfea` (signed, scanned: 63 files; 23 ahead of the remote). The eight landed units'
+  worktrees, branches and marks dropped.
+- `registers-ideas` replayed onto `1500dfea` (`61695b43`); `unit.sh check registers-ideas full` started at
+  02:41. No trunk commit until it lands.
+- `hook-core` (launched 02:43) and `config-set` (launched 02:43) cut from the trunk's tip and building: the two
+  units of wave 2 that gate the most others. `make_unit_args_w2.py` now says what has landed.
+- The window is held near ten workflows: at a load average near 400 a whole-suite run takes about an
+  hour, three times the quiet figure, so more runs at once do not finish sooner.
+
+### 2026-11-27 02:59: `observe` reported, was replayed onto the trunk, and met one seam failure
+
+- The build run of `observe` returned at 02:54: all of T3, two fix passes, three findings left, none on
+  the path of ordinary use. Sealed, replayed onto `1500dfea` (`0514f5e5`). Its cross test with
+  `session-rules` passes; one of its own tests fails: the event-type scan reads module-level imports
+  only, and `session-rules`' purity rule imports its event constant inside a function.
+- `widen-observe-r3` launched at 02:59 with that and the two test findings that have exact fixes.
+- Noted for later: a seam for the three tests that fail only under load.
+
+### 2026-11-27 03:16: fifth compaction of the session
+
+- `STATE.md` rewritten at its head: the resume paragraph, the table of the ten workflows and the one
+  background command in flight, the nine steps for a workflow that reports (with the orchestrating
+  session's scripts in `U/.orch/`), what is not committed, and the next actions. The rows of the landed
+  units are folded into one. `WARMUP.md` refreshed for the widening.
+- State at this moment: trunk `1500dfea` (23 ahead of the remote, nothing pushed); `registers-ideas` in
+  its full check before landing; rounds `gate-guard-r4`, `auto-allow-r4`, `cycles-r4`, `ci-r3`,
+  `export-r3`, `observe-r3`; builds `preview`, `delivery-pr`, `hook-core`, `config-set`.
+
+### 2026-11-27 03:33: after the fifth compaction: owner records, seam 3 and the planning of wave 3 prepared
+
+- Warm-up at 03:20: all ten workflows alive, the full check of `registers-ideas` past half with no failure.
+- The pending owner records of `export` and `observe` are written for what no longer changes (the builder's
+  XF and OBS findings to the units whose plans already hold them; two spec sentences applied by hand: item 24
+  of `platform.md` is proven on macOS, `python-package.md` lists `observe/` and `export/`).
+- Seam 3 is prepared: four tests that fail only under load, each with its recorded fix; lines in
+  `wave-2/paths.txt`; arguments by `U/.orch/seam3_args.py`. It is cut once `registers-ideas` has landed.
+- The planning of wave 3 is prepared: `wave-3/ORDER.md` (what the planners plan against; five groups for
+  20 units; the fence lifted for the units that own the slice's files, `E/` still fenced; the story-path
+  rule from this wave on), `widen-plan-wave.js` corrected (the slice is complete; 96 units), arguments by
+  `U/.orch/plan3_args.py`. Launched after the record commit of the next landing.
+- `walls-read`: a hunk line for `gate-guard`'s expected-failure test and `U/.orch/walls_read_args.py`.
+
+### 2026-11-27 03:50: the second landing: `registers-ideas` is on the trunk
+
+- 03:47: `unit.sh check registers-ideas full` green on the trunk's tip after 66 minutes: build check, 30 of 30,
+  node, spec lint, pytest 2,247 passed, 1 skipped, no load failure.
+- 03:49: `unit.sh land registers-ideas` fast-forwarded `rewrite/v1` from `1500dfea` to `61695b43` (one signed commit).
+- The record: its five outcome files and the orchestrating session's owner file ordered; of its 19 findings 18 are
+  fixed and one is left for `survey-plan` (`WB-registers-ideas-1`). Ledger: 1,429 findings, 59 open. Briefs and index
+  rebuilt, spec lint clean. `LANDED` of `make_unit_args_w2.py` extended.
+- Next: the record commit, the worktree dropped, seam 3 cut from the new tip, the five planning runs of wave 3.
+

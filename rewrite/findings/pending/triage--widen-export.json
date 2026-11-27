@@ -1,0 +1,42 @@
+[
+ {
+  "id": "WR-export-F2-2",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-export-F2-1",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-export-F1-1",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-export-17",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-export-16",
+  "unit": "skills-tools"
+ },
+ {
+  "id": "WB-export-1",
+  "unit": "skills-authoring"
+ },
+ {
+  "id": "WB-export-2",
+  "unit": "doctor"
+ },
+ {
+  "id": "WB-export-4",
+  "unit": "agents-support"
+ },
+ {
+  "id": "WB-export-5",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-export-6",
+  "unit": "close-out"
+ }
+]

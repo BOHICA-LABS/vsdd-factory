@@ -42,7 +42,7 @@ CLAUDE.md observation (round 3).
 | 21 perimeter yield | Open | Counted in E3; see the block below |
 | 22 agent-start budgets | Open | Measured in E2 and E3; see the block below |
 | 23 JUnit report detection | Open | Needs `vsdd init`; see the block below |
-| 24 PDF and diagram engines | Open | First T5 task; see the block below |
+| 24 PDF and diagram engines | Proven, macOS | T5's trial: `npx` runs both; Linux open |
 | 25 scheduled headless commands | Open | Needs the scheduler recipe; see the block below |
 | 26 step inherits agent effort | Open | Moot: every step is dispatched with its effort, which its payloads carry (item 53) |
 | 50-55 round 5 | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records |
@@ -156,7 +156,7 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 - **The design relies on.** The PDF and diagram engines work through `npx`
 - **How to test.** The first task of T5
 - **If it fails.** Decision D14: drop the skill
-- **Why still open.** Belongs to T5; D14 is the exit
+- **Why still open.** Linux (P8-14)
 
 ### 25
 

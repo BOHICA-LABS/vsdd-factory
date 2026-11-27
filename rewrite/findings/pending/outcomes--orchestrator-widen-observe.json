@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-observe-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end asserts an absolute 1.5 seconds that includes the launcher's start-up, and has failed under load in five whole-suite runs while passing alone. The fix on record: a control launch with the lock free is timed in the same test, and the held-lock launch may exceed it by less than RELEASE_WAIT plus a margin.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-observe-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end asserts an absolute 1.5 seconds that includes the launcher's start-up, and has failed under load in five whole-suite runs while passing alone. The fix on record: a control launch with the lock free is timed in the same test, and the held-lock launch may exceed it by less than RELEASE_WAIT plus a margin.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-observe-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2, which holds a hunk of the file). tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports failed once under load: stop_products answered [] for a product whose port product_ports had just answered. G1 pins down which side races (the listing in gates/jobs.py or the test) and makes a listing that sees nothing while the product is alive unable to end the test green. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-observe-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2), OBS-1: the seven rows of tables/event-types.toml (env.started, env.stopped, job.started, job.done, job.lost, notify.failed, decision.opened) with the extras their emit sites pass; it is in the unit's plan and launch notes. The exemptions of tests/unit/test_observe_event_types.py (KNOWN_UNDOCUMENTED, the expected-failure mark) go in the round after hook-core is replayed above observe (wave-2/ORDER.md 8).",
+  "where": "rewrite/plans/widen/wave-2/hook-core.md"
+ },
+ {
+  "id": "WB-observe-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2), OBS-2: its plan builds parts 1 to 3 (EventLog.days(), a read that keeps objects and never raises, events_dir_of moved into vsdd/events.py with its name and signature kept); part 4 (observe/log.py, explain and delivery/deliver.py read through them) is HC-2, for close-out.",
+  "where": "rewrite/plans/widen/wave-2/hook-core.md"
+ },
+ {
+  "id": "WB-observe-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2), OBS-3: its plan adds a row to tables/environment.toml for each of the five VSDD_OBS_*_PORT variables, each saying that a tool call cannot set it.",
+  "where": "rewrite/plans/widen/wave-2/hook-core.md"
+ },
+ {
+  "id": "WB-observe-4",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: rewrite/spec/packaging/python-package.md lists the sub-packages observe/ and export/ and says what each holds and which commands stand on it. Spec lint clean.",
+  "where": "rewrite/spec/packaging/python-package.md"
+ },
+ {
+  "id": "WB-observe-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2), OBS-5: its plan (T27) names tests/unit/test_observe_stack_files.py as the implementation of L-OBS in the row of tables/lint-checks.toml.",
+  "where": "rewrite/plans/widen/wave-2/lint.md"
+ },
+ {
+  "id": "WB-observe-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T3 (the unit close-out, wave 6; T3 has no unit to come). The owner test of the observability stack compares docker compose ls's comma-joined ConfigFiles string, so a registered path that holds a comma could read as foreign. No registered path of 1.0 carries one. Either `vsdd obs register` refuses a comma in a path (one check), or the limit is written in commands/obs.md.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

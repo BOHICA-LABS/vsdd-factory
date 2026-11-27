@@ -33,6 +33,13 @@ seam-2  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
 # Item 5: the agent tables. Item 6: eight corpus entries, seam-2-1 to seam-2-8.
 seam-2  hunk next/tests/lint/test_agent_files.py
 seam-2  hunk next/tests/hooks/cases/ordinary-commands.toml
+# Seam 3 (added 2026-11-27 by the orchestrating session; rewrite/STATE.md): four tests that fail only under
+# this machine's load and pass alone, each with a fix on record. Tests only; no product file.
+seam-3  hunk next/tests/unit/test_jobs.py
+seam-3  hunk next/tests/unit/test_e2e_probe.py
+seam-3  hunk next/tests/unit/fixtures/e2e/fake_claude.py
+seam-3  hunk next/tests/hooks/test_liveness.py
+seam-3  hunk next/tests/unit/test_unit_outcome.py
 
 # ---------------------------------------------------------------- state group
 

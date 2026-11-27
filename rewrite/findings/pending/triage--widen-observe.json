@@ -1,0 +1,34 @@
+[
+ {
+  "id": "WR-observe-C1-5",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-observe-F2-1",
+  "unit": "seam-3"
+ },
+ {
+  "id": "WR-observe-F2-2",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "WB-observe-1",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-observe-2",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-observe-3",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-observe-5",
+  "unit": "lint"
+ },
+ {
+  "id": "WB-observe-6",
+  "unit": "close-out"
+ }
+]

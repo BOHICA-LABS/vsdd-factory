@@ -17,6 +17,10 @@ R = Path('/Users/jmagady/dev2/vsdd-factory')
 U = '/Users/jmagady/dev2/vsdd-factory-units'
 OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
+# What is on the trunk; the orchestrating session extends it at each landing.
+LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, and seam 2 of this wave "
+          "(rewrite/plans/widen/wave-2/ORDER.md section 3)")
 
 COMMON = (
     "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "
@@ -113,9 +117,10 @@ def main() -> int:
     if not checks:
         raise SystemExit('--checks "<the base\'s check results>" is required')
     row = rows[key]
-    where = (f"Your worktree is cut from the commit {base[:8]}, the top of the stack: it holds the units of wave 1 that are closed "
-             f"and seam 2 of this wave (rewrite/plans/widen/wave-2/ORDER.md section 3), on the trunk as it stood then. What must be "
-             f"below you by your row of section 2 (\"{row['after']}\") is there.")
+    where = (f"Your worktree is cut from the trunk commit {base[:8]}, which holds what has landed of the widening: {LANDED}. "
+             f"What must be below you by your row of rewrite/plans/widen/wave-2/ORDER.md section 2 (\"{row['after']}\") is "
+             f"among them; a unit of wave 1 or 2 that your plan names and that is not in this list is still being built or "
+             f"fixed in its own worktree, and you meet it when your unit is replayed.")
     if trunk:
         where = (f"Your worktree is cut from the trunk commit {base[:8]}: the thin slice with the fixes of the first real story "
                  f"runs and nothing of the widening. Your row of rewrite/plans/widen/wave-2/ORDER.md section 2 needs no unit "

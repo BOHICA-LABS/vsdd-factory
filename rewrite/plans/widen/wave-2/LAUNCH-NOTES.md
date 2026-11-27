@@ -111,4 +111,18 @@ The independent check's list, unit by unit, word for word:
   in the finding).
 - `status` (S2c): `WB-walls-write-4` (the remedy test of `method_grant_unread`, once `rules-order` has
   flipped the `@<method>` grants).
-
+- `hook-core` (H1): `observe` is not in your tree: it is in its last fix pass in its own worktree and lands
+  before you close. Document the seven OBS-1 rows in `rewrite/spec/tables/event-types.toml` as your plan
+  says. The exemptions of `tests/unit/test_observe_event_types.py` (`KNOWN_UNDOCUMENTED`, the
+  expected-failure mark) are emptied in a round after your unit is replayed above `observe`
+  (`wave-2/ORDER.md` 8, "`hook-core` and `observe`"); name that as owed in your return.
+- `hook-core` (H1): `gate-guard` and `auto-allow` are not in your tree either. What the lines above ask of
+  their files (the named hunk in `rules/auto_allow.py`, the retired monkeypatch of `gate-guard`'s `test_p6`,
+  the aliases in `rules/gate_guard.py`) is owed when your unit is replayed above them: build your own side
+  (the public names and homes in the hook core) and list each of those three as deferred, with the unit
+  and the file.
+- `agents-support` (A5): `WB-export-4` (XF4): where your method first cites `assets/demo/demo-ci.yml`,
+  confirm its five steps by parsing the file, the vhs-action pin of 2026-11-25 among them.
+- `jobs-rest` (G1): `WR-observe-F2-2` (your hunk of `tests/unit/test_env.py`:
+  `test_stop_products_by_subject_session_and_ports` saw `stop_products` answer `[]` under load for a product
+  whose port `product_ports` had just answered; pin down which side races).

@@ -11,7 +11,7 @@ All shipped Python is one standard-library package, `py/vsdd/`, shared by the ho
 (decision D5 in [[packaging:packaging-decisions]]). The blueprint's module list is authoritative:
 
 - Shared core: `project.py`, `config.py`, `frontmatter.py`, `events.py`, `schema.py` (a small JSON Schema checker).
-- Sub-packages: `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `cli/`.
+- Sub-packages: `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `observe/`, `export/`, `cli/`.
 
 Who owns what:
 
@@ -22,6 +22,9 @@ Who owns what:
   ([[table:walls]], [[table:path-classes]], [[table:artifacts]]).
 - `py/vsdd/state/`, `py/vsdd/gates/`, `py/vsdd/delivery/` — the state design: stores, survey, checkpoint, routes,
   status, briefing; gate commands and jobs; story delivery and release.
+- `py/vsdd/observe/` and `py/vsdd/export/` — the operator tools behind [[command:events]] and [[command:obs]]
+  (`log.py`, `queries.py`, `stack.py`) and behind [[command:export-pdf]] and [[command:render-diagram]]
+  (`engine.py`, `markdown.py`).
 - `py/vsdd/cli/` — one module per operator subcommand, owned by this design
   ([[command:doctor]], [[command:events]], [[command:obs]], [[command:repos-scan]], [[command:export-pdf]],
   [[command:render-diagram]], [[command:version]]).

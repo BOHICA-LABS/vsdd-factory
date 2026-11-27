@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-export-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal: the entry the second fixer had written by hand into rewrite/findings/ledger.json was put back (unit.sh scope named the file; git checkout HEAD -- the file), so the sealed commit 2cf37cfa carries no hand-edited ledger. The open list it stood for is WR-export-16.",
+  "where": "rewrite/findings/ledger.json (the unit's worktree)"
+ },
+ {
+  "id": "WR-export-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement takes two wall-clock stamps and fails under load. The fix on record: the test drives the stamps it asserts about.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-export-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-export-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-export-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WR-export-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3b (the unit skills-tools, wave 3): the skill export-pdf names the Markdown forms the reader writes as literal text (inline HTML, underscore emphasis, setext headings, reference links, footnotes, autolinks, indented code, unflanked asterisks, a lazy quote line), so an author avoids them. Each is escaped text: nothing reaches the page that D3 does not grant. Reading them as grammar is a change of approach no unit to come holds (T5 is built whole by this unit); it goes on the close-out list as a stated limit of 1.0 unless skills-tools finds one is a form authors write in ordinary work.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 3, skills-tools)"
+ },
+ {
+  "id": "WB-export-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K2 (the unit skills-authoring, wave 3), XF1: `author diagram` says where a render goes. Until K2 and S2b settle where a derived render may live, `vsdd render diagram` refuses a target inside .factory/ (the user's answer to question 13 of wave 1's planning, decision D39), as built.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 3, skills-authoring)"
+ },
+ {
+  "id": "WB-export-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1 (the unit doctor, wave 2), XF2: its row machine.node calls vsdd.export.engine.node_status(environ) and names the npx servers, the export engines and the preview server; it is in the unit's plan (wave-2/doctor.md, the row machine.node) and in wave-1/ORDER.md section 9. B0's sentence in packaging/repo-layout.md is the unit lint's by the same plan. The rows of packaging/sandbox-needs.md wait for probe P8-8, which was not run: the sandbox stays off (platform item 72).",
+  "where": "rewrite/plans/widen/wave-2/doctor.md"
+ },
+ {
+  "id": "WB-export-3",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session: item 24 of rewrite/spec/platform.md reads 'Proven, macOS' with the unit's trial as its result (npx runs the PDF and the diagram engine), and its block says what is still open: Linux (probe P8-14, not run). Spec lint clean.",
+  "where": "rewrite/spec/platform.md"
+ },
+ {
+  "id": "WB-export-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A5 (the unit agents-support, wave 2), XF4: its method cites assets/demo/demo-ci.yml first (its plan, c3), so it confirms the file's five steps, the vhs-action pin of 2026-11-25 among them, by parsing the file where it is cited. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-export-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B1 (the unit lint, wave 2), XF5: its plan's SL1-42 part 2 reads this finding at its base and adds the two browser download hosts to plugin.json, MANIFEST_HOSTS and the row of packaging/plugin-manifest.md, which also names the engines' set-up commands and the preview server's npm ci.",
+  "where": "rewrite/plans/widen/wave-2/lint.md"
+ },
+ {
+  "id": "WB-export-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3 (the unit close-out, wave 6), XF6, as hook-core's plan leaves it (HC-2): a public tmp_roots() in hooks/paths.py as the one home of the temporary directory; export's engine.tmp_roots() and preview's lib/paths.mjs then read it, each with a tie test.",
+  "where": "rewrite/plans/widen/wave-2/hook-core.md"
+ }
+]
