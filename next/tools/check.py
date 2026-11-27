@@ -811,7 +811,7 @@ def agent_texts_are_stamped_variants_of_one_source() -> None:
     for row in ("critical", "high", "medium", "low"):
         expect(row in severity.read_text(), f"the severity table is missing the {row} row")
     # The other two stamped texts have one source each (SL1-53, D5): the clerk's
-    # two-line block, and the finding key rule reviewers carry.
+    # three-line block, and the finding key rule reviewers carry.
     clerk_block = NEXT / "workflow-lib" / "agent-shared-clerk.md"
     keyrule = NEXT / "workflow-lib" / "finding-key.md"
     expect(clerk_block.is_file(), "workflow-lib must ship agent-shared-clerk.md, the clerk's block")

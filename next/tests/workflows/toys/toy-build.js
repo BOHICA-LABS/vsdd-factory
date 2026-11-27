@@ -3556,7 +3556,7 @@ async function relay(name, subject, command, schema, phaseTitle) {
       'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
         'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
         'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed. If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
+        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
@@ -3800,7 +3800,7 @@ try {
   })
   const evaluator = await step('holdout-evaluator', 'holdout', 'S-1.01',
     'Exercise the product against the scenarios you were given and return scores and symptoms.',
-    { phase: 'Scenarios', method: 'evaluate', data: S_HOLDOUT_DATA })
+    { phase: 'Scenarios', method: 'holdout-eval', data: S_HOLDOUT_DATA })
   const holdout = evaluator.status === 'done' ? holdoutFindings('S-1.01', evaluator.data.scores || [], { scope: 'integration' }) : []
 
   outcome = {

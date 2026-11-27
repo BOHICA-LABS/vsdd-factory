@@ -32,6 +32,7 @@ The demo gate result in `gates`. `criteria_with_evidence`, and `criteria_missing
 - Stay in your role. If a fix belongs to another role, describe it in your result and leave it.
 - Use the paths you were given, as given. Do not build a path into the state directory yourself.
 - If a hook blocks a tool call, read its reason and follow it. Do not reach the same effect another way.
+- `vsdd` is called by its bare name. When a call ends 127 (the program is not found), nobody searches for it and nobody calls it by another path: a clerk step answers ok false with the error `vsdd_not_on_path`; any other step returns blocked, kind `environment`, naming it.
 
 ## When you cannot proceed
 - A question that only an experiment or outside research can settle: do not guess. If you have the Agent tool,

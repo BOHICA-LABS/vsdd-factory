@@ -146,6 +146,9 @@ SPIKE_LIMIT_RULE = (
     "and say in your result what you could not settle."
 )
 BLOCKED_SENTENCE = "A required input that is missing means `blocked`, not a substitute."
+# E2RUN-3: the one rule a missing tool gets, stamped into every agent file from
+# agent-shared.md (the clerk's from its own block) and carried by the prelude's relay text.
+VSDD_NOT_ON_PATH_RULE = "`vsdd` is called by its bare name. When a call ends 127 (the program is not found),"
 
 # The builder methods (plan section 4: each applies M1 and M4; builder methods also M2 and
 # M3). The M2 sentences, in the plan's words, are checked over them below.
@@ -449,6 +452,21 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
             if name == "clerk":
                 continue
             self.assertNotIn(SPIKE_LIMIT_RULE, _section(text, "## Inputs"))
+
+    def test_every_agent_file_carries_the_vsdd_not_on_path_rule(self):
+        # E2RUN-3: the rule is stamped from agent-shared.md into every agent file (the clerk's
+        # from agent-shared-clerk.md), and the relay text of the prelude carries its clerk-side
+        # form. Without the rule, every agent met exit 127 its own way in the first real run.
+        normalize = lambda s: " ".join(s.split())
+        for source in ("agent-shared.md", "agent-shared-clerk.md"):
+            text = normalize((NEXT / "workflow-lib" / source).read_text())
+            self.assertIn(VSDD_NOT_ON_PATH_RULE, text, f"workflow-lib/{source} lacks the vsdd_not_on_path rule")
+        for name, text in self.agents.items():
+            norm = normalize(text)
+            self.assertIn(VSDD_NOT_ON_PATH_RULE, norm, f"agents/{name}.md lacks the vsdd_not_on_path rule")
+            self.assertIn("vsdd_not_on_path", norm, f"agents/{name}.md does not name the vsdd_not_on_path error")
+        prelude = (NEXT / "workflow-lib" / "prelude.js").read_text()
+        self.assertIn("vsdd_not_on_path", prelude, "the relay text of the prelude lacks the missing-tool rule")
 
     def test_the_security_reviewers_pipeline_writes_rule_is_pinned(self):
         text = self.agents["security-reviewer"]

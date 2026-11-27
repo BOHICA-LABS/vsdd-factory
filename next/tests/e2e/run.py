@@ -34,7 +34,14 @@ from pathlib import Path
 PROBE_MODULE = Path(__file__).resolve().parent
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(PROBE_MODULE.parent.parent / "plugins" / "vsdd-factory" / "py"))
+    # E2RUN-1: run as a script, run.py puts both the plugin's py directory
+    # and next/ itself on sys.path -- the `tests.` imports die with
+    # `ModuleNotFoundError: No module named 'tests'` when only the plugin's
+    # py directory is there (next/ is on the path only in-process, under
+    # pytest).
+    _next = PROBE_MODULE.parent.parent
+    sys.path.insert(0, str(_next / "plugins" / "vsdd-factory" / "py"))
+    sys.path.insert(0, str(_next))
 
 from tests.e2e.fixtures.load import load
 from tests.e2e.probe import (  # noqa: E402
@@ -108,6 +115,11 @@ def main(argv: list[str] | None = None) -> int:
 
     evidence = collect(run_dir)
     if not args.assert_only:
+        # E2RUN-7: a further attempt in the same run directory loads the
+        # memory of the run's project slug. Warn loudly, naming the files;
+        # the driver deletes nothing under the person's home.
+        for warning in _memory_warnings(run_dir, options):
+            print(warning, file=sys.stderr)
         attempt = run_attempt(PROBE, run_dir, options)
         evidence = collect(run_dir)
         print(f"attempt-{attempt.n} exited {attempt.exit_code} in {attempt.seconds:.0f}s")
@@ -125,6 +137,12 @@ def main(argv: list[str] | None = None) -> int:
                     print(problem, file=sys.stderr)
             else:
                 print("the main session improvised a script; starting one more attempt")
+                # The retry is an attempt in an existing run directory, right
+                # after an improvised session -- the kind that wrote run 1's
+                # memory note: it is warned about the memory like the first
+                # attempt was (E2RUN-7).
+                for warning in _memory_warnings(run_dir, options):
+                    print(warning, file=sys.stderr)
                 run_attempt(PROBE, run_dir, options)
                 evidence = collect(run_dir)
 
@@ -557,11 +575,92 @@ def _report(evidence: Evidence, results: list[Result]) -> dict:
         "improvised": improvised,
         "attempts": attempts,
         "checks": [r._asdict() for r in results],
+        "slow_hook_lines": _slow_hook_lines(evidence),
+        "left_outside": _left_outside_lines(evidence),
         "totals": {
             "cost_usd": round(sum(a.cost_usd for a in evidence.attempts), 4),
             "agent_starts": _agent_starts(evidence),
         },
     }
+
+
+def _slow_hook_lines(evidence: Evidence) -> int:
+    from tests.e2e.probe import slow_hook_lines
+
+    return slow_hook_lines(evidence.project)
+
+
+def _left_outside_lines(evidence: Evidence) -> list[str]:
+    """What the run left outside its directory (E2RUN-7): the session folder
+    of the run's project slug in the claude home the attempt ran with, and
+    the memory files in it. Named, never deleted."""
+    from tests.e2e.probe import _claude_home, project_slug
+
+    lines: list[str] = []
+    seen: set[Path] = set()
+    for attempt in evidence.attempts:
+        home = _claude_home(evidence.run_dir, attempt.directory)
+        if not home:
+            continue
+        folder = Path(home) / "projects" / project_slug(evidence.project)
+        if not folder.is_dir() or folder in seen:
+            continue
+        seen.add(folder)
+        # Only session folders are counted: the folder also holds memory/,
+        # which is named beside them, not a session of the run (E2RUN-7).
+        sessions = [
+            path for path in sorted(folder.iterdir())
+            if path.is_dir() and path.name != "memory"
+        ]
+        memory_dir = folder / "memory"
+        memory = (
+            sorted(path.name for path in memory_dir.iterdir() if path.is_file())
+            if memory_dir.is_dir()
+            else []
+        )
+        lines.append(
+            f"left outside the run directory: {folder} "
+            f"({len(sessions)} session folder(s), memory: "
+            f"{', '.join(memory) if memory else 'none'})"
+        )
+    return lines
+
+
+def _memory_warnings(run_dir: Path, options: dict | None = None) -> list[str]:
+    """The loud warning before an attempt in an existing run directory
+    (E2RUN-7): the memory files of the run's project slug, which the next
+    session loads. A warning only -- the driver deletes nothing under the
+    person's Claude Code home. The homes read are the ones the past
+    attempts ran with and the one ``--claude-home`` names for the next."""
+    from tests.e2e.probe import _attempt_dirs, _claude_home, _home_of_environ, project_slug
+
+    if not (run_dir / "project").is_dir():
+        return []
+    homes: list[Path] = []
+    given = (options or {}).get("claude_home")
+    if given:
+        homes.append(Path(given))
+    for attempt_dir in _attempt_dirs(run_dir):
+        home = _claude_home(run_dir, attempt_dir)
+        if home and home not in homes:
+            homes.append(home)
+    if not homes:
+        homes = [_home_of_environ()]
+    warnings: list[str] = []
+    for home in homes:
+        memory = Path(home) / "projects" / project_slug(run_dir / "project") / "memory"
+        if not memory.is_dir():
+            continue
+        files = sorted(path.name for path in memory.iterdir() if path.is_file())
+        if not files:
+            continue
+        warnings.append(
+            f"warning: {memory} holds {len(files)} memory file(s) the next attempt loads: "
+            + ", ".join(files)
+            + " (remove them or pass --claude-home; the driver deletes nothing "
+            "under your home)"
+        )
+    return warnings
 
 
 def _agent_starts(evidence: Evidence) -> int:
@@ -592,6 +691,10 @@ def _print_report(evidence: Evidence, report: dict) -> None:
         mark = "ok" if check["ok"] else "FAIL"
         counted = "" if check["counted"] else " (reported, not counted)"
         print(f"  {mark} {check['name']}: {check['text']}{counted}")
+    for line in report["left_outside"]:
+        print(f"  {line}")
+    if report["slow_hook_lines"]:
+        print(f"  runner.slow lines: {report['slow_hook_lines']}")
     for attempt in report["attempts"]:
         print(
             f"attempt-{attempt['n']}: exit {attempt['exit_code']}, "
@@ -629,17 +732,27 @@ def _print_diagnosis(evidence: Evidence) -> None:
             else ""
         )
     )
-    for denial in (result.get("permission_denials") or [])[:5]:
-        sections.append(f"denied: {json.dumps(denial)[:300]}")
     for record in attempt.records:
+        # The run record's own ending, named first, with the script's
+        # summary (E2RUN-6): a denial of the main session's after-the-fact
+        # command is not what stopped the run.
+        outcome = record.get("result") or {}
+        status = outcome.get("status")
+        if status and status != "done":
+            summary = str(outcome.get("summary", ""))[:200]
+            sections.append(
+                f"the workflow result is {status!r}"
+                + (f": {summary}" if summary else "")
+            )
         progress = [
             f"{entry.get('label', '')} ({entry.get('agentType', '')}, "
             f"{entry.get('model', '')}, {entry.get('state', '')})"
             for entry in record.get("workflowProgress", [])
+            if any(entry.get(key) for key in ("label", "agentType", "model", "state"))
         ]
         if progress:
             sections.append("steps: " + "; ".join(progress))
-        verdicts = (record.get("result") or {}).get("verdicts")
+        verdicts = outcome.get("verdicts")
         if verdicts:
             sections.append(f"verdicts: {json.dumps(verdicts)[:300]}")
         if record.get("status") == "killed":
@@ -655,8 +768,16 @@ def _print_diagnosis(evidence: Evidence) -> None:
     sections.extend(_project_state_sections(evidence))
     if attempt.session_id:
         sections.append(f"session id: {attempt.session_id}")
+    # What the main session did beside the workflow: its refusals and its
+    # own vsdd calls, printed as "also:" -- never the first cause
+    # (E2RUN-6, E2RUN-4).
+    for denial in (result.get("permission_denials") or [])[:5]:
+        sections.append(f"also: denied: {json.dumps(denial)[:300]}")
     for agent, tool, text in _refused_triples(evidence):
-        sections.append(f"refused step call: {agent} {tool}: {text[:200]}")
+        sections.append(f"also: refused step call: {agent} {tool}: {text[:200]}")
+    own_calls = _own_vsdd_calls(evidence)
+    if own_calls:
+        sections.append("the main session's own vsdd calls: " + "; ".join(own_calls[:5]))
     events = _last_block_error_events(evidence)
     if events:
         sections.append("last events:")
@@ -672,6 +793,14 @@ def _refused_triples(evidence: Evidence):
     if not evidence.attempts:
         return []
     return _refused_step_calls(evidence.last)
+
+
+def _own_vsdd_calls(evidence: Evidence) -> list[str]:
+    from tests.e2e.probe import _main_session_vsdd_calls
+
+    if not evidence.attempts:
+        return []
+    return [call[:160] for call in _main_session_vsdd_calls(evidence.last)]
 
 
 def _project_state_sections(evidence: Evidence) -> list[str]:

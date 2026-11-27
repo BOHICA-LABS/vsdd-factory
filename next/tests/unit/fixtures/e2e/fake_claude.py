@@ -24,6 +24,8 @@ environment -- a JSON file the test writes:
       "transcripts": {"a1": [...]},  # per agent id, transcript records
       "payloads": [ {...} ],         # raw hook payloads, as the runner captures them
       "event": {...},                # one event-log line, as the hooks write
+      "plant_memory": "name.md",     # memory file(s) the session writes into its
+                                     #   project slug's memory/ folder (E2RUN-7)
       "num_records": 1               # default 1; 2 makes a session with two records
     }
 
@@ -140,6 +142,18 @@ def write_fake_world(
         (target / f"{tool or 'call'}-{stamp}.json").write_text(
             json.dumps(payload), encoding="utf-8"
         )
+    planted = plan.get("plant_memory")
+    if planted:
+        # The memory note a main session writes into its project slug's
+        # memory folder, as run 1's session did (E2RUN-7): a file the next
+        # attempt in the run directory is warned about.
+        names = [planted] if isinstance(planted, str) else list(planted)
+        memory = folder.parent / "memory"
+        memory.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            (memory / name).write_text("a note the main session wrote\n", encoding="utf-8")
+    if record_ids or plan.get("payloads"):
+        _write_session_payloads(capture, session_id, project)
     if plan.get("payloads"):
         meta = capture / "_meta.json"
         if not meta.exists():
@@ -156,6 +170,32 @@ def write_fake_world(
     if record_ids:
         return folder / "workflows" / f"{record_ids[0]}.json"
     return folder
+
+
+def _write_session_payloads(capture: Path, session_id: str, project: Path) -> None:
+    """The session-level payloads a real capture holds beside the tool
+    payloads, with exactly the real keys (E2RUN-8; shapes copied from
+    run 2's capture, values replaced). Neither carries permission_mode."""
+    import secrets
+
+    slug = str(project).replace("/", "-").replace(".", "-")
+    transcript = f"{{home}}/.claude/projects/{slug}/{session_id}.jsonl"
+    shapes = (
+        ("SessionStart", {"source": "startup"}),
+        ("SessionEnd", {"prompt_id": f"{session_id}-prompt", "reason": "other"}),
+    )
+    for event, extra in shapes:
+        payload = {
+            "session_id": session_id,
+            "transcript_path": transcript,
+            "cwd": "{root}",
+            "hook_event_name": event,
+            **extra,
+        }
+        target = capture / event
+        target.mkdir(parents=True, exist_ok=True)
+        stamp = f"{int(time.time() * 1000):013d}-{secrets.token_hex(4)}"
+        (target / f"call-{stamp}.json").write_text(json.dumps(payload), encoding="utf-8")
 
 
 def _script_fields(plan: dict, plugin_dir: Path | None, folder: Path, record_id: str):

@@ -174,7 +174,7 @@ def build_scripted_run(run_dir: Path, *, fix_loop: bool = False) -> SimpleNamesp
     attempts_dir = run_dir / "attempt-1"
     (attempts_dir / "hooks").mkdir(parents=True, exist_ok=True)
     home = run_dir / "claude-home"
-    plan = _fake_plan(plugin)
+    plan = _fake_plan(plugin, delivered.get("merged_sha", ""))
     _write_result_and_stderr(attempts_dir, plan)
     from tests.unit.fixtures.e2e import fake_claude
 
@@ -323,24 +323,35 @@ def _store_review_and_verdict(project: Path, run: str, head: str) -> None:
     closure_update(project, CYCLE, "story", STORY, set_verdict)
 
 
-def _fake_plan(plugin: Path) -> dict:
-    """The session world the checks read: the survey clerk's payload with the
-    override, one transcript per workflow_agent entry, one run record that
-    carries the plugin's story.js byte for byte."""
+def _fake_plan(plugin: Path, merged_sha: str = "") -> dict:
+    """The session world the checks read, in the shapes of the second real
+    run (run 2, delivered through the shipped script): the survey clerk's
+    payload with the override, one transcript per workflow_agent entry, one
+    run record that carries the plugin's story.js byte for byte, the
+    workflow's own result ``done`` at the merged sha, and the deliver and
+    close relays as Bash payloads of those steps' agents. The main session
+    runs no ``vsdd`` command of its own."""
     agents = [
         {"agentId": "a-survey", "agentType": "vsdd-factory:clerk",
          "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · survey"},
         {"agentId": "a-tests", "agentType": "vsdd-factory:test-writer",
-         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · tests"},
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · tests #1"},
         {"agentId": "a-impl", "agentType": "vsdd-factory:implementer",
-         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · implement"},
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · implement #1"},
         {"agentId": "a-review", "agentType": "vsdd-factory:adversary",
-         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · review"},
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · review-adversary-l1-p1 #1"},
         {"agentId": "a-deliver", "agentType": "vsdd-factory:clerk",
-         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · deliver"},
+         "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · deliver-1"},
         {"agentId": "a-close", "agentType": "vsdd-factory:clerk",
          "model": "claude-sonnet-5-5", "state": "done", "label": "S-1.01 · close"},
     ]
+    # The Bash commands the delivery and close steps run, as run 2 captured
+    # them: each carries the step's own agent id (E2RUN-4).
+    commands = {
+        "a-deliver": "vsdd -C {root} story deliver --story S-1.01 --run r-scripted "
+                     "--wait 540 --json",
+        "a-close": "vsdd -C {root} checkpoint story --run r-scripted --json",
+    }
     survey_answer = {
         "ok": True,
         "workflow": "story",
@@ -353,7 +364,9 @@ def _fake_plan(plugin: Path) -> dict:
             {
                 "hook_event_name": "PreToolUse",
                 "tool_name": "StructuredOutput" if agent["agentId"].endswith(("survey", "impl")) else "Bash",
-                "tool_input": survey_answer if agent["agentId"] == "a-survey" else {"command": "echo ok"},
+                "tool_input": survey_answer if agent["agentId"] == "a-survey" else {
+                    "command": commands.get(agent["agentId"], "echo ok"),
+                },
                 "permission_mode": "default",
                 "session_id": SESSION_ID,
                 "agent_id": agent["agentId"],
@@ -375,7 +388,13 @@ def _fake_plan(plugin: Path) -> dict:
             "session_id": SESSION_ID,
             "result": "delivered",
         },
-        "workflow_result": {"status": "done", "subject": STORY, "agents": agents},
+        "workflow_result": {
+            "status": "done",
+            "subject": STORY,
+            "summary": f"Story {STORY} is delivered.",
+            "merged_sha": merged_sha,
+            "agents": agents,
+        },
         "agents": agents,
         "payloads": payloads,
         "exit_code": 0,
@@ -391,7 +410,8 @@ def _write_result_and_stderr(attempts_dir: Path, plan: dict) -> None:
     (attempts_dir / "command.json").write_text(
         json.dumps({"argv": ["claude", "-p", "/vsdd-factory:story S-1.01"],
                     "cwd": str(attempts_dir.parent / "project"),
-                    "claude_home": str(attempts_dir.parent / "claude-home")}, indent=2),
+                    "claude_home": str(attempts_dir.parent / "claude-home"),
+                    "removed_env": []}, indent=2),
         encoding="utf-8",
     )
     record = {

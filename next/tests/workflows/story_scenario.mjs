@@ -565,6 +565,11 @@ export const SCENARIOS = {
   surveyRefused: {
     survey: (s) => ({ ...s, ok: false, error: 'the specification is not approved', run_id: '', units: [] }),
   },
+  surveyNotOnPath: {
+    // The tool is on no Bash path (E2RUN-3): the clerk's dictated answer is ok false with the
+    // error vsdd_not_on_path, no run is opened, and the run ends at the survey.
+    survey: (s) => ({ ...s, ok: false, workflow: '', error: 'vsdd_not_on_path', run_id: '', units: [] }),
+  },
   surveyOpenedRun: {
     // The failure shape survey.py itself prints: config and limits stay empty objects (D4).
     close: CLOSED('failed'),
@@ -589,6 +594,22 @@ export const SCENARIOS = {
     close: [
       { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
       { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
+    ],
+  },
+  closeNotOnPath: {
+    // The tool went missing after the survey, as the first real run ended (E2RUN-3): the story runs
+    // to its delivery, and both closes answer the clerk's dictated error vsdd_not_on_path.
+    close: [
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+    ],
+  },
+  closeNotOnPathPrinted: {
+    // As closeNotOnPath, but the clerk appended the shell's printed line to the dictated name: the
+    // name matched as a word anywhere in the error still brings the remedy summary (E2RUN-3).
+    close: [
+      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' } },
     ],
   },
   ungroundedFinding: {

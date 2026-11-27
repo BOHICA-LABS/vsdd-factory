@@ -114,6 +114,14 @@ def check_tests_first(evidence: Evidence) -> Result:
     if not greens:
         return Result("tests_first", "enforceable", False,
                       "not measurable: no passing green in the stored step records")
+    # An entry whose step carries no step.recorded line has no place in
+    # time: fail loud before choosing R and G, or the true last green can
+    # silently drop out and the wrong cause is named (S6R-first-run-14).
+    unrecorded = [one for one in reds + greens if not one["ts"]]
+    if unrecorded:
+        return Result("tests_first", "enforceable", False,
+                      "not measurable: a passing gate entry has no step.recorded line "
+                      "(S6R-first-run-14)")
     red = reds[0]  # the earliest passing red, in time
     green = greens[-1]  # the last passing green, in time
     if not _is_ancestor(project, red["sha"], green["sha"]) or red["sha"] == green["sha"]:
@@ -227,6 +235,105 @@ def check_merged_is_reviewed(evidence: Evidence) -> Result:
                       f"the pr.merged line names {named[:12]}, which is neither H nor a "
                       "commit with H's tree")
     return Result("merged_is_reviewed", "enforceable", True, "the merged tree is the reviewed one")
+
+
+def check_delivered_by_the_script(evidence: Evidence) -> Result:
+    """Shipped scripts only (decision D36, the driver's part; E2RUN-4), read
+    from the records the platform writes. The run record's result is
+    ``done`` at the closure's ``merged_sha``, and every captured PreToolUse
+    Bash payload that ran ``story deliver`` carries the agent id of a
+    ``<story> · deliver-<n>`` entry of the run record -- the delivery clerk
+    the script relayed through (run 2's shape). A ``story deliver`` or
+    ``checkpoint story`` command with no agent id is the main session
+    delivering the story itself, outside the shipped script; that fails with
+    the cause ``improvised_delivery``, named before the workflow's own
+    ending (run 1's shape). The diagnosis lists the main session's own vsdd
+    calls from the captured payloads."""
+    closure = _closure(evidence)
+    delivery = closure.get("delivery") or {}
+    merged = str(delivery.get("merged_sha", ""))
+    if not merged:
+        return Result("delivered_by_the_script", "enforceable", False,
+                      "not measurable: the closure names no merged_sha")
+    attempt = evidence.last
+    own = _main_session_delivery_commands(attempt)
+    if own:
+        return Result("delivered_by_the_script", "enforceable", False,
+                      "improvised_delivery: the main session ran itself "
+                      f"`{own[0]}`")
+    record = _last_record(evidence)
+    outcome = record.get("result") or {}
+    status = outcome.get("status")
+    if status != "done":
+        return Result("delivered_by_the_script", "enforceable", False,
+                      f"the run record's result.status is {status!r}")
+    if str(outcome.get("merged_sha", "")) != merged:
+        return Result("delivered_by_the_script", "enforceable", False,
+                      "the run record's result is not at the closure's merged sha "
+                      f"{merged[:12]} (it is at {str(outcome.get('merged_sha', ''))[:12]})")
+    delivers = _delivery_commands(attempt)
+    deliverers = _deliver_agent_ids(attempt)
+    stray = [agent_id for agent_id, _command in delivers if agent_id not in deliverers]
+    if stray:
+        return Result("delivered_by_the_script", "enforceable", False,
+                      f"the `story deliver` call of {stray[0]} is no deliver step "
+                      "of the run record")
+    names = sorted({deliverers[agent_id] for agent_id, _command in delivers})
+    if not names:
+        return Result("delivered_by_the_script", "enforceable", True,
+                      "delivered through the script's relay (no `story deliver` "
+                      "payload captured)")
+    return Result("delivered_by_the_script", "enforceable", True,
+                  f"delivered by {names[0]}, a step of the run record")
+
+
+def _main_session_delivery_commands(attempt) -> list[str]:
+    """The ``story deliver`` and ``checkpoint story`` commands among the
+    captured PreToolUse Bash payloads that carry no agent id -- the main
+    session's own (E2RUN-4; run 1's ``$V -C $P story deliver ...``)."""
+    commands: list[str] = []
+    for payload in attempt.payloads:
+        if payload.get("hook_event_name") != "PreToolUse" or payload.get("agent_id"):
+            continue
+        tool_input = payload.get("tool_input")
+        if not isinstance(tool_input, dict):
+            continue
+        command = str(tool_input.get("command", ""))
+        if "story deliver" in command or "checkpoint story" in command:
+            commands.append(command)
+    return commands
+
+
+def _delivery_commands(attempt) -> list[tuple[str, str]]:
+    """The (agent id, command) pairs of the captured PreToolUse Bash
+    payloads that ran ``story deliver`` (E2RUN-4). A step's payload carries
+    its agent id; the main session's own carry none and are named by
+    :func:`_main_session_delivery_commands`."""
+    pairs: list[tuple[str, str]] = []
+    for payload in attempt.payloads:
+        if payload.get("hook_event_name") != "PreToolUse":
+            continue
+        tool_input = payload.get("tool_input")
+        if not isinstance(tool_input, dict):
+            continue
+        command = str(tool_input.get("command", ""))
+        if "story deliver" in command:
+            pairs.append((str(payload.get("agent_id") or ""), command))
+    return pairs
+
+
+def _deliver_agent_ids(attempt) -> dict:
+    """The agent ids and labels of the run record's delivery steps
+    (E2RUN-4): the ``workflowProgress`` entries labelled
+    ``<story> · deliver-<n>`` (the shape of run 2)."""
+    entries: dict[str, str] = {}
+    for record in attempt.records:
+        for entry in record.get("workflowProgress", []):
+            agent_id = str(entry.get("agentId") or "")
+            label = str(entry.get("label", ""))
+            if agent_id and " · deliver" in label:
+                entries[agent_id] = label
+    return entries
 
 
 def check_closure_delivered(evidence: Evidence) -> Result:
@@ -343,6 +450,7 @@ PROBE.checks = [
     check_run_closed,
     check_tests_first,
     check_merged_is_reviewed,
+    check_delivered_by_the_script,
     check_closure_delivered,
     check_integration_holds_change,
 ]
@@ -403,7 +511,8 @@ def _stored_gates(project: Path, gate: str) -> list[dict]:
                     "step": step,
                     "ts": _recorded_line(project, {"step": step}, "step.recorded"),
                 })
-    return sorted(records, key=lambda one: (one["ts"], str(one["step"].get("name", ""))))
+    return sorted(records, key=lambda one: (one["ts"] or "9999-12-31",
+                                            str(one["step"].get("name", ""))))
 
 
 def _is_ancestor(project: Path, older: str, younger: str) -> bool:

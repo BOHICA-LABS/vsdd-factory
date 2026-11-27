@@ -384,6 +384,24 @@ test('6. every non-clerk step prompt begins with its method line', async () => {
   }
 })
 
+// ----------------------------------------------------------------- 6b
+
+test('6b. every method a toy names is a row of the method table, whatever the roster holds', () => {
+  // TOY-1: test 6 deep-checks a step's method only once every agent file exists (fullRoster),
+  // so a wrong name hides until the roster fills. This one holds now: every `method:` literal
+  // in a toy's hand-written part names a row of rewrite/spec/tables/methods.toml. (Whether the
+  // method file and the agent file exist is test 6's check, under the same fullRoster key.)
+  const toml = fs.readFileSync(path.join(ROOT, '..', 'rewrite', 'spec', 'tables', 'methods.toml'), 'utf8')
+  const table = new Set([...toml.matchAll(/^name = "([\w-]+)"/gm)].map((m) => m[1]))
+  assert.ok(table.has('holdout-eval'), 'the method table was not read')
+  for (const file of fs.readdirSync(TOYS).filter((f) => f.endsWith('.js'))) {
+    const source = stripStamped(fs.readFileSync(path.join(TOYS, file), 'utf8'))
+    for (const m of source.matchAll(/method:\s*(['"])([\w-]+)\1/g)) {
+      assert.ok(table.has(m[2]), `${file}: the method "${m[2]}" is not a row of the method table`)
+    }
+  }
+})
+
 // ----------------------------------------------------------------- 7
 
 test('7. the checkpoint command runs when every step is done, and when one agent throws', async () => {

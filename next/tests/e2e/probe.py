@@ -153,11 +153,24 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
     home = opts["claude_home"] or _home_of_environ()
 
     command = _command(probe, run_dir=run_dir, plugin=plugin, n=n, attempt_dir=attempt_dir, opts=opts)
+    env, removed_session_vars = _environment(
+        probe, run_dir=run_dir, plugin=plugin, n=n, attempt_dir=attempt_dir, home=home, opts=opts
+    )
     _atomic_write_json(
         attempt_dir / "command.json",
-        {"argv": command, "cwd": str(project), "claude_home": str(home or "")},
+        {
+            "argv": command,
+            "cwd": str(project),
+            "claude_home": str(home or ""),
+            # The run's own <plugin>/bin, put first on the PATH the session
+            # is started with (E2RUN-12; platform item 99) -- the entry, not
+            # the whole path.
+            "path_entry": str(plugin / "bin"),
+            # The names of the caller's session variables the session does
+            # not get (E2RUN-2, kept as hygiene; see SESSION_ENV_KEEP).
+            "removed_env": removed_session_vars,
+        },
     )
-    env = _environment(probe, run_dir=run_dir, n=n, attempt_dir=attempt_dir, home=home, opts=opts)
 
     started = time.monotonic()
     with open("/dev/null") as stdin, open(attempt_dir / STDOUT_TXT, "w", encoding="utf-8") as out, \
@@ -292,8 +305,8 @@ def _captured_agent_starts(capture: Path) -> int:
         if path.name == "_meta.json":
             continue
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            payload = json.loads(_read_quiet(path))
+        except ValueError:  # unparsable, or cut inside a character (C2-1)
             continue
         if payload.get("hook_event_name") == "PreToolUse" and payload.get("agent_id"):
             ids.add(payload["agent_id"])
@@ -367,11 +380,20 @@ def check_session_ended(evidence: Evidence) -> Result:
         return Result("session_ended", "low touch", False,
                       f"attempt-{attempt.n}: not measurable: no step transcript "
                       f"for {transcript_missed} (item 55)")
-    for payload in attempt.payloads:
-        if payload.get("permission_mode") != "default":
+    # E2RUN-8: judge the payloads that carry the field. SessionStart and
+    # SessionEnd payloads carry no permission_mode, and hooks/_meta.json is
+    # the capture's own header, never read as a payload; a run whose tool
+    # payloads carry the field nowhere cannot be measured.
+    carrying = [payload for payload in attempt.payloads if "permission_mode" in payload]
+    if not carrying:
+        return Result("session_ended", "low touch", False,
+                      f"attempt-{attempt.n}: not measurable: no captured payload carries "
+                      "permission_mode")
+    for payload in carrying:
+        if payload["permission_mode"] != "default":
             return Result("session_ended", "low touch", False,
                           f"attempt-{attempt.n}: a payload with permission_mode "
-                          f"{payload.get('permission_mode')!r} (the run is default-mode)")
+                          f"{payload['permission_mode']!r} (the run is default-mode)")
     return Result("session_ended", "low touch", True,
                   f"attempt-{attempt.n} ended cleanly "
                   f"({len(evidence.attempts)} attempt(s) in the run)")
@@ -638,8 +660,10 @@ def diagnose(evidence: Evidence, results: list[Result]) -> str:
 def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]) -> str:
     """3.7's cause order for one attempt, from files alone: sandbox;
     blocked_before_first_turn; budget_stop; no_workflow; inline_script;
-    hooks_not_live; denied; ceiling; timeout; tier_not_applied;
-    spike_limit; workflow_<status>; the first failed check."""
+    hooks_not_live; ceiling; timeout; tier_not_applied; spike_limit;
+    workflow_<status>; denied; the first failed check. The run record's own
+    ending is named before a main-session refusal that happened after the
+    workflow returned (E2RUN-6)."""
     # A killed attempt (the driver's own limit, Ctrl-C, or a SIGTERM) has no
     # session result and, mid-run, no run record (PR7-6): its cause is the
     # kill, and the legs for a session that answered do not apply.
@@ -668,10 +692,6 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
             return "inline_script"
     if survey_error and "no caller marker" in survey_error.lower():
         return "hooks_not_live"
-    denials = (attempt.result or {}).get("permission_denials") or []
-    refused = _refused_step_calls(attempt)
-    if denials or refused:
-        return "denied"
     if "ten-minute" in _stderr(attempt).lower() or "bg wait" in _stderr(attempt).lower():
         return "ceiling"
     # The override is compared with the tier asked for (S6R-first-run-16): a
@@ -688,6 +708,22 @@ def diagnose_attempt(evidence: Evidence, attempt: Attempt, results: list[Result]
         status = record.get("status")
         if status != "completed":
             return f"workflow_{status}"
+    # The workflow's own ending (E2RUN-6): the platform record can say
+    # `completed` while the script's result says `failed` -- run 1's shape.
+    # The result's own status is the cause then, named before a refusal of
+    # something the main session did after the workflow returned;
+    # result.summary goes with it in the diagnosis.
+    for record in attempt.records:
+        outcome_status = (record.get("result") or {}).get("status")
+        if outcome_status and outcome_status != "done":
+            return f"workflow_{outcome_status}"
+    # A refusal of something the main session did after the workflow
+    # returned is not what stopped the run: it is named below the run
+    # record's own ending (E2RUN-6).
+    denials = (attempt.result or {}).get("permission_denials") or []
+    refused = _refused_step_calls(attempt)
+    if denials or refused:
+        return "denied"
     failed = [r.name for r in results if r.counted and not r.ok]
     return f"failed:{failed[0]}" if failed else "unknown"
 
@@ -731,8 +767,8 @@ def _attempt_from_dir(run_dir: Path, attempt_dir: Path, *, killed: bool) -> Atte
             if path.name == "_meta.json":
                 continue
             try:
-                attempt.payloads.append(json.loads(path.read_text(encoding="utf-8")))
-            except json.JSONDecodeError:
+                attempt.payloads.append(json.loads(_read_quiet(path)))
+            except ValueError:  # unparsable, or cut inside a character (C2-1)
                 pass
     return attempt
 
@@ -750,8 +786,8 @@ def _session_id_of(attempt_dir: Path, result: dict | None) -> str:
         return ""
     for path in paths:
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            payload = json.loads(_read_quiet(path))
+        except ValueError:  # unparsable, or cut inside a character (C2-1)
             continue
         if isinstance(payload, dict) and payload.get("session_id"):
             return str(payload["session_id"])
@@ -852,15 +888,72 @@ def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: 
     return command
 
 
-def _environment(probe: Probe, *, run_dir: Path, n: int, attempt_dir: Path, home: Path,
-                 opts: dict) -> dict:
-    """The session environment: the caller's own, less every ``VSDD_*``,
-    ``CLAUDE_PLUGIN_ROOT`` and ``CLAUDE_PROJECT_DIR``, plus the rows of
-    first-run.md 3.5. ``CLAUDE_CONFIG_DIR`` is never set here (S6R-first-run-1):
-    the session signs in from the caller's own home, where the credentials
-    and the user CLAUDE.md live; only an explicit ``--claude-home`` moves it.
+#: The ``CLAUDE*`` variable the session always keeps, and the ``CLAUDE_*``
+#: rules a person's own choices follow (:func:`_person_setting`): provider
+#: switches, sign-in exemptions and the headless sign-in token (E2RUN-2,
+#: step6-first-run-fix-3-C1-2). Everything else that ``CLAUDECODE`` or
+#: ``CLAUDE_*`` names is a running Claude Code session's own export to its
+#: children, and run_attempt strips it -- as hygiene (E2RUN-12): the outer
+#: session's token limits, effort and identity do not belong in a fresh
+#: run. No variable is what keeps a ``--plugin-dir`` plugin's bin directory
+#: off the path of the session's Bash tool (platform item 99: the tool was
+#: found with every variable inherited and missed with every one removed,
+#: whenever the shell snapshot failed). What puts the entry on the path is
+#: the run's own ``<plugin>/bin`` first on the PATH the session is started
+#: with (:func:`_environment`); the entry survives the snapshot's fallback.
+SESSION_ENV_KEEP = frozenset({
+    "CLAUDE_CONFIG_DIR",
+})
+
+
+def _person_setting(key: str) -> bool:
+    """Whether ``key`` is a variable a person sets on purpose to choose a
+    provider or to sign in (step6-first-run-fix-3-C1-2): the provider
+    switches ``CLAUDE_CODE_USE_*``, the sign-in exemptions
+    ``CLAUDE_CODE_SKIP_*_AUTH`` and the headless or CI sign-in token
+    ``CLAUDE_CODE_OAUTH_TOKEN``. They reach the session untouched."""
+    return (
+        key == "CLAUDE_CODE_OAUTH_TOKEN"
+        or key.startswith("CLAUDE_CODE_USE_")
+        or (key.startswith("CLAUDE_CODE_SKIP_") and key.endswith("_AUTH"))
+    )
+
+
+def _is_session_variable(key: str) -> bool:
+    return key == "CLAUDECODE" or key.startswith("CLAUDE_")
+
+
+def _environment(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
+                 home: Path, opts: dict) -> tuple[dict, list[str]]:
+    """The session environment and the names removed from it. The caller's
+    own, less every ``VSDD_*``, ``CLAUDE_PLUGIN_ROOT`` and
+    ``CLAUDE_PROJECT_DIR``, less the session variables a running Claude Code
+    session exported to this process (E2RUN-2, kept as hygiene;
+    ``SESSION_ENV_KEEP`` and :func:`_person_setting` hold what a person sets
+    on purpose), plus the rows of first-run.md 3.5, and the run's own
+    ``<plugin>/bin`` first on the ``PATH`` (E2RUN-12; platform item 99: the
+    shell snapshot taken as the session's first Bash call starts can fail --
+    a slow shell start-up, a loaded machine, a ten-second limit -- and the
+    Bash tool then falls back to a login shell whose path holds no entry of
+    the plugin; an entry the session itself is started with survives that
+    fallback). ``CLAUDE_CONFIG_DIR`` is never set here
+    (S6R-first-run-1): the session signs in from the caller's own home, where
+    the credentials and the user CLAUDE.md live; only an explicit
+    ``--claude-home`` moves it.
     """
-    env = {key: value for key, value in os.environ.items() if _keep(key)}
+    env: dict[str, str] = {}
+    removed: list[str] = []
+    for key, value in os.environ.items():
+        if not _keep(key):
+            continue
+        if (
+            _is_session_variable(key)
+            and key not in SESSION_ENV_KEEP
+            and not _person_setting(key)
+        ):
+            removed.append(key)
+            continue
+        env[key] = value
     tier = evidence_tier_of(run_dir)
     if tier == "cheap":
         env["VSDD_TEST_TIER"] = "sonnet:low"
@@ -874,7 +967,8 @@ def _environment(probe: Probe, *, run_dir: Path, n: int, attempt_dir: Path, home
     for key, value in opts["plan_env"].items():
         env[key] = value
     env.update({k: str(v) for k, v in probe.env.items()})
-    return env
+    env["PATH"] = os.pathsep.join([str(Path(plugin) / "bin"), env.get("PATH") or os.defpath])
+    return env, sorted(removed)
 
 
 def _keep(key: str) -> bool:
@@ -1100,6 +1194,36 @@ def _event_lines(project: Path) -> list[dict]:
 
 def _event_lines_from(project: Path) -> list[dict]:
     return _event_lines(project)
+
+
+def project_slug(project: Path) -> str:
+    """The platform's session-folder slug of a project path: each ``/`` and
+    ``.`` a ``-`` (item 55). The same rule the platform itself applies when
+    it lays ``<home>/projects/<slug>/<session id>/`` down (E2RUN-7)."""
+    return str(project).replace("/", "-").replace(".", "-")
+
+
+def slow_hook_lines(project: Path) -> int:
+    """How many ``runner.slow`` lines the project's event log holds
+    (E2RUN-7): the report says how many hook calls were slow."""
+    return sum(1 for line in _event_lines(project) if line.get("type") == "runner.slow")
+
+
+def _main_session_vsdd_calls(attempt: Attempt) -> list[str]:
+    """The main session's own ``vsdd`` calls among the captured payloads
+    (E2RUN-4): PreToolUse Bash payloads with no agent id. A step's calls
+    carry an agent id; the main session's do not."""
+    calls: list[str] = []
+    for payload in attempt.payloads:
+        if payload.get("hook_event_name") != "PreToolUse" or payload.get("agent_id"):
+            continue
+        tool_input = payload.get("tool_input")
+        if not isinstance(tool_input, dict):
+            continue
+        command = str(tool_input.get("command", ""))
+        if "vsdd" in command:
+            calls.append(command)
+    return calls
 
 
 def _over_cap_records(evidence: Evidence) -> list[str]:

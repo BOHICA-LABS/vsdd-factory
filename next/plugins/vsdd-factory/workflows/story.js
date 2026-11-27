@@ -3560,7 +3560,7 @@ async function relay(name, subject, command, schema, phaseTitle) {
       'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
         'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
         'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed. If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
+        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". If a `vsdd story deliver` call is moved to the background, run the same command again: it re-attaches to its job. A moved call of any other command: wait for it, as the notice says.\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
@@ -3757,6 +3757,14 @@ const out = {
   agents: RUN.agents, spikes: RUN.spikes, counts: { agents: RUN.agents, spikes: RUN.spikes },
 }
 const COUNTS = () => ({ agents: RUN.agents, spikes: RUN.spikes })
+// The one answer a missing tool gets (E2RUN-3), the same two sentences wherever the run meets it:
+// the cause named and the remedy given. The clerk dictates the error's bare name; the script
+// dictates the person-readable words. A clerk that appends what the shell printed after the name
+// has still named the cause, so the name is matched as a word anywhere in the error.
+const notOnPath = (r) => !!r && /\bvsdd_not_on_path\b/.test(String(r.error || ''))
+const NOT_ON_PATH_SUMMARY =
+  'vsdd_not_on_path: the session\'s shell snapshot failed as its first Bash call started, so Bash fell back to a login shell that has the plugin\'s bin directory nowhere on its path, and the vsdd call ended 127. ' +
+  'Start a new session and run the command again; if it happens again, the machine is too loaded or the shell\'s start-up too slow for the snapshot\'s ten seconds.'
 let u, surveyNext = null, s = null
 if (child) {
   u = a.position
@@ -3767,7 +3775,9 @@ if (child) {
   // nothing or refused on usage, and a lost answer there strands the lock: ask once more (D3).
   const ask = () => relay('survey', sid, `vsdd survey story --subject ${sid}${a.repo ? ` --repo ${safe(a.repo)}` : ''} --wait 540 --json`, S_SURVEY, 'Survey')
   s = await ask()
-  if (!s.workflow) s = await ask()
+  // A lost answer strands the lock, so it is asked once more (D3) — except when the tool itself
+  // was missing: no call ran, no lock is held, and the run ends at once (E2RUN-3).
+  if (!s.workflow && !notOnPath(s)) s = await ask()
 }
 
 // end(word, why) is the one way out once a run id is known: standalone it runs the checkpoint
@@ -3784,8 +3794,9 @@ const end = async (word, why) => {
     c = await relay('close-2', sid, cmd, S_CLOSE, 'Deliver')
     if (!c.ok && !c.status) {
       // The checkpoint heard nothing twice: the lock may still be held, and the script says so.
+      // A missing tool is named as such, with its remedy, not as a lost checkpoint (E2RUN-3).
       out.status = 'failed'
-      out.summary = `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
+      out.summary = notOnPath(c) ? NOT_ON_PATH_SUMMARY : `The checkpoint did not answer for run ${RUN.id}; the run lock may still be held.`
       return out
     }
   }
@@ -3808,9 +3819,11 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     const unmet = s.ok ? (s.preconditions || []).filter((p) => !p.met) : []
     if ((!s.ok || unmet.length) && !s.run_id) {
       // Nothing opened: the reason is the survey's, and no lock is held (the table's row 2).
+      // A missing tool ends the run here with its own cause and remedy, and no builder (E2RUN-3).
+      const why = notOnPath(s) ? NOT_ON_PATH_SUMMARY : String(s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; '))
       return {
         ...out, status: 'blocked',
-        summary: String(s.error || unmet.map((p) => `${p.name}: ${p.detail}`).join('; ')).slice(0, 600),
+        summary: why.slice(0, 600),
         next: s.next,
         agents: RUN.agents, spikes: RUN.spikes, counts: COUNTS(),
       }

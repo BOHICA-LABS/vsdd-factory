@@ -355,7 +355,7 @@ def _spike_runner_variant(shared: str) -> str:
 def _reviewer_variant(name: str) -> str:
     """The shared-block variant an agent receives (agents-skills.md 2.7).
 
-    The clerk carries the two-line block of ``agent-shared-clerk.md``; the
+    The clerk carries the three-line block of ``agent-shared-clerk.md``; the
     spike-runner's is the shared block less one bullet; every other agent gets
     the full block. ``finding-key.md`` is the key rule's single source, with no
     fallback constant to drift from it (SL1-53, D5).

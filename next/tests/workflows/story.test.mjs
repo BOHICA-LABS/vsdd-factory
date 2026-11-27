@@ -479,6 +479,23 @@ test('a refused survey starts nothing', async () => {
   assert.equal(run.calls.length, 1, 'a refusal that names its workflow needs no second ask, and nothing else may start')
 })
 
+test('a missing tool ends the run at the survey', async () => {
+  // E2RUN-3: the first run met exit 127 at every step and failed at its last in words that did
+  // not name the cause. The survey's vsdd_not_on_path answer ends the run at once, with the
+  // cause and the remedy in the summary, one clerk call, and no builder dispatched.
+  const run = await story('surveyNotOnPath')
+  assert.equal(run.result.status, 'blocked')
+  assert.ok(run.result.summary.includes('vsdd_not_on_path'), `the summary does not name the cause: ${run.result.summary}`)
+  assert.ok(run.result.summary.includes('Start a new session'), `the summary does not name the remedy: ${run.result.summary}`)
+  // E2RUN-10: the cause is the failed shell snapshot and its fallback (platform item 99), not the
+  // outer session's variables; a person in a plain terminal can meet the same failure.
+  assert.ok(run.result.summary.includes('shell snapshot'), `the summary does not name the mechanism: ${run.result.summary}`)
+  assert.ok(!run.result.summary.includes('plain terminal'), `the summary names the disproved remedy: ${run.result.summary}`)
+  assert.equal(run.calls.length, 1, 'the survey was asked more than once, or something beyond it ran')
+  assert.equal(run.calls.filter((c) => c.agentType !== 'vsdd-factory:clerk').length, 0, 'a builder was dispatched')
+  assert.equal(named(run, 'close').length, 0, 'a run that never opened must not close')
+})
+
 test('a failed survey that opened a run closes it', async () => {
   const run = await story('surveyOpenedRun')
   assert.equal(run.result.status, 'failed')
@@ -519,12 +536,38 @@ test('close never answers', async () => {
   assert.equal(named(run, 'close-2').length, 1)
 })
 
+test('a missing tool at the close is named with its remedy', async () => {
+  // E2RUN-3's other edge: the survey succeeded, the story delivered, and then both closes answered
+  // the dictated vsdd_not_on_path. The summary is the cause-and-remedy one, not the lost-checkpoint
+  // one a person cannot act on - the words the first real run failed in.
+  const run = await story('closeNotOnPath')
+  assert.equal(run.result.status, 'failed')
+  assert.equal(named(run, 'close').length, 1, 'the close did not run once')
+  assert.equal(named(run, 'close-2').length, 1, 'the close was not asked once more')
+  assert.ok(run.result.summary.includes('vsdd_not_on_path'), `the summary does not name the cause: ${run.result.summary}`)
+  assert.ok(run.result.summary.includes('Start a new session'), `the summary does not name the remedy: ${run.result.summary}`)
+  assert.ok(!run.result.summary.includes('did not answer'), `the summary blames the checkpoint: ${run.result.summary}`)
+})
+
+test('a close error that carries the dictated name still gets the remedy', async () => {
+  // The clerk dictates the bare name; one that appends what the shell printed after it has still
+  // named the cause, so the word matched anywhere in the error keeps the remedy summary (E2RUN-3).
+  const run = await story('closeNotOnPathPrinted')
+  assert.equal(run.result.status, 'failed')
+  assert.ok(run.result.summary.includes('vsdd_not_on_path'), `the summary does not name the cause: ${run.result.summary}`)
+  assert.ok(run.result.summary.includes('Start a new session'), `the summary does not name the remedy: ${run.result.summary}`)
+  assert.ok(!run.result.summary.includes('did not answer'), `the summary blames the checkpoint: ${run.result.summary}`)
+})
+
 test('every clerk prompt carries the relay text', async () => {
   const run = await story('clean')
   for (const call of run.calls) {
     if (call.agentType !== 'vsdd-factory:clerk') continue
     assert.ok(call.prompt.includes(BACKGROUND_SENTENCES), `${call.label}: the background sentences are missing`)
     assert.ok(call.prompt.includes('If a call that finished printed no JSON'), `${call.label}: the no-JSON rule is missing`)
+    // E2RUN-3: the relay text carries the bare-name rule and the dictated error a missing tool gets.
+    assert.ok(call.prompt.includes('Call `vsdd` by its bare name'), `${call.label}: the bare-name rule is missing`)
+    assert.ok(call.prompt.includes('vsdd_not_on_path'), `${call.label}: the missing-tool error is missing`)
   }
 })
 
