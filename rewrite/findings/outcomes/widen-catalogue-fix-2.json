@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-catalogue-6",
+    "outcome": "fixed",
+    "what_was_done": "test_n35 installs a sentinel `real` in records-locks' place with monkeypatch.setattr(decisions, 'spec_locked', real, raising=False), sets the answering stand-in inside `with monkeypatch.context() as patch:`, and asserts after the block that `decisions.spec_locked is real` and that it answers False on this tree; the old tolerant getattr probe is gone. Break verified on a scratch copy of the file: with the mechanism regressed to the bare assignment plus `del decisions.spec_locked` while the new assertions stay, the test fails (AttributeError: no attribute 'spec_locked' at the `is real` assert). Semantics also checked in process with a real module-level spec_locked planted: the stand-in answers inside the context, the sentinel survives the context, and the outer undo restores the real function.",
+    "where": "next/tests/unit/test_catalogue_new.py::test_n35_collisions_and_kill_points"
+  },
+  {
+    "id": "WR-catalogue-7",
+    "outcome": "fixed",
+    "what_was_done": "The cross test opens the amendment run with locks.run_begin(root, scope=locks.lock_scope(root), workflow='amend', subject='', session='sess-amend', cycle='c1', amendment=True) — the survey's one call, which writes the run record and a lock entry — and asserts opened['ok'] is True before asserting the contract stamps. The bare runs.run_open call is gone. The call shape is smoke-tested against the real store on this tree (ok, amendment true, one lock entry; a second begin reenters); the assertions behind it first run on the stack, where spec_locked reads amendment_live (D8).",
+    "where": "next/tests/cross/test_records_locks__catalogue.py::test_new_contract_refuses_while_locked"
+  },
+  {
+    "id": "WR-catalogue-8",
+    "outcome": "fixed",
+    "what_was_done": "The three open parts have witnesses. (1) test_n8 plants BC-2.04.005 in group 2.04 and asserts next_id(root, 'contract', '2.03') == 'BC-2.03.001' (then plants BC-2.03.004 and asserts 005); with the other-group filter dropped the test fails. (2) test_n14 adds the unindented block list `contracts:\\n- BC-2.03.001` and asserts a frontmatter_invalid whose message holds 'flat'; with the leading-dash clause dropped the test fails (the indented case alone is caught by the space clause). (3) test_n20 rewrites the brief with decodable text whose block does not parse ('---\\ntitle: [a, b\\n---\\n\\nBody.\\n') and asserts readable false and exit 1; with _entry's FrontmatterError branch answering readable True the test fails. Each break applied alone, measured failing.",
+    "where": "next/tests/unit/test_catalogue_registry.py::test_n8_next_id_cases; next/tests/unit/test_catalogue_validate.py::test_n14_flat_frontmatter_limits; next/tests/unit/test_catalogue_views.py::test_n20_list_every_kind"
+  },
+  {
+    "id": "WR-catalogue-9",
+    "outcome": "fixed",
+    "what_was_done": "One rule: catalogue._entry takes kind.id_of(rel) (stem stand-in) alone — the `if kind.id_re is None: ident = frontmatter.get('id')` preference is gone — so the ux-overview row and load_artifact agree. Witnesses: test_n7 asserts id_of for epic E-7/epic.md, brief, toolchain and ux-overview; test_n20 asserts load_artifact(root, 'E-7').id == 'E-7' and that a ux-overview planted with `id: UX-MAIN` lists and loads the same id ('overview'); test_n28 asserts the `new toolchain --json` reply's id is 'toolchain'. Break verified: with the frontmatter preference restored in _entry alone, test_n20 fails (row UX-MAIN disagrees with loaded overview).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::_entry; next/tests/unit/test_catalogue_registry.py::test_n7_expected_rel_round_trips_by_path; next/tests/unit/test_catalogue_views.py::test_n20_list_every_kind; next/tests/unit/test_catalogue_new.py::test_n28_new_stamps_working_files"
+  },
+  {
+    "id": "WR-catalogue-21",
+    "outcome": "fixed",
+    "what_was_done": "test_n20 makes S-7.01.md undecodable and asserts `list contract` exits 1 with '.factory/stories/E-7/S-7.01.md' in unreadable. Supporting shift, also the C1-5 remedy: the unreadable-story note moved from _implemented into catalogue.Context's one pass over the stories (Context.init notes each unreadable story once, in deps), and _implemented now iterates ctx.contract_stories. Break verified: with the note dropped from Context, test_n20 fails.",
+    "where": "next/tests/unit/test_catalogue_views.py::test_n20_list_every_kind; next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::Context/_implemented"
+  },
+  {
+    "id": "WR-catalogue-22",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_n23 builds the worktree with `git worktree add -b story/7.01 <wt> develop` — a real story worktree whose checkout carries no state tree; measured on this tree: list contract shows BC-2.03.001, refs and coverage exit 0 through the mounted state. (2) test_n32 derives the kind's directory from the row's glob (the segments before the first wildcard; all but the file name when the glob has none) and asserts the stamped path's resolved location lies under it — .factory/specs/architecture/assessments for an assessment, not .factory/specs.",
+    "where": "next/tests/unit/test_catalogue_views.py::test_n23_worktree_help_and_the_four_commands; next/tests/unit/test_catalogue_new.py::test_n32_generated_names_seed_the_second_checker"
+  },
+  {
+    "id": "WR-catalogue-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "tree_problems no longer calls next_id for a twice-defined item: the new _next_free_ident(item, ident, present) computes the next free id from the ids the scan already collected (the group taken from the duplicated id, the highest n in that group plus one, rendered through the item's mint), so an undecodable file of the item's kind cannot turn into an ArtifactError behind validate. test_n17 plants broken.md (undecodable, item-defining kind) beside the twice-defined CAP-001 and asserts validate --json exits 1 with id_mismatch naming CAP-002 and an unreadable report — no internal error. Break verified: with next_id re-called, the test fails on the exit code.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::tree_problems/_next_free_ident; next/tests/unit/test_catalogue_validate.py::test_n17_item_defined_twice"
+  },
+  {
+    "id": "WR-catalogue-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "cmd_validate merges the two scans' problems on (path, code, severity, message), so an undecodable item file is one unreadable problem whichever scan read it. test_n17's broken.md case asserts exactly one unreadable problem in the full `validate --json`. Break verified: with the dedup neutralised, the test fails on the count (two unreadable rows).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py::_run; next/tests/unit/test_catalogue_validate.py::test_n17_item_defined_twice"
+  },
+  {
+    "id": "WR-catalogue-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "stamp's 5.4.1 checks now run before anything is created: the walk over the segments below .factory refuses any existing symlink, dangling included, and the resolved-under-the-state-directory check runs before mkdir(parents=True). test_n32 strengthens the symlink case to assert the outside directory stays empty (the old order failed this: mkdir had already made directories on the far side), and adds a dangling-symlink scope that must exit 2 with 'symlink' named and no 'internal error', leaving the dangling target nonexistent. Break verified by restoring the old check-after-mkdir order: test_n32 fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::stamp; next/tests/unit/test_catalogue_new.py::test_n32_generated_names_seed_the_second_checker"
+  },
+  {
+    "id": "WR-catalogue-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded, not edited: rewrite/spec/conventions.md is the spec pass's file (the plan's section 6(f) assigns it there) and is not one of this unit's paths.txt hunk lines, so editing it would meet the orchestrating session's own edit of the same file. Written as WR-catalogue-F2-1 in rewrite/findings/sources/extra-widen-catalogue-fix-2.json with the proposed wording: keep only the contract number in its group and the story number in its epic as capped, state SS-NN, CAP-NNN and SCR-NNN as minimum widths. spec_lint runs clean on this tree either way.",
+    "where": "rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-1)"
+  },
+  {
+    "id": "WR-catalogue-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Context.contract_stories is now the one source _implemented reads (ctx.contract_stories.get(entry.id, ())), and the map's build notes each unreadable story once in Context (the deps list), so the per-contract story scan in memory is gone and the map is not dead. test_n22b (the 400-contract linearity) and test_n21 pass; the unreadable-story path is witnessed by test_n20's `list contract` case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::Context/_implemented"
+  },
+  {
+    "id": "WR-catalogue-C1-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The outstanding half is in files this unit may not edit: ORDER.md's survey-build row and the plan's 3.2 are under rewrite/plans/. Recorded as WR-catalogue-F2-3 for the orchestrating session (state predicate(root, entry, ctx) -> bool and the Context members there). The interface's home in owned code now carries the wording: catalogue._status_rows' docstring spells the row shape, the predicate signature, the Context members a predicate may call, and the raise/no-guess contract, and STATUS_ROWS is defined from it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::_status_rows (docstring); rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-3)"
+  },
+  {
+    "id": "WR-catalogue-C1-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Neither remedy is executable inside this unit's rights, and the edit itself is kept. Sanctioning needs a `catalogue hunk next/tests/unit/test_unit_outcome.py` line in rewrite/plans/widen/wave-1/paths.txt, which is under rewrite/plans/ (not this unit's to edit) — recorded as WR-catalogue-F2-2 for the orchestrating session. Moving the change to S3 as left-for-builder would revert a correct, now-determinate test and reopen the second-boundary flake WR-24 fixed. The edit stands: run_end(run1, now=stamp), run_open(now=stamp), failed_runs(..., stamp), 5 of 5 passing.",
+    "where": "next/tests/unit/test_unit_outcome.py (unchanged this round); rewrite/findings/sources/extra-widen-catalogue-fix-2.json (WR-catalogue-F2-2)"
+  }
+]

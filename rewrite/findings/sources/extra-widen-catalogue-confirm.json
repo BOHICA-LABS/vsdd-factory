@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WR-catalogue-C1-1",
+    "origin": "widening catalogue, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Caused by the fix of WR-catalogue-21. tree_problems calls next_id(root, item_name) for every item defined twice. next_id reaches _item_ids, which now raises ArtifactError on an undecodable file of the item's kind, and cmd_validate does not catch it. Reproduction: SAMPLES subsystem, domain-spec and contract; a second domain file defining '## CAP-001: Again'; .factory/specs/product/domain/broken.md holding the bytes '## CAP-005: \\xff\\xfe'. `vsdd validate --json` then exits 2 with {\"ok\": false, \"error\": \"internal error: ArtifactError: .factory/specs/product/domain/broken.md cannot be read: 'utf-8' codec can't decode byte 0xff ...\"}. The expected result is exit 1 with the unreadable file and the id_mismatch reported. This fails 5.1 row 3 (a file unreadable or undecodable: in unreadable, exit 1) together with the 1.4 refusal 'an item defined twice: exit 1', and it reaches `vsdd status`, which validates the changed files.",
+    "proposed_resolution": "In artifacts.tree_problems, compute the next free id for the twice-defined message without re-reading the tree: take the highest n from the ids already collected in `scoped` and render it with the item's mint. Alternatively, catch ArtifactError from next_id and name the unreadable file in the message instead of a next id. The unreadable file is already reported once. Test: extend test_n17 with the broken file; `validate --json` exits 1 and reports both id_mismatch for CAP-001 and unreadable for broken.md. Break: let the ArtifactError propagate, and the test sees exit 2 with 'internal error'.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-catalogue-C1-2",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Caused by the fixes of WR-catalogue-2 and -21. An undecodable file of an item-defining kind that is among the checked files is reported twice: once by check_paths' main loop, and once by tree_problems, which adds the scan's unreadable problems whose rel is in rels. cmd_validate concatenates both. Reproduction: SAMPLES subsystem, domain-spec and contract, plus .factory/specs/product/domain/broken.md holding undecodable bytes. `vsdd validate --json` and `vsdd validate .factory/specs/product/domain/broken.md --json` both list [('.../broken.md', 'unreadable'), ('.../broken.md', 'unreadable')].",
+    "proposed_resolution": "Keep check_paths as the one reporter of a checked file's own unreadable problem: in tree_problems, drop `problems.extend(p for p in whole if p.rel in in_rels)`, or have cmd_validate merge problems on (path, code). Test: test_n17 or test_n40 asserts exactly one unreadable problem for broken.md in `validate --json`, both whole-tree and PATH.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-C1-3",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "problem": "The remainder of WR-catalogue-13. stamp checks for symlinks and the resolved parent only after final.parent.mkdir(parents=True, exist_ok=True), so a refused stamp still writes outside the state directory. This contradicts new.md's 'every refusal ... writes nothing' and 5.4.1's 'exit 2 and an unchanged tree'. (1) With .factory/analysis a symlink to an outside directory, `new analysis codebase/auth title=T` exits 2 ('resolves through the symlink') but leaves outside/codebase/ created. With .factory/specs/architecture a symlink, `new assessment port-one title=T kind=port` exits 2 and leaves outside/assessments/. (2) With .factory/analysis/dangling a dangling symlink, `new analysis dangling/auth title=T` exits 2 with 'internal error: FileExistsError', not an ArtifactError refusal. Both need a planted symlink, so this is not ordinary use.",
+    "proposed_resolution": "In catalogue.stamp, before the mkdir, walk the segments of Path(rel).parts[:-1] below .factory and refuse any existing segment that is a symlink, dangling included (os.path.islink). Then mkdir, and keep the resolved-parent check after it. Test: test_n32's symlink case asserts the outside directory is still empty, with no entries; add a dangling-symlink scope that exits 2 with no 'internal error'. Break: move the walk back after mkdir, and the empty-outside assertion fails.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-C1-4",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/conventions.md",
+    "problem": "Made stale by the fix of WR-catalogue-23, which made the subsystem, capability and screen sequences open-ended (^SS-(\\d{2,})$, CAP-\\d{3,}, ^SCR-(\\d{3,})$) and corrected the header of tables/identifiers.toml. conventions.md line 147 still says: '`NNN` is three digits at least: a sequence grows a fourth digit past 999 and is never full, except where the pattern caps it: the contract number in its group, the story number in its epic, `SS-NN`, `CAP-NNN`, `SCR-NNN`.' The file is not in the unit's paths.txt lines (plan section 6 (f): the spec pass owns it), and the fixer did not record it.",
+    "proposed_resolution": "In the spec pass, change the exception list of conventions.md line 147 to 'the contract number in its group, the story number in its epic', and add that SS-NN, CAP-NNN and SCR-NNN are minimum widths (SS-100 follows SS-99), as tables/identifiers.toml now says. Then rerun rewrite/tools/spec_lint.py.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-C1-5",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "problem": "Dead code from the fix of WR-catalogue-5. Context.__init__ builds self.contract_stories, the contract id to the stories naming it, and nothing reads it: grep finds no other use. _implemented still scans every story for every contract (O(contracts x stories) in memory). Measured under load with 3,000 contracts and 3,000 stories, `list contract` takes 2.9 s and coverage 2.3 s, so the effect of WR-5 is gone, but the map is unused.",
+    "proposed_resolution": "In catalogue._implemented, iterate ctx.contract_stories.get(entry.id, ()) and keep noting unreadable stories once per call (in Context.__init__, where the map is built), or drop the map. Test: test_n22b keeps its entry-build bound, and test_n21's implemented-only-by-a-done-story case still holds.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-C1-6",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "problem": "A departure from the interface by the fix of WR-catalogue-5. A STATUS_ROWS predicate now takes (root, entry, ctx), where ctx is a catalogue.Context; it used to take (root, entry). Plan 3.2 names STATUS_ROWS as the list survey-build appends `proven` to, and the survey-build row of wave-1/ORDER.md ('status proven appended to catalogue.STATUS_ROWS') states no signature. The change is recorded only in the what_was_done text of rewrite/findings/outcomes/widen-catalogue-fix.json, which survey-build's builder will not read.",
+    "proposed_resolution": "The orchestrating session passes the departure on: in the survey-build plan, and in the promise line of rewrite/plans/widen/ORDER.md that names STATUS_ROWS, state that a row is (kinds, status, predicate) with predicate(root, entry, ctx) -> bool, that ctx carries entries, stories, adrs, story_done(), accepted(), spec_files() and spec_approved(), and that a predicate notes an unreadable dependency with ctx.note_unreadable(rel). survey-build's test of `proven` calls catalogue.status(root, entry, ctx).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-C1-7",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_unit_outcome.py",
+    "problem": "The fix of WR-catalogue-24 (package S3) edits next/tests/unit/test_unit_outcome.py, a file in none of the unit's lines of rewrite/plans/widen/wave-1/paths.txt (grep finds no line naming it). The checklist has the fixer change nothing outside section 2 and say so. The edit itself is right: run_end, run_open and failed_runs take the captured stamp. The test passed 5 of 5 runs, and with all four stamps in one second it still gives 1 in the settlement half, because failed_runs always counts the current run. The account reports the edit.",
+    "proposed_resolution": "The orchestrating session either sanctions the three-line change, by adding `catalogue hunk next/tests/unit/test_unit_outcome.py` to wave-1/paths.txt for this commit, or takes it out of this unit and gives WR-catalogue-24 to S3's next unit (survey-build) as left-for-builder with the same change: pass `now=stamp` to run_end and run_open, and `stamp` to the first failed_runs, in test_failed_runs_reset_by_progress_and_settlement.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -16,8 +16,12 @@ lifecycles. The registry needs one column beyond the hook design's list: `templa
 `<plugin>/templates/`). Its cells are ones a program checks. `id` is a regular expression the identifier
 matches; `mint` is a format ending in `{n}` that renders the next identifier, with `{group}` where the row has
 `group`, a regular expression for the group argument; `dir` is the parent directory, derived from the
-identifier. `frontmatter` holds one entry per allowed key: `"str"`, `"bool"`, `"ref:<kind>"`, `"list[str]"` or
-`"list[ref:<kind>]"`, optional with a final `?`; or the list of allowed values, optional when it holds `""`.
+identifier. `frontmatter` holds one entry per allowed key: `"str"`, `"int"`, `"bool"`, `"date"`,
+`"ref:<kind>"` or a `"list[...]"` of one of those, optional with a final `?`; `""` or a string that holds a
+space, an untyped optional key checked for presence only; or the list of allowed values, optional when it
+holds `""`.
+Absent, null and `""` pass an optional list or reference cell alike: `""` is the flat form of an unset list
+or reference; an optional str, int, bool or date cell takes null or absence only, besides its own type.
 `format` is `toml`, `json` or `raw`, and absent for Markdown with frontmatter: a `toml` or `json` file must
 parse, and a `raw` file is checked for its size only. `max_files` is the number of files of the kind one
 directory holds before `vsdd validate` warns. An `[[item]]` row (`id`, `pattern`, `in`, `mint`) names an

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-catalogue-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The leak itself is fixed: test_n35 sets the stand-in with monkeypatch.setattr(decisions, 'spec_locked', ..., raising=False), patches os.link inside monkeypatch.context(), and the trailing del is gone. The part 'a test that fails if the del comes back' is not built. The closing probe reads getattr(decisions, 'spec_locked', None) while monkeypatch still holds the stand-in, or None after a del, so it cannot fail. Break run in a private copy: bare assignment plus 'del decisions.spec_locked' restored, and test_n35 passes (1 passed). It also passes with a module-level spec_locked planted in decisions.py to stand for records-locks' function (1 passed). Remedy: in test_n35, first install a sentinel `real` with monkeypatch.setattr(decisions, 'spec_locked', real, raising=False) in place of records-locks' function. Set the stand-in inside `with monkeypatch.context() as patch:`. After the block, assert `decisions.spec_locked is real`. The bare-assignment-and-del break must then fail.",
+    "where": "next/tests/unit/test_catalogue_new.py"
+  },
+  {
+    "id": "WR-catalogue-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The refusal half is right: exit 2 with 'locked' and 'amendment' after the approved spec decision, and the brief stamps. The amendment half cannot pass against the promise. It opens the run with runs.run_open(..., amendment=True), which writes no lock entry. run_open's docstring says only a workflow that takes no lock calls it; everything else goes through locks.run_begin. records-locks 3.1 defines amendment_live as 'a run record has amendment true, no ended, and a lock entry (lock_holder) that is not stale (D8)', and P2's spec_locked is false only while an amendment run is live. So on the stack spec_locked stays true, the contract is refused, and `assert code == 0` fails. Remedy: open the run with locks.run_begin(root, scope=locks.lock_scope(root), workflow='amend', subject='', session='sess-amend', cycle='c1', amendment=True), assert its ok, then assert the contract stamps (exit 0).",
+    "where": "next/tests/cross/test_records_locks__catalogue.py"
+  },
+  {
+    "id": "WR-catalogue-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Three of the six parts still have no test that fails on their break. Part 4 (empty epic E-9) and part 5 (BC-2.03.0010, the substring break) fail on their breaks. Part 6 (live story with cycle ../x) is accepted: breaking _cycle_of alone is absorbed by the store's StoreRefused, and breaking both fails test_n21. The three open parts: (1) next_id across groups. With `if group_re and match.group('g') != group: continue` removed, test_catalogue_registry.py and test_catalogue_new.py still pass (19 passed); test_n8 has no other-group case, despite the account. (2) D6's leading-dash clause. The new test_n14 case is indented (`contracts:\\n  - BC-2.03.001`), so the space clause catches it; with only `or line.startswith('-')` dropped, test_n14 passes. Measured on an unindented `contracts:\\n- BC-2.03.001`: as built, check_text reports frontmatter_invalid with 'not a flat key: value line'; with the dash clause dropped, that problem is gone. (3) Bad frontmatter read as unreadable. test_n20's brief case writes undecodable bytes, which take the UnicodeDecodeError branch. With _entry returning readable True on FrontmatterError, test_catalogue_views.py passes (9 passed). Remedy: in test_n8, plant BC-2.04.005 and assert next_id(root, 'contract', '2.03') == 'BC-2.03.001'. In test_n14, add the unindented case and assert a frontmatter_invalid whose message holds 'flat'. In test_n20, write a decodable brief with a broken block ('---\\ntitle: [a, b\\n---\\n\\nBody.\\n') and assert readable false and exit 1.",
+    "where": "next/tests/unit/test_catalogue_views.py"
+  },
+  {
+    "id": "WR-catalogue-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in part. load_artifact(root, 'E-7').id is now 'E-7', `new toolchain --json` replies id 'toolchain', and an unreadable brief lists id 'brief'; all three measured. Still wrong: (a) The tests the account names do not exist: test_n7 asserts no id_of and test_n28 asserts no reply id. With load_artifact reverted to `frontmatter id or stem, then stem when id_re`, test_catalogue_{registry,views,new,validate}.py pass (38 passed); only the brief row of test_n20 guards id_of. (b) Two readers remain. catalogue._entry still prefers the frontmatter id for a kind with no id row (`if kind.id_re is None: ident = frontmatter.get('id') or stem`), while load_artifact takes Kind.id_of, the stem. ux-overview has no id row and has an `id` key. With `id: UX-MAIN` in .factory/specs/ux/overview.md, `list ux-overview` shows UX-MAIN and load_artifact gives 'overview'. Remedy: use one rule. _entry takes kind.id_of(rel) alone, or both readers call one helper that falls back to the frontmatter id. Assert id_of in test_n7 for epic E-7, brief, toolchain and ux-overview; assert load_artifact(root, 'E-7').id == 'E-7'; assert the `new toolchain --json` id in test_n28; and in test_n20, assert that the ux-overview row and load_artifact agree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py"
+  },
+  {
+    "id": "WR-catalogue-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is built. next_id for an item raises on an undecodable file, and test_n8 fails on that break. _implemented, _superseded and _epic_done note unreadable stories and ADRs: measured, `list contract` with an undecodable S-7.01.md exits 1 and lists the story in unreadable. The test the account names for that part does not exist: with ctx.note_unreadable dropped from _implemented, test_catalogue_views.py passes (9 passed). Remedy: in test_n20 or test_n21, make S-7.01.md undecodable and assert `list contract` exits 1 with the story's path in unreadable. The raise added to _item_ids also causes WR-catalogue-C1-1.",
+    "where": "next/tests/unit/test_catalogue_views.py"
+  },
+  {
+    "id": "WR-catalogue-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3 and 4 are fixed: the n2/n3 copies are gone and the spike plant has no title. Parts 1 and 2 are not. (1) test_n23 cuts story/7.01 from factory-artifacts (`git branch story/7.01 factory-artifacts`), so the worktree still holds the state tree, not develop's; only the branch name changed. Measured: a real story worktree (`git worktree add -b story/7.01 <wt> develop`, which holds README.md, src, tests) gives list contract, refs BC-2.03.001 and coverage exit 0, so the 1.4 row holds, but no test builds one. (2) test_n32's 'kind directory' is root / parts[0] / parts[1], that is `.factory/<first segment>`. For an assessment that is .factory/specs, not .factory/specs/architecture/assessments. Remedy: build the worktree from develop in test_n23. In test_n32, take the kind's directory from the row's glob (the segments before the first wildcard) and assert the resolved path lies under it.",
+    "where": "next/tests/unit/test_catalogue_views.py"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-catalogue-C2-1",
+    "origin": "widening catalogue, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "problem": "New, caused by the fix of WR-catalogue-C1-5 and WR-catalogue-21: the unreadable-story note moved from _implemented into Context.__init__. Every call that builds a Context now puts every unreadable story in ctx.deps, and cmd_list reports ctx.deps as unreadable. So `list <kind>` for any kind exits 1, ok false, while one story is undecodable, though no status of that kind reads a story. This breaks plan 3.3's list path 'Read, cached or not, or no file: true, 0', and the fixer reported the move without this consequence. Reproduction, through the dispatcher with the tests' P2 stand-in, samples of contract, story, brief, subsystem, adr and epic, and .factory/stories/E-7/S-7.01.md written as b'\\xff\\x00\\xff junk'. On this tree, `list brief`, `list subsystem` and `list adr` each give exit 1, ok false, unreadable ['.factory/stories/E-7/S-7.01.md']. On a scratch copy with fix-1's catalogue.py, the same three give exit 0, ok true, unreadable [], and contract, epic and story give exit 1 on both. Also over-reported now: `list epic` names an unreadable story in another epic's directory, and `list contract` exits 1 with no contract at all. refs and coverage do not read ctx.deps and are unaffected. No test fails: test_n20 checks only `list contract`. Also, rewrite/spec/commands/list.md says exit 1 is 'a file that cannot be read or parsed, whose row is shown'. It does not state the dependency case that cmd_list and plan 5.4.2 build: a story behind a contract's or an epic's status.",
+    "proposed_resolution": "In catalogue.Context.__init__, collect the unreadable stories (self.unreadable_stories = [rel ...]) without noting them. In catalogue._implemented, note each of ctx.unreadable_stories (note_unreadable already dedups) before reading ctx.contract_stories, so only a contract's status computation marks them. Keep _epic_done's per-directory note. In test_n20, with S-7.01.md undecodable, assert `list brief`, `list adr` and `list subsystem` exit 0 with unreadable [], beside the existing `list contract` exit 1. Break: move the note back into Context.__init__; the new asserts must fail. In rewrite/spec/commands/list.md (the unit's hunk), add the dependency case: a story a contract's or an epic's status reads, or an ADR an ADR's status reads, that cannot be read is in unreadable, with exit 1.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-catalogue-C2-2",
+    "origin": "widening catalogue, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+    "problem": "Beside the fix of WR-catalogue-9. The two readers of an id agree on every reachable input: _entry takes kind.id_of(rel) or the stem, and load_artifact takes kind.id_of(rel). But load_artifact keeps `if ident is None: ident = str(frontmatter.get('id') or path.stem)`, and its comment says 'a kind without one falls back to the frontmatter id or the stem'. _entry's comment says 'never the frontmatter's id'. The branch is unreachable. load_artifact's rel comes from kind_of, which matches kind.patterns, or from path_for/expected_rel, which test_n7 proves kind_of maps back to its kind. Kind.id_of returns None only for a rel that misses the patterns, and gives the stem for a row with no id cell. So the code keeps a second, contradicting fallback that no test reaches.",
+    "proposed_resolution": "In artifacts.load_artifact, drop the frontmatter fallback: ident = kind.id_of(rel) or path.stem, the same fallback as catalogue._entry. Correct the comment to 'Kind.id_of is the one reader; the stem stands in for a row with no id cell'. Better, have both call one helper on Kind (for example Kind.ident(rel) returning id_of(rel) or the stem). test_n20's ux-overview case (`id: UX-MAIN` lists and loads 'overview') stays the witness.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

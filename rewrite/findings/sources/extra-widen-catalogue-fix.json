@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-catalogue-F1-1",
+    "origin": "widening catalogue, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/path.md",
+    "problem": "path.md's wall paragraph says 'Wall behaviour as for [[command:list]]', but list's wall rule is the absence of --include-walled plus the reveals entry the hook judges; path has no [reveals] entry, so the reference points at a rule path cannot inherit (part of WR-catalogue-19, and WB-catalogue-2 before it). The file is not in the catalogue unit's paths.txt hunks, so it is recorded, not edited.",
+    "proposed_resolution": "State path's own wall rule in path.md: the path of an identified artifact may be shown to any caller whose read wall allows the file's classes; until a [reveals] entry exists for it, the command shows the path of a walled id only when the caller may read it (the limit WB-catalogue-2 records).",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-F1-2",
+    "origin": "widening catalogue, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/packages/S1.md",
+    "problem": "The S1 brief's line for [[command:list]] still says 'showing computed statuses and leaving walled content out by default', the clause WR-catalogue-19 removes from list.md itself (list takes no --include-walled; the hook judges the command). The packages brief is not in the catalogue unit's paths.txt hunks, so it is recorded, not edited.",
+    "proposed_resolution": "Drop the walled clause from the [[command:list]] summary line in rewrite/spec/packages/S1.md, to match the corrected commands/list.md.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

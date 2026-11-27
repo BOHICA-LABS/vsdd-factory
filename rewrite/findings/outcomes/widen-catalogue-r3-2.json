@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-catalogue-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The per-directory rule of the epic's story dependency gains its own witness in test_n20_list_every_kind, after the epic case. The undecodable story is moved to another epic's directory — .factory/stories/E-8/S-8.01.md (the junk bytes) with E-7/S-7.01.md unlinked and no epic.md in E-8, so E-8 is no listed epic — and `list epic` must give exit 0, ok true, unreadable []: the listed epic E-7's done reads only its own directory's stories. Then the story is put back (renamed to E-7/S-7.01.md, E-8 removed), leaving the state the preceding epic assertion relied on. Break verified as the finding prescribes, on the tree and reverted after: the two note lines at the top of catalogue._epic_done, `for rel in ctx.unreadable_stories: ctx.note_unreadable(rel)`, before the directory filter — test_n20 fails at the new assert with exit 1, ok false, and the product's own row naming E-7 (the exact case the check recorded: with only .factory/stories/E-8/S-8.01.md undecodable the fixed tree answers exit 0, unreadable []). The break also passes the file's other eight tests, so only the new assert catches it. On the fixed tree test_catalogue_views.py passes 9 of 9. No product code changed and no spec file needed a change: the dependency case in rewrite/spec/commands/list.md already covers the epic's own dependency, which the finding leaves intact.",
+  "where": "next/tests/unit/test_catalogue_views.py::test_n20_list_every_kind"
+ }
+]

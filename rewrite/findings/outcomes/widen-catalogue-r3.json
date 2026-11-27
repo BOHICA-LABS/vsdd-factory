@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WR-catalogue-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "catalogue.Context.__init__ collects the unreadable stories in self.unreadable_stories without noting them, and _implemented notes each with ctx.note_unreadable before reading ctx.contract_stories — any of the unreadable may name the contract, so only a contract's status computation marks them; _epic_done keeps its per-directory note. cmd_list therefore reports deps only for kinds whose statuses lean on stories: with .factory/stories/E-7/S-7.01.md undecodable, `list brief`, `list subsystem` and `list adr` give exit 0, ok true, unreadable [], while `list contract` and `list epic` exit 1 naming the story, and `list story` exits 1 on its own unreadable row. test_n20 restores brief.md after the frontmatter-error case (the brief row would otherwise be unreadable for its own sake through every later list) and then asserts brief, subsystem and adr at exit 0 with unreadable [], and epic at exit 1, beside the existing `list contract` case. Break verified on a scratch copy of catalogue.py: with the note moved back into Context.__init__ (the collection kept, as the C1-5 remedy had it), test_n20 fails at the new brief assert (exit 1, unreadable holding the story). The dependency case is stated in rewrite/spec/commands/list.md (the unit's hunk): a story behind a contract's implemented or an epic's done status, or an ADR behind another ADR's superseded status, that cannot be read is named in unreadable with exit 1 though no row of the kind is unreadable; a file no status of the kind reads is not.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py::Context/_implemented; next/tests/unit/test_catalogue_views.py::test_n20_list_every_kind; rewrite/spec/commands/list.md"
+ },
+ {
+  "id": "WR-catalogue-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_n32 gains the leak witness the confirmation left open. .factory/analysis itself is renamed aside and symlinked to an outside directory (the seeded loop's stamped files step aside with the rename and come back after), and `new analysis codebase/auth` must exit 2 with the outside directory still empty. Unlike the escape case, whose symlink is the final parent that mkdir cannot create beyond, this shape resolves through the link one directory above the directories new creates. Break verified in a scratch copy of both files, exactly the confirmation's recipe: final.parent.mkdir moved before the checks with the walk removed, and the test's dangling block lifted (it cannot survive that order either). test_n32 fails at the new assert with the outside directory holding codebase — the outside/codebase leak the finding records. On the fixed tree test_n32 passes: the walk refuses the stamp before anything is created.",
+  "where": "next/tests/unit/test_catalogue_new.py::test_n32_generated_names_seed_the_second_checker"
+ },
+ {
+  "id": "WR-catalogue-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "artifacts.load_artifact drops the unreachable frontmatter fallback: ident = kind.id_of(rel) or path.stem, the same one reader as catalogue._entry, and the comment now says the stem stands in for a row with no id cell, never the frontmatter's id. No behaviour changes: load_artifact's rel always matches the kind's patterns (kind_of, or the expected_rel round trip test_n7 proves) and id_of answers the stem for a row with no id cell, so the `if ident is None` branch was dead. test_n20's ux-overview case (`id: \"UX-MAIN\"` planted, listed and loaded alike as 'overview') stays the witness, with test_catalogue_registry's test_n7 covering id_of by kind.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::load_artifact"
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-catalogue-r3-C1-1",
+  "origin": "widen-catalogue-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_catalogue_views.py",
+  "problem": "Not caused by this round's fix; met on the way while checking WR-catalogue-C2-1's parts. Part (b) of that finding, `list epic` naming an undecodable story of another epic's directory, has no witness of its own. test_n20 fails on the finding's break (the note back in Context.__init__) only through the brief assert; its epic case puts the undecodable story in E-7, the listed epic's own directory. A regression confined to catalogue._epic_done, noting every unreadable story before the directory filter (`for rel in ctx.unreadable_stories: ctx.note_unreadable(rel)` at the top of _epic_done), passes test_catalogue_views.py 9 of 9, while bin/vsdd -C <root> list epic (stand-in for records-locks' decisions functions, as the tests have it) on a project with epic E-7 and only .factory/stories/E-8/S-8.01.md undecodable gives exit 1, ok false, unreadable ['.factory/stories/E-8/S-8.01.md']. On the fixed tree the same gives exit 0, unreadable []: the product behaves, only the guard of the per-directory rule is missing.",
+  "proposed_resolution": "In test_catalogue_views.py::test_n20_list_every_kind, after the epic case, move the undecodable story to another epic's directory (.factory/stories/E-8/S-8.01.md, with no epic.md there) and assert `list epic` gives exit 0, ok true, unreadable []; then put it back. Break: in catalogue._epic_done, note every entry of ctx.unreadable_stories before the directory filter; the test must fail.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-catalogue-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The product fix holds: stamp walks the segments below .factory and resolves the parent before mkdir. Measured through the dispatcher: with .factory/analysis symlinked outside, `new analysis codebase/auth` exits 2 and the outside directory stays empty. With .factory/specs/architecture symlinked, `new assessment port-one kind=port` exits 2 and nothing new appears outside. A dangling scope exits 2 naming the symlink. The test for the leak, the finding's main part, is vacuous. test_n32's 'outside stays empty' check stamps `escape/auth`, so the symlink is the final parent, and even the old mkdir-first order creates nothing beyond it. Break run in a scratch copy: mkdir moved back before the checks, with only the dangling-symlink block removed from the test: test_n32 passes (1 passed). The same old order on the finding's two cases leaves outside/codebase and outside/assessments behind. Only the dangling case witnesses the reorder (it fails at line 338 on that break). Remedy, left for the builder (S1): in test_n32, stamp through a symlink above the directories new creates, for example `new analysis <scope>/sub/auth` with <scope> symlinked outside, or .factory/analysis itself symlinked with `new analysis codebase/auth`. Assert exit 2 and that the outside directory stays empty. Break: final.parent.mkdir before the walk, dangling block removed; the test must fail.",
+    "where": "next/tests/unit/test_catalogue_new.py"
+  },
+  {
+    "id": "WR-catalogue-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged. rewrite/spec/conventions.md line 147 still lists `SS-NN`, `CAP-NNN`, `SCR-NNN` as capped sequences. The registry gives subsystem '^SS-(\\d{2,})$', screen '^SCR-(\\d{3,})$' and capability 'CAP-\\d{3,}', each marked 'the mint's width is a minimum'. The file is the spec pass's (plan 6(f)), not one of the unit's paths.txt lines, so the fixer recorded it again as WR-catalogue-F2-1, a duplicate of this id. Resolution, for the spec pass (orchestrating session, package S1): keep only the contract number in its group and the story number in its epic as capped. State that SS-NN, CAP-NNN and SCR-NNN are minimum widths that grow a digit and are never full. Rerun rewrite/tools/spec_lint.py, and merge F2-1 into this id.",
+    "where": "rewrite/spec/conventions.md"
+  },
+  {
+    "id": "WR-catalogue-C1-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The interface's home now states it: catalogue._status_rows' docstring gives the row as (kinds, name, predicate), predicate(root, entry, ctx) -> bool, the Context members story_done/accepted/spec_files/spec_approved, and the StoreError/ConfigError contract. STATUS_ROWS = _status_rows() is public (catalogue.py line 520). The promise lines are unchanged. rewrite/plans/widen/wave-1/ORDER.md line 390 still promises 'status proven appended to catalogue.STATUS_ROWS' with no signature. Plan catalogue.md 3.2 (line 143) still says 'status(root, entry) -> str (D10); STATUS_ROWS, a list of (kinds, status, predicate)'. Resolution, for the orchestrating session (package S3, survey-build): state predicate(root, entry, ctx) -> bool and the Context members in ORDER.md's survey-build row and in catalogue.md 3.2. Merge the fixer's WR-catalogue-F2-3 into this id.",
+    "where": "rewrite/plans/widen/wave-1/ORDER.md"
+  },
+  {
+    "id": "WR-catalogue-C1-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged. next/tests/unit/test_unit_outcome.py differs from the base: run_end(..., now=stamp), run_open(..., now=stamp), failed_runs(..., stamp). No `catalogue` line in rewrite/plans/widen/wave-1/paths.txt names that file (lines 80 to 105), and no wave-1 unit owns it. The edit itself is correct and determinate. Resolution, for the orchestrating session (package S3): add `catalogue hunk next/tests/unit/test_unit_outcome.py` to paths.txt beside the test_policy.py hunk line. Otherwise record the change as left-for-builder for S3's survey-build unit, which owns unit_outcome. Merge the fixer's WR-catalogue-F2-2 into this id.",
+    "where": "rewrite/plans/widen/wave-1/paths.txt"
+  }
+]

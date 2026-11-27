@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-catalogue-1",
+    "outcome": "fixed",
+    "what_was_done": "check_paths builds the item map over tree_rels(root) whenever references are checked, so a file checked without its domain-spec no longer sees its ref:<item> values as dangling; the files of rels alone decide nothing. Item-scan unreadable files outside rels are reported as unreadable problems, deduplicated against the per-file reports.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (check_paths); test next/tests/unit/test_catalogue_validate.py::test_n15b_changed_files_against_the_whole_tree (flush, edit one contract, validate --changed and PATH exit 0, CAP-009 exits 1; fails with the map built from rels)"
+  },
+  {
+    "id": "WR-catalogue-6",
+    "outcome": "fixed",
+    "what_was_done": "test_n35 sets the stand-in with monkeypatch.setattr(decisions, 'spec_locked', ..., raising=False), the os.link kill-point patches moved into monkeypatch.context() blocks, the monkeypatch.undo calls and the trailing `del decisions.spec_locked` dropped, and a closing probe calls the real spec_locked when it is present (records-locks), which is the caller the old del broke for the rest of the pytest process.",
+    "where": "next/tests/unit/test_catalogue_new.py::test_n35_collisions_and_kill_points; fails if the bare assignment plus del come back (the later in-process caller finds the module global gone)"
+  },
+  {
+    "id": "WR-catalogue-2",
+    "outcome": "fixed",
+    "what_was_done": "tree_problems counts register_limit over tree_rels(root) in every mode (rels only scopes the twice check: an item defined twice is reported when at least one of its defining files is among rels, compared against the whole tree); unreadable item-defining files encountered by the whole-tree scan are reported when they lie among rels.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (tree_problems); test_n16 extended with --changed and a single-PATH run seeing the reviews register, test_n17 extended with a flushed tree whose only changed file is one of the two defining files (both modes fail on the rels-scoped counting)"
+  },
+  {
+    "id": "WR-catalogue-3",
+    "outcome": "fixed",
+    "what_was_done": "cmd_new._split decodes every key=value value with dispatch.decode_text; a malformed escape is a Refuse (exit 2) before anything is stamped.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py (_split); test_n36 extended: an enc()-encoded title ('Ingest%20one%3A%20two') reads back decoded and title=%zz exits 2 writing nothing (both fail without the decode)"
+  },
+  {
+    "id": "WR-catalogue-4",
+    "outcome": "fixed",
+    "what_was_done": "Removed _quiet_status and the broad `except (StoreRefused, Exception)` in _in_spec_set; refs, coverage and list now let StoreError and ConfigError reach the dispatcher, which exits 2 naming the record.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py; test_n22 extended: with the corrupt plan.json, `refs S-7.01` exits 2 naming plan.json, and coverage exits 2 naming the corrupt spec.json decision record it reads (both fail while the handlers stand)"
+  },
+  {
+    "id": "WR-catalogue-5",
+    "outcome": "fixed",
+    "what_was_done": "catalogue.Context is the per-call view: one index read, the story-to-contract and whole-value supersedes maps over that index, and story_done / accepted_records / spec_file_set / spec_approved read once and memoized. status() takes it optionally, list, refs, coverage and their commands pass it; STATUS_ROWS predicates now take (root, entry, ctx) — a recorded interface change for the units that append rows. _implemented, _superseded and _epic_done drop their per-entry tree walks and dead reads and note files they could not read (list reports them in unreadable, exit 1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (Context, status, predicates), cmd_list.py; new test_n22b in test_catalogue_views.py: 400 contracts with 400 stories listed in-process in under 30 s with under 5,000 entry builds (the quadratic shape builds 160,000); this subsumes WB-catalogue-7"
+  },
+  {
+    "id": "WR-catalogue-11",
+    "outcome": "fixed",
+    "what_was_done": "The unknown-kind refusal of `list` and `new` appends the sorted kinds; _compose refuses all missing required keys in one message (`give <key>=<value> for: <keys>`); the group refusal uses the plan's wording `<kind> needs its group as the second word (<regex>)`.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (next_id), catalogue.py (entries, stamp, _compose); test_n20 asserts the kinds after `list nope`, test_n30 after `new nope`, test_n29 asserts the four missing keys in one refusal and the second-word wording"
+  },
+  {
+    "id": "WR-catalogue-7",
+    "outcome": "fixed",
+    "what_was_done": "The cross test now asserts exit 2 with 'locked' and 'amendment' after the approved spec decision, that the brief still stamps, opens a live amendment run through the real run store (runs.run_open with amendment=True) and asserts the contract stamps, exit 0. It can fail on the break (the lock branch dropped): the refusal assertion then sees exit 0.",
+    "where": "next/tests/cross/test_records_locks__catalogue.py::test_new_contract_refuses_while_locked; first runs on a stack that holds records-locks"
+  },
+  {
+    "id": "WR-catalogue-8",
+    "outcome": "fixed",
+    "what_was_done": "Added the six failing cases: next_id ignores another group's numbers (a planted BC-2.04.007 leaves contract 2.03 at 001, test_n8); a block list the reader accepts (`depends_on:` with an indented item) is frontmatter_invalid by D6 (test_n14); bad frontmatter lists unreadable with exit 1 and the stem id (test_n20); an epic whose directory holds no story stays open with S-7.01 planted elsewhere (E-9, test_n22); a file naming BC-2.03.0010 links no BC-2.03.001, the whole-value check (test_n24); a live draft story with `cycle: ../x` lists draft with exit 0 (test_n21).",
+    "where": "next/tests/unit/test_catalogue_views.py (n21, n22, n24), test_catalogue_registry.py (test_n8), test_catalogue_validate.py (test_n14)"
+  },
+  {
+    "id": "WR-catalogue-9",
+    "outcome": "fixed",
+    "what_was_done": "Kind.id_of is the one reader of an id from a path: the directory's name only when the row's id_re matches it (an epic: E-7/epic.md gives E-7), else the file's stem, so a kind with no id row reads its stem (brief, toolchain), never the directory's name. load_artifact and catalogue._entry use it; the frontmatter id still stands in for a row with no id cell.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (id_of, load_artifact), catalogue.py (_entry); test_n7 asserts id_of of epic, subsystem, brief, toolchain and review-report, test_n20 lists the unreadable brief as id 'brief', test_n28 asserts the `new toolchain` reply id is 'toolchain'"
+  },
+  {
+    "id": "WR-catalogue-10",
+    "outcome": "fixed",
+    "what_was_done": "stamp refuses a minted kind whose row has no id cell before taking the lock, naming vsdd review prepare and the verdicts unit, instead of crashing on expected_rel's None.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (stamp); test_n30 extended with `new review-report 2026-11-25-adversarial` (exit 2 naming review prepare, with and without the group)"
+  },
+  {
+    "id": "WR-catalogue-13",
+    "outcome": "fixed",
+    "what_was_done": "After the mkdir, stamp refuses when any segment below .factory is a symlink, and when the resolved parent does not lie inside the resolved .factory; `.factory/analysis/codebase` to an outside directory can no longer carry the write.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (stamp); test_n32 gained the symlink case (exit 2, nothing outside written) and its symlink-free counterpart stamping"
+  },
+  {
+    "id": "WR-catalogue-14",
+    "outcome": "fixed",
+    "what_was_done": "The supersession compares whole values: the context builds adr -> supersedes edges from the scalar or list value as the row types it, so `supersedes: ADR-0010` never marks ADR-001 superseded. test_n22 plants the registry's scalar form and adds the ADR-0010 case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (Context, _superseded); test_n22 (fails on the substring comparison: ADR-001 read superseded)"
+  },
+  {
+    "id": "WR-catalogue-15",
+    "outcome": "fixed",
+    "what_was_done": "_skeleton_problems checks the status line against the row's cell: it must equal the first value of the allowed-values list, or be empty for an untyped cell; the shipped skeletons already comply (prd holds an empty status).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_skeleton_problems); test_n38 gained the case: contract.md with `status: retired` is named, and a value on prd's untyped status is named"
+  },
+  {
+    "id": "WR-catalogue-16",
+    "outcome": "fixed",
+    "what_was_done": "_entry parses a toml or json body and returns an unreadable entry on ValueError, so `list toolchain` shows readable false with exit 1 for a broken body.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_entry); test_n20 gained the broken-toolchain case (fails while the parse is skipped)"
+  },
+  {
+    "id": "WR-catalogue-12",
+    "outcome": "fixed",
+    "what_was_done": "stamp refuses id= (the id is minted or derived), status= (it comes from the skeleton), and any key for a kind without a frontmatter table; the refusal names the given keys.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (stamp); test_n29 gained the three cases (id=SS-09, status=retired on a contract, any=1 on toolchain)"
+  },
+  {
+    "id": "WR-catalogue-17",
+    "outcome": "fixed",
+    "what_was_done": "The walled counters count each walled file once per call, computed over the index before any visible() test, instead of counting calls of visible.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_visibility); test_n25 asserts omitted == included == 3 for the three walled files (the counters-of-visible shape gives 6 and 7)"
+  },
+  {
+    "id": "WR-catalogue-18",
+    "outcome": "fixed",
+    "what_was_done": "The id, group and item patterns are compiled with re.ASCII (rows, ref constants and the next_id matching), so a fullwidth or Arabic-Indic digit is no identifier digit and `new story ٤` is refused instead of stamping E-/S- files under non-ASCII paths.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_compile_kind, _compile_item, _ref_pattern, next_id); test_n32 gained the refusals for ۷ and ۴ groups and a fullwidth contract group"
+  },
+  {
+    "id": "WR-catalogue-19",
+    "outcome": "fixed",
+    "what_was_done": "The owned spec files say what the code now does: list.md's summary drops the walled clause and regains the unknown-kind wall sentence, new.md names the deferred-item refusal apart from the no-skeleton kinds and adds the review-report and id/status refusals, validate.md carries the register-limit clause outside the design quotation and states the whole-tree rule for every mode. path.md and packages/S1.md are not this unit's files to edit: recorded in extra-widen-catalogue-fix.json (WR-catalogue-F1-1, F1-2). spec_lint passes.",
+    "where": "rewrite/spec/commands/{list,new,validate}.md; rewrite/findings/sources/extra-widen-catalogue-fix.json"
+  },
+  {
+    "id": "WR-catalogue-20",
+    "outcome": "fixed",
+    "what_was_done": "_path_classifier is gone: the walls test membership in the classes hooks.paths.classes_of returns for the file (the one classifier over classes.toml), memoized per call, so a file of a nested class counts for its container's wall without relying on the walled rows coming first.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_path_classifier, _visibility); test_n25 asserts the holdout-evaluation file is left out by the refs and coverage reveals and counted once (member of holdout through its container class)"
+  },
+  {
+    "id": "WR-catalogue-21",
+    "outcome": "fixed",
+    "what_was_done": "next_id for an item raises ArtifactError when a file of the item's kind cannot be read or decoded (no silent skip that mints a taken number); tree_problems and check_paths report the file as an unreadable problem; _implemented, _superseded and _epic_done dropped their dead text reads and note the entries they depend on, which list reports in `unreadable` with exit 1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_item_ids, _items_in_tree, tree_problems, check_paths), catalogue.py (Context), cmd_list.py; test_n8 gained the undecodable-capabilities raise, test_n20 the unreadable rows"
+  },
+  {
+    "id": "WR-catalogue-22",
+    "outcome": "fixed",
+    "what_was_done": "test_n23 adds the worktree as a checkout of the story branch story/7.01; test_n32 now uses check_paths, checks the resolved path under the kind's directory and reads the stamped values back; test_n2 and test_n3 are removed from test_catalogue_registry.py (test_policy's TestEveryKindRow is the one copy); test_n8's spike plant no longer carries the title key the row does not have.",
+    "where": "next/tests/unit/test_catalogue_views.py, test_catalogue_new.py, test_catalogue_registry.py"
+  },
+  {
+    "id": "WR-catalogue-23",
+    "outcome": "fixed",
+    "what_was_done": "Recorded and built: the subsystem, screen and capability sequences are open-ended (ids ^SS-(\\d{2,})$, ^SCR-(\\d{3,})$, item CAP-\\d{3,}, the ref constants widened likewise, identifiers.toml's header corrected); tests accept SS-100, CAP-1000 (next_id mints it) and SCR-1000.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml, rewrite/spec/tables/identifiers.toml, artifacts.py (_CONSTANT_REF_PATTERNS); test_n5 and test_n8 in test_catalogue_registry.py"
+  },
+  {
+    "id": "WR-catalogue-24",
+    "outcome": "fixed",
+    "what_was_done": "test_failed_runs_reset_by_progress_and_settlement passes the captured stamp explicitly to run_end, run_open and failed_runs, so the stage entry sits at the shared second T inside run1's window and run2's: no second-granular boundary race, the counts 0, 2 and 1 hold under load.",
+    "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement"
+  },
+  {
+    "id": "WB-catalogue-7",
+    "outcome": "fixed",
+    "what_was_done": "Subsumed by WR-catalogue-5: the spec file set (and the accepted set, the done answers and the approval) is read once per command call in catalogue.Context, not rescanned per row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (Context.spec_files); exercised by test_n22b in test_catalogue_views.py"
+  }
+]

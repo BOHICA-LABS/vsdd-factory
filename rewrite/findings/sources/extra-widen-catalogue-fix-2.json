@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-catalogue-F2-1",
+    "origin": "widening catalogue, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/conventions.md",
+    "problem": "The Identifiers section's second paragraph still lists 'SS-NN, CAP-NNN and SCR-NNN' among the patterns that cap their sequence ('except where the pattern caps it: the contract number in its group, the story number in its epic, SS-NN, CAP-NNN, SCR-NNN'), stale after the WR-catalogue-23 widening made subsystem, screen and capability open-ended (id = '^<P>-(\\d{3,})$', mint a minimum width; tests accept SS-100, CAP-1000, SCR-1000). The file is the spec pass's (plan catalogue.md section 6(f)), not one of the catalogue unit's paths.txt hunk lines, so it is recorded, not edited.",
+    "proposed_resolution": "Keep only the contract number in its group and the story number in its epic as capped, and state that SS-NN, CAP-NNN and SCR-NNN are minimum widths (a sequence grows a digit past its example width and is never full). Rerun rewrite/tools/spec_lint.py after the edit.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-F2-2",
+    "origin": "widening catalogue, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/paths.txt",
+    "problem": "The fix of WR-catalogue-24 edits next/tests/unit/test_unit_outcome.py (test_failed_runs_reset_by_progress_and_settlement passes a captured stamp to run_end, run_open and failed_runs to keep the second-boundary race out), but no paths.txt line sanctions that file for the catalogue unit, against the fixer's own rule; the edit is correct and stays. paths.txt is under rewrite/plans/, not the unit's to edit.",
+    "proposed_resolution": "Add the sanction line `catalogue hunk next/tests/unit/test_unit_outcome.py` beside the existing `catalogue hunk next/tests/unit/test_policy.py` line (the change is a test-support edit inside the fence, not product behaviour); alternatively record it left-for-builder for S3's survey-build unit. Keeping the edit unlicensed will trip unit.sh slip on the next scope check.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-catalogue-F2-3",
+    "origin": "widening catalogue, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/ORDER.md and rewrite/plans/widen/wave-1/catalogue.md",
+    "problem": "The STATUS_ROWS interface changed in this unit's fix round 1 (WR-catalogue-5): every row's predicate now takes (root, entry, ctx) and shares the call's catalogue.Context, whose story_done(id)/accepted()/spec_files()/spec_approved() read the record stores once per call. The promise lines still show the old shape: ORDER.md line 390 promises 'status proven appended to catalogue.STATUS_ROWS' with no signature, and catalogue.md line 143 defines 'STATUS_ROWS, a list of (kinds, status, predicate) a later unit appends to' with the status(root, entry) arity. Only the fix outcome's prose recorded the change, so survey-build (S3) codes against a stale promise. The files are under rewrite/plans/, not the unit's to edit; the interface's home (vsdd/state/catalogue.py::_status_rows) now documents the full shape.",
+    "proposed_resolution": "In ORDER.md's survey-build row and in catalogue.md 3.2, state the row as (kinds, name, predicate) with predicate(root, entry, ctx) -> bool, naming the Context members and the StoreError/ConfigError contract; census in ORDER.md's section 6.2 likewise, so S3's plan carries the real signature.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

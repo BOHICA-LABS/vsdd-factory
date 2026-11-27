@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-catalogue-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The behaviour was already correct; the statement of the rule was wider than the code, so the fix is the statement plus a test that locks the narrow scope. (1) rewrite/spec/topics/artifact-rules.md (One registry): the sentence now reads 'Absent, null and \"\" pass an optional list or reference cell alike: \"\" is the flat form of an unset list or reference; an optional str, int, bool or date cell takes null or absence only, besides its own type.' (2) next/plugins/vsdd-factory/py/vsdd/state/artifacts.py module docstring (Registry-cell grammar, the typed-keys bullet) states the same narrow rule, keeping the STACK-catalogue-1 reference. (3) next/tests/unit/test_catalogue_validate.py::test_n18b grew the matching rule clause in its docstring and two new assertions: story with points: \"\" and holdout-scenario with must_pass: \"\" both stay frontmatter_invalid (measured messages unchanged: 'points must be an integer, got str', \"must_pass must be true or false, got ''\"); optional list and reference cells with \"\" still pass. Break demonstrated as proposed: hoisting the `value == \"\" and optional` return in _type_problem above the base dispatch made the new points assertion fail (1 failed), then the hoist was reverted and the test passes again. No code path of artifacts.py changed in the end.",
+    "where": "rewrite/spec/topics/artifact-rules.md (One registry); next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (module docstring); next/tests/unit/test_catalogue_validate.py::test_n18b_optional_list_and_ref_accept_empty_quotes"
+  }
+]

@@ -4,6 +4,14 @@
 # reverse link, a count or a version. An example cell is filled only where the originals give one:
 # state.md#2.4 gives one example per table row, so split rows carry none, and BLUEPRINT.md#4.8 gives
 # the decision examples.
+#
+# The id rule: `NNN` is three digits at least. A sequence whose width no row pins grows a fourth
+# digit past 999 and is never full — `id = ^<P>-(\d{3,})$`, `mint = <P>-{n:03d}`. A number is capped
+# only where a row pins its width: the contract number in its group, the story number in its epic.
+# The subsystem, capability and screen sequences are open-ended: their mints' widths are minima, so
+# SS-100, CAP-1000 and SCR-1000 follow SS-99, CAP-999 and SCR-999 (close-out of the widening).
+# `vsdd new` and the item allocators render the next free number from
+# the row's `mint`; the rows live in py/vsdd/policy/artifacts.toml, which is the single definition.
 
 [[identifier]]
 artifact = "Capability"

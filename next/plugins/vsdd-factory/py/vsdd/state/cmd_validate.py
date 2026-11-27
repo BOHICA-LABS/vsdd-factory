@@ -41,6 +41,19 @@ def _run(inv, args) -> Reply:
         rels = artifacts.tree_rels(root)
     checked = sum(1 for rel in rels if artifacts.kind_of(rel) is not None)
     problems = artifacts.check_paths(root, rels, config=inv.config, references=True)
+    # The tree as a whole: register limits (always as warnings) and an item
+    # defined twice (command:validate). A file both scans read is one
+    # problem, not two (a finding of the widening): merged on
+    # (path, code, severity, message).
+    problems = list(problems) + artifacts.tree_problems(root, rels, config=inv.config)
+    seen: set[tuple[str, str, str, str]] = set()
+    merged = []
+    for problem in problems:
+        key = (problem.rel, problem.code, problem.severity, problem.message)
+        if key not in seen:
+            seen.add(key)
+            merged.append(problem)
+    problems = merged
     errors = [p for p in problems if p.severity == "error"]
     warnings = [p for p in problems if p.severity == "warning"]
     return Reply(

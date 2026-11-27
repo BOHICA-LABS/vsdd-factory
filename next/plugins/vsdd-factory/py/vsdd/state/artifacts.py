@@ -16,7 +16,12 @@ Registry-cell grammar, decided in the plan (decision 7):
   or ``list[<type>]``, with a trailing ``?`` for optional, or a list of
   allowed values; ``""`` or a string holding a space is an untyped optional
   key; a string ``frontmatter`` cell means no frontmatter to check;
-- typed keys without ``?`` are required; null counts as absent.
+- typed keys without ``?`` are required; null counts as absent; absent, null
+  and ``""`` pass an optional list or reference cell alike — ``""`` is the
+  flat empty form a writer leaves for a list or a reference it does not name
+  (the same emptiness a value list admits by holding ``""``), while an
+  optional str, int, bool or date cell takes null or absence only, besides
+  its own type (finding STACK-catalogue-1).
 """
 
 from __future__ import annotations
@@ -33,9 +38,12 @@ from ..policy import load as load_policy
 __all__ = []  # the facade lists only state-api names; mount.py exports detect
 
 _CONSTANT_REF_PATTERNS = {
-    "capability": r"CAP-\d{3}",
-    "subsystem": r"SS-\d{2}",
-    "screen": r"SCR-\d{3}",
+    # Open-ended (the wave's id rule; close-out finding of the widening):
+    # the width of the mint is a minimum, never a cap — SS-100, CAP-1000 and
+    # SCR-1000 are identifiers.
+    "capability": r"CAP-\d{3,}",
+    "subsystem": r"SS-\d{2,}",
+    "screen": r"SCR-\d{3,}",
 }
 
 _EXT_RE = re.compile(r"\.([A-Za-z0-9]+)$")
@@ -87,11 +95,23 @@ class Kind:
     max_bytes: int | None = None
     forbid: tuple = ()
     tables: bool = False
+    mint: str = ""
+    group_re: str = ""
+    fmt: str = ""
+    max_files: int | None = None
+    lock: str = ""
+    template: str = ""
 
     def expected_rel(self, ident: str) -> str | None:
-        """The path the kind's ``dir`` cell derives from an identifier: the
-        rendered directory replaces the kind glob's own wildcard directory
-        segment (``E-*`` for stories, ``*`` for contracts)."""
+        """The path the kind's ``dir`` cell derives from an identifier.
+
+        The rendered directory replaces the kind glob's own wildcard
+        directory segment (``E-*`` for stories, ``*`` for contracts). An
+        empty ``dir`` adds no segment: the identifier then rides in the file
+        name, which is a file part with no wildcard's name unchanged (an
+        epic: ``E-7/epic.md``), or the file part's wildcard replaced when it
+        has one (a subsystem: ``SS-03.md``).
+        """
         if self.id_re is None:
             return None
         match = self.id_re.fullmatch(ident)
@@ -103,13 +123,51 @@ class Kind:
         base = self.raw_glob.split(",", 1)[0].strip()
         segments = _WORD_PLACEHOLDER_RE.sub("*", base).split("/")
         dirs, file_part = segments[:-1], segments[-1]
-        wild = [index for index, segment in enumerate(dirs) if "*" in segment]
-        if wild:
-            dirs[wild[-1]] = directory
+        if "*" in file_part:
+            prefix = file_part.split("*", 1)[0]
+            stem = ident[len(prefix) :] if ident.startswith(prefix) else ident
+            file_name = file_part.replace("*", stem, 1)
         else:
-            dirs.append(directory)
-        del file_part
-        return "/".join(dirs) + f"/{ident}{self.ext}"
+            file_name = file_part
+        wild = [index for index, segment in enumerate(dirs) if "*" in segment]
+        if directory:
+            if wild:
+                dirs[wild[-1]] = directory
+            else:
+                dirs.append(directory)
+        return "/".join(dirs) + f"/{file_name}"
+
+    def id_of(self, rel: str) -> str | None:
+        """The identifier of a path of this kind: the one reader of an id
+        from a path. A file part with a wildcard holds the id in its stem
+        (``SS-03.md``); a file part without one holds it in the directory's
+        name when the ``id`` cell matches that name (an epic lives at
+        ``E-7/epic.md`` and its id is ``E-7``). A row with no ``id`` cell has
+        no identifier of its own: the file stem stands in (the brief, the
+        toolchain), never the directory's name."""
+        posix = Path(rel).as_posix()
+        if not any(pattern.fullmatch(posix) for pattern in self.patterns):
+            return None
+        base = self.raw_glob.split(",", 1)[0].strip()
+        file_part = _WORD_PLACEHOLDER_RE.sub("*", base).split("/")[-1]
+        if "*" not in file_part and self.id_re is not None:
+            directory = Path(posix).parent.name
+            if self.id_re.fullmatch(directory):
+                return directory
+        return Path(posix).stem
+
+
+@dataclass(frozen=True)
+class Item:
+    """One ``[[item]]`` row, compiled: an identified item a file of kind
+    ``in_kind`` defines with a level-2 heading ``## <id>: <title>``."""
+
+    name: str
+    raw_pattern: str
+    in_kind: str
+    mint: str
+    group_re: str = ""
+    pattern: re.Pattern | None = None
 
 
 # ----------------------------------------------------------- compilation ---
@@ -158,9 +216,24 @@ def registry() -> "Registry":
     """The compiled registry, built once from the shipped policy table."""
     raw = load_policy("artifacts")
     kinds: dict[str, Kind] = {}
+    items: dict[str, Item] = {}
     unknown_policy = "block"
+    outside = tuple(
+        glob_regex(cell)
+        for cell in (raw.get("_outside") or ())
+        if isinstance(cell, str)
+    )
     for name, row in raw.items():
-        if name == "story-kind":
+        if name in ("story-kind", "_outside"):
+            continue
+        if name == "item":
+            if isinstance(row, dict):
+                row = [row]
+            if not isinstance(row, list):
+                raise RegistryError("[[item]] rows must be tables")
+            for entry in row:
+                item = _compile_item(entry)
+                items[item.name] = item
             continue
         if name == "_unknown":
             if isinstance(row, dict) and isinstance(row.get("policy"), str):
@@ -177,10 +250,13 @@ def registry() -> "Registry":
     for kind in kinds.values():
         for key, target in _ref_targets(kind):
             try:
-                _ref_pattern(kinds, target)
+                _ref_pattern(kinds, target, items)
             except RegistryError as exc:
                 raise RegistryError(f"[{kind.name}].{key}: {exc}") from exc
-    return Registry(raw=raw, kinds=kinds, unknown_policy=unknown_policy)
+    for item in items.values():
+        if item.in_kind not in kinds:
+            raise RegistryError(f"[[item]] {item.name}: no kind named {item.in_kind!r}")
+    return Registry(raw=raw, kinds=kinds, unknown_policy=unknown_policy, items=items, outside=outside)
 
 
 @dataclass
@@ -188,6 +264,8 @@ class Registry:
     raw: dict
     kinds: dict[str, Kind]
     unknown_policy: str
+    items: dict | None = None
+    outside: tuple = ()
 
     @property
     def territory(self) -> frozenset[str]:
@@ -253,7 +331,9 @@ def _compile_kind(name: str, row: dict) -> Kind:
     id_re = None
     if isinstance(id_cell, str) and id_cell:
         try:
-            id_re = re.compile(id_cell)
+            # ASCII: \d matches only 0-9, so an Arabic-Indic or fullwidth
+            # digit is no identifier digit (a finding of the widening).
+            id_re = re.compile(id_cell, re.ASCII)
         except re.error as exc:
             raise RegistryError(f"[{name}]: bad id pattern {id_cell!r}: {exc}") from exc
 
@@ -272,6 +352,18 @@ def _compile_kind(name: str, row: dict) -> Kind:
     max_bytes = row.get("max_bytes")
     if max_bytes is not None and not isinstance(max_bytes, int):
         raise RegistryError(f"[{name}]: max_bytes must be an integer")
+    fmt = row.get("format", "")
+    if fmt not in ("", "toml", "json", "raw"):
+        raise RegistryError(f"[{name}]: unknown format {fmt!r}")
+    max_files = row.get("max_files")
+    if max_files is not None and (not isinstance(max_files, int) or max_files < 1):
+        raise RegistryError(f"[{name}]: max_files must be a positive integer")
+    mint = str(row.get("mint", ""))
+    group_re = str(row.get("group", ""))
+    if mint:
+        _check_mint(name, mint, group_re, id_re)
+    elif "group" in row:
+        raise RegistryError(f"[{name}]: a group cell without a mint")
     return Kind(
         name=name,
         raw=row,
@@ -285,17 +377,200 @@ def _compile_kind(name: str, row: dict) -> Kind:
         max_bytes=max_bytes,
         forbid=forbid,
         tables=bool(row.get("tables", False)),
+        mint=mint,
+        group_re=group_re,
+        fmt=fmt,
+        max_files=max_files,
+        lock=str(row.get("lock", "")),
+        template=str(row.get("template", "")),
     )
 
 
-def _ref_pattern(kinds: dict[str, Kind], target: str) -> re.Pattern:
-    """The syntax pattern of a ``ref:<kind>`` target (decision 8)."""
+def _compile_item(entry) -> Item:
+    """One ``[[item]]`` row against the decided grammar (3.1)."""
+    if not isinstance(entry, dict):
+        raise RegistryError("[[item]] rows must be tables")
+    where = f"[[item]] {entry.get('id', '')}"
+    name = entry.get("id")
+    if not isinstance(name, str) or not name:
+        raise RegistryError(f"{where}: an item needs an id")
+    pattern = entry.get("pattern")
+    if not isinstance(pattern, str) or not pattern:
+        raise RegistryError(f"{where}: an item needs a pattern")
+    in_kind = entry.get("in")
+    if not isinstance(in_kind, str) or not in_kind:
+        raise RegistryError(f"{where}: an item needs the kind that defines it")
+    mint = entry.get("mint")
+    if not isinstance(mint, str) or not mint:
+        raise RegistryError(f"{where}: an item needs a mint")
+    group_re = str(entry.get("group", ""))
+    try:
+        compiled = re.compile(pattern, re.ASCII)
+    except re.error as exc:
+        raise RegistryError(f"{where}: bad pattern {pattern!r}: {exc}") from exc
+    _check_mint(where, mint, group_re, compiled)
+    return Item(
+        name=name,
+        raw_pattern=pattern,
+        in_kind=in_kind,
+        mint=mint,
+        group_re=group_re,
+        pattern=compiled,
+    )
+
+
+_MINT_N_RE = re.compile(r"\{n(?::[^{}]*)?\}")
+_MINT_GROUP = "{group}"
+
+
+def _render_mint(mint: str, group: str, n: int) -> str:
+    """Render ``mint`` with the group and the sequence number."""
+    out: list[str] = []
+    index = 0
+    while index < len(mint):
+        if mint.startswith(_MINT_GROUP, index):
+            out.append(group)
+            index += len(_MINT_GROUP)
+            continue
+        if mint.startswith("{n", index):
+            end = mint.find("}", index)
+            if end < 0:
+                raise RegistryError(f"mint {mint!r}: an unclosed {{n")
+            spec = mint[index + 2 : end]
+            out.append(format(n, spec[1:] if spec.startswith(":") else ""))
+            index = end + 1
+            continue
+        out.append(mint[index])
+        index += 1
+    return "".join(out)
+
+
+def _mint_source(mint: str, group_re: str) -> str:
+    """A regex over the identifiers ``mint`` renders: named groups ``g`` and
+    ``n`` split an identifier back into its group and number."""
+    out: list[str] = []
+    index = 0
+    while index < len(mint):
+        if mint.startswith(_MINT_GROUP, index):
+            if not group_re:
+                raise RegistryError(f"mint {mint!r}: a group place with no group cell")
+            out.append(f"(?P<g>{group_re})")
+            index += len(_MINT_GROUP)
+            continue
+        if mint.startswith("{n", index):
+            end = mint.find("}", index)
+            if end < 0:
+                raise RegistryError(f"mint {mint!r}: an unclosed {{n")
+            out.append(r"(?P<n>\d+)")
+            index = end + 1
+            continue
+        out.append(re.escape(mint[index]))
+        index += 1
+    return "".join(out)
+
+
+def _group_sample(source: str) -> str | None:
+    """A string the group regex matches, for the compile-time render check.
+
+    Handles the grammar the shipped rows use (literals, ``\\d``, character
+    classes, the quantifiers ``+ * ? {k}``); ``None`` when it cannot, which
+    leaves the render check unrunnable for that row, not failed.
+    """
+    out: list[str] = []
+    index = 0
+    length = len(source)
+    while index < length:
+        char = source[index]
+        if char == "\\" and index + 1 < length:
+            nxt = source[index + 1]
+            if nxt == "d":
+                atom = "1"
+            elif nxt.isalnum():
+                return None
+            else:
+                atom = nxt
+            index += 2
+        elif char == "[":
+            end = source.find("]", index)
+            if end < 0:
+                return None
+            body = source[index + 1 : end].lstrip("^")
+            if body.startswith("A-Z"):
+                atom = "A"
+            elif body.startswith("a-z"):
+                atom = "a"
+            elif body.startswith("0-9"):
+                atom = "1"
+            elif body:
+                atom = body[0]
+            else:
+                return None
+            index = end + 1
+        elif char.isalnum() or char in ".-":
+            atom = char
+            index += 1
+        else:
+            return None
+        if index < length and source[index] == "+":
+            index += 1
+        elif index < length and source[index] == "?":
+            index += 1
+        elif index < length and source[index] == "{":
+            end = source.find("}", index)
+            if end < 0:
+                return None
+            try:
+                count = int(source[index + 1 : end])
+            except ValueError:
+                return None
+            atom = atom * count
+            index = end + 1
+        elif index < length and source[index] == "*":
+            index += 1
+        out.append(atom)
+    sample = "".join(out)
+    if re.fullmatch(source, sample):
+        return sample
+    return None
+
+
+def _check_mint(name: str, mint: str, group_re: str, id_re: re.Pattern | None) -> None:
+    """A ``mint`` that renders no identifier is a compile-time fault (5.1)."""
+    if "{n" not in mint:
+        raise RegistryError(f"[{name}]: mint {mint!r} renders no id; it has no {{n}}")
+    if _MINT_GROUP in mint and not group_re:
+        raise RegistryError(f"[{name}]: mint {mint!r} takes a group; the row has no group cell")
+    if group_re and _MINT_GROUP not in mint:
+        raise RegistryError(f"[{name}]: mint {mint!r} has no {{group}}; the row has a group cell")
+    if group_re:
+        try:
+            re.compile(group_re)
+        except re.error as exc:
+            raise RegistryError(f"[{name}]: bad group pattern {group_re!r}: {exc}") from exc
+    if id_re is None:
+        return
+    sample = _group_sample(group_re) if group_re else ""
+    if group_re and sample is None:
+        return  # the group grammar is beyond the sampler: nothing to render
+    rendered = _render_mint(mint, sample, 1)
+    if not id_re.fullmatch(rendered):
+        raise RegistryError(
+            f"[{name}]: mint {mint!r} renders {rendered!r}, "
+            f"which matches no {name} id"
+        )
+
+
+def _ref_pattern(kinds: dict[str, Kind], target: str, items: dict | None = None) -> re.Pattern:
+    """The syntax pattern of a ``ref:<kind>`` target (decision 8): a kind id
+    row, an [[item]] pattern, or a constant."""
     kind = kinds.get(target)
     if kind is not None and kind.id_re is not None:
         return kind.id_re
+    if items and target in items:
+        return items[target].pattern
     constant = _CONSTANT_REF_PATTERNS.get(target)
     if constant is not None:
-        return re.compile(constant)
+        return re.compile(constant, re.ASCII)
     raise RegistryError(f"ref:{target}: a kind with no id row and no constant pattern")
 
 
@@ -304,13 +579,16 @@ def _ref_pattern(kinds: dict[str, Kind], target: str) -> re.Pattern:
 def kind_of(rel: str) -> str | None:
     """The kind of a project-relative POSIX path: a kind's name, ``"_unknown"``
     under an artifact directory with no matching kind, ``None`` outside the
-    artifact directories (records, ``factory.toml``, ``local/``)."""
+    artifact directories (records, ``factory.toml``, ``local/``) and for the
+    ``_outside`` paths, which are no artifact."""
     registry_ = registry()
     posix = Path(rel).as_posix()
     if posix.startswith("./"):
         posix = posix[2:]
     parts = posix.split("/")
     if len(parts) < 2 or parts[0] != ".factory":
+        return None
+    if any(pattern.fullmatch(posix) for pattern in registry_.outside):
         return None
     if parts[1] not in registry_.territory:
         return None
@@ -355,9 +633,13 @@ def load_artifact(root, ident_or_rel) -> Artifact:
     except FrontmatterError as exc:
         raise ArtifactError(f"{rel}: {exc}") from exc
     kind = registry_.kinds[kind_name]
-    ident = frontmatter.get("id") or path.stem
-    if kind.id_re is not None:
-        ident = path.stem
+    # Kind.id_of is the one reader of an id from a path (a widening finding:
+    # preferring the frontmatter id here gave ux-overview's `id: UX-MAIN` one
+    # name in `list` and another in load_artifact). The stem stands in for a
+    # row with no id cell, never the frontmatter's id; the rel always matches
+    # the kind's patterns, so id_of answers, the stem when the row has no id
+    # cell.
+    ident = kind.id_of(rel) or path.stem
     return Artifact(kind=kind_name, id=str(ident), rel=rel, frontmatter=frontmatter, body=body)
 
 
@@ -366,6 +648,8 @@ def load_artifact(root, ident_or_rel) -> Artifact:
 def _type_problem(spec: object, value, key: str) -> str | None:
     """One key against its registry type cell; None when it passes."""
     if isinstance(spec, list):
+        if value is None and "" in spec:
+            return None  # a value list holding "" is optional
         if value not in spec:
             return f"{key} must be one of {'|'.join(str(s) for s in spec)}, got {value!r}"
         return None
@@ -393,6 +677,8 @@ def _type_problem(spec: object, value, key: str) -> str | None:
             return f"{key} must be a {base} identifier, got {type(value).__name__}"
     elif base.startswith("list["):
         inner = base[len("list[") : -1]
+        if value == "" and optional:
+            return None  # the flat empty form of an optional list
         if not isinstance(value, list):
             return f"{key} must be a list, got {type(value).__name__}"
         for item in value:
@@ -419,10 +705,11 @@ def _ref_targets(kind: Kind) -> list[tuple[str, str]]:
 
 
 def _required_key_missing(kind: Kind, key: str) -> bool:
-    """The registry cell marks ``key`` required (typed, no ``?``)."""
+    """The registry cell marks ``key`` required (typed, no ``?``); an
+    allowed-values list is optional when it holds ``""``."""
     cell = (kind.fm_spec or {}).get(key)
     if isinstance(cell, list):
-        return True
+        return "" not in cell
     if not isinstance(cell, str) or cell == "" or " " in cell:
         return False
     return not cell.endswith("?")
@@ -504,6 +791,10 @@ def _line_problem(kind: Kind, rel: str, body: str) -> list[Problem]:
 
 
 def _size_problem(kind: Kind, rel: str, text: str, config, old_size) -> list[Problem]:
+    return _cap_problem(kind, rel, len(text.encode("utf-8")), config, old_size)
+
+
+def _cap_problem(kind: Kind, rel: str, size: int, config, old_size) -> list[Problem]:
     cap = kind.max_bytes
     if cap is None:
         return []
@@ -519,7 +810,6 @@ def _size_problem(kind: Kind, rel: str, text: str, config, old_size) -> list[Pro
     raised = caps.get(kind.name)
     if isinstance(raised, int) and raised > 0:
         cap = raised  # the validated value is the cap (finding SL1-49)
-    size = len(text.encode("utf-8"))
     if size <= cap or (old_size is not None and size <= old_size):
         return []
     return [
@@ -628,11 +918,21 @@ def _check_tables(kind: Kind, rel: str, body: str) -> list[Problem]:
     return problems
 
 
-def check_text(rel, text: str, *, config, references=None, old_size: int | None = None) -> list[Problem]:
+def check_text(
+    rel,
+    text: str,
+    *,
+    config,
+    references=None,
+    old_size: int | None = None,
+    items=None,
+) -> list[Problem]:
     """The write-time check of one project-relative POSIX path.
 
     ``references`` is a project root: give it to also report
-    ``dangling_reference`` for references to identified kinds.
+    ``dangling_reference`` for references to identified kinds and items.
+    ``items`` may carry the identifiers the tree defines, per item id, so the
+    reference check need not scan the tree again; it is computed when None.
     """
     rel = Path(rel).as_posix()
     registry_ = registry()
@@ -652,9 +952,16 @@ def check_text(rel, text: str, *, config, references=None, old_size: int | None 
     kind = registry_.kinds[kind_name]
     problems: list[Problem] = []
 
-    if kind.fm_spec is None:
-        frontmatter: dict = {}
-        body = text
+    if kind.fmt == "toml" or kind.fmt == "json":
+        # D4: the body must parse; size and line limits still apply.
+        problems.extend(_parse_problem(kind, rel, text))
+        frontmatter, body = {}, text
+    elif kind.fmt == "raw":
+        # D4: a raw file is checked for its size only.
+        problems.extend(_size_problem(kind, rel, text, config, old_size))
+        return problems
+    elif kind.fm_spec is None:
+        frontmatter, body = {}, text
     else:
         try:
             frontmatter, body = split_frontmatter(text)
@@ -663,6 +970,7 @@ def check_text(rel, text: str, *, config, references=None, old_size: int | None 
             frontmatter, body = {}, text
         else:
             problems.extend(_check_frontmatter_keys(kind, rel, frontmatter))
+        problems.extend(_check_flat_frontmatter(kind, rel, text))
         problems.extend(_check_identity(kind, rel, frontmatter))
 
     problems.extend(_check_required_headings(kind, rel, body))
@@ -673,8 +981,70 @@ def check_text(rel, text: str, *, config, references=None, old_size: int | None 
     if kind.tables:
         problems.extend(_check_tables(kind, rel, body))
     problems.extend(
-        _check_references(registry_, kind, rel, frontmatter, references)
+        _check_references(registry_, kind, rel, frontmatter, references, items)
     )
+    return problems
+
+
+def _parse_problem(kind: Kind, rel: str, text: str) -> list[Problem]:
+    """D4: a ``toml`` or ``json`` body that does not parse is a fault."""
+    try:
+        if kind.fmt == "toml":
+            import tomllib
+
+            tomllib.loads(text)
+        else:
+            import json
+
+            json.loads(text)
+    except ValueError as exc:
+        return [
+            Problem(
+                rel,
+                "frontmatter_invalid",
+                f"{rel} is not sound {kind.fmt.upper()}: {exc}",
+                "error",
+            )
+        ]
+    return []
+
+
+_FLAT_LINE_LIMIT = 200
+
+
+def _check_flat_frontmatter(kind: Kind, rel: str, text: str) -> list[Problem]:
+    """D6: for a row with a template, the frontmatter block is flat: a line
+    over 200 characters, or one starting with a space or a dash (a nested
+    map, a multi-line value, a block list), is ``frontmatter_invalid``."""
+    if not kind.template:
+        return []
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return []
+    problems: list[Problem] = []
+    for number, line in enumerate(lines[1:], start=2):
+        if line.strip() == "---":
+            break
+        if len(line) > _FLAT_LINE_LIMIT:
+            problems.append(
+                Problem(
+                    rel,
+                    "frontmatter_invalid",
+                    f"{rel} frontmatter line {number} is {len(line)} characters; "
+                    f"at most {_FLAT_LINE_LIMIT}.",
+                    "error",
+                )
+            )
+        elif line.startswith(" ") or line.startswith("-"):
+            problems.append(
+                Problem(
+                    rel,
+                    "frontmatter_invalid",
+                    f"{rel} frontmatter line {number} is not a flat key: value line "
+                    "(no nested maps, no multi-line values).",
+                    "error",
+                )
+            )
     return problems
 
 
@@ -737,14 +1107,28 @@ def _check_forbidden(kind: Kind, rel: str, body: str) -> list[Problem]:
     return problems
 
 
-def _check_references(registry_: Registry, kind: Kind, rel: str, frontmatter: dict, references) -> list[Problem]:
+def _check_references(
+    registry_: Registry,
+    kind: Kind,
+    rel: str,
+    frontmatter: dict,
+    references,
+    items=None,
+) -> list[Problem]:
+    """D12: every reference is checked for existence when ``references`` is
+    given — a kind's file by its derived path, an item by its heading."""
     problems: list[Problem] = []
     for key, target in _ref_targets(kind):
-        pattern = _ref_pattern(registry_.kinds, target)  # compiled clean above
+        pattern = _ref_pattern(registry_.kinds, target, registry_.items)  # compiled clean above
+        optional = str((kind.fm_spec or {}).get(key, "")).endswith("?")
         value = frontmatter.get(key)
-        items = value if isinstance(value, list) else ([] if value is None else [value])
-        for item in items:
-            ident = str(item)
+        if value == "" and optional:
+            continue  # the flat empty form of an optional reference: no target
+        values = value if isinstance(value, list) else ([] if value is None else [value])
+        item = registry_.items.get(target) if registry_.items else None
+        target_kind = registry_.kinds.get(target)
+        for entry in values:
+            ident = str(entry)
             if not pattern.fullmatch(ident):
                 problems.append(
                     Problem(
@@ -757,23 +1141,268 @@ def _check_references(registry_: Registry, kind: Kind, rel: str, frontmatter: di
                 continue
             if references is None:
                 continue
-            target_kind = registry_.kinds.get(target)
-            if target_kind is None or target_kind.id_re is None:
-                continue  # existence is checked only for kinds with an id row
-            expected = target_kind.expected_rel(ident)
-            if expected is not None and not (Path(references) / expected).exists():
-                problems.append(
-                    Problem(
-                        rel,
-                        "dangling_reference",
-                        f"{key}: {ident} does not exist ({expected})",
-                        "error",
+            if target_kind is not None and target_kind.id_re is not None:
+                expected = target_kind.expected_rel(ident)
+                if expected is not None and not (Path(references) / expected).exists():
+                    problems.append(
+                        Problem(
+                            rel,
+                            "dangling_reference",
+                            f"{key}: {ident} does not exist ({expected})",
+                            "error",
+                        )
                     )
-                )
+            elif item is not None:
+                if isinstance(items, dict):
+                    defined = set(items.get(item.name, ()))
+                else:
+                    defined = set(_items_in_tree(references, tree_rels(references)).get(item.name, ()))
+                if ident not in defined:
+                    problems.append(
+                        Problem(
+                            rel,
+                            "dangling_reference",
+                            f"{key}: {ident} is defined by no {item.in_kind} file",
+                            "error",
+                        )
+                    )
     return problems
 
 
 # ------------------------------------------------------------------ trees ---
+
+def criteria(body: str) -> list[tuple[str, tuple[str, ...]]]:
+    """The acceptance criteria of a story body: ``(AC-N, identifiers)`` for
+    each ``### AC-N (...)`` heading, the identifiers named in its
+    parentheses. Read with this module's own heading reader; never raises."""
+    found: list[tuple[str, tuple[str, ...]]] = []
+    for level, text in _headings(body):
+        if level != 3:
+            continue
+        match = _AC_HEADING_RE.match(text)
+        if match is None:
+            continue
+        paren = match.group(2) or ""
+        idents = tuple(token.strip() for token in paren.split(",") if token.strip())
+        found.append((match.group(1), idents))
+    return found
+
+
+def defined_items(text: str, kind: str) -> list[tuple[str, str]]:
+    """``(id, title)`` for each item a file body defines: a level-2 heading
+    ``## <id>: <title>`` whose item's ``in`` kind is ``kind`` (or whose item
+    id is ``kind``)."""
+    registry_ = registry()
+    wanted = [
+        item
+        for item in (registry_.items or {}).values()
+        if item.in_kind == kind or item.name == kind
+    ]
+    if not wanted:
+        return []
+    out: list[tuple[str, str]] = []
+    for level, heading in _headings(text):
+        if level != 2:
+            continue
+        ident, sep, title = heading.partition(":")
+        ident = ident.strip()
+        for item in wanted:
+            if item.pattern.fullmatch(ident):
+                out.append((ident, title.strip() if sep else ""))
+                break
+    return out
+
+
+def _items_in_tree(root, rels: list[str], problems=None) -> dict[str, dict[str, list[str]]]:
+    """Every item the files under ``root`` define: ``item id -> id -> paths``.
+    Only the files of ``rels`` are read. A file of an item-defining kind that
+    cannot be read or decoded is reported as an ``unreadable`` problem when
+    ``problems`` is a list and the file is not one the caller reads itself;
+    no guess is left where a reference check needs the file's headings."""
+    registry_ = registry()
+    found: dict[str, dict[str, list[str]]] = {}
+    wanted_kinds = {item.in_kind for item in (registry_.items or {}).values()}
+    for rel in rels:
+        kind_name = kind_of(rel)
+        if kind_name not in wanted_kinds:
+            continue
+        try:
+            text = (Path(root) / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            if problems is not None:
+                problems.append(
+                    Problem(rel, "unreadable", f"{rel} cannot be read or decoded: {exc}", "error")
+                )
+            continue
+        for ident, _title in defined_items(text, kind_name):
+            # an item id belongs to the first item whose pattern it matches
+            for item in (registry_.items or {}).values():
+                if item.in_kind != kind_name:
+                    continue
+                if item.pattern.fullmatch(ident):
+                    found.setdefault(item.name, {}).setdefault(ident, []).append(rel)
+                    break
+    return found
+
+
+def next_id(tree, kind: str, group: str = "") -> str:
+    """The identifier ``mint`` renders from the group's highest number plus
+    one, 1 when none: the ids present are the kind's files (``Kind.id_of``)
+    or, for an item id, the item's headings. ``tree`` is the project root.
+
+    ``ArtifactError``: unknown kind; no ``mint``; a group missing, unwanted
+    or not matching; the next id does not match ``id`` (a capped group is
+    full).
+    """
+    root = Path(tree)
+    registry_ = registry()
+    if kind in registry_.kinds:
+        entry = registry_.kinds[kind]
+        mint, group_re, id_re = entry.mint, entry.group_re, entry.id_re
+        if mint:
+            source = _mint_source(mint, group_re)
+            present = [
+                value
+                for value in (entry.id_of(rel) for rel in tree_rels(root))
+                if value is not None
+            ]
+        else:
+            present = []
+        name = kind
+    elif kind in (registry_.items or {}):
+        item = registry_.items[kind]
+        mint, group_re, id_re = item.mint, item.group_re, item.pattern
+        source = _mint_source(mint, group_re)
+        present = _item_ids(root, item)
+        name = f"item {kind}"
+    else:
+        raise ArtifactError(f"no artifact kind or item named {kind!r}")
+    if not mint:
+        raise ArtifactError(f"{kind} has no mint cell; its identifiers are not allocated")
+    if group_re and not group:
+        raise ArtifactError(f"{name} needs its group as the second word ({group_re})")
+    if group and not group_re:
+        raise ArtifactError(f"{name} takes no group")
+    if group_re and group and not re.fullmatch(group_re, group, re.ASCII):
+        raise ArtifactError(f"group {group!r} does not match {group_re!r}")
+    compiled = re.compile(source, re.ASCII)
+    highest = 0
+    for value in present:
+        match = compiled.fullmatch(value)
+        if match is None:
+            continue
+        if group_re and match.group("g") != group:
+            continue  # another group's number is not ours
+        highest = max(highest, int(match.group("n")))
+    candidate = _render_mint(mint, group, highest + 1)
+    if id_re is not None and not id_re.fullmatch(candidate):
+        raise ArtifactError(
+            f"{name}: the group is full; {candidate} does not match {id_re.pattern}"
+        )
+    return candidate
+
+
+def _item_ids(root, item) -> list[str]:
+    """The ids an item's headings give across the tree. A file of the item's
+    kind that cannot be read or decoded is an ``ArtifactError``, never a
+    silent skip: the allocator must not mint a number a heading already
+    holds."""
+    registry_ = registry()
+    out: list[str] = []
+    for rel in tree_rels(root):
+        if kind_of(rel) != item.in_kind:
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise ArtifactError(f"{rel} cannot be read: {exc}") from exc
+        out.extend(
+            ident
+            for ident, _title in defined_items(text, item.in_kind)
+            if item.pattern.fullmatch(ident)
+        )
+    return out
+
+
+def _next_free_ident(item, ident: str, present) -> str:
+    """The next free identifier of ``item`` after the ids ``present`` — the
+    ids the tree scan already collected. Computed here, not with ``next_id``:
+    that re-reads the tree and raises on an undecodable file of the item's
+    kind, which the scan has already reported (a widening finding) — the
+    twice-defined check must still answer."""
+    source = re.compile(_mint_source(item.mint, item.group_re), re.ASCII)
+    own = source.fullmatch(ident)
+    group = own.group("g") if own is not None and "g" in source.groupindex else ""
+    highest = 0
+    for candidate in present:
+        match = source.fullmatch(candidate)
+        if match is None:
+            continue
+        if item.group_re and match.group("g") != group:
+            continue
+        highest = max(highest, int(match.group("n")))
+    return _render_mint(item.mint, group, highest + 1)
+
+
+def tree_problems(root, rels=None, *, config) -> list[Problem]:
+    """The problems of the tree as a whole, not of one file: ``register_limit``
+    warnings, computed over the whole tree in every mode; an item defined
+    twice, naming both files and the next free id, reported when at least one
+    of the files is among ``rels`` (``rels=None`` examines the whole tree)."""
+    root = Path(root)
+    registry_ = registry()
+    tree = tree_rels(root)
+    if rels is None:
+        rels = tree
+    rels = [Path(rel).as_posix() for rel in rels]
+    in_rels = set(rels)
+    problems: list[Problem] = []
+    # register_limit: a kind's files over ``max_files`` in one directory,
+    # counted over the whole tree, so ``vsdd status`` (which validates the
+    # changed files only) still sees a register over its limit.
+    for kind in registry_.kinds.values():
+        if kind.max_files is None:
+            continue
+        dirs: dict[str, int] = {}
+        for rel in tree:
+            if kind_of(rel) != kind.name:
+                continue
+            directory = Path(rel).parent.as_posix()
+            dirs[directory] = dirs.get(directory, 0) + 1
+        for directory, count in sorted(dirs.items()):
+            if count > kind.max_files:
+                problems.append(
+                    Problem(
+                        directory,
+                        "register_limit",
+                        f"{count} {kind.name} files in {directory}; the register holds "
+                        f"{kind.max_files}. Retire or close some, or split the register.",
+                        "warning",
+                    )
+                )
+    # An item defined twice: compared across the whole tree, reported when at
+    # least one of its files is among ``rels``.
+    whole: list[Problem] = []
+    scoped = _items_in_tree(root, tree, problems=whole)
+    problems.extend(p for p in whole if p.rel in in_rels)
+    for item_name, ids in sorted(scoped.items()):
+        for ident, files in sorted(ids.items()):
+            if len(files) < 2:
+                continue
+            if not any(rel in in_rels for rel in files):
+                continue
+            nxt = _next_free_ident(registry_.items[item_name], ident, sorted(ids))
+            problems.append(
+                Problem(
+                    files[0],
+                    "id_mismatch",
+                    f"{ident} is defined by {files[0]} and {files[1]}; "
+                    f"the next free {item_name} is {nxt}",
+                    "error",
+                )
+            )
+    return problems
+
 
 def tree_rels(root) -> list[str]:
     """Every file under ``.factory/``, as project-relative POSIX paths."""
@@ -794,21 +1423,56 @@ def _tree_rels(root) -> list[str]:  # kept for callers inside the package
 def check_paths(root, rels=None, *, config, references=True):
     """Check files of the state tree; ``rels=None`` is the whole tree.
 
-    A file in the artifact territory that cannot be read or decoded is not
-    skipped silently: it is reported as an ``unreadable`` error, so a flush
-    can never commit it unchecked.
+    The bytes are read once. A ``raw`` kind is checked for its size only, so
+    a PNG or a design-system file is never decoded; every other file in the
+    artifact territory that cannot be read or decoded is not skipped
+    silently: it is reported as an ``unreadable`` error, so a flush can never
+    commit it unchecked. Defined items are collected once and handed to each
+    file's check.
     """
     root = Path(root)
     if rels is None:
         rels = tree_rels(root)
+    rels = [Path(rel).as_posix() for rel in rels]
+    in_rels = set(rels)
     problems: list[Problem] = []
+    item_map: dict | None = None
+    scan_unreadable: list[Problem] = []
+    if _has_item_refs(root, rels):
+        # The map spans the whole tree even when only some files are checked:
+        # a file checked without its domain-spec must not see its references
+        # as dangling (a finding of the widening). A file of the scan outside
+        # ``rels`` that cannot be read is reported, never skipped.
+        item_map = {
+            name: set(ids)
+            for name, ids in _items_in_tree(
+                root, tree_rels(root), problems=scan_unreadable
+            ).items()
+        }
     for rel in rels:
-        rel_posix = Path(rel).as_posix()
-        if kind_of(rel_posix) is None:
+        rel_posix = rel
+        kind_name = kind_of(rel_posix)
+        if kind_name is None:
             continue  # outside the artifact territories: nothing to check
         try:
-            text = (root / rel).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
+            data = (root / rel).read_bytes()
+        except OSError as exc:
+            problems.append(
+                Problem(
+                    rel_posix,
+                    "unreadable",
+                    f"{rel_posix} cannot be read or decoded: {exc}",
+                    "error",
+                )
+            )
+            continue
+        kind = registry().kinds.get(kind_name) if kind_name != "_unknown" else None
+        if kind is not None and kind.fmt == "raw":
+            problems.extend(_cap_problem(kind, rel_posix, len(data), config, None))
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
             problems.append(
                 Problem(
                     rel_posix,
@@ -824,9 +1488,24 @@ def check_paths(root, rels=None, *, config, references=True):
                 text,
                 config=config,
                 references=root if references is True else (references or None),
+                items=item_map,
             )
         )
+    # A file of the item scan outside ``rels`` that cannot be read: reported
+    # here, once, never instead of the main loop's own report of ``rels``.
+    reported = {problem.rel for problem in problems if problem.code == "unreadable"}
+    reported |= in_rels
+    problems.extend(problem for problem in scan_unreadable if problem.rel not in reported)
     return problems
+
+
+def _has_item_refs(root, rels: list[str]) -> bool:
+    """Whether any file of ``rels`` carries a reference into the items."""
+    registry_ = registry()
+    if not registry_.items:
+        return False
+    kinds = {name for name, kind in registry_.kinds.items() if _ref_targets(kind)}
+    return any(kind_of(rel) in kinds for rel in rels)
 
 
 def changed_paths(root) -> list[str]:

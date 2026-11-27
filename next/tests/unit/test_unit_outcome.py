@@ -183,6 +183,9 @@ def test_stuck_on_second_run_without_progress(tmp_path):
 def test_failed_runs_reset_by_progress_and_settlement(tmp_path):
     root, run1 = _ready(tmp_path)
     # Progress: a stage entry stamped inside run1's window; the streak is 0.
+    # The stamps are explicit, so the entry sits at the shared second T: it
+    # is inside run1's window, and run2 opens and is assessed in that same
+    # second — no second-granular boundary race (a widening finding).
     stamp = now_stamp()
     closure_update(
         root, CYCLE, "story", STORY,
@@ -190,10 +193,10 @@ def test_failed_runs_reset_by_progress_and_settlement(tmp_path):
             {"tests": {"state": "done", "sha": story_progress.head(root), "at": stamp}}
         ),
     )
-    run_end(root, run1)
+    run_end(root, run1, now=stamp)
     run2 = run_open(root, workflow="story", cycle=CYCLE, session="sess-second-bb",
-                    subject=STORY, stories=[STORY])["id"]
-    assert unit_outcome.failed_runs(root, CYCLE, STORY, run2, now_stamp()) == 0
+                    subject=STORY, stories=[STORY], now=stamp)["id"]
+    assert unit_outcome.failed_runs(root, CYCLE, STORY, run2, stamp) == 0
 
     # Without the entry both runs would count as failed.
     closure_update(

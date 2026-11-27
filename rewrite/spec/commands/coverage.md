@@ -19,8 +19,9 @@ Derived view ([[topic:stored-and-derived]]): "Reverse links, traceability matrix
 traceability", formerly "stored in several files and kept in step by policy", are computed by
 `vsdd refs <id>` and `vsdd coverage` from the artifacts' references and the closure records.
 
-Wall behaviour as for [[command:list]]: walled content left out by default; `--include-walled` only for a
-caller whose wall permits the class.
+Wall behaviour as for [[command:refs]]: unless `--include-walled` is given, each file in a class the
+`[reveals]` entry `coverage --include-walled` of `walls.toml` names is left out (the holdout scenarios, as
+shipped); the hook allows the flag only for a caller whose wall permits the class.
 
 ## Who may call it
 
@@ -28,4 +29,7 @@ caller whose wall permits the class.
 
 ## Output and failure cases
 
-The derived coverage view; writes nothing.
+Per contract the stories, criteria (`S-7.03#AC-2`), properties and scenarios that reach it, the
+uncovered contracts, and the capabilities and screens with what reaches them; a retired contract is not
+listed, a dropped story covers nothing. A file that cannot be read is the negative answer (exit 1, with
+the unreadable list), never a guess.

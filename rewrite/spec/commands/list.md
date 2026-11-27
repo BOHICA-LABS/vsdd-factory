@@ -7,8 +7,7 @@ sources: [BLUEPRINT.md#4.9, state.md#2.16, state.md#2.6]
 
 # `vsdd list`
 
-Derived catalogue of one artifact kind, showing computed statuses and leaving walled content out by
-default.
+Derived catalogue of one artifact kind, showing computed statuses.
 
 ## Syntax
 
@@ -17,14 +16,16 @@ default.
 ## What it does
 
 Derived view ([[topic:stored-and-derived]]): the catalogue of one artifact kind, "from a cache keyed by
-path, size and modification time". "`<kind>` is an artifact kind from `artifacts.toml` (`contract`, `story`,
-`scenario`, `property` and the rest)" ([[table:artifacts]]). "Whether a contract is implemented, an epic
-done, a decision record superseded" and a story in progress are computed, not stored: "`list` shows
-computed statuses."
+path, size and modification time" — the cache is `.factory/local/index.json`, keyed by path, size and
+modification time, proved on every read (no lock), and its absence or corruption is never an error.
+"`<kind>` is an artifact kind from `artifacts.toml` (`contract`, `story`, `scenario`, `property` and the
+rest)" ([[table:artifacts]]). "Whether a contract is implemented, an epic done, a decision record
+superseded" and a story in progress are computed, not stored: "`list` shows computed statuses"
+([[topic:computed-status]]).
 
-Wall behaviour. "These and `review show` leave walled content out by default; `--include-walled` prints it,
-and the hook allows that flag only for a caller whose wall permits the class." An unknown kind is refused
-for any caller with a wall, "as if it revealed every walled class".
+Wall behaviour. `list` takes no `--include-walled`: its rows come from the classes the `[reveals]` entry
+of `walls.toml` gives the kind, and the hook judges the command. As in the design, an unknown kind is
+refused for any caller with a wall, as if it revealed every walled class.
 
 ## Who may call it
 
@@ -32,5 +33,11 @@ for any caller with a wall, "as if it revealed every walled class".
 
 ## Output and failure cases
 
-Prints the derived catalogue; write-free. Failure: an unknown `<kind>` refused for a caller with a wall,
-per the wall rule above.
+One row per file: id, path, title, status, written, whether the file could be read, and its problem. The
+negative answer (exit 1) is a file that cannot be read or parsed, whose row is shown with its problem. It
+also covers the dependency case: a file a computed status of the listed kind reads and could not — a story
+behind a contract's implemented or an epic's done status, an ADR behind another ADR's superseded status —
+is named in `unreadable` with exit 1 though no row of the kind is unreadable; a file no status of the kind
+reads is not, so an undecodable story leaves `list brief`, `list subsystem` and `list adr` at exit 0 with
+`unreadable` empty. An unknown kind, a corrupt record or configuration is a usage error (exit 2). Without
+`--json`, `list` prints `id  status  title`.

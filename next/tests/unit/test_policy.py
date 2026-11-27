@@ -10,6 +10,7 @@ agree across the tables) covers them.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -575,3 +576,46 @@ class TestRegistryVocabularyAgrees:
     def test_each_reveal_entry_is_the_class_the_kind_s_glob_falls_in(self):
         for kind in {key[len("list "):] for key in REVEALS if key.startswith("list ")}:
             assert REVEALS[f"list {kind}"] == covering_classes(kind), kind
+
+
+class TestEveryKindRow:
+    """Every kind row carries machine cells (tests 1 to 3 of the catalogue
+    plan): a real id cell and a mint that renders it, a checked format where
+    the frontmatter cell is a string, and a cap on every row."""
+
+    _KINDS = tuple(
+        (name, row)
+        for name, row in ARTIFACTS.items()
+        if isinstance(row, dict) and name not in ("story-kind", "_unknown", "item")
+    )
+
+    def test_the_id_rows_and_their_mints(self):
+        from vsdd.state.artifacts import _group_sample, _render_mint
+
+        identified = 0
+        for name, row in self._KINDS:
+            id_cell = row.get("id")
+            if not id_cell:
+                continue
+            identified += 1
+            compiled = re.compile(id_cell)
+            mint = row["mint"]
+            group = row.get("group", "")
+            sample = (_group_sample(group) or "") if group else ""
+            rendered = _render_mint(mint, sample, 1)
+            assert compiled.fullmatch(rendered), (
+                f"{name}: mint {mint!r} renders {rendered!r}, no match for {id_cell!r}"
+            )
+        assert identified == 12, identified
+
+    def test_no_string_frontmatter_cell_without_a_checked_format(self):
+        for name, row in self._KINDS:
+            if isinstance(row.get("frontmatter"), str):
+                assert row.get("format") in ("toml", "json", "raw"), (
+                    f"{name}: a string frontmatter cell needs a checked format"
+                )
+
+    def test_a_cap_on_every_row(self):
+        for name, row in self._KINDS:
+            cap = row.get("max_bytes")
+            assert isinstance(cap, int) and cap > 0, f"{name} has no max_bytes cap"

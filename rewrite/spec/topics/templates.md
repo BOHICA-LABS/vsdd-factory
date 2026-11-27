@@ -12,8 +12,14 @@ remains of a template is a skeleton: the frontmatter keys with their starting va
 headings, each with one line saying what belongs under it.
 
 Skeletons live in `<plugin>/templates/<kind>.md`, one per agent-written kind, about 25 files of at most 40
-lines. A lint test checks each skeleton against its registry entry, so the two cannot drift. Method files
-cite them by that path, and `vsdd new <kind>` ([[command:new]]) stamps one with the next free identifier.
+lines. The registry is exact about what one holds: the frontmatter block lists every key of the row in
+order, `status` holds the first allowed value and every other key is empty, and the body then has each
+required heading with one line under it, or one line saying what the file holds. A skeleton for a `toml`
+kind is comments naming the tables; the `raw` and `json` kinds, the idea, spike-ledger-entry and
+change-request kinds have no skeleton and `vsdd new` refuses them. A lint test checks each skeleton
+against its registry entry — `skeleton_problems`, empty while skeletons and rows agree — so the two
+cannot drift. Method files cite them by that path, and `vsdd new <kind>` ([[command:new]]) stamps one
+with the next free identifier.
 
 ## What becomes of the 136 old templates
 

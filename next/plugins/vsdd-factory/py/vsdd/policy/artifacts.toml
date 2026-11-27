@@ -11,13 +11,22 @@
 # "Living" means edited in place with history in git.
 #
 # Slice depth: the [contract], [story], [[story-kind]] and [_unknown] rows are pinned by
-# tests/unit/test_policy.py. The other kind rows are the design's rows carried verbatim and are
-# untested design placeholders: their glob and id cells still use the design's notation (<NN>,
-# comma-listed alternates), not machine globs, and a loader would send every write to such a kind
-# to [_unknown] until the package that ships the kind gives them real cells. cap_note carries the
+# tests/unit/test_policy.py. Every kind row now carries machine cells; cap_note carries the
 # design's cap cell verbatim; where a kind caps per file (design-system, asset, demo-evidence,
 # review-report, analysis, deferred-item), max_bytes is the per-kind or per-story total and the
 # per-file caps are the prose in cap_note.
+#
+# Cell grammar (topics/artifact-rules.md): id is a regex the identifier matches; mint is a format
+# ending in {n} that renders the next identifier, with {group} where group (a regex for the group
+# argument) is set; dir is the parent directory derived from the identifier, empty when the file
+# name holds the id; format is toml, json or raw (absent: Markdown with frontmatter; a toml or
+# json file must parse, a raw file is checked for its size only); max_files is the number of files
+# of the kind one directory holds before vsdd validate warns (a register_limit warning); lock
+# names the individual freeze ("done", "accepted", "proven"; "spec" on two rows is read by no
+# code: the specification lock is by path class); template is the skeleton file under
+# <plugin>/templates/, absent when the kind has none. An [[item]] row (id, pattern, in, mint)
+# names an identified item that a file of kind `in` defines with a level-2 heading
+# `## <id>: <title>`. _outside lists paths under the state directory that are no artifact.
 #
 # Columns - the format of hooks.md#2.11.3 plus the state design's extras: glob/id/dir (path,
 # identifier pattern, derived directory; schemes are held by [[table:identifiers]] in the design);
@@ -35,9 +44,16 @@
 # resolved method of the caller's own stage (impl_method for an implement agent, tests_method for
 # a tests agent).
 
+# Paths under the state directory that are no artifact (top level: the one
+# key the loader reads before the kind rows). Collected research inputs commit
+# like any other file and no check reads them.
+_outside = [".factory/research/inputs/**"]
+
 [contract]
 glob        = ".factory/specs/product/contracts/*/BC-*.md"
 id          = '^BC-(\d+)\.(\d{2})\.(\d{3})$'  # equals the file stem and the frontmatter id
+mint        = "BC-{group}.{n:03d}"
+group       = '\d+\.\d{2}'
 dir         = "{1}.{2}"  # the parent directory is derived from the identifier
 frontmatter = { id = "str", title = "str", status = ["draft", "retired"], subsystem = "ref:subsystem", capability = "ref:capability", origin = ["new", "recovered"], replaced_by = "ref:contract?", aliases = "list[str]?" }
 writer      = "product-owner"
@@ -57,10 +73,13 @@ lifecycle   = "draft, then retired. \"Approved\" is computed: the latest approve
 [story]
 glob        = ".factory/stories/E-*/S-*.md"
 id          = '^S-(\d+)\.(\d{2})$'  # must equal the file stem and the frontmatter id
+mint        = "S-{group}.{n:02d}"
+group       = '\d+'
 dir         = "E-{1}"  # the parent directory is derived from the identifier
 writer      = "story-writer"
 headings    = ["Acceptance criteria"]
 max_bytes   = 16000
+template    = "story.md"
 lock        = "done"  # frozen once its delivery closure exists (artifact_locked)
 forbid      = ['\b[\w./-]+\.(rs|py|ts|tsx|js|go|java):\d+\b']  # volatile file:line citations
 tables      = true  # every table row has as many cells as its header
@@ -97,124 +116,158 @@ policy = "block"
 
 [brief]
 glob = ".factory/specs/product/brief.md"
-frontmatter = { title = "", status = ["draft"] }
+frontmatter = { title = "str?", status = ["draft"] }
 writer = "The main session in the brief skill, which saves the draft after each section; the product-owner, which writes the final text"
 max_bytes = 12000
+template = "brief.md"
 lifecycle = "Living. \"Approved\" is computed from decision brief. A brief that exists with no brief decision is \"in draft\", which is a route state: the next command is /vsdd-factory:brief."
 
 [prd]
 glob = ".factory/specs/product/prd.md"
-frontmatter = { title = "", status = "" }
+frontmatter = { title = "str?", status = "" }
 writer = "product-owner"
 max_bytes = 16000
+template = "prd.md"
 lifecycle = "Living. Goals, scope, non-goals, release slicing, success measures. It lists no contracts; that list is derived."
 
 [domain-spec]
 glob = ".factory/specs/product/domain/<section>.md"
-frontmatter = { title = "" }
+frontmatter = { title = "str?" }
 writer = "product-owner"
 max_bytes = 32000
+template = "domain-spec.md"
 lifecycle = "Living. One file per section: capabilities, entities, invariants, events, edge-cases, assumptions, risks, failure-modes, glossary. Items are ## CAP-012: Title headings. A retired item keeps its heading and gains a line Retired: replaced by CAP-031. A section over its cap splits by area: capabilities-billing.md."
 
 [supplement]
 glob = ".factory/specs/product/supplements/nfr.md, errors.md, interfaces.md"
-frontmatter = { title = "" }
+frontmatter = { title = "str?" }
 writer = "product-owner"
 max_bytes = 24000
+template = "supplement.md"
 lifecycle = "Living. Items are headings, as above."
 
 [architecture-overview]
 glob = ".factory/specs/architecture/overview.md"
-frontmatter = { title = "" }
+frontmatter = { title = "str?" }
 writer = "architect"
 max_bytes = 24000
+template = "architecture-overview.md"
 lifecycle = "Living."
 
 [subsystem]
 glob = ".factory/specs/architecture/SS-<NN>.md"
-frontmatter = { id = "", title = "", status = ["active", "retired"], depends_on = "", repo = "" }
+id = '^SS-(\d{2,})$'  # the mint's width is a minimum: SS-100 follows SS-99
+mint = "SS-{n:02d}"
+frontmatter = { id = "str", title = "str?", status = ["active", "retired"], depends_on = "list[ref:subsystem]?", repo = "" }
 writer = "architect"
 max_bytes = 16000
+template = "subsystem.md"
 lifecycle = "Living. The subsystem list is these files; there is no separate registry."
 
 [module-map]
 glob = ".factory/specs/architecture/modules.toml"
+format = "toml"
 frontmatter = "TOML: [[module]] with name, paths, subsystem, criticality, pure"
 writer = "architect"
 max_bytes = 16000
+template = "module-map.toml"
 lifecycle = "Living. Gates read it for criticality thresholds; the hook rule purity-advice may read it for pure paths."
 
 [project-conventions]
 glob = ".factory/specs/architecture/conventions.md"
-frontmatter = { title = "" }
+frontmatter = { title = "str?" }
 writer = "architect"
 max_bytes = 12000
+template = "project-conventions.md"
 lifecycle = "Living. How code is written in this project. Given to builders."
 
 [review-rules]
 glob = ".factory/specs/architecture/review-rules.md"
-frontmatter = { title = "" }
+frontmatter = { title = "str?" }
 writer = "architect"
 max_bytes = 8000
+template = "review-rules.md"
 lifecycle = "Living. The project's own rules for reviewers. It replaces the policy registry."
 
 [adr]
 glob = ".factory/specs/architecture/decisions/ADR-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["proposed", "rejected"], subsystems = "", supersedes = "" }
+id = '^ADR-(\d{3,})$'
+mint = "ADR-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["proposed", "rejected"], subsystems = "list[ref:subsystem]?", supersedes = "ref:adr?" }
 writer = "architect"
 max_bytes = 12000
+lock = "accepted"
+template = "adr.md"
 lifecycle = "proposed. \"Accepted\" is computed: an approved spec decision lists the record's id, and from then it is frozen, even under a later amendment. \"Superseded\" is derived. The old ADR-052 reached 685 KB at version 1.33 by being amended in place; here an amendment is a new record."
 
 [verification-property]
 glob = ".factory/specs/architecture/properties/VP-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["draft", "withdrawn", "retired"], contracts = "", method = ["unit", "property", "fuzz", "model-check", "proof", "manual"], module = "", harness = "", replaced_by = "" }
+id = '^VP-(\d{3,})$'
+mint = "VP-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["draft", "withdrawn", "retired"], contracts = "list[ref:contract]", method = ["unit", "property", "fuzz", "model-check", "proof", "manual"], module = "", harness = "", replaced_by = "ref:verification-property?" }
 writer = "architect"
 max_bytes = 6000
+lock = "proven"
+template = "verification-property.md"
 lifecycle = "draft. \"Active\" is computed from the approved specification set, and \"proven\" from the verify closure that lists it after the formal check of vsdd gate release passed for it. Frozen once proven, which the old protect-vp hook never actually enforced."
 
 [toolchain]
 glob = ".factory/specs/architecture/toolchain.toml"
+format = "toml"
 frontmatter = "TOML: [commands], test_report, [paths], in the shapes of the [commands] and [paths] keys of the project configuration"
 writer = "architect"
 max_bytes = 4000
+template = "toolchain.toml"
 lifecycle = "Living. The commands and path globs the project uses. For an empty repository the architect chooses them in spec; for an existing one ingest recovers them. It is part of the specification set, so the spec decision approves it, and the next survey writes its values into the factory.toml keys that are still unset."
 
 [assessment]
 glob = ".factory/specs/architecture/assessments/<slug>.md"
-frontmatter = { title = "", kind = ["verification", "service-clones", "clone", "port", "impact", "data-model", "feasibility"], cycle = "" }
+frontmatter = { title = "str?", kind = ["verification", "service-clones", "clone", "port", "impact", "data-model", "feasibility"], cycle = "" }
 writer = "architect"
 max_bytes = 16000
+template = "assessment.md"
 lifecycle = "Living. One per topic: the verification strategy, the service-clone assessment, one clone specification per service, a port assessment, the impact of a change."
 
 [dependencies]
 glob = ".factory/specs/architecture/dependencies.toml"
+format = "toml"
 writer = "architect"
+max_bytes = 16000
 lock = "spec"
+template = "dependencies.toml"
 lifecycle = "Part of the locked specification set, so a dependency a person approves in a merge decision cannot be written into it during a build. Dependency detection in vsdd story deliver reads dependencies.toml and the dependencies of every approved merge decision newer than the latest approved spec decision; the next spec or amendment run has the architect fold them in."
 
 [ux-overview]
 glob = ".factory/specs/ux/overview.md"
-frontmatter = { id = "", title = "", status = ["active", "retired"] }
+frontmatter = { id = "", title = "str?", status = ["active", "retired"] }
 writer = "ux-designer"
 max_bytes = 12000
+template = "ux-overview.md"
 lifecycle = "Living. UI projects only."
 
 [screen]
 glob = ".factory/specs/ux/screens/SCR-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["active", "retired"] }
+id = '^SCR-(\d{3,})$'  # the mint's width is a minimum: SCR-1000 follows SCR-999
+mint = "SCR-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["active", "retired"] }
 writer = "ux-designer"
 max_bytes = 8000
+template = "screen.md"
 lifecycle = "Living. UI projects only."
 
 [flow]
 glob = ".factory/specs/ux/flows/FLOW-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["active", "retired"], screens = "" }
+id = '^FLOW-(\d{3,})$'
+mint = "FLOW-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["active", "retired"], screens = "list[ref:screen]?" }
 writer = "ux-designer"
 max_bytes = 8000
+template = "flow.md"
 lifecycle = "Living. UI projects only."
 
 [design-system]
 glob = ".factory/specs/ux/design-system/**"
+format = "raw"
 frontmatter = "none (JSON, YAML, Markdown files)"
 writer = "ux-designer"
 max_bytes = 64000
@@ -223,6 +276,7 @@ lifecycle = "Living."
 
 [asset]
 glob = ".factory/specs/*/assets/<name>.(svg, png, jpg, mmd, excalidraw, drawio)"
+format = "raw"
 frontmatter = "none"
 writer = "The owner of the directory"
 max_bytes = 512000
@@ -231,28 +285,40 @@ lifecycle = "Living."
 
 [epic]
 glob = ".factory/stories/E-<N>/epic.md"
-frontmatter = { id = "", title = "", cycle = "", capabilities = "", status = ["open", "dropped"] }
+id = '^E-(\d+)$'
+mint = "E-{n}"
+dir = "E-{1}"
+frontmatter = { id = "str", title = "str?", cycle = "str", capabilities = "list[ref:capability]?", status = ["open", "dropped"] }
 writer = "story-writer"
 max_bytes = 6000
+template = "epic.md"
 lifecycle = "\"Done\" is derived: every story in the directory is done or dropped."
 
 [holdout-scenario]
 glob = ".factory/holdout/HS-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["active", "stale", "retired"], contracts = "", category = "", must_pass = "" }
+id = '^HS-(\d{3,})$'
+mint = "HS-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["active", "stale", "retired"], contracts = "list[ref:contract]", category = "", must_pass = "bool?" }
 writer = "product-owner"
 max_bytes = 6000
+template = "holdout-scenario.md"
 lifecycle = "Living. There is no separate wave scenario kind: the scenarios for a wave are those whose contracts the wave's stories implement, and the rotation sample is drawn by vsdd from a recorded seed."
 
 [review-report]
 glob = ".factory/reviews/<yyyy-mm-dd>-<lens>-<n>.md"
-frontmatter = { commit = "" }
+mint = "{group}-{n}"
+group = '\d{4}-\d{2}-\d{2}-[a-z][a-z0-9]*'
+frontmatter = { commit = "str?" }
 writer = "The reviewer for the lens, in an on-demand review started by the review skill"
 max_bytes = 16000
+max_files = 50
 cap_note = "16,000; at most 50 files, reported by vsdd status when exceeded"
+template = "review.md"
 lifecycle = "Write-once. The reviewer is handed the path, which vsdd review prepare <lens> returns. A review inside the pipeline writes no file: its structured result is the review."
 
 [holdout-evaluation]
 glob = ".factory/holdout/evaluations/<cycle>/<unit>-<n>.json"
+format = "json"
 frontmatter = "JSON: commit, seed, scores, symptoms, and walled_findings (the full form of scenario-review findings and of any finding located under holdout/)"
 writer = "vsdd checkpoint, from the evaluator's and the scenario-reviewer's step records"
 max_bytes = 24000
@@ -260,6 +326,7 @@ lifecycle = "Write-once. Inside the holdout wall. The product owner reads it whe
 
 [demo-evidence]
 glob = ".factory/demo/<cycle>/<story>/AC-<k>.(tape, spec.ts, sh), AC-<k>.txt, AC-<k>.png, report.md"
+format = "raw"
 frontmatter = "none"
 writer = "demo-recorder"
 max_bytes = 1500000
@@ -268,34 +335,39 @@ lifecycle = "The script and the text transcript are the evidence, because they c
 
 [analysis]
 glob = ".factory/analysis/<scope>/<slug>.md"
-frontmatter = { title = "", pass = "" }
+frontmatter = { title = "str?", pass = "" }
 writer = "codebase-analyzer"
 max_bytes = 24000
+max_files = 40
+template = "analysis.md"
 cap_note = "24,000; 40 files per scope"
 lifecycle = "Living during ingestion, then kept as the source of recovered contracts. The scope is codebase or a reference repository's name."
 
 [research-report]
 glob = ".factory/research/<yyyy-mm-dd>-<slug>.md"
-frontmatter = { title = "", kind = ["domain", "technical", "market", "competitive", "feedback", "opportunity", "retrospective"], question = "" }
+frontmatter = { title = "str?", kind = ["domain", "technical", "market", "competitive", "feedback", "opportunity", "retrospective"], question = "" }
 writer = "researcher"
 max_bytes = 32000
+template = "research-report.md"
 lifecycle = "Living. A superseded report is deleted with vsdd retire, by the checkpoint when a step names it. A report of kind retrospective carries the cycle's proposals, each naming the line it would add to conventions.md or review-rules.md; this replaces the lessons register."
 
 [spike-ledger-entry]
 glob = ".factory/spikes/SP-<NNN>.md"
+id = '^SP-(\d{3,})$'
+mint = "SP-{n:03d}"
 writer = "vsdd spike open creates it; vsdd spike record completes it"
 max_bytes = 4000
 lifecycle = "Permanent. vsdd spike open searches it first, so a question already answered is not run again; an earlier finding is returned only to an asker whose own deny set is covered by the entry's read_deny, so a finding produced under looser walls never reaches a stricter asker. The body holds the answer and up to ten evidence lines."
 
 [spike-ledger-entry.frontmatter]
-id = ""
+id = "str"
 question = ""
 asker = ""
 run = ""
 ref = ""
 opened = ""
 minutes = ""
-verdict = ["confirmed", "refuted", "answered", "inconclusive", "refused"]
+verdict = ["confirmed", "refuted", "answered", "inconclusive", "refused", ""]
 method = ""
 agent = "the runner's agent id, from the caller marker"
 asker_type = "the asker's agent type, whose walls the runner inherits; taken from the asking step's stored record or from the hook's admission record, never from the runner's argument"
@@ -307,25 +379,97 @@ name = "for a named spike"
 
 [idea]
 glob = ".factory/ideas/ID-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["proposed", "pursue", "research", "deferred", "rejected"], score = "", decided = "" }
+id = '^ID-(\d{3,})$'
+mint = "ID-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["proposed", "pursue", "research", "deferred", "rejected"], score = "", decided = "" }
 writer = "vsdd idea register"
 max_bytes = 3000
 lifecycle = "Permanent, so rejected and deferred ideas are not proposed again. Body: a summary."
 
 [deferred-item]
 glob = ".factory/deferred/<slug>.md"
-frontmatter = { title = "", target = "a story, an epic or unscheduled", source = "", severity = "", decided = "date" }
+frontmatter = { title = "str?", target = "a story, an epic or unscheduled", source = "", severity = "", decided = "date" }
 writer = "The main session through the defer skill, which only a person can invoke"
 max_bytes = 2000
+max_files = 40
+template = "deferred-item.md"
 cap_note = "2,000; at most 40, reported by vsdd status when exceeded"
 lifecycle = "Deleted by vsdd retire <path>. Waivers and advisory findings are not stored here: vsdd report debt derives them from closure records, together with the debt a baseline recorded."
 
 [change-request]
 glob = ".factory/requests/CR-<NNN>.md"
-frontmatter = { id = "", title = "", status = ["queued", "active", "done", "dropped"], received = "", cycle = "the cycle the request runs in, once it has one", amendment = "true for a request written when a spec-gap decision is settled amend" }
+id = '^CR-(\d{3,})$'
+mint = "CR-{n:03d}"
+frontmatter = { id = "str", title = "str?", status = ["queued", "active", "done", "dropped"], received = "", cycle = "the cycle the request runs in, once it has one", amendment = "true for a request written when a spec-gap decision is settled amend", decision = "str?", spike = "str?" }
 writer = "vsdd survey feature, for every request; settle_decision, for an amendment; vsdd import, for epics that were in flight; vsdd story new-fix --maintain, for a maintenance cycle"
 max_bytes = 8000
 lifecycle = "This is the only copy of a request: cycle.json names it. The briefing shows how many are queued. When the cycle closes the route starts feature with the oldest. An amendment request is not queued: it runs inside the open cycle. Body: the request as the person gave it, or for an amendment the gaps it covers."
+
+# Identified items: a file of kind `in` defines one with a level-2 heading
+# `## <id>: <title>`. next_id takes the item's mint with the highest n among
+# the headings, or 1; a `ref:<item>` value is checked for existence against
+# these headings.
+
+[[item]]
+id = "capability"
+pattern = 'CAP-\d{3,}'  # the mint's width is a minimum: CAP-1000 follows CAP-999
+in = "domain-spec"
+mint = "CAP-{n:03d}"
+
+[[item]]
+id = "entity"
+pattern = 'ENT-\d{3,}'
+in = "domain-spec"
+mint = "ENT-{n:03d}"
+
+[[item]]
+id = "invariant"
+pattern = 'DI-\d{3,}'
+in = "domain-spec"
+mint = "DI-{n:03d}"
+
+[[item]]
+id = "event"
+pattern = 'EVT-\d{3,}'
+in = "domain-spec"
+mint = "EVT-{n:03d}"
+
+[[item]]
+id = "edge-case"
+pattern = 'DEC-\d{3,}'
+in = "domain-spec"
+mint = "DEC-{n:03d}"
+
+[[item]]
+id = "assumption"
+pattern = 'ASM-\d{3,}'
+in = "domain-spec"
+mint = "ASM-{n:03d}"
+
+[[item]]
+id = "risk"
+pattern = 'R-\d{3,}'
+in = "domain-spec"
+mint = "R-{n:03d}"
+
+[[item]]
+id = "failure-mode"
+pattern = 'FM-\d{3,}'
+in = "domain-spec"
+mint = "FM-{n:03d}"
+
+[[item]]
+id = "nfr"
+pattern = 'NFR-\d{3,}'
+in = "supplement"
+mint = "NFR-{n:03d}"
+
+[[item]]
+id = "error-code"
+pattern = 'E-[A-Z]+-\d{3,}'
+in = "supplement"
+mint = "E-{group}-{n:03d}"
+group = '[A-Z]+'
 
 # ---- the story kinds (BLUEPRINT.md#4.6; pipeline.md#2.9.13) -----------------
 #

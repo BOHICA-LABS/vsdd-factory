@@ -1,0 +1,8 @@
+[
+  {
+    "id": "S3B-state-core-2",
+    "outcome": "fixed",
+    "what_was_done": "Real registry cells for every kind: 12 id rows with mints that render their ids and groups (contract, story, subsystem, adr, verification-property, screen, flow, epic, holdout-scenario, idea, spike-ledger-entry, change-request), typed frontmatter cells (str ids and titles, ref: and list[ref:] links, the optional value list on spike verdict, the change-request decision and spike keys), format cells (toml, json, raw) that make the body parse a checked fact, max_bytes on every row (dependencies 16000), max_files registers (deferred-item 40, review-report 50, analysis 40), per-kind lock cells (adr accepted, verification-property proven), 25 skeletons checked by skeleton_problems, [[item]] rows for the ten identified items, and _outside so collected research inputs commit. test_policy pins the real cells in TestEveryKindRow, not the waiver.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; tests/unit/test_policy.py::TestEveryKindRow; tests/unit/test_catalogue_registry.py (tests 1 to 3, 12 to 14 of the checks)"
+  }
+]

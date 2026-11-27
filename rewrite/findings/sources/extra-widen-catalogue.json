@@ -1,0 +1,82 @@
+[
+  {
+    "id": "WB-catalogue-1",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_headings)",
+    "problem": "S1, close-out (the plan's (b)): artifacts._headings closes only a ``` fence, while story_unit.acs closes ~~~ as well, and story_unit.acs re-walks headings that artifacts.criteria already reads. The two readers agree today (test_catalogue_registry.test_n4 ties them on six bodies) but are two copies.",
+    "proposed_resolution": "close-out (6) folds them: story_unit.acs calls artifacts.criteria, and _headings learns to close a ~~~ fence.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-2",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml [reveals]",
+    "problem": "H3 (the plan's (c)): vsdd path HS-014 shows that a scenario exists, but [reveals] has no path entry, so the read-wall command view of vsdd path reveals more than the file views do.",
+    "proposed_resolution": "walls-read takes it as a limit and writes it into rules/read-walls.md, or adds a path entry naming the union of classes.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-3",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py, next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py",
+    "problem": "S3, close-out (the plan's (d)): delivered is also stated in checkpoint, preconditions and admission; its one home is decisions.story_done (P2), which those readers should move to when records-locks lands.",
+    "proposed_resolution": "close-out (6) folds the four statements into decisions.story_done as the single predicate.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-4",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (stamp), next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (next_id)",
+    "problem": "S1, close-out (the plan's (e), WG1-state-19): the wave carries private frontmatter emitters and number allocators (catalogue.stamp composes frontmatter itself, artifacts.next_id and the mint renderers); V/frontmatter.py gains no render in wave 1.",
+    "proposed_resolution": "close-out (6) folds them: artifacts.next_id for numbers, a render beside split in V/frontmatter.py that refuses control characters.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-5",
+    "origin": "widening catalogue, builder",
+    "severity": "major",
+    "where": "rewrite/spec/conventions.md (Identifiers), rewrite/spec/topics/artifact-rules.md",
+    "problem": "The plan's (f) for the spec pass: conventions.md gains the id-rule sentence of RESOLUTIONS-state.md section 4, and topics/artifact-rules.md, which no package implements, needs the 3.1 cell grammar (mint, group, format, max_files, lock, [[item]], _outside) and the D6 flat-frontmatter sentence added to the cells paragraph; the builder could not edit either file (paths.txt gives catalogue only the command and topic hunks named above).",
+    "proposed_resolution": "the orchestrating session's spec pass adds the two passages before wave 2 plans artifacts-rule.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-catalogue-8",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/catalogue.md section 3.1 (frontmatter); next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+    "problem": "Departure from the plan's letter: 3.1 says title and review-report's commit become \"str\" (required), but the slice's fenced test tree writes base-valid files of those kinds with no frontmatter at all (test_survey_decisions plants conventions.md as bare text), and a required title refused them at flush. Built instead: \"str?\" everywhere except the pinned contract and story rows, which required the title at the base already. The cells stay typed (the S3B-state-core-2 fix holds); only the requiredness loosens to keep every base-valid file valid.",
+    "proposed_resolution": "the plan's cell list is read with title and commit optional unless the row is pinned; a stricter answer is a change for close-out together with the fence's test tree.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-6",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py",
+    "problem": "vsdd new is a raw command, so vsdd new --help answers a refusal about the kind --help (exit 2) rather than a usage text; --json and --wait are honoured by the dispatcher's splitter, but a value that is exactly the token --json would be taken by the splitter.",
+    "proposed_resolution": "hook-core or config-set (wave 2, both own the dispatcher's seams) gives raw commands an optional help form; until then vsdd --help names new and its summary.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-catalogue-7",
+    "origin": "widening catalogue, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (status)",
+    "problem": "The one spec-file-approved row of D10 re-reads spec_file_set for every entry of a list; a project with thousands of specification files re-scans per row. Measured harmless at the slice's scale, open for the hub's.",
+    "proposed_resolution": "memoise the spec file set per index build when a list view computes statuses (one scan per command, not per row).",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
