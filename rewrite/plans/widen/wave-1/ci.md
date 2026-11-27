@@ -389,7 +389,8 @@ fail; after X8 there is no spec. So do the tests that read `rewrite/spec`:
 `tests/unit/test_{policy,state_decisions,cmd_env,state_facade}.py`,
 `tests/lint/test_roster_lint.py`, `observe`'s `test_observe_{event_types,stack_files}.py` and the
 rules units' `tests/hooks/test_{gate_guard_subcommands,session_rules_core,auto_allow_inputs}.py`;
-any other wave 1 test that reads `rewrite/spec` joins them.
+seam 2's `tests/lint/test_agent_files.py` and `tests/lint/test_seam_2_schema_names.py` (their
+`_spec_dir` helpers; finding `seam-2-C1-3`); any other test that reads `rewrite/spec` joins them.
 One resolution: before X3 the tables they read get a home under `next/`, looked for first;
 nothing is skipped. Test: `check.py` and those tests in a copy laid out as after X3.
 - **CI-F3** (done by the orchestrating session). `--ignore=tests/cross` leaves nothing

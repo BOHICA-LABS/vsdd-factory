@@ -68,7 +68,11 @@ Seam 2 stands below all six agent units and makes this change. `lint` (wave 2) k
   hand, because it is given paths and never ids. `method_file_problems` holds a method to its owners'
   forms: `ID_PATH_SENTENCE` when an owner is `path`, `GLOB_SENTENCE` when an owner is `glob`, each
   required, and neither sentence when no owner has that form; a method whose owners are all `none`
-  also holds `BLOCKED_SENTENCE` in `## Inputs`. `score-ideas` so carries both sentences.
+  also holds `BLOCKED_SENTENCE` in `## Inputs`. `score-ideas` so carries both sentences. *As built by
+  seam 2 (finding `seam-2-C1-2`, 2026-11-26):* "neither sentence" is held for the `none` form; a
+  `path`-form method may carry the Glob sentence as a fallback for a caller without a shell (the
+  shipped `failing-tests.md` does), and that is the one departure. Still to build, by `lint`: the
+  id-to-path sentence in a method none of whose owners is of the `path` form is a problem.
 - **f.** The stop sentence: `M4_REVIEWER_STOP_SENTENCE` for a method whose owners are all of the
   reviewer tier; `SPIKE_STOP_SENTENCE` for `spike`; `M4_STOP_SENTENCE` for every other. `REVIEWER_METHODS`
   stays as a name: the methods whose owners are all of the reviewer tier.

@@ -1136,3 +1136,31 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   at 21:33 at a load average of 357.
 - Scan clean (29 files); committed by path, signed, as `b6e149dc`.
 
+### 2026-11-26 21:47: the cheap-tier story run passed with the documented command
+
+- Record commit `625c7298` (signed, scanned: 42 files). The branch is 11 ahead of the remote.
+- 21:42 to 21:45: `cd next && uv run --no-sync python -B tests/e2e/run.py story`, unchanged, from the
+  orchestrating session's shell at a load average above 300. `ok: true`: 13 of 13 checks, 1 attempt,
+  2 turns, 197 seconds, 48 cents, 6 agent starts, nothing improvised. Saved as `first-run-cheap-3.json`.
+- The roster tier started at 21:46 (D37).
+
+### 2026-11-26 21:58: the roster-tier story run passed; the first real story run has passed
+
+- 21:46 to 21:57: `run.py story --tier roster`. `ok: true`: 13 of 13 checks, the tier reached every
+  step, 1 attempt, 2 turns, 644 seconds, 1.26 dollars, 6 agent starts, nothing improvised. Saved as
+  `first-run-roster-1.json`.
+- Both tiers have now passed with the documented command on the committed slice (`b6e149dc`). The hold
+  stays until the stack has been replayed on the trunk, checked at its top and has carried the story
+  run (`ORCHESTRATION.md` 5.3); four of its levels still have fix rounds in flight.
+
+### 2026-11-26 22:06: seam 2 reported, was sealed and stacked
+
+- Returned at 21:58: the six items built as written; five leftovers, none on the path of ordinary use,
+  three for `lint`, one for `e2e-story`, one answered here.
+- Its fixer had changed the driver's SIGINT test and the stand-in claude to cure a failure it met in its
+  full run; those files are not the seam's, and the trunk fixed the same test differently in `b6e149dc`.
+  Both were put back to the seam's base before the seal, so the replay onto the trunk will not conflict
+  there. `CI-F2`'s list names seam 2's two spec-reading tests; SA-e carries its one departure.
+- Sealed, replayed onto `auto-allow` (`19097ed2`): static checks green; the lint tests, the gate list
+  tests and the corpus (eight new entries against every stacked rule) give 220 passed, 1 skipped.
+

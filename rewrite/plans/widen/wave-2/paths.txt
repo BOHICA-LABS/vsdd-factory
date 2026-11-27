@@ -578,6 +578,7 @@ lint  own  next/tests/lint/test_check.py
 # Five public aliases and reference_problems; E1 and E2 only (the agent tables are seam 2's).
 lint  own  next/tests/lint/test_roster_lint.py
 lint  own  next/tests/lint/test_agent_files.py
+lint  hunk next/tests/lint/test_seam_2_schema_names.py
 # The step `Lint suite` goes; T7 and its example E3.
 lint  hunk next/.github/workflows/ci.yml
 lint  hunk next/tests/lint/test_ci_workflow.py

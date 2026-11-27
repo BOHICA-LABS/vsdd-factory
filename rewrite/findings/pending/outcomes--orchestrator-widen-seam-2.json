@@ -1,0 +1,32 @@
+[
+ {
+  "id": "seam-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal: the seam's change to next/tests/unit/test_e2e_probe.py and next/tests/unit/fixtures/e2e/fake_claude.py, two files no line of wave-2/paths.txt gives it, is taken out of its worktree (both files are back at the seam's base), so the seam's commit holds items 1 to 6 only and unit_scope.py prints nothing for it. The mark seam-2-2 keeps the removed change.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "seam-2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2 (the unit e2e-story, wave 4). The cause the confirmer measured (a Python started as a background job of a non-interactive shell inherits SIGINT as ignored) is fixed on the trunk by E2RUN-11 (commit b6e149dc: test_sigint_kills_and_records sets signal.default_int_handler for its duration and restores it; shown passing from a background shell and in the foreground), and the seam's own SIGTERM version is taken out (seam-2-C2-1). What is left is the hardening the confirmer proposes: the fake session writes a ready file before its sleep, the timer thread sends SIGINT only when that file exists and an event set at run_attempt's return is still unset, and the ready file is asserted with the attempt's stderr before the interrupt assertion, so that the 2-second timer cannot outrun a slow start on a loaded machine and a session that ends early cannot let the timer kill pytest.",
+  "where": "rewrite/plans/widen/ORDER.md"
+ },
+ {
+  "id": "seam-2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2, with a hunk line on the file). test_design_schemas_is_the_spec_schema_table holds a literal 51 beside the set equality with rewrite/spec/schemas/, so the three steps of the check's own message, followed for a new design schema, still fail the test: drop the literal. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "seam-2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2, which owns tests/lint/test_agent_files.py). method_file_problems also reports ID_PATH_SENTENCE when a method's owners hold no path form; the Glob sentence stays allowed in a path-form method. The departure is written into ruling SA-e of rewrite/plans/widen/wave-2/RESOLUTIONS-agents.md by the orchestrating session. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md; rewrite/plans/widen/wave-2/RESOLUTIONS-agents.md"
+ },
+ {
+  "id": "seam-2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B0 (the units lint and release-tools, with CI-F2). The orchestrating session added tests/lint/test_agent_files.py and tests/lint/test_seam_2_schema_names.py to CI-F2's list in rewrite/plans/widen/wave-1/ci.md; when design_path is built it replaces both _spec_dir helpers. TestAfterPromotionLayout stands in until then. In lint's launch notes.",
+  "where": "rewrite/plans/widen/wave-1/ci.md; rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ }
+]

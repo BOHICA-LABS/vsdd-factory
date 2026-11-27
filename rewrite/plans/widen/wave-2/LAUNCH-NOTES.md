@@ -58,7 +58,13 @@ The independent check's list, unit by unit, word for word:
 - `spike-bounds` (H8): `WR-registers-spikes-14` with `-F1-1` (the asking step is not checked against the
   dispatch; `-F1-1` gives the fix and three acceptance tests).
 - `schemas` (C1): `WB-records-locks-1`.
-- `lint` (B0, B6): `WB-auto-allow-7` (`test_auto_allow_inputs.py::test_ties` joins the list of `CI-F2`).
+- `lint` (B0, B6): `WB-auto-allow-7` (`test_auto_allow_inputs.py::test_ties` is on the list of `CI-F2`);
+  from seam 2: `seam-2-C1-1` (drop the literal 51 from `test_design_schemas_is_the_spec_schema_table`: the
+  set equality holds the list, and the check's message is then the whole remedy; a hunk line is in
+  `paths.txt`), `seam-2-C1-2` (`method_file_problems` reports the id-to-path sentence in a method with no
+  `path`-form owner; SA-e carries the one departure), `seam-2-C1-3` (the `_spec_dir` helpers of
+  `test_agent_files.py` and `test_seam_2_schema_names.py` give way to `design_path`; both are on `CI-F2`'s
+  list). Texts: `rewrite/findings/results/widen-seam-2.json`, `result.still_open`.
 - `config-set` (S1): `widen-init-detect-r3-C1-1` (one more row of the differential test against `make`);
   `WB-catalogue-6` (a raw command such as `vsdd new` has no help form, and a value that is exactly the
   token `--json` is taken by the dispatcher's splitter).
