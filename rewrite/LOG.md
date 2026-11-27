@@ -1502,3 +1502,16 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   units.
 - By hand: the last section of `wave-2/LAUNCH-NOTES.md` (seven corrections of wave 2 plans that wave 3's close handed
   on) and a new `wave-3/LAUNCH-NOTES.md`.
+
+### 2026-11-27 13:52: the spec pass of wave 3 is applied
+
+- `widen-wave3-spec-pass` reported after two passes: the ten texts are in the spec, `PACKAGES.md` names
+  `survey-upkeep`, `SHARED-FILES.md` holds the five amendments, the triage of wave 3 holds the close's table
+  (`S6B-first-run-4` goes to `close-out`). `check.py static` 30 of 30 and the lint suite green on the trunk after it.
+- Its confirmation raised four minors. Two were fixed by the second pass (a sentence stated twice; two orders of the
+  frontmatter keys). One was two lines of the spec outside what the round might write, corrected by hand
+  (`vsdd note '<text>'` in `records/notes.md` and `topics/status-report.md`). One is the user's: whether `git-floor`
+  joins the required checks at the cutover (item 23; the close's text stands until then).
+- Corrected by hand as well: "Twelve of the thirteen" skills in `topics/skill-file.md` reads eleven (`ORCH-14`).
+- The round found and removed three stale `__pycache__` folders under `next/plugins` of the main checkout, written at
+  04:03 and 04:34 by a Python run without `-B`; they made two static checks fail there. Not yet traced.

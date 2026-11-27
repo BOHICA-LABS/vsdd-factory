@@ -28,6 +28,9 @@ Directories and what they test:
   against the provider's code, first run when the consumer is stacked above the provider. A plain
   `pytest` run collects the directory; a unit's own run leaves it out with
   `--ignore-glob='tests/cross/*'`.
+- `tests/gitfloor/` - the git facts M1 rests on, at the floor; outside `testpaths`, run by the job `git-floor`.
+- `tests/team/` - the two-clone harness and the team proof's scenarios ([[packaging:proof-team]]); outside
+  `testpaths`, run by the job `team`.
 
 The frontmatter reader is a small subset parser that ships in the plugin. A differential test parses every
 frontmatter block in the plugin (agents, skills, templates), and every artifact frontmatter block in the fixture

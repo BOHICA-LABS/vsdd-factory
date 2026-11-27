@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-wave3-spec-pass-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Corrected on the trunk by the orchestrating session on 2026-11-27, as the second confirmation asked: rewrite/spec/records/notes.md line 13 and the row 'A person leaves a note' of rewrite/spec/topics/status-report.md now give `vsdd note '<text>'`, as the Syntax of commands/note.md and the row it quotes do. A search of rewrite/spec/ for the double-quoted form finds nothing outside the generated briefs. No unit in flight has changed either file, and the unit status is not cut.",
+  "where": "rewrite/spec/records/notes.md; rewrite/spec/topics/status-report.md"
+ },
+ {
+  "id": "ORCH-14",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/topics/skill-file.md, 'The two shapes': 'Twelve of the thirteen' reads 'Eleven of the thirteen' (thirteen skills in the registry; research and retro are forked). No program under next/ reads the file.",
+  "where": "rewrite/spec/topics/skill-file.md"
+ }
+]

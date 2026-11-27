@@ -65,6 +65,10 @@ From BLUEPRINT.md#4.3 (authoritative for the roster's walls):
 ## What the walls rest on
 
 - Spike containment: a spike runner inherits the asker's walls, on hook-written facts ([[rule:spike-bounds]]). This is what lets `code-reviewer`, `holdout-evaluator` and `scenario-reviewer` ask safely.
+- A walled spike keeps its ledger entry inside the holdout wall, and its kept worktree is denied to
+  callers denied `holdout` ([[rule:spike-bounds]]); which spikes are walled is in [[topic:spikes]], and
+  what a reader outside the wall is given of one in [[topic:walled-findings]] (decision D40, answer 11;
+  built in wave 3 of the widening).
 - Step results store walled findings so that derived outputs carry only the walled key ([[rule:step-results]]).
 - Every agent with a `read_deny` entry has only tools the runner can inspect, plus tools that cannot
   read project files; a lint test checks this against `walls.toml` (need A2).

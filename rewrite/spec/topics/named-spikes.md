@@ -31,3 +31,7 @@ and ledger file names are the same.
 
 The cap on open named spikes (`spikes.max_open`, 3) and the daily cap are enforced by
 `vsdd spike open`.
+
+Retention ([[config:spikes]]): a spike worktree is removed once its entry is recorded and
+`spikes.retain_days` have passed, or its asking story is delivered; never while the entry is open; one
+with changes is kept and listed; the branch is kept.

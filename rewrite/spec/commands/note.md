@@ -11,7 +11,8 @@ Adds a note a person asked to keep to `notes.json`.
 
 ## Syntax
 
-`vsdd note "<text>"`
+`vsdd note '<text>'`: one single-quoted argument that holds no single quote; a double-quoted text gets no
+caller marker ([[topic:caller-identity]]).
 
 ## What it does
 
@@ -23,7 +24,7 @@ with `vsdd note`."
 
 ## Who may call it
 
-The main session, on request ("A person leaves a note | `vsdd note "<text>"` | `notes.json` | The main
+The main session, on request ("A person leaves a note | `vsdd note '<text>'` | `notes.json` | The main
 session, on request"). The `auto-allow` rule grants the main session's own call of it: "including for the
 main session `vsdd driver`, `vsdd checkpoint brief` and `vsdd note`, which the driver and the brief skill
 run."

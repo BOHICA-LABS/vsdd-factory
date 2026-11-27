@@ -241,7 +241,7 @@ must first write and is on no chain of section 8.
 | 3 | `survey-build` | The `merge` decision and `awaiting_merge` in a story's position; descoping: of `delivery-governed` | Promise: `wave-3/ORDER.md` 6.1, row 4 |
 | 3 | `team-sync` | The fetch before the four surveys `survey-build` adds | Row: the fetch is one row of the survey frame `survey-plan` built (`wave-3/ORDER.md` 6.1, row 1) |
 | 3 | `survey-build`, `story-rest` and the four `wf-*` units; `survey-upkeep`; `flags-story`, `flags-plan`; `gate-sweep`; `team-harness`; `wf-spike-discover` | What each needs of `prelude`; of `survey-build`; of `survey-build`, `team-sync`, `rules-bash`, `gate-release` and `flags-story`; of `gate-release`; of `team-sync`; of `spike-walled` | After: `wave-3/ORDER.md` 6.3 |
-| 3 | Every other need of the wave | | `wave-3/ORDER.md` 6: promises 1 to 16 with their cross tests, and the rows |
+| 3 | Every other need of the wave | | `wave-3/ORDER.md` 6: promises 1 to 17 with their cross tests, and the rows |
 | 4 | `e2e-story`, `e2e-smoke` | Both write under `E/` | Disjoint paths in `wave-4/paths.txt` |
 | 4 | `origin-report` | The event `origin.refused` and the message function, of `origin-refusals` | After: it is cut when `origin-refusals` is on the stack |
 | 4 | `origin-refusals` | Smoke probes 7 and 10 and the layer-4 command line in the form the refusals need (`D36-18`), of `e2e-smoke` | Promise: `e2e-smoke` writes them as `D36-18` gives them; the wave's planning close fixes the text |

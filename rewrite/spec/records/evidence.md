@@ -25,9 +25,16 @@ identities ([[command:gate-red]]). The green record's `flaky` list is copied int
 because evidence is not kept (see [[record:closure]] and [[topic:evidence-lookup]]). The report of a base
 commit, `local/evidence/_base/<sha12>.xml`, is kept beside the records and is not a record.
 
+The sweep keeps each command check's output beside its record, and each check's sweep data under
+`data/<run>/`.
+
 Cap 8,000 bytes (the raw output beside it is cut to 256 KB). Kept until the subject's unit closes.
 The base reports beside the records are not capped records; base reports older than
 `state.retain_runs_days` are deleted when a new one is written.
+
+## Feature flags (decision D31; built when the build widens)
+
+A record may carry `metrics.flags` ([[table:flag-checks]]).
 
 ## Team use (decision D33; built when the build widens)
 

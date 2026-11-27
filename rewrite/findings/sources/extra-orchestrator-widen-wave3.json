@@ -1,0 +1,50 @@
+[
+ {
+  "id": "W3SP-1",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-27",
+  "severity": "major",
+  "where": "the spec files named in rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4, items 2, 4, 5, 6, 7, 9, 11, 12, 13 and 14",
+  "problem": "These ten texts of section 4 ('The spec pass') are not in the design yet. Each is a correction or an addition to a spec file that no build package of wave 3 implements or that no unit of the wave can reach, and the plans of wave 3 rest on them.",
+  "proposed_resolution": "Apply each text where section 4 says, word for word where it gives the words. Where a text no longer fits the file as it reads today (twelve levels of the widening have landed since a planner last read some of these files), apply its meaning and say what differs. Item 2 brings section 10 of rewrite/plans/widen/wave-3/ORDER.md (F-a to F-i) into topics/skill-file.md as 'The frame', with the sentence about lint-close: if the file would pass 16 KB, the frame goes into a new spec file that is registered and linked from skill-file.md. Item 6 has three parts and all three are applied: the row and the four cutover names for the job team in packaging/ci.md; the sentence for tests/team/ in packaging/tests-python.md; the row for git-floor in ci.md with its sentence in tests-python.md. Item 11 names the sentences D1 to D5 and D10 of section 5 of rewrite/plans/widen/wave-3/spike-walled.md, each where its file states the matter. For each of the ten items say in what_was_done: the file, the sentence as you wrote it, what under next/ reads that file, and the result of the tests you ran after the change (see the guidance: the trunk must stay green).",
+  "on_slice_path": false
+ },
+ {
+  "id": "W3SP-2",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-27",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/PACKAGES.md; rewrite/plans/widen/ORDER.md",
+  "problem": "The close cut the unit survey-build in two. PACKAGES.md does not name the new unit survey-upkeep under S3, and nothing has checked that the master order as the close left it agrees with the wave's own order (97 units in all; 21 in wave 3).",
+  "proposed_resolution": "As RESOLUTIONS.md section 3, item 1, and section 7 ('What changed in ../ORDER.md'): survey-upkeep (3) under S3 in PACKAGES.md, and under any other package that the head of rewrite/plans/widen/wave-3/survey-upkeep.md names. Then read the master rewrite/plans/widen/ORDER.md against section 7 and against rewrite/plans/widen/wave-3/ORDER.md section 2: each of the 21 units has its row, with the After cell the close decided, and every count of units the file states is right. Correct a count or a row that is wrong and say which; change nothing else in the master order.",
+  "on_slice_path": false
+ },
+ {
+  "id": "W3SP-3",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-27",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/SHARED-FILES.md",
+  "problem": "The record of shared files does not hold what the plans of wave 3 settled about them.",
+  "proposed_resolution": "The five amendments of RESOLUTIONS.md section 3, item 2, each in the row or paragraph it names, word for word; and, where SHARED-FILES.md speaks of the additive list, the sentence of item 3 about sync.ROWS of S/sync.py (it is team-sync's own table, and whether it joins the list is decided at wave 4), if the file does not say it. rewrite/plans/widen/additive-files.txt itself is not changed.",
+  "on_slice_path": false
+ },
+ {
+  "id": "W3SP-4",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md sections 3 and 4), handed to the orchestrating session on 2026-11-27",
+  "severity": "minor",
+  "where": "rewrite/findings/triage/widen-wave3.json; rewrite/findings/triage/widen-later.json",
+  "problem": "The triage of wave 3 does not hold what the close decided: the table of rewrite/plans/widen/wave-3/ORDER.md section 5 ('Changed at the close, for the orchestrating session to write into the triage file') and RESOLUTIONS.md section 3, item 8. Today P3REQ-09 is still prelude's, and WR-init-detect-F1-1, WB-auto-allow-6, WR-export-16, WB-export-1, P9A-3c and S6B-first-run-4 have no entry.",
+  "proposed_resolution": "First read how rewrite/tools/findings.py and rewrite/tools/gen_packages.py use a triage entry (the entries of widen-wave3.json have the shape {id, unit}; others carry packages and files), and what happens when an id stands in two triage files, so that the by-package lists and the unit lists come out right; say which file's entry has the last word. Then write each row of that table into widen-wave3.json in the file's own shape, one unit an id, the unit of the column 'Unit in the triage': the four ids that move from survey-build to survey-upkeep; P3REQ-09 to spike-walled; new entries for WR-init-detect-F1-1 (team-sync), WB-auto-allow-6 (skills-control), WR-export-16 (skills-tools), WB-export-1 (skills-authoring) and P9A-3c (skills-control); the rows of AU-S2-01, d33-fix-2-C2-3 and P3OPS-14 as the table has them; P9A-3b is there already (origin-verdict). S6B-first-run-4 (one table for the record caps; package S2a) gets the unit close-out, in the triage file that holds the entries of the units of later waves (the orchestrating session decided the owner). D36R-F-1 is the user's and is not touched; the finding about the preview skill's read of its guide.md is recorded already (ORCH-13) and is not touched. Afterwards findings.py build and gen_packages.py run clean, and you show for each id which package's list or which unit now holds it.",
+  "on_slice_path": false
+ },
+ {
+  "id": "ORCH-14",
+  "origin": "orchestrating session, from the return of the round widen-wave3-spec-pass (noticed by its corrector, 2026-11-27)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/skill-file.md, 'The two shapes'",
+  "problem": "The section says twelve of the thirteen skills are main-session instructions and names two forked skills (research and retro), which adds up to fourteen.",
+  "proposed_resolution": "Eleven of the thirteen. If probe P10-1 or P10-2 turns the two forks into main-session skills, the unit skills-tools (K3b) rewrites both bullets.",
+  "packages": [
+   "K3b"
+  ],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "PR10-steps-1",
+    "origin": "platform probes, round 10",
+    "severity": "major",
+    "where": "wave-3/ORDER.md 9.3 (the step-key admission; unit spike-bounds of wave 2, label held by prelude)",
+    "problem": "The decided mechanism has the hook read, at a workflow step's SubagentStart (or first PreToolUse), the label of the entry whose agentId is the payload's agent_id in the session's workflows/wf_<run id>.json. Probe P10-13 (two runs, two labelled steps each) shows the record does not exist while the run goes: workflows/ held only scripts/ at every sampled event of both runs, the record is written once at the run's end (26 ms after the last SubagentStop), and the SubagentStart payload (session_id, transcript_path, cwd, prompt_id, agent_id, agent_type) carries no label. So the label is unreadable by any hook while the step runs, and a run-end reader cannot serve spike open, which a runner calls mid-run.",
+    "proposed_resolution": "Take the row's no-side before spike-bounds is cut: the admission's step key is recorded from the script's own text by a clerk step the shipped script runs before the runner (a new command, hence question 10's item goes to the user), or spike-walled keeps the typed --step accepted on trust. Correct ORDER.md 9.3 and spike-bounds 3.3 accordingly at the cut.",
+    "packages": ["spike-bounds"],
+    "on_slice_path": false
+  },
+  {
+    "id": "PR10-steps-2",
+    "origin": "platform probes, round 10",
+    "severity": "minor",
+    "where": "wave-3/prelude.md D9 and its token floor (SL1-22)",
+    "problem": "D9 has step() read the platform's budget. Probe P10-4 (two runs) shows the script sees a global budget whose budget.total is null and whose budget.remaining() returns Infinity even while a session-level --max-budget-usd cap governs (one run's session stopped on a 0.05 cap with the script's budget still null/Infinity). A token floor compared against budget.remaining() never fires from a session cap.",
+    "proposed_resolution": "Record in prelude-steps.md (the row's no-side expects no code change) that the floor reads budget.total and budget.remaining(), that a session-level cap does not populate them, and that the floor is dormant until a per-run budget source exists.",
+    "packages": ["prelude"],
+    "on_slice_path": false
+  }
+]

@@ -26,7 +26,7 @@ dash, nothing built. A package built in parts names each part's unit, the last f
 | S2a | S; locks, digest, child run; change requests; notes; hub names | S1 | records-locks, cycles (1), status (2), hub-state (4) |
 | S2b | S; hotfix scope, state push; the driver flag | S2a | records-locks (1), status (2) |
 | S2c | - | S3 | status (2) |
-| S3 | S; cycles, eleven surveys and checkpoints, the other routes, the hub; 26 findings | S2a, S2b, C1, G2, G3 | cycles (1), survey-plan, survey-story (2), survey-build (3), hub-state (4) |
+| S3 | S; cycles, eleven surveys and checkpoints, the other routes, the hub; 26 findings | S2a, S2b, C1, G2, G3 | cycles (1), survey-plan, survey-story (2), survey-build, survey-upkeep (3), hub-state (4) |
 | S4 | S; the plan fixture, the open-spike request | S2a | cycles (1), survey-plan, survey-story (2) |
 | S5 | - | S1, S2a | importer (2), wf-feature (4) |
 | S6 | - | S2a, S2b | registers-spikes, registers-ideas (1), spike-walled (3) |

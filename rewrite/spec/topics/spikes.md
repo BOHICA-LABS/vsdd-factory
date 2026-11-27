@@ -78,6 +78,13 @@ what makes a request from the `code-reviewer`, the `holdout-evaluator` or the `s
 safe. Desk research is a valid spike method: `spike-runner` (which has web and lookup tools) chooses
 between an experiment, research, or both.
 
+A walled spike (decision D40, answer 11, [[doc:decisions-later-2]]: built in wave 3 of the widening;
+until then such an asker is refused, [[command:spike-open]]). A spike is walled when any type of its
+asker may read `holdout`; it is walled from its opening and never moved. A walled entry's finding is
+returned only when every type of the asker may read `holdout`, and under the rule of step 2 besides.
+What a reader outside the holdout wall is given of a walled spike is in [[topic:walled-findings]]; its
+kept worktree is denied to callers denied `holdout` ([[rule:spike-bounds]]).
+
 ## The shared wrapper
 
 The JavaScript is `brief()`, `runSpike()` and `step()` in the prelude ([[topic:prelude-steps]],
@@ -108,6 +115,12 @@ those paths as reference.
 Ledger and retention. One ledger per project holds every spike from every entrance. A worktree the
 platform kept because it has changes is listed in its ledger entry. When spike worktrees are removed,
 and how long a named spike's branch is kept, is defined in [[topic:worktrees]].
+
+Built with the walled spike (above). There is one ledger per project, in two places: `.factory/spikes/`
+and, for a walled spike, `.factory/holdout/evaluations/_spikes/`, a name no cycle can have. The
+identifier is the highest in either place plus one. In an entry, `agent` is the runner that last
+opened the spike or attached to it; an earlier one keeps its session line
+([[artifact:spike-ledger-entry]]).
 
 ## Where a spike can run
 

@@ -19,7 +19,7 @@ parallel and each returns sweep data: its findings and which of them are mechani
 
 - Step and agent: one clerk running `vsdd gate sweep` ([[command:gate-sweep]]), a single job that
   runs every measured sweep that is due: the dependency audit, the benchmarks (when configured),
-  clone fidelity (when service clones exist), spec coherence (the full `spec` check), the debt report
+  clone fidelity (when `commands.fidelity` is set), spec coherence (the full `spec` check), the debt report
   (waivers, advisories, flaky inherited tests and the inherited baseline) and the collection of
   configured feedback sources. `--only <check>` selects one.
 - Runs when: always.

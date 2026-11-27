@@ -1,0 +1,15 @@
+[
+ {
+  "id": "widen-wave3-spec-pass-C1-1",
+  "files": ["packaging/ci.md"],
+  "packages": ["CO2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave3-spec-pass-C1-3",
+  "files": ["records/notes.md", "topics/status-report.md"],
+  "packages": ["S2a", "S2c"],
+  "on_slice_path": false,
+  "unit": "status"
+ }
+]

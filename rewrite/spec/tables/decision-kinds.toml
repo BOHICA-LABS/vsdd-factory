@@ -39,7 +39,8 @@ opened_when = "A delivered story waits for a person: protected path, dependency 
 approved = ["approve"]
 revise = []
 rejected = ["reject"]
-note = "approve: the next vsdd story deliver performs the merge, and a dependency it names is recorded as approved. reject: the pull request is closed and the story is descoped. In maintain, dependency changes are batched into one decision per run"
+note = """approve: the next vsdd story deliver performs the merge, and a dependency it names is recorded as approved. reject: the pull request is closed and the story is descoped. In maintain, dependency changes are batched into one decision per run. \
+In `maintain`, one decision names every waiting story: an approval approves each story's own `merge.<s>`, a reject rejects each (built with `maintain.js`, wave 4)"""
 
 [[kind]]
 id = "plan"

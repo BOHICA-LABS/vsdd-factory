@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-wave3-spec-pass-C1-1",
+  "origin": "widen-wave3-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/ci.md",
+  "problem": "The cutover paragraph now says the two jobs below the marker line 'add five names to that list: `git-floor`, and the four names `team (<leg>, py<v>)` for each leg and Python of the `team` matrix'. The close gave four names, all of them the job `team`'s (wave-3/RESOLUTIONS.md 4, item 6; wave-3/team-harness.md 6, finding a). `team-sync`'s plan says nothing of the cutover. The user's decision D39, answer 16 (decisions-later-2.md), settled 'Eight' required check names. So making `git-floor` a required check at cutover step X4 is a decision that neither the close nor the user made; the corrector's account says as much ('This goes beyond the close's words').",
+  "proposed_resolution": "Write 'add four names to that list: `team (<leg>, py<v>)` for each leg and Python of the `team` matrix', as the close gave it. Put to the user, with the cutover's items, whether `git-floor` is also a required check; because D39 answer 16 chose eight names, mention that the four `team` names join them too. If the orchestrating session rules on it instead, record the ruling where the cutover's required list is recorded.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave3-spec-pass-C1-2",
+  "origin": "widen-wave3-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/information-walls.md",
+  "problem": "D2 of wave-3/spike-walled.md section 5, 'A spike is walled when any type of its asker may read `holdout`; it is walled from its opening and never moved.', now stands word for word in two files: topics/spikes.md (the new paragraph at the end of 'Who asked') and topics/information-walls.md (the new bullet under 'What the walls rest on'). The close asked for each sentence 'where its file states the matter'. The second copy states one fact in two places (spec README, rule 1), so a later change to which spikes are walled has to be made twice.",
+  "proposed_resolution": "Keep D2 in topics/spikes.md. In topics/information-walls.md, let the bullet say what the walls rest on and link to the fact instead of restating it, for example: 'A walled spike keeps its ledger entry inside the holdout wall, and its kept worktree is denied to callers denied `holdout`; which spikes are walled is in [[topic:spikes]] ([[topic:walled-findings]]; decision D40, answer 11, built in wave 3 of the widening).'",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave3-spec-pass-C1-3",
+  "origin": "widen-wave3-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/notes.md; rewrite/spec/topics/status-report.md; rewrite/spec/commands/note.md",
+  "problem": "commands/note.md, Syntax, now reads '`vsdd note '<text>'`: one single-quoted argument that holds no single quote; a double-quoted text gets no caller marker'. Per wave-3/skills-control.md D6, such a text also gets no approval. Three places still give the double-quoted form as the command: records/notes.md line 13 ('Written by `vsdd note \"<text>\"`'), the row 'A person leaves a note' of topics/status-report.md line 77, and note.md's own 'Who may call it', which quotes that row. Before the pass these files agreed with each other; now the spec gives as the command a form its own Syntax says gets no caller marker. The corrector named these places in its account, but no ledger entry carries them.",
+  "proposed_resolution": "In records/notes.md line 13 and topics/status-report.md line 77, change `vsdd note \"<text>\"` to `vsdd note '<text>'`, and make note.md's quote of that row follow. The unit `status` also changes topics/status-report.md at its cut (SC-2; wave-3/RESOLUTIONS.md 3, item 4). So either make the change on the trunk before that unit is cut, or give it to `status` together with SC-2.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-wave3-spec-pass-C1-4",
+  "origin": "widen-wave3-spec-pass, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/skill-file.md",
+  "problem": "F-a of the new section 'The frame' says the frontmatter keys come 'in this order and no other': `name`, `description`, `argument-hint`, `disable-model-invocation`, then, in a fork, `context` and `agent`. It also says the order is held for the twelve skills of K1, K2 and K3b. Eight of those twelve skill spec files give their frontmatter block in another order. setup, brief, author, review, defer, observe and export-pdf put `disable-model-invocation` before `argument-hint`; retro puts `argument-hint` after `agent`. Only research, decide, drive and status agree. Before the pass no spec file stated an order; now the spec gives two, and a builder who copies a skill spec file's block fails the lint that F-a sets.",
+  "proposed_resolution": "Add one sentence to F-a: 'The frontmatter block of a skill's spec file gives its keys and values; their order in `SKILL.md` is this one.' skill-file.md has no package and is changed by no unit. Reordering the blocks of the eight files to F-a's order (preview stays as built) would also work.",
+  "on_slice_path": false
+ }
+]

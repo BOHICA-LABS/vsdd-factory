@@ -9,19 +9,19 @@
  },
  {
   "id": "P3REQ-12",
-  "unit": "survey-build"
+  "unit": "survey-upkeep"
  },
  {
   "id": "P3REQ-04",
-  "unit": "survey-build"
+  "unit": "survey-upkeep"
  },
  {
   "id": "S4B-survey-2-1",
-  "unit": "survey-build"
+  "unit": "survey-upkeep"
  },
  {
   "id": "D33-26",
-  "unit": "survey-build"
+  "unit": "survey-upkeep"
  },
  {
   "id": "AU-S2-07",
@@ -105,7 +105,7 @@
  },
  {
   "id": "P3REQ-09",
-  "unit": "prelude"
+  "unit": "spike-walled"
  },
  {
   "id": "P3REQ-11",
@@ -218,5 +218,25 @@
  {
   "id": "P9A-3b",
   "unit": "origin-verdict"
+ },
+ {
+  "id": "WR-init-detect-F1-1",
+  "unit": "team-sync"
+ },
+ {
+  "id": "WB-auto-allow-6",
+  "unit": "skills-control"
+ },
+ {
+  "id": "WR-export-16",
+  "unit": "skills-tools"
+ },
+ {
+  "id": "WB-export-1",
+  "unit": "skills-authoring"
+ },
+ {
+  "id": "P9A-3c",
+  "unit": "skills-control"
  }
 ]

@@ -33,6 +33,10 @@ What each job runs: "`wave` (suite, lint, build, mutation, clone fidelity, UI), 
 `formal`, `perf`, `ui`), `ingest` (coverage, baseline), `sweep` (audit, benchmarks, clone fidelity, spec
 coherence, the debt report, collection). A failing check is reported with the others."
 
+`--only <check>` answers and records under `<subject>.<check>`, so the record of one check never stands
+for the whole gate. `--only` on a check that is not due passes, names the reason in `metrics.skipped` and
+writes that record.
+
 ## A story gate measures a commit
 
 `red`, `green` and `demo` bind their evidence to the head commit of the story's worktree, so they measure

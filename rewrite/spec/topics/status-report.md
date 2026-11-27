@@ -74,7 +74,7 @@ Nothing writes the report. The records it reads are written only by `vsdd`, at t
 | A change request's route is derived | `vsdd feature route` | The `route` field of `cycle.json` | The architect, as the last act of its delta step |
 | A cycle closes | The `release` checkpoint | The close fields of `cycle.json` | A clerk step |
 | A named spike opens or closes | `vsdd spike open --name`, `vsdd spike close` | The ledger entry | The spike runner |
-| A person leaves a note | `vsdd note "<text>"` | `notes.json` | The main session, on request |
+| A person leaves a note | `vsdd note '<text>'` | `notes.json` | The main session, on request |
 
 The pipeline design runs one cycle at a time; a critical fix is the only second line of work, and the report
 has room for it in `others` ([[topic:cycles]], [[topic:hotfix-cycle]]).

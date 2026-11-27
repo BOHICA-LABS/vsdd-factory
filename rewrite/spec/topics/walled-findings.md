@@ -33,3 +33,13 @@ The scenario review therefore runs as its own convergence loop ([[workflow:spec]
 claims, routed only to the `product-owner`. A universal harness test asserts that no prompt sent to
 an agent that is denied `holdout` contains text from a walled finding. A policy test asserts that no
 record outside the holdout class and `runs` contains a scenario path or a quote from one.
+
+## A walled spike
+
+Decision D40, answer 11 ([[doc:decisions-later-2]]): built in wave 3 of the widening. When a spike is
+walled, and where its ledger entry is kept inside the holdout wall, is in [[topic:spikes]]. Outside its
+file a walled spike is known by its id, and a named one by its name, which is its branch and
+directory. No reader outside the spike commands is given its question, answer, method, evidence,
+artifacts or follow-up. For a walled entry a command's reply carries the sealed entry and no finding,
+but on `cached`. A walled entry's frontmatter has no `question` and no `method` line. The index cache
+copies frontmatter into the `local` class, which is outside the wall.

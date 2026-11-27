@@ -39,10 +39,20 @@ Every job starts from a fresh checkout, so a file git ignores and does not track
 `tests/lint/test_ci_fixtures_tracked.py` fails the same way before the push. A later unit adds its job below
 the marker line, under the rules of `tests/lint/test_ci_workflow.py`.
 
+Two jobs stand below the marker line, each added when its package is built (`git-floor` with M1, `team`
+with M5). Neither needs a secret, and each runs a directory of `tests/` that is outside `testpaths`
+([[packaging:tests-python]]):
+
+| Job | Runner | Does | Time |
+|---|---|---|---|
+| `git-floor` | `ubuntu:22.04` in a container, git 2.34.1 | `uv run pytest -q tests/gitfloor` | under 2 min |
+| `team` | Ubuntu with git 2.34 in a container, and macOS, on both Pythons | `pytest tests/team` | 2 to 6 min |
+
 A human step at cutover: if branch protection names the old jobs as required checks, the required list must be
 changed to the eight check names `static`; `unit (<os>, py<v>)` for each OS and Python of the `unit` matrix;
 `workflows`; and `validate (claude <v>)` for each version of the `validate` matrix — whose concrete values live
 in `next/.github/workflows/ci.yml` (risk 13, [[topic:risks-packaging]]).
+The job `team` adds four names to that list: `team (<leg>, py<v>)` for each leg and Python of the `team` matrix.
 
 Delivered by package B7 with `static`, `unit`, `workflows` and `validate` jobs ([[package:B7]]). The rewrite
 branch is itself watched by CI before the cutover (decision D39, answer 15, [[doc:decisions-later-2]]): after

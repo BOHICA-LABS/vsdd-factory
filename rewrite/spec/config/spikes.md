@@ -30,3 +30,9 @@ entrance of the `spike` workflow a person types, `vsdd spike open --run <id>` wi
 ([[workflow:spike]], [[topic:named-spikes]]). `per_day`, `max_open` and the time box bound it as before.
 So a project with both keys at 0 still runs the spikes its people ask for, the `open-spike` choice of a
 `spike_limit` decision among them.
+
+## Retention (`spikes.retain_days`)
+
+A spike worktree is removed once its entry is recorded and `spikes.retain_days` have passed, or its
+asking story is delivered; never while the entry is open; one with changes is kept and listed; the
+branch is kept. What removes it, and when, is in [[topic:worktrees]].
