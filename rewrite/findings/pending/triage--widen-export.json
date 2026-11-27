@@ -38,5 +38,13 @@
  {
   "id": "WB-export-6",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-export-r3-C2-1",
+  "unit": "fix-export-tests"
+ },
+ {
+  "id": "widen-export-r3-C2-2",
+  "unit": "fix-export-tests"
  }
 ]

@@ -70,5 +70,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "For H3 (the unit close-out, wave 6), XF6, as hook-core's plan leaves it (HC-2): a public tmp_roots() in hooks/paths.py as the one home of the temporary directory; export's engine.tmp_roots() and preview's lib/paths.mjs then read it, each with a tie test.",
   "where": "rewrite/plans/widen/wave-2/hook-core.md"
+ },
+ {
+  "id": "widen-export-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T5, in a fix round of its own on the trunk after export has landed (the worktree fix-export-tests, tests only, checked in full and landed like a unit): two child-process tests beside test_signal_inside_the_engines_start_is_delivered, as the finding's proposed fix gives them (a signal inside a failed start is taken; a signal after the run is taken), each with the breaks it names. The code is right today and every row of the plan's 1.4 holds; three statements of the start-window state have no test that fails on their break. The unit lands without them: it has had three rounds, the finding is off the path of ordinary use, and four units of wave 2 wait for it.",
+  "where": "next/tests/unit/test_export_engine.py"
+ },
+ {
+  "id": "widen-export-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T5, in the same fix round on the trunk (fix-export-tests): the grace tests and the start-window test measure the grace in process (the killpg spy records the time of each signal; the gap between SIGTERM and SIGKILL is asserted) in place of timing a child shell's trap against the wall clock, as the finding's proposed fix gives it, with the breaks it names. Until it lands these tests can fail in a whole-suite run under this machine's load and pass alone: test_grace_owed_after_the_leader_dies (both cases), test_grace_kept_when_the_waitid_observer_raises and test_signal_inside_the_engines_start_is_delivered of tests/unit/test_export_engine.py; the launch notes of every unit name them.",
+  "where": "next/tests/unit/test_export_engine.py"
  }
 ]
