@@ -1,0 +1,194 @@
+"""``vsdd cycle close`` (commands/cycle-close.md; the widen plan's 3.4).
+
+The repair path for a cycle the ``release`` checkpoint did not close; person
+only. Without ``--cycle`` the candidates are the open cycles and the closed
+ones whose close has work left; more than one is a usage error. The command
+closes a cycle whose ``release`` decision is stored ``approved``, or — since
+decision D39 — a never-released cycle whose ``brief`` or ``spec`` decision
+was settled ``drop``. A live run lock entry, a refused flush and a release
+decision that is not approved each exit 1 with a remedy; a usage or
+environment error exits 2.
+"""
+
+from __future__ import annotations
+
+import argparse
+
+from ..cli.dispatch import Command, Reply, Refuse
+from .store import StoreRefused
+
+_SUMMARY = "close a cycle that is released, or whose brief or spec was dropped (person only)"
+
+_VERSION_REMEDY = (
+    "give the released version: vsdd cycle close --cycle <id> --version <version>"
+)
+
+_LIVE_REMEDY = (
+    "a run is live ({workflow} {subject}); wait, or when you know it is gone: "
+    "vsdd lock release --force"
+)
+
+_FIELDS = (
+    "cycle",
+    "state",
+    "closed",
+    "version",
+    "archive_commit",
+    "requests",
+    "pruned",
+    "kept",
+    "flush",
+    "error",
+)
+
+
+def _run(inv, args: argparse.Namespace) -> Reply:
+    inv.require_person("cycle close")
+    _refuse_hub(inv)
+    from .cycles import _check_cycle_id, cycle_close, cycle_read, cycles_open, cycles_unfinished
+
+    cycle = args.cycle or ""
+    if cycle:
+        try:
+            _check_cycle_id(cycle)
+        except StoreRefused as exc:
+            raise Refuse(f"not a cycle id ({exc}); name a cycle with --cycle <id>") from None
+    if not cycle:
+        candidates = [record["id"] for record in cycles_open(inv.root)]
+        for unfinished in cycles_unfinished(inv.root):
+            if unfinished not in candidates:
+                candidates.append(unfinished)
+        if not candidates:
+            return _refused("none", "", "no cycle is open and no close has work left")
+        if len(candidates) > 1:
+            raise Refuse(
+                "several cycles are candidates: "
+                + ", ".join(candidates)
+                + "; name one with --cycle"
+            )
+        cycle = candidates[0]
+    record = cycle_read(inv.root, cycle)
+    if record is None:
+        raise Refuse(f"no cycle {cycle!r}")
+    if not record.get("closed") and not args.version:
+        raise Refuse(f"{cycle} is open; {_VERSION_REMEDY}")
+    if not _closable(inv, cycle, record):
+        return _refused(
+            "refused",
+            cycle,
+            f"no approved release decision for {cycle}; the release checkpoint is the authority",
+        )
+    error = _live_lock_error(inv)
+    if error:
+        return _refused("refused", cycle, error)
+    try:
+        result = cycle_close(inv.root, cycle, version=args.version or "")
+    except StoreRefused as exc:
+        return _refused("refused", cycle, str(exc))
+    stored = result["record"]
+    state = result["state"]
+    data = {
+        "cycle": cycle,
+        "state": state,
+        "closed": stored.get("closed", ""),
+        "version": stored.get("version", ""),
+        "archive_commit": stored.get("archive_commit", ""),
+        "requests": result["requests"],
+        "pruned": result["pruned"],
+        "kept": result["kept"],
+        "flush": result["flush"],
+        "error": error or result["error"],
+    }
+    return Reply(ok=state in ("closed", "finished"), data=data)
+
+
+def _refused(state: str, cycle: str, error: str) -> Reply:
+    data = {field: (cycle if field == "cycle" else "") for field in _FIELDS}
+    data["state"] = state
+    data["requests"] = []
+    data["pruned"] = []
+    data["kept"] = []
+    data["error"] = error
+    return Reply(ok=False, data=data)
+
+
+def _refuse_hub(inv) -> None:
+    from ..config import ConfigError, load as load_config
+
+    try:
+        config = load_config(inv.root / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+    except (ConfigError, OSError) as exc:
+        raise Refuse(f"factory.toml does not load: {exc}") from exc
+    if (data.get("project") or {}).get("layout", "single") == "hub":
+        raise Refuse("a hub layout is not built yet; close the cycle in each member repository")
+
+
+def _closable(inv, cycle: str, record: dict) -> bool:
+    """D6's table :data:`_CLOSABLE`: either row closes. Finishing a close
+    never re-asks the release. The stored status is read, never the computed
+    one: the computed status would turn ``stale`` with the release's own
+    merge or tag commit."""
+    if record.get("closed"):
+        return True
+    return any(row(inv, cycle) for row in _CLOSABLE)
+
+
+def _release_row(inv, cycle: str) -> bool:
+    """D6, row 1: the ``release`` decision stored ``approved``. A ``release``
+    decision that exists but is open or asks for revision is not closable by
+    it — the next row still may close."""
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    try:
+        release = decision_read(inv.root, f"release@{cycle}")
+    except StoreRefused:
+        return False
+    return release.get("status", "") == "approved"
+
+
+def _dropped_row(inv, cycle: str) -> bool:
+    """D39, row 2: a never-released cycle whose ``brief`` or ``spec``
+    decision was settled ``drop``."""
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    for kind in ("brief", "spec"):
+        try:
+            settled = decision_read(inv.root, f"{kind}@{cycle}")
+        except StoreRefused:
+            continue
+        if settled.get("status", "") != "open" and settled.get("choice", "") == "drop":
+            return True
+    return False
+
+
+_CLOSABLE = (_release_row, _dropped_row)
+
+
+def _live_lock_error(inv) -> str:
+    """The remedy message when a live lock entry stands; a stale one is the
+    holder's problem no more. Empty when none is live."""
+    from .locks import lock_entries, lock_is_stale
+
+    for entry in lock_entries(inv.root):
+        if not lock_is_stale(inv.root, entry):
+            return _LIVE_REMEDY.format(
+                workflow=entry.get("workflow", "?"), subject=entry.get("subject", "?")
+            )
+    return ""
+
+
+COMMANDS = (
+    Command(
+        words=("cycle", "close"),
+        summary=_SUMMARY,
+        run=_run,
+        needs="mounted",
+        configure=lambda parser: (
+            parser.add_argument("--cycle", default="", help="the cycle to close"),
+            parser.add_argument("--version", default="", help="the released version"),
+        ),
+    ),
+)

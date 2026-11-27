@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-cycles-r3-C1-1",
+    "origin": "widen-cycles-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_CYCLE_ID_ROOM, _widest_meta, _headroom); next/tests/unit/test_cycles_requests.py (test_t8_cap_leaves_room_for_the_transitions)",
+    "problem": "WR-cycles-C2-1's fix caused this. The new helpers carry two things that no test or rule holds. (1) _CYCLE_ID_ROOM = 40 is a second home of the width of cycles.CYCLE_ID_RE ('[a-z0-9][a-z0-9.-]{1,39}'). It is typed by hand, with the regex copied into its comment, and nothing holds the two together. T8 does not pin the boundary either: it refuses at cap-5 and accepts at cap-46, so any room of 4 or more passes. In a scratch clone of the mark, _CYCLE_ID_ROOM = 9 leaves test_cycles_requests, test_cycles_settlement and test_cycles_open passing (13 passed). With that value, a queued file of cap-41 to cap-11 bytes is accepted and then refuses over_cap when a cycle with a 40-character id takes it, which is the failure C2-1 closed. The code is right today, and the second definition agrees with the first. Measured on the tree: a queued file of cap-41 bytes (7,959) is accepted. Under a 40-character id it becomes active at 7,999 bytes and is done at the close, and cycles_unfinished stays empty. A file of cap-40 bytes refuses over_cap ('reaches 8001 bytes as its transitions write it; the cap is 8000'). (2) _headroom's 'if _cap() is None: return 0' cannot be reached. Its one caller, _settlement_body, returns before the call when the cap is None.",
+    "proposed_resolution": "Name the width once in cycles.py: CYCLE_ID_MAX = 40, with CYCLE_ID_RE built from it. requests._widest_meta reads cycles.CYCLE_ID_MAX lazily, the way requests already imports cycle_dir, and _CYCLE_ID_ROOM goes. Remove _headroom's unreachable None branch. T8 gains the exact boundary: a queued file of cap-41 bytes is accepted, opens under a 40-character id as active at cap-1 bytes, and is done at the close; a queued file of cap-40 bytes refuses over_cap with nothing written; CYCLE_ID_RE accepts 'a' * CYCLE_ID_MAX and refuses one character more. Break: requests uses 9 in place of the cycle id width. Today's tests pass with that break.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  }
+]

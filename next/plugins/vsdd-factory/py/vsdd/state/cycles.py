@@ -15,10 +15,12 @@ project with that form reads as no notes.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .store import (
     DecisionRefused,
+    StoreCorrupt,
     StoreRefused,
     _literal_segment,
     locked,
@@ -185,3 +187,620 @@ def read_notes(project) -> list:
     if not isinstance(notes, list):
         return []
     return list(notes)
+
+
+# --------------------------------------------- opening, closing, pruning ---
+#
+# Everything below is the widening's cycle work (the widen plan's 3.1): the
+# standing cycle's constant, the id predicate CL-R2 names, opening, closing,
+# the unfinished read and the destructive prunes. Every write runs under
+# ``flush.lock`` and through :func:`write_record` or :func:`write_via_tmp`;
+# the write orders are 5.2's.
+
+#: The standing cycle's directory name.
+STANDING = "_standing"
+
+#: A standing decision is pruned when it settled more than this many days ago.
+STANDING_KEEP_DAYS = 90
+
+#: The width a cycle id has at most: the one home of the bound. Requests
+#: keep room for an id this wide when they measure the cap (finding
+#: WR-cycles-C2-1), so ``CYCLE_ID_RE`` is built from it and the two cannot
+#: drift apart.
+CYCLE_ID_MAX = 40
+
+#: A cycle id: 2 to ``CYCLE_ID_MAX`` lower-case characters, dots and dashes
+#: among them, never ``..``. The upper bound is ``CYCLE_ID_RE`` plus the
+#: ``..`` check; the two together are the one predicate (finding CL-R2).
+CYCLE_ID_RE = re.compile(rf"[a-z0-9][a-z0-9.-]{{1,{CYCLE_ID_MAX - 1}}}")
+
+
+def cycle_next_id(project, kind: str) -> str:
+    """``<kind>-<n>`` with ``n`` one above the highest directory so named."""
+    directory = cycles_dir(project)
+    highest = 0
+    if directory.is_dir():
+        for entry in directory.iterdir():
+            match = re.fullmatch(re.escape(kind) + r"-(\d+)", entry.name)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    return f"{kind}-{highest + 1}"
+
+
+def _check_cycle_id(cycle: str) -> None:
+    """The id predicate: a full ``CYCLE_ID_RE`` match, no ``..``, and never
+    the standing cycle's name; refuses ``bad_cycle_id``."""
+    if cycle == STANDING:
+        raise StoreRefused("bad_cycle_id", "the standing cycle never opens and never closes")
+    if not isinstance(cycle, str) or not CYCLE_ID_RE.fullmatch(cycle) or ".." in cycle:
+        raise StoreRefused("bad_cycle_id", f"{cycle!r} is not a cycle id")
+
+
+def cycle_open(project, *, kind: str, title: str, request: str, id: str | None = None,
+               baseline: str = "", now: str | None = None) -> dict:
+    """Open a cycle and activate its request, in 5.2's write order.
+
+    ``product`` opens with ``request="brief"``; every other kind with a
+    change-request id that is ``queued`` or ``active`` (D4). At most one
+    hotfix and one cycle of another kind are open. Refusals, in this order:
+    ``bad_cycle_id``, ``bad_request``, ``cycle_exists``,
+    ``cycle_already_open`` naming the open ids, ``schema_invalid``,
+    ``over_cap``. Calling it again for the same open cycle — the recovery of
+    a kill between the two writes — returns the stored record and makes its
+    request active if it is still queued."""
+    from .store import locked, now as now_stamp
+
+    ident = id if id is not None else cycle_next_id(project, kind)
+    _check_cycle_id(ident)
+    with locked(project, "flush.lock"):
+        attached = _check_request(project, kind, request, ident)
+        existing = cycle_read(project, ident)
+        if existing is not None:
+            if existing.get("closed"):
+                raise StoreRefused("cycle_exists", f"{ident} is closed; ids are never reused")
+            if existing.get("kind") != kind or existing.get("request") != request:
+                raise StoreRefused(
+                    "cycle_exists",
+                    f"{ident} is already open with kind {existing.get('kind')!r} "
+                    f"and request {existing.get('request')!r}",
+                )
+            _activate(project, attached, ident)
+            return existing
+        clash = [
+            record["id"]
+            for record in cycles_open(project)
+            if (record.get("kind") == "hotfix") == (kind == "hotfix")
+        ]
+        if clash:
+            raise StoreRefused(
+                "cycle_already_open",
+                "a cycle of the same class is open: " + ", ".join(clash),
+            )
+        record = {
+            "id": ident,
+            "kind": kind,
+            "title": title,
+            "route": "standard" if request == "brief" else "",
+            "opened": now or now_stamp(),
+            "baseline": baseline,
+            "request": request,
+        }
+        cycle_write(project, record)
+        _activate(project, attached, ident)
+        return record
+
+
+def _check_request(project, kind: str, request: str, ident: str):
+    """D4's request rule: the record of a CR request (``None`` for a brief),
+    refused ``bad_request`` when it cannot run in this cycle."""
+    from .requests import request_read
+
+    if kind == "product":
+        if request != "brief":
+            raise StoreRefused(
+                "bad_request", "a product cycle opens with the brief, not {req!r}".format(
+                    req=request)
+            )
+        return None
+    from .requests import REQUEST_ID_RE
+
+    if not REQUEST_ID_RE.fullmatch(request):
+        raise StoreRefused("bad_request", f"{request!r} is not a change request id")
+    record = request_read(project, request)
+    if record is None:
+        raise StoreRefused("bad_request", f"no change request {request!r}")
+    if record["status"] not in ("queued", "active") or record["cycle"] not in ("", ident):
+        raise StoreRefused(
+            "bad_request",
+            f"{request} is {record['status']} in cycle {record['cycle']!r}",
+        )
+    return record
+
+
+def _activate(project, attached, ident: str) -> None:
+    """Write 2 of the opening: the request becomes active with the cycle set
+    (a no-op when it already is)."""
+    from .requests import request_set
+
+    if attached is not None and attached["status"] == "queued":
+        request_set(project, attached["id"], status="active", cycle=ident)
+
+
+def cycle_close(project, cycle: str, *, version: str = "", now: str | None = None) -> dict:
+    """Close one cycle: 5.2's write order under the lock. The opening flush
+    is committed first and its ``HEAD`` is the ``archive_commit`` (D5); then
+    the close fields, the requests (D7), the tree directories, the local
+    runs and the evidence, then a last flush. A cycle already closed is
+    finished: its record stays byte for byte, the rest of the order is
+    completed, which is the recovery of a kill in the middle. Refuses
+    ``bad_cycle_id`` (``_standing`` included), ``unknown_cycle``,
+    ``version_required`` (an open cycle, no version) and ``flush_failed``
+    with the flush's message."""
+    from .store import StoreRefused, locked, now as now_stamp
+
+    _check_cycle_id(cycle)
+    result = {
+        "cycle": cycle,
+        "state": "",
+        "record": {},
+        "requests": [],
+        "pruned": [],
+        "kept": [],
+        "flush": "",
+        "error": "",
+    }
+    with locked(project, "flush.lock"):
+        record = cycle_read(project, cycle)
+        if record is None:
+            raise StoreRefused("unknown_cycle", f"no cycle {cycle!r}")
+        if record.get("closed"):
+            result["state"] = "finished"
+        else:
+            if not version:
+                raise StoreRefused(
+                    "version_required", "closing an open cycle needs the released version"
+                )
+            outcome = _flush(project, f"cycle {cycle} close")
+            if not outcome["ok"] or outcome["state"] not in ("committed", "clean"):
+                raise StoreRefused(
+                    "flush_failed", outcome["error"] or f"flush state {outcome['state']!r}"
+                )
+            head = _git_output(project, "rev-parse", "HEAD")
+            if not re.fullmatch(r"[0-9a-f]{40}", head):
+                raise StoreRefused(
+                    "flush_failed", f"the state branch's HEAD {head!r} is not 40 hex digits"
+                )
+            record["closed"] = now or now_stamp()
+            record["version"] = version
+            record["archive_commit"] = head
+            path = cycle_dir(project, cycle) / "cycle.json"
+            write_record(path, record, cap=CYCLE_CAP, schema="cycle-record")
+            result["state"] = "closed"
+        result["record"] = record
+        result["requests"] = _settle_requests(project, cycle, record)
+        _prune(project, cycle, record, result)
+        final = _flush(project, f"cycle {cycle} closed")
+        result["flush"] = final["state"]
+        result["error"] = "" if final["ok"] else final["error"]
+    return result
+
+
+def _flush(project, reason: str) -> dict:
+    from .commits import flush
+
+    return flush(root_of(project), reason)
+
+
+def _git_output(project, *args: str) -> str:
+    from .store import git
+
+    return git(root_of(project) / ".factory", *args).strip()
+
+
+def _settle_requests(project, cycle: str, record: dict) -> list[str]:
+    """D7: the request the cycle record names becomes ``done`` — a queued one
+    first made ``active`` with this cycle, the recovery of a kill between the
+    opening's two writes (5.2 row 1) — and every other active one of the
+    cycle ``dropped``. The ids changed, in order."""
+    from .requests import requests_list, request_set
+
+    changed: list[str] = []
+    named = record.get("request", "")
+    for item in requests_list(project):
+        if item["status"] == "done":
+            continue
+        if (
+            item["id"] == named
+            and item["status"] in ("queued", "active")
+            and item["cycle"] in ("", cycle)
+        ):
+            if item["status"] == "queued":
+                request_set(project, item["id"], status="active", cycle=cycle)
+            request_set(project, item["id"], status="done")
+            changed.append(item["id"])
+        elif item["cycle"] == cycle and item["status"] == "active":
+            request_set(project, item["id"], status="dropped")
+            changed.append(item["id"])
+    return changed
+
+
+def cycles_unfinished(project) -> list[str]:
+    """Closed cycles with a request neither ``done`` nor ``dropped`` — the
+    record's named request whichever cycle field it carries, the recovery of
+    a kill between the opening's two writes — or, with pruning on, a
+    *removable* target of A1 or A2 (5.3): what the close kept with a reason
+    does not hold the cycle. A kill in the middle of a close lists the cycle
+    here."""
+    from .requests import REQUEST_ID_RE, request_read, requests_list
+
+    out: list[str] = []
+    for record in _all_records(project):
+        if not record.get("closed"):
+            continue
+        cycle = record["id"]
+        pending = any(
+            item["status"] not in ("done", "dropped")
+            for item in requests_list(project, cycle=cycle)
+        )
+        named = str(record.get("request", ""))
+        if not pending and REQUEST_ID_RE.fullmatch(named):
+            attached = request_read(project, named)
+            if (
+                attached is not None
+                and attached["status"] not in ("done", "dropped")
+                and attached["cycle"] in ("", cycle)
+            ):
+                pending = True
+        if pending:
+            out.append(cycle)
+            continue
+        on, _reason = _prune_on(project)
+        if on and (_tree_targets(project, cycle, record) or _run_targets(project, cycle)):
+            out.append(cycle)
+    return sorted(out)
+
+
+def _tree_proof(project, cycle: str, record: dict, state_rel: str) -> str:
+    """A1's proof for one tree directory, shared by the prune and
+    ``cycles_unfinished``: ``""`` when the directory is removable, else the
+    reason it is kept (5.3). One status call serves the decision and the
+    names the kept reason carries."""
+    path = root_of(project) / ".factory" / state_rel
+    if path.is_symlink() or not path.is_dir():
+        return "not a real directory"
+    status, error = _status_report(project, state_rel)
+    if status is None:
+        # A refusal proves nothing either way; the kept reason is the
+        # refusal, not a claim about the directory's contents
+        # (WR-cycles-C2-2).
+        return f"git would not report on it: {error}"
+    if status:
+        return "holds uncommitted, untracked or ignored files: " + status.replace(
+            "\x00", "\n"
+        ).strip()
+    archive = str(record.get("archive_commit", ""))
+    if archive:
+        try:
+            _git(project, "diff", "--quiet", archive, "--", state_rel)
+        except StoreRefused as exc:
+            return str(exc)
+    return ""
+
+
+def _tree_targets(project, cycle: str, record: dict) -> bool:
+    """Whether a removable directory of A1 is still on the tree."""
+    for state_rel in (f"demo/{cycle}", f"holdout/evaluations/{cycle}"):
+        path = root_of(project) / ".factory" / state_rel
+        if path.exists() and _tree_proof(project, cycle, record, state_rel) == "":
+            return True
+    return False
+
+
+def _runs_walk(project):
+    """One walk over ``local/runs/`` shared by the prune and the unfinished
+    read (A2): ``(entry, removable, named, problem)`` per real directory.
+    ``removable`` is the run's record when A2's whole proof holds, else
+    ``None``; ``named`` is the raw record when one reads back. ``problem`` is
+    a kept-line reason — a name that is no run id, a record that does not
+    validate — or ``""``. A stray file (``.DS_Store`` and kin) is not a run.
+    A corrupt record ends the walk: none of that kind is pruned (5.1's
+    row)."""
+    runs = root_of(project) / ".factory" / "local" / "runs"
+    if not runs.is_dir():
+        return
+    for entry in sorted(runs.iterdir()):
+        if not entry.is_dir():
+            continue
+        try:
+            removable = run_removable(project, entry.name)
+        except StoreRefused as exc:
+            yield entry, None, None, f"the name is not a run id: {exc}"
+            continue
+        if removable is not None:
+            yield entry, removable, removable, ""
+            continue
+        try:
+            named = read_record(entry / "run.json")
+        except StoreCorrupt as exc:
+            yield entry, None, None, f"a run record does not validate: {exc}; no run is pruned"
+            return
+        except OSError as exc:
+            yield entry, None, None, f"a run record cannot be read: {exc}; no run is pruned"
+            return
+        yield entry, None, named, ""
+
+
+def _run_targets(project, cycle: str) -> bool:
+    """Whether a removable local run naming this cycle still exists (A2's
+    proof)."""
+    for _entry, removable, _named, problem in _runs_walk(project):
+        if problem or removable is None:
+            continue
+        if removable.get("cycle") == cycle:
+            return True
+    return False
+
+
+def _all_records(project) -> list[dict]:
+    directory = cycles_dir(project)
+    records: list[dict] = []
+    if not directory.is_dir():
+        return records
+    for entry in sorted(directory.iterdir()):
+        if not entry.is_dir() or entry.name == STANDING:
+            continue
+        record = read_record(entry / "cycle.json", "cycle-record")
+        if record is not None:
+            records.append(record)
+    return records
+
+
+def own_spec_status(project, cycle: str) -> str:
+    """CL-R2's one predicate: this cycle's own ``spec`` decision's status,
+    ``""`` when the cycle holds no ``spec`` decision at all. Decisions of
+    other cycles — and of ``_standing`` — are never read."""
+    from .decisions import decision_status
+
+    if not (cycle_dir(project, cycle) / "decisions" / "spec.json").is_file():
+        return ""
+    return decision_status(project, f"spec@{cycle}")
+
+
+def run_removable(project, run: str) -> dict | None:
+    """The one proof before a run directory is removed (A2): the run record
+    when ``run.json`` validates, names its directory and has ended."""
+    from .store import StoreCorrupt
+
+    path = root_of(project) / ".factory" / "local" / "runs" / safe_segment(run) / "run.json"
+    try:
+        record = read_record(path, "run-record")
+    except StoreCorrupt:
+        return None
+    if record is None:
+        return None
+    if record.get("id") != run or not record.get("ended"):
+        return None
+    return record
+
+
+def standing_prune(project, *, now=None) -> list[str]:
+    """D8: a decision record and packet of ``_standing`` whose ``settled``
+    lies more than :data:`STANDING_KEEP_DAYS` before ``now``, whose kind is
+    not ``spec``, and whose both files are committed and unchanged, is
+    removed — the packet first, so a kill leaves a record that still
+    qualifies. The destructive pass holds the flush lock from first read to
+    last unlink (5.2). Returns the root-relative paths removed."""
+    from .store import StoreCorrupt, locked, parse_time
+
+    with locked(project, "flush.lock"):
+        directory = cycle_dir(project, STANDING) / "decisions"
+        if not directory.is_dir():
+            return []
+        moment = parse_time(now) if now else _now_epoch()
+        removed: list[str] = []
+        for path in sorted(directory.glob("*.json")):
+            try:
+                record = read_record(path, "decision-record")
+            except StoreCorrupt:
+                continue  # no readable settled stamp: kept (T7)
+            if record is None:
+                continue
+            settled = str(record.get("settled", ""))
+            stamp = parse_time(settled)
+            if not settled or stamp == 0.0 or record.get("kind", "") == "spec":
+                continue
+            if moment - stamp <= STANDING_KEEP_DAYS * 86400:
+                continue
+            packet = path.with_suffix(".md")
+            if not _committed_and_unchanged(project, path.relative_to(root_of(project))):
+                continue
+            if packet.is_file() and not _committed_and_unchanged(
+                project, packet.relative_to(root_of(project))
+            ):
+                continue
+            if packet.is_file():
+                packet.unlink()
+                removed.append(packet.relative_to(root_of(project)).as_posix())
+            path.unlink()
+            removed.append(path.relative_to(root_of(project)).as_posix())
+        return removed
+
+
+def _now_epoch() -> float:
+    import time
+
+    return time.time()
+
+
+def _committed_and_unchanged(project, rel) -> bool:
+    """Fact 1: ``git status --porcelain=v1 -z --untracked-files=all --ignored``
+    prints nothing for a committed, unchanged directory or file. ``rel`` is
+    project-relative; the pathspec is state-relative, the git call runs in the
+    state worktree. A git refusal proves nothing and is not committed
+    (finding C1-1)."""
+    state_rel = Path(rel).as_posix()
+    if state_rel.startswith(".factory/"):
+        state_rel = state_rel[len(".factory/") :]
+    status = _status_output(project, state_rel)
+    return status is not None and status == ""
+
+
+def _status_report(project, state_rel: str) -> tuple[str | None, str]:
+    """Fact 1's porcelain output for a state-relative pathspec, with git's
+    error beside it: the output is ``None`` and the error the refusal's
+    message when git refuses — a moved project's broken worktree pointer
+    among them. A refusal is not the empty output of a clean tree."""
+    try:
+        return (
+            _git_output(
+                project, "status", "--porcelain=v1", "-z", "--untracked-files=all",
+                "--ignored", "--", state_rel,
+            ),
+            "",
+        )
+    except StoreRefused as exc:
+        return None, str(exc)
+
+
+def _status_output(project, state_rel: str) -> str | None:
+    """Fact 1's porcelain output for a state-relative pathspec; ``None`` when
+    git refuses."""
+    return _status_report(project, state_rel)[0]
+
+
+def _prune_on(project) -> tuple[bool, str]:
+    """Whether the prunes run at all: ``state.prune_closed_cycles``. A
+    ``factory.toml`` that does not load reads as pruning off, and the second
+    item is the reason a ``kept`` line reports (5.1's row)."""
+    try:
+        from ..config import ConfigError, load as load_config
+
+        config = load_config(root_of(project) / ".factory" / "factory.toml")
+        data = getattr(config, "data", config)
+        section = data.get("state") or {}
+        return section.get("prune_closed_cycles", True) is not False, ""
+    except ConfigError as exc:
+        return False, f"pruning skipped: {exc}"
+
+
+def _prune(project, cycle: str, record: dict, result: dict) -> None:
+    """A1 to A3, each proof first; a failing proof leaves the target and adds
+    a ``kept`` line (5.3)."""
+    on, reason = _prune_on(project)
+    if not on:
+        if reason:
+            result["kept"].append({"path": ".factory/factory.toml", "reason": reason})
+        return
+    _prune_tree_dirs(project, cycle, record, result)
+    _prune_runs(project, cycle, result)
+    _prune_evidence(project, cycle, result)
+
+
+def _prune_tree_dirs(project, cycle: str, record: dict, result: dict) -> None:
+    """A1: ``demo/<cycle>/`` and ``holdout/evaluations/<cycle>/`` leave the
+    working tree once A1's whole proof holds (5.3)."""
+    for state_rel in (f"demo/{cycle}", f"holdout/evaluations/{cycle}"):
+        path = root_of(project) / ".factory" / state_rel
+        if not path.exists():
+            continue
+        reason = _tree_proof(project, cycle, record, state_rel)
+        if reason:
+            result["kept"].append({"path": f".factory/{state_rel}", "reason": reason})
+            continue
+        _rmtree(path)
+        result["pruned"].append(f".factory/{state_rel}")
+
+
+def _git(project, *args: str) -> str:
+    from .store import git
+
+    return git(root_of(project) / ".factory", *args)
+
+
+def _prune_runs(project, cycle: str, result: dict) -> None:
+    """A2: the cycle's own ended runs leave ``local/runs/``, each proven by
+    :func:`run_removable` — the walk the unfinished read shares. A corrupt
+    record prunes none of that kind (5.1's row); a live run of this cycle is
+    kept with its reason; a healthy run of another cycle is not this close's
+    to touch."""
+    seen = list(_runs_walk(project))
+    for entry, _removable, _named, problem in seen:
+        if problem:
+            result["kept"].append(
+                {"path": f".factory/local/runs/{entry.name}", "reason": problem}
+            )
+        elif _removable is None and _named is not None and _named.get("cycle") == cycle:
+            result["kept"].append(
+                {"path": f".factory/local/runs/{entry.name}", "reason": "the run is live"}
+            )
+    if any("does not validate" in problem or "cannot be read" in problem for *_, problem in seen):
+        return
+    for entry, removable, _named, problem in seen:
+        if problem or removable is None:
+            continue
+        if removable.get("cycle") == cycle:
+            _rmtree(entry)
+            result["pruned"].append(f".factory/local/runs/{entry.name}")
+
+
+def _prune_evidence(project, cycle: str, result: dict) -> None:
+    """A3: the evidence of a subject that a closure of this cycle — and of no
+    open one and not ``_standing`` — holds. A subject-less closure (the plan
+    closure among them) holds no evidence and is skipped."""
+    from .gate_evidence import evidence_dir, evidence_drop
+    from .store import StoreError
+
+    subjects: list[str] = []
+    for closure in closures_list(project, cycle):
+        subject = str(closure.get("subject", ""))
+        if not subject:
+            continue
+        if subject not in subjects:
+            subjects.append(subject)
+    holder_cycles = [record["id"] for record in cycles_open(project)]
+    if STANDING not in holder_cycles:
+        holder_cycles.append(STANDING)
+    holders = {
+        subject
+        for other in holder_cycles
+        if other != cycle
+        for other_closure in closures_list(project, other)
+        for subject in [str(other_closure.get("subject", ""))]
+        if subject
+    }
+    for subject in subjects:
+        if subject in holders:
+            result["kept"].append(
+                {"path": f".factory/local/evidence/{subject}",
+                 "reason": "an open cycle or _standing holds a closure of the subject"}
+            )
+            continue
+        try:
+            target = evidence_dir(project, subject)
+        except StoreError as exc:
+            result["kept"].append(
+                {"path": f".factory/local/evidence/{subject}", "reason": str(exc)}
+            )
+            continue
+        if target.is_symlink():
+            result["kept"].append(
+                {"path": f".factory/local/evidence/{subject}",
+                 "reason": "the evidence directory is a link"}
+            )
+            continue
+        if not target.is_dir():
+            continue  # nothing that exists is removed: nothing to list
+        try:
+            evidence_drop(project, subject)
+        except (StoreError, OSError) as exc:
+            result["kept"].append(
+                {"path": f".factory/local/evidence/{subject}", "reason": str(exc)}
+            )
+            continue
+        result["pruned"].append(f".factory/local/evidence/{subject}")
+
+
+def _rmtree(path) -> None:
+    import shutil
+
+    shutil.rmtree(path)

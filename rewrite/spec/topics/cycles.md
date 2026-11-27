@@ -12,7 +12,8 @@ first build of a product, one feature, one bug fix.
 ## The cycle record
 
 The cycle record is `cycles/<cycle>/cycle.json` ([[record:cycle]]). The cycle identifier is a slug of 2 to 40
-lower-case characters, chosen when the cycle opens. It holds:
+lower-case characters — it fully matches `[a-z0-9][a-z0-9.-]{1,39}` and holds no `..` — chosen when the
+cycle opens and never reused. It holds:
 
 - `id`, `kind` (`product`, `feature`, `hotfix`, `maintenance`), `title`;
 - `route` (`standard` from the opening when a brief opens the cycle; written by `vsdd feature route`
@@ -30,7 +31,10 @@ records ([[topic:status-report]]).
 
 Cycle openers: `vsdd checkpoint brief` ([[command:checkpoint-brief]]), the `discover` assess checkpoint (the
 same code), the `feature` survey ([[command:survey]]), and `vsdd story new-fix --maintain`
-([[command:story-new-fix]]) when it delivers fixes. The `release` checkpoint closes the cycle (a person can
+([[command:story-new-fix]]) when it delivers fixes. A `product` cycle opens with the brief; every other
+kind opens with the id of its change request ([[artifact:change-request]]), which the opening makes
+`active`. At most one hotfix and one cycle of another kind are open at a time: a second is refused
+`cycle_already_open`, naming the open ids. The `release` checkpoint closes the cycle (a person can
 also run `vsdd cycle close` [[command:cycle-close]] in a terminal to repair one). An amendment request
 belongs to the open cycle and runs inside it ([[topic:amendments]]). A second cycle beside the main one is a
 critical fix only ([[topic:hotfix-cycle]]).
@@ -53,3 +57,15 @@ long the project has run. `state.prune_closed_cycles = false` keeps the detail (
 
 When the cycle closes the route starts `feature` with the oldest queued change request
 ([[artifact:change-request]]).
+
+Closing (decision D5) runs under the state lock in one order: the opening flush is committed and its
+`HEAD` is the `archive_commit`; then the close fields of `cycle.json`; then the requests — the request
+`cycle.json` names becomes `done` and any other active one of the cycle `dropped` (decision D7); then the
+prunes of the working tree, the local runs and the evidence; then a last flush that commits the
+deletions. A kill in the middle leaves the cycle listed as unfinished and the next close finishes it.
+
+The standing cycle never closes. Its decision records and packets are pruned (decision D8) when the
+decision settled more than 90 days ago, the kind is not `spec`, and both files are committed and
+unchanged — the packet first, so a kill leaves a record that still qualifies. The prunes of a closing
+cycle each carry their proof before anything is removed; a failing proof leaves the target in place and
+is reported in the close's `kept` list with its reason.

@@ -17,7 +17,7 @@ beyond_common = "A baseline exists (a release, an ingest whose spec decision is 
 
 [[precondition]]
 workflow = "plan"
-beyond_common = "A cycle is open; the specification is approved"
+beyond_common = "A cycle is open; the specification is approved; in a cycle that began with a brief, the approved spec decision is the cycle's own (finding CL-R2)"
 
 [[precondition]]
 workflow = "wave"

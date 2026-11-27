@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-cycles-1",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_settle_requests, cycles_unfinished); next/plugins/vsdd-factory/py/vsdd/state/requests.py (requests_reconcile)",
+    "problem": "Rule broken: 5.2 row 1 says a kill between cycle_open's two writes leaves 'an open cycle, its request queued', and the next run finishes it by 'cycle_open again, or requests_reconcile'; 1.4 row 2 says a close after a kill at a gap of 5.2 ends exit 0, finished. Neither holds when the request is still queued at the close. Parts: (1) _settle_requests calls request_set(named, status='done') on a queued request, which the transition table refuses bad_transition. cycle_close raises it after write 2 (the close fields are written), so 'Refused, nothing written' is false. Every later close or finish raises the same refusal, so the close can never complete. (2) cycles_unfinished filters requests by their cycle field, and a queued request has cycle '', so the half-closed cycle is not listed. (3) requests_reconcile never activates the request an open cycle names: the second recovery of 5.2 row 1, also written into artifacts/change-request.md, is not built. Reproduction (reviewer probe P1): cycle_write feature-1 naming a queued CR-001 (the state after a kill after write 1), approve release, then cycle_close(feature-1, version='1.0.0') twice: 'StoreRefused bad_transition: queued cannot become done' both times. The closed field is set, the request stays queued and cycles_unfinished is []. `vsdd cycle close --cycle feature-1` exits 1, refused, 'queued cannot become done'.",
+    "proposed_resolution": "In cycles._settle_requests, a named request that is still queued is first made active with this cycle (request_set(..., status='active', cycle=cycle)) and then done, which walks the table. cycles_unfinished reads the request the cycle record names (requests.request_read(record['request'])) whatever its cycle field. requests_reconcile, or cycle_open on re-entry only, activates the queued request an open cycle names; otherwise drop 'or requests_reconcile' from 5.2 row 1 and from change-request.md. Test: T6 gains a kill after cycle_open write 1 (cycle_write with the request queued), then cycle_close ends 'closed' with the request done, and the command exits 0. Break: drop the activation step in _settle_requests.",
+    "packages": ["S3", "S2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-cycles-2",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (cycles_unfinished, _tree_targets, _run_targets); next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_run, candidates)",
+    "problem": "Rule broken: a target of A1 or A2 should be something the prune would remove. Kept targets are counted as unfinished work, so a closed cycle that kept anything is listed by cycles_unfinished forever, and the ordinary form of 1.4 row 1 (`vsdd cycle close --version <v>`, no --cycle, one open cycle) then exits 2 'several cycles are candidates'. Parts: (1) _run_targets counts any run record naming the cycle, including one A2 can never remove: a run with no ended (a crashed session) is kept as 'the run is live' at every close. (2) _tree_targets counts any existing demo/<cycle> or holdout/evaluations/<cycle> directory, including one A1 kept for an ignored file, a link or a change. Reproduction (reviewer probe P14): a crashed run record of product-1 (ended ''); `vsdd cycle close --version 1.0.0` exits 0, closed, kept [{path: .factory/local/runs/r-20261126-1000-ab, reason: 'the run is live'}]; open product-2 and approve its release; cycles_unfinished is ['product-1']; `vsdd cycle close --version 2.0.0` exits 2 'several cycles are candidates: product-2, product-1; name one with --cycle'. Every later finish of product-1 prints 'finished' and the cycle stays unfinished.",
+    "proposed_resolution": "Make 'a target of A1 or A2' mean what the prune would remove now. Split each proof out of _prune_tree_dirs and _prune_runs into a predicate, _a1_removable(project, cycle, state_rel) and the existing run_removable plus 'names this cycle', and have cycles_unfinished and the prune call the same predicates, so a kept target never holds the cycle unfinished. State the rule in commands/cycle-close.md beside cycles_unfinished. Test: T14 gains a closed cycle with a crashed run kept, then the next open cycle closes with `vsdd cycle close --version` and no --cycle, exit 0. Break: count any run record naming the cycle.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-cycles-3",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_run_targets, _prune_runs, run_removable)",
+    "problem": "Rule broken: the close reads every entry of .factory/local/runs/ as a run of the run store, and an entry the store did not write either crashes the read or refuses the close forever. Parts: (1) _run_targets reads entry/'run.json' for entries that are not directories. A file such as .DS_Store (macOS) raises NotADirectoryError, which read_record turns into StoreCorrupt, so cycles_unfinished raises and `vsdd cycle close` without --cycle exits 2 'internal error: StoreCorrupt: .../local/runs/.DS_Store/run.json: cannot be read: [Errno 20] Not a directory' (probe P16). _prune_runs skips non-directories; _run_targets does not. (2) A directory whose name is not a safe segment (for example 'old copy') makes run_removable's safe_segment raise unsafe_id inside _prune_runs, after write 2. `vsdd cycle close --cycle product-1 --version 1.0.0` exits 1, refused, \"'old copy' is not a safe path segment\", on the first try and on every retry (probe P17). The close fields are written, but the runs, the evidence and the last flush never complete. 5.2 says the next run finishes the close; here it cannot.",
+    "proposed_resolution": "One walk of local/runs/ in cycles.py, used by both _run_targets and _prune_runs: skip non-directories, and give an entry whose name safe_segment refuses a kept line {path, reason: 'not a run directory'} without raising. Test: T5 gains a .DS_Store file and an 'old copy' directory in local/runs; the close ends 'closed' with one kept line, and `vsdd cycle close --version` without --cycle exits 0. Break: drop the is_dir test in the shared walk.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-4",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (settlement_sync, requests_reconcile); rewrite/spec/artifacts/change-request.md",
+    "problem": "Rule broken: 5.2's settlement table and D3 are not what settlement_sync does. Parts: (1) The drop pass is skipped when nothing is wanted. settlement_sync returns None at 'if not wanted' before it drops anything, but 5.2 says that for every record that is not open, an active request of (cycle, decision) with another received, or of another kind than wanted, becomes dropped. A decision settled amend, then re-opened and settled not-a-gap, keeps its amendment request active (probe P3: CR-001 stays active after the sync of the re-settled record). Once survey-plan holds a unit while its decision's request is active, that unit is held forever. (2) requests_reconcile calls settlement_sync only for records whose choice is amend or open-spike, so even after (1) is fixed, reconcile never drops such a request. (3) D3 says the body is 'cut to the cap', and change-request.md says 'cut to the row's cap'. The code refuses over_cap instead. The packet cap (decisions.PACKET_CAP, 12,000) is above the request cap (8,000), so an ordinary large packet fails the settlement. Probe P2: a 10,000-byte packet gives 'StoreRefused over_cap: CR-001.md is 10229 bytes; the cap is 8000'. (4) change-request.md says 'When the decision opens again the record is replaced, and the request of an older settlement becomes dropped'; the code drops only on a later settlement that wants the same kind.",
+    "proposed_resolution": "In requests.settlement_sync, run the drop pass for every record that is not open before 'if not wanted: return None'. requests_reconcile calls settlement_sync for every settled spec-gap and blocked decision, whatever its choice. Build the body so the rendered file fits _cap(): keep the first line 'Decision <id>@<cycle>, settled <stamp>', then cut the packet text and then the note, and end the cut with one marker line. Make change-request.md say 'settled again', not 'opens again'. Tests in T10: re-settle not-a-gap and the old request is dropped (break: return before the drop pass); a 10,000-byte packet writes a request within the cap whose first line is intact (break: raise over_cap).",
+    "packages": ["S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-5",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (request_new, _control_char, settlement_sync, _write)",
+    "problem": "Rule broken: 3.2 promises request_new refuses request_invalid, and T10 asks for request_invalid 'without the keys' (the shipped row without D3's keys). Nothing is validated before the replace, so a file the reader or the registry rejects is written. Parts: (1) The title check is a list, ord < 32 or 127, and not the reader's line grammar. A title holding U+2028, U+2029 or U+0085 passes bad_title and is written; request_read then raises StoreCorrupt on the file just written. Because 'a list never skips it', every requests_list, requests_queued, cycles_unfinished and cycle_close raises from then on. Probe: request_new(title='x\\u2028y') and request_new(title='x\\x85y') both raise 'StoreCorrupt corrupt .../CR-003.md: does not parse', and the files remain. This is 5.1's row 'a newline in the title: bad_title', in another spelling of a line break. A title is a person's pasted text through the feature survey. (2) request_invalid is never raised by request_new. (3) settlement_sync writes decision and spike frontmatter whatever the row allows. With the shipped row, artifacts.check_text reports [('frontmatter_invalid', 'decision: unknown key for a change-request')] on the file it wrote (probe). T10 reinterprets 'without the keys' as a record with no settled stamp.",
+    "proposed_resolution": "One check in requests._write, used by request_new, request_set and settlement_sync: render the file, split it back with frontmatter.split and compare the meta, and run artifacts.check_text against the registry row; any problem refuses request_invalid naming it, before write_via_tmp. Widen the title check to unicodedata categories Cc, Zl and Zp. Tests: T8 with 'x\\u2028y' and 'x\\x85y' refuses bad_title and writes nothing; T10 under request_row(with_d3=False) refuses request_invalid and writes no file. Breaks: the old ord < 32 list; skip the check_text call.",
+    "packages": ["S2a", "S4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-cycles-6",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (toolchain_plan, toolchain_apply)",
+    "problem": "Promised interface differs: 3.3 says 'Neither raises: StoreError, ConfigError, tomllib.TOMLDecodeError and OSError come back as refused', and section 3 says StoreBusy and StoreCorrupt may leave any function 'but toolchain_*'. toolchain_plan catches no StoreError at all, and toolchain_apply catches only StoreBusy. A corrupt or unreadable decision record read by spec_approved, or any StoreRefused from digests.spec_file_set, escapes both. Probe P5: cycles/_standing/decisions/spec.json holding '{ not json' gives 'toolchain_plan RAISED StoreCorrupt: .../spec.json: does not parse', and the same from toolchain_apply. The survey that calls them (survey-plan) is built on the promise that they never raise.",
+    "proposed_resolution": "Catch store.StoreError in one handler shared by toolchain_plan and toolchain_apply, after StoreBusy, and return _result('refused', [], '', str(exc)), so the path is named. Test: T12 with a corrupt _standing spec record: both return refused naming the file, and factory.toml is unchanged. Break: remove the handler.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-7",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_unset_lines)",
+    "problem": "Computed rule differs from D9: 'Unset in factory.toml: absent or \"\"; a path class absent or []; an env key absent.' _unset_lines treats an env key set to \"\" as unset (str(env.get(key, '')) == ''). A person's deliberate empty environment value is overwritten: the placement grammar's unset line '<key> = \"\"' matches it. Probe P6: factory.toml with [commands.env] BUILD_MODE = \"\" and an approved toolchain BUILD_MODE = \"quiet\" plans pending [{table: commands.env, key: BUILD_MODE, value: quiet}]. T12's 'env by key' has no env value set in factory.toml.",
+    "proposed_resolution": "In toolchain._unset_lines, plan an env key only when 'key not in env'. In _candidate, an env key is only ever inserted, never matched as an unset line. Test: T12 with [commands.env] BUILD_MODE = \"\" gives current, and toolchain_apply leaves the bytes unchanged. Break: the '' comparison.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-8",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (standing_prune); next/plugins/vsdd-factory/py/vsdd/state/requests.py (request_set)",
+    "problem": "Rule broken: 5.2 says each writing function holds the lock from first read to last write. Parts: (1) standing_prune, the destructive action A4, takes no lock at all. Probe P8: with flush.lock held by another thread, standing_prune(now='2026-11-26T00:00:00Z') removed merge.x.md and merge.x.json in 0.07 s. If a settle_decision or a re-open of the same standing id runs between its proof and its unlink, the new record is deleted. (2) request_set reads the record and walks the transition table before it takes the lock. After re-reading under the lock it does not walk the table again, so two overlapping calls can write a pair the table forbids: A reads queued and plans active, B drops the request, then A writes active over dropped.",
+    "proposed_resolution": "Wrap standing_prune's whole loop in store.locked(project, 'flush.lock'). In request_set, do the read, the table walk and the write inside one locked block. Test: T7 holds the lock in a second thread, and standing_prune waits, then removes after the release (or raises StoreBusy after 3 s); nothing is removed while the lock is held. Break: drop the lock.",
+    "packages": ["S3", "S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-9",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_prune_evidence); rewrite/plans/widen/wave-1/cycles.md 5.1 row 3",
+    "problem": "A3, evidence_drop at the close, does not do what 5.3 and topics/cycles.md say ('removes ... the cycle's runs and evidence from the local store'). Parts: (1) It never runs in a real cycle. Every cycle that planned holds the subject-less closure units/plan.json (route.py and admission.py read closure_read(root, cycle, 'plan', '')), and _prune_evidence abandons the whole pass on the first closure with no subject. Probe P19: closures story.S-1.01 and plan give pruned [] and kept [{path: .factory/local/evidence, reason: 'product-1 holds a closure with no subject; no evidence is dropped'}]. Plan 5.1 row 3 ('a closure with no subject') was built literally and kills A3. (2) A subject held by a _standing closure is dropped, but the standing cycle never closes and closure_find treats it as live. Probe P18: story.S-1.01 in product-1 and in _standing gives pruned ['.factory/local/evidence/S-1.01'], and the directory is gone. (3) pruned lists .factory/local/evidence/<subject> even when no directory existed (evidence_drop is a no-op). (4) A linked evidence directory makes shutil.rmtree raise OSError, which is not a StoreError, out of cycle_close after write 2. (5) No test: T5 writes no closure and no evidence. In a copy, both 'drop the open-holder check' and 'remove _prune_evidence from the close' leave test_cycles_close.py and test_cycles_cmd.py passing (7 passed).",
+    "proposed_resolution": "In cycles._prune_evidence, skip a closure with no subject (a cycle-level unit holds no subject evidence) and give it no kept line. Count _standing's closures among the holders. Refuse a link as A1 does, with a kept line. List a subject in pruned only when its directory existed. Amend plan 5.1 row 3 to 'a story closure whose subject is missing'. Tests in T5: whole A3 with story.S-1.01 and plan closures drops S-1.01's evidence; a subject also in an open cycle, in _standing, and a linked directory are each kept with their reason. Breaks: drop the open-holder check; stop at a subject-less closure.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-10",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_cycles_close.py, test_cycles_toolchain.py, test_cycles_cmd.py, test_cycles_open.py",
+    "problem": "Rule broken: no test fails for these guards and refusals (section 7, 5.3, 5.4; checklist step 7). Each break below was applied in a mktemp copy of next/ (the worktree's .venv linked in, so T15's launcher runs), and the named files still pass. Parts: (1) 5.4's measurement. Skipping the parse comparison in _measure leaves test_cycles_toolchain.py at '2 passed'. So does skipping it together with _lines_kept. The builder's account says this break failed T13; it does not. T13's own old-lines loop never asserts found, and T13 accepts refused for every generated shape, so a refusing editor passes. (2) D8's spec-kind guard dropped: T7 '1 passed'. T7's spec decision is open, so it is kept for having no settled stamp. (3) D8/A4's committed-and-unchanged proof dropped: T7 '1 passed'. T7's 'uncommitted' record is '{}', which is skipped as corrupt. (4) D4's 'a CR active in another cycle' refusal dropped: test_cycles_open.py '3 passed'. (5) D7's drop of the cycle's other active requests removed: close and cmd '7 passed'. (6) The plan's T14 break, 'exit 0 while release is open', applied as _closable accepting open and revise: test_cycles_cmd.py '3 passed'. 1.4 row 3's open and revise cases are untested. (7) T15 with require_person replaced by a VSDD_CALLER-only check: '1 passed'. The no-terminal case passes no --version, so it exits 2 on the version check whatever the person check does. (8) 5.1's toolchain row: a toolchain file that is no TOML read as none, '2 passed'; 'factory.toml missing or invalid' and 'spec stale' have no case. (9) A3 (WR-cycles-9 part 5). Weak asserts: T7 'None: []' asserts only isinstance(list); T1 prints the cycles directory count but does not assert it; T3 has no 'approved only in a closed cycle' case and its standing spec is never approved; T6 has no kill after writes 3 and 4; T5's 'named exactly in kept' matches the generic reason, while the kept line names the directory and not 'AC 1 é.txt'.",
+    "proposed_resolution": "Add one case per part, each first accepted as the section-7 rule asks. (1) T13: the shape '[commands]\\nbuild = \"\"\"\\ntest = \"\"\\n\"\"\"' is refused with 'does not equal the old parse' and the bytes unchanged (measured by the reviewer: the editor rewrites the line inside the string). Add a shape whose comment line the old-lines check must see, and assert found in the loop. (2) and (3) T7: a settled spec decision 200 days old is kept; a valid settled merge decision 200 days old with an uncommitted change is kept. (4) T2: a CR active in hotfix-1 refuses bad_request for feature-2. (5) T4: a second active request of the cycle becomes dropped. (6) T14: release open and release revise each exit 1. (7) T15: pass --version in both refused calls. (8) T12: 'not toml [' refuses naming the file; factory.toml removed refuses; a contract edited after approval gives not_approved. Then assert the weak cases exactly. Each part's break is the one named above.",
+    "packages": ["S3", "S2a", "S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-11",
+    "origin": "widening cycles, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_catalogue__cycles.py, test_records_locks__cycles.py, test_registers_spikes__cycles.py",
+    "problem": "The cross tests cannot pass on the stack they are written for (RESOLUTIONS-state.md, cross tests). Parts: (1) X1 asserts row.id_re.pattern == requests.REQUEST_ID_RE.pattern. P3 gives the cell as '^CR-(\\d{3,})$', catalogue writes anchored cells ('^SS-(\\d{2})$', catalogue.md line 97), and artifacts compiles the cell verbatim (re.compile(id_cell)). '^CR-(\\d{3,})$' != 'CR-(\\d{3,})', so X1 fails on the stack. (2) X1 does not mint, validate or list a CR-1000 file as RS asks. The builder's departure reason ('the pre-stack row has no id cell') does not apply to a test that runs only on the stack, where the real row is present. (3) X2 builds a bare project with tests.unit._repo.make_project, which writes no cycle record (measured: no .factory/cycles directory). `vsdd cycle close --cycle product-1 --version 1.0.0` therefore exits 2 \"no cycle 'product-1'\" (reproduced on the base with a plain release open and `vsdd decide release@product-1 approve`), and 'assert code == 0' fails. (4) X3 ends with cycles.cycle_read(root, 'product-1')['id'] on the same bare project, where cycle_read returns None. X3 also does not make the worktree RS names (registers-spikes fact 5) before `vsdd spike open`.",
+    "proposed_resolution": "X2 and X3 build with tests.unit.state_fixtures.make_project, which opens product-1. X1 compares the two regexes by behaviour: each fullmatches the same samples (CR-001, CR-1000) and refuses the same ones (CR-01, cr-001, CR-001/x). X1 also mints CR-1000 through request_new over 999 existing files (or writes it as T9 does), and asserts that check_text is silent and requests_list lists it. X3 makes the spike worktree as registers-spikes fact 5 gives it. The breaks are RS's: read decision_status in _closable (X2); key the identity on the decision alone (X1).",
+    "packages": ["S3", "S2a", "S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-12",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md, rewrite/spec/topics/cycles.md, rewrite/spec/commands/decide.md, rewrite/spec/topics/decisions.md, rewrite/findings/sources/extra-widen-cycles.json (WB-cycles-2)",
+    "problem": "Spec read-back: section 2's sentences are missing or differ, and the builder's account says they were written. Parts: (1) commands/survey.md has no 'Applying the toolchain' paragraph (D9, 5.4); 'grep -rn \"Applying the toolchain\" rewrite/spec' finds nothing. The account's spec_readback describes the paragraph, and WB-cycles-2 rests on it ('This unit wrote them into commands/survey.md'). D9's readable tables, the unset rule, the placement grammar and the measured guarantee have no spec home. (2) topics/cycles.md lacks D4 (product opens with the brief, other kinds with a CR, at most one hotfix and one cycle of another class, cycle_already_open), though the account says it is there. (3) survey.md's amendment mark is not CL-R2 part 1 ('only when the cycle began with a brief and has no spec decision of its own'). It reads 'when the brief is approved and the cycle has no spec decision of its own ... or when its latest one asked for revision', which is part 2's route text; survey-plan builds against it. (4) AU-S2-04 part 2: commands/decide.md still states the qualified form and the ambiguity refusal where the plan asks for a link, and topics/decisions.md states the ambiguity refusal twice in one sentence. (5) change-request.md's 'cut to the row's cap' and 'when the decision opens again' (WR-cycles-4).",
+    "proposed_resolution": "Write the 'Applying the toolchain' paragraph into commands/survey.md from D9 and 5.4, with the env rule as WR-cycles-7 fixes it, and rewrite WB-cycles-2 on that basis. Add D4's sentences to topics/cycles.md. Replace the survey.md mark with CL-R2 part 1's sentence. Make decide.md's 'Ambiguity' a link to [[doc:conventions]] and [[topic:decisions]], and drop the repeated clause in topics/decisions.md. Run spec_lint after.",
+    "packages": ["S3", "S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-13",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_closable)",
+    "problem": "D6 calls the rule 'one row of a table _CLOSABLE', and D39 adds a second row. The code is a function in which a release record that exists, but is open or revise, hides the D39 row. Probe P12: spec@product-1 settled drop and release@product-1 open: `vsdd cycle close --cycle product-1 --version 1.0.0` exits 1, refused. D39 exists so that a dropped cycle can close and stop refusing the opening of the next one. There is no _CLOSABLE table, and X2's docstring names one.",
+    "proposed_resolution": "A table _CLOSABLE of two rows in cmd_cycle.py: release stored approved; brief or spec stored not open with choice drop. Either row closes, and a closed cycle finishes. Test: T14 with release open and spec settled drop exits 0. Break: give the release row precedence.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-14",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_prune_on, _prune)",
+    "problem": "5.1 row 3's 'factory.toml does not load: none pruned; kept says why' is unreachable. _prune_on turns ConfigError into False, and _prune returns at 'if not _prune_on(project)' before its own load_config and kept line. In a close, the opening flush already refuses on that input (probe P4: StoreRefused 'factory.toml does not load', nothing written). In the finish path the prune is skipped with no kept line, a silent skip.",
+    "proposed_resolution": "_prune_on returns (on, reason), and _prune adds the kept line {path: .factory/factory.toml, reason} when the reason is set; drop the second load_config. Test: T5 finishes a closed cycle with factory.toml broken: kept names factory.toml and nothing is pruned. Break: return before the kept line.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-15",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_render, _read_path, request_set)",
+    "problem": "Every request_set adds a blank line at the head of the body. frontmatter.split returns the body from just after the closing fence, which includes the separator line, and _render adds another. Probe: request_new(body='Line one.'), then set active and done. The file ends '---\\n\\n\\n\\nLine one.\\n' and the body reads back '\\n\\n\\nLine one.\\n', so 5.1's 'read back equal' fails for a body after any status change.",
+    "proposed_resolution": "In _render, write the separator only when the body does not start with a newline (or strip one leading newline in _read_path), so render(read(file)) == file. Test: T8 sets a request active then done and compares the body and the file bytes apart from the status lines. Break: drop the strip.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-16",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_run)",
+    "problem": "`vsdd cycle close --cycle ../x --version 1` exits 2 with 'internal error: StoreRefused: path segment must not carry a separator' (probe P7). The exit code is right, but a usage error is labelled a crash. _standing, A1 and 'a' give \"no cycle ...\".",
+    "proposed_resolution": "Check --cycle with cycles._check_cycle_id (the one predicate) before cycle_read, and Refuse with 'not a cycle id' on bad_cycle_id. Test: T14 with --cycle ../x exits 2 without 'internal error'.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-17",
+    "origin": "widening cycles, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py, toolchain.py, cycles.py; next/tests/unit/test_cycles_*.py; next/tests/cross/*__cycles.py",
+    "problem": "One home and dead code. Parts: (1) requests._BODY_LINE_CAP = 1_000 restates artifacts.LINE_LIMIT = 1000, the limit check_text enforces. (2) toolchain.TOOLCHAIN_REL is a retyped literal pinned by T12, where section 4 says the toolchain path is 'read, not retyped' from the policy row. (3) Dead code: cycles._run_names_cycle (never called); the unused 'lines' in toolchain._evaluate (ruff F841); the inner 'if item[\"status\"] != \"done\"' in _settle_requests, already excluded. (4) `ruff check` reports 10 more in the unit's tests: F841 'hotfix' at test_cycles_close.py:93; F401 at test_cycles_close.py:229, test_cycles_cmd.py:13, test_cycles_open.py:139, test_cycles_toolchain.py:10, test_catalogue__cycles.py:10,13, test_records_locks__cycles.py:9, test_registers_spikes__cycles.py:11. The F821/F822 line is clean. (5) cycles.shutil_rmtree is a public name used only as a test seam.",
+    "proposed_resolution": "Import artifacts.LINE_LIMIT in requests.py. Read TOOLCHAIN_REL from policy.load('artifacts')['toolchain']['glob'] at import. Delete the dead branches and unused names, and name the seam _rmtree. `ruff check` clean over the unit's files.",
+    "packages": ["S3", "S2a"],
+    "on_slice_path": false
+  }
+]

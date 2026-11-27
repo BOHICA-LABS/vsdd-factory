@@ -1,0 +1,20 @@
+[
+  {
+    "id": "P3OPS-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, settlement_sync writes the request with the packet's questions (test T10); part 4, requests_reconcile makes the spike request done when the ledger holds a verdict recorded after the request (D10, tests T11 and X3). Remainder, for survey-plan (S3, S4): the named hunk in S/decisions.py (built=True for amend and open-spike, settlement_wants before the record and settlement_sync after), part 2 (the unit stays blocked while its decision's request is active) and part 3 (route row 4, 10, 11 and requests.requests_queued in place of route._request_queued, before anything calls request_new, cycle_open or the settlement); the calls of cycle_open, requests_reconcile, toolchain_*, standing_prune. Remainder, for story-rest (W2): part 5, the asking step receives the finding. Until the hunk lands, settling amend or open-spike refuses not_built (T11).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py, next/tests/unit/test_cycles_settlement.py::test_t10_settlement_wants_and_sync and ::test_t11_reconcile_and_not_built"
+  },
+  {
+    "id": "AU-S2-04",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2, the identifier rule's one home in code (the base's resolve_decision) and the spec sentence in topics/decisions.md and commands/decide.md pointing at conventions.md, Identifiers; part 4 stood at the base (one copy in code). Spec sentences written: topics/decisions.md and commands/decide.md carry the store's ambiguity rule and link conventions.md. Remainder, for close-out: parts 1 and 3, the choices-only-in-the-table sentence and the topics/hotfix-cycle.md link to [[doc:conventions]] for <id>@<cycle>, since close-out folds the remaining statements when no unit still owns them.",
+    "where": "rewrite/spec/topics/decisions.md, rewrite/spec/commands/decide.md, next/tests/unit/test_cycles_open.py::test_t3_own_spec_status_cl_r2"
+  },
+  {
+    "id": "CL-R2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the one predicate own_spec_status in S/cycles.py (test T3, including the break that reads the latest decision of any cycle). Spec sentences written here: the spec survey's amendment mark in commands/survey.md, the route's spec row in tables/routes.toml and the plan precondition in tables/preconditions.toml (resolution parts 2 and 3). Remainder, for survey-plan (S3): makes the fenced survey code call own_spec_status for the amendment mark. Remainder, for close-out: part 5, the sentence 'The amendment mark of a spec survey is not opening an amendment' in topics/resume.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (own_spec_status), next/tests/unit/test_cycles_open.py::test_t3_own_spec_status_cl_r2, rewrite/spec/commands/survey.md, rewrite/spec/tables/routes.toml, rewrite/spec/tables/preconditions.toml"
+  }
+]

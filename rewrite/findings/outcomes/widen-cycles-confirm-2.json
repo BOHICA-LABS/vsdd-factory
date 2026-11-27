@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-cycles-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 3, 4 and 6 are fixed, and their breaks fail in a scratch copy. T7 fails when the record's committed check is dropped alone, and when the packet's check is dropped alone. T2 fails with 'cycle_already_open' != 'bad_request' when D4's cycle test is dropped. T1 fails ('5' == '4') when the second process makes a cycle directory. Part 5 is only half fixed. Empty names now fail T5. But T5 asserts only the substring 'AC 1', and the plan's T5 says the ignored file is 'named exactly in kept'. Without -z, git quotes the path and the name loses its accents. Measured with git: '!! \"d/sp ace \\303\\251/AC 1 \\303\\251.txt\"' without -z, and '!! d/sp ace é/AC 1 é.txt' with it. Dropping \"-z\" from _status_output's git call leaves T5 passing (scratch copy: 1 passed), while the kept line names the file wrongly. Still to do: T5 asserts the full name 'sp ace é/AC 1 é.txt' in the kept reason, as the finding proposed. Breaks: drop -z from _status_output; empty names.",
+    "where": "next/tests/unit/test_cycles_close.py (test_t5_prunes_a1_a2_a3, the 'named exactly' assertion); next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_status_output, _status_names)"
+  }
+]

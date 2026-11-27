@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-cycles-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The cycle id width is named once. cycles.py gains CYCLE_ID_MAX = 40 and builds CYCLE_ID_RE from it ([a-z0-9][a-z0-9.-]{1,CYCLE_ID_MAX-1}), so the regex and the width cannot drift apart. requests._widest_meta reads cycles.CYCLE_ID_MAX lazily (the way it already imports cycle_dir) in place of the hand-typed _CYCLE_ID_ROOM, which is gone. Part 2: _headroom's unreachable 'if _cap() is None: return 0' branch is removed; its one caller, _settlement_body, returns before calling when the cap is None, and the docstring says so. T8 pins the exact boundary instead of refusing at cap-5 and accepting at cap-46: CYCLE_ID_RE admits 'a' * CYCLE_ID_MAX and refuses one character more; a queued file of cap-40 bytes refuses over_cap with nothing written; a queued file of cap-41 bytes is accepted, opens under an id of CYCLE_ID_MAX characters as active at cap-1 bytes, and is done at the close. The break was tried by hand - requests keeping 9 in place of the cycle id width - and the test failed at the refusal boundary (DID NOT RAISE over_cap, since cap-40 then fits); the break was reverted and the test passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (CYCLE_ID_MAX, CYCLE_ID_RE); next/plugins/vsdd-factory/py/vsdd/state/requests.py (_widest_meta, _headroom); test next/tests/unit/test_cycles_requests.py::test_t8_cap_leaves_room_for_the_transitions"
+  }
+]

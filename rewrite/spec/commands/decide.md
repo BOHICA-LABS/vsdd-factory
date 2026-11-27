@@ -22,14 +22,15 @@ call." The grammar and the nine kinds are the decisions design's ([[topic:decisi
 are no positional values and no quoted strings."
 
 Settling: "`settle_decision` writes the decision record and nothing else (with one small exception: for
-`spec-gap amend` it also writes the amendment request file): it does not promote any file, it does not run
-git, and it returns in a few milliseconds, which is what lets the hook that captures a typed decision stay
+`spec-gap amend` and `blocked open-spike`, also the request file; until the survey holds the waiting unit,
+both refuse `not_built`): it does not promote any file, it does not run git — but for one `git rev-parse`
+on a `release` decision — and it returns in a few milliseconds, which is what lets the hook that captures a typed decision stay
 inside its four-second deadline on a specification of any size. The next survey commits the record."
 Choices map to statuses ("`approve` maps to the status `approved`, `revise` and `hold` to `revise`, `drop`,
 `reject` and `descope` to `rejected`").
 
-Ambiguity: with two open cycles the decision id is written `<id>@<cycle>` ([[topic:decisions]]); the
-command refuses a bare id that is ambiguous, with the choices.
+Ambiguity: the identifier and its qualified form are [[doc:conventions]], Identifiers, and the store's
+rule — the qualified form and the `ambiguous` refusal among it — is [[topic:decisions]].
 
 ## Who may call it
 
@@ -40,8 +41,8 @@ decide command") ([[topic:event-log]]).
 
 ## Writes
 
-The decision record and packet — and, for `spec-gap amend` only, the amendment request file
-([[record:decision]]).
+The decision record and packet — and, for `spec-gap amend` and `blocked open-spike`, also the request
+file ([[record:decision]], [[artifact:change-request]]).
 
 ## Output and failure cases
 

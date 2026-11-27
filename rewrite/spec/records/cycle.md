@@ -11,11 +11,12 @@ sources: [BLUEPRINT.md#4.7, state.md#2.8, state.md#2.4]
 
 ## Fields
 
-- `id`: the cycle's name, a slug of 2 to 40 lower-case characters.
+- `id`: the cycle's name, a slug of 2 to 40 lower-case characters: it fully matches
+  `[a-z0-9][a-z0-9.-]{1,39}` and holds no `..`.
 - `kind` (product, feature, hotfix, maintenance)
 - `title`
-- `route` (`standard` from the opening when a brief opens the cycle; written by `vsdd feature route` when a
-  change request opened it; empty for a maintenance cycle)
+- `route` (written `standard` by the opening when a brief opens the cycle; written by `vsdd feature route`
+  when a change request opened it; empty otherwise)
 - `opened`
 - `baseline` (a release tag, an ingest or an import; empty for a first release). It is what delta runs
   compare against, not the commit story branches are cut from: each story records its own base

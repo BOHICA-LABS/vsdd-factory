@@ -1,0 +1,26 @@
+[
+  {
+    "id": "widen-cycles-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Added spikes_absent(monkeypatch) to test_cycles_support.py beside spikes_stub: a monkeypatch.context that sets sys.modules['vsdd.state.spikes'] = None, so 'from .spikes import ...' raises ModuleNotFoundError, which is what a tree without the module raises, whatever its base ships. Both cases of the closed class now stage the absence through it: T10's not_built case in test_t10_settlement_wants_and_sync (instead of an attribute-less ModuleType whose missing NAME_RE the import refuses — a staging that relied on how the import fails rather than on the module being gone) and T11's 'No spikes module at all' line in test_t11_reconcile_and_not_built (which called requests_reconcile with nothing staged and so exercised the real module registers-spikes ships on this stack). The now-unused sys and types imports were dropped from the test file. The class is closed both ways: with the product as it stands all 10 settlement and requests tests pass, and each break is caught by its own case — removing _reconcile_spikes' except ImportError makes test_t11_reconcile_and_not_built fail with 'ModuleNotFoundError: import of vsdd.state.spikes halted; None in sys.modules', and removing settlement_wants' except ImportError makes test_t10_settlement_wants_and_sync fail the same way; both product edits were reverted afterwards and next/plugins/vsdd-factory/py/vsdd/state/requests.py is byte-identical to HEAD (git diff empty). Product code and the catalogue's artifacts.toml row were not changed.",
+    "where": "next/tests/unit/test_cycles_support.py (spikes_absent); next/tests/unit/test_cycles_settlement.py (test_t10_settlement_wants_and_sync, test_t11_reconcile_and_not_built)"
+  },
+  {
+    "id": "widen-cycles-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md line 5 now writes depends_on: [] — the subsystem row's cell is list[ref:subsystem]? — where the fixture wrote depends_on: \"\", which the catalogue unit's registry refuses with 'depends_on must be a list, got str'. A sweep of next/tests/e2e/fixtures found no other depends_on line. Only the fixture changed: the failing test files themselves were not touched, and neither was any product file. Verified: tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py, which the confirmation round measured at 34 failures and errors with the LoadFailed above, pass — in the combined run with the cycles unit's own eight files, 74 passed. Break: putting depends_on: \"\" back brings the LoadFailed flush failures back; the line the fixture writes is the row's type, so the check is the registry's own.",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md (line 5); verified by tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py (48 passed)"
+  },
+  {
+    "id": "widen-cycles-r4-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed here: next/tests/unit/test_catalogue_views.py is the catalogue unit's own file (rewrite/plans/widen/wave-1/paths.txt line 100, 'catalogue  own  next/tests/unit/test_catalogue_*.py'), and the task names its failing test as catalogue's round, in progress in its own worktree. What catalogue's round must do: in test_n22_epic_adr_and_spec_statuses drop 'from .story_ready import _cycle' (line 80) and open the cycle through a public helper — either state_fixtures.open_cycle(root, cycle) or the cycle that story_ready.make_project(..., cycle=...) already opens — so the test no longer reaches into another module's underscore name and passes against the stack's story_ready.py, whose helpers are make_project, _story_file, _install_product, _git, write_caller, run_vsdd. Break test per the finding: import a name story_ready does not define and the test fails with the ImportError.",
+    "where": "next/tests/unit/test_catalogue_views.py, test_n22_epic_adr_and_spec_statuses (owner: catalogue)"
+  },
+  {
+    "id": "widen-cycles-r4-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed here: next/tests/lint/test_ci_workflow.py is the ci unit's own file (rewrite/plans/widen/wave-1/paths.txt line 261, 'ci  own  next/tests/lint/test_ci_*.py'), and the task names test_coverage_examples as ci's round. What ci's round must do: in test_coverage_examples, make example E2 append a testpaths directory the tree does not already list — tests/extra, or the first name not in pyproject_testpaths() — instead of appending tests/cross unconditionally: next/pyproject.toml's testpaths has held tests/cross since seam 1 (c76c3164), so the example's doubled entry reports 'tests/cross is run by 2 jobs: unit, unit'. Break test per the finding: append a directory that is already listed and the example fails with that line.",
+    "where": "next/tests/lint/test_ci_workflow.py, test_coverage_examples example E2 (owner: ci)"
+  }
+]

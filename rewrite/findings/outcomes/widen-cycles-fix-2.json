@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-cycles-1",
+    "outcome": "fixed",
+    "what_was_done": "T6 gains the missing recovery: a kill after cycle_open's write 1 (record written, request still queued with an empty cycle field) followed by a close that raises at the first request_set, so the cycle sits closed with its queued named request invisible to the walk over the cycle's own requests. The test asserts the cycle is listed in cycles_unfinished, then that the next close ends finished with the request done. Break verified: gating the named-request read with False fails the new assertions in test_t6_kill_recovery_lists_unfinished.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py; next/tests/unit/test_cycles_close.py (test_t6_kill_recovery_lists_unfinished)"
+  },
+  {
+    "id": "WR-cycles-2",
+    "outcome": "fixed",
+    "what_was_done": "T5 now covers the A1 half: after the prod-two close kept its demo directory (ignored file under 'sp ace é/'), the test asserts prod-two is not in cycles_unfinished and that, with an open approved cycle aboard, `vsdd cycle close --version` without --cycle exits 0 closing exactly that candidate. Break verified: _tree_targets counting any existing directory puts prod-two back among the candidates and the command exits 2.",
+    "where": "next/tests/unit/test_cycles_close.py (test_t5_prunes_a1_a2_a3); runs through next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py's candidate read"
+  },
+  {
+    "id": "WR-cycles-3",
+    "outcome": "fixed",
+    "what_was_done": "Both guards now have their tests. (a) T5 plants local/runs/notes.txt, a stray file whose name safe_segment accepts, and asserts the closing cycle's ended run is still pruned and the stray file survives: without the walk's directory test the read of notes.txt/run.json raises StoreCorrupt and ends the walk early ('no run is pruned'). (b) T14 plants .DS_Store, notes.txt and an 'old copy' directory under local/runs before the plain command, which must still exit 0: putting the old direct read of every entry back into _run_targets makes cycles_unfinished raise out of the candidate read. Both breaks verified.",
+    "where": "next/tests/unit/test_cycles_close.py (test_t5_prunes_a1_a2_a3); next/tests/unit/test_cycles_cmd.py (test_t14_command_rows)"
+  },
+  {
+    "id": "WR-cycles-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 3 rebuilt: _settlement_body folds the body exactly as _write does, then cuts the packet to the byte budget the cap leaves (a binary search over the folded size, so the cut lands on a character boundary and is exact, never a half), the note after it, first line always kept. The budget reserves the head-room a later transition spends when it re-writes the same body under a longer status word ('dropped' over 'active') - without it the drop pass itself landed over_cap for a request cut to exactly the cap. Tests: a one-line packet of 7,770 characters no longer raises over_cap and the file sits under the cap; a 12,000-byte packet leaves the file within one folded line of the cap with the note whole (read back in its folded form). Part 2's test: T11 re-settles the on-disk spec-gap decision to a choice wanting no request and the reconcile drops its active request; restoring a choice filter fails it. The 'cut to the row's cap' sentence of change-request.md now describes fold-first, the measured byte budget and the status head-room. Interface note: _settlement_body's behaviour (not signature) changed; other units consume settlement_sync unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_settlement_body, requests_reconcile); next/tests/unit/test_cycles_settlement.py (test_t10_drop_pass_cap_cut_and_shipped_row, test_t11_reconcile_and_not_built); rewrite/spec/artifacts/change-request.md"
+  },
+  {
+    "id": "WR-cycles-8",
+    "outcome": "fixed",
+    "what_was_done": "T8 gains the concurrency case: a holder thread takes flush.lock and, under its re-entrant hold, drops the request; a second thread's request_set(id, status='active', cycle=...) blocks for the lock and must walk the transition table against the state it re-reads under the lock - it refuses bad_transition and the file stays dropped. Break verified: moving the read and the table walk before the lock (the old shape) turns the blocked call into a same-status no-ok return and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (request_set); next/tests/unit/test_cycles_requests.py (test_t8_set_critical_section)"
+  },
+  {
+    "id": "WR-cycles-9",
+    "outcome": "fixed",
+    "what_was_done": "T5's A3 block adds a subject (epsilon) that the closing cycle and an open cycle both hold closures of, with an evidence directory: the close keeps the evidence with the open-holder reason instead of dropping it. The open holder is a fresh hotfix (the test's own hotfix closed earlier to free the command's single candidate). Break verified: reducing holder_cycles to the empty list, so only _standing holds, prunes the evidence and fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_prune_evidence); next/tests/unit/test_cycles_close.py (test_t5_prunes_a1_a2_a3)"
+  },
+  {
+    "id": "WR-cycles-10",
+    "outcome": "fixed",
+    "what_was_done": "The four still-open parts, each with its break verified. (3) T7 isolates the committed proof's halves: two committed standing decisions, then half-a's packet changed and half-b's record changed, are each kept - dropping the record's check alone, or the packet's alone, now fails the test. (4) T2 refuses a feature whose CR is active in another cycle with bad_request, beside the accepted re-open - the product case before it exercises the brief rule, this one the cycle half. (5) T5's kept-reason assertion now demands the ignored file's own name ('AC 1'), not a fixed reason word: a reason without names fails. (6) T1 takes the cycles-directory count before the second process runs, so a second cycle opened by it shows.",
+    "where": "next/tests/unit/test_cycles_close.py (test_t5_prunes_a1_a2_a3, test_t7_standing_prune_d8); next/tests/unit/test_cycles_open.py (test_t1_cycle_open_table, test_t2_d4_classes); next/plugins/vsdd-factory/py/vsdd/state/cycles.py (standing_prune's committed proof is exercised by both halves)"
+  },
+  {
+    "id": "WR-cycles-11",
+    "outcome": "fixed",
+    "what_was_done": "X3 rebuilt from registers-spikes 3.1's grammar and run green on a scratch stack (seam-1, records-locks, catalogue, registers-spikes, this unit): the named spike opens through the run entrance (`spike open --run <id> --name profile-cache`, the run opened through the real run store and carrying the question, the caller marker of a vsdd-factory:spike-runner written where the hook runner writes them, the fact-5 worktree), and closes through `spike close --name <name> --json-file <path>` with a complete spike-finding. The older-verdict case is built from a second settlement whose settled stamp (2030) is later than the entry's recorded stamp: the reconcile makes a fresh active request which an older recorded verdict never releases, and no request file is edited by hand. X1 and X2 pass on the same stack. Promise P4 is stood in around the spike commands, derived from the row as it stands.",
+    "where": "next/tests/cross/test_registers_spikes__cycles.py"
+  },
+  {
+    "id": "WR-cycles-17",
+    "outcome": "fixed",
+    "what_was_done": "_validate returns None and builds no flattened lines list; its docstring says so. The planned lines are _unset_lines' alone, and the env branch of the validation only checks shape. ruff stays clean (check.py's lint pass) and T12/T13 pass unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_validate)"
+  },
+  {
+    "id": "WR-cycles-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_status_output returns None when git refuses (a moved project's broken worktree pointer among them) and _committed_and_unchanged reads None as not proven, so no destructive pass removes anything it cannot measure; _status_names reports the refusal in a kept line. T7 ends with the refused case: a qualifying, committed standing decision with .factory/.git pointing at a missing gitdir is kept while the pointer is broken and removed once it is restored. Break verified: restoring the builder's ''-on-refusal read (with the old equality) fails the new case - the decision was removed while nothing could be measured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_status_output, _committed_and_unchanged, _status_names); next/tests/unit/test_cycles_close.py (test_t7_standing_prune_d8)"
+  },
+  {
+    "id": "WR-cycles-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "T13's generated-file matrix gains the reachable shape: [commands.env] holding OTHER = \"\"\"\\nBUILD_MODE = \"\"\\n\"\"\" with BUILD_MODE planned expects 'applied' - the never-matching env branch of _unset_line_re inserts the planned value after the region instead of letting the match eat the string's inside. Break verified: dropping the branch corrupts OTHER's value, the measurement refuses, and the matrix row fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_unset_line_re); next/tests/unit/test_cycles_toolchain.py (test_t13_placement_measurement)"
+  }
+]

@@ -78,7 +78,7 @@ condition = "A cycle is open: a change request is in flight and neither delivere
 next = "feature"
 
 [[row]]
-condition = "A cycle is open: the brief is approved and the specification is not converged, or its decision asked for revision"
+condition = "A cycle is open: the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"
 next = "spec"
 
 [[row]]

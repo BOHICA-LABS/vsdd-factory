@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-cycles-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "One rule for every write of a request file: requests._write now measures the rendered file as the status table's largest write would leave it - the row's longest status word in place of the status and, while cycle is empty, a 40-character cycle id (the widest cycles.CYCLE_ID_RE admits, named _CYCLE_ID_ROOM) in place of the cycle - and refuses over_cap at creation against that size (helpers _widest_meta and _headroom). _settlement_body's budget now derives from the same measure through _headroom instead of recomputing status-word arithmetic. A queued file within 41 bytes of the 8,000 cap is now refused at request_new, so nothing is accepted that a later transition could push over the cap. Spec rewritten to say the rule: rewrite/spec/artifacts/change-request.md (the write-rule sentence and the D3 budget clause); spec_lint passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_widest_meta, _headroom, _write, _settlement_body); test next/tests/unit/test_cycles_requests.py::test_t8_cap_leaves_room_for_the_transitions - the cap-5 queued body is refused over_cap with nothing written, the body 41 bytes shorter is accepted, cycle_open with a 40-character id makes it active and cycle_close makes it done. Verified to fail with the break 'measure only the queued file as written'."
+  },
+  {
+    "id": "WR-cycles-10",
+    "outcome": "fixed",
+    "what_was_done": "T5's kept-line assertion now names the ignored file exactly, the accented path 'sp ace é/AC 1 é.txt' as git's -z output spells it, instead of the loose substring 'AC 1'; dropping -z from _status_report's git call makes the test fail (git quotes the path and the accents are lost).",
+    "where": "next/tests/unit/test_cycles_close.py::test_t5_prunes_a1_a2_a3 (the exact-name assertion). Verified to fail with the break 'drop -z from the status call' and with 'empty names'."
+  },
+  {
+    "id": "WR-cycles-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "_tree_proof now calls the status once (_status_report returns output and git's error together); when git refuses, the kept reason is 'git would not report on it: <git's error>' with no 'holds uncommitted' prefix, and the misleading _status_names helper is gone. T5 gains the case: with _git_output patched to refuse git_failed for 'status' only, the demo directory is kept with a reason starting 'git would not report on it', the directory survives, and the cycle is not in cycles_unfinished; with the status call restored the same close's finish prunes it - proving the kept line was the refusal, not the contents.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_tree_proof, _status_report, _status_output); test next/tests/unit/test_cycles_close.py::test_t5_prunes_a1_a2_a3 (the git-refusal block). Verified to fail with the break 'the branch returns empty', which reads the refusal as a clean tree and prunes the directory."
+  },
+  {
+    "id": "WR-cycles-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "New T10 case reaching the note-cut branch: settlement_sync with a 9,000-character note and a 9,000-byte packet writes a file of at most the cap and within one folded line of it, the first line and a prefix of the note kept, no packet text in the body. Verified to fail with the break 'drop the note's cut' (over_cap raised).",
+    "where": "next/tests/unit/test_cycles_settlement.py::test_t10_note_alone_over_the_budget_is_cut."
+  },
+  {
+    "id": "WR-cycles-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "requests_reconcile returns each id once, in first-seen order (dict.fromkeys over the changed list, which joins the before/after statuses and _reconcile_spikes). T11 gains the case with the spikes stub: a settled open-spike decision with no request file and a ledger verdict recorded after the settled stamp - one reconcile returns the id exactly once with the request done, a second returns []. Verified to fail with the break 'drop the de-duplication' (the id came back twice).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (requests_reconcile); test next/tests/unit/test_cycles_settlement.py::test_t11_reconcile_counts_a_created_request_once."
+  }
+]

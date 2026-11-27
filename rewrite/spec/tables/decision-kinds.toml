@@ -63,7 +63,7 @@ opened_when = "A reviewer showed the approved specification is silent or wrong"
 approved = ["amend"]
 revise = ["not-a-gap -- <reason>"]
 rejected = ["descope"]
-note = "amend writes an amendment request for the open cycle; the amendment run ends at decision spec, and plan then runs in delta scope"
+note = "amend writes an amendment request for the open cycle ([[artifact:change-request]]); the amendment run ends at decision spec, and plan then runs in delta scope"
 
 [[kind]]
 id = "blocked"
@@ -71,5 +71,5 @@ opened_when = "A unit cannot continue for one of four reasons, which the packet 
 approved = ["retry", "open-spike name=<name> (for spike_limit)", "skip (for an optional environment check)"]
 revise = ["direct -- <guidance>"]
 rejected = ["descope"]
-note = "retry (also \"I have supplied it\" for environment)"
+note = "retry (also \"I have supplied it\" for environment). open-spike writes a spike request ([[artifact:change-request]]); the unit waits until that spike is closed"
 

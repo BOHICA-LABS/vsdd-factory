@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-cycles-C2-1",
+    "origin": "widening cycles, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (request_new, _write, request_set); next/plugins/vsdd-factory/py/vsdd/state/cycles.py (cycle_open, _activate, _settle_requests)",
+    "problem": "This fix round did not cause it; it has been there since the build. It is the class this round's head-room fix closed for settlement requests only. A request file grows when a later transition rewrites it. queued to active writes the cycle id into 'cycle' (len(id) bytes, up to 40). active to dropped writes a status word one character longer. But request_new checks the cap only against the queued file it writes. So a change request whose queued file is within len(cycle id)+1 bytes of the 8,000-byte cap is accepted and can then never become active. Measured in a scratch copy with the tree's code: request_new accepted a body whose queued file was 7,995 bytes. cycle_open(kind='hotfix', request=CR-002) then wrote hotfix-1's cycle.json (write 1) and refused over_cap ('CR-002.md is 8003 bytes; the cap is 8000') at write 2. The same call again refused cycle_already_open. cycle_open(..., id='hotfix-1') refused over_cap. cycle_close(hotfix-1, version=...) wrote the close fields, then refused over_cap at the request step. After that, cycles_unfinished == ['hotfix-1'], and every later close refuses over_cap again. A sweep of queued sizes found activation refused for files of cap-8 to cap bytes with the 9-character id 'product-1', and accepted at cap-9 and below. The hotfix class stays blocked, the closed cycle can never finish, and it stays a candidate of the plain `vsdd cycle close`. This fails 1.4 row 5 (a queued request through cycle_open) and 5.2 row 1 (the next run finishes the opening) for bodies in that size band. It needs no input written to get round a rule: only a long change request.",
+    "proposed_resolution": "One rule for every request write. requests._write measures the file as the most bytes any later transition can write: the longest status word of the row, and, while 'cycle' is empty, a 40-character cycle id (CYCLE_ID_RE's longest). It refuses over_cap at creation against that size, so request_new never accepts a request that cannot be made active, dropped or done. _settlement_body's budget is derived from the same measure, so the head-room has one home. T8: a body whose queued file would be cap-5 bytes is refused over_cap by request_new and nothing is written. A body 41 bytes shorter is accepted; then cycle_open with a 40-character id makes it active, and cycle_close makes it done. Break: measure only the queued file as written.",
+    "packages": ["S2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-cycles-C2-2",
+    "origin": "widening cycles, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_status_names, _tree_proof)",
+    "problem": "WR-cycles-C1-1's fix caused this. It added the branch 'if status is None: return \"git would not report on it\"' to _status_names, and no test reaches it. Making the branch raise leaves test_cycles_close, _cmd (T15 aside), _open, _settlement and _requests passing (scratch copy: 16 passed). The branch is reached through _tree_proof, from A1's prune and from cycles_unfinished, when git status refuses there. The kept reason it builds also misleads: 'holds uncommitted, untracked or ignored files: git would not report on it' says the directory holds uncommitted files when git only refused. The prune's decision is right (C1-1's test holds), so only the message and its test are missing.",
+    "proposed_resolution": "_tree_proof calls _status_output once. When it is None, the kept reason is 'git would not report on it' with git's error, and no 'holds uncommitted ...' prefix. When it is non-empty, the reason is the prefix with the names. T5 gains a case where git status refuses for the tree proof (cycles._git_output raising StoreRefused('git_failed') for 'status' only): the demo directory is kept with that reason, and the cycle is not listed by cycles_unfinished. Break: the branch returns ''.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-C2-3",
+    "origin": "widening cycles, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_settlement_body, the note's cut)",
+    "problem": "This round rebuilt _settlement_body. Its last branch cuts the note ('note = longest_prefix(note, \"\"); packet = \"\"') when the note alone exceeds the budget, and no test reaches that branch. Dropping the note's cut leaves test_cycles_settlement and test_cycles_requests passing (scratch copy: 7 passed). The old halving of the note was untested too. Through the real decisions store the branch cannot be reached at today's caps: the note lives in a decision record capped at RECORD_CAP = 4,000 bytes, and the request cap is 8,000. A sweep that called settlement_sync directly with a 9,000-character note gave a 7,999-byte file, the first line kept and no over_cap, then a clean drop. So the code is right, and it is untested.",
+    "proposed_resolution": "Test the branch rather than remove it, since the caps may change. T10 calls settlement_sync with a note of 9,000 characters and a packet: the file is at most the cap and within one folded line of it, the first line and a prefix of the note are kept, and no packet text is in the body. Break: drop the note's cut.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-cycles-C2-4",
+    "origin": "widening cycles, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (requests_reconcile)",
+    "problem": "requests_reconcile returns 'the ids changed or created'. Its list holds an id twice when one call both creates a request and makes it done. The created id comes from the before/after status difference, and _reconcile_spikes then appends the same id again. I met this while breaking D10's comparison on a scratch stack (catalogue chain, registers-spikes, this unit): X3's reconcile returned ['CR-002', 'CR-002']. The real code reaches it in 5.2 row 3's recovery. A blocked open-spike decision is settled and its request write is killed. The named spike is then closed with a verdict recorded after the settled stamp. The next reconcile creates the request and makes it done in the same call.",
+    "proposed_resolution": "requests_reconcile returns each id once, in first-seen order: build 'changed' as dict keys. T11, with the spikes stub: a settled open-spike decision with no request file and a ledger entry whose recorded stamp is later than the settled stamp. One reconcile returns that request's id exactly once, and the request is done. Break: drop the de-duplication.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  }
+]

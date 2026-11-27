@@ -24,16 +24,16 @@ grammar accepts every documented choice.
 
 ## Qualified identifiers
 
-A decision's identifier is its kind (`brief`, `spec`, `release`, `plan`, `ideas`) or `<kind>.<subject>`
-(`finding.S-7.04`, `merge.S-7.04`, `blocked.S-7.04`). When two cycles are open at once (a critical fix
-beside the main cycle) and both hold a decision with the same identifier, each is written `<id>@<cycle>`,
-for example `release@hotfix-1.2.1`. The briefing prints the qualified form, and a bare identifier that is
-ambiguous is refused with the list of choices.
+The identifier and its qualified form are [[doc:conventions]], Identifiers. The store adds: a bare id
+means the one open record of that id, else the one record, among the open cycles and `_standing`; more
+than one is refused `ambiguous` with the qualified ids ([[command:decide]]).
 
 ## What settling writes, and approved dependencies
 
-Settling writes the decision record and nothing else (for `spec-gap amend`, also the amendment request
-file): no file is promoted and git is not run, so it always fits inside the hook's time limit. The next
+Settling writes the decision record and nothing else (for `spec-gap amend` and `blocked open-spike`, also
+the request file; until the survey holds the waiting unit, both refuse `not_built`): no file is promoted
+and git is not run — but for one `git rev-parse` on a `release` decision — so it always fits inside the
+hook's time limit. The next
 survey commits it. Dependencies approved by a `merge` decision are readable from the record:
 dependency detection in `vsdd story deliver` reads `dependencies.toml` ([[artifact:dependencies]]) and the
 `dependencies` of every approved `merge` decision that is newer than the latest approved `spec` decision.

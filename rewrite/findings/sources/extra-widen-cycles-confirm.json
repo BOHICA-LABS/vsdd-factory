@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-cycles-C1-1",
+    "origin": "widening cycles, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_committed_and_unchanged, _status_output; standing_prune)",
+    "problem": "This regression was caused by the fix round, in the refactor that added the kept-line names for WR-cycles-10. _committed_and_unchanged now returns True when git refuses: _status_output returns '' on StoreRefused, where the builder's code returned False. D8 and A4's proof ('committed and unchanged by fact 1') therefore passes exactly when it cannot measure. Reproduced with the tree's code: a settled _standing decision merge.lost, settled 2026-05-01 and never committed (git status printed '?? cycles/_standing/decisions/'). Then .factory/.git was pointed at a missing gitdir, as a moved project directory leaves it (git status exits 128). _committed_and_unchanged gave True, standing_prune(now=2026-11-26) removed merge.lost.md and merge.lost.json, and the record is gone with no copy in git. A1 is held only by its second check (git diff against archive_commit raises). No test exercises a git refusal: forcing True on a refusal passes every test.",
+    "proposed_resolution": "_committed_and_unchanged returns False whenever git refuses: _status_output returns None on StoreRefused, and the caller treats None as not proven. _status_names stays best effort for the kept reason. T7 gains a case with the state worktree's .git pointing at a missing gitdir (or _git_output raising git_failed): an uncommitted qualifying record is kept and nothing is removed. Break: return '' on a refusal.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-cycles-C1-2",
+    "origin": "widening cycles, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_unset_line_re, the commands.env branch)",
+    "problem": "WR-cycles-7's fix added a branch, the never-matching pattern for commands.env, that no test reaches, though it changes the result. Measured in a scratch copy with a throwaway test on T13's setup: with [commands.env] holding OTHER = \"\"\"\\nBUILD_MODE = \"\"\\n\"\"\" and BUILD_MODE planned, the branch gives 'applied'. Without the branch the line inside the string is replaced and the apply refuses ('does not equal the old parse'). Dropping the branch passes every shipped test.",
+    "proposed_resolution": "Add that shape to T13's matrix, expecting 'applied' with the expected parse. Break: drop the commands.env branch of _unset_line_re.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

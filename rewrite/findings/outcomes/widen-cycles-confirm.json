@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-cycles-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right in all three parts: _settle_requests activates then closes a queued named request, cycles_unfinished reads the record's named request, and requests_reconcile activates it. But part 2 has no test. Dropping the named-request read in cycles_unfinished ('if False and REQUEST_ID_RE.fullmatch(named)') leaves every unit test passing (scratch copy: 16 passed). T6's new case checks only that the cycle is not unfinished after a close that succeeded. Still to do: a T6 case with a kill after cycle_open write 1 (request queued, cycle ''), then a close that raises after write 2. Assert the cycle is in cycles_unfinished, then that the next close ends finished with the request done. Break: drop the named-request read.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (cycles_unfinished); next/tests/unit/test_cycles_close.py (test_t6)"
+  },
+  {
+    "id": "WR-cycles-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code shares A1's and A2's proofs (_tree_proof, _runs_walk), and the run half is tested: counting any run record fails T14. The A1 half has no test. Making _tree_targets count any existing directory ('if path.exists():') leaves every test passing (scratch copy: 10 passed). The finding's problem named that part: 'any existing demo or holdout directory, one A1 kept included'. Still to do: a case where a closed cycle keeps its demo directory with a reason (an ignored file, as in T5's prod-two) and is not in cycles_unfinished, and where a `vsdd cycle close --version` without --cycle, once the next cycle is open and approved, exits 0. Break: count any existing directory.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_tree_targets); next/tests/unit/test_cycles_cmd.py (test_t14)"
+  },
+  {
+    "id": "WR-cycles-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right, but neither guard the finding names is tested. (a) Dropping the is_dir test, the finding's own break, leaves every test passing. T5's stray file is '.DS_Store', which safe_segment refuses before the guard matters. A stray file with a safe name is what the guard protects against: for local/runs/notes.txt, read_record(notes.txt/run.json) raises StoreCorrupt (measured), so without the guard every close keeps 'no run is pruned'. (b) Part 1's path, cycles_unfinished and the command without --cycle, has no test: putting the old direct read of every entry back into _run_targets leaves every test passing. Still to do: T5 adds a stray 'notes.txt' and asserts the cycle's ended run is pruned. T14 puts '.DS_Store', 'notes.txt' and an 'old copy' directory under local/runs before a `vsdd cycle close --version` without --cycle, which exits 0. Breaks: drop is_dir; the old direct read in _run_targets.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_runs_walk, _run_targets); next/tests/unit/test_cycles_close.py, test_cycles_cmd.py"
+  },
+  {
+    "id": "WR-cycles-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1, the drop pass, is fixed and tested. Part 2 is fixed in code with no test: putting the 'choice in (amend, open-spike)' filter back into requests_reconcile leaves every test passing. Part 3 is not fixed. _settlement_body measures _render(meta, body) before _write folds lines over 1,000 characters, and each fold adds a byte. So a packet that is one line of 7,767 to 7,773 characters still raises over_cap: 7 of the sizes 7,600 to 8,099 were refused under request_row(with_d3=True). The halving also cuts up to half of what fits, which is not 'cut to the row's cap': a packet of 8,000 or more characters keeps 4,000 and gives a 4,230-byte file against the 8,000-byte cap. The packet-first order has no test: cutting the note first passes T10. Part 4: change-request.md says 'cut to the row's cap', which the halving does not do. Still to do: fold first, then cut the packet to the byte budget the cap leaves (on a character boundary), then the note. T10 cases: a one-line packet of 7,770 characters (file at most the cap, no over_cap); a 12,000-byte packet (file within one line of the cap); the note kept whole while the packet is cut. Breaks: measure before the fold; halve; cut the note first; the choice filter.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_settlement_body, requests_reconcile); next/tests/unit/test_cycles_settlement.py"
+  },
+  {
+    "id": "WR-cycles-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 is fixed and tested: standing_prune holds the lock and T7 fails without it. Part 2 is fixed in code, with no test. Restoring the old request_set, which reads and walks the table before the lock and does not walk it again after the re-read, leaves every test passing (scratch copy: 16 passed). Still to do: a T8 case in which a thread holds flush.lock and a second thread calls request_set(id, status='active', cycle=...) and blocks. Meanwhile the holder drops the request under its own (re-entrant) lock and then releases. The call must raise bad_transition, and the file must stay dropped. Break: walk the table before the lock.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (request_set); next/tests/unit/test_cycles_requests.py"
+  },
+  {
+    "id": "WR-cycles-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 4 are fixed, and each break fails T5: subject-less closures skipped, _standing counted as a holder, only removed directories listed, a link kept. Turning A3 off entirely now fails T5 as well. The other half of part 5 is not fixed: dropping the open-cycle holders ('holder_cycles = []', so only _standing holds) leaves every test passing. Still to do: a T5 case where a subject of the closing cycle is also held by a closure of an open cycle (the hotfix). Its evidence must be kept with the reason. Break: no open-cycle holders. The plan amendment of 5.1 row 3 ('a story closure whose subject is missing') is the orchestrating session's to make.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_prune_evidence); next/tests/unit/test_cycles_close.py (test_t5)"
+  },
+  {
+    "id": "WR-cycles-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 5, 6, 7 and 8 are fixed; each break fails a test (the parse comparison, the spec-kind guard, D7's drop, release open or revise, require_person after the close, and the no-TOML, stale-spec and missing-factory.toml refusals). Still open: (3) In D8's committed proof each half hides the other. Dropping the record's check alone, or the packet's check alone, passes T7, because T7's uncommitted case leaves both files uncommitted; only dropping both fails. (4) D4's other-cycle refusal has no working test. T2's new case opens a 'product' cycle with a CR, and the product-opens-with-brief rule refuses that before the cycle test runs, so dropping 'record[\"cycle\"] not in (\"\", ident)' passes T2. (5) T5's 'named exactly' asserts '\"ignored\" in reason', a word of the fixed reason text, so _status_names returning '' passes T5. (6) T1's count compares the cycles directory with itself after the second process has ended (test_cycles_open.py lines 74-77), so it cannot fail. Still to do: T7 keeps a committed record with an uncommitted packet, and a changed record with a committed packet. T2 opens a hotfix or feature with a CR active in another cycle and expects bad_request, beside the accepted re-open in the CR's own cycle. T5 asserts the kept reason contains 'sp ace é/AC 1 é.txt'. T1 counts before the second process runs. Breaks: each committed check alone; drop the cycle test; empty names.",
+    "where": "next/tests/unit/test_cycles_close.py (test_t5, test_t7); next/tests/unit/test_cycles_open.py (test_t1, test_t2)"
+  },
+  {
+    "id": "WR-cycles-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The four parts named are fixed: X1 compares by behaviour and mints CR-1000; X2 and X3 use state_fixtures.make_project; X3 makes fact 5's worktree and guards the last read. But the class is not closed: X3 still cannot pass on the stack. (5) 'spike open --name profile-cache' carries neither --run nor --question-file, and 'spike close --name profile-cache' carries no --json-file. In registers-spikes 3.1 each is a bad option set, exit 2, so 'assert run(...) == 0' fails. (6) The last block edits the received stamp of the request that the first reconcile already made done, then asserts it is 'active'. It makes no fresh request, although its comment says one is made. Change of approach: write X3's command lines from registers-spikes 3.1's grammar (a question file for open, a finding file for close). Build the older-verdict case from a second settlement whose settled stamp is later than the first entry's recorded, so that a new request is active and stays active. Run X1 to X3 on a scratch stack of seam 1 and the providers before reporting them fixed.",
+    "where": "next/tests/cross/test_registers_spikes__cycles.py"
+  },
+  {
+    "id": "WR-cycles-17",
+    "outcome": "not-fixed",
+    "what_was_done": "LINE_LIMIT is imported, TOOLCHAIN_REL is read from the policy row, _run_names_cycle and _settle_requests' dead branch are gone, the seam is _rmtree, and ruff is clean. But _evaluate's dead 'lines' moved rather than went: toolchain._validate still builds and returns the flattened lines list, its docstring still promises it, and its one caller (toolchain.py:114) discards the result. Still to do: _validate returns None and stops building the list.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_validate)"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-cycles-r4-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, and rightly not fixed in this worktree: next/tests/unit/test_catalogue_views.py is the catalogue unit's own file (rewrite/plans/widen/wave-1/paths.txt line 100, 'catalogue  own  next/tests/unit/test_catalogue_*.py'), so the fixer changed nothing and recorded the owner's instruction. Line 80 still reads 'from .story_ready import _cycle', and tests/unit/story_ready.py on this stack defines make_project, _story_file, _install_product, _git, write_caller and run_vsdd, but no _cycle. The confirmer's full run of the pytest line in this worktree still fails tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses with the ImportError. What catalogue (C2) must do: in test_n22_epic_adr_and_spec_statuses, drop the import of _cycle and open the cycle through a public helper, either tests.unit.state_fixtures.open_cycle(root, cycle) or the cycle that story_ready.make_project(tmp_path, cycle=...) already opens. Test: test_n22 passes on the stack. Break: import a name that story_ready does not define, and the test fails with the ImportError. Not on the path of ordinary use.",
+    "where": "next/tests/unit/test_catalogue_views.py (test_n22_epic_adr_and_spec_statuses, line 80)"
+  },
+  {
+    "id": "widen-cycles-r4-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, and rightly not fixed in this worktree: next/tests/lint/test_ci_workflow.py is the ci unit's own file (rewrite/plans/widen/wave-1/paths.txt line 261, 'ci  own  next/tests/lint/test_ci_*.py'). In HEAD, test_coverage_examples still asserts coverage_problems(doc, testpaths + ['tests/cross']) == [], and next/pyproject.toml line 22 already lists tests/cross, so the confirmer's full run still fails tests/lint/test_ci_workflow.py::test_coverage_examples with 'tests/cross is run by 2 jobs: unit, unit'. The ci unit's last mark, refs/widen/ci/last (661ad291, 'ci: widen-ci-r3-2'), is not in this HEAD. There, E2 already appends a directory that is not listed ('assert added not in testpaths', line 828) and adds E2b for a repeated entry. What ci (B7) must do: land that change. In test_coverage_examples, E2 appends a testpaths directory that pyproject_testpaths() does not list, never tests/cross unconditionally. Close this finding on ci's commit once the stack carries it. Test: test_coverage_examples passes on the stack. Break: append a directory that is already listed, and the example fails with the 'run by 2 jobs' line. Not on the path of ordinary use.",
+    "where": "next/tests/lint/test_ci_workflow.py (test_coverage_examples, example E2)"
+  }
+]

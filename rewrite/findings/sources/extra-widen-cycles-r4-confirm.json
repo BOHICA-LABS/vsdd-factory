@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-cycles-r4-C1-1",
+    "origin": "widen-cycles-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_cycles_settlement.py (test_t11_reconcile_and_not_built, the case '# No spikes module at all: every request stays as it is'); next/plugins/vsdd-factory/py/vsdd/state/requests.py (_reconcile_spikes, its except ImportError: return [])",
+    "problem": "The class is not closed: a case that relies on the base not having vsdd/state/spikes.py, which the stack falsified. This round staged the module's absence for T10's not_built case (a module without NAME_RE in sys.modules). The second case of the same class was left as it was: T11's 'No spikes module at all' line calls requests_reconcile with nothing staged. On this stack the registers-spikes unit ships vsdd/state/spikes.py, so the call uses the real module and named_entry, and it passes without testing the path the plan's T11 names ('no spikes module: active'). Measured in a clone of refs/widen/cycles/last: with _reconcile_spikes's 'try: from .spikes import named_entry / except ImportError: return []' replaced by a bare import, tests/unit/test_cycles_settlement.py, test_cycles_requests.py, test_cycles_open.py, test_cycles_close.py and the cross tests test_registers_spikes__cycles.py and test_catalogue__cycles.py give '19 passed'. So no test fails when that path breaks. The fix did not cause this: the stack exposed it, and this round's fixer audited only for assumptions about the artifacts.toml rows, as the finding asked. It is not on the path of ordinary use, because the module ships on the stack and a person cannot reach the branch.",
+    "proposed_resolution": "Change of approach: stage the module's absence in one place and have no test depend on which modules the base has. Add spikes_absent(monkeypatch) to next/tests/unit/test_cycles_support.py, beside spikes_stub. It is a monkeypatch.context that sets sys.modules['vsdd.state.spikes'] = None, so the import raises ModuleNotFoundError, which is what a real absence raises. T10's not_built case and T11's no-module case both use it, in place of the attribute-less module and the unstaged call. Measured in the clone: with T11's call wrapped in that staging, the file passes as the product stands (5 passed), and with the break above it fails with 'ModuleNotFoundError: import of vsdd.state.spikes halted; None in sys.modules'. Breaks: remove the except in _reconcile_spikes and T11 fails; remove the except in settlement_wants and T10 fails. Another option, once registers-spikes has landed: remove both not-built branches and their spec sentences in rewrite/spec/artifacts/change-request.md together with the two cases. That is survey-story's to decide, since it turns open-spike on and has a hunk in this test file (wave-2/paths.txt).",
+    "packages": ["S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-cycles-r4-C1-2",
+    "origin": "widen-cycles-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md (line 5, depends_on: \"\"); fails tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py",
+    "problem": "This unit did not cause this, and it is present at the base. In the confirmer's full run of the unit's pytest line in this worktree (14 failed, 2475 passed, 2 skipped, 1 deselected, 2 xfailed, 22 errors), 34 tests of test_e2e_fixture.py (8) and test_e2e_probe.py (26) fail or error with 'tests.e2e.fixtures.load.LoadFailed: load: make_ready: the state flush did not settle: {... state: partial ... rejected: [{path: .factory/specs/architecture/SS-01.md, problems: [frontmatter_invalid: depends_on must be a list, got str, reference_malformed: depends_on: '' is not a well-formed subsystem identifier]}]}'. They fail again when run by themselves, and the same set fails identically in a clone at the unit's base 92e664ea, so the stack under cycles was not green on its own. The cause: the story-ready fixture writes depends_on: \"\", and the catalogue unit's registry (8ed26feb) now refuses that. This is a regression of tests that passed in the slice.",
+    "proposed_resolution": "In next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md, write depends_on: [] (the subsystem row's cell is list[ref:subsystem]?). Measured in a clone of the last mark: with that one line changed, tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py give '48 passed'. Break: put back depends_on: \"\" and they fail with the LoadFailed above. Fix it at the seam that holds the catalogue and the slice's fixture, before any unit's done check counts the full suite. If a later seam already fixed it, close this on that commit.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-cycles-r4-C1-3",
+    "origin": "widen-cycles-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_catalogue_views.py (test_n22_epic_adr_and_spec_statuses, line 80: from .story_ready import _cycle)",
+    "problem": "This unit did not cause this, and it is present at the base. test_n22_epic_adr_and_spec_statuses fails with 'ImportError: cannot import name '_cycle' from 'tests.unit.story_ready''. It fails in the full run, again by itself, and identically in a clone at the base 92e664ea. The catalogue unit's test imports a private helper that tests/unit/story_ready.py on the stack does not define (its helpers are make_project, _story_file, _install_product, _git, write_caller, run_vsdd). The test also reaches into another module's underscore name.",
+    "proposed_resolution": "Make test_n22 open its cycle through a public helper: state_fixtures.open_cycle(root, cycle), or the cycle that story_ready.make_project(..., cycle=...) already opens. Drop the import of _cycle. Test: test_n22 passes on the stack. Break: import a name that story_ready does not define and the test fails with the ImportError above.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-cycles-r4-C1-4",
+    "origin": "widen-cycles-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (test_coverage_examples, line 665, example E2)",
+    "problem": "This unit did not cause this, and it is present at the base. E2 asserts coverage_problems(doc, testpaths + ['tests/cross']) == [] ('tests/cross added needs no edit'), but next/pyproject.toml's testpaths already holds tests/cross (seam 1, c76c3164). The directory is therefore listed twice and the check reports ['tests/cross is run by 2 jobs: unit, unit']. It fails in the full run, again by itself, and identically in a clone at the base 92e664ea. The example assumes a base whose testpaths lacked tests/cross: the same class as STACK-cycles-1, in another unit.",
+    "proposed_resolution": "In test_coverage_examples, make E2 add a testpaths directory that the tree does not already list (for example tests/extra, or the first name not in pyproject_testpaths()). Do not append tests/cross unconditionally. Test: test_coverage_examples passes on the stack. Break: append a directory that is already listed and it fails with the 'run by 2 jobs' line.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]
