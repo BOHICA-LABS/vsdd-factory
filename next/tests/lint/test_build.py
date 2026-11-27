@@ -174,10 +174,21 @@ class TestHandLiteralGuard(unittest.TestCase):
         drifted, problems = self._build.build(check_only=True)
         self.assertTrue(any("orphan.schema.json" in p and "no literal mapping covers" in p for p in problems), problems)
 
-    def test_mapping_without_a_shipped_file_is_an_error(self):
+    def test_mapping_without_a_shipped_file_is_no_problem(self):
+        # One-sided since wave 2's seam 2: a mapped name with no shipped file is
+        # the shape of the widening (its unit ships the schema later), so the
+        # build stays clean and _generate_schemas skips the unshipped name.
         self._build.LITERAL_NAMES["ghost.schema.json"] = "S_GHOST"
         drifted, problems = self._build.build(check_only=True)
-        self.assertTrue(any("ghost.schema.json" in p and "not shipped" in p for p in problems), problems)
+        self.assertEqual(problems, [], problems)
+
+    def test_a_name_in_both_name_sets_is_an_error(self):
+        self._build.NON_PRELUDE_SCHEMAS.add("finding.schema.json")
+        drifted, problems = self._build.build(check_only=True)
+        self.assertTrue(
+            any("finding.schema.json" in p and "both LITERAL_NAMES and NON_PRELUDE_SCHEMAS" in p for p in problems),
+            problems,
+        )
 
 
 class TestAgentStamping(unittest.TestCase):

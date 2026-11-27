@@ -519,3 +519,53 @@ name = "hooks-selftest"
 command = "vsdd hooks selftest"
 where = "root"
 caller = ""
+
+# --- the gates group's corpus entries (wave-2 ORDER.md section 3, item 6) ----
+
+[[entry]]
+name = "seam-2-1"
+command = "vsdd gate spec --only architecture"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "seam-2-2"
+command = "vsdd plan schedule --run r-1 --wait 540"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "seam-2-3"
+command = "vsdd gate plan --story S-1.02 --run r-1"
+where = "root"
+caller = "vsdd-factory:story-writer"
+
+[[entry]]
+name = "seam-2-4"
+command = "vsdd feature route --run r-1 --delta-file {tmp}/delta.json --wait 540"
+where = "root"
+caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "seam-2-5"
+command = "vsdd gate wave --wave W-01 --run r-1 --settle --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "seam-2-6"
+command = "vsdd gate ingest --run r-1 --wait 540"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "seam-2-7"
+command = "vsdd review show S-9.01"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "seam-2-8"
+command = "vsdd review prepare code S-9.01"
+where = "root"
+caller = ""

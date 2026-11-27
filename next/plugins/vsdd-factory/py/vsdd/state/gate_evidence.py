@@ -37,6 +37,26 @@ EVIDENCE_CAP = 8_000
 LOG_CUT = 256 * 1024
 EVIDENCE_LOCK_WAIT = 2.0
 _LOOKUPS = ("red", "green", "demo", "review")
+#: The public gate list (wave 2 ORDER section 3, item 4): the gate names
+#: ``evidence_write`` admits, in the design's order. A gate whose lookup module
+#: is not built yet stores evidence and answers no lookup — ``_LOOKUPS`` holds
+#: the built lookups, and ``evidence`` refuses the others with
+#: ``gate_lookup_not_built``.
+GATES: tuple[str, ...] = (
+    "red",
+    "green",
+    "demo",
+    "spec",
+    "plan",
+    "wave",
+    "release",
+    "ingest",
+    "contracts",
+    "integration",
+    "sweep",
+    "review",
+    "route",
+)
 _REGISTERED: dict[str, object] = {}
 
 
@@ -86,7 +106,7 @@ def evidence_write(project, record: dict, *, log: str | None = None, report=None
     gate = record.get("gate", "")
     subject = record.get("subject", "")
     sha = str(record.get("sha", ""))
-    if gate not in ("red", "green", "demo", "review"):
+    if gate not in GATES:
         raise StoreRefused("schema_invalid", f"{gate!r} is not a gate with evidence")
     if not gate or len(sha) < 12:
         raise StoreRefused("schema_invalid", "an evidence record needs a gate and a sha")

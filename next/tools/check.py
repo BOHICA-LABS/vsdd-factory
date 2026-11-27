@@ -846,6 +846,65 @@ def roster_platform() -> dict:
     return tomllib.loads(ROSTER_PATH.read_text())["platform"]
 
 
+#: The 51 schemas of the design (wave 2 ORDER section 3, item 2): the 30 shipped
+#: at this seam and the 21 the widening's units ship on top of it (the seven
+#: prelude literals of item 1 and the fourteen NON_PRELUDE_SCHEMAS rows). One
+#: list, held to rewrite/spec/schemas/ by tests/lint/test_seam_2_schema_names.py.
+DESIGN_SCHEMAS = frozenset({
+    "finding.schema.json",
+    "gate-result.schema.json",
+    "pending-output.schema.json",
+    "caller-marker.schema.json",
+    "review-data.schema.json",
+    "claim.schema.json",
+    "fix-data.schema.json",
+    "ruling-data.schema.json",
+    "holdout-data.schema.json",
+    "intake-data.schema.json",
+    "implement-data.schema.json",
+    "story-unit.schema.json",
+    "story-draft-data.schema.json",
+    "spike-request.schema.json",
+    "spike-finding.schema.json",
+    "step-result.schema.json",
+    "verdict.schema.json",
+    "workflow-result.schema.json",
+    "survey.schema.json",
+    "checkpoint-result.schema.json",
+    "delivery-data.schema.json",
+    "wave-gate-data.schema.json",
+    "event.schema.json",
+    "run-record.schema.json",
+    "step-record.schema.json",
+    "evidence-record.schema.json",
+    "closure-record.schema.json",
+    "cycle-record.schema.json",
+    "decision-record.schema.json",
+    "lock.schema.json",
+    "delta-data.schema.json",
+    "outline-data.schema.json",
+    "module-map-data.schema.json",
+    "score-data.schema.json",
+    "sweep-data.schema.json",
+    "release-result.schema.json",
+    "repos-split-result.schema.json",
+    "baseline.schema.json",
+    "clone.schema.json",
+    "config.schema.json",
+    "config-fingerprint.schema.json",
+    "driver-flag.schema.json",
+    "env-result.schema.json",
+    "holdout-evaluation.schema.json",
+    "job-record.schema.json",
+    "notes.schema.json",
+    "route-data.schema.json",
+    "spike-admission.schema.json",
+    "status.schema.json",
+    "work-claim.schema.json",
+    "workflow-launch.schema.json",
+})
+
+
 @check
 def python_compiles_on_the_floor() -> None:
     """L-PY: the shipped package parses on the Python floor of
@@ -868,44 +927,21 @@ def python_compiles_on_the_floor() -> None:
 @check
 def schemas_are_the_single_source() -> None:
     """Every shipped schema parses, is draft 2020-12, and its $id matches the
-    file name; every $ref resolves to a sibling schema file; and the set is
-    exactly the result schemas of blueprint 4.10 plus the event log line."""
+    file name; every $ref resolves to a sibling schema file; and the shipped
+    set stays within the design's schema list (wave 2 ORDER section 3, item 2):
+    a listed name not yet shipped is no problem — its unit is coming — while a
+    shipped file outside the list is one."""
     schemas = sorted((PLUGIN / "schemas").glob("*.schema.json"))
     expect(schemas, "no schemas shipped")
-    required = {
-        "finding.schema.json",
-        "gate-result.schema.json",
-        "pending-output.schema.json",
-        "caller-marker.schema.json",
-        "review-data.schema.json",
-        "claim.schema.json",
-        "fix-data.schema.json",
-        "ruling-data.schema.json",
-        "holdout-data.schema.json",
-        "intake-data.schema.json",
-        "implement-data.schema.json",
-        "story-unit.schema.json",
-        "story-draft-data.schema.json",
-        "spike-request.schema.json",
-        "spike-finding.schema.json",
-        "step-result.schema.json",
-        "verdict.schema.json",
-        "workflow-result.schema.json",
-        "survey.schema.json",
-        "checkpoint-result.schema.json",
-        "delivery-data.schema.json",
-        "wave-gate-data.schema.json",
-        "event.schema.json",
-        "run-record.schema.json",
-        "step-record.schema.json",
-        "evidence-record.schema.json",
-        "closure-record.schema.json",
-        "cycle-record.schema.json",
-        "decision-record.schema.json",
-        "lock.schema.json",
-    }
     shipped = {p.name for p in schemas}
-    expect(shipped == required, f"schemas must be exactly the result-schema set; missing: {sorted(required - shipped)}, extra: {sorted(shipped - required)}")
+    extra = shipped - DESIGN_SCHEMAS
+    expect(
+        not extra,
+        "shipped schemas outside the design's list DESIGN_SCHEMAS: "
+        + ", ".join(sorted(extra))
+        + "; a new schema is added to rewrite/spec/schemas/ first, then to "
+        "DESIGN_SCHEMAS and to LITERAL_NAMES or NON_PRELUDE_SCHEMAS in tools/build.py",
+    )
     names: set[str] = set()
     texts: dict[str, str] = {}
     for path in schemas:
@@ -990,7 +1026,9 @@ def relayed_outputs_require_every_property() -> None:
     """A command a script relays prints every field of its output schema on
     every exit (topics/result-schemas.md), so set(required) == set(properties)
     for each relayed output schema: a missing required field is a field the
-    script reads into the void (CATCHUP-R3)."""
+    script reads into the void (CATCHUP-R3). A relayed name no unit ships yet
+    is skipped (wave 2 ORDER section 3, item 3): the unit that ships it owes
+    the relay rule, and until then there is no file to read."""
     relayed = (
         "survey",
         "checkpoint-result",
@@ -998,9 +1036,14 @@ def relayed_outputs_require_every_property() -> None:
         "story-unit",
         "wave-gate-data",
         "pending-output",
+        "release-result",
+        "repos-split-result",
     )
     for name in relayed:
-        schema = read_json(PLUGIN / "schemas" / f"{name}.schema.json")
+        path = PLUGIN / "schemas" / f"{name}.schema.json"
+        if not path.is_file():
+            continue  # not shipped yet; listed so the arriving schema cannot dodge the rule
+        schema = read_json(path)
         properties = set(schema.get("properties") or {})
         required = set(schema.get("required") or [])
         expect(

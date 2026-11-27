@@ -169,6 +169,13 @@ LITERAL_NAMES = {
     "checkpoint-result.schema.json": "S_CLOSE",
     "delivery-data.schema.json": "S_DELIVERY",
     "wave-gate-data.schema.json": "S_WAVE_GATE",
+    "delta-data.schema.json": "S_DELTA_DATA",
+    "outline-data.schema.json": "S_OUTLINE_DATA",
+    "module-map-data.schema.json": "S_MODULE_MAP_DATA",
+    "score-data.schema.json": "S_SCORE_DATA",
+    "sweep-data.schema.json": "S_SWEEP_DATA",
+    "release-result.schema.json": "S_RELEASE",
+    "repos-split-result.schema.json": "S_REPOS_SPLIT",
 }
 
 
@@ -176,8 +183,12 @@ def _generate_schemas() -> str:
     by_id = _shipped_schemas()
     parts = []
     for filename, name in LITERAL_NAMES.items():
+        # Not shipped yet: a mapped name with no file is no problem
+        # (_mapping_problems is one-sided). A mapping typo of a design name is
+        # caught by tests/lint/test_seam_2_schema_names.py, whose union test
+        # holds the two name sets to check.DESIGN_SCHEMAS.
         if filename not in by_id:
-            continue  # named by _mapping_problems; never crash the build on a mapping typo
+            continue
         schema = _strip_schema_node(by_id[filename], by_id)
         parts.append(f"const {name} = {_lines(name, schema)};")
     return "\n".join(parts)
@@ -190,6 +201,9 @@ def _shipped_schemas() -> dict[str, dict]:
 # Shipped schemas that are not prelude literals: the event log line is the
 # Python writer's schema (py/vsdd/events.py loads the file), not a workflow's,
 # and the caller marker is the runner's own file (HD13; record caller-marker).
+# The rest of the list names the design's schemas no unit ships yet (wave 2
+# ORDER section 3, item 1): a mapped name with no shipped file is no problem,
+# and a unit that ships one leaves its row here.
 NON_PRELUDE_SCHEMAS = {
     "event.schema.json",
     "caller-marker.schema.json",
@@ -200,6 +214,20 @@ NON_PRELUDE_SCHEMAS = {
     "cycle-record.schema.json",
     "decision-record.schema.json",
     "lock.schema.json",
+    "baseline.schema.json",
+    "clone.schema.json",
+    "config.schema.json",
+    "config-fingerprint.schema.json",
+    "driver-flag.schema.json",
+    "env-result.schema.json",
+    "holdout-evaluation.schema.json",
+    "job-record.schema.json",
+    "notes.schema.json",
+    "route-data.schema.json",
+    "spike-admission.schema.json",
+    "status.schema.json",
+    "work-claim.schema.json",
+    "workflow-launch.schema.json",
 }
 
 HAND_LITERAL_RE = re.compile(r"^\s*const\s+(S_[A-Z0-9_]+)\s*=", re.M)
@@ -228,18 +256,25 @@ def _hand_literal_problems(path: Path, text: str, regions: list[tuple[str, str]]
 
 
 def _mapping_problems() -> list[str]:
-    """LITERAL_NAMES must cover exactly the shipped schema files it does not map by name."""
+    """The name sets describe the design's schemas (wave 2 ORDER section 3, item 1).
+
+    One-sided on purpose: a mapped name with no shipped file is no problem (its
+    unit has not shipped the schema yet, and `_generate_schemas` skips it), a
+    shipped file in neither set is one, and a name in both sets is one.
+    """
     shipped = set(_shipped_schemas())
-    mapped = set(LITERAL_NAMES) | NON_PRELUDE_SCHEMAS
+    literals = set(LITERAL_NAMES)
     problems: list[str] = []
-    if mapped - shipped:
-        problems.append(
-            "LITERAL_NAMES names schemas that are not shipped: " + ", ".join(sorted(mapped - shipped))
-        )
-    if shipped - mapped:
+    uncovered = shipped - literals - NON_PRELUDE_SCHEMAS
+    if uncovered:
         problems.append(
             "shipped schemas no literal mapping covers (add to LITERAL_NAMES or NON_PRELUDE_SCHEMAS): "
-            + ", ".join(sorted(shipped - mapped))
+            + ", ".join(sorted(uncovered))
+        )
+    both = literals & NON_PRELUDE_SCHEMAS
+    if both:
+        problems.append(
+            "names in both LITERAL_NAMES and NON_PRELUDE_SCHEMAS: " + ", ".join(sorted(both))
         )
     return problems
 

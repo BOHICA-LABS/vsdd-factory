@@ -1,0 +1,12 @@
+[
+  {
+    "id": "seam-2-C2-1",
+    "origin": "seam-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records); next/tests/unit/fixtures/e2e/fake_claude.py (main, the plan sketch); rewrite/plans/widen/wave-2/paths.txt (seam-2's lines)",
+    "problem": "Caused by the fix of seam-2-C1-4: the unit changed two files that no seam-2 line of rewrite/plans/widen/wave-2/paths.txt gives it. seam-2's lines cover test_seam_2_*.py, tools/build.py, tools/check.py, tests/lint/test_build.py, gate_evidence.py, evidence-record.schema.json, tests/lint/test_agent_files.py and tests/hooks/cases/ordinary-commands.toml, and ORDER.md section 3 says items 1 to 6 only. No unit of any wave owns the two files. Measured: python3 -B rewrite/tools/unit_scope.py --repo <worktree> --worktree <worktree> --key seam-2 --plans <worktree>/rewrite/plans/widen prints 'OUTSIDE next/tests/unit/fixtures/e2e/fake_claude.py' and 'OUTSIDE next/tests/unit/test_e2e_probe.py' and exits 1. ORDER.md section 7, rule 3 asks a unit to name such a hunk in its return so that the line is added before the seal. The return names the files, but not as hunks for which a line is needed.",
+    "proposed_resolution": "Before the seal, the orchestrating session adds 'seam-2  hunk next/tests/unit/test_e2e_probe.py' and 'seam-2  hunk next/tests/unit/fixtures/e2e/fake_claude.py' to rewrite/plans/widen/wave-2/paths.txt. Alternatively, the change and the rest of seam-2-C1-4 move to E2's next unit and are taken out of the seam. Test: unit_scope.py for seam-2 then prints no OUTSIDE line and exits 0.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

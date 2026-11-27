@@ -1,0 +1,42 @@
+[
+  {
+    "id": "seam-2-C1-1",
+    "origin": "seam-2, confirmation",
+    "severity": "minor",
+    "where": "next/tools/build.py (_generate_schemas); next/tools/check.py (schemas_are_the_single_source)",
+    "problem": "Caused by the one-sided change of SEAM2-1 and SEAM2-2: two texts now mislead. (1) The comment on the skip in build.py's _generate_schemas still says an unshipped mapped name is 'named by _mapping_problems; never crash the build on a mapping typo'. Since item 1, a mapped name with no shipped file is no problem by design, so _mapping_problems names nothing for it. A typo of a design name is caught only by test_seam_2_schema_names.py's union test against check.DESIGN_SCHEMAS. Items 1 and 2 said nothing else in the named files changes, so the fixer could not touch the comment. (2) check.py's refusal says '(add the file's name to DESIGN_SCHEMAS)'. Done alone, that makes the static check pass while test_design_schemas_is_the_spec_schema_table fails (the spec has no such schema), and build.py still names the file as uncovered. The remedy that works is: the schema becomes a design schema under rewrite/spec/schemas/ first, then its name goes into DESIGN_SCHEMAS and into one of build.py's two sets.",
+    "proposed_resolution": "Text only. (1) In build.py's _generate_schemas, the comment becomes: 'not shipped yet: a mapped name with no file is no problem (_mapping_problems is one-sided); a typo is caught by tests/lint/test_seam_2_schema_names.py against check.DESIGN_SCHEMAS'. (2) In check.py's schemas_are_the_single_source, the message becomes: 'shipped schemas outside the design's list DESIGN_SCHEMAS: <names>; a new schema is added to rewrite/spec/schemas/ first, then to DESIGN_SCHEMAS and to LITERAL_NAMES or NON_PRELUDE_SCHEMAS in tools/build.py'. Test: the stray-copy test that SEAM2-2 adds also asserts that the message names rewrite/spec/schemas.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "seam-2-C1-2",
+    "origin": "seam-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agent_files.py (method_file_problems)",
+    "problem": "Found beside the fix of SEAM2-5, part (e). SA-e (RESOLUTIONS-agents.md; wave-2 ORDER.md section 3, item 5e) holds a method to its owners' forms, 'and neither sentence when no owner has that form'. The WG2-agents-2 resolution says 'a method carries the sentence of each form its owners have and no other', and REVIEW-agents.md says of the none form: 'The method carries neither sentence'. method_file_problems checks only that the sentences are present. Measured on the seam's own fixtures (TestSeam2Tables._fixture): research and holdout-eval, every owner of the none form, give no problem with ID_PATH_SENTENCE added; research gives none with GLOB_SENTENCE added; review-story-diff (glob form) gives none with ID_PATH_SENTENCE added. The general 'no other' reading cannot be built on the trunk: methods/failing-tests.md (owner test-writer, path form) carries the Glob sentence as its no-shell fallback, and the plan says the fifteen trunk methods pass unchanged. The fixer took the presence-only reading without reporting this as a departure. Meanwhile the agent units' own lints hold the absence for their none methods (agents-analysis f3, agents-reviewers t4).",
+    "proposed_resolution": "In method_file_problems, when forms == {\"none\"}, report an ID_PATH_SENTENCE or GLOB_SENTENCE found anywhere in the method, as 'methods/<name>.md: carries an id sentence, but every owner is of the none form'. Record the general case as a departure in SA-e. Either a method whose owners are all of the path form may carry the Glob sentence as a no-shell fallback (as failing-tests.md does), or agents-builders drops it from failing-tests.md and 'no other' is then held for every form. Test in TestSeam2Tables: the research and holdout-eval fixtures carrying ID_PATH_SENTENCE fail with that message, and the existing fixtures still pass. Break: drop the new branch.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "seam-2-C1-3",
+    "origin": "seam-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agent_files.py (_spec_methods_inverted, AGENT_METHODS); next/tests/lint/test_seam_2_schema_names.py (test_design_schemas_is_the_spec_schema_table)",
+    "problem": "ci's CI-F2 lists the tests that read rewrite/spec. Such a test breaks at cutover step X3, and after X8 the spec is gone. Item 2 says the seam's spec test joins that list. The fix adds two readers and neither is on the list. (1) test_seam_2_schema_names.py::test_design_schemas_is_the_spec_schema_table reads rewrite/spec/schemas/; only the fixer's outcome text names it. (2) AF now reads rewrite/spec/tables/methods.toml at import time to build AGENT_METHODS, so after X8 the whole file fails to collect, not just one test. AF already read rewrite/spec in two tests at the base and was not on the list either.",
+    "proposed_resolution": "Add both files to CI-F2's list. When release-tools builds design_path (CI-F2's switch; lint.md, 'release-tools (5)'), AF reads methods.toml through it. Otherwise AF keeps AGENT_METHODS as a literal dict of the 77 methods, and only test_agent_methods_is_the_spec_table_inverted reads the spec, inside the test. Test: CI-F2's own test, with both files in a copy laid out as after X3.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "seam-2-C1-4",
+    "origin": "seam-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records)",
+    "problem": "The test failed under the machine's load and passed when run alone. Not the seam's: no file it reads is in the seam's diff. In the confirmer's full run (pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1 failed, 1830 passed, 1 skipped, 1 deselected in 4391 s) it failed at line 929 with 'Failed: DID NOT RAISE <class 'KeyboardInterrupt'>'. The timer thread sends SIGINT to the test process after a fixed 2.0 s, whatever run_attempt is doing by then. So run_attempt returned without the interrupt reaching its wait loop. The cause under load was not measured further. Run alone, the test passed (1 passed in 5.41 s).",
+    "proposed_resolution": "In test_sigint_kills_and_records, deliver the SIGINT once the scripted session is known to be inside run_attempt's wait, not after a fixed 2.0 s. The fake claude (tests/unit/fixtures/e2e/fake_claude.py) writes a ready file just before its sleep, and the timer thread waits for that file, with a bound of 60 s, before os.kill. If the file never comes, the test fails with the attempt's stderr. Test: eight copies of the test run at once must each raise KeyboardInterrupt and record killed. Break: restore the fixed 2.0 s with the fake's start delayed by 3 s; the test must fail.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

@@ -1,15 +1,25 @@
-"""Package D9 lint: the ten shipped agent files and the fifteen method files.
+"""Package D9 lint: the shipped agent files and the shipped method files.
 
 Holds the files of the story path to the step 5 plan (rewrite/plans/step-5/
-agents.md, as corrected by its ORDER.md section 3):
+agents.md, as corrected by its ORDER.md section 3), with the seam-2 tables
+(wave-2 ORDER.md section 3, item 5; RESOLUTIONS-agents.md SA):
 
+- ``AGENT_METHODS`` is ``rewrite/spec/tables/methods.toml`` inverted (kept as
+  a literal, held to the table by ``TestSeam2Tables`` -- CI-F2: the module
+  collects with no spec on the tree), and the
+  file checks are one-sided: every agent file on disk has a row, every method
+  file on disk is in a row, a file's listed methods are a subset of its row,
+  and a row -- or a method of a row -- with no file yet is no problem;
+- ``AGENT_TOOL_SETS`` holds the twenty rows of topics/tool-sets.md ("Who gets
+  what") by set name, ``VSDD`` expanding to ``Bash`` and ``DEEP`` to
+  ``MCP_DEEP``;
+- ``ID_FORM`` ties each agent's id form to the tool sets and ``walls.toml``,
+  and a method carries the sentences of its owners' forms;
 - every method an agent lists has a method file, within the line budget, with
-  the seven headings in order; every method file is listed by at least one
-  agent;
-- each agent's tools line writes out the sets of topics/tool-sets.md;
+  the seven headings in order;
 - each shipped story-kind row's agents list the row's methods;
 - at most eight Rules bullets; no L-DEAD word; no quoting of a hook's block;
-- every ``vsdd`` subcommand the 25 files name is registered with the
+- every ``vsdd`` subcommand the shipped files name is registered with the
   dispatcher;
 - the background sentences of ORDER correction 3: the clerk's two, word for
   word, and the re-run sentence in every ``## Finish`` whose closing command is
@@ -21,26 +31,71 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
 NEXT = Path(__file__).resolve().parents[2]
-REPO = NEXT.parent
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 sys.path.insert(0, str(PLUGIN / "py"))
 
-AGENT_METHODS = {
-    "clerk": [],
-    "test-writer": ["failing-tests", "regression-test", "equivalence-tests", "test-fixes"],
-    "implementer": ["tdd", "fix-findings", "port-translation", "service-clone"],
-    "verifier": ["proofs", "fix-findings"],
+ROSTER_AGENTS: dict[str, str] = dict(
+    tomllib.loads((NEXT / "tests" / "lint" / "roster.toml").read_text(encoding="utf-8"))["agents"]
+)
+
+
+def _spec_dir() -> Path:
+    """rewrite/spec's home (CI-F2): beside ``next/``'s children after the
+    promotion X3, beside ``next/`` before it; after X8 release-tools' home
+    under ``next/`` supplies the tables. release-tools' ``design_path``
+    replaces this helper when it is built."""
+    for base in (NEXT, NEXT.parent):
+        if (base / "rewrite" / "spec" / "tables" / "methods.toml").is_file():
+            return base / "rewrite" / "spec"
+    return NEXT.parent / "rewrite" / "spec"  # not found: the spec test fails loudly
+
+
+#: The rows of ``rewrite/spec/tables/methods.toml`` inverted (SA-a): one row
+#: per agent, the shared files listed under every owner, and the clerk -- whom
+#: no method names -- with an empty row. A literal, so the module collects
+#: with no spec on the tree (CI-F2); the inversion test holds it to the table.
+AGENT_METHODS: dict[str, list[str]] = {
+    "product-owner": ["domain-spec", "requirements", "holdout-scenarios", "spec-delta", "recover-contracts", "brief", "intake", "score-ideas"],
+    "architect": ["intake", "score-ideas", "architecture", "decision-record", "verification-properties", "feasibility", "clone-assessment", "port-assessment", "verification-assessment", "conventions", "delta-analysis", "data-model", "multi-repo-synthesis", "diagram", "arbitrate"],
+    "ux-designer": ["ux-spec", "design-system", "design-variants"],
+    "story-writer": ["decompose", "story"],
+    "codebase-analyzer": ["ingest-broad", "ingest-deepen", "ingest-synthesis", "port-analysis", "disposition"],
+    "researcher": ["research", "market-intel", "discovery", "risk-sweep", "retrospective"],
+    "spike-runner": ["spike"],
+    "test-writer": ["failing-tests", "regression-test", "equivalence-tests", "test-fixes", "ui-tests", "e2e-tests"],
+    "implementer": ["tdd", "fix-findings", "port-translation", "ui-implementation", "data-migration", "sdk-generation", "service-clone"],
+    "verifier": ["fix-findings", "proofs", "fuzzing", "mutation", "security-scan", "performance", "clone-fidelity"],
     "demo-recorder": ["demo"],
-    "technical-writer": ["docs", "fix-findings"],
-    "devops": ["repo-setup", "fix-findings"],
-    "adversary": ["review-story-diff"],
+    "technical-writer": ["fix-findings", "docs", "docs-drift", "claude-md", "release-notes"],
+    "devops": ["fix-findings", "repo-setup", "ci", "toolchain", "observability"],
+    "adversary": ["score-ideas", "review-specs", "review-stories", "review-story-diff", "review-wave", "review-system", "review-extraction"],
+    "code-reviewer": ["review-diff", "pattern-sweep"],
     "security-reviewer": ["security-review"],
-    "architect": ["arbitrate"],
+    "holdout-evaluator": ["holdout-eval"],
+    "ui-reviewer": ["ui-review"],
+    "scenario-reviewer": ["review-scenarios"],
+    "clerk": [],
 }
+
+#: Each method's owning agents, the inversion read back the other way (SA-e:
+#: a method carries the sentences of its owners' forms).
+METHOD_OWNERS: dict[str, list[str]] = {}
+for _agent, _owned in AGENT_METHODS.items():
+    for _method in _owned:
+        METHOD_OWNERS.setdefault(_method, []).append(_agent)
+
+#: The methods whose every owner is of the reviewer tier (SA-f); the M4 stop
+#: sentence they carry is the reviewer's.
+REVIEWER_METHODS = frozenset(
+    method
+    for method, owners in METHOD_OWNERS.items()
+    if owners and all(ROSTER_AGENTS.get(owner) == "reviewer" for owner in owners)
+)
 
 # The data schema(s) a step may give a method; every required name of each must
 # appear in backticks in the method's ## Result.
@@ -93,6 +148,16 @@ TOOL_SETS = {
 BOTH = lambda server, tool: [f"mcp__plugin_vsdd-factory_{server}__{tool}", f"mcp__{server}__{tool}"]
 MCP_DOCS = BOTH("context7", "resolve-library-id") + BOTH("context7", "query-docs")
 MCP_LOOKUP = BOTH("perplexity", "perplexity_ask") + BOTH("perplexity", "perplexity_search")
+# The DEEP set of topics/tool-sets.md (SA-c): its seven tools in both spellings.
+MCP_DEEP = (
+    BOTH("perplexity", "perplexity_research")
+    + BOTH("perplexity", "perplexity_reason")
+    + BOTH("tavily", "tavily_search")
+    + BOTH("tavily", "tavily_extract")
+    + BOTH("tavily", "tavily_crawl")
+    + BOTH("tavily", "tavily_map")
+    + BOTH("tavily", "tavily_research")
+)
 MCP_BROWSER = sum(
     (
         BOTH("playwright", t)
@@ -111,7 +176,13 @@ STORYBOOK = [f"mcp__storybook__{t}" for t in (
 )]
 
 AGENT_TOOL_SETS = {
-    "clerk": ["SHELL", "RESULT"],
+    "product-owner": ["READ", "EDIT", "VSDD", "SPAWN", "RESULT", "WEB", "LOOKUP"],
+    "architect": ["READ", "EDIT", "VSDD", "SPAWN", "RESULT", "WEB", "LOOKUP", "DOCS"],
+    "ux-designer": ["READ", "EDIT", "VSDD", "SPAWN", "RESULT", "WEB", "STORYBOOK"],
+    "story-writer": ["READ", "EDIT", "VSDD", "SPAWN", "RESULT"],
+    "codebase-analyzer": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "DOCS"],
+    "researcher": ["READ", "EDIT", "SPAWN", "RESULT", "WEB", "LOOKUP", "DEEP", "DOCS"],
+    "spike-runner": ["READ", "EDIT", "SHELL", "RESULT", "WEB", "LOOKUP", "DOCS"],
     "test-writer": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "DOCS", "STORYBOOK"],
     "implementer": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "DOCS", "STORYBOOK"],
     "verifier": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "DOCS"],
@@ -119,8 +190,40 @@ AGENT_TOOL_SETS = {
     "technical-writer": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT"],
     "devops": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "DOCS"],
     "adversary": ["READ", "REPORT", "SPAWN", "RESULT"],
+    "code-reviewer": ["READ", "REPORT", "SPAWN", "RESULT"],
     "security-reviewer": ["READ", "REPORT", "SPAWN", "RESULT", "WEB", "LOOKUP", "DOCS"],
-    "architect": ["READ", "EDIT", "SHELL", "SPAWN", "RESULT", "WEB", "LOOKUP", "DOCS"],
+    "holdout-evaluator": ["Read", "SHELL", "SPAWN", "RESULT", "BROWSER"],
+    "ui-reviewer": ["READ", "REPORT", "SHELL", "SPAWN", "RESULT", "BROWSER", "STORYBOOK"],
+    "scenario-reviewer": ["READ", "SPAWN", "RESULT"],
+    "clerk": ["SHELL", "RESULT"],
+}
+
+#: The one id form of each agent that has a method (SA-e): ``path`` -- an id
+#: becomes a path with `vsdd path` -- for the agents whose sets hold SHELL or
+#: VSDD and whose wall row holds the read group; ``glob`` for the no-Bash
+#: reviewers that read the specs directory; ``none`` for the agents that are
+#: given no ids at all. The researcher is the one row set by hand: its
+#: derivation would answer ``glob``, but it is given paths and never ids.
+ID_FORM: dict[str, str] = {
+    "product-owner": "path",
+    "architect": "path",
+    "ux-designer": "path",
+    "story-writer": "path",
+    "codebase-analyzer": "path",
+    "spike-runner": "path",
+    "test-writer": "path",
+    "implementer": "path",
+    "verifier": "path",
+    "demo-recorder": "path",
+    "technical-writer": "path",
+    "devops": "path",
+    "ui-reviewer": "path",
+    "adversary": "glob",
+    "security-reviewer": "glob",
+    "researcher": "none",
+    "code-reviewer": "none",
+    "scenario-reviewer": "none",
+    "holdout-evaluator": "none",
 }
 
 L_DEAD_WORDS = [
@@ -181,22 +284,38 @@ M4_STOP_FULL = (
     "`conflict`, `reviewer_blocked` (any stop of a reviewer), else `other`."
 )
 M4_REVIEWER_STOP_SENTENCE = "A stop is `blocked`, kind `reviewer_blocked`, with the reason."
-REVIEWER_METHODS = frozenset({"review-story-diff", "security-review"})
+# The spike method's stop (SA-g): a spike never returns needs_spike.
+SPIKE_STOP_SENTENCE = (
+    "A stop is a finding: `inconclusive` when the time box ended or nothing settled the question, "
+    "`refused` when the tool refused; never `needs_spike`."
+)
+# A method names a plugin file with this phrase (SA-g, SC 2); the agent units'
+# lints hold their files to it.
+PLUGIN_DIR_PHRASE = "in the plugin directory (the parent of this file's `methods` folder)"
 
 
 def _tools_expected(sets: list) -> set:
+    """The tools a row of set names writes out (SA-c): a set name expands to its
+    tools, and a name that is no set at all (the holdout-evaluator's ``Read``)
+    stands as itself."""
     tools: set = set()
     for name in sets:
         if name == "DOCS":
             tools |= set(MCP_DOCS)
         elif name == "LOOKUP":
             tools |= set(MCP_LOOKUP)
+        elif name == "DEEP":
+            tools |= set(MCP_DEEP)
         elif name == "BROWSER":
             tools |= set(MCP_BROWSER)
         elif name == "STORYBOOK":
             tools |= set(STORYBOOK)
-        else:
+        elif name == "VSDD":
+            tools |= {"Bash"}
+        elif name in TOOL_SETS:
             tools |= set(TOOL_SETS[name])
+        else:
+            tools |= {name}
     return tools
 
 
@@ -208,7 +327,7 @@ def _frontmatter_tools(text: str) -> list:
     return []
 
 
-def _section(text: str, heading: str) -> str:
+def section(text: str, heading: str) -> str:
     """The text of one ## section, to the next heading of the same or higher level."""
     part = text.split(heading, 1)
     if len(part) != 2:
@@ -218,28 +337,40 @@ def _section(text: str, heading: str) -> str:
 
 def listed_methods(text: str) -> list:
     """The method names the ## Method paragraph lists: `Your methods: `a`, `b`.`"""
-    sentence = re.search(r"Your methods: (.*?)\.", _section(text, "## Method"))
-    return re.findall(r"`([a-z-]+)`", sentence.group(1)) if sentence else []
+    sentence = re.search(r"Your methods: (.*?)\.", section(text, "## Method"))
+    return re.findall(r"`([a-z0-9-]+)`", sentence.group(1)) if sentence else []
 
 
 def agent_file_problems(agents: dict, methods: dict, listed_by: dict | None = None) -> list:
+    """The one-sided file checks (SA-b): every agent file on disk has a row; its
+    listed methods are a subset of the row and each has a file; the clerk lists
+    none. A row, or a method of a row, with no file on disk yet is no problem,
+    and an agent with no row is a problem naming it, never a KeyError."""
     listed_by = listed_by or AGENT_METHODS
     problems = []
     for name, text in agents.items():
         parsed = listed_methods(text)
+        row = listed_by.get(name)
+        if row is None:
+            problems.append(f"agents/{name}.md has no row in AGENT_METHODS")
+            row = []
         if name == "clerk":
             if parsed:
                 problems.append(f"agents/{name}.md lists methods, but the clerk runs no method")
-        elif sorted(parsed) != sorted(listed_by[name]):
-            problems.append(f"agents/{name}.md lists methods {sorted(parsed)}, expected {sorted(listed_by[name])}")
-        for method in listed_by[name]:
+        elif not set(parsed) <= set(row):
+            problems.append(f"agents/{name}.md lists methods {sorted(parsed)} outside its row {sorted(row)}")
+        for method in parsed:
             if method not in methods:
                 problems.append(f"agents/{name}.md lists method {method}, which has no method file")
-        tools = set(_frontmatter_tools(text))
-        expected = _tools_expected(AGENT_TOOL_SETS[name])
-        if tools != expected:
-            problems.append(f"agents/{name}.md tools {sorted(tools)} do not write out its sets {sorted(expected)}")
-        inputs = _section(text, "## Inputs").rstrip()
+        tool_sets = AGENT_TOOL_SETS.get(name)
+        if tool_sets is None:
+            problems.append(f"agents/{name}.md has no tool-set row")
+        else:
+            tools = set(_frontmatter_tools(text))
+            expected = _tools_expected(tool_sets)
+            if tools != expected:
+                problems.append(f"agents/{name}.md tools {sorted(tools)} do not write out its sets {sorted(expected)}")
+        inputs = section(text, "## Inputs").rstrip()
         if not inputs.endswith(BLOCKED_SENTENCE):
             problems.append(f"agents/{name}.md: ## Inputs must end with the blocked sentence (frame item 4)")
         if name in ("adversary", "security-reviewer"):
@@ -248,7 +379,7 @@ def agent_file_problems(agents: dict, methods: dict, listed_by: dict | None = No
             contracts_at = inputs.find("the contract paths")
             if not (0 <= story_at < contracts_at):
                 problems.append(f"agents/{name}.md: ## Inputs must name the story path before the contract paths")
-        rules = _section(text, "## Rules")
+        rules = section(text, "## Rules")
         bullets = [ln for ln in rules.splitlines() if ln.startswith("- ")]
         if len(bullets) > 8:
             problems.append(f"agents/{name}.md carries {len(bullets)} Rules bullets, at most eight")
@@ -280,7 +411,7 @@ def method_file_problems(methods: dict) -> list:
                 break
             at = at_next
         if name in BUILDER_METHODS:
-            inputs = _section(text, "## Inputs")
+            inputs = section(text, "## Inputs")
             for sentence in (M2_CD_SENTENCE, M2_CONFIG_SENTENCE):
                 if sentence not in inputs:
                     problems.append(f"methods/{name}.md: ## Inputs lacks the M2 sentence about {sentence!r}")
@@ -288,19 +419,36 @@ def method_file_problems(methods: dict) -> list:
                 for sentence in (M2_ATTRIBUTION_SENTENCE, M2_SANDBOX_SENTENCE):
                     if sentence not in inputs:
                         problems.append(f"methods/{name}.md: ## Inputs lacks the M2 sentence about {sentence!r}")
-        # M1 and M4 apply to every method (plan section 4): the id-to-path sentence in the form
-        # that matches the agent's shell, and a stop sentence in ## Result.
-        if name in REVIEWER_METHODS:
-            if GLOB_SENTENCE not in text:
-                problems.append(f"methods/{name}.md: lacks the no-shell Glob sentence ({GLOB_SENTENCE})")
-        elif ID_PATH_SENTENCE not in text:
+        # M1 and M4 apply to every method (plan section 4), held to the owners'
+        # forms (SA-e): the id sentence of each form an owner has, the blocked
+        # sentence in ## Inputs when every owner is of the none form, and the
+        # stop sentence of SA-f in ## Result.
+        forms = {ID_FORM[owner] for owner in METHOD_OWNERS.get(name, []) if owner in ID_FORM}
+        if "path" in forms and ID_PATH_SENTENCE not in text:
             problems.append(f"methods/{name}.md: lacks M1's id-to-path sentence ({ID_PATH_SENTENCE})")
-        stop = M4_REVIEWER_STOP_SENTENCE if name in REVIEWER_METHODS else M4_STOP_SENTENCE
-        if stop not in _section(text, "## Result"):
-            problems.append(f"methods/{name}.md: ## Result lacks M4's stop sentence ({stop})")
+        if "glob" in forms and GLOB_SENTENCE not in text:
+            problems.append(f"methods/{name}.md: lacks the no-shell Glob sentence ({GLOB_SENTENCE})")
+        if forms == {"none"} and BLOCKED_SENTENCE not in section(text, "## Inputs"):
+            problems.append(
+                f"methods/{name}.md: ## Inputs lacks the blocked sentence (every owner returns ids of no form)"
+            )
+        # Neither id sentence when every owner is of the none form (SA-e, "no
+        # other"; WG2-agents-2). Held for the none form only: a method of the
+        # path form may carry the Glob sentence as a no-shell fallback, as
+        # methods/failing-tests.md does.
+        if forms == {"none"} and (ID_PATH_SENTENCE in text or GLOB_SENTENCE in text):
+            problems.append(f"methods/{name}.md: carries an id sentence, but every owner is of the none form")
+        if name == "spike":
+            stop = SPIKE_STOP_SENTENCE
+        elif name in REVIEWER_METHODS:
+            stop = M4_REVIEWER_STOP_SENTENCE
+        else:
+            stop = M4_STOP_SENTENCE
+        if stop not in section(text, "## Result"):
+            problems.append(f"methods/{name}.md: ## Result lacks the stop sentence ({stop})")
         gate = METHOD_GATE.get(name)
         if gate:
-            finish = _section(text, "## Finish")
+            finish = section(text, "## Finish")
             if f"gate {gate}" not in finish:
                 problems.append(f"methods/{name}.md: ## Finish does not name gate {gate}")
             has_sentence = FINISH_BACKGROUND_SENTENCE in finish
@@ -313,7 +461,7 @@ def method_file_problems(methods: dict) -> list:
             schema = _load_schema(schema_name)
             data_requirements.extend(schema.get("required", []))
         if data_requirements:
-            result = _section(text, "## Result")
+            result = section(text, "## Result")
             for field in data_requirements:
                 if f"`{field}`" not in result:
                     problems.append(f"methods/{name}.md: ## Result does not name `{field}` in backticks")
@@ -382,10 +530,15 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
     def setUp(self):
         self.agents, self.methods = _all_files()
 
-    def test_ten_agent_files_and_fifteen_methods_exist(self):
-        self.assertEqual(set(self.agents), set(AGENT_METHODS))
+    def test_files_on_disk_are_covered_by_the_tables(self):
+        """One-sided (SA-b): every file on disk has its row; a row -- or a method
+        of a row -- with no file yet is no problem, so the exact-set equality is
+        gone."""
+        for name in self.agents:
+            self.assertIn(name, AGENT_METHODS, f"agents/{name}.md has no row")
         listed = {m for ms in AGENT_METHODS.values() for m in ms}
-        self.assertEqual(set(self.methods), listed)
+        for name in self.methods:
+            self.assertIn(name, listed, f"methods/{name}.md is listed by no agent")
 
     def test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order(self):
         problems = []
@@ -435,7 +588,7 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
             gate = METHOD_GATE.get(name)
             if not gate:
                 continue
-            finish = _section(text, "## Finish")
+            finish = section(text, "## Finish")
             if gate in JOB_GATE_NAMES:
                 self.assertIn(FINISH_BACKGROUND_SENTENCE, finish, f"methods/{name}.md")
             else:
@@ -451,7 +604,7 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
         for name, text in self.agents.items():
             if name == "clerk":
                 continue
-            self.assertNotIn(SPIKE_LIMIT_RULE, _section(text, "## Inputs"))
+            self.assertNotIn(SPIKE_LIMIT_RULE, section(text, "## Inputs"))
 
     def test_every_agent_file_carries_the_vsdd_not_on_path_rule(self):
         # E2RUN-3: the rule is stamped from agent-shared.md into every agent file (the clerk's
@@ -481,7 +634,7 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
         # S5R-agents-11: the verbatim block in the design is the text the build stamps, so a
         # sentence kept in workflow-lib/agent-shared.md is added to the spec block too; with no
         # check, the two drifted apart after the first fix round.
-        block = (REPO / "rewrite" / "spec" / "topics" / "agent-shared-block.md").read_text()
+        block = (_spec_dir() / "topics" / "agent-shared-block.md").read_text()
         block = block.split("```markdown", 1)[1].split("```", 1)[0]
         normalize = lambda s: " ".join(s.split())
         self.assertEqual(normalize(block), normalize((NEXT / "workflow-lib" / "agent-shared.md").read_text()))
@@ -489,7 +642,7 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
     def test_the_spec_keeps_no_history_phrase_and_carries_the_lost_wave_sentence(self):
         # S5R-agents-2: the two AU-S2-10 locations the first fix round left. S5R-agents-3: the
         # AU-P2-21 sentence whose absence made the 'fixed' record false.
-        spec = REPO / "rewrite" / "spec"
+        spec = _spec_dir()
         self.assertNotIn("as first designed", (spec / "packaging" / "tests-conformance.md").read_text())
         self.assertNotIn("provisional", (spec / "tables" / "methods.toml").read_text())
         wave = (spec / "topics" / "wave-script.md").read_text()
@@ -601,6 +754,175 @@ class TestAgentFileFixtureLoudness(unittest.TestCase):
         self.assertTrue(any("stop sentence" in p for p in problems), problems)
         problems = method_file_problems({"demo": self.GOOD_METHOD.replace(" " + M4_STOP_FULL, "")})
         self.assertTrue(any("stop sentence" in p for p in problems), problems)
+
+
+class TestSeam2Tables(unittest.TestCase):
+    """The seam-2 tables (wave-2 ORDER.md section 3, item 5): the spec
+    inversion, the one-sided checks, the tool-set expansions, the id forms of
+    SA-e and the stop sentences of SA-f, with the worked cases of SA-i."""
+
+    def test_agent_methods_is_the_spec_table_inverted(self):
+        table = tomllib.loads((_spec_dir() / "tables" / "methods.toml").read_text(encoding="utf-8"))
+        inverted: dict[str, set] = {name: set() for name in ROSTER_AGENTS}
+        for row in table["method"]:
+            for owner in row["owner"]:
+                inverted.setdefault(owner, set()).add(row["name"])
+        self.assertEqual(set(AGENT_METHODS), set(inverted))
+        for agent, methods in AGENT_METHODS.items():
+            self.assertEqual(set(methods), inverted.get(agent, set()), agent)
+        self.assertEqual(len(AGENT_METHODS), 20)
+        self.assertEqual(AGENT_METHODS["clerk"], [])
+        self.assertEqual(len({m for ms in AGENT_METHODS.values() for m in ms}), 77)
+
+    def test_tool_sets_hold_the_rosters_twenty_rows(self):
+        self.assertEqual(set(AGENT_TOOL_SETS), set(ROSTER_AGENTS))
+
+    def test_the_set_expansions_of_sa_c(self):
+        self.assertEqual(_tools_expected(["VSDD"]), {"Bash"})
+        self.assertEqual(_tools_expected(["DEEP"]), set(MCP_DEEP))
+        self.assertEqual(len(MCP_DEEP), 14)  # seven tools in both spellings
+        self.assertEqual(_tools_expected(["Read"]), {"Read"})  # no set: the name stands as itself
+
+    def test_listed_methods_keep_digits(self):
+        # SA-d: today's pattern [a-z-]+ dropped e2e-tests.
+        self.assertEqual(listed_methods("## Method\nYour methods: `e2e-tests`, `tdd`.\n"), ["e2e-tests", "tdd"])
+
+    def test_id_form_ties_to_its_sources(self):
+        walls = tomllib.loads((PLUGIN / "py" / "vsdd" / "policy" / "walls.toml").read_text(encoding="utf-8"))
+        self.assertEqual(set(ID_FORM), set(AGENT_METHODS) - {"clerk"})
+        for agent, form in ID_FORM.items():
+            if agent == "researcher":
+                continue  # the one row set by hand: it is given paths and never ids
+            sets = AGENT_TOOL_SETS[agent]
+            row = walls[f"vsdd-factory:{agent}"]
+            has_shell = "SHELL" in sets or "VSDD" in sets
+            vsdd_groups = row.get("vsdd")
+            reads = vsdd_groups is None or "read" in vsdd_groups
+            if has_shell and reads:
+                derived = "path"
+            elif not has_shell and not any(
+                covers in row.get("read_deny", []) for covers in ("spec-product", "spec-arch", "spec-ux")
+            ):
+                derived = "glob"
+            else:
+                derived = "none"
+            self.assertEqual(form, derived, f"{agent}: the table holds {form}, its sources derive {derived}")
+
+    def test_the_researcher_is_the_row_set_by_hand(self):
+        self.assertEqual(ID_FORM["researcher"], "none")
+        sets = AGENT_TOOL_SETS["researcher"]
+        self.assertNotIn("SHELL", sets)
+        self.assertNotIn("VSDD", sets)
+
+    def test_reviewer_methods_are_the_methods_of_the_reviewer_tier(self):
+        for method in REVIEWER_METHODS:
+            owners = METHOD_OWNERS[method]
+            self.assertTrue(owners, method)
+            for owner in owners:
+                self.assertEqual(ROSTER_AGENTS[owner], "reviewer", f"{method}: owner {owner}")
+        for method in ("review-story-diff", "security-review", "holdout-eval", "ui-review", "review-scenarios"):
+            self.assertIn(method, REVIEWER_METHODS)
+        for method in ("arbitrate", "score-ideas", "research", "spike", "tdd"):
+            self.assertNotIn(method, REVIEWER_METHODS)
+
+    def test_a_row_method_without_a_file_yet_is_no_problem(self):
+        # SA-b: technical-writer's row lists docs-drift, whose file does not ship
+        # yet; the absence is no problem, and listing a shipped method of the row
+        # passes without any exact-set match.
+        self.assertIn("docs-drift", AGENT_METHODS["technical-writer"])
+        text = TestAgentFileFixtureLoudness.GOOD_AGENT.replace("Your methods: `demo`.", "Your methods: `docs`.")
+        problems = agent_file_problems({"technical-writer": text}, {"docs": "# docs\n"}, listed_by=AGENT_METHODS)
+        self.assertEqual(problems, [], problems)
+
+    NO_ROW_AGENT = (
+        "---\nname: nobody\ndescription: An agent of no row.\n"
+        "tools: Read, Bash\ncolor: green\n---\n\n## Inputs\nx\n\n## Method\nYour methods: `demo`.\n"
+    )
+
+    def test_an_agent_with_no_row_is_reported_by_name(self):
+        problems = agent_file_problems({"nobody": self.NO_ROW_AGENT}, {"demo": "# demo\n"})
+        self.assertTrue(any("nobody" in p and "no row in AGENT_METHODS" in p for p in problems), problems)
+        self.assertTrue(any("nobody" in p and "no tool-set row" in p for p in problems), problems)
+
+    def _fixture(self, name: str, *, inputs: str, sentences: list) -> str:
+        """A method file that meets every check but the seam-2 sentences given."""
+        fields = []
+        for schema_name in METHOD_DATA.get(name, []):
+            fields.extend(f"`{field}`" for field in _load_schema(schema_name).get("required", []))
+        data = " ".join(fields)
+        result = " ".join(([data] if data else []) + list(sentences))
+        return (
+            f"# {name}\n\n## When\nThe step that needs it.\n\n## Inputs\n{inputs}\n\n"
+            "## Steps\n1. Do it.\n\n## Do not\n- Fake it.\n\n"
+            "## Finish\n- Run the closing command as given.\n\n"
+            "## Result\n" + result + "\n"
+        )
+
+    BLOCKED_INPUTS = "The story path. " + BLOCKED_SENTENCE
+
+    def test_review_story_diff_is_glob_with_the_reviewer_stop(self):
+        text = self._fixture(
+            "review-story-diff", inputs="The story path.",
+            sentences=[GLOB_SENTENCE, M4_REVIEWER_STOP_SENTENCE],
+        )
+        self.assertEqual(method_file_problems({"review-story-diff": text}), [])
+        problems = method_file_problems({"review-story-diff": text.replace(GLOB_SENTENCE, "")})
+        self.assertTrue(any("Glob sentence" in p for p in problems), problems)
+        problems = method_file_problems({"review-story-diff": text.replace(M4_REVIEWER_STOP_SENTENCE, "")})
+        self.assertTrue(any("stop sentence" in p for p in problems), problems)
+
+    def test_research_is_none_and_blocked(self):
+        text = self._fixture("research", inputs=self.BLOCKED_INPUTS, sentences=[M4_STOP_SENTENCE])
+        self.assertEqual(method_file_problems({"research": text}), [])
+        problems = method_file_problems({"research": text.replace(" " + BLOCKED_SENTENCE, "")})
+        self.assertTrue(any("blocked sentence" in p for p in problems), problems)
+
+    def test_holdout_eval_is_none_with_the_reviewer_stop(self):
+        text = self._fixture("holdout-eval", inputs=self.BLOCKED_INPUTS, sentences=[M4_REVIEWER_STOP_SENTENCE])
+        self.assertEqual(method_file_problems({"holdout-eval": text}), [])
+        problems = method_file_problems({"holdout-eval": text.replace(M4_REVIEWER_STOP_SENTENCE, "")})
+        self.assertTrue(any("stop sentence" in p for p in problems), problems)
+
+    def test_a_none_form_method_carries_no_id_sentence(self):
+        # SA-e's "no other": the research and holdout-eval methods belong to
+        # none-form owners only, so an id sentence in them is a problem.
+        for name, stop in (("research", M4_STOP_SENTENCE), ("holdout-eval", M4_REVIEWER_STOP_SENTENCE)):
+            text = self._fixture(name, inputs=self.BLOCKED_INPUTS, sentences=[stop])
+            self.assertEqual(method_file_problems({name: text}), [])
+            for sentence in (ID_PATH_SENTENCE, GLOB_SENTENCE):
+                problems = method_file_problems({name: self._fixture(name, inputs=self.BLOCKED_INPUTS, sentences=[stop, sentence])})
+                self.assertTrue(
+                    any("carries an id sentence" in p and "none form" in p for p in problems),
+                    (name, sentence, problems),
+                )
+
+    def test_arbitrate_is_path(self):
+        text = self._fixture("arbitrate", inputs="The story path.", sentences=[ID_PATH_SENTENCE, M4_STOP_SENTENCE])
+        self.assertEqual(method_file_problems({"arbitrate": text}), [])
+        problems = method_file_problems({"arbitrate": text.replace(ID_PATH_SENTENCE, "")})
+        self.assertTrue(any("id-to-path" in p for p in problems), problems)
+
+    def test_score_ideas_carries_both_id_sentences(self):
+        text = self._fixture(
+            "score-ideas", inputs="The story path.",
+            sentences=[ID_PATH_SENTENCE, GLOB_SENTENCE, M4_STOP_SENTENCE],
+        )
+        self.assertEqual(method_file_problems({"score-ideas": text}), [])
+        for sentence, needle in (
+            (ID_PATH_SENTENCE, "id-to-path"),
+            (GLOB_SENTENCE, "Glob sentence"),
+        ):
+            problems = method_file_problems({"score-ideas": text.replace(sentence, "")})
+            self.assertTrue(any(needle in p for p in problems), (needle, problems))
+
+    def test_spike_carries_the_spike_stop(self):
+        text = self._fixture("spike", inputs="The story path.", sentences=[ID_PATH_SENTENCE, SPIKE_STOP_SENTENCE])
+        self.assertEqual(method_file_problems({"spike": text}), [])
+        problems = method_file_problems({"spike": text.replace(SPIKE_STOP_SENTENCE, "")})
+        self.assertTrue(any("stop sentence" in p for p in problems), problems)
+
+    def test_the_template_phrase_is_pinned(self):
+        self.assertEqual(PLUGIN_DIR_PHRASE, "in the plugin directory (the parent of this file's `methods` folder)")
 
 
 if __name__ == "__main__":

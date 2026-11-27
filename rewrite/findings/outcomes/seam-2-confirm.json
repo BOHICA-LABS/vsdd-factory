@@ -1,0 +1,8 @@
+[
+  {
+    "id": "SEAM2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code of item 2 is right, but the break item 2 names fails no test. DESIGN_SCHEMAS holds the 51 names, equal to rewrite/spec/schemas/ (test_design_schemas_is_the_spec_schema_table), and schemas_are_the_single_source holds shipped <= DESIGN_SCHEMAS: called by hand on a copy of schemas/ with a valid x.schema.json it raises CheckError naming x.schema.json, and on the copy without it it passes. But no test calls schemas_are_the_single_source on a copy. The two copy tests of test_seam_2_schema_names.py call build.py's _mapping_problems and relayed_outputs_require_every_property, and test_check.py runs the registry over the real tree only, so the outcome's 'covered by the copy-based tests of the same file' is not so. Measured in a clone of refs/widen/seam-2/last: with `not extra,` replaced by `True,` in schemas_are_the_single_source, tests/lint plus tests/unit/test_{artifacts,delivery_cmd,init}.py gave 238 passed, 1 skipped. Fix: in test_seam_2_schema_names.py, point check_mod.PLUGIN at a copy of the plugin's schemas/ (as TestRelayedOutputsSkipUnshipped does), write a draft 2020-12 x.schema.json whose $id is x.schema.json, and assert that schemas_are_the_single_source raises CheckError naming x.schema.json, and that the same copy without the file passes. Break: `not extra` becomes `True`; the new test must fail.",
+    "where": "next/tests/lint/test_seam_2_schema_names.py; next/tools/check.py (schemas_are_the_single_source)"
+  }
+]

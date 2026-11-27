@@ -5,7 +5,7 @@
   "description": "One gate's evidence for one commit: .factory/local/evidence/<subject>/<gate>.<sha12>.json, with the raw output (.log, cut to 256 KB), the JUnit report or the diff patch beside it (record evidence). Not tracked. Written by vsdd gate, vsdd survey and vsdd story deliver through evidence_write; read by the per-gate lookup of topic evidence-lookup. Cap 8,000 bytes.",
   "properties": {
     "schema": { "type": "integer", "enum": [1], "description": "Stamped by evidence_write." },
-    "gate": { "type": "string", "minLength": 1, "description": "red, green, demo or review." },
+    "gate": { "type": "string", "minLength": 1, "description": "A name of gate_evidence.GATES: red, green, demo, spec, plan, wave, release, ingest, contracts, integration, sweep, review or route." },
     "subject": { "type": "string", "description": "The unit the evidence belongs to; the directory carries it too." },
     "sha": { "type": "string", "minLength": 12, "description": "The commit the record measured." },
     "at": { "type": "string", "description": "ISO 8601 UTC, whole seconds, ending Z; for people — the lookup orders by seq." },
