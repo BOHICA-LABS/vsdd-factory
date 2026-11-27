@@ -56,8 +56,8 @@ sections 2 (46) and 3.
 - `SessionEnd` fires with `reason: clear` for the running session and, within 0.15 s, `SessionStart`
   with `source: clear` and a new session id, in the same process.
 - The workflow goes on. The in-flight step's later events and the remaining steps carry the new
-  session id; the run ended `completed` with all three agents `done`, and its completion notice was
-  shown after the clear.
+  session id; the run ended `completed` with all three agents `done`, and its completion notice came
+  after the clear.
 - **The run's records are split between the two session folders.** The old folder keeps the saved
   copy, the whole `journal.jsonl` (each `result` line stamped with the session its step finished in)
   and the transcripts up to the clear. The new folder gets the rest of the in-flight step's
@@ -66,7 +66,7 @@ sections 2 (46) and 3.
 - **The tie of item 56.** The in-flight step's first event after the clear ties to no run: the new
   folder has no run directory yet. That step's later events and the later steps tie to the run in the
   new folder.
-- Not shown: a `/clear` between two steps; a second `/clear` in one run.
+- Between two steps: item 106 of [[topic:platform-proven-8]]. Not shown: a second in one run.
 
 **SIGTERM.** Seen: the check, one headless session, the signal sent 2.2 s into a step's Bash call;
 the prober's copy of its journal, taken 2 s after its own signal, agrees. Evidence: `CHECK.md`,
@@ -79,9 +79,9 @@ section 2 (leg B, SIGTERM).
   `failed` line.
 - A session result JSON is written when the main loop had already answered (`subtype: success`, in
   both sessions). Round 4's sample wrote none (item 46).
-- After `claude --resume` of the prober's killed session the platform's first message says: "No
+- After `claude --resume` of the prober's killed session the platform first says: "No
   completion record was found for it in the previous session".
-- Not shown: `SIGKILL`; a signal to an interactive session; a signal between two steps.
+- Not shown: `SIGKILL`; a signal to an interactive session or between two steps.
 
 ## Item 69 — a resume needs the launching session; finished steps come from the cache; an edit re-keys
 

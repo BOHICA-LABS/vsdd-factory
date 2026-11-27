@@ -61,11 +61,9 @@ The frontmatter block of a skill's spec file gives keys and values and sets no o
 **F-b. Arguments.** A main-session skill that reads arguments opens its body with the line
 `Arguments: $ARGUMENTS`. A fork holds `$ARGUMENTS` once, on the labelled line of its task
 (`Topic: $ARGUMENTS`, `Scope: $ARGUMENTS`). `decide`, whose arguments the hook reads, and `drive`,
-which has none, hold no `$ARGUMENTS`. That the platform replaces the variable in a plugin skill is
-not shown ([[topic:platform-proven-6]], item 73, shows the plugin variables only); a probe settles it
-before the first of the twelve is built. If it shows that the variable is not replaced in a
-main-session skill, the line goes and the opening paragraph gains, in these words: "The arguments are
-what follows the command's name in the message above."
+which has none, hold no `$ARGUMENTS`. The platform replaces the variable with the typed text, whole,
+in a typed main-session skill, in a skill called through the Skill tool and in a fork's task
+([[topic:platform-proven-8]], item 100), so the line stands as written.
 
 **F-c. Blocks.** Three kinds of fenced block and no other, each named by the word on its opening
 fence. `sh`: commands the main session runs, one a line. `text`: a line for the person alone, a

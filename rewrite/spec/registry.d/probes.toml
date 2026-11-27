@@ -35,3 +35,8 @@ sources = ["BLUEPRINT.md#10"]
 summary = "Round-9 platform probes as their independent check left them (items 84 to 99, indexed at its head): an isolated Agent dispatch, the sandbox and /tmp, Edit and Write on disk, MCP tool names, hook and skill behaviours, attribution, large scripts and step results, a dispatched agent's identity, the plugin's bin/ and the shell snapshot; evidence in rewrite/spike/probes-round-9/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]
+
+[topic.platform-proven-8]
+summary = "Round-10 platform probes as their independent check left them (items 100 to 108, indexed at its head): $ARGUMENTS in a skill, a script's budget, the width of parallel(), an open data object, a variable from shell start-up files, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label in a run, the legs not run; evidence in rewrite/spike/probes-round-10/."
+group = "index"
+sources = ["BLUEPRINT.md#10"]

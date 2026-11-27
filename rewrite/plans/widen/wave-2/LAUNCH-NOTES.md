@@ -153,7 +153,8 @@ The independent check's list, unit by unit, word for word:
 
 - `spike-bounds` (H8): the step-key admission, which is the fix of `WR-registers-spikes-14` and `-F1-1`
   (`rewrite/plans/widen/wave-3/ORDER.md` 9.3), as probe P10-13 corrected it (round 10:
-  `rewrite/spike/probes-round-10/CHECK.md` sections 2 and 6; finding `PR10-steps-1`). What 9.3 says of the run
+  `rewrite/spike/probes-round-10/CHECK.md` sections 2 and 6; platform item 108,
+  `rewrite/spec/topics/platform-proven-8.md`; finding `PR10-steps-1`). What 9.3 says of the run
   record does not hold: `workflows/wf_<run id>.json` does not exist while a step runs, and the `SubagentStart`
   payload carries no label. No reader of the run record is built. Instead: the schema `spike-admission` gains an
   optional property `step` (string). At a workflow step's first guarded `PreToolUse` (not at its

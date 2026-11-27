@@ -78,8 +78,9 @@ Not bullets for a unit until checked against the trunk; each becomes a line abov
 ## Probe round 10 (`RESOLUTIONS.md` section 5)
 
 Run and checked independently on Claude Code 2.1.332 on 2026-11-27. `rewrite/spike/probes-round-10/CHECK.md`
-holds over each group's `RESULTS.md`; the settled behaviours are platform items 100 and up
-(`rewrite/spec/topics/platform-proven-8.md`). The lines below are the check's list for the session that cuts
+holds over each group's `RESULTS.md`; the settled behaviours are platform items 100 to 108
+(`rewrite/spec/topics/platform-proven-8.md`: 100 is P10-1, 101 P10-4, 102 P10-5, 103 P10-6, 104 P10-7, 105 P10-8,
+106 P10-9, 107 P10-10, 108 P10-13). The lines below are the check's list for the session that cuts
 the units (its section 6), unit by unit.
 
 | Probe | Unit | Answer |

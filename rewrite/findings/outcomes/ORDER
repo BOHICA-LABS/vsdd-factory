@@ -379,3 +379,7 @@ widen-wave3-spec-pass-confirm.json
 widen-wave3-spec-pass-2.json
 widen-wave3-spec-pass-confirm-2.json
 orchestrator-widen-wave3-spec-pass.json
+probes-10-apply.json
+probes-10-apply-confirm.json
+probes-10-apply-2.json
+probes-10-apply-confirm-2.json

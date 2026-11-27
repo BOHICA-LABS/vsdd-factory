@@ -1536,3 +1536,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:09: `probes-10-evidence` (`wf_80d0f3b0-3eb`) completes and redacts the evidence folder (the home name stands in
   73 places; the session group wrote no record files); `probes-10-apply` (`wf_86bafbfc-9c5`) writes platform items
   100 and up. The answers are in the launch notes of both waves.
+
+### 2026-11-27 14:50: platform items 100 to 108
+
+- `probes-10-apply` reported after two passes, nothing open: the nine settled behaviours of round 10 are items 100 to
+  108 in the new `rewrite/spec/topics/platform-proven-8.md`; `platform.md` names it (room made by wording only); items
+  14, 31 and 68 point forward; F-b of `topics/skill-file.md` cites item 100. Spec lint clean; `check.py` 30 of 30 on
+  the trunk (run by its confirmer).
+- Ledger sources for `P10A-1` and `-2` added to `extra-orchestrator-widen-wave3.json`. Ledger: 1,537 findings, 62 open.

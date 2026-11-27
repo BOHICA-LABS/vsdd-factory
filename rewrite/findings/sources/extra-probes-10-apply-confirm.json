@@ -1,0 +1,11 @@
+[
+ {
+  "id": "probes-10-apply-C1-1",
+  "origin": "probes-10-apply, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-8.md (item 106, its opening paragraph and its bullet 'The pair')",
+  "problem": "Item 106 says it goes beyond item 68 of topics/platform-proven-5.md, 'which had one case and no /clear between two steps'. Item 68 itself reads 'Proven, two interactive sessions under tmux, /clear typed while a step's Bash call was in flight' (the prober's and the check's), so the two files contradict each other on how often round 7 saw it. Two smaller slips are in the same item. Its mode, '(the flags above, less -p and the output format)', leaves the head's 'standard input /dev/null' standing for sessions that ran on a terminal (session/COMMANDS.md: claude started bare on the pty, trust dialog accepted). And its gaps of 77 to 451 ms are wider than item 68's 'within 0.15 s', which item 106 does not say. Item 68's only pointer to item 106 is on its 'between two steps' line, so a reader of item 68 still takes 0.15 s as the bound.",
+  "proposed_resolution": "In item 106 of platform-proven-8.md (about 900 bytes free), wording only. Replace 'which had one case and no `/clear` between two steps' with 'whose two sessions each had a step's call in flight, and none a `/clear` between two steps'. Replace '(the flags above, less `-p` and the output format)' with '(the flags above, less `-p`, the output format and the `/dev/null` input)'. End the bullet 'The pair' with '(item 68 saw it within 0.15 s)'. Leave item 68: its file has 4 bytes free.",
+  "on_slice_path": false
+ }
+]

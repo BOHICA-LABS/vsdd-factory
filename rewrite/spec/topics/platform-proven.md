@@ -113,7 +113,8 @@ load-bearing, as designed. Recorded as PR3-2.
 
 ## Item 14 — search tools and git exclude
 
-Proven, round 2. `Grep` skipped a directory listed in `.git/info/exclude`.
+Proven, round 2. `Grep` skipped a directory listed in `.git/info/exclude`. A kept worktree under
+`.claude/worktrees/` that no such line names is searched: item 105 of [[topic:platform-proven-8]].
 
 ## Item 15 — hook working directory
 
@@ -190,7 +191,8 @@ Proven, round 3 (R4, `logs/r4-result.json`). Typing `/fspike:args ARGTEXT-XYZZY-
 script's `args` was the string `"ARGTEXT-XYZZY-42 hello world"` (`typeof args === "string"`). How it travels:
 the skill expansion told the model to run `Invoke: Workflow({ name: "fspike:args", args: "..." })` and the model
 made exactly that call, so the text reaches the script through the model copying it; no tokenising or wrapping
-holds for this plain input, and quotes, newlines and long input are untested. The prelude's parser accepting
+holds for this plain input, and single quotes, newlines and long input are untested (`--` and double quotes:
+item 107 of [[topic:platform-proven-8]]). The prelude's parser accepting
 both a string and an object holds by the code; the probe says nothing about a programmatic object form.
 
 ## Item 32 — a forked skill's agent can dispatch

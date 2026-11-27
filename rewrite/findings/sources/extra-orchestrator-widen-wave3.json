@@ -46,5 +46,23 @@
    "K3b"
   ],
   "on_slice_path": false
+ },
+ {
+  "id": "P10A-1",
+  "origin": "orchestrating session, from the independent check of platform probe round 10 (rewrite/spike/probes-round-10/CHECK.md section 3), handed to the round probes-10-apply on 2026-11-27",
+  "severity": "major",
+  "where": "rewrite/spec/topics/platform-proven-8.md (new); rewrite/spec/platform.md; the registry entry of the new file in rewrite/spec/registry.d/probes.toml",
+  "problem": "What probe round 10 settled is in no spec file: the answers to the nine legs that were run, as the independent check states them.",
+  "proposed_resolution": "Write them as items 100 onward in rewrite/spec/topics/platform-proven-8.md, one item a settled behaviour, each saying what was seen, on which version, in which permission mode, with which flags, how often, and what was not shown, in the form and the plain wording of platform-proven-7.md (its head: version, mode and flags, evidence, states, and the index table of its items). Take the texts from CHECK.md section 3 and the facts of section 2, never from a group's RESULTS.md where CHECK.md corrects it. In particular: P10-13 goes beyond items 56 and 57 and has two parts, the run record's absence during every run (written 22 to 112 ms after the last SubagentStop; no label in the SubagentStart payload) and the two undocumented files that do hold a step's label during the run (the step journal's started line and agent-<agent id>.meta.json, on disk by each step's first PreToolUse in 4 of 4, the first step's line not yet written at its SubagentStart in 2 of 2); P10-4 is a no (total null and remaining() Infinity whatever the session cap or a +500k directive; spent() counts output tokens); P10-5 names the cap min(16, CPUs - 2) and that parallel() given promises throws; P10-7 is the hook-side fact with the snapshot's behaviour and what was not shown; P10-8 goes beyond item 14; P10-9 beyond item 68, with 'always' not claimed; P10-10 beyond item 31, with the substitution of the named workflow by the model's own script in 3 of 4 sessions. A leg that was not run is named as not run with its reason. The file's head carries the index rows of its items, as platform-proven-7.md's does, and platform.md's pointer row and its sentence that lists the files name the new file; platform.md is within eight bytes of the limit, so make room by tightening words in that file without losing a fact.",
+  "on_slice_path": false
+ },
+ {
+  "id": "P10A-2",
+  "origin": "orchestrating session, from the independent check of platform probe round 10 (rewrite/spike/probes-round-10/CHECK.md section 3), handed to the round probes-10-apply on 2026-11-27",
+  "severity": "minor",
+  "where": "any spec file under rewrite/spec/ that states as a platform fact something round 10 contradicts or sharpens; the earlier platform items 14, 31, 56, 57 and 68",
+  "problem": "Round 10 goes beyond five earlier items and may contradict sentences already in the design: that a workflow's run record can be read while the run goes; that a workflow script's budget reflects a session cap or a token directive; that a hook process sees a variable set in the Bash tool's shell start-up files; that a search from the project root does not enter a kept worktree under .claude/worktrees/ when no exclude line names it.",
+  "proposed_resolution": "Give each of the earlier items 14, 31, 56, 57 and 68 one short pointer to the new item that goes beyond it, where its file has room (those files are at the limit: if a pointer does not fit without losing a fact, the new item's own first sentence carries the back-reference and the old item is left). Then search rewrite/spec/ for each of the four statements and correct a sentence that states the opposite as a platform fact, pointing at the new item. Do not change a rule's, a workflow's or a unit's design here: where a spec file of a package would have to change its behaviour (topics/prelude-steps.md on the token floor, which the unit prelude writes; config/flags.md, which flags-plan writes; rules/spike-bounds.md and the step-key admission, which wait for the user's choice), leave it and list it in your outcome with the unit that owns it. The plans of wave 3 are corrected by the orchestrating session when each unit is cut.",
+  "on_slice_path": false
  }
 ]

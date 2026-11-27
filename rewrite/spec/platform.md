@@ -6,14 +6,15 @@ sources: [BLUEPRINT.md#10]
 
 # Platform facts: proven and not yet proven
 
-Everything below is platform-documented or design-assumed. Nine rounds of probes have been run
-against it with the spike plugin (rounds 1-4: 2026-11-23/24, 2.1.331; 5-9: 2026-11-25/26, 2.1.332;
-macOS, headless, `--plugin-dir`, but where an item says otherwise). Package [[package:B8]] tests each open item
+Everything below is platform-documented or design-assumed. Ten rounds of probes have been run
+against it with the spike plugin (1-4: 2026-11-23/24, 2.1.331; 5-10: 2026-11-25 to 27, 2.1.332;
+macOS, headless, `--plugin-dir`, unless an item says otherwise). Package [[package:B8]] tests each open item
 before the packages that depend on it. Every settled item, its result, mode and evidence are in
-[[topic:platform-proven]] (items 1 to 35), [[topic:platform-proven-2]] (36 to 49),
-[[topic:platform-proven-3]] (50 to 55), [[topic:platform-proven-4]] (56 to 66),
-[[topic:platform-proven-5]] (67 to 72), [[topic:platform-proven-6]] (73 to 83) and
-[[topic:platform-proven-7]] (84 to 99); the table below is the index.
+[[topic:platform-proven]] (items 1-35), [[topic:platform-proven-2]] (36-49),
+[[topic:platform-proven-3]] (50-55), [[topic:platform-proven-4]] (56-66),
+[[topic:platform-proven-5]] (67-72), [[topic:platform-proven-6]] (73-83),
+[[topic:platform-proven-7]] (84-99) and [[topic:platform-proven-8]] (100-108); the table below is
+the index.
 Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
 CLAUDE.md observation (round 3).
 
@@ -24,7 +25,7 @@ CLAUDE.md observation (round 3).
 | 3 refused stop | Partly | Holds a text-returning agent, not a schema step; block the result call instead |
 | 4 skill starts a workflow | Proven | Headless, invoked by a person; never on the model's own judgment |
 | 5 plugin bin on PATH | Proven | Main session, dispatched agent, workflow step, unless the shell snapshot fails (item 99); person-typed `! vsdd` covered by the shim |
-| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); leading `sleep 240` was guard-refused, `sleep 12` ran (item 83); what happens past the timeout is item 43 |
+| 6 long Bash calls | Proven | A 600000 ms foreground call ran to its end in a step (item 42); leading `sleep 240` was guard-refused, `sleep 12` ran (item 83); past the timeout: item 43 |
 | 7 hook permission approval | Proven | Default mode, main session, agent, step; wave count is E3's |
 | 8 tool lists | Proven | Steps strip Agent; schema results survive a Bash-only list |
 | 9 hooks fire for MCP tools and WebFetch | Proven | Catch-all PreToolUse fired for `mcp__tiny__ping` in all three contexts and for WebFetch; named regex and alternation matchers fire in the main session (rerun C9); WebFetch upgrades http to https: a plain-http loopback fixture is unreachable (PR3-4) |
@@ -36,26 +37,26 @@ CLAUDE.md observation (round 3).
 | 15 hook working directory | Proven | Payload cwd is the worktree for an isolated agent or step (item 81) |
 | 16 worktree commands and the state mount | Partly | One clean isolated dispatch left a mounted `.factory` worktree intact; a kept worktree (item 84) is untested beside the mount; the compaction-timing leg: one manual sample (item 83) |
 | 17 fixed cost of an agent start | Measured | About 2.7-3.4k tokens with an explicit tool list, about 19k without |
-| 18 survey tier override | Open | Needs the product; see the block below |
-| 19 packaging assumptions N2-N8 | Open | Needs the installer; see the block below |
-| 20 Node harness conformance | Open | Weekly conformance tier; see the block below |
-| 21 perimeter yield | Open | Counted in E3; see the block below |
-| 22 agent-start budgets | Open | Measured in E2 and E3; see the block below |
-| 23 JUnit report detection | Open | Needs `vsdd init`; see the block below |
+| 18 survey tier override | Open | Needs the product; block below |
+| 19 packaging assumptions N2-N8 | Open | Needs the installer; block below |
+| 20 Node harness conformance | Open | Weekly conformance tier; block below |
+| 21 perimeter yield | Open | Counted in E3; block below |
+| 22 agent-start budgets | Open | Measured in E2 and E3; block below |
+| 23 JUnit report detection | Open | Needs `vsdd init`; block below |
 | 24 PDF and diagram engines | Proven, macOS | T5's trial: `npx` runs both; Linux open |
-| 25 scheduled headless commands | Open | Needs the scheduler recipe; see the block below |
+| 25 scheduled headless commands | Open | Needs the scheduler recipe; block below |
 | 26 step inherits agent effort | Open | Moot: every step is dispatched with its effort, which its payloads carry (item 53) |
 | 50-55 round 5 | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records |
-| 56-66 round 6 | Checked | Proven: 56, 59, 60, 62; as corrected: 57, 58; not supported: 61; seen by the check only: 63-66 |
+| 56-66 round 6 | Checked | Proven: 56, 59, 60, 62; as corrected: 57, 58; not supported: 61; seen by the check only: 63-66; beyond 56 and 57: item 108 |
 | 67-72 round 7 | Checked | Marketplace `agent_type`; `/clear`, SIGTERM; resume; a step's writes; the cap; a hook's timeout; the sandbox wall |
-| 73-99 rounds 8, 9 | Checked | Indexed at the heads of [[topic:platform-proven-6]] and [[topic:platform-proven-7]] |
+| 73-108 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]] |
 | 27 hook rewrite through updatedInput | Proven | Bash rewritten in main, dispatch and step, and a `StructuredOutput` field, in auto mode; the default mode is item 38; nested slot is the honoured spelling |
 | 28 session id inside steps | Proven | Every hook event, step events included, carries the main session's id |
 | 29 platform process among ancestors | Partly | On macOS with no sandbox, a Bash call in a step finds the session's `claude` as its nearest `claude` ancestor; hook, sandbox-on and Linux legs untested |
 | 30 hook approval for Workflow | Proven | In the default mode (check rerun C30), a hook `allow` admitted a Workflow call absent from allowedTools; the round-3 run was in auto mode with no control |
-| 31 typed workflow arguments | Proven | The typed text reaches the script's `args` as one string through the model's own Workflow call; quotes, newlines and long input untested |
+| 31 typed workflow arguments | Proven | The typed text reaches the script's `args` as one string through the model's own Workflow call; `--` and double quotes: item 107; single quotes, newlines and long input untested |
 | 32 forked skill dispatches | Proven | The fork's agent (tool list: Agent) dispatched and relayed; the fork returned synchronously |
-| 33 bundled and user browser servers | Open | Needs a browser and the user's own server; see the block below |
+| 33 bundled and user browser servers | Open | Needs a browser and the user's own server; block below |
 | 34 encodeURIComponent | Proven | Present in the workflow script runtime |
 | 35 runner-dispatch pairing | Proven | Overlapping dispatches (R5): each `SubagentStart` carries the session id, its dispatch's agent type and a distinct agent id; a pending admission keys on session and agent type |
 | 36 a step's hook payload | Proven | Typed step: `agent_type` is exactly `<plugin>:<agent>`; untyped: `workflow-subagent`; main session: no such key |
@@ -73,11 +74,11 @@ CLAUDE.md observation (round 3).
 | 48 effort in hook payloads | Seen | Every payload of a step carries `effort.level` |
 | 49 inline Workflow script | Proven | The tool accepts a `script`; a typed skill does not guarantee the named workflow runs |
 
-Where a probe did not land as assumed, the deviation is a finding in `rewrite/findings/sources/`:
+A probe that did not land as assumed is a finding in `rewrite/findings/sources/`:
 `extra-probes.json` (PR3-1 to PR3-4) and `extra-probes-4.json` to `extra-probes-8.json` (PR4-1 to
 PR4-3, PR5-1, PR6-1 to PR6-3, PR7-1 to PR7-6, PR8-1 to PR8-7); each names what follows for the design
-or, for PR7-3, the choice still to make. Round 9's: `extra-probes-9-*.json` and, for item 99, E2RUN-2
-and E2RUN-9 in `extra-first-run-real.json`.
+or, for PR7-3, the choice still to make. Rounds 9 and 10: `extra-probes-9-*.json`,
+`extra-probes-10-*.json` and, for item 99, E2RUN-2 and E2RUN-9 in `extra-first-run-real.json`.
 
 ## Headless runs: what the first one (step 6) must set
 
@@ -178,7 +179,7 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 - **The design relies on.** The same ancestor walk on Linux, with the Bash sandbox on; and on macOS the walk
   from a hook and with the sandbox on
-- **How to test.** Walk the process tree on a Linux machine; walk from a hook and with the sandbox on on macOS
+- **How to test.** Walk the process tree in each of those cases
 - **If it fails.** The offered cut of lock liveness by process is not taken ([[topic:run-lock]]); nothing else
   depends on it
 - **Why still open.** No Linux machine in the probe round; the macOS Bash-call result is in
@@ -218,5 +219,5 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 Related lists: the packaging assumptions behind item 19 are [[packaging:packaging-assumptions]], and the hook
 design's own platform facts are [[topic:hook-platform-facts]]. The caller-identity fallbacks that item 27 feeds
-are [[topic:caller-identity]], and [[rule:step-results]] carries the step-result rule the StructuredOutput half
-of item 27 grounds.
+are [[topic:caller-identity]]; the step-result rule its StructuredOutput half grounds is
+[[rule:step-results]].
