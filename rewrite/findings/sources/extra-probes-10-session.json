@@ -1,0 +1,14 @@
+[
+ {
+  "id": "PR10-session-1",
+  "origin": "platform probes, round 10 (2026-11-27), as corrected by its independent check (rewrite/spike/probes-round-10/CHECK.md sections 2, 4 and 6)",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-3/flags-plan.md (the briefing's warning about the flag key's variable); rewrite/spec/config/flags.md",
+  "problem": "Probe P10-7: a variable set only by the Bash tool's shell start-up files does not reach a hook process (unset at all four hook events of the run, while the Bash child printed it). So the session briefing, which a hook writes, cannot see such a variable, and its warning that the flag key's variable is unset can fire although commands run through the Bash tool have it. In the probe the Bash child got the value from the login shell the platform falls back to when its shell snapshot times out; which start-up files reach a Bash command when the snapshot works was not shown (the 2.1.332 binary's snapshot carries PATH, functions, aliases and options, and no other variable).",
+  "proposed_resolution": "The no-side of the probe's row, in the check's wording, written by the unit flags-plan (wave 3) into rewrite/spec/config/flags.md: hooks, and so the briefing, never see a variable that only the Bash tool's start-up files set, so the briefing's key warning is a lower bound; vsdd status, run through the Bash tool, sees what that shell has and is the fuller check (not 'the full check').",
+  "packages": [
+   "F5"
+  ],
+  "on_slice_path": false
+ }
+]

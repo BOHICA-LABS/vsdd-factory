@@ -1515,3 +1515,24 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Corrected by hand as well: "Twelve of the thirteen" skills in `topics/skill-file.md` reads eleven (`ORCH-14`).
 - The round found and removed three stale `__pycache__` folders under `next/plugins` of the main checkout, written at
   04:03 and 04:34 by a Python run without `-B`; they made two static checks fail there. Not yet traced.
+
+### 2026-11-27 14:05: probe round 10 reported; its record is being completed
+
+- Nine legs run by three probers and checked independently (Claude Code 2.1.332): yes for P10-1 (`$ARGUMENTS` is
+  replaced in all three kinds of skill), P10-5 (twenty steps in one `parallel()` are not refused; at most
+  `min(16, CPUs - 2)` run at once), P10-6, P10-8, P10-9 (as observed), P10-10; no for P10-4 (`budget.total` is always
+  null, so the prelude's token floor never fires), P10-7 (a hook does not see a variable that only the Bash tool's
+  start-up files set) and P10-13.
+- **P10-13:** the run record does not exist while a workflow runs and the start event carries no label, so the
+  step-key admission of `wave-3/ORDER.md` 9.3 cannot work as written. The check found the label in the step journal
+  beside each step's transcript, readable from the step's first tool call. Two ways are put to the user (item 24);
+  the default at `spike-bounds`' cut is the journal reader, which needs no new command.
+- The check corrected two of the probers' conclusions (P10-13's consequence, a sentence of P10-7) and one answer
+  (P10-4), and gave P10-8's verdict itself. The findings are rewritten as it asked (`PR10-steps-1`, `-2`,
+  `PR10-session-1`).
+- **Conduct:** in two probe sessions the session's own model edited its saved workflow script under
+  `~/.claude/projects/<scratch project>/`, because the launcher allowed every call and listed `Edit`. Nothing else
+  under the configuration was touched by a probe's tool call. Recorded in item 14 with what the platform left.
+- 14:09: `probes-10-evidence` (`wf_80d0f3b0-3eb`) completes and redacts the evidence folder (the home name stands in
+  73 places; the session group wrote no record files); `probes-10-apply` (`wf_86bafbfc-9c5`) writes platform items
+  100 and up. The answers are in the launch notes of both waves.

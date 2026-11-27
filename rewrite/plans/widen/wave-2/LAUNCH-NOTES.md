@@ -152,15 +152,22 @@ The independent check's list, unit by unit, word for word:
 ## From the planning close of wave 3 (`rewrite/plans/widen/wave-3/RESOLUTIONS.md` section 3, item 4), each a correction of a wave 2 plan at its cut
 
 - `spike-bounds` (H8): the step-key admission, which is the fix of `WR-registers-spikes-14` and `-F1-1`
-  (`rewrite/plans/widen/wave-3/ORDER.md` 9.3, in the main checkout's commit you are cut from). The schema
-  `spike-admission` gains an optional property `step` (string). At the `SubagentStart` of a workflow step the
-  hook reads, in the session's run record `workflows/wf_<run id>.json`, the `label` of the entry whose `agentId`
-  is the payload's `agent_id`; a label that matches `^spike \d+: (.+)$` records an admission of that agent with
-  `step` set to the group. `spike open --run <id> --step <key>` refuses `asker_mismatch` when an admission of
-  the calling agent names another step. A runner with no such admission (no label read) keeps today's reading,
-  and `rewrite/spec/rules/spike-bounds.md` says so in its limit. The mechanism rests on probe P10-13 (round
-  10); the line that follows this one in your notes gives its answer, and where it differs from this text the
-  answer holds.
+  (`rewrite/plans/widen/wave-3/ORDER.md` 9.3), as probe P10-13 corrected it (round 10:
+  `rewrite/spike/probes-round-10/CHECK.md` sections 2 and 6; finding `PR10-steps-1`). What 9.3 says of the run
+  record does not hold: `workflows/wf_<run id>.json` does not exist while a step runs, and the `SubagentStart`
+  payload carries no label. No reader of the run record is built. Instead: the schema `spike-admission` gains an
+  optional property `step` (string). At a workflow step's first guarded `PreToolUse` (not at its
+  `SubagentStart`, where the line may not be written yet) the hook reads the step's label from the step
+  journal: the file `journal.jsonl` in the directory that holds the step's transcript `agent-<agent_id>.jsonl`,
+  the line of type `started` whose `agentId` is the payload's `agent_id`, its `label`. A label that matches
+  `^spike \d+: (.+)$` records an admission of that agent with `step` set to the group. `spike open --run <id>
+  --step <key>` refuses `asker_mismatch` when an admission of the calling agent names another step. The journal
+  is an undocumented platform file: a missing or unreadable file, a missing line or another shape is no error
+  and no block; the runner then keeps today's reading (an admission with no step), and
+  `rewrite/spec/rules/spike-bounds.md` says so in its limit. The file `agent-<agent_id>.meta.json` beside the
+  transcript holds the same label as `description`; it is not read. Whether this way is taken is with the user
+  (`rewrite/STATE.md`, item 24): it is the default at your cut, and a later line of your notes on it holds over
+  this one.
 - `agents-builders` (A4): RB-5 of wave 3's planning: the commit sentence of `plugins/vsdd-factory/methods/tdd.md`
   and of each other method of yours that commits ("Git writes: ...") holds the words "with no attribution
   line". A later rule (bash-git, wave 3) refuses a commit whose message carries an AI attribution line, and

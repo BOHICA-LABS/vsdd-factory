@@ -77,20 +77,54 @@ Not bullets for a unit until checked against the trunk; each becomes a line abov
 
 ## Probe round 10 (`RESOLUTIONS.md` section 5)
 
-Which unit waits for which probe; the answers are added here as the round reports.
+Run and checked independently on Claude Code 2.1.332 on 2026-11-27. `rewrite/spike/probes-round-10/CHECK.md`
+holds over each group's `RESULTS.md`; the settled behaviours are platform items 100 and up
+(`rewrite/spec/topics/platform-proven-8.md`). The lines below are the check's list for the session that cuts
+the units (its section 6), unit by unit.
 
-| Probe | Unit | Kind | Answer |
-|---|---|---|---|
-| P10-1 | `skills-control`, `skills-authoring`, `skills-tools` (the first of them) | Scratch | not run yet |
-| P10-2 | `skills-tools` | Built | after the unit is built |
-| P10-3 | `skills-control` | Built, with two `wf-*` units | after the units are built |
-| P10-4 | `prelude` | Scratch, at any time | not run yet |
-| P10-5 | `wf-ingest`, `wf-plan` | Scratch | not run yet |
-| P10-6 | `wf-spec` | Scratch | not run yet |
-| P10-7 | `flags-plan` | Scratch (`ZDOTDIR` set to a scratch folder) | not run yet |
-| P10-8 | `spike-walled` | Scratch | not run yet |
-| P10-9 | `origin-verdict` | Scratch; it holds no cut | not run yet |
-| P10-10 | `wf-spike-discover` | Scratch | not run yet |
-| P10-11 | `team-sync`, `team-harness` | Built; the push waits for the user's word | after the units are built |
-| P10-12 | `delivery-governed` | Scratch, in a scratch repository the user names | waits for the user to name the repository |
-| P10-13 | `spike-bounds` (wave 2), then `spike-walled` | Scratch, before `spike-bounds` is cut | not run yet |
+| Probe | Unit | Answer |
+|---|---|---|
+| P10-1 | `skills-control`, `skills-authoring`, `skills-tools` | Yes, in all three cases |
+| P10-2 | `skills-tools` | Not run: it needs the built forks |
+| P10-3 | `skills-control` | Not run: it needs a real `drive` session with two built `wf-*` units |
+| P10-4 | `prelude` | No: `budget.total` is always null |
+| P10-5 | `wf-ingest`, `wf-plan` | Yes: twenty steps are not refused; at most `min(16, CPUs - 2)` run at once |
+| P10-6 | `wf-spec` | Yes (one valid run) |
+| P10-7 | `flags-plan` | No: a hook does not see such a variable |
+| P10-8 | `spike-walled` | Yes |
+| P10-9 | `origin-verdict` | Yes as observed in three cases; "always" is not shown |
+| P10-10 | `wf-spike-discover` | Yes |
+| P10-11 | `team-sync`, `team-harness` | Not run: the first push waits for the user's word |
+| P10-12 | `delivery-governed` | Not run: it needs a repository the user names (`rewrite/STATE.md`, item 22) |
+| P10-13 | `spike-bounds` (wave 2), then `spike-walled` | No on all three questions; the label is readable another way (`STATE.md`, item 24) |
+
+- `prelude` (B4a, B5): P10-4 is a no. `rewrite/spec/topics/prelude-steps.md` says that the token floor never
+  fires on 2.1.332, because `budget.total` is always null whatever the session's caps or a `+500k` directive
+  (`spent()` counts output tokens); no code changes; `SL1-22` closes on that sentence (finding `PR10-steps-2`).
+- `wf-ingest` (W9): P10-5 is a yes. Twenty writing steps in one `parallel()` are not refused; at most
+  `min(16, CPUs - 2)` run at once and the rest queue. `WIDTH = 8` holds on any host and may rise to 16; no
+  batches. Every `parallel()` is given thunks, never promises: an array of promises throws.
+- `wf-plan` (W5): P10-5 is a yes: the twenty-step write stage is one `parallel()` as planned. Every
+  `parallel()` is given thunks, never promises: an array of promises throws.
+- `wf-spec` (W4): P10-6 is a yes: D13 as planned. `feasibility`, `clones_required` and `port_candidates` stay
+  untyped and are read with a type test; no schema joins the registry; D40 answer 23 stays closed.
+- `flags-plan` (F5): P10-7 is a no. The sentence for `rewrite/spec/config/flags.md`, in the check's wording:
+  hooks, and so the briefing, never see a variable that only the Bash tool's start-up files set, so the
+  briefing's key warning is a lower bound; `vsdd status`, run through the Bash tool, sees what that shell has
+  and is the fuller check (write "the fuller check", not "the full check"). Finding `PR10-session-1`.
+- `spike-walled` (S6, H8, C2): P10-8 is a yes: build SW-6 (`.claude/worktrees/` in `mount.ensure_excludes`);
+  the bound blocks a search from above while the exclude line is missing, and the limit keeps that clause.
+  S3 stays open with its limit sentence until the step-key admission is built (P10-13; the unit spike-bounds
+  of wave 2 carries it, `rewrite/STATE.md` item 24).
+- `origin-verdict` (P4): P10-9: cut as planned, with no `platform_unrecognised` fallback for this path. The
+  order of the `began` line and the next step call rests on margins of seconds (4.2 s, 4.9 s, 44.5 s in three
+  cases), not on a shown guarantee.
+- `wf-spike-discover` (W1, W10): P10-10 is a yes: as built. D5's text grammar and the `--` separator are
+  unchanged; a mission may hold double quotes and `--`. In 3 of 4 probe sessions the model replaced the named
+  workflow with an inline script of its own: keep the run record's script check (platform item 50) wherever
+  it matters that the shipped workflow ran.
+- `skills-control` (K1): P10-1 is a yes: F-b as written (`Arguments: $ARGUMENTS`), no fallback sentence. P10-3
+  is still owed after your unit and two `wf-*` units are built.
+- `skills-authoring` (K2): P10-1 is a yes: F-b as written (`Arguments: $ARGUMENTS`), no fallback sentence.
+- `skills-tools` (K3b): P10-1 is a yes: F-b as written; the two forks stay typed `context: fork` skills, with
+  `$ARGUMENTS` once on the labelled line of the task. P10-2 is still owed after your unit is built.
