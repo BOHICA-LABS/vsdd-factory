@@ -1,0 +1,1110 @@
+{
+ "logs": [
+  "Resume: 6 of the journal's 6 saved results served from cache. Call 7 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it)."
+ ],
+ "result": {
+  "build": {
+   "summary": "Built the generator (rewrite/tools/gen_next_yml.py), its tests (rewrite/tools/test_gen_next_yml.py, 30 tests, all pass), and generated .github/workflows/next.yml (119 lines). The output differs from next/.github/workflows/ci.yml in exactly the six places rule 2 names (header, name: next, on: push rewrite/v1 only, group prefix next-, defaults.run.working-directory: next, and the uses-step path fixes), verified by diff, by the lint's own load_ci, and by actionlint (clean on both files). No commits made; nothing outside the three files touched.",
+   "files": [
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/tools/gen_next_yml.py",
+    "/Users/jmagady/dev2/vsdd-factory/rewrite/tools/test_gen_next_yml.py",
+    "/Users/jmagady/dev2/vsdd-factory/.github/workflows/next.yml"
+   ],
+   "actions_read": [
+    {
+     "action": "fetch action.yml",
+     "ref": "actions/checkout@v6",
+     "read": "https://raw.githubusercontent.com/actions/checkout/v6/action.yml (all 21 documented with: inputs)",
+     "concluded": "No input reads a file from the workspace by default; the whole repository lands at the workspace root both on this branch and after the cutover, so checkout behaves identically. Only `path` is a workspace path (unused today); `sparse-checkout` holds workspace patterns the generator cannot rewrite line-wise, so the table marks it refuse.",
+     "generator_does": "carries checkout steps untouched; validates any with: keys against its table"
+    },
+    {
+     "action": "fetch action.yml",
+     "ref": "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d (v10.4.0)",
+     "read": "https://raw.githubusercontent.com/astral-sh/setup-uv/1db35dd.../action.yml (all 28 documented inputs)",
+     "concluded": "version search (`uv.toml`, then `pyproject.toml`), venv-path, tool dirs and the cache-dependency-glob anchor all resolve against its `working-directory` input, which defaults to `${{ github.workspace }}`. The branch root has no pyproject.toml/uv.toml; after the cutover next/pyproject.toml ([tool.uv], line 16) and next/uv.lock are at the root, so the uv-version source and the cache keys would differ. setup-uv is the one of the three actions with a working-directory input.",
+     "generator_does": "inserts `working-directory: next` into every setup-uv step (creates the with: block when absent); path inputs marked `wd` in the table are carried"
+    },
+    {
+     "action": "fetch action.yml",
+     "ref": "actions/setup-node@v7",
+     "read": "https://raw.githubusercontent.com/actions/setup-node/v7/action.yml (all 12 documented inputs)",
+     "concluded": "`node-version-file` resolves against the workspace root and the action has no working-directory input; the branch root has no .nvmrc (next/.nvmrc holds bare 24), so the step would fail or diverge. `package-manager-cache` (default true) probes package.json (packageManager/devEngines) at the root: no package.json exists in EITHER layout, so caching behaves the same on both and no further input is needed.",
+     "generator_does": "prefixes workspace-path values of setup-node (today only `node-version-file: .nvmrc` -> `next/.nvmrc`)"
+    },
+    {
+     "action": "docs check: workflow_dispatch",
+     "ref": "docs.github.com/en/actions/using-workflows/manually-running-a-workflow",
+     "read": "\"To trigger the `workflow_dispatch` event, your workflow must be in the default branch.\"",
+     "concluded": "next.yml is not on the default branch, so a workflow_dispatch trigger would be inert there; the plan's omission (2c) is confirmed by the documentation.",
+     "generator_does": "emits `on:` = a single push of rewrite/v1, nothing else"
+    },
+    {
+     "action": "docs check: defaults.run and containers",
+     "ref": "docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax and .../using-jobs/running-jobs-in-a-container",
+     "read": "defaults.run provides shell and working-directory \"for all run steps\"; the container page documents only the shell caveat (sh instead of bash) and does not exclude working-directory inside containers; no doc states the container mount path explicitly.",
+     "concluded": "`container:` is carried (rule 3: volumes: under container:/services: refused, since those map host paths). Honest residue: the container-page gap on working-directory is filed as finding NEXTYML-B-1 for the planned git-floor container job.",
+     "generator_does": "carries container:/services: blocks; refuses volumes: inside them"
+    },
+    {
+     "action": "read next/.github/workflows/ci.yml, rewrite/spec/packaging/ci.md, next/tests/lint/test_ci_workflow.py (head comment, load_ci, general_problems, the core_* functions), and the on: blocks of the four root workflows under .github/workflows/",
+     "ref": "repository files",
+     "read": "the four old workflows trigger on pushes to main/develop/tags and on pull requests; ci.yml is written for the post-cutover layout; the lint holds G1-G10, the eight check names, .nvmrc reading, path existence, coverage, and the run-step shapes",
+     "concluded": "the only convergence-group collision risk is the old root ci.yml (`ci-` prefix); the old root ci.yml is also named `ci`, confirming the need for name: next; the marker line and job shapes are what tests 3 and 5 must preserve",
+     "generator_does": "implements the refusal list and the six differences against those facts"
+    }
+   ],
+   "checks": [
+    {
+     "command": "python3 -B rewrite/tools/test_gen_next_yml.py",
+     "result": "exit 0; 30 tests, all ok, no failures or errors"
+    },
+    {
+     "command": "python3 -B rewrite/tools/gen_next_yml.py --check",
+     "result": "/Users/jmagady/dev2/vsdd-factory/.github/workflows/next.yml is up to date; exit 0"
+    },
+    {
+     "command": "diff next/.github/workflows/ci.yml <generated> && /opt/homebrew/bin/actionlint .github/workflows/next.yml",
+     "result": "diff shows exactly the six rule-2 hunks and nothing else (setup-uv uses lines keep their `  # v10.4.0` trailing comments); actionlint 1.7.12: exit 0, no messages"
+    },
+    {
+     "command": "/opt/homebrew/bin/actionlint next/.github/workflows/ci.yml",
+     "result": "exit 0, no messages - nothing to report as a ci.yml finding"
+    },
+    {
+     "command": "core_* of next/tests/lint/test_ci_workflow.py against the generated file's parse (reader imported by path)",
+     "result": "PASS: core_check_names, core_floors, core_paths_exist, core_coverage, core_workflows_step, core_launcher_step, core_fresh_checkout. EXPECTED FAILS: core_triggers (asserts push branches [main, develop] + pull_request - rule 2c changes these), core_node_from_nvmrc (asserts with == {node-version-file: .nvmrc} - rule 2f prefixes to next/.nvmrc). general_problems == []; pytest_calls parses (2 calls); coverage_problems and second_coverage_problems both []. Marker line present."
+    },
+    {
+     "command": "git status --short (filtered for my output)",
+     "result": "only ?? .github/workflows/next.yml, ?? rewrite/tools/gen_next_yml.py, ?? rewrite/tools/test_gen_next_yml.py added by me; no other file touched; nothing staged or committed; a stray rewrite/.none from my first download attempt was removed"
+    }
+   ],
+   "departures_from_plan": [
+    "Refusal set extended beyond the plan's 'at least' list with four more, all in its spirit and all listed in the generator header: sparse-checkout (multiline workspace patterns cannot be rewritten line-wise), flow-style on:/concurrency:/defaults:/with: (line-wise rewriting cannot see inside braces), a concurrency group not starting with ci-, and a first line that is not the comment the header replaces.",
+    "Plan step 2f said to read each action's action.yml AND README at the pinned ref; I read the action.yml files only. They are the normative input contracts and answer every question the table needed (working-directory default, version-file search order, node-version-file resolution, package-manager-cache probe); the READMEs would have duplicated that. Stated here rather than read, per the plan's reporting duty.",
+    "The plan's refusal 'a working-directory: key anywhere in ci.yml' is implemented for structural lines and with: blocks; lines inside a run: | block are exempt because they are shell text, not YAML keys (rule 4 requires exactly that).",
+    "Insertion placement for setup-uv without an existing with: block: the synthesized with: goes directly under the uses line; when a with: block exists, working-directory goes immediately after the with: line. The plan did not specify placement; both are deterministic and byte-stable."
+   ],
+   "findings": [
+    {
+     "id": "NEXTYML-B-1",
+     "severity": "minor",
+     "file": "rewrite/spec/packaging/ci.md / plan premise (2e)",
+     "problem": "The premise that defaults.run.working-directory applies to run steps of jobs that run in a container is not stated by the GitHub documentation. The workflow-syntax page says defaults.run covers 'all run steps'; the running-jobs-in-a-container page documents only the shell caveat (sh vs bash) and never mentions working-directory. The future git-floor job 'in a container' inherits working-directory: next from the generated defaults; whether it holds inside the container is unconfirmed by docs and unverifiable before the first real push (which cannot be spent on it).",
+     "proposed_fix": "When the git-floor unit lands, either give its steps explicit relative paths and let its first real run prove the inheritance, or have the job set defaults.run.working-directory itself; a person decides at that unit, not in the generator."
+    },
+    {
+     "id": "NEXTYML-B-2",
+     "severity": "minor",
+     "file": ".github/workflows/next.yml (generated, cancellation line)",
+     "problem": "cancel-in-progress: ${{ github.event_name == 'pull_request' }} is carried byte-identical per plan rule 2, but on next.yml it is constant-false: the workflow has no pull_request trigger. Harmless dead expression that a reader may puzzle over.",
+     "proposed_fix": "None now - the byte-identity rule wins. If the orchestrating session ever relaxes rule 2's 'nothing else', this line can become cancel-in-progress: false in the generator's on/concurrency emission."
+    },
+    {
+     "id": "NEXTYML-B-3",
+     "severity": "minor",
+     "file": "next/.github/workflows/ci.yml (setup-node steps)",
+     "problem": "Future divergence window in setup-node's package-manager-cache: v7 probes package.json (packageManager/devEngines) at the workspace root with no relocation input. Today neither the branch root nor post-cutover next/ root has a package.json, so behavior is identical; but if a package.json ever appears at next/'s root after the cutover, the post-cutover root workflow would start npm caching while a stale generated next.yml (its last regeneration predating that change) would not - silently different cache behavior, never caught by actionlint.",
+     "proposed_fix": "Already covered by the standing discipline 'after each unit lands, run the generator again' as long as a ci.yml edit that adds next/package.json is treated as requiring regeneration of the root file before the next push of rewrite/v1. Worth one line in the orchestrating session's notes when a Node project file first lands under next/."
+    }
+   ]
+  },
+  "review": {
+   "summary": "No blockers. For today's ci.yml, the generated .github/workflows/next.yml is correct. From next/, each of its steps does what the same step of ci.yml will do from the root after the cutover. A push of rewrite/v1 starts this file and none of the old root workflows, and it cannot collide with them in workflow name, concurrency group or check name. All 30 tests pass, --check exits 0, and actionlint 1.7.12 (with shellcheck in effect) prints nothing for either file. Every core_* check holds on the generated parse except core_triggers and core_node_from_nvmrc, which fail because of rules 2c and 2f, as expected. The plan's one claim to check holds: workflow_dispatch would be useless here. It needs the file on the default branch, and next.yml never reaches it because X3 deletes it first.\n\nThe findings concern ci.yml shapes that later units may add, and gaps in the tests:\n- Several kinds of step get through the generator unrewritten and without a refusal: a step whose first key is not uses:, a job-level defaults.run, and a quoted top-level key (R-1 to R-3).\n- The next/ prefix corrupts a value that has a trailing comment or is a block scalar, and leaves an expression value unprefixed (R-4).\n- The refusals are case-sensitive and spelling-specific (R-5).\n- The action table has gaps: setup-node's cache, and checkout's ssh-known-hosts (R-6).\n- 8 of my 33 mutants pass all 30 tests: 7 pass the whole suite, and the extra top-level key is caught only because the real root file was written by the correct generator (R-7).\n- --check normalises line ends, so it is not byte for byte, and the final newline is not normalised (R-8).\n- One blank line of ci.yml is dropped (R-9).\n- The tests need PyYAML and pytest (R-10).\n- setup-uv's automatic cache is in ci.yml itself (R-11).\n- Run text whose output is relative to the git toplevel is not refused (R-12).\n\nNothing yet runs --check automatically: it is not in rewrite/tools/run_all_checks.sh. The row in STATE.md already plans to add it. I changed no file in the repository and removed the scratch directories I made.",
+   "verified": [
+    "Files: `git status --short` lists exactly three new files outside the other rounds' edits (?? .github/workflows/next.yml, ?? rewrite/tools/gen_next_yml.py, ?? rewrite/tools/test_gen_next_yml.py). `git status --short -- next | wc -l` prints 0. No new __pycache__ under rewrite/tools or next/; next/tests/__pycache__ is dated Nov 26 (cpython-314), so it predates this work. Scratch directories made with mktemp -d have been removed.",
+    "Tests: `python3 -B rewrite/tools/test_gen_next_yml.py` prints 'Ran 30 tests ... OK'. python3 here is Anaconda 3.11.7 with PyYAML 6.0.2 and pytest 8.4.2. `next/.venv/bin/python -B rewrite/tools/test_gen_next_yml.py` (3.14.7) also gives 30 OK. /opt/homebrew/bin/python3 (3.15.2) has no yaml module.",
+    "`python3 -B rewrite/tools/gen_next_yml.py --check` prints '.../.github/workflows/next.yml is up to date', exit 0. A scratch run on a copy of ci.yml gives output identical to the real next.yml (cmp).",
+    "`diff next/.github/workflows/ci.yml .github/workflows/next.yml` shows only: the header (lines 1-2), `name: next`, `on:` reduced to `push: branches: [rewrite/v1]`, the group `next-${{ github.ref }}`, `working-directory: next` in defaults.run, `with: working-directory: next` on both setup-uv steps, and `node-version-file: next/.nvmrc` three times. The one extra difference is the blank ci.yml line 8, which is dropped (R-9).",
+    "actionlint 1.7.12 (Homebrew): no messages and exit 0 for both .github/workflows/next.yml and next/.github/workflows/ci.yml, so nothing to report about ci.yml from it. shellcheck is in effect: a scratch copy with `$UNQUOTED_X` added to a run line gave 'SC2086:info ... [shellcheck]'.",
+    "Lint cores on the generated parse, using load_ci of next/tests/lint/test_ci_workflow.py imported by path. These hold: core_check_names, core_coverage, core_floors, core_fresh_checkout, core_launcher_step (ran uv venv in scratch), core_paths_exist, core_workflows_step (ran node --test in scratch). general_problems is [] and second_coverage_problems is []. check_names equals ci.yml's eight. The top-level keys are the same set. Two fail, as expected: core_triggers ('the push triggers are the two integration branches', rule 2c) and core_node_from_nvmrc ('setup-node reads .nvmrc only, not {node-version-file: next/.nvmrc}', rule 2f). Neither shows a fault.",
+    "actions/checkout@v6 (action.yml at tag v6, fetched from raw.githubusercontent.com). The `path` input reads 'Relative path under $GITHUB_WORKSPACE to place the repository' and has no default, so the repository lands at the workspace root; fetch-depth defaults to 1. Nothing else is read from the workspace. Conclusion: no input is needed. The generator leaves the step unchanged. Its table marks `path` as 'prefix', which is right only for a second checkout, and rule G2 forbids `with:` keys other than fetch-depth on the first. The table lacks the input `ssh-known-hosts` (R-6).",
+    "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d. api.github.com/repos/astral-sh/setup-uv/git/ref/tags/v10.4.0 returns that commit. I read action.yml, README.md and src/utils/inputs.ts at that commit. The working-directory input defaults to ${{ github.workspace }}; the README says it 'controls where we look for pyproject.toml, uv.toml and .python-version files' and where the venv goes. version-file defaults to 'searching for uv.toml and if not found pyproject.toml'. cache-dependency-glob is 'relative to the working directory'. inputs.ts resolves version-file, venv-path, cache-local-path, the globs, tool-dir and tool-bin-dir with resolveRelativePath(workingDirectory, ...), and a relative working-directory resolves against the action's cwd, which is the workspace. Today there is no uv.toml, .python-version or root pyproject.toml, and next/pyproject.toml has no required-version, so the newest uv is installed either way. Without the input, only the cache key would differ: it would hash files of the old tree. Conclusion: `working-directory: next` makes the step identical to the one after the cutover, and the generator adds exactly that. Every other documented input is in its table; working-directory itself is refused.",
+    "actions/setup-node@v7 (action.yml, src/main.ts, src/util.ts and src/cache-restore.ts at tag v7). node-version-file is resolved with path.resolve(process.env.GITHUB_WORKSPACE!, ...). A missing file throws 'The specified node version file at: ${versionFilePath} does not exist'. There is no working-directory input. Automatic caching (getNameFromPackageManagerField) reads path.join(GITHUB_WORKSPACE, 'package.json'), and findLockFile reads only the top level of GITHUB_WORKSPACE. Neither the root nor next/ has a package.json or a lockfile, so automatic caching is off in both layouts. Conclusion: prefixing gives next/.nvmrc, which holds '24', the same as .nvmrc after the cutover. The generator does that; its handling of `cache` is R-6.",
+    "defaults.run reaches run steps only. Workflow syntax page: 'provide default `shell` and `working-directory` options for all `run` steps'. In actions/runner ScriptHandler.cs the run step's directory is Path.Combine(workspace, workingDirectory), passed through StepHost.ResolvePathForStepHost, so it also applies inside a job container (the docs say nothing about containers here). A local action's './' is 'relative to the default working directory (github.workspace, $GITHUB_WORKSPACE)'. hashFiles paths are 'relative to the GITHUB_WORKSPACE directory'.",
+    "Branch filter: '*: Matches zero or more characters, but does not match the / character' and 'The patterns defined in branches are evaluated against the Git ref's name' (example mona/octocat). `rewrite/v1` has no special characters, so it matches only that ref. load_ci reads it as the string 'rewrite/v1' (test_parse_holds). origin/rewrite/v1 exists. With only branches given, tag pushes do not start the workflow ('the workflow won't run for events affecting the undefined Git ref').",
+    "Push versus workflow_dispatch. events-that-trigger-workflows: workflow_dispatch 'will only trigger a workflow run if the workflow file exists on the default branch'. trigger-a-workflow: 'This trigger only receives events when the workflow file is on the default branch.' The push section has no such requirement and says it includes workflows that are not merged into the default branch. So a push of rewrite/v1 runs the file that exists only on that branch, and workflow_dispatch would never work: next.yml never reaches develop, because X3 deletes it before the merge. The plan is right to leave it out.",
+    "GITHUB_ENV is 'The path on the runner to the file that sets variables from workflow commands'. GITHUB_PATH is 'The path on the runner to the file that sets system PATH variables'. RUNNER_TEMP is 'The path to a temporary directory on the runner'. All three are absolute, so the validate steps that use them, and the launcher step's `cd \"$RUNNER_TEMP\"`, do not depend on the working directory.",
+    "Old root workflows, read only. ci.yml: push [main, develop] and pull_request [main, develop], no concurrency group. kani.yml: the same triggers, group kani-${{ github.ref }}. release-branch-guardrail.yml: pull_request only. release.yml: push of tags v*. semgrep.yml: push and pull_request [develop, main] plus a weekly schedule. None starts on a push of rewrite/v1. The names ci, kani, release-branch-guardrail, Release and semgrep differ from next; group next-refs/heads/rewrite/v1 differs from kani-*. The old check names (validate, cargo-host (...), bats-*, deny-advisories, ...) match none of the eight new ones. cancel-in-progress evaluates to false on push, as in ci.yml.",
+    "Step by step from next/. static: uv sync finds next/pyproject.toml and next/uv.lock, the venv is next/.venv, and tools/check.py and tests/lint are relative to the cwd. unit: `uv python install` is explicit, the launcher check runs in $RUNNER_TEMP, and the pytest rootdir comes from next/pyproject.toml. workflows: the globs are relative to the cwd, and no package.json or node_modules sits above. validate: ~/.local/bin, $RUNNER_TEMP and plugins/vsdd-factory are relative to the cwd. No run text holds a path relative to anything other than the working directory. Note that check.py's shipped_files_are_not_gitignored runs `git -C next check-ignore`, which on this branch also applies the old root .gitignore. That is deliberate and is the same as a local run from next/.",
+    "The planned team job (wave-3/team-harness.md 3.6: container ${{ matrix.image }}, a matrix with include, setup-uv, pytest tests/team), appended in a scratch copy, is carried byte-identical except for the added `with: working-directory: next` on setup-uv (exit 0).",
+    "Generator trials in scratch. CRLF source: same LF output. --check: missing output gives exit 1 and creates no directory; current gives 0; a changed line gives 1 with a diff; an extra final newline gives 1. Refusals exit 2 and name the line (for example 'ci.yml:28: `ssh-known-hosts` is not a documented with: key of `actions/checkout`'). A refused run writes nothing (test_nothing_is_written_on_refusal). Only the standard library is imported (argparse, difflib, re, sys, pathlib).",
+    "Mutation trials: 33 mutants of a scratch generator, each run against the real tests in a scratch tree; the unchanged control passes. Caught: rule 2e dropped, rule 2f prefix dropped, setup-uv working-directory dropped, silent refusals for hashFiles, GITHUB_WORKSPACE, working-directory, paths (both sites), local action, volumes, unknown action, unknown with key, unknown top-level key and sparse-checkout, refusals that exit 1, block tracking off, node-version-file rewritten inside run blocks, pull_request or workflow_dispatch added, concurrency prefix kept, name kept, final newline lost, --check always 0, --check 0 on a missing file, appended job dropped or re-indented, header without D39. Not caught: see R-7."
+   ],
+   "findings": [
+    {
+     "id": "NEXTYML-R-1",
+     "severity": "major",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "The generator treats a step as an action step only when `- uses:` is its first key (line 408). A step written `- name: Set up Node` and then `uses: actions/setup-node@v7` is never seen: 'step' stays None, so its `with:` keys are neither rewritten nor checked. Trials in scratch, each exit 0 with no message: (T1) node-version-file: .nvmrc is carried unprefixed, so on this branch setup-node throws 'The specified node version file at: .../.nvmrc does not exist'; (T2) a named setup-uv step gets no working-directory, so it silently reads uv.toml, pyproject.toml and the cache globs from the root of the old tree; (T3) an unknown action with an unknown with: key is carried; (T3b) `uses: \"./local-action\"` is carried. The refusal at line 308 also misses a key written first after the dash: `- working-directory: ..` is carried (T18). Writing name: before uses: is the most common style, so a later unit's job (git-floor, team, e2e-smoke) is likely to use it.",
+     "proposed_fix": "Start a step at every `- ` line at step indent and record its key indent (indent+2). Treat `uses:` at that key indent, and the first key after the dash, as the step's action wherever it appears. Refuse a step whose `with:` comes before its `uses:`, or else defer the with: lines until the step ends. Run the structural refusals (working-directory, uses: ./, paths) on bare.removeprefix('- '). Add tests with name-first setup-node, setup-uv, unknown-action and local-action steps, and a dash-first working-directory."
+    },
+    {
+     "id": "NEXTYML-R-2",
+     "severity": "major",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "A job-level `defaults:` with `run:` is carried silently (T4: `defaults: run: shell: bash` added to the workflows job, exit 0). Whether that job keeps the workflow-level working-directory: next cannot be settled from the docs. They say only 'When more than one default setting is defined with the same name, GitHub uses the most specific default setting'. actions/runner's JobExtension.cs builds JobDefaults by looping over message.Defaults and, for every token that has a 'run' key, doing `context.Global.JobDefaults[\"run\"] = new Dictionary<string, string>(...)` before copying that token's keys. If the service sends the workflow's and the job's defaults as two tokens, the job-level run block replaces the workflow-level one, and the job's run steps run at the repository root. The container jobs still to come are the likely authors of a job-level defaults.run: the container docs say 'The default shell for run steps inside a container is sh instead of bash'.",
+     "proposed_fix": "Rule 3, refuse rather than guess: exit 2 on any job-level `defaults:`. Alternatively, insert `working-directory: next` into any job-level defaults.run that has none (an existing one is already refused), which is correct under either reading. Add a test."
+    },
+    {
+     "id": "NEXTYML-R-3",
+     "severity": "major",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "An indent-0 line that _TOP_KEY does not match is appended unchanged with no refusal (lines 323-327). A quoted trigger key, `\"on\":`, which is often written to avoid YAML 1.1's boolean and which load_ci accepts, carries the old triggers through. T5: exit 0, and the output holds `\"on\":` / `push: branches: [main, develop]` / `pull_request:`. Similarly `'name': ci` stays `'name': ci` (T5b). The 'unknown top-level key' refusal never fires for these lines.",
+     "proposed_fix": "Refuse any indent-0 line that is neither blank nor a comment and that _TOP_KEY does not match. Alternatively, accept a single- or double-quoted key by unquoting it before the lookup. Add tests for `\"on\":` and `'name':`."
+    },
+    {
+     "id": "NEXTYML-R-4",
+     "severity": "major",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "The 'prefix' rewrite (lines 462-464, _prefix_workspace_path) damages values it does not understand. (T13) `node-version-file: .nvmrc   # the one home` becomes `node-version-file: next/.nvmrc# the one home`, because value.strip() drops the spaces before the #. YAML then reads the whole string as the value (yaml.safe_load gives 'next/.nvmrc# the one home'), so setup-node throws 'does not exist' and the job fails. The docstring of _split_comment says the separator is kept, but the caller strips it. (T11) A multi-line `cache-dependency-path: |`, which setup-node documents as supporting multiple files, becomes `cache-dependency-path: next/|`, and YAML reads 'next/| x/package-lock.json y/package-lock.json'. (T14) `node-version-file: ${{ env.NVMRC }}` is left unprefixed with no refusal. All three exit 0, and neither actionlint nor the tests would notice.",
+     "proposed_fix": "Keep the original spacing between the value and the comment, for example by rebuilding the line as indent + key + ': ' + 'next/' + the original text after ': ' with the original whitespace before '#'. Refuse a prefix-key whose value is a block-scalar indicator (| or >), is quoted, or contains '${{'. Add a test for each of the three."
+    },
+    {
+     "id": "NEXTYML-R-5",
+     "severity": "minor",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "The substring refusals are case-sensitive and match one spelling only. The runner's expression engine registers functions with `new Dictionary<String, IFunctionInfo>(StringComparer.OrdinalIgnoreCase)` (ExpressionConstants.cs), and the docs say 'GitHub ignores case when comparing strings'. Trials T12, each exit 0 with no refusal: `${{ HashFiles('uv.lock') }}`, `${{ github.Workspace }}`, `${{ github['workspace'] }}`.",
+     "proposed_fix": "Use case-insensitive regexes: hashfiles\\s*\\( and github\\s*(\\.\\s*workspace\\b|\\[\\s*['\\\"]workspace['\\\"]\\s*\\]), keeping GITHUB_WORKSPACE. Add a test per spelling."
+    },
+    {
+     "id": "NEXTYML-R-6",
+     "severity": "minor",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "The action table has gaps. (a) setup-node's `cache` is marked plain, but with cache-dependency-path empty, setup-node v7's findLockFile reads only the top level of GITHUB_WORKSPACE and throws 'Dependencies lock file is not found in ${workspace}'. `cache: npm` would fail on this branch and work after the cutover; T30 carries it with exit 0. (b) setup-node's automatic caching reads path.join(GITHUB_WORKSPACE, 'package.json') whether or not ci.yml says anything. It is equal today, since neither the root nor next/ has a package.json, but it would silently diverge if next/ gains one with a packageManager field, and the generator, which reads only ci.yml, cannot see that. (c) actions/checkout v6's documented input `ssh-known-hosts` is missing from the table, so it is refused (exit 2) where it should be carried.",
+     "proposed_fix": "Mark setup-node `cache` as refuse unless the step also has cache-dependency-path, or add cache-dependency-path: next/<lockfile>. Have the generator refuse when next/package.json exists, or note in its header that setup-node reads package.json at the workspace root. Add `\"ssh-known-hosts\": \"plain\"` to the checkout entry."
+    },
+    {
+     "id": "NEXTYML-R-7",
+     "severity": "minor",
+     "file": "rewrite/tools/test_gen_next_yml.py",
+     "problem": "In mutation trials (scratch trees, real test file), 8 of 33 broken generators pass, 7 of them the whole suite: the github.workspace refusal made silent (only GITHUB_WORKSPACE is tested); the structural paths: refusal made silent (the test puts paths only under on:, which consume_block checks); the first-line and flow-style-on refusals made silent (untested); comment lines that look like with keys rewritten to next/.nvmrc (rule 4's comment case: the only key-like comment tested sits inside a run block); --check comparing current.split() == generated.split() (the one-character test changes a letter, never whitespace); a stray second file written next to --out. The eighth is an extra top-level `env:` in the output, which test (1) does not catch: it compares named top-level keys and the jobs but not the set of top-level keys. Only test (7) caught it, and only because the real file had been written by the correct generator.",
+     "proposed_fix": "Add tests: one each for github.workspace, a structural paths:, a first line that is not a comment, and flow-style on:. Show that a YAML comment `# node-version-file: .nvmrc` inside a with: block and at top level comes out byte-identical. Show that --check exits 1 after a whitespace-only change (one line indented by one space). Show that the --out directory holds only --out after a run. In test (1), assert set(doc) == set(src), and compare the whole parse with the rule-2 keys replaced by their expected values."
+    },
+    {
+     "id": "NEXTYML-R-8",
+     "severity": "minor",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "--check is not byte for byte, and the file shape is not normalised. Path.read_text uses universal newlines, so a next.yml converted to CRLF, or with a single CR added after 'name: next', is reported '... is up to date' with exit 0 (measured). A source without a final newline gives an output without one, and a source ending in two newlines gives two (measured). Rule 6 is tested only on today's file. A missing --source raises a traceback with exit 1, the same code --check uses for 'stale'.",
+     "proposed_fix": "Read and write with newline='' (or as bytes and decode), compare bytes, and end the output with exactly one newline (or refuse otherwise). Catch OSError on --source and exit 2 with a message."
+    },
+    {
+     "id": "NEXTYML-R-9",
+     "severity": "minor",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "Rule 2 says every other line is byte-identical and in the same order, but the blank ci.yml line 8 (between `pull_request:` and `permissions:`) is lost. consume_block(emit=False) swallows blank lines along with the on: block. diff shows '6,8c7' and next.yml line 8 is `permissions:` directly after `branches: [rewrite/v1]`. The effect is cosmetic only.",
+     "proposed_fix": "After ON_BLOCK, emit the blank lines that ended the replaced block, or have consume_block return the trailing blanks when emit is False. Add a test for this line in the test-(1) diff."
+    },
+    {
+     "id": "NEXTYML-R-10",
+     "severity": "minor",
+     "file": "rewrite/tools/test_gen_next_yml.py",
+     "problem": "The test is not runnable with only the standard library. It imports the lint by path, and the lint imports pytest and yaml at module level; test_valid_yaml also has its own `import yaml`. `python3 -B rewrite/tools/test_gen_next_yml.py` passes here only because python3 is Anaconda 3.11.7, which has PyYAML 6.0.2 and pytest 8.4.2. /opt/homebrew/bin/python3 (3.15.2) fails with 'No module named yaml'. next/.venv/bin/python passes 30/30.",
+     "proposed_fix": "Say in the header to run it with next/.venv/bin/python -B (or `uv run --project next --no-sync python -B ...`), and use the same line in run_all_checks.sh. Drop the extra yaml import: load_ci already proves the file parses."
+    },
+    {
+     "id": "NEXTYML-R-11",
+     "severity": "minor",
+     "file": "next/.github/workflows/ci.yml",
+     "problem": "This is a finding about ci.yml, carried faithfully by the generator. setup-uv's enable-cache defaults to 'auto'. In src/utils/inputs.ts at the pinned commit, auto returns true on GitHub-hosted runners except for tag pushes, pull_request_target, workflow_run and release. So every setup-uv step of static and unit restores and saves a GitHub Actions cache (default path RUNNER_TEMP/setup-uv-cache), keyed by hashes of the cache-dependency-glob. The lint's T12 says 'every job starts from a fresh checkout and downloads nothing cached', but G8 checks only actions/cache and actions/download-artifact, so this cache passes it.",
+     "proposed_fix": "For ci.yml's owner, not the generator: add `with: enable-cache: false` to the setup-uv steps, or record that the uv cache is allowed. Widen G8 to setup-uv's enable-cache. Then regenerate next.yml; the table already carries enable-cache as plain."
+    },
+    {
+     "id": "NEXTYML-R-12",
+     "severity": "minor",
+     "file": "rewrite/tools/gen_next_yml.py",
+     "problem": "Rule 3's refusals do not cover run text whose output is relative to the git toplevel rather than the working directory: `git diff --name-only` (paths are relative to the top unless --relative), `git ls-files --full-name`, and `git rev-parse --show-toplevel` / `--show-prefix`. ci.md says e2e-smoke runs 'only when the changed paths call for it', so it is the likely first such step. On this branch those paths read next/plugins/..., so a match on ^plugins/ would never fire and the job would be skipped silently. Nothing in today's ci.yml does this.",
+     "proposed_fix": "Refuse, in any line including run blocks, `--name-only`, `--name-status`, `--full-name`, `--show-toplevel` and `--show-prefix`, with a message that the paths are relative to the git toplevel, which moves at the cutover. List them in the header's REFUSALS."
+    }
+   ]
+  },
+  "rounds": [
+   {
+    "pass": 1,
+    "findings": [
+     {
+      "id": "NEXTYML-B-1",
+      "severity": "minor",
+      "file": "rewrite/spec/packaging/ci.md / plan premise (2e)",
+      "problem": "The premise that defaults.run.working-directory applies to run steps of jobs that run in a container is not stated by the GitHub documentation. The workflow-syntax page says defaults.run covers 'all run steps'; the running-jobs-in-a-container page documents only the shell caveat (sh vs bash) and never mentions working-directory. The future git-floor job 'in a container' inherits working-directory: next from the generated defaults; whether it holds inside the container is unconfirmed by docs and unverifiable before the first real push (which cannot be spent on it).",
+      "proposed_fix": "When the git-floor unit lands, either give its steps explicit relative paths and let its first real run prove the inheritance, or have the job set defaults.run.working-directory itself; a person decides at that unit, not in the generator."
+     },
+     {
+      "id": "NEXTYML-B-2",
+      "severity": "minor",
+      "file": ".github/workflows/next.yml (generated, cancellation line)",
+      "problem": "cancel-in-progress: ${{ github.event_name == 'pull_request' }} is carried byte-identical per plan rule 2, but on next.yml it is constant-false: the workflow has no pull_request trigger. Harmless dead expression that a reader may puzzle over.",
+      "proposed_fix": "None now - the byte-identity rule wins. If the orchestrating session ever relaxes rule 2's 'nothing else', this line can become cancel-in-progress: false in the generator's on/concurrency emission."
+     },
+     {
+      "id": "NEXTYML-B-3",
+      "severity": "minor",
+      "file": "next/.github/workflows/ci.yml (setup-node steps)",
+      "problem": "Future divergence window in setup-node's package-manager-cache: v7 probes package.json (packageManager/devEngines) at the workspace root with no relocation input. Today neither the branch root nor post-cutover next/ root has a package.json, so behavior is identical; but if a package.json ever appears at next/'s root after the cutover, the post-cutover root workflow would start npm caching while a stale generated next.yml (its last regeneration predating that change) would not - silently different cache behavior, never caught by actionlint.",
+      "proposed_fix": "Already covered by the standing discipline 'after each unit lands, run the generator again' as long as a ci.yml edit that adds next/package.json is treated as requiring regeneration of the root file before the next push of rewrite/v1. Worth one line in the orchestrating session's notes when a Node project file first lands under next/."
+     },
+     {
+      "id": "NEXTYML-R-1",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The generator treats a step as an action step only when `- uses:` is its first key (line 408). A step written `- name: Set up Node` and then `uses: actions/setup-node@v7` is never seen: 'step' stays None, so its `with:` keys are neither rewritten nor checked. Trials in scratch, each exit 0 with no message: (T1) node-version-file: .nvmrc is carried unprefixed, so on this branch setup-node throws 'The specified node version file at: .../.nvmrc does not exist'; (T2) a named setup-uv step gets no working-directory, so it silently reads uv.toml, pyproject.toml and the cache globs from the root of the old tree; (T3) an unknown action with an unknown with: key is carried; (T3b) `uses: \"./local-action\"` is carried. The refusal at line 308 also misses a key written first after the dash: `- working-directory: ..` is carried (T18). Writing name: before uses: is the most common style, so a later unit's job (git-floor, team, e2e-smoke) is likely to use it.",
+      "proposed_fix": "Start a step at every `- ` line at step indent and record its key indent (indent+2). Treat `uses:` at that key indent, and the first key after the dash, as the step's action wherever it appears. Refuse a step whose `with:` comes before its `uses:`, or else defer the with: lines until the step ends. Run the structural refusals (working-directory, uses: ./, paths) on bare.removeprefix('- '). Add tests with name-first setup-node, setup-uv, unknown-action and local-action steps, and a dash-first working-directory."
+     },
+     {
+      "id": "NEXTYML-R-2",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "A job-level `defaults:` with `run:` is carried silently (T4: `defaults: run: shell: bash` added to the workflows job, exit 0). Whether that job keeps the workflow-level working-directory: next cannot be settled from the docs. They say only 'When more than one default setting is defined with the same name, GitHub uses the most specific default setting'. actions/runner's JobExtension.cs builds JobDefaults by looping over message.Defaults and, for every token that has a 'run' key, doing `context.Global.JobDefaults[\"run\"] = new Dictionary<string, string>(...)` before copying that token's keys. If the service sends the workflow's and the job's defaults as two tokens, the job-level run block replaces the workflow-level one, and the job's run steps run at the repository root. The container jobs still to come are the likely authors of a job-level defaults.run: the container docs say 'The default shell for run steps inside a container is sh instead of bash'.",
+      "proposed_fix": "Rule 3, refuse rather than guess: exit 2 on any job-level `defaults:`. Alternatively, insert `working-directory: next` into any job-level defaults.run that has none (an existing one is already refused), which is correct under either reading. Add a test."
+     },
+     {
+      "id": "NEXTYML-R-3",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "An indent-0 line that _TOP_KEY does not match is appended unchanged with no refusal (lines 323-327). A quoted trigger key, `\"on\":`, which is often written to avoid YAML 1.1's boolean and which load_ci accepts, carries the old triggers through. T5: exit 0, and the output holds `\"on\":` / `push: branches: [main, develop]` / `pull_request:`. Similarly `'name': ci` stays `'name': ci` (T5b). The 'unknown top-level key' refusal never fires for these lines.",
+      "proposed_fix": "Refuse any indent-0 line that is neither blank nor a comment and that _TOP_KEY does not match. Alternatively, accept a single- or double-quoted key by unquoting it before the lookup. Add tests for `\"on\":` and `'name':`."
+     },
+     {
+      "id": "NEXTYML-R-4",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The 'prefix' rewrite (lines 462-464, _prefix_workspace_path) damages values it does not understand. (T13) `node-version-file: .nvmrc   # the one home` becomes `node-version-file: next/.nvmrc# the one home`, because value.strip() drops the spaces before the #. YAML then reads the whole string as the value (yaml.safe_load gives 'next/.nvmrc# the one home'), so setup-node throws 'does not exist' and the job fails. The docstring of _split_comment says the separator is kept, but the caller strips it. (T11) A multi-line `cache-dependency-path: |`, which setup-node documents as supporting multiple files, becomes `cache-dependency-path: next/|`, and YAML reads 'next/| x/package-lock.json y/package-lock.json'. (T14) `node-version-file: ${{ env.NVMRC }}` is left unprefixed with no refusal. All three exit 0, and neither actionlint nor the tests would notice.",
+      "proposed_fix": "Keep the original spacing between the value and the comment, for example by rebuilding the line as indent + key + ': ' + 'next/' + the original text after ': ' with the original whitespace before '#'. Refuse a prefix-key whose value is a block-scalar indicator (| or >), is quoted, or contains '${{'. Add a test for each of the three."
+     },
+     {
+      "id": "NEXTYML-R-5",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The substring refusals are case-sensitive and match one spelling only. The runner's expression engine registers functions with `new Dictionary<String, IFunctionInfo>(StringComparer.OrdinalIgnoreCase)` (ExpressionConstants.cs), and the docs say 'GitHub ignores case when comparing strings'. Trials T12, each exit 0 with no refusal: `${{ HashFiles('uv.lock') }}`, `${{ github.Workspace }}`, `${{ github['workspace'] }}`.",
+      "proposed_fix": "Use case-insensitive regexes: hashfiles\\s*\\( and github\\s*(\\.\\s*workspace\\b|\\[\\s*['\\\"]workspace['\\\"]\\s*\\]), keeping GITHUB_WORKSPACE. Add a test per spelling."
+     },
+     {
+      "id": "NEXTYML-R-6",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The action table has gaps. (a) setup-node's `cache` is marked plain, but with cache-dependency-path empty, setup-node v7's findLockFile reads only the top level of GITHUB_WORKSPACE and throws 'Dependencies lock file is not found in ${workspace}'. `cache: npm` would fail on this branch and work after the cutover; T30 carries it with exit 0. (b) setup-node's automatic caching reads path.join(GITHUB_WORKSPACE, 'package.json') whether or not ci.yml says anything. It is equal today, since neither the root nor next/ has a package.json, but it would silently diverge if next/ gains one with a packageManager field, and the generator, which reads only ci.yml, cannot see that. (c) actions/checkout v6's documented input `ssh-known-hosts` is missing from the table, so it is refused (exit 2) where it should be carried.",
+      "proposed_fix": "Mark setup-node `cache` as refuse unless the step also has cache-dependency-path, or add cache-dependency-path: next/<lockfile>. Have the generator refuse when next/package.json exists, or note in its header that setup-node reads package.json at the workspace root. Add `\"ssh-known-hosts\": \"plain\"` to the checkout entry."
+     },
+     {
+      "id": "NEXTYML-R-7",
+      "severity": "minor",
+      "file": "rewrite/tools/test_gen_next_yml.py",
+      "problem": "In mutation trials (scratch trees, real test file), 8 of 33 broken generators pass, 7 of them the whole suite: the github.workspace refusal made silent (only GITHUB_WORKSPACE is tested); the structural paths: refusal made silent (the test puts paths only under on:, which consume_block checks); the first-line and flow-style-on refusals made silent (untested); comment lines that look like with keys rewritten to next/.nvmrc (rule 4's comment case: the only key-like comment tested sits inside a run block); --check comparing current.split() == generated.split() (the one-character test changes a letter, never whitespace); a stray second file written next to --out. The eighth is an extra top-level `env:` in the output, which test (1) does not catch: it compares named top-level keys and the jobs but not the set of top-level keys. Only test (7) caught it, and only because the real file had been written by the correct generator.",
+      "proposed_fix": "Add tests: one each for github.workspace, a structural paths:, a first line that is not a comment, and flow-style on:. Show that a YAML comment `# node-version-file: .nvmrc` inside a with: block and at top level comes out byte-identical. Show that --check exits 1 after a whitespace-only change (one line indented by one space). Show that the --out directory holds only --out after a run. In test (1), assert set(doc) == set(src), and compare the whole parse with the rule-2 keys replaced by their expected values."
+     },
+     {
+      "id": "NEXTYML-R-8",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "--check is not byte for byte, and the file shape is not normalised. Path.read_text uses universal newlines, so a next.yml converted to CRLF, or with a single CR added after 'name: next', is reported '... is up to date' with exit 0 (measured). A source without a final newline gives an output without one, and a source ending in two newlines gives two (measured). Rule 6 is tested only on today's file. A missing --source raises a traceback with exit 1, the same code --check uses for 'stale'.",
+      "proposed_fix": "Read and write with newline='' (or as bytes and decode), compare bytes, and end the output with exactly one newline (or refuse otherwise). Catch OSError on --source and exit 2 with a message."
+     },
+     {
+      "id": "NEXTYML-R-9",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Rule 2 says every other line is byte-identical and in the same order, but the blank ci.yml line 8 (between `pull_request:` and `permissions:`) is lost. consume_block(emit=False) swallows blank lines along with the on: block. diff shows '6,8c7' and next.yml line 8 is `permissions:` directly after `branches: [rewrite/v1]`. The effect is cosmetic only.",
+      "proposed_fix": "After ON_BLOCK, emit the blank lines that ended the replaced block, or have consume_block return the trailing blanks when emit is False. Add a test for this line in the test-(1) diff."
+     },
+     {
+      "id": "NEXTYML-R-10",
+      "severity": "minor",
+      "file": "rewrite/tools/test_gen_next_yml.py",
+      "problem": "The test is not runnable with only the standard library. It imports the lint by path, and the lint imports pytest and yaml at module level; test_valid_yaml also has its own `import yaml`. `python3 -B rewrite/tools/test_gen_next_yml.py` passes here only because python3 is Anaconda 3.11.7, which has PyYAML 6.0.2 and pytest 8.4.2. /opt/homebrew/bin/python3 (3.15.2) fails with 'No module named yaml'. next/.venv/bin/python passes 30/30.",
+      "proposed_fix": "Say in the header to run it with next/.venv/bin/python -B (or `uv run --project next --no-sync python -B ...`), and use the same line in run_all_checks.sh. Drop the extra yaml import: load_ci already proves the file parses."
+     },
+     {
+      "id": "NEXTYML-R-11",
+      "severity": "minor",
+      "file": "next/.github/workflows/ci.yml",
+      "problem": "This is a finding about ci.yml, carried faithfully by the generator. setup-uv's enable-cache defaults to 'auto'. In src/utils/inputs.ts at the pinned commit, auto returns true on GitHub-hosted runners except for tag pushes, pull_request_target, workflow_run and release. So every setup-uv step of static and unit restores and saves a GitHub Actions cache (default path RUNNER_TEMP/setup-uv-cache), keyed by hashes of the cache-dependency-glob. The lint's T12 says 'every job starts from a fresh checkout and downloads nothing cached', but G8 checks only actions/cache and actions/download-artifact, so this cache passes it.",
+      "proposed_fix": "For ci.yml's owner, not the generator: add `with: enable-cache: false` to the setup-uv steps, or record that the uv cache is allowed. Widen G8 to setup-uv's enable-cache. Then regenerate next.yml; the table already carries enable-cache as plain."
+     },
+     {
+      "id": "NEXTYML-R-12",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Rule 3's refusals do not cover run text whose output is relative to the git toplevel rather than the working directory: `git diff --name-only` (paths are relative to the top unless --relative), `git ls-files --full-name`, and `git rev-parse --show-toplevel` / `--show-prefix`. ci.md says e2e-smoke runs 'only when the changed paths call for it', so it is the likely first such step. On this branch those paths read next/plugins/..., so a match on ^plugins/ would never fire and the job would be skipped silently. Nothing in today's ci.yml does this.",
+      "proposed_fix": "Refuse, in any line including run blocks, `--name-only`, `--name-status`, `--full-name`, `--show-toplevel` and `--show-prefix`, with a message that the paths are relative to the git toplevel, which moves at the cutover. List them in the header's REFUSALS."
+     }
+    ],
+    "fix": {
+     "outcomes": [
+      {
+       "id": "NEXTYML-B-1",
+       "outcome": "not-fixed",
+       "what_was_done": "Confirmed the finding from the GitHub docs: the workflow-syntax page ties defaults.run to nothing container-specific, and the running-jobs-in-a-container page documents only the sh-vs-bash caveat plus `jobs.<job_id>.defaults.run` as the shell override, never stating whether a workflow-level working-directory reaches inside a container. The decision (explicit paths vs job-level defaults) belongs to the git-floor unit, per the finding's own proposed_fix; none of the three task files can settle it."
+      },
+      {
+       "id": "NEXTYML-B-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Reproduced by inspection: the generated file carries `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` byte-identical, constant-false on next.yml since there is no pull_request trigger. The finding's proposed fix is 'None now - the byte-identity rule wins'; left byte-identical per plan rule 2."
+      },
+      {
+       "id": "NEXTYML-B-3",
+       "outcome": "not-fixed",
+       "what_was_done": "Factual basis verified from setup-node v7: the action.yml documents package-manager-cache default `true` (automatic when package.json has packageManager/devEngines) and the README gives no relocation input; lock files are searched 'in the repository root'. The standing discipline (regenerate after each unit lands) is the control; the generator's docstring now also notes that a Node project file appearing under next/ requires regeneration before the next push. The note for the orchestrating session is not one of the three files."
+      },
+      {
+       "id": "NEXTYML-R-1",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced first (T1/T2/T3/T18 all exit 0 wrongly against the old generator). New generator: every `- ` line at step indent starts a step record; `uses:` is honored wherever it appears (dash-inline or as the step's first key), so name-first setup-node gets next/.nvmrc, name-first setup-uv gets working-directory: next at that very step, and unknown/local actions are refused name-first. Structural refusals (working-directory, paths, uses: ./) now run on bare.removeprefix('- '), catching dash-first forms. A `with:` before the step's `uses:` is refused. Added tests TestNameFirstSteps (4). One correction to the finding: its T3b claim that a name-first local action 'is carried' is inaccurate - it exits 2 even pre-fix, caught by the bare `uses: ./` check; the rest of the finding held."
+      },
+      {
+       "id": "NEXTYML-R-2",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (T4 exit 0 silently). Implemented the proposed_fix's refusal alternative: any `defaults:` at 0 < indent <= 4 now exits 2 naming the line ('whether the workflow-level working-directory survives it is not settled by the documentation'). Corroborating docs read: the container page points at jobs.<job_id>.defaults.run for the shell override, so a container job (git-floor) is the likely author of exactly this block. Test: test_job_level_defaults (failed without the fix, passes after)."
+      },
+      {
+       "id": "NEXTYML-R-3",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (T5/T5b: quoted \"on\": carried the old triggers and 'name': stayed 'name': ci, both exit 0). New generator: any indent-0 line that _TOP_KEY cannot match (quoted keys included) exits 2 naming the line; the known-set refusal message is unchanged. Tests: test_quoted_on_key, test_quoted_name_key."
+      },
+      {
+       "id": "NEXTYML-R-4",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced all three trials (T13 comment-spacing collapse, T11 block-scalar damage, T14 unprefixed expression, all exit 0). The prefix rewrite now emits key + ': ' + 'next/' + the value with its original internal spacing, so `node-version-file: .nvmrc   # the one home` becomes `node-version-file: next/.nvmrc   # the one home`; and a prefix-key value that is empty, quoted, a block-scalar indicator (|/>), or contains ${{ exits 2 naming the line. Tests: TestPrefixValues (comment-spacing kept, block scalar refused, expression refused, quoted refused)."
+      },
+      {
+       "id": "NEXTYML-R-5",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (HashFiles(, github.Workspace, github['workspace'] all slipped through exit 0). Refusals are now case-insensitive regexes: hashfiles\\s*\\( and github\\s*(...workspace...|['\"workspace']...) keeping literal GITHUB_WORKSPACE. Note: the expressions page (partially read) yields no blanket case-insensitivity sentence; grounding is the runner's OrdinalIgnoreCase function registration, and the change only widens refusals, so it is safe under either reading. Tests: test_hash_files_other_spellings, test_github_workspace_other_spellings."
+      },
+      {
+       "id": "NEXTYML-R-6",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a) cache: npm carried exit 0 and (c) ssh-known-hosts refused exit 2. Fixes, from each action's action.yml at the pinned ref: (a) setup-node `cache` without a `cache-dependency-path` in the same step is refused at step end (the with had no relocation for the workspace-root lock-file search; test_setup_node_cache_without_lockfile_path); (c) `ssh-known-hosts` added to the checkout table as plain - v6 action.yml documents it as host-key entries, not a path (test_ssh_known_hosts_carried); (b) the generator docstring carries the package.json/package-manager-cache note since the generator cannot see files ci.yml does not name."
+      },
+      {
+       "id": "NEXTYML-R-7",
+       "outcome": "fixed",
+       "what_was_done": "All prescribed tests added; suite grew 40 -> 58. New: top-level key-set equality, blank line after the on: block, key-like comments surviving verbatim at with-height and top level, --check after a whitespace-only change and after a CRLF conversion, no stray files next to --out, github.workspace/hashFiles case spellings, structural paths: outside on:, first line not a comment, flow-style on:, quoted on:/name keys, job-level defaults, dash-first working-directory, name-first steps, prefix-value refusals, cache refusal, ssh-known-hosts, trailing-newline normalization, git toplevel flags, missing --source. Fail-without-fix demonstrated: against the pre-fix generator the suite runs FAILED (21 failures + 2 errors). Bonus: the comment-survival test exposed a real adjacent bug the finding's mutants implied - consume_block(emit=False) swallowed an indent-0 comment between the on: block and the next key; fixed by ending the block walk at any indent-0 line."
+      },
+      {
+       "id": "NEXTYML-R-8",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (CRLF and stray-CR outputs judged 'up to date' exit 0; missing and doubled final newline propagated; missing --source a traceback with exit 1). Fixes: --source read as bytes and decoded (no universal newlines), --check compares bytes, output written with newline='', generate() normalizes the output to exactly one trailing newline whatever the source ends with, and a missing/undecodable --source prints a message and exits 2. Tests: test_check_rejects_a_crlf_conversion, test_trailing_newlines_are_normalised_whatever_the_source_holds, test_missing_source_is_an_exit_two_with_a_message (each failing on the old generator)."
+      },
+      {
+       "id": "NEXTYML-R-9",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (blank source line 8 lost; diff '7a8'). consume_block collects the blank lines it walks even when not emitting, and the on: handler re-emits them after ON_BLOCK, restoring `branches: [rewrite/v1]\\n\\npermissions:`. Test: test_blank_line_after_the_on_block_is_kept. The root file was regenerated: diff against the previous deployment is exactly that one blank line, nothing else. Added test confirming line-position."
+      },
+      {
+       "id": "NEXTYML-R-10",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (/opt/homebrew/bin/python3 fails with 'No module named pytest' via the lint import chain). The test-file header now instructs to run with next/.venv/bin/python -B (or uv run --project next --no-sync python -B), and the redundant `import yaml` in test_valid_yaml is dropped - load_ci already proves the parse; the yaml/pytest dependency through the lint import is inherent and now documented. Suite passes under both interpreters."
+      },
+      {
+       "id": "NEXTYML-R-11",
+       "outcome": "not-fixed",
+       "what_was_done": "Verified the finding from setup-uv's action.yml at the pinned commit 1db35dd8eee11c5894872e0b383ae6c406cf738d: enable-cache defaults to 'auto', so static and unit do restore/save a GitHub Actions cache. The finding is about ci.yml (adding enable-cache: false or recording the allowance) and about widening G8 - ci.yml's owner's call, not one of the three files; the generator side needs no change (the table carries enable-cache as plain)."
+      },
+      {
+       "id": "NEXTYML-R-12",
+       "outcome": "fixed",
+       "what_was_done": "Implemented: a case-insensitive scan of every line (run blocks included) refuses --name-only, --name-status, --full-name, --show-toplevel and --show-prefix with a message that git names those paths relative to the git toplevel, which moves at the cutover; the refusal is listed in the generator header's REFUSALS. Today's ci.yml trips none of them. Test: test_git_toplevel_path_flags (all five flags, each asserted to fail without the fix)."
+      }
+     ],
+     "checks": [
+      {
+       "command": "python3 -B rewrite/tools/test_gen_next_yml.py",
+       "result": "Ran 58 tests, OK. Against the pre-fix generator the same suite runs FAILED (21 failures + 2 errors) - the fail-without-fix demonstration for every finding."
+      },
+      {
+       "command": "next/.venv/bin/python -B rewrite/tools/test_gen_next_yml.py",
+       "result": "Ran 58 tests, OK (second interpreter)."
+      },
+      {
+       "command": "python3 -B rewrite/tools/gen_next_yml.py --check",
+       "result": "'.github/workflows/next.yml is up to date', exit 0. The root file was regenerated first; diff against the previously deployed output is exactly the restored blank line (7a8), nothing else."
+      },
+      {
+       "command": "actionlint /Users/jmagady/dev2/vsdd-factory/.github/workflows/next.yml  (actionlint 1.7.12)",
+       "result": "No messages, exit 0."
+      },
+      {
+       "command": "actionlint /Users/jmagady/dev2/vsdd-factory/next/.github/workflows/ci.yml  (actionlint 1.7.12)",
+       "result": "No messages, exit 0 - no message needs attributing to ci.yml. Sanity-checked that the binary does fail a broken workflow (undefined job need) with exit 1."
+      },
+      {
+       "command": "core_* of next/tests/lint/test_ci_workflow.py evaluated against the generated file's parse (driver importing the lint by path, run under next/.venv)",
+       "result": "HOLD: core_check_names, core_floors, core_paths_exist, core_coverage, core_workflows_step, core_launcher_step, core_fresh_checkout. FAILS by design (plan rule 2): core_triggers ('the push triggers are the two integration branches' - next.yml pushes rewrite/v1 with no pull_request, rule 2c) and core_node_from_nvmrc ('setup-node reads .nvmrc only, not next/.nvmrc' - rule 2f prefix; the three setup-node steps and .nvmrc itself are unaffected)."
+      },
+      {
+       "command": "actionlint sanity: actionlint on a broken scratch workflow",
+       "result": "exit 1 with 'job \"a\" needs job \"ghost\" which does not exist' - the clean passes above are meaningful."
+      },
+      {
+       "command": "cleanup census: find next rewrite/tools -name __pycache__; git status of the three files; tail of next.yml via od -c",
+       "result": "No __pycache__ under next/ (outside .venv) or rewrite/tools; only the three task files in git status (?? .github/workflows/next.yml, ?? rewrite/tools/gen_next_yml.py, ?? rewrite/tools/test_gen_next_yml.py), nothing staged, nothing committed; next.yml ends with 'one job each.' and exactly one newline; scratch dirs of the reproduction battery removed."
+      }
+     ]
+    },
+    "confirm": {
+     "verdicts": [
+      {
+       "id": "NEXTYML-R-1",
+       "holds": false,
+       "evidence": "The trials the finding reported are fixed. T1: a step written name first with setup-node now gets next/.nvmrc. T2: a step written name first with setup-uv gets with: working-directory: next on the lines right after its uses:. T3 exits 2 and names lines 29 and 31. T18 (`- working-directory:`) exits 2 at line 26. T3b, the quoted `uses: \"./local-action\"`, exits 2 as the unknown action `\"./local-action\"`. The fixer said T3b was already caught by the bare `uses: ./` check, but that check cannot match the quoted spelling. Breaking the fix in scratch copies: R1a (uses: honoured only after the dash) is caught by 3 tests of TestNameFirstSteps, R1b (refusals run on bare) by test_dash_first_working_directory_key, and R1d (named setup-uv given no working-directory) by test_name_first_setup_uv_gets_the_working_directory. Not settled: (i) `      - with:` / `          node-version-file: .nvmrc` / `        uses: actions/setup-node@v7` exits 0 and carries .nvmrc unprefixed. A with: written first after the dash is never checked; the new with-before-uses refusal looks only at with: at the step's key indent. (ii) That refusal has no test. A copy with it silenced passes all 58 tests. Fix: treat a with: first after the dash as a with: before uses: (refuse it), and add tests for both forms."
+      },
+      {
+       "id": "NEXTYML-R-2",
+       "holds": true,
+       "evidence": "T4 (a job-level defaults: / run: / shell: bash) exits 2 and names line 67. The flow form `defaults: {run: {shell: bash}}` is refused too. A copy with the refusal silenced fails test_job_level_defaults. The check finds a job-level defaults: only when job keys sit at indent 4; see NEXTYML-C1-3."
+      },
+      {
+       "id": "NEXTYML-R-3",
+       "holds": true,
+       "evidence": "`\"on\":` (line 4), `'name': ci` (line 2), `on :` and a `---` line each exit 2 with 'not a top-level key the generator knows'. A copy that carries such a line silently fails test_quoted_on_key and test_quoted_name_key."
+      },
+      {
+       "id": "NEXTYML-R-4",
+       "holds": true,
+       "evidence": "T13: `node-version-file: .nvmrc   # the one home` becomes `node-version-file: next/.nvmrc   # the one home`. T11: a block-scalar cache-dependency-path exits 2 at line 32. T14: `${{ env.NVMRC }}` exits 2. A quoted value exits 2. Four broken copies (spacing collapsed; block scalar, expression or quoted value not refused) are each caught by a TestPrefixValues test. Rarer YAML forms are still damaged (for example `!!str .nvmrc` becomes `next/!!str .nvmrc`, exit 0): see NEXTYML-C1-6."
+      },
+      {
+       "id": "NEXTYML-R-5",
+       "holds": true,
+       "evidence": "`HashFiles(`, `github.Workspace`, `github['workspace']`, `github[\"WORKSPACE\"]` and `github . workspace` in a run line each exit 2 and name line 32. Copies without re.IGNORECASE are caught by test_hash_files_other_spellings and test_github_workspace_other_spellings."
+      },
+      {
+       "id": "NEXTYML-R-6",
+       "holds": true,
+       "evidence": "(a) `cache: npm` with no cache-dependency-path exits 2 at line 31. With `cache-dependency-path: package-lock.json` it becomes `next/package-lock.json`, exit 0. A copy with the refusal silenced fails test_setup_node_cache_without_lockfile_path. (c) ssh-known-hosts is carried unchanged; removing it from the table fails test_ssh_known_hosts_carried. I compared the table with the inputs of each action.yml at its pinned ref (fetched by public URL): checkout v6 21 of 21, setup-node v7 12 of 12, setup-uv at 1db35dd8 27 of 28; the one left out is working-directory, which is refused on purpose. setup-uv's src/utils/inputs.ts at that commit resolves version-file, venv-path, cache-local-path, cache-dependency-glob, tool-bin-dir and tool-dir with resolveRelativePath(workingDirectory, ...), which confirms the table's 'wd' class. (b) The docstring note now exists, which is what the proposed fix offered as its alternative, but the remedy it gives does nothing: see NEXTYML-B-3."
+      },
+      {
+       "id": "NEXTYML-R-7",
+       "holds": true,
+       "evidence": "I built each of the 8 broken generators the finding named in a scratch copy and ran the real test file against it; every one is now caught. github.workspace refusal silenced: test_github_workspace_other_spellings. Structural paths: refusal silenced: test_paths_filter_outside_the_on_block. First-line refusal silenced: test_first_line_not_a_comment. Flow-style on: refusal silenced: test_flow_style_on. A key-like comment rewritten: test_key_like_comments_survive_verbatim. --check comparing split(): 3 tests. A stray file written: test_the_output_directory_holds_no_stray_files. An extra top-level env:: test_top_level_key_sets_equal and 2 more. The suite has 58 tests, all passing. The fixer's extra change to consume_block (a block ends at any indent-0 line, comments included) opened NEXTYML-C1-2."
+      },
+      {
+       "id": "NEXTYML-R-8",
+       "holds": true,
+       "evidence": "An output converted to CRLF makes --check exit 1. A source ending with no final newline, one or two gives exactly one final newline. A missing --source exits 2 with 'cannot read --source'. Three broken copies (--check reading with universal newlines, no newline normalisation, OSError not caught) are each caught (test_check_rejects_a_crlf_conversion, test_trailing_newlines_are_normalised_whatever_the_source_holds, test_missing_source_is_an_exit_two_with_a_message). Line-ending gaps remain: see NEXTYML-C1-9."
+      },
+      {
+       "id": "NEXTYML-R-9",
+       "holds": true,
+       "evidence": "`diff ci.yml next.yml` now shows only `6,7c7` for the on: block, so the blank line 8 is kept (next.yml lines 7-9: `    branches: [rewrite/v1]`, a blank line, `permissions:`). A copy that drops the blank fails test_blank_line_after_the_on_block_is_kept and test_real_file_current."
+      },
+      {
+       "id": "NEXTYML-R-10",
+       "holds": true,
+       "evidence": "The test file's header (lines 4-8) says to run it with next/.venv/bin/python -B or `uv run --project next --no-sync python -B`, and the file no longer imports yaml. 58 tests pass under next/.venv/bin/python, under uv run --project next --no-sync, and under Anaconda python3. /opt/homebrew/bin/python3 fails with \"No module named 'pytest'\", as the header now warns. rewrite/tools/run_all_checks.sh does not run this test file at all. It is not one of the three files: adding it, with the venv interpreter, is the orchestrating session's call."
+      },
+      {
+       "id": "NEXTYML-R-11",
+       "holds": true,
+       "evidence": "Rightly left to ci.yml's owner. setup-uv's action.yml at 1db35dd8 has `enable-cache: default: \"auto\"`. Its getEnableCache returns true on a GitHub-hosted runner for any push that is not a tag push, so the first push of rewrite/v1 will restore and save a setup-uv cache. The remedy (enable-cache: false in ci.yml, or recording that the cache is allowed, and widening G8) is in ci.yml and the lint, outside the three files. The generator already carries enable-cache as plain."
+      },
+      {
+       "id": "NEXTYML-R-12",
+       "holds": true,
+       "evidence": "--name-only, --name-status, --full-name, --show-toplevel and --show-prefix in a run line each exit 2 and name line 32. Today's ci.yml trips none of them. A copy with the scan off, and one with only --show-prefix dropped, both fail test_git_toplevel_path_flags. Other spellings with the same effect still pass: see NEXTYML-C1-8."
+      },
+      {
+       "id": "NEXTYML-B-1",
+       "holds": true,
+       "evidence": "Rightly left to the git-floor unit. I fetched the docs page 'run jobs in a container': it says only that the default shell in a container is sh and that jobs.<job_id>.defaults.run or steps[*].shell overrides it. It never mentions working-directory. Since R-2's fix, a job-level defaults: is refused, so the git-floor unit cannot add one without a person deciding. Nothing in the three files can settle the docs question."
+      },
+      {
+       "id": "NEXTYML-B-2",
+       "holds": true,
+       "evidence": "next.yml line 14 carries `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` byte for byte, as rule 2 requires. It is always false here and does no harm."
+      },
+      {
+       "id": "NEXTYML-B-3",
+       "holds": false,
+       "evidence": "The facts hold: setup-node v7's action.yml sets package-manager-cache to true by default, keyed on packageManager or devEngines in package.json, and has no input to move where it reads. Neither the root nor next/ has a package.json today. But the stated control does not work. generate() reads only ci.yml, so when next/package.json lands without a ci.yml edit, a rerun gives the same bytes, --check passes, and on the branch setup-node still reads the absent root package.json while after the cutover it reads the real one. The docstring (lines 26-30) tells the reader to 'regenerate the root file before the next push', which does nothing. Fix: state the real remedy (when such a package.json lands under next/, ci.yml's setup-node steps get `package-manager-cache: false`, which the table carries plain, or a cache-dependency-path), or have the generator refuse when the project root above --source (Path(source).resolve().parents[2]) holds a package.json."
+      }
+     ],
+     "new_findings": [
+      {
+       "id": "NEXTYML-C1-1",
+       "severity": "major",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "A block scalar opened right after the dash (`- run: |`) is recorded at the dash's column (lines 337-338, openers.append(indent)). Every sibling key of that step at dash+2 is then taken as block content, so the structural refusals never see it. Trial: `      - run: |` / `          echo hi` / `        working-directory: plugins/vsdd-factory` exits 0. next.yml parses that step to {'run': 'echo hi\\n', 'working-directory': 'plugins/vsdd-factory'}; general_problems returns [] and actionlint reports nothing. A step-level working-directory replaces defaults.run's and resolves from the workspace root, so on this branch the step runs in the old system's plugins/vsdd-factory (it exists at the root): a green run on the wrong tree, which is exactly what rule 3 refuses. Same cause: `      - name: |` / `          Set up Node` / `        uses: actions/setup-node@v7` / `with:` / `node-version-file: .nvmrc` exits 0 with .nvmrc unprefixed.",
+       "proposed_fix": "Record the opener at the key's column: openers.append(indent + (len(bare) - len(structural))), which is indent+2 for a dash line. Add tests: `- run: |` followed by working-directory: is refused and names its line, and a step whose name is a block scalar still has its setup-node path prefixed."
+      },
+      {
+       "id": "NEXTYML-C1-2",
+       "severity": "major",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "This came from the fix for R-7: consume_block now ends a block at any indent-0 line, comments included (lines 278-279). YAML allows a comment at column 0 inside a block, and the generator then carries the rest of the replaced block unchanged. Trial 1: `# and every pull request` at column 0 between `branches:` and `  pull_request:` exits 0, next.yml's on: parses to {'push': {'branches': ['rewrite/v1']}, 'pull_request': None}, and actionlint reports nothing (rule 2c broken). Trial 2: a column-0 comment before `  group:` exits 0 and the group stays `ci-${{ github.ref }}` (rule 2d broken). In defaults: the same shape happens to be refused, because the shell: line is never seen.",
+       "proposed_fix": "In consume_block, let an indent-0 comment end the block only when the next line that is neither blank nor a comment is also at indent 0 (look ahead). Otherwise it belongs to the block (dropped for on:, carried for the others). Or refuse an indent-0 comment that is followed by an indented line. Add tests for on: and concurrency:."
+      },
+      {
+       "id": "NEXTYML-C1-3",
+       "severity": "major",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The generator assumes today's exact indentation: job ids at 2, job keys at 4, step dashes deeper than 4, and step keys at dash+2. Nothing holds that shape. test_ci_workflow.py parses the YAML and has no indentation rule (grep finds none), and check.py does not read ci.yml, so the plan's premise that the lint holds the shape covers the parse only. Trials, each exit 0: (a) an appended job with steps at the same indent as `steps:` (`    - uses: astral-sh/setup-uv@...`, `    - uses: actions/setup-node@v7` / `      with:` / `        node-version-file: .nvmrc`). The dashes at indent 4 take the 'inside jobs' branch, so setup-uv gets no working-directory and .nvmrc stays unprefixed; the first push then fails in setup-node, because there is no .nvmrc at the root. (b) A job whose keys sit at indent 6: its defaults: and its container: volumes: are carried silently. (c) `-   uses: actions/setup-node@v7` (three spaces after the dash): .nvmrc unprefixed. Style (a) is common and is the same class as R-1.",
+       "proposed_fix": "Refuse any line that is off the expected grid, naming the line: under jobs:, a job id at 2 and its keys at 4; a `- ` line at indent 4 or less inside jobs; a step whose first key after the dash is not at dash+2. Add a test for each of (a), (b) and (c). Optionally say in the header that the shape is the generator's own rule, not the lint's."
+      },
+      {
+       "id": "NEXTYML-C1-4",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "_OPENER (line 98) needs the block indicator to end the line, so `run: |   # comment`, which is valid YAML, is not seen as a block opener and the script's lines are parsed as structure. Trial: a step `run: |   # writes a fixture` whose heredoc holds `- uses: actions/setup-node@v7` / `with:` / `node-version-file: .nvmrc` exits 0, and inside the script line 44 of the output reads `node-version-file: next/.nvmrc`. That breaks rule 4 (run text rewritten). A `- uses: astral-sh/setup-uv@...` line in such a script would get a with:/working-directory: pair inserted into it.",
+       "proposed_fix": "Accept a trailing comment in the opener pattern: r\"...:\\s*([|>][-+0-9]*)\\s*(?:#.*)?$\". Add a test: a `run: |  # comment` block holding key-like lines comes out byte for byte."
+      },
+      {
+       "id": "NEXTYML-C1-5",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Lines inside the on:, concurrency: and defaults: blocks go through consume_block, which runs only _scan_line and the paths: check, not the structural refusals. `    working-directory: elsewhere` in the top-level defaults.run is therefore not refused, although the header promises 'a working-directory: key anywhere'. The output holds two working-directory keys and the run exits 0; actionlint reports 'key \"working-directory\" is duplicated in \"run\" section', and GitHub would reject the file.",
+       "proposed_fix": "Apply the working-directory refusal (and the other structural refusals) to lines walked by consume_block. Add a test."
+      },
+      {
+       "id": "NEXTYML-C1-6",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Rewritten values can still be damaged outside the cases R-4 fixed. concurrency_transform (lines 389-394) strips the value and appends the comment from its '#': `group: ci-${{ github.ref }}   # one per ref` becomes `group: next-${{ github.ref }}# one per ref`, and YAML reads the comment into the group string. The prefix rewrite still accepts YAML syntax it does not understand: `node-version-file: !!str .nvmrc` becomes `next/!!str .nvmrc` with exit 0, and an alias `*x`, an anchor `&x` or a flow `[...]` value would fare the same.",
+       "proposed_fix": "In concurrency_transform, keep the original spacing before the comment, as the prefix rewrite now does. Prefix a value only when it matches a plain-path allow-list such as [A-Za-z0-9._/+-]+ (with an optional trailing comment), and refuse anything else, naming the line. Add tests."
+      },
+      {
+       "id": "NEXTYML-C1-7",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "For a setup-uv step that has no with: block, finish_step writes the made-up `with:` / `working-directory: next` lines when the step closes. That is after any comments and blank lines that follow the step. When setup-uv is the last step before the marker, the pair lands below `# Jobs added by later units go below this line, one job each.`, after a blank line. The parse is right (the step gets with: {working-directory: next}) and actionlint passes, but lines leave their order (rule 2) and the marker no longer closes the carried jobs. Today's ci.yml has no such case.",
+       "proposed_fix": "Insert the pair right after the step's last structural line (keep its index in out) rather than at the point finish_step runs. Add a test with setup-uv as the last step before the marker."
+      },
+      {
+       "id": "NEXTYML-C1-8",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The header promises a refusal of 'git flags that name paths relative to the git toplevel', but only five are covered. These run lines all exit 0: `git rev-parse --show-cdup`; `git status --porcelain` (porcelain v1 paths are always relative to the repository root); `git ls-tree -r --full-tree HEAD`; a `:/` pathspec (`git diff HEAD~1 -- ':/plugins'`); `git diff --stat HEAD~1` (relative to the root unless --relative is given).",
+       "proposed_fix": "Add --show-cdup, --full-tree, --porcelain, --stat, --numstat and the ':/' pathspec to the refusal. Or refuse any run line that calls git diff, log, show, status, ls-tree or rev-parse without --relative. Or narrow the header's promise to the five flags listed."
+      },
+      {
+       "id": "NEXTYML-C1-9",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Line endings. A CRLF source keeps \\r on every carried line while the rewritten lines are LF: the output held 96 CRLF lines and 24 LF lines, exit 0. And --check on an output that differs from the generated file only in line endings exits 1 with an empty diff, because splitlines() makes both sides equal, so the reader is given no reason.",
+       "proposed_fix": "Refuse a --source that contains \\r (exit 2, naming the first line). In --check, when the two line lists are equal but the bytes differ, print that the file differs only in line endings or other invisible bytes."
+      }
+     ]
+    }
+   },
+   {
+    "pass": 2,
+    "findings": [
+     {
+      "id": "NEXTYML-B-3",
+      "severity": "minor",
+      "file": "next/.github/workflows/ci.yml (setup-node steps)",
+      "problem": "Future divergence window in setup-node's package-manager-cache: v7 probes package.json (packageManager/devEngines) at the workspace root with no relocation input. Today neither the branch root nor post-cutover next/ root has a package.json, so behavior is identical; but if a package.json ever appears at next/'s root after the cutover, the post-cutover root workflow would start npm caching while a stale generated next.yml (its last regeneration predating that change) would not - silently different cache behavior, never caught by actionlint.",
+      "proposed_fix": "Already covered by the standing discipline 'after each unit lands, run the generator again' as long as a ci.yml edit that adds next/package.json is treated as requiring regeneration of the root file before the next push of rewrite/v1. Worth one line in the orchestrating session's notes when a Node project file first lands under next/."
+     },
+     {
+      "id": "NEXTYML-R-1",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The generator treats a step as an action step only when `- uses:` is its first key (line 408). A step written `- name: Set up Node` and then `uses: actions/setup-node@v7` is never seen: 'step' stays None, so its `with:` keys are neither rewritten nor checked. Trials in scratch, each exit 0 with no message: (T1) node-version-file: .nvmrc is carried unprefixed, so on this branch setup-node throws 'The specified node version file at: .../.nvmrc does not exist'; (T2) a named setup-uv step gets no working-directory, so it silently reads uv.toml, pyproject.toml and the cache globs from the root of the old tree; (T3) an unknown action with an unknown with: key is carried; (T3b) `uses: \"./local-action\"` is carried. The refusal at line 308 also misses a key written first after the dash: `- working-directory: ..` is carried (T18). Writing name: before uses: is the most common style, so a later unit's job (git-floor, team, e2e-smoke) is likely to use it.",
+      "proposed_fix": "Start a step at every `- ` line at step indent and record its key indent (indent+2). Treat `uses:` at that key indent, and the first key after the dash, as the step's action wherever it appears. Refuse a step whose `with:` comes before its `uses:`, or else defer the with: lines until the step ends. Run the structural refusals (working-directory, uses: ./, paths) on bare.removeprefix('- '). Add tests with name-first setup-node, setup-uv, unknown-action and local-action steps, and a dash-first working-directory."
+     },
+     {
+      "id": "NEXTYML-C1-1",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "A block scalar opened right after the dash (`- run: |`) is recorded at the dash's column (lines 337-338, openers.append(indent)). Every sibling key of that step at dash+2 is then taken as block content, so the structural refusals never see it. Trial: `      - run: |` / `          echo hi` / `        working-directory: plugins/vsdd-factory` exits 0. next.yml parses that step to {'run': 'echo hi\\n', 'working-directory': 'plugins/vsdd-factory'}; general_problems returns [] and actionlint reports nothing. A step-level working-directory replaces defaults.run's and resolves from the workspace root, so on this branch the step runs in the old system's plugins/vsdd-factory (it exists at the root): a green run on the wrong tree, which is exactly what rule 3 refuses. Same cause: `      - name: |` / `          Set up Node` / `        uses: actions/setup-node@v7` / `with:` / `node-version-file: .nvmrc` exits 0 with .nvmrc unprefixed.",
+      "proposed_fix": "Record the opener at the key's column: openers.append(indent + (len(bare) - len(structural))), which is indent+2 for a dash line. Add tests: `- run: |` followed by working-directory: is refused and names its line, and a step whose name is a block scalar still has its setup-node path prefixed."
+     },
+     {
+      "id": "NEXTYML-C1-2",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "This came from the fix for R-7: consume_block now ends a block at any indent-0 line, comments included (lines 278-279). YAML allows a comment at column 0 inside a block, and the generator then carries the rest of the replaced block unchanged. Trial 1: `# and every pull request` at column 0 between `branches:` and `  pull_request:` exits 0, next.yml's on: parses to {'push': {'branches': ['rewrite/v1']}, 'pull_request': None}, and actionlint reports nothing (rule 2c broken). Trial 2: a column-0 comment before `  group:` exits 0 and the group stays `ci-${{ github.ref }}` (rule 2d broken). In defaults: the same shape happens to be refused, because the shell: line is never seen.",
+      "proposed_fix": "In consume_block, let an indent-0 comment end the block only when the next line that is neither blank nor a comment is also at indent 0 (look ahead). Otherwise it belongs to the block (dropped for on:, carried for the others). Or refuse an indent-0 comment that is followed by an indented line. Add tests for on: and concurrency:."
+     },
+     {
+      "id": "NEXTYML-C1-3",
+      "severity": "major",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The generator assumes today's exact indentation: job ids at 2, job keys at 4, step dashes deeper than 4, and step keys at dash+2. Nothing holds that shape. test_ci_workflow.py parses the YAML and has no indentation rule (grep finds none), and check.py does not read ci.yml, so the plan's premise that the lint holds the shape covers the parse only. Trials, each exit 0: (a) an appended job with steps at the same indent as `steps:` (`    - uses: astral-sh/setup-uv@...`, `    - uses: actions/setup-node@v7` / `      with:` / `        node-version-file: .nvmrc`). The dashes at indent 4 take the 'inside jobs' branch, so setup-uv gets no working-directory and .nvmrc stays unprefixed; the first push then fails in setup-node, because there is no .nvmrc at the root. (b) A job whose keys sit at indent 6: its defaults: and its container: volumes: are carried silently. (c) `-   uses: actions/setup-node@v7` (three spaces after the dash): .nvmrc unprefixed. Style (a) is common and is the same class as R-1.",
+      "proposed_fix": "Refuse any line that is off the expected grid, naming the line: under jobs:, a job id at 2 and its keys at 4; a `- ` line at indent 4 or less inside jobs; a step whose first key after the dash is not at dash+2. Add a test for each of (a), (b) and (c). Optionally say in the header that the shape is the generator's own rule, not the lint's."
+     },
+     {
+      "id": "NEXTYML-C1-4",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "_OPENER (line 98) needs the block indicator to end the line, so `run: |   # comment`, which is valid YAML, is not seen as a block opener and the script's lines are parsed as structure. Trial: a step `run: |   # writes a fixture` whose heredoc holds `- uses: actions/setup-node@v7` / `with:` / `node-version-file: .nvmrc` exits 0, and inside the script line 44 of the output reads `node-version-file: next/.nvmrc`. That breaks rule 4 (run text rewritten). A `- uses: astral-sh/setup-uv@...` line in such a script would get a with:/working-directory: pair inserted into it.",
+      "proposed_fix": "Accept a trailing comment in the opener pattern: r\"...:\\s*([|>][-+0-9]*)\\s*(?:#.*)?$\". Add a test: a `run: |  # comment` block holding key-like lines comes out byte for byte."
+     },
+     {
+      "id": "NEXTYML-C1-5",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Lines inside the on:, concurrency: and defaults: blocks go through consume_block, which runs only _scan_line and the paths: check, not the structural refusals. `    working-directory: elsewhere` in the top-level defaults.run is therefore not refused, although the header promises 'a working-directory: key anywhere'. The output holds two working-directory keys and the run exits 0; actionlint reports 'key \"working-directory\" is duplicated in \"run\" section', and GitHub would reject the file.",
+      "proposed_fix": "Apply the working-directory refusal (and the other structural refusals) to lines walked by consume_block. Add a test."
+     },
+     {
+      "id": "NEXTYML-C1-6",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Rewritten values can still be damaged outside the cases R-4 fixed. concurrency_transform (lines 389-394) strips the value and appends the comment from its '#': `group: ci-${{ github.ref }}   # one per ref` becomes `group: next-${{ github.ref }}# one per ref`, and YAML reads the comment into the group string. The prefix rewrite still accepts YAML syntax it does not understand: `node-version-file: !!str .nvmrc` becomes `next/!!str .nvmrc` with exit 0, and an alias `*x`, an anchor `&x` or a flow `[...]` value would fare the same.",
+      "proposed_fix": "In concurrency_transform, keep the original spacing before the comment, as the prefix rewrite now does. Prefix a value only when it matches a plain-path allow-list such as [A-Za-z0-9._/+-]+ (with an optional trailing comment), and refuse anything else, naming the line. Add tests."
+     },
+     {
+      "id": "NEXTYML-C1-7",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "For a setup-uv step that has no with: block, finish_step writes the made-up `with:` / `working-directory: next` lines when the step closes. That is after any comments and blank lines that follow the step. When setup-uv is the last step before the marker, the pair lands below `# Jobs added by later units go below this line, one job each.`, after a blank line. The parse is right (the step gets with: {working-directory: next}) and actionlint passes, but lines leave their order (rule 2) and the marker no longer closes the carried jobs. Today's ci.yml has no such case.",
+      "proposed_fix": "Insert the pair right after the step's last structural line (keep its index in out) rather than at the point finish_step runs. Add a test with setup-uv as the last step before the marker."
+     },
+     {
+      "id": "NEXTYML-C1-8",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The header promises a refusal of 'git flags that name paths relative to the git toplevel', but only five are covered. These run lines all exit 0: `git rev-parse --show-cdup`; `git status --porcelain` (porcelain v1 paths are always relative to the repository root); `git ls-tree -r --full-tree HEAD`; a `:/` pathspec (`git diff HEAD~1 -- ':/plugins'`); `git diff --stat HEAD~1` (relative to the root unless --relative is given).",
+      "proposed_fix": "Add --show-cdup, --full-tree, --porcelain, --stat, --numstat and the ':/' pathspec to the refusal. Or refuse any run line that calls git diff, log, show, status, ls-tree or rev-parse without --relative. Or narrow the header's promise to the five flags listed."
+     },
+     {
+      "id": "NEXTYML-C1-9",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Line endings. A CRLF source keeps \\r on every carried line while the rewritten lines are LF: the output held 96 CRLF lines and 24 LF lines, exit 0. And --check on an output that differs from the generated file only in line endings exits 1 with an empty diff, because splitlines() makes both sides equal, so the reader is given no reason.",
+      "proposed_fix": "Refuse a --source that contains \\r (exit 2, naming the first line). In --check, when the two line lists are equal but the bytes differ, print that the file differs only in line endings or other invisible bytes."
+     }
+    ],
+    "fix": {
+     "outcomes": [
+      {
+       "id": "NEXTYML-B-3",
+       "outcome": "fixed",
+       "what_was_done": "The one-file remedy already lives in the generator header (rewrite/tools/gen_next_yml.py docstring, the Note paragraph): setup-node v7 probes package.json packageManager/devEngines at the workspace root with no relocation input, and 'when a Node project file first lands under next/, regenerate the root file before the next push'. Cemented with a test (TestHeaderNotes.test_the_note_about_package_manager_cache_is_in_the_header) that demonstrably fails against the pre-fix header and passes now. The finding's proposed 'one line in the orchestrating session's notes' is in the orchestrating session's own record, not one of the three files - theirs to add."
+      },
+      {
+       "id": "NEXTYML-R-1",
+       "outcome": "fixed",
+       "what_was_done": "Measured against the current tree rather than re-implemented: every trial already behaved correctly - T1 name-first setup-node gets node-version-file: next/.nvmrc; T2 name-first setup-uv gets with: working-directory: next; T3 name-first unknown action and its with-keys refused exit 2; T3b quoted and unquoted local actions refused exit 2; T18 dash-first `working-directory:` refused exit 2 naming the line. The generator recognizes uses: at the step-key indent and the first key after the dash, refuses with: before uses:, and runs the structural refusals on bare.removeprefix('- '). Tests existed (TestNameFirstStyles, test_dash_first_working_directory_key); all pass. No change needed beyond verification."
+      },
+      {
+       "id": "NEXTYML-C1-1",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a `- run: |` step's `working-directory:` sibling was swallowed as block content, exit 0; a `name: |` step's setup-node path stayed unprefixed). Fix: the block-scalar opener behind a dash is recorded at the key's column, openers.append(indent + (len(bare) - len(structural))), so sibling keys at dash+2 stay structural. Tests: TestRefusedShapes.test_working_directory_behind_a_dash_opener_is_refused; the name-as-block-scalar shape was verified by trial (now prefixed)."
+      },
+      {
+       "id": "NEXTYML-C1-2",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a column-0 comment inside on: retained pull_request: and inside concurrency: kept group: ci-). Fix: consume_block ends at an indent-0 comment only when the next line that is neither blank nor comment is also at indent 0 (lookahead); otherwise the comment belongs to the block - walked for refusals, dropped with the on: block, carried for the others. A trailing column-0 comment between blocks is still carried by the main loop. Tests: TestIndentZeroCommentInsideBlocks (on:, concurrency:, and the trailing-comment control)."
+      },
+      {
+       "id": "NEXTYML-C1-3",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a) and (b); (c) measured slightly off from the claim (it exited 2 via an incidental 'with: before the step's uses:' refusal rather than exit 0) but got the precise refusal anyway. Fixes: a step dash at indent 4 or less under jobs: is refused naming the line; a container:/services: key at indent > 4 is refused (and its volumes: can no longer slip past); the job-level defaults: refusal now fires at any indent > 2, not only in the indent<=4 branch; a step's first key not exactly two spaces after its dash is refused. The header documents that the 2/4/6/8 grid is the generator's own rule, not the lint's. Tests: three tests in TestRefusedShapes."
+      },
+      {
+       "id": "NEXTYML-C1-4",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a `run: |   # comment` opener went unrecognized and its script lines were rewritten, e.g. node-version-file: next/.nvmrc injected into a script). Fix: _OPENER accepts a trailing comment (r\"...\\s*([|>][-+0-9]*)\\s*(?:#.*)?$\"). Test: TestOpenerTrailingComment.test_script_lines_survive_a_trailing_comment (byte-identical block survival, deceptive lines included)."
+      },
+      {
+       "id": "NEXTYML-C1-5",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a working-directory: inside defaults.run produced two working-directory keys in the output, exit 0; actionlint itself would reject the file). Fix: the structural key refusals (working-directory anywhere, paths:/paths-ignore:, local actions) were factored into _structural_refusals and are now applied to the lines consume_block walks, so the on:, concurrency: and defaults: blocks are covered; the duplicate paths: check was consolidated into it. Test: test_working_directory_inside_the_defaults_block_is_refused."
+      },
+      {
+       "id": "NEXTYML-C1-6",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced both parts (group: next-${{ github.ref }}# one per ref with the comment glued into the value; node-version-file: next/!!str .nvmrc). Fixes: concurrency_transform keeps the original spacing between value and comment (trail computed from head) so a trailing comment stays a comment; a prefixed with:-value must now fullmatch a plain-path allow-list [A-Za-z0-9._/+-]+ or the generator refuses naming the line (covers tags, anchors, aliases, flow values; quotes/block scalars/expressions keep their specific messages). Tests: TestConcurrencyAndPrefixValues.test_concurrency_comment_spacing_is_kept, test_tagged_value_is_refused, test_alias_value_is_refused."
+      },
+      {
+       "id": "NEXTYML-C1-7",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (the synthesized with-block landed after the blank lines following the step, detached from it, when setup-uv had no with: of its own). Fix: the step records the output index of its uses: line (step[\"uses_out\"], set on both the dash-form and key-order-form uses handlers) and finish_step splices the pair immediately after it, so comments and blank lines after the step keep their distance. Parse, tests and actionlint unchanged for today's ci.yml. Test: TestDeferredWorkingDirectoryAdjacency.test_setup_uv_last_before_the_marker."
+      },
+      {
+       "id": "NEXTYML-C1-8",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced all six shapes exiting 0. Fix: --show-cdup, --full-tree, --porcelain, --stat and --numstat joined _GIT_TOPLEVEL_FLAG, and a ':/' pathspec check (_GIT_COLON_PATHSPEC, lookbehind (?<![\\w/]) plus a non-slash follower so scheme:// URLs such as the install.sh curl line are not false positives - control-tested) was added to _scan_line, which runs on every line. The header now lists the ten flags and the pathspec form. Tests: test_wider_git_toplevel_flags_are_refused (seven run lines, each naming its line) and test_scheme_urls_are_not_pathspecs (control, generates cleanly)."
+      },
+      {
+       "id": "NEXTYML-C1-9",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced (a CRLF source yielded 96 CRLF and 24 LF lines, exit 0; --check on an output differing only in line endings printed a diff header with an empty body). Fixes: generate() refuses a source holding a carriage return, exit 2 naming the first offending line, telling the person to re-save with Unix endings; --check, when the line lists are equal but the bytes are not, prints that the file differs only in line endings or other invisible bytes and still exits 1. Tests: test_carriage_return_source_is_refused, test_check_explains_a_line_endings_only_difference."
+      }
+     ],
+     "checks": [
+      {
+       "command": "pre-fix reproduction battery (scratchpad trials harness, in-memory generate of ci.yml variants)",
+       "result": "Reproduced live: C1-1a/b, C1-2a/b, C1-3a/b, C1-4, C1-5 (dup working-directory count 4), C1-6a/b, C1-7 (detached with-block), C1-8 (all six git shapes exit 0), C1-9 (96 CRLF + 24 LF lines; empty --check diff). R-1's five trials and B-3's header note already held in the current tree; measured and recorded rather than re-fixed."
+      },
+      {
+       "command": "next/.venv/bin/python -B rewrite/tools/test_gen_next_yml.py (from /Users/jmagady/dev2/vsdd-factory)",
+       "result": "Ran 76 tests in ~1.3s: OK. (Was 58 tests OK immediately after the generator fixes; 18 tests added for the pass-2 findings, 76 green after fixing one test-side needle bug.)"
+      },
+      {
+       "command": "failing-demo: swapped in a behaviorally verified pre-fix reconstruction of the generator (fingerprints: C1-1a exit 0, C1-2a pull_request retained, C1-5 dup=4, C1-6a glued comment, C1-8 --stat exit 0, C1-9 96/24 mix), ran the new test classes, restored the fixed file (cmp-verified verbatim)",
+       "result": "16 failures pre-fix - exactly one per new test, controls aside (test_scheme_urls_are_not_pathspecs passes both ways by design) - then OK again after restore."
+      },
+      {
+       "command": "python3 -B rewrite/tools/gen_next_yml.py && python3 -B rewrite/tools/gen_next_yml.py --check",
+       "result": "wrote /Users/jmagady/dev2/vsdd-factory/.github/workflows/next.yml (120 lines); --check: '.../next.yml is up to date', exit 0. Today's ci.yml contains none of the repaired shapes, so the regenerated file is byte-identical to the previous one."
+      },
+      {
+       "command": "/opt/homebrew/bin/actionlint .github/workflows/next.yml ; /opt/homebrew/bin/actionlint next/.github/workflows/ci.yml (actionlint 1.7.12)",
+       "result": "next.yml: no messages, exit 0. ci.yml: no messages, exit 0. Nothing to attribute to ci.yml."
+      },
+      {
+       "command": "core_* evaluation: load_ci(.github/workflows/next.yml) with next/tests/lint/test_ci_workflow.py by path, then every check by name",
+       "result": "HOLD: general_problems(doc)==[], core_floors, core_paths_exist, core_fresh_checkout, core_check_names, pytest_calls (2 calls parsed), coverage_problems, second_coverage_problems. DIFFER by design: core_triggers (asserts push [main, develop] + pull_request; the generated file triggers on rewrite/v1 only - rule 2c) and core_node_from_nvmrc (asserts .nvmrc; the generated file reads next/.nvmrc - rule 2f, the point of the prefixing)."
+      },
+      {
+       "command": "hygiene: find for __pycache__ under rewrite/tools and next/; git status --short limited to the three task files; scratch cleanup (rm of the trial temp dirs)",
+       "result": "No __pycache__ under rewrite/tools or next/plugins or next/.github (only pre-existing ones inside next/.venv site-packages). The three task files remain untracked ('??'), none of them staged, no other file touched. Trial directories removed."
+      }
+     ]
+    },
+    "confirm": {
+     "verdicts": [
+      {
+       "id": "NEXTYML-B-3",
+       "holds": true,
+       "evidence": "The note is in the generator header, rewrite/tools/gen_next_yml.py lines 26-30: setup-node v7 caches on its own from package.json packageManager/devEngines at the workspace root, and the root file must be regenerated when a Node project file first lands under next/. Fetched https://raw.githubusercontent.com/actions/setup-node/v7/action.yml. Its package-manager-cache description reads 'By default, caching is enabled when either devEngines.packageManager or the top-level packageManager field in package.json specifies npm as the package manager', which confirms the note. Its 12 inputs are exactly the 12 setup-node keys in the generator's ACTIONS table. Mutant (note removed): TestHeaderNotes.test_the_note_about_package_manager_cache_is_in_the_header fails, and nothing else does. The proposed line in the orchestrating session's notes belongs under rewrite/, outside the three files of this task, so leaving it to its owner is right."
+      },
+      {
+       "id": "NEXTYML-R-1",
+       "holds": true,
+       "evidence": "Each trial re-run against the current files. T1 (name-first setup-node): exit 0, step parses to {'name': 'Set up Node', 'uses': 'actions/setup-node@v7', 'with': {'node-version-file': 'next/.nvmrc'}}. T2 (name-first setup-uv): exit 0, with: {'working-directory': 'next'}. T3 (name-first unknown action): exit 2, naming line 29 (the uses: line) and line 31 (fizz). T3b (uses: \"./local-action\", quoted): exit 2, by the unknown-action refusal rather than the local-action message; the exit is what counts. T3c (unquoted, name-first): exit 2, 'a local action'. T18 (dash-first working-directory): exit 2, naming line 31. A with: before its uses: exits 2, naming line 29. Mutants: without the key-order uses: handler, TestNameFirstSteps fails 3 tests; applying the structural refusals to bare instead of bare.removeprefix('- ') fails test_dash_first_working_directory_key and test_local_action. Two caveats. The outcome names a class TestNameFirstStyles; the file's class is TestNameFirstSteps. And the 'with: before uses:' refusal has no test of its own (see NEXTYML-C2-3)."
+      },
+      {
+       "id": "NEXTYML-C1-1",
+       "holds": true,
+       "evidence": "Trial a (`- run: |`, `echo hi`, `working-directory: plugins/vsdd-factory`): now exit 2, naming line 76, the working-directory line. Trial b (`- name: |` block, then uses: actions/setup-node@v7 with node-version-file: .nvmrc): exit 0 and the step parses with node-version-file 'next/.nvmrc'. The opener is recorded at indent + (len(bare) - len(structural)) (line 397). Mutant openers.append(indent): TestRefusedShapes.test_working_directory_behind_a_dash_opener_is_refused fails. The name-as-block-scalar shape is held by a trial only, not a test, but it rests on the same line, which that test covers."
+      },
+      {
+       "id": "NEXTYML-C1-2",
+       "holds": true,
+       "evidence": "A column-0 comment before `  pull_request:`: exit 0, and on: parses to {'push': {'branches': ['rewrite/v1']}}. Before `  group:`: exit 0, group 'next-${{ github.ref }}'. Before `    shell: bash`: exit 0, defaults {'run': {'shell': 'bash', 'working-directory': 'next'}}. A comment between two top-level blocks is still carried (test_a_trailing_column_zero_comment_is_carried). Mutant without the lookahead (break at any indent-0 line): test_on_block_is_still_rewritten and test_concurrency_group_is_still_prefixed fail."
+      },
+      {
+       "id": "NEXTYML-C1-3",
+       "holds": true,
+       "evidence": "(a) An appended job with dashes at indent 4: exit 2, naming lines 121 and 122 ('a step dash at indent 4'). (b) A job with keys at 6: exit 2, naming line 120 (job-level defaults) and line 123 ('`container:` key at indent 6'). (c) `-   uses: actions/setup-node@v7`: exit 2, naming line 28 ('two spaces after its dash'). The same shape for setup-uv without a with: also exits 2, naming line 27. Mutants, each caught by its own test: removing the dash refusal, the container/services refusal, or the two-space refusal; and moving the defaults refusal back to indent <= 4 (test_job_keys_off_the_grid_are_refused). The three trials of the finding are settled. The grid is still not held everywhere (job keys at indent 3, a flow-style container:, the fixed indents written into concurrency:/defaults:): reported as NEXTYML-C2-2."
+      },
+      {
+       "id": "NEXTYML-C1-4",
+       "holds": true,
+       "evidence": "A `run: |   # writes a fixture` block holding `- uses: actions/setup-node@v7`, `with:`, `node-version-file: .nvmrc` and a setup-uv uses line: exit 0, and the block comes out byte for byte. The variants `|-  # x`, `>+  #x` and `|2 # x` also come out byte for byte. (actionlint's shellcheck note on the `>+` variant is about the folded heredoc of the trial, not about the generator.) Mutant: _OPENER without the (?:#.*)? group makes TestOpenerTrailingComment.test_script_lines_survive_a_trailing_comment fail."
+      },
+      {
+       "id": "NEXTYML-C1-5",
+       "holds": true,
+       "evidence": "`    working-directory: elsewhere` in defaults.run: exit 2, naming line 19. A working-directory key in concurrency: exit 2, naming line 14. `paths-ignore:` under on.push: exit 2, naming line 7. Mutant (_structural_refusals dropped from consume_block): test_working_directory_inside_the_defaults_block_is_refused and test_paths_filter fail."
+      },
+      {
+       "id": "NEXTYML-C1-6",
+       "holds": true,
+       "evidence": "`group: ci-${{ github.ref }}   # one per ref` comes out as `  group: next-${{ github.ref }}   # one per ref`, and the parse gives group 'next-${{ github.ref }}', so the comment stays a comment. node-version-file values `!!str .nvmrc`, `*x`, `&x .nvmrc`, `[.nvmrc]`, `{a: b}`, `? x` and `.nv mrc` each exit 2, naming line 30 ('not a plain path'). `.nvmrc # c` gives 'next/.nvmrc'. Mutants: dropping `trail` fails test_concurrency_comment_spacing_is_kept; dropping the _PLAIN_PATH check fails test_tagged_value_is_refused and test_alias_value_is_refused."
+      },
+      {
+       "id": "NEXTYML-C1-7",
+       "holds": true,
+       "evidence": "setup-uv without a with: as the last step of validate, just before the marker: the output reads uses line, `        with:`, `          working-directory: next`, a blank line, then the marker. The marker again closes the carried jobs, and the step parses with with: {'working-directory': 'next'}. A setup-uv step whose name:, a blank line, a comment and env: follow its uses: gets the pair right after the uses line and parses correctly. Mutant (out.extend at the step's end in place of the splice): TestDeferredWorkingDirectoryAdjacency.test_setup_uv_last_before_the_marker fails."
+      },
+      {
+       "id": "NEXTYML-C1-8",
+       "holds": true,
+       "evidence": "Each exits 2, naming line 32: `git rev-parse --show-cdup`, `git status --porcelain`, `--porcelain=v2`, `git ls-tree -r --full-tree HEAD`, `git diff HEAD~1 -- ':/plugins'`, `git diff --stat HEAD~1`, `--stat=80` and `--numstat`. The install.sh https:// line still generates. Mutants: restoring the five old flags, or dropping the pathspec check, fails test_wider_git_toplevel_flags_are_refused. A bare `:/` pattern refuses today's ci.yml, which 37 tests catch. The header now lists exactly the ten flags and `:/` that are implemented, one of the remedies the finding offered. Other forms that print toplevel-relative paths still exit 0 under the header's general wording: reported as NEXTYML-C2-5."
+      },
+      {
+       "id": "NEXTYML-C1-9",
+       "holds": true,
+       "evidence": "A CRLF source: exit 2, naming line 1 ('holds a carriage return'). A single trailing \\r on one run line: exit 2, naming that line (32). --check on a CRLF copy of the output, and on a copy with one CR, each exit 1 and print '...differs from the generated file only in line endings or other invisible bytes; regenerate it'. An output with a leading BOM exits 1 with a visible diff. Mutants: dropping the \\r refusal fails test_carriage_return_source_is_refused; dropping the invisible-bytes branch fails test_check_explains_a_line_endings_only_difference."
+      }
+     ],
+     "new_findings": [
+      {
+       "id": "NEXTYML-C2-1",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Some step shapes are still not recognised as steps. Each of these exits 0, and actionlint reports nothing on the output. (a) A quoted step key, `\"working-directory\": plugins/vsdd-factory`: carried, and the step parses with working-directory 'plugins/vsdd-factory'. On this branch that step runs in the old system's plugins/ tree, the green-run-on-the-wrong-tree case rule 3 exists to refuse; the refusal checks only the unquoted spelling, although quoted top-level keys are refused. (b) `- \"uses\": ./local-action`: carried, so a local action passes. (c) `- \"uses\": astral-sh/setup-uv@<sha>` without a with: block: no working-directory: next is added. (d) A flow-style step, `- {uses: actions/setup-node@v7, with: {node-version-file: .nvmrc}}`: carried with .nvmrc unprefixed, so the first push fails in setup-node. A flow-style setup-uv step is likewise not relocated. (e) A bare `-` line followed by `uses: astral-sh/setup-uv@<sha>` after a checkout step: the uses: is taken as a second key of the checkout step, whose action is already set, so setup-uv is not relocated. These styles are rare, but each defeats a refusal of rule 3 or a rewrite of rule 2f in silence.",
+       "proposed_fix": "Under jobs:, refuse any key whose first character is a quote (as the top-level check already does), behind a dash or not. Refuse a step dash followed by `{`, `[`, a quote, or nothing (a bare `-`). Refuse a second `uses:` within one step. Add one test per shape: (a), (b), (c), (d) and (e)."
+      },
+      {
+       "id": "NEXTYML-C2-2",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Shapes that are off the generator's grid, or in flow style, can still get past it. (a) Job keys at indent 3: `   container:` is not registered, because registration needs indent == 4 and the off-grid refusal needs indent > 4. Its `     volumes:` is carried: exit 0, and the parse shows container {'image': 'git:latest', 'volumes': ['/mnt/store:/mnt/store']}. `   services:` with a volumes: child also exits 0. (b) A flow-style `container: {image: 'git:latest', volumes: ['/mnt/store:/mnt/store']}` at the proper indent 4: exit 0, volumes carried. The block-style control exits 2. This matters because the git-floor unit adds a container job. (c) The generator writes `  group: next-...` and `    working-directory: next` at fixed indents and does not check the source's. With concurrency children at indent 4 it exits 0 and writes a file that PyYAML and actionlint reject ('mapping values are not allowed'). With defaults at 4/8 it exits 0 and puts working-directory beside run: (actionlint: expected \"run\" key for \"defaults\" section but got \"working-directory\"). Case (c) would be caught later by actionlint or test (1) on the real file; (a) and (b) are caught by nothing. The header says the 2/4/6/8 grid is the generator's own rule, but it does not hold that rule here.",
+       "proposed_fix": "Under jobs:, refuse a non-dash line at indent 3, or at any indent other than 4 when its parent is a job id. Refuse a flow-style value (`{` or `[`) on container:, services: and their volumes:, as is already done for on:, with: and the others. In the concurrency: block, refuse a child not at indent 2; in defaults:, refuse run: not at 2 and its children not at 4. Add a test for each."
+      },
+      {
+       "id": "NEXTYML-C2-3",
+       "severity": "minor",
+       "file": "rewrite/tools/test_gen_next_yml.py",
+       "problem": "The refusal of a `with:` that comes before its step's `uses:` (gen_next_yml.py lines 564-570, part of the R-1 fix) is held by no test. With that ref.add replaced by `pass` in a scratch copy, all 76 tests pass. The generator then exits 0 on `- name: Set up Node` / `with:` / `node-version-file: .nvmrc` / `uses: actions/setup-node@v7`, and the step parses with node-version-file '.nvmrc', unprefixed. test_step_key_not_two_spaces_after_the_dash_is_refused meets this refusal by accident but asserts the other message.",
+       "proposed_fix": "Add a test: a name-first step whose with: (holding node-version-file: .nvmrc) precedes its uses: actions/setup-node@v7 exits 2, and the message names the with: line ('`with:` before the step's `uses:`')."
+      },
+      {
+       "id": "NEXTYML-C2-4",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The table marks actions/checkout's `path` as 'prefix'. That is right only for a checkout of another repository. For this repository, `path: src` becomes `next/src` (trial: exit 0, step with {'path': 'next/src'}). After the cutover, run steps in the workspace see src/ as the new tree. On the branch, run steps in next/ see next/src/ as the whole branch root: the old system at its top, the new tree at src/next. So the run steps differ, and no prefix can make the views the same. Rule 3 asks for a refusal here. Today's ci.yml sets no path.",
+       "proposed_fix": "Mark checkout's `path` as 'refuse' with a message that a person must decide, or prefix it only when the same step sets `repository:` to another repository. Add a test."
+      },
+      {
+       "id": "NEXTYML-C2-5",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The git refusal is a closed list, but the header's wording is general: 'git flags that name paths relative to the git toplevel (...)'. These run lines also print paths relative to the toplevel, and each exits 0: `git status -z` (implies porcelain v1), `git diff --raw`, `--dirstat`, `--summary`, `--compact-summary`, `--check`, and a plain `git diff ... | grep '^+++ b/plugins'` (patch headers). Today's ci.yml runs no git command.",
+       "proposed_fix": "Either say in the header that the list is closed ('these flags and only these'), or add --raw, --dirstat, --summary, --compact-summary and --check, plus `git status` with -z. Leave plain patch output to the reviewer, and say so in the header."
+      },
+      {
+       "id": "NEXTYML-C2-6",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The dash-form uses: handler (line 533) rebuilds the line as `\" \" * indent + \"- uses: \" + value.lstrip() + tail` instead of carrying it. A source line `      - uses:   actions/checkout@v6` comes out as `      - uses: actions/checkout@v6`. The meaning is the same, but rule 2 says every other line is byte-identical, and the key-order handler (line 553) already carries its line as it is. This is cosmetic.",
+       "proposed_fix": "Emit `raw` in the dash-form handler, as the key-order handler does, and add a test that a uses: line with unusual spacing is carried byte for byte."
+      }
+     ]
+    }
+   },
+   {
+    "pass": 3,
+    "findings": [
+     {
+      "id": "NEXTYML-C2-1",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Some step shapes are still not recognised as steps. Each of these exits 0, and actionlint reports nothing on the output. (a) A quoted step key, `\"working-directory\": plugins/vsdd-factory`: carried, and the step parses with working-directory 'plugins/vsdd-factory'. On this branch that step runs in the old system's plugins/ tree, the green-run-on-the-wrong-tree case rule 3 exists to refuse; the refusal checks only the unquoted spelling, although quoted top-level keys are refused. (b) `- \"uses\": ./local-action`: carried, so a local action passes. (c) `- \"uses\": astral-sh/setup-uv@<sha>` without a with: block: no working-directory: next is added. (d) A flow-style step, `- {uses: actions/setup-node@v7, with: {node-version-file: .nvmrc}}`: carried with .nvmrc unprefixed, so the first push fails in setup-node. A flow-style setup-uv step is likewise not relocated. (e) A bare `-` line followed by `uses: astral-sh/setup-uv@<sha>` after a checkout step: the uses: is taken as a second key of the checkout step, whose action is already set, so setup-uv is not relocated. These styles are rare, but each defeats a refusal of rule 3 or a rewrite of rule 2f in silence.",
+      "proposed_fix": "Under jobs:, refuse any key whose first character is a quote (as the top-level check already does), behind a dash or not. Refuse a step dash followed by `{`, `[`, a quote, or nothing (a bare `-`). Refuse a second `uses:` within one step. Add one test per shape: (a), (b), (c), (d) and (e)."
+     },
+     {
+      "id": "NEXTYML-C2-2",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "Shapes that are off the generator's grid, or in flow style, can still get past it. (a) Job keys at indent 3: `   container:` is not registered, because registration needs indent == 4 and the off-grid refusal needs indent > 4. Its `     volumes:` is carried: exit 0, and the parse shows container {'image': 'git:latest', 'volumes': ['/mnt/store:/mnt/store']}. `   services:` with a volumes: child also exits 0. (b) A flow-style `container: {image: 'git:latest', volumes: ['/mnt/store:/mnt/store']}` at the proper indent 4: exit 0, volumes carried. The block-style control exits 2. This matters because the git-floor unit adds a container job. (c) The generator writes `  group: next-...` and `    working-directory: next` at fixed indents and does not check the source's. With concurrency children at indent 4 it exits 0 and writes a file that PyYAML and actionlint reject ('mapping values are not allowed'). With defaults at 4/8 it exits 0 and puts working-directory beside run: (actionlint: expected \"run\" key for \"defaults\" section but got \"working-directory\"). Case (c) would be caught later by actionlint or test (1) on the real file; (a) and (b) are caught by nothing. The header says the 2/4/6/8 grid is the generator's own rule, but it does not hold that rule here.",
+      "proposed_fix": "Under jobs:, refuse a non-dash line at indent 3, or at any indent other than 4 when its parent is a job id. Refuse a flow-style value (`{` or `[`) on container:, services: and their volumes:, as is already done for on:, with: and the others. In the concurrency: block, refuse a child not at indent 2; in defaults:, refuse run: not at 2 and its children not at 4. Add a test for each."
+     },
+     {
+      "id": "NEXTYML-C2-3",
+      "severity": "minor",
+      "file": "rewrite/tools/test_gen_next_yml.py",
+      "problem": "The refusal of a `with:` that comes before its step's `uses:` (gen_next_yml.py lines 564-570, part of the R-1 fix) is held by no test. With that ref.add replaced by `pass` in a scratch copy, all 76 tests pass. The generator then exits 0 on `- name: Set up Node` / `with:` / `node-version-file: .nvmrc` / `uses: actions/setup-node@v7`, and the step parses with node-version-file '.nvmrc', unprefixed. test_step_key_not_two_spaces_after_the_dash_is_refused meets this refusal by accident but asserts the other message.",
+      "proposed_fix": "Add a test: a name-first step whose with: (holding node-version-file: .nvmrc) precedes its uses: actions/setup-node@v7 exits 2, and the message names the with: line ('`with:` before the step's `uses:`')."
+     },
+     {
+      "id": "NEXTYML-C2-4",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The table marks actions/checkout's `path` as 'prefix'. That is right only for a checkout of another repository. For this repository, `path: src` becomes `next/src` (trial: exit 0, step with {'path': 'next/src'}). After the cutover, run steps in the workspace see src/ as the new tree. On the branch, run steps in next/ see next/src/ as the whole branch root: the old system at its top, the new tree at src/next. So the run steps differ, and no prefix can make the views the same. Rule 3 asks for a refusal here. Today's ci.yml sets no path.",
+      "proposed_fix": "Mark checkout's `path` as 'refuse' with a message that a person must decide, or prefix it only when the same step sets `repository:` to another repository. Add a test."
+     },
+     {
+      "id": "NEXTYML-C2-5",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The git refusal is a closed list, but the header's wording is general: 'git flags that name paths relative to the git toplevel (...)'. These run lines also print paths relative to the toplevel, and each exits 0: `git status -z` (implies porcelain v1), `git diff --raw`, `--dirstat`, `--summary`, `--compact-summary`, `--check`, and a plain `git diff ... | grep '^+++ b/plugins'` (patch headers). Today's ci.yml runs no git command.",
+      "proposed_fix": "Either say in the header that the list is closed ('these flags and only these'), or add --raw, --dirstat, --summary, --compact-summary and --check, plus `git status` with -z. Leave plain patch output to the reviewer, and say so in the header."
+     },
+     {
+      "id": "NEXTYML-C2-6",
+      "severity": "minor",
+      "file": "rewrite/tools/gen_next_yml.py",
+      "problem": "The dash-form uses: handler (line 533) rebuilds the line as `\" \" * indent + \"- uses: \" + value.lstrip() + tail` instead of carrying it. A source line `      - uses:   actions/checkout@v6` comes out as `      - uses: actions/checkout@v6`. The meaning is the same, but rule 2 says every other line is byte-identical, and the key-order handler (line 553) already carries its line as it is. This is cosmetic.",
+      "proposed_fix": "Emit `raw` in the dash-form handler, as the key-order handler does, and add a test that a uses: line with unusual spacing is carried byte for byte."
+     }
+    ],
+    "fix": {
+     "outcomes": [
+      {
+       "id": "NEXTYML-C2-1",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced all five shapes exiting 0 (a: quoted step key carried with working-directory 'plugins/vsdd-factory'; b: '- \"uses\": ./local-action' passes; c: quoted setup-uv gets no working-directory: next; d: flow-style step keeps .nvmrc unprefixed; e: bare '-' lets setup-uv ride the checkout step). Fixed in gen_next_yml.py: the steps region now recognizes any line starting with '-' and refuses a bare '-', a flow-style step ({/[/quoted) behind the dash, and a quoted key behind the dash; the step-key branch refuses a quoted step key; a second uses: in one step is refused. Five refusal tests plus a second-uses test added (TestStepShapesRefused); all six fail against the pre-fix generator."
+      },
+      {
+       "id": "NEXTYML-C2-2",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced: (a) job keys at indent 3 exit 0 and carry volumes (parse: container {'image': ..., 'volumes': [...]}); (b) flow-style container at indent 4 exits 0 with volumes carried; (c) concurrency children at indent 4 yield output PyYAML rejects ('mapping values are not allowed here'), defaults at 4/8 put working-directory beside run:. Fixed: the indent<=4 branch now refuses a non-dash key at any indent other than 2 (job id) or 4 (job keys), refuses quoted job keys, and refuses flow-style container:/services:; the volumes check also refuses a flow-style volumes: value; the concurrency transform refuses children not at indent 2 and the defaults transform refuses run: not at 2 and shell: not at 4 (both skip comment lines). Four tests added (TestOffGridJobShapesRefused); all fail against the pre-fix generator."
+      },
+      {
+       "id": "NEXTYML-C2-3",
+       "outcome": "fixed",
+       "what_was_done": "Confirmed by reading the generator (lines 564-570) that the with:-before-uses refusal exists but is held by no test. Added TestWithBeforeUses.test_with_before_uses_is_refused: a name-first step whose with: (node-version-file: .nvmrc) precedes its uses: exits 2, the message contains '`with:` before the step`s `uses:`' and names the with: line. As predicted by the finding, this test passes both before and after my changes (the refusal was pre-existing); it now guards it against regression."
+      },
+      {
+       "id": "NEXTYML-C2-4",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced: 'path: src' exits 0 and parses as path 'next/src'. Implemented the second proposed option: checkout's path is now 'checkout-path' in the table \u2014 it is prefixed only when the same step sets repository: (then run steps in next/ see the foreign checkout at the same relative path as run steps at the root would after the cutover); without repository: the generator refuses, since the checkout of this repository moves wholesale and no prefix keeps the views equal. The decision is deferred to finish_step so repository: may come before or after path:. Two tests added: refusal without repository:, prefix ('next/src') plus parse assertion with repository: \u2014 the refusal test fails against the pre-fix generator."
+      },
+      {
+       "id": "NEXTYML-C2-5",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced all seven spellings exiting 0 (git status -z/-s, git diff --raw/--dirstat=lines/--summary/--compact-summary/--check). Did both halves of the proposed fix: _GIT_TOPLEVEL_FLAG now also matches --raw, --dirstat, --summary, --compact-summary and --check, and a git-status check refuses git status with -z/-s/--short (porcelain v1 prints toplevel-relative paths); and the header now states the list is closed ('this list is closed') and that plain git diff patch output (its '+++ b/...' headers) is left to the reviewer. Two tests added: the new flags refuse naming the run line, and a control proving a bare git diff and a piped patch-header grep still exit 0. The refusal test fails against the pre-fix generator."
+      },
+      {
+       "id": "NEXTYML-C2-6",
+       "outcome": "fixed",
+       "what_was_done": "Reproduced: source line '      - uses:   actions/checkout@v6' came out normalized to one space. Changed the dash-form uses handler to emit raw (as the key-order handler already does); the action lookup and setup-uv relocation are unaffected. Test added (TestDashUsesLineIsCarried.test_odd_spacing_in_the_uses_line_survives) asserting the line is carried byte for byte; it fails against the pre-fix generator."
+      }
+     ],
+     "checks": [
+      {
+       "command": "python3 -B rewrite/tools/test_gen_next_yml.py",
+       "result": "Ran 93 tests, OK (76 before the fix, all still passing; 17 new)"
+      },
+      {
+       "command": "new tests against the preserved pre-fix generator (module GEN swapped)",
+       "result": "14 of 17 new tests FAIL pre-fix, each with 'SystemExit not raised' or the wrong output; the 3 that pass are the C2-3 guard (refusal pre-existed, now held) and two positive controls whose behavior is identical pre/post by design"
+      },
+      {
+       "command": "reproduction of all six findings before fixing",
+       "result": "every case exited 0: quoted step key carried as 'plugins/vsdd-factory'; '- \"uses\": ./local-action' passed; quoted/bare-dash/flow setup-uv unrelocated; flow setup-node kept unprefixed .nvmrc; indent-3 job carried volumes (parse: container {'image': ..., 'volumes': [...] }); flow container carried volumes; concurrency children at indent 4 produced YAML rejected with 'mapping values are not allowed here'; defaults at 4/8 put '    working-directory: next' beside run:; checkout 'path: src' became 'next/src'; seven git spellings unchecked; '- uses:   actions/...' normalized"
+      },
+      {
+       "command": "python3 -B rewrite/tools/gen_next_yml.py --check",
+       "result": "exit 0: '/Users/jmagady/dev2/vsdd-factory/.github/workflows/next.yml is up to date'; regeneration wrote the same 120 lines (the real file is byte-identical to before \u2014 today's ci.yml trips none of the new refusals)"
+      },
+      {
+       "command": "/opt/homebrew/bin/actionlint .github/workflows/next.yml (actionlint 1.7.12)",
+       "result": "exit 0, no messages"
+      },
+      {
+       "command": "/opt/homebrew/bin/actionlint next/.github/workflows/ci.yml",
+       "result": "exit 0, no messages (nothing to report as a finding about ci.yml)"
+      },
+      {
+       "command": "core_* checks of next/tests/lint/test_ci_workflow.py on the generated file's parse",
+       "result": "hold: core_check_names, core_floors, core_paths_exist, core_fresh_checkout; general_problems == []; both pytest_calls parse; coverage_problems == []. Do not hold, as rule 2 dictates: core_triggers (holds ci.yml's [main, develop]+pull_request; the generated file has one push of rewrite/v1, rule 2c) and core_node_from_nvmrc (expects '.nvmrc'; generated reads 'next/.nvmrc', rule 2f). core_coverage/core_workflows_step/core_launcher_step are exercised through the same readers in the suite's transfer test where applicable"
+      },
+      {
+       "command": "hygiene",
+       "result": "no __pycache__ anywhere under rewrite/tools or next/ outside its prebuilt .venv (all Python ran with -B); only the three task files changed in the repository; scratch mktemp directories removed"
+      }
+     ]
+    },
+    "confirm": {
+     "verdicts": [
+      {
+       "id": "NEXTYML-C2-1",
+       "holds": true,
+       "evidence": "I reproduced each shape against the current gen_next_yml.py through a scratch harness, and each now exits 2 naming its line. (a) A quoted step key `\"working-directory\": plugins/vsdd-factory`, single- or double-quoted, name-first or after `- run:`, is refused at line 32 ('a quoted step key'). (b) `- \"uses\": ./local-action` is refused at line 26 and (c) `- \"uses\": astral-sh/setup-uv@<sha>` at line 27 ('a quoted key behind the step dash'); the name-first spelling with a quoted uses is refused at line 28. (d) A flow-style setup-node step and a flow-style setup-uv step are refused ('a flow-style step'). (e) A bare `-`, with or without trailing spaces, is refused ('a bare `-`'). A second `uses:` in one step is refused. Control: `- # comment` followed by `uses: astral-sh/setup-uv` still exits 0 and gets working-directory: next. I disabled each refusal in turn in a scratch copy of the tree, and its named test fails: test_quoted_step_key_is_refused, both quoted-behind-dash tests, test_flow_style_step_is_refused, test_bare_dash_step_is_refused (refusal replaced by pass) and test_second_uses_in_one_step_is_refused. The finding's shapes are settled. Two things remain: the broader fix it proposed, 'under jobs:, refuse any key whose first character is a quote', was narrowed (see C3-2), and the new dash-line refusals over-reach (see C3-3)."
+      },
+      {
+       "id": "NEXTYML-C2-2",
+       "holds": true,
+       "evidence": "Reproduced against the current generator. (a) `   container:` at indent 3, with `volumes:` under it, exits 2 at line 117, and `   services:` at indent 3 exits 2 at line 118 ('a job id sits at indent 2 and a job's keys at indent 4'). (b) A flow-style `container: {image: 'git:latest', volumes: [...]}` and a flow-style `services: {db: {...}}` exit 2 ('a flow-style `container:`/`services:`'). (c) Concurrency children at indent 4 are refused at lines 13 and 14. Defaults at 4/8 are refused at lines 17 (`run:`) and 18 (`shell:`), and defaults at 2/6 at line 18. I disabled each of the five new checks in turn in a scratch copy (off-grid key, flow container, flow volumes, concurrency indent, defaults run indent, defaults shell indent), and the named TestOffGridJobShapesRefused test fails each time. The reported shapes are settled. Two flow-style or quoted spellings of the same hole still pass, a services entry `db: {image: ..., volumes: [...]}` and a quoted `\"volumes\":` under container:. They are reported as C3-2."
+      },
+      {
+       "id": "NEXTYML-C2-3",
+       "holds": true,
+       "evidence": "A name-first step whose `with:` (node-version-file: .nvmrc) comes before `uses: actions/setup-node@v7` exits 2 at line 29 ('`with:` before the step's `uses:`'). With that ref.add replaced by `pass` in a scratch copy, TestWithBeforeUses.test_with_before_uses_is_refused fails (1 failure). The refusal is now held by a test."
+      },
+      {
+       "id": "NEXTYML-C2-4",
+       "holds": false,
+       "evidence": "The reported shape is fixed: `path: src` with no repository: exits 2 at line 28. Both breaks are caught: setting the table back to 'prefix' and dropping the repository check each make test_path_without_repository_is_refused fail. The fix's condition, however, is only 'the step sets repository:', whatever the value, while the finding asked for 'to another repository'. A checkout of this repository that names it still gets prefixed. Trial: `repository: ${{ github.repository }}` / `ref: main` / `path: base` exits 0 and parses as {'repository': '${{ github.repository }}', 'ref': 'main', 'path': 'next/base'}. On the branch, run steps in next/ then see base/ as the whole branch root, old plugins/ included. After the cutover base/ is the new tree. The two views differ, which is the finding's exact case, so it is not settled. A related hole the fix leaves open (C3-4): `repository: someone/other` with no path: is carried (exit 0). That checkout replaces the workspace, so next/ is gone for every later run step on the branch."
+      },
+      {
+       "id": "NEXTYML-C2-5",
+       "holds": true,
+       "evidence": "Every spelling named in the finding now exits 2 at line 32 ('relative to the git toplevel'): git status -z/-s/--short and git diff --raw/--dirstat/--summary/--compact-summary/--check. Controls exit 0: `git diff HEAD~1` and `git diff HEAD~1 | grep '^+++ b/plugins'`. The header says 'this list is closed' and leaves plain patch output to the reviewer. Breaks: dropping the new alternation from _GIT_TOPLEVEL_FLAG, or disabling the _git_status_is_short call, makes test_status_and_more_diff_spelling_flags_are_refused fail. Changing the header wording is held by no test, but it is documentation. The finding is settled, but the fix opened C3-5. The new flags match on any line, not only git lines. The added -s/--short refusal rests on a false claim: `git status -s` run from next/ printed `plugins/x.txt`, relative to the working directory, while -z and --porcelain printed `next/plugins/x.txt`. And `git status -zuno` and `git -C . status -z` still exit 0."
+      },
+      {
+       "id": "NEXTYML-C2-6",
+       "holds": true,
+       "evidence": "`      - uses:   actions/checkout@v6` comes out byte for byte. `      - uses:  astral-sh/setup-uv@<sha>    # v10.4.0` also comes out byte for byte and is still followed by `with:` / `working-directory: next`. With the line rebuilt (`\" \" * indent + \"- uses: \" + value.lstrip() + tail`) in a scratch copy, TestDashUsesLineIsCarried.test_odd_spacing_in_the_uses_line_survives fails. Whole-file checks: 93 tests pass under both next/.venv/bin/python -B and python3 -B. `--check` exits 0 ('up to date'). actionlint 1.7.12 (Homebrew, go1.26.3) reports nothing on next.yml or on ci.yml. A diff of next.yml against ci.yml shows exactly the differences rule 2 names: the 2-line header, name, the on: block, the group prefix, the defaults working-directory, two setup-uv with-blocks and three next/.nvmrc. On the generated parse, general_problems is []. core_check_names, core_floors, core_paths_exist, core_fresh_checkout and core_coverage hold. core_triggers fails by design (rule 2c), and so does core_node_from_nvmrc on next/.nvmrc (rule 2f). I did not run core_workflows_step or core_launcher_step because of the machine's load; their inputs, the run: texts, are byte-identical in the diff."
+      }
+     ],
+     "new_findings": [
+      {
+       "id": "NEXTYML-C3-1",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "A flow-style `steps:` value, or a flow-style job, is carried unchecked. This is the job-level sibling of C2-1(d), which refuses only a flow step behind a dash. Each trial below exits 0, and actionlint 1.7.12 reports nothing on the output. (1) `    steps: [{uses: actions/checkout@v6}, {uses: actions/setup-node@v7, with: {node-version-file: .nvmrc}}, {run: ls, working-directory: plugins/vsdd-factory}]`: the parse keeps '.nvmrc' unprefixed and working-directory 'plugins/vsdd-factory', so that step runs in the old system's tree. (2) A multi-line `    steps: [` followed by `      {uses: ./local-action},` carries a local action. (3) `  late: {name: late, runs-on: ubuntu-latest, timeout-minutes: 10, steps: [{uses: 'astral-sh/setup-uv@<sha>'}]}` gives setup-uv no working-directory. Test (1), run on the then-current ci.yml, would catch only the setup-node part. The working-directory and the local action are caught by nothing.",
+       "proposed_fix": "Refuse a flow-style value (`{` or `[` after the colon, with any comment stripped) on `jobs:`, on a job id at indent 2 and on `steps:`. Also refuse any line under jobs: whose first character is `{` or `[`, which catches the continuation of the multi-line form. Add one test per shape."
+      },
+      {
+       "id": "NEXTYML-C3-2",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The structural and volumes refusals still test only the unquoted spelling, and only block style, outside steps and job keys. Trials: (1) A quoted `\"volumes\":` under `container:` exits 0, the parse shows container {'image': 'git:latest', 'volumes': ['/mnt/store:/mnt/store']}, and actionlint is silent. (2) A services entry in flow style, `      db: {image: 'postgres:16', volumes: ['/mnt:/mnt']}`, exits 0 with the volumes carried. (3) `    \"working-directory\": elsewhere` in defaults.run exits 0, and PyYAML (so load_ci) reads defaults.run.working-directory as 'elsewhere'. actionlint does flag the duplicate key. (4) `  \"group\": ci-${{ github.ref }}` exits 0 and keeps the ci- prefix, which defeats rule 2d. Test (1) on the real file would catch (3) and (4), but nothing catches (1) and (2). The git-floor and team units add container jobs.",
+       "proposed_fix": "Strip one pair of surrounding quotes from a key before the structural refusals and the volumes check, or refuse any quoted key inside the concurrency:, defaults:, container: and services: blocks. Refuse a flow-style value on any child of services: (a service entry). Add a test for each of the four shapes."
+      },
+      {
+       "id": "NEXTYML-C3-3",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The C2-1 fix applies its step-shape refusals to every dash line under jobs:, not only to items of a `steps:` list. Valid job-level block sequences are now refused, with a message about steps. A block-style matrix `python:` / `- \"3.11\"` / `- \"3.15\"` is refused at both items ('a quoted key behind the step dash'). The lint requires matrix values to be strings, so the quotes are needed, and the team unit runs 'on both Pythons'. Also refused: a container or services `ports:` / `- \"8080:80\"`, `runs-on:` / `- 'self-hosted'`, and a matrix item `- [a, b]` ('a flow-style step'). An older refusal from pass 2 belongs to the same class: a `container:` value inside a matrix `include:` entry, the natural shape of the team job ('Ubuntu with git 2.34 in a container, and macOS'), is refused as 'a `container:` key at indent 12 ... re-indent the job'. A unit author who meets one of these is told to fix something that is not wrong.",
+       "proposed_fix": "Track the dash indent of the current job's `steps:` list. Apply the step logic and step-shape refusals only to dash lines at that indent, and carry other dash lines, which are still scanned. Replace the deep `container:`/`services:` refusal with a rule that a job id's keys sit at indent 4, and register container:/services: only there. To stay conservative, refuse a `volumes:` key anywhere under jobs:. Add tests: a block-style quoted matrix, a quoted port, and an include matrix with a container value each exit 0, with the job byte-identical."
+      },
+      {
+       "id": "NEXTYML-C3-4",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "checkout's `repository:` is taken as proof of another repository, and as a plain key otherwise. (1) This repository named explicitly: `repository: ${{ github.repository }}` / `ref: main` / `path: base` exits 0 with path 'next/base'. That is the C2-4 case: the branch view (the whole branch root under base/) differs from the post-cutover view (the new tree under base/). (2) `repository: someone/other` without `path:` exits 0. That checkout replaces the workspace contents, so next/ is gone and every later run step's working-directory fails at the first push. After the cutover the same steps run in the other repository. Today's ci.yml sets neither key.",
+       "proposed_fix": "Prefix `path` only when `repository:` is a literal owner/name that differs, compared case-insensitively, from this repository's slug (held as a constant). Refuse an expression value of repository:. Refuse a checkout that sets `repository:` without `path:`. Alternatively, since ci.yml uses neither key, refuse both `path` and `repository` and leave the decision to a person. Add tests for both shapes."
+      },
+      {
+       "id": "NEXTYML-C3-5",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "The C2-5 additions to _GIT_TOPLEVEL_FLAG match on any line, not only git commands. Without a word boundary before a hyphen, `--raw` also matches `--raw-output`. Each of these exits 2 with '`--check`/`--raw`/`--summary`: git names the path relative to the git toplevel': `uv lock --check`, `uv run --no-sync ruff format --check .`, `node --check tools/x.mjs`, `npx prettier --check .`, `jq --raw-output .version package.json`, and this repository's own `python3 -B tools/build.py --check` (next/tools/build.py takes --check). The git-status refusal of -s/--short rests on a false claim, made in the code comment, the message and the header ('implies porcelain v1'). Checked in a scratch repository from its next/ subdirectory: `git status -s` and `--short` print `plugins/x.txt`, relative to the working directory under status.relativePaths. Only -z and --porcelain print `next/plugins/x.txt`. Meanwhile, the real toplevel-relative spellings `git status -zuno` and `git -C . status -z` exit 0.",
+       "proposed_fix": "Apply the flag pattern only within a command segment (split on |, ;, && and ||) that starts with git, allowing global options such as -C <dir>, --no-pager and -c k=v before the subcommand. Drop -s/--short from the status check, and correct the comment, message and header: only -z and --porcelain are toplevel-relative. Match -z inside a combined short-flag group (`-[A-Za-z]*z[A-Za-z]*`). Add tests: `uv lock --check`, `jq --raw-output` and `tools/build.py --check` exit 0; `git status -zuno` and `git -C . status -z` exit 2."
+      },
+      {
+       "id": "NEXTYML-C3-6",
+       "severity": "minor",
+       "file": "rewrite/tools/gen_next_yml.py",
+       "problem": "Two wording slips, both cosmetic. (1) The second-uses refusal says 'the first one is the action in YAML'. Readers do not agree on that. PyYAML, and so load_ci, keeps the last key: `- uses: actions/checkout@v6` / `uses: astral-sh/setup-uv@v1` loads as {'uses': 'astral-sh/setup-uv@v1'}. actionlint rejects it: 'key \"uses\" is duplicated in element of \"steps\" section'. (2) Header line 58 writes the flow step as `- {{...}}`. The doubled braces belong to a format string, but this is a plain docstring, so they print literally.",
+       "proposed_fix": "Change the message to say that YAML readers disagree on a duplicated `uses:` (PyYAML keeps the last; actionlint rejects it), and write `- {...}` in the header."
+      }
+     ]
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "NEXTYML-C2-4",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "The table marks actions/checkout's `path` as 'prefix'. That is right only for a checkout of another repository. For this repository, `path: src` becomes `next/src` (trial: exit 0, step with {'path': 'next/src'}). After the cutover, run steps in the workspace see src/ as the new tree. On the branch, run steps in next/ see next/src/ as the whole branch root: the old system at its top, the new tree at src/next. So the run steps differ, and no prefix can make the views the same. Rule 3 asks for a refusal here. Today's ci.yml sets no path.",
+    "proposed_fix": "Mark checkout's `path` as 'refuse' with a message that a person must decide, or prefix it only when the same step sets `repository:` to another repository. Add a test."
+   },
+   {
+    "id": "NEXTYML-C3-1",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "A flow-style `steps:` value, or a flow-style job, is carried unchecked. This is the job-level sibling of C2-1(d), which refuses only a flow step behind a dash. Each trial below exits 0, and actionlint 1.7.12 reports nothing on the output. (1) `    steps: [{uses: actions/checkout@v6}, {uses: actions/setup-node@v7, with: {node-version-file: .nvmrc}}, {run: ls, working-directory: plugins/vsdd-factory}]`: the parse keeps '.nvmrc' unprefixed and working-directory 'plugins/vsdd-factory', so that step runs in the old system's tree. (2) A multi-line `    steps: [` followed by `      {uses: ./local-action},` carries a local action. (3) `  late: {name: late, runs-on: ubuntu-latest, timeout-minutes: 10, steps: [{uses: 'astral-sh/setup-uv@<sha>'}]}` gives setup-uv no working-directory. Test (1), run on the then-current ci.yml, would catch only the setup-node part. The working-directory and the local action are caught by nothing.",
+    "proposed_fix": "Refuse a flow-style value (`{` or `[` after the colon, with any comment stripped) on `jobs:`, on a job id at indent 2 and on `steps:`. Also refuse any line under jobs: whose first character is `{` or `[`, which catches the continuation of the multi-line form. Add one test per shape."
+   },
+   {
+    "id": "NEXTYML-C3-2",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "The structural and volumes refusals still test only the unquoted spelling, and only block style, outside steps and job keys. Trials: (1) A quoted `\"volumes\":` under `container:` exits 0, the parse shows container {'image': 'git:latest', 'volumes': ['/mnt/store:/mnt/store']}, and actionlint is silent. (2) A services entry in flow style, `      db: {image: 'postgres:16', volumes: ['/mnt:/mnt']}`, exits 0 with the volumes carried. (3) `    \"working-directory\": elsewhere` in defaults.run exits 0, and PyYAML (so load_ci) reads defaults.run.working-directory as 'elsewhere'. actionlint does flag the duplicate key. (4) `  \"group\": ci-${{ github.ref }}` exits 0 and keeps the ci- prefix, which defeats rule 2d. Test (1) on the real file would catch (3) and (4), but nothing catches (1) and (2). The git-floor and team units add container jobs.",
+    "proposed_fix": "Strip one pair of surrounding quotes from a key before the structural refusals and the volumes check, or refuse any quoted key inside the concurrency:, defaults:, container: and services: blocks. Refuse a flow-style value on any child of services: (a service entry). Add a test for each of the four shapes."
+   },
+   {
+    "id": "NEXTYML-C3-3",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "The C2-1 fix applies its step-shape refusals to every dash line under jobs:, not only to items of a `steps:` list. Valid job-level block sequences are now refused, with a message about steps. A block-style matrix `python:` / `- \"3.11\"` / `- \"3.15\"` is refused at both items ('a quoted key behind the step dash'). The lint requires matrix values to be strings, so the quotes are needed, and the team unit runs 'on both Pythons'. Also refused: a container or services `ports:` / `- \"8080:80\"`, `runs-on:` / `- 'self-hosted'`, and a matrix item `- [a, b]` ('a flow-style step'). An older refusal from pass 2 belongs to the same class: a `container:` value inside a matrix `include:` entry, the natural shape of the team job ('Ubuntu with git 2.34 in a container, and macOS'), is refused as 'a `container:` key at indent 12 ... re-indent the job'. A unit author who meets one of these is told to fix something that is not wrong.",
+    "proposed_fix": "Track the dash indent of the current job's `steps:` list. Apply the step logic and step-shape refusals only to dash lines at that indent, and carry other dash lines, which are still scanned. Replace the deep `container:`/`services:` refusal with a rule that a job id's keys sit at indent 4, and register container:/services: only there. To stay conservative, refuse a `volumes:` key anywhere under jobs:. Add tests: a block-style quoted matrix, a quoted port, and an include matrix with a container value each exit 0, with the job byte-identical."
+   },
+   {
+    "id": "NEXTYML-C3-4",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "checkout's `repository:` is taken as proof of another repository, and as a plain key otherwise. (1) This repository named explicitly: `repository: ${{ github.repository }}` / `ref: main` / `path: base` exits 0 with path 'next/base'. That is the C2-4 case: the branch view (the whole branch root under base/) differs from the post-cutover view (the new tree under base/). (2) `repository: someone/other` without `path:` exits 0. That checkout replaces the workspace contents, so next/ is gone and every later run step's working-directory fails at the first push. After the cutover the same steps run in the other repository. Today's ci.yml sets neither key.",
+    "proposed_fix": "Prefix `path` only when `repository:` is a literal owner/name that differs, compared case-insensitively, from this repository's slug (held as a constant). Refuse an expression value of repository:. Refuse a checkout that sets `repository:` without `path:`. Alternatively, since ci.yml uses neither key, refuse both `path` and `repository` and leave the decision to a person. Add tests for both shapes."
+   },
+   {
+    "id": "NEXTYML-C3-5",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "The C2-5 additions to _GIT_TOPLEVEL_FLAG match on any line, not only git commands. Without a word boundary before a hyphen, `--raw` also matches `--raw-output`. Each of these exits 2 with '`--check`/`--raw`/`--summary`: git names the path relative to the git toplevel': `uv lock --check`, `uv run --no-sync ruff format --check .`, `node --check tools/x.mjs`, `npx prettier --check .`, `jq --raw-output .version package.json`, and this repository's own `python3 -B tools/build.py --check` (next/tools/build.py takes --check). The git-status refusal of -s/--short rests on a false claim, made in the code comment, the message and the header ('implies porcelain v1'). Checked in a scratch repository from its next/ subdirectory: `git status -s` and `--short` print `plugins/x.txt`, relative to the working directory under status.relativePaths. Only -z and --porcelain print `next/plugins/x.txt`. Meanwhile, the real toplevel-relative spellings `git status -zuno` and `git -C . status -z` exit 0.",
+    "proposed_fix": "Apply the flag pattern only within a command segment (split on |, ;, && and ||) that starts with git, allowing global options such as -C <dir>, --no-pager and -c k=v before the subcommand. Drop -s/--short from the status check, and correct the comment, message and header: only -z and --porcelain are toplevel-relative. Match -z inside a combined short-flag group (`-[A-Za-z]*z[A-Za-z]*`). Add tests: `uv lock --check`, `jq --raw-output` and `tools/build.py --check` exit 0; `git status -zuno` and `git -C . status -z` exit 2."
+   },
+   {
+    "id": "NEXTYML-C3-6",
+    "severity": "minor",
+    "file": "rewrite/tools/gen_next_yml.py",
+    "problem": "Two wording slips, both cosmetic. (1) The second-uses refusal says 'the first one is the action in YAML'. Readers do not agree on that. PyYAML, and so load_ci, keeps the last key: `- uses: actions/checkout@v6` / `uses: astral-sh/setup-uv@v1` loads as {'uses': 'astral-sh/setup-uv@v1'}. actionlint rejects it: 'key \"uses\" is duplicated in element of \"steps\" section'. (2) Header line 58 writes the flow step as `- {{...}}`. The doubled braces belong to a format string, but this is a plain docstring, so they print literally.",
+    "proposed_fix": "Change the message to say that YAML readers disagree on a duplicated `uses:` (PyYAML keeps the last; actionlint rejects it), and write `- {...}` in the header."
+   }
+  ]
+ }
+}

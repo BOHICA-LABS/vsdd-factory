@@ -1555,7 +1555,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - For others: the `setup-uv` cache that the lint's rule G8 does not see (`NEXTYML-R-11`, for `lint`); whether a
   workflow-level working directory reaches a container job (`NEXTYML-B-1`, shown by probe P10-11).
 
-### 2026-11-27 15:38: the evidence folder of probe round 10 is complete and committed
+### 2026-11-27 15:35: the evidence folder of probe round 10 is complete and committed
 
 - `probes-10-evidence` reported: the home name is out of the steps group's files (73 places), the steps plugin,
   launcher, reducers and the two scripts that really ran for P10-5 are copied, the session group has its
@@ -1566,3 +1566,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   completion pass refreshed the index of one scratch project under `~/.vsdd-probes/` (no content changed).
 - The orchestrating session's own sweep of the 114 files: no home name, no e-mail address, no credential field in a
   result file, no temporary-folder name, every record parses, no file over 16 KB.
+
+### 2026-11-27 15:55: the plan of the `next.yml` generator is changed: the parser judges
+
+- The third pass of `next-yml` reported at 15:53: its six minors fixed (one not confirmed) and six new ones, among them
+  refusals of valid shapes (a block-style matrix of quoted strings; `uv lock --check` and `tools/build.py --check`
+  taken for git flags). The generator had grown to 818 lines of rules about line shapes. That was the first plan's
+  mistake: line shapes are unbounded, so review could not converge.
+- The revised plan (`rewrite/workflows/next-yml-2.js`, launched 15:55, `wf_fc298c7c-8b8`): the generator loads
+  `ci.yml` with PyYAML, scans the parsed document for what a person must decide, writes the text by its few rules,
+  and proves that the parse of what it wrote equals the document computed from the source, or refuses. The tests'
+  heart is one property over a corpus of spellings: exit 2, or the right document. The reviewer attacks it with a
+  fuzzer of its own and with the planned jobs `git-floor` and `team`.
+- The generated file itself has been right since the first build; its hash at 15:55 is `7008011b4f9fdc79fba8e9eea34080e51cd25545`
+  (`git hash-object .github/workflows/next.yml`) and must not change through the rebuild.
