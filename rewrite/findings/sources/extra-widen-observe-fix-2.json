@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-observe-F2-1",
+    "origin": "widening observe, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_liveness.py",
+    "problem": "test_flush_lock_held_never_blocks_session_end failed in the whole-suite run under load (elapsed 1.66 against its elapsed < 1.5 bound) and passed when run once by itself. The absolute bound includes the child's start-up time, which varies with the machine's load, so the test flakes on a loaded machine although the release mechanism is correct. The file is owned by session-rules (wave-1 paths.txt line 159, package H1), so this unit did not edit it.",
+    "proposed_resolution": "Time a control launch with the lock free in the same test, and assert that the held-lock launch exceeds the control by less than RELEASE_WAIT plus a margin, instead of comparing against an absolute elapsed bound. Break: a session end that waits out the stale window still fails it.",
+    "packages": ["H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-F2-2",
+    "origin": "widening observe, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env.py",
+    "problem": "test_stop_products_by_subject_session_and_ports failed in the whole-suite run under load: stop_products(trapped, subject='demo-2', grace=2.0) returned [] where [('demo-2', 28100)] was expected, although product_ports(trapped) had answered {28100} moments before - under load the stop's product listing observed nothing to stop. Run once by itself directly afterwards the test passes (1 passed in 3.11s). This unit's changes touch no file the test reads; the package is gates/env (G1), which owns both the test and py/vsdd/gates/jobs.py's listing.",
+    "proposed_resolution": "Have stop_products (or the test) tolerate a product listing that races the just-settled start: after a start that product_ports already answers, a stop of the same subject should either find it or, in the test, retry once after the record is seen again. Whichever side G1 pins down, the break is the same: a listing that observes nothing while the product is alive must not end the test green.",
+    "packages": ["G1"],
+    "on_slice_path": true
+  }
+]

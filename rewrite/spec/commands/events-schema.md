@@ -22,6 +22,9 @@ tool, in process"; the schema is the event schema ([[schema:event]]). The common
 `v`, `ts` (ISO 8601, UTC), `type` (dotted), `severity` (`info`, `warn`, `block`, `error`) and
 `session_id` ([[topic:event-log]]).
 
+Without `--json` it prints the schema document; with it, `{"ok": true, "schema": ...}`. The log is not read.
+Writes nothing.
+
 ## Who may call it
 
 "Observability stack, reference generation" (the hook design's contribution to the command line). It is not
@@ -29,4 +32,4 @@ among the commands that work outside an initialised project ([[topic:command-con
 
 ## Output and failure cases
 
-The schema document; writes nothing.
+The schema document; writes nothing. Outside an initialised project: exit 2 like every `events` query.

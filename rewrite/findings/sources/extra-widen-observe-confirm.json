@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-observe-C1-1",
+    "origin": "widening observe, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_observe_event_types.py",
+    "problem": "Caused by the fix of WR-observe-8. Rule broken: section 6 part 2's scan must find every emit site and fail on one it cannot read (T14: 'an unreadable emit site in a fixture module fails'; break 'unresolved arguments skipped'). The rewrite of _sites_of left two gaps. (1) The direct-emit fixture of test_emitted_known was deleted: an f-string argument and a computed-string name, each unresolved by line. Nothing now tests an unresolved direct emit. Measured in a clone of the mark: with _sites_of changed so that a direct emit whose argument does not resolve is not appended, test_observe_event_types.py passes (3 passed, 1 xfailed). (2) Direct emits are now collected only inside FunctionDef and AsyncFunctionDef nodes, so a module-level `.log(...)` call is never a site. Measured with a fixture module: `log.log(\"top.level\", \"info\")` and `log.log(f\"{x}.y\", \"info\")` at module level give no site, while both calls in a function are found. The package has no module-level emit today (an ast walk of py/vsdd finds none), so the check passes where it cannot measure.",
+    "proposed_resolution": "In test_observe_event_types.py::_sites_of, collect direct emits over the whole module tree, module level included, and judge the carried-name skip only inside a wrapper's own body (map each call to its enclosing function, if any). Restore the direct-emit fixture beside the two-module fixture: an f-string argument and a computed-string name are the unresolved sites, by line, and a literal name resolves. Add a module-level `log.log(\"top.level\", \"info\")` that must be a site. Breaks: append only resolved direct emits; walk FunctionDefs only.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-C1-2",
+    "origin": "widening observe, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "problem": "Caused by the fix of WR-observe-13. events_dir_of_project now returns vsdd.events.events_dir_for(root), which honours VSDD_EVENTS_DIR from os.environ (not inv.environ). obs.md D9 says the mount is the project's own events directory (`.factory/local/events`, never the override), and OBS-2's resolution says the same ('obs up mounts each project's own directory, never the override'). The function's own docstring still says 'Not the override'. Measured: with VSDD_EVENTS_DIR=/tmp/shared-events, events_dir_of_project('/srv/a') and ('/srv/b') are both /tmp/shared-events. override_text then writes two binds with source /tmp/shared-events, so the collector would ingest one directory once for each registered project, and `up` would mkdir the override directory. The account reports the departure ('equivalent where it is unset'), but the departure contradicts D9. No test sets the variable, since the template environment deletes it.",
+    "proposed_resolution": "stack.events_dir_of_project returns Path(root) / '.factory' / 'local' / 'events' and never reads VSDD_EVENTS_DIR, until H1's OBS-2 gives vsdd.events a helper without the override; then it calls that helper. Test in test_observe_stack.py: monkeypatch.setenv('VSDD_EVENTS_DIR', str(tmp_path / 'elsewhere')), and override_text's bind sources are each project's own events directory. Break: delegate to events_dir_for.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-C1-3",
+    "origin": "widening observe, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/obs.md",
+    "problem": "Spec sentences the fix round made stale. (1) obs.md D11 still says '`ours`: its `ConfigFiles` string equals `\",\".join` of `config_files` or of `previous`'. Since WR-observe-2's fix, owner() answers foreign for an empty ConfigFiles and never matches an empty previous, which the sentence read literally calls ours (the join of [] is ''). (2) events.md's text rule says 'Without `--json` the text is a header and a line a row, or `No events in <log>`'. Since WR-observe-14's fix, the negative replay prints `No session <S> in <log>`.",
+    "proposed_resolution": "Amend obs.md D11: `ours` when the listed ConfigFiles is non-empty and equals `\",\".join` of `config_files` or of a non-empty `previous`. Amend events.md's text sentence: `replay SESSION` with no such session prints `No session <S> in <log>`.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-C1-4",
+    "origin": "widening observe, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "problem": "Caused by the fix of WR-observe-14 part 1. read_registry strips the last newline and then returns [] for an empty text, so an existing registry that holds one blank line (b'\\n') reads as no lines. write_registry_line then seeds the header and drops the blank line, against D10's 'other lines survive a rewrite byte for byte' and its own 'an existing file keeps its lines'. Measured: b'\\n' plus add '/x/y' gives b'# vsdd-factory watched factories. One absolute path per line.\\n# Lines starting with # are comments.\\n/x/y\\n'. The base code gave b'\\n/x/y\\n'.",
+    "proposed_resolution": "stack.read_registry returns [] only for an empty file. For a non-empty text it drops one final newline and splits on '\\n', so b'\\n' reads as ['']. Test in test_observe_stack.py: b'\\n' plus register gives b'\\n/x/y\\n'. Break: the current `text.split('\\n') if text else []` after the strip.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-C1-5",
+    "origin": "widening observe, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_liveness.py",
+    "problem": "Not caused by a fix, and not this unit's test. In the confirmer's whole-suite run (load average 370 to 430), tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end failed at line 389 with `assert elapsed < 1.5` (elapsed 1.6601553749642335). It passed run once more by itself (1 passed in 3.29s). The bound includes the launcher's start-up of a child process, which grows with load. The wave-1 unit session-rules owns the file (rewrite/plans/widen/wave-1/paths.txt line 159).",
+    "proposed_resolution": "In test_flush_lock_held_never_blocks_session_end, measure the store's bounded wait apart from the start-up. Time a control launch of the same hook with the lock free, and assert that the held-lock launch exceeds it by less than RELEASE_WAIT plus a margin, which keeps the bound far below the stale window. Break: a session end that waits out the stale window still fails it.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

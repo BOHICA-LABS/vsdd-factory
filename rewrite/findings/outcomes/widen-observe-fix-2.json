@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-observe-2",
+    "outcome": "fixed",
+    "what_was_done": "Added the missing T10 cell to test_owner_table: after the first up (record with previous []), a listing whose ConfigFiles is '' makes obs down and obs reset each exit 2 with error == M1_FOREIGN.format(files='unknown files'), and the double logs no down and no down -v while the cell runs. The code was already right (an empty listed string owns nothing under D11); the test now bites: with owner() put back to the old 'listed == \",\".join(record.get(key) or [])' with both non-empty conditions dropped, the cell fails (verified).",
+    "where": "next/tests/unit/test_observe_obs_cli.py::test_owner_table (break in next/plugins/vsdd-factory/py/vsdd/observe/stack.py::owner)"
+  },
+  {
+    "id": "WR-observe-3",
+    "outcome": "fixed",
+    "what_was_done": "Extended test_cannot_measure: all five stack.PORT_VARIABLES set to 'abc' are looped over obs down, reset, status and logs, and over obs telemetry in an initialised project (portsproj). Each run exits 2 naming the variable, the registry bytes stay untouched, the project's settings.local.json stays {\"env\": {}}, and the double logs no call at all (length of its argv log unchanged). Breaks verified by dropping _require_ports from _down_like, from _run_status, from _run_logs and from _run_telemetry in turn - each drop fails the test.",
+    "where": "next/tests/unit/test_observe_obs_cli.py::test_cannot_measure (breaks in next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py::_down_like/_run_status/_run_logs/_run_telemetry)"
+  },
+  {
+    "id": "WR-observe-8",
+    "outcome": "fixed",
+    "what_was_done": "Extended the two-module fixture in test_cross_module_wrappers_and_callers: module A now also emits at module level (log.log(TOP, \"info\"), resolved) and from stray(), a function that is not the wrapper, whose local entry_type shares the wrapper's parameter name and is computed at run time - A's single unresolved site, asserted by line. The carried skip therefore provably binds to the wrapper's own body: with carried_here built as the union of the module's wrapper parameters the test fails (verified), as it does when the module body is not scanned and when only resolved emits are appended.",
+    "where": "next/tests/unit/test_observe_event_types.py::test_cross_module_wrappers_and_callers"
+  },
+  {
+    "id": "WR-observe-9",
+    "outcome": "fixed",
+    "what_was_done": "test_refusals_name_their_case now asserts that the O8 answer for `obs telemetry --json` outside an initialised project contains 'not an initialised vsdd-factory project' and does not contain 'internal error'. Break verified: with the telemetry Command declared needs='none', the run dies on a None root and the test fails.",
+    "where": "next/tests/unit/test_observe_obs_cli.py::test_refusals_name_their_case (break in next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py, telemetry Command needs)"
+  },
+  {
+    "id": "WR-observe-15",
+    "outcome": "fixed",
+    "what_was_done": "Strengthened test_held_lock_stops_up_before_the_stack_runs: up, down and reset each run against the held lock, every one exits 2 with the busy message, the double's whole log is exactly 'compose version' lines (no ls, nothing else), and the registry is never written. The old assertion admitted an ls call, which is why no break caught it. Break verified: with the owner lookup and record read hoisted before `with stack.obs_lock(cfg)` in _run_up and _down_like, the test fails.",
+    "where": "next/tests/unit/test_observe_obs_cli.py::test_held_lock_stops_up_before_the_stack_runs (break in next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py::_run_up/_down_like)"
+  },
+  {
+    "id": "WR-observe-6",
+    "outcome": "fixed",
+    "what_was_done": "_unregistration_target now compares the PATH text verbatim with the registry's entries first, then the absolute normalised form, then find_project_root for an existing directory. New test test_unregister_matches_the_verbatim_registry_line: a registry holding '<proj>/' and 'relative/entry' loses both lines, each via `unregister` of the text it carries (removed true, file emptied). Break verified: the normalisation-only comparison leaves '<proj>/' in place (removed false) and refuses 'relative/entry' (exit 2 not_a_project), failing the test. No promised interface changed: the helper is private to cmd_obs.py and its signature is unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py::_unregistration_target; next/tests/unit/test_observe_obs_cli.py::test_unregister_matches_the_verbatim_registry_line"
+  },
+  {
+    "id": "WR-observe-12",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the pre-1.0 comment lines to the 1.0 facts: loki-config.yaml now points at the mounted 1.0 event log (/var/log/factory/*/*.jsonl) instead of .factory/logs/events-*.jsonl, and its label sentence lists all five indexed attributes (service.name, event_type, rule, code, severity) instead of saying five and listing four; otel-collector-config.yaml now speaks event_type/rule/code/severity in the v0.76.0 note and 'Project events from the mounted 1.0 event log' in the pipeline comment. New test test_configs_speak_1_0 fails when docker-compose.yml, otel-collector-config.yaml or loki-config.yaml carries '.factory/logs', 'events-*', 'factory-obs', 'XDG_CONFIG_HOME', 'tools/observability' or 'hook/reason'. Break verified by appending one stale line.",
+    "where": "next/plugins/vsdd-factory/observability/{loki-config.yaml,otel-collector-config.yaml}; next/tests/unit/test_observe_stack_files.py::test_configs_speak_1_0"
+  },
+  {
+    "id": "WR-observe-13",
+    "outcome": "fixed",
+    "what_was_done": "queries.top() now compares event types against EVENT_RULE_BLOCK, the model's constant, instead of the literal 'rule.block'. New test test_rule_outcomes_are_constants_not_literals parses every module of vsdd/observe/*.py plus cli/cmd_events.py with ast and fails on any string constant exactly equal to one of hooks.model's five EVENT_RULE_* values. Break verified: the literal back in top() fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py::top; next/tests/unit/test_observe_event_types.py::test_rule_outcomes_are_constants_not_literals"
+  },
+  {
+    "id": "WR-observe-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_sites_of now scans the whole module for direct emits: every function body (where the carried skip applies only to that function's own wrapper plumbing) and then the statements outside any function, so a module-level emit is a site and no unresolved direct emit is dropped. The direct-emit fixture is restored and widened: module A carries the module-level emit and stray()'s computed local. Breaks verified one by one: carried_here as the union of the module's wrapper parameters, walking FunctionDefs only, and appending only resolved emits each fail test_cross_module_wrappers_and_callers.",
+    "where": "next/tests/unit/test_observe_event_types.py (_sites_of, test_cross_module_wrappers_and_callers)"
+  },
+  {
+    "id": "WR-observe-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "events_dir_of_project returns Path(root)/'.factory'/'local'/'events' directly, never consulting VSDD_EVENTS_DIR, until OBS-2 provides an override-free helper in vsdd.events; its docstring says why (obs.md D9: never the override). The name and signature are unchanged, so callers (override_text, up's mount loop) are unaffected. New test test_events_dir_of_project_ignores_the_override sets VSDD_EVENTS_DIR with monkeypatch and asserts both projects' own directories in override_text. Break verified: delegating to events_dir_for fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py::events_dir_of_project; next/tests/unit/test_observe_stack.py::test_events_dir_of_project_ignores_the_override"
+  },
+  {
+    "id": "WR-observe-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Amended obs.md D11: ours now requires a non-empty listed ConfigFiles equal to the ','-join of config_files or of a non-empty previous, with an empty ConfigFiles and an empty previous owning nothing - matching owner(). Amended events.md's text rule to name the negative replay's line 'No session <SESSION> in <log>' beside 'No events in <log>', as cmd_events.py prints it.",
+    "where": "rewrite/spec/commands/obs.md (D11); rewrite/spec/commands/events.md (text rule)"
+  },
+  {
+    "id": "WR-observe-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "read_registry now returns [] only for an empty (0-byte) file; otherwise it drops one final newline and splits on '\\n', so a registry of a single blank line reads as [''] and the next register appends to it instead of seeding the header over it. New test test_registry_of_one_blank_line_survives_a_register: b'\\n' plus write_registry_line(add='/x/y') leaves exactly b'\\n/x/y\\n'. Break verified: the old 'split if text else []' fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py::read_registry; next/tests/unit/test_observe_stack.py::test_registry_of_one_blank_line_survives_a_register"
+  },
+  {
+    "id": "WR-observe-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's test and not a defect of this unit's files: next/tests/hooks/test_liveness.py is owned by session-rules (wave-1 paths.txt line 159, package H1), so no edit was made here. Filed as WR-observe-F2-1 in rewrite/findings/sources/extra-widen-observe-fix-2.json with the proposed control-launch bound, for the H1 builder. It failed only in the whole-suite run under load (elapsed 1.66 against a 1.5 bound) and passed alone afterwards.",
+    "where": "rewrite/findings/sources/extra-widen-observe-fix-2.json (WR-observe-F2-1); next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end"
+  }
+]

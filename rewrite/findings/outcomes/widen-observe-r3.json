@@ -1,0 +1,20 @@
+[
+  {
+    "id": "STACK-observe-1",
+    "outcome": "fixed",
+    "what_was_done": "The scan now resolves an emit's first argument through the imports in force where the emit stands: _scope_chains (new) maps every node of a module to its enclosing functions' ImportFrom aliases, innermost function first, each alias resolved against the package's constants (None when no module binds the name to a literal, so a function-level import shadows a module-level binding of the same name inside that function only, and never reaches a sibling); _sites_of takes the chains and its resolve() consults them for ast.Name arguments before the module's bindings, for direct emits and wrapper-call arguments alike; every_sites builds the chains. Rules' files untouched (purity_advice.py reads as before); KNOWN_UNDOCUMENTED unchanged because rule.error is a row of rewrite/spec/tables/event-types.toml. Fixture test test_function_scoped_imports_resolve covers the three demanded cases: an import inside the emitting function resolves, an import of an outer function reaches the nested one, and a function-level import shadows a module-level binding inside that function only. Measured with the task's command (cross + observe units + lint + ordinary-commands + session-rules-core): before the fix '1 failed, 279 passed, 1 skipped, 1 xfailed' with 'unresolved emit sites: [(vsdd.rules.purity_advice, 175)]', after it '281 passed, 1 skipped, 1 xfailed'. Breaks applied in the tree and restored byte-identically: _scope_chains returning {} (module-level imports only) fails both test_function_scoped_imports_resolve and test_emitted_known; pooling every function's imports into one dict (a leak into siblings) fails the shadowing case of test_function_scoped_imports_resolve.",
+    "where": "next/tests/unit/test_observe_event_types.py (_scope_chains, _sites_of, every_sites; test test_function_scoped_imports_resolve, and test_emitted_known against the real tree)"
+  },
+  {
+    "id": "WR-observe-2",
+    "outcome": "fixed",
+    "what_was_done": "The blank-ConfigFiles cell of test_owner_table no longer filters the double's log by a first word: the dead parts[0] == 'docker' predicate is gone (the double logs its own arguments, so every line begins with compose). After the down run and after the reset run of the cell, the test takes that run's slice of double_argv(log), asserts the slice is non-empty (the owner lookup reached the double) and that no line of it holds the word 'down'. Product code untouched: the demonstrated break (stack.run_compose(words, ...) inserted before raise StackError('foreign', ...) in _down_like, applied in the tree and restored byte-identically) fails test_owner_table at the new down-cell assertion 'assert not any(\"down\" in parts for parts in down_cell)'.",
+    "where": "next/tests/unit/test_observe_obs_cli.py::test_owner_table (blank-ConfigFiles cell; break in next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py::_down_like, restored)"
+  },
+  {
+    "id": "WR-observe-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 completed: fixture module A of test_cross_module_wrappers_and_callers gained the two missing direct emits at its end - COMPUTED = \"wr\" + \"itten\" with log.log(COMPUTED, \"info\") at line 11 and log.log(f\"{TOP}.x\", \"info\") at line 12 (stray's line 9 and the module-level line 4 are unmoved) - and the test asserts A's unresolved sites exactly [(9, None), (11, None), (12, None)] by line, so the fixture again carries a name bound to a non-literal (a folded BinOp, which only ast.Constant may not be folded from) and an f-string (an ast.JoinedStr). Both demanded breaks applied in the tree and restored byte-identically: resolve() returning a type for an ast.JoinedStr fails the test, and _collect_literals folding a BinOp of two string constants fails the test.",
+    "where": "next/tests/unit/test_observe_event_types.py::test_cross_module_wrappers_and_callers (fixture module A and the unresolved_a assertion)"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-observe-2",
+    "outcome": "not-fixed",
+    "what_was_done": "owner() is fixed: run by hand after a first up, a listing [{Name: observability, ConfigFiles: ''}] makes `obs down` and `obs reset` exit 2 with M1 ('started from unknown files'), and T7's reference is independent and generates the empty cases (the old expression fails test_owner_differential). Still open: the T10 cell the account names does not exist. test_owner_table is unchanged by the fix round (git diff 93cf0d6b 7325fbe9 shows no hunk in it) and has no empty-ConfigFiles cell; with owner() put back to the old join expression, every test of test_observe_obs_cli.py passes (18 passed). The proposed fix asked for this cell, and the account says it was added.",
+    "where": "next/tests/unit/test_observe_obs_cli.py"
+  },
+  {
+    "id": "WR-observe-3",
+    "outcome": "not-fixed",
+    "what_was_done": "stack.ports() and port_of's [0-9]{1,5} check are built, and run by hand each command refuses VSDD_OBS_LOKI_PORT=abc with exit 2. Still open: only `up` and `dashboard` have a test. Each of these breaks, made in a clone of the mark, passes all 46 tests of test_observe_obs_cli.py, test_observe_stack.py and test_observe_ordinary.py: _require_ports removed from _down_like (down and reset), from _run_status, from _run_logs, from _run_telemetry. The finding names down, reset, status and logs as parts of the problem.",
+    "where": "next/tests/unit/test_observe_obs_cli.py"
+  },
+  {
+    "id": "WR-observe-6",
+    "outcome": "not-fixed",
+    "what_was_done": "All four parts the finding names hold, and each break of the new test fails it. Still open, because the class is not closed: an entry of the registry that unregister cannot drop. _unregistration_target normalises PATH before comparing it with the entries, so an entry that is not normalised or is relative (5.1 j's 'invalid') can never be matched. Measured through sh bin/vsdd with the registry '<proj>/' and 'relative/entry': `obs unregister <proj>/` exits 0 with removed: false and the line stays; `obs unregister relative/entry` exits 2 'no initialised vsdd-factory project at or above relative/entry'; the registry bytes are unchanged. The old factory-obs removed the literal line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py"
+  },
+  {
+    "id": "WR-observe-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The package-wide wrapper index, import resolution and keyword arguments are built; ('vsdd.gates.env', 292, 'env.started') is a site; per-module wrappers and dropping keywords each fail test_cross_module_wrappers_and_callers. Still open: the part 'limit the carried skip to the wrapper's own body' has no test. With carried_here built from every wrapper of the module ({p for (m, _f), c in wrappers.items() if m == module for p in c}), test_observe_event_types.py passes (3 passed, 1 xfailed). The two-module fixture has no non-wrapper function that passes a name equal to a wrapper's parameter.",
+    "where": "next/tests/unit/test_observe_event_types.py"
+  },
+  {
+    "id": "WR-observe-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 3, 5, 6, 7, 8 and 9 each have a test that fails on its break (all measured in a clone of the mark), as do the compose-version, HOME unset and empty, and ls-timeout cells of part 4. Still open, part 4's O8 cell: test_refusals_name_their_case asserts only `code == 2 and payload['ok'] is False and payload['error']`. With the telemetry Command set to needs='none', `obs telemetry --json` outside a project answers exit 2 with {\"ok\": false, \"error\": \"internal error: TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'\"}, and test_observe_obs_cli.py plus test_observe_ordinary.py pass (28 passed). The account says the needs refusal's message is asserted, but it is not.",
+    "where": "next/tests/unit/test_observe_obs_cli.py"
+  },
+  {
+    "id": "WR-observe-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The compose header, the collector's filelog comment and loki's otlp_config comment now state the 1.0 facts, and all five port variables are listed. Still open, because the class is not closed: other shipped comments still state pre-1.0 facts. loki-config.yaml line 6 says 're-tails historical events from .factory/logs/events-*.jsonl'; otel-collector-config.yaml line 131 says 'promotion of event_type/hook/reason/severity to Loki stream labels'; line 185 says 'Hook events from .factory/logs → Loki'. loki's new comment (line 51) says 'the five factory-shape attributes (event_type, rule, code, severity)' and names four. No test guards the class.",
+    "where": "next/plugins/vsdd-factory/observability/otel-collector-config.yaml"
+  },
+  {
+    "id": "WR-observe-13",
+    "outcome": "not-fixed",
+    "what_was_done": "cmd_events' _TYPE_RE copy is gone (--type goes through EventLog.check), M1 is formatted from PROJECT, events_dir_of_project delegates to vsdd.events, and counts_of and rules use hooks.model's EVENT_RULE_* constants. Still open, because the class is not closed: queries.top() still spells the literal, at queries.py:130 `if event.get(\"type\") != \"rule.block\":`. The account says queries.py uses the model's constants. No test guards the class. (The delegation in events_dir_of_project causes a new problem, WR-observe-C1-2.)",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py"
+  },
+  {
+    "id": "WR-observe-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: up, down and reset take the lock before the owner lookup, and obs.md D9 states the order. Still open: the test fails on no break. test_held_lock_stops_up_before_the_stack_runs allows an `ls` call while the lock is held ('version' in line or ' ls ' in line), and in the old order no registry is written either. Measured in a clone of the mark: with the listing, record and owner decision moved back before `with stack.obs_lock(cfg)` in _run_up, test_observe_obs_cli.py and test_observe_ordinary.py pass (28 passed), and they pass again with the same break in _down_like. The account says the old order fails the registry assert, but it does not.",
+    "where": "next/tests/unit/test_observe_obs_cli.py"
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-observe-1",
+    "outcome": "fixed",
+    "what_was_done": "read() now splits the file on the newline character only (no str.splitlines, so U+2028, U+2029 and U+0085 inside an event survive as its characters) and catches (json.JSONDecodeError, ValueError, RecursionError) around json.loads, dropping an unparsable line uncounted like the not-JSON line; events.md D2 says which lines are dropped and that lines split on the newline only.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/log.py; rewrite/spec/commands/events.md D2; test: tests/unit/test_observe_log.py::test_unicode_line_breaks_are_event_characters (a U+2028/U+0085 event is one kept event; a 5000-digit line and a 200000-deep nest raise nothing and are uncounted) — with the old splitlines the U+2028 event vanishes and the assert on its code fails."
+  },
+  {
+    "id": "WR-observe-2",
+    "outcome": "fixed",
+    "what_was_done": "owner() returns ours only for a non-empty listed ConfigFiles equal to the join of a non-empty record list: an empty ConfigFiles and an empty previous never match. T7's reference is now independent (splits the listed string on the comma and compares tuples), the generator produces the empty ConfigFiles and empty previous cases, and a T10 cell walks an empty-ConfigFiles listing after a first up to M1 for down and reset.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (owner); tests: tests/unit/test_observe_stack.py::test_owner_differential, tests/unit/test_observe_obs_cli.py::test_owner_table (empty-ConfigFiles cell) — restoring the join-equals-empty comparison fails the differential and the T10 cell."
+  },
+  {
+    "id": "WR-observe-3",
+    "outcome": "fixed",
+    "what_was_done": "Added stack.PORT_VARIABLES (the five VSDD_OBS_*_PORT variables and their compose defaults) and stack.ports(environ), which checks all five at once; port_of now fullmatches [0-9]{1,5} and 1..65535, so '4_318', ' 4318', '+4318' and non-ASCII digits are refused. up, down, reset, status and logs call stack.ports first (up after D13's person check), and dashboard and telemetry use it too.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (PORT_VARIABLES, port_of, ports), next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py; tests: tests/unit/test_observe_obs_cli.py::test_cannot_measure (each variable bad exits 2 with nothing written and no mutating call), ::test_dashboard_honours_grafana_port, tests/unit/test_observe_stack.py::test_port_variables — checking only a command's own variable fails the five-variable loop."
+  },
+  {
+    "id": "WR-observe-4",
+    "outcome": "fixed",
+    "what_was_done": "The line-break refusal moved into stack.write_registry_line (StackError path_line_break, for add and drop, before anything is written), so up and register share it; the local refusal in _register_change is gone. D10 in obs.md says the writer refuses, before anything is written.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (write_registry_line), next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_register_change); tests: tests/unit/test_observe_stack.py::test_registry_line_break_refused_before_any_write, tests/unit/test_observe_obs_cli.py::test_line_break_project_never_reaches_the_registry (a project at 'a\\nb' makes up and register exit 2 with the registry bytes unchanged) — keeping the check only in _register_change fails the up cell."
+  },
+  {
+    "id": "WR-observe-5",
+    "outcome": "fixed",
+    "what_was_done": "counts_of adds a code to the distinct tally only for rule.block, rule.would_block and rule.advise (OUTCOMES[:3]); rule.error and rule.timeout still count in errors and their rules in rules. queries.py takes the five outcome names from hooks.model's EVENT_RULE_* constants (plan 4), not literals.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py (counts_of, rules); test: tests/unit/test_observe_queries.py::test_error_codes_are_no_block_codes (7.1's corpus plus a rule.error coded runner_bad_input still answers codes 3) — counting codes over all five kinds answers 4 and fails."
+  },
+  {
+    "id": "WR-observe-6",
+    "outcome": "fixed",
+    "what_was_done": "PATH resolves against the invocation's start (the -C directory, else the working directory), lexically normalised. register refuses a PATH that does not exist (no_such_path) and then resolves find_project_root — a mistyped path no longer registers an ancestor. unregister drops the entry line itself when the PATH is one (the entry may be gone or not initialised) and falls to find_project_root only for an existing directory, so a gone path nested in a registered project removes nothing; an existing non-project directory is still a refusal. The registry read and the write now both sit under the lock. D10 in obs.md carries the rules.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_absolute_against_start, _registration_target, _unregistration_target, _register_change), rewrite/spec/commands/obs.md D10; test: tests/unit/test_observe_obs_cli.py::test_register_and_unregister_resolve_the_given_path — resolving through find_project_root first fails all four cells."
+  },
+  {
+    "id": "WR-observe-7",
+    "outcome": "fixed",
+    "what_was_done": "The cross test passes env={'VSDD_FACTORY_ROOT': str(runner_root), 'HOME': str(tmp_path)} to runner_helpers.run_hook so the runner finds the project (main.py's _run_guarded), drops the unused env line and the string entries=('lifecycle-log',) — the full registry runs, as T13 and ORDER.md 7's rule 1 prescribe. The unused name the reviewer flagged is gone with it.",
+    "where": "next/tests/cross/test_session_rules__observe.py — on the stack, a runner that never receives VSDD_FACTORY_ROOT leaves the events directory unborn and the test fails at its first assert, and the agent_id tie is measured through the whole registry."
+  },
+  {
+    "id": "WR-observe-8",
+    "outcome": "fixed",
+    "what_was_done": "The emit-site scan now collects wrappers across the whole package, keyed by (module, function) (_wrapper_index over every module), and resolves a wrapper's callers through from-imports, from-package-import attribute calls, positional and keyword arguments; inside a wrapper's own body only that wrapper's own carried parameter is skipped, never a name that merely matches another wrapper's; an argument present but not resolvable is a site with value None, so test_emitted_known fails naming file and line. Asserted: ('vsdd.gates.env', 292, 'env.started') is among the sites, and a two-module fixture (wrapper in A, callers in B) resolves the positional, literal, keyword arguments and leaves the computed one unresolved by line.",
+    "where": "next/tests/unit/test_observe_event_types.py (_eventlog_locals, _receiver_ok, _imports_of, _wrapper_index, _argument_position, _sites_of, every_sites, test_cross_module_wrappers_and_callers) — per-module wrapper collection fails the env.py:292 assertion and the fixture."
+  },
+  {
+    "id": "WR-observe-9",
+    "outcome": "fixed",
+    "what_was_done": "One test a part, each with its break. (1) test_days_window_walks_back_from_today: --days 1/2/3 over three files dated today, today-1, today-2. (2) test_previous_is_carried_across_two_ups. (3) test_compose_failure_is_exit_one_with_keys, on the double's new DOUBLE_UP_EXIT, DOUBLE_DOWN_EXIT, DOUBLE_LOGS_EXIT knobs. (4) test_refusals_name_their_case: the compose-version message, HOME unset and HOME='' with 'HOME is not set', the needs-refusal message of telemetry outside a project, and a monkeypatched TimeoutExpired naming 'did not finish in 30s'. (5) test_up_mounts_and_status_runs_plain_ps: the mounted project's events directory exists after up, registered is true on a second up, and status runs the plain ps argv. (6) obs_cli::test_telemetry: M4's text with KEY, FOUND and FILE at exit 1 and bytes unchanged, --replace writes, --off keeps a differing value. (7) test_dashboard_honours_grafana_port: 8080 answers, another variable bad refuses. (8) in test_up_mounts_and_status_runs_plain_ps. (9) the T16 regex now parses event_type=~ alternative lists, so factory-today's and factory-subagents' selectors are checked against the table.",
+    "where": "next/tests/unit/test_observe_events_cli.py, next/tests/unit/test_observe_obs_cli.py, next/tests/unit/test_observe_stack_files.py, next/tests/unit/test_observe_support.py (the double's per-subcommand exit knobs)."
+  },
+  {
+    "id": "WR-observe-10",
+    "outcome": "fixed",
+    "what_was_done": "_run_logs performs the one owner lookup (docker compose ls) before tailing, so an unreadable listing is exit 2 for logs as 5.2 says. A new T10 walk covers the Unreadable row for down, reset, status and logs.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_logs); test: tests/unit/test_observe_obs_cli.py::test_unreadable_lookup_refuses_every_command — dropping the lookup from logs fails its cell."
+  },
+  {
+    "id": "WR-observe-11",
+    "outcome": "fixed",
+    "what_was_done": "Both panels are restored, re-pointed per D8: 'PR workflows blocked / incomplete' in factory-prs.json reads rule=\"merge-guard\" with event_type=\"rule.block\" (the pr-manager half of its old description goes with the removed gauge), and 'Successful stops' in factory-subagents.json is the plain count of event_type=\"agent.stop\" without the exit_class pipe. The departure is hereby reported, and T16 asserts both panels by title and expression.",
+    "where": "next/plugins/vsdd-factory/observability/grafana-dashboards/factory-prs.json, .../factory-subagents.json; test: tests/unit/test_observe_stack_files.py::test_completion_guard_and_successful_stops_are_shipped — removing either panel again fails it."
+  },
+  {
+    "id": "WR-observe-12",
+    "outcome": "fixed",
+    "what_was_done": "The compose file's header now speaks the 1.0 facts: the 1.0 event log at .factory/local/events, the registry at ~/.config/vsdd-factory/watched-factories, the generated override and the ownership record at ~/.config/vsdd-factory/obs/, no 'Or directly' line (a direct stack start is what vsdd obs up --adopt is for), and all five VSDD_OBS_*_PORT variables listed. The collector's filelog comment and the loki otlp_config comment name vsdd obs and the 1.0 attributes (event_type, rule, code, severity), not factory-obs, .factory/logs or the hook/reason cardinality.",
+    "where": "next/plugins/vsdd-factory/observability/docker-compose.yml, .../otel-collector-config.yaml, .../loki-config.yaml; test: tests/unit/test_observe_stack_files.py::test_configs_parse_and_images_are_tagged and ::test_loki_indexes_the_dashboard_labels still hold (byte copies untouched)."
+  },
+  {
+    "id": "WR-observe-13",
+    "outcome": "fixed",
+    "what_was_done": "Second definitions collapsed to their one home: queries.py imports the five EVENT_RULE_* constants from hooks.model and names no rule.* literal; cmd_events._dotted_type validates --type with EventLog.check, and its copy of the writer's _TYPE_RE is gone; stack.events_dir_of_project delegates to vsdd.events.events_dir_for (OBS-2's one home for the events path); M1_FOREIGN is formatted with the PROJECT constant, spelling observability once.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py, next/plugins/vsdd-factory/py/vsdd/cli/cmd_events.py, next/plugins/vsdd-factory/py/vsdd/observe/stack.py; tests: the whole unit's suite exercises every one of the four homes."
+  },
+  {
+    "id": "WR-observe-14",
+    "outcome": "fixed",
+    "what_was_done": "(1) The registry is read with newline='' and split on the newline with carriage returns kept, and the writer rejoins them: a CRLF file is rewritten byte for byte, its entries compared without the carriage return. (2) The negative replay answers 'No session <S> in <log>'. (3) days() keeps a stem only when date.fromisoformat(stem).isoformat() equals the stem, so 20261125.jsonl and 2026W481.jsonl are no days and neither double a day nor send a query at a missing file. (4) --tail takes a non-negative integer type. (5) The replay-negative reply and the schema reply go through _result (the one builder; log=None for the schema, which reads no log and answers its own keys alone, per 3.1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (read_registry, write_registry_line), next/plugins/vsdd-factory/py/vsdd/observe/log.py (days), next/plugins/vsdd-factory/py/vsdd/cli/cmd_events.py (_result, _run_replay, _run_schema), next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_logs_configure); tests: test_observe_stack.py::test_registry_rewrite_keeps_carriage_returns, ::test_registry_line_break_refused_before_any_write, test_observe_log.py::test_day_stems_are_extended_iso_dates, test_observe_events_cli.py::test_replay_of_an_absent_session_names_it, test_observe_obs_cli.py::test_logs_tail_refuses_negative — each names its break."
+  },
+  {
+    "id": "WR-observe-15",
+    "outcome": "fixed",
+    "what_was_done": "up, down and reset take the lock before their first read: inside the lock they run the owner lookup, decide M1 and M2, clean temporary files and mutate. A held lock stops up before any compose call beyond version (ls sits under the lock now) and before the registry exists. obs.md's D9 says the order.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_up, _down_like), rewrite/spec/commands/obs.md D9; test: tests/unit/test_observe_obs_cli.py::test_held_lock_stops_up_before_the_stack_runs — the pre-lock reads of the old order leave a written registry behind and fail the assert."
+  },
+  {
+    "id": "WR-observe-16",
+    "outcome": "fixed",
+    "what_was_done": "observability/.gitkeep is deleted, and test_stack_tree_complete now asserts it stays gone. obs_cli::test_telemetry exists (WR-observe-9 part 6), so the account's phantom name is real; the mapping of the plan 7.2 test names to the collected names is recorded in this outcome file's note below. WB-observe-1's problem line now lists the seventh type, decision.opened. The five unused names ruff found are gone (the cross test's env, fcntl, os and cfg in the obs_cli tests, pytest in the stack_files tests), and the assert that could not fail is replaced by a real one: no top-level name: in the compose file, since -p governs.",
+    "where": "next/plugins/vsdd-factory/observability/ (gitkeep deleted), rewrite/findings/sources/extra-widen-observe.json (WB-observe-1), next/tests/unit/test_observe_stack_files.py, next/tests/unit/test_observe_obs_cli.py, next/tests/cross/test_session_rules__observe.py; test: test_stack_tree_complete asserts the absence. The mapping of plan 7.2's names to the collected names: T1 log::test_roundtrip, test_days = test_observe_log.py::test_roundtrip, ::test_days; T2 log::test_cases = ::test_cases_absent_and_skipped, ::test_cases_unreadable_raises, ::test_window_rows; T3 queries::test_worked = test_observe_queries.py::test_worked_stats, ::test_worked_top, ::test_worked_pairing, ::test_worked_percentile; T4 and T5 events_cli::* = test_observe_events_cli.py::test_refusals, ::test_paths, ::test_equality_odd_arguments; T6 to T8 stack::* = test_observe_stack.py (test_safe_name_matches_the_worked_example, test_registry_states, test_registry_read_and_write, test_registry_unreadable, test_registry_rewrite_keeps_carriage_returns, test_registry_line_break_refused_before_any_write, test_override_written_and_refusal, test_override_yaml_round_trip, test_owner_differential, test_listing_grammar, test_record_shapes, test_telemetry_write_keeps_order_and_rest, test_telemetry_off_and_bytes_untouched, test_telemetry_refusals, test_port_variables, test_clean_tmp_only_our_names, test_lock_busy, test_write_via_tmp_under_cfg); T9 to T12 and T8's obs_cli half = test_observe_obs_cli.py (test_cannot_measure, test_name_clash, test_owner_table, test_adopt_is_person_only, test_kills, test_paths, test_docker_output_off_stdout and the fixer round's tests); T14 event_types::* = test_observe_event_types.py::test_documented_fit, ::test_emitted_known, ::test_cross_module_wrappers_and_callers, ::test_all_documented; T15 and T16 stack_files::* = test_observe_stack_files.py; T17 ordinary::test_row[O1..O10] = test_observe_ordinary.py::test_row_O1 .. ::test_row_O10."
+  }
+]

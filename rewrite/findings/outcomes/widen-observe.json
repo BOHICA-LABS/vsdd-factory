@@ -1,0 +1,8 @@
+[
+  {
+    "id": "L2-catchup-fix-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 (every type of tables/event-types.toml fits the writer's rule, test_documented_fit); part 2's ast scan of py/vsdd/**/*.py with named exemptions (KNOWN_UNDOCUMENTED) and the strict expected failure test_all_documented naming OBS-1. Remainder for H1 (hook-core, wave 2): OBS-1's seven rows (env.started, env.stopped, job.started, job.done, job.lost, notify.failed, decision.opened), then the exemptions and the expected-failure mark go, by a hunk of next/tests/unit/test_observe_event_types.py. Remainder for B6 (lint-close, wave 2): assert documented - emitted empty there; break: a row added to the table.",
+    "where": "next/tests/unit/test_observe_event_types.py (test_documented_fit, test_emitted_known, test_all_documented)"
+  }
+]

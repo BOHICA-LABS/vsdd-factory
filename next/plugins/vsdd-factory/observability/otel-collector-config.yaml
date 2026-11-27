@@ -1,0 +1,219 @@
+# OpenTelemetry Collector configuration for the vsdd-factory local stack.
+#
+# Two input sources feed the same Loki instance with distinct service_name:
+#
+#   1. filelog receiver   — tails .factory/local/events/<date>.jsonl (our events)
+#                           → tagged service_name=vsdd-factory
+#   2. otlp receiver      — accepts Claude Code's native OTel export
+#                           → tagged service_name=claude-code
+#
+# Metrics and traces from the OTLP receiver are absorbed by the debug
+# exporter (no persistent storage). Add a Prometheus exporter + Prometheus
+# container to compose if metrics persistence becomes important.
+#
+# The file_storage extension persists filelog read offsets across restarts
+# so hook events aren't re-ingested after a container restart.
+
+extensions:
+  file_storage:
+    directory: /var/lib/otelcol
+
+receivers:
+  filelog:
+    # Multi-project glob: each registered project's events directory
+    # (.factory/local/events) is bind-mounted at
+    # /var/log/factory/<safe-name>/ by vsdd obs's generated override
+    # (~/.config/vsdd-factory/obs/docker-compose.override.yml). This glob
+    # picks up events from every project the user has registered without
+    # baking any parent-directory assumption into the config.
+    include:
+      - /var/log/factory/*/*.jsonl
+    # Start from the first line the first time. On subsequent starts, the
+    # file_storage extension remembers the last offset.
+    start_at: beginning
+    storage: file_storage
+    # Each line is a standalone JSON event.
+    multiline:
+      line_start_pattern: ^\{
+    operators:
+      # Parse the JSON body into structured attributes.
+      - type: json_parser
+        parse_from: body
+        timestamp:
+          parse_from: attributes.ts
+          layout_type: gotime
+          layout: '2006-01-02T15:04:05Z07:00'
+      # Promote useful fields from body attributes into log record attributes
+      # so they're queryable in Loki as labels or structured metadata.
+      #
+      # Collector-contrib 0.149+ enforces a hard failure on `move` when the
+      # source field is absent: the whole entry is dropped AND the filelog
+      # consumer aborts reading more lines from that file for the cycle.
+      # Pre-0.94 was lenient. Every move below must carry an `if:` guard
+      # so a single malformed event (e.g. one that only has ts/schema_version
+      # because emit-event was invoked with the wrong arg shape) can't halt
+      # the log tailer.
+      - type: move
+        from: attributes.type
+        to: resource.event_type
+        if: 'attributes.type != nil'
+      # rule/code ride on the rule outcomes; every move is guarded with
+      # `if:` so an event without the field cannot halt the tailer.
+      - type: move
+        from: attributes.rule
+        to: resource.rule
+        if: 'attributes.rule != nil'
+      - type: move
+        from: attributes.code
+        to: resource.code
+        if: 'attributes.code != nil'
+      - type: copy
+        from: attributes.severity
+        to: resource.severity
+        if: 'attributes.severity != nil'
+
+  # OTLP receiver for Claude Code's native telemetry. The http endpoint is
+  # what Claude exports to when OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf.
+  # Compose exposes 4318 on the host; Claude Code in the host process
+  # targets http://localhost:4318. gRPC (4317) is also enabled for users
+  # who prefer that protocol, but compose does not expose 4317 by default.
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+    send_batch_size: 100
+    timeout: 5s
+
+  # Convert delta-temporality counters to cumulative in-flight. Claude Code's
+  # SDK defaults to DELTA temporality; Prometheus's remote_write receiver
+  # only accepts CUMULATIVE. Without this processor, Claude's metrics are
+  # rejected at ingest with "invalid temporality and type combination".
+  #
+  # This processor was added to collector-contrib in 0.115+. Before upgrading
+  # the collector image in v0.76.0, we forced the SDK to emit cumulative at
+  # source via OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative
+  # (the 6th env var in the claude-telemetry skill). Now that the processor
+  # is available, we normalize server-side — simpler UX, no env var needed.
+  deltatocumulative:
+    max_streams: 1000
+    max_stale: 5m
+
+  # Tag hook-event logs with service.name=vsdd-factory. The Loki exporter
+  # promotes the OTel semantic-convention resource attribute `service.name`
+  # (dotted, NOT `service_name` with an underscore) to the Loki label
+  # `service_name`. Using the underscore form leaves the attribute as a
+  # plain structured-metadata field while Loki's default "unknown_service"
+  # wins the label, which silently breaks every dashboard query of the
+  # form `{service_name="vsdd-factory"}`. Action must be `upsert` so this
+  # overrides the SDK/collector default.
+  #
+  resource:
+    attributes:
+      - key: service.name
+        value: vsdd-factory
+        action: upsert
+
+  # Same rules for Claude's pipeline — `service.name` dotted, `upsert`.
+  # Claude's SDK already sets `service.name=claude-code` on its own
+  # resource, but we upsert to guarantee the label in case the env
+  # changes or an older Claude build omits it.
+  resource/claude:
+    attributes:
+      - key: service.name
+        value: claude-code
+        action: upsert
+
+  # NOTE (v0.76.0): promotion of event_type/rule/code/severity to Loki
+  # stream labels is now done on the LOKI side via its `distributor.otlp_config`
+  # (see loki-config.yaml → limits_config.otlp_config.resource_attributes).
+  #
+  # Prior to v0.76.0, we added an `attributes/loki-label-hint` processor
+  # here that stamped each log record with a `loki.resource.labels` hint.
+  # The collector's standalone `loki` exporter (removed in 0.112+) read
+  # that hint at export time and promoted the listed resource attributes.
+  # We now ship to Loki via `otlphttp` and Loki's own OTLP ingester owns
+  # the label decision. The hint-processor is deleted as dead code.
+
+exporters:
+  # Loki's native OTLP ingester. Collector-contrib removed the dedicated
+  # `loki` exporter somewhere around 0.112 — the official migration path
+  # is OTLP-native, which Loki 3.x supports at /otlp/v1/logs (the
+  # otlphttp exporter appends /v1/logs when the base endpoint uses the
+  # OTLP default path suffix).
+  #
+  # Loki's OTLP handler honors the same `loki.resource.labels` /
+  # `loki.attribute.labels` hints that the removed loki exporter did,
+  # so the label promotion done by `attributes/loki-label-hint` below
+  # still works unchanged. `service.name` (dotted resource attribute)
+  # is still the auto-promoted Loki stream label.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+  # Debug is kept alongside prometheusremotewrite so collector stdout
+  # still shows what's flowing, useful for troubleshooting.
+  debug:
+    verbosity: basic
+
+  # Prometheus remote_write — persists Claude's metrics (token counts,
+  # tool invocation counters, session durations, cost estimates if
+  # emitted). Prometheus must be started with
+  # --web.enable-remote-write-receiver for this endpoint to exist;
+  # docker-compose.yml sets that flag on the prometheus service.
+  prometheusremotewrite:
+    endpoint: http://prometheus:9090/api/v1/write
+    # Promote resource attributes to Prometheus labels on every metric.
+    # Default behavior is false, which keeps resource attrs as target_info
+    # metadata only — ugly to query. We want service.name, session.id,
+    # etc. as actual labels.
+    resource_to_telemetry_conversion:
+      enabled: true
+    # Local dev — no TLS, no auth, localhost-only. Do NOT enable this
+    # exporter without tls/auth if you expose the stack beyond localhost.
+    tls:
+      insecure: true
+
+service:
+  extensions: [file_storage]
+  pipelines:
+    # Project events from the mounted 1.0 event log → Loki, tagged
+    # vsdd-factory.
+    # Label promotion happens inside Loki via its otlp_config, so the
+    # collector pipeline just needs resource tagging + batch.
+    logs:
+      receivers: [filelog]
+      processors: [batch, resource]
+      exporters: [otlphttp/loki]
+
+    # Claude Code's native OTel logs → Loki, tagged claude-code.
+    # Includes api_request_body, api_response_body, tool_result, prompt
+    # (when OTEL_LOG_USER_PROMPTS=1), and session events.
+    logs/claude:
+      receivers: [otlp]
+      processors: [batch, resource/claude]
+      exporters: [otlphttp/loki]
+
+    # Metrics from Claude → Prometheus (persistent) + debug (stdout
+    # visibility). The resource/claude processor ensures service.name is
+    # claude-code on the metrics too. Add Tempo later if you want to
+    # persist traces; for now they only show in collector stdout.
+    metrics:
+      receivers: [otlp]
+      # deltatocumulative must run BEFORE prometheusremotewrite so the
+      # exporter sees cumulative counters. batch runs last to group the
+      # converted series into fewer remote_write calls.
+      processors: [deltatocumulative, resource/claude, batch]
+      exporters: [prometheusremotewrite, debug]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+  telemetry:
+    logs:
+      level: info

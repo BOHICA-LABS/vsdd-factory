@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-observe-1",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/event-types.toml",
+    "problem": "Plan label OBS-1 (H1): seven event types the code emits have no row in the table — env.started, env.stopped, job.started, job.done, job.lost, notify.failed, decision.opened — plus the emit sites' extras. The scan next/tests/unit/test_observe_event_types.py carries them as KNOWN_UNDOCUMENTED and test_all_documented is a strict expected failure until the rows land.",
+    "proposed_resolution": "hook-core (wave 2) adds the seven rows with the extras their emit sites pass, then drops KNOWN_UNDOCUMENTED and the xfail mark by the hunk this test file reserves.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-observe-2",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "problem": "Plan label OBS-2 (H1): EventLog.read raises on a byte that is not UTF-8, returns JSON lines that are no object, counts nothing it drops, and the day list is private to the writer. The T3 reader (py/vsdd/observe/log.py) works around it locally; the public surface should live on the writer.",
+    "proposed_resolution": "hook-core (wave 2) moves EventLog.days() -> list[date] into V/events.py, gives it a read that keeps objects and never raises, and moves session-rules' main.events_dir_of(environ, root) into V/events.py, name and signature kept, for the three readers (OV.log, explain, V/delivery/deliver.py).",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-observe-3",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/environment.toml",
+    "problem": "Plan label OBS-3 (H1): the compose file's five VSDD_OBS_*_PORT variables (GRAFANA 3000, LOKI 3100, OTLP_HTTP 4318, PROMETHEUS 9090, RENDERER 8081) have no rows in the environment table; commands/obs.md carries the fact that a tool call cannot set them.",
+    "proposed_resolution": "hook-core (wave 2) adds one row per variable, each saying that a tool call cannot set it; the shell that starts Claude Code can.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-observe-4",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/python-package.md",
+    "problem": "Plan label OBS-4 (B3): the Python-package spec does not list the new sub-packages observe/ and export/, which this wave adds (py/vsdd/observe/ built here; py/vsdd/export/ built by T5).",
+    "proposed_resolution": "B3 adds the sub-packages observe/ and export/ to the packaging spec's module list.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-observe-5",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml",
+    "problem": "Plan label OBS-5 (B6): L-OBS is specified as a lint of the lint package, but in wave 1 it exists only as the unit test next/tests/unit/test_observe_stack_files.py; the lint-checks table's row does not say where the check lives.",
+    "proposed_resolution": "B6 (lint, wave 2) names tests/unit/test_observe_stack_files.py as L-OBS's implementation when the lint package re-homes the unit checks.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-observe-6",
+    "origin": "widening observe, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (owner, D11)",
+    "problem": "D11 compares docker compose ls's comma-joined ConfigFiles string with ','.join(config_files). A project or config path containing a comma makes the join ambiguous, so ownership could read foreign for an ours stack. No registered path in 1.0 carries a comma (safe_name maps it away for the mount name, but the registry accepts one), and compose v2's own join is the same comma, so the practical risk is small.",
+    "proposed_resolution": "When the registry first rejects or escapes commas in paths (a one-line check in obs register), or when compose grows a structured listing, compare lists instead of the joined string.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  }
+]

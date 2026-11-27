@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-observe-1",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/log.py (read)",
+    "problem": "The line loop of read() breaks 3.2's promise ('Only LogUnreadable leaves either') and D2 ('kept when it validates ... else counted in skipped') for lines the writer or a hand edit produces. (1) text.splitlines() also splits on U+2028, U+2029 and U+0085, which the writer writes raw (json.dumps with ensure_ascii=False). A valid event whose reason or command holds one is cut into two halves that are not JSON, and both are dropped uncounted. Measured: three EventLog('e6','s1').log('rule.block','block',rule='r',code='c',reason=...) calls with reasons 'before\\u2028after', 'nel\\u0085here' and 'plain' give obslog.read: 1 event, skipped 0. (2) json.loads raises ValueError for a number of more than 4300 digits and RecursionError for deep nesting. Neither is JSONDecodeError, so read() raises them, and every events query exits 2. Measured: a daily file holding {\"v\":<5000 digits>} gives `events stats --json` -> exit 2 {\"ok\": false, \"error\": \"internal error: ValueError: Exceeds the limit (4300 digits) ...\"}; a 200000-deep array gives 'internal error: RecursionError: ...'. One torn or hand-edited line makes the whole log unanswerable.",
+    "proposed_resolution": "In observe/log.py read(): split the text on \"\\n\" only (text.split(\"\\n\")). Catch (ValueError, RecursionError) around json.loads and treat such a line as D2's line that is not JSON (dropped, uncounted), or count it in skipped. Choose one and state it in commands/events.md D2. Test, in test_observe_log.py::test_cases_absent_and_skipped: a writer line with U+2028 and one with U+0085 are both kept; a 5000-digit line and a 200000-deep line raise nothing and the query answers. Break: str.splitlines again, or catch only JSONDecodeError. The base EventLog.read and the quarantine counter in hooks/main.py have the same splitlines; they belong to H1 under OBS-2.",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-2",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (owner); next/tests/unit/test_observe_stack.py (test_owner_differential)",
+    "problem": "owner() compares the listed ConfigFiles with \",\".join(record[key] or []) for both config_files and previous. \",\".join([]) is \"\", and every first `up` writes previous: []. So a listed `observability` project whose ConfigFiles is empty (containers without compose's config-files label) counts as `ours`, and down and reset run on it. Measured with the double: `obs up` (the record's previous is []), then a listing [{\"Name\":\"observability\",\"Status\":\"running\",\"ConfigFiles\":\"\"}], then `obs reset --json` -> exit 0 {\"owner\": \"ours\", \"compose_exit\": 0}, and the double saw `down -v`, which deletes that stack's volumes. This listing fails 5.2's foreign row (M1 for down and reset) and 5.4's ownership grant. T7 cannot catch it: its reference copies owner()'s own expression, and its generator never produces an empty ConfigFiles or a record with previous [].",
+    "proposed_resolution": "owner(): return ours only when the listed string is non-empty and equals the join of a non-empty list, either config_files or a non-empty previous. An empty previous never matches. T7: write the reference independently (split ConfigFiles on \",\" and compare the tuple with a non-empty record list), and add an empty ConfigFiles and a record with previous [] to the generator. Add a T10 cell: after a first up, a listing with an empty ConfigFiles gives M1 for down and reset, and nothing but version and ls reaches the double. Break: drop the non-empty condition.",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-3",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_up, _down_like, _run_status, _run_logs); next/plugins/vsdd-factory/py/vsdd/observe/stack.py (port_of)",
+    "problem": "Row 5.1 g, and commands/obs.md's 'a VSDD_OBS_*_PORT variable not an integer 1 to 65535: exit 2', is checked only for the variable a command reads itself: dashboard checks GRAFANA and telemetry checks OTLP_HTTP. (1) `obs up` with VSDD_OBS_GRAFANA_PORT=abc writes the registry, OVR and stack.json, then runs `compose up -d`. Measured with the double: exit 0, and up -d was run. Real compose rejects the port, so up exits 1 after writing. The row's 'exit 2, nothing written' does not hold, and the same is true of down, reset, status and logs. (2) port_of uses int(), which accepts '4_318', ' 4318', '+4318' and Arabic-Indic digits, all read as 4318. Compose interpolates the raw text, so the endpoint telemetry writes and the stack's real port can differ.",
+    "proposed_resolution": "Add stack.ports(environ) -> dict, which validates all five variables (GRAFANA, LOKI, OTLP_HTTP, PROMETHEUS, RENDERER) with re.fullmatch(r\"[0-9]{1,5}\", raw) and the range 1 to 65535, and raises StackError(\"port_invalid\") naming the variable. Call it first in every command that runs compose (up, down, reset, status, logs), and have dashboard and telemetry read their ports from it. Test in T9: each variable set to 'abc', '0', '65536', '4_318' and ' 4318' makes `obs up` exit 2, with nothing written and no mutating call reaching the double. Break: check only the command's own variable.",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-4",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_up, _register_change); next/plugins/vsdd-factory/py/vsdd/observe/stack.py (write_registry_line)",
+    "problem": "5.1 l refuses a path with a line break, but the check sits only in _register_change. `obs up` run inside a project whose path holds a newline auto-registers str(inv.root) through write_registry_line, which writes the path as two lines. up then refuses with M3, whose remedy, `vsdd obs register <path>`, refuses the line break. Measured: an initialised project at <tmp>/'a\\nb'; `obs up --json` from it gives exit 2 with M3, and the registry now ends b'...\\n<tmp>/a\\nb\\n': two junk entries, one missing and one invalid, in the person's file. No test registers an existing directory with a newline. With the check removed, the newline_path break still passes, because `register \"/x\\n/y\"` exits 2 through not_a_project.",
+    "proposed_resolution": "Move the refusal into stack.write_registry_line: raise StackError(\"path_line_break\") for an add value containing \"\\n\" or \"\\r\". up and register then share it, and up refuses before it writes anything. Test in T6/T9: an existing initialised project at '<tmp>/a\\nb'; both `obs up` from it and `obs register <it>` exit 2, and the registry bytes are unchanged. Break: keep the check in _register_change only.",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-5",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py (counts_of)",
+    "problem": "Computed rule D3 (plan 5 and commands/events.md): codes is the number of distinct codes over the first three outcomes, rule.block, rule.would_block and rule.advise. counts_of also adds the codes of rule.error and rule.timeout. The runner logs rule.error with a code: hooks/main.py:561-568 passes code=message.code, for example runner_bad_input in notify and brief. Measured: a log with rule.block code no_red_evidence and rule.error rule runner code launch_failed gives `events stats --json` codes 2, where D3's sentence gives 1. 7.1's corpus cannot catch this, because its rule.error and rule.timeout lines carry no code; report's counts come from the same function.",
+    "proposed_resolution": "In counts_of, add codes only for rule.block, rule.would_block and rule.advise, and keep rules counted over all five. Test: test_worked_stats with a rule.error carrying code 'runner_bad_input' added to 7.1's corpus; codes stays 3. Break: count codes over the five again.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-6",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_register_change); rewrite/spec/commands/obs.md (D10)",
+    "problem": "register and unregister both resolve PATH through find_project_root, which walks up from a path that does not exist. D10 says this for register only. (1) An entry whose directory is gone (list shows [missing]) or not initialised cannot be removed: `obs unregister <gone>` exits 2 with 'no initialised vsdd-factory project at or above <gone>', and the entry stays. The old factory-obs unregister removed the literal path. (2) When the gone project was nested inside a registered one, unregister drops the parent instead. Measured: registry [outer, outer/inner], inner deleted, `obs unregister outer/inner --json` -> exit 0 {\"path\": \"<outer>\", \"removed\": true}, registry left as [outer/inner]. (3) In the same way, `obs register <a mistyped path under a project>` registers the ancestor project. (4) A relative PATH resolves against the process directory, not the -C start directory. Measured: `-C <a> obs register ../b` run from another directory exits 2 with 'no initialised vsdd-factory project at or above ../b'. The obs list output leads a person to unregister a missing entry, but the plan has no row for it.",
+    "proposed_resolution": "In _register_change: make PATH absolute against inv.start. unregister drops that line when it is an entry, whatever the disk says, and falls back to find_project_root only for an existing directory. register refuses a PATH that does not exist. Amend D10 and commands/obs.md for unregister. Test in T6/T12: unregistering a deleted entry removes exactly that entry; the nested case leaves outer in place; register of a missing path exits 2; a relative PATH with -C resolves against -C. Break: resolve through find_project_root first.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-7",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_session_rules__observe.py (_fire)",
+    "problem": "Read against P11 (wave-1 ORDER 6) and section 7's rule 1, this test cannot pass on the stack. (1) _fire calls runner_helpers.run_hook(payload, 'notify', entries=...) with no env. VSDD_FACTORY_ROOT is therefore unset, and hooks/main._run_guarded returns 0 before any rule runs (_root_usable(None) is False: 'the runner is inert outside a factory project'). Nothing is logged, and the test fails at 'the runner wrote no log at all'. The env dict built at line 54 is never used (ruff F841). (2) entries=(\"lifecycle-log\",) passes a string where main.run takes RuleEntry objects. Measured at base with VSDD_FACTORY_ROOT set: registry.select raises AttributeError: 'str' object has no attribute 'on'. ORDER 6.3 says session-rules leaves run_hook unchanged. (3) The plan's T13 and section 7's rule 1 name a caller every wave 1 gate passes so that the full registry runs. Narrowing the call to one row cannot measure P11's 'At a SubagentStop that a gate blocks, no agent.stop is written'.",
+    "proposed_resolution": "In _fire, pass env={\"VSDD_FACTORY_ROOT\": str(runner_root), \"HOME\": str(tmp_path)} and entries=None, so the full registry runs with the vsdd-factory:implementer caller every wave 1 gate passes. Drop the unused env. The plan's break ('agent_id not written') then fails the test on the stack. If no wave 1 gate can be made to block a SubagentStop in this test, the docstring names the session-rules test that measures the blocked-stop half.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-8",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_observe_event_types.py (_receivers_and_wrappers, _sites_of, every_sites)",
+    "problem": "Section 6, part 2 (L2-catchup-fix-3: 'or that argument where a wrapper ... is called') is built per module only: wrappers are found, and their callers counted, inside one module's tree. vsdd/gates/env.py:292 calls _emit, the wrapper at gates/jobs.py:297, with \"env.started\". every_sites() returns no vsdd.gates.env site at all, yet \"env.started\" sits in KNOWN_UNDOCUMENTED. Part 2 therefore passes where it cannot measure. A type emitted through a wrapper imported from another module is never seen, documented or not, literal or f-string, and it will stay unseen after H1 drops the exemptions. (2) A wrapper call by keyword (_emit(root, sid, type_=\"x\")) or as an attribute (jobs._emit(...)) is not counted. (3) carried merges the parameter names of every wrapper in a module, so any .log(<name>) in that module whose name equals some wrapper's parameter is skipped silently. The outcome's claim 'Built here: ... part 2's ast scan' is therefore true only for wrappers called in the module that defines them.",
+    "proposed_resolution": "Collect wrappers across the package as {(module, function): {param: position}}. Resolve each call's callee through the calling module's imports (Name and module.attr) and match both positional and keyword arguments. Fail with file and line on an argument that does not resolve. Limit the carried-parameter skip to the wrapper's own body. Test: assert (\"vsdd.gates.env\", 292, \"env.started\") is among every_sites(), and add a two-module fixture (wrapper in a, caller in b by name and by keyword) whose f-string argument fails. Break: find wrappers per module only. Then correct L2-catchup-fix-3's outcome text.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-9",
+    "origin": "widening observe, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_observe_events_cli.py, test_observe_obs_cli.py, test_observe_ordinary.py, test_observe_stack_files.py",
+    "problem": "Class: a guard, path or computed rule of the plan with no test that fails on its break. Each break below was applied in a clone of mark 93cf0d6b, and all 53 unit tests still passed (1 xfailed). (1) T2's named break 'today - days' (cmd_events._window: last - timedelta(days=span)). No test runs --days N over files outside the window: O1's --days 2 asserts only files <= 2, on a log of one day. (2) T11's named break 'no previous' (_run_up: previous = []). test_kills builds its listing from record['previous'] or record['config_files'], so whether up carries the last list into previous is never checked. (3) 3.3's exit-1 rows: ok forced true for up, for down and reset, and for logs. The double's single DOUBLE_EXIT also fails ls, so compose_exit != 0 cannot be reached. (4) Refusals asserted by exit code only, so a removed guard falls through to another refusal or a crash and still exits 2: compose version not 0 (5.1 h; M3 takes its place), HOME unset (5.1 g; TypeError in Path(None), an internal error), `obs telemetry` outside a project with needs='none' (O8; TypeError), and ls over 30 s (5.1 h; no test reaches the timeout). (5) D9's creation of each mounted entry's events directory: removing it fails nothing. (6) T8's obs_cli::test_telemetry does not exist. The CLI's --replace and --off can be ignored, and M4's KEY, FOUND and FILE garbled, with no failure (breaks replace_ignored, off_ignored, m4_text). (7) dashboard's VSDD_OBS_GRAFANA_PORT: reading another variable passes. (8) up's `registered` key on a second up, and status's `DC ps` call (3.3's Runs column): dropping either passes. (9) T16 reads only event_type=\"...\": the =~ selectors (factory-today's \"rule.block|rule.advise\", factory-subagents' \"agent.start|agent.stop\") are never checked against TABLE.",
+    "proposed_resolution": "One test for each, each with its break. (1) events_cli: files for today, today-1 and today-2; --days 2 reads two files and --days 1 one. (2) obs_cli: up, then up again; the record's previous equals the first config_files, and a listing of previous counts as ours. (3) Give the double DOUBLE_UP_EXIT, DOUBLE_DOWN_EXIT and DOUBLE_LOGS_EXIT; each row asserts exit 1 with all its keys. (4) Assert the refusal's message for each row of 5.1 g and h (or the StackError code, in process), with HOME='' as well as HOME unset; monkeypatch subprocess.run to raise TimeoutExpired for ls. (5) After up, the events directory of a registered project that had none exists. (6) Add obs_cli::test_telemetry through dispatch.main: the M4 text and exit 1, --replace writes, --off keeps a differing value. (7) VSDD_OBS_GRAFANA_PORT=8080 gives http://localhost:8080. (8) T12 asserts registered is true on a second up, and the plain ps argv. (9) T16 parses the alternatives of =~ too.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-10",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_logs); rewrite/spec/commands/obs.md",
+    "problem": "5.2's table runs `logs` for every owner and exits 2 when the lookup is unreadable ('One lookup decides every command'), but _run_logs makes no lookup. Measured: with ls printing text that is not JSON, `obs status` exits 2 while `obs logs` exits 0 and runs compose logs. T10 claims every cell but tests no logs cell, and no Unreadable cell for down, reset or status. The plan says 'every command' and commands/obs.md says 'every mutating command': the two disagree.",
+    "proposed_resolution": "_run_logs calls _listing(inv) first, as status does; alternatively, amend 5.2 to match obs.md. T10 walks the Unreadable row for up, --adopt, down, reset, status and logs. Break: no lookup in logs.",
+    "packages": ["T3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-observe-11",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/observability/grafana-dashboards/factory-prs.json, factory-subagents.json; rewrite/spec/packaging/observability-stack.md",
+    "problem": "D8, and the spec as rewritten, say 'the completion-guard panels read rule=\"merge-guard\" with rule.block; \"Successful stops\" is the count of agent.stop'. The shipped dashboards have neither. factory-prs.json removed 'PR workflows blocked / incomplete', whose query (hook=\"pr-manager-completion-guard\" over hook.block) needs none of exit_class, last_step, open_to_merge_seconds or the pr-manager agent. factory-subagents.json removed 'Successful stops'. The account reports no departure, and the spec sentence describes panels the files do not hold.",
+    "proposed_resolution": "Restore the two panels, re-pointed: sum(count_over_time({service_name=\"vsdd-factory\",event_type=\"rule.block\",rule=\"merge-guard\"}[$__range])) and sum(count_over_time({service_name=\"vsdd-factory\",event_type=\"agent.stop\"}[$__range])). T16 asserts both by title. If removing them was intended, change D8 and the spec sentence instead.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-12",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/observability/docker-compose.yml, otel-collector-config.yaml, loki-config.yaml",
+    "problem": "The comments of the shipped stack describe the pre-1.0 layout. docker-compose.yml lines 4, 22-32 and 84-88 speak of '.factory/logs/events-*.jsonl', '$XDG_CONFIG_HOME/vsdd-factory/watched-factories' (vsdd obs reads $HOME/.config only), 'generates a docker-compose.override.yml alongside this file' and '/var/log/factory/*/events-*.jsonl'. Its line 12, 'Or directly: docker compose -f plugins/vsdd-factory/tools/observability/docker-compose.yml up -d', starts a project that vsdd obs then calls foreign. Its list of port variables has four of the five (VSDD_OBS_RENDERER_PORT is missing). otel-collector-config.yaml lines 23-28 still say '.factory/logs/ ... by factory-obs's generated docker-compose.override.yml'. loki-config.yaml lines 45 and 51-52 still say 'events-*.jsonl' and '(event_type, hook, reason, severity)'.",
+    "proposed_resolution": "Rewrite those comments to the 1.0 facts: D7 allows the compose file's comments to change, and the collector and Loki comments are already edited. Drop the 'Or directly' line and list all five port variables.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-13",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/queries.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_events.py; next/plugins/vsdd-factory/py/vsdd/observe/stack.py",
+    "problem": "One home [K8]; each copy agrees today. (1) queries.py spells rule.block, rule.would_block, rule.advise, rule.error and rule.timeout as literals in counts_of, top and rules, although plan 4 names hooks.model's EVENT_RULE_* as the interface to use. (2) cmd_events._TYPE_RE copies events._TYPE_RE; EventLog.check is the writer's rule (plan 4). (3) stack.events_dir_of_project spells <root>/.factory/local/events once more, beside events.events_dir_for, launch.sh and hooks/main._events_dir_of. (4) The M1 template spells \"observability\" beside PROJECT.",
+    "proposed_resolution": "Import the five constants from vsdd.hooks.model. Validate --type with EventLog.check(text, 'info'). Take the events path from vsdd.events: OBS-2's events_dir_of(environ, root) gives it one home, and until then call events_dir_for with the override switched off by an argument. Format M1 with PROJECT.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-14",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/stack.py (read_registry, write_registry_line); observe/log.py (days); cli/cmd_events.py (_run_replay, _run_schema); cli/cmd_obs.py (_logs_configure)",
+    "problem": "(1) The registry rewrite turns CRLF into LF and re-splits on every str.splitlines separator. Measured: b'# comment\\r\\n/a/b\\r\\n' plus one added line gives b'# comment\\n/a/b\\n/c/d\\n'. D10's 'other lines survive a rewrite byte for byte' does not hold. (2) `events replay <SESSION>` with the session absent prints 'No events in <log>' even when the log holds events. (3) days() accepts any stem date.fromisoformat accepts. A copy named 20261125.jsonl doubles the day's files and events (measured: files 2, events 2). A stem such as 2026W481 makes every query exit 2 with 'cannot read .../2026-11-23.jsonl: No such file'. (4) `obs logs --tail -5` passes -5 to compose; there is no N >= 0 check. (5) The replay exit-1 reply and the schema reply are built beside _result, although plan 2 asks for 'one builder ... on every path', so a key added to _result misses them.",
+    "proposed_resolution": "(1) Split on \"\\n\" only, keeping each line's bytes, and write unchanged lines back as read. (2) Print 'No session <S> in <log>'. (3) Keep a stem only when date.fromisoformat(stem).isoformat() == stem. (4) Give --tail a non-negative int type. (5) Route the replay negative through _result, with ok and code arguments. Each gets a test with its break.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-15",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py (_run_up, _down_like); rewrite/spec/commands/obs.md",
+    "problem": "commands/obs.md and plan 5.2 say up, down and reset hold the lock 'from their first read to their last write'. All three read the listing and the record before taking it (D9 puts the reads first for up). Measured: three concurrent `obs up` processes all exit 0 and the record heals, but two answer owner 'absent' and the third 'ours', and previous comes from a record read before the lock. Moving the compose run out of the lock fails no test. Nothing is lost.",
+    "proposed_resolution": "Re-read the record, and for down and reset the listing, under the lock; or say in obs.md that the owner is read before the lock, as D9 orders. Test: while a lock is held, up reaches no compose call other than version and ls. Break: move the compose run out of the lock.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-observe-16",
+    "origin": "widening observe, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/observability/.gitkeep; rewrite/findings/sources/extra-widen-observe.json; next/tests/unit/test_observe_*.py; next/tests/cross/test_session_rules__observe.py",
+    "problem": "(1) Plan 2 deletes OB/.gitkeep, but it is still there (test_stack_tree_complete skips it) and the account lists no departure. (2) The account reports obs_cli::test_telemetry and stack::test_settings as passed, and neither exists. Plan 7.2's names stack::test_registry, test_override, test_settings, log::test_cases, queries::test_worked, stack_files::test_configs, test_dashboards and ordinary::test_row[O1..O10] are not the collected names, so `pytest tests/unit/test_observe_ordinary.py::test_row` selects nothing. (3) WB-observe-1 says seven types but lists six; decision.opened is missing. (4) ruff with its default rules reports five unused names: tests/cross/test_session_rules__observe.py:54 env, tests/unit/test_observe_obs_cli.py:11 fcntl, :14 os, :272 cfg, and tests/unit/test_observe_stack_files.py:18 pytest. test_configs_parse_and_images_are_tagged ends with `assert \"observability\" not in blob or True`, which cannot fail.",
+    "proposed_resolution": "Delete observability/.gitkeep. Name the tests as plan 7.2 does, or record the mapping in the outcome file. Complete WB-observe-1's list. Remove the unused names and the assert that cannot fail.",
+    "packages": ["T3"],
+    "on_slice_path": false
+  }
+]

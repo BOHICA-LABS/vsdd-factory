@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-observe-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right and the T10 cell exists: test_owner_table fails with owner() put back to `listed == ','.join(record.get(key) or [])` with both non-empty guards dropped (break run in a clone of the mark). But one part the account claims cannot fail: the cell's 'the double logs no down or down -v' check keeps only lines with parts[0] == 'docker' (test_observe_obs_cli.py:222). The double logs \"$*\" (test_observe_support.py:132), so every line starts with 'compose' and the filter never matches. Measured break: in _down_like, run compose `down -v` before raising M1 when the listed ConfigFiles is empty. All 19 tests of test_observe_obs_cli.py pass. With the filter changed to parts[0] == 'compose', the same break fails test_owner_table and the fixed code passes. This is the only such filter in the unit's tests. Not on the path of ordinary use: through sh bin/vsdd, down and reset after a first up with ConfigFiles '' both exit 2 with M1, and the double saw only `compose version` and `ls`.",
+    "where": "next/tests/unit/test_observe_obs_cli.py"
+  },
+  {
+    "id": "WR-observe-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) and the skip are closed. _sites_of scans the module body (test_observe_event_types.py:262). Three breaks each fail test_cross_module_wrappers_and_callers: walking FunctionDefs only; appending only resolved direct emits; carried_here as the module-wide union of wrapper parameters. Part (1) is not done as the account says ('the direct-emit fixture is restored'). No f-string direct emit and no direct emit of a module name bound to a non-literal is in the file; fix-1 deleted them and fix-2 did not bring them back. Measured break: resolve() in _sites_of returns a type for an ast.JoinedStr. All of test_observe_event_types.py passes (4 passed, 1 xfailed). The built commit's version of the test (93cf0d6b), run in the clone with the same break, fails test_emitted_known. Not on the path of ordinary use.",
+    "where": "next/tests/unit/test_observe_event_types.py"
+  },
+  {
+    "id": "WR-observe-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Leaving the file was right. next/tests/hooks/test_liveness.py is owned by session-rules (wave-1 paths.txt line 159; seam-1 has a hunk at line 28), package H1. The absolute bound `elapsed < 1.5`, child start-up included, is unchanged, so the load flake stands for H1 to settle. The fixer also filed this as WR-observe-F2-1 in rewrite/findings/sources/extra-widen-observe-fix-2.json: the same defect and resolution. Keep one of the two.",
+    "where": "next/tests/hooks/test_liveness.py"
+  }
+]
