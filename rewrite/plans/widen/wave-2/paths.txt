@@ -35,11 +35,15 @@ seam-2  hunk next/tests/lint/test_agent_files.py
 seam-2  hunk next/tests/hooks/cases/ordinary-commands.toml
 # Seam 3 (added 2026-11-27 by the orchestrating session; rewrite/STATE.md): four tests that fail only under
 # this machine's load and pass alone, each with a fix on record. Tests only; no product file.
+seam-3  own  rewrite/findings/outcomes/seam-3*.json
 seam-3  hunk next/tests/unit/test_jobs.py
 seam-3  hunk next/tests/unit/test_e2e_probe.py
 seam-3  hunk next/tests/unit/fixtures/e2e/fake_claude.py
 seam-3  hunk next/tests/hooks/test_liveness.py
 seam-3  hunk next/tests/unit/test_unit_outcome.py
+# The export tests round (added 2026-11-27, after export landed): two findings of its last confirmation, tests only.
+# A key needs one own rule for the scope tool; a round's own record files are its.
+fix-export-tests  own  rewrite/findings/outcomes/fix-export-tests*.json
 fix-export-tests  hunk next/tests/unit/test_export_engine.py
 fix-export-tests  hunk next/tests/unit/test_export_support.py
 
