@@ -1785,3 +1785,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - `delivery-pr` reported at 04:02 with six findings open, two of them on the path of ordinary use (a refusal after a
   failed check lacks the pull request's link; a repair commit after a kept rebase whose build failed is refused). Its
   third round follows after the replay.
+
+### 2026-11-28 04:07: `schemas` is building; `delivery-pr` is replayed
+
+- Record commit `2fc05e6d` (04:05): the eighth and ninth landings. Both worktrees dropped.
+- `delivery-pr` sealed (four lines of the local delivery test sanctioned as a hunk) and replayed onto `2fc05e6d` as
+  `eb15beec`, no conflict; its tests are running there.
+- `schemas` cut from `1400c846` (its launch file) and launched (`w3mpivzr1`, `wf_f5a7720b-662`).
+- Every later unit's notes now say that the path rules are read from the main checkout and are never edited in a
+  worktree: `config-set`'s fixer had granted itself seven files that way.
