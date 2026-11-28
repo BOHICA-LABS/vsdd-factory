@@ -1,0 +1,40 @@
+[
+ {
+  "id": "ORCH-15",
+  "origin": "orchestrating session, from the review of the root workflow's generator (workflow next-yml, finding NEXTYML-R-11, 2026-11-27), read against the action's files at the commit ci.yml pins",
+  "severity": "minor",
+  "where": "next/.github/workflows/ci.yml (the setup-uv steps of the jobs static and unit); next/tests/lint/test_ci_workflow.py (rule G8)",
+  "problem": "astral-sh/setup-uv at the pinned commit has enable-cache default auto, which is true on a GitHub-hosted runner for a push that is no tag push. So every setup-uv step of static and unit restores and saves a GitHub Actions cache. The lint's T12 says every job starts from a fresh checkout and downloads nothing cached, but G8 checks only actions/cache and actions/download-artifact, so this cache passes it.",
+  "proposed_resolution": "The unit lint (wave 2): `with: enable-cache: false` on the setup-uv steps of ci.yml, or a recorded allowance in packaging/ci.md; G8 widened to setup-uv's enable-cache. Then the orchestrating session runs rewrite/tools/gen_next_yml.py again (its action table carries enable-cache as plain).",
+  "packages": [
+   "B7",
+   "B6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "ORCH-16",
+  "origin": "orchestrating session, from the build of the root workflow's generator (workflow next-yml, finding NEXTYML-B-1, 2026-11-27), read against GitHub's documentation",
+  "severity": "minor",
+  "where": "the root .github/workflows/next.yml (defaults.run.working-directory: next) and the jobs git-floor and team that wave 3 adds to next/.github/workflows/ci.yml",
+  "problem": "GitHub's documentation says defaults.run applies to all run steps, and its page on container jobs speaks only of the shell: it does not say that a workflow-level working directory reaches the run steps of a job that runs in a container. The root workflow rests on it for git-floor (in a container) and for the container leg of team. Nothing can show it before a push. The generator refuses a job-level defaults and a step's working-directory, so those jobs cannot set one themselves.",
+  "proposed_resolution": "Shown by probe P10-11, the first push with the two jobs (the push waits for the user's word). If the working directory does not reach a container job, the generator gains a rule that writes it on such a job, and the proof's expected document with it.",
+  "packages": [
+   "M1",
+   "M5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "ORCH-17",
+  "origin": "orchestrating session, from a measurement of the per-user temporary folder on 2026-11-27 (458 folders, 1.2 GB)",
+  "severity": "minor",
+  "where": "next/tests/unit/e2e_scripted.py (line 98: run_dir = Path(tempfile.mkdtemp(prefix=\"vsdd-e2e-scripted-\")))",
+  "problem": "The scripted stand-in for a story run makes its run directory with tempfile.mkdtemp in the per-user temporary folder and nothing removes it, so every test that uses it leaves a folder behind: 458 of them, 1.2 GB, after four days of whole-suite runs on one machine.",
+  "proposed_resolution": "The run directory is made under the test's tmp_path (passed in by the caller), or removed by the helper's caller in a finally; a test asserts that a scripted run leaves nothing in tempfile.gettempdir().",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": false
+ }
+]

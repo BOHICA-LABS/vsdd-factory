@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit lint (wave 2), which holds the lint of the CI workflow: its launch notes carry the finding (rewrite/plans/widen/wave-2/LAUNCH-NOTES.md, last section).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "ORCH-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit team-sync (wave 3), whose job git-floor is the first container job: probe P10-11 shows it at the first push with the job; the launch notes of wave 3 carry it (rewrite/plans/widen/wave-3/LAUNCH-NOTES.md).",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "ORCH-17",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit e2e-story (wave 4), which takes the driver's test support (the files under next/tests/e2e and its scripted stand-in are fenced until then).",
+  "where": "rewrite/findings/triage/orchestrator-next-yml.json"
+ }
+]

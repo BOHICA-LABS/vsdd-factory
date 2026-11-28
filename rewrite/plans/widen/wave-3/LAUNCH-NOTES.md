@@ -32,6 +32,15 @@ A bullet reaches a unit when its head (the text before the first colon) names th
 - `survey-build` (S3): one row of your plan's 1.3 is overridden. "`hotfix/<v>` on the remote: a person
   (`RS` P3 e); G-T's refusal" now reads "`delivery-governed` D7; until it lands, the refusal of the base"
   (`ORDER.md` 9.7). Nothing that you build changes.
+- `team-sync` (M1, M6): your job `git-floor` goes into `next/.github/workflows/ci.yml` below the marker line, in block
+  style. The root workflow is generated from `ci.yml` after you land: say in your return which run lines of the
+  job call git and whether each behaves the same when the working directory is `next/` and the repository's top
+  level is one level up; set no `working-directory` and no `defaults` on the job (the generator refuses them),
+  and mount no `volumes`.
+- `team-harness` (M5): your job `team` goes into `next/.github/workflows/ci.yml` below the marker line, in block style.
+  The root workflow is generated from `ci.yml` after you land: say in your return which run lines of the job call
+  git and whether each behaves the same when the working directory is `next/` and the repository's top level is
+  one level up; set no `working-directory` and no `defaults` on the job, and mount no `volumes`.
 - `rules-bash` (H2): finding RB-6 (a caller that holds `git-read` can read a holdout file with
   `git show <state branch>:<path>`, which `read-walls` does not read) is with the user. Build the cell
   `commands = ["git-read"]` of the wall row `other` and the limit as your plan states them; if the user
@@ -73,6 +82,11 @@ Not bullets for a unit until checked against the trunk; each becomes a line abov
 7. The root `.github/workflows/next.yml` is generated (`python3 -B rewrite/tools/gen_next_yml.py`): it is
    run again after `team-sync` and `team-harness` land, so that the root file gains the jobs `git-floor`
    and `team`. Its first push with them is probe P10-11, and the push waits for the user's word.
+   The generator refuses a run line that names git until it is in `REVIEWED_GIT_LINES`: the planned `team`
+   job has three such lines (`apt-get install ... git openssh-server ...`, `have="$(git --version)"` and one
+   more; the generator names them), read each and add it. `ORCH-16`: the documentation does not say that the
+   workflow-level working directory reaches a container job's run steps; P10-11 shows it, and if it does not,
+   the generator gains a rule for container jobs.
 8. `spike-bounds` (wave 2) is cut after probe P10-13; its note is in `../wave-2/LAUNCH-NOTES.md`.
 
 ## Probe round 10 (`RESOLUTIONS.md` section 5)

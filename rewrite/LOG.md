@@ -1580,3 +1580,39 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   fuzzer of its own and with the planned jobs `git-floor` and `team`.
 - The generated file itself has been right since the first build; its hash at 15:55 is `7008011b4f9fdc79fba8e9eea34080e51cd25545`
   (`git hash-object .github/workflows/next.yml`) and must not change through the rebuild.
+
+### 2026-11-27 17:27: `export` closed after its third round; `gate-plan` is building
+
+- `widen-export-r3` reported at 17:21 (the notification came after a run of 7 hours): the blocker (`os.waitid` missing on
+  macOS before CPython 3.13) and four more fixed as one stopping rule, then two findings of its first confirmation;
+  all confirmed. Its second confirmation left two with owners: untested guard statements of the start window
+  (`widen-export-r3-C2-1`, major, off the path of ordinary use) and four tests that time a child's trap against the
+  wall clock and fail under load (`-C2-2`). Both go to a tests-only round on the trunk after the landing
+  (`fix-export-tests`).
+- Sealed and replayed onto the trunk's tip with no conflict; its own tests, every cross test, the lint suite and the
+  corpus are running on that tree.
+- Record commit `fe898085` (17:25): the round's result and owner entries, and the launch files of `gate-plan`,
+  `schemas` and `baseline`. `gate-plan` cut from it and launched at 17:27 (`w7y8wboaq`, `wf_355d9c9b-2ba`).
+- From here until `export` has landed no record commit is made on the trunk: a commit after the replay would
+  need the replay and the full check again. `schemas` and `baseline` can be cut without one.
+
+### 2026-11-27 19:14: the fourth landing: `export` is on the trunk; the root `next.yml` is built
+
+- 19:13: `unit.sh check export full` green at `dbdbcd8c` (the test run itself took 97 minutes): build check, 30 of 30, node, spec lint, pytest
+  2,472 passed, 7 skipped, 1 deselected, 1 expected failure, no load failure. 19:14: `unit.sh land export`
+  fast-forwarded `rewrite/v1` from `fe898085` to `dbdbcd8c`, one signed commit.
+- The record: ten outcome files ordered, the owner record last; of the unit's 41 findings 29 are fixed and 12 have a
+  named owner. `LANDED` extended; the four load tests of `tests/unit/test_export_engine.py` are named in every later
+  unit's notes, with the machine's present load and a sentence asking each agent to remove its own scratch folders.
+- `next-yml-2` reported at 19:13: the generator rebuilt so that the parser judges. Its review found two blockers
+  (a source with `on:` and `"on":`; anchors and aliases defeating the proof) and its first confirmation a third (job
+  ids such as `yes` and `true`, which YAML 1.1 reads as one value): all fixed, by a loader that keeps every key as
+  text. The second confirmation's fuzz found nothing. 80 tests; the generated file's hash is unchanged
+  (`7008011b…`). One minor left as it is (`NY2-R-10`, the generator is not shorter). `rewrite/tools/run_all_checks.sh`
+  runs its `--check` and tests.
+- Handed on with ledger entries: `ORCH-15` (the `setup-uv` cache that the lint's G8 does not see, for `lint`),
+  `ORCH-16` (whether the working directory reaches a container job, for probe P10-11), `ORCH-17` (the scripted
+  stand-in for a story run leaves its folder in the temporary folder on every use: 458 folders, 1.2 GB; for
+  `e2e-story`).
+- The user asked at about 18:30 what can be cleaned up on the disk (328 GB free of 1.8 TB). Measured and reported;
+  nothing deleted without their word.

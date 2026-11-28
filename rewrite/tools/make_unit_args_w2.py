@@ -19,7 +19,7 @@ OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
 # What is on the trunk; the orchestrating session extends it at each landing.
 LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
-          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, and seam 2 of this wave "
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, and seam 2 of this wave "
           "(rewrite/plans/widen/wave-2/ORDER.md section 3)")
 
 COMMON = (
@@ -33,17 +33,20 @@ COMMON = (
     "outside your lines of rewrite/plans/widen/wave-2/paths.txt is named in your return as a hunk; the check command is "
     "tools/check.py static. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes "
     "under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR) or installs anything into it. "
-    "This machine is very heavily loaded (a load average of 250 to 350): a full pytest run takes about an hour, so run your "
+    "This machine is very heavily loaded (a load average of 400 to 600): a full pytest run takes two to three hours, so run your "
     "own test files while you work and the whole suite once before you report, and once more only after a change that could "
-    "reach beyond your files. Six tests of the trunk have failed only under this load and passed when run alone "
+    "reach beyond your files. Ten tests of the trunk have failed only under this load and passed when run alone "
     "(tests/unit/test_jobs.py::test_job_outlives_killed_starter, tests/unit/test_e2e_probe.py::test_sigint_kills_and_records, "
     "tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end, "
     "tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement, "
     "tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports, "
-    "tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail) and are being fixed elsewhere: if one of them "
+    "tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail, and four of tests/unit/test_export_engine.py: "
+    "test_grace_owed_after_the_leader_dies in both cases, test_grace_kept_when_the_waitid_observer_raises, "
+    "test_signal_inside_the_engines_start_is_delivered) and are being fixed elsewhere: if one of them "
     "fails in your whole-suite run, run it once by itself, and if it passes, name it in your return and go on; do not edit "
     "it and do not write a finding for it. A scratch copy lives in a directory you made with mktemp -d in that call, never under a fixed "
-    "name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. A "
+    "name in a shared directory, and you remove only what you made: never clean or empty a directory you did not make. The "
+    "disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. A "
     "command that runs longer than one Bash call may (the whole suite): start it in the background with its output in a file "
     "whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one "
     "foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; "

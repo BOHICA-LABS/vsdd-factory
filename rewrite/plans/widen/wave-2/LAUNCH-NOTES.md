@@ -190,3 +190,23 @@ The independent check's list, unit by unit, word for word:
   `_spikes` is none. Your `spike_worktrees` repair is one callable in a file a later unit can name (the survey
   upkeep of wave 3 calls it). The example of `rewrite/spec/topics/status-report.md` reads `"command": "wave"`
   (SC-2).
+- `lint` (B6): `ORCH-15`: the two `astral-sh/setup-uv` steps of `next/.github/workflows/ci.yml` restore and save a
+  GitHub Actions cache (the action's `enable-cache` defaults to `auto`, which is true on a hosted runner for a
+  push that is no tag push), while the lint's T12 says a job downloads nothing cached and G8 looks only at
+  `actions/cache` and `actions/download-artifact`. Give both steps `with: enable-cache: false` and widen G8 to
+  that input (a hunk in `tests/lint/test_ci_workflow.py` beside CI-F1's; name it in your return). Text:
+  `rewrite/findings/sources/extra-orchestrator-next-yml.json`. The root `.github/workflows/next.yml` is generated
+  from `ci.yml` by the orchestrating session after you land (`rewrite/tools/gen_next_yml.py`); you never edit it.
+  Keep `ci.yml`'s steps in block style, and say in your return which run lines you add or change call git.
+
+## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
+
+- The root `.github/workflows/next.yml` is generated from `ci.yml` by `rewrite/tools/gen_next_yml.py`, which the
+  orchestrating session runs after your unit lands; you never edit the root file. Write a job's steps in block
+  style (a `setup-uv` step in flow style is refused by the generator's proof). The generator refuses, for a person
+  to decide: a step's `working-directory`, a job's `defaults`, `volumes`, `hashFiles(`, the workspace variables,
+  checkout's `path` and `repository`, an action it does not know, and any line of a run text that names `git`
+  until that line has been read and added to its reviewed list. So say in your return which run lines of your job
+  call git, and for each whether it behaves the same when the working directory is `next/` and the repository's
+  top level is one level up.
+

@@ -15,5 +15,7 @@ run latency uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/ho
 cd "$R" || exit 2
 run spec_lint python3 -B rewrite/tools/spec_lint.py
 run coverage python3 -B rewrite/tools/sections.py coverage
+run next_yml python3 -B rewrite/tools/gen_next_yml.py --check
+run next_yml_tests python3 -B rewrite/tools/test_gen_next_yml.py
 echo "pycache under plugins: $(find "$R/next/plugins" -name __pycache__ | wc -l | tr -d ' ')" >> "$OUT/summary.txt"
 echo "end $(date '+%H:%M:%S') load $(uptime | sed 's/.*averages: //')" >> "$OUT/summary.txt"
