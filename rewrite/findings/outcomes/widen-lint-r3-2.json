@@ -1,0 +1,26 @@
+[
+  {
+    "id": "STACK-lint-2",
+    "outcome": "fixed",
+    "what_was_done": "Added test_policy_tests_read_the_code to TestPolicyReadsTheCode in next/tests/lint/test_lint_check_cmd.py, per the check's recipe: it patches vsdd.rules.gate_guard.HUMAN_ONLY to add 'path' and vsdd.rules.merge_guard.GOVERNED to add 'nope', executes next/tests/unit/test_policy.py as a fresh module through importlib.util.spec_from_file_location while the patches hold, asserts that the fresh module's HUMAN_ONLY and GOVERNED carry the patched entries, and restores both constants in a finally block. The conflict resolution itself stands as the last round left it (HUMAN_ONLY and GOVERNED bound from vsdd.rules.gate_guard and vsdd.rules.merge_guard, no _SPEC_CALLERS names, a true comment, walls-read's --help/-h hunk intact; re-verified this round). Break probed in this worktree: with HEAD f23c8622's spec-table binding put back into test_policy.py (_SPEC_CALLERS reading rewrite/spec/tables/callers.toml through tomllib), the case fails with \"AssertionError: 'path' not found in {'lock release --force', ...}\"; the resolution restored, it passes.",
+    "where": "next/tests/lint/test_lint_check_cmd.py::TestPolicyReadsTheCode::test_policy_tests_read_the_code; break probe on next/tests/unit/test_policy.py"
+  },
+  {
+    "id": "STACK-lint-3",
+    "outcome": "fixed",
+    "what_was_done": "Appended (\"py/vsdd/gates/gate_wave.py\", \"wave-gate\") to KNOWN_DEAD in next/tests/lint/test_lint_xref.py as the fifth entry, and rewrote the comment above it from \"WB-lint-1's four hits\" to \"Five hits ... Four are WB-lint-1's; the fifth is the docstring of the wave gate (STACK-lint-3, gate-wave's 'A wave-gate answer')\". TestLiveXrefAndDead::test_the_real_tree_is_clean (T17, the test of row U3 of 1.4) passes whole, and tools/check.py static now ends 'check: static passed' (30/30 checks, run after the fix). Break probed: with the entry removed the case fails again with 'a dead-word hit outside KNOWN_DEAD' naming py/vsdd/gates/gate_wave.py: wave-gate; the entry restored, it passes.",
+    "where": "next/tests/lint/test_lint_xref.py (KNOWN_DEAD) against next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py line 103"
+  },
+  {
+    "id": "widen-lint-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_runner_helpers_launch_uses_the_tests_own_folder_against_a_sentinel in next/tests/lint/test_lint_cache.py gained the default-mode call RH.launch('sh', tmp_path / 'launch.sh', [], tmp_path, env={'XDG_CACHE_HOME': str(tmp_path / 'named')}), which asserts the recorded XDG_CACHE_HOME is str(tmp_path / 'named'): a key given in env wins over the helper's in the default mode too, as the docstring's 'wins over all three' says. No helper code was changed -- the resolved order (default-mode assignment before environment.update(env), WR-hook-core-12) was already the true one; only the test was missing. Break probed: with launch's default-mode assignment of XDG_CACHE_HOME moved after environment.update(env) in next/tests/hooks/runner_helpers.py, the case fails (recorded .../.factory/local/cache, expected .../named); with the assignment back before the merge it passes. The env_only half keeps its own test (STACK-lint-1's) unchanged.",
+    "where": "next/tests/lint/test_lint_cache.py::test_runner_helpers_launch_uses_the_tests_own_folder_against_a_sentinel, against next/tests/hooks/runner_helpers.py launch"
+  },
+  {
+    "id": "widen-lint-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Left to C2, the owner the finding itself names ('C2 owns both files', packages [C2]): rewrite/spec/tables/callers.toml is a spec table not on lint's lines of wave-2/paths.txt, and lint's grant on next/tests/unit/test_policy.py is the hunk of lines 26 to 31 (the GG-3 sets), not line 274; a second fix made here could collide with C2's own. Changed nothing in either file for this finding. What C2's next unit must do: (1) in next/tests/unit/test_policy.py line 274 (test_person_only_subcommands_are_in_no_group), '(one copy, in the design's tables/callers.toml)' becomes '(vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'; (2) the closing note of rewrite/spec/tables/callers.toml becomes 'This file keeps the design's copy; test_s4_tables_tie and test_s4_governed_tie of tests/hooks/test_gate_guard_subcommands.py hold it equal to the code, which test_policy.py and tools/check.py read (GG-3).' Prose only, so no test; rewrite/tools/spec_lint.py runs clean after this round (0 problems).",
+    "where": "next/tests/unit/test_policy.py line 274 and rewrite/spec/tables/callers.toml closing note -- both for the owner C2"
+  }
+]

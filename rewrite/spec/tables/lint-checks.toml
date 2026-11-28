@@ -12,8 +12,10 @@ package.json or settings.json."""
 [L-MCP]
 what = """
 Every ${user_config.X} in .mcp.json is declared in userConfig. Every remote host is in network.hosts. Every npx
-package is pinned to an exact version. No value looks like a literal credential. The Playwright entry does not
-carry --allow-unrestricted-file-access."""
+package is pinned to an exact version. Each string under a server's env or headers is ${user_config.<declared
+key>}, alone or after `Bearer `. The Playwright entry does not carry --allow-unrestricted-file-access, and the
+environment variable of the same effect."""
+
 
 [L-HOOK]
 what = """
@@ -35,16 +37,17 @@ Agent tool. Every agent has a row in walls.toml and every row has an agent."""
 [L-METHOD]
 what = """
 Every method file is within its line cap. Every method an agent file or a workflow names exists, and every method
-file is named by at least one agent file. Every method in [[table:step-methods]] is listed by the agent
-the table gives it to. Every method can be reached: a row of [[table:step-methods]] or a skill names it, or it
-belongs to the tests or implement agent of a story kind, so that a story's tests_method or method key can
-select it."""
+file is named by at least one agent file. Every method in [[table:step-methods]] is owned, in [[table:methods]], by
+an agent of its row -- a positional row pairs agents[n] with methods[n]. Every method can be reached, once
+COMPLETE: a row of [[table:step-methods]], a story kind's stage agent, or a skill names it.
+"""
 
 [L-TEMPLATE]
 what = """
 Each skeleton in <plugin>/templates/ agrees with its entry in artifacts.toml: the same frontmatter keys and
-required headings. Every path under <plugin>/assets/ (design-system/, demo/, scaffold/) that a method cites exists;
-nothing is copied from a skill's folder."""
+required headings. Every path under <plugin>/assets/ (design-system/, demo/, scaffold/) and every
+<plugin>/templates/<file>.md that a method cites exists; nothing is copied from a skill's folder.
+"""
 
 [L-KIND]
 what = """
@@ -56,9 +59,11 @@ scaffold story being given to an agent that could write only .github/**."""
 
 [L-POLICY]
 what = """
-walls.toml has [callers] and [reveals]; every subcommand under [callers] exists; [reveals] has one entry per
-artifact kind and equals what the build generates; no agent row carries relaxed_by; classes.toml has the
-product-class precedence. There is no gates.toml."""
+walls.toml has [callers] and [reveals]; every [callers] subcommand is a registered command or the start of one --
+the words before its first - word. No agent row carries relaxed_by; classes.toml has the product-class
+precedence; there is no gates.toml. The [reveals] vocabulary is the artifact registry's: the build has no such
+product, and the registry-vocabulary test holds the content.
+"""
 
 [L-SKILL]
 what = """
@@ -79,35 +84,47 @@ context, are within the roster's budgets."""
 [L-XREF]
 what = """
 Every vsdd-factory:<name> written in any shipped file resolves to a real agent, skill or workflow. Every
-vsdd <subcommand> written anywhere is a real subcommand. Every ${CLAUDE_PLUGIN_ROOT}/... path exists. A workflow
-that another workflow calls does not itself call workflow()."""
+vsdd <subcommand> in a backticked span of a .md file names a command: its first k words, k at least 1, are one
+name -- the design's commands beside the registered ones while the build runs, the registered ones alone once COMPLETE -- and
+what follows the command's words is not read. Every ${CLAUDE_PLUGIN_ROOT}/... path exists. A workflow that another
+workflow calls does not itself call workflow().
+"""
 
 [L-DEAD]
 what = """
-No shipped file contains old-system vocabulary: .lobster, state-manager, factory-dispatcher, hooks-registry,
-openclaw, LiteLLM, GPT-5, Gemini, Corverax, dark-factory, /vsdd-factory:activate, and names of agents and skills
-the roster dropped."""
+No shipped file contains old-system vocabulary: the eleven phrases of tests/lint/dead-words.toml as substrings,
+and the names of the agents and skills the roster dropped as whole tokens. The table is the one copy; no check
+reads the old tree.
+"""
 
 [L-PY]
 what = """
 Shipped Python imports only standard-library modules (checked against sys.stdlib_module_names) and the vsdd
-package, and none of the network modules. It compiles on the floor. ruff is clean."""
+package, and none of the network modules. It compiles on the floor. ruff is clean over the shipped Python and the
+two tools; while the build runs, ruff tolerates exactly what RUFF_KNOWN lists, file and code and count.
+"""
 
 [L-SH]
 what = """
-shellcheck and sh -n pass on every shipped shell source: py/launch.sh, py/find-root.sh and bin/vsdd. All
-start with #!/bin/sh."""
+shellcheck and sh -n pass on every shipped shell source -- every *.sh under the plugin and every regular file
+of bin/, derived from the tree -- and all start with #!/bin/sh.
+"""
 
 [L-SIZE]
 what = """
-The plugin directory is under 3 MB; no file over 256 KB except the icon."""
+The plugin directory is under 3 MB -- 3 x 1024 x 1024 bytes, the icon in the total; no file over 256 KB except
+the icon. The sizes are st_size.
+"""
 
 [L-DOC]
 what = """
-Generated reference pages are current. CHANGELOG.md headings descend. If plugin.json's version has no tag yet,
-the changelog has a heading for it."""
+Generated reference pages are current (gen_reference --check, once the file exists). CHANGELOG.md headings are
+## [Unreleased], first only, or ## <x.y.z> with an optional ' — <text>', and the versions strictly descend as
+integer triples. If plugin.json's version has no tag yet, the changelog has a heading for it -- with COMPLETE.
+"""
 
 [L-OBS]
 what = """
 The compose file and the YAML configuration parse. Dashboards are valid JSON and refer to data sources by the
-pinned identifiers. Every image has a version tag."""
+pinned identifiers. Every image has a version tag. The check lives in tests/unit/test_observe_stack_files.py.
+"""

@@ -12,7 +12,8 @@ cannot merge.
 
 The checks, by id and what each verifies, are the lint-checks table [[table:lint-checks]]: L-MAN, L-MCP, L-HOOK,
 L-AGENT, L-METHOD, L-TEMPLATE, L-KIND, L-POLICY, L-SKILL, L-ROSTER, L-BUDGET, L-XREF, L-DEAD, L-PY, L-SH, L-SIZE,
-L-DOC and L-OBS.
+L-DOC and L-OBS. Where each check lives, and what of it waits, is `tests/lint/checks.toml`;
+`shipped_lint.COMPLETE` turns the waiting half on.
 
 ## The roster
 

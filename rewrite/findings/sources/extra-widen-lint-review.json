@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-lint-1",
+    "origin": "widening lint, review",
+    "severity": "blocker",
+    "where": "next/tests/lint/shipped_lint.py (command_names); next/tests/lint/test_lint_xref.py (TestMentionExamples, TestLiveXrefAndDead, TestCallersExamples); next/tests/lint/test_agent_files.py (subcommand_problems); rewrite/spec/tables/lint-checks.toml [L-XREF]; next/tests/lint/checks.toml [L-XREF]",
+    "problem": "The rule broken: D5 and the 3.2 table. While the build runs (COMPLETE false), a real subcommand is a registered command OR one of the design's; only with COMPLETE are the names the registered ones alone (3.2, column 'Only with complete': 'Registered names alone' for L-XREF and L-POLICY; T15: `vsdd story new-fix` passes). The build inverts this. (1) command_names(complete) returns the registered commands alone when complete is false and adds the design's when it is true. (2) Both live readers use command_names(SL.COMPLETE), i.e. registered alone, so U3 of 1.4 fails: in a clone of the mark, appending 'Then run `vsdd story new-fix`.' (a design command, not registered) to plugins/vsdd-factory/methods/docs.md fails tests/lint/test_lint_xref.py::TestLiveXrefAndDead::test_the_real_tree_is_clean and tests/lint/test_agent_files.py::TestShippedAgentAndMethodFiles::test_every_vsdd_subcommand_the_files_name_is_registered ('names the vsdd subcommand 'story new-fix', which is not a command'). Every agent or skill unit that writes a method naming a command not built yet must then edit tests/lint/ or fail. (3) T15's test_a_design_command_passes_with_the_switch_on asserts the inverted reading ('while the build runs, the design's commands are not yet names'). (4) The live callers test hard-codes command_names(True), so flipping COMPLETE never narrows L-POLICY to the registered names. (5) The spec now states the inverted rule: lint-checks.toml [L-XREF] says 'the registered commands alone while the build runs, the design's commands beside them once COMPLETE', and checks.toml's L-XREF open says the same, while checks.toml's L-POLICY open states the plan's reading. Not reported as a departure.",
+    "proposed_resolution": "shipped_lint.command_names(complete): names = registered; if not complete: names |= command_names_design(). The two live mention readers and test_the_real_callers_against_the_designs_names all call command_names(SL.COMPLETE). T15: `vsdd story new-fix` passes with complete False and fails with True; `vsdd story new fix` and `vsdd version` fail under both. Restore the L-XREF sentence of rewrite/spec/tables/lint-checks.toml to 'a registered command or one of the design's while the build runs, the registered commands alone once COMPLETE', and checks.toml's L-XREF open to the same. Test: the planted docs.md sentence passes T17 and AF's live test. Break: invert command_names again; T15 and the planted case fail.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-2",
+    "origin": "widening lint, review",
+    "severity": "blocker",
+    "where": "next/tests/conftest.py (pytest_configure, pytest_sessionfinish); next/tests/hooks/runner_helpers.py (launch); next/tools/check.py (launcher_env)",
+    "problem": "The rule broken: ORCH-19's check must fail a run that wrote under the real cache folder, and only such a run. The session hook snapshots ${XDG_CACHE_HOME:-~/.cache}/vsdd-factory/pycache, a folder every process on the machine shares, and fails the session when anything in it changed. (1) Tests that start launch.sh with a copy of the caller's environment, not through runner_helpers.launch, inherit the cache folder and write bytecode into it. tests/unit/test_gate_cli.py does (environ = dict(os.environ), measured below). tests/unit/test_session_rules_selftest.py, tests/lint/test_ci_workflow.py, tests/hooks/test_rules_fail_closed.py, tests/hooks/_helpers.py and tests/hooks/test_launcher.py also copy os.environ beside a launch.sh reference. On an empty cache folder, the state of every fresh CI runner (enable-cache is false) and of a new worktree's paths, tests/unit/test_gate_cli.py alone gives '5 passed' and exit 1: 'FAIL cache-folder: the run wrote 160 entrie(s) under the real cache folder ...' (measured with XDG_CACHE_HOME pointed at an empty private folder, in a clone of the mark). So the CI unit job, `check.py`'s unit tier and every first full run in a fresh tree fail with every test passing. The unit's own whole-suite run in its own worktree (the task's pytest line, with -B and -p no:cacheprovider) gave '2955 passed, 7 skipped, 1 deselected, 4 xfailed in 7109.24s (1:58:29)', then 'FAIL cache-folder: the run wrote 4698 entrie(s) under the real cache folder /Users/jmagady/.cache/vsdd-factory/pycache', first sample under uv/environments-v2/cli-679b6ffafcbe14d5, the cli entry's environment. The run exited 1, and the person's real cache gained 4,698 entries: the check reports the ORCH-19 harm but does not prevent it. (2) Writes by other processes fail runs that wrote nothing: tests/lint/test_lint_homes.py (three tests that read two TOML files) took 224 s and exited 1 with 'the run wrote 25 entrie(s)' under uv/environments-v2/hook-2cb0851a9dd54604 (another process's launcher); the same file with a private cache folder ran in 4 s and passed. The break run of TestDesignPath ('4 passed', exit 1) failed the same way, and the step-12 run reported 234 such entries. Another worktree (schemas) was writing into the real cache during this review. (3) Each pytest session stats the whole real cache twice (126,206 entries here): about 90 to 200 s per run of one test file under this machine's load. (4) runner_helpers.launch and check.py's launcher_env use setdefault, so an XDG_CACHE_HOME in the person's own environment wins over the redirect: check.py's launcher checks run with XDG_CACHE_HOME set wrote 102 bytecode files into that folder. (5) At sessionfinish an OSError returns silently: a run that cannot read the folder passes.",
+    "proposed_resolution": "In tests/conftest.py's pytest_configure: record the real cache root, then set os.environ['XDG_CACHE_HOME'] to a session temporary folder, so every child the suite starts, through the helper or directly, writes there. Measure only entries of the real cache whose mirrored path lies under this tree (NEXT) or under the session's temporary root; drop the whole-folder snapshot. launcher_env and runner_helpers.launch assign XDG_CACHE_HOME (an explicit env key of launch still wins). At sessionfinish an OSError fails the run ('cannot measure'). Tests: a test starting launch.sh directly leaves the real cache unchanged; a file written under the real cache by another process during the session does not fail it; a file mirroring NEXT does. Break: drop the os.environ assignment; the direct-launch test writes under the real cache and the hook fails. runner_helpers.py is hook-core's file (H1, in flight): its replay keeps this hunk.",
+    "packages": ["B6", "H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-3",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_xref.py (TestLiveXrefAndDead); next/tests/lint/test_roster_lint.py (check_all); next/tests/lint/test_preview_skill.py (test_words); next/tests/lint/shipped_lint.py (changelog_problems)",
+    "problem": "The rule broken: 1.1 and 3.2, L-XREF and L-DEAD over every shipped file, and the checks of 3.2 run over the real tree. (1) The reference half (every vsdd-factory:<name> resolves, RL.reference_problems) runs only over agents/*.md and workflows/*.js (RL.check_all); T17 does not call it. In a clone of the mark, 'Ask vsdd-factory:nobody for help.' appended to plugins/vsdd-factory/skills/preview/guide.md passes test_lint_xref.py, test_roster_lint.py, test_preview_skill.py and test_lint_skill.py (139 passed). (2) T17 holds L-DEAD to the .md texts only: '# spec-steward' appended to plugins/vsdd-factory/py/vsdd/rules/merge_guard.py passes. WB-lint-1 records four real hits in non-Markdown files, but the check was narrowed for good rather than the four being listed. (3) changelog_problems never runs over next/CHANGELOG.md with plugin.json's version and version_tagged: L-DOC's changelog half holds nothing in the tree. (4) WB-preview-3's shrink of test_preview_skill.py removed the preview's own reference and dead-word checks over all its text files (app/ included) on the stated ground that L-XREF and L-DEAD run 'over every shipped file by the lint suite', which (1) and (2) show is not so.",
+    "proposed_resolution": "T17 runs RL.reference_problems over every shipped text (shipped_files less the icon) and dead_word_problems over every shipped text, with a KNOWN_DEAD list naming WB-lint-1's four hits (file and word): a hit outside the list fails, and a listed hit that is gone fails too. A live L-DOC test reads next/CHANGELOG.md with plugin.json's version, version_tagged(NEXT, version) and SL.COMPLETE. Tests: the two planted cases above fail T17. Break: restore the .md filter, or drop reference_problems from T17; a planted case passes.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-4",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tools/check.py (main, _run_pytest_suite, _run_node_suite, ruff_findings, _run_gen_reference, ignored_shipped_files); rewrite/spec/packaging/check-command.md",
+    "problem": "The rule broken: the paths of 3.1, which other units are built against; none of these departures is reported. (1) `check.py unit` and `check.py workflows` are accepted (exit 0 or 1), while 3.1 and R1 of 1.4 give 'Another word, or a second' exit 2 with `usage: check.py [static | e2e-smoke]`. The usage line still names two words while four are accepted, and check-command.md now documents five commands. (2) 3.1: 'Children: cwd N, closed standard input, no time limit'. The children have time limits: pytest 3600 s, node 1800 s, ruff and gen_reference 300 s. This machine's whole suite takes 1.5 to 3 hours, so `check.py` (U1) fails its unit tier on the timeout alone. Measured through the real entry point: UV_PROJECT_ENVIRONMENT=<worktree>/next/.venv uv run --no-sync python tools/check.py, in a clone of the mark with a private cache folder, 05:20 to 06:21, printed '30/30 checks passed', the SKIP line, 'FAIL pytest: TimeoutExpired: Command [...] timed out after 3600 seconds' and 'check: static passed, unit failed, workflows passed', and exited 1. ruff's child also lacks stdin=DEVNULL. (3) 3.1: a step that cannot measure prints 'FAIL <step>: cannot measure: <why>'. Measured instead: node absent from PATH gives 'FAIL node: FileNotFoundError: [Errno 2] No such file or directory: 'node''; pytest absent ('No module named pytest') and nothing collected (pytest exit 5) give 'FAIL pytest: the test run failed'; git absent gives a FileNotFoundError, not CheckError message (a) (5.1). The exit codes are right. (4) No test reaches rows (2) and (3), nor 5.1's 'an empty test glob' row (T1).",
+    "proposed_resolution": "Either refuse `unit` and `workflows` with exit 2, or record the departure in check-command.md and print `usage: check.py [static | unit | workflows | e2e-smoke]`; the orchestrating session passes on whichever is chosen. Drop the timeouts of the tier children (timeout=None) and give ruff stdin=DEVNULL. In _run_steps or each step, map FileNotFoundError, pytest exit codes 2 to 5 and 'No module named' to 'FAIL <step>: cannot measure: <why>'; ignored_shipped_files and version_tagged raise CheckError when git is absent. Tests in TestCommandShape with a stub subprocess.run for each row: node absent, an empty glob, pytest exit 5, pytest absent, a TimeoutExpired never raised (no timeout passed). Break: restore one timeout; its test fails.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-5",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_ci_workflow.py (_testpaths_owners, coverage_problems, second_coverage_problems, test_coverage_examples E2c)",
+    "problem": "widen-ci-r3-C2-1 is marked fixed, but the opposite of its resolution was built. The resolution: each checker refuses a testpaths list in which one entry lies under another ('pyproject.toml testpaths nest: <outer> holds <inner>: cannot measure'), and E2c expects that refusal. The build makes nested lists 'measurable' by entering every ancestor and descendant entry, and E2c asserts they pass. pytest does not run what that model says. Measured with pytest 8.4.2 in a scratch project with testpaths ['tests/a', 'tests/a/sub']: a bare `pytest -q --collect-only` collects only tests/a/sub/test_y.py, not tests/a/test_x.py. Both checkers still return [] for pyproject_testpaths() + ['tests/unit/slow'] and + ['tests/lint/sub'] over the real workflow. So the check passes where it cannot measure, which is case (1) of the finding.",
+    "proposed_resolution": "As the ledger's resolution says: in coverage_problems, after the dedupe and before pytest_calls, raise AssertionError('pyproject.toml testpaths nest: <outer> holds <inner>: cannot measure'). second_coverage_problems reaches the same refusal by its own set arithmetic. Revert _testpaths_owners to the single longest owner. E2c asserts the refusal for both checkers on load_ci() with pyproject_testpaths() + ['tests/unit/slow']. Break: delete the refusal in coverage_problems; E2c fails. B7 has no unit still to come and this unit holds the file's hunk.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-6",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tools/check.py (mcp_value_problems); next/tests/lint/shipped_lint.py (changelog_problems)",
+    "problem": "The rule broken: 5.4 calls .mcp.json values (D11) and CHANGELOG.md (D9) closed surfaces, where 'anything else is a problem'. Texts accepted that the sentence refuses, measured on the mark: (1) D11: mcp_value_problems returns [] for '${user_config.UNDECLARED}' (an undeclared key in capitals: the key regex [a-z0-9_]+ never sees it, and the prefix-and-suffix test passes it), for '${user_config.a}hunter2}' (a literal tail), for '${user_config.}' and for 'Bearer  ${user_config.a}' (two spaces). D11 says mcp_value_problems also holds both Playwright clauses, but the args clause (--allow-unrestricted-file-access) stays only in mcp_configuration: mcp_value_problems passes a playwright server whose args carry the flag. (2) D9: '## 1.0.0' followed by '## [Unreleased]' gives no problem (Unreleased must come first). With complete and an untagged version, clause (c) is skipped when no version heading exists at all: '## [Unreleased]' alone, or no heading, gives [] for version 1.0.0, which is the very case clause (c) exists for (docs-contrib's 1.0.0 heading). T23 tests neither case.",
+    "proposed_resolution": "mcp_value_problems: each env or headers string fullmatches (Bearer )?\\$\\{user_config\\.([A-Za-z0-9_]+)\\} and the key is in declared, else 'a literal value'; move the args-flag clause into mcp_value_problems, and have mcp_configuration call it once. changelog_problems: an '## [Unreleased]' after any other '## ' heading is a problem; clause (c) runs whatever the count of version headings. T8 and T23 gain one case each per text above. Break: restore the prefix test (T8 fails on '${user_config.a}hunter2}'), or restore the headings condition (T23 fails on '## [Unreleased]' alone).",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-7",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py (_SLOT, _STEP_NAME_RES); next/tests/lint/test_lint_steps.py (test_the_three_forms, test_a_missing_p_interpolation_fails)",
+    "problem": "S4B-verdicts-2 is marked fixed, but the rule accepts the defect it exists for. A step name must carry the loop and the pass, or one pass's record overwrites another's. D10 gives the forms review-<w>-l${...}-p${...}, fix-<w>-l${...}-p${...} and arbitrate-l${...}: only <w> may be a word. The build lets every slot be a word, so step_name_problems returns [] for `review-x-l1-p2`, `fix-x-l${l}-p1` and `arbitrate-l1`, names that repeat on every pass. T25's test_the_three_forms asserts that `review-adversary-l1-p2` and `fix-implementer-l1-p${fixPass}` pass. The plan's break for T25, '-p made optional', fails no test: with (?:-p{_SLOT})? in both patterns, test_lint_steps.py gives 8 passed. The widening was made because the toys use a literal loop (`review-adversary-l1-p${pass}`), and it was not reported as a departure from D10.",
+    "proposed_resolution": "The p slot of review and fix, and the l slot of arbitrate, must be an interpolation \\$\\{[^}]+\\}. The l slot of review and fix may be a word or an interpolation; record that departure from D10's text, because the toys of tests/workflows/toys use l1. T25: `review-x-l1-p2`, `fix-x-l${l}-p1` and `arbitrate-l1` fail; `review-adversary-l1-p${pass}` passes. Break: -p made optional, or the p slot a word; T25 fails.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-8",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tests/lint/shipped_lint.py (skill_problems, dead_word_problems, reach_problems); next/tests/lint/test_lint_xref.py (test_no_list_no_problem)",
+    "problem": "The rule broken: computed rules of 3.2 and 5.1 give another answer than their sentences. (1) L-SKILL: 'context: fork only with agent: vsdd-factory:<roster agent>'. skill_problems strips an optional prefix, so a skill with 'context: fork' and 'agent: researcher' (no vsdd-factory: prefix) gives []. topics/skill-file.md names the prefixed form, and a fork naming a bare agent is not the plugin's agent. (2) L-DEAD: 5.1 says an empty word list cannot measure (T16). dead_word_problems with {} or {'phrases': []} returns [] for 'pr-manager .lobster', and T16's test_no_list_no_problem asserts that silent pass: a change that makes the empty list loud fails that test. (3) L-METHOD reach: 'or a story kind's stage agent owns it'. reach_problems instead counts only the kinds' *_method values (the default method of each kind). Fifteen design methods (ci, claude-md, clone-fidelity, data-migration, e2e-tests, fuzzing, mutation, observability, performance, release-notes, sdk-generation, security-scan, toolchain, ui-implementation, ui-tests) are owned in tables/methods.toml by a stage agent (devops, implementer, technical-writer, test-writer, verifier), sit in no step row, and so would be reported unreached once COMPLETE is on.",
+    "proposed_resolution": "(1) Require str(agent).startswith('vsdd-factory:') and the rest a roster agent; T10 gains 'agent: researcher' failing. (2) dead_word_problems returns ['cannot measure: the dead-word list is empty'] when phrases, agents and skills are all empty; T16's no-list case asserts that problem. (3) reach_problems takes the methods table and counts a method as reached when one of its owners is a kind's tests_agent or implement_agent; T19 gains a method owned by implementer that is no kind's default and is reached. Break each clause in turn; its case fails.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-9",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_check_cmd.py (TestDesignPath, TestCommandShape, TestShellSources); next/tests/lint/test_lint_xref.py (test_the_case_tables_quote_their_placeholders, TestMentionExamples); next/tests/lint/test_lint_steps.py (TestLiveWorkflows)",
+    "problem": "The rule broken: every guard, refusal and path has a test that fails on its break (K1). Breaks applied in a clone of the mark, each run with a private cache folder; none fails any test: (1) T6: DESIGN_DIRS swapped to (SPEC_DIR, NEXT/tests/design) gives 4 passed. The tests pass explicit dirs, and test_the_layout_after_step_x3 calls design_path in today's layout, not an X3 layout. The builder reported the first half. (2) T28: deleting shell_syntax's shebang clause gives 4 passed. test_a_bash_shebang_fails_shell_syntax_and_sh_passes reimplements the clause inline and never calls CK.shell_syntax. (3) T1: removing the SKIP line's print gives 5 passed; the test checks only the return value. (4) WR-gate-guard-F2-1: making _unquoted return [] gives 26 passed. case_placeholder_problems has no fixture test, and its live test is a non-strict xfail that turns into a pass when the lint finds nothing. (5) D5: removing command_names_design's 'no heading: cannot measure' raise gives 25 passed, 1 xfailed (T15 lacks 'no heading'). (6) T26: renaming the regex so converge( is never matched gives 2 passed. 'One with converge( yields a name' is not built: the live test checks only that the problems are empty.",
+    "proposed_resolution": "(1) Assert CK.DESIGN_DIRS == (CK.NEXT / 'tests' / 'design', CK.SPEC_DIR), and build an X3 layout (a copy with next/* at the root and rewrite/spec beside it) whose design_path resolves. (2) Patch CK.shell_sources to return the two scratch files and call CK.shell_syntax(): CheckError for #!/bin/bash, none for #!/bin/sh. (3) Capture stdout and assert the SKIP line. (4) A fixture test: a case table with 'git -C {wt} add' fails and \"git -C '{wt}' add\" passes; make the live xfail strict=False explicit or name the rows. (5) A commands/ fixture without the heading raises CheckError through command_names_design (patch _check.design_path). (6) The live test asserts that at least one step( name inside a converge( of story.js was read (a count returned by a helper, or a planted break in a copy).",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-10",
+    "origin": "widening lint, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-lint.json; rewrite/findings/sources/extra-widen-lint.json; next/tests/lint/test_lint_homes.py; next/tests/lint/checks.toml",
+    "problem": "The rule broken: each outcome says what the tree holds, and nothing handed to the unit is dropped. (1) SL1-42 is recorded as outcome 'fixed', while its own text says part 2 is left for B1. The plan's section 6 gives this branch as 'left-for-builder': 'Built here: part 1; remainder for B1 (close-out): the two hosts'. extra-widen-export.json at the base names no hosts (WB-export-5 only says 'two hosts'), so the branch is right but the outcome value is wrong. (2) CI-F2's outcome says 'This unit's spec reads go through it', but tests/lint/test_lint_homes.py reads NEXT.parent / 'rewrite' / 'spec' directly and breaks after X3. (3) WB-auto-allow-7, handed by launch note [1], has no outcome entry. (4) The plan's section 8 asks for LINT-F1, LINT-F2 and LINT-F3 in extra-widen-lint.json. None is there or in the ledger, so the ruff cleaning (LINT-F1, the nine pairs of RUFF_KNOWN), tool-sets.md's stale 'not a second table the lint reads' (LINT-F2, D13) and the open forms of 5.4 (LINT-F3, for lint-close) have no owner. (5) checks.toml's L-PY says 'the ten findings of the base' while RUFF_KNOWN holds nine. The account lists next/tests/lint/test_check.py as changed, and it is not.",
+    "proposed_resolution": "Set SL1-42's outcome to left-for-builder with the plan's text. test_lint_homes.py reads lint-checks.toml through check.design_path('tables/lint-checks.toml'). Add an outcome for WB-auto-allow-7 (left-for-builder for release-tools, CI-F2's remainder: test_ties joins CI-F2's list). Record LINT-F1 (owners of the nine RUFF_KNOWN pairs, each with its file), LINT-F2 (topics/tool-sets.md's sentence; package of that file) and LINT-F3 (the open list of 5.4 for lint-close) in extra-widen-lint.json. Correct 'ten' to 'nine'.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-11",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "next/tests/conftest.py; next/tests/hooks/runner_helpers.py; next/tests/lint/test_preview_skill.py; rewrite/spec/packaging/ci.md",
+    "problem": "Changed files outside the unit's lines of rewrite/plans/widen/wave-2/paths.txt (step 2; lines 591 to 614 hold none of them). (1) next/tests/conftest.py has no owner line anywhere, and the return does not name it as a hunk (only a departure mentions 'the conftest hook'). (2) next/tests/hooks/runner_helpers.py is hook-core's (line 319), a unit in flight in its third round. Launch note [6] sanctions the hunk and WB-lint-3 asks for the line, so its replay must merge it. (3) next/tests/lint/test_preview_skill.py: launch note [2] asks the return to name this hunk, and the return lists the file only under files_changed. (4) rewrite/spec/packaging/ci.md is ci's (wave-1 paths.txt line 269) and is named in the return. No path of the other checkout appears in the diff.",
+    "proposed_resolution": "The orchestrating session adds hunk lines for the lint unit to wave-2/paths.txt: next/tests/conftest.py (ORCH-19's session hook), next/tests/hooks/runner_helpers.py (the launch environment's XDG_CACHE_HOME), next/tests/lint/test_preview_skill.py (WB-preview-3) and rewrite/spec/packaging/ci.md (the static row). hook-core's next round is told that the hunk exists.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-12",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_policy.py; next/tests/lint/test_lint_method.py",
+    "problem": "Default ruff over the unit's files adds findings (wave-2 ORDER.md 7, rule 4). In tests/unit/test_policy.py, compared with the same file at the base: F401 'tomllib' imported but unused (line 14) and F401 'pathlib.Path' imported but unused (line 15), left by the GG-3 hunk (F401 'pytest' was there before). In the new file tests/lint/test_lint_method.py: line 83, F841 local variable 'name' is assigned to but never used. The test beside it, test_a_skill_names_it, also computes 'other' and asserts it to no purpose. F821 and F822 are clean.",
+    "proposed_resolution": "Delete the two imports and the unused assignments. `uv run --no-sync ruff check --no-cache` over both files then adds nothing over the base.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-13",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "next/tools/check.py (ruff_problems)",
+    "problem": "Message (b) misleads. With one new finding beside four known ones (tools/build.py F841 x1 known; tools/check.py F401 x3 known; tools/x.py E1 new), ruff_problems prints all five findings and then 'ruff: 5 finding(s) outside RUFF_KNOWN', where one is outside. T2 bakes in the total ('ruff: 2 finding(s)' for one known and one over). ruff_problems also raises ValueError ('is not in the subpath of ...') for a finding outside NEXT, so the plan's T2 step that runs the remedy on a scratch tree and sees the step pass cannot be built, and is not.",
+    "proposed_resolution": "List and count only the findings of the failing file-and-code pairs. Make paths relative to the root ruff_findings ran on (pass it in), falling back to the absolute path. T2: one over beside a known pair prints 'ruff: 1 finding(s) outside RUFF_KNOWN'; a scratch tree with a new unused import fails, and passes once the import is removed.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-14",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml [L-DOC]; next/tools/check.py (module docstring); rewrite/spec/packaging/ci.md (static row)",
+    "problem": "Spec and doc text that says something the code does not do. (1) lint-checks.toml [L-DOC] writes the heading form as ## <x.y.z> with an optional ' -- <text>', while the code (and D9) require an em dash: '## 1.0.0 -- first' is refused ('is neither ... nor ... with ' — <text>''). docs-contrib, which writes the 1.0.0 heading, reads that sentence. (2) check.py's module docstring still says 'cd next && uv run python tools/check.py' and 'exits 0 when everything passes and 1 otherwise' (no --no-sync, no exit 2, no tiers). (3) ci.md's static row now restates what the static tier runs ('whose static tier ends with the lint suite, pytest -q tests/lint'), a second statement of check-command.md's fact, and an inexact one (the tier deselects a test and passes -p no:cacheprovider).",
+    "proposed_resolution": "(1) Write the dash as the character the code reads (' — <text>') or quote the code's regex. (2) The docstring names `uv run --no-sync python tools/check.py [static | e2e-smoke]` and the three exit codes, and points at check-command.md. (3) The row says 'uv run --no-sync python tools/check.py static ([[packaging:check-command]])' and nothing more.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-15",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py (_inline_spans, mention_problems, _ROOT_PATH_RE, _ASSET_RE, _relative_link_problems)",
+    "problem": "Open list for B6: the Markdown mention, path, citation and link readers (open surfaces of 5.4), each case measured on the mark. (a) `vsdd-factory` and `gate-guard` in backticks are refused as 'names the vsdd subcommand ...' (the (?:vsdd|gate)\\b start takes a hyphen as a word end). `gate-guard` stands in backticks in rewrite/spec/skills/decide.md, a skill's design text. (b) A ~~~ fence is not a fence: '~~~\\n`vsdd nosuch`\\n~~~' is refused. (c) A code span across a line break ('`vsdd\\nnosuch`') is not read. (d) A path at a sentence end is refused with its full stop: '${CLAUDE_PLUGIN_ROOT}/bin/vsdd.' and, in a method, 'assets/a.css.'. (e) A link with a title, [it](gone.md \"title\"), and an angle-bracket link, [it](<gone file.md>), are not read. (f) 'mailto:a@b.c' is read as a relative path and refused.",
+    "proposed_resolution": "Change of approach: one Markdown span reader shared by the mention, path, citation and link checks. It takes out fences of ``` and ~~~ (CommonMark's rule: the same fence character, at least as long), reads code spans that run across lines, and requires the mention's first word to be exactly 'vsdd' or 'gate' with whitespace after. The path and citation grammars end before a trailing '.', ',' or ')', as RL.reference_problems strips names. The link reader takes CommonMark's link destination (angle brackets, an optional title) and skips URI schemes.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-16",
+    "origin": "widening lint, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ci_workflow.py (test_launcher_step, test_later_job_breaks_nothing)",
+    "problem": "Step 12 (environment). The unit's tests, run with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory whose name holds a space, gave 2 failed, 338 passed: test_launcher_step and test_later_job_breaks_nothing ('The launcher would run Python 3.12 on this leg, not 3.14.'). Each variable alone: only the spaced TMPDIR fails it. It fails the same way at the base (bc150024), so this unit did not cause it. It is the ci unit's test, in a file where this unit holds a hunk.",
+    "proposed_resolution": "The test's runner-temp step script quotes the paths it builds from TMPDIR, or the test places runner-temp under a path with no space and asserts the launcher's choice separately. Test: the same run with the spaced TMPDIR passes. B7 has no unit still to come, so lint-close (B6, which holds this file's hunk) or close-out takes it.",
+    "packages": ["B7", "B6"],
+    "on_slice_path": false
+  }
+]

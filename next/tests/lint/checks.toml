@@ -1,0 +1,76 @@
+# Where each lint check lives, and what of it waits (D12). The ids are the
+# design's eighteen ([[table:lint-checks]]); `home` is the file that holds the
+# check, with paths under `next/`; `open` names the waiting half and the unit
+# that turns it on. `shipped_lint.COMPLETE` turns the waiting half on (D4).
+
+[L-MAN]
+home = "tools/check.py"
+open = ""
+
+[L-MCP]
+home = "tools/check.py"
+open = ""
+
+[L-HOOK]
+home = "tests/lint/test_hooks_wiring.py"
+open = "the wired-entry lint (P3OPS-18) waits for session-rules (wave 2)"
+
+[L-AGENT]
+home = "tests/lint/test_roster_lint.py"
+open = ""
+
+[L-METHOD]
+home = "tests/lint/shipped_lint.py"
+open = "the reach half waits for the agent units' method files, and runs with COMPLETE (lint-close)"
+
+[L-TEMPLATE]
+home = "tests/lint/shipped_lint.py"
+open = "the skeleton agreement half is catalogue's, held by tests/unit/test_catalogue_templates.py"
+
+[L-KIND]
+home = "tests/lint/test_roster_lint.py"
+open = ""
+
+[L-POLICY]
+home = "tests/lint/shipped_lint.py"
+open = "the callers are held to the registered names alone, with COMPLETE (lint-close); [reveals] equals the build by tests/unit/test_policy.py (D14)"
+
+[L-SKILL]
+home = "tests/lint/shipped_lint.py"
+open = ""
+
+[L-ROSTER]
+home = "tests/lint/test_roster_lint.py"
+open = "the reverse half -- nothing in the roster absent from disk -- waits for E1 part 2 (lint-close)"
+
+[L-BUDGET]
+home = "tests/lint/shipped_lint.py"
+open = ""
+
+[L-XREF]
+home = "tests/lint/shipped_lint.py"
+open = "a mention may name a design command, read through design_path, while the build runs; COMPLETE narrows the names to the registered ones (lint-close)"
+
+[L-DEAD]
+home = "tests/lint/shipped_lint.py"
+open = ""
+
+[L-PY]
+home = "tools/check.py"
+open = "ruff runs over the shipped Python and the two tools in the static tier; the nine findings of the base sit in RUFF_KNOWN until their owners clean them (LINT-F1)"
+
+[L-SH]
+home = "tools/check.py"
+open = ""
+
+[L-SIZE]
+home = "tests/lint/shipped_lint.py"
+open = ""
+
+[L-DOC]
+home = "tests/lint/shipped_lint.py"
+open = "clause (c) waits for COMPLETE (lint-close); the generated reference pages wait for docs-user's gen_reference --check (D2's SKIP line)"
+
+[L-OBS]
+home = "tests/unit/test_observe_stack_files.py"
+open = ""

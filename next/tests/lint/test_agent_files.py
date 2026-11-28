@@ -44,15 +44,24 @@ ROSTER_AGENTS: dict[str, str] = dict(
 )
 
 
+def _load_local(name: str, relative: str):
+    spec = importlib.util.spec_from_file_location(name, NEXT / relative)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# E1 and E2 are thin over shipped_lint (the unit lint's module): the phrases
+# are its table's, the span reading and the name set are its one copy.
+_shipped_lint = _load_local("vsdd_shipped_lint_af", "tests/lint/shipped_lint.py")
+
+
 def _spec_dir() -> Path:
-    """rewrite/spec's home (CI-F2): beside ``next/``'s children after the
-    promotion X3, beside ``next/`` before it; after X8 release-tools' home
-    under ``next/`` supplies the tables. release-tools' ``design_path``
-    replaces this helper when it is built."""
-    for base in (NEXT, NEXT.parent):
-        if (base / "rewrite" / "spec" / "tables" / "methods.toml").is_file():
-            return base / "rewrite" / "spec"
-    return NEXT.parent / "rewrite" / "spec"  # not found: the spec test fails loudly
+    """rewrite/spec's home (CI-F2, seam-2-C1-3): one home, the check's
+    ``design_path`` -- release-tools' table under ``next/tests/design`` wins
+    once it is copied there. A design file in neither home: cannot measure."""
+    return _shipped_lint._check.design_path("tables/methods.toml").parent.parent
 
 
 #: The rows of ``rewrite/spec/tables/methods.toml`` inverted (SA-a): one row
@@ -226,10 +235,9 @@ ID_FORM: dict[str, str] = {
     "holdout-evaluator": "none",
 }
 
-L_DEAD_WORDS = [
-    ".lobster", "state-manager", "factory-dispatcher", "hooks-registry", "openclaw",
-    "LiteLLM", "GPT-5", "Gemini", "Corverax", "dark-factory", "/vsdd-factory:activate",
-]
+# E1: the phrases are shipped_lint's table (tests/lint/dead-words.toml), not a
+# second copy.
+L_DEAD_WORDS = _shipped_lint.dead_words()["phrases"]
 
 HOOK_BLOCK_STRINGS = ["vsdd-factory blocked", "hook error"]
 
@@ -428,6 +436,15 @@ def method_file_problems(methods: dict) -> list:
             problems.append(f"methods/{name}.md: lacks M1's id-to-path sentence ({ID_PATH_SENTENCE})")
         if "glob" in forms and GLOB_SENTENCE not in text:
             problems.append(f"methods/{name}.md: lacks the no-shell Glob sentence ({GLOB_SENTENCE})")
+        # The id-to-path sentence is held to a method with a path-form owner
+        # (seam-2-C1-2): a method none of whose owners takes an id by path --
+        # and every owner is of the none form -- must not tell the agent to run
+        # `vsdd path`. The Glob sentence stays allowed in a path-form method as
+        # its no-shell fallback, as methods/failing-tests.md carries one.
+        if forms and "path" not in forms and ID_PATH_SENTENCE in text:
+            problems.append(
+                f"methods/{name}.md: carries the id-to-path sentence, but no owner is of the path form"
+            )
         if forms == {"none"} and BLOCKED_SENTENCE not in section(text, "## Inputs"):
             problems.append(
                 f"methods/{name}.md: ## Inputs lacks the blocked sentence (every owner returns ids of no form)"
@@ -487,37 +504,16 @@ def word_problems(paths: dict) -> list:
 
 
 def subcommand_problems(paths: dict) -> list:
-    """Every vsdd subcommand the 25 files name must be registered.
-
-    Commands are read from backticked spans, the way the files write them:
-    `vsdd ...`, with the subcommand's words before the first flag.
-    """
-    from vsdd.cli.dispatch import commands
-
-    registered = set(commands())
-    problems = []
-    for path, text in paths.items():
-        named = set()
-        for span in re.findall(r"`([^`]+)`", text):
-            if span.startswith("vsdd-factory:") or not re.match(r"(?:vsdd|gate)\b", span):
-                continue
-            without_flags = re.sub(r"--\S*", " ", span)
-            without_placeholders = re.sub(r"<[^`>\n]*>", " ", without_flags)
-            span_words = [w for w in re.findall(r"[a-z][a-z-]*", without_placeholders) if w not in ("vsdd", "C")]
-            if not span_words:
-                continue
-            first = span_words[0]
-            second = span_words[1] if len(span_words) > 1 else None
-            if first == "gate":
-                named.add(("gate", second) if second else ("gate",))
-            elif second:
-                named.add((first, second))
-            else:
-                named.add((first,))
-        for words in named:
-            if words not in registered:
-                problems.append(f"{path}: names the vsdd subcommand {' '.join(words)!r}, which is not registered")
-    return problems
+    """Every vsdd subcommand the files name is a command: the reading is
+    shipped_lint's one copy (E2), the names the registered ones with the
+    design's beside them while the build runs and the registered ones alone
+    once ``COMPLETE`` (D5). A stem label is carried to the check as the method
+    file it is, so the reading takes every entry."""
+    labelled = {
+        (key if key.endswith(".md") else f"methods/{key}.md"): text
+        for key, text in paths.items()
+    }
+    return _shipped_lint.mention_problems(labelled, _shipped_lint.command_names(_shipped_lint.COMPLETE))
 
 
 def _all_files() -> tuple:
@@ -715,6 +711,45 @@ class TestAgentFileFixtureLoudness(unittest.TestCase):
         broken = self.GOOD_METHOD.replace("(`gate demo`)", "(`gate seance`)")
         problems = subcommand_problems({"methods/demo.md": broken})
         self.assertTrue(any("gate seance" in p for p in problems), problems)
+
+    def test_the_id_path_sentence_needs_a_path_form_owner(self):
+        # seam-2-C1-2: a method whose owners are all of the glob form -- and so
+        # a fortiori the none form -- must not carry the id-to-path sentence;
+        # the shipped glob methods carry none, so the clause is theirs alone.
+        for name in ("review-story-diff", "security-review"):
+            owners = METHOD_OWNERS.get(name, [])
+            self.assertGreater(len(owners), 0, name)
+            self.assertEqual([o for o in owners if ID_FORM.get(o) == "path"], [], name)
+            shipped = (PLUGIN / "methods" / f"{name}.md").read_text(encoding="utf-8")
+            self.assertNotIn(ID_PATH_SENTENCE, shipped, name)
+            problems = method_file_problems({name: shipped + "\n\n" + ID_PATH_SENTENCE})
+            self.assertTrue(
+                any("no owner is of the path form" in p for p in problems), (name, problems)
+            )
+
+    def test_a_path_form_method_may_carry_the_id_path_sentence(self):
+        # The no-shell fallback rides only on a path-form method (SA-e,
+        # "no other"): failing-tests.md is one, and the clause stays quiet.
+        shipped = (PLUGIN / "methods" / "failing-tests.md").read_text(encoding="utf-8")
+        self.assertIn(ID_PATH_SENTENCE, shipped)
+        self.assertIn("path", {ID_FORM.get(o) for o in METHOD_OWNERS.get("failing-tests", [])})
+        problems = method_file_problems({"failing-tests": shipped})
+        self.assertFalse(
+            any("no owner is of the path form" in p for p in problems), problems
+        )
+
+    def test_the_shipped_failing_tests_carries_the_glob_fallback(self):
+        # The shipped failing-tests.md is a path-form method carrying the
+        # Glob sentence as its no-shell fallback: the shipped file is clean,
+        # clause and fallback alike.
+        shipped = (PLUGIN / "methods" / "failing-tests.md").read_text(encoding="utf-8")
+        self.assertIn(ID_PATH_SENTENCE, shipped)
+        problems = method_file_problems({"failing-tests": shipped})
+        self.assertEqual(
+            [p for p in problems if "no owner is of the path form" in p or "none form" in p],
+            [],
+            problems,
+        )
 
     def test_a_dead_word_is_reported(self):
         problems = word_problems({"methods/demo.md": self.GOOD_METHOD.replace("Record it.", "Ask Gemini.")})

@@ -6,8 +6,9 @@ Holds DESIGN_SCHEMAS to the spec files, and the single-source check to a copy,
 so the break item 2 names is caught (SEAM2-2, seam-2-C1-1).
 
 On CI-F2's list of tests that read rewrite/spec: the spec read resolves
-through ``_spec_dir``, which survives the promotion (X3 moves ``next/*`` to
-the root) so that only this test, never the module import, touches the spec.
+through ``check.design_path`` (seam-2-C1-3), which survives the promotion (X3
+moves ``next/*`` to the root) so that only this test, never the module import,
+touches the spec.
 """
 
 from __future__ import annotations
@@ -23,17 +24,6 @@ from pathlib import Path
 NEXT = Path(__file__).resolve().parents[2]
 REPO = NEXT.parent
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
-
-
-def _spec_dir() -> Path:
-    """rewrite/spec's home (CI-F2): beside ``next/``'s children after the
-    promotion X3, beside ``next/`` before it. release-tools' ``design_path``
-    replaces this helper when it is built, its home under ``next/`` then
-    looked for first."""
-    for base in (NEXT, NEXT.parent):
-        if (base / "rewrite" / "spec" / "schemas").is_dir():
-            return base / "rewrite" / "spec"
-    return NEXT.parent / "rewrite" / "spec"  # not found: the spec test fails loudly
 
 
 def _load(name: str, path: Path):
@@ -56,9 +46,12 @@ class TestSeam2SchemaNames(unittest.TestCase):
         self.assertEqual(literals | non_prelude, set(check_mod.DESIGN_SCHEMAS))
 
     def test_design_schemas_is_the_spec_schema_table(self):
-        spec_names = {p.name for p in _spec_dir().joinpath("schemas").glob("*.schema.json")}
+        # No literal count (seam-2-C1-1): the set equality holds the list to the
+        # design's table, and spec_lint's registry counts the spec's schemas.
+        # A schema added by the remedy of schemas_are_the_single_source's
+        # message passes here without an edit.
+        spec_names = {p.name for p in check_mod.design_path("schemas").glob("*.schema.json")}
         self.assertEqual(set(check_mod.DESIGN_SCHEMAS), spec_names)
-        self.assertEqual(len(check_mod.DESIGN_SCHEMAS), 51)
 
     def test_the_real_tree_maps_cleanly(self):
         self.assertEqual(build_mod._mapping_problems(), [])
@@ -178,6 +171,10 @@ class TestAfterPromotionLayout(unittest.TestCase):
         shutil.copy2(NEXT / "tests" / "lint" / "roster.toml", repo / "tests" / "lint" / "roster.toml")
         for name in ("test_agent_files.py", "test_seam_2_schema_names.py"):
             shutil.copy2(NEXT / "tests" / "lint" / name, repo / "tests" / "lint" / name)
+        # The agent-files module reads shipped_lint (E1 and E2), whose module
+        # reads the dead-words table at import (seam-2-C1-3).
+        shutil.copy2(NEXT / "tests" / "lint" / "shipped_lint.py", repo / "tests" / "lint" / "shipped_lint.py")
+        shutil.copy2(NEXT / "tests" / "lint" / "dead-words.toml", repo / "tests" / "lint" / "dead-words.toml")
         return repo
 
     def _run_one(self, module, suite_class: str, case: str) -> None:

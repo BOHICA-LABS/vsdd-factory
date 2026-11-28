@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-lint-F1-1",
+    "origin": "widening lint, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/conftest.py",
+    "problem": "The ORCH-19 session hook as first built snapped the whole shared cache folder, failed runs on writes by other processes, cost two full stats of a 126k-entry tree per session, passed silently on an OSError at sessionfinish, and did not redirect XDG_CACHE_HOME, so a test that copies os.environ and launches directly (tests/unit/test_gate_cli.py) wrote into the person's real cache (on an empty cache: 5 passed, exit 1, 'wrote 160 entrie(s)'). The file is no unit's line in wave-2/paths.txt, so the edit is a hunk to sanction.",
+    "proposed_resolution": "Kept as built in this round (WR-lint-2): pytest_configure redirects XDG_CACHE_HOME to a session temporary folder; the finish hook measures only real-cache entries mirroring this checkout or the session folder and fails the run for them; an OSError fails the run loudly. The orchestrating session adds 'lint hunk next/tests/conftest.py (the ORCH-19 session hook)' to wave-2/paths.txt.",
+    "packages": ["B6", "H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-F1-2",
+    "origin": "widening lint, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/runner_helpers.py",
+    "problem": "launch built the launcher's environment with setdefault('XDG_CACHE_HOME', ...), so an inherited value won and a launcher started through it wrote its bytecode into the person's real cache (102 files measured). The file is hook-core's own (wave-2/paths.txt), the hunk is one line.",
+    "proposed_resolution": "Kept as built in this round (WR-lint-2): launch assigns XDG_CACHE_HOME to the project's .factory/local/cache before the caller's env dict is applied, so an inherited value cannot win and an explicit key still does. hook-core's next round keeps the line; the orchestrating session names the hunk line 'lint hunk next/tests/hooks/runner_helpers.py (the launch environment assigns XDG_CACHE_HOME, ORCH-19)' in wave-2/paths.txt.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

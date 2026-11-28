@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-lint-C2-1",
+    "origin": "widening lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conftest.py",
+    "problem": "New, caused by the fix of WR-lint-2. The line that picks the temporary root also has these effects. (1) Each session reserves an extra, empty numbered basetemp under pytest-of-<user>, through its private TempPathFactory: in the probe run, pytest-22268 was reserved beside the tests' pytest-22269. That folder counts against pytest's retention of three, so a failed run's real basetemp is pruned sooner. (2) _temp_roots's docstring says the basetemp is 'reserved through pytest's own factory', but the code builds a factory of its own. (3) _SESSION['config'] is stored in pytest_configure and never read. Not on the path of ordinary use.",
+    "proposed_resolution": "Resolved by WR-lint-2's remedy: take the root from config._tmp_path_factory in a trylast pytest_configure, so no second number is reserved. Reword the docstring to say what the code does, and drop _SESSION['config']. Test: after a child pytest session with its own PYTEST_DEBUG_TEMPROOT under tmp_path, pytest-of-<user> holds one numbered folder. Break: the private factory; it then holds two.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-lint-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Still as found, and rightly left by the fixer: this round's charter is the two conflicts, lint's grant on next/tests/unit/test_policy.py is the hunk of lines 26 to 31 (wave-2/paths.txt line 727, 'lint hunk'), and rewrite/spec/tables/callers.toml is on no lint line. Both stale sentences are in the tree unchanged: (1) next/tests/unit/test_policy.py lines 274 to 275, test_person_only_subcommands_are_in_no_group, 'The HUMAN_ONLY constant of the tool's code (one copy, in the design's tables/callers.toml)', which contradicts the same file's header comment (one home, the code; callers.toml a design copy held equal by the s4 tie); (2) rewrite/spec/tables/callers.toml lines 9 to 10, 'it is the copy `test_policy.py` and `tools/check.py` read until they read the code', whereas both read the code. Minor, not on the path of ordinary use; under the stop rule it is left-for-builder for C2, which has units still to come (catalogue, spike-bounds, spike-walled in ORDER.md). Resolution for C2's next unit: (1) the parenthetical at test_policy.py:274 becomes '(vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'; (2) the closing note of callers.toml becomes 'This file keeps the design's copy; test_s4_tables_tie and test_s4_governed_tie of tests/hooks/test_gate_guard_subcommands.py hold it equal to the code, which test_policy.py and tools/check.py read (GG-3).' Prose only, so no test; rewrite/tools/spec_lint.py stays at 0 problems.",
+    "where": "next/tests/unit/test_policy.py (lines 274 to 275); rewrite/spec/tables/callers.toml (lines 9 to 10)"
+  }
+]

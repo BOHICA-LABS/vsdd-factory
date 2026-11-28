@@ -90,7 +90,7 @@ def run_hook(payload_value, mode: str, *, entries=None, env: dict | None = None,
         environment.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     else:
         environment = os.environ.copy()
-        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"  # no bytecode anywhere: the call is in process
         if env:
             environment.update(env)
     text = payload_value if isinstance(payload_value, str) else json.dumps(payload_value)
@@ -137,12 +137,13 @@ def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
            project: Path | None = None, env_only: bool = False) -> subprocess.CompletedProcess:
     """Run one launcher under one interpreter, real uv included.
 
-    ``CLAUDE_PROJECT_DIR`` is set to ``project or cwd`` and
-    ``VSDD_EVENTS_DIR`` defaults to that project's events directory, so a
-    test's notion of the project is the launcher child's (S4B-rules-3); a key
-    given in ``env`` wins over both. With ``env_only`` the child inherits
-    nothing from the ambient environment (WR-auto-allow-F1-2): it starts from
-    ``env`` alone, plus the two keys above and the bytecode switch."""
+    ``CLAUDE_PROJECT_DIR`` is set to ``project or cwd``, ``VSDD_EVENTS_DIR``
+    defaults to that project's events directory, and ``XDG_CACHE_HOME`` to
+    that project's cache (ORCH-19), so a test's notion of the project is the
+    launcher child's (S4B-rules-3); a key given in ``env`` wins over all
+    three. With ``env_only`` the child inherits nothing from the ambient
+    environment (WR-auto-allow-F1-2): it starts from ``env`` alone, plus the
+    three keys above and the bytecode switch."""
     where = Path(project) if project is not None else Path(cwd)
     if env_only:
         environment = dict(env or {})
@@ -150,10 +151,22 @@ def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
     else:
         environment = os.environ.copy()
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
-    # The two keys this helper sets come before `env` is merged, so a key
-    # given in env wins over both, as the docstring says (WR-hook-core-12).
+    # The keys this helper sets come before `env` is merged, so a key given
+    # in env wins over them, as the docstring says (WR-hook-core-12).
     environment["CLAUDE_PROJECT_DIR"] = str(where)
     environment.setdefault("VSDD_EVENTS_DIR", str(where / ".factory" / "local" / "events"))
+    # ORCH-19: the launcher writes its bytecode under the cache folder the
+    # environment names, in a tree that mirrors each source path. A test's
+    # launcher copy sits under the test's own temporary folder, so its cache
+    # goes there too and the person's real cache is untouched. The assignment
+    # beats an inherited value (WR-lint-2); with `env_only` a key given in
+    # ``env`` keeps its place, and where none is given the key is set
+    # nonetheless: no child of this helper writes into the person's cache.
+    cache = str(where / ".factory" / "local" / "cache")
+    if env_only:
+        environment.setdefault("XDG_CACHE_HOME", cache)
+    else:
+        environment["XDG_CACHE_HOME"] = cache
     if not env_only and env:
         environment.update(env)
     return subprocess.run(

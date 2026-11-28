@@ -14,7 +14,7 @@ Claude Code ── hooks.json ──> sh py/launch.sh hook <mode> ──> uv run
                                                                    └ anything else = the launch failed
 ```
 
-`packaging.md` proposes one launcher for the hook entry and the `vsdd` command (its interface I3); the
+[[packaging:cli-entry]] proposes one launcher for the hook entry and the `vsdd` command (its interface I3); the
 paths are accepted from it. Neither entry may `exec` uv: each must see uv's exit code to print the right
 message. The `cli` entry shares the uv discovery and the environment hygiene; what it does with the exit
 code is in [[packaging:cli-entry]].
@@ -36,8 +36,8 @@ The `hook` entry takes one more argument, the mode, which says what a launch fai
 | `--python '>=3.11'` on the command line as well as in the script header. | `UV_PYTHON=3.9` in the environment overrides the inline `requires-python` and ran the script on Python 3.9 (measured). The explicit flag wins over the variable (measured). The launcher also unsets the variable, and `hook.py` exits 13 if the interpreter is older than 3.11. |
 | `--no-config --offline --no-python-downloads`. | Never touch the network; see below. |
 | `PYTHONSAFEPATH=1`, `PYTHONPATH` unset. | The project being worked on must not be able to shadow a standard-library module. `hook.py` adds its own directory to `sys.path` explicitly. |
-| `PYTHONPYCACHEPREFIX` in the user's cache directory. | Bytecode is cached without writing into the installed plugin (a rule in `packaging.md`). Measured: 57 ms warm with the cache, 70 ms without. |
-| uv is looked for on `PATH` and then in four usual places. | Taken from `packaging.md`: a session started from a desktop launcher can have a short `PATH`. |
+| `PYTHONPYCACHEPREFIX` in the user's cache directory. | Bytecode is cached without writing into the installed plugin (a rule in [[packaging:repo-layout]]). Measured: 57 ms warm with the cache, 70 ms without. |
+| uv is looked for on `PATH` and then in four usual places. | Taken from [[packaging:cli-entry]]: a session started from a desktop launcher can have a short `PATH`. |
 | `here="${0%/*}"` instead of `CLAUDE_PLUGIN_ROOT`. | The launcher works even if that variable is missing, and a parameter expansion costs no process. |
 | `VSDD_FACTORY_HOOKS=off`. | The one emergency switch. Only a person can set it, because a tool call cannot change the environment of the Claude Code process. The session briefing announces it. |
 

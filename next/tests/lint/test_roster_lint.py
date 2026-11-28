@@ -578,7 +578,9 @@ def workflow_problems(path: Path, roster: dict) -> list[str]:
 
 def reference_problems(paths: list[Path], roster: dict) -> list[str]:
     """The reference half of L-XREF, over the files this lint reads: every
-    vsdd-factory:<name> must resolve to a roster agent, workflow or skill."""
+    vsdd-factory:<name> must resolve to a roster agent, workflow or skill. A
+    name a sentence ends or hyphenates -- 'vsdd-factory:clerk.' -- is stripped
+    of its trailing punctuation before the lookup."""
     known = (
         set(roster.get("agents", {}))
         | set(roster.get("workflows", {}))
@@ -587,7 +589,7 @@ def reference_problems(paths: list[Path], roster: dict) -> list[str]:
     problems: list[str] = []
     for path in paths:
         for name in REFERENCE_RE.findall(path.read_text()):
-            if name not in known:
+            if name.rstrip(".-") not in known:
                 problems.append(f"{path.name}: references vsdd-factory:{name}, which resolves to nothing in the roster")
     return problems
 
@@ -1632,6 +1634,16 @@ class TestLiveTree(unittest.TestCase):
         manifest = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())
         roster = load_roster()
         self.assertEqual(manifest["engines"]["claude-code"], f">={roster['platform']['min_claude_code']}")
+
+
+# Public aliases (SL1-15): the five private readers are the one copy of their
+# parses, and the units that test against them name these. Defined last, after
+# every reader it aliases.
+parse_frontmatter = _parse_frontmatter
+hand_written_region = _hand_written_region
+strip_comments_and_strings = _strip_comments_and_strings
+grant_parts = _grant_parts
+stamping_sources = _stamping_sources
 
 
 if __name__ == "__main__":

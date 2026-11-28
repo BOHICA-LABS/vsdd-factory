@@ -3,7 +3,7 @@
 
 Run from the repository root that `next/` stages:
 
-    cd next && uv run python tools/check.py
+    cd next && uv run --no-sync python tools/check.py [static | e2e-smoke]
 
 The check list grows with the build: each package adds the checks for what it
 ships (B1: manifest and MCP lint; B2: shell and launcher checks; B6: the full
@@ -11,7 +11,8 @@ lint suite over every shipped file). Every check is a function registered
 below; tests/lint/ runs the same functions, so pytest and this script can
 never disagree.
 
-Standard library only; exits 0 when everything passes and 1 otherwise.
+Standard library only. Exit 0 when every tier passed, 1 when a step failed,
+and 2 on a usage error or a tier that is not built.
 """
 
 from __future__ import annotations
@@ -36,7 +37,19 @@ NEXT = Path(__file__).resolve().parent.parent
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
 OLD_REPO_ROOT = NEXT.parent  # the checkout that stages next/; holds the canonical LICENSE
 ROSTER_PATH = NEXT / "tests" / "lint" / "roster.toml"  # [platform] is where the floors live (B6)
-SPEC_DIR = OLD_REPO_ROOT / "rewrite" / "spec"
+
+
+def _spec_dir_home() -> Path:
+    """rewrite/spec beside this tree, in either layout: beside the checkout that
+    stages ``next/`` before the promotion (X3), beside ``next/``'s children
+    after it, when ``next/*`` has become the repository root."""
+    for base in (NEXT.parent, NEXT):
+        if (base / "rewrite" / "spec").is_dir():
+            return base / "rewrite" / "spec"
+    return NEXT.parent / "rewrite" / "spec"  # not found: the spec test fails loudly
+
+
+SPEC_DIR = _spec_dir_home()
 
 REGISTRY: list = []
 
@@ -413,11 +426,6 @@ def mcp_configuration() -> None:
         len(wargs) == 2 and wargs[0] == "-y" and re.fullmatch(r"@playwright/mcp@\d+\.\d+\.\d+", wargs[1]),
         f"playwright must pin an exact release (@playwright/mcp@<exact>), got {wargs}",
     )
-    expect(
-        "--allow-unrestricted-file-access" not in wargs,
-        "playwright must not pass --allow-unrestricted-file-access: at the pinned version "
-        "navigation to file:// URLs is blocked by default and that flag loosens it",
-    )
     for arg in pargs + wargs:
         expect("@latest" not in arg, "a lint rule rejects @latest: pin exact versions")
 
@@ -437,23 +445,71 @@ def mcp_configuration() -> None:
                 f".mcp.json server {name!r} contacts {host!r}, which plugin.json network.hosts does not declare",
             )
 
-    # No loosened file access through the environment either: the flag is banned
-    # in args above, and the env equivalent must not smuggle it back in.
+    # No loosened file access through the environment either: the reader below
+    # holds the banned flag out of args, and its env equivalent out of the
+    # environment (D11).
+    problems = mcp_value_problems(servers, set((manifest.get("userConfig") or {})))
+    expect(not problems, "; ".join(problems))
+
+
+#: A value that names one configuration variable, alone or after `Bearer `
+#: (D11): the whole value, so anything beside or inside it is a literal.
+_USER_CONFIG_VALUE_RE = re.compile(r"(?:Bearer )?\$\{user_config\.([a-z0-9_]+)\}")
+
+
+def mcp_value_problems(servers, declared) -> list[str]:
+    """D11: each string under a server's ``env`` or ``headers`` is exactly
+    ``${user_config.<declared key>}``, alone or after one ``Bearer ``; the
+    banned ``--allow-unrestricted-file-access`` flag stays out of ``args``,
+    and the environment variable whose effect equals it is not set."""
+    problems: list[str] = []
     for name, server in servers.items():
+        for section in ("env", "headers"):
+            for key, value in sorted((server.get(section) or {}).items()):
+                found = _USER_CONFIG_VALUE_RE.fullmatch(str(value))
+                if found is None:
+                    problems.append(
+                        f".mcp.json server {name!r} {section}.{key} is a literal value; "
+                        "only ${user_config.<key>} (optionally after 'Bearer ') is admitted"
+                    )
+                    continue
+                if found.group(1) not in declared:
+                    problems.append(
+                        f".mcp.json server {name!r} {section}.{key} substitutes "
+                        f"user_config.{found.group(1)}, which plugin.json userConfig does not declare"
+                    )
+        if "--allow-unrestricted-file-access" in (server.get("args") or []):
+            problems.append(
+                f".mcp.json server {name!r} must not pass --allow-unrestricted-file-access in args: "
+                "at the pinned version navigation to file:// URLs is blocked by default and that flag loosens it"
+            )
         env = server.get("env") or {}
-        expect(
-            "PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS" not in env,
-            f".mcp.json server {name!r} must not set PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS "
-            "in env: it loosens file access like the banned flag",
-        )
+        expect_dict = env if isinstance(env, dict) else {}
+        if "PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS" in expect_dict:
+            problems.append(
+                f".mcp.json server {name!r} must not set PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS "
+                "in env: it loosens file access like the banned flag"
+            )
+    return problems
 
 
 # ---------------------------------------------------------------------------
 # B2: shell sources and launcher behaviour
 
 
-def shell_sources() -> list[Path]:
-    return [PLUGIN / "py" / "launch.sh", PLUGIN / "py" / "find-root.sh", PLUGIN / "bin" / "vsdd"]
+def shell_sources(plugin: Path = PLUGIN) -> list[Path]:
+    """L-SH's scope (D13): every regular ``*.sh`` under the plugin and every
+    regular file of ``bin/``, sorted; none: cannot measure."""
+    sources: list[Path] = []
+    if plugin.is_dir():
+        sources.extend(path for path in plugin.rglob("*.sh") if path.is_file())
+        bin_dir = plugin / "bin"
+        if bin_dir.is_dir():
+            sources.extend(path for path in sorted(bin_dir.iterdir()) if path.is_file())
+    sources = sorted(set(sources), key=lambda p: p.relative_to(plugin).as_posix())
+    if not sources:
+        raise CheckError(f"cannot measure: no shell source under {plugin}")
+    return sources
 
 
 SYSPATH_INSERT = "sys.path.insert(0, str(Path(__file__).resolve().parent))"
@@ -482,7 +538,7 @@ def shell_syntax() -> None:
         interpreters.append(["dash"])
     for script in shell_sources():
         text = script.read_text(encoding="utf-8")
-        expect(text.startswith("#!/bin/sh\n"), f"{script.name} must be POSIX sh (#/bin/sh shebang)")
+        expect(text.startswith("#!/bin/sh\n"), f"{script.name} must be POSIX sh (#!/bin/sh shebang)")
         for interp in interpreters:
             result = run(interp + ["-n", str(script)])
             expect(
@@ -523,29 +579,45 @@ def nothing_generated_under_plugin() -> None:
         expect(path.suffix not in GENERATED_SUFFIXES, f"generated file under the plugin: {rel}")
 
 
-@check
-def shipped_files_are_not_gitignored() -> None:
-    """A shipped file that an ignore rule matches vanishes from every fresh clone
-    without warning: next/.gitignore becomes the repository root .gitignore at
-    promotion, and the old root ignores an unanchored `.mcp.json`."""
-    probe = run(["git", "-C", str(NEXT), "rev-parse", "--show-toplevel"])
+def _git(arguments: list[str], input_text: str | None = None) -> "subprocess.CompletedProcess":
+    """One git call of the ignore-rule reader; git absent is not a crash but
+    a cannot-measure (5.1, WR-lint-4)."""
+    try:
+        return run(["git", *arguments], input=input_text)
+    except FileNotFoundError as exc:
+        raise CheckError(f"cannot measure: git is not installed: {exc}") from exc
+
+
+def ignored_shipped_files(next_dir: Path, plugin: Path = PLUGIN) -> None:
+    """A shipped file that an ignore rule matches vanishes from every fresh
+    clone without warning: next/.gitignore becomes the repository root
+    .gitignore at promotion, and the old root ignores an unanchored
+    `.mcp.json`. A tree that is no work tree cannot measure (D3)."""
+    probe = _git(["-C", str(next_dir), "rev-parse", "--show-toplevel"])
     if probe.returncode != 0:
-        return  # not a git checkout (a tarball, a staging copy); nothing to compare against
-    files = sorted(p.relative_to(NEXT).as_posix() for p in PLUGIN.rglob("*") if p.is_file())
+        raise CheckError(
+            f"cannot measure: {next_dir} is not inside a git work tree, so no ignore rule can be "
+            "read. Run the checks in a clone or a worktree, not in a copy."
+        )
+    files = sorted(p.relative_to(next_dir).as_posix() for p in plugin.rglob("*") if p.is_file())
     expect(files, "the plugin directory holds no files")
-    result = run(
-        ["git", "-C", str(NEXT), "check-ignore", "--stdin"],
-        input="\n".join(files) + "\n",
-    )
+    result = _git(["-C", str(next_dir), "check-ignore", "-z", "--stdin"],
+                  input_text="\0".join(files) + "\0")
     if result.returncode == 1:
         return  # exit 1: no path is ignored
     expect(result.returncode == 0, f"git check-ignore failed: {result.stderr.strip()}")
-    ignored = [line for line in result.stdout.splitlines() if line.strip()]
+    ignored = [line for line in result.stdout.split("\0") if line.strip()]
     expect(
         not ignored,
         "shipped files match an ignore rule and would vanish on a fresh clone: "
         + ", ".join(ignored),
     )
+
+
+@check
+def shipped_files_are_not_gitignored() -> None:
+    """The check form over this tree (D3): see ignored_shipped_files."""
+    ignored_shipped_files(NEXT, PLUGIN)
 
 
 @check
@@ -573,6 +645,11 @@ def launcher_env(base: Path, **overrides) -> dict:
     env = dict(os.environ)
     env.pop("VSDD_FACTORY_HOOKS", None)
     env["CLAUDE_PROJECT_DIR"] = str(base)
+    # ORCH-19: keep the launcher's bytecode out of the person's real cache.
+    # Assigned, not defaulted: an inherited XDG_CACHE_HOME must not win.
+    cache = base / ".cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    env["XDG_CACHE_HOME"] = str(cache)
     env.update(overrides)
     return env
 
@@ -768,7 +845,7 @@ def build_is_current() -> None:
 
 
 @check
-def prelude_respects_platform_constraints() -> bool:
+def prelude_respects_platform_constraints() -> None:
     """Declarations only; no clocks; at most 400 non-generated lines (packaging.md 2.5)."""
     text = (NEXT / "workflow-lib" / "prelude.js").read_text()
     body = _strip_region(_strip_region(text, PRELUDE_TABLE_MARKERS), PRELUDE_SCHEMA_MARKERS)
@@ -1216,6 +1293,38 @@ def checkpoint_calls_match_the_signature() -> None:
 PRODUCT_CLASS_KEYS = ["tests", "harness", "ci", "repo-config", "manifests", "docs", "source"]
 
 
+def policy_constants() -> dict:
+    """The person-only and governed subcommands, read from the code that
+    enforces them (GG-3): ``vsdd.rules.gate_guard.HUMAN_ONLY`` and
+    ``vsdd.rules.merge_guard.GOVERNED`` are the single copies."""
+    if str(PLUGIN / "py") not in sys.path:
+        sys.path.insert(0, str(PLUGIN / "py"))
+    from vsdd.rules.gate_guard import HUMAN_ONLY
+    from vsdd.rules.merge_guard import GOVERNED
+
+    return {"HUMAN_ONLY": tuple(HUMAN_ONLY), "GOVERNED": tuple(GOVERNED)}
+
+
+# ---------------------------------------------------------------------------
+# CI-F2: the one home of the design's files, before and after the promotion
+
+#: The first home wins: release-tools copies the design's tables and fixtures
+#: under next/tests/design/ (CI-F2); until then they are read from the spec.
+DESIGN_DIRS = (NEXT / "tests" / "design", SPEC_DIR)
+
+
+def design_path(rel: str, dirs: tuple[Path, ...] = DESIGN_DIRS) -> Path:
+    """The design file ``rel``, from the first home that holds it. Neither
+    home: cannot measure (``CheckError``)."""
+    for base in dirs:
+        candidate = base / rel
+        if candidate.exists():
+            return candidate
+    raise CheckError(
+        f"cannot measure: the design file {rel} is in neither next/tests/design nor rewrite/spec"
+    )
+
+
 @check
 def policy_tables_are_consistent() -> None:
     """The three shipped policy tables (C2) parse and cross-reference: a wall
@@ -1269,7 +1378,7 @@ def policy_tables_are_consistent() -> None:
                 f"walls.toml [{name}] must dispatch the spike runner and nothing else",
             )
     command_families = set(
-        tomllib.loads((SPEC_DIR / "tables" / "command-families.toml").read_text())["families"]
+        tomllib.loads(design_path("tables/command-families.toml").read_text())["families"]
     ) | {"*"}
     for name, row in rows.items():
         unknown = set(row.get("commands", [])) - command_families
@@ -1284,9 +1393,11 @@ def policy_tables_are_consistent() -> None:
         measure_holders == {"vsdd-factory:clerk"},
         f"only the clerk's row holds the measure group: {sorted(measure_holders)}",
     )
-    callers_spec = tomllib.loads((SPEC_DIR / "tables" / "callers.toml").read_text())
-    human_only = set(callers_spec["HUMAN_ONLY"])
-    governed = set(callers_spec["GOVERNED"])
+    # The person-only and governed constants have one home each since the hook
+    # rules ship: the code the gates run (GG-3). The design's tables/callers.toml
+    # is prose now; the shipped tables are held to the shipped constants.
+    human_only = set(policy_constants()["HUMAN_ONLY"])
+    governed = set(policy_constants()["GOVERNED"])
     granted_subcommands = {sub for members in groups.values() for sub in members}
     expect(
         not human_only & granted_subcommands,
@@ -1351,8 +1462,14 @@ def event_schema_is_the_shipped_file() -> None:
 
 
 # ---------------------------------------------------------------------------
+# The command: check.py [static | e2e-smoke] (CI-F1, packaging/check-command.md)
+#
+# With no word the three tiers run, each whatever the one before gave. A step
+# that cannot measure fails the tier (D3). e2e-smoke is not built yet (E1).
 
-def main() -> int:
+
+def _run_registry() -> bool:
+    """Every registered check, printed as today. True when all passed."""
     failures: list[tuple[str, str]] = []
     for fn in REGISTRY:
         name = fn.__name__
@@ -1371,7 +1488,262 @@ def main() -> int:
             print(f"PASS {name}")
     print(f"{len(REGISTRY) - len(failures)}/{len(REGISTRY)} checks passed"
           + ("" if not failures else f" ({len(failures)} failed)"))
-    return 1 if failures else 0
+    return not failures
+
+
+RUFF_SCOPE = ("plugins/vsdd-factory/py", "tools")
+
+
+def ruff_findings(root: Path = NEXT) -> list:
+    """Ruff over the shipped Python and the two tools (D2), as the JSON list of
+    findings. Anything but exit 0 (clean) or 1 (findings) with a JSON list of
+    objects cannot measure (5.1). The child has no time limit and a closed
+    standard input (3.1)."""
+    paths = [str(root / rel) for rel in RUFF_SCOPE]
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "--no-cache", "--output-format", "json"] + paths,
+        capture_output=True, text=True, check=False, cwd=str(root), stdin=subprocess.DEVNULL,
+    )
+    if result.returncode not in (0, 1):
+        raise CheckError(
+            f"cannot measure: ruff exited {result.returncode}: {(result.stderr or result.stdout).strip()[:400]}"
+        )
+    try:
+        findings = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise CheckError(f"cannot measure: ruff printed no JSON list: {exc}") from exc
+    if not isinstance(findings, list):
+        raise CheckError("cannot measure: ruff printed no JSON list of objects")
+    return findings
+
+
+def ruff_problems(findings, known, root: Path = NEXT) -> list[str]:
+    """The findings outside ``RUFF_KNOWN`` (D2): a file-and-code pair passes
+    while its count is at most the table's ``known[file][code]``; a pair the
+    table lacks fails. The message counts and lists only the findings of the
+    failing pairs, their paths relative to the root ruff ran on. LINT-F1
+    carries the cleaning to the owners."""
+    counted: dict = {}
+    for finding in findings:
+        rel = _under_root(root, finding["filename"])
+        bucket = counted.setdefault(rel, {})
+        bucket[finding["code"]] = bucket.get(finding["code"], 0) + 1
+    failing_pairs = {
+        (rel, code)
+        for rel, codes in counted.items()
+        for code, count in codes.items()
+        if count > int((known.get(rel) or {}).get(code, 0))
+    }
+    problems: list[str] = []
+    for rel, codes in sorted(counted.items()):
+        for code, count in sorted(codes.items()):
+            allowed = int((known.get(rel) or {}).get(code, 0))
+            if allowed == 0:
+                problems.append(f"{rel}: {code} is not in RUFF_KNOWN")
+            elif count > allowed:
+                problems.append(f"{rel}: {count} x {code}, over the RUFF_KNOWN count of {allowed}")
+    if problems:
+        failing = [
+            (rel, finding)
+            for finding in findings
+            for rel in [_under_root(root, finding["filename"])]
+            if (rel, finding["code"]) in failing_pairs
+        ]
+        problems.extend(f"{rel}:{f['location']['row']}: {f['code']} {f['message']}" for rel, f in failing)
+        problems.append(
+            f"ruff: {len(failing)} finding(s) outside RUFF_KNOWN. See them: "
+            "uv run --no-sync ruff check --no-cache " + " ".join(RUFF_SCOPE)
+        )
+    return problems
+
+
+def _under_root(root: Path, filename: str) -> str:
+    """The finding's path relative to the root ruff ran on; a finding outside
+    it keeps its absolute path."""
+    path = Path(filename)
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+#: The finding counts at this unit's base, made by the builder with
+#: `uv run --no-sync python -m ruff check --no-cache --output-format json` over
+#: the scope (D2). A pair the table lacks, or a higher count, fails; LINT-F1
+#: carries the cleaning to the owning packages, and this table shrinks.
+RUFF_KNOWN: dict = {
+    "plugins/vsdd-factory/py/vsdd/hooks/writes.py": {"F401": 1},
+    "plugins/vsdd-factory/py/vsdd/rules/step_results.py": {"F841": 1},
+    "plugins/vsdd-factory/py/vsdd/state/artifacts.py": {"F401": 1, "F841": 1},
+    "plugins/vsdd-factory/py/vsdd/state/decisions.py": {"F541": 1},
+    "plugins/vsdd-factory/py/vsdd/state/gate_evidence.py": {"F401": 1, "F541": 1},
+    "plugins/vsdd-factory/py/vsdd/state/unit_outcome.py": {"F401": 1},
+    "tools/build.py": {"F841": 1},
+}
+
+
+def _run_ruff() -> bool:
+    try:
+        findings = ruff_findings()
+    except CheckError as exc:
+        print(f"FAIL ruff: {exc}")
+        return False
+    problems = ruff_problems(findings, RUFF_KNOWN)
+    for problem in problems:
+        print(problem)
+    if problems:
+        print("FAIL ruff: findings outside RUFF_KNOWN")
+        return False
+    return True
+
+
+_PYTEST_BASE = [
+    "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+    "--deselect", "tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check",
+]
+
+
+def _run_pytest_suite(lint: bool) -> bool:
+    """The pytest tier: the lint suite for `static` (D1: it deselects the test
+    that runs this registry again), everything but it for `unit`. The child has
+    no time limit (3.1). A run that was interrupted, died of an internal or
+    usage error, collected nothing, or could not start at all cannot measure
+    (5.1); a run whose tests failed did measure."""
+    command = [sys.executable] + _PYTEST_BASE
+    if lint:
+        command.append("tests/lint")
+    else:
+        command.append("--ignore-glob=tests/lint/*")
+    result = subprocess.run(
+        command, capture_output=True, text=True, check=False, cwd=str(NEXT),
+        stdin=subprocess.DEVNULL,
+    )
+    if result.returncode != 0:
+        tail = (result.stdout + result.stderr).strip().splitlines()[-10:]
+        print("\n".join(tail))
+        if "No module named pytest" in (result.stdout + result.stderr):
+            print("FAIL pytest: cannot measure: pytest is not installed")
+            return False
+        why = {
+            2: "the run was interrupted",
+            3: "pytest stopped on an internal error",
+            4: "pytest answered a usage error",
+            5: "no test file was collected",
+        }.get(result.returncode)
+        if why is not None:
+            print(f"FAIL pytest: cannot measure: {why}")
+            return False
+        print("FAIL pytest: the test run failed")
+        return False
+    return True
+
+
+def _run_node_suite() -> bool:
+    """The `workflows` tier: node --test over the workflow and conformance
+    suites (ci.md 3.2). The child has no time limit (3.1). Either list empty,
+    or node absent: cannot measure."""
+    workflow_files = sorted(str(p.relative_to(NEXT)) for p in (NEXT / "tests" / "workflows").glob("*.test.mjs"))
+    conformance_files = sorted(str(p.relative_to(NEXT)) for p in (NEXT / "tests" / "conformance").glob("*.test.mjs"))
+    if not workflow_files or not conformance_files:
+        print("FAIL node: cannot measure: a test glob matched nothing")
+        return False
+    try:
+        result = subprocess.run(
+            ["node", "--test"] + workflow_files + conformance_files,
+            capture_output=True, text=True, check=False, cwd=str(NEXT),
+            stdin=subprocess.DEVNULL,
+        )
+    except FileNotFoundError:
+        print("FAIL node: cannot measure: node is not installed")
+        return False
+    if result.returncode != 0:
+        tail = (result.stdout + result.stderr).strip().splitlines()[-10:]
+        print("\n".join(tail))
+        print("FAIL node: the workflow suite failed")
+        return False
+    return True
+
+
+def _run_gen_reference() -> bool:
+    """The reference pages are checked by their generator once docs-user builds
+    it; until then the step is skipped, loudly."""
+    script = NEXT / "tools" / "gen_reference.py"
+    if not script.is_file():
+        print("SKIP gen_reference: tools/gen_reference.py is not built (package D2)")
+        return True
+    result = subprocess.run(
+        [sys.executable, "-B", str(script), "--check"],
+        capture_output=True, text=True, check=False, cwd=str(NEXT),
+        stdin=subprocess.DEVNULL,
+    )
+    if result.returncode != 0:
+        print((result.stdout + result.stderr).strip())
+        print("FAIL gen_reference: the generated reference pages have drifted")
+        return False
+    return True
+
+
+def _static() -> bool:
+    steps = (
+        ("registry", _run_registry),
+        ("ruff", _run_ruff),
+        ("pytest", lambda: _run_pytest_suite(lint=True)),
+        ("gen_reference", _run_gen_reference),
+    )
+    return _run_steps(steps)
+
+
+def _unit() -> bool:
+    return _run_steps((("pytest", lambda: _run_pytest_suite(lint=False)),))
+
+
+def _workflows() -> bool:
+    return _run_steps((("node", _run_node_suite),))
+
+
+def _run_steps(steps) -> bool:
+    ok = True
+    for name, step in steps:
+        try:
+            passed = step()
+        except CheckError as exc:
+            print(f"FAIL {name}: {exc}")
+            passed = False
+        except Exception as exc:  # noqa: BLE001 - a step crash is a failure, not a traceback
+            print(f"FAIL {name}: {type(exc).__name__}: {exc}")
+            passed = False
+        ok = ok and passed
+    return ok
+
+
+#: The real table of tiers. `main(tiers=...)` replaces it in the tests.
+TIERS = {"static": _static, "unit": _unit, "workflows": _workflows}
+
+
+def _finish(results) -> int:
+    """The last line and the exit code, on every path."""
+    words = ", ".join(f"{name}{' passed' if ok else ' failed'}" for name, ok in results)
+    print(f"check: {words}")
+    return 0 if all(ok for _, ok in results) else 1
+
+
+def main(argv: list[str] | None = None, *, tiers=None) -> int:
+    """`check.py [static | e2e-smoke]`. No word: the three tiers, each run
+    whatever the one before gave. `static` runs the static tier alone;
+    e2e-smoke is not built (exit 2), and an unknown or a second word -- which
+    takes the tiers' own names, `unit` and `workflows` too -- exits 2."""
+    words = list(sys.argv[1:] if argv is None else argv)
+    if len(words) > 1 or (words and words[0] not in ("static", "e2e-smoke")):
+        print("usage: check.py [static | e2e-smoke]")
+        return 2
+    if words and words[0] == "e2e-smoke":
+        print("check.py e2e-smoke is not built: the smoke tier comes with package E1. Nothing was run.")
+        return 2
+    table = TIERS if tiers is None else tiers
+    results = []
+    for name in (words or ["static", "unit", "workflows"]):
+        results.append((name, bool(table[name]())))
+    return _finish(results)
 
 
 if __name__ == "__main__":

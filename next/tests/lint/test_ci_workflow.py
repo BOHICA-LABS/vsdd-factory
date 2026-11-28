@@ -256,6 +256,16 @@ def general_problems(doc: dict) -> list[str]:
                 lowered = f"{action_name(uses_value)}@{uses_value.partition('@')[2].lower()}"
                 if re.fullmatch(r"actions/(?:cache|download-artifact)(?:/[\w.-]+)?@\S+", lowered):
                     problems.append(f"G8: job {job_id}: {lowered} is a cache or download-artifact step")
+                # ORCH-15: astral-sh/setup-uv's enable-cache defaults to auto, which
+                # is true on a hosted runner for a push that is no tag push, so an
+                # unconfigured step restores and saves a cache behind the rule's back.
+                if re.fullmatch(r"astral-sh/setup-uv(?:/[\w.-]+)?@\S+", lowered):
+                    enable_cache = ((step.get("with") or {}).get("enable-cache", "unset"))
+                    if enable_cache is not False:
+                        problems.append(
+                            f"G8: job {job_id}: setup-uv runs with enable-cache: {enable_cache}; "
+                            "give it with: enable-cache: false"
+                        )
             # G9: no secret reaches the four, from the job or from the workflow level.
             blob = repr(job) + repr(top_level)
             if "secrets." in blob or "ANTHROPIC_API_KEY" in blob:
@@ -323,6 +333,10 @@ def _parse_pytest_line(job_id: str, line: str) -> dict:
 def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
     """Every run line that calls pytest, parsed; a line outside the grammar is loud.
 
+    The static job's `tools/check.py static` line counts as the one run of
+    tests/lint (ci.md: the static step ends with the lint suite, and pytest
+    inside it is a pytest run): it is recorded as a call over ``tests/lint``.
+
     A pytest line must be its step's whole run text, its step carries no
     ``working-directory``, ``if``, ``env`` or ``continue-on-error``, and its job
     no job-level ``if`` when one of its pytest calls runs a testpaths directory
@@ -341,7 +355,21 @@ def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
             if not isinstance(step, dict):
                 continue
             run = step.get("run")
-            if not isinstance(run, str) or "pytest" not in run:
+            if not isinstance(run, str):
+                continue
+            if "check.py" in run and " static" in run and "pytest" not in run:
+                lines = [line for line in run.splitlines() if line.strip()]
+                if len(lines) != 1 or (step.get("working-directory") is not None
+                                       or step.get("if") is not None or step.get("env") is not None
+                                       or step.get("continue-on-error") is not None):
+                    raise AssertionError(f"job {job_id}: the check.py static step is not one plain "
+                                         f"line: {run!r}")
+                tokens = shlex.split(lines[0])
+                if not any(tok.endswith("check.py") for tok in tokens) or "static" not in tokens:
+                    raise AssertionError(f"unreadable check.py static line: {lines[0]}")
+                job_calls.append({"job": job_id, "line": lines[0], "dirs": ["tests/lint"], "ignores": []})
+                continue
+            if "pytest" not in run:
                 continue
             if (step.get("working-directory") is not None or step.get("if") is not None
                     or step.get("env") is not None or step.get("continue-on-error") is not None):
@@ -355,7 +383,7 @@ def pytest_calls(doc: dict, testpaths: "list[str] | None" = None) -> list[dict]:
         # is at stake; a call over a stranger directory (the e2e-smoke shape)
         # may stay conditional.
         covers_testpaths = any(not call["dirs"]
-                               or any(_testpaths_owner(directory, testpaths) is not None
+                               or any(_testpaths_owners(directory, testpaths)
                                       for directory in call["dirs"])
                                for call in job_calls)
         if job_calls and covers_testpaths and job.get("if") is not None:
@@ -375,9 +403,30 @@ def pyproject_testpaths() -> list[str]:
 
 def _testpaths_owner(directory: str, testpaths: list[str]) -> str | None:
     """The testpaths directory the run of <directory> collects from (the longest prefix)."""
-    owners = [tp for tp in testpaths
-              if directory == tp or directory.startswith(tp.rstrip("/") + "/")]
+    owners = _testpaths_owners(directory, testpaths)
     return max(owners, key=len) if owners else None
+
+
+def _nested_testpath(testpaths: list[str]) -> str | None:
+    """The first pair of testpaths entries in which one lies under another,
+    named as the ledger names the case (widen-ci-r3-C2-1): such a list cannot
+    be measured, for pytest would collect the child with the parent."""
+    for first in testpaths:
+        for second in testpaths:
+            if first != second and second.startswith(first.rstrip("/") + "/"):
+                return f"{second} lies under {first}"
+    return None
+
+
+def _testpaths_owners(directory: str, testpaths: list[str]) -> list[str]:
+    """Every testpaths directory the run of <directory> collects from: the
+    entry itself and its ancestors (WR-ci-8). A testpaths list in which one
+    entry lies under another cannot be measured (widen-ci-r3-C2-1), so there
+    is no child direction here."""
+    return [
+        tp for tp in testpaths
+        if directory == tp or directory.startswith(tp.rstrip("/") + "/")
+    ]
 
 
 def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
@@ -391,6 +440,10 @@ def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     The differential twin of this function is ``second_coverage_problems``.
     """
     testpaths = list(dict.fromkeys(testpaths))
+    nested = _nested_testpath(testpaths)
+    if nested:
+        raise AssertionError(f"testpaths nest ({nested}): pytest would collect one with the "
+                             "other, so the run cannot be measured")
     calls = pytest_calls(doc, testpaths)
     if any(not call["dirs"] for call in calls) and not testpaths:
         raise AssertionError("pyproject.toml has no testpaths: cannot measure")
@@ -410,9 +463,9 @@ def coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     for call in calls:
         if call["dirs"]:
             for directory in call["dirs"]:
-                # A run of tests/unit/sub is a run of tests/unit too (WR-ci-8).
-                owner = _testpaths_owner(directory, testpaths)
-                if owner is not None:
+                # A run of tests/unit/sub is a run of tests/unit too (WR-ci-8):
+                # every testpaths entry the word sits under is entered.
+                for owner in _testpaths_owners(directory, testpaths):
                     enter(owner, call["job"])
             continue
         for directory in testpaths:
@@ -443,6 +496,11 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     def under(word: str, directory: str) -> bool:
         return word == directory or word.startswith(directory.rstrip("/") + "/")
 
+    testpaths = list(dict.fromkeys(testpaths))
+    nested = _nested_testpath(testpaths)
+    if nested:
+        raise AssertionError(f"testpaths nest ({nested}): pytest would collect one with the "
+                             "other, so the run cannot be measured (second checker)")
     # The parse does not carry the job-level ifs; the refusal verdict below is
     # this checker's own, so it can be compared with the first checker's
     # refusal case by case instead of riding on pytest_calls' raise.
@@ -450,9 +508,7 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     for job in stripped["jobs"].values():
         if isinstance(job, dict):
             job.pop("if", None)
-    calls = pytest_calls(stripped, list(dict.fromkeys(testpaths)))
-
-    testpaths = list(dict.fromkeys(testpaths))
+    calls = pytest_calls(stripped, testpaths)
 
     # The job-level if, refused wherever one of the job's pytest calls
     # collects from testpaths: a conditional job could hide a directory from
@@ -461,8 +517,8 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
         if not isinstance(job, dict) or job.get("if") is None:
             continue
         job_calls = [call for call in calls if call["job"] == job_id]
-        collects = any(not call["dirs"] or any(any(under(word, tp) for tp in testpaths)
-                                               for word in call["dirs"])
+        collects = any(not call["dirs"] or any(under(word, tp) for word in call["dirs"]
+                                               for tp in testpaths)
                        for call in job_calls)
         if collects:
             raise AssertionError(f"job {job_id}: a job with a pytest step carries a job-level if "
@@ -485,10 +541,11 @@ def second_coverage_problems(doc: dict, testpaths: list[str]) -> list[str]:
     for call in calls:
         if call["dirs"]:
             for word in call["dirs"]:
-                owners = sorted((tp for tp in testpaths if under(word, tp)),
-                                key=lambda tp: len(tp), reverse=True)
-                if owners:  # the longest testpaths entry that the word sits under
-                    seen(owners[0], call["job"])
+                # Every entry the word sits under is entered; a list with an
+                # entry under another is refused above, so there is no child case.
+                for tp in testpaths:
+                    if under(word, tp):
+                        seen(tp, call["job"])
             continue
         for tp in testpaths:
             excluded = any(under(tp, ign) for ign in call["ignores"])
@@ -779,11 +836,11 @@ def core_coverage(doc: dict, tmp_path: Path) -> None:
     """
 
     def coverage_with(*, drop_lint_glob: bool = False, add_glob: str | None = None,
-                      drop_lint_suite: bool = False) -> list[str]:
+                      drop_static_check: bool = False) -> list[str]:
         altered = copy.deepcopy(doc)
-        if drop_lint_suite:
+        if drop_static_check:
             altered["jobs"]["static"]["steps"] = [
-                s for s in altered["jobs"]["static"]["steps"] if s.get("name") != "Lint suite"
+                s for s in altered["jobs"]["static"]["steps"] if s.get("name") != "Static checks"
             ]
         for step in altered["jobs"]["unit"]["steps"]:
             if step.get("name") == UNIT_PYTEST_STEP:
@@ -797,7 +854,7 @@ def core_coverage(doc: dict, tmp_path: Path) -> None:
 
     assert coverage_problems(doc, pyproject_testpaths()) == [], "E1: the four directories, CI as written"
 
-    missing = coverage_with(drop_lint_suite=True)
+    missing = coverage_with(drop_static_check=True)
     assert missing == ["tests/lint is run by no job"], f"E3: {missing}"
 
     doubled = coverage_with(drop_lint_glob=True)
@@ -835,6 +892,14 @@ def test_coverage_examples() -> None:
     # unit, unit', the stack failure that the dedupe answered.
     assert coverage_problems(doc, testpaths + [testpaths[0]]) == [], \
         "E2b: a repeated testpaths entry is counted once"
+
+    # E2c (widen-ci-r3-C2-1): a testpaths entry lying UNDER another cannot be
+    # measured, for pytest would collect the child with the parent: both
+    # checkers refuse the list. The ledger's resolution asks for the refusal;
+    # the single longest owner (_testpaths_owner) decides the run.
+    nested = "tests/lint/widen-e2c"
+    _fails_loudly(lambda: coverage_problems(doc, testpaths + [nested]), "testpaths nest")
+    _fails_loudly(lambda: second_coverage_problems(doc, testpaths + [nested]), "testpaths nest")
 
     _fails_loudly(lambda: coverage_problems(doc, []),  # E6, WR-ci-6: never a skip
                   "pyproject.toml has no testpaths: cannot measure")
@@ -1133,6 +1198,18 @@ def core_launcher_step(doc: dict, tmp_path: Path) -> None:
     )
     assert venv.returncode == 0, venv.stdout + venv.stderr
 
+    # uv picks the environment it runs `python` from by walking up from the
+    # step's cwd, and a stray project in an ancestor of the runner-temp -- a
+    # pyproject.toml beside a .venv (this machine's /tmp holds one) --
+    # shadows the leg's venv and answers with the wrong Python (WR-lint-16,
+    # a runner-temp reached through a symlinked spaced temporary folder). A
+    # project file of its own pins the probe to the scratch venv, the way a
+    # checkout pins the launcher's.
+    (scratch / "pyproject.toml").write_text(
+        '[project]\nname = "runner-temp-probe"\nversion = "0"\nrequires-python = ">=3.11"\n',
+        encoding="utf-8",
+    )
+
     env = child_env(tmp_path, "uv", "bash", first=str(Path(sys.executable).parent))
     env["RUNNER_TEMP"] = str(scratch)
     ok = run_step(step, matrix={"python": version, "os": "ubuntu-latest"}, cwd=scratch, env=env)
@@ -1360,7 +1437,7 @@ def test_general_rules(tmp_path: Path) -> None:
     g7d = load_ci()
     g7d["jobs"]["static"]["steps"].append("echo hi")
     problems_d = general_problems(g7d)
-    assert any("G7: job static step 6 is not a mapping" in p for p in problems_d), problems_d
+    assert any("G7: job static step 5 is not a mapping" in p for p in problems_d), problems_d
     # WR-ci-12: a job that is not a mapping is reported and skipped, not an AttributeError.
     gjob = load_ci()
     gjob["jobs"]["added-example"] = "oops"
@@ -1380,6 +1457,17 @@ def test_general_rules(tmp_path: Path) -> None:
     gdl["jobs"]["workflows"]["steps"].append({"uses": "ACTIONS/DOWNLOAD-ARTIFACT@" + "a" * 40})
     assert any("G8" in p and "download-artifact" in p for p in general_problems(gdl)), \
         "G8 reads DOWNLOAD-ARTIFACT in capitals too"
+
+    # ORCH-15: astral-sh/setup-uv's enable-cache defaults to auto, true on a
+    # hosted runner for a push that is no tag push, so an unconfigured step
+    # restores and saves a cache: G8 wants enable-cache: false on it.
+    guv_on = load_ci()
+    guv_on["jobs"]["unit"]["steps"][1]["with"].pop("enable-cache")
+    assert any("G8" in p and "setup-uv" in p for p in general_problems(guv_on)), \
+        "G8 wants enable-cache: false on setup-uv"
+    guv_off = load_ci()
+    assert all("setup-uv" not in p for p in general_problems(guv_off)), \
+        "the real workflow's setup-uv steps carry enable-cache: false"
 
     # G8, G9 bind the four B7 jobs: cache and secrets, in every suffix form (WR-ci-2).
     for b7 in ("static", "unit", "workflows", "validate"):

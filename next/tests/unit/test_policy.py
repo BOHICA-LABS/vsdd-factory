@@ -11,10 +11,6 @@ agree across the tables) covers them.
 from __future__ import annotations
 
 import re
-import tomllib
-from pathlib import Path
-
-import pytest
 
 from vsdd import policy
 
@@ -22,15 +18,16 @@ ARTIFACTS = policy.load("artifacts")
 CLASSES = policy.load("classes")
 WALLS = policy.load("walls")
 
-# The HUMAN_ONLY and GOVERNED constants have one home each in the tool's code — HUMAN_ONLY in
-# vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py (GG-2); the design's
-# tables/callers.toml carries the same lists as their design copy, and tests hold the two equal.
-_SPEC_CALLERS_PATH = (
-    Path(__file__).resolve().parents[2].parent / "rewrite" / "spec" / "tables" / "callers.toml"
-)
-_SPEC_CALLERS = tomllib.loads(_SPEC_CALLERS_PATH.read_text())
-HUMAN_ONLY = set(_SPEC_CALLERS["HUMAN_ONLY"])
-GOVERNED = set(_SPEC_CALLERS["GOVERNED"])
+# The HUMAN_ONLY and GOVERNED constants have one home each, the code that
+# enforces them (GG-3): vsdd.rules.gate_guard and vsdd.rules.merge_guard; no
+# test or check repeats the values. The design's tables/callers.toml keeps the
+# design's copy of the two lists, and the s4 tie tests of
+# tests/hooks/test_gate_guard_subcommands.py hold it equal to the code.
+from vsdd.rules.gate_guard import HUMAN_ONLY as _GATE_GUARD_HUMAN_ONLY  # noqa: E402
+from vsdd.rules.merge_guard import GOVERNED as _MERGE_GUARD_GOVERNED  # noqa: E402
+
+HUMAN_ONLY = set(_GATE_GUARD_HUMAN_ONLY)
+GOVERNED = set(_MERGE_GUARD_GOVERNED)
 
 CALLER_ROWS = {
     name: row

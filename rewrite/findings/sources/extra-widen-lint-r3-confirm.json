@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-lint-r3-C1-1",
+    "origin": "widen-lint-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/runner_helpers.py (launch, line 156, and its docstring)",
+    "problem": "This round's fix did not cause it: the code is hook-core's, as HEAD f23c8622 has it, and the docstring there already said 'wins over both'. It was met beside the fix of STACK-lint-1. The docstring of launch says 'a key given in env wins over all three' (the keys CLAUDE_PROJECT_DIR, VSDD_EVENTS_DIR and XDG_CACHE_HOME). With env_only=True, CLAUDE_PROJECT_DIR is assigned after the environment starts from env, so a CLAUDE_PROJECT_DIR given in env is overwritten. Measured in a clone of refs/widen/lint/last with subprocess.run replaced by a recorder: launch('sh', p/'l.sh', [], p, env={'CLAUDE_PROJECT_DIR': '/elsewhere', 'XDG_CACHE_HOME': '/named'}, env_only=True) gives the child CLAUDE_PROJECT_DIR=/tmp/proj-x and XDG_CACHE_HOME=/named. The default mode gives /elsewhere and /named. This is latent: the only env_only caller (test_hook_core_helpers.py::test_launch_env_only_and_env_wins) passes no CLAUDE_PROJECT_DIR.",
+    "proposed_resolution": "In launch, under env_only, set CLAUDE_PROJECT_DIR with environment.setdefault, as VSDD_EVENTS_DIR and XDG_CACHE_HOME already are, so that env wins in both modes as the docstring and WR-hook-core-12 say. Keep the direct assignment in the default mode, where env is merged afterwards. Test: test_launch_env_only_and_env_wins in next/tests/hooks/test_hook_core_helpers.py gains an env_only call with dict(minimal, CLAUDE_PROJECT_DIR=str(other)) that asserts f'cpd={other}' in stderr. Break: the direct assignment under env_only put back, after which the case fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-lint-r3-C1-2",
+    "origin": "widen-lint-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_cache.py (test_runner_helpers_launch_uses_the_tests_own_folder_against_a_sentinel), for next/tests/hooks/runner_helpers.py launch",
+    "problem": "The fix's new docstring of launch names XDG_CACHE_HOME among the keys that 'a key given in env wins over all three'. In the default mode no test holds that. In a clone of refs/widen/lint/last, moving the default-mode assignment of XDG_CACHE_HOME after environment.update(env) gives 13 passed over tests/lint/test_lint_cache.py and tests/hooks/test_hook_core_helpers.py. The env_only half is held by the new test. The gap predates this round: the unit's original comment 'A key given in env wins' had no test either. Partly caused by the fix, which extended the claim.",
+    "proposed_resolution": "In next/tests/lint/test_lint_cache.py, test_runner_helpers_launch_uses_the_tests_own_folder_against_a_sentinel gains a default-mode call, RH.launch('sh', tmp_path / 'launch.sh', [], tmp_path, env={'XDG_CACHE_HOME': str(tmp_path / 'named')}), that asserts the recorded XDG_CACHE_HOME is str(tmp_path / 'named'). Break: the default-mode assignment moved after the env merge, after which the case fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-lint-r3-C1-3",
+    "origin": "widen-lint-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_policy.py (lines 274 to 275, test_person_only_subcommands_are_in_no_group); rewrite/spec/tables/callers.toml (the closing note)",
+    "problem": "Two sentences still name the design's tables/callers.toml as the copy that is read. Since this unit's GG-3, test_policy.py and tools/check.py read the code. This round's fix did not cause it: the unit's original GG-3 change made both stale, and neither line was touched by any side of the replay. (1) test_policy.py line 274 says 'The HUMAN_ONLY constant of the tool's code (one copy, in the design's tables/callers.toml)', which contradicts the same file's header comment as resolved in this round (one home, the code; callers.toml a design copy held equal by the s4 tie). (2) callers.toml says 'This file keeps the design's copy; a test holds it equal to the code, and it is the copy `test_policy.py` and `tools/check.py` read until they read the code'. Once lint lands, both read the code.",
+    "proposed_resolution": "C2 owns both files (the policy tables and their tests; WB-gate-guard-1 gave the table's comment to the next spec pass). Its next unit rewords two sentences. (1) test_policy.py:274 becomes 'The HUMAN_ONLY constant of the tool's code (vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'. (2) callers.toml becomes 'This file keeps the design's copy; test_s4_tables_tie and test_s4_governed_tie of tests/hooks/test_gate_guard_subcommands.py hold it equal to the code, which test_policy.py and tools/check.py read (GG-3).' This is prose, so there is no test: rewrite/tools/spec_lint.py runs clean after it.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  }
+]

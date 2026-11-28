@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-lint-C1-1",
+    "origin": "widening lint, confirmation",
+    "severity": "major",
+    "where": "next/tests/conftest.py",
+    "problem": "Caused by the fix of WR-lint-2. pytest_configure makes <TMPDIR>/vsdd-session-cache-* with tempfile.mkdtemp and points XDG_CACHE_HOME at it, and nothing ever removes it. Every child writes its bytecode there, and uv's cache moves there too (the folder holds uv/interpreter-v4, uv/environments-v2 and uv/sdists-v9 beside vsdd-factory/pycache), so every session also starts its children on a cold uv cache. Measured: after this confirmation's pytest set (1332 passed) its folder was left holding 402 files, 7.5 MB; TMPDIR held 56 such folders, 35 MB in all, the largest 25 MB from one earlier run, before this confirmation; its own test runs (one pytest set and a few dozen single-file break runs) left 72 more, 10.8 MB. Each test of test_lint_cache.py makes one more through its pytest_configure call, and so does every nested pytest (check.py static's lint suite). So every run of check.py (U1, U2) and of pytest leaves its cache behind: the growth ORCH-19 is about moved from ~/.cache to TMPDIR, on a machine whose disk is short.",
+    "proposed_resolution": "In pytest_sessionfinish, after measuring, remove the session folder with shutil.rmtree (it is the session's own); or make it under pytest's base temporary folder, which pytest prunes. test_lint_cache.py removes the folders its pytest_configure calls make. Test: after a session (run as a child pytest on a one-test tree) no vsdd-session-cache folder of it is left; break: drop the removal, the test fails.",
+    "packages": ["B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-lint-C1-2",
+    "origin": "widening lint, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_check_cmd.py",
+    "problem": "Caused by the fix of WR-lint-9. TestDesignPath::test_the_default_homes_are_the_promised_pair asserts CK.SPEC_DIR == CK.NEXT.parent / 'rewrite' / 'spec'. After cutover step X3 (git mv next/* .; rewrite/ is kept until X8, packaging/cutover-deletions.md) _spec_dir_home answers NEXT / 'rewrite' / 'spec', so the assertion fails where X3 requires tools/check.py to pass from the root. Measured: a root made from the mark's next/ with rewrite/spec beside it printed SPEC_DIR <root>/rewrite/spec, and the test failed (AssertionError: ...root/rewrite/spec != .../rewrite/spec) while the other four passed. Its comment says the opposite ('the X3 layout is the layout'). Its third assertion ('no next/tests/design home exists yet') also fails by design once release-tools copies the tables there.",
+    "proposed_resolution": "Keep the DESIGN_DIRS assertion; assert SPEC_DIR is the one of NEXT.parent / 'rewrite' / 'spec' and NEXT / 'rewrite' / 'spec' that holds the spec, as _spec_dir_home reads it; drop the 'no next/tests/design yet' pin or skip it only when that folder exists; the layout claim moves into the X3 test of WR-lint-9. Break: pin SPEC_DIR to NEXT.parent again; the X3 test fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-C1-3",
+    "origin": "widening lint, confirmation",
+    "severity": "minor",
+    "where": "next/tools/check.py; next/tests/lint/test_ci_workflow.py; next/tests/lint/shipped_lint.py",
+    "problem": "Texts the fixes left wrong. (1) mcp_configuration's comment 'the flag is banned in args above' (check.py lines 448-449): the args clause moved below, into mcp_value_problems. (2) core_launcher_step's comment blames a stray .venv in an ancestor of the runner-temp; the measured cause is a stray project: with only /tmp/.venv linked above a symlinked spaced TMPDIR the test passed without the fix, and with /tmp/pyproject.toml linked beside it the test failed with 'The launcher would run Python 3.12 on this leg, not 3.14.' and passed with the fix. (3) changelog_problems says an [Unreleased] heading 'follows a version heading' also when it follows a malformed one.",
+    "proposed_resolution": "Reword the three texts: (1) 'the flag is refused in args by mcp_value_problems'; (2) 'a stray project (a pyproject.toml with its .venv) in an ancestor'; (3) 'follows another heading'.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

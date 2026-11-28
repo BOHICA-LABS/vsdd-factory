@@ -64,10 +64,13 @@ FRONTMATTER_KEYS = {
 
 
 def test_frontmatter():
+    """The preview's own facts (WB-preview-3): the planned four keys verbatim,
+    and the roster row. The generic halves -- name = folder, keys within
+    topics/skill-file.md's set, the invocation mode, the 150-line budget --
+    are L-SKILL's, run for every skill directory by the lint suite."""
     text = (K / "SKILL.md").read_text(encoding="utf8")
     meta, _body = frontmatter_split(text)
     assert meta == FRONTMATTER_KEYS, f"frontmatter is not exactly the planned four keys: {meta}"
-    assert meta["name"] == K.name, "the skill's name is not its folder's"
     # PyYAML agrees with the plugin's splitter on the same text (plan 4).
     import yaml
 
@@ -75,9 +78,6 @@ def test_frontmatter():
     assert yaml.safe_load(fenced) == meta, "PyYAML reads the frontmatter differently"
     roster = tomllib.loads(ROSTER.read_text(encoding="utf8"))
     assert roster["skills"]["preview"] == "person", "roster must name preview = person"
-    for name in ("SKILL.md", "guide.md"):
-        count = sktxt_lines(K / name)
-        assert count <= 150, f"{name} is {count} lines, over the 150-line budget"
 
 
 def sktxt_lines(path: Path) -> int:
@@ -95,28 +95,18 @@ def text_files_of_k() -> list[Path]:
 
 
 def test_words():
+    """The preview's own word facts (WB-preview-3): the skill names no vsdd
+    subcommand at all, a property of this one skill's text, and carries none
+    of its own retired vocabulary. The generic halves -- every
+    ${CLAUDE_PLUGIN_ROOT} path shipped, every vsdd-factory:<name> resolving,
+    the eleven dead phrases -- are L-XREF's and L-DEAD's, run over every
+    shipped file by the lint suite."""
     for path in text_files_of_k():
         name = str(path.relative_to(K))
         text = path.read_text(encoding="utf8")
-        for plugin_path in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9/._-]+)", text):
-            assert (PLUGIN / plugin_path).is_file(), (
-                f"{name} names a file the plugin does not ship: {plugin_path}"
-            )
-        skill_names = set(re.findall(r"vsdd-factory:([a-z-]+)", text))
-        assert skill_names <= {"preview"}, f"{name} names other skills: {skill_names - {'preview'}}"
         commands = set(re.findall(r"(?<![-:/\w])vsdd ([a-z-]+)", text))
         assert not commands, f"{name} runs vsdd subcommands, which a skill does not: {commands}"
-        for dead in (
-            "visual-companion",
-            "brainstorm",
-            "$ARGUMENTS",
-            ".lobster",
-            "state-manager",
-            "factory-dispatcher",
-            "hooks-registry",
-            "openclaw",
-            "dark-factory",
-        ):
+        for dead in ("visual-companion", "brainstorm", "$ARGUMENTS"):
             assert dead not in text, f"{name} carries the dead word {dead!r}"
 
 

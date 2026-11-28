@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-lint-2",
+    "outcome": "fixed",
+    "what_was_done": "(a) The whole-cache walk is gone: pytest_configure now derives the mirrored subtrees a write of this run could have produced -- the real cache root joined with next/'s absolute path and with pytest's temporary folder (the given basetemp when one is given, else this session's own numbered basetemp, reserved through pytest's own TempPathFactory, so a concurrent run's numbered directory is another's to judge), each in its given and resolved spelling -- and _snapshot walks only those with os.walk, an onerror callback that raises, and no swallow of stat errors. A run pays for what it wrote, not for what the cache holds: test_lint_homes.py, 49.5 s under the real cache at the last round, runs in about a second. (b) The second marker is no longer the session's own cache folder, where no source lives: the second measured subtree is the temporary folder's mirror, so a real-cache write that mirrors a temporary plugin copy -- pytest's basetemp, the case ORCH-19 names -- is measured (a planted probe under the temp mirror fails the run; the same probe under the old marker had passed). Tests: a real-cache entry mirroring this checkout fails the run, one mirroring a pytest temporary folder fails it, a foreign write mirrors neither and passes, a mode-000 mirroring folder fails the run loudly, and launcher_env and runner_helpers.launch are held against a sentinel XDG_CACHE_HOME in os.environ (the assignment, not setdefault). The conftest sits outside paths.txt's lines; WR-lint-11 named it a sanctioned hunk.",
+    "where": "next/tests/conftest.py (_measured_bases, _mirror, _snapshot, pytest_configure, pytest_sessionfinish); next/tests/lint/test_lint_cache.py"
+  },
+  {
+    "id": "WR-lint-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) The two stale run lines ('tools/check.py unit', 'tools/check.py workflows') are deleted from check-command.md; a sentence after the fenced block says the tiers are no words of the command -- 'unit' and 'workflows' alone are refused with the usage line, like any unknown word. (3) The ignore-rule reader's two git calls go through a _git helper that catches FileNotFoundError and raises the cannot-measure CheckError ('cannot measure: git is not installed: ...'); git absent no longer crashes as a bare FileNotFoundError. (4) The three untested branches have their stubbed tests: a pytest child that prints 'No module named pytest' is mapped to 'FAIL pytest: cannot measure: pytest is not installed'; the node suite's empty-glob guard fails on a root whose test globs match nothing (NEXT rebound to a scratch tree); git absent raises the CheckError in both readers, ignored_shipped_files and shipped_lint.version_tagged. Verified the tests fail without their fixes: the old bare subprocess.run call leaks FileNotFoundError.",
+    "where": "rewrite/spec/packaging/check-command.md; next/tools/check.py (_git, ignored_shipped_files); next/tests/lint/test_lint_check_cmd.py (TestCommandShape: test_a_missing_pytest_module_cannot_measure, test_an_empty_test_glob_cannot_measure, test_git_absent_cannot_measure_for_both_readers)"
+  },
+  {
+    "id": "WR-lint-9",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 completed: the X3 layout is built, not only named. test_a_built_x3_layout_answers_the_spec_beside_it makes a root whose top holds next/'s files (tools/check.py), rewrite/spec beside them with tables/methods.toml, and no next/ under the root; it loads check.py from that root and asserts SPEC_DIR == <root>/rewrite/spec and design_path('tables/methods.toml') == <root>/rewrite/spec/tables/methods.toml. The break is measured: with NEXT dropped from _spec_dir_home's bases, SPEC_DIR falls to the fixture's parent, outside the root, and the assertion fails. The paths compared are resolved, for macOS answers /var for /private/var.",
+    "where": "next/tests/lint/test_lint_check_cmd.py (TestDesignPath.test_a_built_x3_layout_answers_the_spec_beside_it)"
+  },
+  {
+    "id": "WR-lint-10",
+    "outcome": "fixed",
+    "what_was_done": "(2) test_lint_homes.py reads the design's lint-checks table through CK.design_path('tables/lint-checks.toml') instead of NEXT.parent/'rewrite'/'spec', so test_the_ids_are_the_designs holds today and after cutover step X3 (the module loading was needed anyway to call design_path, and the file's SPEC constant is gone). (3) The WB-auto-allow-7 outcome exists in this file, left-for-builder: test_auto_allow_inputs.py::test_ties stays on CI-F2's list, release-tools' remainder. (4) LINT-F1 carries package ids -- H5, H7, F1, G3, S3, S4, and tools/build.py's owners B4a and B4b -- with each of the seven files paired to its owner in the resolution text, so findings.py's by-package lists carry it; the account of this entry's round is corrected in the same edit.",
+    "where": "next/tests/lint/test_lint_homes.py; rewrite/findings/outcomes/widen-lint-fix-2.json (the WB-auto-allow-7 object); rewrite/findings/sources/extra-widen-lint.json (LINT-F1)"
+  },
+  {
+    "id": "WR-lint-15",
+    "outcome": "fixed",
+    "what_was_done": "The line-based reader is replaced by a block pass then an inline pass, in CommonMark's order, one reader serving mentions and links. Block pass (_blocks): fenced code read by character and run length (a fence closes at a run of its own character of at least its length, so an inner ``` line no longer closes a ```` fence; cases 1 and 2), indented code (a span in it is code, case 3; an indented '    ```' line opens code, not a fence, and hides nothing, case 7), HTML comment blocks (a span inside is literal, case 8), and paragraphs split at blank lines (a stray backtick pairs no farther, case 5). Inline pass (_code_spans): equal-length backtick runs pair in order, backslash-escaped backticks are literal (case 4), a span's one leading and trailing space is stripped (case 6). Links read through the same blocks: code masked first, so a link inside code is unchecked (case 11); a bare destination carries balanced parentheses, so [x](guide(1).md) is named whole (case 9); reference links read their definitions, full, collapsed and shorthand (case 10); a scheme with a dot is no scheme, so [x](missing.md:12) is a relative target and its missing file is named (case 12). All twelve cases are tests in TestCommonMarkReading; the live tree stays clean under the new reading (the whole lint suite passed).",
+    "where": "next/tests/lint/shipped_lint.py (_blocks, _code_spans, _inline_spans, _link_targets, _scan_links, _inline_destination, _definition_target, _mask_code, _relative_link_problems, _URI_SCHEME_RE); next/tests/lint/test_lint_xref.py (TestCommonMarkReading)"
+  },
+  {
+    "id": "ORCH-19",
+    "outcome": "fixed",
+    "what_was_done": "As WR-lint-2 (the mirrored-subtree measurement, (a) and (b) both) plus WR-lint-C1-1 (the session folder removed at the finish), which together are the finding's whole remedy: the redirect keeps the launcher's bytecode out of the real cache, the finish hook now measures cheaply and catches a write that mirrors this checkout or a temporary folder of pytest, and the run leaves nothing behind. The runs of this confirmation each left the real cache measurable and clean; one concurrent foreign session's leak into the shared cache was flagged by the hook, exactly as designed.",
+    "where": "next/tests/conftest.py; next/tests/lint/test_lint_cache.py"
+  },
+  {
+    "id": "WR-lint-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "pytest_sessionfinish removes the session's cache folder with shutil.rmtree after the measuring, so every pytest run and every check.py static leaves no vsdd-session-cache-* folder wherever TMPDIR points. Tests: test_the_session_folder_is_removed_at_the_finish drives the conftest as a module and asserts the folder is gone at the finish; test_a_child_pytest_session_leaves_no_folder_behind runs a real child pytest (--collect-only, its TMPDIR a scratch folder) and asserts no folder of the session is left. Break: dropping the removal leaves the folder and fails both.",
+    "where": "next/tests/conftest.py (pytest_sessionfinish); next/tests/lint/test_lint_cache.py"
+  },
+  {
+    "id": "WR-lint-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_the_default_homes_are_the_promised_pair keeps the DESIGN_DIRS assertion and asserts SPEC_DIR is whichever of NEXT.parent/rewrite/spec and NEXT/rewrite/spec holds the spec; the third assertion no longer pins 'no next/tests/design yet' -- it asserts design_path('tables/methods.toml') equals the first home that holds the file, true today and once release-tools copies the tables. The X3 layout claim itself lives in WR-lint-9's built-layout test.",
+    "where": "next/tests/lint/test_lint_check_cmd.py (TestDesignPath.test_the_default_homes_are_the_promised_pair)"
+  },
+  {
+    "id": "WR-lint-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The three texts reworded. (1) mcp_configuration's comment no longer says 'the flag is banned in args above' -- the reader below it (mcp_value_problems) holds the banned flag out of args and its env equivalent out of the environment (D11). (2) core_launcher_step's comment blames a stray project -- a pyproject.toml beside a .venv, the measured cause of WR-lint-16 -- not the bare .venv. (3) changelog_problems now says the '## [Unreleased]' heading 'follows another heading; it comes first', true after a malformed heading too; the assertion in test_lint_tree.py follows the wording.",
+    "where": "next/tools/check.py (mcp_configuration); next/tests/lint/test_ci_workflow.py (core_launcher_step); next/tests/lint/shipped_lint.py (changelog_problems); next/tests/lint/test_lint_tree.py"
+  },
+  {
+    "id": "WB-auto-allow-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Recorded at WR-lint-10 (3)'s direction: test_auto_allow_inputs.py::test_ties stands on CI-F2's list, and the release-tools unit owns the remainder of CI-F2 (the tables copied to next/tests/design and the other tests moved to design_path). The outcome object was missing from widen-lint.json and widen-lint-fix.json; it stands here.",
+    "where": "rewrite/findings/outcomes/widen-lint-fix-2.json"
+  }
+]

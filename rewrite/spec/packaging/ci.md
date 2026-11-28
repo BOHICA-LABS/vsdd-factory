@@ -14,7 +14,7 @@ plugin, the story tier at each release and weekly.
 
 | Job | Runner | Does | Time |
 |---|---|---|---|
-| `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen`, `uv run --no-sync python tools/check.py static`, and the lint suite, `uv run --no-sync pytest -q tests/lint`. | under 1 min |
+| `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
 | `unit` | Ubuntu and macOS, each on the Python floor and the newest stable CPython | `uv run --frozen --python <v> pytest -q --ignore-glob='tests/lint/*'`, described below. | 3 to 10 min |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | `claude plugin validate --strict plugins/vsdd-factory`, then the roster comparison described below. `--profile directory` runs as a non-blocking report. | under 1 min |

@@ -81,6 +81,9 @@ Every field, and every field left out:
 - `agents`, `skills`, `workflows`, `hooks`, `mcpServers` — omitted. The default locations are used. Setting `agents`
   or `workflows` replaces the default scan and gains nothing.
 
+`claude plugin validate --profile directory` reports `PRIVACY_URL_MISSING` for the omitted `privacyPolicyUrl`,
+accepted for 1.0 (decision D29).
+
 Hosts and what reaches them:
 
 | Host | Reached by | When |
@@ -88,7 +91,7 @@ Hosts and what reaches them:
 | `api.perplexity.ai`, `mcp.tavily.com`, `mcp.context7.com` | the three research servers in `.mcp.json` | when an agent researches |
 | `registry.npmjs.org` | `npx`, which starts the Perplexity and Playwright servers | first start of each |
 | `github.com`, `api.github.com` | `git` and `gh` commands that agents run for pull requests | story delivery |
-| `*.githubusercontent.com`, and `github.com` again | `uv`, only if it has to download a Python interpreter because none at the floor is installed | at most once per machine |
+| `*.githubusercontent.com`, and `github.com` again | `uv python install`, run by a person when no Python at the floor is installed; the launcher never downloads one | at most once per machine |
 | `*.docker.io`, `*.docker.com` | `vsdd obs up` pulling images | only if the observability stack is started |
 
 The shipped Python reaches no host. A lint test forbids it from importing `socket`, `ssl`, `http`, `urllib.request`,
@@ -117,7 +120,7 @@ names; that cannot be declared.
 The Playwright entry carries no option. The pinned server (`@playwright/mcp@0.0.86`) refuses `file:` addresses and
 file access outside the workspace roots by default, so the bundled server cannot be used to read a file around an
 information wall; its one documented option on the subject, `--allow-unrestricted-file-access`, loosens that, and
-L-MCP rejects it ([[table:lint-checks]]). Probe 33 ([[doc:platform]]) confirms on the running server that a `file:`
+L-MCP rejects it, and the variable of the same effect ([[table:lint-checks]]). Probe 33 ([[doc:platform]]) confirms on the running server that a `file:`
 address is refused. The hook's own check of navigation addresses applies whichever server a session ends up with, so
 the wall does not rest on the server's default alone.
 

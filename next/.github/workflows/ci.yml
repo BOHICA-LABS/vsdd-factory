@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -32,8 +34,6 @@ jobs:
         run: uv sync --frozen
       - name: Static checks
         run: uv run --no-sync python tools/check.py static
-      - name: Lint suite
-        run: uv run --no-sync pytest -q tests/lint
 
   unit:
     name: unit (${{ matrix.os }}, py${{ matrix.python }})
@@ -47,6 +47,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

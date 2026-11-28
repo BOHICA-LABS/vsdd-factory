@@ -50,7 +50,8 @@ vsdd-factory/
 ├── docs/                          user and contributor documentation ([[packaging:documentation]])
 ├── .github/workflows/             ci.yml  e2e.yml  release.yml  semgrep.yml
 ├── pyproject.toml  uv.lock        development only: pytest, ruff, pyyaml. `[tool.uv] package = false`
-├── .nvmrc                         `24`. Node is used only to run tests/workflows. No package.json.
+├── .nvmrc                         `24`. Node is used only to run tests/workflows; at run time the `npx` servers,
+                                  the export engines and the preview server use Node too. No package.json.
 └── README.md  CLAUDE.md  CONTRIBUTING.md  RELEASING.md  CHANGELOG.md  LICENSE  .gitignore  .semgrep.yml
 ```
 
@@ -62,8 +63,11 @@ Rules for the plugin directory, each enforced by a lint test ([[table:lint-check
   on first use.
 - No `CLAUDE.md` at the plugin root. The platform does not load it and the validator warns.
 - No file the plugin writes at run time. The plugin root changes with every version. Python bytecode goes to
-  `${XDG_CACHE_HOME:-~/.cache}/vsdd-factory/pycache` (the launcher sets `PYTHONPYCACHEPREFIX`).
-- Total size under 3 MB and no single file over 256 KB except the icon. The old plugin directory was 102 MB.
+  `${XDG_CACHE_HOME:-~/.cache}/vsdd-factory/pycache` (the launcher sets `PYTHONPYCACHEPREFIX`). Nothing prunes that
+  tree: the bytecode of a version no longer installed stays behind, and no doctor row sweeps it — a stated limit
+  of 1.0 (ORCH-19).
+- Total size under 3 MB (3 × 1024 × 1024 bytes; the icon counts in the total) and no single file over 256 KB
+  (256 × 1024 bytes) except the icon. The old plugin directory was 102 MB.
 
 The Python layout (`py/launch.sh`, `py/hook.py`, `py/vsdd/`) is the packaging design's proposal for a part the
 hooks design also owns; if the hooks design names these differently, the names follow that design

@@ -1,0 +1,84 @@
+[
+ {
+  "id": "WB-lint-1",
+  "origin": "widening lint, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/assets/design-system/tokens/accessibility.json, next/plugins/vsdd-factory/assets/design-system/tokens/motion.json, next/plugins/vsdd-factory/observability/otel-collector-config.yaml, next/plugins/vsdd-factory/py/vsdd/cli/cmd_obs.py",
+  "problem": "L-DEAD's dropped-name half, run over every shipped file, flags four shipped non-markdown files that legitimately carry dropped names as whole tokens ('accessibility-auditor' and 'e2e-tester' inside design tokens, 'claude-telemetry' in the collector configuration, 'factory-obs' in a cli help string). The live tree of this unit is clean only while the check reads the .md texts; over every shipped file it reports these four. Not on the path of ordinary use.",
+  "proposed_resolution": "Either the owning units rename the four strings in their fix round (the token names, the collector config key and the help sentence), or lint-close fixes the check's scope to the .md texts with the four files listed as measured exceptions. The unit lint chose the .md scope for its live test and records the four here so the decision is not silent.",
+  "packages": [
+   "B6",
+   "B4b",
+   "B2b"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-lint-2",
+  "origin": "widening lint, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/ci.md (the static row of the job table)",
+  "problem": "Deleting the static job's 'Lint suite' step (the plan's ci.yml hunk) left ci.md's static row describing a separate `pytest -q tests/lint` run line that no longer exists. ci.md is not one of this unit's spec files, so the row was edited as a named hunk rather than by right; the spec files a unit edits are the unit's own to keep truthful.",
+  "proposed_resolution": "Accepted as the named hunk it is: the row now says the static tier ends with the lint suite. If the seal prefers, the sentence moves to packaging/tests-lint.md and the row points there.",
+  "packages": [
+   "B7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-lint-3",
+  "origin": "widening lint, builder",
+  "severity": "minor",
+  "where": "next/tests/hooks/runner_helpers.py",
+  "problem": "The ORCH-19 hunk names runner_helpers.py, which wave-2 paths.txt gives to hook-core. The unit lint changed only the environment that launch builds (one XDG_CACHE_HOME setdefault) and left run_hook as built, because an in-process call writes no bytecode. Recorded so the hunk is sanctioned before the seal and hook-core's fixer knows the line exists.",
+  "proposed_resolution": "The orchestrating session adds the hunk line 'lint hunk next/tests/hooks/runner_helpers.py (the launch environment's XDG_CACHE_HOME, ORCH-19)' to wave-2/paths.txt.",
+  "packages": [
+   "B6",
+   "H1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "LINT-F1",
+  "origin": "widening lint, plan section 8",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/plugins/vsdd-factory/py/vsdd/rules/step_results.py, next/plugins/vsdd-factory/py/vsdd/state/artifacts.py, next/plugins/vsdd-factory/py/vsdd/state/decisions.py, next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py, next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py, next/tools/build.py",
+  "problem": "The nine ruff findings of the base sit in tools/check.py's RUFF_KNOWN (file, code and count) and the check tolerates exactly them; the lint suite's own scope stays clean only while the owners have not cleaned. The findings' owners have not been told the cleaning is theirs, and this entry carried unit names where package ids belong (WR-lint-10), so the by-package lists carried it under no package.",
+  "proposed_resolution": "The owning units clean their findings in their own rounds -- the unused imports and assignments named by ruff -- and each cleaning shrinks RUFF_KNOWN's entry for the file in the lint unit's next round. Paired with their owners by package id: H5, the unused import in plugins/vsdd-factory/py/vsdd/hooks/writes.py; H7, the unused assignment in plugins/vsdd-factory/py/vsdd/rules/step_results.py; F1, the unused import and assignment in plugins/vsdd-factory/py/vsdd/state/artifacts.py; G3, the unused import and the empty f-string in plugins/vsdd-factory/py/vsdd/state/gate_evidence.py; S4, the empty f-string in plugins/vsdd-factory/py/vsdd/state/decisions.py; S3, the unused import in plugins/vsdd-factory/py/vsdd/state/unit_outcome.py; B4a and B4b, the unused assignment in tools/build.py (the build the two deliver). Until then the check fails on any finding outside the table.",
+  "packages": [
+   "H5",
+   "H7",
+   "F1",
+   "G3",
+   "S3",
+   "S4",
+   "B4a",
+   "B4b"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "LINT-F2",
+  "origin": "widening lint, plan section 8",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/tool-sets.md",
+  "problem": "D13 rebuilt L-SH's scope as derived from the tree (every *.sh under the plugin and every regular file of bin/). tool-sets.md's sentence 'not a second table the lint reads' is stale: the lint reads no tool-set table at all.",
+  "proposed_resolution": "The sentence goes, or the topic says the shell sources are derived from the tree (packaging/tests-lint.md names checks.toml and the check's home). lint-close carries it if no earlier round does.",
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "LINT-F3",
+  "origin": "widening lint, plan section 8",
+  "severity": "minor",
+  "where": "next/tests/lint/shipped_lint.py (the grammars of 3.2)",
+  "problem": "Forms the lint's grammars do not read, each accepted in silence: a command named outside backticks or inside a script; the arguments after a command's words (D6 reads the first k words only); a step name built by a helper rather than written as one template literal.",
+  "proposed_resolution": "lint-close takes one entry per form into its widening, or records each as the documented limit of its check (5.4's known forms, LINT-F3's one entry each).",
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": false
+ }
+]
