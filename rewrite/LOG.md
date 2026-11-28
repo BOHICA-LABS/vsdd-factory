@@ -1794,3 +1794,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - `schemas` cut from `1400c846` (its launch file) and launched (`w3mpivzr1`, `wf_f5a7720b-662`).
 - Every later unit's notes now say that the path rules are read from the main checkout and are never edited in a
   worktree: `config-set`'s fixer had granted itself seven files that way.
+
+### 2026-11-28 04:32: `delivery-pr`'s third round is launched
+
+- On the replayed tree: 439 passed, 3 skipped, 1 failed. The failure is its cross test with `verdicts-rest`, which had
+  never run: 'the remote of develop cannot be read' (`STACK-delivery-pr-1`).
+- `widen-delivery-pr-r3` (`w7p0hxuhs`, `wf_025d56ac-da1`): that finding and the six its second confirmation left.
+- A slip of the orchestrating session: the first launch of this round carried a base commit typed from memory with
+  invented digits. It was stopped within two minutes, before the fixer changed anything, and launched again with
+  the commit read from git.
