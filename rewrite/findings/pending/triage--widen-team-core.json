@@ -1,0 +1,46 @@
+[
+ {
+  "id": "WR-team-core-C1-1",
+  "unit": "fix-team-core"
+ },
+ {
+  "id": "WR-team-core-C2-1",
+  "unit": "fix-team-core"
+ },
+ {
+  "id": "WB-team-core-4",
+  "unit": "fix-team-core"
+ },
+ {
+  "id": "WB-team-core-1",
+  "unit": "team-sync"
+ },
+ {
+  "id": "WB-team-core-2",
+  "unit": "team-sync"
+ },
+ {
+  "id": "WB-team-core-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-team-core-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-core-C1-2",
+  "unit": "lint"
+ },
+ {
+  "id": "D33-2",
+  "unit": "hook-core"
+ },
+ {
+  "id": "D33-22",
+  "unit": "team-sync"
+ },
+ {
+  "id": "WR-records-locks-F1-5",
+  "unit": "team-sync"
+ }
+]

@@ -53,6 +53,11 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `WR-config-set-C2-1` (three stale or dead texts in `tests/unit/config_schema_parity.py` and
   `tests/unit/test_config_set_edit.py`; named hunks). Texts:
   `rewrite/findings/sources/extra-widen-config-set-confirm-2.json`.
+- `team-sync` (M1, M6): from the unit team-core (M6): `WB-team-core-1` (the session wrapper of `topics/team-sync.md`,
+  'Credentials', is built once in the sync's home and the preflight's listing runs through it), `WB-team-core-2` with
+  the remainder of `WR-records-locks-F1-5` (`commits.push_remote` and `worktrees._remote_head` are rebuilt on
+  `remotes.branch_remote`), and `D33-22` parts 2 and 3 (the sync's, the status's and the doctor's preflight calls).
+  Texts: `rewrite/findings/sources/extra-widen-team-core.json`.
 - `gate-release` (G6b): from the unit config-set: `WB-config-set-6`: the spec files `config/coverage.md` and
   `config/perf.md`, worded as `config/maintain.md` is, registered in a fragment under `rewrite/spec/registry.d/`.
 - `rules-bash` (H2): from the unit config-set: `WB-config-set-5`: `rewrite/spec/rules/bash-git.md` says that `attribution`

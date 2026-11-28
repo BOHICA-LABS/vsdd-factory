@@ -1813,3 +1813,44 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   that gain public names for helpers. A hunk in `cmd_cycle.py` is sanctioned for the fix of the first finding.
 - Sealed and replayed onto `d11d2ac1` as `67db3a6c`, no conflict; its tests are running there. A third round
   follows.
+
+### 2026-11-28 06:05: `team-core` reported and closed; replayed and in its checks
+
+- Built, reviewed, fixed and confirmed twice. Two majors stand, both off the path of ordinary use: the reader of
+  `.git/config` that answers without git differs from git on spellings a person would have to write by hand. They go
+  to a round on the trunk after the landing (`fix-team-core`), as one character reader with a generated
+  differential test. The sample project's `factory.toml` (a `[team]` section) is sanctioned as a hunk.
+- Sealed and replayed onto `0c805a32` as `5e637aca`; the resolver kept both sides' rows of `config.py`. Its own
+  tests, the full check and the story run from its worktree are started.
+- A fourth load-only test is named in every later unit's notes: the launcher's 500 ms bound in `tools/check.py`
+  (`WR-team-core-C1-2`, for `lint`).
+
+### 2026-11-28 06:12: `survey-plan`'s third round is launched; `team-core`'s story run passed
+
+- `survey-plan` on the replayed tree: 488 passed, 2 skipped, 2 failed. Both failures are cross tests of the unit with
+  a unit that is not on that tree (the importer's module; the `[team]` row of `team-core`): they must skip loudly
+  until the other unit is there (`STACK-survey-plan-1`). `widen-survey-plan-r3` (`wj9m8blt1`, `wf_ebc539ee-319`)
+  carries that and the eleven findings; the base commit in its arguments was read from git.
+- `team-core`: the story run from its worktree passed (06:07 to 06:10: 13 of 13, 160 seconds, 39 cents).
+
+### 2026-11-28 06:21: `team-core` is red where it meets `config-set`; its third round is launched
+
+- The unit's own set on the replayed tree (its tests, the config and init tests it meets, every cross test, the
+  lint suite), run in one process, showed 16 failures and errors by 49%. Matched to the collected order and run
+  alone, three are real and the rest follow from the first:
+  - `tests/unit/test_config_keys.py::test_leaf_table` (`config-set`'s, landed at 04:04) expects `team.enabled` not
+    to be a leaf, stands a `[team]` row into `SPECS` and deletes it in `finally`. On a tree with the real row the
+    test fails and the row is gone for the rest of the process (the six errors and three failures of
+    `test_e2e_fixture.py`, `test_push_paths` and two cross tests pass alone). `test_config_set_schema.py` does
+    the same in three places (`STACK-team-core-1`).
+  - The cross test with `config-set` imports `PAR` from the parity module; the module itself was meant
+    (`STACK-team-core-2`). With the import right the promise holds: `problems(['team'])` is empty, `team` is not
+    pending, `team.enabled` is a leaf.
+  - The cross test with `hook-core` cannot pass before the fingerprint module is on the tree; it must skip
+    loudly until then (`STACK-team-core-3`).
+- Both checks were stopped at 06:17: the full check was red at 5% and would have held the record for two hours.
+  `widen-team-core-r3` (`wyenfy32f`, `wf_d062c205-130`) was launched at 06:20, held to the three findings and to
+  four test files; two of them are `config-set`'s and are sanctioned as hunks in `wave-2/paths.txt`. The base in
+  its arguments was read from git. The story run of 06:07 stands: no product code changes.
+- Practice kept: the set a unit meets is run in one process before the full check is started, not beside it.
+

@@ -283,6 +283,10 @@ team-core  own  next/tests/unit/_team_repo.py
 team-core  own  next/tests/unit/test_team_core_*.py
 team-core  own  next/tests/cross/test_config_set__team_core*.py
 team-core  own  next/tests/cross/test_hook_core__team_core*.py
+# Sanctioned after the build (2026-11-28, the orchestrating session; WR-team-core-16): the sample project's
+# configuration states the [team] section with both defaults, because tests/unit/test_e2e_fixture.py holds it to
+# every key (the story run is made from the unit's worktree before it lands).
+team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml
 # One row, last in SPECS (additive).
 team-core  hunk next/plugins/vsdd-factory/py/vsdd/config.py
 # remote_holders, track_remote, one operand in detect; the insertions t1 to t8.
@@ -294,6 +298,12 @@ team-core  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
 team-core  hunk next/tests/unit/test_records_locks_push.py
 # other_remote now mounts.
 team-core  hunk next/tests/unit/test_init.py
+# Sanctioned for the third round (2026-11-28 06:19, the orchestrating session; STACK-team-core-1): config-set's two
+# test files stand a [team] row into the loader's table and delete it afterwards, which on a tree that has the
+# real row removes it for the rest of the test process. The hunk is the handling of that row in those tests,
+# nothing else of either file.
+team-core  hunk next/tests/unit/test_config_keys.py
+team-core  hunk next/tests/unit/test_config_set_schema.py
 team-core  hunk rewrite/spec/records/clone.md
 team-core  hunk rewrite/spec/schemas/clone.schema.json
 team-core  hunk rewrite/spec/tables/team-checks.toml

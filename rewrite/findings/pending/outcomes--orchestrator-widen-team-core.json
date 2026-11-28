@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-team-core-16",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal, as the finding assigns it: the line 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' is in rewrite/plans/widen/wave-2/paths.txt with its reason; the story run is made from the unit's worktree before it lands.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WR-team-core-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6, in a fix round of its own on the trunk after team-core has landed (the worktree fix-team-core, checked in full and landed like a unit): mount.remote_holders becomes one character reader that follows git's config reader, with a generated differential test against git, as the finding's change of approach gives it. Off the path of ordinary use: every case needs a configuration written by hand. The unit lands without it: it has had two fix passes and doctor waits for it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py"
+ },
+ {
+  "id": "WR-team-core-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core), settled with WR-team-core-C1-1's character reader: the differential test reaches every branch of the scanner, each form where git stops with 'bad config line' among them, and wherever git fails to read the file the twin answers the empty list; a branch the differential cannot reach is removed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py"
+ },
+ {
+  "id": "WB-team-core-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core): the grammar of the git configuration file that remote_holders reads gets one home in rewrite/spec/topics/state-directory.md, and T-JOIN's reads cell links it, written when the reader is rebuilt.",
+  "where": "rewrite/spec/topics/state-directory.md; rewrite/spec/tables/team-checks.toml"
+ },
+ {
+  "id": "WB-team-core-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 (the unit team-sync, wave 3): the session wrapper of topics/team-sync.md ('Credentials') is built once in the sync's home, and the preflight's listing runs through it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py"
+ },
+ {
+  "id": "WB-team-core-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M1 (the unit team-sync, wave 3, which rewrites the push): commits.push_remote and worktrees._remote_head are rebuilt on remotes.branch_remote, the one home of T-REMOTE's choice; with it WR-records-locks-F1-5's remainder.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py"
+ },
+ {
+  "id": "WB-team-core-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit close-out, wave 6): the origin-only arms of mount.detect, mount.mount_state and cmd_init._branch_tip, dead now that every remote is read, are deleted; no behaviour changes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py"
+ },
+ {
+  "id": "WB-team-core-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B0 (the unit close-out, wave 6): the three readers of the plugin manifest's version (the dispatcher's, the hook runner's, the preflight's) fold onto one reader with the callers' failure behaviours as wrappers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py; next/plugins/vsdd-factory/py/vsdd/hooks/main.py; next/plugins/vsdd-factory/py/vsdd/state/preflight.py"
+ },
+ {
+  "id": "WR-team-core-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2, which owns tools/check.py): the check launcher_inert_outside_factory_projects judges what the inert path does (it starts no Python and touches nothing) in place of a wall-clock bound of 500 ms, which fails under this machine's load and passes alone. Until then tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check is named in every unit's notes as one that fails only under load.",
+  "where": "next/tools/check.py; next/tests/lint/test_check.py"
+ }
+]

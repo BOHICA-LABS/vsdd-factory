@@ -215,6 +215,13 @@ The independent check's list, unit by unit, word for word:
 - `hook-core` (H1), for the round that follows its replay above the unit config-set: `WR-config-set-F2-1` (`hooks/model.py`
   binds `DEFAULT_STRENGTH` and `DEFAULT_SCOPE` from the loader's public pair; the comment says they are derived) and
   `WB-config-set-4` (`[coverage]` and `[perf]` join the fingerprinted sections and `records/config-fingerprint.md`).
+- `hook-core` (H1), for the round that follows its replay above the unit team-core: `D33-2` part 1 (`[team]` joins the
+  fingerprinted sections and `records/config-fingerprint.md`), with `[coverage]` and `[perf]` of `WB-config-set-4`.
+- `lint` (B6), for its next round: `WR-team-core-C1-2`: the check `launcher_inert_outside_factory_projects` of
+  `tools/check.py` holds the inert path to 500 ms of wall-clock time and fails under load (1,303 ms measured; it passes
+  alone): judge what the inert path does (a stand-in `uv` or `python` on the path records any call; nothing is touched)
+  in place of the time. Text: `rewrite/findings/sources/extra-widen-team-core-confirm.json` (on the trunk once the unit
+  team-core has landed).
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 
