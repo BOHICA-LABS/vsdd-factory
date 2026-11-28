@@ -63,7 +63,7 @@
 [T-JOIN]
 form = "A step of `vsdd init`"
 runs = "When the state branch exists on a remote of this clone and not locally: the clone did not create the state"
-reads = "The remotes that hold the state branch; `--remote`; `factory.toml` on that branch, read from git without mounting; `--label`"
+reads = "The remotes that hold the state branch, as git lists them; `--remote`; `factory.toml` on that branch, read from git without mounting; `--label`"
 refuses = """
 Choosing between remotes. When more than one remote holds the state branch and `--remote` names none, it
 mounts nothing and lists them; `setup` asks the person which one is the repository the team shares and

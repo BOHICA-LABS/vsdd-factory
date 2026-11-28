@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-team-core-C1-1",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_scan_holders: key_line and the main loop's valued flag, the remote_holders docstring); next/tests/unit/test_team_core_remotes.py (TestGeneratedForms)",
+  "problem": "Caused by the fix of WR-team-core-C1-1. This is a regression: a remote section whose only key has no value is no longer listed. For '[remote \"x\"]\\n\\tauto\\n', and for the same text without the final newline, git 2.50.1 `git remote` lists x and state_remotes gives ['x'], with refs/remotes/x/factory-artifacts present. The twin gives [] and detect gives 'none'. At the base a55e5cf1 the twin gave ['x'] for both texts. The new rule, 'a key with no value counts nothing', comes from the fix. Its docstring and the new spec section state it, but git's remote.c calls make_remote for every key under remote.<name> before it reads the subkey. No test pins the rule: in a clone of the mark b9a55d9b, counting every key line, valued or not, leaves all 25 tests of test_team_core_remotes.py passing. The new corpus also dropped forms that the old TestHolderForms asserted for WR-team-core-11: a comment after ']', a key on the header line, '[remote.dot] url = v', '[remote.Sub \"Ext\"]', ';' and '#' inside a quoted name, and leading blanks. All of them still agree with git (measured), but none is asserted any more. Not on the path of ordinary use: git remote add always writes valued keys.",
+  "proposed_resolution": "In mount._scan_holders, count a section on any key line, valued or not: set the flag whether or not key_line read a value. T1's rule stays: a section with no key is unlisted. Correct the docstring of remote_holders, and the sentence in topics/state-directory.md (with WB-team-core-4). Test: in TestGeneratedForms, add the body ('\\tauto',) for every opener and the special '[remote \"x\"]\\n\\tauto' with no final newline; put back the dropped WR-team-core-11 forms as specials. Break: count only valued keys; the case remote_valueless_only fails.",
+  "packages": ["M6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-core-C1-2",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders)",
+  "problem": "Caused by the fix of WR-team-core-C2-1. Plan 3.4 promises that remote_holders(root) uses 'file reads only, never raises'. The fix removed the twin's blanket handler as 'a branch no test could reach' and dropped 'never raising' from the docstring. The handler's path is reachable. Take a repository with [remote \"x\"] plus a url, and set .git/refs/remotes/x to mode 000. Under Python 3.12 remote_holders raises 'PermissionError: [Errno 13] Permission denied: .../.git/refs/remotes/x/factory-artifacts'; the floor is 3.11, and before 3.13 pathlib's is_file raises on EACCES. The base a55e5cf1 returned [] for the same tree. detect still answers 'none' through its own handler, so no caller changes today. The suite runs on 3.14, where is_file swallows the error, so no test sees it. Not on the path of ordinary use.",
+  "proposed_resolution": "Keep 3.4 without a broad handler (plan 5.1: broad handlers in row 5 only). In mount.remote_holders, catch OSError around the _git_dirs listing and around each _ref_exists probe, and count a fault as no holder; this extends 5.1 row 4's rule to the refs. Test, in test_team_core_remotes.py: monkeypatch mount._ref_exists to raise PermissionError, then assert remote_holders(root) == [] and detect(root) == 'none'. Break: remove the guard; the test raises.",
+  "packages": ["M6"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-core-C1-3",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (state_remotes)",
+  "problem": "Met on the way; not caused by team-core or by this round. state_remotes reads a failure of git show-ref as 'not held'. It runs `git show-ref --verify refs/remotes/<name>/factory-artifacts` with check=False and counts the name only when stdout is not empty, so any exit, 128 included, means 'no ref'. That breaks promise ID 3.3: 'Raises GitError when git fails'. Measured with git 2.50.1 on a team clone whose one remote, shared, holds the state, after adding '[core]\\n\\teditor\\n' to its .git/config: git remote lists shared (exit 0); git show-ref --verify exits 128 with \"fatal: bad config variable 'core.editor'\"; state_remotes gives []; remote_holders gives ['shared'] and detect gives 'unmounted'. `vsdd init --auto-allow off` then exited 2 on both runs with 'no state branch exists although the files said there was one; run vsdd init again'. The remedy does not work, and git's own line is lost. Not on the path of ordinary use: the configuration is written by hand.",
+  "proposed_resolution": "In mount.state_remotes, run `git show-ref --verify --quiet <ref>` with check=False and read the exit code: 0 means held, 1 means not held, and anything else raises GitError carrying git's stderr, so init refuses with 'cannot list the remotes: <git's line>'. With --quiet a missing ref exits 1 (measured), against 128 without it. Test: the core.editor text above makes state_remotes raise GitError, and vsdd init exits 2 naming git's line. Break: go back to reading stdout; the test fails.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

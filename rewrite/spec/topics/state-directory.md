@@ -102,6 +102,52 @@ How code tells the conditions apart, with file reads only:
 The function is `vsdd.state.detect(root)` and returns `none`, `legacy`, `ready`, `partial` or `unmounted`.
 These are the five conditions every design uses. `partial` has one cause, a broken mount.
 
+## The git directory's configuration file
+
+When the team checks ask which remotes hold the state branch, the answer comes from git itself: the
+listing `git remote` gives, verified by `git show-ref`, and `vsdd init` decides with that answer
+([[table:team-checks]], T-JOIN). Two places read the file with file reads alone: `vsdd.state.mount.detect`,
+for the "State exists but is not mounted" row above and the `SessionStart` launcher line that follows it,
+through `vsdd.state.mount.remote_holders` — the file twin of the listing git gives. The twin's `unmounted`
+is then a report only; `init` still decides with git. The file grammar the twin follows is git's own
+config reader:
+
+- A section header is `[base]`, `[base "extra"]`, the dotted `[base.sub]` or the combined
+  `[base.sub "extra"]`. The base lowercases letter by letter and holds letters, digits, `.` and `-`;
+  blanks open the quoted extra, which keeps every character verbatim behind a backslash, and `]`
+  stands right against the extra's closing quote. A header with an empty base (`[]`) is a bad config
+  line.
+- The blanks are SP, HT and CR — at the line start, between the base and the quoted extra, inside
+  that run of blanks, and after `]`. After a key name only SP and HT are blank. A vertical tab or a
+  form feed is no blank wherever it stands: git stops there with a bad config line, and the twin
+  answers as git does.
+- Wherever git dies with a bad config line, the file yields nothing: `[ remote "x"]`, `[remote x]`,
+  any text between the extra's quote and `]`, an unclosed quote or bracket, a key that starts with
+  anything but a letter, an escape that is not one of git's.
+- `#` or `;` outside quotes comment to the end of the line, and a comment never undoes a key.
+- A key line is a letter, then letters, digits or dashes, then its `= value` when one follows. Any
+  key line, valued or not, lists the `remote` section it follows — git's remote listing makes a
+  remote at every key of the section; a section with no key line stays unlisted.
+- A value runs to an unquoted newline: quotes open and shut, and the escapes are `\\`, `\"`, `\n`,
+  `\t`, `\b` and the backslash-newline continuation, in and out of quotes; the continued line is
+  value text whatever it opens with, so a trailing backslash under `[core]` swallows a
+  `[remote "x"]` header just as it does under a remote section of its own.
+- Only a `remote` section with a subsection names a remote: the dotted part after `remote` and the
+  quoted extra join with a dot (`[remote.Dot]` names `dot`, `[remote.a "b"]` names `a.b`).
+- A name whose ref `refs/remotes/<name>/factory-artifacts` is no refname git accepts — a leading or
+  trailing `/`, an empty, `.` or `..` component — holds nothing on both sides: the twin refuses it
+  before the ref read, and `git show-ref --verify` refuses the name alike.
+- A UTF-8 BOM at the file's head is skipped, and a CRLF pair folds to one newline.
+
+The twin reads the file's grammar and stops there; it runs none of git's value callbacks and reads
+no included file. Three consequences a reader of the file alone must expect (each pinned as a case in
+the differential's limit tests): a valueless `remote.<name>.url`, `.pushurl`, `.fetch` or `.push`
+makes git's own read die with "missing value", where the twin still names the section; a valueless
+`[core]` key (`core.editor`) stops `git show-ref` while `git remote` runs on, so git's own two
+answers divide; an `include.path` adds remotes for git and not for the twin. A generated differential
+ties the twin to git itself, construct by construct and character by character
+(`tests/unit/test_team_core_remotes.py`), and holds the limit cases apart.
+
 ## What this design provides
 
 `vsdd.state.detect` and the five conditions are one of the interfaces the state design provides to the

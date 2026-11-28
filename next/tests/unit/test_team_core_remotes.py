@@ -3,7 +3,9 @@ remote (plan 3.3, 3.4; facts T1 and T3, D33-12 part 1)."""
 
 from __future__ import annotations
 
+import dis
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +13,15 @@ import pytest
 from vsdd.state import mount, remotes
 from vsdd.state.gitrun import GitError, git
 from vsdd.state.mount import STATE_BRANCH
+
+
+def _code_walk(code):
+    """The code object and every code object nested in it: the reader's own
+    functions, however deeply the scanner nests them."""
+    yield code
+    for const in code.co_consts:
+        if hasattr(const, "co_code"):
+            yield from _code_walk(const)
 
 
 def _repo(tmp_path: Path, name: str = "proj") -> Path:
@@ -248,69 +259,303 @@ class TestHolders:
         git(root, "update-ref", f"refs/remotes/shared/keep/{STATE_BRANCH}", _tip(root))
         assert mount.remote_holders(root) == mount.state_remotes(root)
 
+    def test_a_tree_fault_counts_as_no_holder(self, tmp_path, monkeypatch):
+        """Plan 3.4: file reads only, never raises — an OSError of the tree
+        counts as no holder (finding fix-team-core-C1-2). A ref that cannot
+        be stat'd raises PermissionError out of ``is_file`` before Python
+        3.13; the suite runs on one where it does not, so the fault is
+        raised here by hand, and ``detect`` keeps answering through its own
+        guard."""
+        root = _repo(tmp_path)
+        _add_remote(root, "shared")
+        _tracking_ref(root, "shared")
 
-class TestHolderForms:
-    """The configurations git's own reader accepts, each answered alike by
-    the file twin and by git itself (differential: finding
-    WR-team-core-C1-1; S1 is meant to be closed)."""
+        def forbidden(root_, ref):
+            raise PermissionError(13, "Permission denied")
 
-    #: A name a ref can carry: no blank, tab or backslash, which git refuses
-    #: in refnames. Forms naming an unrefable remote hold no tracking ref,
-    #: and both readers answer [] there — the agreement is the point.
-    REFABLE = ("semi", "noted", "inline", "dot", "tabbed", "real", "empty",
-               "x", "y", "a.b", "sub.ext", "sub.Ext", "team/up", 'we"ird',
-               "Caps", "caps", "a;b", "a#b")
+        monkeypatch.setattr(mount, "_ref_exists", forbidden)
+        assert mount.remote_holders(root) == []
+        assert mount.detect(root) == "none"
 
-    def _project_with(self, tmp_path, suffix: str, text: str):
-        root = _repo(tmp_path, f"form-{suffix}")
+
+class TestGeneratedForms:
+    """A generated differential against git itself (findings
+    WR-team-core-C1-1 and WR-team-core-C2-1): for every generated text of a
+    config file, the file twin's answer equals what git answers for the same
+    file — ``state_remotes``, whose listing is git's own — and wherever git
+    stops with a bad config line, the twin answers [] (``state_remotes``
+    raises ``GitError`` there). The generator is an enumerated product plus
+    a sweep of every ASCII code (LF excepted) at eleven slots of the
+    template, kept deterministic, so a failure names its text.
+
+    Measured against git 2.50.1 (Apple Git-155) on this machine; the
+    continuous-integration floor is git 2.34.1. Every construct in the
+    corpus is the core config grammar (headers, quoted subsections, comment
+    markers, value quotes and escapes, continuations, CRLF folding, and the
+    reader's blank sets and character classifications) that git's config.c
+    reader has kept unchanged across those versions, so no case is held out
+    of the set for a version difference. The texts where the twin's answer
+    deliberately departs from git's listing are the limit cases of
+    :class:`TestStatedLimits`, not cases here.
+    """
+
+    #: The remote names the corpus can produce, given tracking refs up
+    #: front; a form naming a name without a ref holds none, and both
+    #: readers answer [] for it — the agreement is the point. A name a ref
+    #: cannot carry (a backslash, say) is seeded with none: git's own
+    #: listing would refuse to verify it, and the file twin must agree.
+    REFABLE = (
+        "x", "y", "yy", "sw", "dot", "a.b", "Cap", "caps", "empty", "real",
+        "atb", "azb", 'a"b', "aqb", "inline", "noted", "keyed",
+        "sub.ext", "a;b", "a#b",
+    )
+
+    OPENERS = (
+        ("remote", '[remote "x"]'),
+        ("dotted", "[remote.Dot]"),
+        ("combined", '[remote.a "b"]'),
+        ("caps", '[REMOTE "Cap"]'),
+        ("core", "[core]"),
+        ("branch", '[branch "main"]'),
+    )
+
+    BODIES = (
+        ("value", ('\turl = ../pool.git',)),
+        ("continuation", ('\tx = a\\', '[remote "sw"]')),
+        ("quoted_continuation", ('\tx = "a\\', '[remote "sw"]"')),
+        ("chained_continuation", ('\tx = a\\', 'b\\', 'c = d')),
+        ("comment_backslash", ('\t; note\\', '\turl = v')),
+        ("trailing_comment", ('\turl = v ; note',)),
+        ("bare_key", ('\tauto', '\turl = v')),
+        ("valueless_only", ('\tauto',)),
+        ("keyless", ()),
+    )
+
+    #: Every ASCII code but LF, tried at eleven slots of the template
+    #: ``[remote "x"]\n\turl = v\n`` — the slots of the reader's character
+    #: classifications (finding WR-team-core-C1-1: a line trace counts
+    #: lines, not the members of a character test, so the corpus tries
+    #: every character wherever one may stand).
+    SWEEP_SLOTS = (
+        ("line_start", '{c}[remote "x"]\n\turl = v\n'),
+        ("in_base", '[re{c}mote "x"]\n\turl = v\n'),
+        ("after_base", '[remote{c}"x"]\n\turl = v\n'),
+        ("after_blank", '[remote {c}"x"]\n\turl = v\n'),
+        ("after_quote", '[remote "x"{c}]\n\turl = v\n'),
+        ("after_bracket", '[remote "x"]{c}\n\turl = v\n'),
+        ("esc_in_extra", '[remote "a\\{c}b"]\n\turl = v\n'),
+        ("before_key", '[remote "x"]\n\t{c}url = v\n'),
+        ("in_key", '[remote "x"]\n\tur{c}l = v\n'),
+        ("after_key", '[remote "x"]\n\turl{c} = v\n'),
+        ("esc_in_value", '[remote "x"]\n\turl = a\\{c}b\n'),
+    )
+
+    SPECIALS = (
+        # The five texts of finding WR-team-core-C1-1, verbatim.
+        ("finding_key_then_comment", '[remote "x"]\n\turl = ../pool.git\n\t; a note\n'),
+        ("finding_dotted", "[remote.Dot]\n\turl = ../pool.git\n"),
+        ("finding_combined", '[remote.a "b"]\n\turl = ../pool.git\n'),
+        ("finding_escape_t", '[remote "a\\tb"]\n\turl = ../pool.git\n'),
+        ("finding_core_continuation", '[core]\n\tx = a\\\n[remote "y"]\n\turl = ../pool.git\n'),
+        # Construct 6: a backslash at the end of a quoted value continues.
+        ("finding_quoted_continuation", '[remote "x"]\n\turl = "a\\\n[remote "y\"]"\n'),
+        # Construct 7: a second header on the header line.
+        ("finding_two_headers", '[remote "x"] [remote "y"]\n\turl = ../pool.git\n'),
+        # The same continuation under a branch section (part 5's other half).
+        ("branch_continuation", '[branch "main"]\n\tremote = a\\\n[remote "y"]\n\turl = v\n'),
+        # A key line with no value marks its section with or without the
+        # final newline (finding fix-team-core-C1-1).
+        ("valueless_only_no_final_newline", '[remote "x"]\n\tauto'),
+        # An empty base is a bad config line; a name whose ref is no refname
+        # holds nothing on both sides (finding WR-team-core-C1-1).
+        ("empty_header", '[]\n[remote "x"]\n\turl = v\n'),
+        ("name_leading_slash", '[remote "/x"]\n\turl = v\n'),
+        ("name_trailing_slash", '[remote "x/"]\n\turl = v\n'),
+        # The forms of finding WR-team-core-11, dropped from the first
+        # differential and put back: all still agree with git.
+        ("comment_after_bracket", '[remote "x"] ; a note\n\turl = v\n'),
+        ("comment_hashes_header", '[remote "x"] # note\n\turl = v\n'),
+        ("key_on_header_line", '[remote "x"] url = v\n'),
+        ("dotted_key_on_header_line", "[remote.dot] url = v\n"),
+        ("dotted_upper_sub_ext", '[remote.Sub "Ext"]\n\turl = v\n'),
+        ("semicolon_inside_quoted_name", '[remote "a;b"]\n\turl = v\n'),
+        ("hash_inside_quoted_name", '[remote "a#b"]\n\turl = v\n'),
+        ("leading_blanks", '  [remote "x"]\n\turl = v\n'),
+        # The unreachable branches of the former line scanner, each of the
+        # forms where git stops or bends (finding WR-team-core-C2-1).
+        ("blanks_before_quote", '[remote   "x"]\n\turl = v\n'),
+        ("tab_before_quote", '[remote\t"cap"]\n\turl = v\n'),
+        ("no_quote_after_blank", '[remote x]\n\turl = v\n'),
+        ("unclosed_quote_header", '[remote "x\n\turl = v\n'),
+        ("blank_after_closing_quote", '[remote "x" ]\n\turl = v\n'),
+        ("missing_bracket", '[remote "x"\nurl = v\n'),
+        ("bad_header_character", '[remote "x"$]\n\turl = v\n'),
+        ("bare_word_header", "[remote\nurl = v\n"),
+        ("crlf_lines", '[remote "x"]\r\n\turl = v\r\n[remote "y"]\r\n\turl = w\r\n'),
+        ("lone_carriage_return", '[remote "x"]\rurl = v\r\n\turl = w\n'),
+        ("bom_head", '﻿[remote "x"]\n\turl = v\n'),
+        ("escape_z_header", '[remote "a\\zb"]\n\turl = v\n'),
+        ("escape_quote_header", '[remote "a\\"b"]\n\turl = v\n'),
+        ("escape_backslash_header", '[remote "a\\\\b"]\n\turl = v\n'),
+        ("escape_letter_header", '[remote "a\\qb"]\n\turl = v\n'),
+        ("escaped_hash_value", '[remote "x"]\n\turl = a\\#b\n'),
+        ("escaped_tab_value", '[remote "x"]\n\turl = a\\tb\n'),
+        ("unknown_escape_in_quotes", '[remote "x"]\n\turl = "a\\qb"\n'),
+        ("known_escape_in_quotes", '[remote "x"]\n\turl = "a\\tb"\n'),
+        ("hash_inside_quoted_value", '[remote "x"]\n\turl = "a#b" ; note\n'),
+        ("escape_backslash_eol_value", '[remote "x"]\n\turl = a\\\\\n\tzz = q\n'),
+        ("continuation_eof", '[remote "x"]\n\turl = a\\'),
+        ("quoted_continuation_eof", '[remote "x"]\n\turl = "a\\'),
+        ("valueless_key_outside_remote", '[core]\n\tauto\n[remote "y"]\n\turl = v\n'),
+        ("key_newline_sign", '[core]\n\tx\n= v\n'),
+        ("keyless_then_valued", '[remote "empty"]\n[branch "main"]\n\tremote = s\n'
+                                '[remote "real"]\n\turl = v\n'),
+        ("duplicate_names", '[remote "x"]\n\turl = a\n[remote "x"]\n\turl = b\n'),
+        ("trailing_dot_base", "[remote.]\n\turl = v\n"),
+        ("empty_file", ""),
+        ("comment_only", "; nothing here\n# nor here\n"),
+        ("junk_line", "@@@\n"),
+        ("junk_after_bracket", '[remote "x"]]url = v\n'),
+        ("digit_key", '[remote "x"]\n\t1 = v\n'),
+        ("junk_after_key", '[remote "x"]\n\turl  v\n'),
+        ("quote_then_junk", '[remote "x"y]\n\turl = v\n'),
+        ("dot_then_quote", '[remote."x"]\n\turl = v\n'),
+        ("space_in_bracket", '[ remote "x"]\n\turl = v\n'),
+        ("value_concatenation", '[remote "x"]\n\turl = a"b" ; note\n'),
+        ("escape_newline_header", '[remote "a\\\n"]\n\turl = v\n'),
+        ("carriage_return_eof", '[remote "x"]\n\turl = v\r'),
+    )
+
+    def corpus(self):
+        """(label, text) over section kind times construct, plus the named
+        specials and the character sweep; the line-ending twin repeats the
+        product over CRLF. Enumerated, so a failure names its text."""
+        for kind, opener in self.OPENERS:
+            for name, lines in self.BODIES:
+                yield f"{kind}_{name}", opener + "\n" + "\n".join(lines) + ("\n" if lines else "")
+        for kind, opener in self.OPENERS:
+            for name, lines in self.BODIES:
+                text = opener + "\r\n" + "\r\n".join(lines) + ("\r\n" if lines else "")
+                yield f"crlf_{kind}_{name}", text
+        for label, text in self.SPECIALS:
+            yield label, text
+        for slot, template in self.SWEEP_SLOTS:
+            for code in range(128):
+                if code == 10:  # a newline redraws the lines themselves
+                    continue
+                yield f"sweep_{slot}_{code:02x}", template.format(c=chr(code))
+
+    def test_differential_matches_git(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        root = _repo(tmp_path, "generated")
         config = root / ".git" / "config"
-        config.write_text(config.read_text(encoding="utf-8") + text, encoding="utf-8")
+        tip = _tip(root)
         for name in self.REFABLE:  # every tracking ref the forms could need
-            git(root, "update-ref", f"refs/remotes/{name}/{STATE_BRANCH}", _tip(root))
+            ref = root / ".git" / "refs" / "remotes" / name / STATE_BRANCH
+            ref.parent.mkdir(parents=True, exist_ok=True)
+            ref.write_text(tip + "\n", encoding="utf-8")
+
+        def oracle(label, text):
+            try:
+                return mount.state_remotes(root)
+            except GitError:
+                return []  # git stops with 'bad config line' for this file
+
+        # The line trace: every line of the character reader and of the
+        # name filter must run while the corpus runs; a branch the
+        # differential cannot reach is removed, not kept. (The file shell's
+        # fault branches — an OSError of the tree — are exercised by their
+        # own tests, which fault it by hand.)
+        codes = set()
+        for name in ("_scan_holders", "_holder_name", "_holder_ref_valid"):
+            codes |= set(_code_walk(getattr(mount, name).__code__))
+        required = {
+            line
+            for code in codes
+            for _, line in dis.findlinestarts(code)
+            if line is not None and line != code.co_firstlineno
+        }
+        filenames = {code.co_filename for code in codes}
+        seen: set[int] = set()
+
+        def tracer(frame, event, arg):
+            if event == "call":
+                return tracer if frame.f_code.co_filename in filenames else None
+            if event == "line":
+                seen.add(frame.f_lineno)
+            return tracer
+
+        sys.settrace(tracer)
+        try:
+            for label, text in self.corpus():
+                config.write_text(text, encoding="utf-8")
+                mine = mount.remote_holders(root)
+                assert mine == oracle(label, text), (label, text, mine)
+            # Two file faults the string corpus cannot spell: bytes that are
+            # not UTF-8, and a configuration gone missing.
+            config.write_bytes(b'\xff\xfe[remote "x"]\n\turl = v\n')
+            mine = mount.remote_holders(root)
+            assert mine == [], mine
+            config.unlink()
+            assert mount.remote_holders(root) == []
+        finally:
+            sys.settrace(None)
+
+        missing = required - seen
+        assert not missing, self._unread_lines(missing)
+
+    @staticmethod
+    def _unread_lines(missing) -> str:
+        source = Path(mount.__file__).read_text(encoding="utf-8").splitlines()
+        detail = "; ".join(f"{line}: {source[line - 1].strip()}" for line in sorted(missing))
+        return f"lines of the reader no generated text reaches: {detail}"
+
+
+class TestStatedLimits:
+    """The cases where the twin deliberately answers otherwise than git's
+    own listing (finding WR-team-core-C1-1, part (d)): the twin reads the
+    file's grammar and does not run git's value callbacks, and it reads no
+    included file. Each case asserts the twin's stated answer; the limit
+    itself is stated in rewrite/spec/topics/state-directory.md."""
+
+    def _seed(self, tmp_path, config_text, name="limits"):
+        root = _repo(tmp_path, name)
+        tip = _tip(root)  # before the configuration is replaced by the text
+        (root / ".git" / "config").write_text(config_text, encoding="utf-8")
+        for name in ("x", "y"):
+            ref = root / ".git" / "refs" / "remotes" / name / STATE_BRANCH
+            ref.parent.mkdir(parents=True, exist_ok=True)
+            ref.write_text(tip + "\n", encoding="utf-8")
         return root
 
-    def forms(self):
-        """(label, tail, expected) over the constructs git reads. The five
-        first are the cases of finding WR-team-core-C1-1: a comment never
-        unkeys a section; the dotted form is lowercased; the combined form
-        joins the dotted and the quoted part with a dot; a quoted name is
-        verbatim, a tab and all; a value's trailing backslash swallows the
-        next line even when it opens a section. The rest covers the forms of
-        finding WR-team-core-11 and the probe: escapes, comments inside
-        quotes, comment-continuation asymmetry, chained continuations, a
-        keyless section, and a key line after a value comment."""
-        yield "key_then_comment", '[remote "x"]\n\turl = ../p.git\n; a note\n', ["x"]
-        yield "dotted_lowercases", "[remote.Dot]\n\turl = ../p.git\n", ["dot"]
-        yield "dotted_plus_quoted", '[remote.a "b"]\n\turl = ../p.git\n', ["a.b"]
-        yield "quoted_verbatim_tab", '[remote "a\tb"]\n\turl = ../p.git\n', []
-        yield "swallowed_header", '[remote "x"]\n\turl = a\\\n[remote "y"]\n\turl = b\n', ["x"]
-        yield "comment_trails_header", '[remote "noted"] # note\n\turl = ../p.git\n', ["noted"]
-        yield "key_on_header_line", '[remote "inline"] url = ../p.git\n', ["inline"]
-        yield "dotted_old_form", "[remote.dot] url = ../p.git\n", ["dot"]
-        yield "tab_before_quote", '[remote\t"tabbed"] url = ../p.git\n', ["tabbed"]
-        yield "mixed_case_word", '[Remote "Caps"]\n\turl = ../p.git\n', ["Caps"]
-        yield "combined_case_parts", '[remote.Sub "Ext"]\n\turl = ../p.git\n', ["sub.Ext"]
-        yield "escape_quote", '[remote "we\\"ird"]\n\turl = ../p.git\n', ['we"ird']
-        yield "semicolon_inside_quotes", '[remote "a;b"]\n\turl = ../p.git\n', ["a;b"]
-        yield "hash_inside_quotes", '[remote "a#b"]\n\turl = ../p.git\n', ["a#b"]
-        yield "leading_blanks", '  [remote "caps"]\n\turl = ../p.git\n', ["caps"]
-        yield "comment_ending_in_backslash", '[remote "x"]\n; note\\\n[remote "y"]\n\turl = c\n', ["y"]
-        yield "chained_continuation", '[remote "x"]\n\turl = a\\\nb\\\n[remote "y"]\n\turl = c\n', ["x"]
-        yield "keyless_then_other", (
-            '[remote "empty"]\n[branch "main"]\n\tremote = shared\n'
-            '[remote "real"]\n\turl = ../p.git\n'
-        ), ["real"]
-        yield "value_comment_then_section", (
-            '[remote "x"]\n\turl = a ; note\n[remote "y"]\n\turl = c\n'
-        ), ["x", "y"]
+    def test_valueless_remote_callback_keys(self, tmp_path):
+        """A valueless url, pushurl, fetch or push makes git's own read die
+        ("missing value"), where the twin's grammar still marks the section
+        with it: for these texts the differential's oracle is [], and the
+        case lives here instead."""
+        for key in ("url", "pushurl", "fetch", "push"):
+            root = self._seed(tmp_path, f'[remote "x"]\n\t{key}\n', f"limits-{key}")
+            assert mount.remote_holders(root) == ["x"], key
+            with pytest.raises(GitError):
+                mount.state_remotes(root)
 
-    def test_each_form_matches_git(self, tmp_path):
-        for label, text, expected in self.forms():
-            root = self._project_with(tmp_path, label, text)
-            mine = mount.remote_holders(root)
-            theirs = mount.state_remotes(root)
-            assert mine == theirs, (label, mine, theirs)
-            assert mine == sorted(expected), (label, mine)
+    def test_a_valueless_core_key(self, tmp_path):
+        """A valueless core key stops ``git show-ref`` and not ``git
+        remote``: git's listing itself is divided, and the twin, which runs
+        neither, names the section (whose state branch init then asks of
+        git)."""
+        root = self._seed(tmp_path, '[remote "x"]\n\turl = v\n[core]\n\teditor\n')
+        assert mount.remote_holders(root) == ["x"]
+
+    def test_include_path_is_not_followed(self, tmp_path):
+        """An include.path adds a remote for git and not for the twin."""
+        root = self._seed(
+            tmp_path, '[remote "x"]\n\turl = v\n[include]\n\tpath = inc.cfg\n'
+        )
+        (root / ".git" / "inc.cfg").write_text('[remote "y"]\n\turl = w\n', encoding="utf-8")
+        assert mount.remote_holders(root) == ["x"]  # no included file is read
+        assert mount.state_remotes(root) == ["x", "y"]  # git's listing has y
 
 
 class TestDetect:
