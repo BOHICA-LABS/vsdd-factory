@@ -461,6 +461,28 @@ command = 'node "{plugin}/skills/preview/app/preview.mjs" status --project {root
 where = "root"
 caller = ""
 
+# The skill's own three commands exactly as SKILL.md ships them
+# (WR-preview-12): the root spelled "$(pwd)" and the data directory under
+# the temporary root, through the corpus's placeholders. Additive rows of
+# this unit; the trunk's rows above are seam 1's and stand as written.
+[[entry]]
+name = "preview-start-skill"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" start --project "$(pwd)" --data "{tmp}/plugin-data"'
+where = "root"
+caller = ""
+
+[[entry]]
+name = "preview-stop-skill"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" stop --project "$(pwd)"'
+where = "root"
+caller = ""
+
+[[entry]]
+name = "preview-status-skill"
+command = 'node "{plugin}/skills/preview/app/preview.mjs" status --project "$(pwd)"'
+where = "root"
+caller = ""
+
 # --- the tools this unit ships to agents (session-rules; WR-review 15) -------
 # vsdd explain (every block's last line, run by the blocked agent), its --last
 # form, and the rule table, for the main session and for the implementer in

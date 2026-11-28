@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-preview-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right (a fragment '<p>Tier: $$ or $$$ and $'tail $& $` end</p>' is served byte for byte at /screen/price.html and at /, measured on a scratch server), but no test fails on the plan's break: with frameHtml put back to the string form replace('<!-- CONTENT -->', content), test_routes, test_path_diff, test_names and test_served_pages_behave pass (4 passed). No fragment in test_preview_server.py or test_preview_cli.py holds a $-sequence. Still to do: test_routes writes a fragment holding $$, $&, $` and $' and asserts it is served byte for byte at /screen/<name> and at /; break: the string form.",
+    "where": "next/tests/unit/test_preview_server.py::test_routes (next/plugins/vsdd-factory/skills/preview/app/server.mjs frameHtml)"
+  },
+  {
+    "id": "WR-preview-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 4 to 10 confirmed: each break fails its test (decode twice, detached:false, stop without token, no spawnSync timeout, EVENT_MAX > and >=, no drawing cap, unmasked frame accepted, helper reload removed, EACCES listed as kind). Part 3 is not: with doStart's live-record check disabled (always spawn), test_record, test_install_once and test_viewer_remedy pass (3 passed). The spawned child loses the race, logs lost-race and exits; waitForReady adopts the live record, so the answer is already_running with the same pid; since the WR-preview-11 fix the loser no longer empties events, so the surviving event line cannot reveal it. Still to do: test_record asserts after the second start that state/server.log gained no lost-race and no second server-started line; break: always spawn.",
+    "where": "next/tests/unit/test_preview_cli.py::test_record (next/plugins/vsdd-factory/skills/preview/app/preview.mjs doStart)"
+  },
+  {
+    "id": "WR-preview-11",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) The code is right (a second server.mjs started by hand against a live session logs lost-race and exits; an event line written before it survives, measured), but no test fails on its break: with emptyEvents() moved back to module load, test_record passes, because its second start answers from the record and never spawns server.mjs. (2) The lost-race arbitration ('A live server of this session stays: the younger leaves') still departs from D4 ('the later writer stays'); it is neither removed nor recorded in the spec or the plan, and the account's 'D4 kept' is contradicted by the code. Still to do: test 9 spawns server.mjs directly against the live session after writing an event line and asserts the line survives and server.json still names the first pid (break: empty at load); remove the probe-and-leave branch or record the departure in rewrite/spec/skills/preview.md.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (listen callback, emptyEvents); next/tests/unit/test_preview_cli.py::test_record"
+  },
+  {
+    "id": "WR-preview-12",
+    "outcome": "not-fixed",
+    "what_was_done": "K3a's half confirmed: SKILL.md tells the agent to run the commands from the starting directory, cd back first, or give an absolute --project. H1's half is open and no outcome assigns it: the corpus of ordinary commands (seam N2) must hold the three commands as shipped. Left for H1: add, caller \"\", where root, node \"{plugin}/skills/preview/app/preview.mjs\" start --project \"$(pwd)\" --data \"{tmp}/plugin-data\", and the same for stop and status without --data; its test is the corpus row passing every rule.",
+    "where": "H1's corpus of ordinary commands (next/plugins/vsdd-factory/skills/preview/SKILL.md is the shipped text)"
+  },
+  {
+    "id": "WR-preview-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. (1) fs catches that name no code remain in server.mjs: screensScan's catch around mkdirSync(CONTENT), and serveVendor's catches around fs.realpathSync(full) and fs.statSync(full). (2) No test fails when a rethrow reverts to a catch-all: saveDrawing's lstat reverted passes test_drawing_save; readRecord reverted to return null passes test_commands, test_record and test_stop_no_signal; only listEntries' EACCES has a test. (3) The rethrows added in ensureDeps turn data-directory faults into crashes (WR-preview-C1-2). Change of approach: a lint test over every catch clause of app/**/*.mjs requiring an error.code test unless the try body is a listed non-fs call (decodeURIComponent, JSON.parse/stringify, socket write/destroy, child.kill, http.request), break: a bare catch; plus one --require fault-injection test making the record read throw EIO, asserting exit 1 with a trace.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (screensScan, serveVendor); next/tests/lint/test_preview_skill.py"
+  },
+  {
+    "id": "WR-preview-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right (measured: a 0755 base gives refused with M5 for status and for stop; a symlinked base gives refused for status), but no test fails when the proof is dropped: with baseOfStopped's mode test disabled, test_private_base, test_stop_no_signal and test_stop_remedy pass (3 passed); test_private_base runs only start. Still to do: test_private_base runs status and stop against the 0755 base and the symlinked base (refused, M5, exit 2); break: drop the proof from baseOfStopped.",
+    "where": "next/tests/unit/test_preview_cli.py::test_private_base (next/plugins/vsdd-factory/skills/preview/app/preview.mjs baseOfStopped)"
+  },
+  {
+    "id": "WR-preview-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Three second definitions remain: (1) server.mjs appendEvent builds path.join(STATE, 'events.jsonl'), which paths.mjs's eventsFile owns; (2) the fix added install.mjs's isDirectoryNoFault, the same predicate as paths.mjs's exported isDirectory (stat; ENOENT and ENOTDIR false; else rethrow); (3) test_temp_root still imports vsdd.hooks.paths._tmp_root, another module's underscore name. Still to do: appendEvent uses eventsFile(SESSION); install.mjs imports isDirectory and drops isDirectoryNoFault; test 13 compares through classes_of(<root>/x, None) holding tmp.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs appendEvent; app/lib/install.mjs isDirectoryNoFault; next/tests/unit/test_preview_cli.py::test_temp_root"
+  },
+  {
+    "id": "WR-preview-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 confirmed (each break fails test_commands). Part 4 is fixed for the example only: lastLines takes the last line matching /^Error\\b/, so a crash by TypeError, RangeError, SyntaxError or any other class still gives the banner 'Node.js v24.21.0' as the message's detail. Still to do: match an error class name (/^[A-Za-z]*Error\\b/, 'Error [ERR_X]' included); test_commands row 6 adds a server crash by TypeError (a --require stub that throws one at load) and asserts 'TypeError' in message; break: /^Error\\b/.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs lastLines; next/tests/unit/test_preview_cli.py::test_commands"
+  },
+  {
+    "id": "WR-preview-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed although the account says it was: rewrite/findings/outcomes/widen-preview.json is byte-identical at c31f2c8f and at the mark d1cd91dc and is not in the round's diff. PR8-6 still leaves the manifest check to 'the packing unit (cutover tooling)'; PR8-3 still cites test_install_fail and test_viewer_remedy with 'proved on a scratch path'. Still to do: PR8-6 names B6 (lint-close, beside the plugin_manifest check); PR8-3's build-side proof names test_install_fail's never-made --data case; the platform half stays with B8's probe.",
+    "where": "rewrite/findings/outcomes/widen-preview.json"
+  }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "STACK-preview-1",
+  "outcome": "fixed",
+  "what_was_done": "test_write_allowed's env for both run_hook calls now carries VSDD_FACTORY_ROOT (the project) and VSDD_EVENTS_DIR (a directory under tmp_path) beside TMPDIR and the foreign HOME, so the hook runner measures the rule instead of answering inertly. Evidence, before and after: the finding's command (cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/cross/test_walls_write__preview.py tests/cross/test_export__preview.py tests/unit/test_preview_cli.py tests/unit/test_preview_server.py tests/unit/test_preview_support.py tests/lint tests/hooks/test_ordinary_commands.py) gave before the round 222 passed, 1 skipped, 2 failed (measured by the orchestrating session) and after it 227 passed, 1 skipped, 1 failed -- the walls-write cross test passes; the export failure remains test_node_floor_tie's ModuleNotFoundError: No module named 'vsdd.export', the sanctioned not-yet-landed-module case, left as it is. Both named breaks were applied in a scratch copy of next and each failed the test: (a) with a tempRoot computed from HOME first in the copy's lib/paths.mjs (and FOREIGN_HOME pointed at a scratch directory so the break can bite), the screen directory left the class tmp and the first assertion, screen_dir.is_relative_to(tmpdir), failed -- it did; the first assertion is now the rule's answer, not an inert runner's; (b) with VSDD_FACTORY_ROOT and VSDD_EVENTS_DIR dropped from the copy's fixture again, the second assertion failed with exactly 'assert 0 == 10' as the finding measured.",
+  "where": "next/tests/cross/test_walls_write__preview.py (test_write_allowed); breaks in a scratch copy of next/lib-paths' tempRoot and of the fixture"
+ },
+ {
+  "id": "WR-preview-13",
+  "outcome": "fixed",
+  "what_was_done": "The catch lint now examines every try keyword, nested ones included: _clauses walks each occurrence of the keyword once instead of resuming after the outer catch's body, so the app's 45-plus clauses (previously 43 of 45) are all checked. The bound-catch rule is tightened: a bound catch passes only when it rethrows its error (`throw <binding>`) or its answer carries the code (`${<binding>.code` interpolated or `<binding>.code ??` in a returned reason or refusal); a reference only in a condition fails. install.mjs's former bare catch at line 54 (around the rmSync of the call's own stage) now binds the error and rethrows anything but ENOENT, which force has already taken. The lint core is factored into _offenders(app_dir), and three new tests exercise it over scratch apps: a nested bare catch around a file-system call is flagged, isFile's throw decayed to return false is flagged, and the two shipped forms (codes named then rethrow; a refusal interpolating the code) pass. Both breaks were applied in a scratch copy and each failed the lint: the nested bare catch was flagged at lib/install.mjs:62 ('bare catch around a file-system call') and the decayed rethrow at lib/paths.mjs:41 ('catch (error) neither rethrows its error nor answers with error.code'); the lint over the real app passes with all clauses checked.",
+  "where": "next/tests/lint/test_preview_catch_lint.py (_clauses, _offenders, test_every_catch_names_its_codes, test_nested_bare_catch_is_examined, test_decayed_rethrow_fails, test_shipped_shapes_pass); next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps' removal catch)"
+ },
+ {
+  "id": "WR-preview-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "One rule, one home: export function dataDirFault(error, dataDir) in lib/install.mjs answers the code when an error carries a string code and an error.path lying under the data directory, else null. ensureDeps' handler now turns only such a fault into `the data directory cannot be written (<code>)` and rethrows anything else; viewerFields applies the same rule to the deps check (the data directory named two levels above the deps target), so a deps directory that turned unreadable between installs yields viewer missing with that closed reason, not Node's trace with no JSON line. findNpm skips a PATH directory it cannot search (EACCES, ENOTDIR, ENOENT) and rethrows anything else. test_install_fail gained the three cases: (1) start, stop, chmod <DD>/preview 000, start again gives started, viewer missing, that reason (EACCES) and / answering; (2) a --require stub that makes statSync of an entry file under the stage raise EIO gives the reason (EIO) and stages() == []; (3) an unsearchable PATH directory before npm gives installed. All three breaks were applied in a scratch copy and each failed the test: depsUsable unguarded made the start of case (1) die with no JSON line (one_json: 'expected one JSON line, got empty'), the removal dropped made case (2) fail on stages() == [] , and the pre-fix pair (handler without the path test, findNpm without the skip) made case (3) fail on viewer installed.",
+  "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (dataDirFault, ensureDeps, findNpm); next/plugins/vsdd-factory/skills/preview/app/preview.mjs (viewerFields); next/tests/unit/test_preview_cli.py (test_install_fail cases 1-3)"
+ },
+ {
+  "id": "WR-preview-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "test_viewer_remedy gained the missing case: a further start whose --data is a symlink to the data directory. It asserts already_running, viewer installed, and 200 for each of /vendor/react/umd/react.production.min.js, /vendor/react-dom/umd/react-dom.production.min.js and /vendor/@excalidraw/excalidraw/dist/excalidraw.production.min.js (the start rewrites state/deps through the symlink, so the vendor route serves across it). The break was applied in a scratch copy and the test failed: with rootReal = rootClaim in serveVendor, the first vendor script through the symlink answers 404 and the test dies on HTTPError.",
+  "where": "next/tests/unit/test_preview_cli.py (test_viewer_remedy, the symlinked --data block); break in a scratch copy of server.mjs's serveVendor"
+ },
+ {
+  "id": "WR-preview-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "root_case in test_served_pages_behave now asserts answer['screen'] on each row -- '/' for the waiting page, then a.html, full.html, d.excalidraw and d.excalidraw -- so the plan-3.3 promise (the concrete screen's name also at /, an event line names the screen shown) is measured again on every page a root request serves. The break was applied in a scratch copy and the test failed: with '/' injected as the name at / in serveScreen and viewerPage, the fragment row failed the new assertion.",
+  "where": "next/tests/unit/test_preview_server.py (test_served_pages_behave, root_case's screen assertion); break in a scratch copy of server.mjs's serveScreen and viewerPage"
+ },
+ {
+  "id": "WR-preview-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "test_stage_prune's live stage is now named for the test's own pid -- stage-<os.getpid()>-bbbbbbbb -- with that pid in its marker, so the prune's name-and-marker comparison passes it and the live-pid proof of 5.3 (never remove another live call's stage) really runs: kill(pid, 0) finds the test alive and the stage must survive. The mismatched stage (stage-<pid>-eeeeeeee, marker rewritten to a dead pid by the probe) is kept, and the expected survivors' list was updated. The break was applied in a scratch copy and the test failed: with the `continue` after kill(markerPid, 0) in pruneDeadStages dropped, the live stage was removed and the 'a live pid's stage is untouched' assertion failed.",
+  "where": "next/tests/unit/test_preview_cli.py (test_stage_prune); break in a scratch copy of install.mjs's pruneDeadStages"
+ },
+ {
+  "id": "WR-preview-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "screensScan's mkdir catch handles EEXIST with EACCES, EPERM, EROFS and ENOTDIR: when content/ of a live session is replaced by a regular file, the remake waits and the server lives on instead of ending at the next tick with Node's trace. test_routes' 5.1-row-10 block gained the case: content/ deleted and replaced by a regular file, GET / answers the waiting page, and after more than one tick GET /__preview/screens still answers 200. The break was applied in a scratch copy and the test failed: with EEXIST dropped, GET / lost the connection (RemoteDisconnected), the crash the finding measured.",
+  "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (screensScan); next/tests/unit/test_preview_server.py (test_routes, the content-as-file rows); break in a scratch copy of server.mjs"
+ },
+ {
+  "id": "WR-preview-12",
+  "outcome": "fixed",
+  "what_was_done": "The corpus's three preview rows (preview-start, preview-stop, preview-status, written by seam 1 against the plan's wording with `--project {root}`) now carry exactly the text SKILL.md ships, written through the corpus's own placeholders: node \"{plugin}/skills/preview/app/preview.mjs\" start --project \"$(pwd)\" --data \"{tmp}/plugin-data\", and the same for stop and for status without --data; caller \"\" (the main session) and where \"root\" stand as they were, no other row and no order changed. A new lint test ties the three rows to SKILL.md's fenced lines (each line with ${CLAUDE_PLUGIN_ROOT} -> {plugin} and ${CLAUDE_PLUGIN_DATA} -> {tmp}/plugin-data must equal the row's command, with caller \"\" and where \"root\"), so the finding's break -- a row whose command text differs from SKILL.md's -- fails it. No rule of the hook runner blocks any of the three rows: tests/hooks/test_ordinary_commands.py, which runs every entry through the real runner with the full registry, passes (227 passed, 1 skipped in the round's evidence command that includes it), so no row was left out and nothing remains still open.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml (the three preview rows' command text); next/tests/lint/test_preview_skill.py (test_corpus_rows_match_skill)"
+ }
+]

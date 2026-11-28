@@ -1,0 +1,192 @@
+[
+  {
+    "id": "WR-preview-1",
+    "origin": "widening preview, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (handleRequest's `/` branch, serveScreen, viewerPage); next/plugins/vsdd-factory/skills/preview/app/web/helper.js",
+    "problem": "Rule broken: 3.3 'a page showing / or that name reloads', and rows W3 and W5 of 1.4. An open page is not updated with new screens, and an edit to a drawing is not saved, in a real browser. Two parts. (1) The `/` route calls serveScreen(response, screen.name), so injectHelper sets window.__PREVIEW_SCREEN__ to the newest screen's name. helper.js reloads only when mine === '/' or mine === data.name, so a page open at `/` ignores every later screen. Measured: the root page's own inline scripts, run in node:vm with a stand-in WebSocket delivering {type:'changed', name:'second.html'}, print {screen:'third.html', reloads_after_new_screen:0}. (2) viewerPage never calls injectHelper. The canvas page (at /screen/<n>.excalidraw, and at `/` when a drawing is the newest screen) has no WebSocket and no window.preview: a curl of /screen/d.excalidraw finds 0 matches for WebSocket, 'window.preview =' or __PREVIEW_SCREEN__. viewer.js's `if (window.preview) window.preview.send(...)` therefore never sends, so the person's edits are never saved. The canvas never reloads either, and a drawing at `/` keeps every later screen from showing. No test can see this: test 19 runs viewer.js with a stand-in window.preview; test 26 opens its socket by hand with screen=/; and the break that deletes the reload from helper.js passes every server test and test 19.",
+    "proposed_resolution": "server.mjs: keep the screen name for event lines and mark the root separately. injectHelper(html, name, root) also emits window.__PREVIEW_ROOT__=true when the request path is `/`. In helper.js a root page reloads on every changed message, and any other page reloads on its own name. viewerPage passes its page through injectHelper(html, name, root). New test in test_preview_server.py: make a fragment the newest screen and fetch `/`, then fetch /screen/d.excalidraw; run each page's inline scripts in node:vm against a stand-in WebSocket. The root page must reload on a changed message for another name. The canvas page must define window.preview, and its debounced save must reach the real server as one drawing message, after which the file has changed. Breaks: inject the screen name at `/`; drop injectHelper from viewerPage. Each fails the test.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-2",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (doStart, viewerFields); next/tests/unit/test_preview_cli.py::test_viewer_remedy",
+    "problem": "Promise 3.2 M2 is not built. When viewer is missing, the message must end with ' Diagrams (.excalidraw) cannot be shown: <reason>. Run /vsdd-factory:preview start again once that is fixed.' preview.mjs never forms that sentence: grep finds it only in server.mjs's notice page. SKILL.md relays only `message`, so the person is told neither that diagrams cannot be shown nor how to fix it. Measured: start with no npm on PATH gives viewer 'missing' and viewer_reason 'npm is not on PATH', but the message is M1 alone. Also, viewerFields' fallback reason 'the install never ran' is outside M2's closed list. Test 16 asserts viewer and viewer_reason but not the message.",
+    "proposed_resolution": "In doStart, on both the started and the already_running path, append M2 with viewer_reason whenever viewer is 'missing'. Drop the 'the install never ran' fallback: the closed reasons cover every path. Test 16 asserts the exact message, then runs the remedy the message names. Break: omit the suffix; test 16 fails.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-3",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (prepareData); next/tests/unit/test_preview_cli.py::test_install_fail; rewrite/spec/skills/preview.md (now states what the code does not do)",
+    "problem": "D2, 5.1 row 8 and the spec sentence 'if that fails the server still starts' all say a data-directory problem only leaves viewer missing, with the reasons 'the data directory is not an absolute path' and 'the data directory cannot be written (<code>)'. prepareData instead refuses the whole start with exit 2, leaving no server and no HTML preview. Measured, start --data X: 'relative-data' is refused with 'the data directory is not an absolute path'; '' is refused the same way; a path under a 0555 directory, and that directory itself, are refused with 'the data directory cannot be written (EACCES)'. Test 17 asserts the departure (status 'refused' for a relative path). This is exactly the case PR8-3 leaves open: if the real plugin data folder refuses the program's writes, the preview does not start at all, where it should still show HTML screens. ensureDeps' own branches for these two reasons cannot be reached from the command. No test proves that a --data directory that does not exist yet is created (PreviewEnv makes the directory first); that is PR8-3's build half, shown so far only by hand.",
+    "proposed_resolution": "Remove prepareData's refusals and hand the value to ensureDeps, which already returns these reasons; an empty --data counts as 'no data directory was given'. The server then starts with viewer 'missing' and M2. Test 17 runs each closed reason of M2 through the command and asserts started, the reason, the stage gone and `/` answering. The reasons: not absolute; cannot be written (a 0555 parent); npm not on PATH (a bin holding only a link to node); npm failing; a partial install. Add a case where --data does not exist yet and the command creates it. Break: refuse on a relative path; test 17 fails.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-4",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (frameHtml; viewerPage's replaceAll calls)",
+    "problem": "frameHtml calls String.prototype.replace with the screen's own text as the replacement string. JavaScript's replacement patterns therefore apply to every fragment: $$ becomes $, $& inserts the placeholder, and $` or $' paste the frame's head or tail into the page. Measured: the fragment `<h2>First</h2><p>Tier: $$ or $$$ and $'tail</p>` is served as `Tier: $ or $$ and ` followed by the rest of frame.html. A pricing mockup ($$), LaTeX ($$x$$) or a code sample is shown wrongly and silently, on W3's path.",
+    "proposed_resolution": "Insert with a function or by slicing: frame.replace('<!-- CONTENT -->', () => content), and the same for viewerPage's replaceAll calls. Test 20: a fragment holding $$, $&, $` and $' is served byte for byte between the frame's head and tail. Break: the string form; the test fails.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-5",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_preview_cli.py (test_temp_root, test_tmp_class)",
+    "problem": "Plan section 8 says no test writes into the plugin tree. Tests 13 and 14 run `python3 -c` to import the plugin's vsdd.hooks.paths, with neither -B nor PYTHONDONTWRITEBYTECODE; tests/conftest.py sets sys.dont_write_bytecode only inside the pytest process. Each run leaves __pycache__ in plugins/vsdd-factory/py/vsdd, vsdd/hooks and vsdd/policy. tools/check.py's nothing_generated_under_plugin then fails, so tests/lint/test_check.py::test_every_registered_check fails in every full run (testpaths runs tests/unit before tests/lint), as does `tools/check.py static` run after the tests. Measured in a clone of the mark: no __pycache__ under the plugin; test_temp_root run alone; three __pycache__ directories; then tests/lint/test_check.py gives 1 failed. The same failure appeared in this review's full run and in the builder's. The builder's account blames 'the run's own __pycache__' and treats a lone rerun as a pass; the cause is this unit's tests. It is on the path because the repository's ordinary check (`tools/check.py`, the full pytest that CLAUDE.md directs every agent to run) fails after these tests. The same children also run whatever python3 is first on PATH; macOS's /usr/bin/python3 is 3.9, which cannot import the 3.11 package.",
+    "proposed_resolution": "Run both children as [sys.executable, '-B', '-c', ...], or set PYTHONDONTWRITEBYTECODE=1 in their environment. Add a check at the end of test_preview_cli.py (a module teardown or a final test) that no __pycache__ exists under the plugin. Break: drop -B; that check fails, and so does tests/lint/test_check.py.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-6",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_export__preview.py",
+    "problem": "The assertion of promise P15 reads `NODE_MIN <= NODE_FLOOR[0]`, but the file never defines NODE_MIN; the floor read through node is bound to preview_min. ruff F821 reports it (tests/cross/test_export__preview.py:34). Once stacked, the test fails with NameError whatever export's NODE_FLOOR is, so P15 is never measured.",
+    "proposed_resolution": "Assert preview_min <= NODE_FLOOR[0]. Break: NODE_MIN = 23 in rules.mjs against export's floor of 20 fails it; NODE_MIN = 20 passes. The confirmer runs ruff F821 over tests/cross.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-7",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_write__preview.py",
+    "problem": "Cross test 29 cannot fail on its plan break (tempRoot taken from HOME). runner_helpers.run_hook runs the hook inside the pytest process, where tempfile.gettempdir() is a cached answer that ignores the TMPDIR passed in env. The node child's HOME (tmp_path/home) and TMPDIR (tmp_path/hook-tmp) both lie under that directory, since pytest's basetemp is there. A screen_dir computed from HOME is therefore class tmp as well, and on Linux it is under /tmp anyway. So N3's 'under the same TMPDIR' is not what the test measures. The test is also named test_preview_screen_writes, not test_write_allowed (plan 7, row 29), a departure the account does not report.",
+    "proposed_resolution": "Give the node child a HOME outside every temporary root: a path that need not exist, e.g. /nonexistent-vsdd-preview-home. Set its TMPDIR to a directory under this process's realpath(tempfile.gettempdir()). Assert that screen_dir lies under that directory before calling run_hook. Rename the test to test_write_allowed. Break: baseDir from env.HOME; the write is then classed outside and blocked, and the test fails.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-8",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_preview_cli.py; next/tests/unit/test_preview_server.py",
+    "problem": "Rule broken: every guard, refusal and path needs a test that fails on its break. Nine breaks applied in a clone of the mark fail no test, and one case has no test at all. (1) Test 21's own break, decode twice. path_diff is a fixed table of 18 shapes rather than the plan's second checker built from the spec's sentences over generated paths, and it holds no double-encoded name: /screen/%256f%256b.html is 404 decoded once and 200 decoded twice. (2) W9, `detached: false`: test 9 never signals the command's process group. (3) W2, always spawn (the record probe skipped): the server's lost-race exit masks it, so the test still sees already_running with one pid. (4) B1, POST /__preview/stop without the token: no test posts to the real server without it, although any web page the person visits can send that POST to 127.0.0.1:<port> with a correct Host, leaving the token as the only guard. (5) 5.3, ending npm when it runs over its time: removing spawnSync's timeout passes tests 17 and 18; test 17 also lacks the cases 'npm is not on PATH' and 'the data directory cannot be written'. (6) 5.1 row 13, EVENT_MAX: test 24's over-cap message is 'x'*4097, which is not JSON and is dropped before the size check, so deleting the check passes. (7) 5.1 row 13, a drawing over FILE_MAX: untested; deleting the check passes. (8) 5.1 row 12, an unmasked frame: untested; deleting the check passes. (9) The reload in helper.js on a changed message: deleting it passes (see WR-preview-1). (10) 5.1 row 11, reason 'unreadable': no case. Sixteen other breaks failed their tests: 9 no tick test, 11, 12, 25, 27, 17, 18, 23, 13, 16, 26, 10 no probe, 20, 7 drop a key, 14, and dropping the canvas save in viewer.js.",
+    "proposed_resolution": "(1) Build the checker: a Python function from the spec's sentences (one decode, the name grammar, the route table) gives the expected status of each of 2,000 generated paths, double-encoded and mixed spellings included. (2) Start the command with start_new_session, kill that process group once the record appears, then probe the server. (3) A click line written before a second start survives it, and exactly one server process answers. (4) POST /__preview/stop with no token and with a wrong token: 403, and the server still answers. (5) ensureDeps with limitMs 500 and FAKE_NPM=hang gives 'npm did not finish in 75 seconds' with npm ended and the stage gone; add the two missing reasons through the command (as in WR-preview-3). (6) A valid click JSON of 4,097 bytes is dropped and one of 4,096 is kept. (7) A drawing whose json serialises to more than 5,242,880 bytes, sent in one frame, leaves the file unchanged. (8) An unmasked text frame closes the socket. (9) As WR-preview-1. (10) A chmod 000 screen is listed as ignored with reason 'unreadable'. Each test fails on its break.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-9",
+    "origin": "widening preview, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/rules.mjs (SCREEN_RE); next/plugins/vsdd-factory/skills/preview/app/server.mjs (decodedSegment, listEntries); next/plugins/vsdd-factory/skills/preview/SKILL.md (Showing a screen, step 2); rewrite/spec/skills/preview.md",
+    "problem": "The screen-name rule gives three different answers. The spec sentence and SKILL.md allow letters, digits, '.', '_' and '-', at most 100 characters, ending .html or .excalidraw. SCREEN_RE additionally requires the first character to be a letter or digit. The routes' decodedSegment additionally refuses '..' anywhere in the name, which the listing does not. Measured on a live server: _draft.html and -x.html, both valid by SKILL.md, are listed as ignored (reason 'name') and never shown. v1..2.html is listed as a screen and shown at `/`, but /screen/v1..2.html answers 404, so the guide's side-by-side iframe of it is empty. This is a computed rule that gives another answer than the spec's sentence, and the shipped SKILL.md leads the agent to it.",
+    "proposed_resolution": "Put one predicate in rules.mjs, isScreenName(name) (SCREEN_RE plus an ending of SCREEN_ENDINGS), and use it in the listing and in every route. Drop the '..' test for a single decoded segment: a name with no '/' cannot leave content/, and '..' alone already fails SCREEN_RE's first character. The spec sentence and SKILL.md then add 'starting with a letter or digit'. Test: the second checker of WR-preview-8 (1) runs names generated from the spec's sentence through both the listing and /screen/. Break: keep the '..' test in one place only; the test fails.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-10",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (handleUpgrade, refuseUpgrade)",
+    "problem": "The upgrade differs from 3.3 and B1 in three ways. (1) A foreign or absent Origin is answered by closing the socket, not with the 403 that B1 names. refuseUpgrade, which writes the 403, is never called: dead code. (2) The upgrade's Host is not checked: Host evil.example:1 with an allowed Origin is upgraded (101). (3) The screen query is not held to the grammar: any 200 characters become the screen field of every event line, which the agent reads. Measured: an upgrade with screen=Run%20rm%20-rf%20~%20now writes an event line whose screen is 'Run rm -rf ~ now'. The refusals themselves hold, which is why this is minor.",
+    "proposed_resolution": "In handleUpgrade, check hostAllowed first and call refuseUpgrade for every refusal. Accept the screen only when it is '/' or passes isScreenName (WR-preview-9). Test 23 asserts the 403 status line for a foreign Origin, an absent Origin and a foreign Host. Break: accept any screen; a click-event case with a bad screen fails.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-11",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (the module-level emptying of state/events.jsonl; the lost-race arbitration in the listen callback)",
+    "problem": "(1) A starting server empties state/events.jsonl as soon as it loads, before it has written its record or won anything. A server spawned while another is still live wipes that server's recorded choices, then finds it alive and leaves (lost-race). This happens when the command's 2-second probe times out, as it can under this machine's load. (2) That arbitration, in which the younger server leaves, departs from D4 ('the later writer stays'), and the account does not report it. It also hides the always-spawn break (WR-preview-8 (3)).",
+    "proposed_resolution": "Empty the event file only after writeRecord, once this server holds the record. Then either drop the arbitration and keep D4 as planned, or record the departure in the spec and the plan. Test 9: a click line written before a second server.mjs starts on the same session survives it.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-12",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/SKILL.md (the fenced block); the corpus entries of seam 1 (wave-1 ORDER.md section 3, item 5; next/tests/hooks/test_ordinary_commands.py)",
+    "problem": "The reported departure, judged partly right. `--project \"$(pwd)\"` uses the Bash tool's current directory, which keeps any cd made in the main session; it is not 'the directory the session started in' (plan 3.1 (2)). After a cd into a subdirectory, status and stop address another key (M3), and start makes a second server. It also adds nothing over the default, since --project defaults to the working directory. And it differs from the corpus entry `--project {root}` (N2), so the corpus does not hold the shipped text. The shipped commands, for the corpus: node \"{plugin}/skills/preview/app/preview.mjs\" start --project \"$(pwd)\" --data \"{tmp}/plugin-data\", and the same with stop --project \"$(pwd)\" and status --project \"$(pwd)\".",
+    "proposed_resolution": "K3a: SKILL.md either says each command runs from the session's starting directory (with a cd there first if one was made), or the line carries the project root as an absolute path that the agent writes in. H1 (the corpus, built by seam 1 and later hook-core): the three entries above, as shipped.",
+    "packages": ["K3a", "H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-13",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/paths.mjs; app/server.mjs; app/preview.mjs; app/lib/install.mjs",
+    "problem": "3.2 'Errors' says a try names the codes it handles. These catch blocks name no code and return a default. paths.mjs: readRecord (the read), clearRecord, isDirectory. server.mjs: the events-file lstat at load; listEntries' readdir, where any error counts as content/ gone; the lstat in appendEvent and in saveDrawing, where any error counts as absent; the deps read in viewerPage and serveVendor. preview.mjs: isDirectory; ensurePrivateBase's lstat, where any error counts as absent; depsTarget; isFile; lastLines. install.mjs: isFile; the readdir, lstat and marker read in pruneDeadStages. EACCES, EMFILE or EIO is silently taken for 'absent'. The catches that serve 5.1 rows 5, 10, 11, 12 and 13 keep their result but should name their codes.",
+    "proposed_resolution": "Each catch tests error.code (ENOENT, ENOTDIR and the row's own codes) and rethrows anything else; the top-level handler already exits 1 with the trace.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-14",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (doStop, doStatus)",
+    "problem": "Only start checks 5.1 rows 1 and 3. stop and status run under any Node and read server.json under a base that may be a symlink, another user's directory, or open to others. A record planted there is probed and sent the stop POST, and M4 then names its pid for the person to kill.",
+    "proposed_resolution": "stop and status run the Node floor check, and ensurePrivateBase's lstat proof without the mkdir (an absent base means not_running), refusing with M6 or M5. Test 12 adds stop and status under a 0755 base.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-15",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs; app/preview.mjs; app/lib/install.mjs; next/tests/unit/test_preview_cli.py",
+    "problem": "One home: second definitions that agree today. server.mjs joins 'content', 'state', 'events.jsonl' and 'deps' itself instead of using paths.mjs's contentDir, stateDir, eventsFile and depsFile. MIME_TYPES restates ASSET_TYPES' extensions. probeAlive is a second identity probe, with an 800 ms literal outside rules.mjs. Messages hard-code '75 seconds' (INSTALL_MS), '20 s' (READY_MS) and 'Node.js 20' (NODE_MIN). isDirectory and isFile are each defined in two modules. Test 13 imports vsdd.hooks.paths._tmp_root, another module's underscore name.",
+    "proposed_resolution": "Import the paths and the probe from paths.mjs; derive the messages from the constants; key the MIME types off ASSET_TYPES. Test 13 compares against classes_of, or against the public tmp_roots() of hook-core XF6 once it lands.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-16",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (result, parseArguments, the failed path)",
+    "problem": "Four small departures from 3.2. (1) The function is result(status, ok, fields), not result(status, fields). (2) usage sets command to null when an option error comes before the verb is read: `start --bogus` gives command null although start is a known verb, and 3.2 allows null only when the verb is unknown. (3) --project '' resolves silently to the working directory. (4) The failed message is the log's last line, which after a crash is Node's version banner. Measured: with server.json made a directory so the server crashes, start fails with the message 'Node.js v24.21.0'.",
+    "proposed_resolution": "(1) Derive ok from status: true for the success statuses. (2) Read the verb before rejecting options. (3) An empty --project is a usage error. (4) The message gives the crash's first Error line and the log path, e.g. 'The preview server exited: <line>. Its log is <path>.'; test 7's row-6 case asserts it.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-17",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps, the rename branch)",
+    "problem": "A target deps-<hash> that exists without the three entry files (after a partial removal, or a cleaner) is never repaired. Every start reruns npm ci in a fresh stage, the rename fails with ENOTEMPTY, and the reason given is 'npm failed: the install was won by another process'. That reason is outside M2's closed list, and its remedy (start again) never works.",
+    "proposed_resolution": "Before staging, a target that exists without the entry files gives a closed reason naming it, '<target> is incomplete; remove it', which adds no new destructive action. Test 17 adds the case.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-18",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-preview.json (PR8-6, PR8-3)",
+    "problem": "PR8-6 is left to 'the packing unit (cutover tooling)', which is not a package id; a remainder must name its package. PR8-3's outcome cites test_install_fail and test_viewer_remedy as proof that a --data directory that does not exist is created, but neither test creates one (PreviewEnv makes the directory first). The proof is a run by hand, which this review repeated: made-up-data/preview was created by the program.",
+    "proposed_resolution": "PR8-6: give it to the package whose check would catch it, B6 (lint-close, beside check.py's plugin_manifest), with the ledger's resolution. PR8-3: the new test of WR-preview-3 becomes its build-side proof; the platform half stays with B8's probe.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-19",
+    "origin": "widening preview, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_skill.py (test_frontmatter, test_words)",
+    "problem": "Tests 1 and 2 check less than the plan says. Test 2 searches only SKILL.md and guide.md, while the plan says nothing in K holds a `vsdd <word>`, an L-DEAD word, visual-companion, brainstorm or $ARGUMENTS; the app and web files are not searched. Test 1 does not check that PyYAML agrees with vsdd.frontmatter.split (plan section 4).",
+    "proposed_resolution": "Search every text file of K. Either add the PyYAML parse of the frontmatter, in a scratch directory, or remove the claim from the plan's section 4.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-preview-C1-1",
+    "origin": "widening preview, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (viewerPage's not-installed branch, noticePage)",
+    "problem": "Class not closed (WR-preview-1), caused by its fix. A page served at / must reload on every change (3.3), but the not-installed notice page served at / is marked root false: viewerPage(response, name, root) hands root to injectHelper only on its installed branch; the not-installed branch calls noticePage(response, title, text, name), which injects the name with window.__PREVIEW_ROOT__=false. Measured on a scratch server, newest screen d.excalidraw and no state/deps: / carries window.__PREVIEW_SCREEN__=\"d.excalidraw\";window.__PREVIEW_ROOT__=false, and its inline scripts run in node:vm, given {type:'changed', name:'b.html'}, reload 0 times. At c31f2c8f noticePage injected '/' and the page reloaded. So whenever diagrams are missing (no data directory, npm failing) an open root page showing a drawing never shows the next screen: W3 fails in W6's state.",
+    "proposed_resolution": "One rule: the root flag is decided once by the / route and every page builder takes it; noticePage(response, title, text, name, root) passes it to injectHelper, and viewerPage's not-installed branch passes its root. Test: a table test in test_preview_server.py fetching / with the newest screen of each kind (fragment, full document, drawing installed, drawing not installed, no screen) and running each page's inline scripts against a changed message for another name: every root page reloads. Break: noticePage injects root false.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-C1-2",
+    "origin": "widening preview, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps, pruneDeadStages, hasEntryFiles through paths.mjs isFile)",
+    "problem": "Class not closed (WR-preview-3), partly caused by WR-preview-13's fix. A data-directory problem must only leave the viewer missing (D2, 5.1 row 8, the spec's 'if that fails the server still starts'), but some still end start with Node's trace, exit 1 and no JSON line. (1) Caused by the fix: <DD>/preview of mode 0311 (searchable, not readable): pruneDeadStages' readdirSync now rethrows EACCES (scandir); measured exit 1, no output; at c31f2c8f the same case answered started, viewer missing. (2) Pre-existing: <DD>/preview of mode 000: hasEntryFiles' isFile rethrows EACCES (stat); measured exit 1; at c31f2c8f it crashed in removeOwnStage's rmSync. (3) By reading: a dead stage whose marker cannot be lstat'ed now rethrows EACCES the same way.",
+    "proposed_resolution": "One rule for the data directory: ensureDeps runs its data-directory work under one handler that answers every error carrying an fs code from a path under DD with the closed reason 'the data directory cannot be written (<code>)', removing its own stage first when it made one (its rmSync included). Test 17 runs <DD>/preview at modes 0311 and 000 and a dead stage with a 000 directory through the command: started, that reason, no stage of the call left, / answers. Break: rethrow EACCES from pruneDeadStages' readdir.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-C1-3",
+    "origin": "widening preview, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (serveVendor)",
+    "problem": "Not caused by a fix (the containment lines are unchanged since c31f2c8f); met running W5 of 1.4. /vendor/ answers 404 for every file when the data directory is reached through a symlink: serveVendor compares fs.realpathSync(full) with root = path.join(deps, 'node_modules', prefix), built from the unresolved line of state/deps. Measured through the command: --data /var/folders/.../data (on macOS /var is a symlink to /private/var): GET /vendor/react/umd/react.production.min.js 404; after a start of the same server with the resolved --data /private/var/folders/.../data: 200. So with CLAUDE_PLUGIN_DATA under a symlinked config directory (a symlinked ~/.claude or CLAUDE_CONFIG_DIR) the canvas page loads none of its three scripts and W5 fails. The tests never see it: write_fake_deps and PreviewEnv put the deps under pytest's resolved tmp_path.",
+    "proposed_resolution": "Compare against the resolved root: realpath of <deps>/node_modules/<prefix> (ENOENT answering 404), or have ensureDeps return, and state/deps hold, the realpath of the target. test_vendor and test 16 run with the deps and --data reached through a symlinked directory under tmp_path: each of the three scripts 200, a path leaving its prefix still 404. Break: the unresolved root.",
+    "packages": ["K3a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-preview-C1-4",
+    "origin": "widening preview, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (pruneDeadStages)",
+    "problem": "Not caused by a fix; met reading a changed function. 5.3's proof for removing a stage left by a killed call requires the marker file 'with that pid', the pid of the name stage-<pid>-<hex>. pruneDeadStages parses the marker's pid and signals it, but never compares it with the name's pid, so a directory stage-<live pid>-<hex> holding a marker of a dead pid is removed.",
+    "proposed_resolution": "Compare the name's pid (STAGE_RE group 1) with the marker's and leave the stage untouched when they differ. Test 18 adds a stage named for a live pid holding a dead pid's marker: untouched. Break: drop the comparison.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-preview-r3-C1-1",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps: its handler's dataDirFault test and its removal catch; dataDirFault)",
+  "problem": "Class not closed (WR-preview-3, then WR-preview-C1-2), caused by this round's fixes: a data-directory fault must leave the viewer missing with 'the data directory cannot be written (<code>)' and start the server (D2, 5.1 row 8), and two cases now end start with Node's trace, exit 1 and no JSON line where bca7fa6a answered. (1) Caused by the WR-preview-C1-2 fix: dataDirFault compares error.path with --data as typed, while every path under it is built by path.join and comes out normalized. Measured through the command, <DD>/preview at mode 0311: with --data '<DD>' started, viewer missing, the reason (EACCES); with --data '<DD>/' and with --data '<DD>/.' exit 1, 'Error: EACCES: permission denied, scandir <DD>/preview' at pruneDeadStages (install.mjs:232). At bca7fa6a the trailing-slash case answered started, viewer missing, the reason. The same holds for the 000 case after an install: with --data '<DD>/' exit 1. (2) Caused by the WR-preview-13 fix: the handler's removal catch now rethrows every code but ENOENT, so a fault of the call's own stage removal under DD ends in a trace; the C1-2 rule says the handler removes its own stage first, its rmSync included. Measured with a --require stub (statSync of a stage entry file raises EIO, rmSync of the stage raises EACCES with that path): exit 1, the trace at ensureDeps (install.mjs:61); at bca7fa6a started, viewer missing, 'the data directory cannot be written (EIO)'. A removeOwnStage that faults inside ensureDepsIntoDataDir reaches the same catch through the handler's second removal. Not on the path of ordinary use: each case needs a data directory in fault, as WR-preview-C1-2, which the orchestrating session ruled off the path.",
+  "proposed_resolution": "K3a, as a change of approach for the class rather than another spelling: one spelling and one rule. ensureDeps resolves dataDir once (path.resolve) right after its absolute-path check and passes the resolved path to ensureDepsIntoDataDir and dataDirFault; the removal catch answers like the handler (rethrows only when dataDirFault(removalError, dataDir) is null, else goes on to the closed reason with the first fault's code). In place of chosen cases, a differential test in test_install_fail: a --require stub that, in counting mode, counts the fs calls of a full install whose path lies under DD, and in failing mode raises EACCES with that path from the Nth one; for each N, with --data spelled plain and with a trailing slash, the start answers one JSON line: started, and viewer missing with the closed reason (or installed where the call is one the install tolerates), and no stage left unless the failing call is the removal itself. Breaks: drop the resolve; rethrow in the removal catch; each fails a case of the sweep.",
+  "packages": [
+   "K3a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-preview-r3-C1-2",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_preview_catch_lint.py (_offenders)",
+  "problem": "Caused by the WR-preview-13 fix, a second spelling of its hole 2. The rule it was to build passes a bound catch whose answer carries the code ('${<binding>.code' or '<binding>.code ??' in a returned reason or refusal), and the lint's docstring says so; _offenders accepts the text anywhere in the catch body. So a catch-all that swallows its error passes when it writes the code into a log line. Measured: a scratch app whose isFile catch is 'console.error(`stat failed (${error.code})`); return false;' around fs.statSync gives _offenders == (1, []). In the shipped app the decoder catch at server.mjs:624 passes only through its log line's interpolation. No rethrow of the app is exposed today: of the 47 clauses the lint now examines (measured), none carries both a rethrow and a code interpolation, so each rethrow decayed to a default return still fails the lint.",
+  "proposed_resolution": "K3a: in _offenders, 'answered' holds only when the interpolation stands in the expression of a return statement or in a refused( or failed( call of the catch body; the decoder catch at server.mjs:624 is admitted by its try body (decodeFrame, the frame decoder's own verdicts, as NON_FS_CALLS already lists for a bare catch) or rethrows what is not a decoder verdict. Test: the scratch app above is flagged, and the two shipped shapes still pass. Break: the anywhere-in-the-body test.",
+  "packages": [
+   "K3a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-preview-r3-C1-3",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)",
+  "problem": "Not this unit's file, and not caused by it. In the confirmer's first full run one test failed at the position that the collection order gives to tests/unit/test_jobs.py::test_job_outlives_killed_starter (that run was then ended from outside at 79 per cent, before its summary, so the traceback was not seen). Run again by itself it passed (1 passed in 1.20s), and the second full run passed whole (2270 passed, 1 skipped, 1 deselected). It is the race already recorded as WR-registers-spikes-C2-2 and widen-walls-write-r3-C2-3: the job's command 'echo survivor' can go from running to done between two polls of wait_for_state under load.",
+  "proposed_resolution": "G1 (unit jobs-rest), as WR-registers-spikes-C2-2 gives it: the job's command waits on a gate file under tmp_path that the test creates only after killing the starter's process group; the test asserts state running at the kill. Break: an instant command polled every 0.5 s fails today and passes with the gate.",
+  "packages": [
+   "G1"
+  ],
+  "on_slice_path": false
+ }
+]

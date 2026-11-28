@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-preview-C2-1",
+    "origin": "widening preview, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_preview_server.py::test_served_pages_behave",
+    "problem": "Caused by the WR-preview-C1-1 fix, which rewrote the test as a table. The rewrite dropped the WR-preview-1 assertion that the root page carries the newest screen's name (root['screen'] == 'a.html'). Each row now asserts only root true and a reload. Measured: with serveScreen and viewerPage injecting '/' as the screen name of a page at /, test_preview_server.py passes (12 passed) and test_preview_cli.py passes (15 passed). helper.js opens its WebSocket with ?screen=__PREVIEW_SCREEN__, so under that break a click on a root page is recorded with screen '/'. The rule broken is 3.3: 'the concrete name also at `/`, so an event line records which screen was shown' (D6: a line names its screen). The code is right today: measured, / carries __PREVIEW_SCREEN__=\"b.html\" and the click line names b.html.",
+    "proposed_resolution": "root_case takes the expected name and asserts answer['screen'] equals it on each row: '/' for the waiting page, then a.html, full.html, d.excalidraw and d.excalidraw. Break: inject '/' as the name at / in serveScreen and viewerPage.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-C2-2",
+    "origin": "widening preview, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_preview_cli.py::test_stage_prune",
+    "problem": "Caused by the WR-preview-C1-4 fix. Test 18's live-pid row no longer measures the live-pid proof of 5.3. Its 'live' stage is named stage-2-bbbbbbbb, but its marker holds the test's pid, so the new name-and-marker comparison skips it before process.kill(pid, 0) runs. Measured: with the live check removed, so that a live marker falls through to rmSync, test_stage_prune and test_install_once pass. Only test_install_fail's case of two installs at once failed, and that case catches the break only when one call prunes after the other's stage exists, so it depends on timing. The guard is one of 5.3's destructive actions: removing another live call's stage.",
+    "proposed_resolution": "Name the live stage for the test's own pid with that pid in its marker (stage-<os.getpid()>-bbbbbbbb), assert it survives, and keep the mismatched stage as it is. Break: drop the `continue` after kill(markerPid, 0) in pruneDeadStages.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-C2-3",
+    "origin": "widening preview, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (screensScan)",
+    "problem": "Caused by the WR-preview-13 fix. screensScan's mkdirSync catch now rethrows every code except EACCES, EPERM, EROFS and ENOTDIR. When content/ of a live session is replaced by a regular file, listEntries gets ENOTDIR and answers null, then mkdirSync gets EEXIST and rethrows. Measured: the next poll tick ends the server with Node's trace (EEXIST, mkdir '<SD>/content', screensScan via tick), and GET / gets no answer. At d1cd91dc the bare catch answered the waiting page (5.1 row 10: content/ gone, no screen, the waiting page). Not ordinary use: something has to replace content/ during a run.",
+    "proposed_resolution": "Handle EEXIST with the others (a non-directory holds the path), so the waiting page answers. The content-gone test (5.1 row 10) adds a case where content/ is replaced by a file: GET / is the waiting page and the server still answers. Break: drop EEXIST from the list.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-preview-C2-4",
+    "origin": "widening preview, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement",
+    "problem": "This test is not this unit's: the file is unchanged since the base f8db295b. It failed once in the confirmer's full run under a load average of about 300 and passed when run by itself (1 passed in 4.30s). Measured failure: failed_runs(root, 'c-1', 'S-9.01', 'r-20261127-1006-34', '2026-11-27T10:06:20Z') == 1, where 0 was expected. The test stamps the stage entry, ends run1 and opens run2, then expects a streak of 0. By failed_runs' own rule (newest run first, the count before the first run whose window holds an entry's `at`), that answer holds only when the stamp also falls inside run2's window, that is, when all three happen within one second. The clock decides the answer.",
+    "proposed_resolution": "For the 0 case, take the stage entry's stamp after run2 is opened, so it falls inside run2's window. Add the case of an entry only inside run1's window, expecting 1. Break: count from the run before the newest.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

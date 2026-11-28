@@ -1,0 +1,50 @@
+[
+ {
+  "id": "widen-preview-r3-C2-1",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_preview_catch_lint.py (_offenders: tolerated; _answered, _statement_to_semicolon)",
+  "problem": "Class not closed, caused by the widen-preview-r3-C1-2 fix: this is the fourth hole of the catch lint (WR-preview-13 holes 1 and 2, then r3-C1-2's log line). Its tests are still textual containment. The fix's new 'tolerated' admits any bound catch whose try body contains one of NON_FS_CALLS anywhere, and never looks at the catch body. Before the fix (75a234fa) a bound catch had no such tolerance. Measured with _offenders on scratch apps:\n(1) 'try { return JSON.parse(fs.readFileSync(p, \"utf8\")); } catch (error) { return null; }' gives (1, []).\n(2) 'try { fs.writeFileSync(p, JSON.stringify(value)); } catch (error) { return false; }' gives (1, []).\n(3) _statement_to_semicolon ends a return at the next ';' at depth 0. In code without semicolons, 'if (error) return false' followed by 'console.error(`stat failed (${error.code})`)' counts the log line as part of the return: (1, []).\n(4) A return inside a closure of the catch body counts too: 'setTimeout(() => { return `x ${error.code}`; }, 0); return false;' gives (1, []).\nThe scratch case of r3-C1-2 itself is flagged now. In the shipped app, of 47 clauses only server.mjs:624 passes by tolerance alone. That is the decoder catch, whose try body is 'frame = decodeFrame(buffer);'. No shipped catch is exposed today. Not on the path of ordinary use.",
+  "proposed_resolution": "K3a, a grammar in place of textual tests, in _offenders.\n- Tolerance by try body holds only when the masked try body is exactly one statement whose only call is one of NON_FS_CALLS, for example '{ frame = decodeFrame(buffer); }'. Containment is not enough.\n- 'answered' counts only a top-level statement of the catch body: at depth 0, not inside a nested function or arrow. A statement ends at ';' or at a newline at depth 0.\nTests: scratch cases (1) to (4) are each flagged. The shipped shapes, the decoder shape and test_every_catch_names_its_codes still pass.\nBreaks: containment in place of the one-statement test fails (1) and (2); a ';'-only statement end fails (3).",
+  "packages": [
+   "K3a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-preview-r3-C2-2",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps: 'const code = dataDirFault(error, resolved) ?? removalFault;'); next/tests/unit/test_preview_cli.py (test_install_fail)",
+  "problem": "Caused by the widen-preview-r3-C1-1 fix: no test reaches the branch it added. The branch is the case where the first fault is not the data directory's but the removal of the call's own stage faults under the data directory. Then '?? removalFault' turns the answer into the closed reason, where without it the first fault's trace would stand. Measured in a clone of refs/widen/preview/last with the line changed to 'const code = dataDirFault(error, resolved);': test_preview_cli.py, test_preview_server.py, test_preview_support.py, test_preview_catch_lint.py and test_preview_skill.py all pass (40 passed). The sweep's faults all lie under DD, so the left operand always decides. Case (4)'s removal succeeds. The branch can be reached through the real entry point. A --require stub makes statSync('<PATH dir>/npm') raise EIO with that path, and rmSync of '<DD>/preview/stage-*' raise EACCES with that path. Measured: exit 0, started, viewer missing, 'the data directory cannot be written (EACCES)', the stage left. Not on the path of ordinary use: it needs two faults at once.",
+  "proposed_resolution": "K3a: add to test_install_fail the mixed case above. It is case (4)'s PATH stub plus an rmSync of the stage that raises EACCES with the stage's path. The start must answer one JSON line: started, viewer missing, 'the data directory cannot be written (EACCES)', and at most the call's own stage left. Break: drop '?? removalFault', and the start exits 1 with the EIO trace. If the plan prefers the first fault's trace here, remove the fallback instead, assert the trace, and say so in the comment above the removal catch.",
+  "packages": [
+   "K3a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-preview-r3-C2-3",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_preview_cli.py (test_install_fail, block 6, the differential sweep); next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDepsIntoDataDir: the renameSync catch)",
+  "problem": "The differential sweep built for widen-preview-r3-C1-1 is narrower than its resolution, which asked for the calls of a full install.\n- npm is absent from PATH, so the install ends at 'npm is not on PATH' after 11 calls. The calls after npm are never faulted: the three entry checks in the stage, the rename to the target, and viewerFields' two checks of the target.\n- Faults are raised only from the Nth call on, never at the Nth alone.\nMeasured with a full-install sweep in a clone of the mark: fake npm ok; 15 calls under DD counted; --data plain and with a trailing slash; from N on and only at N; 60 starts.\n- Every start answered one JSON line: started, viewer missing, 'the data directory cannot be written (EACCES)'.\n- The exception is only-at-N at the rename (call 12). It answered 'npm failed: the install could not be placed (EACCES)': a fault of the data directory reported as npm's, and outside M2's closed list. That text is there since bca7fa6a.\n- Call 13 is writeDepsLine into the session directory. It faulted only because the stub matched its content argument, and it ends in a trace; it is not a data-directory fault.\nNot on the path of ordinary use.",
+  "proposed_resolution": "K3a, two changes.\n- In test_install_fail, sweep a full install: FAKE_NPM ok and npm on PATH. The stub matches path arguments only (args[0], and the second argument of copyFileSync and renameSync), never contents. Run both modes, from N on and only at N, with both spellings. Each start must answer one JSON line: started, with viewer installed, or missing with the closed reason.\n- In ensureDepsIntoDataDir's rename catch, a code other than ENOTEMPTY or EEXIST whose path dataDirFault places under the data directory answers 'the data directory cannot be written (<code>)'.\nBreak: today's rename reason fails the only-at-N row at the rename.",
+  "packages": [
+   "K3a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-preview-r3-C2-4",
+  "origin": "widen-preview-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)",
+  "problem": "Not this unit's file, and not caused by it. The race is the one already recorded as WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3 and widen-preview-r3-C1-3, measured again. In the confirmer's full run (load average about 600) the test failed: 'the job never reached state 'running'', the record already in state 'done' for the command 'echo survivor'. The summary line was '1 failed, 2271 passed, 1 skipped, 1 deselected in 6605.44s'. Run again by itself it passed: 1 passed in 1.01s.",
+  "proposed_resolution": "G1 (unit jobs-rest), as WR-registers-spikes-C2-2 gives it. The job's command waits on a gate file under tmp_path, which the test creates only after it has killed the starter's process group. The test asserts state running at the kill. Break: an instant command polled every 0.5 s fails today and passes with the gate.",
+  "packages": [
+   "G1"
+  ],
+  "on_slice_path": false
+ }
+]

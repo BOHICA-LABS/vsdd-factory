@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-preview-4",
+    "outcome": "fixed",
+    "what_was_done": "test_routes writes a fragment holding $$, $$$, $&, $` and $' and asserts the fragment reaches /screen/money.html and / (money.html the newest) byte for byte. Break verified: with frameHtml back on the string form of replace, the test fails (the $-sequences were eaten); with the shipped function form it passes.",
+    "where": "next/tests/unit/test_preview_server.py::test_routes (the dollar-fragment block); break verified against next/plugins/vsdd-factory/skills/preview/app/server.mjs::frameHtml"
+  },
+  {
+    "id": "WR-preview-8",
+    "outcome": "fixed",
+    "what_was_done": "After its second start, test_record reads state/server.log and asserts it gained no lost-race line and exactly one server-started line: the command answers from the record and spawns nothing. Break verified: with doStart's live-record check disabled (always spawn), the spawned child logs lost-race and the assertion fails.",
+    "where": "next/tests/unit/test_preview_cli.py::test_record (the server.log block); break verified against next/plugins/vsdd-factory/skills/preview/app/preview.mjs::doStart"
+  },
+  {
+    "id": "WR-preview-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_record now writes a hand-start event line through the live server, spawns node server.mjs directly against the live session, and asserts the losing server exits, the line survives and state/server.json still names the first pid. Break verified: with emptyEvents moved back to module load, the hand-spawned server empties the file first and the test fails. (2) The lost-race arbitration stays (it protects a live server's events and record from a stray second server), and the departure from D4 is now recorded in the spec: a server started against a live one loses the race and leaves at once, writing no record and not emptying the event file — the later writer does not stay.",
+    "where": "next/tests/unit/test_preview_cli.py::test_record (the hand-spawned server block); rewrite/spec/skills/preview.md (the lost-race sentence)"
+  },
+  {
+    "id": "WR-preview-12",
+    "outcome": "fixed",
+    "what_was_done": "K3a's half verified: SKILL.md holds the run-from-the-starting-directory sentence (cd back first, or the project root as an absolute path in --project) above the three commands as shipped. H1's half — the three commands as corpus rows in the ordinary-commands corpus, caller \"\" and where root: node \"{plugin}/skills/preview/app/preview.mjs\" start --project \"$(pwd)\" --data \"{tmp}/plugin-data\", stop and status without --data — is now assigned by an outcome file: the corpus is next/tests/hooks/cases/ordinary-commands.toml, which seam-1 owns and H1 edits; its test is each corpus row passing every rule.",
+    "where": "next/plugins/vsdd-factory/skills/preview/SKILL.md (verified, unchanged this round); the corpus half assigned to H1 in this outcomes file"
+  },
+  {
+    "id": "WR-preview-13",
+    "outcome": "fixed",
+    "what_was_done": "New lint next/tests/lint/test_preview_catch_lint.py (stdlib only, no Node): it masks comments and strings of every app/**/*.mjs and holds each catch to 3.2's Errors promise — a bound catch must reference the binding's .code; a bare catch's try body must be one of the listed calls that cannot raise a file-system fault (decodeURIComponent, JSON.parse/stringify, socket write/destroy, child.kill, http.request). It found the three unnamed catches of the finding and they are fixed: screensScan's mkdirSync catch names EACCES, EPERM, EROFS and ENOTDIR, and serveVendor's realpathSync and statSync catches name their codes (404 on them). decodeFrame's errors carry the code EFRAME and its catch logs error.code; the command's main try/catch wrapper is gone (a fault no try handles exits 1 with Node's trace by itself). The fault-injection test test_unexpected_fault_is_a_trace runs status with a --require stub that makes the record read throw EIO and asserts exit 1 with the trace on stderr. Both directions verified: bare catches and swallowed EIO fail the tests; the shipped code passes.",
+    "where": "next/tests/lint/test_preview_catch_lint.py; next/tests/unit/test_preview_cli.py::test_unexpected_fault_is_a_trace; next/plugins/vsdd-factory/skills/preview/app/server.mjs (screensScan, serveVendor), app/preview.mjs (main), app/lib/paths.mjs (readRecord), app/lib/ws.mjs (EFRAME)"
+  },
+  {
+    "id": "WR-preview-14",
+    "outcome": "fixed",
+    "what_was_done": "test_private_base now runs status and stop against the 0755 base — both refused with M5 and exit 2, then with the base private again status answers running and stop stopped — and runs start, status and stop against the symlinked base, all refused. Break verified: with baseOfStopped's mode proof dropped, the refusals vanish and the test fails.",
+    "where": "next/tests/unit/test_preview_cli.py::test_private_base; break verified against next/plugins/vsdd-factory/skills/preview/app/preview.mjs::baseOfStopped"
+  },
+  {
+    "id": "WR-preview-15",
+    "outcome": "fixed",
+    "what_was_done": "(1) server.mjs's appendEvent uses eventsFile(SESSION); the STATE constant is gone (stateDir is still used once, at startup, to make the directory). (2) install.mjs imports isDirectory from paths.mjs and isDirectoryNoFault is dropped. (3) test_temp_root no longer imports the runner's _tmp_root: the Node tempRoot probe's answer is fed to classes_of(<root>/x, None) in the runner's own process and must hold tmp, for each of the five environments. An interface note: none of paths.mjs's, rules.mjs's or preview.mjs's exported contracts changed.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (appendEvent), app/lib/install.mjs, next/tests/unit/test_preview_cli.py::test_temp_root"
+  },
+  {
+    "id": "WR-preview-16",
+    "outcome": "fixed",
+    "what_was_done": "lastLines prefers the last line matching /^[A-Za-z]*Error\\b/ — any error class (TypeError, RangeError, SyntaxError) and the 'Error [ERR_X]' form — over a Node banner. test_commands gains row 6b: a --require stub throws a TypeError at server.mjs's load, and the failed answer's message must carry TypeError. Break verified: with /^Error\\b/ back, the message degrades to a banner line and the test fails.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs::lastLines; next/tests/unit/test_preview_cli.py::test_commands (row 6b)"
+  },
+  {
+    "id": "WR-preview-18",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/findings/outcomes/widen-preview.json, PR8-6's resolution now names B6 (lint-close, beside the plugin_manifest check) in both what_was_done and where, and PR8-3's build-side proof names next/tests/unit/test_preview_cli.py::test_install_fail's case whose --data directory does not exist yet (the env_new case, created by the command), with the platform half left to B8's probe. Both sentences now sit in the file itself, which the checker had found byte-identical to the round's start.",
+    "where": "rewrite/findings/outcomes/widen-preview.json (PR8-3, PR8-6)"
+  },
+  {
+    "id": "WR-preview-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "One rule, as proposed: the / route's root flag travels into every page builder. noticePage(response, title, text, name, root) passes it to injectHelper, and viewerPage's not-installed branch hands on its own root, so the not-installed notice at / is a root page again. test_served_pages_behave is now a table over the newest screen's five kinds — no screen, fragment, full document, drawing installed, drawing not installed — fetching / for each, running the page's scripts in node:vm, and asserting root true and a reload on another name's change (the not-installed row asserted by its notice text); the canvas page at /screen/ stays a named page with the save travelling over the helper's WebSocket. Break verified: noticePage forced to root false fails the not-installed row.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (noticePage, viewerPage); next/tests/unit/test_preview_server.py::test_served_pages_behave"
+  },
+  {
+    "id": "WR-preview-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "ensureDeps's data-directory work runs under one handler in the command: any error carrying a string code becomes the closed reason 'the data directory cannot be written (<code>)', after the call removes its own stage; a codeless fault keeps the trace. test_install_fail gains three command-level cases — <DD>/preview at 0311 (pruneDeadStages' readdir denies), at 000 (hasEntryFiles' stat denies) and a dead stage at 000 whose marker cannot be lstat'ed — each asserting started, exactly that reason, no stage of the call left, and / answering. Break verified: the handler rethrowing EACCES ends the command exit 1 with no JSON line and the test fails.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps, ensureDepsIntoDataDir); next/tests/unit/test_preview_cli.py::test_install_fail (the C1-2 blocks)"
+  },
+  {
+    "id": "WR-preview-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "serveVendor compares against the resolved root — fs.realpathSync of <deps>/node_modules/<prefix>, with ENOENT, ENOTDIR, EACCES, EIO and ELOOP answering 404 — and serves the resolved file, so a deps line reached through a symlink matches the request's realpath. test_vendor runs its deps line through a symlinked directory and asserts the three scripts answer 200 with the stand-in bytes and a foreign prefix still 404; test_viewer_remedy gains a second server whose --data is reached through a symlink, asserting viewer installed and each of the three scripts at 200. Break verified: the unresolved root gives 404 and the tests fail.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs::serveVendor; next/tests/unit/test_preview_server.py::test_vendor, next/tests/unit/test_preview_cli.py::test_viewer_remedy"
+  },
+  {
+    "id": "WR-preview-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "pruneDeadStages compares the marker's pid with the name's pid from STAGE_RE and leaves a stage untouched when they differ, so 5.3's proof — a marker bearing the name's own pid — is the only stage it judges. test_stage_prune adds a stage named for the live test pid whose marker the probe rewrites with the dead pid, asserted to survive beside the matched stage (built by the probe with the same dead pid in name and marker) which is removed. Break verified: dropping the comparison removes the mismatched stage and the test fails.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs::pruneDeadStages; next/tests/unit/test_preview_cli.py::test_stage_prune"
+  }
+]

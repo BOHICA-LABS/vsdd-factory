@@ -1,0 +1,20 @@
+[
+  {
+    "id": "PR8-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "The build side is done and proved: the preview program, given a --data path that does not exist yet, creates the directory and writes its files there itself — proved by next/tests/unit/test_preview_cli.py::test_install_fail, the case whose --data directory does not exist yet and is created by the command (the env_new case). What remains of the finding is the platform half — whether a Bash child of a skill call may write the real plugin data folder under ~/.claude/plugins — which is the orchestrating session's probe, not a build task; its resolution sentence belongs in SP/topics/skill-file.md, which no wave 1 unit owns, and stays with B8's probe.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (the creation and install); next/tests/unit/test_preview_cli.py::test_install_fail and test_viewer_remedy; the probe is owed by the orchestrating session (B8)"
+  },
+  {
+    "id": "PR8-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Nothing built: the preview keeps its 'sessions with the Bash sandbox off' limit in SP/skills/preview.md as the plan directs, and the sandbox-needs rows are doctor's (wave 2) to write.",
+    "where": "rewrite/spec/skills/preview.md (the sandbox-off limit); the rows belong to doctor (B1) in wave 2"
+  },
+  {
+    "id": "PR8-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "Nothing built in this package: the manifest-name check belongs to B6 (lint-close), beside the plugin_manifest check the lint package already runs; the preview's own files assume the shipped manifest and are covered by tests 1 to 6.",
+    "where": "next/tests/lint/test_preview_skill.py (the skill side); the manifest check is assigned to B6 (lint-close, beside the plugin_manifest check)"
+  }
+]

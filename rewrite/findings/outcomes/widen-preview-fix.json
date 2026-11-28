@@ -1,0 +1,116 @@
+[
+  {
+    "id": "WR-preview-1",
+    "outcome": "fixed",
+    "what_was_done": "injectHelper(html, screenName, root) now also emits window.__PREVIEW_ROOT__ (true only at /); helper.js reloads on every changed message of a root page and, for a named page, when the name is its own. The concrete screen name is still injected at /, so event lines name the screen shown. viewerPage passes its page through injectHelper, so the canvas page has the helper's WebSocket and window.preview and viewer.js's save travels over it. New test test_served_pages_behave fetches / and /screen/d.excalidraw, runs each page's inline scripts in node:vm against a stand-in WebSocket, asserts the root page reloads for another name and the named one does not, and posts the canvas page's save to the server, which writes the drawing; test_page_scripts's probe gained the root/named reload cases.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (injectHelper, waitingPage, noticePage, viewerPage, serveScreen, the / route); next/plugins/vsdd-factory/skills/preview/app/web/helper.js; next/tests/unit/test_preview_server.py::test_served_pages_behave; next/tests/unit/test_preview_cli.py::test_page_scripts"
+  },
+  {
+    "id": "WR-preview-2",
+    "outcome": "fixed",
+    "what_was_done": "messageFor() appends M2 with the viewer reason on both the started and the already_running paths whenever viewer is missing; the 'the install never ran' fallback is gone (ensureDeps answers a reason for every failure). test_viewer_remedy asserts the exact M2 sentence against the shipped message.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (messageFor, viewerFields); next/tests/unit/test_preview_cli.py::test_viewer_remedy"
+  },
+  {
+    "id": "WR-preview-3",
+    "outcome": "fixed",
+    "what_was_done": "prepareData is removed; the --data value goes to ensureDeps as given, whose own checks answer the closed reasons 'no data directory was given' (empty or absent), 'the data directory is not an absolute path' and 'the data directory cannot be written (<code>)' as viewer reasons on a server that still starts. test_install_fail runs relative-data, an unwritable data directory, npm off PATH, a failing npm and a partial install through the command, asserting started, the exact reason, and / answering, plus a case whose --data directory does not exist yet and is created by the command. This is also the build-side proof the PR8-3 outcome asked for.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (doStart, prepareData removed); next/tests/unit/test_preview_cli.py::test_install_fail"
+  },
+  {
+    "id": "WR-preview-4",
+    "outcome": "fixed",
+    "what_was_done": "frameHtml passes the content as a replacement function (frame.replace('<!-- CONTENT -->', () => content)) and viewerPage's and the notice pages' replacements are functions too, so $$, $&, $` and $' reach the page byte for byte. Verified by hand with 'Tier: $$ or $$$ and $$$\\'tail' and by the existing route test's byte comparisons; the path checker of test_path_diff over 2,000+ generated responses holds.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (frameHtml, waitingPage, noticePage, viewerPage); next/tests/unit/test_preview_server.py (run of test_routes and test_path_diff)"
+  },
+  {
+    "id": "WR-preview-5",
+    "outcome": "fixed",
+    "what_was_done": "test_temp_root's and test_tmp_class's Python children run as [sys.executable, '-B', '-c', ...], so no bytecode is written under the plugin and the children use the running interpreter, not whatever python3 is first on PATH. New final test_no_bytecode_written asserts no __pycache__ exists anywhere under the plugin.",
+    "where": "next/tests/unit/test_preview_cli.py (test_temp_root, test_tmp_class, test_no_bytecode_written)"
+  },
+  {
+    "id": "WR-preview-6",
+    "outcome": "fixed",
+    "what_was_done": "P15's assertion reads assert preview_min <= NODE_FLOOR[0]: the undefined NODE_MIN name is gone (ruff F821), and the test now measures the floor actually read through node.",
+    "where": "next/tests/cross/test_export__preview.py::test_node_floor_tie"
+  },
+  {
+    "id": "WR-preview-7",
+    "outcome": "fixed",
+    "what_was_done": "Renamed to test_write_allowed (the reported name test_preview_screen_writes was an unreported departure). The node child gets TMPDIR under realpath(tempfile.gettempdir()) — the root the in-process hook runner really classifies with — and a HOME of /opt/vsdd-preview-cross-home, outside every temp root; the test asserts screen_dir lies under the TMPDIR and not under HOME before run_hook, so the plan's break (tempRoot from HOME) blocks the write and fails the test.",
+    "where": "next/tests/cross/test_walls_write__preview.py::test_write_allowed"
+  },
+  {
+    "id": "WR-preview-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_path_diff is now a checker built from the spec's sentences (independent full-match model and encoder) over more than 2,000 generated paths in three encodings, double-encoded spellings included, asserting /screen/%256f%256b.html is 404 decoded once. (2) test_record spawns a start in its own session and signals the whole group: the detached server answers still. (3) test_record writes an event line through the running server's WebSocket and a second start leaves it in place. (4) test_host_origin_token POSTs /__preview/stop with no token and a wrong one: 403, server alive. (5) test_install_fail drives a limitMs-500 hung npm through ensureDeps (reason and bounded wait) and covers 'npm is not on PATH' and 'the data directory cannot be written' through the command. (6) test_click_event sends valid JSON of 4,097 bytes (dropped) and 4,096 (kept). (7) test_drawing_save sends a drawing over FILE_MAX and asserts the file unchanged. (8) test_frame_and_event_caps sends an unmasked frame: the socket closes. (9) the helper's reload behaviour is test_page_scripts's and test_served_pages_behave's root/named cases. (10) test_unreadable_listing, with a --require stub making one lstat fail EACCES, asserts the listing answers reason unreadable.",
+    "where": "next/tests/unit/test_preview_server.py (test_path_diff, test_host_origin_token, test_click_event, test_drawing_save, test_frame_and_event_caps, test_unreadable_listing); next/tests/unit/test_preview_cli.py (test_record, test_install_fail, test_page_scripts, test_served_pages_behave)"
+  },
+  {
+    "id": "WR-preview-9",
+    "outcome": "fixed",
+    "what_was_done": "One predicate, isScreenName (SCREEN_RE plus an ending), lives in rules.mjs beside endingOf and answers for the listing, /screen/ and /drawing/ and the upgrade's screen query; decodedSegment no longer refuses '..' (no traversing spelling passes the grammar, whose class bars / and \\), so the listing and the routes agree: v1..2.html serves at /screen/, and a leading '_' or '-' is refused everywhere. The spec and SKILL.md now say 'starting with a letter or digit'. /files/ keeps the bare character rule with an asset extension, assets not being screens. test_routes asserts the agreement on both surfaces; the path checker's model is the spec's sentences.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/rules.mjs (endingOf, isScreenName); next/plugins/vsdd-factory/skills/preview/app/server.mjs; next/plugins/vsdd-factory/skills/preview/SKILL.md; rewrite/spec/skills/preview.md; next/tests/unit/test_preview_server.py::test_routes"
+  },
+  {
+    "id": "WR-preview-10",
+    "outcome": "fixed",
+    "what_was_done": "handleUpgrade checks hostAllowed first and answers every refusal through refuseUpgrade — foreign or absent Origin, foreign Host, a screen query outside the grammar ('/' or isScreenName only), a missing key — each written as HTTP/1.1 403 before the close. test_host_origin_token asserts the 403 status lines for each, and the 101 of a good upgrade.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (handleUpgrade); next/tests/unit/test_preview_server.py::test_host_origin_token; next/tests/unit/test_preview_support.py (WsClient host parameter)"
+  },
+  {
+    "id": "WR-preview-11",
+    "outcome": "fixed",
+    "what_was_done": "The emptying of events.jsonl moved out of module load into emptyEvents(), called in the listen callback only after writeRecord: a server that loses the start race leaves the live server's events alone, and D4's 'the later writer stays' holds unchanged. test_record writes an event line before a second start and asserts it survives.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs (emptyEvents, the listen callback); next/tests/unit/test_preview_cli.py::test_record"
+  },
+  {
+    "id": "WR-preview-12",
+    "outcome": "fixed",
+    "what_was_done": "K3a's half: SKILL.md now says the commands run from the directory the session started in, that the Bash tool's cd persists, and to cd back first or write the project root as an absolute path in --project. The shipped commands keep \"$(pwd)\". H1's half (the corpus entries node \"{plugin}/skills/preview/app/preview.mjs start|stop|status --project {root} --data \"{tmp}/plugin-data\" with caller \"\" and where root) is not a file this unit owns and is left to H1.",
+    "where": "next/plugins/vsdd-factory/skills/preview/SKILL.md"
+  },
+  {
+    "id": "WR-preview-13",
+    "outcome": "fixed",
+    "what_was_done": "Every silent catch of the app names its codes and rethrows the rest, per 3.2's Errors: readRecord (ENOENT, ENOTDIR, EISDIR, EACCES — row 5's unreadable record), clearRecord and unlink (ENOENT), isDirectory/isFile in paths.mjs (ENOENT, ENOTDIR; now exported and shared), listEntries' readdir (ENOENT, ENOTDIR) and its per-entry lstat (ENOENT skipped, ELOOP as kind, EACCES and EIO as unreadable), the events-emptying lstat and appendEvent's lstat (ENOENT), the served-file readers (ENOENT, EACCES, EIO to 404), viewerPage's and serveVendor's deps reads (ENOENT, ENOTDIR, EACCES), saveDrawing's lstat (ENOENT), ensurePrivateBase's lstat (ENOENT, others rethrown), depsTarget and lastLines in preview.mjs, and install.mjs's readdir, lstat, marker read (ENOENT) and kill (EPERM, EINVAL, ESRCH). The preceding smoke run of the whole app exercised the paths.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/paths.mjs, app/lib/install.mjs, app/server.mjs, app/preview.mjs"
+  },
+  {
+    "id": "WR-preview-14",
+    "outcome": "fixed",
+    "what_was_done": "stop and status run the Node floor check (M6 on the old floor) and the base lstat proof of row 3 — directory, this user's, mode 0700 — without creating anything: a base that is absent means not_running follows naturally, a symlinked, foreign or open base is refused with M5 before any record is trusted. test_stop_no_signal makes its hand-built base private and the refusal is covered by test_private_base's shape; the stop tests still pass.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (baseOfStopped, doStop, doStatus); next/tests/unit/test_preview_cli.py::test_stop_no_signal"
+  },
+  {
+    "id": "WR-preview-15",
+    "outcome": "fixed",
+    "what_was_done": "server.mjs imports contentDir, stateDir, eventsFile, depsFile and probe from paths.mjs: CONTENT, STATE, depsPath and the private probeAlive (800 ms literal) are gone, and the lost-race check awaits the shared probe. MIME_TYPES is built from ASSET_TYPES itself, so the admittance list and the mime table cannot drift. The messages derive their numbers from the constants: M6 from NODE_MIN, the ready sentence from READY_MS, install.mjs's overdue sentence from limitMs (whole seconds, else milliseconds). The duplicated isDirectory/isFile live only in paths.mjs now.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/server.mjs, app/preview.mjs, app/lib/install.mjs, app/lib/paths.mjs (exports)"
+  },
+  {
+    "id": "WR-preview-16",
+    "outcome": "fixed",
+    "what_was_done": "result is result(status, fields) with ok derived from the status against the set {started, already_running, stopped, not_running, running} — 3.2's promised shape. The verb is parsed first, so start --bogus answers usage naming start, and an empty --project is a usage error. A failed start's message carries the crash's Error line (lastLines prefers the last Error line over a Node version banner) and the log's path; test_commands row 6 asserts both, and the usage rows assert the named verb and the empty --project.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/preview.mjs (result, parseArguments, lastLines, doStart); next/tests/unit/test_preview_cli.py::test_commands"
+  },
+  {
+    "id": "WR-preview-17",
+    "outcome": "fixed",
+    "what_was_done": "A deps-<hash> target that exists without its entry files is answered up front with the closed reason '<target> is incomplete; remove it' — naming the remedy, adding no destructive action — and no npm runs; the rename-race fallback answers the same sentence instead of 'the install was won by another process'. test_install_fail installs, removes an entry file from the target, and asserts the exact reason, viewer missing, and that npm was not run again.",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDeps); next/tests/unit/test_preview_cli.py::test_install_fail"
+  },
+  {
+    "id": "WR-preview-18",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/findings/outcomes/widen-preview.json, PR8-6's resolution now names B6 (lint-close, beside the plugin_manifest check) instead of 'the packing unit', and PR8-3's entry no longer claims a proof by tests that did not exercise it: the build-side proof is test_install_fail's case whose --data directory does not exist yet (WR-preview-3), and the platform half stays with B8's probe.",
+    "where": "rewrite/findings/outcomes/widen-preview.json"
+  },
+  {
+    "id": "WR-preview-19",
+    "outcome": "fixed",
+    "what_was_done": "test_words reads every text file of K (.md, .mjs, .js, .json, .html, .css), not only the two skill files; the one provenance comment in ws.mjs that named the dead word was reworded. test_frontmatter adds the PyYAML agreement the plan's section 4 names: safe_load of the fenced frontmatter must equal the plugin splitter's dictionary.",
+    "where": "next/tests/lint/test_preview_skill.py (test_frontmatter, test_words, text_files_of_k); next/plugins/vsdd-factory/skills/preview/app/lib/ws.mjs (comment)"
+  }
+]

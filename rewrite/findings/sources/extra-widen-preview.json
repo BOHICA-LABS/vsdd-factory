@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-preview-1",
+    "origin": "widening preview, builder",
+    "severity": "major",
+    "where": "rewrite/spec/skills/preview.md and ledger PR8-3 (the platform half of Q1)",
+    "problem": "Whether the platform admits the preview program's own writes into the real plugin data folder (<config>/plugins/data/<name>-inline) under default permissions is unanswered. The build proves the program creates a --data path it is given and installs there when the operating system allows it; whether a Bash child of a skill call may do the same against the real folder is the orchestrating session's probe. If the answer is no, D2's data root moves to the project's ignored local state, which is a plan change.",
+    "proposed_resolution": "The orchestrating session's probe tries one start with --data at the real folder. A yes closes PR8-3's remainder. A no is a plan change for the preview (and the same probe decides export's cache): the data root becomes <project>/.factory/local/preview/ or a scratch directory, and D2's stage and target layout moves unchanged.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-preview-2",
+    "origin": "widening preview, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/preview.md (the Node 20 floor)",
+    "problem": "The floor is enforced by nodeOk and developed on Node 24.21.0; Node 20 to 23 are not exercised on this machine, so a 20-only regression would not be caught here.",
+    "proposed_resolution": "One CI leg on the floor (Node 20) runs the preview's test files; ci (B7) adds it when the workflow lands, or the next probe round runs the three test files once under Node 20.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-preview-3",
+    "origin": "widening preview, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_skill.py (tests 1 and 2)",
+    "problem": "Tests 1 and 2 hold the one preview skill to L-SKILL (the 150-line budget, the frontmatter keys), L-XREF (plugin paths named exist) and L-DEAD (no dead word), until the general checks of B6 exist; until then the other twelve skills have no such checks.",
+    "proposed_resolution": "When B6's lint package lands, fold the three into the general skill checks and shrink tests 1 and 2 to the preview-specific facts (roster row, guide classes, file list).",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]
