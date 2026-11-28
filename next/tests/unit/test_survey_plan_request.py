@@ -332,6 +332,79 @@ def test_t9_a_store_fault_of_the_reserve_clear_stays_path_h(tmp_path, monkeypatc
     assert len(records) == 1 and records[0].get("ended", ""), records
 
 
+def test_t9_a_refused_clear_write_stays_path_h(tmp_path, monkeypatch):
+    """The clear's write of the run record is guarded like its read: a
+    store fault of that write comes back as text in path H's error, the
+    run still ends and the lock is released — the unguarded write_record
+    would escape path H (widen-survey-plan-r3-C1-1)."""
+    import vsdd.state.store as store_module
+
+    real_write_record = store_module.write_record
+
+    def busy_clear_write(path, obj, **kwargs):
+        """Only the clear's write is refused: a run record whose cycle is
+        emptied; the release's run_end writes first, cycle still named."""
+        if path.name == "run.json" and str(obj.get("cycle", "")) == "":
+            raise store_module.StoreRefused("busy", "the run record is held")
+        return real_write_record(path, obj, **kwargs)
+
+    def broken_open(*args, **kwargs):
+        raise RuntimeError("the cycle record is unreachable")
+
+    monkeypatch.setattr(store_module, "write_record", busy_clear_write)
+    monkeypatch.setattr("vsdd.state.cycles.cycle_open", broken_open)
+    root = spp.make(tmp_path, with_cycle=False)
+    spp.release_baseline(root)
+    key = spp.caller_key(root)
+    code, out, _err = _survey_feature(root, key, "a faulting wish", tmp_path)
+    data = json.loads(out)
+    assert code == 1, data  # path H, not the dispatcher's exit 2
+    assert "the feature survey could not finish" in data["error"], data
+    assert "the cycle record is unreachable" in data["error"], data
+    assert "the reserve could not be cleared" in data["error"], data
+    assert "the run record could not be written" in data["error"], data
+    assert "the run record is held" in data["error"], data
+    assert data["run_id"] == "", data
+    assert lock_entries(root) == [], data
+    records = list(runs_list(root, workflow="feature"))
+    assert len(records) == 1 and records[0].get("ended", ""), records
+
+
+def test_t9_a_lost_race_appends_the_clears_fault_text(tmp_path, monkeypatch):
+    """The M2 race branch keeps what ``clear_reserved_cycle`` returns: a
+    store fault of the clear's write is appended to the queued answer,
+    never silence — the ended run may still name the reserved cycle, but
+    the answer says so (widen-survey-plan-r3-C2-1)."""
+    import vsdd.state.store as store_module
+
+    real_write_record = store_module.write_record
+
+    def busy_clear_write(path, obj, **kwargs):
+        if path.name == "run.json" and str(obj.get("cycle", "")) == "":
+            raise store_module.StoreRefused("busy", "the run record is held")
+        return real_write_record(path, obj, **kwargs)
+
+    def taken_open(*args, **kwargs):
+        raise store_module.StoreRefused("cycle_exists", "the cycle id is taken")
+
+    monkeypatch.setattr(store_module, "write_record", busy_clear_write)
+    monkeypatch.setattr("vsdd.state.cycles.cycle_open", taken_open)
+    root = spp.make(tmp_path, with_cycle=False)
+    spp.release_baseline(root)
+    key = spp.caller_key(root)
+    code, out, _err = _survey_feature(root, key, "a racing wish", tmp_path)
+    data = json.loads(out)
+    assert code == 1, data
+    assert "queued: CR-" in data["error"], data
+    assert "the reserve could not be cleared" in data["error"], data
+    assert "the run record could not be written" in data["error"], data
+    assert "the run record is held" in data["error"], data
+    assert data["run_id"] == "", data
+    assert lock_entries(root) == [], data  # the race branch releases the lock
+    records = list(runs_list(root, workflow="feature"))
+    assert len(records) == 1 and records[0].get("ended", ""), records
+
+
 def test_t10_a_missing_story_file_stops_naming_the_story(tmp_path):
     """A resumed trivial-route survey whose story file is gone stops with
     the story named, the lock released (WR-survey-plan-C2-3)."""

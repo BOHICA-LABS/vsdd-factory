@@ -236,10 +236,18 @@ def survey_begin(ctx) -> None:
         # The race is lost and the reserved cycle never opened for this
         # run: the run record stops naming it, or a later cycle that takes
         # the id inherits a dead run in its run set (WR-survey-plan-C2-4).
-        clear_reserved_cycle(ctx)
-        raise Stop(
+        # The clear's own store fault is text, appended to the answer like
+        # the fault handler's — never silence
+        # (widen-survey-plan-r3-C2-1).
+        cleared = clear_reserved_cycle(ctx)
+        error = (
             f"queued: {ident} starts when cycle {_race_winner(ctx.root, reserved)} "
-            f"closes: /vsdd-factory:feature {ident}",
+            f"closes: /vsdd-factory:feature {ident}"
+        )
+        if cleared:
+            error = f"{error}; the reserve could not be cleared: {cleared}"
+        raise Stop(
+            error,
             fields={"config": _queued_config(ctx, ident)},
         ) from exc
     ctx.feature_cycle = str(opened.get("id", ""))

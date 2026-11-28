@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-survey-plan-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The code was already guarded: clear_reserved_cycle catches the store's typed errors of run_read and write_record and returns them as fault text, and the frame machine's _fault releases first, then appends the text as '; the reserve could not be cleared: <text>'. What was missing was the leg reaching the guarded write_record, and it is added: test_t9_a_refused_clear_write_stays_path_h wraps vsdd.state.store.write_record to raise StoreRefused('busy', 'the run record is held') exactly for a run.json record whose cycle is '' — the clear's write; the release's run_end writes first, with the cycle still named — while vsdd.state.cycles.cycle_open raises RuntimeError('the cycle record is unreachable'). It asserts exit 1, 'the feature survey could not finish', 'the cycle record is unreachable', 'the reserve could not be cleared', 'the run record could not be written', 'the run record is held', run_id '' , lock_entries(root) == [] and one ended run record. Break measured in a scratch copy of the fixed tree: with the try/except removed around write_record (the unguarded write_record), the leg answers exit 2 — the dispatcher's internal error — and fails.",
+    "where": "next/tests/unit/test_survey_plan_request.py::test_t9_a_refused_clear_write_stays_path_h; the guarded instance it reaches is clear_reserved_cycle in next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py"
+  },
+  {
+    "id": "widen-survey-plan-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In survey_begin's race branch (StoreRefused cycle_already_open or cycle_exists), the return value of clear_reserved_cycle is now kept — cleared = clear_reserved_cycle(ctx) — and when it is not empty, '; the reserve could not be cleared: <cleared>' is appended to the Stop's error, the same wording _fault uses. The queued answer of a lost race no longer swallows a store fault of the clear: the ended run may keep naming the reserved cycle on disk only when the answer says why. Test: test_t9_a_lost_race_appends_the_clears_fault_text, a T9 leg in test_survey_plan_request.py — cycle_open raises StoreRefused('cycle_exists') and write_record refuses a run.json record whose cycle is '' (StoreRefused busy). It asserts exit 1, 'queued: CR-', 'the reserve could not be cleared', 'the run record could not be written', run_id '' and lock_entries(root) == []. Break measured in a scratch copy of the fixed tree: with the return value dropped again, the leg fails — the error is the bare 'queued: CR-001 starts when cycle feature-1 closes: /vsdd-factory:feature CR-001' with no fault text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin's race branch); next/tests/unit/test_survey_plan_request.py::test_t9_a_lost_race_appends_the_clears_fault_text"
+  }
+]
