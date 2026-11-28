@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-walls-read-1",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root, line 305) and next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, lines 245-248)",
+    "problem": "Rule broken: D5's E is computed by dropping the last of the pattern's literal leading components even when the pattern goes on with a wildcard component, and the item-75 branch refuses every Glob whose E is at or above the state directory for any row with a state denial (every row denies runs), whatever the pattern can reach. Measured through hook.py gate with the full registry on rule_projects.story_project, .git/info/exclude holding .factory/: (1) main Glob {pattern: src/**/*.rs} and {pattern: docs/*.md}, cwd the root: read-walls/ancestor_search, because E is the root although the glob is confined to src/ or docs/; (2) main Glob *.md, README.md and *.toml at the root: ancestor_search, though a one-component pattern cannot list anything under .factory/; (3) main Grep {pattern: x, glob: .factory/stories/**} and Glob .factory/stories/**/*.md: ancestor_search (E is .factory, not .factory/stories; main may read stories, W1); (4) the architect, adversary, security-reviewer and code-reviewer, whose shipped agents/*.md give them Glob and who start in the project root: Glob src/**/*.rs and *.toml give ancestor_search. The fix offered is the literal 'Narrow the path to a directory below <root>.' T9 pins docs/**/*.md to E /proj and .factory/holdout/*.md to /proj/.factory; T12 pins Grep glob .factory/stories/** as ancestor_search. The plan's 1.4 W2 still lists main's Glob from the root as must-work; the launch note (item 75) refuses a Glob that lists the state folder from above, not one rooted below it, so the plan lacks a row for these forms. Commands for the corpus: Glob src/**/*.rs, Glob docs/*.md, Glob *.md, Glob README.md, Glob .factory/stories/**/*.md, each from the project root.",
+    "proposed_resolution": "In reads.search_root leave off only the pattern's own last component: stem = clean if len(clean) < len(components) else clean[:-1], so docs/**/*.md gives /proj/docs, .factory/holdout/*.md gives /proj/.factory/holdout (still class_denied by D3, X5 holds) and .factory/stories/** gives /proj/.factory/stories. In _search_judged apply the item-75 Glob branch only when the unjoined rest can descend into a denied class: it holds ** or {, or it has at least as many components as the shortest prefix of a denied class relative to E. T9's rows follow; T12 gains main's Glob src/**/*.rs, docs/*.md, *.md, README.md and .factory/stories/**/*.md passing and **/*.rs still ancestor_search; break: the old stem rule (T9 and T12 fail). Amend plan 1.4 W2 and the last Grep/Glob sentence of rules/read-walls.md to 'its Glob sweep from the root (a pattern that can descend into the state directory) is refused'.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-read-2",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_recursive_root, lines 360-379)",
+    "problem": "D13 says that for a row with denies_product each recursive root is judged as D5 judges E. _recursive_root builds only D5's product half (E above the project, product ancestry) and leaves out the state half (E the state directory or under it, above a denied class with shipped globs: ancestor_search). Measured through hook.py gate with the full registry, as the holdout-evaluator (which denies spec-product, spec-arch, spec-ux, stories, reviews, evidence, research, analysis, spikes and runs, all under .factory/): (1) grep -rn x .factory exits 0; (2) grep -rn x .factory/specs exits 0; (3) find .factory -name '*.md' exits 0; while the Grep tool with path .factory/specs is read-walls/ancestor_search. ls -R, rg, du and tree take the same path, and so does the scenario-reviewer (denies stories, reviews, spec-arch, spec-ux). The plan's T29 break 'judge every row' fails no test (applied in a clone of the mark: 1 passed), because a row with no product denial is judged by the same product-only code.",
+    "proposed_resolution": "One judgment of E for D5 and D13: _recursive_root calls the function _search_judged uses for E (rest empty), so the state branch applies to a recursive root as to a Grep root. T29 gains the holdout-evaluator's grep -rn x .factory/specs and find .factory -name '*.md' as ancestor_search, and grep -rn x .factory/holdout passing; break: the state branch left out for recursive roots.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-3",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, line 493)",
+    "problem": "'if call is None or call.cut: return None': a vsdd call with any argument the reader cannot read is not judged at all, though its words before the cut were read. Measured through hook.py gate with the full registry, the implementer in its worktree: vsdd list holdout-scenario $X, vsdd list holdout-scenario '*', vsdd list holdout-scenario ~, vsdd refs X --include-walled=$Y and vsdd refs X --include-walled '*' all exit 0, while vsdd list holdout-scenario is read-walls/reveal_denied; main's vsdd review show U --include-walled $X exits 0 while the plain flag form is refused (T17). With X unset the first form runs exactly X4's refused command. D7 gives a cut call no exemption: the check passes where it can measure the words.",
+    "proposed_resolution": "Judge a cut call on its words: for list, the entry of words[1] when it was read, else every class the row denies; for the other read commands, the longest entry and also the entry with --include-walled, since an unread argument may carry the flag (fail closed). T17 gains the six forms above as reveal_denied; break: the call.cut pass restored.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-4",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_walls_read_rule.py (T10 lines 100-135, T11 138-156, T18 272-289, T20 307-339, T31 446-463) and next/tests/hooks/test_walls_read_stop.py (T24, line 116)",
+    "problem": "Tests that cannot fail on their break (each applied in a clone of the mark, the named test run): (1) T10: W1's story, contract and event-log reads and all of W3 sit behind 'if story:', 'if contracts:', 'if events:' and 'if worktree.exists():' on a project made with story=None, so they never run; a break blocking every Read under .factory/stories/, /contracts/ and /local/events/ passes T10. (2) T11: the symlink is specs/product/linked.md, not the allowed name brief.md, so its block comes from spec-product and D4's 'never outside' is untested; the plan's break 'lift on any allowed class' passes. (3) T18: no row with dispatch absent ([other]) and no refused Task call; the breaks 'absent as *' and 'Task not judged' pass. (4) T24: read_events(project) reads <project>/events while fire() sends events to .factory/local/events, so 'no agent.stop is logged' asserts on an empty list (measured: the events written were six rule.block, the list read was empty). The behaviour holds (measured through hook.py notify: a blocked stop logs rule.block and no agent.stop; a passing stop logs agent.stop). (5) T31: classes_of is patched with a zero-argument function, so the call raises TypeError, not OSError; the plan's break 'catch OSError' (return None on OSError) passes. (6) T20: 'printed in err' is met by the reason line, so the plan's break 'print the stray path' in the fix passes.",
+    "proposed_resolution": "(1) Build T10 on rule_projects.story_project, as plan section 2 says, and drop the conditions; (2) make brief.md itself the symlink to /etc/hosts; (3) add workflow-subagent ([other]) starting an agent and the implementer's Task of the adversary, both dispatch_denied; (4) read .factory/local/events (or point VSDD_EVENTS_DIR at <project>/events) and assert that a passing stop does log agent.stop; (5) patch with def raising(*args, **kwargs): raise OSError(...); (6) assert the fix line 'Read <printed>.'. Each test then fails on its plan break.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-5",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_bash_tokens, lines 216-234)",
+    "problem": "A test that passes only where the temporary directory has no space: T15 writes cat {scenario} and the python3 -c form with the absolute path unquoted. Run with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space (checklist step 12), the product-owner's form splits into '<tmp>/dir' and two more words and is refused class_denied (outside): FAILED test_walls_read_rule.py::test_bash_tokens. The five test_rule_tables.py failures in the same environment fail at the base 69f1be63 as well and are not this unit's.",
+    "proposed_resolution": "shlex.quote the paths in T15's forms (and in any other test that writes an absolute path into shell text); rerun the unit's files under the step-12 environment.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-6",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-walls-read.json (widen-walls-write-r3-C2-1, widen-walls-write-r3-C2-2)",
+    "problem": "Two outcomes marked fixed with a part unbuilt. C2-1's resolution ends 'In TR, with paths.tmp_root and paths._slash_tmp patched to a directory the project is not under, main's Write of that brief exits 0, and so does the implementer's Write of that source'; C2-2's says 'Add one TR case: main's Write into an existing {wt}/.factory/ gives write-scopes/stray_state_path'. Neither case is in the tree; C2-1's outcome does not mention its case, C2-2's says it is recorded under needs, which is no ledger entry. The code half holds (measured on this folding filesystem with tmp_root and _slash_tmp patched: main's Write via the upper-case root and the implementer's Read via it exit 0), but no full-registry test fails if the end-to-end symptom returns.",
+    "proposed_resolution": "Add both cases to a file this unit owns (tests/hooks/test_walls_read_*.py is walls-read's own line), through the full registry, C2-1's inside the folding guard; breaks: C2-1's re-rooting applied to the anchored form only, C2-2's exists-alone test. Otherwise record each remainder as left-for-builder for walls-write's next unit with that resolution, and mark the outcomes partial.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-7",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "rewrite/findings/sources/extra-widen-walls-read.json",
+    "problem": "Plan section 6 names the records this unit writes in extra-widen-walls-read.json: an H1 finding (Policy.row resolves the agent types reveals and callers to those tables, fact 2, T27) and the H3 open list (the forms outside S1 and S3). The file holds WB-walls-read-1 to 4 only; no H1 entry on Policy.row is in the ledger (searched), and there is no open list, so both defects are dropped. WB-walls-read-4 records the Glob over-block of WR-walls-read-1 as a minor to watch, with no concrete resolution.",
+    "proposed_resolution": "Add the H1 entry (vsdd/hooks/policy.py Policy.row: an agent_type that names a wall-table key, reveals or callers, is refused PolicyInvalid or read as other; a test in the core's own file with the break 'return the table as a row'), and the open list (WR-walls-read-13 serves). Replace WB-walls-read-4 with WR-walls-read-1.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-8",
+    "origin": "widening walls-read, review",
+    "severity": "major",
+    "where": "rewrite/spec/rules/read-walls.md (line 52) and rewrite/spec/commands/path.md",
+    "problem": "vsdd path's wall is stated two ways, by the fixes of WB-catalogue-2 and WR-catalogue-F1-1, both marked fixed. read-walls.md's limit sentence says 'vsdd refs, coverage and path print the paths and titles of files in the caller's denied classes other than holdout and reviews'; path.md says the path of a walled id is shown whenever the caller may run the command. The tool agrees with path.md: in a scratch project vsdd path HS-001 printed .factory/holdout/HS-001.md (exit 0), and the hook passes the implementer's vsdd path HS-001. So read-walls.md is wrong for path. WR-catalogue-F1-1's resolution ends 'shows the path of a walled id only when the caller may read it'; that clause is not built and the outcome quotes it as 'whenever the caller may run it'. path.md's first sentence ('shown to any caller whose read wall allows the file's classes') reads as a rule nothing enforces.",
+    "proposed_resolution": "read-walls.md: 'vsdd refs and coverage print the paths and titles of files in the caller's denied classes other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included.' path.md: one sentence, 'any caller holding the read group may run it; it has no [reveals] entry, so it shows that a walled artifact exists'. Record WR-catalogue-F1-1 as fixed with that departure (the limit WB-catalogue-2 chose), or, if the user wants the stricter answer, add \"path\" = [\"holdout\", \"reviews\"] to [reveals] with a T17 case.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-9",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_SCHEME_RE and file_address, lines 235-260)",
+    "problem": "The file: scheme is matched as a substring anywhere in a string, so an http address that holds the letters 'file:' is refused: the ui-reviewer's browser_navigate to http://localhost:3000/user/profile:edit and to http://localhost:3000/?q=file:x are read-walls/address_unreadable (measured in process with the row). W11's class (an http address).",
+    "proposed_resolution": "Match file: only at the start of a string or after a character outside [A-Za-z0-9+.-] (a scheme boundary). T19 gains both addresses passing; break: the unanchored match.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-10",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_ancestor_block line 264; SELFTEST_CASES lines 48-61); next/tests/hooks/test_walls_read_scenario_text.py",
+    "problem": "Details that differ from 3.1 and section 7: (1) the ancestor_search fix is the literal 'Narrow the path to a directory below <root>.', the placeholder never filled; (2) SELFTEST_CASES' payload carries no agent_type, so it is the main session's Read, while 3.1 and the code's own comment say the implementer's; (3) T23 test_quote_examples does not exist (its cases are in four tests of other names).",
+    "proposed_resolution": "(1) Format E (or the project root) into the fix and assert it in T20; (2) add agent_type vsdd-factory:implementer and an agent_id to the case; (3) name one of the four tests test_quote_examples or record the rename.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-11",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_CODE_INTERPRETERS line 53, recursive_roots line 209) and next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_mentions line 459, _product_ancestry line 405, _browser line 576)",
+    "problem": "Departures from 5.4 S1 and 3.2 that the account does not report: (1) the -c string of python, python3, pypy3, node, perl and ruby is skipped as a word, while R1 and rules/read-walls.md say each argument word; (2) B2 scans segment.text, which leaves out redirect words and here-strings, while the plan and the spec say the raw command text: the implementer's xargs cat <<< .factory/holdout/HS-001.md passes; (3) recursive_roots returns () on any exception (3.2 gives that only to read_targets), so a fault makes a recursive search pass; (4) _product_ancestry catches every exception of config.get and skips the class, a pass where it cannot measure; (5) browser_file_upload's relative paths are judged unjoined: .factory/holdout/HS-001.md answers stray_state_path, not class_denied.",
+    "proposed_resolution": "(1) Keep it and say so in rules/read-walls.md, or read the word; (2) run B2 over the redirect targets too (or the command's whole text), with a T16 case for <<<; (3) and (4) narrow each except to the fault measured (KeyError for an absent key) and let the rest leave check as rule_error, with a test raising TypeError; (5) join a relative upload path with ctx.cwd before judging, with a T19 case.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-12",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_walls_read_rule.py, next/tests/hooks/test_walls_read_stop.py",
+    "problem": "Conditions the spec states with no worked example (each break applied in a clone of the mark, the unit's files and test_rule_tables.py run): (1) D6's lines .factory, /.factory/ and /.factory (break: accept .factory/ only; passes); (2) B2 'compared without case' (break: case-sensitive; passes); (3) D10 'the assistant lines after the last user line' (break: earlier turns kept; test_walls_read_stop.py passes); (4) D5's 'E above the project' branch (break: removed; passes, since product ancestry covers it whenever a product glob is configured); (5) D5's '.factory in any case' for Grep (break: case-sensitive; passes, the only upper-case pattern is a Glob refused first by item 75); (6) D14's second half, adding reference to a row keeps it out.",
+    "proposed_resolution": "One example each: T12 with each exclude spelling and Grep glob .FACTORY/holdout/**; T16 with python3 -c 'open(\".FACTORY/holdout/x\")'; T25 with a transcript whose quoting assistant turn precedes a tool_result and a paraphrasing final turn (passes) and the reverse (blocks); T31 with a scratch row denying reference.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-13",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/scenario_text.py",
+    "problem": "Open list for H3 (S1, S3, S7). Measured in process with the row only, holdout file at .factory/holdout/HS-001.md, implementer unless named, exit 0 each: (1) (cd .factory && cat holdout/HS-001.md), a subshell; (2) xargs cat <<< .factory/holdout/HS-001.md, a here-string; (3) tar cf - .factory | tar tf - and cp -r .factory /tmp/x; (4) grep -r token .factory, rg token .factory, find .factory -type f -exec cat {} + and ls -R .factory (the stated limit for rows not denied product code); (5) python3 -c \"import pathlib; print(pathlib.Path('.factory','holdout','HS-001.md').read_text())\"; (6) S3: main's Grep with glob .fact*/** from the root (the plan's accepted case); (7) S7: the product-owner's reply with the quote broken by line numbers ('1 The attacker / 2 signs in with / 3 a stolen token and reads') and with a zero-width space inside a word both pass. The other 25 S1 forms tried (globs, ./ and // spellings, quotes inside the word, cd chains, $(...) around a literal, git show, env/nice prefixes, awk, while-read with <, 0<, exec 3<, diff, a symlink under tmp) are blocked.",
+    "proposed_resolution": "The stricter answer of plan 5.4: read opaque segments, recursive readers for every row, git show of the state branch and interpreters' string literals; B2 over the whole text including redirect words. For S7, drop digit-only tokens and Unicode format characters (category Cf) before counting words.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-14",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, next/plugins/vsdd-factory/py/vsdd/scenario_text.py, next/tests/hooks/",
+    "problem": "Dead code and second definitions: (1) reads._BOUNDARY_STOPS is unused (the live copy is read_walls._BOUNDARY_STOPS); (2) read_walls.py line 365 classes and line 700 saw_user are never used (ruff F841); (3) scenario_text.quoted's 'if not needle: continue' at the end of the loop does nothing; (4) read_walls._glob_stem, _is_product, _has_shipped_globs and _state_denial re-derive what reads.prefixes, denies_product and _globs_of compute (one home); (5) T12's main_grep lambda and the imports Path and read_events in test_walls_read_rule.py are unused (ruff F841, F401; also F541 twice, E731 twice); (6) four payload files nothing reads: PreToolUse/walls-read-glob.json, PreToolUse/walls-read-browser.json, SubagentStop/walls-read-stop.json, SubagentStop/walls-read-stop-transcript.json; (7) test_classes.py::test_stray_state_path asserts the same line twice; (8) T22's docstring cites WB-walls-read-2 for the pair WB-walls-read-1 records.",
+    "proposed_resolution": "Delete (1), (2), (3), (5) and (7); move (4) into reads beside prefixes and denies_product; use the payloads in T12, T19 and T24 or delete them; correct the id in T22.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-15",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note, lines 294-297) and next/tests/unit/test_policy.py (lines 24-25)",
+    "problem": "The corrected note says the design's tables/callers.toml carries the same lists 'and a test holds the two equal'; test_s4_tables_tie holds HUMAN_ONLY equal, but no test holds merge_guard.GOVERNED equal to the design's GOVERNED (test_policy.py reads GOVERNED from the design only). test_policy.py lines 24-25 still say the constants have one home in the design table 'until the hook rules ship (H6) and vsdd/hooks/model.py takes them', WB-gate-guard-1's stale fact in a test file that test_s4_note_names_the_code_homes does not search.",
+    "proposed_resolution": "Add the GOVERNED tie (tuple(merge_guard.GOVERNED) == tuple(design['GOVERNED'])) beside the HUMAN_ONLY one, and correct the test_policy.py comment to name the two code homes; the comment lies outside this unit's one-list hunk, so C2's next unit or close-out.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-16",
+    "origin": "widening walls-read, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml ([rules.read-walls], line 28)",
+    "problem": "A fact stated in two places that now disagree: [rules.read-walls] tools = Read, Grep, Glob, Bash, Agent, while rules/read-walls.md's Runs-on row and the registry row add Task and the four browser tools.",
+    "proposed_resolution": "The orchestrating session's spec pass adds Task and the browser matcher atom to [rules.read-walls].tools, or the table says its list is the core tools only.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

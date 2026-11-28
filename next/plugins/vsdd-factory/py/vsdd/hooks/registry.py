@@ -383,6 +383,32 @@ RULES: tuple[RuleEntry, ...] = (
             "rule passes."
         ),
     ),
+    RuleEntry(
+        id="read-walls",
+        on=(
+            (
+                "PreToolUse",
+                (
+                    "Read",
+                    "Grep",
+                    "Glob",
+                    "Bash",
+                    "Agent",
+                    "Task",
+                    "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
+                ),
+            ),
+            ("SubagentStop", ()),
+        ),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "The caller's row may read this class: paths, searches, shell reads, "
+            "vsdd reveals, dispatches and file: addresses; a final message "
+            "carries no scenario text to the main session."
+        ),
+    ),
     # <<< rules
 )
 

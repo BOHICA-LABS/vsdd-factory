@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WB-walls-read-1",
+    "origin": "widening walls-read, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/walls-read.md (1.4 W8, 7 T22)",
+    "problem": "The plan's W8 claim 'no entry is a block of this rule for W8's callers' does not hold for the pair (`seam-2-7`, the `[other]` and `vsdd-factory:verifier` callers): the entry `vsdd review show S-9.01` reveals the `reviews` class, and both callers' rows deny `reviews`, so the rule refuses it by design. T22 as written fails on the shipped corpus.",
+    "proposed_resolution": "T22 pins the two pairs as expected `reveal_denied` blocks (done in this unit's test), and wave 2's planners read the W8 wording as 'no path read of the corpus is blocked for W8's callers; `vsdd` reveals follow the callers' own deny lists'.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-walls-read-2",
+    "origin": "widening walls-read, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (file_address)",
+    "problem": "A `file:` address whose host part is percent-encoded (`file://%6Cocalhost/...`) is refused as an unknown host, because the host is compared before the escapes are decoded and the design's forms name `localhost` literally. A platform-produced address never spells the host that way, so no observed form regresses; the refusal is the fail-closed answer.",
+    "proposed_resolution": "Accept it as the refusal it is; if a case shows up, decode the host part before the comparison in `file_address` (one line, the decoder already imported).",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-walls-read-3",
+    "origin": "widening walls-read, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (D3's directory judgment, applied in _path_block)",
+    "problem": "The rule judges an existing directory as a file `_` directly in it (D3). A `Read` tool call names files, not directories, so the judgment only bites on search roots, `ls`-like Bash words and browser uploads; but for the `Read` of an existing directory the rule now answers `class_denied` where the directory itself carries no class. No observed ordinary use reads a directory with the Read tool.",
+    "proposed_resolution": "Leave as built: failing closed on a directory read is harmless and the verdict names the class. Revisit only if the platform's Read of a directory becomes an ordinary form.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-walls-read-5",
+    "origin": "widening walls-read, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py (Policy.row)",
+    "problem": "H1, from the plan's section 6: `Policy.row` resolves the agent types `reveals` and `callers` to those tables (fact 2), and a wall row whose `agent_type` names one of the table keys is a policy fault. Neither half is built in the core: an unlisted name falls to `[other]`, and `Policy.row` answers the two table keys as rows named `reveals` and `callers` — measured: `tables().row('reveals')` returns a row named reveals and `row('callers')` one named callers — so only the rule's own `_validated_row` refuses the two keys today, one caller late and only for this rule. Tested in the core's file, the break 'return the table as a row' (T27 asserts the observable refusal from the rule's side).",
+    "proposed_resolution": "`Policy.row` refuses an `agent_type` that names a wall-table key (`reveals`, `callers`) or resolves it as `[other]` names it — one judgment in the core, where every gate benefits. The fix belongs to hook-core (H1), whose unit is in flight; recorded here because the plan's section 6 promised the entry and the ledger held none.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  }
+]

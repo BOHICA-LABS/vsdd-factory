@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-walls-read-F1-1",
+    "origin": "widening walls-read, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/walls-read.md (section 1.4, row W2)",
+    "problem": "Finding WR-walls-read-1's fix changes the search-root stem rule and adds the item-75 descent condition, so the plan's W2 row ('main: Grep, Glob from the project root') now understates the ordinary use it must name: the corpus Glob forms src/**/*.rs, docs/*.md, *.md, README.md and *.toml pass from the root, `**/*.rs` from the root is refused, and a search rooted inside the state directory in a class the row reads (`.factory/stories/**`) passes. The plan file is the orchestrating session's; this unit may not edit it.",
+    "proposed_resolution": "Amend W2 to name the refusal and the passing forms (the sentence T12 and T9 now pin), in the orchestrating checkout.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

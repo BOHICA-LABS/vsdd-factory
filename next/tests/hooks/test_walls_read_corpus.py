@@ -1,0 +1,85 @@
+"""The corpus of ordinary commands against `read-walls` (plan wave-1
+walls-read.md 1.4 W8, 7 T22): no entry is a block of this rule for the
+callers of the ordinary use — the main session, `[other]` and every
+`story_only` row — run each as each, through the real runner with this unit's
+row only."""
+
+from __future__ import annotations
+
+from tests.hooks import runner_helpers as helpers
+from tests.hooks import rule_projects
+from tests.hooks.test_ordinary_commands import corpus
+from tests.hooks.test_runner import base_env
+from vsdd.hooks import registry
+
+ROW = next(entry for entry in registry.RULES if entry.id == "read-walls")
+
+WALLS = "vsdd-factory:"
+STORY_ONLY = (
+    "vsdd-factory:test-writer",
+    "vsdd-factory:implementer",
+    "vsdd-factory:verifier",
+    "vsdd-factory:demo-recorder",
+    "vsdd-factory:technical-writer",
+    "vsdd-factory:devops",
+)
+
+
+def callers():
+    yield ""
+    yield "other"
+    for name in STORY_ONLY:
+        yield name
+
+
+def test_corpus_passes(tmp_path):
+    """T22: every corpus entry as each W8 caller, no `read-walls` block —
+    but one design pair aside: `vsdd review show` reveals the `reviews`
+    class, and the `[other]` row denies `reviews` (the plan's W8 claim
+    overlooks that pair; finding WB-walls-read-1), so exactly that pair
+    blocks `reveal_denied`."""
+    project = rule_projects.story_project(tmp_path)
+    plugin = str(helpers.PLUGIN)
+    tmp = str(tmp_path / "scratch")
+    (tmp_path / "scratch").mkdir()
+    entries = corpus(root=str(project.root), wt=str(project.worktree), plugin=plugin, tmp=tmp)
+    seen = 0
+    # `vsdd review show` reveals `reviews`; the callers of W8 whose row
+    # denies `reviews` (the `[other]` row, the verifier) are refused by
+    # design — the plan's W8 claim overlooks the pair (WB-walls-read-1)
+    known = {
+        ("seam-2-7", "other"): "reveal_denied",
+        ("seam-2-7", "vsdd-factory:verifier"): "reveal_denied",
+    }
+    for entry in entries:
+        for caller in callers():
+            payload = {
+                "hook_event_name": "PreToolUse",
+                "tool_name": "Bash",
+                "tool_input": {"command": entry["command"]},
+                "cwd": str(project.worktree) if entry["where"] == "worktree" else str(project.root),
+                "session_id": "sess_corpus",
+                "permission_mode": "default",
+            }
+            if entry["caller"]:
+                payload["agent_type"] = entry["caller"]
+                payload["agent_id"] = "agent-corpus"
+            if caller:
+                payload["agent_type"] = caller
+                payload["agent_id"] = "agent-corpus"
+            else:
+                payload.pop("agent_type", None)
+                payload.pop("agent_id", None)
+            env = base_env(project.root)
+            env["VSDD_EVENTS_DIR"] = str(project.root / ".factory" / "local" / "events")
+            env.setdefault("CLAUDE_PLUGIN_ROOT", str(helpers.PLUGIN))
+            code, _out, err = helpers.run_hook(payload, "gate", entries=(ROW,), env=env)
+            expected = known.get((entry["name"], caller))
+            if expected:
+                assert code == 10, (entry["name"], caller, err)
+                assert f"read-walls/{expected}" in err, (entry["name"], caller, err)
+            else:
+                assert code == 0, (entry["name"], caller, err)
+                assert "read-walls/" not in err, (entry["name"], caller, err)
+            seen += 1
+    assert seen >= len(entries) * 8

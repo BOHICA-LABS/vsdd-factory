@@ -1,0 +1,50 @@
+[
+  {
+    "id": "L2-c2-2",
+    "outcome": "fixed",
+    "what_was_done": "1, one entry per listable kind: confirmed built, the 32 entries of [reveals] pinned by the wall-table tests. 2, `list project-conventions = [\"guidance\"]`: present at the base and pinned by T3. 3, a code-reviewer may list project conventions: asserted by T17. 4, the spec text of `rules/read-walls.md` now states that a kind with no entry reveals every class the caller is denied; the rule's D7 reader implements it (`vsdd list nonsuch` is refused for a walled caller).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd), next/plugins/vsdd-factory/py/vsdd/policy/walls.toml ([reveals]), rewrite/spec/rules/read-walls.md, next/tests/hooks/test_walls_read_rule.py::test_vsdd_reveals, next/tests/hooks/test_walls_read_policy.py::test_dispatch_and_conventions"
+  },
+  {
+    "id": "P3SEAM-24",
+    "outcome": "fixed",
+    "what_was_done": "Part 3 only (parts 1 and 2 are records-locks'): no code was needed beyond the row's wiring — the core refreshes the run lock on every PreToolUse it receives, and the read-walls row wires Read and Grep, so an implementer's Read in its story worktree moves the lock entry's `seen` while the main session's call does not. Asserted by T32, which also pins hooks.json's PreToolUse matcher to name Read and Grep.",
+    "where": "next/plugins/vsdd-factory/hooks/hooks.json, next/tests/hooks/test_walls_read_rule.py::test_read_refreshes_lock"
+  },
+  {
+    "id": "widen-walls-write-r3-C2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "The spelling on disk has one home now: H/paths.py gained `_disk_spelling(path, root)`, which re-roots a path at its first ancestor that is `os.path.samefile` the resolved root (the walk of `_anchored`) and respels the part below the root with `_on_disk`. `_forms` applies it to every form, the resolved form included, and drops duplicates, so a spelling through a case variant of the root's own name or of an ancestor's collapses to one form, region state; `stray_state_path` tests containment on its answers for the typed and the resolved form in place of the two respell legs (the samefile prefix leg is kept as the identity fallback where the re-rooting cannot speak). The plan's D7 sentence is amended here: the on-disk respell applies to every form, not to the anchored form alone. The full-registry case the resolution names is built in the fix round of finding WR-walls-read-6, strengthened in the second round with the temporary region patched off the project: main's Write of the brief through the upper-case root exits 0 through every shipped rule (TH/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source, the implementer's source write beside it). Left-for-builder for walls-write (the one remainder): the same case in its own TH/test_walls_write_rule.py, whose file this unit's hunk does not cover.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_disk_spelling, _forms, stray_state_path), next/tests/hooks/test_classes.py::test_case_variant (break: the re-rooting applied to the anchored form only), next/tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source"
+  },
+  {
+    "id": "widen-walls-write-r3-C2-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "The missing tests are in. TC::test_stray_state_path now creates `{wt}/.factory/specs/` and asserts that the existing stray copy still strays, outside the folding guard; inside the guard the same holds for `{wt}/.FACTORY/specs/prd.md` and for `{root.parent}/{ROOT-UPPER}/.worktrees/S-9.01/.factory/specs/prd.md`, each with its directory present. With the identity behaviour weakened (an existence test alone, C2-2's break), the existing `.factory` directory reads as the state directory and the assertions fail. The full-registry case the resolution names is built in the fix round of finding WR-walls-read-6, strengthened in the second round with the temporary region patched off the project: main's Write into an existing `{wt}/.factory/` answers `stray_state_path` through every shipped rule (TH/test_walls_read_registry.py::test_main_write_into_a_stray_factory). Left-for-builder for walls-write (the one remainder): the companion case in its own TH/test_walls_write_rule.py, whose file this unit's hunk does not cover.",
+    "where": "next/tests/hooks/test_classes.py::test_stray_state_path, next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path), next/tests/hooks/test_walls_read_registry.py::test_main_write_into_a_stray_factory"
+  },
+  {
+    "id": "WB-walls-write-5",
+    "outcome": "fixed",
+    "what_was_done": "The duplicated specificity scan is folded: `_glob_classes` is the one scan of the class table, and the state branch of `_classify` answers from it (`_state_classes` deleted), so the two scans cannot drift apart. The behaviour is unchanged: the scan is position-independent, matching every class with globs against the path relative to the root, innermost first.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_glob_classes, _classify)"
+  },
+  {
+    "id": "WB-gate-guard-1",
+    "outcome": "fixed",
+    "what_was_done": "The closing note of walls.toml names the lists' code homes now: HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py. The expected-failure mark of gate-guard's test_s4_note_names_the_code_homes is gone and the test passes as written.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note), next/tests/hooks/test_gate_guard_subcommands.py::test_s4_note_names_the_code_homes"
+  },
+  {
+    "id": "WB-catalogue-2",
+    "outcome": "fixed",
+    "what_was_done": "Taken as a limit and written where the design reads it: `vsdd path` of a walled id is shown whenever the caller may run the command — it shows that the artifact exists and nothing more, and `path` is not the way to read the file. Stated in `commands/path.md` as the command's own wall rule and in the limit sentence of `rules/read-walls.md`. No [reveals] entry was added: a path entry naming the union of classes would refuse `vsdd path` to callers denied any product class, which is stricter than the design's own wording. Amended in the fix round (finding WR-walls-read-8), where the two sentences had drifted: the limit sentence of `rules/read-walls.md` now reads 'refs and coverage ... other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included', and `commands/path.md` carries that one rule — measured through the tool and the hook, which agree (`vsdd path HS-001` prints `.factory/holdout/HS-001.md`).",
+    "where": "rewrite/spec/commands/path.md, rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "WR-catalogue-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "path.md no longer says 'Wall behaviour as for [[command:list]]', a rule path cannot inherit: the command's own wall rule stands in its place. Recorded with its true departure in this fix round (finding WR-walls-read-8): the stricter clause the finding proposed — 'only when the caller may read it' — is NOT built, and the shipped answer is the looser one, `vsdd path` printing the path of a walled id whenever the caller may run the command; the [reveals] entry `path = [\"holdout\", \"reviews\"]` that would enforce the stricter answer was not added, on the ground the builder's outcome already gives (a union entry would refuse `vsdd path` to callers denied any product class, stricter than the design's wording). Should the owner want the stricter answer, the entry plus a T17 case is the change.",
+    "where": "rewrite/spec/commands/path.md, rewrite/spec/rules/read-walls.md"
+  }
+]

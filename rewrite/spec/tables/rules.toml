@@ -25,7 +25,7 @@ relax = "Yes"
 fail = "closed"
 
 [rules.read-walls]
-tools = ["Read", "Grep", "Glob", "Bash", "Agent"]
+tools = ["Read", "Grep", "Glob", "Bash", "Agent", "Task", "the browser navigation tools"]
 checks = "The caller's row may not read the path class the call reaches; the dispatch table"
 result = "Block"
 relax = "Locked"

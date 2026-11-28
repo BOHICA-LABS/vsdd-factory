@@ -1,0 +1,47 @@
+# The read-walls case table (rules/read-walls.md), read by TH/test_rule_tables.py
+# (the fenced runner's `[[case]]` key). The projects are the named fixtures of
+# rule_projects.CASE_PROJECTS; the walls this rule judges are the wall table's,
+# so the caller rows are the payload's `agent_type`.
+
+[[case]]
+name = "the implementer's read of a holdout scenario is refused"
+project = "story-after-red"
+payload = "PreToolUse/walls-read-read.json"
+set = { "tool_input.file_path" = "{root}/.factory/holdout/HS-001.md", "cwd" = "{root}" }
+expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
+launcher = true
+
+[[case]]
+name = "the implementer's read of its story source passes every gate"
+project = "story-after-red"
+payload = "PreToolUse/walls-read-read.json"
+expect = { outcome = "allow", rule = "read-walls" }
+launcher = true
+
+[[case]]
+name = "the implementer's shell read of a scenario is refused"
+project = "story-after-red"
+payload = "PreToolUse/bash-agent.json"
+set = { "cwd" = "{worktree}", "tool_input.command" = "cat {root}/.factory/holdout/HS-001.md" }
+expect = { outcome = "block", rule = "read-walls", code = "class_denied" }
+
+[[case]]
+name = "the implementer's vsdd list of the holdout kind is refused"
+project = "story-after-red"
+payload = "PreToolUse/bash-agent.json"
+set = { "cwd" = "{worktree}", "tool_input.command" = "vsdd list holdout-scenario" }
+expect = { outcome = "block", rule = "read-walls", code = "reveal_denied" }
+
+[[case]]
+name = "the main session's grep of the state directory is an ancestor search"
+project = "develop-checkout"
+payload = "PreToolUse/grep-relative.json"
+set = { "cwd" = "{root}", "tool_input.path" = "{root}/.factory" }
+expect = { outcome = "block", rule = "read-walls", code = "ancestor_search" }
+
+[[case]]
+name = "the clerk starts no agent"
+project = "develop-checkout"
+payload = "PreToolUse/walls-read-agent.json"
+set = { "agent_type" = "vsdd-factory:clerk", "cwd" = "{root}" }
+expect = { outcome = "block", rule = "read-walls", code = "dispatch_denied" }

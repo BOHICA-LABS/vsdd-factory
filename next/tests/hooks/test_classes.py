@@ -300,15 +300,45 @@ def test_alias_spelled_directory_symlink(tmp_path):
 
 def test_case_variant(tmp_path, monkeypatch):
     """Where the filesystem folds case, a path typed with a variant spelling
-    of a stored name is classed by its on-disk spelling (D7, F2). Where
-    nothing folds — the twin, staged here by stubbing the fold test — the
-    typed spelling stands."""
+    of a stored name is classed by its on-disk spelling (D7, F2), and a
+    spelling through a case variant of the root's own name collapses onto one
+    form, region state, the on-disk spelling (finding
+    widen-walls-write-r3-C2-1). Where nothing folds — the twin, staged here
+    by stubbing the fold test — the typed spelling stands."""
     from vsdd.hooks import paths
 
     project = helpers.make_project(tmp_path)
     if paths._folds(project):
         ctx = make_ctx(project, edit(project, ".FACTORY/factory.toml"))
         assert ctx.classes == ("config",)
+        # A spelling through a case variant of the root's own name is one
+        # form, region state, the on-disk classes (finding
+        # widen-walls-write-r3-C2-1; break: the re-rooting applied to the
+        # anchored form only).
+        (project / ".factory" / "specs" / "product").mkdir(parents=True, exist_ok=True)
+        (project / ".factory" / "specs" / "product" / "brief.md").write_text("b\n")
+        governing = make_ctx(project, edit(project, "src/lib.rs")).project
+        upper_root = project.parent / project.name.upper()
+        forms = paths.forms_of(
+            upper_root / ".factory" / "specs" / "product" / "brief.md", governing
+        )
+        assert len(forms) == 1, [(str(f.path), f.classes) for f in forms]
+        assert forms[0].region == "state"
+        assert forms[0].classes == ("brief", "spec-product")
+        # The same collapse for a product path of a story worktree: the
+        # classes of the case-variant spelling are the physical spelling's.
+        story = helpers.make_project(tmp_path, story="S-9.01")
+        (story / "src").mkdir(exist_ok=True)
+        (story / "src" / "lib.rs").write_text("x\n")
+        story_governing = make_ctx(story, edit(story, "src/lib.rs")).project
+        upper_story = story.parent / story.name.upper()
+        variant = paths.classes_of(
+            upper_story / ".worktrees" / "S-9.01" / "src" / "lib.rs", story_governing
+        )
+        physical = paths.classes_of(
+            story / ".worktrees" / "S-9.01" / "src" / "lib.rs", story_governing
+        )
+        assert variant == physical
     # The twin: a filesystem that does not fold keeps the typed spelling.
     monkeypatch.setattr(paths, "_folds", lambda root: False)
     ctx2 = make_ctx(project, edit(project, ".FACTORY/factory.toml"))
@@ -361,6 +391,11 @@ def test_stray_state_path(tmp_path):
     root = Path(project).resolve()
     worktree = root / ".worktrees" / "S-9.01"
 
+    # A stray copy that already exists on disk is still a stray copy: the
+    # identity half must not read an existing .factory directory as the state
+    # directory (finding widen-walls-write-r3-C2-2; break: the existence test
+    # kept, the samefile half dropped).
+    (worktree / ".factory" / "specs").mkdir(parents=True, exist_ok=True)
     strayed = paths.stray_state_path(worktree / ".factory" / "specs" / "prd.md", governing)
     assert strayed == root / ".factory" / "specs" / "prd.md"
     # deep nesting returns what follows the last .factory component
@@ -373,8 +408,23 @@ def test_stray_state_path(tmp_path):
 
     # a case variant of the segment, where the filesystem folds
     if paths._folds(root):
+        # the variant stray copy exists too, and still strays (finding
+        # widen-walls-write-r3-C2-2)
+        (worktree / ".FACTORY" / "specs").mkdir(parents=True, exist_ok=True)
         strayed = paths.stray_state_path(
             worktree / ".FACTORY" / "specs" / "prd.md", governing
+        )
+        assert strayed == root / ".factory" / "specs" / "prd.md"
+        # a stray copy of the worktree spelled through a case variant of the
+        # root's own name, its directory present, still strays (finding
+        # widen-walls-write-r3-C2-2)
+        upper = root.parent / root.name.upper()
+        (upper / ".worktrees" / "S-9.01" / ".factory" / "specs").mkdir(
+            parents=True, exist_ok=True
+        )
+        strayed = paths.stray_state_path(
+            upper / ".worktrees" / "S-9.01" / ".factory" / "specs" / "prd.md",
+            governing,
         )
         assert strayed == root / ".factory" / "specs" / "prd.md"
         # a case variant spelled under the state directory itself is inside

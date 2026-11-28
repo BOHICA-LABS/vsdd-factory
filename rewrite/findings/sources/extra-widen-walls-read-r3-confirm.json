@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-walls-read-r3-C1-1",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names)",
+    "problem": "Caused by the fix of WR-walls-read-C1-2: a [reveals] entry that is no list is read as a list of its characters and reveals nothing, so the call passes where the rule cannot measure it. The fix wraps the kind's entry in list() and dropped the isinstance(names, list) test that refused it; the other entries were already wrapped at the sealed commit. Measured through the full registry in clones of the last mark d4323c45 and the sealed commit 150ebc82, with walls.toml changed to \"list holdout-scenario\" = \"holdout\" and \"refs --include-walled\" = \"holdout\": the implementer's vsdd list holdout-scenario exits 0 now and exited 10 read-walls/policy_invalid ('the [reveals] table holds an entry that is no list of strings') before; the implementer's vsdd refs X --include-walled exits 0 before and after. The static check policy_tables_are_consistent refuses such an entry in the shipped table, so only a table changed after the build reaches this. Not on the path of ordinary use.",
+    "proposed_resolution": "In read_walls._vsdd, test every entry read from [reveals] before converting it (the kind's entry, the longest entry, and each entry _flagged_names extends with): one that is not a list of strings raises PolicyInvalid. T27 (test_bad_rows_block) gains two scratch tables through its monkeypatch of hooks.policy.tables, list holdout-scenario and refs --include-walled each given as a string, each policy_invalid for the implementer's call; break: list() without the test.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-read-r3-C1-2",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd)",
+    "problem": "Caused by the fix of WR-walls-read-C1-2: a list call that names no kind and is not cut gets the cut reason. Measured through the full registry: main's vsdd list, vsdd list --help, vsdd list -h and vsdd list --json exit 10 read-walls/reveal_denied with 'the kind of vsdd list cannot be read, so every class the main caller may not read is judged.', though nothing was unread; the fix it gives ('Write the kind out: vsdd list <kind> is judged on the kind it names.') works. At the sealed commit they got F2. Whether vsdd list --help should pass at all (help reveals nothing, as [callers].read treats --help and -h) is D7's to settle; it was refused before this fix too. A message that misleads while its remedy works; not on the path of ordinary use (no vsdd list command is built yet).",
+    "proposed_resolution": "In read_walls._vsdd, give the list cut reason only when call.cut; a list call with no kind and nothing cut gets 'vsdd list names no kind, so every class the <row> caller may not read is judged.' with the same fix. T17 adds main's vsdd list --json refused with that reason; break: the cut reason for an uncut call.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-read-r3-C1-3",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_export_engine.py (test_grace_owed_after_the_leader_dies, test_grace_kept_when_the_waitid_observer_raises, test_signal_inside_the_engines_start_is_delivered)",
+    "problem": "Not this unit's: three export-engine tests fail under machine load and pass alone. In the full run of this unit's tree (base bc150024, load average about 560), they failed: test_grace_owed_after_the_leader_dies[waitid] at line 1137 and test_grace_kept_when_the_waitid_observer_raises at line 1196 ('the member's TERM trap never finished'), and test_signal_inside_the_engines_start_is_delivered at line 1261 (no 'signalled' in the double's log). Run once more by themselves (4 tests, both grace parameters), they passed in 9.17 s. Each measures a shell trap's wall-clock work (sleep 0.5, then a mark) against the engine's real 2.0 s STOP_GRACE_SECONDS, which a loaded machine overruns. The trunk commit 7d3582694 (the engine's start-window guards and its grace tests, measured in process), which is not under this tree, may already settle it.",
+    "proposed_resolution": "If 7d3582694 does not: in tests/unit/test_export_engine.py, the two grace tests monkeypatch engine.STOP_GRACE_SECONDS to 10 and _RUNNER_RACE sets it in its child, so the half-second trap is measured against a grace no load overruns, while the leader-dead path must still wait the grace out; break: the SIGKILL sent at the leader's death, which still fails both grace tests.",
+    "packages": ["T5"],
+    "on_slice_path": false
+  }
+]

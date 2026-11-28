@@ -143,13 +143,13 @@ def stray_state_path(path, project) -> Path | None:
     under the resolved ``project.state_dir``: the resolved project root,
     ``.factory`` and what follows the last such component. Else ``None``.
 
-    Containment is decided by the on-disk spellings and by identity: where
-    the filesystem folds, a spelling through a case variant of the root's
-    own name or of an ancestor's reaches the state directory, which the
-    on-disk respell (whose reach stops at the resolved root) and the
-    resolved form (``realpath`` keeps the typed case) do not carry — so the
+    Containment is decided on the on-disk spellings and by identity: where
+    the filesystem folds, both the typed and the resolved form are re-rooted
+    at the resolved root and respelled below it (``_disk_spelling``, the one
+    spelling of ``_forms``), so a spelling through a case variant of the
+    root's own name or of an ancestor's reaches the state directory; the
     prefix up to the ``.factory``-named component, when it exists and is
-    ``os.path.samefile`` the state directory, is inside it
+    ``os.path.samefile`` the state directory, is inside it beside them
     (finding WR-walls-write-C1-2)."""
     if project is None:
         return None
@@ -173,22 +173,24 @@ def stray_state_path(path, project) -> Path | None:
     measured = path
     resolved = Path(os.path.realpath(path))
     if _folds(root):
-        # Where the filesystem folds case, the under-state test is judged on
-        # the on-disk spelling of both the typed and the resolved form: a
-        # case variant of the segment names the same directory, also when the
-        # path is spelled through an alias of the project's parent, which
-        # only the resolved form's respell reaches (finding
-        # WR-walls-write-C1-2).
-        measured = _on_disk(path, root, {})
-        resolved = _on_disk(resolved, root, {})
+        # Where the filesystem folds case, containment is decided on the
+        # on-disk spelling of both the typed and the resolved form, each
+        # re-rooted at the root and respelled below it — the one spelling of
+        # ``_forms`` (finding widen-walls-write-r3-C2-1): a case variant of
+        # the root's own name, or of an ancestor's, collapses onto the root's
+        # own spelling, and a case variant of the segment names the directory
+        # its listing spells (finding WR-walls-write-C1-2).
+        listing: dict = {}
+        measured = _disk_spelling(path, root, listing)
+        resolved = _disk_spelling(resolved, root, listing)
     if _under(measured, state) or _under(resolved, state):
         return None
     for index in indexes:
-        # Containment by identity (finding WR-walls-write-C1-2): the spelling
-        # up to the .factory-named component names the state directory
-        # through any case variant of the root's name or of an ancestor's,
-        # which no respell reaches; samefile decides it whatever the
-        # spelling took.
+        # Containment by identity, where the re-rooting cannot speak: the
+        # spelling up to the .factory-named component may name the state
+        # directory itself, through a spelling no ancestor of the path
+        # shares with the root; samefile decides it whatever the spelling
+        # took (finding WR-walls-write-C1-2).
         prefix = Path(*parts[: index + 1])
         if os.path.exists(prefix) and os.path.samefile(prefix, state):
             return None
@@ -272,8 +274,33 @@ def _forms(literal: Path, project, where=None, raw: str | None = None) -> list[P
         root = Path(os.path.realpath(project.root))
         if _folds(root):
             listing: dict = {}
-            forms = [_on_disk(form, root, listing) for form in forms]
+            respelled: list[Path] = []
+            for form in forms:
+                spelled = _disk_spelling(form, root, listing)
+                if spelled not in respelled:
+                    respelled.append(spelled)
+            forms = respelled
     return forms
+
+
+def _disk_spelling(path: Path, root: Path, listing: dict) -> Path:
+    """One spelling on disk (finding widen-walls-write-r3-C2-1, the one home
+    of D7): the path re-rooted at its first ancestor that is
+    ``os.path.samefile`` the resolved root — the walk of ``_anchored``
+    (S3R-hook-runner-b-6) — then respelled below the root with ``_on_disk``.
+    A spelling through a case variant of the root's own name, or of an
+    ancestor's, collapses onto the root's own spelling, so the typed and the
+    resolved form of such a path are one form. Applied to every form, the
+    resolved one included."""
+    path = Path(os.path.abspath(path))
+    for parent in (path, *path.parents):
+        try:
+            if os.path.exists(parent) and os.path.samefile(parent, root):
+                path = root.joinpath(path.relative_to(parent))
+                break
+        except OSError:
+            continue
+    return _on_disk(path, root, listing)
 
 
 def _anchored(literal: Path, project) -> Path | None:
@@ -317,7 +344,7 @@ def _classify(abs_path: Path, project, where, plugin_root: str) -> list[str]:
         in_state = _under(abs_path, root / ".factory")
         in_project = _under(abs_path, root)
         if in_state:
-            names.extend(_state_classes(abs_path, root))
+            names.extend(_glob_classes(abs_path, root))
         else:
             # D5 (finding F4): a class with globs — ``reference``, matched
             # from the root wherever the path lies — replaces the product
@@ -392,38 +419,12 @@ def _slash_tmp() -> Path:
     return Path(os.path.realpath("/tmp"))
 
 
-def _state_classes(resolved: Path, root: Path) -> list[str]:
-    """Every class of ``classes.toml`` whose globs match the path relative to
-    the project root, innermost first. Specificity is the number of literal
-    (wildcard-free) path components of the deepest matching glob: a contained
-    class's glob reaches one component deeper than its container's."""
-    relative = resolved.relative_to(root).as_posix()
-    matched: list[tuple[int, str]] = []
-    for name, spec in tables().classes.items():
-        if not isinstance(spec, dict):
-            continue
-        globs = spec.get("globs")
-        if not isinstance(globs, list):
-            continue
-        depth = max(
-            (
-                _specificity(str(glob))
-                for glob in globs
-                if glob_regex(str(glob)).fullmatch(relative)
-            ),
-            default=-1,
-        )
-        if depth >= 0:
-            matched.append((-depth, name))
-    matched.sort()
-    return [name for _, name in matched]
-
-
 def _glob_classes(resolved: Path, root: Path) -> list[str]:
-    """Every class of ``classes.toml`` with ``globs`` whose globs match the
-    path relative to the project root, innermost first (D5): outside the
-    state directory such a class — ``reference`` — replaces the product
-    class (finding F4)."""
+    """The one specificity scan of the class table (finding WB-walls-write-5):
+    every class whose globs match the path relative to the project root,
+    innermost first. Inside the state directory this is the state class
+    answer; outside it, a globbed class — ``reference`` — replaces the
+    product class (D5, finding F4)."""
     if not _under(resolved, root):
         return []
     relative = resolved.relative_to(root).as_posix()

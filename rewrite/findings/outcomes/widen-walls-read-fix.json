@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-walls-read-1",
+    "outcome": "fixed",
+    "what_was_done": "search_root leaves off only the pattern's own last component (stem = clean when a wildcard component follows, clean[:-1] when the pattern ends literal), so `src/**/*.rs` and `docs/*.md` root at their last literal component and `**/*.rs`, `*.md`, `README.md`, `*.toml` root at the base. The item-75 Glob refusal now fires only when the unjoined rest can descend into a denied class below E (`_pattern_reaches`: a `**` or a brace reaches anywhere, a plain rest must be at least as deep as the shortest denied-class prefix below E), so the five corpus forms pass while bare `**/*.rs` stays refused. T9 pins the new shapes; T12 adds the five forms and the case-folded `.FACTORY/holdout/**` Grep. The plan's W2 amendment is recorded as a foreign defect (rewrite/plans/ is not this unit's to edit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root), next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, _pattern_reaches), next/tests/hooks/test_walls_read_reads.py::test_search_root, next/tests/hooks/test_walls_read_rule.py::test_search_verdicts"
+  },
+  {
+    "id": "WR-walls-read-2",
+    "outcome": "fixed",
+    "what_was_done": "D5 and D13 share one judgment of E: `_recursive_root` delegates to `_search_judged` with an empty rest, so a recursive root gets the state half (under-state, the `.factory` rest, the D6 measurement) beside the product half it already had. T29 adds the holdout-evaluator's `grep -rn x .factory/specs` and `find .factory` as ancestor_search and `grep -rn x .factory/holdout` as passing (holdout is not in that row's deny list, and no denied class lies below it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_recursive_root), next/tests/hooks/test_walls_read_rule.py::test_recursive_reader_walls"
+  },
+  {
+    "id": "WR-walls-read-3",
+    "outcome": "fixed",
+    "what_was_done": "A cut call is judged on the words it spoke: the `or call.cut` skip is gone. For `list` the kind's entry when the kind was read, else every class the row denies; for the other read commands the longest entry's classes plus, when the call is cut, the classes of every `--include-walled` entry whose subcommand words the call spoke (`_flagged_names`, fail closed). The six forms of the finding are reveal_denied in T17.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names), next/tests/hooks/test_walls_read_rule.py::test_vsdd_reveals"
+  },
+  {
+    "id": "WR-walls-read-4",
+    "outcome": "fixed",
+    "what_was_done": "All six un-failable guards rebuilt. (1) T10 runs on rule_projects.story_project with no conditions on story, contract, event log or worktree. (2) T11 makes brief.md itself the symlink to /etc/hosts (path classes as brief and outside; the D4 lift cannot reach outside) beside a real brief.md positive in a second project. (3) T18 adds the workflow-subagent (an unlisted agent_type, the [other] row, whose dispatch list is absent) starting an agent, and the implementer's Task of the adversary, both dispatch_denied. (4) T24 reads .factory/local/events through read_logged_events, asserts a passing stop logs agent.stop and a blocked one logs no second record. (5) T31 patches classes_of with `def raising(*a, **k)` raising OSError. (6) T20 asserts the fix line `Read <path>.` beside the reason.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_read_rows, test_allow_lifts_its_container_only, test_dispatch, test_remedies_work, test_spellings_and_regions), next/tests/hooks/test_walls_read_stop.py (test_stop_refuses_a_quote, read_logged_events)"
+  },
+  {
+    "id": "WR-walls-read-5",
+    "outcome": "fixed",
+    "what_was_done": "T15 quotes the absolute paths into the shell text with shlex.quote, so a temporary directory whose name holds a space spells one word; the unit's files were rerun under a step-12 environment (TMPDIR a symlink to a directory with a space, LC_ALL set non-English, stdin closed, git config pointed at empty files) and pass. The five test_rule_tables failures of that environment are the base's, not this unit's.",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_bash_tokens"
+  },
+  {
+    "id": "WR-walls-read-6",
+    "outcome": "fixed",
+    "what_was_done": "Both full-registry cases are built in a new file on the unit's own line: main's Write of the brief through the upper-case root and the implementer's source write exit 0 (C2-1, red evidence written first so tests-first stands aside), and main's Write into an existing `{wt}/.factory` answers write-scopes/stray_state_path (C2-2); the four idle payloads are used beside them (browser http passes, `**/*.rs` Glob is an ancestor search, the paraphrase stop passes, the quoting transcript is refused). Both outcomes in outcomes/widen-walls-read.json are marked partial, each naming the remainder left-for-builder for walls-write (the companion cases in its own TH/test_walls_write_rule.py).",
+    "where": "next/tests/hooks/test_walls_read_registry.py, rewrite/findings/outcomes/widen-walls-read.json"
+  },
+  {
+    "id": "WR-walls-read-7",
+    "outcome": "fixed",
+    "what_was_done": "extra-widen-walls-read.json now carries the H1 entry (Policy.row refuses a wall-table key as agent_type or resolves it as [other]; tested in the core's file with the break 'return the table as a row' — T27 asserts the observable refusal from the rule's side; the core fix itself is hook-core's, whose unit is in flight), and the open list of the forms outside S1 and S3 as WR-walls-read-13. WB-walls-read-4 (the item-75 over-block watch) is replaced by the review's WR-walls-read-1, whose fix closed it; the remaining builder entries keep their numbering (WB-walls-read-1..3).",
+    "where": "rewrite/findings/sources/extra-widen-walls-read.json"
+  },
+  {
+    "id": "WR-walls-read-8",
+    "outcome": "fixed",
+    "what_was_done": "The two spec sentences agree now, on the looser answer the tool and the hook both measure: `rules/read-walls.md`'s limit sentence reads 'refs and coverage ... other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included', and `commands/path.md` carries that one rule in place of the unenforced first sentence. WR-catalogue-F1-1 is recorded as fixed with that departure (the stricter clause is not built, no [reveals] entry for path) and WB-catalogue-2's outcome corrected in outcomes/widen-walls-read.json.",
+    "where": "rewrite/spec/rules/read-walls.md, rewrite/spec/commands/path.md, rewrite/findings/outcomes/widen-walls-read.json"
+  },
+  {
+    "id": "WR-walls-read-9",
+    "outcome": "fixed",
+    "what_was_done": "file_address matches `file:` only at the start of the text or after a character outside [A-Za-z0-9+.-] (`_scheme_match`), so the letters of a word (`profile:edit`) are no scheme; a relative form still raises from an argument position (start, whitespace, quote or bracket) and a `file:` fragment inside another token's value (`?q=file:x`) is no address — T8 pins both http addresses as None and the relative form as raising, and T19 navigates both addresses as passing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_scheme_match, _SCHEME_STARTS, file_address), next/tests/hooks/test_walls_read_reads.py::test_file_address_forms, next/tests/hooks/test_walls_read_rule.py::test_browser"
+  },
+  {
+    "id": "WR-walls-read-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) _ancestor_block formats the search root E into the remedy (`Narrow the path to a directory below <E>.`), no literal `<root>` placeholder, asserted in T20. (2) SELFTEST_CASES' payload carries agent_type vsdd-factory:implementer and an agent_id, as 3.1 says. (3) The T23 test of the plan's name test_quote_examples exists (the renamed test_counts_share_or_pass).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_ancestor_block, SELFTEST_CASES), next/tests/hooks/test_walls_read_rule.py::test_remedies_work, next/tests/hooks/test_walls_read_scenario_text.py::test_quote_examples"
+  },
+  {
+    "id": "WR-walls-read-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) The code-interpreter `-c` skip is stated in the spec's grammar (read-walls.md), the cheap honest answer to 'state it or read the word'. (2) B2 runs over input-redirect targets beside the raw text (`_mentions`/`_mention_hit`; ops holding `<`, so `>` stays a write), with the T16 here-string case `xargs cat <<< .factory/holdout/HS-001.md` — that form is off the open list. (3) recursive_roots answers () only on the measured fault (KeyError), other faults leave as rule_error. (4) _product_ancestry catches KeyError of config.get alone. (5) A relative upload path is joined with ctx.cwd, with a T19 case answering class_denied.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (recursive_roots), next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_mentions, _mention_hit, _product_ancestry, _browser), rewrite/spec/rules/read-walls.md, next/tests/hooks/test_walls_read_rule.py (test_bash_mentions, test_browser)"
+  },
+  {
+    "id": "WR-walls-read-12",
+    "outcome": "fixed",
+    "what_was_done": "One worked example each: T12 loops the four D6 exclude spellings and adds the case-folded `Grep glob .FACTORY/holdout/**` (folding guard); T16 adds the case-blind B2 form through a python3 -c string; T25 adds a multi-turn transcript in both orders (quote before the last user line passes, after it blocks); T31 adds the D14 example — a scratch row adding `reference` to read_deny still denies no product class, so with an invalid configuration its source read passes while the reference denial bites.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_bash_mentions, test_spellings_and_regions), next/tests/hooks/test_walls_read_stop.py::test_stop_multi_turn_transcript"
+  },
+  {
+    "id": "WR-walls-read-13",
+    "outcome": "fixed",
+    "what_was_done": "The S7 half is closed in code: scenario_text.words_of drops Unicode format characters (Cf, the zero-width space among them) before splitting and digit-only tokens after it, so a quote broken by line numbers or carrying an invisible character is still counted — T23 asserts both. The shell halves stay open deliberately (the plan 5.4 stricter answer: opaque segments, recursive readers for every row, git show of the state branch, interpreter literals, B2 over the whole text) and are recorded as the open list WR-walls-read-13 in extra-widen-walls-read.json, with the here-string form struck from it (fixed under WR-walls-read-11).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/scenario_text.py (words_of), next/tests/hooks/test_walls_read_scenario_text.py::test_quote_examples, rewrite/findings/sources/extra-widen-walls-read.json"
+  },
+  {
+    "id": "WR-walls-read-14",
+    "outcome": "fixed",
+    "what_was_done": "Dead code deleted: reads._BOUNDARY_STOPS (read_walls' copy is the used one), read_walls' unused locals (classes in the rewritten _recursive_root, saw_user in _transcript_text), scenario_text.quoted's trailing no-op continue, T12's unused main_grep lambda and the unused imports (Path, read_events). The second derivations are folded into reads (has_globs, is_product, glob_stem, denies_state) and read_walls calls them; the four idle payload files are used by the new registry test; test_stray_state_path's duplicated assertion is reduced to one; T22's docstring cites WB-walls-read-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, next/plugins/vsdd-factory/py/vsdd/scenario_text.py, next/tests/hooks/test_walls_read_rule.py, next/tests/hooks/test_classes.py, next/tests/hooks/test_walls_read_registry.py"
+  },
+  {
+    "id": "WR-walls-read-15",
+    "outcome": "fixed",
+    "what_was_done": "A GOVERNED tie now stands beside the HUMAN_ONLY one: test_s4_governed_tie holds merge_guard.GOVERNED equal to the design's copy in tables/callers.toml. The stale comment of test_policy.py (vsdd/hooks/model.py as the future home) is corrected to name the two code homes — the file is this unit's hunk, the edit widening the one-list hunk as the finding directs; the marker test does not scan it.",
+    "where": "next/tests/hooks/test_gate_guard_subcommands.py::test_s4_governed_tie, next/tests/unit/test_policy.py (comment)"
+  },
+  {
+    "id": "WR-walls-read-16",
+    "outcome": "fixed",
+    "what_was_done": "[rules.read-walls].tools in the spec's rule table reads Read, Grep, Glob, Bash, Agent, Task and the browser navigation tools, agreeing with rules/read-walls.md and the registry row; the browser set is spelled in the table's prose convention.",
+    "where": "rewrite/spec/tables/rules.toml"
+  }
+]

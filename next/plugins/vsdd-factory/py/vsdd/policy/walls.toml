@@ -222,7 +222,7 @@ vsdd = ["read", "pipeline", "measure", "route", "env"]
 # workflow step. doctor is in operator, which only the main row holds. A caller with no vsdd key may
 # run the read group only.
 [callers]
-read = ["status", "list", "refs", "coverage", "path", "validate", "config", "explain", "rules", "review show", "--version"]
+read = ["status", "list", "refs", "coverage", "path", "validate", "config", "explain", "rules", "review show", "--version", "--help", "-h"]
 measure = ["gate"]                             # every gate; the clerk's row alone holds this group
 refreeze = ["gate red --refreeze"]             # held by the test-writer's row only
 story-gate = ["gate red", "gate green", "gate demo"]
@@ -292,6 +292,7 @@ operator = ["doctor", "events", "obs", "export", "render", "hooks", "repos scan"
 # - read-walls treats a read subcommand as a read of the classes [reveals] lists for it, so
 #   "vsdd list holdout-scenario" by an implementer is blocked exactly as a Read of a scenario file is.
 # - The person-only (HUMAN_ONLY) and governed (GOVERNED) command lists are constants of the tool's
-#   code, not data here, because they change only when the tool's code changes. Their values stay in
-#   the design's tables/callers.toml until H6 writes them as code constants in vsdd/hooks/model.py,
-#   which is then the one copy the tests and check.py read; shipped code never reads a file here.
+#   code, not data here, because they change only when the tool's code changes. Their one home is
+#   HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py (GG-2); the
+#   design's tables/callers.toml carries the same lists as their design copy, and a test holds the
+#   two equal. Shipped code never reads a file here.

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-walls-read-C1-1",
+    "origin": "widening walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/scenario_text.py (words_of)",
+    "problem": "Caused by the fix of WR-walls-read-13 (S7, an open surface). words_of now drops Unicode format characters (category Cf) before it splits, so a Cf character standing between two words joins them into one token. A reply whose words are separated by U+200B, U+2060 or U+00AD in place of spaces is no longer counted. Measured: quoted('The\\u200battacker\\u200bsigns\\u200bin\\u200bwith\\u200ba\\u200bstolen\\u200btoken', holdout) is None now, and 'HS-001.md' with scenario_text.py as it stood at 2b501aa9; the same for U+2060 and U+00AD. The fix also changed plan 3.3's promise of words_of (split at runs of characters that are not str.isalnum): Cf characters and digit-only tokens are now dropped, and no record names the departure.",
+    "proposed_resolution": "In scenario_text.quoted, count under both readings, Cf removed (a word split by an invisible character) and Cf as a separator, and refuse when either shares QUOTE_WORDS consecutive words. T23 (test_quote_examples) adds a quote separated by each of U+200B, U+2060 and U+00AD; break: the drop-only reading. Amend 3.3's sentence for words_of and the module docstring.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-C1-2",
+    "origin": "widening walls-read, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names)",
+    "problem": "Caused by the fix of WR-walls-read-3. A refs, coverage or review show call with an unread argument now takes the --include-walled entry's classes, so every row that denies holdout or reviews is refused it, the main session included, with F2: 'This wall is locked. Work from what your prompt gives you, or return blocked and say what you need.' The main session cannot return blocked, and the message does not say that writing the argument out passes. Measured through hooks.main.run with the full registry: main's 'for id in S-1.01 S-1.02; do vsdd refs \"$id\"; done', 'U=S-1.01; vsdd review show \"$U\"' and 'vsdd coverage $X' exit 10 read-walls/reveal_denied ('vsdd refs reveals the holdout class, which the main caller may not read'), while 'vsdd refs S-1.01' and 'vsdd review show S-1.01' exit 0. A read-only loop an agent improvises; no shipped file and no corpus entry names such a call. Commands for the corpus: the three above, as main.",
+    "proposed_resolution": "Keep the refusal, since the argument cannot be measured, and give a cut call its own reason and remedy in read_walls._vsdd: reason 'an argument of vsdd <words> cannot be read ($, a glob or ~) and may carry --include-walled, which reveals <class>', fix 'Write the arguments out: vsdd <words> <id> is judged on what it names.' T17 adds main's loop form, refused with that fix line, and runs the literal calls as the remedy (exit 0); break: F2 for a cut call. Whether a cut call of a row that may run the plain command should pass instead is the owner's call; the refusal stands meanwhile.",
+    "packages": ["H3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-walls-read-C1-3",
+    "origin": "widening walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged)",
+    "problem": "Widened by the fix of WR-walls-read-1; the class predates it (S3, the Glob pattern, a closed surface). A '..' component after a wildcard in the unjoined rest is not normalized, so the pattern climbs out of E, and _search_judged returns at _above_any before it tests the rest for .factory. Measured through hooks.main.run with the full registry: main's Glob .factory/stories/*/../../holdout/*.md exits 0 (ancestor_search under the pre-fix stem rule, which gave E = .factory); main's and the implementer's Glob src/*/../../.factory/holdout/*.md exit 0; src/x/*/../../../.factory/holdout/*.md passed before the fix too. A literal '..' before the first wildcard is normalized (.factory/stories/../holdout/*.md is class_denied). Whether the platform's Glob follows '..' after a wildcard is unproven. Needs input written to get round the rule.",
+    "proposed_resolution": "In reads.search_root, when a component of the rest is '..', return E = the base and the whole pattern as the rest, so D5 sees the state directory in the rest and E above it; T9 adds both forms (E the base) and T12 both as ancestor_search; break: the '..' rest kept below the stem. If the platform is shown not to follow '..' in a Glob pattern, record that as a fact instead.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-C1-4",
+    "origin": "widening walls-read, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml ([rules.read-walls]); next/tests/unit/test_policy.py (the comment above _SPEC_CALLERS_PATH)",
+    "problem": "Caused by the fixes of WR-walls-read-16 and WR-walls-read-15. Two changes stand outside the unit's declared lines: rewrite/spec/tables/rules.toml is on no line of rewrite/plans/widen/wave-1/paths.txt (WR-walls-read-16 gave the change to 'the spec pass'), and the test_policy.py comment edit is beyond that file's hunk line ('One list: the pinned read group gains --help and -h'; WR-walls-read-15 gave the comment to C2's next unit or close-out). The fixer's rows name both files but neither as a hunk outside the unit's lines. Both changes are correct (spec_lint 0 problems; test_policy.py passes).",
+    "proposed_resolution": "The orchestrating session records the two hunks for the landing of walls-read (a hunk line for rewrite/spec/tables/rules.toml, and the comment named beside the one-list hunk of next/tests/unit/test_policy.py), or moves the rules.toml change to the spec pass and the comment to close-out as the review assigned them.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

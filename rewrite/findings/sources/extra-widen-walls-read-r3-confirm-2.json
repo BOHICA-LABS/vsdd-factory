@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-walls-read-r3-C2-1",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_tool)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use: it needs a pattern written to get round the rule on S3, and the spike walls are an accepted limit until spike-bounds. _search_tool hands _spike_block only E and returns before _search_judged, which is where the climb refusal now lives. E is now the literal stem, so a spike runner's Glob that climbs out of a wildcard is judged where it starts, not where it leads. Measured with the temporary root kept apart from the project (tempfile.tempdir = <work>/faketmp, project at <work>/proj, full registry). The spike-runner's Glob {path: <faketmp>/a, pattern: */../../../proj/factory-project/.factory/holdout/*.md}, and the same with **, exit 0 now. Both exited 10 spike_walls_unbuilt at d4323c45, and both exited 0 at 150ebc82. The literal ../../proj/factory-project/.factory/holdout/*.md exits 10 at all three.",
+    "proposed_resolution": "In read_walls._search_tool, test _climbs_out_of_wildcard(rest) before the spike branch, and refuse the spike row too: spike_walls_unbuilt, with the reason 'the pattern climbs with .. out of a wildcard component, so where it leads cannot be read'. After the change of approach of WR-walls-read-C1-3, give _spike_block every form of E and refuse a rest that holds '..'. T21 (test_spike_row_refused) gains the two Globs, each refused. Break: the climb check placed after the spike branch.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-read-r3-C2-2",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, _ancestor_block)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use. The message misleads, but its remedy works. The climb refusal is built with _ancestor_block, whose frame is '<E> is above a denied class: <why>'. So it says something untrue when E is above no denied class. Main's Glob docs/*/../*.md from the root gives 'Why: <project>/docs is above a denied class: the pattern climbs with .. out of a wildcard component, so where it leads cannot be read.' The remedy works: {path: <project>/docs, pattern: *.md} exits 0. So does {path: <project>, pattern: *.md}, the remedy for main's */../*.md.",
+    "proposed_resolution": "In read_walls._search_judged, build the climb block with its own sentence and keep the tag: _block('ancestor_search', f'the pattern climbs with .. out of a wildcard component below {evaluate}, so where it leads cannot be read.', 'Name the directory the pattern climbs to as the path.'). For main's docs/*/../*.md, T12 (test_search_verdicts) asserts that the reason holds 'climbs with ..' and does not hold 'is above a denied class'. Break: the stock '<E> is above a denied class' frame.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-read-r3-C2-3",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts)",
+    "problem": "Found beside the fix of WR-walls-read-C2-2. Not on the path of ordinary use. With the _same_or_below call dropped, 'if below is None: continue' in _pattern_reaches is now the live filter. The entry took it for dead and said no test was owed, and no test reaches it. With the branch made to raise in a clone of mark 61ed1b1a, test_walls_read_rule.py, test_walls_read_reads.py, test_walls_read_corpus.py and test_rule_tables.py still pass (67 passed). The branch is reached when a denied class's directory resolves outside E. With .factory/holdout a symlink to a directory outside the project, main's Glob *.md from the root goes through it: raising there gives rule_error, and as built the call exits 0. Main's */holdout/*.md is refused ancestor_search.",
+    "proposed_resolution": "T12 (test_search_verdicts) gains that fixture: .factory/holdout moved outside the project and linked back. Main's Glob *.md from the root passes, and */holdout/*.md is refused ancestor_search. Break: 'if below is None: return True' in _pattern_reaches, which makes the *.md row fail.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-walls-read-r3-C2-4",
+    "origin": "widen-walls-read-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_read_tool, _path_block)",
+    "problem": "No fix caused it: it has been there since the build (150ebc82). Not on the path of ordinary use, since it needs a symlink written into the project. S2 judges a Read's file_path at two forms: its lexical form, and the realpath of that lexical form. It never judges the realpath of the text as typed. So a '..' after a symlinked component is judged where it does not lead. With src/link -> .factory/stories, main's and the implementer's Read of <project>/src/link/../holdout/HS-001.md exit 0, measured through the full registry. Lexically that path is src/holdout/HS-001.md; physically it is .factory/holdout/HS-001.md. <project>/.factory/stories/../holdout/HS-001.md is refused class_denied. The write rule judges the physical form (paths.forms_of with raw, finding WR-walls-write-8); the read rule does not. WR-walls-read-C1-3 proposed judging E 'the way S2 judges a file_path', and for that reason the proposal does not close the symlinked component.",
+    "proposed_resolution": "In read_walls._read_tool, classify one more form when the typed file_path holds a '..' component: os.path.realpath of the typed text joined to cwd, the physical form that paths.forms_of(path, project, where, raw=<typed text>) already computes. Block on a denied class of any form. Give the search root E the same forms under the change of approach of WR-walls-read-C1-3. T10 (test_read_rows) gains main's and the implementer's Read of <project>/src/link/../holdout/HS-001.md, with src/link -> .factory/stories, each class_denied. Break: the typed form dropped.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

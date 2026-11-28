@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-walls-read-F2-1",
+    "origin": "widening walls-read, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-1/walls-read.md (section 5, decision D5)",
+    "problem": "Finding WR-walls-read-1's fix also superseded D5's stem wording: the search root keeps every leading literal component when the pattern goes on to a wildcard (src/**/*.rs roots at src/), and only a trailing literal component is left off (docs/*.md roots at docs/; a.md roots at the base). D5's 'its last component left off' still reads as if the last component were always dropped, which the spec's Grep/Glob paragraph (rules/read-walls.md) already corrects. The plan file is the orchestrating session's; this unit may not edit it.",
+    "proposed_resolution": "Amend D5's E sentence to the rule T9 pins — 'joined with the leading components of the pattern that hold no *, ?, [ or {, all of them when a wildcard follows, and otherwise with its last component left off' — alongside the W2 amendment already recorded as WR-walls-read-F1-1.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-F2-2",
+    "origin": "widening walls-read, fixer round 2",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml; next/tests/unit/test_policy.py",
+    "problem": "Finding WR-walls-read-C1-4's bookkeeping: rewrite/spec/tables/rules.toml is on no line of rewrite/plans/widen/wave-1/paths.txt (the review gave the file to the spec pass), and next/tests/unit/test_policy.py's comment correction (WR-walls-read-15) goes beyond that file's one-list hunk line (the review gave it to C2's next unit or close-out). Both changes are in the worktree and correct (spec_lint clean; test_policy passes); only their sanction on the unit's landing is unrecorded.",
+    "proposed_resolution": "The orchestrating session records both hunks for walls-read's landing (or moves them where the review assigned them): the [rules.read-walls].tools correction to the spec pass, and the test_policy.py comment to close-out.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

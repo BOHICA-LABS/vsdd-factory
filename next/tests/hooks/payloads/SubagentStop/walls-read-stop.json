@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "SubagentStop",
+  "session_id": "sess_9f83ab",
+  "agent_type": "vsdd-factory:product-owner",
+  "agent_id": "agt_po01",
+  "cwd": "{root}",
+  "last_assistant_message": "The scenario reads as coherent; recommend keeping it.",
+  "agent_transcript_path": "{root}/.factory/local/transcripts/po.jsonl"
+}

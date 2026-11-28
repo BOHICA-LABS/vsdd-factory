@@ -22,8 +22,9 @@ ARTIFACTS = policy.load("artifacts")
 CLASSES = policy.load("classes")
 WALLS = policy.load("walls")
 
-# The HUMAN_ONLY and GOVERNED constants have one home, the design's tables/callers.toml, until the
-# hook rules ship (H6) and vsdd/hooks/model.py takes them; no test or check repeats the values.
+# The HUMAN_ONLY and GOVERNED constants have one home each in the tool's code — HUMAN_ONLY in
+# vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py (GG-2); the design's
+# tables/callers.toml carries the same lists as their design copy, and tests hold the two equal.
 _SPEC_CALLERS_PATH = (
     Path(__file__).resolve().parents[2].parent / "rewrite" / "spec" / "tables" / "callers.toml"
 )
@@ -249,7 +250,7 @@ class TestWallTableInvariants:
         # members is a conscious change to the walls and not a silent one.
         expected = {
             "read": ["status", "list", "refs", "coverage", "path", "validate", "config", "explain",
-                     "rules", "review show", "--version"],
+                     "rules", "review show", "--version", "--help", "-h"],
             "measure": ["gate"],
             "refreeze": ["gate red --refreeze"],
             "story-gate": ["gate red", "gate green", "gate demo"],

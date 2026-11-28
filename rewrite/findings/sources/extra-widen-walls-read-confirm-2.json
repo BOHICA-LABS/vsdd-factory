@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-walls-read-C2-1",
+    "origin": "widening walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use. A rest holding '..' is now the whole pattern, and _pattern_reaches counts each '..' as one level of depth. So a pattern that climbs back inside the directory it names reads as reaching the state directory. Main's Glob docs/*/../*.md from the project root (with the exclude line present) exits 10 read-walls/ancestor_search, with the reason 'a glob from above the state directory lists its files'. That reason is untrue: the pattern lists docs/*.md. It exited 0 before the fix (measured through the full registry in the mark's clone with the '..' rule of search_root removed).",
+    "proposed_resolution": "Settled by WR-walls-read-C1-3's change of approach. With the lexical normalization in search_root, the pattern becomes docs/*.md with E = <root>/docs and passes. T12 adds main's Glob docs/*/../*.md from the root as passing (break: the '..' counted as depth). Under the fail-closed alternative the call stays refused, but with the '..' reason and fix in place of the item-75 reason.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-walls-read-C2-2",
+    "origin": "widening walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (recursive_roots, denies_state, module docstring)",
+    "problem": "Two branches no test can reach, and a docstring that misstates one of them. Parts (1) and (2) were caused by the fixes of WR-walls-read-1 and WR-walls-read-11; part (3) was met on the way, in the class of WR-walls-read-14. Not on the path of ordinary use. (1) In _pattern_reaches, the new `except ValueError: continue` cannot fire. `_same_or_below(candidate, evaluate)` has just made the same realpath relative_to succeed. (2) In recursive_roots, `except KeyError: return ()` guards nothing: no call in _is_recursive or _segment_targets raises KeyError. Yet the function's docstring and the module docstring call it 'its measured fault', and the record of the 3.2 departure rests on that phrase. (3) denies_state reads spec.get('globs') itself, beside _globs_of. That is a second derivation of the shipped globs, which agrees today.",
+    "proposed_resolution": "In read_walls.py, add one helper that answers the resolved relative parts, or None. _same_or_below and _pattern_reaches both use it, and the dead except goes. In reads.recursive_roots, drop `except KeyError`, so every fault leaves as rule_error, which T29's _is_recursive patch already tests. The two docstrings then say 'recursive_roots lets every fault leave as a rule_error', and the 3.2 departure is recorded in those words. Write denies_state through _globs_of. No new test is owed: T12, T29 and test_walls_read_reads.py pass unchanged.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

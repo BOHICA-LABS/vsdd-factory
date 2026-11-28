@@ -312,11 +312,17 @@ def test_s4_tables_tie():
     assert (gg.PLUGIN_ROOT / "py" / "vsdd" / "rules" / "gate_guard.py").exists()
 
 
-@pytest.mark.xfail(
-    reason="WB-gate-guard-1: the closing note of walls.toml still sends the "
-    "lists to vsdd/hooks/model.py; walls-read (C2) owns the file and corrects "
-    "it this wave (the design table's copy is already correct)"
-)
+def test_s4_governed_tie():
+    """GOVERNED equals the design's copy in [[table:callers]], beside the
+    HUMAN_ONLY tie (finding WR-walls-read-15: only the person-only list had
+    one)."""
+    from vsdd.rules import merge_guard
+
+    spec_table = helpers.NEXT.parent / "rewrite" / "spec" / "tables" / "callers.toml"
+    design = tomllib.loads(spec_table.read_text(encoding="utf-8"))
+    assert tuple(merge_guard.GOVERNED) == tuple(design["GOVERNED"])
+
+
 def test_s4_note_names_the_code_homes():
     """No file of the plugin pairs 'hooks/model.py' with HUMAN_ONLY: the
     lists' homes are ``HUMAN_ONLY`` in ``vsdd/rules/gate_guard.py`` and
@@ -486,6 +492,8 @@ def test_s6_fix_lines_work(project):
         "gate demo", "gate green", "gate red", "list", "path", "refs", "status",
         "review show",
         "coverage", "validate", "config", "explain", "rules", "--version",
+        # walls.toml's read group gained the two help flags (wave 1, row R3).
+        "--help", "-h",
     }
     assert set(entries) == read_and_story_gate, entries
     code, err = run(f"vsdd {entries[0]}", "vsdd-factory:implementer", project=project)
