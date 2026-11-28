@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-preview-C1-1",
+    "origin": "fix-preview, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs (ensureDepsIntoDataDir: the renameSync catch, 'npm failed: the install could not be placed (<code>)'); next/tests/unit/test_preview_cli.py (test_install_fail, block 6)",
+    "problem": "Left by the widen-preview-r3-C2-3 fix, not caused by it. (1) The rename catch keeps 'npm failed: the install could not be placed (<code>)' for a code other than ENOTEMPTY or EEXIST that dataDirFault does not place under the data directory. No fault of the rename reaches it: renameSync's error carries path = the source (measured with node: ENOENT path 'nope' dest 'x'; EACCES path 'src' dest 'ro/dst'), and the source is the call's own stage, built from the resolved data directory, so every coded rename fault now answers the closed reason. The branch is dead code for file-system faults and no test reaches it (no test names its text; the only-at-N row at the rename now takes the closed reason). (2) The full-install sweep's reach is not pinned: the counting run's answer is not asserted, and nothing asserts that the counted calls include renameSync, so if the stand-in npm stopped succeeding the sweep would narrow again to the calls before 'npm is not on PATH' and still pass, which is the defect widen-preview-r3-C2-3 recorded. Measured in a clone of the mark: 14 calls counted, renameSync the 12th, the two viewer checks of the target the 13th and 14th. Not on the path of ordinary use.",
+    "proposed_resolution": "K3a. (1) In ensureDepsIntoDataDir's rename catch, keep the one rule of dataDirFault: a code under the data directory answers 'the data directory cannot be written (<code>)', anything else is rethrown ('throw error'), so the trace stands and ensureDeps's handler removes the stage; remove the 'could not be placed' sentence (no spec file names it). Test: in test_install_fail, a --require stub whose renameSync of the stage raises an error with a code and a path outside the data directory; the start exits 1 with the trace, prints no JSON line, and leaves no stage. Break: the npm sentence restored, and the start answers one JSON line. (2) In block 6, assert that the counting run answered started with viewer installed and that the counted calls hold exactly one renameSync. Break: the PATH of the sweep without the stand-in npm, and the test fails at the count instead of passing on a narrower sweep.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

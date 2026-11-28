@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-preview-r2-C1-1",
+    "origin": "fix-preview-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_preview_catch_lint.py (_opens_own_block, OWN_BLOCK_WORDS; the tests of widen-preview-r3-C2-1 part a)",
+    "problem": "Caused by this round's fix of widen-preview-r3-C2-1. (1) The closed set of block heads leaves out the bare word catch of a catch with no binding. A '{' after 'catch' with no parenthesis is read as nested, so an honest answer inside it is not seen. Measured with _offenders on a scratch app: a bound catch whose body is 'try { JSON.parse(later.x); } catch { return `x ${error.code}`; }' and then 'return false;' gives (2, ['mini.mjs:6: catch (error) neither rethrows its error nor answers with error.code']) at c3f37085. The same app passes at b5bde0a0 and at 3de000a1. (2) Two branches of the grammar are reached by no test that fails on their break. Measured in a clone of refs/widen/fix-preview/last: with OWN_BLOCK_WORDS emptied (else, do, try, finally), 18 passed; with the 'nothing, or ; { } : before' branch removed, 18 passed. Both breaks flag honest answers, and each of these passes as built: else, do, try/finally, a bare block, a labelled block. The fault errs toward flagging. Nothing shipped is exposed (shipped scan (47, [])).",
+    "proposed_resolution": "K3a, through close-out (K3a has no unit still to come). In next/tests/lint/test_preview_catch_lint.py, add 'catch' to OWN_BLOCK_WORDS, so that a '{' after a bare catch is that clause's own block, and update its comment and _opens_own_block's docstring to match. Add a passing test, test_return_in_a_block_head_is_the_answer. It covers honest answers carrying `${error.code}` inside else, do, try, finally, a bare catch (whose inner try body is one JSON.parse call), a bare block and a labelled block; each gives no offender. Breaks: emptying OWN_BLOCK_WORDS fails the else, do, try and finally cases; removing the 'nothing, or ; { } : before' branch fails the bare-block and labelled cases; leaving 'catch' out fails the bare-catch case.",
+    "packages": ["K3a"],
+    "on_slice_path": false
+  }
+]

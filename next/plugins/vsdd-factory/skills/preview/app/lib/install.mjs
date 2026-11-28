@@ -158,7 +158,17 @@ function ensureDepsIntoDataDir({ appDir, dataDir, limitMs, claimStage }) {
   } catch (error) {
     if (error.code !== 'ENOTEMPTY' && error.code !== 'EEXIST') {
       removeOwnStage(stage);
-      return { reason: `npm failed: the install could not be placed (${error.code ?? 'unknown'})` };
+      // A fault of the rename under the data directory is the data
+      // directory's, not npm's (widen-preview-r3-C2-3): the closed reason
+      // carries its code. The fault's path is the rename's source — this
+      // call's own stage, under the resolved data directory — so every
+      // coded rename fault takes the closed reason; anything else is not
+      // the data directory's and keeps the trace (fix-preview-C1-1).
+      const dataFault = dataDirFault(error, dataDir);
+      if (dataFault !== null) {
+        return { reason: `the data directory cannot be written (${dataFault})` };
+      }
+      throw error;
     }
     // Another install of the same lock won the rename: the target is this
     // target. Discard only our own stage (5.3) and take the winner's.

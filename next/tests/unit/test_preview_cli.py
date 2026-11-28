@@ -945,6 +945,72 @@ def test_install_fail(tmp_path: Path):
     assert stdout_lines == [], f"a rethrown fault prints no JSON line: {traced.stdout!r}"
     assert env_path.stages() == [], "the call's own stage went with the rethrow"
 
+    # (4b) widen-preview-r3-C2-2: the mixed case the '?? removalFault' arm
+    # of ensureDeps's handler carries. The first fault is not the data
+    # directory's — statSync of a PATH directory's npm candidate raises
+    # EIO with that path, findNpm rethrows — but the removal of the call's
+    # own stage faults under the data directory: rmSync raises EACCES
+    # with the stage's path. The answer is the closed reason carrying the
+    # removal's code, and at most the call's own stage is left.
+    env_mix = PreviewEnv.build(tmp_path / "c1-mixed", project_name="p-mixed")
+    mixed_bin = env_mix.root / "mixed-bin"
+    mixed_bin.mkdir()
+    mixed_stub = env_mix.root / "mixed.cjs"
+    mixed_stub.write_text(
+        "const fs = require('node:fs');\n"
+        "const nodePath = require('node:path');\n"
+        "if (!String(process.argv[1] || '').endsWith('server.mjs')) {\n"
+        "  const target = nodePath.join(process.env.VSDD_PATH_DIR, 'npm');\n"
+        "  const dd = nodePath.resolve(process.env.VSDD_MIX_DD);\n"
+        "  const originalStat = fs.statSync;\n"
+        "  fs.statSync = function (entry, ...rest) {\n"
+        "    if (entry === target) {\n"
+        "      const error = new Error('EIO: input/output error, mixed');\n"
+        "      error.code = 'EIO';\n"
+        "      error.path = target;\n"
+        "      throw error;\n"
+        "    }\n"
+        "    return originalStat.call(fs, entry, ...rest);\n"
+        "  };\n"
+        "  const originalRm = fs.rmSync;\n"
+        "  fs.rmSync = function (entry, ...rest) {\n"
+        "    const text = String(entry);\n"
+        "    if (\n"
+        "      text.startsWith(dd + nodePath.sep) &&\n"
+        "      nodePath.basename(text).startsWith('stage-')\n"
+        "    ) {\n"
+        "      const error = new Error('EACCES: permission denied, mixed removal');\n"
+        "      error.code = 'EACCES';\n"
+        "      error.path = text;\n"
+        "      throw error;\n"
+        "    }\n"
+        "    return originalRm.call(fs, entry, ...rest);\n"
+        "  };\n"
+        "}\n",
+        encoding="utf8",
+    )
+    mixed = env_mix.one_json(
+        env_mix.run(
+            "start",
+            "--data",
+            str(env_mix.datadir),
+            env_extra={
+                "NODE_OPTIONS": f"--require {mixed_stub}",
+                "VSDD_PATH_DIR": str(mixed_bin),
+                "VSDD_MIX_DD": str(env_mix.datadir),
+                "PATH": str(mixed_bin),
+            },
+        )
+    )
+    assert mixed["status"] == "started", mixed
+    assert mixed["ok"] is True, mixed
+    assert mixed["viewer"] == "missing", mixed
+    assert mixed["viewer_reason"] == "the data directory cannot be written (EACCES)", mixed
+    assert _answer_plain(mixed["url"])
+    left_over = env_mix.stages()
+    assert len(left_over) == 1, f"the removal faulted: the call's own stage is left {left_over}"
+    env_mix.run("stop")
+
     # (5) WR-preview-C1-2, part 3: the rule itself, direct through node.
     # An error becomes the code only when its path lies under the data
     # directory — the directory itself and anything beneath it; a sibling
@@ -993,17 +1059,16 @@ def test_install_fail(tmp_path: Path):
     ]
     assert answers == expected, (answers, expected)
 
-    # (6) widen-preview-r3-C1-1: the differential sweep. The stub first
-    # counts the fs calls a full install makes under the data directory
-    # (the PATH holds no npm, so the install ends at the closed "npm is
-    # not on PATH" answer), then raises EACCES with the call's own path
-    # from the Nth one on. For each N, with --data plain and with a
-    # trailing slash, the start answers one JSON line — started, and
-    # viewer missing with the closed reason.
+    # (6) widen-preview-r3-C1-1 and widen-preview-r3-C2-3: the differential
+    # sweep over a full install — the stand-in npm is on the PATH and
+    # succeeds, so every fs call the install makes under the data
+    # directory is swept, the rename included. The stub matches path
+    # arguments only (args[0], and the second argument of copyFileSync
+    # and renameSync), never contents. Two modes, from the Nth call on
+    # and only at the Nth; two spellings of --data. Each start answers
+    # one JSON line: started, with the viewer installed or missing with
+    # the closed reason.
     env_sw = PreviewEnv.build(tmp_path / "c1-sweep", project_name="p-sweep")
-    node_only_sw = env_sw.root / "sweep-node"
-    node_only_sw.mkdir()
-    (node_only_sw / "node").symlink_to(NODE)
     sweep_dir = env_sw.root / "sweep"
     sweep_dir.mkdir()
     sweep_stub = sweep_dir / "sweep.cjs"
@@ -1013,6 +1078,7 @@ def test_install_fail(tmp_path: Path):
         "if (!String(process.argv[1] || '').endsWith('server.mjs')) {\n"
         "  const dd = nodePath.resolve(process.env.SWEEP_DD);\n"
         "  const failAt = Number(process.env.SWEEP_FAIL_AT || '0');\n"
+        "  const onlyAt = process.env.SWEEP_ONLY_AT === '1';\n"
         "  const log = process.env.SWEEP_LOG;\n"
         "  const methods = [\n"
         "    'mkdirSync', 'readdirSync', 'lstatSync', 'statSync', 'writeFileSync',\n"
@@ -1020,18 +1086,25 @@ def test_install_fail(tmp_path: Path):
         "  ];\n"
         "  const under = (value) =>\n"
         "    typeof value === 'string' && (value === dd || value.startsWith(dd + nodePath.sep));\n"
+        "  const matchIn = (name, args) => {\n"
+        "    if (name === 'copyFileSync' || name === 'renameSync') {\n"
+        "      return args.slice(0, 2).find(under);\n"
+        "    }\n"
+        "    return under(args[0]) ? args[0] : undefined;\n"
+        "  };\n"
         "  const original = {};\n"
         "  let counter = 0;\n"
         "  for (const name of methods) original[name] = fs[name];\n"
         "  for (const name of methods) {\n"
         "    fs[name] = function (...args) {\n"
-        "      if (args.some(under)) {\n"
+        "      const hit = matchIn(name, args);\n"
+        "      if (hit !== undefined) {\n"
         "        counter += 1;\n"
-        "        fs.appendFileSync(log, JSON.stringify([name, String(args[0])]) + '\\n');\n"
-        "        if (failAt > 0 && counter >= failAt) {\n"
+        "        fs.appendFileSync(log, JSON.stringify([name, String(hit)]) + '\\n');\n"
+        "        if (failAt > 0 && (onlyAt ? counter === failAt : counter >= failAt)) {\n"
         "          const error = new Error('EACCES: permission denied, swept');\n"
         "          error.code = 'EACCES';\n"
-        "          error.path = args.find(under);\n"
+        "          error.path = hit;\n"
         "          throw error;\n"
         "        }\n"
         "      }\n"
@@ -1042,7 +1115,7 @@ def test_install_fail(tmp_path: Path):
         encoding="utf8",
     )
 
-    def swept(spelling: str, fail_at: int, log_path: Path, proj: Path):
+    def swept(spelling: str, fail_at: int, mode: str, log_path: Path, proj: Path):
         log_path.write_text("", encoding="utf8")
         return env_sw.run(
             "start",
@@ -1053,19 +1126,29 @@ def test_install_fail(tmp_path: Path):
                 "NODE_OPTIONS": f"--require {sweep_stub}",
                 "SWEEP_DD": str(env_sw.datadir),
                 "SWEEP_FAIL_AT": str(fail_at),
+                "SWEEP_ONLY_AT": "1" if mode == "at" else "0",
                 "SWEEP_LOG": str(log_path),
-                "PATH": str(node_only_sw),
             },
         )
 
     count_log = sweep_dir / "count.tsv"
-    swept(str(env_sw.datadir), 0, count_log, env_sw.project)
+    count_run = swept(str(env_sw.datadir), 0, "on", count_log, env_sw.project)
     counted = [json.loads(line) for line in count_log.read_text(encoding="utf8").splitlines() if line.strip()]
     total = len(counted)
     assert 8 <= total <= 30, f"the sweep counted {total} fs calls under the data directory"
+    # The sweep's reach is pinned (fix-preview-C1-1): the stand-in npm
+    # succeeded — the counting run answers started, with the viewer
+    # installed — and the rename of the stage to its target is among the
+    # swept calls, exactly once, so every fail-at below rides a full
+    # install and never a sweep narrowed by an earlier failure.
+    count_answer = env_sw.one_json(count_run)
+    assert count_answer["status"] == "started", count_answer
+    assert count_answer["viewer"] == "installed", count_answer
+    renames = [entry for entry in counted if entry[0] == "renameSync"]
+    assert len(renames) == 1, counted
     # The claim is the first stage mkdir: from there on, the faulting call
     # has a stage of the call's own to remove, and the removal itself is
-    # among the failing calls.
+    # among the failing calls in the from-N-on mode.
     claim_at = next(
         index for index, (name, where) in enumerate(counted, 1) if name == "mkdirSync" and "stage-" in where
     )
@@ -1074,32 +1157,83 @@ def test_install_fail(tmp_path: Path):
     sessions = env_sw.root / "sessions"
     for spell in (str(env_sw.datadir), str(env_sw.datadir) + "/"):
         marker = "trail" if spell.endswith("/") else "plain"
-        for fail_at in range(1, total + 1):
-            # One project a run: the iteration's session is its own, so no
-            # record of a former run is mistaken for a live server.
-            proj = sessions / f"{marker}-{fail_at}"
-            proj.mkdir(parents=True)
-            run_log = sweep_dir / f"run-{marker}-{fail_at}.tsv"
-            proc = swept(spell, fail_at, run_log, proj)
-            answer = env_sw.one_json(proc)
-            assert answer["status"] == "started", (spell, fail_at, answer)
-            assert answer["ok"] is True, (spell, fail_at, answer)
-            assert answer["viewer"] == "missing", (spell, fail_at, answer)
-            assert answer["viewer_reason"] == (
-                "the data directory cannot be written (EACCES)"
-            ), (spell, fail_at, answer)
-            # No stage is left unless the removal itself is among the
-            # failing calls (5.3); when it is, at most the call's own
-            # stage remains, never another call's.
-            left = env_sw.stages()
-            if fail_at < claim_at:
-                assert left == [], (spell, fail_at, "a stage before the claim is never kept")
-            else:
-                assert len(left) <= 1, (spell, fail_at, left)
-            stopped = env_sw.one_json(env_sw.run("stop", cwd=proj))
-            assert stopped["status"] == "stopped", (spell, fail_at, stopped)
-            shutil.rmtree(env_sw.datadir, ignore_errors=True)
-            env_sw.datadir.mkdir()
+        for mode in ("on", "at"):
+            for fail_at in range(1, total + 1):
+                # One project a run: the iteration's session is its own, so no
+                # record of a former run is mistaken for a live server.
+                proj = sessions / f"{mode}-{marker}-{fail_at}"
+                proj.mkdir(parents=True)
+                run_log = sweep_dir / f"run-{mode}-{marker}-{fail_at}.tsv"
+                proc = swept(spell, fail_at, mode, run_log, proj)
+                answer = env_sw.one_json(proc)
+                assert answer["status"] == "started", (marker, mode, fail_at, answer)
+                assert answer["ok"] is True, (marker, mode, fail_at, answer)
+                if answer["viewer"] == "installed":
+                    assert answer["viewer_reason"] is None, (marker, mode, fail_at, answer)
+                else:
+                    assert answer["viewer"] == "missing", (marker, mode, fail_at, answer)
+                    assert answer["viewer_reason"] == (
+                        "the data directory cannot be written (EACCES)"
+                    ), (marker, mode, fail_at, answer)
+                # No stage is left unless the removal itself is among the
+                # failing calls (5.3); when it is, at most the call's own
+                # stage remains, never another call's.
+                left = env_sw.stages()
+                if fail_at < claim_at:
+                    assert left == [], (marker, mode, fail_at, "no stage before the claim")
+                else:
+                    assert len(left) <= 1, (marker, mode, fail_at, left)
+                stopped = env_sw.one_json(env_sw.run("stop", cwd=proj))
+                assert stopped["status"] == "stopped", (marker, mode, fail_at, stopped)
+                shutil.rmtree(env_sw.datadir, ignore_errors=True)
+                env_sw.datadir.mkdir()
+
+    # (7) fix-preview-C1-1: a coded rename fault whose path lies outside
+    # the data directory is not the data directory's. A --require stub
+    # makes renameSync of the stage raise EACCES carrying a path elsewhere:
+    # the start exits 1 with Node's trace — never the closed reason, and
+    # never npm's sentence — and prints no JSON line, and no stage is left
+    # behind.
+    env_rr = PreviewEnv.build(tmp_path / "c1-rename", project_name="p-rename")
+    rr_stub = env_rr.root / "rename-fault.cjs"
+    rr_outside = env_rr.root / "outside"
+    rr_stub.write_text(
+        "const fs = require('node:fs');\n"
+        "const nodePath = require('node:path');\n"
+        "const dd = nodePath.resolve(process.env.VSDD_RENAME_DD);\n"
+        "const outside = process.env.VSDD_RENAME_PATH;\n"
+        "const originalRename = fs.renameSync;\n"
+        "fs.renameSync = function (from, to, ...rest) {\n"
+        "  const hit = [from, to].find(\n"
+        "    (value) =>\n"
+        "      typeof value === 'string' && (value === dd || value.startsWith(dd + nodePath.sep)),\n"
+        "  );\n"
+        "  if (hit !== undefined) {\n"
+        "    const error = new Error('EACCES: permission denied, rename');\n"
+        "    error.code = 'EACCES';\n"
+        "    error.path = outside;\n"
+        "    throw error;\n"
+        "  }\n"
+        "  return originalRename.call(fs, from, to, ...rest);\n"
+        "};\n",
+        encoding="utf8",
+    )
+    rename_fault = env_rr.run(
+        "start",
+        "--data",
+        str(env_rr.datadir),
+        env_extra={
+            "NODE_OPTIONS": f"--require {rr_stub}",
+            "VSDD_RENAME_DD": str(env_rr.datadir),
+            "VSDD_RENAME_PATH": str(rr_outside),
+        },
+    )
+    assert rename_fault.returncode == 1, (rename_fault.returncode, rename_fault.stdout)
+    assert "EACCES: permission denied, rename" in rename_fault.stderr, rename_fault.stderr
+    assert "the data directory cannot be written" not in rename_fault.stdout, rename_fault.stdout
+    rename_lines = [line for line in rename_fault.stdout.strip().split("\n") if line.strip()]
+    assert rename_lines == [], f"a rethrown fault prints no JSON line: {rename_fault.stdout!r}"
+    assert env_rr.stages() == [], "the call's own stage went with the rethrow"
 
     # npm failing: the reason carries its last line; the stage is gone; / answers.
     env = PreviewEnv.build(tmp_path / "main", project_name="p-main", fake_npm="fail")
