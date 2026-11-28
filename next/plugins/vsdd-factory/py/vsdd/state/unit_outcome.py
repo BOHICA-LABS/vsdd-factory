@@ -443,3 +443,12 @@ def _entry_stamps(root, cycle: str, story: str) -> list[str]:
         if isinstance(entry, dict) and entry.get("at"):
             stamps.append(str(entry["at"]))
     return sorted(stamps)
+
+
+#: The checkpoint's blocked-record reader, by its one name (plan
+#: survey-plan.md 3.4); the frame outcome row reads it here.
+blocked_row = _row_blocked_record
+
+
+#: The public name of the stuck limit (finding WR-survey-plan-25).
+stuck_limit = _stuck_limit

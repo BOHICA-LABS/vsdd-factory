@@ -1,0 +1,86 @@
+[
+  {
+    "id": "P3SEAM-19",
+    "outcome": "fixed",
+    "what_was_done": "The three options exist: `vsdd survey` gained `--amend`, `--intent <value>` and `--severity <value>`; the frame machine's usage step refuses an option the frame does not take, an unknown intent (INTENTS) or severity (SEVERITIES), a subject that is not a name, a bad percent escape and a free text over 1,200 bytes; the strings saying 'not built yet' remain the other options' help.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (survey_usage); tests/unit/test_survey_plan_frame.py::test_t2_usage_refusals_and_a_landing_frame"
+  },
+  {
+    "id": "P3COV-06",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the checkpoint runs the configured channel when a decision opens, and the `command` channel works (a detached worker, 60 s, the four VSDD_DECISION_* variables, a failure is notify.failed). Remainder for G4a: the `github-issue` channel needs the host module's operation (D33-18); until then it answers notify.failed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py, notify_worker.py; next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (_notify_channel); tests/unit/test_survey_plan_notify.py; remainder: package G4a (delivery-pr)"
+  },
+  {
+    "id": "P3OPS-08",
+    "outcome": "fixed",
+    "what_was_done": "Earlier runs' records count: done.stages reads the closure entries, this run's final done records, and any run of the same workflow and unit that started after the newest settled revise or hold; a settled revise clears the closure entry it names and every entry whose at is not after it; another subject's records never count.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_clear_revised); tests/unit/test_survey_plan_done.py::test_t5_records_of_a_dead_earlier_run_count, test_t5_break_reading_this_run_only; test_t7_revise_clears_entries_and_older_runs"
+  },
+  {
+    "id": "P3OPS-10",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the route row for a stale latest spec decision (human, args.decisions), and the frame that opens the decision again with the files changed since the approval, refusing 'flush first' when the record is not committed. Remainder for S3's story path: the same opening by `survey story` (survey-story's hunk), and the briefing line (status' table).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_reopen_stale_spec, _changed_since); next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_one_cycle's stale branch); tests/unit/test_survey_plan_settle.py::test_t16_stale_spec_reopened_once_with_the_files; tests/unit/test_survey_plan_routes.py::test_t14_stale_row_lists_the_decision"
+  },
+  {
+    "id": "P3OPS-14",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: nothing; remainder for S3: parts 1 to 3 (the settle hunk, the hold, the route line) are survey-story's, for W2: part 5 (story-rest). Part 4 (cycles) landed with cycles.",
+    "where": "rewrite/plans/widen/wave-2/survey-plan.md section 6; takers: survey-story (S4, parts 1-3) and story-rest (3, part 5)"
+  },
+  {
+    "id": "P3OPS-24",
+    "outcome": "fixed",
+    "what_was_done": "The feature survey resolves and writes the request before the lock: with a cycle open the request is written queued and the answer is M2's queued line with no run and no lock; the queue's order is the number's order and activation runs the stored request once.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_request); tests/unit/test_survey_plan_request.py::test_t9_queued_beside_an_open_cycle_activated_once"
+  },
+  {
+    "id": "P3REQ-01",
+    "outcome": "fixed",
+    "what_was_done": "Route row 4 answers {kind: workflow, command: feature, args: {request: CR-NNN}} only when the feature survey would run (the baseline predicate, the route never naming a command the survey would refuse); a request text that is exactly a queued CR id activates that file; without text the cycle's active request runs, else the oldest queued; a typed text matches an existing request by its body and mints nothing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (before_rows); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_choose); tests/unit/test_survey_plan_routes.py::test_t12_row4_queued_request_needing_a_baseline; tests/unit/test_survey_plan_request.py::test_t9, test_t8"
+  },
+  {
+    "id": "P3REQ-08",
+    "outcome": "fixed",
+    "what_was_done": "The feature survey marks the run as holding the amendment when the cycle's route is standard and the cycle has no approved spec decision of its own; the mark is set at the survey's settle step, under the lock, for the resumed run too.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_mark_amendment); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_mark_amendment); tests/unit/test_survey_plan_request.py::test_t10_standard_route_resume_carries_the_mark, test_t10_amend_runs_inside_the_open_cycle_with_the_mark"
+  },
+  {
+    "id": "CL-R2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the spec survey's amendment mark (the mark holds when the cycle's request is `brief`, the latest spec decision is approved and the cycle has no spec decision of its own), the `own_spec` precondition row (part 4, tested met then unmet), and the routes.toml spec row already carrying the CL-R2 wording. Remainder: part 3 (route row 12's briefing) is survey-story's; part 5 (close-out) is close-out's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py (frame_config); next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_own_spec); tests/unit/test_survey_plan_frame.py::test_t3_row_1_and_the_cl_r2_marks, test_t6_each_precondition_met_then_unmet"
+  },
+  {
+    "id": "CL-R5",
+    "outcome": "fixed",
+    "what_was_done": "Route row 11 reworded in routes.toml and built: a change request is in flight, its feature unit is not closed, and it awaits no decision whose subject is the unit — a unit closed while its decision is open still routes to feature, and a workflow-level (bare) decision is nobody's unit decision.",
+    "where": "rewrite/spec/tables/routes.toml (row 11); next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_one_cycle, _unit_decision_open); tests/unit/test_survey_plan_routes.py::test_t12_row11_cr_cycle_in_flight"
+  },
+  {
+    "id": "S3B-survey-3",
+    "outcome": "fixed",
+    "what_was_done": "The sentence stands in both command specs: on a usage refusal the whole object prints with empty fields, which the dispatcher's relay builds from the schema (state-core.md 3.1).",
+    "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md (the frame sections); tests/unit/test_survey_plan_frame.py::test_t2 (the whole object asserted on every refusal)"
+  },
+  {
+    "id": "step4-survey-2-fix-3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, as the ledger entry words them: the patch-id test gained a second passing green record at another head with another patch id and asserts the matching record's sha, and a head match wins over an older patch id; a new checkpoint-mapping case keeps an older passing green record and asserts no implement entry with the LOUD note named. Both mutants shown: dropping the head equality fails the first, dropping the patch-id equality fails the second.",
+    "where": "next/tests/unit/test_unit_outcome.py (test_delivered_green_record_found_by_patch_id); next/tests/unit/test_checkpoint_mapping.py (test_checkpoint_delivered_older_green_record_is_not_taken); both mutants applied and reverted in a scratch copy, each caught"
+  },
+  {
+    "id": "AU-P2-05",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the header of routes.toml carries the eleven 1.0-route sequences of pipeline.md 2.4 lines 268-280 and records the 2.4 against 2.9.6 disagreement over the trivial route's verify. Remainder for W7: the carried column's home in topic:brownfield or the workflows package.",
+    "where": "rewrite/spec/tables/routes.toml (header); remainder: package W7 (workflows)"
+  },
+  {
+    "id": "RI-2",
+    "outcome": "fixed",
+    "what_was_done": "The settle step calls registers.apply_selection(project, values, decided, *, config, wait=3.0) with the settled ideas decision's values and settled date (a YYYY-MM-DD date, as the write requires), so a registered idea leaves proposed; a refusal does not stop the survey, the reason lands in config.notes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_apply_selection); tests/unit/test_survey_plan_settle.py::test_t21_ri2_the_selection_moves_the_ideas, test_t21_refusal_lands_in_notes"
+  }
+]

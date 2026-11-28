@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WB-survey-plan-1",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md (the frame section), next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (before_rows)",
+    "problem": "Route row 4's 'could run' test is the feature frame's baseline predicate. Before the baseline package is on the stack, a closed standing import or ingest closure with an approved standing spec decision stands in as the baseline of record; when baseline lands and reads the record, a page that is absent would newly refuse where it used to pass.",
+    "proposed_resolution": "baseline's build should keep BL.read returning a record for an import whose baseline was written by the importer's own path (P5) before its measurement story, or the route should name the limitation.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-survey-plan-2",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/environment.toml (the four VSDD_DECISION_* rows)",
+    "problem": "The four VSDD_DECISION_* rows name 'the checkpoint's notify worker' as their writer; the worker is a separate process spawned detached (D12), so a hook-side fingerprint of the environment of a vsdd call will never see them set. Hook-core owns the file.",
+    "proposed_resolution": "H1 should record that these variables exist only inside the worker process, so no caller-facing row or doctor check expects them on a vsdd call.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-survey-plan-3",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_apply_selection)",
+    "problem": "The settled date apply_selection requires is a YYYY-MM-DD date while decision records store a full timestamp; the settle step cuts it. RI-2's wording ('with the decision's values and settled date') did not say which form, and a builder passing record['settled'] whole is refused bad_selection.",
+    "proposed_resolution": "registers.apply_selection's docstring or the idea-register spec should name the date form.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "SP-F1",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (release_quietly, survey steps)",
+    "problem": "SP-F1 (to S3, RS 6): a dead session's lock-free run is ended by the next survey of the same workflow and subject (D11) and its records still count for the outcome; what is missing is status' repair row for a run whose session is gone but whose lock entry stands — a lock-free frame holds no lock, so nothing releases a lock entry a flush left behind. survey-build takes the row.",
+    "proposed_resolution": "survey-build adds the repair row to status' table; until then a stuck entry is freed by `vsdd lock release`, which the answer's error already names.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "SP-F2",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+    "problem": "SP-F2 (to close-out): FR/outcome.py counts failed runs by the rule of unit_outcome.failed_runs over the frame's run set. The two implementations agree (T20 ties them) but are two copies; folding them needs a subject-parameterised counter in unit_outcome.",
+    "proposed_resolution": "close-out folds the frame counter into unit_outcome.failed_runs with a subject parameter; the tie test T20 then reads the one function twice.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "SP-F3",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/environment.toml (VSDD_DECISION_ID to VSDD_DECISION_PACKET); package H1",
+    "problem": "SP-F3: the four VSDD_DECISION_* rows of tables/environment.toml are H1's file and name this unit's notify worker; the notify worker is not a hook and holds no caller marker, so a rule that fingerprints a vsdd call's environment must exempt the worker's process (or the row's 'who' cell needs the worker named as the sole exception).",
+    "proposed_resolution": "hook-core settles the wording when it builds the fingerprint's exemption list.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "SP-F4",
+    "origin": "widening survey-plan, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (the tables)",
+    "problem": "SP-F4 (to S3's survey-build): the story survey and checkpoint do not run through the frame's tables; joining them (SP-F4) is survey-build's, and until then a Row registered on the survey or checkpoint table runs only for the frame workflows, never for story.",
+    "proposed_resolution": "survey-build moves the story path into a Frame of its own and keeps the row order the story tests pin.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

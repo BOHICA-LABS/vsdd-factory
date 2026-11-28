@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-survey-plan-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right on all three release paths, and one of them is tested. release_quietly returns the fault text and never raises. The checkpoint's checked-end caller is guarded by test_t19_a_release_fault_reaches_the_error: it fails on 'swallow it' and on disabling that caller's append. The two survey-side callers have no test. Disabling the append in run_survey's Stop branch leaves the unit's files green (57 passed over close, frame, request, routes and settle). So does disabling it in _fault (57 passed). With both disabled, and the C2-4 hook too, all 81 tests of tests/unit/test_survey_plan_*.py pass. Measured through the dispatcher with locks.lock_release raising StoreRefused busy. A Stop raised by a row after 'begin' answers exit 1: 'a checked stop after the lock; the release left a fault: the lock could not be released: ...', run_id ''. A RuntimeError there answers exit 1: 'the spec survey could not finish: a fault after the lock; the release left a fault: ...'. The finding named all three callers; two still have no test that fails without the fix. Not on the path of ordinary use: it needs a release fault.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (run_survey's Stop branch, _fault); next/tests/unit/test_survey_plan_close.py"
+  },
+  {
+    "id": "WR-survey-plan-C2-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The M2 instance is fixed and tested. Making clear_reserved_cycle a no-op fails test_t9_a_later_cycle_taking_the_id_inherits_no_dead_run. The finding's second instance, a fault before cycle_open (path H, the hook in _fault), works but has no test. Measured: a first feature survey whose cycle_open raises RuntimeError ends exit 1 with path H's message, and its ended run names cycle ''. Skipping the hook in _fault leaves 50 passed over request, close, frame and routes, and all 81 unit tests pass. See also widen-survey-plan-r3-C1-1: the hook's own store fault escapes path H.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_fault); next/tests/unit/test_survey_plan_request.py"
+  }
+]

@@ -337,3 +337,10 @@ def _scrub(text: str, root) -> str:
     text = str(text)
     root_text = str(root)
     return text.replace(f"{root_text}/", "").replace(root_text, "the main checkout")
+
+
+# Public names of the shared packet helpers (finding WR-survey-plan-25):
+# the frame packet's builder imports these, not the underscore originals.
+fit = _fit
+choices = _choices
+choice_block = _choice_block

@@ -12,7 +12,7 @@ makes worktrees and returns what is done.
 
 ## Syntax
 
-`vsdd survey <workflow> [--subject] [--repo] [--cycle] [--request-uri] [--guidance-uri] [--question-uri]`
+`vsdd survey <workflow> [--subject] [--repo] [--cycle] [--request-uri] [--guidance-uri] [--question-uri] [--amend] [--intent <value>] [--severity <value>]`
 
 ## What it does
 
@@ -23,10 +23,11 @@ object." ([[topic:caller-identity]], [[topic:workflow-shape]])
 
 Per workflow: "For `feature` with a request it writes the request file and opens a cycle, or leaves the
 request queued when a cycle is active; with `--amend` it runs inside the open cycle. For `spec` it marks
-the run as holding an amendment only when the cycle began with a brief and has no `spec` decision of its
-own — the cycle's own decision is the one in `cycles/<cycle>/decisions/`. For `spike` it stores the
-question in the run record and takes no lock." Free text arrives percent-encoded in the `-uri` options,
-"because a script cannot write a file and a clerk's command takes no standard input".
+the run as holding an amendment only when the latest `spec` decision is stored `approved`, the cycle began
+with a brief, and the cycle has no `spec` decision of its own — the cycle's own decision is the one in
+`cycles/<cycle>/decisions/`. For `spike` it stores the question in the run record and takes no lock." Free
+text arrives percent-encoded in the `-uri` options, "because a script cannot write a file and a clerk's
+command takes no standard input".
 
 Order of the checks: "The command first checks that the hook runner is alive for
 this very call (the caller marker the hook wrote for it) and that every precondition is met.
@@ -88,6 +89,49 @@ means the hooks are not active for this session"), an unmet precondition, or a l
 (`ok: false` with the holder). A lock the caller's own session holds for the same workflow and subject is
 not a failure: the survey re-enters or takes over, as [[topic:run-lock]] sets out, so running the same
 command again after an interruption continues the work.
+
+## The workflow frame (built by the widening; plan wave-2 survey-plan.md)
+
+Every workflow but `story` runs through one frame machine ([[topic:command-conventions]]): each
+workflow's module carries a `Frame` — whether it takes the lock, the options it takes, its
+preconditions ([[table:preconditions]]), its gated stage and gate, the decision its close opens — and
+the body runs the ordered steps usage, marker, request, preconditions, waits, flush, begin, settle,
+done, answer. A step raises `Stop` and only that; the dispatcher's usage refusal (exit 2) prints the
+whole object in the schema's empty form ([[topic:command-conventions]]). Decisions of the build:
+
+- D1: a stage is the `step.name` of a final done record, `-retry<n>` cut; a gated stage is done only
+  when its registered gate, measured now, passes; records of runs started before the newest settled
+  `revise` or `hold` of the unit no longer count, and a settled `revise` clears the closure entry it
+  names (default `review`) and each later one whose `at` is not after its settled time. New closure
+  entries are stored in the order of the work — the run's final done step records by their file
+  times, the record's name on a tie — and "each later one" is that stored order.
+- D2 (the done test): done records of the run, the closure's stored entries whose artifacts still
+  exist, and done records of an earlier run of the same workflow and unit that ended without a
+  checkpoint; another unit's records never count.
+- D4: `feature` runs under subject `""`; one `feature` closure a cycle; `discover` is assess with a
+  subject or a request text; `ingest <ref>` reads `.reference/<ref>`.
+- D5: the per-workflow values ride `config.frame` of the survey object, never a new schema key:
+  `spec` carries `amendment`; `feature` `request`, `queued`, `route`, `amendment`, `intent`,
+  `severity`, `baseline`; `discover` `mode`, `sources`, `ideas_dir`; `ingest` `mode`, `source`,
+  `inventory`; `spike` `question`.
+- D6: a `feature` request is resolved and written once `project_ready` and the marker hold, before
+  any other check; the text is a `CR` id, or the body of a queued or active request, or new; with no
+  text, the cycle's active request, else the oldest queued; with a cycle open the request is written
+  and returned queued before the lock (a critical severity answers that a hotfix cycle is not built
+  yet).
+- D9: a latest `spec` decision stored `approved` that reads `stale` is opened again, in its cycle, by
+  a frame's next survey or checkpoint; the packet lists the files changed since the approval —
+  `git diff --name-only` over the specification set against the decision record's own commit, plus
+  the specification files untracked; the record's previous commit stands in when the newest diff is
+  empty, the record having been recommitted without a specification change since. The record file
+  must be committed and unchanged; else nothing is replaced: "flush first".
+- D11: a lock-free frame (`discover`, `spike`) takes no lock: the session's live run of the workflow
+  and subject is returned when it holds no step record, else it is ended and a fresh one opens; the
+  checkpoint ends the run. `run.request` holds 1,200 bytes at most.
+
+`scope` is `full` or `delta` (`plan`, `feature`). The free text of `--request-uri`, `--guidance-uri`
+and `--question-uri` arrives percent-encoded and is bounded at 1,200 bytes; an option the frame does
+not take, an unknown intent or severity, a bad subject or escape is a usage refusal.
 
 ## Feature flags (decision D31; built when the build widens)
 

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "STACK-survey-plan-1",
+    "outcome": "fixed",
+    "what_was_done": "Both failing cross files now skip, loudly, while their other unit is absent, and run once it is there. test_importer__survey_plan.py: skipif on importlib.util.find_spec('tests.unit.importer_layouts') is None. test_team_core__survey_plan.py: skipif on 'team' not in vsdd.config.SPECS (the [team] loader row is team-core's). Each reason names the unit and the promise (P6, P7). No try/except around any test body. Measured on this tree: importer SKIPPED with its reason, team-core SKIPPED with its reason, gate-plan and baseline PASS (2+2) — they exercise this unit's own code with the other unit's promises stood in, so no condition holds to skip on and none was added. Scratch proof: a copy of next/ with a stub tests/unit/importer_layouts.py (legacy_project + run_import closing the standing import closure and approving the standing spec) collects and PASSES the importer test. Prediction for the replay after team-core lands: the team-core test passes for the first time — P7 (ORDER.md 6) promises push answers _push_result(ok true, pushed false, state 'team', error '') with no git call, and the frame checkpoint counts 'team' among its ok push answers (plan 3.2's fourth row), so survey spec and checkpoint spec spec exit 0 with ok true.",
+    "where": "next/tests/cross/test_importer__survey_plan.py, next/tests/cross/test_team_core__survey_plan.py"
+  },
+  {
+    "id": "WR-survey-plan-18",
+    "outcome": "fixed",
+    "what_was_done": "cmd_cycle._run skips the version refusal for a cycle whose brief or spec decision is stored drop (D39): the refusal condition gained 'and not _dropped_row(inv, cycle)'. The refusal inside the store call itself was relaxed to match: cycles.cycle_close raises version_required only for an open cycle 'not dropped (D39)', so a dropped cycle closes with version '' — one condition around the existing raise, nothing else. That cycles.py change goes beyond the paths.txt note ('public names only') and is declared here as the hunk its reason: the refusal lives inside the store call the command runs, so the command's file alone cannot skip it. cycle-close.md's exit-2 row now reads 'an open cycle not dropped (D39) and no --version'. T23's M4 leg runs the remedy exactly as M4 names it — 'vsdd cycle close --cycle <id>', no --version: exit 0, version '', baseline_of unchanged (''), and the next checkpoint brief opens fresh (needs_human, progress true). T19's remainder: the unused boom/closure_update are gone, the exit code is pinned (== 0), and seen_push is asserted, not probed with 'if'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py, next/plugins/vsdd-factory/py/vsdd/state/cycles.py (declared hunk), rewrite/spec/commands/cycle-close.md, next/tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, next/tests/unit/test_survey_plan_close.py::test_t19_the_lock_released_on_a_fault_and_ctx_push"
+  },
+  {
+    "id": "WR-survey-plan-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "checkpoint_closure filters the run's final done records by the measurement: done = set(ctx.measured['done']); ordered = [n for n in raw if n in done] + sorted(done - set(raw)), so a gated stage whose gate measured failed, or is not registered, is stored no entry (D2 restored at the closure write). Break: the unfiltered final_stages list stores checks done. T17 leg: a spec run with review and checks records and no spec gate registered stores {review} only, status partial; the same with a gate answering passed false stores no checks entry either.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (checkpoint_closure), next/tests/unit/test_survey_plan_close.py::test_t17_closure_writes_only_measured_done_stages"
+  },
+  {
+    "id": "WR-survey-plan-6",
+    "outcome": "fixed",
+    "what_was_done": "The missing legs, as the entry prescribes. Parts 1 and 2 rebuilt on the frame's own workflow: test_t5_records_of_another_cycle_do_not_count now opens a 'spec' run of product-9 (a cycle id that is not closed and needs no record on disk, so no run is deleted by a close) with review done beside the fresh product-1 run, and asserts stages answers done [] and failed_runs 1 — measured to fail on both breaks (the dropped cycle filter gives ['review'] and 2). Part 4: the plan revise settles 1.1 s after the dead run's start (the test asserts settled > start), so the at-rule could exclude the dead run were it owned — the owned() break leaves done [] and fails the leg.",
+    "where": "next/tests/unit/test_survey_plan_done.py::test_t5_records_of_another_cycle_do_not_count, ::test_t7_a_plan_revise_does_not_move_the_spec_unit"
+  },
+  {
+    "id": "WR-survey-plan-15",
+    "outcome": "fixed",
+    "what_was_done": "release_quietly no longer swallows: it tries lock_release and then run_end, collects both faults, and returns the text ('the lock could not be released: ...' / 'the run could not be ended: ...'), still never raising. All three callers consume the text and append '; the release left a fault: <text>' to the error: run_survey's Stop branch, _fault, and run_checkpoint's checked-end release. T19 leg: test_t19_a_release_fault_reaches_the_error monkeypatches vsdd.state.locks.lock_release to raise StoreRefused in the flush-first case and asserts the error holds 'flush first' AND 'the release left a fault' with 'the lock could not be released', and that the run ended all the same. Break: the old swallow leaves the error without the fault text and the leg fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (release_quietly), next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (three call sites), next/tests/unit/test_survey_plan_close.py::test_t19_a_release_fault_reaches_the_error"
+  },
+  {
+    "id": "WR-survey-plan-19",
+    "outcome": "fixed",
+    "what_was_done": "Part 1 (notes untested): test_t21_a_busy_registry_is_a_note holds flush.lock from another process (a spawned fcntl holder) while a discover survey runs; apply_selection's busy answer lands as the note 'the idea selection could not be applied: ...'; a second leg answers code 'quarantined' through a monkeypatched apply_selection and asserts the note. Part 2 (other codes ignored): _apply_selection notes ANY non-empty result code, not only busy/artifact_invalid — the two-code mutant stays silent on 'quarantined' and fails the leg. Part 3 (silent exit 2): notify.notify resolves the events directory (notify._events_dir) BEFORE starting the worker and logs notify.failed through _failed when it cannot be resolved; _failed falls back to the default events location when the resolver itself raises, so the log line never goes missing; T22 leg monkeypatches vsdd.events.events_dir_for to raise and asserts the notify.failed event and that no worker ran. Part 4 (swallowed StoreError): survey_waits lists existing decisions per kind instead of probing absent ids, so an absent decision is no refusal to swallow; a corrupt record read now rises to path H. The lint: the unit's own broad-handler lint (test_survey_plan_lint.py, the in-package lint the finding proposes) gained the reasoned entries for the two new broad handlers — notify._events_dir (the silent-worker guard) and notify._failed's second (the default-location fallback) — and lost the two stale ones (_environ's handler moved to _events_dir; _fault's vanished because release_quietly no longer raises). The 'except StoreError'-continued lint in next/tools/check.py is that file owner's: tools/check.py is not on survey-plan's lines of paths.txt; the offending handler itself is gone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_apply_selection), notify.py, notify_worker.py unchanged, steps.py (survey_waits), next/tests/unit/test_survey_plan_settle.py (two legs), next/tests/unit/test_survey_plan_notify.py::test_t22_an_unresolvable_events_directory_is_loud"
+  },
+  {
+    "id": "WR-survey-plan-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The missing T18 leg: test_t18_the_assess_close_notifies_the_right_packet runs the discover assess close end to end with notify.channel 'command' and asserts (1) the answer's decisions[0].summary is non-empty and (2) the probe command receives VSDD_DECISION_PACKET ending in cycles/<product cycle>/decisions/brief.md — not the standing cycle's. Break: reading the packet cycle from ctx.cycle in checkpoint_notify (or checkpoint_answer) produces the standing cycle's path and the leg fails.",
+    "where": "next/tests/unit/test_survey_plan_close.py::test_t18_the_assess_close_notifies_the_right_packet; the code was already right in next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (checkpoint_notify, _row_fields)"
+  },
+  {
+    "id": "WR-survey-plan-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "One fixture serves all three tests: spp.probe_row (tests/unit/survey_plan_project.py), a context manager whose __enter__ calls surveys.tables() (the one lazy load) BEFORE appending the row and whose __exit__ removes it. test_t9_a_cycle_won_the_race_names_itself_in_m2, test_t21_toolchain_applied_under_the_lock and test_t19_the_lock_released_on_a_fault_and_ctx_push use it. T19 now asserts seen_push unconditionally instead of 'if seen_push:'. Checked as the entry asks: each test passes when run alone; on the break that drops the tables() call (shown in a scratch copy), the race test fails alone (exit 0 instead of 1) and the toolchain test fails alone (observed == []).",
+    "where": "next/tests/unit/survey_plan_project.py (probe_row), next/tests/unit/test_survey_plan_request.py, next/tests/unit/test_survey_plan_settle.py, next/tests/unit/test_survey_plan_close.py"
+  },
+  {
+    "id": "WR-survey-plan-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The answer built is the story survey's treatment of a failed admission, as the entry's first option gives it: feature.units catches AdmissionError and WorktreeError around admission.admit and raises Stop('story <story> could not be admitted to the run: ...') — exit 1, the lock released by the machine's checked-end release; the StoreError handler is dropped, so a corrupt store read rises to path H (5.1). T10 leg: a resumed trivial-route cycle whose stories/E-1 tree is removed exits 1 with the answer naming S-9.99 and 'could not be admitted', no lock entry left, run_id ''. Break: dropping the handler sends AdmissionError to the generic fault ('the feature survey could not finish: ...') and the leg fails. Plan 5.1 is read only, so the answer is stated here rather than in the plan: a failed admission stops the survey naming the story; a StoreError rises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (units), next/tests/unit/test_survey_plan_request.py::test_t10_a_missing_story_file_stops_naming_the_story"
+  },
+  {
+    "id": "WR-survey-plan-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "First option of the entry, in the form the frame machine gives it: the frame module grew clear_reserved_cycle(ctx) — it clears the run record's cycle (run_read + write_record, public names of runs/store, no runs.py edit) when the reserved cycle never opened for the run. It is called from the M2 branch of feature.survey_begin (the race lost, before the M2 Stop) and from _fault in surveys/__init__.py via the frame-module hook, covering path H before the cycle opened. T9 leg: the racer opens a PRODUCT cycle (leaving feature-1 untaken); the loser's ended run names no cycle; after product-1 closes and a later feature-1 opens, that cycle's first runless checkpoint answers partial with no decisions — with the break the dead run joins the run set, the stuck count reaches 2 and the checkpoint answers blocked.feature.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (clear_reserved_cycle, survey_begin), next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_fault), next/tests/unit/test_survey_plan_request.py::test_t9_a_later_cycle_taking_the_id_inherits_no_dead_run"
+  },
+  {
+    "id": "WR-survey-plan-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "survey.md's decision sentence (the D3 text, carried in D1's bullet) now states the rule: new closure entries are stored in the order of the work — the run's final done step records by their file times, the record's name on a tie — and 'each later one' is that stored order. The test no longer rests on the clock: test_t7_checkpoint_writes_entries_in_work_order sets distinct file times itself (os.utime, intake earliest, then delta, then review, mapped by each record's step name). spec_lint passes.",
+    "where": "rewrite/spec/commands/survey.md, next/tests/unit/test_survey_plan_done.py::test_t7_checkpoint_writes_entries_in_work_order"
+  },
+  {
+    "id": "WR-survey-plan-C2-6",
+    "outcome": "fixed",
+    "what_was_done": "open_brief's rows are the schema's three keys only ({id, kind, summary}); the cycle rides beside the rows as a top-level 'cycle' key of the result (the checkpoint-result schema admits it), and discover.open_decision marks its own ctx.opened copies with it before the notify and answer steps read the packet path — the public rows stay clean. checkpoint-brief.md's output paragraph documents the key. T15 went back to set equality: set(rows[0]) == {'id', 'kind', 'summary'}, plus the cycle assert. Break: leaving _cycle on the row fails the set equality.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py (open_brief), next/plugins/vsdd-factory/py/vsdd/state/surveys/discover.py (open_decision), rewrite/spec/commands/checkpoint-brief.md, next/tests/unit/test_survey_plan_brief.py::test_t15_no_cycle_opens_cycle_and_decision"
+  }
+]

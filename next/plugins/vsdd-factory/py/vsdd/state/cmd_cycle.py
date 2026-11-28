@@ -45,7 +45,10 @@ _FIELDS = (
 def _run(inv, args: argparse.Namespace) -> Reply:
     inv.require_person("cycle close")
     _refuse_hub(inv)
-    from .cycles import _check_cycle_id, cycle_close, cycle_read, cycles_open, cycles_unfinished
+    from .cycles import (
+        _check_cycle_id, cycle_close, cycle_dropped, cycle_read, cycles_open,
+        cycles_unfinished,
+    )
 
     cycle = args.cycle or ""
     if cycle:
@@ -70,7 +73,10 @@ def _run(inv, args: argparse.Namespace) -> Reply:
     record = cycle_read(inv.root, cycle)
     if record is None:
         raise Refuse(f"no cycle {cycle!r}")
-    if not record.get("closed") and not args.version:
+    # D39: a cycle whose brief or spec decision was settled drop closes
+    # without a version — it was never released, so the close records none
+    # (WR-survey-plan-18). The rule's one home is cycles.cycle_dropped.
+    if not record.get("closed") and not args.version and not cycle_dropped(inv.root, cycle):
         raise Refuse(f"{cycle} is open; {_VERSION_REMEDY}")
     if not _closable(inv, cycle, record):
         return _refused(
@@ -150,18 +156,11 @@ def _release_row(inv, cycle: str) -> bool:
 
 def _dropped_row(inv, cycle: str) -> bool:
     """D39, row 2: a never-released cycle whose ``brief`` or ``spec``
-    decision was settled ``drop``."""
-    from .decisions import decision_read
-    from .store import StoreRefused
+    decision was settled ``drop`` — the one home of the rule is
+    :func:`cycles.cycle_dropped` (widen-survey-plan-r3-C1-2)."""
+    from .cycles import cycle_dropped
 
-    for kind in ("brief", "spec"):
-        try:
-            settled = decision_read(inv.root, f"{kind}@{cycle}")
-        except StoreRefused:
-            continue
-        if settled.get("status", "") != "open" and settled.get("choice", "") == "drop":
-            return True
-    return False
+    return cycle_dropped(inv.root, cycle)
 
 
 _CLOSABLE = (_release_row, _dropped_row)

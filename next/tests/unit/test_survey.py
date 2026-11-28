@@ -230,7 +230,7 @@ def test_survey_failed_flush_takes_no_lock(tmp_path, monkeypatch):
 
 def test_survey_unbuilt_is_exit_2_with_whole_object(tmp_path):
     root = make_story_project(tmp_path)
-    code, out, _err = story_ready.run_vsdd(root, "survey", "feature", "--json", environ={"HOME": str(tmp_path)})
+    code, out, _err = story_ready.run_vsdd(root, "survey", "wave", "--json", environ={"HOME": str(tmp_path)})
     assert code == 2
     data = json.loads(out)
     for field in (

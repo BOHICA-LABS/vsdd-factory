@@ -521,3 +521,29 @@ def test_checkpoint_delivered_without_green_record_says_so(tmp_path):
     assert closure["stages"]["tests"]["sha"] == red_sha  # the red record was there
     assert "implement" not in closure["stages"]  # nothing is invented
     assert closure["stages"]["deliver"]["sha"] == green_sha
+
+
+def test_checkpoint_delivered_older_green_record_is_not_taken(tmp_path):
+    """step4-survey-2-fix-3-C2-1: an older passing green record at another
+    commit with another patch id is quietly not the delivered work — no
+    implement entry, and the answer names the miss."""
+    root = make_story_project(tmp_path)
+    survey = _survey(root)
+    run_id = survey["run_id"]
+    story_progress.evidence(root, "red")
+    story_progress.evidence(root, "green", patch_id="e" * 40)
+    merged = "f" * 40  # a head no stored green record names
+    from vsdd.state.cycles import closure_update
+
+    closure_update(
+        root, CYCLE, "story", STORY,
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": merged, "head": merged, "patch_id": "p" * 40}
+        ),
+    )
+    code, data, _err = _checkpoint(root, run_id, "--subject", STORY)
+    assert code == 1 and data["ok"] is False, data
+    assert "LOUD" in data["error"] and "implement entry" in data["error"]
+    closure = closure_read(root, CYCLE, "story", STORY)
+    assert "implement" not in closure["stages"]  # the older record is not it
+    assert closure["stages"]["deliver"]["sha"] == merged

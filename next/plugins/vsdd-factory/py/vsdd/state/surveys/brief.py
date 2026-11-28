@@ -1,0 +1,170 @@
+"""``checkpoint brief`` and the ``discover`` assess close (plan
+survey-plan.md 3.3; [[command:checkpoint-brief]]).
+
+Takes no run. Opens the cycle and the ``brief`` decision when the person
+says the draft is ready; the checkpoint of ``discover`` in assess mode does
+the same through :func:`open_brief`.
+"""
+
+from __future__ import annotations
+
+from ..store import root_of
+
+__all__: list[str] = []
+
+#: The one home of the brief path (WR-survey-plan-25): the route reads it.
+BRIEF_REL = ".factory/specs/product/brief.md"
+
+_BRIEF_REL = BRIEF_REL
+
+
+def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") -> dict:
+    """The one opener of a cycle: the ``brief`` decision opened, the cycle
+    with it when none is. Returns the checkpoint-result shape, with the
+    cycle the decision opened in beside the rows (WR-survey-plan-C2-6)."""
+    from ...config import ConfigError, load
+    from ..artifacts import check_paths
+    from ..cycles import cycle_next_id, cycle_open, cycles_open
+    from ..decisions import decision_open
+    from ..digests import digest
+    from ..store import StoreError
+
+    root = root_of(root)
+    config = None
+    try:
+        config = load(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        config = None
+
+    def result(ok: bool, status: str, progress: bool, error: str = "",
+               decisions=None, cycle: str = "") -> dict:
+        return {
+            "ok": ok,
+            "error": error,
+            "status": status,
+            "progress": progress,
+            "decisions": list(decisions or []),
+            "cycle": cycle,
+            "next": _next(root),
+        }
+
+    brief_rel = _BRIEF_REL
+    open_cycles = cycles_open(root)
+    # 3.3 row 1: the product cycle opens beside a hotfix one; only another
+    # kind refuses.
+    others = [
+        c for c in open_cycles
+        if str(c.get("kind", "")) not in ("product", "hotfix")
+    ]
+    if others:
+        return result(False, "", False, f"cycle {others[0].get('id', '')} is open")
+    problems = check_paths(root, [brief_rel], config=config)
+    if problems:
+        return result(False, "", False, f"the brief {brief_rel} is not readable: "
+                                        f"{problems[0]}")
+    products = [c for c in open_cycles if c.get("kind") == "product"]
+
+    try:
+        file_digest = digest([brief_rel], root=root)
+    except StoreError as exc:
+        return result(False, "", False, f"the brief cannot be digested: {exc}")
+
+    opened = None
+    if not products:
+        try:
+            opened = cycle_open(
+                root, kind="product", title="a product cycle", request="brief",
+                id=cycle_next_id(root, "product"),
+            )
+        except StoreError as exc:
+            return result(False, "", False, f"the cycle could not open: {exc}")
+
+    cycle_id = products[0].get("id", "") if products else opened.get("id", "")
+    state = _brief_state(root, str(cycle_id))
+    if state == "approved":
+        return result(False, "", False, "a brief decision is already approved")
+    if state in ("drop", "rejected"):  # the brief's drop choice settles rejected
+        return result(
+            False, "", False,
+            "the brief was dropped; close the cycle: vsdd cycle close "
+            f"--cycle {cycle_id}",
+        )
+
+    packet = _packet(file_digest, assessment)
+    try:
+        record = decision_open(
+            root, cycle=str(cycle_id), kind="brief", packet=packet,
+            files=[brief_rel], digest=file_digest,
+        )
+    except StoreError as exc:
+        return result(False, "", False, f"the brief decision could not open: {exc}")
+    flushed = _flush(root)
+    error = ""
+    if not flushed.get("ok", False) and flushed.get("state") in ("failed", "partial"):
+        # Loud, not silent: the decision stands, the answer names the flush.
+        error = f"the flush is {flushed.get('state', 'failed')}: {flushed.get('error', '')}"
+    row = {
+        "id": str(record.get("id", "")),
+        "kind": str(record.get("kind", "")),
+        "summary": _packet_summary(root, str(cycle_id), str(record.get("id", ""))),
+    }
+    # The cycle rides beside the rows, never on one (WR-survey-plan-C2-6):
+    # the caller that needs it — the assess close's own ctx.opened copies —
+    # marks it there (surveys/discover.py).
+    return result(True, "needs_human", bool(opened is not None), error, [row],
+                  cycle=str(cycle_id))
+
+
+def _brief_state(root, cycle_id: str) -> str:
+    """The open product cycle's ``brief`` decision's state: ``""`` absent,
+    else the decision's read: ``approved``, ``drop``, ``revise`` or
+    ``open``. A corrupt record read rises (5.1)."""
+    from ..decisions import decision_status, decisions_list
+
+    for qualified, _record in decisions_list(root, cycle=cycle_id, kind="brief"):
+        return decision_status(root, qualified) or "open"
+    return ""
+
+
+def _packet_summary(root, cycle: str, ident: str) -> str:
+    """The one-line question of the packet: the schema's decision row
+    carries ``{id, kind, summary}``."""
+    from ..cycles import cycle_dir
+
+    path = cycle_dir(root, cycle) / "decisions" / f"{ident}.md"
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("# "):
+                return stripped
+    except OSError:
+        return ""
+    return ""
+
+
+def _packet(file_digest: str, assessment: str) -> str:
+    text = (
+        "# brief\n\nApprove the brief to open the specification.\n\n"
+        f"## What is decided\n\nThe brief draft at `.factory/specs/product/"
+        f"brief.md` (digest {file_digest}). Settle with `vsdd decide brief "
+        "approve`.\n"
+    )
+    if assessment:
+        text += "\n## The assessment\n\n" + assessment.strip() + "\n"
+    return text
+
+
+def _flush(root) -> dict:
+    from ..commits import flush
+
+    return flush(root, "checkpoint brief")
+
+
+def _next(root) -> dict:
+    try:
+        from ..route import next_step
+
+        return next_step(root)
+    except Exception:
+        return {"kind": "human", "command": "", "args": {
+            "reason": "the route could not be computed"}}

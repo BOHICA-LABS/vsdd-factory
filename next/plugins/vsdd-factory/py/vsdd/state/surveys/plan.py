@@ -1,0 +1,172 @@
+"""The ``plan`` frame (plan survey-plan.md 3.1, 3.2; decisions D8, D10;
+promise P2)."""
+
+from __future__ import annotations
+
+import sys
+
+__all__: list[str] = []
+
+from . import Frame  # noqa: E402
+from . import Stop  # noqa: E402
+
+FRAME = Frame(
+    workflow="plan",
+    lock=True,
+    options=("guidance",),
+    preconditions=("cycle_open", "spec_approved", "own_spec"),
+    gates=(("schedule", "plan"),),
+    decision="plan",
+    module=sys.modules[__name__],
+)
+
+
+def plan_scope(root, cycle: str) -> str:
+    """``delta`` with a baseline or a plan closed before, else ``full``
+    (promise P2, plan 3.5)."""
+    from ..cycles import closure_read, cycle_read
+
+    record = cycle_read(root, cycle) or {}
+    if str(record.get("baseline", "") or ""):
+        return "delta"
+    closure = closure_read(root, cycle, "plan", "") or {}
+    if str(closure.get("state", "")) == "closed" and closure.get("closed"):
+        return "delta"
+    return "full"
+
+
+def plan_ready(root, cycle: str) -> bool:
+    """The plan closed, no ``plan`` decision open (the wave precondition's
+    own reading; promised to nobody)."""
+    from ..cycles import closure_read
+    from ..decisions import decision_status, decisions_list
+
+    closure = closure_read(root, cycle, "plan", "") or {}
+    if str(closure.get("state", "")) != "closed":
+        return False
+    for qualified, _record in decisions_list(root, cycle=cycle, kind="plan"):
+        if decision_status(root, qualified) == "open":
+            return False
+    return True
+
+
+def scope(ctx) -> str:
+    return plan_scope(ctx.root, ctx.cycle)
+
+
+def frame_config(ctx) -> dict:
+    return {}
+
+
+def close_rule(ctx) -> bool:
+    """D8: ``schedule`` and ``review`` done."""
+    done = set(ctx.measured.get("done", []))
+    return "schedule" in done and "review" in done
+
+
+def open_decision(ctx) -> bool:
+    """The plan decision opens when ``stops.plan`` is ``always`` or the
+    measured plan answer's ``metrics.estimate.agents`` is over
+    ``stops.plan_ceiling_agents`` — unless ``plan`` is stored approved after
+    the newest entry (D8). A malformed answer opens it too, as a fault
+    (5.1: ``ok`` false, plan open)."""
+    from ...config import ConfigError, load
+
+    answer = (ctx.measured.get("gates") or {}).get("plan") or {}
+    agents = _agents(answer)
+    try:
+        config = load(ctx.root / ".factory" / "factory.toml")
+        stops = config.data.get("stops") or {}
+    except (ConfigError, OSError, AttributeError):
+        stops = {}
+    always = str(stops.get("plan", "auto") or "auto") == "always"
+    if agents is None:
+        ctx.errors.append("the plan gate's answer carries no metrics.estimate.agents")
+        return True
+    if always:
+        return not _approved_after_newest(ctx)
+    # The loader merges the configuration's own default, so the table is the
+    # one home of the ceiling; an unreadable configuration cannot judge.
+    ceiling = stops.get("plan_ceiling_agents")
+    if not isinstance(ceiling, int) or isinstance(ceiling, bool):
+        ctx.errors.append("stops.plan_ceiling_agents is not readable from the configuration")
+        return True
+    if agents > ceiling:
+        return not _approved_after_newest(ctx)
+    return False
+
+
+def _agents(answer: dict):
+    metrics = answer.get("metrics")
+    if not isinstance(metrics, dict):
+        return None
+    estimate = metrics.get("estimate")
+    if not isinstance(estimate, dict):
+        return None
+    agents = estimate.get("agents")
+    return agents if isinstance(agents, int) and not isinstance(agents, bool) else None
+
+
+def _approved_after_newest(ctx) -> bool:
+    from ..cycles import closure_read
+    from ..decisions import decision_status, decisions_list
+
+    newest = ""
+    closure = closure_read(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject) or {}
+    for entry in (closure.get("stages") or {}).values():
+        if isinstance(entry, dict) and entry.get("at"):
+            newest = max(newest, str(entry["at"]))
+    if not newest:
+        return False  # no entry: nothing the approval could be after
+    for qualified, record in decisions_list(ctx.root, cycle=ctx.cycle, kind="plan"):
+        if decision_status(ctx.root, qualified) != "approved":
+            continue
+        if str(record.get("settled", "")) > newest:
+            return True
+    return False
+
+
+def close_detail(ctx) -> dict:
+    """The plan decision's packet: the estimate of the measured answer."""
+    answer = (ctx.measured.get("gates") or {}).get("plan") or {}
+    metrics = answer.get("metrics") if isinstance(answer.get("metrics"), dict) else {}
+    estimate = metrics.get("estimate") if isinstance(metrics.get("estimate"), dict) else {}
+    return {
+        "summary": "the plan is ready to approve",
+        "review": ["the tool has not recomputed this review"],
+        "estimate": estimate or None,
+    }
+
+
+def checkpoint_closure(ctx) -> None:
+    """D10: the plan checkpoint sets an amendment request ``done`` once the
+    cycle's own ``spec`` decision was approved after the request's
+    ``received``. Runs after the built-in closure write; a store fault is
+    loud (5.1), never silent."""
+    from ..cycles import cycle_read, own_spec_status
+    from ..requests import requests_list, request_set
+    from ..store import StoreError
+
+    try:
+        cycle = cycle_read(ctx.root, ctx.cycle) or {}
+        if str(cycle.get("request", "")) == "brief":
+            return
+        if own_spec_status(ctx.root, ctx.cycle) != "approved":
+            return
+        for record in requests_list(ctx.root, kind="amendment", status="active"):
+            received = str(record.get("received", "") or "")
+            settled = _own_spec_settled(ctx)
+            if settled > received:
+                request_set(ctx.root, str(record.get("id", "")), status="done")
+    except StoreError as exc:
+        ctx.errors.append(f"the amendment request could not be settled: {exc}")
+    except Exception as exc:
+        raise Stop(f"the amendment request could not be settled: {exc}") from exc
+    return
+
+
+def _own_spec_settled(ctx) -> str:
+    from ..decisions import decision_read
+
+    record = decision_read(ctx.root, f"spec@{ctx.cycle}")
+    return str((record or {}).get("settled", "") or "")

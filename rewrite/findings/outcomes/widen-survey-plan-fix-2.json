@@ -1,0 +1,128 @@
+[
+  {
+    "id": "WR-survey-plan-2",
+    "outcome": "fixed",
+    "what_was_done": "Added the T20 progress leg: a fresh project's runless checkpoint answers partial, then a run that adds a stage records delta and its checkpoint answers partial with no decisions - the streak is 0, not 2. The break (count = failed_runs, dropping the progress test) leaves both runs runless, failed_runs answers 2 and the leg sees blocked, so it fails.",
+    "where": "next/tests/unit/test_survey_plan_close.py::test_t20_blocked_kinds_and_stuck_count (the progress block); the code was already right in next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py"
+  },
+  {
+    "id": "WR-survey-plan-6",
+    "outcome": "fixed",
+    "what_was_done": "Four legs, one per part. (1) A closed cycle's plan run with review done; the next cycle's first plan run answers done [] - breaks a mutant that drops done.stages' cycle filter. (2) failed_runs over the same two cycles answers 1, the closed cycle's runless run excluded - the same mutant counting both cycles fails. (3) An open spec@product-1 and survey ingest starts - breaks survey_waits listing every cycle's decisions. (4) A settled plan revise does not move the spec unit's revise point: the dead run's review still counts - breaks owned() taking any bare id.",
+    "where": "next/tests/unit/test_survey_plan_done.py::test_t5_records_of_another_cycle_do_not_count and ::test_t7_a_plan_revise_does_not_move_the_spec_unit; next/tests/unit/test_survey_plan_frame.py::test_t6_a_cycle_decision_waits_not_the_standing_frames"
+  },
+  {
+    "id": "WR-survey-plan-8",
+    "outcome": "fixed",
+    "what_was_done": "The M2 line of the race loser now names the cycle that won: 'queued: <CR> starts when cycle <id> closes', the id read from cycles_open after the refusal (both cycle_already_open and cycle_exists handled by _race_winner). Added the T9 race leg: a survey Row after 'preconditions' opens the reserved cycle, and the survey answers exit 1, M2 with 'cycle feature-1 closes', no lock entry, the request still queued. Re-raising the StoreRefused makes the answer path H's 'could not finish' and the leg fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin, _race_winner); next/tests/unit/test_survey_plan_request.py::test_t9_a_cycle_won_the_race_names_itself_in_m2"
+  },
+  {
+    "id": "WR-survey-plan-10",
+    "outcome": "fixed",
+    "what_was_done": "Added the T12 leg: two closed versioned cycles (v1.0.0 closed 11-02, v1.1.0 closed 11-04) and baseline_of answers v1.1.0. The break - sorting ascending - answers v1.0.0 and the leg fails.",
+    "where": "next/tests/unit/test_survey_plan_routes.py::test_t12_two_releases_answer_the_newest"
+  },
+  {
+    "id": "WR-survey-plan-11",
+    "outcome": "fixed",
+    "what_was_done": "Extended test_t8_new_request_opens_cycle_and_runs with the baseline leg: the cycle record's baseline is 'v1.2.0' (the released baseline rides into cycle_open) and the survey's scope is 'delta'. The break - dropping baseline=baseline_of in cycle_open - stores '' and plan_scope answers full, so both assertions fail.",
+    "where": "next/tests/unit/test_survey_plan_request.py::test_t8_new_request_opens_cycle_and_runs; next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin already passed the baseline)"
+  },
+  {
+    "id": "WR-survey-plan-12",
+    "outcome": "fixed",
+    "what_was_done": "feature.units now lists the cycle's story closures for a fast route (trivial, bugfix, hotfix), admits each through admission.admit(cycle=, story=, run=ctx.run_id, admitted_by=ctx.run_id) - a store refusal becomes a note - and returns story_unit.build for each; a standard route lists none. The T10 leg asserts the resumed trivial-route survey names S-1.01 and S-1.02 in units and the run record carries them (the admission), while a standard-route resume lists []. The break - return [] - fails on the names.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (units); next/tests/unit/test_survey_plan_request.py::test_t10_fast_route_closes_when_every_story_is_merged and ::test_t10_standard_route_resume_carries_the_mark"
+  },
+  {
+    "id": "WR-survey-plan-14",
+    "outcome": "fixed",
+    "what_was_done": "Added T16 legs for the edit and the delete: a tracked specification file (the brief) edited after the approval, and a tracked file deleted after the approval; each leg's packet names the file. The break - the pre-fix set difference that only lists additions - names neither. The previous-commit fallback of _changed_since is now stated in survey.md D9.",
+    "where": "next/tests/unit/test_survey_plan_settle.py::test_t16_an_edited_and_a_deleted_tracked_file_are_named; rewrite/spec/commands/survey.md (D9)"
+  },
+  {
+    "id": "WR-survey-plan-15",
+    "outcome": "fixed",
+    "what_was_done": "Added the T19 leg through bin/vsdd: a live spec run beside an approved, invalidated, uncommitted spec record - the checkpoint exits 1 with 'flush first', no lock entry of the run remains and the run is ended. The break (skip the release in the Stop handler) leaves the lock and the live run and fails. Besides that, a release fault in the checkpoint's checked end now reaches the output error instead of passing.",
+    "where": "next/tests/unit/test_survey_plan_close.py::test_t19_flush_first_ends_the_run_and_releases_the_lock; next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (run_checkpoint's Stop handler)"
+  },
+  {
+    "id": "WR-survey-plan-17",
+    "outcome": "fixed",
+    "what_was_done": "Added T17 legs: a close whose step data carry 2,000 issues lines (four records; one step record caps at 64,000 bytes) produces a packet within PACKET_CAP with the '# spec' head and the 'vsdd decide' lines whole; a lighter close's packet carries the '- the queue depth hurts' issues line and the '- raise the budget' recommended line; an ingest close stores accepted ['ADR-001']. Made packets.fit, packets.choices and packets.choice_block public, and the choice section is now built by packets.choice_block so the '## How to decide' heading is there - the drop-_fit mutant overflows the cap and the no-budget break fails the packet-size assertion.",
+    "where": "next/tests/unit/test_survey_plan_close.py::test_t17_packet_budget_sections_and_accepted; next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py; next/plugins/vsdd-factory/py/vsdd/state/packets.py (public aliases, a hunk)"
+  },
+  {
+    "id": "WR-survey-plan-18",
+    "outcome": "fixed",
+    "what_was_done": "The four missing legs. (1) test_t6_gap_amended_and_reference_present_met_then_unmet: --amend unmet (no active amendment) then met (one written), and ingest --subject with no reference tree then with one. (2) test_t23_m4_and_m5_remedies: M4's remedy run as the refused caller (vsdd cycle close --cycle <id> --version <version>, then checkpoint brief opens fresh) and M5's (the queued critical request holds on the caller's next feature survey). (3) The T19 fault leg now induces the real 'flush first' fault - see WR-survey-plan-15. (4) The real-run T7 gained the after-T leg: an entry stamped exactly at T clears and one stamped after T (far) stays; the break 'compare at with <' keeps the at-equals-T entry and fails.",
+    "where": "next/tests/unit/test_survey_plan_frame.py (three new tests); next/tests/unit/test_survey_plan_done.py::test_t7_revise_clearance_through_the_real_run; next/tests/unit/test_survey_plan_close.py::test_t19_flush_first_ends_the_run_and_releases_the_lock"
+  },
+  {
+    "id": "WR-survey-plan-19",
+    "outcome": "fixed",
+    "what_was_done": "Changed the approach as directed. Helpers raise the stores' typed errors and no longer catch: routes' _brief_records, _brief_status, _ingest_decision_open, _stale_spec, _unit_decision_open, _digest_of and _source_exists; feature's _baseline_record (import guard narrowed to ImportError) and _standing_spec_approved; done.revise_records; outcome.failed_runs' decision reader; spec's _latest_spec_stored_approved; steps.run_findings; settle's _changed_since and _record_commits; plan's plan_ready, _approved_after_newest and _own_spec_settled; steps.survey_waits' inner loop, survey_answer's decisions list and _decision_open; brief's _brief_state, _packet_summary (OSError only) and _flush (flush never raises). One boundary per entry point: before_rows catches StoreError once and answers the human line naming the file; run_survey and run_checkpoint keep their path-H boundary. A release fault reaches the error. The lint test next/tests/unit/test_survey_plan_lint.py fails on any 'except Exception' in vsdd/state/surveys/ outside the 22-entry reasoned allow-list and on stale entries. The table-driven corrupt test writes one corrupt cycle, closure, run, step, decision and request record and asserts the route's human line, the survey's exit 1 and - where the checkpoint reads them - ok false with the lock released and the run ended, each naming the file. The apply_selection note and the reconcile refusal gained their legs (test_t21_refusal_lands_in_notes existed; the reconcile leg is new).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (rewritten), steps.py, spec.py, plan.py, done.py, outcome.py, feature.py, ingest.py, brief.py, settle.py, __init__.py; next/tests/unit/test_survey_plan_lint.py; next/tests/unit/test_survey_plan_routes.py::test_t14_one_corrupt_record_of_each_kind_names_itself; next/tests/unit/test_survey_plan_close.py::test_t19_a_reconcile_refusal_is_a_loud_note"
+  },
+  {
+    "id": "WR-survey-plan-24",
+    "outcome": "fixed",
+    "what_was_done": "Reverted feature._standing_baseline to accept only state 'closed' (the baseline-page tolerance is gone). The cross test now writes P4's page as the separate closure closure(_standing, 'baseline-page', 'import-contracts-001', state 'baseline-page') beside the closed import closure and asserts baseline_of, the route answer and the standing-closure read are unchanged - instead of re-writing the import closure's own state as the old leg did.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_standing_baseline); next/tests/cross/test_baseline__survey_plan.py::test_a_paged_baseline_keeps_the_standing_import"
+  },
+  {
+    "id": "WR-survey-plan-25",
+    "outcome": "fixed",
+    "what_was_done": "The six sites now use the public names: feature._queued_config imports survey.tier_override/review_rules/holdout; steps' _tier_override, _review_rules and _holdout likewise; outcome._stuck_limit imports unit_outcome.stuck_limit; cmd_checkpoint_brief imports store.registry. packet.py imports packets.fit, packets.choices and packets.choice_block (made public). One cycle-read helper lives in steps.cycle_record (feature._cycle removed, spec._cycle removed); one brief path constant lives in brief.BRIEF_REL (routes reads it); notify_worker._timeout imports NOTIFY_TIMEOUT with no literal 60 fallback. The survey.py and unit_outcome.py aliases are hunk files; the cycles.py and store.py alias hunks from the earlier round stand as they are for the orchestrating session to record - no other module of S/ was touched.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{feature,steps,outcome,spec,packet,brief,notify_worker}.py, next/plugins/vsdd-factory/py/vsdd/state/cmd_checkpoint_brief.py; the cycles.py, store.py, packets.py aliases are hunks named in the return"
+  },
+  {
+    "id": "WR-survey-plan-26",
+    "outcome": "fixed",
+    "what_was_done": "Added the test asserting 'built: story, discover, feature, ingest, plan, spec, spike' in the refusal of both 'survey wave' and 'checkpoint wave --run r-none', and that the old \"only 'story' is\" text is gone. The break - the old refusal text - fails both assertions.",
+    "where": "next/tests/unit/test_survey_plan_frame.py::test_refusals_name_the_built_workflows"
+  },
+  {
+    "id": "WR-survey-plan-28",
+    "outcome": "fixed",
+    "what_was_done": "Reworded the refusal sentence to 'another cycle that is neither product nor hotfix names it (\"cycle <id> is open\")', matching the code after the hotfix exclusion was fixed. spec_lint runs clean.",
+    "where": "rewrite/spec/commands/checkpoint-brief.md"
+  },
+  {
+    "id": "WR-survey-plan-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The cycle id is reserved at the request step with cycle_next_id (ctx.feature_reserve; reserving writes nothing, so an unmet precondition still opens nothing), _cycle_for answers the reserved id so run_begin records the run under its cycle, and survey_begin opens the cycle with that id. checkpoint_run's request-matching patch is gone. The T8 takeover leg asserts the run names its cycle on disk and that the first run's review record counts for the next run of the cycle (done == ['review']); the break - run_begin with cycle '' - loses the record and fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_request, survey_begin), steps.py (_cycle_for, checkpoint_run); next/tests/unit/test_survey_plan_request.py::test_t8_new_request_opens_cycle_and_runs"
+  },
+  {
+    "id": "WR-survey-plan-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "outcome.assess and outcome.failed_runs take subject= (the checkpoint passes ctx.subject); the records, closure and runs are read under the subject, and unit names only the decision id. The default without subject= keeps the old derivation for direct callers. Added the T20 leg: a discover scan's blocked environment record checkpoints as blocked with blocked.discover (the mutant looking up by unit finds nothing under 'discover' and answers partial).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py, steps.py (checkpoint_assess); next/tests/unit/test_survey_plan_close.py::test_t20_discover_scan_blocked_environment"
+  },
+  {
+    "id": "WR-survey-plan-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Opened rows carry their own _cycle: packet.open_unit_decision returns a copy marked with its cycle and open_brief's row carries the cycle it opened in; discover's redundant setter is gone. checkpoint_notify uses setdefault('_cycle', ctx.cycle), and one helper - steps._row_fields - gives a row's packet path and summary from the row's own _cycle and summary, falling back to the ctx cycle. The T18 leg: the discover assess close's answer row keeps its non-empty summary read from the product cycle's packet (the mutant overwriting the cycle reads the standing cycle's nonexistent packet and answers '').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{packet,brief,steps,discover}.py; next/tests/unit/test_survey_plan_close.py::test_t18_the_assess_close_goes_through_open_brief (extended), next/tests/unit/test_survey_plan_notify.py::test_t22_command_gets_the_variables_not_the_text stands for the probe path"
+  },
+  {
+    "id": "WR-survey-plan-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "T20's stuck legs sleep 1.1 s between each checkpoint and the next survey, so a runless run starts in a later second than the last entry's at and the streak breaks only on real overlaps. Ran the test file ten times in a row plus the whole-suite runs: no flake observed.",
+    "where": "next/tests/unit/test_survey_plan_close.py::test_t20_blocked_kinds_and_stuck_count"
+  },
+  {
+    "id": "WR-survey-plan-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Removed the unused cycles_open import in surveys/discover.py and the unused open_brief import in test_survey_plan_brief.py; the 'far' variable of test_survey_plan_done.py now feeds the after-T leg of the real-run T7 (WR-survey-plan-18). ruff over the surveys package and the unit's test files reports no problems (the base's unit_outcome.py:102 finding predates this unit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/discover.py; next/tests/unit/test_survey_plan_brief.py; next/tests/unit/test_survey_plan_done.py"
+  },
+  {
+    "id": "WR-survey-plan-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "done.final_stages orders the run's final done stages by the records' stored order - their file times, since a record's path sorts by name and steps_list's path order is alphabetical, not the order of the work - and checkpoint_closure writes the new entries in that order, the leftover closure-carried names after. A corrupt step record read rises (5.1). The T7 leg: one checkpoint with intake, delta and review stores the entries as intake, delta, review, and a revise with stage=intake clears all three; the break - sorted() - stores delta, intake, review and keeps delta, failing the assertion.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (final_stages), steps.py (checkpoint_closure); next/tests/unit/test_survey_plan_done.py::test_t7_checkpoint_writes_entries_in_work_order"
+  }
+]

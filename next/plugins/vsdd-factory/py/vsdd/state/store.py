@@ -322,3 +322,7 @@ def git(cwd, *args: str, timeout: int = 10, input: str | None = None) -> str:
         return run_git(cwd, *args, timeout=timeout, input=input)
     except GitError as exc:
         raise StoreRefused("git_failed", str(exc)) from exc
+
+
+#: The public name of the schema registry reader (finding WR-survey-plan-25).
+registry = _registry

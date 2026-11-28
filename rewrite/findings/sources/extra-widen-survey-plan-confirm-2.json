@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-survey-plan-C2-1",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (checkpoint_closure)",
+    "problem": "New, caused by the fix of WR-survey-plan-C1-6. This regresses D2, which an earlier pass confirmed. checkpoint_closure now writes `ordered = final_stages(...)`: the run's raw final done records, gates not applied, plus ctx.measured['done']. Before the fix it wrote ctx.measured['done'] only. So a gated stage whose gate measured failed, or whose gate is not registered, is stored in the closure as state done with a fresh at. Measured at the mark: a spec run with review and checks records, the spec gate answering passed false. The checkpoint answers partial and the closure stores {review: done, checks: done}. With no gate registered, the result is the same. T5's D2 test calls done.stages() directly, so no test reads the closure after such a checkpoint. What reads the stored entries: the stuck count's entry stamps, D3's clearing, and the readers of closure stages. On the path: this is row 1 of 1.4, and 3.2's closure write, with a spec whose checks fail.",
+    "proposed_resolution": "In steps.checkpoint_closure, keep only the measured stages: done = set(ctx.measured['done']); ordered = [n for n in final_stages(...) if n in done] + sorted(done - set(ordered)). Add a T5 or T17 leg: a checkpoint with a failing checks gate, and one with an unregistered gate, stores no checks entry while review stays stored. Break: the unfiltered final_stages list.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-plan-C2-2",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_plan_request.py (test_t9_a_cycle_won_the_race_names_itself_in_m2)",
+    "problem": "Class: a test appends a probe row to surveys._ROWS before the frame tables' lazy load. Run alone, the first dispatcher call's _load replaces _ROWS, the probe row is lost, and the test's verdict depends on run order. Instances, each run alone at the mark: (1) test_t9_a_cycle_won_the_race_names_itself_in_m2, new in this round, fails: the race never happens, exit 0, and `surveys._ROWS.remove(row)` raises ValueError. After another test of the file it passes. When a break of WR-survey-plan-8 is run alone, that test fails for this reason rather than for the break. (2) test_t21_toolchain_applied_under_the_lock (test_survey_plan_settle.py) fails: observed == []. (3) test_t19_the_lock_released_on_a_fault_and_ctx_push (test_survey_plan_close.py) passes with nothing tested, through its `if seen_push:` guard.",
+    "proposed_resolution": "Before appending, each test forces the load with surveys.tables(), through one fixture that appends the row and removes it at teardown. Assert seen_push in T19 instead of the `if seen_push:` guard. Check: each of the three tests passes when run alone, and fails alone on the break that drops the tables() call.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C2-3",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (units)",
+    "problem": "New, caused by the fix of WR-survey-plan-12. feature.units catches StoreError around admission.admit. But admit refuses with AdmissionError or WorktreeError, which are plain Exception subclasses and not StoreError. The account's 'a refusal becoming a note' does not happen. Measured: a resumed trivial-route survey whose S-1.02 has no story file exits 1 with 'the feature survey could not finish: cannot read .factory/stories/E-1/S-1.02.md', units [] and the run released, which is path H. The note branch is reached only by a StoreError from inside admit, such as a corrupt record, which 5.1 wants raised. No test reaches either refusal.",
+    "proposed_resolution": "Pick one answer and state it in plan 5.1. Either do as the story survey does for a failed admission: catch AdmissionError and WorktreeError and raise a Stop that names the story (exit 1, lock released). Or make each refusal a note and drop the story from the units. Either way, let StoreError rise to the boundary. Add a T10 leg in which S-1.02 lacks its story file, and assert the chosen answer naming S-1.02. Break: drop the handler.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C2-4",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin)",
+    "problem": "New, caused by the fix of WR-survey-plan-C1-1. The run record names the reserved cycle id before that cycle exists. Take a first feature survey that stops at survey_begin, through the M2 race (another cycle opened between the request step and the begin step) or a fault before cycle_open. It ends a run that names a cycle that does not exist. When a later cycle takes the id (cycle_next_id counts directories), the dead run joins that cycle's run set. Measured: a product cycle opens in the race; the loser's ended run names feature-1. After that cycle closes, the next feature survey opens feature-1, and its first runless checkpoint answers blocked with blocked.feature, because failed_runs counts the dead run as runless and reaches the limit of 2.",
+    "proposed_resolution": "On the M2 branch of feature.survey_begin, and on path H before the cycle opened, remove the run's cycle: give runs.run_set a cycle= key, or remove the record of a run that holds no step record. Add a T9 leg: after the race, a feature-1 opened later answers partial at its first runless checkpoint. Break: leave the cycle on the run.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C2-5",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (final_stages)",
+    "problem": "New, caused by the fix of WR-survey-plan-C1-6. The order of the work is taken from the step record files' mtimes, and equal mtimes fall back to path order, which is name order. Measured: with the three step records' mtimes set equal, the closure stores delta, intake, review, the alphabetical order that C1-6 removed. Here the gaps were 47 to 90 ms, under load. A coarse filesystem clock, a copy or a restore of the steps directory makes them equal. survey.md D3 says only 'each later one'; no spec sentence states the file-time rule.",
+    "proposed_resolution": "State in survey.md D3 that 'later' means the later-written step record (its file time, then its name). In test_t7_checkpoint_writes_entries_in_work_order, set distinct mtimes with os.utime so the leg does not rest on the clock. Or have store_step record an explicit write order that final_stages reads.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C2-6",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py (open_brief)",
+    "problem": "New, caused by the fix of WR-survey-plan-C1-3. open_brief's result rows now carry the internal `_cycle` key, so `vsdd checkpoint brief --json` prints it. Measured: [{'id': 'brief', 'kind': 'brief', 'summary': '...', '_cycle': 'product-1'}]. checkpoint-brief.md says the command 'returns through the checkpoint result shape', whose decision rows are id, kind and summary. test_t15_no_cycle_opens_cycle_and_decision was weakened from set equality to a subset to let the key through.",
+    "proposed_resolution": "Keep `_cycle` off the public rows. open_brief returns the cycle beside the rows, and discover.open_decision marks its own ctx.opened copies with it; or cmd_checkpoint_brief drops the underscore keys. T15 goes back to `set(rows[0]) == {'id', 'kind', 'summary'}`. Break: leave the key on the row.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

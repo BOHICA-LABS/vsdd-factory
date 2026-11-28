@@ -1,0 +1,488 @@
+"""The ``feature`` frame (plan survey-plan.md 3.1; decisions D4, D6, D8;
+promises P2, P3; findings P3REQ-01, P3REQ-08, P3OPS-24, CL-R5)."""
+
+from __future__ import annotations
+
+import sys
+
+__all__: list[str] = []
+
+from . import Frame  # noqa: E402
+
+#: The one home of both (promise P3): ``delta-data``'s enums follow.
+INTENTS = ("feature", "enhancement", "bug-fix", "deprecation", "port")
+SEVERITIES = ("critical", "high", "medium", "low")
+
+FRAME = Frame(
+    workflow="feature",
+    lock=True,
+    options=("subject", "request", "guidance", "question", "amend", "intent", "severity"),
+    preconditions=("baseline_exists",),
+    gates=(("checks", "spec"),),
+    decision="spec",
+    module=sys.modules[__name__],
+)
+
+
+def precondition_rows(ctx) -> tuple[str, ...]:
+    """With ``amend`` — or an active amendment request in the open cycle,
+    the resumed standard-route run — the cycle and its amendment replace
+    the baseline ([[table:preconditions]], the feature row's second
+    sentence)."""
+    if ctx.texts.get("amend") or _active_amendment(ctx):
+        return ("cycle_open", "gap_amended")
+    return ("baseline_exists",)
+
+
+def _active_amendment(ctx) -> bool:
+    from ..cycles import cycles_open
+    from ..requests import requests_list
+    from ..store import StoreError
+    from ..surveys import Stop
+
+    try:
+        open_cycles = cycles_open(ctx.root)
+    except StoreError:
+        return False
+    if len(open_cycles) != 1:
+        return False
+    open_id = str(open_cycles[0].get("id", ""))
+    try:
+        return any(
+            r.get("cycle") == open_id
+            for r in requests_list(ctx.root, kind="amendment", status="active")
+        )
+    except StoreError as exc:
+        raise Stop(f"the request file is corrupt: {exc}") from exc
+
+
+def baseline_of(root) -> str:
+    """The tag of the newest closed cycle with a ``version``; else
+    ``import``, else ``ingest``: the first with its standing closure
+    ``closed``, the standing ``spec`` decision approved and ``BL.read``
+    a record; else ``""`` (plan 3.5, promise P4)."""
+    for record in _closed_newest(root):
+        version = str(record.get("version", "") or "")
+        if version:
+            return version
+    return _standing_baseline(root)
+
+
+def _closed_newest(root) -> list[dict]:
+    """Closed cycles, newest closed first (3.5: ``baseline_of`` returns the
+    newest release)."""
+    from ..cycles import cycle_read, cycles_dir
+
+    records = []
+    directory = cycles_dir(root)
+    if not directory.is_dir():
+        return records
+    for entry in sorted(directory.iterdir()):
+        if entry.name.startswith("_") or not entry.is_dir():
+            continue
+        record = cycle_read(root, entry.name) or {}
+        if record.get("closed"):
+            records.append(record)
+    records.sort(key=lambda record: str(record.get("closed", "")), reverse=True)
+    return records
+
+
+def _standing_baseline(root) -> str:
+    from ..cycles import STANDING, closure_read
+
+    for name in ("import", "ingest"):
+        closure = closure_read(root, STANDING, name, "") or {}
+        if str(closure.get("state", "")) != "closed":
+            continue
+        if not _standing_spec_approved(root):
+            continue
+        if _baseline_record(root, name):
+            return name
+    return ""
+
+
+def _standing_spec_approved(root) -> bool:
+    from ..decisions import decision_status, decisions_list
+
+    for qualified, _record in decisions_list(root, kind="spec"):
+        if not qualified.endswith("@_standing"):
+            continue
+        if decision_status(root, qualified) == "approved":
+            return True
+    return False
+
+
+def _baseline_record(root, name: str) -> bool:
+    """``BL.read`` when the baseline package is on the stack. Before it
+    lands, the closed standing closure and the approved standing ``spec``
+    decision stand in (the wave's declared limit: an import or ingest whose
+    measurements are not taken yet is still a baseline of record). A store
+    fault of the baseline gate reads rises to the caller (5.1)."""
+    try:
+        from ...gates.baseline import read as bl_read
+    except ImportError:
+        return True
+    return bl_read(root, name) is not None
+
+
+# ----------------------------------------------------------- the request ----
+
+
+def survey_request(ctx) -> None:
+    """D6: the request is resolved and written once ``project_ready`` and
+    the marker hold, before any other check (P3OPS-24: before the lock).
+    The cycle itself is not written here — that is 5.2's write 4, after
+    the run and the lock (:func:`survey_begin`)."""
+    from ..mount import detect
+    from ..requests import request_new
+    from ..surveys import Stop
+    from . import steps as shared
+
+    if detect(ctx.root) != "ready":
+        return
+    text = ctx.texts.get("request", "") or ctx.texts.get("subject_request", "")
+    amend = bool(ctx.texts.get("amend"))
+    ctx.feature_cycle = ""
+    open_cycles = shared.open_cycles(ctx.root)
+    if amend:
+        if len(open_cycles) != 1:
+            return  # cycle_open and gap_amended rows report it
+        ctx.feature_cycle = str(open_cycles[0].get("id", ""))
+        _mark_amendment(ctx)
+        return
+    chosen = _choose(ctx, text, open_cycles)
+    if chosen is None:
+        from ...cli.dispatch import Refuse
+
+        raise Refuse(
+            "no request to take: give --request-uri, or a queued or active "
+            "change request must exist"
+        )
+    ident, record = chosen
+    ctx.request_id = ident
+    ctx.feature_title = _title_of(text or ident)
+    if open_cycles:
+        active = str((record or {}).get("status", ""))
+        active_cycle = str((record or {}).get("cycle", ""))
+        if active == "active" and active_cycle:
+            ctx.feature_cycle = active_cycle
+            _mark_amendment(ctx)
+            return
+        if record is None:  # a new text is written and stays queued (P3OPS-24)
+            written = request_new(ctx.root, title=_title_of(text or ident),
+                                  body=text or ident)
+            ident = str(written.get("id", ""))
+            ctx.request_id = ident
+        if str(ctx.texts.get("severity", "")) == "critical":
+            raise Stop(
+                f"a critical request opens a hotfix cycle, which is not built yet; "
+                f"{ident} is queued",
+                fields={"config": _queued_config(ctx, ident)},
+            )
+        _queued(ctx, ident)
+        raise Stop(
+            f"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: "
+            f"/vsdd-factory:feature {ident}",
+            fields={"config": _queued_config(ctx, ident)},
+        )
+    if record is None:
+        record = request_new(
+            ctx.root,
+            title=_title_of(text or ident),
+            body=text or ident,
+        )
+        ident = str(record.get("id", ""))
+        ctx.request_id = ident
+        ctx.feature_title = _title_of(text or ident)
+    # 5.2's write order, first-mover form: the cycle id is reserved before
+    # the run begins, so the run record names its cycle on disk and a
+    # takeover after a kill repeats only write 4 (WR-survey-plan-C1-1).
+    # Reserving is not writing: an unmet precondition still opens nothing.
+    if not open_cycles:
+        from ..cycles import cycle_next_id
+
+        ctx.feature_reserve = cycle_next_id(ctx.root, "feature")
+
+
+def survey_begin(ctx) -> None:
+    """5.2's write 4: the cycle opens after ``run_begin`` took the run and
+    the lock — after the preconditions and the flush, against 5.2 and
+    path E. The id itself was reserved at the request step, so the run
+    record names its cycle. A concurrent first survey that took the same
+    reserved id answers M2 naming the cycle that won (WR-survey-plan-8)."""
+    from ..surveys import Stop
+    from ..store import StoreRefused
+    from ..cycles import cycle_open
+
+    if ctx.frame.workflow != "feature" or getattr(ctx, "feature_title", "") == "":
+        return
+    if getattr(ctx, "feature_cycle", ""):
+        _mark_amendment(ctx)
+        return
+    reserved = str(getattr(ctx, "feature_reserve", "") or "")
+    try:
+        opened = cycle_open(
+            ctx.root,
+            kind="feature",
+            title=getattr(ctx, "feature_title", ""),
+            request=str(getattr(ctx, "request_id", "") or ""),
+            id=reserved or None,
+            baseline=baseline_of(ctx.root),
+        )
+    except StoreRefused as exc:
+        if exc.code not in ("cycle_already_open", "cycle_exists"):
+            raise
+        ident = str(getattr(ctx, "request_id", "") or "")
+        # The race is lost and the reserved cycle never opened for this
+        # run: the run record stops naming it, or a later cycle that takes
+        # the id inherits a dead run in its run set (WR-survey-plan-C2-4).
+        clear_reserved_cycle(ctx)
+        raise Stop(
+            f"queued: {ident} starts when cycle {_race_winner(ctx.root, reserved)} "
+            f"closes: /vsdd-factory:feature {ident}",
+            fields={"config": _queued_config(ctx, ident)},
+        ) from exc
+    ctx.feature_cycle = str(opened.get("id", ""))
+    ctx.feature_reserve = ""
+    ctx.cycle = ctx.feature_cycle
+    _mark_amendment(ctx)
+
+
+def clear_reserved_cycle(ctx) -> str:
+    """The run's cycle is cleared when the cycle never opened for it — the
+    M2 race lost at ``survey_begin``, or a fault before ``cycle_open``
+    returned (path H, called by the frame machine's fault handler): a dead
+    run must not keep naming a cycle that does not exist, or join the run
+    set of a later cycle that takes the id (WR-survey-plan-C2-4).
+
+    Never raises for the store's typed failures: they come back as the
+    fault text the frame machine's fault handler appends, like the
+    release's — path H keeps the one way out
+    (widen-survey-plan-r3-C1-1)."""
+    from ..runs import RUN_CAP, run_path, run_read
+    from ..store import StoreError, write_record
+
+    if getattr(ctx, "feature_cycle", ""):
+        return ""  # the cycle opened: the run names a cycle on disk
+    reserved = str(getattr(ctx, "feature_reserve", "") or "")
+    if not reserved or ctx.cycle != reserved or not ctx.run_id:
+        return ""
+    try:
+        record = run_read(ctx.root, ctx.run_id)
+    except StoreError as exc:
+        return f"the run record could not be read: {exc}"
+    if record is None or str(record.get("cycle", "")) != reserved:
+        return ""
+    record["cycle"] = ""
+    try:
+        write_record(run_path(ctx.root, ctx.run_id), record,
+                     cap=RUN_CAP, schema="run-record")
+    except StoreError as exc:
+        return f"the run record could not be written: {exc}"
+    return ""
+
+
+def _race_winner(root, reserved: str) -> str:
+    """The id of the cycle that won the reserved id's race: the reserved id
+    itself when a cycle now holds it, else the open feature-class cycle,
+    else the one open cycle."""
+    from ..cycles import cycles_open
+
+    open_cycles = cycles_open(root)
+    for record in open_cycles:
+        if str(record.get("id", "")) == reserved:
+            return reserved
+    for record in open_cycles:
+        if str(record.get("kind", "")) == "feature":
+            return str(record.get("id", ""))
+    return str(open_cycles[0].get("id", "")) if open_cycles else reserved
+
+
+def _choose(ctx, text: str, open_cycles: list):
+    """D6's grammar: the text is a ``CR`` id, or the body of a queued or
+    active request (that one), or new; with no text, the cycle's active
+    request, else the oldest queued. A body matches a request still in
+    flight — queued or active — never one already settled."""
+    from ..requests import REQUEST_ID_RE, request_read, requests_list
+
+    open_id = open_cycles[0].get("id", "") if open_cycles else ""
+    amending = [
+        r for r in requests_list(ctx.root, kind="amendment", status="active")
+        if r.get("cycle") == open_id and open_id
+    ]
+    active = [r for r in requests_list(ctx.root, kind="change", status="active")
+              if r.get("cycle") == open_id and open_id]
+    if not text and amending:
+        return str(amending[0]["id"]), amending[0]
+    if not text:
+        if active:
+            return str(active[0]["id"]), active[0]
+        queued = requests_list(ctx.root, kind="change", status="queued")
+        if queued:
+            return str(queued[0]["id"]), queued[0]
+        return None
+    stripped = text.strip()
+    if REQUEST_ID_RE.fullmatch(stripped):
+        record = request_read(ctx.root, stripped)
+        if record is not None:
+            return stripped, record
+    in_flight = requests_list(ctx.root, status="queued")
+    in_flight += requests_list(ctx.root, status="active")
+    for record in in_flight:
+        given = text.encode("utf-8").rstrip(b"\n")
+        held = record.get("body", "").encode("utf-8").rstrip(b"\n")
+        if held == given:
+            return str(record["id"]), record
+    return "new", None
+
+
+def _title_of(text: str) -> str:
+    from ..requests import TITLE_CAP
+
+    line = text.strip().splitlines()[0] if text.strip() else "a change request"
+    return line[:TITLE_CAP]
+
+
+def _queued(ctx, ident: str) -> None:
+    del ident  # the request file stands as written; queueing is its status
+    return
+
+
+def _queued_config(ctx, ident: str) -> dict:
+    from ..survey import holdout, review_rules, tier_override
+    from . import steps as shared
+
+    return {
+        "tier_override": tier_override(ctx.inv),
+        "review_rules": review_rules(ctx.root),
+        "holdout": holdout(shared.config_of(ctx.root)),
+        "notes": [],
+        "revise": {},
+        "guidance": ctx.texts.get("guidance", ""),
+        "frame": {"queued": ident},
+    }
+
+
+def _mark_amendment(ctx) -> None:
+    """P3REQ-08: the survey marks the run as holding the amendment when the
+    cycle's route is ``standard`` and the cycle has no approved ``spec``
+    decision of its own."""
+    from ..cycles import cycle_read, own_spec_status
+
+    cycle_id = getattr(ctx, "feature_cycle", "") or ctx.cycle
+    cycle = cycle_read(ctx.root, cycle_id) or {}
+    if str(cycle.get("route", "standard")) != "standard":
+        return
+    if own_spec_status(ctx.root, cycle_id) == "approved":
+        return
+    ctx.amendment_mark = True
+
+
+def scope(ctx) -> str:
+    from .plan import plan_scope
+
+    return plan_scope(ctx.root, ctx.cycle)
+
+
+def frame_config(ctx) -> dict:
+    """The feature frame's ``config.frame`` keys (3.1)."""
+    from ..cycles import cycle_read, own_spec_status
+
+    cycle = cycle_read(ctx.root, ctx.cycle) or {}
+    amend = bool(ctx.texts.get("amend"))
+    route = str(cycle.get("route", "") or "")
+    return {
+        "request": str(getattr(ctx, "request_id", "") or cycle.get("request", "")),
+        "queued": False,
+        "route": route,
+        "amendment": bool(
+            amend
+            or (
+                route == "standard"
+                and own_spec_status(ctx.root, ctx.cycle) != "approved"
+            )
+        ),
+        "intent": ctx.texts.get("intent", ""),
+        "severity": ctx.texts.get("severity", ""),
+        "baseline": baseline_of(ctx.root),
+    }
+
+
+def close_rule(ctx) -> bool:
+    """D8: a standard or ``--amend`` feature closes like ``spec``; a fast
+    route when every story closure of the cycle is merged, one at least."""
+    cycle = _cycle(ctx)
+    route = str(cycle.get("route", "standard") or "standard")
+    if route in ("trivial", "bugfix", "hotfix"):
+        return _fast_close(ctx)
+    done = set(ctx.measured.get("done", []))
+    if "review" not in done:
+        return False
+    for stage, _gate in ctx.frame.gates:
+        if stage not in done:
+            return False
+    return True
+
+
+def _cycle(ctx) -> dict:
+    from . import steps as shared
+
+    return shared.cycle_record(ctx)
+
+
+def _fast_close(ctx) -> bool:
+    """D8: every story of the cycle is merged, one at least."""
+    from ..cycles import closure_read, closures_list
+
+    total = 0
+    merged = 0
+    for record in closures_list(ctx.root, ctx.cycle):
+        if record.get("workflow") != "story":
+            continue
+        total += 1
+        closure = closure_read(ctx.root, ctx.cycle, "story", str(record.get("subject", ""))) or {}
+        if (closure.get("delivery") or {}).get("merged_sha"):
+            merged += 1
+    return total >= 1 and merged == total
+
+
+def decision_kind(ctx) -> str:
+    """A fast route closes with no decision (D8)."""
+    cycle = _cycle(ctx)
+    if str(cycle.get("route", "standard") or "standard") in ("trivial", "bugfix", "hotfix"):
+        return ""
+    return "spec"
+
+
+def units(ctx) -> list:
+    """A fast route: the cycle's story units, admitted to the run (3.1).
+    The cycle's story closures are the units; each is admitted to this
+    run — idempotent — and built. A failed admission stops the survey
+    naming the story, as the story survey treats one: exit 1, the lock
+    released (WR-survey-plan-C2-3). A corrupt store read rises (5.1:
+    path H). A standard route lists none: its stories ride the
+    checkpoint, not the survey."""
+    from ..admission import AdmissionError, admit
+    from ..cycles import closures_list, cycle_read
+    from ..story_unit import build
+    from ..surveys import Stop
+    from ..worktrees import WorktreeError
+
+    cycle = cycle_read(ctx.root, ctx.cycle) or {}
+    route = str(cycle.get("route", "standard") or "standard")
+    if route not in ("trivial", "bugfix", "hotfix"):
+        return []
+    out = []
+    for record in closures_list(ctx.root, ctx.cycle):
+        if record.get("workflow") != "story":
+            continue
+        story = str(record.get("subject", ""))
+        try:
+            admit(ctx.root, cycle=ctx.cycle, story=story, run=ctx.run_id,
+                  admitted_by=ctx.run_id)
+        except (AdmissionError, WorktreeError) as exc:
+            raise Stop(
+                f"story {story} could not be admitted to the run: {exc}"
+            ) from exc
+        out.append(build(ctx.root, ctx.cycle, story))
+    return out

@@ -41,8 +41,19 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
     subject = str(getattr(args, "subject", "") or "")
     outcome = str(getattr(args, "outcome", "") or "")
 
+    from .surveys import FRAMES
+
+    if workflow in FRAMES:  # the frame machine serves every built workflow
+        from . import surveys
+
+        return surveys.run_checkpoint(inv, args)
     if workflow != _BUILT_WORKFLOW:
-        raise Refuse(f"vsdd checkpoint {workflow} is not built yet; only 'story' is")
+        from .survey import _built_workflows
+
+        raise Refuse(
+            f"vsdd checkpoint {workflow} is not built yet; built: "
+            f"{', '.join(_built_workflows())}"
+        )
     if outcome and outcome != "failed" and outcome not in _INERT_OUTCOMES:
         raise Refuse(
             f"--outcome {outcome!r} is not a status word (failed, done, partial, "
@@ -237,19 +248,30 @@ def _deliver_sha(root, cycle_id: str, story: str, assessed: dict) -> str:
 
 
 def _notify_channel(root, opened: dict, run_id: str) -> None:
-    """Nothing is sent at slice depth: a set channel is logged as
-    ``notify.failed``, never silent (PL4-18; ORDER.md section 7)."""
+    """The configured channel: a built one through the frame's notify
+    (D12); anything else is logged as ``notify.failed``, never silent
+    (PL4-18; ORDER.md section 7). The run's cycle rides along, so the
+    packet path is real."""
     from ..config import ConfigError, load
     from ..events import EventLog, events_dir_for
     from .runs import run_read
 
-    session = str((run_read(root, run_id) or {}).get("session", "") or "unknown")
+    run = run_read(root, run_id) or {}
+    session = str(run.get("session", "") or "unknown")
     try:
         config = load(root / ".factory" / "factory.toml")
         channel = str((config.data.get("notify") or {}).get("channel", "none") or "none")
     except (ConfigError, OSError, AttributeError):
         return
     if channel == "none":
+        return
+    from .surveys import notify as _notify
+
+    if channel in _notify.CHANNELS:
+        enriched = dict(opened)
+        enriched.setdefault("summary", "")
+        enriched["_cycle"] = str(run.get("cycle", "") or "")
+        _notify.notify(root, enriched, session=session)
         return
     EventLog(events_dir_for(root), session).log(
         "notify.failed",
@@ -258,6 +280,11 @@ def _notify_channel(root, opened: dict, run_id: str) -> None:
         channel=channel,
         detail="the notify channels are not built yet; the decision waits in the open",
     )
+
+
+#: The story checkpoint's notification goes through the one channel
+#: dispatch the frame package owns (ORDER.md 6.2, R3's caller side).
+notify_channel = _notify_channel
 
 
 def _stages_repr(root, cycle_id: str, story: str) -> str:

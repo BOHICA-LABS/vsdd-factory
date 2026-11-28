@@ -26,6 +26,20 @@
 # records are pruned, routes the same way, and a cycle whose change request has no route yet matches
 # neither the `plan` row nor the no-plan case of the `verify` row.
 #
+# The old per-mode table (pipeline.md#2.4's "1.0 route" column; finding AU-P2-05) is design, not
+# mapping: greenfield `brief` -> stop `brief` -> `spec` -> `plan` -> `wave` -> `verify` -> stop
+# `release`; brownfield `ingest` -> stop `spec` -> `feature` against the approved baseline, an
+# imported project starting at `feature`; feature standard `feature` -> stop `spec` -> `plan` ->
+# `wave` -> `verify` -> `release`, trivial `feature` -> `verify` (suite and traceability only) ->
+# `release`, bug fix `feature` -> `verify` (suite, scoped hidden scenarios, one delta review,
+# security if the module is critical or high, affected proofs) -> `release`, critical bug as bug fix
+# with the story branched from the last release tag and `verify` running the suite and one delta
+# review; maintenance `maintain` on schedule; discovery `discover` -> stop `ideas` -> brief or
+# `feature` per idea; planning routed by this table with `intake` taking sources in; multi-repository
+# `multi` at the root and the routes per repository with `repo`; per-story delivery `story`. The
+# disagreement over the trivial route's `verify` (2.4 "suite and traceability only" against 2.9.6
+# "baseline only") is carried unresolved for the workflows package.
+#
 # Fixtures. Six fixtures are named because they failed before: a brownfield project with a queued
 # request gives `feature` with that request; a greenfield project after its release gives done; a
 # standing `ideas` decision plus a queued request gives `feature`; a fast route whose story is
@@ -74,8 +88,12 @@ condition = "A cycle is open: a spec-gap decision was settled amend and nothing 
 next = "feature with amend"
 
 [[row]]
-condition = "A cycle is open: a change request is in flight and neither delivered nor awaiting a decision"
+condition = "A cycle is open: a change request is in flight, its feature unit is not closed, and it awaits no decision (finding CL-R5: a unit can be closed while its decision is open)"
 next = "feature"
+
+[[row]]
+condition = "A cycle is open: the latest spec decision is approved and reads stale (finding P3OPS-10)"
+next = "human: the approved specification reads stale; the next survey or checkpoint opens it again with the files changed since the approval (args.decisions lists it)"
 
 [[row]]
 condition = "A cycle is open: the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"

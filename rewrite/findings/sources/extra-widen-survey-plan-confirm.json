@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-survey-plan-C1-1",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "Caused by the fixes of WR-survey-plan-8 and WR-survey-plan-6. A first feature survey now opens its cycle in feature.survey_begin, after steps.survey_begin's run_begin, which ran with cycle ''. The run record names no cycle on disk (measured: run cycle '', request CR-001). done.stages and outcome.failed_runs now skip runs of another cycle, so a first feature run's records never count for a later run of the cycle. Measured: run A records review; a run B of feature-1 has done []. This breaks P3OPS-08 and 5.2's 'takeover: the records still count' for the feature frame. checkpoint_run patches only its own ctx.cycle, by matching the request.",
+    "proposed_resolution": "In feature.survey_request, or before the begin step, reserve the id with cycle_next_id and pass it to run_begin as the cycle. feature.survey_begin then calls cycle_open(id=<that id>). A kill after write 3 leaves 5.2's 'run naming no cycle on disk', and the next run repeats write 4. Drop the request-matching patch in steps.checkpoint_run. Test (T8): a first feature run records review and is left live; a takeover run of the cycle has review in done, and the run record's cycle is the cycle. Break: run_begin with cycle '' must fail it.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-plan-C1-2",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py",
+    "problem": "Caused by this round's change to steps.checkpoint_assess, which passes the D7 unit (`ctx.subject or ctx.frame.workflow`) as outcome.assess's unit. For a lock-free frame, assess uses that unit as the subject when it reads the step records, the closure and the runs. A subjectless discover or spike run is stored under subject '', so its blocked record is never seen. Measured: a discover scan run with a blocked 'environment' step record checkpoints as `partial` with no decision, while a spec run with the same record opens blocked.spec. The stuck count reads closure(_standing, discover, discover) and runs of subject 'discover', which never exist, so a scan can never be stuck. 3.2's blocked row fails for discover and spike without a subject.",
+    "proposed_resolution": "Give outcome.assess and outcome.failed_runs a `subject` keyword, the run subject, for the records, the closure and the runs, and use `unit` only for the decision id (blocked.<unit>). checkpoint_assess passes subject=ctx.subject. Test (T20): a discover scan run with a blocked record answers blocked with blocked.discover. Break: reading by unit must fail it.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-plan-C1-3",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "problem": "Caused by the fix of WR-survey-plan-13; the same class as WR-survey-plan-1 and -22: a decision row's packet is found through the checkpoint's cycle, not the decision's own. The discover assess close opens the brief decision in the product cycle through open_brief. checkpoint_notify then sets each row's `_cycle` to ctx.cycle, the standing cycle, overwriting the row's own, and checkpoint_answer reads each row's summary from ctx.cycle. Measured (1.4 row 6, through bin/vsdd): the answer's row is {id brief, kind brief, summary ''}. The notify command received VSDD_DECISION_PACKET=.../cycles/_standing/decisions/brief.md, which does not exist; the packet is cycles/product-1/decisions/brief.md.",
+    "proposed_resolution": "Every opened row carries its own cycle: open_unit_decision and open_brief set `_cycle`. checkpoint_notify keeps the row's own (`enriched.setdefault(\"_cycle\", ctx.cycle)`), and checkpoint_answer keeps a row's summary when it has one, else reads it from the row's cycle. One helper turns a row into its packet path and summary. Test (T18): the assess row's summary is not empty, and a command-channel probe receives the product cycle's packet path. Break: ctx.cycle must fail it.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-plan-C1-4",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_plan_close.py",
+    "problem": "Caused by the fix: T20's stuck leg was added this round. tests/unit/test_survey_plan_close.py::test_t20_blocked_kinds_and_stuck_count fails some of the time on the unit's mark: 2 of 15 runs on an unbroken clone failed at line 327 (assert 'partial' == 'blocked'). The checkpoint stamps the progress runs' entries to the second. When the next runless run starts in that same second, the stamp lies inside its window and the streak breaks one run early. The suite can go red at random.",
+    "proposed_resolution": "In T20, sleep past the stamp's second (time.sleep(1.1)) after each checkpoint and before the next survey, as T17's approved leg does, or write each run's start and each entry's at explicitly. Check: 30 runs of T20 in a row pass.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C1-5",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_plan_done.py",
+    "problem": "Caused by the fix; the class of WR-survey-plan-27, wave-2/ORDER.md 7 rule 4. ruff's default set over the unit's files reports three problems that are neither at the base 6a63e7b0 nor at 7391c050: plugins/vsdd-factory/py/vsdd/state/surveys/discover.py:68 F401 (cycles_open imported but unused, in open_decision); tests/unit/test_survey_plan_brief.py:13 F401 (open_brief); tests/unit/test_survey_plan_done.py:132 F841 (far: the real-run T7's after-T leg it was meant for never runs). The F401 at unit_outcome.py:102 is the base's.",
+    "proposed_resolution": "Remove the two unused imports. Use `far` in an after-T leg of test_t7_revise_clearance_through_the_real_run, an entry stamped after the revise that is kept, or remove it. Check: `uv run --no-sync ruff check --no-cache` over the unit's files reports only the base's finding.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-plan-C1-6",
+    "origin": "widening survey-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "problem": "The fix's stored-order rule for D3 ('the named stage and the later entries in stored order whose at is not after T') meets checkpoint_closure, which writes a checkpoint's new entries in sorted() name order. Inside one checkpoint, stored order is therefore alphabetical, not the order of the work. Example: a run that did intake, delta and review stores delta, intake, review; a revise with stage=intake clears intake and review but keeps delta, although delta came after intake.",
+    "proposed_resolution": "In steps.checkpoint_closure, write the new entries in the order of the run's final done records (steps_list order), so stored order is the order of the work. Test (T7): one checkpoint with intake, delta and review; a revise with stage=intake clears all three. Break: sorted() must fail it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

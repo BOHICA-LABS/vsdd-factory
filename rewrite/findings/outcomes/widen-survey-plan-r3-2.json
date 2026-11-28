@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-survey-plan-15",
+  "outcome": "fixed",
+  "what_was_done": "The two untested survey-side callers of the release both have a leg now, in test_survey_plan_close.py, each with monkeypatch.setattr('vsdd.state.locks.lock_release', broken) raising StoreRefused busy. (1) test_t19_a_release_fault_reaches_the_surveys_checked_stop: a spp.probe_row('survey', 'begin', ...) raising Stop('a checked stop after the lock') during `survey spec` — asserts exit 1, the stop text, 'the release left a fault', 'the lock could not be released', run_id '' and the run ended. (2) test_t19_a_release_fault_reaches_the_surveys_fault: the same row raising RuntimeError('a fault after the lock') — asserts exit 1, 'the spec survey could not finish', the fault text, the two release fragments, run_id '' and the run ended. Measured breaks: `if fault:` -> `if False:` in run_survey's Stop branch fails leg 1; the same in _fault fails leg 2. Both reverts restored afterwards; the code needed no change (it was already right on all three paths).",
+  "where": "next/tests/unit/test_survey_plan_close.py (test_t19_a_release_fault_reaches_the_surveys_checked_stop, test_t19_a_release_fault_reaches_the_surveys_fault)"
+ },
+ {
+  "id": "WR-survey-plan-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "New T9 leg test_t9_a_fault_before_cycle_open_leaves_no_dead_named_run in test_survey_plan_request.py: a first feature survey whose cycle_open (vsdd.state.cycles.cycle_open, monkeypatched) raises RuntimeError answers exit 1 with path H's message ('the feature survey could not finish: the cycle record is unreachable'), its ended run names cycle '', and, after a later feature-1 opens, the takeover survey runs and its first runless checkpoint answers partial, not blocked. Measured break: skipping the clear hook in _fault fails the leg at the ended-run-names-no-cycle assertion (and the checkpoint would read blocked). The hook's store fault escaping path H is the other finding's fix (widen-survey-plan-r3-C1-1), done in the same change.",
+  "where": "next/tests/unit/test_survey_plan_request.py (test_t9_a_fault_before_cycle_open_leaves_no_dead_named_run); next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_fault)"
+ },
+ {
+  "id": "widen-survey-plan-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "In _fault the release now runs first (release_quietly, never raises), then the clear hook runs and its returned fault text is appended: '; the reserve could not be cleared: <text>'. feature.clear_reserved_cycle returns '' or the fault text, catching the store's typed errors (StoreError) around run_read ('the run record could not be read: ...') and write_record ('the run record could not be written: ...') — path H keeps the one way out. New leg test_t9_a_store_fault_of_the_reserve_clear_stays_path_h: a first `survey feature --request-uri` whose cycle_open raises RuntimeError while the run record is unreadable (vsdd.state.runs.run_read raising StoreCorrupt 'does not parse') answers exit 1, path H's message, the clear's fault text, run_id '', the lock entries empty (the release ran despite the fault) and the run ended. Measured break: restoring the unguarded clear before the release fails the leg at exit 1 (the fault escaped to the dispatcher's exit 2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_fault); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (clear_reserved_cycle); next/tests/unit/test_survey_plan_request.py (test_t9_a_store_fault_of_the_reserve_clear_stays_path_h)"
+ },
+ {
+  "id": "widen-survey-plan-r3-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Numbered part (1) is done: cycles.cycle_dropped(project, cycle) is now the one public home of D39's rule (the brief/spec settled-drop predicate, formerly the private cycles._settled_drop); cycle_close asks it for the version_required refusal and cmd_cycle asks it for the version refusal and, through _dropped_row, for the _CLOSABLE row; _settled_drop is gone and _dropped_row only delegates. The D39 rows of tests/unit/test_cycles_cmd.py pass, and fail when the predicate is made to disagree with the rule (kinds reduced to ('brief',) — break measured, then restored). Numbered part (2) stays open because its fix must live in next/plugins/vsdd-factory/py/vsdd/events.py, which is hook-core's wave-2 hunk (wave-2/paths.txt), not survey-plan's line: hook-core must add the default-location helper there (for example events_dir_default(project_root) = Path(project_root)/'.factory'/'local'/'events'), use it in events_dir_for's last line, and then notify._failed's except branch (notify.py, survey-plan's own file) switches to it in one line — nothing in events.py or notify.py was changed here, so the literal in notify._failed stands until hook-core's helper lands.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (cycle_dropped, cycle_close); next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py; tests/unit/test_cycles_cmd.py (the break)"
+ },
+ {
+  "id": "widen-survey-plan-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The two unused imports of test_t19_the_lock_released_on_a_fault_and_ctx_push are deleted: 'from vsdd.state.surveys import Row' (:249) and 'import vsdd.state.surveys as surveys' (:250), both left behind by the move of the probe to spp.probe_row. Check: `uv run --no-sync ruff check --no-cache` over the unit's touched files (surveys/__init__.py, surveys/feature.py, cycles.py, cmd_cycle.py, test_survey_plan_close.py, test_survey_plan_request.py) prints nothing — 'All checks passed!'",
+  "where": "next/tests/unit/test_survey_plan_close.py"
+ }
+]

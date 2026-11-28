@@ -44,8 +44,11 @@ def next_step(root) -> dict:
         layout = "single"
     if layout == "hub":
         return _guard()
-    if _request_queued(root):
-        return _guard()
+    from .surveys.routes import before_rows
+
+    answer = before_rows(root, config)
+    if answer is not None:
+        return answer
     cycles = _cycles(root)
     if len(cycles) != 1:
         return _guard()
@@ -134,6 +137,8 @@ def _config_fault(root) -> str:
 
 
 def _request_queued(root) -> bool:
+    """Kept for the story tests that read it directly; the route itself
+    asks ``surveys.routes.before_rows`` (R1 of the wave's ORDER.md 1)."""
     requests = root / ".factory" / "requests"
     if not requests.is_dir():
         return False

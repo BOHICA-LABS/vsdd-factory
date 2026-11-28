@@ -20,16 +20,33 @@ __all__: list[str] = []  # the facade lists only state-api names
 _BUILT_WORKFLOW = "story"
 
 
+def _built_workflows() -> list[str]:
+    """Every built workflow: the story and the frames (the refusal names
+    what is built, so the unbuilt one is not guessed at)."""
+    from .surveys import FRAMES
+
+    return [_BUILT_WORKFLOW, *sorted(FRAMES.keys())]
+
+
 def run_survey(inv, args) -> tuple[dict, int]:
     """One whole survey; returns ``(output, exit_code)``."""
     root = root_of(inv.root)
     workflow = str(getattr(args, "workflow", ""))
+    from .surveys import FRAMES
+
+    if workflow in FRAMES:  # the frame machine serves every built workflow
+        from . import surveys
+
+        return surveys.run_survey(inv, args)
     subject = str(getattr(args, "subject", "") or "")
     # --- usage checks (D3): what is not built refuses out loud, exit 2 ---
     if workflow != _BUILT_WORKFLOW:
         from ..cli.dispatch import Refuse
 
-        raise Refuse(f"vsdd survey {workflow} is not built yet; only 'story' is")
+        raise Refuse(
+            f"vsdd survey {workflow} is not built yet; built: "
+            f"{', '.join(_built_workflows())}"
+        )
     if not subject:
         from ..cli.dispatch import Refuse
 
@@ -394,3 +411,10 @@ def _holdout(config) -> dict:
         "must_pass_min": data.get("must_pass_min", 0.0),
         "stddev_max": data.get("stddev_max", 0.0),
     }
+
+
+# Public names of the shared step helpers (finding WR-survey-plan-25): the
+# frame package imports these, not the underscore originals.
+tier_override = _tier_override
+review_rules = _review_rules
+holdout = _holdout

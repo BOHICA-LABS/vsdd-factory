@@ -4,6 +4,7 @@ section 7; rows 1, 2 and 12 to 16 of tables/routes.toml)."""
 from __future__ import annotations
 
 from . import story_ready
+from . import survey_plan_project as spp
 from ._repo import set_keys
 from .story_ready import make_project as make_story_project
 
@@ -119,19 +120,27 @@ def test_row_wave(tmp_path):
 def test_unbuilt_state_is_loud(tmp_path):
     import shutil
 
-    # No cycle open: the brief and spec decisions went with it, so neither
-    # the spec row nor the plan row can match, and the guard speaks.
+    # No cycle open: the walk ends at the steady state, done. An imported
+    # project is in steady state (a baseline stood in: routes.toml row 9).
     root = make_story_project(tmp_path / "no-cycle")
     shutil.rmtree(root / ".factory" / "cycles" / "c-1")
+    closure_update(root, "_standing", "import", "",
+                   lambda record: record.update({"state": "closed",
+                                                 "closed": "2026-11-20T08:00:00Z"}))
+    # The import's approved standing spec decision (P6's after-state).
+    spp.approve_spec(root, standing=True)
     next_move = next_step(root)
-    assert next_move == {"kind": "human", "command": "", "args": {"reason": NOT_BUILT}}
+    assert next_move == {"kind": "done", "command": "", "args": {}}
 
-    # A queued request.
+    # A bad request file names itself: the corrupt line, not the guard.
     root = make_story_project(tmp_path / "queued")
     requests = root / ".factory" / "requests"
     requests.mkdir(parents=True, exist_ok=True)
     (requests / "CR-001.md").write_text("A change request\n", encoding="utf-8")
-    assert next_step(root)["args"]["reason"] == NOT_BUILT
+    answer = next_step(root)
+    assert answer["kind"] == "human"
+    assert "corrupt" in answer["args"]["reason"]
+    assert "CR-001.md" in answer["args"]["reason"]
 
     # A hub layout.
     root = make_story_project(tmp_path / "hub")

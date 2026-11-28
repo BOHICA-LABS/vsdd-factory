@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-survey-plan-r3-C2-1",
+    "origin": "widen-survey-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin's race branch, clear_reserved_cycle)",
+    "problem": "New, caused by the fix of widen-survey-plan-r3-C1-1. clear_reserved_cycle used to raise on a store fault. It now returns the fault as text, and its docstring says the frame machine's fault handler appends that text. Only _fault does. The hook's other caller, survey_begin's M2 branch (feature.py:239, the race lost on cycle_already_open or cycle_exists), drops the return value. So a store fault there is silence, and the dead run keeps naming the reserved cycle, which is the defect WR-survey-plan-C2-4 fixed. Measured through the dispatcher in a clone of the last mark (83eb257f). Setup: a first `survey feature --request-uri <text>` with cycle_open raising StoreRefused('cycle_exists') and write_record refusing only the clear's write (StoreRefused busy). The answer is exit 1, error 'queued: CR-001 starts when cycle feature-1 closes: /vsdd-factory:feature CR-001' with no fault text, and the ended run names cycle 'feature-1'. With the racer of test_t9_a_later_cycle_taking_the_id_inherits_no_dead_run plus a read fault in the clear, a later feature-1's first runless checkpoint answers 'blocked', not 'partial'. On the previous mark (66082b52) the same read-fault case was loud: exit 2 'internal error: StoreCorrupt ...'. When run.json is really unparseable, the release's own text still names the file ('the run could not be ended: ... does not parse'), so 5.1's row holds there. The silence needs a fault that hits only the clear. Not on the path: it needs a lost race and a store fault.",
+    "proposed_resolution": "In feature.survey_begin's race branch, keep the hook's text: `cleared = clear_reserved_cycle(ctx)`, and when it is not empty, append '; the reserve could not be cleared: <cleared>' to the Stop's error. Test: a T9 leg in tests/unit/test_survey_plan_request.py. cycle_open (vsdd.state.cycles.cycle_open, monkeypatched) raises StoreRefused('cycle_exists', ...), and vsdd.state.store.write_record raises StoreRefused('busy', ...) for a run.json record whose cycle is ''. Assert exit 1, 'queued:', 'the reserve could not be cleared', 'the run record could not be written' and lock_entries(root) == []. Break: ignore the return value again; the leg must fail.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-plan-r3-C2-2",
+    "origin": "widen-survey-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (the selftest case environment, line 204)",
+    "problem": "Found while checking part (2) of widen-survey-plan-r3-C1-2. This is not this unit's file, and this unit's change did not cause it. It is a second definition that agrees today (one home): the selftest sets VSDD_EVENTS_DIR to `root / '.factory' / 'local' / 'events'`, which retypes events.events_dir_for's default (events.py:294). A change to the default location would leave the selftest's case project logging to the old place. cmd_hooks*.py belongs to session-rules (wave-1/paths.txt:158), whose unit has landed. The helper that would give the default one home goes in vsdd/events.py, hook-core's wave-2 hunk.",
+    "proposed_resolution": "H1 (hook-core) adds events_dir_default(project_root) -> Path in vsdd/events.py, used as events_dir_for's last line (the same helper widen-survey-plan-r3-C1-2 part 2 needs). cmd_hooks.py's case environment then sets VSDD_EVENTS_DIR to str(events_dir_default(root)). Test: a unit test asserting that with VSDD_EVENTS_DIR unset, events_dir_for(root) == events_dir_default(root), and a selftest test asserting that a case's events land under events_dir_default(case root). Break: a hand-typed directory other than the default in cmd_hooks.py's case environment; the selftest test must fail.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

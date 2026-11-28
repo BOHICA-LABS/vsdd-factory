@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-survey-plan-r3-C1-1",
+    "origin": "widen-survey-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_fault); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (clear_reserved_cycle)",
+    "problem": "New, caused by the fix of WR-survey-plan-C2-4. _fault calls the frame's clear_reserved_cycle hook before release_quietly, with no guard. The hook reads the run record (run_read) and writes it (write_record), and a store fault there escapes path H. Then the dispatcher answers exit 2 'internal error: StoreCorrupt: .../runs/<id>/run.json: does not parse', the release is never attempted, and the release-fault text of WR-survey-plan-15 never reaches the error. Reproduction, through the dispatcher on a project with a released baseline and no cycle: the first `survey feature --request-uri <text>`, cycle_open replaced by a function that makes the run record unparseable and raises RuntimeError. The fixed tree gives exit 2 with the internal error, and the lock entry of the run stays. The round's starting tree (HEAD) gives exit 1 with path H's 'the feature survey could not finish: disk on fire', with the lock entry also left, silently (the WR-15 swallow). Not on the path: it needs a second store fault after a first one.",
+    "proposed_resolution": "In surveys/__init__.py::_fault, release first, then clear the cycle, or guard the hook. Have clear_reserved_cycle return a fault text, as release_quietly does, catching the store's typed errors (StoreError, OSError). Append that text to the error. Path H then always answers exit 1 with the fault and the release attempted. Test: a T9 or T14 leg in which the run record cannot be read at the fault asserts exit 1, path H's message, and the fault text. Break: the unguarded call before the release.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-plan-r3-C1-2",
+    "origin": "widen-survey-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_settled_drop); next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py (_failed)",
+    "problem": "New, caused by this round's fixes: two second definitions that agree today (one home, K8). (1) cycles._settled_drop, added for WR-survey-plan-18, is a line-for-line copy of cmd_cycle._dropped_row. Both read brief@ and spec@ of the cycle, skip StoreRefused, and answer True for a settled drop. The command decides the version refusal with one copy and the store decides it with the other, so a change to D39's rule must be made twice. cycles.py is not on survey-plan's lines of the worktree's wave-2/paths.txt (the cycles unit owns it); the fixer declared the hunk (ORDER.md 7, rule 3). (2) notify._failed's fallback, added for WR-survey-plan-19 part 3, hard-codes Path(root)/'.factory'/'local'/'events'. That is events.events_dir_for's default retyped.",
+    "proposed_resolution": "(1) Make one public predicate in cycles.py, for example cycles.cycle_dropped(project, cycle) -> bool, holding D39's rule. cycle_close uses it, and cmd_cycle uses it both for the version refusal and as the _CLOSABLE row (_dropped_row calls it). Name the cycles.py hunk on survey-plan's lines of paths.txt. Test: test_t23_m4_and_m5_remedies stands; the break (one caller answering False) still fails T23. (2) Give vsdd.events one default-location helper that events_dir_for and notify._failed both call; it never raises. Test: test_t22_an_unresolvable_events_directory_is_loud stands.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-plan-r3-C1-3",
+    "origin": "widen-survey-plan-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_plan_close.py (test_t19_the_lock_released_on_a_fault_and_ctx_push)",
+    "problem": "New, caused by the fix of WR-survey-plan-C2-2 and WR-survey-plan-18 (T19 moved to spp.probe_row). The default ruff rule set over the unit's files now reports two findings that the same file did not have at HEAD (0) or at the base d11d2ac1 (0): test_survey_plan_close.py:249 F401 `vsdd.state.surveys.Row` imported but unused, and :250 F401 `vsdd.state.surveys` imported but unused. Against wave-2/ORDER.md 7, rule 4 (no ruff finding added in a file a unit edits). WR-18's 'T19's unused name' part removed `boom` and left these two names unused in the same test.",
+    "proposed_resolution": "Delete the two unused imports in test_t19_the_lock_released_on_a_fault_and_ctx_push. Check: `uv run --no-sync ruff check --no-cache` over the unit's files prints no finding.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

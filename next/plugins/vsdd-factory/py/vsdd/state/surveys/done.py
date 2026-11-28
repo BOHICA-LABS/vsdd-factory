@@ -1,0 +1,220 @@
+"""The stages a frame's run has done, and the gated ones measured now
+(plan survey-plan.md 3.5, decisions D1, D2, P3OPS-08).
+
+A stage is the ``step.name`` of a final done record, ``-retry<n>`` cut.
+Done records of the run count; so do the closure's stored entries, an
+earlier run of the same workflow and unit that ended without a checkpoint,
+and — never — records of runs started before the newest settled ``revise``
+or ``hold`` of the unit, or another unit's records. A gated stage is done
+only when its registered gate, measured now, passes.
+"""
+
+from __future__ import annotations
+
+from ..store import root_of
+
+__all__: list[str] = []  # the facade lists only state-api names
+
+
+def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
+           retry: str = "") -> dict:
+    """``{state, done, gates, error}``: ``state`` ``ok``, ``pending`` or
+    ``failed``; ``done`` the stage names; ``gates`` each measured gate's
+    answer, by name. Raises only what the stores raise."""
+    root = root_of(root)
+    from ..cycles import closure_read
+
+    done: set[str] = set()
+    closure = closure_read(root, cycle, frame.workflow, subject) or {}
+    for stage, entry in (closure.get("stages") or {}).items():
+        if isinstance(entry, dict) and entry.get("state") == "done" and _holds(entry, root):
+            done.add(str(stage))
+
+    from ..runs import run_read, runs_list
+    from ..steps import steps_list
+
+    stamp = revise_point(root, cycle, subject or frame.workflow, frame.workflow,
+                         frame.decision)
+    candidates: dict[str, dict] = {}
+    for record in runs_list(root, workflow=frame.workflow, subject=subject):
+        if str(record.get("cycle", "")) != cycle:
+            continue  # this unit's records, not another cycle's (plan 3.5)
+        candidates[str(record.get("id", ""))] = record
+    mine = run_read(root, run)
+    if mine is not None:
+        candidates[str(mine.get("id", ""))] = mine
+    for record in candidates.values():
+        if stamp and str(record.get("start", "")) < stamp:
+            continue
+        done |= _final_done(root, str(record.get("id", "")), steps_list)
+
+    gates: dict[str, dict] = {}
+    state, error = "ok", ""
+    for stage, gate in frame.gates:
+        if stage not in done:
+            continue
+        answer = _measure(root, gate, subject, run, wait, retry)
+        if answer is None:  # the gate is not registered: not done
+            done.discard(stage)
+            continue
+        gates[gate] = answer
+        if str(answer.get("state", "") or "") == "pending":
+            return {"state": "pending", "done": sorted(done), "gates": gates, "error": ""}
+        if not answer.get("ok"):
+            return {
+                "state": "failed",
+                "done": sorted(done),
+                "gates": gates,
+                "error": str(answer.get("error", "") or "") or f"the {gate} gate did not pass",
+            }
+        if answer.get("passed") is False:  # measured and failed: not done (D2)
+            done.discard(stage)
+            continue
+    return {"state": state, "done": sorted(done), "gates": gates, "error": error}
+
+
+def _holds(entry: dict, root) -> bool:
+    """An entry stands when the artifacts it stores are still there (5.1:
+    an artifact of an entry gone is not done); an entry with no artifacts
+    stands."""
+    artifacts = entry.get("artifacts") or []
+    if not artifacts:
+        return True
+    for item in artifacts:
+        path = str(item)
+        if not path:
+            continue
+        candidate = root / path
+        if not candidate.exists() and not _exists(path):
+            return False
+    return True
+
+
+def _exists(path: str) -> bool:
+    from pathlib import Path
+
+    try:
+        return Path(path).exists()
+    except OSError:
+        return False
+
+
+def _final_done(root, run_id: str, steps_list) -> set[str]:
+    """The stage names of the run's final done records (D1)."""
+    return set(final_stages(root, run_id, steps_list))
+
+
+def final_stages(root, run_id: str, steps_list) -> list[str]:
+    """The stage names of the run's final done records, in the order of the
+    work (D1; WR-survey-plan-C1-6): a stage's first final record names its
+    place, ``covers`` names follow their record. The order is the records'
+    stored order — their file times, since a record's path sorts by name,
+    which is not the order of the work."""
+    import re
+
+    from ..steps import steps_dir
+    from ..store import read_record
+
+    directory = steps_dir(root, run_id)
+    if not directory.is_dir():
+        return []
+    found: list[tuple[int, str, dict]] = []
+    for path in directory.rglob("*.json"):
+        record = read_record(path, "step-record") or {}
+        found.append((path.stat().st_mtime_ns, str(path), record))
+    found.sort(key=lambda item: (item[0], item[1]))
+    finals: dict[str, dict] = {}
+    order: list[str] = []
+    for _mtime, _path, record in found:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        if not name:
+            continue
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held.get("step") or {}).get("attempt", 0):
+            if name not in finals:
+                order.append(name)
+            finals[name] = record
+    names: list[str] = []
+    for name in order:
+        record = finals[name]
+        if record.get("status", "") != "done":
+            continue
+        stage = re.sub(r"-retry\d+$", "", name)
+        if stage and stage not in names:
+            names.append(stage)
+        for cover in sorted(_covers(record)):
+            if cover not in names:
+                names.append(cover)
+    return names
+
+
+def _covers(record: dict) -> set[str]:
+    """D1: an ``intake`` step adds the names of ``data.covers`` that fit the
+    grammar; no other step marks stages through ``covers`` (D1, 5.4)."""
+    import re
+
+    if str((record.get("step") or {}).get("name", "") or "") != "intake":
+        return set()
+    data = record.get("data")
+    if not isinstance(data, dict):
+        return set()
+    covers = data.get("covers")
+    if not isinstance(covers, list):
+        return set()
+    found = set()
+    for item in covers:
+        if isinstance(item, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,39}", item):
+            found.add(item)
+    return found
+
+
+def _measure(root, gate: str, subject: str, run: str, wait: int, retry: str) -> dict | None:
+    """The gate's answer, measured now; ``None`` when no gate is
+    registered under the name."""
+    from ..surveys import GATE_SUBJECTS
+    from ..gate_evidence import registered_gate
+
+    fn = registered_gate(gate)
+    if fn is None:
+        return None
+    gate_subject = GATE_SUBJECTS.get(gate, subject)
+    return fn(root, gate_subject, run, wait=max(int(wait), 0), retry=retry)
+
+
+def owned(bare: str, unit: str, workflow: str, decision: str = "") -> bool:
+    """Whether a decision's bare id is the unit's own (D7): the workflow's
+    bare decision, the frame's close decision, or the unit's exceptional
+    ``<kind>.<unit>`` id. Another workflow's bare decision — a ``plan``
+    revise against a ``spec`` unit — is nobody else's."""
+    if bare == workflow or (decision and bare == decision):
+        return True
+    _kind, dot, suffix = bare.partition(".")
+    return bool(dot) and suffix == unit
+
+
+def revise_records(root, cycle: str, unit: str, workflow: str,
+                   decision: str = "") -> list[tuple[str, dict]]:
+    """The unit's settled ``revise`` and ``hold`` decisions in its cycle,
+    as ``(qualified id, record)``. Another unit's — another workflow's bare
+    decision included — is not the unit's (D7, ``owned``)."""
+    from ..decisions import decisions_list
+
+    pairs = decisions_list(root, cycle=cycle)
+    return [
+        (qualified, record)
+        for qualified, record in pairs
+        if record.get("choice") in ("revise", "hold")
+        and owned(str(qualified).split("@", 1)[0], unit, workflow, decision)
+    ]
+
+
+def revise_point(root, cycle: str, unit: str, workflow: str, decision: str = "") -> str:
+    """The settled time of the unit's newest ``revise`` or ``hold``;
+    records of runs started before it no longer count (D3)."""
+    newest = ""
+    for _qualified, record in revise_records(root, cycle, unit, workflow, decision):
+        settled = str(record.get("settled", "") or "")
+        if settled > newest:
+            newest = settled
+    return newest

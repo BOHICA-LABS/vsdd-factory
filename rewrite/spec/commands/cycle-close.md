@@ -46,7 +46,7 @@ Exits 0 and 1 print one object with `cycle`, `state`, `closed`, `version`, `arch
 | Closed now; a closed cycle finished, or with nothing left | true | 0 | `closed`; `finished` |
 | No `--cycle` and no candidate | false | 1 | `none` |
 | `release@<cycle>` not closable (D6); a live lock entry; `flush_failed` | false | 1 | `refused` |
-| Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
+| Not a person; a hub; `--cycle` unknown; several candidates and no `--cycle`; an open cycle not dropped (D39) and no `--version` | - | 2 | the dispatcher's `{ok: false, error}` |
 
 The close itself follows the write order of [[topic:cycles]]: the opening flush is committed first and
 its `HEAD` — 40 hex digits — is recorded as `archive_commit` (decision D5); then the close fields, the

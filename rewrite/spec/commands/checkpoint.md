@@ -69,6 +69,36 @@ superseded research, the state push, releasing the lock ([[record:lock]]).
 `next` is the workflow result's next object). With `--outcome failed` the run closes as failed, which the
 next run retries.
 
+## The frame's close (built by the widening; plan wave-2 survey-plan.md)
+
+Every workflow but `story` closes through the frame: the steps run, stages, assess, decide, closure,
+notify, flush, push, release, answer; the six keys of the result print on every path and exit 2 is
+the usage refusal's, as for the survey. Decisions of the build:
+
+- D8 (the close rules). `spec`, a `feature` on the standard route or with `--amend`, and an `ingest`
+  of the project: `review` and each gated stage done, and the `spec` decision opens with the
+  specification digest, its files, and `accepted` the ADR ids that are not `rejected`. `plan`:
+  `schedule` and `review`; the `plan` decision opens when `stops.plan` is `always`, or the measured
+  plan gate's answer carries `metrics.estimate.agents` over `stops.plan_ceiling_agents`, unless a
+  `plan` decision is stored approved after the newest stage entry. A fast-route `feature` closes
+  when every story closure of the cycle is merged, one at least, and opens no decision.
+  `discover` closes at `register` (decision `ideas`) or `synthesize` (decision `brief`); an
+  `ingest <ref>` closes at `port-analysis` and opens nothing; `spike` closes at a done record.
+  A close drops the evidence of each gate the frame measured, under the gate's own name.
+- D7: a unit's exceptional decision is `<kind>.<unit>`, the unit its subject, else its workflow; a
+  blocked record or the stuck count (`limits.failed_runs_before_stuck` runs without a stage entry or
+  a decision) opens `blocked.<unit>` and the result is `blocked`.
+- D10: the `plan` checkpoint sets an amendment request `done` once the cycle's own `spec` decision
+  was approved after the request's `received`.
+- D12: when a decision opens, the configured [[config:notify]] channel runs. `command` runs
+  `/bin/sh -c <notify.command>` in a detached worker, bounded at 60 seconds, with
+  `VSDD_DECISION_ID`, `VSDD_DECISION_KIND`, `VSDD_DECISION_SUMMARY` and `VSDD_DECISION_PACKET` in
+  its environment, never in the command text; a failure, a timeout or an unbuilt channel is the
+  `notify.failed` event, never silence. `github-issue` is not built yet.
+- The push (D19's successor) is `commits.push`: `off`, `no_remote` and `team` are ok answers; a
+  failed write or flush, or a push answer that is not ok, ends `ok` false at exit 1 — the lock is
+  released all the same.
+
 ## Feature flags (decision D31; built when the build widens)
 
 Not on the thin slice path. The checkpoint keeps one deferred item for each live temporary flag, opens

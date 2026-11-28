@@ -394,6 +394,12 @@ def test_delivered_green_record_found_by_patch_id(tmp_path):
     green_sha = story_progress.head(root)
     mark = "p" * 40
     story_progress.evidence(root, "green", patch_id=mark)
+    # A newer passing green record at another head with another patch id:
+    # the fallback must pick the one carrying the delivery's patch id
+    # (step4-survey-2-fix-3-C2-1: the equality is what the mutants drop).
+    story_progress.commit(root, {"src/two.py": "y"}, "the second commit")
+    newer_sha = story_progress.head(root)
+    story_progress.evidence(root, "green", patch_id="q" * 40)
     merged = "f" * 40  # a head no stored green record names
     closure_update(
         root, CYCLE, "story", STORY,
@@ -404,6 +410,18 @@ def test_delivered_green_record_found_by_patch_id(tmp_path):
     assessed = _assess(root, run_id)
     assert assessed["stages"]["tests"]["sha"] == green_sha
     assert assessed["stages"]["implement"]["sha"] == green_sha
+    assert assessed["notes"] == []
+
+    # The delivered head names a record of its own: the head match wins
+    # over the older patch id (the head equality is the other mutant).
+    closure_update(
+        root, CYCLE, "story", STORY,
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": newer_sha, "head": newer_sha, "patch_id": mark}
+        ),
+    )
+    assessed = _assess(root, run_id)
+    assert assessed["stages"]["implement"]["sha"] == newer_sha
     assert assessed["notes"] == []
 
 

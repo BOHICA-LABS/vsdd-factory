@@ -326,6 +326,25 @@ def _activate(project, attached, ident: str) -> None:
         request_set(project, attached["id"], status="active", cycle=ident)
 
 
+def cycle_dropped(project, cycle: str) -> bool:
+    """D39: the cycle's ``brief`` or ``spec`` decision was settled
+    ``drop`` — the cycle was never released, so the close records no
+    version (WR-survey-plan-18). The one home of the rule: ``cycle_close``
+    and ``cycle close`` ask it here, never a copy
+    (widen-survey-plan-r3-C1-2)."""
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    for kind in ("brief", "spec"):
+        try:
+            settled = decision_read(project, f"{kind}@{cycle}")
+        except StoreRefused:
+            continue
+        if settled.get("status", "") != "open" and settled.get("choice", "") == "drop":
+            return True
+    return False
+
+
 def cycle_close(project, cycle: str, *, version: str = "", now: str | None = None) -> dict:
     """Close one cycle: 5.2's write order under the lock. The opening flush
     is committed first and its ``HEAD`` is the ``archive_commit`` (D5); then
@@ -334,8 +353,8 @@ def cycle_close(project, cycle: str, *, version: str = "", now: str | None = Non
     finished: its record stays byte for byte, the rest of the order is
     completed, which is the recovery of a kill in the middle. Refuses
     ``bad_cycle_id`` (``_standing`` included), ``unknown_cycle``,
-    ``version_required`` (an open cycle, no version) and ``flush_failed``
-    with the flush's message."""
+    ``version_required`` (an open cycle not dropped (D39), no version) and
+    ``flush_failed`` with the flush's message."""
     from .store import StoreRefused, locked, now as now_stamp
 
     _check_cycle_id(cycle)
@@ -356,7 +375,7 @@ def cycle_close(project, cycle: str, *, version: str = "", now: str | None = Non
         if record.get("closed"):
             result["state"] = "finished"
         else:
-            if not version:
+            if not version and not cycle_dropped(project, cycle):
                 raise StoreRefused(
                     "version_required", "closing an open cycle needs the released version"
                 )
@@ -804,3 +823,8 @@ def _rmtree(path) -> None:
     import shutil
 
     shutil.rmtree(path)
+
+
+#: The public name of the committed-and-unchanged check (finding
+#: WR-survey-plan-25); the frame package reads it for D9.
+committed_and_unchanged = _committed_and_unchanged

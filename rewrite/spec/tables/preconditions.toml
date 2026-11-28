@@ -55,3 +55,13 @@ beyond_common = "The project layout is hub"
 [[precondition]]
 workflow = "spike"
 beyond_common = "None beyond the common one, and it takes no lock"
+
+# The named rows the widening's frames use (plan wave-2 survey-plan.md 3.4). One function per row,
+# keyed by name: `cycle_open` (one open cycle, no hotfix), `brief_approved` (the open cycle's brief
+# decision reads approved), `spec_approved` (the one meaning of "the specification is approved",
+# above), `own_spec` (the cycle's request is not `brief`, or the cycle's own `spec` decision reads
+# approved: finding CL-R2), `baseline_exists` (a release, an ingest whose spec decision is approved,
+# or an import), `gap_amended` (an `active` amendment request), `reference_present`
+# (`.reference/<ref>` is a git work tree; with no reference the run reads the project). A frame names
+# its rows beyond the common ones; `feature` with `--amend` — or with an active amendment in the open
+# cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`.
