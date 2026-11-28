@@ -132,5 +132,17 @@
   "where": "next/tests/unit/delivery_pr_fixtures.py (remote_choice); 18 tests of next/tests/unit/test_delivery_*.py",
   "problem": "On the stack that holds team-core (landed 14:34 on 2026-11-28) the unit delivery-pr's measured set failed in 18 tests with one cause (15:31 to 15:50, one process: 647 passed, 8 skipped, 18 failed): the fixture remote_choice stands in team-core's branch_remote by replacing sys.modules['vsdd.state.remotes'] with a module that holds that one name, and init, which now reads remote_names from the real module, fails with an ImportError in every test that makes a project after the stand-in. The real story run from the worktree passed and the unit's three cross tests with team-core passed: product code of both units agrees. The third time in this wave that a test's stand-in for a later unit broke on the first tree that holds both.",
   "proposed_resolution": "A round in the unit's worktree (widen-delivery-pr-r4): the fixture patches the one attribute of the real module and answers with the real result type; a tie test shows that the real branch_remote gives each answer the fixture can give, for a repository in the state the fixture describes; where the two differ the real answer holds."
+ },
+ {
+  "id": "STACK-gate-plan-2",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/tests/unit/test_gate_plan_route.py (test_t21_kill_points, the part that runs bin/vsdd); next/tests/unit/gate_plan_project.py",
+  "problem": "On the trunk that holds survey-plan (landed 16:19 on 2026-11-28) the unit gate-plan's tests failed in one test (16:21 to 16:29, one process with survey-plan's tests, the schema tests and every cross test: 444 passed, 5 skipped, 1 failed): test_t21_kill_points runs the launcher in a subprocess and asserts the refusal for an absent promise P5, and the provider is on the tree now. It is widen-gate-plan-r3-C2-1, the third case of one class in the unit's tests, which that round's second confirmation predicted for whichever of the two units landed second.",
+  "proposed_resolution": "A round in the unit's worktree (widen-gate-plan-r4) closes the class: gp.provider(name) and gp.make_absent(monkeypatch, name) in the unit's project helper; a test of an absent path makes the provider absent when it measures in process and branches on provider(name) when it measures through a subprocess; the proof is the unit's tests with one minimal provider for each still-absent promise in a clone, alone and together."
  }
 ]

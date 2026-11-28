@@ -2257,3 +2257,16 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   texts, OV-1 among them as `W3SP-6` (source added), each part of which is applied only if the trunk's tests allow
   it. It may write eighteen named spec files; none is changed in any worktree in flight. Until it reports, the
   main checkout holds its uncommitted edits: commits name their paths one by one.
+
+### 2026-11-28 16:31: `gate-plan` is red in one test beside `survey-plan`, as predicted; its fourth round
+
+- Its tests with `survey-plan`'s, the schema tests and every cross test ended at 16:29 on the tip (8 minutes, one
+  process): 444 passed, 5 skipped, 1 failed, `test_t21_kill_points`: it runs the launcher in a subprocess and
+  asserts the refusal for an absent `survey-plan`, which landed ten minutes earlier. The third round's second
+  confirmation had said so in advance (`widen-gate-plan-r3-C2-1`).
+- `widen-gate-plan-r4` (`wys6pfyn3`, `wf_b96710d6-50b`, 16:30): the class, not the case: one helper that says whether a
+  promise's provider is on the tree and one that makes it absent; a test through a subprocess branches on it;
+  the proof is the unit's tests with a minimal provider for each still-absent promise in a clone. It also adds
+  the cross test of the real job with `baseline` (`-C2-2`). `STACK-gate-plan-2` has its source.
+- Sixteen workflows are in flight (four builds of agent files and three of rule units, two older builds, six
+  rounds, the spec round); the load average is near 300.
