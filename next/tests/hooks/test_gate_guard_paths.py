@@ -286,6 +286,16 @@ def test_p5_settings_edit_by_result(project, monkeypatch):
     target = project / ".claude" / "settings.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("{}\n", encoding="utf-8")
+    # One real Edit first, no patch: the judgment travels the built
+    # Ctx.new_content. The edit's old text occurs in the file nowhere, so no
+    # result can be computed and the rule refuses unmeasured — measured on
+    # this tree (WB-gate-guard-3), and the same answer with the edits module
+    # landed, whose `edits.result` raises its EditUnreadable (a
+    # ContextUnavailable, which the rule's result reader turns into the tag).
+    code, err = run_write(project, target, tool="Edit")
+    assert code == 10, err
+    assert tags_of(err) == ["gate-guard/settings_unmeasured"], err
+    # The chosen results, judged by the property patched to them:
     monkeypatch.setattr(
         Ctx, "new_content",
         property(lambda self: '{"disableAllHooks": true}'),
@@ -307,20 +317,23 @@ def test_p5_settings_edit_by_result(project, monkeypatch):
     assert tags_of(err) == ["gate-guard/settings_disables"], err
 
 
-def test_p6_settings_edit_unmeasured(project, monkeypatch):
-    """D9: until H4 builds ``Ctx.new_content``, an Edit of a settings file is
-    refused with a remedy that works."""
+def test_p6_settings_edit_unmeasured(project):
+    """A settings Edit whose result cannot be computed still refuses with
+    ``settings_unmeasured``, through the built ``Ctx.new_content`` and a real
+    payload — the stand-in patch of the unbuilt property is retired
+    (WB-gate-guard-3, the property built by H4). The old text occurs in the
+    file nowhere: no result can be computed, on this tree with the edits
+    module not landed and after it lands, where ``edits.result`` raises its
+    ``EditUnreadable`` — a ``ContextUnavailable``, which the rule's result
+    reader answers with the refusal."""
     target = project / ".claude" / "settings.local.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("{}\n", encoding="utf-8")
 
-    def raise_unbuilt(self):
-        from vsdd.hooks.model import ContextUnavailable
-
-        raise ContextUnavailable("ctx.new_content is built by H4")
-
-    monkeypatch.setattr(Ctx, "new_content", property(raise_unbuilt))
     code, err = run_write(project, target, tool="Edit")
+    assert code == 10, err
+    assert tags_of(err) == ["gate-guard/settings_unmeasured"], err
+    code, err = run_write(project, target, tool="MultiEdit")
     assert code == 10, err
     assert tags_of(err) == ["gate-guard/settings_unmeasured"], err
 

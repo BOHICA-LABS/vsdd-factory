@@ -1,0 +1,73 @@
+"""P11: the configuration schema's top-level names are exactly the
+fingerprint's two tuples (config-set provides the schema; hook-core the
+tuples). Read by the reviewer against the promise; it first runs when both
+units are on a stack."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from tests.hooks import runner_helpers as helpers
+from tests.hooks.test_runner import base_env
+from vsdd import config
+from vsdd.hooks import fingerprint
+
+NEXT = Path(__file__).resolve().parents[2]
+SCHEMA = NEXT / "plugins" / "vsdd-factory" / "schemas" / "config.schema.json"
+
+NAMES = set(fingerprint.SECTIONS) | set(fingerprint.NOT_FINGERPRINTED)
+
+
+def test_tuples_partition_the_configuration():
+    """The two tuples share no name, count 27, and cover every top-level key
+    the loader's defaults know — the four later sections excepted."""
+    assert not set(fingerprint.SECTIONS) & set(fingerprint.NOT_FINGERPRINTED)
+    assert len(fingerprint.SECTIONS) == 18
+    assert len(fingerprint.NOT_FINGERPRINTED) == 9
+    data = config.loads("schema = 1\n").data
+    for name in data:
+        assert name in NAMES, name
+    for name in fingerprint.SECTIONS:
+        assert name in data or name in ("team", "flags", "coverage", "perf"), name
+
+
+def test_schema_top_level_properties_are_the_two_tuples():
+    """CS-F2's promise: the top-level properties of the configuration schema
+    are exactly the 27 names of the two tuples. Requires config-set's schema
+    with the four later sections; until that unit stacks, the schema knows
+    fewer names and the equality is what the stack checks (WR-hook-core-6:
+    a missing measure skips with a reason, it never passes silent)."""
+    if not SCHEMA.is_file():
+        pytest.skip("config-set's schema is not stacked yet")
+    document = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    properties = document.get("properties", {})
+    if "team" not in properties:
+        pytest.skip("config-set's schema with the later sections is not stacked yet")
+    assert set(properties) == NAMES, sorted(set(properties) ^ NAMES)
+
+
+def test_team_added_between_two_starts_is_announced(tmp_path):
+    """Plan 4's second case for this file (WR-hook-core-6): `[team] enabled =
+    true` added between two session starts is announced, whatever
+    `config.invalid` says about the section the loader does not know yet."""
+    project = helpers.make_project(tmp_path)
+    payload = {
+        "hook_event_name": "SessionStart",
+        "source": "startup",
+        "session_id": "sess_config_set",
+        "cwd": str(project),
+    }
+    code, out, err = helpers.run_hook(payload, "brief", env=base_env(project))
+    assert code == 0 and out == "", (code, out, err)
+
+    (project / ".factory" / "factory.toml").write_text(
+        "schema = 1\n[team]\nenabled = true\n", encoding="utf-8"
+    )
+    code, out, err = helpers.run_hook(payload, "brief", env=base_env(project))
+    assert code == 0, err
+    document = json.loads(out)
+    system = document.get("systemMessage", "")
+    assert "gate-bearing configuration changed: [team]" in system, document

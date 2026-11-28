@@ -1,0 +1,8 @@
+[
+  {
+    "id": "STACK-observe-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed and guarded: with _aliases_of reading the top level of a scope only, test_function_scoped_imports_resolve fails (the import in the if block); with the wrapper step reading the module layer only (chains.get(id(node), ())[-1:]), test_wrapper_imported_in_the_caller fails. Part 3 (a module imported inside a function and used as module.NAME) is built but no case fails without it: test_module_alias_resolves binds m and mm at module level to the same targets as the function's own imports, so the function-level cases resolve through the module layer. Measured in a clone of the mark 446162b7: resolve_attribute changed to `for bindings in scope[-1:]:` (module layer only) and tests/unit/test_observe_event_types.py printed '8 passed'. The code itself resolves the shape: on a fixture whose only binding of m is `from . import m` inside the function, the scan gives [(5, 'job.imported')], and under the same break [(5, None)]; the same for `import pkg.m as m` inside the function. To do: in test_observe_event_types.py, a case whose function import is the alias's only binding (`def scoped(): from . import m; log.log(m.TOP, ...)` and the `import pkg.m as m` spelling), and a shadow case (module level `from . import other as m`, function level `from . import m`: the function's emit resolves to pkg.m's TOP, the module-level emit to pkg.other's); break: resolve_attribute reading the module layer only, and the case fails.",
+    "where": "next/tests/unit/test_observe_event_types.py (test_module_alias_resolves)"
+  }
+]

@@ -44,7 +44,8 @@ The individual declarations are in each rule file: [[rule:gate-guard]], [[rule:s
 | `target` | For file tools: the absolute path the call reads or writes, normalised, with symlinks resolved. The literal is `file_path` (`Read`, `Edit`, `Write`, `MultiEdit`), `notebook_path` (`NotebookEdit`) and `path` or `cwd` (`Grep`, `Glob`); `target` has symlinks resolved and `target_literal` does not. Class matching tests both the literal and the resolved path. |
 | `classes` | The path classes of `target` — see "Path classes" below. `()` when the call names no file. |
 | `command` | For `Bash`: the parsed command (segments, tokens, redirect targets, `cd` and `git -C` prefixes, command families). |
-| `new_content` | For `Write`, `Edit` and `MultiEdit`: the text the file would contain after the call. This is what lets validation run before the write. Built by H4; reading it before then raises `ContextUnavailable`. |
+| `new_content` | For `Write`, `Edit` and `MultiEdit`: the text the file would contain after the call. This is what lets validation run before the write. Computed by `vsdd.hooks.edits.result`; a call it cannot compute raises `EditUnreadable`, a `ContextUnavailable`. |
+| `prompt_command`, `prompt_args` | On `UserPromptExpansion`: the payload's `command_name` and `command_args`, the typed command; `""` when absent or no string. |
 | `where` | The call's effective directory, defined below. A `Bash` command has one per segment. |
 | `story` | The story whose branch is checked out in the worktree that contains `where`, if any; `story_at(dir)` answers for one segment's directory, `branch_at(dir)` reads that directory's branch. |
 | `in_spike` | True when the caller's row is the spike row, or the worktree that contains `where` is a spike (`spike_at(dir)`, by `vsdd.project.detect`: worktree name or `spike/*` branch). |
@@ -57,6 +58,9 @@ The project object is a `vsdd.project.Project` subclass, so a state function tha
 takes it, and adds:
 
 - `.hooks_dir` — `<state>/local/hooks`, the runner's own store,
+- `.own_worktrees` — the worktrees the caller's wall row confines it to (`None` for every row but the
+  spike row; for the spike row the one resolved worktree of the runner's open ledger entry, `()` with
+  none),
 - `.config` — a `Config`; the defaults when the file does not parse, with `.config_error` saying why,
 - `.policy` — the shipped tables; raises `PolicyInvalid` when one is missing or invalid,
 - `.rule_config(id)` — the `[hooks.rules.<id>]` table as a `RuleConfig`; a rule whose own table is
@@ -123,39 +127,18 @@ for command output. The pairing is never dropped: the platform applies a rewrite
 decision travels with it, so a rewrite that reached the output step unpaired would silently change
 what runs — the runner refuses one instead, as the rewriting rule's crash (probed in round 4, Q4).
 
-On `SessionStart`, beside the briefing, the core says six things, each with a `systemMessage`:
+On `SessionStart`, beside the briefing, the core says seven things, each with a `systemMessage`:
 an invalid configuration (`config.invalid`), an invalid policy table
 (`policy.invalid`), a quarantine in force, the rules below full strength, a strength set for a rule
-that cannot be relaxed (D2), and a relaxed main-session wall. A healthy project says nothing.
+that cannot be relaxed (D2), a relaxed main-session wall, and a changed gate-bearing section
+(`config.changed`, [[record:config-fingerprint]]). A healthy project says nothing.
 
 ## The main loop
 
-Illustrative skeleton of the main loop (HD1, HD4, HD5: the row is the declaration; one alarm per
-call, its budget the event row's, raising a `BaseException` a rule's own `except Exception` cannot
-swallow; the applicability test runs inside the rule's `try`):
-
-```python
-def main(mode: str) -> int:
-    payload = read_stdin_json()                     # unreadable input on a gate becomes a Block
-    ctx = Ctx(payload, os.environ, mode, os.environ["VSDD_FACTORY_ROOT"])
-    outcomes = []
-    with alarm(EVENT_ROW[ctx.event].deadline) as d:  # one alarm per call, the event row's budget
-        for entry in registry.select(ctx.event, ctx.tool):      # table rows; no rule module is imported yet
-            ctx.git_budget_reset()                              # one git subprocess per rule
-            d.current = entry.id
-            try:
-                if not applies(entry, ctx):                     # quarantine, then strength off, then the spike
-                    continue                                    #   exemption, and a locked row always blocks
-                outcomes += run_rule(entry, ctx)                # imports this rule's module, inside its own try
-            except Deadline:                                    # the BaseException the alarm raises
-                outcomes.append(timeout_outcome(entry))         # runner_timeout; a block in gate mode only
-                break                                           # the rules after it did not run
-            except Exception as exc:                            # a failed import is this rule's crash too
-                outcomes.append(crash_outcome(entry, exc))      # closed -> Block, open -> logged only
-    if mode == "brief" and (a rule crashed or timed out):
-        outcomes.append(fallback_context())                     # never a silent session start
-    return emit.finish(ctx, outcomes, mode)                      # logs, writes stdout/stderr, returns 0 or 10
-```
+HD1, HD4, HD5 govern it: the row is the declaration; one alarm per call, its budget the event row's,
+raising a `BaseException` a rule's own `except Exception` cannot swallow; the applicability test runs
+inside the rule's `try`. How a call is dispatched is [[topic:hook-runner]], the failure table
+[[topic:hook-failure]].
 
 ## The message format
 
@@ -168,7 +151,9 @@ Instead: write the failing test, then run the red gate: vsdd gate red --story S-
 More: vsdd explain b-7f3a2c
 ```
 
-The runner prints the fix text as the rule gave it, adding no quoting and no trailing punctuation. The
+The runner prints the fix text as the rule gave it, adding no quoting and no trailing punctuation. On
+`UserPromptExpansion` the first line names the typed command in the tool's place. The `More:` line is
+left out for a caller whose row holds no `[callers]` group with `explain`. The
 platform wraps the message — the hook command line before it, a line naming the plugin after it — so a
 block message must read correctly inside that wrapper and must not rely on being the first characters
 the agent sees.

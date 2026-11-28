@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WB-hook-core-1",
+    "origin": "widening hook-core, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py::_branch_patterns (and rewrite/spec/topics/hooks-inert.md)",
+    "problem": "_branch_patterns reads .factory/factory.toml with read_text(encoding='utf-8') and no guard, on the project-resolution path of every hook call (vsdd.project.detect from _HookProject.build). A factory.toml that is not UTF-8 - a file any editor can write - raises UnicodeDecodeError out of detect, which crashes the runner before any notice: no invalid-configuration line, no fingerprint announcement, and in brief mode the platform's non-blocking failure hides it. Found by this unit's test_tf_unreadable, which expects the crash away as an expected failure naming this id.",
+    "proposed_resolution": "In _branch_patterns (and any sibling read of factory.toml on the resolution path), treat an undecodable file as 'no branch patterns', letting the configuration's own fault record and the invalid-configuration notice speak.",
+    "packages": ["B3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-hook-core-2",
+    "origin": "widening hook-core, builder (reassigned to the spec pass by the fix round, WR-hook-core-7)",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/python-package.md line 19",
+    "problem": "The packaging layout still lists hooks/records.py, which the hook runner has never shipped (rules call vsdd.state directly), and omits the shipped caller.py, liveness.py, writes.py and this wave's fingerprint.py. topics/hook-runner.md now carries the true layout, so the fact is stated twice and the packaging copy is wrong. B3 has no unit in the widening, so the finding would not be built: it goes to the spec pass.",
+    "proposed_resolution": "The spec pass brings packaging/python-package.md's hook module list level with topics/hook-runner.md: drop records.py, add caller.py, liveness.py, writes.py, fingerprint.py (and, as their group builds, gitcmd.py, admissions.py, webcalls.py).",
+    "packages": ["spec-pass"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hook-core-3",
+    "origin": "widening hook-core, builder (rewritten by the fix round, WR-hook-core-8)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py; next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py; next/plugins/vsdd-factory/py/vsdd/state/catalogue.py; next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py; next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py (HC-2, whole)",
+    "problem": "HC-2 in full, as the hook-core plan's 1.3 and 6 state it. The copies of a homed fact stand where one import should: (a) the temporary directory, twice (paths.py's tmp class, and the consumers export and preview name their own); (b) the plugin root spelled as parents[3] in cli/dispatch.py (_PLUGIN_ROOT) and state/catalogue.py (_plugin_root), and as the program test in liveness.py (_is_vsdd_program) beside caller.is_tool_program; (c) gate-guard's own names (PLUGIN_ROOT, PLUGIN_NAME, is_tool_program, and the reader of a vsdd call: tool_call, ToolCall, carries) beside the core's; (d) R/spike_bounds.py reads gate_guard.PLUGIN_ROOT instead of the home. Each copy agrees today, and a tie test holds each until the move.",
+    "proposed_resolution": "close-out (6) builds HC-2: each copy of 1.3 becomes one import of the core's name (paths.tmp_roots() as the one home of the temporary directory, moving export, preview and walls-write D6 to it; dispatch._PLUGIN_ROOT, catalogue._plugin_root and liveness._is_vsdd_program read caller; the reader of a vsdd call - tool_call, ToolCall, carries - moves into H/caller.py, gate_guard keeps its names as aliases, and walls-read imports from the core), R/spike_bounds.py reads the home, not gate_guard.PLUGIN_ROOT, and the tie tests (tx::homes_tie, tc, te::dir_tie) retire with the copies.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hook-core-4",
+    "origin": "widening hook-core, builder (withdrawn by the fix round: settled at the base, WR-hook-core-8)",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/rule-tuning.md (HC-1)",
+    "problem": "Withdrawn: topics/rule-tuning.md 'Nothing is relaxed silently' already reads 'The runner announces a change to a gate-bearing section once ([[record:config-fingerprint]] has the list and the rule.)' at this unit's base (1500dfea). Nothing of HC-1 is owed. Only the AU-S2-06 remainder named the spec pass for it; that name is cut, leaving topics/resume.md's done-test statement.",
+    "proposed_resolution": "None. Recorded as settled at the base; no spec pass work remains for HC-1.",
+    "packages": ["spec-pass"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hook-core-5",
+    "origin": "widening hook-core, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-failure.md (HC-3; H9, S2c; survey-story)",
+    "problem": "The rules with repeated rule.error events are named nowhere on the tool side: topics/hook-failure.md and vsdd status should each list a rule whose rule.error repeats, and nothing does, so a crash loop is visible only through the quarantine switch that a person must set by hand.",
+    "proposed_resolution": "survey-story's HC-3 builds the briefing line and the vsdd status list for rules with repeated rule.error events, as the plan's 1.3 table gives to status.",
+    "packages": ["survey-story"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "WR-hook-core-1",
+    "outcome": "fixed",
+    "what_was_done": "_disk_matches compares with what check read for every state: `return current == result.previous` — previous is None exactly when check read no record, record_corrupt keeps its StoreCorrupt branch, and the upgrade case (a record that lacks one name of SECTIONS, D4's later unit) now commits. New test tf::first_upgrade: a record whose sections lack perf; check answers first with previous the record; commit returns True and the rewritten record holds every name; an edit of [perf] is changed and announced through run_hook. Break verified: restoring `if result.state == \"first\": return current is None` fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py (_disk_matches); next/tests/hooks/test_hook_core_fingerprint.py (test_tf_first_upgrade)"
+  },
+  {
+    "id": "WR-hook-core-2",
+    "outcome": "fixed",
+    "what_was_done": "secret_values never raises: _percent_encode encodes with errors='surrogateescape' before the percent bytes (identical to urllib's strict form for every honest character; a lone surrogate rides its raw byte). _replace_values walks tuple and set leaves beside dict and list. Ctx.log never fails open: a fault in secret_values masks every string field wholesale as '<redacted>' (numbers pass), and the mask itself is applied field by field as before. New test te::masked_faults through run_hook: a surrogate-bearing VSDD_SURROGATE_TOKEN beside VSDD_TEST_API_KEY, both masked raw and percent-encoded out of the log, a tuple field of ctx.log written as ['txt <redacted>', 'tail'], and, with secret_values monkeypatched to fault, the rule.block line's command exactly '<redacted>'. Break: reverting the Ctx.log restructure and the strict encode makes the test fail (raw values back in the log).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (secret_values, _percent_encode, _replace_values); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.log); next/tests/unit/test_hook_core_events.py (test_te_masked_faults)"
+  },
+  {
+    "id": "WR-hook-core-3",
+    "outcome": "fixed",
+    "what_was_done": "All seven guards. (1) te::masked carries a reserved-character secret ('a/b+c=d@e9-xyz') whose percent-encoded form differs, sent encoded in the command; (2) the secret starts past character 190 and runs past 200, and the test refuses any surviving 8-character fragment, so a mask taken after the cut fails; (3) three separate calls — a block, an advise alone, and a pass whose event carries the command (a Block at advise strength, rule.would_block on exit 0) — with the 9-character threshold value beside 7 and 8; (4) tf::sources passes the source through start(), so resume, clear and compact payloads are really sent; (5) tx::new_content_absent adds a sys.meta_path finder whose ImportError('other') escapes untranslated, and the None-in-sys.modules case — the submodule import halts with a ModuleNotFoundError naming vsdd.hooks.edits — now reaches the translation branch and reads ContextUnavailable (verified: the branch answers it; no product change was needed); (6) tf::commit_paths gains a read-only hooks directory (commit False; through run_hook the start still exits 0 and announces) and tf::kill makes os.replace raise inside commit (the next check still changed); (7) tf::unreadable adds the absent and the not-TOML case beside the non-UTF-8 one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.new_content's None binding); next/tests/unit/test_hook_core_events.py (test_te_masked); next/tests/hooks/test_hook_core_ctx.py (test_tx_new_content_absent); next/tests/hooks/test_hook_core_fingerprint.py (test_tf_sources, test_tf_unreadable, test_tf_commit_paths, test_tf_kill)"
+  },
+  {
+    "id": "WR-hook-core-4",
+    "outcome": "fixed",
+    "what_was_done": "WR-session-rules-C2-1's four parts each carry a failing break now: tx::strength_spelling monkeypatches model.DEFAULT_STRENGTH to 'advise' and expects rule_config('custom') == 'advise' (which exposed that _HookProject.rule_config's no-table and invalid-strength paths bypassed the name; they read DEFAULT_STRENGTH now — same answers, no interface change); monkeypatches RuleEntry.module_name to a property returning 'vsdd.rules.patched' and expects load() to import that name; and an ast check pins RuleConfig.strength's default to the Name DEFAULT_STRENGTH. WR-auto-allow-F1-2: new tests in test_hook_core_helpers.py — run_hook with monkeypatched ZZ_AMBIENT reports it without env_only and not with it, and the same through the real launcher (launch_copy's injected fixture rule); a key given in env wins over the CLAUDE_PROJECT_DIR launch sets (see WR-hook-core-12).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (_HookProject.rule_config); next/tests/hooks/test_hook_core_ctx.py (test_tx_strength_spelling); next/tests/hooks/test_hook_core_helpers.py (test_run_hook_env_only, test_launch_env_only_and_env_wins)"
+  },
+  {
+    "id": "WR-hook-core-5",
+    "outcome": "fixed",
+    "what_was_done": "_run_guarded flushes sys.stdout and sys.stderr after emit.finish and before _fingerprint_commit; a flush that raises (OSError, ValueError — a closed pipe among them) returns without writing the record, so the next start announces. New test tf::flush_before_commit: a stdout double whose flush order is recorded with a spying fingerprint.commit proves flush-out, flush-err, commit; then a stdout whose flush raises BrokenPipeError leaves the record unmoved and the next check still 'changed'. Break: dropping the flush fails both legs. The residual is recorded in records/config-fingerprint.md: whether the platform reads a hook's buffered output when it kills the hook at its timeout, after the flush, is not proven, and 'a blocked or killed start loses nothing' is narrowed accordingly.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_run_guarded); next/tests/hooks/test_hook_core_fingerprint.py (test_tf_flush_before_commit); rewrite/spec/records/config-fingerprint.md"
+  },
+  {
+    "id": "WR-hook-core-6",
+    "outcome": "fixed",
+    "what_was_done": "All three cross tests now hold the partners' promises as stated. test_gate_guard__hook_core builds the call by gate_guard.tool_call over shell.parse('vsdd explain b-000000', '/').segments[0] and compares grants_tool_entry with decide_tool_call(call, row, tables.walls).verdict == 'granted'. test_observe__hook_core calls observe_log.days(tmp_path) and observe_log.read(tmp_path).events against the core's EventLog for the same directory, with no PROJECT patch. test_config_set__hook_core skips with a reason instead of returning, and its second case (test_team_added_between_two_starts_is_announced) runs two session starts around adding '[team] enabled = true', where the second announces '[team]' beside whatever config.invalid says.",
+    "where": "next/tests/cross/test_gate_guard__hook_core.py; next/tests/cross/test_observe__hook_core.py; next/tests/cross/test_config_set__hook_core.py"
+  },
+  {
+    "id": "WR-hook-core-7",
+    "outcome": "fixed",
+    "what_was_done": "WB-hook-core-1 taken into this fix round, as the orchestrating session's hunk `hook-core hunk next/plugins/vsdd-factory/py/vsdd/project.py`: _branch_patterns catches UnicodeDecodeError beside OSError and ConfigError, so an undecodable factory.toml reads as no branch patterns and the configuration's own fault record speaks. tf::unreadable_runner_leg lost its xfail and gained the gate-mode leg: a PreToolUse call on that project exits 0, never the launcher's launch-failed path. WB-hook-core-2 is sent to the spec pass: its entry in rewrite/findings/sources/extra-widen-hook-core.json is reassigned (packages B3 -> spec-pass) and extended with caller.py in the missing list, since B3 has no unit in the widening.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py (_branch_patterns; sanctioned hunk outside the unit's lines, named in the return); next/tests/hooks/test_hook_core_fingerprint.py (test_tf_unreadable, test_tf_unreadable_runner_leg); rewrite/findings/sources/extra-widen-hook-core.json (WB-hook-core-2)"
+  },
+  {
+    "id": "WR-hook-core-8",
+    "outcome": "fixed",
+    "what_was_done": "The records state what is built and left. WB-gate-guard-4's outcome now says CALL_TEXT_RE is the allow-list grammar, not the finding's reader, and gives the reader's move (tool_call, ToolCall, carries into H/caller.py, gate_guard keeping aliases, walls-read importing from the core) the owner close-out HC-2. WB-hook-core-3 in the sources file is rewritten to carry all of HC-2 as plan 6 states it: the copies of 1.3 enumerated (paths' tmp twice, dispatch._PLUGIN_ROOT, catalogue._plugin_root, liveness._is_vsdd_program, gate-guard's names), R/spike_bounds.py reading the home, and the tie tests retiring with the copies. WB-hook-core-4 is withdrawn as settled at the base — rule-tuning.md already carries the one-sentence form at 1500dfea — and AU-S2-06's remainder names no HC-1, leaving topics/resume.md's done-test statement.",
+    "where": "rewrite/findings/outcomes/widen-hook-core.json (AU-S2-06, WB-gate-guard-4); rewrite/findings/sources/extra-widen-hook-core.json (WB-hook-core-3 rewritten, WB-hook-core-4 withdrawn)"
+  },
+  {
+    "id": "WR-hook-core-9",
+    "outcome": "fixed",
+    "what_was_done": "main.py's _capture and _version read caller.PLUGIN_ROOT instead of spelling parents[3] in a module that already imports caller. Ctx._event_log answers through _events.events_dir_of(self.env, self.root); events_dir_of answers None for a falsy root and _event_log answers None with it; events_dir_for is events_dir_of(os.environ, project_root), and the log path sits under the one spelling _LOG_RELATIVE. A tie test, tx::homes_tie, asserts liveness._is_vsdd_program agrees with caller.is_tool_program on 'vsdd', '/a/vsdd', 'vsddx' and '' and that dispatch._PLUGIN_ROOT and catalogue._plugin_root equal caller.PLUGIN_ROOT, until HC-2 turns them into imports (break: parents[2] in one copy fails it); te::dir_tie proves the call's own environment decides the directory even when os.environ holds an override.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_capture, _version); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (_event_log); next/plugins/vsdd-factory/py/vsdd/events.py (events_dir_for, events_dir_of, _LOG_RELATIVE); next/tests/hooks/test_hook_core_ctx.py (test_tx_homes_tie); next/tests/unit/test_hook_core_events.py (test_te_dir_tie)"
+  },
+  {
+    "id": "WR-hook-core-10",
+    "outcome": "fixed",
+    "what_was_done": "EventLog.days counts only regular files whose suffix is .jsonl and whose stem equals date.fromisoformat(stem).isoformat() — '2020-01-03.txt', a directory '2020-01-06' and the basic-ISO '20200104.jsonl' are no days. te::days extends with those three names and proves read(date(2020, 1, 4)) is [] while the stray name stands. Break: dropping the suffix test fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (EventLog.days); next/tests/unit/test_hook_core_events.py (test_te_days)"
+  },
+  {
+    "id": "WR-hook-core-11",
+    "outcome": "fixed",
+    "what_was_done": "tc::rewrite_carries_plugin_bin asserts the exact rewritten text, f\"VSDD_CALLER={key} PATH={shlex.quote(str(caller.PLUGIN_ROOT / 'bin'))}:\\\"$PATH\\\" vsdd --version\", so anything inserted between the two assignments fails it, and adds zsh (-f, no startup files) to the shell loop when it is installed. test_caller.py remains outside the unit's lines: the orchestrating session adds `hook-core hunk next/tests/hooks/test_caller.py` (see WR-hook-core-16) — the E2RUN-9 outcome's mention of that file is hereby named as the sanctioned hunk in the return.",
+    "where": "next/tests/hooks/test_hook_core_caller.py (test_tc_rewrite_carries_plugin_bin)"
+  },
+  {
+    "id": "WR-hook-core-12",
+    "outcome": "fixed",
+    "what_was_done": "runner_helpers.launch merges `env` after CLAUDE_PROJECT_DIR and the VSDD_EVENTS_DIR default in the ordinary branch, as its docstring always said: a key given in env wins over both. The kept order of env_only is unchanged (env alone, plus the two keys and the bytecode switch). The launch test's third leg reaches the child with CLAUDE_PROJECT_DIR pointing at a second factory project, and the fixture rule reports it.",
+    "where": "next/tests/hooks/runner_helpers.py (launch); next/tests/hooks/test_hook_core_helpers.py (test_launch_env_only_and_env_wins)"
+  },
+  {
+    "id": "WR-hook-core-13",
+    "outcome": "fixed",
+    "what_was_done": "The unused imports json (test_hook_core_caller.py), sys and tomllib (test_hook_core_fingerprint.py) and the never-used stub assignment (test_hook_core_ctx.py) are gone. `uv run --no-sync ruff check --no-cache` over the unit's files prints 'All checks passed!'. One base finding outside this unit's files stands: writes.py's F401 free_text_value_words, recorded as WR-hook-core-F1-2 in extra-widen-hook-core-fix.json for rules-order, which owns H/writes.py this wave.",
+    "where": "next/tests/hooks/test_hook_core_caller.py; next/tests/hooks/test_hook_core_fingerprint.py; next/tests/hooks/test_hook_core_ctx.py; rewrite/findings/sources/extra-widen-hook-core-fix.json"
+  },
+  {
+    "id": "WR-hook-core-14",
+    "outcome": "fixed",
+    "what_was_done": "The hooks/ layout of topics/hook-runner.md carries `caller.py  the caller marker and the vsdd-call grammar; the plugin's root and name ([[record:caller-marker]])`. event-log.md's hygiene sentence is scoped: 'In a hook call, before both, the call's own secret values ... are masked in every field of the event; events a tool writes through EventLog directly carry only the redactor's shapes.'",
+    "where": "rewrite/spec/topics/hook-runner.md (layout); rewrite/spec/topics/event-log.md (hygiene)"
+  },
+  {
+    "id": "WR-hook-core-15",
+    "outcome": "fixed",
+    "what_was_done": "own_worktrees requires isinstance(entry.get('worktree'), str) and a non-empty value — a missing, None or numeric worktree answers (), never KeyError or TypeError, with tx cases for each. Policy.grants_tool_entry is now an instance method that reads its own walls, delegating to the shared _grants_tool_entry; the module function stands as the one home of the shipped tables' answer and emit._may_explain calls policy.tables().grants_tool_entry(...) — interface note: Policy.grants_tool_entry changed from staticmethod to bound (the plan's 3.6 name still answers, now instance-correct). events_dir_of(environ, '') answers None like main's old _events_dir_of, with a te::dir_tie case for ''.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (_compute_own_worktrees); next/plugins/vsdd-factory/py/vsdd/hooks/policy.py (grants_tool_entry, _grants_tool_entry); next/plugins/vsdd-factory/py/vsdd/hooks/emit.py (_may_explain); next/plugins/vsdd-factory/py/vsdd/events.py (events_dir_of); next/tests/hooks/test_hook_core_ctx.py (test_tx_own_worktrees); next/tests/unit/test_hook_core_events.py (test_te_dir_tie)"
+  },
+  {
+    "id": "WR-hook-core-16",
+    "outcome": "fixed",
+    "what_was_done": "Both test_caller.py tests build their -C command with shlex.quote and exercise a path that holds a space ('nest ed', 'else where'), the situation TMPDIR symlinks gave under [K6]; without the quoting the command splits and the tests fail. The file is outside the unit's lines: the orchestrating session adds `hook-core hunk next/tests/hooks/test_caller.py` before the seal.",
+    "where": "next/tests/hooks/test_caller.py (test_minus_c_honoured, test_marker_written_in_the_minus_c_project; sanctioned hunk, named in the return)"
+  },
+  {
+    "id": "WR-hook-core-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's file to edit: next/tests/unit/test_jobs.py belongs to G1 (jobs-rest), no paths.txt line gives hook-core the hunk, and the finding itself is a load race of that test. Recorded as WR-hook-core-F1-1 in rewrite/findings/sources/extra-widen-hook-core-fix.json with the reviewer's own measured fix ('sleep 3; echo survivor' so 'running' outlasts the poll), for G1 to build. The full-suite failure is reported in the return's summary as a finding for G1.",
+    "where": "rewrite/findings/sources/extra-widen-hook-core-fix.json (WR-hook-core-F1-1)"
+  },
+  {
+    "id": "WB-hook-core-1",
+    "outcome": "fixed",
+    "what_was_done": "Adopted into this unit's fix round (see WR-hook-core-7): the decode guard of project.py._branch_patterns stands, the expected failure is retired, and the runner leg holds in brief and gate modes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/project.py; next/tests/hooks/test_hook_core_fingerprint.py"
+  }
+]

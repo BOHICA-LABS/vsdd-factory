@@ -1,0 +1,50 @@
+[
+  {
+    "id": "widen-hook-core-r3-C1-1",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_observe_event_types.py (_sites_of.resolve_attribute, the line `return constants.get((absolute, node.attr))  # P re-exports NAME`)",
+    "problem": "Caused by this round's fix (built as widen-observe-r3-C1-1's proposed resolution worded it). For an alias bound by `from P import M`, resolve_attribute reads M.attr as (P.M, attr) and, when that key is absent, falls back to (P, attr). Python never reads M.attr as P.attr: whether M is a submodule or an object, the fallback answers a literal the emit does not carry, so the scan passes an emit it cannot measure instead of failing it with file and line. Measured with the scan's own functions: (1) pkg binds TOP = \"job.package\", pkg.m binds TOP = compute(), pkg.f has `from . import m` and `log.log(m.TOP, \"info\")`: the scan gives [(4, 'job.package')]; (2) pkg binds TOP = \"job.package\" and obj = object(), pkg.f has `from . import obj` and `log.log(obj.TOP, \"info\")`: [(4, 'job.package')]. No test reaches the branch: replaced by `return None` in a clone of the mark 446162b7, tests/unit/test_observe_event_types.py printed '8 passed'. No site of the tree uses the form today. Not on the path of ordinary use.",
+    "proposed_resolution": "In _sites_of.resolve_attribute, drop the fallback: for `from P import M` the key is (P.M, attr) and a miss is an unresolved site. A re-export by a package is already read through `import P as p` (the name-is-None branch, key (P, attr)). Test, in test_observe_event_types.py: the two fixtures above each give [(4, None)]; break: the fallback put back, and the case fails. The file is observe's (T3, no unit to come) with H1's hunk; as for widen-observe-r3-C1-1, B6 settles it in lint-close unless H1 takes another round.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hook-core-r3-C1-2",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::mask_all, ::_replace_values; next/tests/unit/test_hook_core_events.py::test_te_mask_walks_sets_and_cycles",
+    "problem": "The new test and mask_all's docstring claim what the walks do not do. (1) Caused by this round's test: a frozenset comes back a set, not 'its own kind' (mask_all's docstring; the test's 'the kind is the set's own'): mask_all(frozenset({s, 42})) is the set {42, '<redacted>'}; the test compares with a set literal, which equals either kind, so it pins nothing about the kind. (2) Caused by this round's test: on a cyclic value the back edge is the original node, so the masked value still reaches the raw secret: c = [s]; c.append(c); m = mask_all(c) gives m[1] is c and m[1][0] == s, and the test asserts `masked[1] is cyclic` as right, against 'every string leaf of value becomes <redacted>, whatever nests it'. (3) Not caused by this round: _replace_values has no frozenset branch, so redact_values({'f': frozenset({s})}, [s]) returns {'f': frozenset({s})} raw, while mask_all masks the same value. No secret reaches the log in any of the three: json.dumps raises on a set, a frozenset (TypeError) and a cycle (ValueError: Circular reference detected), and Ctx.log swallows it. Not on the path of ordinary use.",
+    "proposed_resolution": "Either make the walks keep their word: in mask_all rebuild a frozenset as a frozenset, and give a back edge to a node not yet rebuilt the marker '<redacted>' instead of the original node; in _replace_values add the frozenset branch beside the set one; in test_te_mask_walks_sets_and_cycles assert `type(result) is frozenset`, `masked[1] == '<redacted>'`, and redact_values({'f': frozenset({s})}, [s]) == {'f': frozenset({'<redacted>'})}; breaks: rebuild a frozenset as a set; the back edge the original node; drop the frozenset branch: each fails the case. Or say in mask_all's and redact_values' docstrings that a set, a frozenset or a cyclic value is never logged (the log's JSON refuses it), drop the kind claims, and pin that through Ctx.log: such a field leaves no line and Ctx.log answers False.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hook-core-r3-C1-3",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_records_locks__catalogue.py:20",
+    "problem": "Not this unit's file and not caused by it (the line dates from 0bc8fa90, the catalogue unit). The default ruff rule set, run over tests/cross/ in this tree (`uv run --no-sync ruff check --no-cache tests/cross/`), reports F401: `pytest` imported but unused, at line 20. Nothing else under tests/cross/ is reported. Not on the path of ordinary use.",
+    "proposed_resolution": "Remove the unused `import pytest` from tests/cross/test_records_locks__catalogue.py; `uv run --no-sync ruff check --no-cache tests/cross/test_records_locks__catalogue.py` then prints 'All checks passed!'. The file is catalogue's (S1, C2): S1 settles it in its unit still to come (config-set), else close-out.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hook-core-r3-C1-4",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports (line 924)",
+    "problem": "Not this unit's test and not caused by it: a further sighting of WR-observe-F2-2. In this round's full run (`uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py`, load average about 450, 2:05:28) it failed with `assert [] == ['demo-2']` at tests/unit/test_env.py:924 (stop_products answered [] for a product whose port product_ports had just answered); run once more by itself it printed '1 passed in 3.70s'. Not on the path of ordinary use.",
+    "proposed_resolution": "Settle under WR-observe-F2-2, as the launch notes give it to jobs-rest (G1) with its hunk of tests/unit/test_env.py: pin down which side races (the start record, the port probe or the stop) and make the test wait on the state it asserts rather than on time; break: the wait taken out, and the test fails under a parallel run of eight suites. This entry adds only the sighting.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "STACK-observe-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 3's guard, as the confirmation's to-do gives it: test_module_alias_resolves gained a second fixture whose binding of m inside the emitting function is the alias's only one — def only() holds `from . import m` and def spelled() holds `import pkg.m as m` — while the module level shadows the name with another module (`from . import other as m`), so the function-level emits must resolve to pkg.m's TOP ('job.imported', lines 7 and 10) and the module-level emit to pkg.other's TOP ('job.other', line 4). The function's import can no longer ride the module layer. Break shown in a scratch clone: resolve_attribute reading `scope[-1:]` (the module layer only) fails the test — the shadow's 'job.other' answers at 7 and 10. Parts 1 and 2 keep their guards (the nested-block import case and the wrapper imported in the caller).",
+    "where": "next/tests/unit/test_observe_event_types.py (test_module_alias_resolves, second fixture; resolve_attribute's read of the scope chains)"
+  },
+  {
+    "id": "widen-hook-core-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The `# P re-exports NAME` fallback dropped from _sites_of.resolve_attribute, as the proposed_resolution gives it: for `from P import M` the only key is (P.M, attr) and a miss is an unresolved site; a package's re-export is still read through `import P.M as m` (the name-is-None branch, key (P, attr)). New test test_from_import_attr_miss_does_not_read_the_package pins the finding's two fixtures: pkg.m's TOP computed (a call, no literal) and pkg.obj an object() — the emits of m.TOP (line 4) and obj.TOP (line 7) give [(4, None), (7, None)], never the package's own TOP = 'job.package'. Break shown in a scratch clone: the fallback put back, both cases come out 'job.package' and the test fails. The other tests of the file (the whole package scan included) pass with the fallback gone.",
+    "where": "next/tests/unit/test_observe_event_types.py (_sites_of.resolve_attribute; test_from_import_attr_miss_does_not_read_the_package)"
+  },
+  {
+    "id": "widen-hook-core-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Option A of the proposed resolution, all three parts: (1) mask_all rebuilds a frozenset as a frozenset (its own branch beside the set's), so the wholesale mask keeps the value's kind; (2) a back edge to a container not yet rebuilt carries '<redacted>' instead of the original node, so no masked value still reaches the raw secret (mask_all's docstring says both, citing the finding); (3) _replace_values gained the frozenset branch beside the set one, so redact_values masks a frozenset field instead of passing it raw. test_te_mask_walks_sets_and_cycles rewritten to pin the kind and the cycle: `type(...) is frozenset` on the wholesale mask of a frozenset (a set literal would equal either kind), `masked[1] == '<redacted>'` and the raw secret in no repr of the masked cycle (was `masked[1] is cyclic`), and redact_values({'f': frozenset({s})}, [s]) == {'f': frozenset({'<redacted>'})}. Breaks shown in a scratch clone: the frozenset rebuild turned into a set, the back edge left the original node, and the _replace_values branch dropped — each fails the test on its own assertion.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (mask_all, _replace_values); next/tests/unit/test_hook_core_events.py (test_te_mask_walks_sets_and_cycles)"
+  }
+]

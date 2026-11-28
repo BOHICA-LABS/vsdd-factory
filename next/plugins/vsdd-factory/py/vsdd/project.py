@@ -93,7 +93,7 @@ def _branch_patterns(root: Path) -> tuple[re.Pattern, re.Pattern]:
         branches = _load_config(text, root / FACTORY_DIR / CONFIG_NAME).get("branches")
         story = branches.get("story") or story
         spike = branches.get("spike") or spike
-    except (OSError, ConfigError):
+    except (OSError, ConfigError, UnicodeDecodeError):
         pass
     return _pattern_regex(story), _pattern_regex(spike)
 

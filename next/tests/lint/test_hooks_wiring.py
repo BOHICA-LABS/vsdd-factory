@@ -386,6 +386,7 @@ def test_all_names_exist():
     import vsdd.hooks
     import vsdd.hooks.caller
     import vsdd.hooks.emit  # noqa: F401
+    import vsdd.hooks.fingerprint
     import vsdd.hooks.gitfs
     import vsdd.hooks.main
     import vsdd.hooks.model
@@ -397,6 +398,7 @@ def test_all_names_exist():
         vsdd.hooks,
         vsdd.hooks.caller,
         vsdd.hooks.emit,
+        vsdd.hooks.fingerprint,
         vsdd.hooks.gitfs,
         vsdd.hooks.main,
         vsdd.hooks.model,

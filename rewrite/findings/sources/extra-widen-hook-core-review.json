@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-hook-core-1",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py::_disk_matches (line 206)",
+    "problem": "Rule broken: plan 3.1 row 1 gives `first` two causes, 'no record' and 'the record lacks a name and the rest are equal'. For the second, previous is the record, and commit must write 'only when the record on disk is still what check read'. _disk_matches instead requires `current is None` for every `first`. So a record that lacks one name of SECTIONS is never rewritten. Every start answers `first` and says nothing, and an edit of that section is never announced: a silent failure of 1.4 row 2. It is the ordinary case after an upgrade, because D4 says a later unit adds its section to SECTIONS, and then every existing project's record lacks the new name. Reproduction (in process): record written, `perf` deleted from its sections -> check: first; commit -> False; record still lacks perf; [perf] then edited -> check: first, changed (). Through the shipped launcher (launch_copy of the mark): 'record lacks perf': exit 0, nothing said; '[perf] then edited': only the invalid-configuration notice, no fingerprint line; the same on the next start. No test reaches this path. The proposed one-line fix passes all 16 tf tests unchanged (break B33 in the scratch clone).",
+    "proposed_resolution": "In _disk_matches, compare with what check read for both states: `return current == result.previous` (previous is None exactly when check read no record; record_corrupt keeps its StoreCorrupt branch). Seen in the scratch clone: a record lacking `paths` -> first, commit True, then a [paths] edit -> changed ('paths',). Test, in tf::schema or a new tf::first_upgrade: a record without one name; check is first with previous == record; commit returns True; the record now holds every name; an edit of that section is `changed` naming it; through run_hook the edit is announced. Break: restore `if result.state == \"first\": return current is None`, and the test fails.",
+    "packages": ["H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hook-core-2",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py::Ctx.log (lines 631-638); next/plugins/vsdd-factory/py/vsdd/events.py::secret_values, redact_values, _replace_values",
+    "problem": "Rule broken: plan 3.6 (P16) says the mask applies to every field of every event and that redact_values never raises. The built mask fails open: any fault while it is computed drops it for every field and every secret, and the event is logged in clear. Neither broad except is a row of 5.1. Parts: (1) secret_values raises UnicodeEncodeError when a secret-named variable holds an undecodable byte, which os.environ gives as a surrogate escape (_percent_encode calls encode('utf-8') strictly). Ctx.log's `except Exception: pass` then logs everything unmasked. Measured: env {A_TOKEN: 'abc\\udcffdefgh', VSDD_TEST_API_KEY: 'S3cretValueOf8plus'} with a fixture block of `curl https://h/?k=S3cretValueOf8plus`; the rule.block event's command is 'curl https://h/?k=S3cretValueOf8plus', so the other, ordinary secret is in clear too. (2) redact_values' own `except Exception: return value` returns the unmasked value. (3) _replace_values walks dict and list only, so a tuple leaf passes. Measured: redact_values({'x': ('S3cretValueOf8plus',)}, ['S3cretValueOf8plus']) returns the tuple unchanged, and json.dumps then writes it as an array.",
+    "proposed_resolution": "secret_values never raises: encode each value with errors='surrogateescape' before percent-encoding (or keep the raw value and skip only that value's encoded form). _replace_values also walks tuple (and set) leaves. Ctx.log does not log a field it could not mask: on a fault it masks with whatever secret values were computed, and failing that replaces each string field with '<redacted>'; it never writes the raw field. Test te::masked_faults, through run_hook: a surrogate-bearing secret variable beside VSDD_TEST_API_KEY, and the rule.block line holds neither value; ctx.log with a tuple field holding the secret, and the line holds '<redacted>'. Break: restore the blanket `except Exception: pass`, and the test fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-3",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hook_core_events.py::test_te_masked; next/tests/hooks/test_hook_core_fingerprint.py (test_tf_sources, test_tf_kill, test_tf_commit_paths, test_tf_unreadable); next/tests/hooks/test_hook_core_ctx.py::test_tx_new_content_absent",
+    "problem": "Rule broken: plan 7 names a break for each guard, and the test must fail on it. Seven breaks applied in a clone of the mark (refs/widen/hook-core/last = 3ab87885) pass every test. (1) te::masked, the encoded form: the secret 'S3cretValueOf8plus' percent-encodes to itself, so removing `values.append(_percent_encode(value))` passes (B1). (2) te::masked, 'mask after the cut': the command is 199 characters and is never cut, so cutting before masking passes (B2). (3) te::masked, the plan's 'rule.block only': in a blocked call finish returns before advice is logged, so no rule.advise line is ever read, and masking only rule.block passes (B30). The advise and pass legs of 1.4 row 8 are not run. (4) tf::sources: start() hard-codes \"source\": \"startup\", so no resume, clear or compact payload is ever sent, and announcing on startup only passes (B4). Through the launcher these sources do work (review run). (5) tx::new_content_absent, the plan's 'except ImportError' break: translating every ImportError at import passes (B3). No test raises an ImportError at the import; the one it raises comes from result(), outside the inner try. The ModuleNotFoundError branch (sys.modules['vsdd.hooks.edits'] = None) is reached by no test. (6) commit's OSError guard (5.1, 'read-only directory'): dropping OSError from the except passes tf::commit_paths, tf::kill and tf::race (B32). Unguarded, the OSError would escape after the output and crash the runner. (7) tf::kill neither kills nor makes os.replace raise (plan 7: '`commit` a no-op; `os.replace` raising'). tf::unreadable covers only a non-UTF-8 file; 5.1 also lists an absent file and one that is not TOML.",
+    "proposed_resolution": "te::masked: a secret with reserved characters (e.g. 'a/b+c=d@e9-xyz'), sent percent-encoded in the command; a secret that starts at character 190 and runs past 200; three separate calls: a block, an advise alone (the advising fixture on its own), and a pass whose logged event carries the command. tf::sources: start() takes the source and sends it. tx::new_content_absent: a sys.meta_path finder that raises ImportError('other') for vsdd.hooks.edits, and it must escape untranslated; sys.modules['vsdd.hooks.edits'] = None, and it must become ContextUnavailable. tf::commit_paths: a read-only hooks directory (chmod 0o500) makes commit return False, and through run_hook the start still exits 0 and announces. tf::kill: monkeypatch os.replace to raise inside commit, then the next check is still `changed`. tf::unreadable: absent and not-TOML cases. Each break above (B1, B2, B30, B4, B3, B32) then fails its test.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-4",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_hook_core_ctx.py::test_tx_strength_spelling; next/tests/hooks/runner_helpers.py (run_hook, launch: env_only); rewrite/findings/outcomes/widen-hook-core.json (WR-session-rules-C2-1, WR-auto-allow-F1-2)",
+    "problem": "Rule broken: two outcomes are marked fixed, yet a test fails on the break of only some of their parts. (1) WR-session-rules-C2-1 has four changes. Only part 1, the locked branch reading LOCKED_STRENGTH, has a failing break (B16a). Re-typing 'block' in _HookProject.rule_config (B16b) or in RuleConfig.strength's default (B16c), or re-spelling the default module in RuleEntry.load (B16d), each passes test_tx_strength_spelling. The test compares with the value both spellings give, and never patches DEFAULT_STRENGTH or module_name as the finding's resolution asks. (2) WR-auto-allow-F1-2: no test anywhere calls run_hook or launch with env_only (grep of tests/ and plugins/), so ignoring the flag fails nothing.",
+    "proposed_resolution": "tx::strength_spelling: monkeypatch model.DEFAULT_STRENGTH to 'advise', and rule_config('custom').strength is 'advise'. monkeypatch RuleEntry.module_name with a property returning 'vsdd.rules.patched', and load() imports that name. For the dataclass default, which is fixed at class creation, an ast check that RuleConfig.strength's default is the Name DEFAULT_STRENGTH. A runner_helpers test: monkeypatch.setenv('ZZ_AMBIENT', '1'). A fixture rule that writes sorted(ctx.env) into a Context sees ZZ_AMBIENT through run_hook without env_only and not with env_only=True. The same through launch (printing the child's environment). Breaks B16b, B16c and B16d, and 'env_only ignored', then each fail.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-5",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_run_guarded (lines 188-190)",
+    "problem": "Rule broken: D2 and 5.2 say the record is written 'only after the announcement is printed: never lost to a kill'. The runner's stdout is a pipe (launch.sh -> uv run --script hook.py), so it is block-buffered. emit.finish's print only fills the buffer, and _fingerprint_commit writes the record before the buffer is flushed at interpreter exit. Two things can follow the commit: a kill (the platform ends a brief hook at its timeout, which a start under this machine's load can reach), or a write fault at exit (a closed pipe). Either leaves the record moved and the announcement undelivered. The next start compares `same` and says nothing, so the change is lost for good: a state after a kill that the next run cannot finish. The SessionStart wire's timeout is 15 s (hooks.json), and the launcher passes the runner's stdout straight through (launch.sh runs uv with no capture), so nothing downstream flushes it earlier. Recovery check: confirmed by reading main.py, emit.py and launch.sh at the mark.",
+    "proposed_resolution": "In _run_guarded, after `code = emit.finish(...)` and before the commit: `sys.stdout.flush(); sys.stderr.flush()`, and commit only when the flush did not raise (OSError, ValueError). Test tf::flush_before_commit: a stdout object whose flush records the order and a monkeypatched fingerprint.commit that asserts the flush came first. Then a stdout whose flush raises BrokenPipeError: no record is written and the next check is still `changed`. Break: drop the flush, and the test fails. The flush closes the closed-pipe case and narrows the kill window to the time after the flush. Whether the platform still uses the output of a hook it kills at its timeout after the flush is not proven. records/config-fingerprint.md states that residual as a limit ('a start the platform kills after its output is written may lose one announcement'), and the sentence 'a blocked or killed start loses nothing' is narrowed to match.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-6",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_gate_guard__hook_core.py; next/tests/cross/test_observe__hook_core.py; next/tests/cross/test_config_set__hook_core.py",
+    "problem": "Rule broken: a cross test must hold the partner's promise as its plan states it (checklist step 4). Two of the four call interfaces their partners never promised, and a third passes when it cannot measure. (1) test_explain_grants_agree_with_the_rule calls gate_guard.decide_tool_call(row, 'vsdd explain b-000000'). gate-guard 3.2 (wave-1/gate-guard.md) promises decide_tool_call(call: ToolCall, row, walls) -> Decision, where the call comes from tool_call(segment) and Decision is a dataclass. Stacked, it raises TypeError. Even with the right call, `granted = decided` compares a Decision with a bool. (2) test_observe_log_reads_through_the_core patches observe_log.PROJECT and calls observe_log.days() and observe_log.read() with no argument, then iterates read as a list of dicts. observe 3.2 (wave-1/observe.md) promises days(directory) -> list[date] and read(directory, first=None, last=None) -> Log(...) with .events, and PROJECT is OV.stack's. (3) test_schema_top_level_properties_are_the_two_tuples returns, and so passes, when the schema is missing or lacks 'team'. Plan 4's second case for this file is not written: '[team] enabled = true added between two session starts is announced whether or not the loader accepts the file'.",
+    "proposed_resolution": "(1) `call = gate_guard.tool_call(shell.parse('vsdd explain b-000000', '/').segments[0]); granted = gate_guard.decide_tool_call(call, row, tables.walls).verdict == 'granted'`. (2) `assert observe_log.days(tmp_path) == EventLog(tmp_path, 's').days()` and `[e['type'] for e in observe_log.read(tmp_path).events] == [e['type'] for e in EventLog(tmp_path, 's').read()]`, with no PROJECT patch. (3) pytest.skip with a reason instead of return, plus the [team] case: two run_hook session starts around adding `[team]\\nenabled = true`, and the second announces '[team]' whatever config.invalid says.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-7",
+    "origin": "widening hook-core, review",
+    "severity": "major",
+    "where": "rewrite/findings/sources/extra-widen-hook-core.json (WB-hook-core-1, WB-hook-core-2: packages B3); next/plugins/vsdd-factory/py/vsdd/project.py::_branch_patterns (line 92)",
+    "problem": "Rule broken: every open finding needs an owner who will build it (stop rule, 'Where the rest goes'). The builder sent WB-hook-core-1 (major, on the path) and WB-hook-core-2 to package B3, and B3 has no unit in the widening (PACKAGES.md: 'B3, B4b | W; nothing | B2; B4a, H1 | none'). Neither would be built. WB-hook-core-1 is worse than its text says: it fails this unit's own 5.1 row 'factory.toml unreadable -> the invalid-configuration notice'. Measured through the shipped launcher, with a factory.toml holding one Latin-1 byte (b'schema = 1\\n# caf\\xe9\\n'): SessionStart prints 'vsdd-factory: the factory gates are down: the hook runner could not r…', and every PreToolUse call exits 2 with 'vsdd-factory: the hook runner could not run (exit 1). … reinstall the plugin … [launch_rc_1]'. The gates are down for the whole session, and the remedy given does not work. Traceback: model.py:714 _HookProject.build -> project.py:371 detect -> project.py:92 _branch_patterns -> read_text. tf::unreadable_runner_leg is an xfail with strict=False.",
+    "proposed_resolution": "WB-hook-core-1 to this unit's fix round. The orchestrating session adds `hook-core hunk next/plugins/vsdd-factory/py/vsdd/project.py` (B3 has no unit; the check that catches it is this unit's tf::unreadable_runner_leg). The fix is a decode guard in _branch_patterns, so an undecodable factory.toml reads as no branch patterns and the configuration's own fault record speaks. tf::unreadable_runner_leg loses its xfail mark, and a gate-mode leg is added: a PreToolUse call on that project exits 0 or blocks by rule, never launch_rc_1. Break: remove the guard, and the test fails. WB-hook-core-2 (packaging/python-package.md line 19, which still lists records.py and lacks caller.py, fingerprint.py, liveness.py and writes.py) goes to the spec pass, beside WB-hook-core-4's kind.",
+    "packages": ["H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hook-core-8",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-hook-core.json (GG-5; F3, WB-gate-guard-4); rewrite/findings/sources/extra-widen-hook-core.json (WB-hook-core-3, WB-hook-core-4)",
+    "problem": "The outcome and source records misstate what is built and what is left. (1) WB-gate-guard-4's outcome says it built 'the reader of a vsdd call (caller.CALL_TEXT_RE)'. The finding's reader is gate-guard's tool_call, 'which walls-read also uses' (pending/outcomes--orchestrator-widen-gate-guard.json), and CALL_TEXT_RE is the allow-list grammar. Plan 6's GG-5 part 2 says 'the reader of a vsdd call moves into the core', yet GG-5;F3's remainder says only 'the copies become imports'. So the move of tool_call, ToolCall and carries has no recorded owner. (2) WB-hook-core-3, the record standing for HC-2, describes only XF6's tmp_roots(). The rest of HC-2 is in no entry: the copies of 1.3 become imports (dispatch._PLUGIN_ROOT, catalogue.py:788, liveness._is_vsdd_program, gate_guard's names), and R/spike_bounds.py reads the home. (3) WB-hook-core-4 (HC-1) is already settled at the base. rule-tuning.md 'Nothing is relaxed silently' already reads 'The runner announces a change to a gate-bearing section once ([[record:config-fingerprint]] has the list and the rule).' (git show 1500dfea). AU-S2-06's remainder likewise names 'the spec pass HC-1', which is done.",
+    "proposed_resolution": "Correct WB-gate-guard-4's outcome. Give the reader's move an owner in close-out (HC-2): tool_call, ToolCall and carries move into the hook core (H/caller.py), gate_guard keeps aliases, and walls-read imports from the core, with a tie test until then. Rewrite WB-hook-core-3 to carry all of HC-2 as plan 6 states it. Withdraw WB-hook-core-4, or record it as settled at the base, and cut 'HC-1' from AU-S2-06's remainder, leaving only resume.md's done test.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-9",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (lines 799, 832); next/plugins/vsdd-factory/py/vsdd/hooks/model.py::Ctx._event_log (line 654); next/plugins/vsdd-factory/py/vsdd/events.py::events_dir_for",
+    "problem": "One home [K8]. Plan 1.3 says each copy of a homed fact gets 'a tie test per copy' until HC-2, and copies stay in files this unit owns. (1) main.py's _capture and _version each spell Path(__file__).resolve().parents[3], a copy of caller.PLUGIN_ROOT, in a module that already imports caller. (2) Ctx._event_log computes its directory as `Path(override) if override else events_dir_for(self.root)`, not events.events_dir_of(self.env, self.root). events_dir_for reads os.environ, so when ctx.env lacks VSDD_EVENTS_DIR and os.environ has it, the two answer differently. te::dir_tie compares them only with os.environ cleared. (3) The path literal '.factory/local/events' is spelled twice in events.py (events_dir_for and events_dir_of). (4) No tie test covers liveness._is_vsdd_program, dispatch._PLUGIN_ROOT or catalogue.py:788 parents[3]. Each agrees today.",
+    "proposed_resolution": "main.py reads caller.PLUGIN_ROOT in both places. Ctx._event_log calls _events.events_dir_of(self.env, self.root). events_dir_for becomes `events_dir_of(os.environ, project_root)`. One tie test asserts liveness._is_vsdd_program agrees with caller.is_tool_program on 'vsdd', '/a/vsdd', 'vsddx' and '', and dispatch._PLUGIN_ROOT == catalogue's root == caller.PLUGIN_ROOT, until HC-2 turns them into imports. Break: parents[2] in one copy fails the tie.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-10",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::EventLog.days (line 320)",
+    "problem": "days() parses the stem of every directory entry, so it lists names that are not daily files. Measured: '2020-01-03.txt', a directory '2020-01-06' and '20200104.jsonl' (the basic ISO form, which date.fromisoformat accepts from 3.11) all come back as days, and read(date(2020, 1, 4)) then returns [] for the last. observe's 3.2 promise, which OBS-2 part 4 will read through, is 'the *.jsonl files whose stem is an ISO date'. te::days holds only notes.jsonl, so the plan's break ('glob *.json*') has nothing to fail.",
+    "proposed_resolution": "Count only regular files whose suffix is .jsonl and whose stem equals date.fromisoformat(stem).isoformat(). Test te::days: the three names above are not listed. Break: drop the suffix test, and the test fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-11",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_caller.py (test_marker_and_prefix, test_new_key_per_call_and_other_fields_kept); next/tests/hooks/test_hook_core_caller.py::test_tc_rewrite_carries_plugin_bin",
+    "problem": "(1) next/tests/hooks/test_caller.py is changed, and it is outside the unit's lines of wave-2/paths.txt. Plan 2 says 'Not touched: TH/test_caller.py' and 'No existing test changes'. The return lists the file in files_changed, but not as a hunk outside its lines, and not among the departures. (2) The change weakens two exact assertions (`third_command == f\"VSDD_CALLER={key} {VSDD_CALL}\"`) to startswith, endswith and `'PATH=' in`. No test now pins the whole rewritten text, so anything inserted between the key and the typed command passes. (3) E2RUN-9's resolution asks for sh, bash, dash and zsh. The test runs the first three only, and zsh is the macOS login shell the Bash tool uses. The review measured that zsh does honour a prefix PATH for lookup, so the code is right and the test is short.",
+    "proposed_resolution": "The orchestrating session adds `hook-core hunk next/tests/hooks/test_caller.py` before the seal. tc::rewrite_carries_plugin_bin asserts the exact form `f\"VSDD_CALLER={key} PATH={shlex.quote(str(caller.PLUGIN_ROOT / 'bin'))}:\\\"$PATH\\\" {typed}\"` and adds zsh to the shell loop when it is installed. Break: insert any word between the two assignments, and the exact assertion fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-12",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/runner_helpers.py::launch (lines 135-156)",
+    "problem": "The env_only change also reordered the ordinary branch. `env` is now merged before CLAUDE_PROJECT_DIR is set, so a key in `env` no longer wins over it. The kept docstring still says 'a key given in env wins over both'. No caller passes CLAUDE_PROJECT_DIR through env today (AST search of tests/), but the helper is shared by every rule unit in flight, and the change is not reported as a changed promise.",
+    "proposed_resolution": "In the non-env_only branch, merge `env` after the two keys, as at the base. If the new order is meant, change the docstring and name it in the return. Test: launch(..., env={'CLAUDE_PROJECT_DIR': str(other)}) reaches the child as `other`.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-13",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_caller.py:7; next/tests/hooks/test_hook_core_ctx.py:201; next/tests/hooks/test_hook_core_fingerprint.py:9, 251",
+    "problem": "The default ruff rule set (`uv run --no-sync ruff check --no-cache`) reports four findings in the unit's new files, which wave-2/ORDER.md 7 rule 4 counts: F401 `json` (test_hook_core_caller.py:7), F841 `stub` assigned and never used (test_hook_core_ctx.py:201), F401 `sys` (test_hook_core_fingerprint.py:9) and F401 `tomllib` (test_hook_core_fingerprint.py:251). F821 and F822: clean. test_caller.py's E731 is the same at the base.",
+    "proposed_resolution": "Remove the three imports and the unused `stub`, then rerun ruff over the unit's files until it prints 'All checks passed!'.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-14",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-runner.md (layout); rewrite/spec/topics/event-log.md (hygiene)",
+    "problem": "Spec read-back [K9]. (1) The hooks/ layout in hook-runner.md, rewritten by this unit, lists fingerprint.py, liveness.py, writes.py and three unbuilt modules, but not caller.py. caller.py holds the caller marker, the vsdd-call grammar and now the 3.6 homes PLUGIN_ROOT, PLUGIN_NAME, is_tool_program, CALL_TEXT_RE and ARGUMENT_PATTERN. (2) event-log.md's hygiene paragraph now says the call's secret values 'are masked in every field of the event', with no scope. Only events through Ctx.log (hook calls) are masked. Events the tool writes through EventLog directly (gates/jobs.py, state/checkpoint.py, state/packets.py, state/cmd_decide.py, delivery/deliver.py) are not.",
+    "proposed_resolution": "Add `caller.py  the caller marker and the vsdd-call grammar; the plugin's root and name ([[record:caller-marker]])` to the layout. Scope the event-log sentence: 'In a hook call, before both, …'.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-15",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py::_HookProject._compute_own_worktrees (line 793); next/plugins/vsdd-factory/py/vsdd/hooks/policy.py::grants_tool_entry; next/plugins/vsdd-factory/py/vsdd/events.py::events_dir_of",
+    "problem": "Small interface edges. (1) own_worktrees: an entry with no 'worktree' key passes `entry.get('worktree') != ''` (None != ''), and then `entry['worktree']` raises KeyError. A non-string worktree raises TypeError. Neither is among 3.5's answers (a tuple, () or None). (2) Policy.grants_tool_entry is a staticmethod that reads the global tables(), so called on any Policy instance other than the cached one it answers from the wrong [callers] table. (3) events_dir_of(environ, '') returns the relative Path('.factory/local/events'), where main's old _events_dir_of returned None for a falsy root. 3.6 says '`None` without a root', and the plan promised main.events_dir_of 'the same answers'.",
+    "proposed_resolution": "(1) Require `isinstance(entry.get('worktree'), str) and entry['worktree']`, with a tx case for the missing and non-string keys answering (). (2) Read `self.walls` when bound, or document it as a module function only. (3) `if not project_root: return None`, with a te::dir_tie case for ''.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-16",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_caller.py (test_minus_c_honoured line 113, test_marker_written_in_the_minus_c_project line 887)",
+    "problem": "Environment [K6]: with TMPDIR set to a symlink to a directory whose name holds a space, both tests fail (IndexError: list index out of range; assert [] != []). They build `vsdd -C {path} survey` with the temporary path unquoted, so the space splits the -C argument. The lines are base lines this unit did not change, and LC_ALL=de_DE.UTF-8 and GIT_CONFIG_GLOBAL=/dev/null alone pass. The unit's own five test files pass in the full altered environment (67 passed, 1 xfailed, with these 2 failed).",
+    "proposed_resolution": "Quote the path in both commands: f\"vsdd -C {shlex.quote(str(nested))} survey\". Test: the same two tests under TMPDIR=<symlink to 'with space'>.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-17",
+    "origin": "widening hook-core, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter (lines 168-206; wait_for_state line 86)",
+    "problem": "Load rule: a test that is not this unit's failed in the full suite and passed alone. The review's full run on the mark's tree (2209 passed, 1 failed, 1 skipped, 1 deselected, 1 xfailed in 6059.29s) failed it with 'AssertionError: the job never reached state 'running'': the record shows state 'done', command_started and finished in the same second. Run again by itself (`uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_jobs.py::test_job_outlives_killed_starter`): '1 passed in 2.16s'. The cause is a race in the test. It waits for a transient state ('running') while the job runs `echo survivor`, which ends at once. Under a load of 300 to 540 the 0.1 s poll can miss the whole running window. The test then cannot check that the worker outlives its starter, which is what it exists to prove. This unit changed nothing the test reaches.",
+    "proposed_resolution": "The job runs a command that outlasts the poll and the kill, e.g. `sleep 3; echo survivor`, so 'running' holds while the test reads the worker's parent and kills the starter's group. The final attach still waits for 'ok'. Measured in a clone of the mark: with wait_for_state's poll raised from 0.1 s to 1 s to stand in for the load, the test as written fails ('1 failed in 16.35s'), and with `sleep 3; echo survivor` it passes ('1 passed in 5.54s'). Break: put `echo survivor` back and keep the 1 s poll, and the test fails.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

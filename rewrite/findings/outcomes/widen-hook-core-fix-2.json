@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-hook-core-2",
+    "outcome": "fixed",
+    "what_was_done": "events._mask_all added: the wholesale mask, every string leaf of dict, list, tuple and set becoming '<redacted>', walked with an explicit stack so a structure nested past the recursion limit is still masked (a dict's keys are kept: no leaves, as in redact_values' own walk). redact_values returns _mask_all(value) from its except instead of the raw value, so it never leaks and never raises. Ctx.log's fault leg applies _mask_all to every field, so a fault while the mask is computed leaves no raw value anywhere, nested fields included. te::masked_faults' fault leg now asserts the raw key value is nowhere in the day file and the rule.advise bundle is exactly ['<redacted>', '<redacted>']; new te::redact_values_fault_masks_wholesale proves the except leg with _replace_values monkeypatched to raise ({'x': (secret,), 'y': {'z': [secret, 5, None]}} comes back masked) and, without a stub, a list nested 1100 deep. Break verified: restoring `return value` fails the new test; restoring the top-level-only str mask fails te::masked_faults (the raw value returns to the file, the bundle in clear).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (_mask_all, redact_values); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.log); next/tests/unit/test_hook_core_events.py (test_te_masked_faults, test_te_redact_values_fault_masks_wholesale)"
+  },
+  {
+    "id": "WR-hook-core-3",
+    "outcome": "fixed",
+    "what_was_done": "start() grew the keyword source='startup' and puts it in the payload; test_tf_sources passes source=source to all three of its start calls, so resume, clear and compact payloads are really sent. No product change: the runner answers every source as built. Break verified: adding `if ctx.raw.get('source', 'startup') != 'startup': return []` to main._fingerprint_notices fails test_tf_sources (no announcement on the changed start of the three non-startup sources).",
+    "where": "next/tests/hooks/test_hook_core_fingerprint.py (start, test_tf_sources)"
+  },
+  {
+    "id": "WR-hook-core-4",
+    "outcome": "fixed",
+    "what_was_done": "test_tx_strength_spelling, under DEFAULT_STRENGTH patched to 'advise', now reaches the two remaining paths: the no-strength-key path with the real spelling '[hooks.rules.auto-allow] scope = \"off\"' expecting RuleConfig('advise', {'scope': 'off'}) (a fresh Ctx, since a project caches its configuration), and the invalid-strength branch with the project's configuration stubbed to {'custom': {'strength': 'loud', 'x': 1}} expecting RuleConfig('advise', {'x': 1}) — the loader's own strength validation keeps that branch unreachable from any file, hence the stub. After undo the same table reads RuleConfig('block', {'scope': 'off'}) again. Break verified: re-typing 'block' in the invalid-strength branch, and separately in the no-table fallback, each fails the test.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (test_tx_strength_spelling)"
+  },
+  {
+    "id": "WR-hook-core-15",
+    "outcome": "fixed",
+    "what_was_done": "New tx case: a = policy.Policy(walls={'callers': {'read': []}}, classes={}) and b = policy.Policy(walls={'callers': {'read': ['explain']}}, classes={}), one row PolicyRow('x', {}, False); a.grants_tool_entry(row, 'explain') is False and b.grants_tool_entry(row, 'explain') is True — the bound method answers from its own walls. The shipped [callers] read group does grant 'explain', so a bound method that answered from the cached shipped tables would turn the first assertion. Break verified: pointing the bound method at the module function fails the test.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (test_tx_grants_tool_entry_reads_own_walls)"
+  },
+  {
+    "id": "WR-hook-core-8",
+    "outcome": "fixed",
+    "what_was_done": "An outcome entry for WB-hook-core-4 (outcome 'rejected': settled at the base, topics/rule-tuning.md line 52 at 1500dfea already carries the one-sentence form) is added to rewrite/findings/outcomes/widen-hook-core.json, so the ledger no longer shows the withdrawn finding as an active one with resolution 'None'. The source entry stands as the withdrawal record.",
+    "where": "rewrite/findings/outcomes/widen-hook-core.json (WB-hook-core-4); rewrite/findings/sources/extra-widen-hook-core.json (unchanged)"
+  },
+  {
+    "id": "WR-hook-core-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Still not this unit's: the file is G1's and no paths.txt line gives hook-core the hunk. The one ledger entry is WR-hook-core-17 itself (left-for-builder for G1, packages ['G1']), whose source record carries the measured fix: the job runs 'sleep 3; echo survivor' so 'running' outlasts the 0.1 s poll; the break is 'echo survivor' under a 1 s poll. The duplicate WR-hook-core-F1-1 is withdrawn from rewrite/findings/sources/extra-widen-hook-core-fix.json in favour of this one, as the reviewer directed; nothing of the diagnosis is lost, the review entry holds it all.",
+    "where": "rewrite/findings/sources/extra-widen-hook-core-fix.json (WR-hook-core-F1-1 dropped); rewrite/findings/sources/extra-widen-hook-core-review.json (WR-hook-core-17 stands)"
+  },
+  {
+    "id": "WR-hook-core-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "(1) _run_guarded no longer returns past _debug: the flush guard sets flushed and commits only when it stands; _debug — the capture, runner.slow and runner.call — runs on every path, a closed pipe costing the record, never the call's evidence. tf::flush_before_commit's fault leg now sets VSDD_FACTORY_HOOKS_DEBUG=1 and asserts a runner.call line with code exit_0 lands in the day file while the record stays unmoved. (2) te::dir_tie gains events_dir_of(None, root) == root/.factory/local/events, reaching the environ-is-None branch. Breaks verified: reinstating the early return fails the flush test (no runner.call line); dropping the None branch fails te::dir_tie.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (_run_guarded); next/tests/hooks/test_hook_core_fingerprint.py (test_tf_flush_before_commit); next/tests/unit/test_hook_core_events.py (test_te_dir_tie)"
+  },
+  {
+    "id": "WR-hook-core-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) The upgrade sentence of records/config-fingerprint.md now reads '... answers as a first session when its other sections are unchanged ... and a change to a section the record does hold is announced as usual', matching plan 3.1 row 1 and _compare. (2) WR-hook-core-F1-2's on_slice_path is set to false — writes.py is rules-order's file, off this unit's slice path. (3) WR-hook-core-F1-1 is dropped from the sources file; WR-hook-core-17 is the one ledger entry for the test_jobs.py race (see its own resolution).",
+    "where": "rewrite/spec/records/config-fingerprint.md; rewrite/findings/sources/extra-widen-hook-core-fix.json"
+  },
+  {
+    "id": "WB-hook-core-4",
+    "outcome": "rejected",
+    "what_was_done": "The closure itself is WR-hook-core-8's fix: the entry recorded in rewrite/findings/outcomes/widen-hook-core.json as 'rejected' (settled at the base), which is what leaves the ledger's status no longer 'open'. Listed here because that fix's work changed this finding's outcome.",
+    "where": "rewrite/findings/outcomes/widen-hook-core.json (WB-hook-core-4)"
+  }
+]

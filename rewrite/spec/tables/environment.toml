@@ -40,6 +40,26 @@ who = ""
 does = "The port of a product started by vsdd env start: commands.run must take its port from {port} or $VSDD_PORT."
 who = ""
 
+[environment.VSDD_OBS_GRAFANA_PORT]
+does = "The port of the Grafana service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_GRAFANA_PORT:-default})."
+who = "The shell that starts Claude Code; no tool call."
+
+[environment.VSDD_OBS_LOKI_PORT]
+does = "The port of the Loki service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_LOKI_PORT:-default})."
+who = "The shell that starts Claude Code; no tool call."
+
+[environment.VSDD_OBS_OTLP_HTTP_PORT]
+does = "The port of the OTLP HTTP service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_OTLP_HTTP_PORT:-default})."
+who = "The shell that starts Claude Code; no tool call."
+
+[environment.VSDD_OBS_PROMETHEUS_PORT]
+does = "The port of the Prometheus service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_PROMETHEUS_PORT:-default})."
+who = "The shell that starts Claude Code; no tool call."
+
+[environment.VSDD_OBS_RENDERER_PORT]
+does = "The port of the renderer service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_RENDERER_PORT:-default})."
+who = "The shell that starts Claude Code; no tool call."
+
 [environment.VSDD_DECISION_ID]
 does = "Set for the notify command only: the id of the decision that was opened."
 who = "The checkpoint's notify worker; no tool call."

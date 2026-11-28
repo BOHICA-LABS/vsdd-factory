@@ -1,0 +1,38 @@
+[
+  {
+    "id": "STACK-hook-core-1",
+    "outcome": "fixed",
+    "what_was_done": "KNOWN_UNDOCUMENTED is gone from next/tests/unit/test_observe_event_types.py, the strict expected-failure mark is off test_all_documented (now a plain test, the table must hold every emitted type), and the module docstring records the end state. test_emitted_known's assertion became 'no undocumented type' and pins the unit's own type prune.refused as documented and found by the scan. Both breaks shown in a scratch clone: a row removed from the table fails test_all_documented; a new emit of an undocumented type added to a scratch copy of hooks/emit.py fails test_emitted_known and test_all_documented.",
+    "where": "next/tests/unit/test_observe_event_types.py (test_emitted_known, test_all_documented, module docstring)"
+  },
+  {
+    "id": "STACK-observe-1",
+    "outcome": "fixed",
+    "what_was_done": "One lookup of the imports in force at the emit, as the entry's proposed_resolution gives it: _scope_chains lays each scope's alias bindings layer over the enclosing ones with the module's own as the base, and _aliases_of reads the ImportFrom and import-as bindings of nested non-function blocks (try, if) and not only the scope's top level. The name branch of resolve, resolve_attribute and the wrapper step all read that one lookup, so a wrapper imported inside the calling function is measured at the call and a module imported inside a function resolves as module.NAME. Fixture cases: test_function_scoped_imports_resolve gained the import inside an if block; test_wrapper_imported_in_the_caller is new for the wrapper imported inside main; test_module_alias_resolves holds the module alias shapes. Breaks shown in a scratch clone: the descent into nested blocks switched off fails test_function_scoped_imports_resolve; the wrapper step restricted to the module layer fails test_wrapper_imported_in_the_caller.",
+    "where": "next/tests/unit/test_observe_event_types.py (_aliases_of, _scope_chains, _sites_of; tests test_function_scoped_imports_resolve, test_wrapper_imported_in_the_caller, test_module_alias_resolves)"
+  },
+  {
+    "id": "widen-observe-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Settled together with STACK-observe-1 by the same lookup, as the outcome file orchestrator-widen-observe.json proposed. resolve_attribute resolves the alias to its target and looks the attribute up in the package-wide (module, NAME) table: for `from P import M` the key (P.M, attr) first, falling back to (P, attr) for a name P re-exports; for `import P.M as m` (ast.Import now read into the alias table at module and function level) the key (P.M, attr). test_module_alias_resolves carries the fixture: pkg.m binds TOP and pkg.f emits m.TOP after a module-level `from . import m`, after a module-level `import pkg.m as m`, and inside a function after both spellings; every case resolves to 'job.imported'. Break shown in a scratch clone: the un-packed tuple key again and the from-import cases fail.",
+    "where": "next/tests/unit/test_observe_event_types.py (_sites_of.resolve_attribute, _aliases_of; test_module_alias_resolves)"
+  },
+  {
+    "id": "WR-hook-core-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "As the entry's proposed_resolution gives it: test_tf_flush_before_commit puts the real module back with monkeypatch.setattr(hook_main, 'fingerprint', saved) just before the fault leg's fp.check, so the leg runs under the real fingerprint.commit and the record's movement means something. Break shown in a scratch clone: `if flushed:` replaced by `if True:` in main._run_guarded and the test fails (the record's ts moved).",
+    "where": "next/tests/hooks/test_hook_core_fingerprint.py::test_tf_flush_before_commit"
+  },
+  {
+    "id": "WR-hook-core-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Chosen: test the branches directly, because the walks are the mask's whole machinery and a later caller of the mask that does not serialize to JSON would otherwise resurrect silent set behaviour; removal would trade coverage for two lines. New test test_te_mask_walks_sets_and_cycles: redact_values({'s': {secret}}, [secret]) walks _replace_values' set branch; with _replace_values monkeypatched to raise the wholesale mask reshapes a set ({'<redacted>'}) and a frozenset ({'<redacted>', 42}, a non-string leaf passing) as their own kind; a cyclic list comes back under a SIGALRM watchdog, the back edge the original node. Breaks shown in a scratch clone: mask_all's set branch handing the raw node back fails the set case; the `seen` test dropped loops until the alarm raises; _replace_values' set branch deleted fails the set-field case.",
+    "where": "next/tests/unit/test_hook_core_events.py (test_te_mask_walks_sets_and_cycles)"
+  },
+  {
+    "id": "WR-hook-core-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "As the entry's proposed_resolution gives it: events._mask_all renamed to mask_all, added to events.__all__, called from redact_values and from Ctx.log (model.py's only other use), docstring references updated. New source check test_te_model_imports_no_underscore_name_of_events reads py/vsdd/hooks/model.py and asserts it holds no `_events._` (UNIT-TEMPLATE [K8]: no import of another module's underscore name). Break shown in a scratch clone: `_events._mask_all` put back in model.py and the check fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (__all__, mask_all), next/plugins/vsdd-factory/py/vsdd/hooks/model.py::Ctx.log, next/tests/unit/test_hook_core_events.py (test_te_model_imports_no_underscore_name_of_events)"
+  }
+]

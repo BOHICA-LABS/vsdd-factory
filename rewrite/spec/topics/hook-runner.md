@@ -46,13 +46,19 @@ hook entry and the `vsdd` command.
       model.py                Ctx, RuleEntry, the outcome types (the registry row is the declaration)
       registry.py             the rule table: (event, tool) -> rule modules; generates hooks.json
       emit.py                 the only module that writes a hook's stdout, stderr and exit code
+      caller.py               the caller marker and the vsdd-call grammar; the plugin's root and name ([[record:caller-marker]])
       policy.py               loads the three policy tables
       paths.py                path normalisation, symlink resolution, path-class matching
       shell.py                splits a Bash command into segments, tokens, redirect targets, command families
       edits.py                computes the content a file would have after a Write, Edit or MultiEdit
+      fingerprint.py          the configuration fingerprint: digests, the comparison at every session
+                              start, and the record ([[record:config-fingerprint]])
+      liveness.py             keeping the run lock fresh and releasing it at session end ([[topic:run-lock]])
+      writes.py               the writer table of one shell reader ([[rule:write-scopes]])
       gitfs.py                git facts from files; one subprocess helper with a timeout
-      records.py              reads the evidence store and the spike ledger; calls the state design's
-                              functions that store a step record and settle a decision
+      gitcmd.py               the governed git command families of the merge guard
+      admissions.py           the spike admission store's hook-side writes ([[record:spike-admission]])
+      webcalls.py             the web rows of auto-allow's switch ([[topic:tool-call-approval]])
     rules/                    one module per rule (17 modules)
     policy/                   walls.toml  classes.toml  artifacts.toml
     state/  cli/              (state and packaging designs)

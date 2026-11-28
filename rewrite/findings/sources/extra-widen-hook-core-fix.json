@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-hook-core-F1-2",
+    "origin": "widening hook-core, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py line 25",
+    "problem": "The default ruff set (uv run --no-sync ruff check --no-cache) reports one base finding in a file this unit does not touch and the plan puts outside its edits: F401, `.shell.free_text_value_words` imported but unused, in the hooks __init__-adjacent import block of writes.py. rules-order owns H/writes.py this wave (wave-2/ORDER.md, the rules-order row: H/{shell,writes,gitcmd}.py).",
+    "proposed_resolution": "rules-order drops free_text_value_words from writes.py's from-import when it cuts its wave.",
+    "packages": ["H5", "H7"],
+    "on_slice_path": false
+  }
+]

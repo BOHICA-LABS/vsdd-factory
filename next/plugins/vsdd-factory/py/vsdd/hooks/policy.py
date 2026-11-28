@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from ..policy import load as _load_table
 
-__all__ = ["PolicyInvalid", "PolicyRow", "Policy", "tables"]
+__all__ = ["PolicyInvalid", "PolicyRow", "Policy", "grants_tool_entry", "tables"]
 
 
 class PolicyInvalid(RuntimeError):
@@ -41,6 +41,13 @@ class Policy:
     walls: dict
     classes: dict
 
+    def grants_tool_entry(self, row: PolicyRow, entry: str) -> bool:
+        """Whether one of the ``[callers]`` groups the row holds lists
+        ``entry`` (plan 3.6). Bound reads answer from **this** table's
+        ``[callers]`` — a ``Policy`` built by hand is not silently answered
+        from the cached shipped one (WR-hook-core-15)."""
+        return _grants_tool_entry(row, entry, self.walls)
+
     def row(self, agent_type: str) -> PolicyRow:
         """The row for one ``agent_type``: the agent's own row, ``main`` for
         the main session (an empty type), ``other`` for any type that is not
@@ -57,6 +64,38 @@ class Policy:
 def _as_table(walls: dict, name: str) -> dict:
     row = walls.get(name)
     return row if isinstance(row, dict) else {}
+
+
+def grants_tool_entry(row: PolicyRow, entry: str) -> bool:
+    """Whether one of the ``[callers]`` groups the row holds (its ``vsdd``
+    key; absent: the ``read`` group) lists ``entry`` exactly (WG1-rules-23:
+    the ``More:`` line of a block goes only to a caller whose row grants
+    ``explain``). A group that is not a list, or a name the ``[callers]``
+    table does not define, grants nothing; a table that does not load too.
+    The module function answers from the shipped tables
+    (:func:`tables`); a bound ``Policy.grants_tool_entry`` answers from its
+    own instance (WR-hook-core-15)."""
+    try:
+        walls = tables().walls
+    except PolicyInvalid:
+        walls = {}
+    return _grants_tool_entry(row, entry, walls)
+
+
+def _grants_tool_entry(row: PolicyRow, entry: str, walls: dict) -> bool:
+    groups = row.data.get("vsdd")
+    if groups is None:
+        groups = ["read"]
+    if not isinstance(groups, list):
+        return False
+    callers: dict = {}
+    if isinstance(walls, dict) and isinstance(walls.get("callers"), dict):
+        callers = walls["callers"]
+    for name in groups:
+        entries = callers.get(name) if isinstance(name, str) else None
+        if isinstance(entries, list) and entry in entries:
+            return True
+    return False
 
 
 _policy: Policy | None = None

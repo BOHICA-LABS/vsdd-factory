@@ -17,8 +17,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from ..unit._repo import make_project
 from ..unit.test_catalogue_validate import SAMPLES
 

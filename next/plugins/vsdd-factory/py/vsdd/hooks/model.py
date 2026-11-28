@@ -47,6 +47,7 @@ __all__ = [
     "EVENT_RUNNER_SLOW",
     "EVENT_REWRITE_DISCARDED",
     "EVENT_CONFIG_INVALID",
+    "EVENT_CONFIG_CHANGED",
     "EVENT_POLICY_INVALID",
     "EVENT_LOCK_RELEASED",
     "EVENT_RUNNER_LIVENESS_ERROR",
@@ -80,6 +81,7 @@ EVENT_RUNNER_CALL = "runner.call"            # every call, when DEBUG=1
 EVENT_RUNNER_SLOW = "runner.slow"            # a call took over 300 ms
 EVENT_REWRITE_DISCARDED = "rewrite.discarded"  # a second Rewrite of one call, dropped
 EVENT_CONFIG_INVALID = "config.invalid"      # the project configuration is invalid
+EVENT_CONFIG_CHANGED = "config.changed"      # a gate-bearing configuration section changed
 EVENT_POLICY_INVALID = "policy.invalid"      # a policy table is invalid
 EVENT_LOCK_RELEASED = "lock.released"        # a run-lock entry released at session end
 EVENT_RUNNER_LIVENESS_ERROR = "runner.liveness_error"  # the lock liveness duty faulted
@@ -103,17 +105,15 @@ MAIN_WALL_RELAXED_WRITE = ("spec-product", "spec-arch", "spec-ux")
 
 #: The configuration defaults one spelling each ([[topic:rule-tuning]]): the
 #: strength a rule with no configured table runs at, and the scope
-#: ``auto-allow`` answers with when none is set. The loader of
-#: ``vsdd.config`` does not read these names yet — it keeps its own spellings
-#: of both defaults until the config unit exposes the public pair this module
-#: would then derive them from (WR-review 13; finding F2-1). Until the names
-#: are tied in code, a test ties them in fact: ``tr`` holds the loader's
-#: answer for an empty ``[hooks.rules.auto-allow]`` table to
-#: :data:`DEFAULT_SCOPE` (``test_scope_default_ties_to_loader``), and the
-#: ``vsdd rules`` table reads :data:`DEFAULT_STRENGTH` and
-#: :data:`DEFAULT_SCOPE` — never a third literal.
-DEFAULT_STRENGTH = "block"
-DEFAULT_SCOPE = "off"
+#: ``auto-allow`` answers with when none is set. Derived (WR-config-set-F2-1)
+#: from ``vsdd.config``'s public pair — the loader reads the same names, and
+#: the ``vsdd rules`` table reads these — so a strength or scope changed in
+#: the configuration's home changes here too, and no third literal is
+#: spelled anywhere. The identity is held by this unit's tests
+#: (``test_tx_config_defaults_derived``); the loader's answers are tied in
+#: fact by ``test_scope_default_ties_to_loader``.
+DEFAULT_STRENGTH = _config.DEFAULT_STRENGTH
+DEFAULT_SCOPE = _config.DEFAULT_SCOPE
 
 
 # --- outcomes -------------------------------------------------------------
@@ -172,9 +172,10 @@ class Rewrite:
 class RuleConfig:
     """What the project's ``[hooks.rules.<id>]`` table configures. ``strength``
     is ``block``, ``advise`` or ``off``; a locked rule always gets ``block``.
-    ``options`` holds the rule's other keys."""
+    ``options`` holds the rule's other keys. The default is
+    :data:`DEFAULT_STRENGTH`, one spelling (WR-session-rules-C2-1)."""
 
-    strength: str = "block"
+    strength: str = DEFAULT_STRENGTH
     options: Mapping[str, object] = field(default_factory=dict)
 
 
@@ -202,9 +203,10 @@ class RuleEntry:
 
     def load(self) -> Callable:
         """Import the rule module and return its ``check``. Called inside the
-        rule's own ``try``, so an import crash is that rule's error."""
-        name = self.module or ("vsdd.rules." + self.id.replace("-", "_"))
-        module = importlib.import_module(name)
+        rule's own ``try``, so an import crash is that rule's error. The
+        module name is :attr:`module_name`, its one spelling
+        (WR-session-rules-C2-1)."""
+        module = importlib.import_module(self.module_name)
         return module.check
 
     @property
@@ -294,6 +296,20 @@ class Ctx:
     def agent_id(self) -> str:
         return self.raw.get("agent_id", "") or ""
 
+    @property
+    def prompt_command(self) -> str:
+        """The typed command of a ``UserPromptExpansion`` call: the payload's
+        ``command_name``; ``""`` when absent or no string (plan 3.3)."""
+        value = self.raw.get("command_name")
+        return value if isinstance(value, str) else ""
+
+    @property
+    def prompt_args(self) -> str:
+        """The typed command's arguments: the payload's ``command_args``;
+        ``""`` when absent or no string (plan 3.3)."""
+        value = self.raw.get("command_args")
+        return value if isinstance(value, str) else ""
+
     # -- derived, cached ----------------------------------------------------
 
     @property
@@ -369,7 +385,14 @@ class Ctx:
             # for the worktree facts, never adopting a home-rooted state.
             found = Path(self.root)
         project = (
-            _HookProject.build(found, self.env, classify_at=focused)
+            _HookProject.build(
+                found,
+                self.env,
+                classify_at=focused,
+                agent_type=self.agent_type,
+                agent_id=self.agent_id,
+                cwd=self.cwd,
+            )
             if found is not None
             else None
         )
@@ -551,20 +574,50 @@ class Ctx:
                                 plugin_root=self.env.get("CLAUDE_PLUGIN_ROOT", ""))
 
     @property
-    def new_content(self):
-        """The content a Write/Edit/MultiEdit would leave — H4, not built."""
-        raise ContextUnavailable(
-            "ctx.new_content is built by H4 (hooks/edits.py); until then a rule "
-            "that reads it is quarantinable"
-        )
+    def new_content(self) -> str:
+        """The content a Write/Edit/MultiEdit would leave (plan 3.4, H4's
+        promise): ``vsdd.hooks.edits`` computes it from the tool, the tool
+        input and the target, once a call — a cached exception is raised again
+        at each read. Only a ``ModuleNotFoundError`` naming
+        ``vsdd.hooks.edits`` becomes :class:`ContextUnavailable`; any other
+        fault (``edits`` raising, a module without ``result``) leaves the
+        property: the reading rule's crash."""
+        key = "new_content"
+        if key in self._cache:
+            cached = self._cache[key]
+            if isinstance(cached, Exception):
+                raise cached
+            return cached
+        try:
+            try:
+                from . import edits  # inside itself: H4's module, built beside the rules
+            except ModuleNotFoundError as exc:
+                if exc.name == "vsdd.hooks.edits":
+                    raise ContextUnavailable(_NEW_CONTENT_ABSENT) from exc
+                raise
+            except ImportError as exc:
+                # The from-import of a missing submodule: CPython converts the
+                # ModuleNotFoundError of the from-list into this ImportError,
+                # naming the package.
+                if exc.name == "vsdd.hooks" and "cannot import name 'edits'" in str(exc):
+                    raise ContextUnavailable(_NEW_CONTENT_ABSENT) from exc
+                raise
+            value = edits.result(self.tool, self.tool_input, self.target)
+        except Exception as exc:
+            self._cache[key] = exc
+            raise
+        self._cache[key] = value
+        return value
 
     # -- services ------------------------------------------------------------
 
     def log(self, type_: str, severity: str = "info", **fields) -> bool:
         """Add one event to the session project's log: ``agent_type``,
-        ``agent_id``, ``event``, ``tool`` and ``ms`` added here. Write errors
-        are swallowed — the decision is never changed by a log fault. A field
-        the caller names wins over the automatic one."""
+        ``agent_id``, ``event``, ``tool`` and ``ms`` added here. Every field
+        passes through the secret-value mask of the call before the log's own
+        redactor and its command cut see it (plan 3.6, rules-secrets D4).
+        Write errors are swallowed — the decision is never changed by a log
+        fault. A field the caller names wins over the automatic one."""
         automatic = {
             "agent_type": self.agent_type,
             "agent_id": self.agent_id,
@@ -573,6 +626,20 @@ class Ctx:
             "ms": int((time.monotonic() - self.started) * 1000),
         }
         automatic.update(fields)
+        # The mask never fails open (WR-hook-core-2): a fault while it is
+        # computed still leaves the log with no raw field of the call — the
+        # wholesale mask walks every leaf of every field, nested values
+        # included, not only the fields that are themselves strings.
+        try:
+            secrets = _events.secret_values(self.env)
+        except Exception:
+            secrets = None  # the mask could not be computed: mask wholesale
+        if secrets is None:
+            automatic = {key: _events.mask_all(value) for key, value in automatic.items()}
+        elif secrets:
+            automatic = {
+                key: _events.redact_values(value, secrets) for key, value in automatic.items()
+            }
         try:
             log = self._event_log()
             if log is None:
@@ -587,8 +654,12 @@ class Ctx:
         key = "event_log"
         cached = self._cache.get(key)
         if cached is None:
-            override = self.env.get("VSDD_EVENTS_DIR")
-            directory = Path(override) if override else _events.events_dir_for(self.root)
+            # One home (WR-hook-core-9): the answer comes from
+            # events.events_dir_of over the call's environment, never a
+            # second read of os.environ beside it.
+            directory = _events.events_dir_of(self.env, self.root)
+            if directory is None:
+                return None
             session = self.session_id or "unknown"
             cached = _events.EventLog(directory, session)
             self._cache[key] = cached
@@ -606,6 +677,11 @@ class Ctx:
     def git_budget_used(self) -> bool:
         return self._git_used
 
+
+_NEW_CONTENT_ABSENT = (
+    "ctx.new_content is built by H4 (hooks/edits.py); until then a rule that "
+    "reads it is quarantinable"
+)
 
 _MISSING = object()
 
@@ -625,10 +701,19 @@ def _home(env: Mapping[str, str]) -> str | None:
 class _HookProject(_project.Project):
     """The governing project a rule sees: the state design's ``Project`` plus
     what rules read — the hooks directory, the project configuration with its
-    fault record, and the policy tables (plan 3.2)."""
+    fault record, and the policy tables (plan 3.2) — and, from this unit, the
+    spike runner's own worktrees (plan 3.5)."""
 
     @classmethod
-    def build(cls, root, env: Mapping[str, str], classify_at=None) -> "_HookProject | None":
+    def build(
+        cls,
+        root,
+        env: Mapping[str, str],
+        classify_at=None,
+        agent_type: str = "",
+        agent_id: str = "",
+        cwd: str = "",
+    ) -> "_HookProject | None":
         base = _project.find_project_root(root, home=_home(env))
         if base is None:
             return None
@@ -645,13 +730,79 @@ class _HookProject(_project.Project):
             worktree=worktree,
             branch=branch,
             env=dict(env),
+            agent_type=agent_type,
+            agent_id=agent_id,
+            cwd=cwd,
         )
 
-    def __init__(self, root: Path, state_dir: Path, worktree, branch, env: dict):
+    def __init__(
+        self,
+        root: Path,
+        state_dir: Path,
+        worktree,
+        branch,
+        env: dict,
+        agent_type: str = "",
+        agent_id: str = "",
+        cwd: str = "",
+    ):
         super().__init__(root=root, state_dir=state_dir, worktree=worktree, branch=branch)
         object.__setattr__(self, "_env", env)
+        object.__setattr__(self, "_agent_type", agent_type or "")
+        object.__setattr__(self, "_agent_id", agent_id or "")
+        object.__setattr__(self, "_cwd", cwd or "")
         object.__setattr__(self, "_cache", {})
         object.__setattr__(self, "_config_loaded", False)
+
+    # -- the spike runner's ledger worktree (plan 3.5) ------------------------
+
+    @property
+    def own_worktrees(self) -> tuple[Path, ...] | None:
+        """The worktrees this caller's wall row confines it to (promise P15
+        to ``spike-bounds``): ``None`` for every row that is not the spike
+        row; for the spike row ``()``, or the one resolved worktree of the
+        runner's open ledger entry. Computed once a call for each project."""
+        key = "own_worktrees"
+        if key in self._cache:
+            return self._cache[key]
+        value = self._compute_own_worktrees()
+        self._cache[key] = value
+        return value
+
+    def _compute_own_worktrees(self):
+        from . import policy
+
+        try:
+            # The row through policy.tables(), never Ctx.row: that reads
+            # Ctx.project for the main row — a recursion (session-rules 3.5).
+            row = policy.tables().row(self._agent_type)
+        except Exception:
+            return None  # a fault of the row
+        if not row.spike:
+            return None
+        agent_id = self._agent_id
+        if not agent_id:
+            return ()
+        from ..state.store import StoreCorrupt
+
+        try:
+            import vsdd.state  # inside: the facade builds its name table once
+
+            spike_entry = getattr(vsdd.state, "spike_entry", None)
+            if spike_entry is None:
+                return ()
+            entry = spike_entry(self, agent_id, self._cwd)
+        except StoreCorrupt:
+            return ()
+        if (
+            isinstance(entry, dict)
+            and entry.get("agent") == agent_id
+            and entry.get("verdict") == ""
+            and isinstance(entry.get("worktree"), str)
+            and entry["worktree"]
+        ):
+            return (Path(os.path.realpath(Path(self.root) / entry["worktree"])),)
+        return ()
 
     # -- cached extras -------------------------------------------------------
 
@@ -685,7 +836,9 @@ class _HookProject(_project.Project):
         except _config.ConfigError as exc:
             loaded = _config.loads("schema = 1\n")
             error = exc
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
+            # A file the reader cannot decode is an unreadable file, never a
+            # runner crash: the invalid-configuration notice says it.
             loaded = _config.loads("schema = 1\n")
             error = _config.ConfigError(f"cannot read {path}: {exc}")
         cache["config"] = loaded
@@ -704,16 +857,18 @@ class _HookProject(_project.Project):
         """The ``[hooks.rules.<id>]`` table of one rule: its strength and the
         remaining keys. A locked rule always gets ``block``. A rule whose own
         table is faulty resets to its defaults (SL1-47); any other key fault
-        already reset the whole configuration in :mod:`vsdd.config`."""
+        already reset the whole configuration in :mod:`vsdd.config`. Every
+        default reads :data:`DEFAULT_STRENGTH`, on the no-table path too
+        (WR-hook-core-4)."""
         try:
             table = self.config.get("hooks", "rules")
         except (KeyError, TypeError):
-            return RuleConfig()
-        entry = table.get(rule_id)
+            table = None
+        entry = table.get(rule_id) if isinstance(table, dict) else None
         if not isinstance(entry, dict):
-            return RuleConfig()
+            return RuleConfig(DEFAULT_STRENGTH)
         options = {key: value for key, value in entry.items() if key != "strength"}
-        strength = entry.get("strength", "block")
+        strength = entry.get("strength", DEFAULT_STRENGTH)
         if strength not in ("block", "advise", "off"):
-            return RuleConfig(options=options)
+            return RuleConfig(DEFAULT_STRENGTH, options=options)
         return RuleConfig(strength=strength, options=options)

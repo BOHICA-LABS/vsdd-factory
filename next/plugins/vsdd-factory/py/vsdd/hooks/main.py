@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from .. import events as _events
-from . import caller, emit, registry
+from . import caller, emit, fingerprint, registry
 from .model import (
     Advise,
     Block,
@@ -26,6 +26,7 @@ from .model import (
     Rewrite,
     RuleConfig,
     RuleEntry,
+    EVENT_CONFIG_CHANGED,
     EVENT_CONFIG_INVALID,
     EVENT_POLICY_INVALID,
     EVENT_RULE_BLOCK,
@@ -185,6 +186,22 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
     _liveness(ctx)
 
     code = emit.finish(ctx, outcomes, mode)
+    if code == 0:
+        # D2: the record moves only once the announcement has left the
+        # process. The runner's stdout is a pipe, so a kill after the commit
+        # but before the buffers drain would leave the record moved and the
+        # announcement undelivered; flush first, and record only what got out
+        # (WR-hook-core-5). A flush that faults costs the record, never the
+        # call's own evidence: the debug events and the capture below run on
+        # every path (WR-hook-core-C1-1).
+        flushed = True
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except (OSError, ValueError):
+            flushed = False  # no delivery, no record: the next start announces
+        if flushed:
+            _fingerprint_commit(ctx)
     _debug(ctx, started, code, payload_text, env)
     return code
 
@@ -202,10 +219,12 @@ def _rule_cfg(entry: RuleEntry, ctx: Ctx) -> RuleConfig:
     forcing holds for a row with ``tunable=False``, the rule table's
     "Relax: No" (D2). Of the two only the locked set is declared twice — here
     through the row, and in ``vsdd.config._LOCKED_HOOK_RULES`` for the loader's
-    own validation — and tests/lint/test_hooks_wiring.py checks the two agree."""
+    own validation — and tests/lint/test_hooks_wiring.py checks the two agree.
+    Both branches read :data:`LOCKED_STRENGTH`, its one spelling
+    (WR-session-rules-C2-1)."""
     cfg = ctx.project.rule_config(entry.id)
-    if entry.locked and cfg.strength != "block":
-        cfg = RuleConfig("block", cfg.options)
+    if entry.locked and cfg.strength != LOCKED_STRENGTH:
+        cfg = RuleConfig(LOCKED_STRENGTH, cfg.options)
     if not entry.tunable and cfg.strength != LOCKED_STRENGTH:
         cfg = RuleConfig(LOCKED_STRENGTH, cfg.options)
     return cfg
@@ -484,7 +503,82 @@ def _notices(ctx: Ctx) -> list[tuple[str, object]]:
                 ),
             )
         )
+    notices.extend(_fingerprint_notices(ctx))
     return notices
+
+
+# --- the configuration fingerprint (plan 3.2, D1 to D3) ------------------------
+
+
+def _fingerprint_notices(ctx: Ctx) -> list[tuple[str, object]]:
+    """The seventh notice (plan 3.2): a gate-bearing configuration section
+    differs from the last session's fingerprint — said once, to the model and
+    through ``systemMessage`` to the person, and logged as
+    ``config.changed``. A record that cannot be compared is said too, never
+    silent; ``first`` and ``same`` say nothing, and an unreadable
+    ``factory.toml`` adds nothing, the invalid-configuration notice being in
+    the same output. The comparison is cached for the commit after the
+    output (D2)."""
+    project = ctx.project
+    if project is None:
+        return []
+    result = fingerprint.check(project)
+    ctx._cache["fingerprint_result"] = result
+    if result.state == "changed":
+        labels = ", ".join(_label(name) for name in result.changed)
+        text = (
+            "vsdd-factory: the project configuration changed since the last "
+            f"session in {labels}. These sections bear on the gates; tell the "
+            "person."
+        )
+        ctx.log(
+            EVENT_CONFIG_CHANGED,
+            "warn",
+            detail=", ".join(result.changed),
+        )
+        return [("runner", Context(text, f"vsdd-factory: gate-bearing configuration changed: {labels}"))]
+    if result.state in ("record_corrupt", "error"):
+        error = result.error
+        ctx.log(EVENT_CONFIG_CHANGED, "warn", detail=f"unknown: {error}")
+        if result.state == "error":
+            ctx.log(
+                EVENT_RULE_ERROR,
+                "error",
+                rule="runner",
+                error=error,
+                fail="open",
+            )
+        return [
+            (
+                "runner",
+                Context(
+                    "vsdd-factory: configuration changes since the last session "
+                    f"cannot be shown ({error}).",
+                    "vsdd-factory: configuration changes since the last session "
+                    "cannot be shown.",
+                ),
+            )
+        ]
+    return []
+
+
+def _label(name: str) -> str:
+    """One section's label in the announcement: ``[[component]]`` for the
+    array of component overrides, ``[<name>]`` elsewhere (plan 3.2)."""
+    return "[[component]]" if name == "component" else f"[{name}]"
+
+
+def _fingerprint_commit(ctx: Ctx) -> None:
+    """Record the fingerprint after the output is printed (D2): a blocked
+    start records nothing, and a kill before this line leaves the old record,
+    so the next start announces either way (5.2)."""
+    cached = ctx._cache.get("fingerprint_result")
+    if cached is None:
+        return  # not a session start, or no comparison was made
+    project = ctx.project
+    if project is None:
+        return
+    fingerprint.commit(project, cached, ctx.session_id or "unknown")
 
 
 # --- the caller marker --------------------------------------------------------
@@ -615,16 +709,13 @@ def _event_spec(event: str):
 
 
 def _events_dir_of(env: dict, root: str | None) -> Path | None:
-    """The events directory a call logs to: the ``VSDD_EVENTS_DIR`` override
-    wins, as the event reader itself honours for tests."""
-    override = env.get("VSDD_EVENTS_DIR")
-    if override:
-        return Path(override)
-    return _events.events_dir_for(root) if root else None
+    """The events directory a call logs to; the one answer is
+    :func:`vsdd.events.events_dir_of` (OBS-2: one home in ``V/events.py``)."""
+    return _events.events_dir_of(env, root)
 
 
 #: The public name ``vsdd explain`` and the lifecycle rule read the directory
-#: through (3.1, 3.2; OBS-2 moves it to ``V/events.py`` in wave 2).
+#: through (3.1, 3.2; OBS-2 moved it to ``V/events.py`` in wave 2).
 events_dir_of = _events_dir_of
 
 
@@ -719,7 +810,7 @@ def _capture(payload_text: str, env: dict) -> None:
     directory = Path(env[_CAPTURE_ENV])
     root = env.get("VSDD_FACTORY_ROOT", "")
     home = env.get("HOME", "")
-    here = Path(__file__).resolve().parents[3]
+    here = caller.PLUGIN_ROOT  # one home of the plugin root (WR-hook-core-9)
     text = payload_text.replace(root, "{root}").replace(home, "{home}").replace(str(here), "{plugin}")
     try:
         payload = json.loads(text)
@@ -752,7 +843,7 @@ def _capture(payload_text: str, env: dict) -> None:
 
 def _version() -> str:
     """The plugin's version, from its manifest; ``unknown`` when absent."""
-    manifest = Path(__file__).resolve().parents[3] / ".claude-plugin" / "plugin.json"
+    manifest = caller.PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
     try:
         return str(json.loads(manifest.read_text(encoding="utf-8")).get("version", "unknown"))
     except (OSError, ValueError):

@@ -8,14 +8,16 @@ every emit site — the first argument of a ``.log`` call on ``ctx``, on an
 parameter (a function that passes the parameter on to such a call) — must be
 a string literal, or a name or ``module.NAME`` bound to one at module level,
 there or where it is imported from — an import inside the emitting function,
-or an enclosing one, binds the name there and shadows the module level for
-that function alone (STACK-observe-1); anything else fails with file and
-line.
+or an enclosing one, inside a nested block or not, binds the name there and
+shadows the module level for that function alone (STACK-observe-1); anything
+else fails with file and line.
 
-Seven emitted types are missing from the table at this unit's base (OBS-1,
-``KNOWN_UNDOCUMENTED`` below); ``test_all_documented`` is the strict
-expected failure naming it. When H1's rows land, the exemptions and this
-mark go by a hunk of this file.
+The table documents every type the code emits: OBS-1's seven rows landed
+with H1 (wave 2's hook-core), and with them the exemptions this file once
+carried — the ``KNOWN_UNDOCUMENTED`` set and the strict expected-failure
+mark — went (STACK-hook-core-1). A type without a row fails
+``test_emitted_known``; a row taken away fails ``test_all_documented``; the
+H1 type ``prune.refused`` is documented and among the emitted types.
 """
 
 from __future__ import annotations
@@ -24,7 +26,6 @@ import ast
 import re
 from pathlib import Path
 
-import pytest
 import tomllib
 
 from vsdd.events import SEVERITIES, EventLog
@@ -41,19 +42,6 @@ WORKTREE = Path(__file__).resolve().parents[3]
 PLUGIN = WORKTREE / "next" / "plugins" / "vsdd-factory"
 PACKAGE = PLUGIN / "py" / "vsdd"
 TABLE_PATH = WORKTREE / "rewrite" / "spec" / "tables" / "event-types.toml"
-
-#: Types the code emitted at this unit's base with no row in the table.
-#: OBS-1 (H1, wave 2's hook-core) adds the rows, then this set and the
-#: expected-failure mark above go.
-KNOWN_UNDOCUMENTED = {
-    "env.started",
-    "env.stopped",
-    "job.started",
-    "job.done",
-    "job.lost",
-    "notify.failed",
-    "decision.opened",
-}
 
 _TYPE_RE = re.compile(r"[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+")
 
@@ -146,19 +134,6 @@ def _receiver_ok(node, log_locals: set, params: set) -> bool:
     return False
 
 
-def _imports_of(tree: ast.Module, module: str) -> dict:
-    """The module's top imports: ``alias -> (absolute.module, NAME)`` for
-    ``from ... import NAME``, and ``alias -> (package, member)`` for
-    ``from package import member`` (member a module or a name)."""
-    imports: dict[str, tuple[str, str]] = {}
-    for node in tree.body:
-        if isinstance(node, ast.ImportFrom):
-            absolute = absolute_import(module, node.level, node.module)
-            for alias in node.names:
-                imports[alias.asname or alias.name] = (absolute, alias.name)
-    return imports
-
-
 def _nested_bodies(stmt):
     """The statement lists one non-function statement directly holds: the
     suites of the ``if``/loop/``with``/``try``/``match`` shapes."""
@@ -172,37 +147,52 @@ def _nested_bodies(stmt):
         yield from case.body
 
 
-def _scope_chains(tree: ast.Module, module: str, constants: dict) -> dict:
-    """Every node mapped to the function-scoped imports in force at it, the
-    innermost function first: each enclosing function's own ``ImportFrom``
-    aliases, resolved against ``constants`` (``None`` for a name no module
-    binds to a literal). The module's own bindings remain the last resort of
-    ``resolve``; a function's imports reach its whole body — a nested
-    function included — and never a sibling's. Decorators and argument
+def _aliases_of(stmts, module: str) -> dict:
+    """The import bindings one scope's statements hold — ``alias ->
+    (absolute.module, NAME)`` for ``from ... import NAME``, ``alias ->
+    (absolute.module, None)`` for ``import module as alias`` — the imports
+    inside the scope's nested non-function blocks included, so a ``try`` or
+    an ``if`` binds for the rest of the scope (STACK-observe-1). A nested
+    function's imports bind in the nested function's own scope, not here."""
+    bindings: dict = {}
+    todo = list(stmts)
+    while todo:
+        stmt = todo.pop(0)
+        if isinstance(stmt, ast.ImportFrom):
+            absolute = absolute_import(module, stmt.level, stmt.module)
+            for alias in stmt.names:
+                bindings[alias.asname or alias.name] = (absolute, alias.name)
+        elif isinstance(stmt, ast.Import):
+            for alias in stmt.names:
+                if alias.asname:
+                    bindings[alias.asname] = (alias.name, None)
+        elif not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            todo.extend(_nested_bodies(stmt))
+    return bindings
+
+
+def _scope_chains(tree: ast.Module, module: str) -> dict:
+    """Every node mapped to the imports in force at it, the innermost
+    function's first and the module's own last: each layer is
+    :func:`_aliases_of` of one scope. This is the one lookup of
+    STACK-observe-1, read by the name branch, by ``resolve_attribute`` and by
+    the wrapper step alike: a function's imports reach its whole body — a
+    nested function included — and never a sibling's, and the innermost
+    import of a name shadows the outer ones. Decorators and argument
     defaults keep the scope that surrounds the function, as Python reads
     them."""
     chains: dict = {}
-
-    def function_imports(fn) -> dict:
-        found: dict = {}
-        for stmt in fn.body:
-            if not isinstance(stmt, ast.ImportFrom):
-                continue
-            absolute = absolute_import(module, stmt.level, stmt.module)
-            for alias in stmt.names:
-                found[alias.asname or alias.name] = constants.get((absolute, alias.name))
-        return found
 
     def enter(stmts, stack):
         for stmt in stmts:
             for node in ast.walk(stmt):
                 chains[id(node)] = tuple(stack)
             if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                enter(stmt.body, [function_imports(stmt), *stack])
+                enter(stmt.body, [_aliases_of(stmt.body, module), *stack])
             else:
                 enter(_nested_bodies(stmt), stack)
 
-    enter(tree.body, [])
+    enter(tree.body, [_aliases_of(tree.body, module)])
     return chains
 
 
@@ -250,29 +240,59 @@ def _argument_position(carried: dict, node: ast.Call):
 def _sites_of(tree: ast.Module, module: str, constants: dict, wrappers: dict, chains: dict):
     """The emit sites of one module, given the package's wrapper index and
     the module's scope chains (:func:`_scope_chains`): ``(module, line,
-    type)``, ``type`` ``None`` when the argument does not resolve."""
+    type)``, ``type`` ``None`` when the argument does not resolve.
+    ``constants`` is the package-wide ``(module, NAME) -> literal`` table."""
     log_locals = _eventlog_locals(tree)
-    imports = _imports_of(tree, module)
 
     def resolve(node, scope):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return node.value
         if isinstance(node, ast.Name):
-            for function_imports in scope:
-                # a function-level import shadows the module level inside
-                # that function, whether or not its target holds a literal
-                if node.id in function_imports:
-                    return function_imports[node.id]
-            if node.id in constants:
-                return constants[node.id]
+            for bindings in scope:
+                if node.id in bindings:
+                    absolute, name = bindings[node.id]
+                    return constants.get((absolute, name)) if name is not None else None
+            return constants.get((module, node.id))
         return None
 
-    def resolve_attribute(node: ast.Attribute):
+    def resolve_attribute(node: ast.Attribute, scope):
         if isinstance(node.value, ast.Name):
-            imported = imports.get(node.value.id)
-            if imported is not None:
-                return constants.get((imported[0], node.attr))
+            alias = node.value.id
+            for bindings in scope:
+                if alias in bindings:
+                    absolute, name = bindings[alias]
+                    if name is None:  # import P.M as m: the alias is the module
+                        return constants.get((absolute, node.attr))
+                    # from P import M: M.attr reads M only, whether M is a
+                    # submodule or an object — a miss here is an unresolved
+                    # site, never a read through P (widen-hook-core-r3-C1-1)
+                    return constants.get((f"{absolute}.{name}", node.attr))
         return None
+
+    def wrapper_keys(func, scope):
+        """The ``(module, function)`` keys a call's face names in the wrapper
+        index: a module-local def, or an import in force at the call — the
+        calling function's own included (STACK-observe-1), spelled ``from A
+        import name`` or ``from P import member``/``import P.member as m``
+        with an attribute call."""
+        keys = []
+        if isinstance(func, ast.Name):
+            keys.append((module, func.id))
+            for bindings in scope:
+                if func.id in bindings:
+                    absolute, name = bindings[func.id]
+                    if name is not None:
+                        keys.append((absolute, name))
+                    break
+        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            alias = func.value.id
+            for bindings in scope:
+                if alias in bindings:
+                    absolute, name = bindings[alias]
+                    holder = f"{absolute}.{name}" if name is not None else absolute
+                    keys.append((holder, func.attr))
+                    break
+        return keys
 
     sites = []
     seen: set = set()
@@ -296,13 +316,13 @@ def _sites_of(tree: ast.Module, module: str, constants: dict, wrappers: dict, ch
                 first = inner.args[0]
                 if (
                     isinstance(first, ast.Name)
-                    and first.id not in constants
+                    and (module, first.id) not in constants
                     and first.id in carried_here
                 ):
                     continue  # this wrapper's own plumbing
                 scope = chains.get(id(inner), ())
                 if isinstance(first, ast.Attribute):
-                    sites.append((module, inner.lineno, resolve_attribute(first)))
+                    sites.append((module, inner.lineno, resolve_attribute(first, scope)))
                 else:
                     sites.append((module, inner.lineno, resolve(first, scope)))
 
@@ -319,34 +339,27 @@ def _sites_of(tree: ast.Module, module: str, constants: dict, wrappers: dict, ch
     scan(tree.body, frozenset(), frozenset())
 
     # 2. every call of a wrapper, however its name reaches this module: a
-    #    local def, a ``from .x import name`` alias, or ``from . import x``
-    #    with an attribute call — positional or keyword.
+    #    local def, or an import in force at the call — the calling
+    #    function's own included — positional or keyword.
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute))):
             continue
-        candidates = []
-        if isinstance(node.func, ast.Name):
-            candidates.append((module, node.func.id))
-            imported = imports.get(node.func.id)
-            if imported is not None:
-                candidates.append(imported)
-        else:
-            imported = imports.get(getattr(node.func.value, "id", object()))
-            if imported is not None:
-                candidates.append((f"{imported[0]}.{imported[1]}", node.func.attr))
-        for key in candidates:
+        carried = None
+        for key in wrapper_keys(node.func, chains.get(id(node), ())):
             carried = wrappers.get(key)
-            if not carried:
-                continue
-            fed = _argument_position(carried, node)
-            if fed is None:
-                continue
-            _param, argument = fed
-            scope = chains.get(id(node), ())
-            if isinstance(argument, ast.Attribute):
-                sites.append((module, node.lineno, resolve_attribute(argument)))
-            else:
-                sites.append((module, node.lineno, resolve(argument, scope)))
+            if carried:
+                break
+        if not carried:
+            continue
+        fed = _argument_position(carried, node)
+        if fed is None:
+            continue
+        _param, argument = fed
+        scope = chains.get(id(node), ())
+        if isinstance(argument, ast.Attribute):
+            sites.append((module, node.lineno, resolve_attribute(argument, scope)))
+        else:
+            sites.append((module, node.lineno, resolve(argument, scope)))
     return sites
 
 
@@ -362,18 +375,12 @@ def every_sites():
         _collect_literals(tree, module, constants)
     for module, tree in trees.items():
         _collect_imports(tree, module, constants)
-    # per-module view: name -> literal, this module's own and imported ones
-    by_module: dict = {}
-    for (module, name), value in constants.items():
-        by_module.setdefault(module, {})[name] = value
     log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
     wrappers = _wrapper_index(trees, log_locals_of)
-    chains = {module: _scope_chains(tree, module, constants) for module, tree in trees.items()}
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
     sites = []
     for module, tree in trees.items():
-        sites.extend(
-            _sites_of(tree, module, by_module.get(module, {}), wrappers, chains[module])
-        )
+        sites.extend(_sites_of(tree, module, constants, wrappers, chains[module]))
     return sites
 
 
@@ -397,13 +404,16 @@ def test_documented_fit():
 
 def test_emitted_known():
     """Part 2: every emit site resolves to a literal, and every type the
-    code emits that the table lacks is one of the named exemptions."""
+    code emits has a row in the table — OBS-1's exemptions went when H1's
+    rows landed (STACK-hook-core-1), so an undocumented type fails here."""
     sites = every_sites()
     unresolved = [(module, line) for module, line, value in sites if value is None]
     assert not unresolved, f"unresolved emit sites: {unresolved}"
     emitted = {value for _, _, value in sites}
     undocumented = emitted - set(documented_types())
-    assert undocumented <= KNOWN_UNDOCUMENTED, undocumented
+    assert not undocumented, undocumented
+    # this unit's own addition is documented and found by the scan
+    assert "prune.refused" in emitted
 
 
 def test_cross_module_wrappers_and_callers():
@@ -460,21 +470,18 @@ def test_cross_module_wrappers_and_callers():
     log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
     wrappers = _wrapper_index(trees, log_locals_of)
     assert ("pkg.a", "relay") in wrappers  # the wrapper is found in A
-    by_module: dict = {}
-    for (module, name), value in constants.items():
-        by_module.setdefault(module, {})[name] = value
-    chains = {module: _scope_chains(tree, module, constants) for module, tree in trees.items()}
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
     # A's own sites: the module-level emit is one, resolved; stray — no
     # wrapper, its entry_type a mere local — and the two direct emits of the
     # last lines are A's unresolved sites, named by line (WR-observe-C1-1:
     # exactly these, so a resolve() that invents a type for an f-string or
     # folds a BinOp of literals fails here); relay's own body is plumbing
     # and no site at all
-    sites_a = _sites_of(trees["pkg.a"], "pkg.a", by_module.get("pkg.a", {}), wrappers, chains["pkg.a"])
+    sites_a = _sites_of(trees["pkg.a"], "pkg.a", constants, wrappers, chains["pkg.a"])
     assert ("pkg.a", 4, "job.started") in sites_a, sites_a
     unresolved_a = [(line, value) for _, line, value in sites_a if value is None]
     assert unresolved_a == [(9, None), (11, None), (12, None)], unresolved_a
-    sites = _sites_of(trees["pkg.b"], "pkg.b", by_module.get("pkg.b", {}), wrappers, chains["pkg.b"])
+    sites = _sites_of(trees["pkg.b"], "pkg.b", constants, wrappers, chains["pkg.b"])
     resolved = sorted((line, value) for _, line, value in sites if value is not None)
     assert resolved == [(4, "job.started"), (5, "job.done"), (6, "job.started")], resolved
     # the one computed argument is the single unresolved site, named by line
@@ -487,8 +494,10 @@ def test_function_scoped_imports_resolve():
     """STACK-observe-1: the scan reads the imports in force where the emit
     stands — an import inside the emitting function resolves its name
     (``purity_advice._pure_globs`` does exactly this), an import of an outer
-    function reaches the inner one, and a function-level import shadows a
-    module-level binding of the same name inside that function only."""
+    function reaches the inner one, an import inside a nested block of the
+    function (a ``try``, an ``if``) is in force for the rest of it, and a
+    function-level import shadows a module-level binding of the same name
+    inside that function only."""
     module_f = ast.parse(
         "from .events import EventLog\n"
         "log = EventLog(directory, \"s\")\n"
@@ -504,13 +513,18 @@ def test_function_scoped_imports_resolve():
         "        log.log(DEEP, \"info\")\n"
         "def self_contained():\n"
         "    from .m import SELFY\n"
-        "    log.log(SELFY, \"info\")\n",
+        "    log.log(SELFY, \"info\")\n"
+        "def buried():\n"
+        "    if True:\n"
+        "        from .m import BURIED\n"
+        "    log.log(BURIED, \"info\")\n",
         filename="f.py",
     )
     module_m = ast.parse(
         "TOP = \"job.imported\"\n"
         "DEEP = \"job.deep\"\n"
-        "SELFY = \"job.selfy\"\n",
+        "SELFY = \"job.selfy\"\n"
+        "BURIED = \"job.buried\"\n",
         filename="m.py",
     )
     trees = {"pkg.f": module_f, "pkg.m": module_m}
@@ -521,24 +535,199 @@ def test_function_scoped_imports_resolve():
         _collect_imports(tree, module, constants)
     log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
     wrappers = _wrapper_index(trees, log_locals_of)
-    by_module: dict = {}
-    for (module, name), value in constants.items():
-        by_module.setdefault(module, {})[name] = value
-    chains = {module: _scope_chains(tree, module, constants) for module, tree in trees.items()}
-    sites = _sites_of(trees["pkg.f"], "pkg.f", by_module.get("pkg.f", {}), wrappers, chains["pkg.f"])
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.f"], "pkg.f", constants, wrappers, chains["pkg.f"])
     resolved = sorted((line, value) for _, line, value in sites if value is not None)
     # 6: the function's own import wins over the module literal of the same
     # name; 8: the sibling still reads the module's binding — no leak;
     # 12: the outer function's import is in force in the nested one;
-    # 15: the importing function resolves its own import
+    # 15: the importing function resolves its own import; 19: the import of
+    # the ``if`` block is in force for the rest of the function
     assert resolved == [
         (6, "job.imported"),
         (8, "job.module"),
         (12, "job.deep"),
         (15, "job.selfy"),
+        (19, "job.buried"),
     ], resolved
     unresolved = [(line, value) for _, line, value in sites if value is None]
     assert unresolved == [], unresolved
+
+
+def test_module_alias_resolves():
+    """widen-observe-r3-C1-1: an emit argument written ``module.NAME``
+    resolves through the module alias — ``from . import m`` at module level,
+    ``import pkg.m as m`` at module level, and both again inside the
+    emitting function (STACK-observe-1's third shape). Every case must
+    resolve to the constant of the module the alias names. A second fixture
+    binds the alias only inside the emitting function — no module-level
+    binding of it — and shadows it at module level with another module
+    (STACK-observe-1): the function's emit reads the function's own import,
+    the module-level emit the shadow's module."""
+    module_f = ast.parse(
+        "from .events import EventLog\n"
+        "from . import m\n"
+        "import pkg.m as mm\n"
+        "log = EventLog(directory, \"s\")\n"
+        "log.log(m.TOP, \"info\")\n"
+        "log.log(mm.TOP, \"info\")\n"
+        "def scoped():\n"
+        "    from . import m\n"
+        "    import pkg.m as mm\n"
+        "    log.log(m.TOP, \"info\")\n"
+        "    log.log(mm.TOP, \"info\")\n",
+        filename="f.py",
+    )
+    module_m = ast.parse(
+        "TOP = \"job.imported\"\n",
+        filename="m.py",
+    )
+    trees = {"pkg.f": module_f, "pkg.m": module_m}
+    constants: dict = {}
+    for module, tree in trees.items():
+        _collect_literals(tree, module, constants)
+    for module, tree in trees.items():
+        _collect_imports(tree, module, constants)
+    log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
+    wrappers = _wrapper_index(trees, log_locals_of)
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.f"], "pkg.f", constants, wrappers, chains["pkg.f"])
+    resolved = sorted((line, value) for _, line, value in sites if value is not None)
+    # 5 and 6: the module-level aliases; 10 and 11: the function's own
+    assert resolved == [
+        (5, "job.imported"),
+        (6, "job.imported"),
+        (10, "job.imported"),
+        (11, "job.imported"),
+    ], resolved
+    unresolved = [(line, value) for _, line, value in sites if value is None]
+    assert unresolved == [], unresolved
+
+    # Second fixture: the alias bound only inside the emitting function, and
+    # a module-level shadow of another module under the same name
+    # (STACK-observe-1, third shape). With the function layer unread the
+    # cases at 7 and 10 fail — the shadow's answer, or an unresolved site.
+    module_f2 = ast.parse(
+        "from .events import EventLog\n"       # 1
+        "from . import other as m\n"           # 2
+        "log = EventLog(directory, \"s\")\n"   # 3
+        "log.log(m.TOP, \"info\")\n"           # 4
+        "def only():\n"                        # 5
+        "    from . import m\n"                # 6
+        "    log.log(m.TOP, \"info\")\n"       # 7
+        "def spelled():\n"                     # 8
+        "    import pkg.m as m\n"              # 9
+        "    log.log(m.TOP, \"info\")\n",      # 10
+        filename="f2.py",
+    )
+    module_m2 = ast.parse("TOP = \"job.imported\"\n", filename="m2.py")
+    module_o = ast.parse("TOP = \"job.other\"\n", filename="o.py")
+    trees = {"pkg.f2": module_f2, "pkg.m": module_m2, "pkg.other": module_o}
+    constants: dict = {}
+    for module, tree in trees.items():
+        _collect_literals(tree, module, constants)
+    for module, tree in trees.items():
+        _collect_imports(tree, module, constants)
+    log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
+    wrappers = _wrapper_index(trees, log_locals_of)
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.f2"], "pkg.f2", constants, wrappers, chains["pkg.f2"])
+    resolved = sorted((line, value) for _, line, value in sites if value is not None)
+    # 4: the module-level alias names pkg.other; 7 and 10: the function's own
+    # import is the only binding of m there, whichever spelling it carries
+    assert resolved == [
+        (4, "job.other"),
+        (7, "job.imported"),
+        (10, "job.imported"),
+    ], resolved
+    unresolved = [(line, value) for _, line, value in sites if value is None]
+    assert unresolved == [], unresolved
+
+
+def test_from_import_attr_miss_does_not_read_the_package():
+    """widen-hook-core-r3-C1-1: for an alias bound by ``from P import M``,
+    the scan reads ``M.attr`` only as ``(P.M, attr)`` — a miss is an
+    unresolved site, never a read through ``P``: Python answers ``M.attr``
+    with what ``M`` holds, whether ``M`` is a submodule or an object, so the
+    package's own literal is not what the emit carries. Break: the ``P
+    re-exports NAME`` fallback put back in ``resolve_attribute``, and both
+    cases come out resolved to the package's ``TOP``."""
+    module_pkg = ast.parse(
+        "TOP = \"job.package\"\n"
+        "obj = object()\n",
+        filename="pkg_init.py",
+    )
+    module_m = ast.parse(
+        "TOP = compute()\n",  # no literal: (pkg.m, TOP) never enters constants
+        filename="m.py",
+    )
+    module_f = ast.parse(
+        "from .events import EventLog\n"    # 1
+        "from . import m\n"                 # 2
+        "log = EventLog(directory, \"s\")\n"
+        "log.log(m.TOP, \"info\")\n"        # 4
+        "def g():\n"                        # 5
+        "    from . import obj\n"           # 6
+        "    log.log(obj.TOP, \"info\")\n", # 7
+        filename="f.py",
+    )
+    trees = {"pkg": module_pkg, "pkg.m": module_m, "pkg.f": module_f}
+    constants: dict = {}
+    for module, tree in trees.items():
+        _collect_literals(tree, module, constants)
+    for module, tree in trees.items():
+        _collect_imports(tree, module, constants)
+    log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
+    wrappers = _wrapper_index(trees, log_locals_of)
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.f"], "pkg.f", constants, wrappers, chains["pkg.f"])
+    # 4: pkg.m's own TOP is computed, so the site does not resolve — and
+    # certainly not to the package's TOP; 7: an object's attribute is beyond
+    # the scan for good
+    assert sorted((line, value) for _, line, value in sites) == [
+        (4, None),
+        (7, None),
+    ], sites
+
+
+def test_wrapper_imported_in_the_caller():
+    """STACK-observe-1, second shape: a wrapper imported inside the calling
+    function is measured at the call — the import the calling function holds
+    names the wrapper in the index, so an unresolvable argument fails with
+    file and line instead of passing unseen."""
+    module_a = ast.parse(
+        "from .events import EventLog\n"
+        "log = EventLog(directory, \"s\")\n"
+        "def relay(entry_type):\n"
+        "    log.log(entry_type, \"info\")\n",
+        filename="a.py",
+    )
+    module_c = ast.parse(
+        "STARTED = \"job.started\"\n"
+        "def main():\n"
+        "    from .a import relay\n"
+        "    relay(STARTED)\n"
+        "    relay(\"job.done\")\n"
+        "    relay(computed())\n",
+        filename="c.py",
+    )
+    trees = {"pkg.a": module_a, "pkg.c": module_c}
+    constants: dict = {}
+    for module, tree in trees.items():
+        _collect_literals(tree, module, constants)
+    for module, tree in trees.items():
+        _collect_imports(tree, module, constants)
+    log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
+    wrappers = _wrapper_index(trees, log_locals_of)
+    assert ("pkg.a", "relay") in wrappers
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.c"], "pkg.c", constants, wrappers, chains["pkg.c"])
+    resolved = sorted((line, value) for _, line, value in sites if value is not None)
+    # the call sites exist and resolve: the wrapper's import inside main is
+    # read (4 and 6 name the caller's own literals and gaps)
+    assert resolved == [(4, "job.started"), (5, "job.done")], resolved
+    unresolved = [(line, value) for _, line, value in sites if value is None]
+    assert unresolved == [(6, None)], unresolved
 
 
 def test_rule_outcomes_are_constants_not_literals():
@@ -561,10 +750,45 @@ def test_rule_outcomes_are_constants_not_literals():
                 assert node.value not in outcomes, (path, node.lineno, node.value)
 
 
-@pytest.mark.xfail(reason="OBS-1: seven emitted types lack table rows", strict=True)
+def test_unresolved_attribute_receivers_stay_unresolved():
+    """widen-hook-core-r3-C2-2: an attribute emit whose receiver is no
+    import alias — an unbound name, ``self.KIND`` inside a method, a dotted
+    chain — is an unresolved site: ``resolve_attribute``'s final
+    ``return None``. That answer is the guard that makes
+    ``test_emitted_known`` fail on an emit the scan cannot measure. Break:
+    the final return made to return a type, and these sites resolve."""
+    module_u = ast.parse(
+        "from .events import EventLog\n"           # 1
+        "log = EventLog(directory, \"s\")\n"       # 2
+        "log.log(unbound.TOP, \"info\")\n"         # 3
+        "class C:\n"                               # 4
+        "    def m(self):\n"                       # 5
+        "        log.log(self.KIND, \"info\")\n"   # 6
+        "log.log(a.b.TOP, \"info\")\n",            # 7
+        filename="u.py",
+    )
+    trees = {"pkg.u": module_u}
+    constants: dict = {}
+    for module, tree in trees.items():
+        _collect_literals(tree, module, constants)
+    for module, tree in trees.items():
+        _collect_imports(tree, module, constants)
+    log_locals_of = {module: _eventlog_locals(tree) for module, tree in trees.items()}
+    wrappers = _wrapper_index(trees, log_locals_of)
+    chains = {module: _scope_chains(tree, module) for module, tree in trees.items()}
+    sites = _sites_of(trees["pkg.u"], "pkg.u", constants, wrappers, chains["pkg.u"])
+    assert sorted((line, value) for _, line, value in sites) == [
+        (3, None),
+        (6, None),
+        (7, None),
+    ], sites
+
+
 def test_all_documented():
     """Part 2's end state: the table documents every type the code emits.
-    Expected to fail until H1's rows land (OBS-1)."""
+    OBS-1's seven rows landed with H1 and the strict expected-failure mark
+    went with them (STACK-hook-core-1): a row taken away fails here, an
+    emitted type without a row fails test_emitted_known."""
     sites = every_sites()
     emitted = {value for _, _, value in sites}
     assert emitted <= set(documented_types()), emitted - set(documented_types())

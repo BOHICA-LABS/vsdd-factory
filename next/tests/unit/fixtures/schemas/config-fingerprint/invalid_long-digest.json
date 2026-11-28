@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "ts": "2026-11-27T01:02:03Z",
+  "session_id": "sess_fingerprint",
+  "sections": {
+    "hooks": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0"
+  }
+}

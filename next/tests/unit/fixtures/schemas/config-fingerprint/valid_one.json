@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "ts": "2026-11-27T01:02:03Z",
+  "session_id": "sess_fingerprint",
+  "sections": {
+    "hooks": "3f7a1c0db9e24a6f8c5d0e1b2a3f4c5d6e7f8091a2b3c4d5e6f7a8b9c0d1e2f3",
+    "commands": "",
+    "component": "aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899"
+  }
+}

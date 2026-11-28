@@ -55,7 +55,11 @@ every call as `runner.call` with its duration, for diagnosis.
 
 File contents are never logged. Every string field passes through a redactor that masks `NAME=value`
 pairs with secret-shaped names and common token formats; a command is then cut to 200 characters (the
-redact-then-cut order keeps secret material out of the 200-character prefix — finding SL1-21). Files
+redact-then-cut order keeps secret material out of the 200-character prefix — finding SL1-21). In a
+hook call, before both, the call's own secret values — of each environment variable whose name is
+secret-shaped and whose value is 8 characters or more, raw and percent-encoded — are masked in every
+field of the event; events a tool writes through `EventLog` directly carry only the redactor's
+shapes. Files
 older than `log_retention_days` (default 30) are deleted at session end. If a day's file passes
 20 MB, only blocks and errors are written for the rest of the day.
 

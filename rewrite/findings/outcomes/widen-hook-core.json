@@ -1,0 +1,116 @@
+[
+  {
+    "id": "step3-hook-runner-fix-6-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The sweep the confirmation prescribed, in this unit's own test file (test_caller.py is not this unit's): every code point from U+0080 to U+10FFFF refused by caller._CALL_TEXT_RE at the eight positions and accepted in one single-quoted span; and U+017F, U+212A, U+0130 and U+0131 refused through is_vsdd_call, which catches a gate compiled case-insensitively.",
+    "where": "next/tests/hooks/test_hook_core_caller.py (test_tc_code_points, test_tc_case_folding)"
+  },
+  {
+    "id": "AU-S2-06",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 (records/caller-marker.md reduced to path, fields, writer, reader and lifetime, its five bullets and fallback paragraph replaced by 'Why a marker per call, and what rests on it: [[topic:caller-identity]]'; the topic links the marker and drops its duplicated deletion sentence) and part 2 (records/config-fingerprint.md carries the path and the fingerprint's rule). Remainder: S2b (records/lock.md defines, topics/run-lock.md links), H6 (rules/auto-allow.md defines, topics/tool-call-approval.md links), and topics/resume.md states the done test once. HC-1 was settled at this unit's base: topics/rule-tuning.md already reads 'The runner announces a change to a gate-bearing section once ([[record:config-fingerprint]] has the list and the rule.)' (WR-hook-core-8).",
+    "where": "rewrite/spec/records/caller-marker.md, rewrite/spec/topics/caller-identity.md, rewrite/spec/records/config-fingerprint.md"
+  },
+  {
+    "id": "L2-catchup-fix-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2, the seven OBS-1 rows of tables/event-types.toml (env.started, env.stopped, job.started, job.done, job.lost, notify.failed, decision.opened) with the extras their emit sites pass, beside the config.changed rewording. The hunk emptying KNOWN_UNDOCUMENTED and the expected-failure mark of tests/unit/test_observe_event_types.py is owed in the round after this unit is replayed above observe (wave-2/ORDER.md 8). Remainder for B6 (lint-close): part 3, documented-but-never-emitted.",
+    "where": "rewrite/spec/tables/event-types.toml"
+  },
+  {
+    "id": "OBS-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 3, events.events_dir_of(environ, root) (main.events_dir_of now names it), EventLog.days() and an EventLog.read that keeps objects, replaces undecodable bytes and never raises (te::dir_tie, te::days, te::read). Remainder: part 4 (OV/log.py, cmd_explain, D/deliver.py read through the homes) in HC-2, for close-out.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/tests/unit/test_hook_core_events.py"
+  },
+  {
+    "id": "OBS-3; F2",
+    "outcome": "fixed",
+    "what_was_done": "Rows for the five VSDD_OBS_*_PORT variables of the observability stack (grafana, loki, otlp-http, prometheus, renderer) in tables/environment.toml, who: the shell that starts Claude Code; no tool call. F2: the fingerprinted sections and NOT_FINGERPRINTED named in records/config-fingerprint.md, with the fingerprint rule.",
+    "where": "rewrite/spec/tables/environment.toml; rewrite/spec/records/config-fingerprint.md"
+  },
+  {
+    "id": "GG-5; F3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the homes in the core: caller.PLUGIN_ROOT, caller.PLUGIN_NAME, caller.is_tool_program (tx::homes), and the plugin's manifest tied to PLUGIN_NAME. Remainder: part 2, the copies become imports, in HC-2 for close-out.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/tests/hooks/test_hook_core_ctx.py (test_tx_homes)"
+  },
+  {
+    "id": "XF6",
+    "outcome": "left-for-builder",
+    "what_was_done": "Left whole for close-out (HC-2): H/paths.py is walls-write's; its build carries tmp_root() and the public tmp_roots() is close-out's to name. This unit built none of it and no copy.",
+    "where": "rewrite/findings/sources/extra-widen-hook-core.json (WB-hook-core-3)"
+  },
+  {
+    "id": "WG1-rules-23",
+    "outcome": "fixed",
+    "what_was_done": "block_lines grew the more and subject keywords; emit.finish passes more=false when the policy loads and policy.grants_tool_entry(row, 'explain') is false — the [callers] group the row holds (absent: read), entries expanded from the callers table. tx::more_line holds it for the implementer, the holdout evaluator, an unreadable policy, a non-list group and an unknown group; tx::more_line_broken_policy for the policy faults.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/emit.py, next/plugins/vsdd-factory/py/vsdd/hooks/policy.py; next/tests/hooks/test_hook_core_ctx.py"
+  },
+  {
+    "id": "WG1-rules-7",
+    "outcome": "rejected",
+    "what_was_done": "The row field that would refuse a stop when a gate crashes or times out there stays unbuilt, per D39 answer 8: a stop refused at a gate's crash is not built, only logged.",
+    "where": "no code; the runner's notify behaviour stands as session-rules built it"
+  },
+  {
+    "id": "E2RUN-9",
+    "outcome": "fixed",
+    "what_was_done": "The rewrite of an approved vsdd call now carries VSDD_CALLER=<key> and PATH=<plugin>/bin:\"$PATH\" — the plugin's own bin/ first on that one command's path, added after the judgment, as the marker is. shlex.quote keeps a root with a space or a non-ASCII character one word; the differential test of the grammar is untouched (the judgment stays on the text as typed). Proved through sh, bash and dash with a PATH that holds no vsdd; a plugin root with a space and a non-ASCII character quoted correctly. The two assertions of tests/hooks/test_caller.py that pinned the shorter prefix were moved to the new shape (a sanctioned hunk in a foreign test file, named in the return).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (marker_rewrite, _path_prefix); next/tests/hooks/test_hook_core_caller.py (test_tc_rewrite_carries_plugin_bin, test_tc_rewrite_quotes_plugin_root); next/tests/hooks/test_caller.py (hunk)"
+  },
+  {
+    "id": "WR-session-rules-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The four changes: _rule_cfg's locked branch reads LOCKED_STRENGTH; RuleConfig.strength's default and _HookProject.rule_config's default read model.DEFAULT_STRENGTH; RuleEntry.load imports self.module_name. tx::strength_spelling patches LOCKED_STRENGTH and reads the default through an unlocked rule with no strength key.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py, next/plugins/vsdd-factory/py/vsdd/hooks/model.py; next/tests/hooks/test_hook_core_ctx.py (test_tx_strength_spelling)"
+  },
+  {
+    "id": "WB-session-rules-2",
+    "outcome": "fixed",
+    "what_was_done": "EventLog.prune collects the names it could not delete and writes one prune.refused warn event naming them; the event type is documented in tables/event-types.toml. te test: a refusing unlink is named, the pruned list stays honest.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py (EventLog.prune); next/tests/unit/test_hook_core_events.py (test_te_prune_warns_when_it_cannot_delete); rewrite/spec/tables/event-types.toml"
+  },
+  {
+    "id": "WR-auto-allow-F1-2",
+    "outcome": "fixed",
+    "what_was_done": "runner_helpers.launch and runner_helpers.run_hook take env_only: the child starts from the given environment alone (plus the bytecode switch and, for launch, CLAUDE_PROJECT_DIR and the VSDD_EVENTS_DIR default), never from the ambient environment.",
+    "where": "next/tests/hooks/runner_helpers.py"
+  },
+  {
+    "id": "WB-auto-allow-3",
+    "outcome": "fixed",
+    "what_was_done": "caller.MARKER_SCHEMA is PLUGIN_ROOT / 'schemas' / 'caller-marker.schema.json' — the old parents[2] form resolved into py/, where no schema ships. tx::homes proves the path exists and that a written marker validates against it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/tests/hooks/test_hook_core_ctx.py (test_tx_homes)"
+  },
+  {
+    "id": "WB-auto-allow-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: caller.ARGUMENT_PATTERN, one argument of ORCH-2's grammar, tied to CALL_TEXT_RE.pattern by tc::argument_tie. The named hunk in rules/auto_allow.py that makes the rule read it is auto-allow's, when that unit is stacked above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/tests/cross/test_auto_allow__hook_core.py"
+  },
+  {
+    "id": "WB-gate-guard-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: Ctx.new_content computes vsdd.hooks.edits.result once a call, caches its faults, and translates only a ModuleNotFoundError naming vsdd.hooks.edits into ContextUnavailable (tx::new_content, tx::new_content_absent). The retirement of gate-guard's test_p6 monkeypatch (an Edit of a settings file judged by its result) is gate-guard's, in its test file, when stacked above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py; next/tests/hooks/test_hook_core_ctx.py"
+  },
+  {
+    "id": "WB-gate-guard-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the one home in the core for 'the program is the tool' (caller.is_tool_program, already read by is_vsdd_call), the plugin's root and name (caller.PLUGIN_ROOT, caller.PLUGIN_NAME), and the allow-list grammar as caller.CALL_TEXT_RE with caller.ARGUMENT_PATTERN beside it — CALL_TEXT_RE is the ORCH-2 grammar, not the finding's reader. The reader of a vsdd call itself (gate_guard.tool_call, ToolCall, carries) moves into the core in HC-2, owned by close-out (WR-hook-core-8): until then gate-guard keeps its reader and the walls-read unit imports from the core. The rule's names staying as aliases is gate-guard's, in rules/gate_guard.py, when stacked above (cross test X/test_gate_guard__hook_core.py).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py; next/tests/cross/test_gate_guard__hook_core.py"
+  },
+  {
+    "id": "WB-walls-write-3",
+    "outcome": "fixed",
+    "what_was_done": "The four sentences of the Path classes section (the reference class's reach, what tmp is, case folding by the spelling on disk, forms_of) were already word for word in topics/rule-model.md at this unit's base; verified, nothing added.",
+    "where": "rewrite/spec/topics/rule-model.md (section Path classes)"
+  },
+  {
+    "id": "WB-hook-core-4",
+    "outcome": "rejected",
+    "what_was_done": "Settled at the base: topics/rule-tuning.md line 52 at 1500dfea already carries the one-sentence form, so the finding is withdrawn and nothing is owed to the spec pass for HC-1. The entry is recorded here (added by fixer round 2, WR-hook-core-8) because the withdrawal left no outcome entry and findings.py answered status 'open' for it.",
+    "where": "rewrite/spec/topics/rule-tuning.md"
+  }
+]

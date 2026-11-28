@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import shlex
 import stat
 
 import pytest
@@ -67,11 +68,14 @@ def test_marker_and_prefix(tmp_path):
     assert marker["cwd"] == str(project)
     assert marker["ts"].endswith("Z") and "." in marker["ts"]  # the event log's form
 
-    # The rewrite carries the whole tool_input with the prefix:
+    # The rewrite carries the whole tool_input with the prefix, and the
+    # plugin's bin/ first on that one command's path (E2RUN-9; hook-core):
     rendered = json.loads(out)["hookSpecificOutput"]
     assert rendered["updatedInput"]["command"].startswith(
-        f"VSDD_CALLER={marker['key']} {VSDD_CALL}"
+        f"VSDD_CALLER={marker['key']} "
     )
+    assert rendered["updatedInput"]["command"].endswith(f" {VSDD_CALL}")
+    assert 'PATH=' in rendered["updatedInput"]["command"]
 
 
 def test_new_key_per_call_and_other_fields_kept(tmp_path):
@@ -94,7 +98,8 @@ def test_new_key_per_call_and_other_fields_kept(tmp_path):
     rendered = json.loads(out)["hookSpecificOutput"]
     third_command = rendered["updatedInput"]["command"]
     key_in_command = third_command.split(" ")[0][len("VSDD_CALLER="):]
-    assert third_command == f"VSDD_CALLER={key_in_command} {VSDD_CALL}"
+    assert third_command.endswith(f" {VSDD_CALL}")
+    assert third_command.startswith(f"VSDD_CALLER={key_in_command} ")
     markers = helpers.root_markers(project)
     assert any(json.loads(marker.read_text())["key"] == key_in_command
                for marker in markers)
@@ -103,13 +108,15 @@ def test_new_key_per_call_and_other_fields_kept(tmp_path):
 
 def test_minus_c_honoured(tmp_path):
     project = helpers.make_project(tmp_path)
-    nested = project / "nested"
+    # A space in the -C path: the environment [K6] gives one through TMPDIR
+    # symlinks, and the command must carry the path quoted (WR-hook-core-16).
+    nested = project / "nest ed"
     nested.mkdir()
     # The -C directory picks the project the same way the tool must (plan 3.5):
     env = base_env(project)
-    payload = bash_call(project, f"vsdd -C {nested} survey")
+    payload = bash_call(project, f"vsdd -C {shlex.quote(str(nested))} survey")
     code, out, err = helpers.run_hook(payload, "gate", entries=(), env=env)
-    assert code == 0
+    assert code == 0, err
     marker = json.loads(helpers.root_markers(project)[0].read_text())
     assert marker["cwd"] == str(project)  # the payload cwd, not -C
 
@@ -876,12 +883,14 @@ def test_root_at_home_with_a_blocking_rule_is_silent(tmp_path):
 
 def test_marker_written_in_the_minus_c_project(tmp_path):
     """The marker root is the project the -C directory names, not the payload
-    cwd: a second project's marker lands in the second project."""
+    cwd: a second project's marker lands in the second project. The second
+    project's path holds a space, as TMPDIR symlinks give under [K6]
+    (WR-hook-core-16)."""
     first = helpers.make_project(tmp_path)
-    second_tmp = tmp_path / "elsewhere"
+    second_tmp = tmp_path / "else where"
     second_tmp.mkdir()
     second = helpers.make_project(second_tmp)
-    payload = bash_call(first, f"vsdd -C {second} survey")
+    payload = bash_call(first, f"vsdd -C {shlex.quote(str(second))} survey")
     code, out, err = helpers.run_hook(payload, "gate", entries=(), env=base_env(first))
     assert code == 0, err
     assert helpers.root_markers(second) != []  # marked there

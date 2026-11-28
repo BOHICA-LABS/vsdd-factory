@@ -77,15 +77,22 @@ def payload(name: str, **changes) -> dict:
 
 
 def run_hook(payload_value, mode: str, *, entries=None, env: dict | None = None,
-             stdout=None, stderr=None) -> tuple[int, str, str]:
-    """One hook call in process; returns (code, stdout, stderr)."""
+             env_only: bool = False, stdout=None, stderr=None) -> tuple[int, str, str]:
+    """One hook call in process; returns (code, stdout, stderr). With
+    ``env_only`` the call sees only ``env`` (and the bytecode switch), never
+    the ambient environment — WR-auto-allow-F1-2, for a launcher test that
+    must not inherit a variable the test does not name."""
     import io
 
     out, err = io.StringIO(), io.StringIO()
-    environment = os.environ.copy()
-    environment["PYTHONDONTWRITEBYTECODE"] = "1"
-    if env:
-        environment.update(env)
+    if env_only:
+        environment = dict(env or {})
+        environment.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+    else:
+        environment = os.environ.copy()
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        if env:
+            environment.update(env)
     text = payload_value if isinstance(payload_value, str) else json.dumps(payload_value)
     code = hook_main.run(mode, text, environment, entries=entries, stdout=stdout or out, stderr=stderr or err)
     return code, (stdout or out).getvalue(), (stderr or err).getvalue()
@@ -127,19 +134,27 @@ def launch_copy(tmp: Path, rules: list[tuple[dict, str]] | None = None) -> tuple
 
 def launch(interpreter: str, launch_sh: Path, argv: list[str], cwd: Path, *,
            stdin_text: str = "", env: dict | None = None,
-           project: Path | None = None) -> subprocess.CompletedProcess:
+           project: Path | None = None, env_only: bool = False) -> subprocess.CompletedProcess:
     """Run one launcher under one interpreter, real uv included.
 
     ``CLAUDE_PROJECT_DIR`` is set to ``project or cwd`` and
     ``VSDD_EVENTS_DIR`` defaults to that project's events directory, so a
     test's notion of the project is the launcher child's (S4B-rules-3); a key
-    given in ``env`` wins over both."""
+    given in ``env`` wins over both. With ``env_only`` the child inherits
+    nothing from the ambient environment (WR-auto-allow-F1-2): it starts from
+    ``env`` alone, plus the two keys above and the bytecode switch."""
     where = Path(project) if project is not None else Path(cwd)
-    environment = os.environ.copy()
-    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    if env_only:
+        environment = dict(env or {})
+        environment.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+    else:
+        environment = os.environ.copy()
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    # The two keys this helper sets come before `env` is merged, so a key
+    # given in env wins over both, as the docstring says (WR-hook-core-12).
     environment["CLAUDE_PROJECT_DIR"] = str(where)
     environment.setdefault("VSDD_EVENTS_DIR", str(where / ".factory" / "local" / "events"))
-    if env:
+    if not env_only and env:
         environment.update(env)
     return subprocess.run(
         [interpreter, str(launch_sh), *argv],

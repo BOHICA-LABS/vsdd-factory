@@ -1,0 +1,26 @@
+[
+  {
+    "id": "widen-hook-core-r3-C2-1",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::mask_all (its docstring and the rebuild loop); next/tests/unit/test_hook_core_events.py::test_te_mask_walks_sets_and_cycles",
+    "problem": "Class not closed: widen-hook-core-r3-C1-2's class (mask_all's docstring claims behaviour the code does not have) has a further case on the same mechanism. It is partly caused by this round's fix. mask_all records the containers in pre-order and rebuilds them in the reverse of that order. A container that two paths share without a cycle can therefore still be unrebuilt when the parent on the path walked later is rebuilt. The fix's new default (`rebuilt.get(id(item), redacted if isinstance(item, containers) else item)`) turns that container into the string '<redacted>' on that path. The docstring the fix wrote says the marker stands only where 'a back edge reaches [a container] before it is rebuilt (a cycle's)', and that dicts, lists, tuples, sets and frozensets 'come back reshaped as their own kinds'. Measured: with shared = [s], mask_all({'x': [[shared], [shared]]}) gives {'x': [['<redacted>'], [['<redacted>']]]}, so the first path's list has become a str. This is safe: no raw value can be reached. It is better than the code before this round, which on the same input gave {'x': [[['S3cretValueOf8plus']], [['<redacted>']]]}. That value is JSON-serialisable, so before the fix the raw secret could reach the log on the wholesale-mask path (Ctx.log with secret_values faulting, or redact_values' walk faulting). The fix closed that, and the cycle case's break (the back edge left the original node) now guards the same line. But the shape is lost, the docstring does not say so, and no test holds the shared case. Not on the path of ordinary use: the wholesale mask runs only on a fault of the mask.",
+    "proposed_resolution": "Change of approach, in place of chosen cases. Rebuild in post-order: in mask_all, walk with an explicit stack of (node, entered) pairs and rebuild a node when it is left, after all its children. A child found on the current path (in progress) is a true back edge and takes '<redacted>'; a child already finished takes its rebuilt value. A shared container then keeps its kind on every path, and only a cycle's back edge carries the marker, as the docstring says. Test, in test_hook_core_events.py: a differential case over a handful of acyclic values with shared nodes (lists, dicts, tuples, a set of tuples, a frozenset) compares mask_all with a plain recursive reference mask (every str leaf to '<redacted>', each container rebuilt as its own kind, dict keys kept). Among them is shared = [s]; mask_all({'x': [[shared], [shared]]}) == {'x': [[['<redacted>']], [['<redacted>']]]}. The cycle case stays as it is (masked[1] == '<redacted>'). Break: the pre-order rebuild of today, and the shared case fails. If H1 keeps the pre-order rebuild instead, the docstring must say that any container reached before it is rebuilt (a cycle's back edge, or a second path to a shared container) becomes the marker. The test then asserts, for the shared input, that the secret appears in no repr of the result and that each leaf is the marker or a masked container. Settled by H1, the owner of events.py, as left-for-builder.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hook-core-r3-C2-2",
+    "origin": "widen-hook-core-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_observe_event_types.py (_sites_of.resolve_attribute, the final `return None`)",
+    "problem": "Not caused by this unit: the line is observe's (T3) and stands as it did at the base cddde311. The unit's fixes rewrote the lookup above it and removed no case that reached it. resolve_attribute's last line answers None, meaning an unresolved site, for an attribute emit whose receiver is no import alias: a name no layer binds (`unbound.TOP`), `self.KIND`, or a dotted chain (`a.b.TOP`). That answer is the guard that makes test_emitted_known fail on an emit the scan cannot measure. No test reaches it. In a clone of the mark a28602f5, with the line changed to `return \"job.invented\"`, tests/unit/test_observe_event_types.py printed '9 passed'. The code itself is right: on a fixture with `log.log(unbound.TOP, \"info\")` (line 3), `log.log(self.KIND, \"info\")` inside a method (line 6) and `log.log(a.b.TOP, \"info\")` (line 7), the scan gives [(3, None), (6, None), (7, None)]. Not on the path of ordinary use.",
+    "proposed_resolution": "In test_observe_event_types.py, add a case built from the scan's own functions: a module whose emits are `unbound.TOP`, `self.KIND` inside a method, and `a.b.TOP`, each of which must give an unresolved site, [(3, None), (6, None), (7, None)]. Break: resolve_attribute's final `return None` made to return a type, and the case fails. The file is observe's (T3, no unit still to come) with H1's hunk, so B6 settles it in lint-close, as for STACK-observe-1.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  }
+]

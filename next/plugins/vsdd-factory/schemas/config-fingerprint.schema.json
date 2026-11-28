@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "config-fingerprint.schema.json",
+  "type": "object",
+  "description": "Fields of the configuration fingerprint (hooks.md#2.6): the runner keeps a fingerprint of every section that bears on a gate, compares it at every session start and announces a change once. Written by the hook runner at .factory/local/hooks/config-fingerprint.json (the record: [[record:config-fingerprint]]). Each digest is the SHA-256 hex of the canonical JSON of one top-level section of factory.toml, or the empty string when the section is absent.",
+  "properties": {
+    "v": {
+      "enum": [1],
+      "description": "The record version, 1."
+    },
+    "ts": {
+      "type": "string",
+      "description": "ISO 8601 UTC whole seconds (store.now())."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "The session id of the runner that last wrote the record; 'unknown' when the payload carried none."
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "description": "One key per fingerprinted section name (fingerprint.SECTIONS); the value is the section's digest, '' for an absent section."
+    }
+  },
+  "required": ["v", "ts", "session_id", "sections"],
+  "additionalProperties": false
+}

@@ -17,6 +17,7 @@ elsewhere. With nothing to say, the runner prints nothing.
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import sys
 
@@ -59,19 +60,67 @@ def new_block_id() -> str:
     return "b-" + secrets.token_hex(3)
 
 
-def block_lines(tool: str, rule: str, code: str, reason: str, fix: str, block_id: str) -> list[str]:
-    """The fixed four-line block message ([[topic:rule-model]])."""
-    head = f"vsdd-factory blocked this {tool or 'tool'} call. [{rule}/{code} {block_id}]"
+#: The head's subject of a typed command (plan 3.3): the command name is
+#: printed only when it matches this pattern; anything else is
+#: ``typed-command``.
+_COMMAND_NAME_RE = re.compile(r"^[A-Za-z0-9:_-]{1,80}$")
+
+
+def block_lines(
+    tool: str,
+    rule: str,
+    code: str,
+    reason: str,
+    fix: str,
+    block_id: str,
+    *,
+    more: bool = True,
+    subject: str = "",
+) -> list[str]:
+    """The fixed block message ([[topic:rule-model]]), with two keywords this
+    unit adds (plan 3.3, WG1-rules-23): ``subject`` is printed in the tool's
+    place — the built form is the tool name — and ``more`` drops the ``More:``
+    line for a caller whose row grants no ``explain``. Positional calls are
+    unchanged."""
+    head = f"vsdd-factory blocked this {subject or tool or 'tool'} call. [{rule}/{code} {block_id}]"
     lines = [head, f"Why: {reason}"]
     if fix:
         lines.append(f"Instead: {fix}")
-    lines.append(f"More: vsdd explain {block_id}")
+    if more:
+        lines.append(f"More: vsdd explain {block_id}")
     return lines
+
+
+def _subject(ctx) -> str:
+    """The head's subject of one call: on ``UserPromptExpansion`` the typed
+    command in the tool's place — ``/<name>`` when the name matches the
+    pattern, else ``typed-command``; elsewhere the empty string, which keeps
+    the built tool-name form."""
+    if ctx.event != "UserPromptExpansion":
+        return ""
+    name = ctx.prompt_command
+    if name and _COMMAND_NAME_RE.fullmatch(name):
+        return f"/{name}"
+    return "typed-command"
+
+
+def _may_explain(ctx) -> bool:
+    """Whether the caller's wall row grants the ``explain`` group
+    (WG1-rules-23). A policy that does not load keeps the line — the built
+    form; a row that reads grants nothing."""
+    try:
+        from . import policy
+
+        return policy.tables().grants_tool_entry(policy.tables().row(ctx.agent_type), "explain")
+    except Exception:
+        return True
 
 
 def context_target_fields(ctx) -> dict:
     """``target or command``, and the where-facts the design's rule events
-    carry: the design's example line has `story` and `cwd` too."""
+    carry: the design's example line has `story` and `cwd` too. On
+    ``UserPromptExpansion`` the command field is the typed command (plan
+    3.3): ``/<name> <args>``."""
     fields: dict = {}
     target = None
     try:
@@ -80,6 +129,9 @@ def context_target_fields(ctx) -> dict:
         target = None
     if target is not None:
         fields["target"] = str(target)
+    elif ctx.event == "UserPromptExpansion" and ctx.prompt_command:
+        args = ctx.prompt_args
+        fields["command"] = f"/{ctx.prompt_command} {args}".rstrip()
     elif ctx.tool == "Bash":
         command = ctx.tool_input.get("command")
         if isinstance(command, str):
@@ -117,9 +169,20 @@ def finish(ctx, outcomes, mode: str) -> int:
     permits = [(rule, outcome) for rule, outcome in outcomes if isinstance(outcome, Permit)]
 
     if blocks:
+        more = _may_explain(ctx)
+        subject = _subject(ctx)
         for rule, block in blocks:
             block_id = new_block_id()
-            for line in block_lines(ctx.tool, rule, block.code, block.reason, block.fix, block_id):
+            for line in block_lines(
+                ctx.tool,
+                rule,
+                block.code,
+                block.reason,
+                block.fix,
+                block_id,
+                more=more,
+                subject=subject,
+            ):
                 print(line, file=sys.stderr)
             _log_block(ctx, rule, block, block_id)
         return 10

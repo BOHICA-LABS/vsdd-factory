@@ -60,13 +60,14 @@ HUMAN_ONLY: tuple[str, ...] = (
     "obs up --adopt",
 )
 
-#: The plugin's name, as the manifest carries it.
-PLUGIN_NAME = "vsdd-factory"
+#: The plugin's name, as the manifest carries it, and the folder the hooks
+#: run from: the hook core's objects under this module's names (GG-5 part 1;
+#: finding WB-gate-guard-4 — one home in ``hooks/caller.py``, the rule
+#: reimports them instead of spelling its own). The reader of a ``vsdd``
+#: call (``tool_call`` below) joins them in the core when HC-2 lands.
+PLUGIN_NAME = caller.PLUGIN_NAME
 
-#: The folder the hooks run from: ``py/vsdd/rules/gate_guard.py`` is three
-#: levels below it. The wave's one home for the running plugin (its one home
-#: in the core itself is GG-5, a later wave's).
-PLUGIN_ROOT: Path = Path(__file__).resolve().parents[3]
+PLUGIN_ROOT: Path = caller.PLUGIN_ROOT
 
 #: The block codes of this rule, in the order blocks are returned.
 CODES: tuple[str, ...] = (
@@ -139,9 +140,11 @@ class Decision:
     groups: tuple[str, ...]
 
 
-def is_tool_program(program: str) -> bool:
-    """Whether the program word is the tool: its basename is ``vsdd``."""
-    return os.path.basename(program or "") == "vsdd"
+#: "The program is the tool" (GG-5 part 1; finding WB-gate-guard-4): the
+#: hook core's one home, this module's name an alias of the same function
+#: under the rule's own name — the cross test with hook-core holds the
+#: identity, and a second spelling of the basename rule here is the break.
+is_tool_program = caller.is_tool_program
 
 
 #: The marks of an argument the reader cannot read: an expansion or a glob,

@@ -29,14 +29,16 @@ released when that other session ended. With a marker per call:
 - `vsdd doctor`, run through the Bash tool, finds its marker and reports the hooks as live; run in a
   terminal it says the hooks cannot be checked from there.
 
-A marker is deleted when the tool reads it, and unread markers older than ten minutes are pruned. The
-rewrite is one more thing `auto-allow` and `tool_only` must accept: the runner adds the prefix after
-every rule has judged the command as the caller typed it.
+The rewrite is one more thing `auto-allow` and `tool_only` must accept: the runner adds the prefix after
+every rule has judged the command as the caller typed it. The marker's path, fields, writer, reader and
+lifetime are [[record:caller-marker]].
 
 The marker rewrite is the only rewrite of a `vsdd` call: two composed rewrites would send text no rule
 judged. A rule that returns a `Rewrite` for a `vsdd` call the runner marks has crashed — a fail-closed
 gate blocks `rule_error` and no marker is written; a fail-open rule's rewrite is dropped, and the
-marker is sent (finding S3B-hook-runner-4, decision D8 of the widening).
+marker is sent (finding S3B-hook-runner-4, decision D8 of the widening). The rewrite also puts the
+plugin's own `bin/` first on the path of that one command (E2RUN-9: the session's shell can lose the
+plugin's path), added after the judgment, as the marker is.
 
 ## What a plain `vsdd` call is
 

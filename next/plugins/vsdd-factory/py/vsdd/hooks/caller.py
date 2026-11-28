@@ -19,24 +19,45 @@ import json
 import os
 import re
 import secrets
+import shlex
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .model import Rewrite, _home
 
 __all__ = [
+    "ARGUMENT_PATTERN",
     "CALLER_PREFIX",
+    "CALL_TEXT_RE",
     "MARKER_SCHEMA",
     "MarkerUnwritable",
+    "PLUGIN_NAME",
+    "PLUGIN_ROOT",
     "forged",
+    "is_tool_program",
     "is_vsdd_call",
     "marker_rewrite",
     "marker_path",
 ]
 
+#: The plugin's root and name, read once (GG-5; finding WB-gate-guard-4: the
+#: one home in the core of the plugin's identity — the rule's copies import
+#: these names instead of spelling their own).
+PLUGIN_ROOT = Path(__file__).resolve().parents[3]
+PLUGIN_NAME = "vsdd-factory"
+
 CALLER_PREFIX = "VSDD_CALLER="
 
-MARKER_SCHEMA = Path(__file__).resolve().parents[2] / "schemas" / "caller-marker.schema.json"
+#: The shipped schema of the marker (HD13): beside the plugin's other
+#: schemas at the plugin root. WB-auto-allow-3: the old form resolved two
+#: directories short, into ``py/``, where no schema ships.
+MARKER_SCHEMA = PLUGIN_ROOT / "schemas" / "caller-marker.schema.json"
+
+
+def is_tool_program(program: str) -> bool:
+    """GG-5, the one home of "the program is the tool": the basename of the
+    program word is ``vsdd`` — ``vsdd`` however spelled as a path."""
+    return os.path.basename(program) == "vsdd"
 
 
 class MarkerUnwritable(OSError):
@@ -92,6 +113,15 @@ def forged(command_text: str) -> bool:
 # U+0020 nor U+007F may sit inside a single-quoted string either.
 _SAFE = r"A-Za-z0-9_@%+=:,./-"  # the safe bare-word characters; "=" only mid-word
 _QUOTED = r"'[^'\x00-\x1f\x7f]*'"  # no quote inside, no control character, no DEL
+
+#: One argument of ORCH-2's grammar (WB-auto-allow-4): a bare word of safe
+#: characters that does not start with ``=`` (nor with a tilde, which is no
+#: safe character), or a bare-word prefix that is empty or ends with ``=``
+#: followed by one single-quoted string, or one single-quoted string alone.
+#: Published so ``auto-allow`` reads the grammar instead of restating it;
+#: ``ARGUMENT_PATTERN in CALL_TEXT_RE.pattern`` is tied by test.
+ARGUMENT_PATTERN = rf"(?:(?:(?!=)[{_SAFE}]*=)?{_QUOTED}|(?!=)[{_SAFE}]+)"
+
 _CALL_TEXT_RE = re.compile(
     # The program's path holds no "=": a first word holding one is an
     # assignment, and the shell runs the next word (step3-hook-runner-fix-4-C1-1).
@@ -106,8 +136,12 @@ _CALL_TEXT_RE = re.compile(
     # no "=", an ordinary absolute path in sh, bash, dash and zsh, exactly
     # like "//vsdd" (step3-hook-runner-fix-6-C1-1).
     rf"[ \t]*(?:vsdd|(?:[A-Za-z0-9_./][A-Za-z0-9_@%+:,./-]*)?/vsdd)"
-    rf"(?:[ \t]+(?:(?:(?!=)[{_SAFE}]*=)?{_QUOTED}|(?!=)[{_SAFE}]+))*[ \t]*"
+    rf"(?:[ \t]+{ARGUMENT_PATTERN})*[ \t]*"
 )
+
+#: The public name of the allow-list (WB-gate-guard-4: the rule's copies
+#: import it instead of restating the grammar).
+CALL_TEXT_RE = _CALL_TEXT_RE
 
 
 def is_vsdd_call(command) -> bool:
@@ -128,13 +162,20 @@ def is_vsdd_call(command) -> bool:
         return False
     if not segment.program:
         return False
-    return os.path.basename(segment.program) == "vsdd"
+    return is_tool_program(segment.program)
 
 
 def marker_rewrite(ctx, command) -> Rewrite | None:
     """Write the marker and return the rewrite for one ``vsdd`` call, or
     ``None`` when the call passes as typed, unmarked (no governing project
-    found from the directory the call names, else the payload ``cwd``)."""
+    found from the directory the call names, else the payload ``cwd``).
+
+    The rewrite carries two assignments the caller never typed (E2RUN-9): the
+    marker's key, and ``PATH`` with the plugin's own ``bin/`` first — the
+    session's path can lose the plugin (a failed shell snapshot), and the
+    approved call must still start the ``vsdd`` the plugin ships. The
+    judgment is over the command as typed; both assignments are added after
+    every rule has judged it, as the marker is."""
     segment = command.segments[0]
     root = _project_root(segment.where, ctx)
     if root is None:
@@ -143,8 +184,17 @@ def marker_rewrite(ctx, command) -> Rewrite | None:
     write_marker(ctx, key, root)
     original = str(ctx.tool_input.get("command", ""))
     tool_input = dict(ctx.tool_input)
-    tool_input["command"] = f"{CALLER_PREFIX}{key} {original}"
+    tool_input["command"] = f"{CALLER_PREFIX}{key} {_path_prefix()}{original}"
     return Rewrite(tool_input=tool_input, reason=f"the caller marker {key} of this vsdd call")
+
+
+def _path_prefix() -> str:
+    """The ``PATH`` assignment that puts the plugin's ``bin/`` first on the
+    path of the one rewritten call. ``shlex.quote`` keeps a root with a space
+    or a non-ASCII character one word; the expansion rides in double quotes,
+    so every shell resolves the caller's own path behind it."""
+    bin_dir = PLUGIN_ROOT / "bin"
+    return f"PATH={shlex.quote(str(bin_dir))}:\"$PATH\" "
 
 
 def _project_root(directory: str, ctx) -> Path | None:

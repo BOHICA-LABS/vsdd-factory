@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-hook-core-C1-1",
+    "origin": "widening hook-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_run_guarded; next/plugins/vsdd-factory/py/vsdd/events.py::events_dir_of",
+    "problem": "Caused by the fix round. Two branches it added. (1) WR-hook-core-5's flush guard ends with `except (OSError, ValueError): return code`. That skips the commit, as meant, but it also skips `_debug(ctx, started, code, payload_text, env)`. On a stdout that cannot be flushed (a closed pipe), the call's runner.slow event, its runner.call event under VSDD_FACTORY_HOOKS_DEBUG=1, and its payload capture are lost, although topics/event-log.md logs every call as runner.call for diagnosis. (2) events_dir_of gained `environ.get(...) if environ is not None else None`. No test reaches the None branch, and no caller passes None.",
+    "proposed_resolution": "(1) In _run_guarded: `flushed = True`; try both flushes, and on (OSError, ValueError) set `flushed = False`; then `if flushed: _fingerprint_commit(ctx)`; and call `_debug(...)` on every path. Test: in tf::flush_before_commit's fault leg, set VSDD_FACTORY_HOOKS_DEBUG=1 and assert that a runner.call line is written and the record has not moved. Break: return before _debug, and the test fails. (2) Add `events.events_dir_of(None, str(project)) == project / '.factory' / 'local' / 'events'` to te::dir_tie, or drop the branch.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-C1-2",
+    "origin": "widening hook-core, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/config-fingerprint.md; rewrite/findings/sources/extra-widen-hook-core-fix.json (WR-hook-core-F1-1, WR-hook-core-F1-2)",
+    "problem": "Caused by the fix round: text it wrote misstates the facts. (1) The new upgrade sentence in records/config-fingerprint.md says that a record lacking one of the names of the list 'answers as a first session'. Plan 3.1 row 1 and fingerprint._compare give that answer only when the rest are equal. If a section the record holds was also edited, the start answers `changed` and announces that section. (2) WR-hook-core-F1-2, an unused import (F401) in H/writes.py, is recorded with on_slice_path true, although it fails no row of ordinary use. (3) WR-hook-core-F1-1 records the same defect as WR-hook-core-17, so the ledger would hold it twice.",
+    "proposed_resolution": "(1) Reword the sentence: 'A record that lacks one of the names of the list, and whose other sections are unchanged (the ordinary case after an upgrade, when a later unit adds its section), answers as a first session: the whole record is rewritten once, and an edit of the new section is announced from then on. A change to a section the record holds is announced as usual.' (2) Set on_slice_path to false on WR-hook-core-F1-2. (3) Drop WR-hook-core-F1-1 from extra-widen-hook-core-fix.json in favour of WR-hook-core-17, which keeps the G1 resolution.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

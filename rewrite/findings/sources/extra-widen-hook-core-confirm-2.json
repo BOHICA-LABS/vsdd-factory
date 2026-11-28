@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-hook-core-C2-1",
+    "origin": "widening hook-core, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_hook_core_fingerprint.py::test_tf_flush_before_commit (fault leg); next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_run_guarded (`if flushed: _fingerprint_commit(ctx)`)",
+    "problem": "No test fails for the flush guard: the record must not move when the flush raises, and no break of that is caught. The order leg sets `monkeypatch.setattr(hook_main, \"fingerprint\", Spy)`, whose commit writes nothing, and never undoes it. The fault leg runs under the same Spy, so main._fingerprint_commit calls Spy.commit, and `read_record(project) == before` and `fp.check(...).state == \"changed\"` hold whatever the guard does. Measured in a clone of the mark b79f8af8: `if flushed:` replaced with `if True:` (commit after a failed flush), and `pytest -q -p no:cacheprovider tests/hooks/test_hook_core_fingerprint.py -k test_tf_flush_before_commit` printed '1 passed'. Not caused by this round: the Spy and the vacuous leg date from fix-1 (WR-hook-core-5's test, when the guard was `return code`). So WR-hook-core-5's outcome 'Break: dropping the flush fails both legs' is true of the order leg only, and C1-1's account 'the record stays unmoved' rests on this same leg. The behaviour itself holds. Through the real launcher (a copy from helpers.launch_copy) with stdout a pipe whose read end is closed and VSDD_FACTORY_HOOKS_DEBUG=1, the record did not move, one runner.call line was written, and the next start announced '[commands]'. Off the path of ordinary use: a closed pipe at session start.",
+    "proposed_resolution": "In test_tf_flush_before_commit, put the real module back before the fault leg: `monkeypatch.setattr(hook_main, \"fingerprint\", saved)` (or `monkeypatch.undo()`) just before `primed = fp.check(as_project(project))`. Measured in the clone: with that one line the test passes on the mark, and with `if True:` in _run_guarded it fails (the record's ts moved). Break: commit regardless of `flushed`, and the test fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-C2-2",
+    "origin": "widening hook-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::_mask_all, ::_replace_values",
+    "problem": "Branches of the mask that no test reaches. Parts (1) and (2) were added by this round, and part (3) by fix-1. (1) The set and frozenset branch of _mask_all. Replaced in a clone of the mark with `rebuilt[id(node)] = node`, which hands the raw set back, the run of test_hook_core_events, test_hook_core_ctx and test_hook_core_prompt printed '24 passed'. (2) _mask_all's `id(node) in seen` test. Dropped, test_hook_core_events printed '8 passed'. Without it a cyclic value loops forever. (3) The set branch of _replace_values. Deleted, test_hook_core_events, test_hook_core_ctx, test_hook_core_prompt and test_emit printed '31 passed'. The first confirmation's 'tuple and set walked, each break fails te::masked_faults' holds for tuple, not for set. No secret leaks through a set: a set field is never written, because EventLog.log raises TypeError ('Object of type set is not JSON serializable') and Ctx.log swallows it. The branches cannot be seen in the log.",
+    "proposed_resolution": "Test them directly, in a te case. redact_values({'s': {secret}}, [secret]) == {'s': {'<redacted>'}}. With events._replace_values monkeypatched to raise, the same for a set and for a frozenset. `a = [secret]; a.append(a)`: _mask_all(a) returns under signal.alarm(5). Break: drop either set branch, or the `seen` test, and the case fails. Or remove the set branches from both walks and say in redact_values' docstring that a set field is never logged.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hook-core-C2-3",
+    "origin": "widening hook-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py::Ctx.log (line 640); next/plugins/vsdd-factory/py/vsdd/events.py::_mask_all",
+    "problem": "Caused by this round. Ctx.log's fault leg calls `_events._mask_all`, an underscore name of another module. The rule is UNIT-TEMPLATE [K8]: no import of another module's underscore name; the name is made public by an edit section 2 lists. events.py is a hunk of this unit. A search of next/plugins/vsdd-factory/py for `_events._` and `events._<name>` finds this one use, and the base 1500dfea has none.",
+    "proposed_resolution": "Rename events._mask_all to events.mask_all, add it to events.__all__, and call it from Ctx.log and redact_values. Or let redact_values(value, None) mean the wholesale mask, and have Ctx.log call that. Test: a tx or te source check that model.py holds no `_events._`. Break: put `_events._mask_all` back, and the check fails.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

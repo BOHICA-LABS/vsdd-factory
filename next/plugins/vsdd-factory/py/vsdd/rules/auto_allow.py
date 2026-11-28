@@ -30,6 +30,7 @@ from ..hooks.model import Permit
 
 __all__ = [
     "SCOPES",
+    "ARGUMENT_PATTERN",
     "Call",
     "Opt",
     "GIT",
@@ -58,6 +59,20 @@ _MAX_TEXT = 8192
 # ============================================================================
 # 3.2 The token grammar
 # ============================================================================
+
+#: One argument of ORCH-2's grammar, the hook core's one spelling of it
+#: (WB-auto-allow-4, finding STACK-hook-core-2): the same object
+#: ``hooks/caller.py`` publishes, never a second literal. The lexer below
+#: extends the pattern's grammar with the double-quoted literal, the
+#: ``&&``/``|`` joiners and the ``2>&1`` dup, which the one-argument pattern
+#: does not speak; :func:`_decode` accepts every other token exactly when
+#: this pattern matches it. The cross test with hook-core ties the reader to
+#: the pattern differentially, over random tokens.
+ARGUMENT_PATTERN = _caller.ARGUMENT_PATTERN
+
+#: The same pattern, compiled: the decoder's one acceptance rule
+#: (STACK-hook-core-2).
+_ARGUMENT_RE = re.compile(ARGUMENT_PATTERN)
 
 _BARE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-")
 _BARE_FIRST = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./")
@@ -166,19 +181,25 @@ def _assemble(tokens: list[str], joiner: str, calls: list[Call]) -> bool:
 
 def _decode(token: str) -> str | None:
     """The decoded value of one raw token: the quotes of one quoted literal
-    removed, a bare ``=``-prefixed quote kept."""
+    removed, a bare ``=``-prefixed quote kept. A token that is no
+    double-quoted literal is accepted exactly when the core's one-argument
+    pattern matches it (STACK-hook-core-2) — the pattern's bare-word,
+    single-quoted-literal and ``=``-prefix rules are read from
+    :data:`ARGUMENT_PATTERN`, never spelled a second time; the double-quoted
+    literal is this rule's own extension and keeps its own rules."""
     start = _quote_start(token)
-    if start is None:
-        if not token or token.startswith("=") or any(char not in _BARE for char in token):
+    if start is not None and start[1] == '"':
+        prefix, _quote, body = start
+        if any(char in _DOUBLE_FORBIDDEN for char in body):
             return None
+        if prefix and (not prefix.endswith("=") or prefix.startswith("=")):
+            return None
+        return prefix + body
+    if _ARGUMENT_RE.fullmatch(token) is None:
+        return None
+    if start is None:
         return token
-    prefix, quote, body = start
-    forbidden = _SINGLE_FORBIDDEN if quote == "'" else _DOUBLE_FORBIDDEN
-    if any(char in forbidden for char in body):
-        return None
-    if prefix and (not prefix.endswith("=") or prefix.startswith("=")):
-        return None
-    return prefix + body
+    return start[0] + start[2]
 
 
 def _quote_start(token: str) -> tuple[str, str, str] | None:
