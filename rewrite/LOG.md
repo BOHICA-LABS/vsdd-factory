@@ -2249,3 +2249,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `artifacts-rule` (`w3oxsy9n1`, `wf_e6c4d60a-55b`), `rules-secrets` (`wuwwbspj6`, `wf_cbee4541-bba`). Each runs a set
   with the whole hooks suite from its build step on; each owes a story run before it lands. Twelve workflows are
   in flight; the two small trunk rounds (`fix-schemas`, `fix-survey-plan`) wait for a free place.
+- 16:25: with the load average down to about 300 after the full check, the two small trunk rounds were launched from
+  `11e38458`: `fix-schemas` (`wlyo7fhqq`, `wf_e505b82c-6d2`) and `fix-survey-plan` (`w0qmsiv2x`, `wf_3f405138-6a6`). Their
+  launch files were written again after the cut so that they name the commit the worktrees stand on. Fourteen
+  workflows are in flight.
