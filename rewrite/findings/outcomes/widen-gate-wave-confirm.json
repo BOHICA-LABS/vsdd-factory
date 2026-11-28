@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-gate-wave-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The first part holds: a row's own finding no longer starves a failing suite (break: return the own findings alone, caught by job::test_default_findings_per_failing_check). The second part, the suite's 'failed:' lines kept out of the lint and build findings' observed text, is built (_observed_lines) but untested: with 'failed: ' added to every check's prefixes, test_default_findings_per_failing_check, test_failing_gate_names_failing_checks and all of test_gate_wave_fix.py pass (13 passed). The test's docstring claims the filter, but in it lint and build pass, so no other default finding exists to look at. To do: a failing build and a failing suite in one measurement; assert the build finding's observed text holds 'commands.build failed' and no 'failed: ' line; break: the 'failed: ' prefix for every check.",
+    "where": "next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 3 hold: path F now refuses loud like E (break: swallow the rotation error in _cached, caught by cli::test_cached_refuses_loud_without_the_schedule), and cli::test_pass_pending_then_result passes with the stand-in, since the rotation and the fix units moved into the command (_finish). Part 2, the own-run rule, has no test that fails: with _serve_own_run reduced to popping 'run' (no second attach), tests/unit/test_gate_wave_fix.py::test_served_to_another_run still passes (1 passed). The test's first measure collects run A's result, so run B's attach starts a new job whatever the rule says; the path the rule guards (run A's result done and uncollected when run B attaches) is never reached. To do: start run A with wait=0, wait for the job's done record without collecting it, then measure as run B and assert B's round exists with round 1 and A's result is not the one served; break: drop the second attach in _serve_own_run.",
+    "where": "next/tests/unit/test_gate_wave_fix.py"
+  },
+  {
+    "id": "WR-gate-wave-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed (the closure cap, the same mechanism). The reviewer's case is fixed: twelve failed rounds of thirty failures write (break: no trimming, caught by job::test_round_cap). A second case remains, brought in by WR-8's fix: _round_holdout_write stores the holdout object, contracts map included, into the round entry by a second closure_update that never trims, and _trim_rounds shrinks only findings and failed lines, never holdout or stories. Measured in a scratch clone with a sample of 30 scenarios of 4 contracts each: the 4th passing round's holdout write is refused over_cap (record at 12,788 of 16,000 bytes); the StoreRefused leaves _finish and measure (only _Refused is caught), so the command answers exit 2 'internal error: StoreRefused' after the worker wrote a passing record and round, and path F does the same on every later call. Change of approach: one write per measurement, the round and its holdout in one closure_update under one trim that covers every field that grows (old rounds' holdout cut to the seed and the scenario ids, or the per-round holdout kept beside the evidence record with only its path in the round), and refusals of that write answered as path H; test job::round_cap_holdout: twenty passing rounds with a 30 by 4 sample all write and the newest keeps its contracts; break: holdout written outside the trim.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The code stores batches (int) and holdout in the entry and review_rounds reads them, but no test reaches the stored branch: with review_rounds made to ignore the stored values (holdout = batches = None, the legacy branch as now written), test_review_rounds_reads_what_the_command_answered and test_rounds_and_review_rounds still pass (2 passed). The first uses a failed round, where stored and recomputed agree (seed '', 0); the second runs the worker alone, which stores nothing. To do: a test through measure (the command's _finish) of a passing round 1 at H1 with scenarios and batches > 0, then a scored holdout-eval step and a done round 2 at H2 with no source change; assert review_rounds' round 1 keeps batches > 0 and its contracts, as the command answered; break: recompute instead of reading the stored entry.",
+    "where": "next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The reference is measured with the real ctx and spec after scope.run is set, and its error fails the suite (break: reference {}, caught by job::test_baseline_reference). The part 'the suite rerun does not delete the old report first' is built but untested: with the unlink before the rerun removed, all 42 tests of test_gate_wave_job.py and test_gate_wave_cli.py pass. To do: job::rerun_report: a stand-in verdict with a non-empty rerun and a test command that writes no report on its second run; assert the second judgement does not read the first run's report; break: drop the unlink. A new problem beside it is WR-gate-wave-C1-2.",
+    "where": "next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Matching step.method with workflow 'wave' and reading only this cycle's runs hold (breaks: match on name, caught by rot::test_steps_of_another_cycle_do_not_score and ::test_later_round_states; drop the cycle filter, caught by the first). The part 'require an earlier done round of this wave's closure at Q' has no test that fails: with _done_round_heads dropped (any scored head counts), all 11 tests of test_gate_wave_rot.py pass, because every fixture that scores Q also writes a done round at Q. To do: rot::scored_without_round: a scored holdout-eval step at Q with no done gate-r entry at Q gives batches that are not empty; break: drop the done-round test.",
+    "where": "next/tests/unit/test_gate_wave_rot.py"
+  },
+  {
+    "id": "WR-gate-wave-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Most named tests now exist and catch their breaks (settle::unreadable_story, ::rejected_pending, ::delivered_never_moved; rot::schedule_missing; job::spec_refused, ::sandbox, ::evidence_refused, ::limit_shape; tree::no_result; the 0.14/N 50 ceil, must-pass at 0.1, the missing result, the B shape; after_real_delivery runs red and green and passes). Still missing or ineffective, each measured in a scratch clone: (1) rot::odd_names (5.1 n, a changed file 'tally/naive file.py' with the diaeresis seen as source) does not exist. (2) _drop_stale_trees: made a no-op, all 37 tests of test_gate_wave_job.py and test_gate_wave_tree.py pass. (3) An ended run: run_require replaced by run_read, cli::test_wave_and_run_refusals and ::test_paths_subject_and_exit_codes pass; the comment says 'an ended run' but only r-nope is tried. (4) tree::differential compares two functions written inside the test and never calls the product: with _suite_judge's failed-case lines dropped it passes. (5) judge() at wave: no test calls convergence.judge(findings, 'wave', []) on the gate's findings; test_finding_schema only validates a result shape. (6) needs from the first story: _needs_of over stories[:1] passes test_needs_examples, which builds one story per project. (7) kill_mid_measure keeps one lane; the reason holds (the built table has no OWN row and the worker is another process), so the two-lane kill is for wave-checks, which adds the first OWN row. To do: add (1), (2) (a stale _tmp-x-<key> worktree before an in-process work() with that key is gone after it, _tmp-other stays), (3), (4) over _suite_judge itself, (5) and (6) (two stories, only the second high: needs.security true) with their breaks; pass (7) to wave-checks.",
+    "where": "next/tests/unit/test_gate_wave_job.py, test_gate_wave_tree.py, test_gate_wave_rot.py, test_gate_wave_cli.py"
+  },
+  {
+    "id": "WR-gate-wave-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The gate-plan cross test now imports vsdd.gates.schedule, skips only on ImportError, waits 120 and asserts the final object and P4's moved notes: it holds. The baseline cross test cannot hold its promise when it is replayed: it names the cycle's baseline 'led', but P3's baseline.load matches the cycle's baseline against SOURCES rows 'ingest' and 'import' (baseline plan 3.2: BaselineError('no_record') when no row matches); and it creates the record with 'gate ingest --run <the sample's run>', which is a story run opened by 'survey story', while gate ingest refuses a run that is not an ingest run (baseline plan 3.4, R3). So the test fails at 'assert code == 0' or at 'the baseline did not apply' rather than proving P3. To do: open an ingest run (run_open workflow 'ingest') for 'gate ingest', name the cycle's baseline 'ingest', and keep the two assertions; check it against baseline's own ing:: fixture.",
+    "where": "next/tests/cross/test_baseline__gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed (3.6's remedy, the same mechanism). The plain directory now gets 'a person moves it out of .worktrees/', and the branch worktree's remedy runs in its test. A second case: a directory holding .git that is not a registered worktree (a nested clone, a pruned registration) is answered 'a directory that is not a registered worktree of this repository; a person removes it (git worktree remove --force .worktrees/_integration)'; measured, that remedy exits 128 'fatal: .worktrees/_integration is not a working tree'. Also, test_integration_not_ours renames the directory to .worktrees/_integration.stray, inside .worktrees/, so it does not run the remedy its message states, and the spec sentence 'anything else is named, with the removal command for a person' (commands/gate-wave.md) no longer says what a plain directory gets. Change of approach: give git worktree remove --force only when git worktree list registers the path, 'move it out of .worktrees/' for everything else; one test per shape (plain directory, unregistered .git directory, branch worktree) that runs the remedy as written and then passes; fix the spec sentence.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Path E keeps a due reason (break caught by tree::test_skipped_reason_and_not_built_yet). Path F does not: _cached still builds skipped as 'not built yet' for every design name missing from the record's checks. Measured with commands.lint unset: E gives skipped lint 'commands.lint is not configured', the cached F answer gives lint 'not built yet'. The exit part is built (first nonzero code) but untested: _exit_of turned back into min(codes) passes all 10 tests of test_gate_wave_tree.py, since the only multi-command row has codes 0 and -1. To do: store the skipped reasons in the evidence record (or derive F's skipped from the rows of _table() and their due reasons) so F writes 'not built yet' only for names with no row; tests: F with lint unset keeps the reason; a row with commands exiting 0 and 3 reports exit 3; breaks: F as now; min.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Most broad excepts are narrowed, the SARIF read is no longer swallowed and StoreBusy is caught only around taking LOCK. Still open: (1) _undelivered_with_source, which the finding names, keeps 'except Exception: # noqa: BLE001 - an unplaced draft is undelivered' around position(). (2) The StoreBusy scope has no test: with the try widened back over _measured, all 42 tests of test_gate_wave_job.py and test_gate_wave_cli.py pass. (3) The narrowing of fix_units went below 3.4: see WR-gate-wave-C1-1. To do: catch position()'s named errors only (ArtifactError, StoreError); add job::busy_inside: a StoreBusy raised inside the measurement (flush.lock held) is not answered 'a delivery holds .worktrees/_integration'; break: the try over _measured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py, next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  }
+]

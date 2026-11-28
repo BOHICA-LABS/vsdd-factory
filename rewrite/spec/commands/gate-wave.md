@@ -12,19 +12,38 @@ and UI.
 
 ## Syntax
 
-`vsdd gate wave --wave <id> [--settle] [--repo <name>] --run <id>`. A job command
-([[topic:long-commands]]).
+`vsdd gate wave --wave <id> [--settle] --run <id>`. A job command
+([[topic:long-commands]]). There is no `--only` and no `--repo` on this command: its whole check table
+runs, and in a hub the wave gate is per repository.
 
 ## What it does
 
 "Runs the suite, lint and build on the integration head in a worktree the tool owns
 (`.worktrees/_integration/`), so the person's own checkout is never switched. It also runs mutation testing
 for stories that carry the requirement and the fidelity check for service clones the wave touched." The
-checks run "in parallel inside the tool"; the check list is in [[topic:gates]]. "With `--settle` it first
-moves stories that wait on a person to a later wave, together with their dependents, when no delivered
-story depends on them, creating a trailing wave if this is the last one; it reports any story that still
-blocks the gate in `pending`. When the measured gate fails, its output already carries the fix units, so no
-separate `new-fix` clerk is needed in that case."
+checks run "in parallel inside the tool" — checks in different trees run at once, and one tree's commands
+run in table order — and a check whose tree is its own runs in a detached worktree beside the integration
+one; the check list is in [[topic:gates]]. The worker holds the local delivery lock from before the
+integration worktree is forced to its last write, so a delivery cannot interleave with a measurement.
+While its job runs it prints the pending output. Nothing is measured while a story of the wave is pending:
+the pending stories are named, and the measurement waits for them.
+
+"With `--settle` it first moves stories that wait on a person to a later wave, together with their dependents,
+when no delivered story depends on them, creating a trailing wave if this is the last one; it reports any
+story that still blocks the gate in `pending`." Only the wave that is open is measured; a wave emptied by
+`--settle` is measured with the integration head as its base. When the measured gate fails, its output
+already carries the fix units, so no separate `new-fix` clerk is needed in that case; the command writes
+one fix story per fix group, at a location that exists, admitted under the run.
+
+A round is one head measured by one run: the result is cached per wave and head — a passing record whose
+check table is today's is served without measuring again — and each measurement writes one gate round,
+`gate-r<k>`, into the wave's closure, with the round counting per run. The rotation seed is drawn from the
+wave and the head, so one seed and one sample belong to both; must-pass scenarios are never rotated out,
+the rest are sampled at `holdout.rotation`, and the sample is delivered in batches of `holdout.batch` —
+empty only when an earlier round at another head scored the sample and no source-class file changed since.
+`.worktrees/_integration` is the tool's while it is absent or a registered worktree of this repository on
+a detached head; anything else is named, with the remedy for a person: a directory git does not register
+is moved out of `.worktrees/`, a registered worktree is removed with `git worktree remove --force`.
 
 The wave's fix rounds come through [[command:story-new-fix]]; "a finding counts as fixed when its fix story
 was delivered". In a multi-repository project "the gate, its rounds and its integration worktree are per

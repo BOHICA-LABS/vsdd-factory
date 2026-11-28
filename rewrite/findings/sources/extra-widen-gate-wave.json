@@ -1,0 +1,82 @@
+[
+  {
+    "id": "WB-gate-wave-1",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/gates.md, section 'Checks inside a gate'",
+    "problem": "The spec keeps the checks 'in parallel inside the tool' without saying what that means. The built answer (plan gate-wave.md D3) is: checks in different trees run at once, one tree's commands run in table order, because two toolchain commands in one working tree are not safe at once, and a check whose tree is its own runs in a detached worktree beside the integration one. The gate-wave command spec now carries this sentence; the topic, which owns the general rule for wave, release, ingest and sweep, does not yet.",
+    "proposed_resolution": "Move the sentence 'checks in different trees run at once; one tree's commands run in table order, as two toolchain commands in one working tree are not safe at once' from commands/gate-wave.md into topics/gates.md 'Checks inside a gate', where every job gate reads it.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-wave-2",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/closure.md, section 'What a closure record holds'",
+    "problem": "The record spec says 'a wave's record holds its stories and its gate rounds', but the built round entry (plan gate-wave.md 3.5) holds no stories list of its own beyond ids, and the shape is one entry per measurement: stages['gate-r<k>'] = {state: done|failed, sha, at, run, round, stories, failed, needs, findings}. The record spec's wording invites reading the rounds as a list beside the stories.",
+    "proposed_resolution": "Word the bullet as 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round', so the schema's stages shape and the spec agree.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-wave-3",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/junit.py (the report grammar), next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_place_of_failure",
+    "problem": "Ledger entry for the suite's finding location (plan gate-wave.md 5.4): a JUnit report without file attributes, or whose first failing case's file is not in the measured tree, puts the suite's fix finding at .factory/factory.toml - an existing file, but one that says nothing about the failing test. The grammar knows the file rule for red and green (classname prefix); the wave's D7 location needs the same rule when the report carries no file attribute.",
+    "proposed_resolution": "When the report carries no file attribute, locate the suite's finding by the classname-prefix rule the junit module already owns (file_from_classname over the tree's tests-class files) before falling back to .factory/factory.toml. Belongs to the junit grammar's owner; the wave gate consumes it as it consumes read_report.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-wave-4",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree",
+    "problem": "unit_tree answers only the story workflow; for workflow 'wave' it raises WorktreeError('missing'), so a relayed wave finding whose location is a real file of the integration tree is reported by step-results as tree_unknown and loses its grounding. The wave gate now writes findings whose location paths exist in .worktrees/_integration.",
+    "proposed_resolution": "Let unit_tree(root, 'wave', subject) return worktrees.integration_path(root) for a wave (the subject is the wave id; the tree is the integration worktree). Until then a relayed wave finding with a path surfaces as step-results/tree_unknown.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-gate-wave-5",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py, next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py",
+    "problem": "For G1 (plan gate-wave.md 6): a product started by 'vsdd env start --subject <anything>' runs in the integration worktree only when the subject is a story; a subject that is no story (a wave id, say) also runs in the project root, and the wave gate's rounds and local delivery force .worktrees/_integration under the product while it measures, so a running product's tree is re-set beneath it at each gate round.",
+    "proposed_resolution": "Either pin the product's cwd to a tree the gate does not force (its own detached worktree), or document that a product measured at a wave runs under the round's tree and must be restarted by the step that started it. Needs G1's call.",
+    "packages": ["G1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-gate-wave-6",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+    "problem": "For G4a (plan gate-wave.md 6): story deliver resets .worktrees/_integration to the delivery target without the proof D12 demands (that the path is the tool's worktree, or a registered worktree of this repository on a detached head). A person's or a foreign worktree standing there is force-reset by a delivery.",
+    "proposed_resolution": "Have deliver.py reuse gate_wave.integration_is_ours (or move that predicate into the worktree library) before it resets the integration worktree, and refuse with the same remedy line when the tree is not the tool's.",
+    "packages": ["G4a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-gate-wave-7",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::prune",
+    "problem": "For S2c (plan gate-wave.md 6): the _tmp-<check>-<job key> worktrees and the .factory/local/tmp/<key>.* output files of a job whose key is dead are only reclaimed when the same job key runs again; a lost worker whose key never recurs leaves both behind indefinitely, and prune does not know the _tmp-* naming.",
+    "proposed_resolution": "Teach jobs.prune (or the checkpoint's sweep) to remove .worktrees/_tmp-*-<key> and .factory/local/tmp/<key>.* for lock-free job keys older than the retention window.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-wave-8",
+    "origin": "widening gate-wave, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/evidence-record.schema.json",
+    "problem": "For C1 (plan gate-wave.md 6): the evidence schema's gate description named four gates only. As recorded here for the ledger: seam 2 has already widened the description to the whole GATES tuple, and the wave gate's record fields (base, table, checks, failed) are not declared properties of the schema, which the open schema permits.",
+    "proposed_resolution": "Declare the wave record's own fields (base, table, checks, failed) on the schema when C1 next passes over it; the description half is done.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  }
+]

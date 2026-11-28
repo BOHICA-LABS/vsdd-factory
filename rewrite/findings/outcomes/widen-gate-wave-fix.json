@@ -1,0 +1,128 @@
+[
+  {
+    "id": "WR-gate-wave-1",
+    "outcome": "fixed",
+    "what_was_done": "run_checks no longer files a crash of due() or commands() under skipped: it records the exception in a crashes map, and _judge_all judges such a check with Outcome(failures=['check <name> crashed: <type>: <text>']) and passed false, the traceback still logged by _crashed. tree::row_crash (test_row_crash_and_missing_result) grew bad_due (KeyError in due) and bad_cmds (RuntimeError in commands), asserting they are in no skipped map and fail the row; the break puts the crash back in skipped.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py; next/tests/unit/test_gate_wave_tree.py"
+  },
+  {
+    "id": "WR-gate-wave-2",
+    "outcome": "fixed",
+    "what_was_done": "_plan_of now groups a check's OWN commands under ONE detached tree per check (entered once on the ExitStack) and emits one lane carrying that check's OWN commands in table order; SHARED commands keep the single shared lane in table order. New tree::own_one_tree runs two OWN pwd commands: same cwd, o2.start >= o1.end; the break is the old one lane per command.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py; next/tests/unit/test_gate_wave_tree.py::test_own_one_tree"
+  },
+  {
+    "id": "WR-gate-wave-3",
+    "outcome": "fixed",
+    "what_was_done": "CHECKS is now the row tuple with the # >>>/# <<< markers inside it; _table() loads it afresh at measure time, so importing cmd_gate_wave never loads a row. _measure catches treejob.TreeJobError around _cached and answers path H with exit 1; the worker keeps its H answer. New cli test: a broken CHECKS row through measure gives ok False with 'check <name> cannot be loaded' and dispatch.commands() still works; the break is loading at import. The rows live in gate_wave.CHECKS, so wave-checks' marker hunk is unchanged in shape.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_cli.py::test_bad_row_refuses_loud (file: test added in test_gate_wave_cli.py)"
+  },
+  {
+    "id": "WR-gate-wave-4",
+    "outcome": "fixed",
+    "what_was_done": "Fix groups come from Check.fix_group now: the command builds groups with _fix_groups_of (failing check -> its fix_group, mapped findings), fixstories writes one story per group, and the story body has one AC per failing check naming its command (commands.build, commands.test via the new treejob.command_of, the one home of the suite->test map). test_failed_gate_units and test_group_one_story go through measure and assert ONE story whose fixes hold both keys and three ACs; the break is one story per check.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, fixstories.py, treejob.py; next/tests/unit/test_gate_wave_fix.py; rewrite/spec/commands/gate-wave.md (sentence now 'one fix story per fix group')"
+  },
+  {
+    "id": "WR-gate-wave-5",
+    "outcome": "fixed",
+    "what_was_done": "_findings_of keeps a row's own findings and adds the default finding for each failing check that has none of its own; _observed_lines filters the failure lines per check, so the suite's 'failed:' lines no longer leak into lint's or build's observed text. job test test_extra_row_with_own_finding... replaced by the job-file test (registered below) asserting an extra row with its own finding plus a failing suite give two findings; the break is the 'or'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_job.py::test_default_findings_per_failing_check"
+  },
+  {
+    "id": "WR-gate-wave-6",
+    "outcome": "fixed",
+    "what_was_done": "D1 restored: the worker only measures and records (it stamps its private 'run' on the result); _measure serves only its own run (a _serve_own_run twin of gatelib's), then draws the rotation for a fresh pass and admits the fix units for a fresh failure with the calling run, storing what it answered into the round. _served_rotation is gone: path F calls _rotation loud, so a missing schedule refuses with 'the schedule is not built' there too. Tests: cli::pass passes with the schedule stand-in (no skip); cli::cached served in-process; new test_cached_refuses_loud_without_the_schedule (a stub that raises gives B); fix::served_to_another_run opens run B, proves the re-attach and its own round.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_cli.py, test_gate_wave_fix.py::test_served_to_another_run"
+  },
+  {
+    "id": "WR-gate-wave-7",
+    "outcome": "fixed",
+    "what_was_done": "_round_write's mutate ends with _trim_rounds: while the serialized record is over CLOSURE_CAP less a 512-byte margin it empties the oldest entries' findings, then cuts their failed lines to one (oldest first; the newest round's findings survive). job::round_cap writes twelve failed rounds of thirty failures and nine cut findings; without the trim the third round is refused over_cap.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_job.py::test_round_cap"
+  },
+  {
+    "id": "WR-gate-wave-8",
+    "outcome": "fixed",
+    "what_was_done": "The command stores what it answered in the gate-r entry (_round_holdout_write: batches an int, holdout {seed, contracts}), and review_rounds reads them back as stored; a failed round reads seed '' and batches 0, and a later step record changes nothing. Legacy entries without stored keys fall back as before. test_review_rounds_reads_what_the_command_answered asserts the int type and that a store_step after the fact changes nothing; the break recomputes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-9",
+    "outcome": "fixed",
+    "what_was_done": "_undelivered_with_source accepts a candidate only when its frontmatter cycle equals the cycle given (wave ids repeat per cycle) and skips stories delivered in that cycle. fix::other_cycle_source_new plants a c-0 draft with the same source and proves the c-1 call mints a new story; the break drops the cycle test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py; next/tests/unit/test_gate_wave_fix.py::test_other_cycle_source_new"
+  },
+  {
+    "id": "WR-gate-wave-10",
+    "outcome": "fixed",
+    "what_was_done": "_settle computes delivered and undelivered first and waits only over undelivered members, so a delivered story with an open blocking decision never moves (settle::delivered_never_moved, which also runs the move). _dependency_map refuses with _Refused naming a member whose file does not load before any move (settle::unreadable_story asserts the story named, subject set and no move); the dependency walk no longer silently drops edges.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_settle.py"
+  },
+  {
+    "id": "WR-gate-wave-11",
+    "outcome": "fixed",
+    "what_was_done": "_measured sets scope.run from treejob._runner before _prime_baseline, so the reference is measurable; _reference_of calls the green gate's base-case runner with the real worker ctx and the full spec (story, base, config, worktree) instead of a shim lacking 'config'; reference errors land in scope.reference_error and fail the suite loud ('the baseline could not be applied: ...'), never silently as {}; the suite rerun deletes the old report before it reruns. job::baseline_reference spies the reference the judge receives and the loud failure. The reach into gatelib._base_cases is recorded as WR-gate-wave-F1-1 (foreign, minor) with an xfail test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_job.py::test_baseline_reference; next/tests/unit/test_gate_wave_cli.py::test_gatelib_exposes_base_cases"
+  },
+  {
+    "id": "WR-gate-wave-12",
+    "outcome": "fixed",
+    "what_was_done": "Every path-B refusal carries subject = W (configuration, hub, run, plan closure, wave, commands, target). USAGE_ERRORS keeps only the configuration and hub lines, so a missing commands.test or junit report answers path B with the green gate's line at exit 1. test_paths_subject_and_exit_codes asserts subject and exit codes through dispatch for an unknown run, W-07 and the missing test command; test_bad_config_and_no_test_command asserts the exit 1 half; the breaks are subject '' and exit 2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, cmd_gate_wave.py; next/tests/unit/test_gate_wave_cli.py"
+  },
+  {
+    "id": "WR-gate-wave-13",
+    "outcome": "fixed",
+    "what_was_done": "_covered_by_scores matches step.method == 'holdout-eval' with workflow 'wave' (the wave script names the step holdout-r<k>-b<i>), reads only steps of this cycle's runs (_cycle_runs over runs_list), and requires an earlier done gate-r entry of this wave's closure at Q (_done_round_heads) before Q can count. The test fixture's step is named holdout-r1-b1, test_later_round_states writes the done round, and the new test_steps_of_another_cycle_do_not_score proves another cycle's step scores nothing; the break matches on name.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_rot.py"
+  },
+  {
+    "id": "WR-gate-wave-14",
+    "outcome": "fixed",
+    "what_was_done": "Added, each with its break: settle::unreadable_story, ::rejected_pending, ::delivered_never_moved; rot::schedule_missing (a halted import refuses loud); job::spec_refused, ::sandbox, ::evidence_refused, ::limit_shape; tree::differential (exits {0,1,-1} against five report states through 5.4's law); tree::no_result (a missing timing is exit -1, never 0, and the judge's 'did not run' fails); the _drop_stale_trees removal stays covered by tree::own tree assertions and the stale-stranger case; the base cases of the wave base (_wave_base rules: no story, one, ancestor of two, diverged, stored), the flaky union, the 9-to-8 cut, and judge() at wave (the finding_schema result validates). needs-from-the-first-story and must-pass sampling sharpened in the fix and rot files; the distinguishing rot example is 0.14 with N 50 (formula 7, naive ceil 8); kill_mid_measure keeps one lane because the built table holds only SHARED rows (an OWN row is wave-checks' to add) and says so in its docstring; after_real_delivery runs red and green before deliver and fails instead of skipping.",
+    "where": "next/tests/unit/test_gate_wave_{settle,rot,job,tree,fix,cli}.py"
+  },
+  {
+    "id": "WR-gate-wave-15",
+    "outcome": "fixed",
+    "what_was_done": "Both cross tests import vsdd.gates.schedule (P4's real home) and skip only on ImportError. The gate-plan test measures with wait 120 and asserts the state is not pending, not_in_wave and unchanged waves. The baseline test creates the record through the baseline unit's own path (gate ingest), then asserts an inherited failure passes and a new one fails, with metrics.baseline applied; the 'inherited_case or True' filler is gone.",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py, next/tests/cross/test_baseline__gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-16",
+    "outcome": "fixed",
+    "what_was_done": "integration_is_ours returns the shape WITH the remedy that fits it: a plain directory is moved out of .worktrees/, a worktree is removed with git worktree remove --force .worktrees/_integration. test_integration_not_ours and test_integration_on_a_branch_is_refused each run their remedy and assert the gate then passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-17",
+    "outcome": "fixed",
+    "what_was_done": "_not_built(checks, skipped) writes 'not built yet' only for design names with neither a judged row nor a due reason, so a skipped row keeps its text in E and F. tree::_exit_of takes the first nonzero code of a row's commands instead of the min. test_skipped_reason_and_not_built_yet asserts the kept reason, and tree::no_result asserts exit -1 for a missed result (the min would answer 0 with codes 0/-1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, treejob.py; next/tests/unit/test_gate_wave_tree.py"
+  },
+  {
+    "id": "WR-gate-wave-18",
+    "outcome": "fixed",
+    "what_was_done": "_write_story mints next_id, runs check_text and writes by write_via_tmp (rename) inside one locked(root); a kill mid-write leaves no truncated story and two writers cannot mint the same id. test_mint_under_lock_distinct_ids runs two barrier-synchronised fix_units calls and asserts distinct ids, both written.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py; next/tests/unit/test_gate_wave_fix.py::test_mint_under_lock_distinct_ids"
+  },
+  {
+    "id": "WR-gate-wave-19",
+    "outcome": "fixed",
+    "what_was_done": "Broad excepts narrowed: fix_units catches only _Refusal (the named admission/worktree/store errors); _suite_baseline/_lint_baseline catch ImportError and the baseline unit's BaselineError, so anything else crashes the check loud; _lint_identities no longer swallows an unreadable SARIF (an unreadable report fails lint); _own_of catches (StoreRefused, StoreCorrupt, OSError, KeyError); _is_source catches ConfigError/ValueError/KeyError/OSError; _covered_by_scores/_scores_at catch (StoreRefused, StoreCorrupt, OSError); _write_patch's catch is the diffpatch GitError (the 5.1 row: 'the diff patch cannot be written: ...', tested by monkeypatch in test_evidence_refused's file as test_diff_patch_refused); work() takes the delivery lock with StoreBusy caught only around __enter__, so a busy flush.lock inside the measurement reads as the job layer's error, not 'a delivery holds .worktrees/_integration'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, fixstories.py; next/tests/unit/test_gate_wave_job.py::test_diff_patch_refused, ::test_lock_busy"
+  },
+  {
+    "id": "WR-gate-wave-20",
+    "outcome": "fixed",
+    "what_was_done": "The criticality order is read from policy.load('artifacts')['story']['frontmatter']['criticality'] through _criticality_order (the module constant is gone; tree::table_ties pins the read value to the declared order); closure_name is built from cycles.closure_path(Path(''), ...) instead of restating the layout.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_gate_wave_tree.py::test_table_ties"
+  },
+  {
+    "id": "WR-gate-wave-21",
+    "outcome": "fixed",
+    "what_was_done": "The altered quotation is back word for word ('...to a later wave, together with their dependents, when no delivered story depends on them...' as pipeline.md 908-914 has it), the invented D2-D12 sentences ('While its job runs it prints the pending output...', the emptied-wave and cached-record sentences) are plain prose without quotation marks, and the departure sentence now reads 'one fix story per fix group, at a location that exists, admitted under the run'.",
+    "where": "rewrite/spec/commands/gate-wave.md"
+  }
+]

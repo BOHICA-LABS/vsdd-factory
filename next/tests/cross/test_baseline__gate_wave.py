@@ -1,0 +1,159 @@
+"""P3 through both units' real entry points (RESOLUTIONS-gates P3; plan
+gate-wave.md 4, ``job::baseline_stand_in``): the wave gate's suite check
+judged by the real ``vsdd.gates.baseline``, the record written by the
+baseline unit's own path. First runs on a stack that holds ``baseline``
+below ``gate-wave``; skips only when the unit is not on the stack."""
+
+import subprocess
+import sys
+
+from tests.unit import wave_project
+from tests.unit.gate_project import STORY
+from vsdd.gates import gate_wave
+
+FAILING_TEST = '''import unittest
+
+
+class TestBroken(unittest.TestCase):
+    def test_breaks(self):
+        self.fail("the wave must see this")
+'''
+
+SECOND_FAILING_TEST = '''import unittest
+
+
+class TestMoreBroken(unittest.TestCase):
+    def test_more_breaks(self):
+        self.fail("the wave must see this too")
+'''
+
+BASELINE_TEST = '''import unittest
+
+
+class TestWasAlreadyBroken(unittest.TestCase):
+    def test_was_broken(self):
+        self.fail("broken at the baseline too")
+'''
+
+
+def _provider():
+    try:
+        from vsdd.gates import baseline
+    except ImportError:
+        return None
+    return baseline
+
+
+def _head(root) -> str:
+    return subprocess.run(["git", "rev-parse", "develop"], cwd=root,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def _base(ns) -> str:
+    from vsdd.state.cycles import closure_read
+
+    closure = closure_read(ns.root, ns.cycle, "story", STORY) or {}
+    return (closure.get("delivery") or {}).get("base", "") or _head(ns.root)
+
+
+def _work(ns):
+    import time
+    import types
+
+    from vsdd.config import load
+    from vsdd.gates.jobs import JobContext
+
+    log = ns.root / ".factory" / "local" / "jobs" / "wave0000cross00.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.touch()
+    ctx = JobContext(
+        root=ns.root, key="wave0000cross00",
+        args={"wave": ns.wave, "cycle": ns.cycle, "run": ns.run, "head": _head(ns.root),
+              "base": _base(ns), "branch": "develop", "moved": []},
+        config=load(ns.root / ".factory" / "factory.toml"),
+        log=log, deadline=time.monotonic() + 3600.0, guard={"pgid": None},
+        limit_seconds=3600,
+    )
+    schedule = types.ModuleType("vsdd.gates.schedule")
+    schedule.wave_scenarios = lambda *a, **k: []
+    schedule.move_stories = lambda *a, **k: "W-02"
+    saved = sys.modules.get("vsdd.gates.schedule")
+    sys.modules["vsdd.gates.schedule"] = schedule
+    try:
+        return gate_wave.work(ctx)
+    finally:
+        if saved is not None:
+            sys.modules["vsdd.gates.schedule"] = saved
+        else:
+            sys.modules.pop("vsdd.gates.schedule", None)
+
+
+def test_baseline_terms_of_a_wave(tmp_path):
+    """P3: with the baseline record the baseline unit wrote, an inherited
+    failure passes and a new one fails; without the record, every failure
+    counts."""
+    baseline = _provider()
+    if baseline is None:
+        import pytest
+
+        pytest.skip("baseline is not on this stack yet")
+
+    import io
+    import json
+
+    from tests.unit import gate_project
+    from vsdd.cli import dispatch
+    from vsdd.state.cycles import cycle_read, cycle_write
+    from vsdd.state.runs import run_open
+
+    ns = wave_project.make(tmp_path, [STORY], name="baselined")
+    wave_project.deliver(ns, STORY, {"tally/blade.py": gate_project.BLADE_FIXED,
+                                     "tests/test_was_broken.py": BASELINE_TEST,
+                                     "tests/test_broken.py": FAILING_TEST})
+    wave_project.set_keys(ns.root, "commands", build="", lint="",
+                          test=f"{sys.executable} tools/junit_runner.py",
+                          test_report="junit:build/junit.xml")
+    record = cycle_read(ns.root, ns.cycle)
+    record["baseline"] = "ingest"  # BL.NAMES: ingest or import (plan 3.2)
+    cycle_write(ns.root, record)
+
+    # the baseline unit's own path measures the standing record here, under
+    # a run of the ingest workflow (baseline plan R3: a run that is not an
+    # ingest run is refused)
+    ingest_run = run_open(ns.root, workflow="ingest", cycle=ns.cycle,
+                          session="the clerk")
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(
+        ["-C", str(ns.root), "gate", "ingest", "--run", ingest_run["id"], "--json"],
+        stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp_path)})
+    ingest = json.loads(out.getvalue()) if out.getvalue().strip() else {}
+    assert code == 0, (ingest, err.getvalue())
+    stored = baseline.load(ns.root, ns.cycle)
+    assert stored is not None, "gate ingest wrote no baseline record"
+
+    # the second failing test is new against the baseline: the gate fails
+    wave_project.deliver(ns, STORY, {}, message="keep the head")
+    (ns.root / "tests" / "test_more_broken.py").write_text(SECOND_FAILING_TEST)
+    subprocess.run(["git", "add", "-A"], cwd=ns.root, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "a new failing test"], cwd=ns.root,
+                   capture_output=True)
+    output = _work(ns)
+    assert output["ok"] is True
+    suite = output["metrics"]["checks"]["suite"]
+    if suite.get("baseline") != "applied":
+        import pytest
+
+        pytest.fail(f"the baseline did not apply: {suite}")
+    assert output["passed"] is False
+    assert any("does not list" in one for one in output["failures"])
+
+    # only the inherited failure is left: it does not fail the gate
+    (ns.root / "tests" / "test_more_broken.py").unlink()
+    subprocess.run(["git", "add", "-A"], cwd=ns.root, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "the new failure is gone"], cwd=ns.root,
+                   capture_output=True)
+    output = _work(ns)
+    assert output["passed"] is True, output["failures"]
+    suite = output["metrics"]["checks"]["suite"]
+    assert suite.get("baseline") == "applied"
+    assert suite.get("inherited", 0) >= 1

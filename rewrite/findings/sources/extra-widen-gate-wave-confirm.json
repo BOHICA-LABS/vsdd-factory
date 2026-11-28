@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-gate-wave-C1-1",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "problem": "Caused by the fix of WR-gate-wave-19. fix_units now catches only _Refusal, and _one converts only the errors of admission.admit; _write_story runs outside any try. So an ArtifactError from next_id or path_for (a full group), a StoreBusy from locked(root) and a StoreError from write_via_tmp leave fix_units, then _finish and measure, which catch only _Refused. 3.4 promises 'a line per group not served (an AdmissionError, WorktreeError, ArtifactError or StoreError); nothing leaves it', and 3.1 that measure raises for nothing a caller causes. Measured in a scratch clone with next_id raising ArtifactError('the group 0 is full'): fix_units raised ArtifactError instead of answering a line; through the command this is exit 2 'internal error: ArtifactError: ...' (dispatch.main's crash handler) where 5.1 m gives path G with the line.",
+    "proposed_resolution": "In fixstories._one, wrap _undelivered_with_source, _write_story and admit together and convert exactly 3.4's four classes (AdmissionError, WorktreeError, ArtifactError, StoreError) to _Refusal; leave everything else to the job layer. Test fix::write_refused_is_a_line: next_id raising ArtifactError and locked raising StoreBusy each give a line naming the group and the other groups served; break: the narrow catch as now.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C1-2",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Caused by the fix of WR-gate-wave-11. _prime_baseline sets scope.baseline_state = 'applied' once the record loads and before _reference_of runs; when the reference measurement raises, the new handler keeps the error but leaves the state 'applied' (the old handler set 'not applied'). Measured in a scratch clone with gatelib._base_cases raising: passed false, metrics.baseline 'applied', while metrics.checks.suite.baseline is 'not applied'. 3.2 gives metrics.baseline as '', 'applied' or 'not applied': the answer says the comparison applied when it did not.",
+    "proposed_resolution": "In _prime_baseline, set baseline_state to 'applied' only after _reference_of returns, and to 'not applied' in the handler; or take metrics.baseline from the suite row's own state. Extend job::baseline_reference's second half to assert metrics.baseline == 'not applied'; break: the state set before the reference.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C1-3",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_fix.py, next/tests/unit/test_gate_wave_job.py, next/tests/unit/test_gate_wave_rot.py, next/tests/unit/test_gate_wave_tree.py",
+    "problem": "The default ruff rule set (wave-2/ORDER.md 7, rule 4) finds 7 problems in the unit's new test files, all brought in by this fix round (the same files at the built commit 13dfbcd7 are clean): F401 pathlib.Path (test_gate_wave_fix.py:7), types (test_gate_wave_job.py:665 and :776), vsdd.gates.gatelib (test_gate_wave_job.py:736), vsdd.state.steps.store_step (test_gate_wave_rot.py:152); F841 groups (test_gate_wave_fix.py:244), relative (test_gate_wave_tree.py:278). The unused groups sits in test_mint_under_lock_distinct_ids, whose last assertion 'path.read_text().rstrip().endswith(\"---\") or path.read_text()' is always true, so 'every file is complete' is not checked.",
+    "proposed_resolution": "Remove the unused imports and names; in test_mint_under_lock_distinct_ids assert that each written story loads with load_artifact and passes check_text. Check: uv run --no-sync ruff check --no-cache over the unit's files gives no problem.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C1-4",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Caused by the fix of WR-gate-wave-6. gate_wave._serve_own_run is a line-for-line copy of gatelib._serve_own_run (same docstring, same body): a second definition of the own-run rule (one home, [K8]) that agrees today and will drift.",
+    "proposed_resolution": "Keep one definition: gatelib exposes the rule under a public name (serve_own_run) and both the story gates and gate_wave call it; or gate_wave states why it needs its own. Search next/ for one definition after the change.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C1-5",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Not caused by this round (the old _groups_of parsed keys the same way). _fix_groups_of (_check_of_finding) and _findings_of find a finding's check by the key's tail after the last '/', but treejob.finding cuts a key over 200 characters to 183 characters, '~' and 16 hex, which drops that tail. Measured in a scratch clone: a suite finding at a test path of 191 characters (any path over 177 does it) gives a 200-character key ending '~b60a8a0218f54c9d', and _fix_groups_of answers {} for a failing suite, so the failed gate admits no fix unit (1.4 row 5); an own finding with such a key also gains a duplicate default finding. Measured.groups, which maps each fix group to its keys from the row itself, is never carried to the command.",
+    "proposed_resolution": "Carry the check name with each finding out of the worker (for example a private map check to keys in the worker output, stripped like 'run', or Measured.groups' content), and group by it in _fix_groups_of and _findings_of rather than by parsing the key. Test fix::long_key_story: a failing suite whose report names a test file at a path over 180 characters gives one fix unit; break: parse the key.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

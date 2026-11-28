@@ -21,7 +21,7 @@ from ..state.worktrees import WorktreeError
 from . import jobs
 from .junit import JUnitError, file_from_classname, read_report
 
-__all__ = ["STUB"]
+__all__ = ["STUB", "serve_own_run"]
 
 #: The stub marker the test-writer puts on every stub it writes and the green
 #: gate searches for in ``source``-class files (finding P3SEAM-16). Spliced
@@ -334,7 +334,7 @@ def measure(
         return not_attempted(gate, subject, f"the gate job cannot start: {exc}", sha=head)
     if outcome.pending:
         return dict(outcome.output)
-    output = _serve_own_run(root, job, outcome.output, run, wait=wait, retry=retry)
+    output = serve_own_run(root, job, outcome.output, run, wait=wait, retry=retry)
     return normalize(gate, subject, head, output)
 
 
@@ -408,9 +408,10 @@ def _cached(project, spec: dict, gate: str, *, since_full: str = "") -> dict | N
     )
 
 
-def _serve_own_run(root, job: jobs.JobSpec, output: dict, run: str, *, wait, retry) -> dict:
+def serve_own_run(root, job: jobs.JobSpec, output: dict, run: str, *, wait, retry) -> dict:
     """A result made for another run is not served (D1, PL4-16): attach again,
-    once, then strip the private ``run`` key either way."""
+    once, then strip the private ``run`` key either way. The one definition:
+    the story gates and the wave gate both call it (C1-4)."""
     served = output
     if isinstance(served, dict) and served.get("run") and run and served["run"] != run:
         outcome = jobs.attach(root, job, wait=wait, retry=retry)

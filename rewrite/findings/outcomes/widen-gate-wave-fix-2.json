@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-gate-wave-5",
+  "outcome": "fixed",
+  "what_was_done": "The code was already right (_observed_lines gives 'failed: ' to the suite alone); what was missing was a test that fails when every check is given the prefix. New job test with build and suite failing in one measurement: the build finding's observed text holds 'commands.build failed' and no 'failed: ', the suite finding's holds 'failed: '. The break (the 'failed: ' prefix for every check) makes the build assertion fail.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_build_finding_keeps_the_suite_lines_out"
+ },
+ {
+  "id": "WR-gate-wave-6",
+  "outcome": "fixed",
+  "what_was_done": "New fix-file test at the case the rule guards: run A measures with wait=0, the job record is polled to state done WITHOUT being collected, then run B measures. B's first attach is served run A's result, gatelib-style serve_own_run attaches again, and B's own job answers with round 1. The closure ends with one entry per run, both round 1. Dropping the second attach makes the closure hold only run A's entry, so the test fails.",
+  "where": "next/tests/unit/test_gate_wave_fix.py::test_served_done_but_uncollected"
+ },
+ {
+  "id": "WR-gate-wave-7",
+  "outcome": "fixed",
+  "what_was_done": "The round and its holdout are written under one trim that covers every growing field: _round_write takes holdout and batches and stores them inside its one closure_update; _trim_rounds now shrinks, oldest round first, a round's findings, then its failed lines, then its holdout (contract lists to the ids, then the seed alone), then its stories — the newest round's findings still never emptied. _round_holdout_write runs the same trim in its own mutate. _cached draws the rotation first and writes round and holdout in ONE closure_update. A refusal of the command's holdout write is answered as path H (_store_holdout raises _Refused, the gate shape with 'the wave round was refused: <code>'). New job test: twenty passing rounds of a 30-scenario, 4-contract sample all write, the record stays under CLOSURE_CAP and the newest round keeps the full contracts; the break (the holdout written outside the trim) pushes the record over the cap and refuses.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_round_write, _trim_rounds, _round_holdout_write, _store_holdout, _cached); next/tests/unit/test_gate_wave_job.py::test_round_cap_holdout"
+ },
+ {
+  "id": "WR-gate-wave-8",
+  "outcome": "fixed",
+  "what_was_done": "New job test through measure: a passing round 1 at H1 with batches [['HS-001']] and contracts {HS-001: [C-1]} stored; a holdout-eval step scored at H1, then a delivery with no source change and a passing round 2 at H2 whose batches are 0 (D9's coverage rule). review_rounds is then read with a schedule stub that answers no scenarios: round 1 keeps batches 1 and the stored contracts — a recomputation would answer 0 and no contracts, so the test fails under the break.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_review_rounds_served_answer_is_stored"
+ },
+ {
+  "id": "WR-gate-wave-11",
+  "outcome": "fixed",
+  "what_was_done": "New job test job::rerun_report: the cycle names a baseline, the stand-in verdict answers rerun non-empty, and the test command writes its report on the first run only (a build/once marker; the reference and the lanes run it in the measured tree). Assertions: the suite-rerun output file exists, and the judge was called exactly once with no second report — the old report was deleted and the rerun wrote none. Dropping the unlink makes read_report succeed and the judge be called a second time with the first report's cases, so the test fails.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_rerun_report"
+ },
+ {
+  "id": "WR-gate-wave-13",
+  "outcome": "fixed",
+  "what_was_done": "New rot test rot::scored_without_round: a done holdout-eval step at Q of this cycle's run with NO done gate-r entry at Q leaves the batches [['HS-001']]; writing the done round of the closure at Q afterwards empties them. Dropping the done-round test in _covered_by_scores makes the first assertion fail (the score alone would empty the batches).",
+  "where": "next/tests/unit/test_gate_wave_rot.py::test_scored_without_round"
+ },
+ {
+  "id": "WR-gate-wave-14",
+  "outcome": "fixed",
+  "what_was_done": "Parts 1 to 6 added, each with its break: (1) rot::odd_names — a source change in 'tally/naive file.py' (space, non-ASCII) makes the sample run again after a scored earlier round; (2) job::test_stale_own_tree_dropped — a registered _tmp-mutation-wave0000testing00 worktree is gone after an in-process work() with that key while _tmp-other stays; (3) cli::test_wave_and_run_refusals now ends the run (run_end) and asserts the refusal names 'ended'; (4) tree::test_differential was rewritten to drive gate_wave._suite_judge itself against the green gate's grammar over exits {0,1,-1} and five report states — dropping _suite_judge's case failures now fails the 'failed case' row; (5) tree::test_wave_finding_buckets calls convergence.judge(findings, 'wave', []) — placed high and holdout findings block, a low one advises, a waived key advises; (6) job::test_needs_from_any_story — two delivered stories, only the second high, needs.security is true. Part 7 (the two-lane kill test) is wave-checks': the built table has no OWN row yet, and wave-checks adds the first OWN row and the test with it, as its paths allow.",
+  "where": "next/tests/unit/test_gate_wave_rot.py::test_odd_names; next/tests/unit/test_gate_wave_job.py::test_stale_own_tree_dropped; next/tests/unit/test_gate_wave_cli.py::test_wave_and_run_refusals; next/tests/unit/test_gate_wave_tree.py::test_differential, ::test_wave_finding_buckets; next/tests/unit/test_gate_wave_job.py::test_needs_from_any_story"
+ },
+ {
+  "id": "WR-gate-wave-15",
+  "outcome": "fixed",
+  "what_was_done": "The baseline cross test now names the cycle's baseline 'ingest' (the names BL.load matches, baseline plan 3.2) and opens a run of the ingest workflow for 'gate ingest' (baseline plan R3 refuses a run that is not an ingest run), keeping the inherited-passes and new-fails assertions and the skip when baseline is not on the stack; after the ingest it asserts baseline.load answers a record before the wave measurements. Checked against baseline plan 3.4's path table (share met/not met write the record either way; not-attempted rows name the run, the configuration, the hub, the branch and the specification). The ing:: fixture files live in baseline's own worktree and are not on this tree, so the alignment is to the plan's rows.",
+  "where": "next/tests/cross/test_baseline__gate_wave.py::test_baseline_terms_of_a_wave"
+ },
+ {
+  "id": "WR-gate-wave-16",
+  "outcome": "fixed",
+  "what_was_done": "integration_is_ours offers 'git worktree remove --force' only for a REGISTERED worktree (on a branch, or of unknown shape); a directory that holds a .git but is not registered now gets the move-out remedy, which is the one that works (the remove command exits 128 there). The spec sentence in rewrite/spec/commands/gate-wave.md now names both remedies. One test per shape that runs its remedy as written: the plain directory (test_integration_not_ours, move out), the unregistered .git directory (new test_integration_unregistered_with_git, asserts 'git worktree remove' is NOT offered, then moves it out), and the registered worktree on a branch (test_integration_on_a_branch_is_refused, runs the git removal).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (integration_is_ours); next/tests/unit/test_gate_wave_job.py::test_integration_unregistered_with_git; rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "WR-gate-wave-17",
+  "outcome": "fixed",
+  "what_was_done": "The worker's evidence record now carries 'skipped' (the due reasons as measured), and path F's skipped is {**the stored reasons, **_not_built(checks, stored)} — 'not built yet' goes only to a design name with neither a judged row nor a stored reason. Tests: cli::test_cached_keeps_skipped_reasons (lint and build unset, the served record keeps both reasons, flags/mutation/fidelity/ui say not built yet) and tree::test_row_exit_is_the_first_nonzero (commands exiting 0 and 3 report exit 3; the min would answer 0).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured record, _cached); next/tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons; next/tests/unit/test_gate_wave_tree.py::test_row_exit_is_the_first_nonzero"
+ },
+ {
+  "id": "WR-gate-wave-19",
+  "outcome": "fixed",
+  "what_was_done": "Part 1: _undelivered_with_source catches only StoreRefused around position() — the evidence layer's own refusal for an unplaced draft — and no longer swallows everything. Part 2: new job test busy_inside — a StoreBusy raised by set_integration inside the measurement rises out of work (the job layer's line carries it) instead of being answered 'a delivery holds .worktrees/_integration'; widening the try over _measured makes it fail. Part 3 is WR-gate-wave-C1-1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_undelivered_with_source); next/tests/unit/test_gate_wave_job.py::test_busy_inside"
+ },
+ {
+  "id": "WR-gate-wave-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "fixstories._one wraps the lookup, the write and the admission in one try and converts exactly 3.4's four error classes (AdmissionError, WorktreeError, ArtifactError, StoreError — StoreBusy and friends included) into _Refusal, which fix_units answers as a line; _Refusal from _write_story's own checks and KeyboardInterrupt still pass through. New fix test: next_id raising ArtifactError for one group is a line naming the group while the other group's story is served, and a busy locked() is a line for a fresh group. The break (the catch only around admit) lets the ArtifactError and the StoreBusy leave fix_units and fails the test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_one, _source_of); next/tests/unit/test_gate_wave_fix.py::test_write_refused_is_a_line"
+ },
+ {
+  "id": "WR-gate-wave-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "_prime_baseline sets scope.baseline_state = 'applied' only after _reference_of returns; in the handler the state stays 'not applied'. job::baseline_reference asserts metrics.baseline == 'not applied' for the broken reference, agreeing with the suite row.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_prime_baseline); next/tests/unit/test_gate_wave_job.py::test_baseline_reference"
+ },
+ {
+  "id": "WR-gate-wave-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "All seven ruff default problems removed: the unused Path import in test_gate_wave_fix.py, the unused groups dict in test_mint_under_lock_distinct_ids, two unused types imports and an unused gatelib import in test_gate_wave_job.py, an unused store_step import in test_gate_wave_rot.py, an unused relative variable in test_gate_wave_tree.py. test_mint_under_lock_distinct_ids now asserts that each minted story loads as an artifact and passes check_text with no error, instead of the always-true disjunction. ruff check over the unit's files answers 'All checks passed!'.",
+  "where": "next/tests/unit/test_gate_wave_fix.py, test_gate_wave_job.py, test_gate_wave_rot.py, test_gate_wave_tree.py"
+ },
+ {
+  "id": "WR-gate-wave-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "One public definition: gatelib.serve_own_run (in __all__), called by gatelib.measure and by gate_wave._measure; the line-for-line copy in gate_wave.py is deleted. Interface note: gatelib's private _serve_own_run is renamed serve_own_run; no other module imported it on this tree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+ },
+ {
+  "id": "WR-gate-wave-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The finding key to check name tie is carried out of the worker instead of parsed from the key's tail: treejob.Measured gained check_of (filled by _judge_all for every row finding, an additive interface change), gate_wave._findings_of records its default findings there, the worker stamps the map on the result as the private '_check_of' (beside the private 'run' key), and _finish strips it and hands it to _fix_groups_of, which reads the map first and keeps the tail parse as fallback. New fix test with a 201-character test path: the suite's default finding key is cut to 200 with a '~' digest, and the fix unit is still admitted with the long key in its fixes — parsing the key leaves the group empty and fails the test. Along the same finding: fixstories now writes the story's source through _source_of, which keeps a key within the artifacts rule's flat frontmatter line of 200 characters (head plus '~' plus 16 hex) so a legal 200-character finding key can be written and found again — a 200-character key made the source line 210 characters and the story unwriteable.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (Measured.check_of, _judge_all); next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_findings_of, _measured, _check_carried, _fix_groups_of); next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_source_of); next/tests/unit/test_gate_wave_fix.py::test_long_path_group_carried"
+ }
+]

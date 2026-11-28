@@ -1,0 +1,8 @@
+[
+  {
+    "id": "S3B-survey-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the scenario 'last story of a wave delivered, then survey' is test tests/unit/test_gate_wave_cli.py::test_route_after_gate - after the wave gate writes the wave closure (the gate's round, state open), route.next_step answers the workflow row 'wave'; with the closure's state 'closed' it no longer does. Part 2: routes.toml row 16 carries no builder's note at this base (verified against the tree; the row is survey-plan's and survey-story's file this wave), and the sentence in route._wave_state ('the wave row owes a run of the wave's gate even after every story of the wave is delivered') still holds, so nothing was removed.",
+    "where": "next/tests/unit/test_gate_wave_cli.py::test_route_after_gate; rewrite/spec/tables/routes.toml row 16 (checked, no note present)"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-wave-C2-1",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "problem": "C1-5's fix caused this. fixstories._source_of is a second key cutter beside treejob._key_of: 173 characters, '~' and 16 hex, under a retyped limit _SOURCE_LIMIT = 190, which is the artifacts rule's _FLAT_LINE_LIMIT = 200 minus 'source: \"\"'. For a finding key of 191 to 200 characters, the story's source is no longer the finding key. Measured with the 201-character test path: the finding key ends '~39b9606da895e343' and the story's source ends '~4dd19ac90a03ea72'. story_unit.build answers 'fixes: [source]', and the schema says fixes are 'the keys of the findings it answers'. So a reader that matches finding keys to delivered fix stories (workflows/wave.md: 'a finding counts as fixed when its fix story was delivered') does not find this one; fix_units' own unit carries the full keys only in its first answer.",
+    "proposed_resolution": "Keep one cutter. treejob._key_of cuts every finding key so that 'source: \"<key>\"' fits the flat line: KEY_BODY derived from artifacts._FLAT_LINE_LIMIT, which leaves a key of at most 190 characters, still within the schema's 200. Delete _source_of, so the story's source is always the first finding's key (D8). Test fix::long_key_source: the long path's story source equals its finding key, and story_unit.build(...)['fixes'] holds it. Break: cut at 200.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C2-2",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_job.py",
+    "problem": "Not new and not caused by a fix: this is WR-gate-wave-14 part 7, carried so that it keeps an owner. Plan 5.2's first kill row, job::kill_mid_measure with two lanes running and a bound of 60 s, has one lane. The built table (suite, lint, build) has no row that runs in its own tree, so there is no second lane to kill. The reviewer's proposed fix passes it to wave-checks, and WR-14's outcome says the same, but no ledger entry carries it.",
+    "proposed_resolution": "wave-checks, with its first own-tree row (mutation), extends test_kill_mid_measure_is_bounded to two lanes running. It kills the worker mid-measure, then asserts that the next attach kills both command groups, removes the key's _tmp-* trees, forces .worktrees/_integration and finishes within 60 s. Break: leave the command groups alive.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-C2-3",
+    "origin": "widening gate-wave, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py",
+    "problem": "Not this unit's, and this unit's change does not reach it. tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises failed in the whole-suite run at a load average near 480-500: 'assert 5.392904374981299 < 5.0' ('the re-run waited for the escapee's cmd lock'). Run by itself right after, it passed. It is not among the launch notes' six tests known to fail only under load.",
+    "proposed_resolution": "The package that owns the job layer (jobs-rest, with seam 3's load-only test fixes in test_jobs.py) measures the re-run's own wait instead of wall time: for example, the time spent blocked on the cmd lock, read from the job record. Or it widens the bound to the deadline the test means to guard and asserts it under a stand-in clock. Break: make the re-run wait for the escapee's lock.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

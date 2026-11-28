@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-gate-wave-F1-1",
+    "origin": "widening gate-wave, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "The wave gate's baseline reference must call the green gate's base-case runner, but gatelib names it _base_cases (private). gate_wave reaches it through getattr(gatelib, \"base_cases\", None) or gatelib._base_cases, which keeps the wave pointed at a private name of another unit's module. An expected-failure test, tests/unit/test_gate_wave_cli.py::test_gatelib_exposes_base_cases (marked xfail, naming this id), shows the gap.",
+    "proposed_resolution": "In gatelib, add the public name beside the private one: base_cases = _base_cases (or rename and keep an alias), so the wave gate's reference measurement and any later reader use the public entry.",
+    "packages": ["G2"],
+    "on_slice_path": true
+  }
+]

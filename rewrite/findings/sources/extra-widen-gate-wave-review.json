@@ -1,0 +1,212 @@
+[
+  {
+    "id": "WR-gate-wave-1",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (run_checks, lines 188-203; _judge_all, lines 303-306)",
+    "problem": "A row whose due() or commands() raises is reported as skipped, not failed, so the table passes although the check could not measure. Plan 5.1 j says a row's function that raises gives G, 'check <name> crashed: <type>: <text>'. run_checks stores the reason 'raised <Type>' in dues, and _judge_all puts every non-empty reason into metrics.skipped and moves on. Reproduction (scratch clone, run_checks with Check('bad_due', due raises KeyError) and Check('bad_cmds', commands raises RuntimeError)): passed True, failures [], skipped {'bad_due': 'raised KeyError', 'bad_cmds': 'raised RuntimeError'}. Each wave-checks row (mutation, fidelity, ui) runs through this code.",
+    "proposed_resolution": "In treejob.run_checks, record a crash in due() or commands() as a crash, not as a reason: keep a set of crashed names, call _crashed(ctx, name, exc), and have _judge_all give that check Outcome(failures=[f'check {name} crashed: {type(exc).__name__}: {exc}']) with metrics.checks.<name>.passed false. Only a due() that returns a string is a skip. Test tree::row_crash extended with a due that raises and a commands that raises: each fails the table. Break: put the crash back in metrics.skipped.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-2",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (_plan_of, lines 252-258)",
+    "problem": "Plan 3.3 and D3 say an OWN tree is 'one a check' and that one tree's commands run in table order. _plan_of instead makes a new worktrees.detached() tree, with one lane of its own, for every OWN command. A check with two OWN commands gets the same path twice: detached() force-removes the first tree and adds it again, then both lanes run at once in that one tree. Reproduction (scratch clone, one check with Cmd('o1', 'sleep 1', OWN) and Cmd('o2', 'sleep 1', OWN)): times o1 [start 569995.927, end 569996.948] and o2 [569995.933, 569996.948], overlap True. This is the P2 promise that wave-checks builds to.",
+    "proposed_resolution": "In treejob._plan_of, group OWN commands by check: one detached tree per check (_tmp-<check>-<key>) entered once, and one lane holding all of that check's OWN commands in table order. Test tree::own_one_tree: a check with two OWN commands, same cwd, o2.start >= o1.end. Break: one lane per command.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-3",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_ROWS lines 72-78, CHECKS line 1492, _measured lines 545-548)",
+    "problem": "The check table differs from P2/R2, and plan 5.1 h does not hold. The account does not report this departure. (1) P2 and R2 say a row is the line ('<name>', '<module>:<ATTR>'), between '# >>> wave checks' and '# <<< wave checks' in gate_wave.CHECKS. Here the markers are in a private _ROWS, and CHECKS is the tuple of loaded Check objects. (2) CHECKS = _table() loads every row when gate_wave is imported, so a row that does not load breaks the import of cmd_gate_wave. Plan 5.1 h promises path H, 'check <name> cannot be loaded: ...'. Reproduction (scratch clone, the row ('mutation', 'vsdd.gates.checks.mutation:CHECK') added): `vsdd gate wave` exits 2 with {'ok': false, 'error': \"command module vsdd.gates.cmd_gate_wave failed to import: TreeJobError: check mutation cannot be loaded: No module named 'vsdd.gates.checks'\"}, which has no gate shape. registered_gate('wave') and dispatch.commands() fail too. (3) As a result, the except TreeJobError branch in _measured can never run.",
+    "proposed_resolution": "In gate_wave.py, make CHECKS the tuple of row pairs with the two marker comments inside it, as P2 states it. Load the rows only in _table(), called from _measured and _cached, so that a broken row gives path H with 'check <name> cannot be loaded: ...' and exit 1. Importing gate_wave must load no row. Test tree::bad_row through gate wave: add a row naming a missing module, then expect exit 1, the gate shape, that error line, and dispatch.commands() still listing the command. Break: load the rows at import.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-4",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_groups_of, lines 783-802), next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (fix_units, _body), next/tests/unit/test_gate_wave_fix.py::test_group_one_story, rewrite/spec/commands/gate-wave.md",
+    "problem": "Fix stories are made one per failing check, not one per fix group. D8 says 'one fix story per fix group'. Plan 3.3 gives suite, lint and build all fix_group='integration', and section 7 names fix::group_one_story, 'a failed build and suite give one story'. The builder reported the departure (groups keyed by the check name taken from the finding key), but it is not right. (1) treejob.Check.fix_group, a field of P2, has no effect, and Measured.groups is computed but never read. Reproduction (build 'false', lint 'exit 3'): fix_units [S-0.01 (build), S-0.02 (lint)], two stories where D8 asks for one. (2) test_group_one_story's docstring says 'give one story', yet it asserts len(files) == 2. (3) The spec now says 'one fix story per failing check', which states the departure. (4) D8 says each AC reads '`<command>` passes on the integration head'. _body writes the check name instead ('`suite` passes ...').",
+    "proposed_resolution": "In gate_wave._measured, build the groups from Measured.groups: fix group to finding keys, mapped back to the finding dicts. A failing check with no fix_group gets a group of its own name. Pass these to fixstories.fix_units: one story per group, source the group's first finding key, one AC per failing check of the group naming its command (config.command(key)), and a last AC for the regression test. In commands/gate-wave.md write 'one fix story per fix group of the failed measurement'. Test fix::group_one_story: build and suite both fail, one story, fixes holding both keys. Break: one story per check.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-5",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured line 566, _findings_of lines 805-830)",
+    "problem": "D7 requires one finding per failing check, but `findings = measured.findings or _findings_of(...)` makes the default findings only when no row returned a finding. A wave-checks row returns a finding whenever it fails (its 3.3). So once those rows land, a failing suite, lint or build beside a failing row gets no finding and no fix story. Reproduction (scratch clone: the table with an extra row that fails with one finding, plus a delivered failing test): checks suite False, extra False; finding keys only ['integration:.factory/factory.toml:W-01/extra']; fix units only for extra. A second, smaller part: _findings_of's filter takes every 'failed: ' line, so the observed text of the lint and build findings carries the suite's failing test ids.",
+    "proposed_resolution": "In gate_wave._measured, give each failing check that has no finding of its own (none whose key ends in '/<check>') the default finding from _findings_of, and keep the rows' own findings. Filter the observed lines by the check's own failures (Outcome.failures per check, kept in Measured). Test job::finding_per_failing_check: an extra row that fails with its own finding, plus a failing suite, gives two findings, one of them at the suite's file. Break: `measured.findings or ...`.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-6",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured lines 594-628, _cached lines 479-486, _served_rotation lines 489-496)",
+    "problem": "D1 and 3.1 (10) are not followed, and the account does not report it. D1: 'the command settles, refuses, serves and admits; the worker measures and records. A worker that outlives its run admits nothing, and a test can stand N1 in.' 3.1 (10): the pass gains the rotation and the failure gains fix units in the command. Here the worker admits the fix units and draws the rotation. (1) Path F swallows every rotation error (except Exception) and serves a pass with no batches. Path E refuses for the same cause, and plan 5.1 c/d say 'never a smaller sample'. Measured on this stack through the real entry point: the first `gate wave --settle --wait 540 --json` exits 1, ok false, 'the schedule is not built: No module named vsdd.gates.schedule', after writing a passing record and gate-r1 done; the same command again exits 0, passed true, cached true, holdout_batches []. (2) The job key leaves the run out (D2). A result made under run R1 is therefore served to run R2 with fix units admitted by R1, and R2 gets no round. The story gates guard this with gatelib._serve_own_run. (3) The worker is another process, so a sys.modules stand-in for N1 cannot reach row 1 through dispatch.main. tests/unit/test_gate_wave_cli.py::test_pass_pending_then_result therefore skips on this stack ('the schedule unit is not on this stack yet', seen in two runs), although the account says it passed.",
+    "proposed_resolution": "Move the rotation and the fix-story admission from gate_wave._measured into gate_wave._measure, after attach returns. On a pass, call _rotation (it refuses B loud). On a failure, call fixstories.fix_units with the run of this call. The worker records the round and returns findings and groups. Remove _served_rotation, so that path F computes the rotation the same way and refuses loud. Add the own-run rule of gatelib._serve_own_run, or admit per call, which 3.4's reuse by source already allows. Tests: cli::pass through dispatch.main with schedule_stub; cli::cached with a stub that raises, refused B on both calls; fix::served_to_another_run, where R2 gets units admitted by R2. Break: swallow the rotation error in F.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-7",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_round_write, lines 872-937)",
+    "problem": "P7's cap rule ('when the record would pass its cap the oldest entries' findings are emptied first') is not built. Failed rounds fill the wave closure up to cycles.CLOSURE_CAP (16,000 bytes). After that every round write is refused, and every later measurement of the wave, a passing one included, answers H 'the wave round was refused: over_cap'. Nothing heals it, so the wave stays stuck. Reproduction (scratch clone, _round_write with 30 failing-test lines, capped to 20, and 9 findings cut to 8, at new heads): round 1 is 5,706 bytes, round 2 is 11,278 bytes, and round 3 is refused with StoreRefused over_cap ('wave.W-01.json is 16850 bytes; the cap is 16000'). A wave that fails a few rounds in its fix loop is ordinary use (1.4 row 4 and later rounds).",
+    "proposed_resolution": "Inside the mutate of gate_wave._round_write, after the entry is placed, measure the serialized record against cycles.CLOSURE_CAP less a margin. While it is over, empty the findings of the oldest entry that still has some, then cut the failed lines of the oldest entries to their first line. Never touch another run's sha, round or state. Test job::round_cap: twelve failed rounds of 30 failures each all write, the newest keeps its eight cut findings, and review_rounds still returns twelve entries. Break: no trimming.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-8",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (review_rounds, lines 975-1015)",
+    "problem": "review_rounds differs from P7 (the promise to verdicts-rest, X/test_gate_wave__verdicts_rest.py). (1) P7 says 'batches: int'. Here batches is the list of id lists (measured: 'batches': [] of type list), and job::review_rounds asserts the list. (2) P7 says batches and holdout are 'as the command gave them for that round'. Here both are computed again at read time from today's step records and scenarios, and any error is swallowed (except Exception: pass). So a later holdout record or an edited scenario changes an old round's answer, and a read error shows as 0 batches. (3) For a failed round the command gave seed '', while review_rounds gives seed_of(W, H).",
+    "proposed_resolution": "Store {batches: <count>, holdout: {seed, contracts}} in the gate-r<k> entry when the command answers: a done round in _measure (see WR-gate-wave-6) through one more closure_update, or within the round write. Have review_rounds read them back as stored, with batches an int and no recomputation, and let errors rise. Test job::review_rounds asserts type(batches) is int and that a later holdout-eval record does not change round 1. Break: recompute at read time.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-9",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_undelivered_with_source, lines 86-111)",
+    "problem": "Plan 3.4 says 'an undelivered story of the cycle with that source is admitted again'. The search ignores the cycle. Wave ids are allocated per cycle (topics/waves.md: 'W-NN, allocated per cycle'), so finding keys repeat across cycles: 'integration:.factory/factory.toml:W-01/suite' is the same in every cycle. Story files keep status: draft for life, and position() is read in the current cycle, so a fix story delivered in an earlier cycle counts as undelivered and is admitted again. Reproduction (a draft S-0.07 with 'cycle: c-0' and that source, then fix_units for cycle c-1): units ['S-0.07'], lines []. The old story was reused and no new one was minted.",
+    "proposed_resolution": "In fixstories._undelivered_with_source, accept a candidate only when its frontmatter cycle equals the cycle given. Optionally also skip a story delivered in any cycle (a closure with delivery.merged_sha found by closure_find over all cycles). Test fix::other_cycle_source_new: a draft of another cycle with the same source, and fix_units mints a new id. Break: drop the cycle test.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-10",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_settle lines 345-376, _dependency_map lines 314-342)",
+    "problem": "--settle moves stories that D10, 5.1 c and 5.3 say it must not move. (1) 5.3: moving a story needs the proof 'a member, not delivered'. _settle picks waiting stories among all members, delivered ones included. Reproduction (S-9.01 delivered, then a blocked decision opened on it): position 'delivered', and _settle moved ['S-9.01'] with move_stories called for it. (2) 5.1 c: 'a story or scenario file does not load: B naming it; nothing moved'. _dependency_map skips a story whose file does not load (except ArtifactError: continue), so that story's depends_on disappears. Reproduction (S-9.03 depends on the waiting S-9.02, and S-9.03's frontmatter is broken): ok true, S-9.02 moved alone and its dependent left behind, no refusal. Neither settle::delivered_never_moved nor settle::unreadable_story exists.",
+    "proposed_resolution": "In gate_wave._settle, compute waiting only over the undelivered members. In _dependency_map, raise _Refused(_not_attempted(wave, f'the story {story} does not load: {exc}')) on ArtifactError, before anything moves. Tests settle::delivered_never_moved (a delivered story with an open blocked decision stays, moved []) and settle::unreadable_story (B naming it, move_stories never called). Breaks: drop the undelivered filter; continue on ArtifactError.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-11",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured line 563, _prime_baseline lines 1298-1321, _reference_of lines 1324-1349, _suite_baseline lines 1380-1391)",
+    "problem": "P3's 'reference, the report of the wave's base' is never measured, and the failure is silent. (1) _prime_baseline runs before treejob.run_checks, which is what sets scope.run, so the shim's run is None. (2) The shim's spec has no 'config', so gatelib._base_cases raises KeyError 'config'. (3) The shim's run ignores cwd, so even fixed it would run the test command in the integration tree at the head instead of the base tree. (4) except Exception: return {} hides all three. Reproduction (scratch clone, the baseline stub with a spy on _base_cases): _base_cases called and raised KeyError 'config', and judge_tests got reference {}. With the real N2, a failure the base already had but the baseline does not list counts as new, so the gate fails on what the wave did not cause. Two more parts: _reference_of reaches the private gatelib._base_cases (P12 names gatelib.base_cases), and the rerun of the suite does not delete the old report first, so a rerun that writes nothing reads the first run's report as second (the F2 class).",
+    "proposed_resolution": "In gate_wave._measured, after IT is set, call gatelib.base_cases(ctx, {'base': base, 'config': config, 'story': subject, 'worktree': str(tree)}, report_relative, outputs) with the real JobContext, and drop the shim. Let errors other than 'no report at the base' rise into the suite's failures as 'the reference at the base could not be measured: ...'. Delete the report before the rerun in _suite_baseline. Test job::baseline_reference: a failing test present at the base and absent from the baseline reaches judge_tests in reference. Break: reference {}.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-12",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_not_attempted calls with subject '' at lines 228, 235, 247, 258, 260, 268, 273, 302, 304, 399; USAGE_ERRORS lines 65-70), next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py (_run line 64)",
+    "problem": "The path table of 3.2 and the rows of 5.1 a differ from the plan, and the account does not report either part. (1) Path B must hold 'subject; sha when H is known', and the plan's own break for cli::paths names gatelib.not_attempted's shape. Ten refusals pass subject '' (configuration, hub, run, plan closure absent or corrupt, wave unknown, commands, target head). Measured: an unknown run gives subject '', and --wave W-07 gives subject ''. (2) 5.1 a: 'no commands.test, no junit: report path' is B with the green gate's line, which is exit 1 (gatelib._require_report, then not_attempted). Here both lines are in USAGE_ERRORS, so the command exits 2 with the dispatcher's object, and cli::no_test_command asserts code == 2.",
+    "proposed_resolution": "In gate_wave._measure, pass the subject to every _not_attempted, for example with one wrapper that catches _Refused and sets output['subject'] = subject. Remove the two commands lines from USAGE_ERRORS, keeping configuration and hub. Tests: cli::paths drives each path through measure and asserts subject == W and the exit code (B is 1). cli::no_test_command asserts exit 1, ok false, and the green gate's line. Breaks: subject ''; exit 2.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-13",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_covered_by_scores lines 1103-1128, _scores_at lines 1131-1152), next/tests/unit/test_gate_wave_rot.py::_scored_record",
+    "problem": "D9's empty-batch rule reads the wrong records, so its answer differs from the spec's sentence. (1) It matches step.name == 'holdout-eval'. The wave script names the step `holdout-r${round}-b${i + 1}` with method 'holdout-eval' (rewrite/spec/topics/wave-script.md lines 83-85), and D9 says 'a done step record of method holdout-eval'. On a real run no record matches, so the batches never empty. The test passes only because its fixture sets name 'holdout-eval'. (2) It does not require 'an earlier done round at a head Q' in this wave's closure. It reads steps_list(root, subject=W) over every run of every cycle, with no workflow filter. Wave ids repeat per cycle, so a record of another cycle's W-01 can empty this cycle's batches.",
+    "proposed_resolution": "In gate_wave._covered_by_scores and _scores_at, match step.method == 'holdout-eval' and workflow 'wave'. Take Q only from this wave closure's done gate-r entries whose sha is not H, and read steps only for runs of this cycle. In test_gate_wave_rot.py::_scored_record, use name 'holdout-r1-b1' with method 'holdout-eval'. Add a test with a step record of another cycle's run that does not empty the batches. Break: match on name.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-14",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_{cli,settle,rot,job,tree,fix}.py",
+    "problem": "Guards and paths that the plan names have no test that fails. (1) Missing tests: settle::unreadable_story, settle::rejected_pending, settle::delivered_never_moved, rot::schedule_missing, rot::odd_names, job::spec_refused, job::sandbox, job::evidence_refused, job::limit_shape, tree::differential (5.4's second checker over three exit codes and five report states, the closed grant of the gate's pass), and the 'ended run' of cli::run_refusals. tree::no_result is also missing in effect: the 'dead' check of test_row_crash ignores ran. So is tree::own_tree_removed: nothing calls gate_wave._drop_stale_trees, and the 'stranger stays' assertion runs run_checks, which never removes anything. job::rounds lacks the base cases (no story, one base, an ancestor of two, two diverged) and the flaky union; job::review_rounds lacks the 9-to-8 cut; tree::finding_schema lacks judge() at wave. (2) Plan breaks this review applied in a clone of the mark, which no test caught (6 of 26): cli::paths 'B in not_attempted's shape' (the test builds shapes by hand, and its D assertion is a superset that cannot fail); rot 'math.ceil(rotation*N)' (at 0.8 and 1.0 the examples give the same counts, while rotation 0.7 with N 10 gives 7 by the formula and 8 by ceil); rot 'sample the must-pass' (three ids at 0.8 pick all of them); job 'needs from the first story' (each project has one story); tree 'a missing result read as exit 0'; fix 'a story a finding'. (3) job::kill_mid_measure runs one lane, not the plan's two, so the restart's removal of the _tmp-* trees is never exercised. (4) job::after_real_delivery always skips. story deliver answers 'no passing red or re-freeze record between ...' because the test never runs red or green; the account blames a caller marker. The section 4 seam with story deliver is therefore never run.",
+    "proposed_resolution": "Add each missing test under the name the plan gives, a refusal first accepted with its cause absent, each with its break: rot examples at rotation 0.7 (N 10 gives 7) and a must-pass id outside a sample of fewer than N; needs over two stories where only the second is high; tree::no_result with a judge that reads ran; tree::differential over exits {0, 1, -1} and reports {absent, unparsable, passing, failing, harness error}; job::kill_mid_measure with an OWN row, so that two lanes run and the _tmp tree is removed. In job::after_real_delivery, run gate red and gate green before story deliver, and make the test fail rather than skip on a refusal.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-15",
+    "origin": "widening gate-wave, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py, next/tests/cross/test_baseline__gate_wave.py",
+    "problem": "Neither cross test can hold its promise. (1) test_gate_plan__gate_wave: _provider imports vsdd.state.schedule, but P4's module is vsdd.gates.schedule, so two of the three tests always skip, even with gate-plan stacked. test_move_stories_refuses_a_story_outside_the_wave also skips when P4 is not honoured, and test_wave_scenarios_are_the_active_ones skips when the answer is []. The first test calls measure(..., wait=None), which can return the pending object, and then reads result['metrics'] (a KeyError rather than an assertion). (2) test_baseline__gate_wave never creates a baseline record named 'led'. With the real N2, load() then answers None, the suite is judged 'no-record', and the test skips. Its last assertions are `assert output[...]['tests'] > 0` and `assert inherited_case or True`, which cannot fail, and the docstring's 'an inherited failure passes, a new one fails' is never measured.",
+    "proposed_resolution": "In test_gate_plan__gate_wave.py, import vsdd.gates.schedule, skip only on ImportError, assert StoreRefused code 'not_in_wave' and unchanged waves, give an active scenario its wave and assert the sorted ids, and call measure with wait=120 and assert the state is not pending. In test_baseline__gate_wave.py, create the baseline through baseline.create or the baseline unit's own command, holding the inherited case. Assert that an inherited failure passes and that a second, new failing test fails. Skip only on ImportError.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-16",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured lines 532-537)",
+    "problem": "The remedy that 3.6 gives does not work for the case its test brings about. For 'a directory that is not a worktree', the message says 'git worktree remove --force .worktrees/_integration'. Measured in a scratch repository: 'fatal: .worktrees/_integration is not a working tree', exit 128. test_integration_not_ours never runs the remedy, although 3.6 asks that each remedy be run in its test.",
+    "proposed_resolution": "In gate_wave._measured, give the remedy per case from integration_is_ours: a registered worktree on a branch gets 'git worktree remove --force .worktrees/_integration'; a plain directory gets 'a person moves it out of .worktrees/ and runs the gate again'. In job::integration_not_ours and ::integration_on_a_branch_is_refused, run the named remedy, then run the gate, which then measures. Break: one remedy for both cases.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-17",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured line 630, _cached line 453, _not_built), next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (_judge_all line 331)",
+    "problem": "Two metrics of 3.2 mislead. (1) metrics.skipped: _not_built marks every DESIGN_CHECKS name missing from metrics.checks as 'not built yet', which overwrites the reason of a built row that was not due. 3.2 keeps 'not built yet' for a name with no row. Measured with lint unset: E and F both give skipped {'lint': 'not built yet', ...} instead of 'commands.lint is not configured'. (2) metrics.checks.<name>.exit is the minimum of a row's codes. Measured on a row whose commands exit 0 and 3: {'passed': False, 'exit': 0}.",
+    "proposed_resolution": "Apply 'not built yet' only to the names of DESIGN_CHECKS that have no row in _table(), and keep each row's due reason, in E and in F (store skipped in the evidence record for F). Make exit the first nonzero code in command order, else 0. Test tree::skipped_reason through work with lint unset. Break: overwrite the reason.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-18",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_write_story, lines 65-83)",
+    "problem": "Plan 5.2 ('a fix story's id and file under one locked(root)'; 'each file by rename') is not met. next_id is minted at line 69, outside the lock taken at line 78, so two overlapping callers (two waves, or story new-fix) can mint the same id; the second then answers 'exists already', which loses nothing. The file is written with path.write_text, so a kill mid-write leaves a truncated story. _undelivered_with_source skips such a file, the next call mints another id, and the broken artifact stays.",
+    "proposed_resolution": "In fixstories._write_story, mint the id, check the path and write it with store.write_via_tmp all inside one `with locked(root)`, and run check_text on the text before taking the lock. Test fix::id_under_lock: two threads, two distinct ids. Break: mint outside the lock.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-wave-19",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "problem": "Several broad excepts sit outside the rows of 5.1 and each turns a failure into a default. Numbered: (1) review_rounds, except Exception: pass. (2) _own_of, where a lookup error leaves the own set empty. (3) _lint_identities, where an unreadable SARIF counts as no SARIF, which leans lenient. (4) _is_source, two excepts that count an unclassifiable path as no source, which leans toward empty batches. (5) The diff patch, which gives path H with no row of 5.1. (6) fixstories.fix_units, which catches every exception, not the four 3.4 names. (7) fixstories._undelivered_with_source, except Exception: pass on position(). (8) A handler of the same kind, catching too wide: in work(), `except StoreBusy` covers all of _measured, so a busy flush.lock inside closure_update or evidence_write is reported as 'a delivery holds .worktrees/_integration', after the record and fix stories may already be written. _served_rotation is in WR-gate-wave-6 and _reference_of in WR-gate-wave-11.",
+    "proposed_resolution": "Narrow each one to the errors it names: AdmissionError, WorktreeError, ArtifactError and StoreError in fixstories (3.4); BaselineError and JUnitError in the baseline helpers; StoreCorrupt in the step reads, raised as B. Make an unreadable SARIF fail lint. Add a row to 5.1 for a refused diff patch, with a test job::patch_refused. In work(), catch StoreBusy only around taking LOCK, for example by acquiring it in a separate step before _measured. Break each with except Exception.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-20",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_CRITICALITY line 763, _needs_of line 756, closure_name lines 279-282)",
+    "problem": "Facts are defined in a second place. Plan section 4 says the criticality order is 'read, never retyped'. _CRITICALITY retypes ('critical', 'high', 'medium', 'low'), which tree::table_ties only ties to the table today, and _needs_of retypes ('critical', 'high'). admission._criticalities reads the policy table for the same fact. closure_name restates the layout of cycles.closure_path ('cycles/<c>/units/<workflow>[.<subject>].json').",
+    "proposed_resolution": "Read the order from policy.load('artifacts')['story']['frontmatter']['criticality'] where it is used, and have _needs_of take its first two entries. Build the refusal's name from cycles.closure_path(...).relative_to(state dir). Keep tree::table_ties as the tie. Break: retype the order.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-wave-21",
+    "origin": "widening gate-wave, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-wave.md",
+    "problem": "The spec's quotation marks hold the original documents' words, but the builder's new sentences are written inside quotation marks, as if quoted: \"While its job runs it prints the pending output, and nothing is measured while a story of the wave is pending: ...\" and \"... together with the undelivered stories that depend on them, ... one fix story per failing check, at a location that exists, admitted under the run ...\". No source holds them. The existing quotation 'together with their dependents' (rewrite/history/design-v1/pipeline.md line 910) was altered inside its quotation marks. The quoted text also states the departure of WR-gate-wave-4.",
+    "proposed_resolution": "Put the original quotations back word for word, and write the D2 to D12 sentences as plain prose outside quotation marks. Write 'one fix story per fix group' (see WR-gate-wave-4).",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

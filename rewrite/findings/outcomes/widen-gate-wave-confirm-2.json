@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-wave-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The trim now covers the holdout (break: the trim dropped from _round_holdout_write fails test_round_cap_holdout with 'wave.W-01.json is 18881 bytes; the cap is 16000'), and the command's holdout write answers path H through _store_holdout. One part is not fixed: path F's write is not answered as path H (5.1 h; the finding's 'Answer a refusal of that write as path H'; 'Path F does the same on every later call'). _cached calls _round_write(..., holdout=, batches=) with no StoreRefused handler, and _measure catches only treejob.TreeJobError around _cached. Measured in a clone of the mark: a passing record at H, then cycles.closure_update raising StoreRefused('over_cap') and gate_wave.measure again -> 'StoreRefused escaped measure: the closure record is over its cap' (exit 2 'internal error' at the command). Measured also: even fully trimmed, the 37th round entry of one wave closure is refused (16,265 bytes on path E, 16,373 on path F), so from 36 entries on every path-F call raises while path E answers H. Fix: one helper for both paths that turns the round write's StoreRefused into _Refused(_not_attempted(subject, 'the wave round was refused: <code>', sha=head)), used by _cached as well; test job::cached_round_refused (a passing record at H, closure_update refusing: ok false, exit 1, the line), break: the unwrapped call in _cached. State the limit of about 36 round entries per wave closure in rewrite/spec/commands/gate-wave.md, or let _trim_rounds cut the oldest entries further.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-15",
+    "outcome": "not-fixed",
+    "what_was_done": "The name 'ingest' and the ingest-workflow run are right (baseline plan 3.2, R3), but the test still cannot pass when replayed. Baseline plan 3.4's path table answers 'Share not met; no source file -> ok true, passed false, exit 1', and D9 counts cited files only from '*.md' directly under '.factory/analysis/codebase'. No helper of this tree (wave_project.py, gate_project.py) writes such a file, and the sample holds the source file tally/blade.py, so 'gate ingest' answers exit 1 and 'assert code == 0' fails before the record is read. The fixer's own account says share met and not met both write the record, which is the row that answers exit 1. Second: the call passes no --wait, so the job layer's DEFAULT_WAIT of 100 s can answer pending under this machine's load (exit 0, no record), and baseline.load then raises BaselineError('no_record') (plan 3.2), not None. Fix: before 'gate ingest', write .factory/analysis/codebase/overview.md citing every source-class file of the head; or keep the sample and assert ingest['ok'] is True with exit 1, as 3.4's share-not-met row gives. Pass --wait 540 and repeat while the answer's state is pending. The test is first run when the unit is stacked on baseline.",
+    "where": "next/tests/cross/test_baseline__gate_wave.py"
+  },
+  {
+    "id": "WR-gate-wave-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The code and the spec sentence are fixed. integration_is_ours offers 'git worktree remove --force' only for a registered worktree; a directory with an unregistered .git gets the move-out remedy. Break: the unregistered case given the git remedy fails test_integration_unregistered_with_git. One part of the finding stays open: 'test_integration_not_ours renames the directory inside .worktrees/, so it does not run the remedy its message states'. Both test_integration_not_ours and the new test_integration_unregistered_with_git still rename the directory to .worktrees/_integration.stray, which is inside .worktrees/, while the message says 'a person moves it out of .worktrees/'. Measured in a clone: moving the directory outside the repository, or to the project root, frees the gate (passed true). So the remedy works and only the tests do not run it as written. Fix: in both tests, move the directory to tmp_path / 'moved', outside .worktrees/, and assert the gate passes and the person's file survives there.",
+    "where": "next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-gate-wave-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 hold. Part 2: test_busy_inside fails when the try is widened over _measured ('DID NOT RAISE StoreBusy'). Part 3 is C1-1, confirmed. Part 1 is narrowed in the code but has no test that fails on its break. The new 'except StoreRefused: pass' around position() in _undelivered_with_source is reached by no test: with it replaced by a handler that never matches, all 39 tests of test_gate_wave_fix.py, test_gate_wave_cli.py and test_gate_wave_settle.py pass. Widening it back to 'except Exception' leaves all 14 tests of test_gate_wave_fix.py passing. position() raises StoreRefused only as evidence()'s 'gate_lookup_not_built', and every gate lookup is built on this tree. Fix: test fix::position_errors. (a) story_unit.position raising StoreCorrupt for the draft that carries the source: fix_units answers a line and admits nothing; break: 'except Exception', which re-admits the draft. (b) Either remove the StoreRefused branch, or test it with position raising StoreRefused('gate_lookup_not_built'): the draft is served again; break: drop the branch.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py"
+  },
+  {
+    "id": "WR-gate-wave-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed: reading the check from the key's tail. The fix covers _fix_groups_of and _findings_of; with the carried map ignored in _fix_groups_of, test_long_path_group_carried fails (len([]) == 1). A third reader, fixstories._body, still takes the check from str(key).rsplit('/', 1)[-1]. Measured in a clone with the test's 201-character path: the fix story's AC-1 reads '`commands.dddd...dddd~39b9606da895e343` passes on the integration head of W-01', and no criterion names `commands.test`. D8 requires one AC per failing check, '`<command>` passes on the integration head'. Change of approach: one home for the key-to-check tie. Carry each finding's check into fix_units, for example a group as [(check, finding)] or a private field stamped by _fix_groups_of, and let _body read it; no reader parses the key, and the tail fallbacks in _fix_groups_of and _findings_of go. Test: the long path's story names `commands.test`; break: parse the tail in _body.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py"
+  }
+]
