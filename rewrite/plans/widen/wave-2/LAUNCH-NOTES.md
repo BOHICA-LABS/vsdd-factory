@@ -222,6 +222,25 @@ The independent check's list, unit by unit, word for word:
   alone): judge what the inert path does (a stand-in `uv` or `python` on the path records any call; nothing is touched)
   in place of the time. Text: `rewrite/findings/sources/extra-widen-team-core-confirm.json` (on the trunk once the unit
   team-core has landed).
+- `rules-order` (H5, H7): from the unit hook-core (H1): `WR-hook-core-F1-2`: `hooks/writes.py` imports
+  `free_text_value_words` from `.shell` and never uses it (ruff F401 under the default rule set): drop the name from
+  the from-import when you rewrite the file. Text: `rewrite/findings/sources/extra-widen-hook-core-fix.json` (on the
+  trunk once the unit hook-core has landed).
+- `jobs-rest` (G1): a further sighting of `WR-observe-F2-2` (`widen-hook-core-r3-C1-4`):
+  `tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports` failed in the whole-suite run of
+  hook-core's third round (`assert [] == ['demo-2']` at line 924, a load average of about 450) and passed alone in
+  3.7 s. Text: `rewrite/findings/sources/extra-widen-hook-core-r3-confirm.json` (on the trunk once the unit
+  hook-core has landed).
+- `hook-core` (H1), for the round on the trunk that follows its landing (`fix-hook-core`), with what it owes above
+  `gate-guard`, `auto-allow`, `config-set` and `team-core`: `widen-hook-core-r3-C2-1` (`events.mask_all` rebuilds in
+  post-order, so a container two paths share keeps its kind; a differential test against a plain recursive mask),
+  `widen-hook-core-r3-C2-2` (a case that reaches `resolve_attribute`'s final `return None` in
+  `tests/unit/test_observe_event_types.py`, with its break) and `widen-hook-core-r3-C1-3` (the unused `import pytest`
+  of `tests/cross/test_records_locks__catalogue.py`, a named hunk). `SECTIONS` of `hooks/fingerprint.py` already holds
+  `team`, `flags`, `coverage` and `perf` as built: of `D33-2` part 1 and `WB-config-set-4` the round checks what is
+  left (`records/config-fingerprint.md`, and the cross test with `team-core`, which runs for the first time when both
+  units are on one tree). Texts: `rewrite/findings/sources/extra-widen-hook-core-r3-confirm.json` and
+  `extra-widen-hook-core-r3-confirm-2.json`.
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-hook-core-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 and H7 (the unit rules-order, wave 2, which rewrites the file): next/plugins/vsdd-factory/py/vsdd/hooks/writes.py imports free_text_value_words from .shell and never uses it (ruff F401 under the default rule set); the name is dropped from the from-import. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-hook-core-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (commit 94a2dc57, landed at 21:17 on 2026-11-27, below this unit since its replay): tests/unit/test_jobs.py::test_job_outlives_killed_starter no longer races its job (the job outlasts the poll and the kill, and the test waits on the state it asserts). The unit's own answer (not-fixed: not its file) stands as the reason it did not change the test. The whole suite of the unit's third round (2,509 passed, 7 skipped; 2:05:28 at a load average of about 450) did not fail it.",
+  "where": "next/tests/unit/test_jobs.py (seam 3)"
+ },
+ {
+  "id": "WB-hook-core-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once this unit has landed, together with the held text OV-1 (item 1 of rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4): the hook module list of rewrite/spec/packaging/python-package.md is brought level with rewrite/spec/topics/hook-runner.md (records.py dropped; caller.py, liveness.py, writes.py and fingerprint.py added). B3 has no unit in the widening.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work); rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the held texts)"
+ },
+ {
+  "id": "WB-hook-core-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit close-out (wave 6), which builds HC-2 as the plan of hook-core gives it (1.3 and 6): each copy of a homed fact becomes one import of the core's name (the temporary directory, the plugin root, the others of the plan's table).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-hook-core-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit survey-story (wave 2, S3, S4), whose plan already holds it as HC-3 (its 3.3, second row: brief(obj, session_id) gives one problems line naming the rules with repeated rule.error events, and the status list).",
+  "where": "rewrite/plans/widen/wave-2/survey-story.md"
+ },
+ {
+  "id": "widen-hook-core-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. next/tests/cross/test_records_locks__catalogue.py line 20 imports pytest and never uses it (ruff F401; the line is the unit catalogue's, which has landed, and config-set, the last unit of S1, has landed too): the import is removed, as a named hunk of that round.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-hook-core-r3-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2), under WR-observe-F2-2, which its launch notes already give it with the hunk of tests/unit/test_env.py: a further sighting of test_stop_products_by_subject_session_and_ports failing only under load (assert [] == ['demo-2'] at line 924 in the whole-suite run of this unit's third round; it passed alone in 3.7 s). The sighting is added to the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-hook-core-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. events.mask_all rebuilds in post-order (an explicit stack; a node is rebuilt when it is left), so that a container two paths share keeps its kind on every path and only a cycle's back edge carries the marker, as its docstring says; a differential test against a plain recursive reference mask over acyclic values with shared nodes, with its break (today's pre-order rebuild). Safe as built: no raw value can be reached; off the path of ordinary use (the wholesale mask runs only when the mask faults).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-hook-core-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. The scan of next/tests/unit/test_observe_event_types.py (observe's file, which this unit holds as a hunk and whose lookup it rewrote): no test reaches resolve_attribute's final `return None`, the answer that makes test_emitted_known fail on an emit the scan cannot measure. A case built from the scan's own functions (emits through an unbound name, self.KIND inside a method, and a dotted chain, each an unresolved site), with its break. The confirmer named B6 (lint-close); the round on the trunk is sooner and has the file in hand. Off the path of ordinary use.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ }
+]

@@ -1881,3 +1881,19 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   itself under `[commands]` (D5). Both are in the `rules-bash` bullet of `wave-3/LAUNCH-NOTES.md`.
 - Ledger: 1,725 findings, 1,386 fixed, 265 left-for-builder, 56 open, 16 rejected, 2 not-fixed. Spec lint clean.
 
+### 2026-11-28 06:51: `hook-core`'s third round reported; the unit is closed and replayed
+
+- `widen-hook-core-r3` reported at 06:44 after two passes: the six findings are fixed and confirmed (the debt above
+  `observe`, the scan's two open classes, the flush guard's test, the mask's unreached branches, the public
+  `mask_all`), and the second confirmation left one minor (`widen-hook-core-r3-C2-1`: the mask rebuilds in
+  pre-order, so a container two paths share becomes the marker on one of them; safe, no raw value is reachable).
+  Closed without a fourth round: the unit owes a round on the trunk in any case.
+- Sealed, replayed onto `a35403d3` as `365728d2` without a conflict; `scope` clean, `build.py --check` and
+  `check.py static` green. Its meeting tests (one process) were started at 06:49: it meets `gate-guard`,
+  `auto-allow`, `preview` and `config-set` for the first time.
+- Owner record: nine entries (`U/.orch/hc_owner.py`). Three go to `fix-hook-core`; as built, `SECTIONS` of the
+  fingerprint already holds `team`, `flags`, `coverage` and `perf`, so less of `D33-2` part 1 and
+  `WB-config-set-4` is left than the launch notes assumed.
+- Read in `unit.sh`: `land` asks a green full check of the top commit only and takes the levels below with it.
+  So `team-core` is stacked on `hook-core` when its round reports, and one full check lands both.
+
