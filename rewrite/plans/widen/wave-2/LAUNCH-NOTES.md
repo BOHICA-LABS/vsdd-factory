@@ -199,6 +199,10 @@ The independent check's list, unit by unit, word for word:
   `rewrite/findings/sources/extra-orchestrator-next-yml.json`. The root `.github/workflows/next.yml` is generated
   from `ci.yml` by the orchestrating session after you land (`rewrite/tools/gen_next_yml.py`); you never edit it.
   Keep `ci.yml`'s steps in block style, and say in your return which run lines you add or change call git.
+- `jobs-rest` (G1): `ORCH-18`: `tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises`
+  asserts an absolute bound of 5.0 s and took 8.03 s in a whole-suite run under load (3 s alone). Make it measure
+  what it guards against a control in the same run, or in process; the break (the attempt waits for the escapee)
+  still fails. Text: `rewrite/findings/sources/extra-orchestrator-next-yml.json`.
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

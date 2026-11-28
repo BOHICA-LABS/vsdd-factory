@@ -1659,7 +1659,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   cross tests and the lint suite are running there. A third round follows: the three findings, and what it owes
   above `observe` (the exemptions of the event-type test and the scan's two open classes).
 
-### 2026-11-27 21:51: `hook-core`'s third round is launched
+### 2026-11-27 21:50: `hook-core`'s third round is launched
 
 - On the replayed tree: 852 passed, 5 skipped, and the one planned failure: `test_all_documented` of `observe`'s
   event-type test is a strict expected failure that now passes, because `hook-core` documented the seven rows

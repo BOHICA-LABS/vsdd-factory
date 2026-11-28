@@ -36,5 +36,17 @@
    "E2"
   ],
   "on_slice_path": false
+ },
+ {
+  "id": "ORCH-18",
+  "origin": "orchestrating session, from the second pass of the round widen-gate-guard-r5 (its whole-suite run of 2026-11-27 at a load average of 450 to 600)",
+  "severity": "minor",
+  "where": "next/tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises",
+  "problem": "The test asserts a wall-clock bound (under 5.0 s) on a call that took 8.03 s in a whole-suite run under this machine's load; run alone it passes in 3 s. It is a seventh test of the trunk that fails only under load; seam 3 fixed four others and did not have this one.",
+  "proposed_resolution": "The unit jobs-rest (G1), which rewrites the job loop: the test measures what it guards (that an escapee of an earlier attempt neither delays the next attempt by its own lifetime nor authorises it) against a control taken in the same run, or in process, in place of an absolute bound; the break (the attempt waits for the escapee) still fails.",
+  "packages": [
+   "G1"
+  ],
+  "on_slice_path": false
  }
 ]

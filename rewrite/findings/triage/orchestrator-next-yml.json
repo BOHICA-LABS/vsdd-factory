@@ -10,5 +10,9 @@
  {
   "id": "ORCH-17",
   "unit": "e2e-story"
+ },
+ {
+  "id": "ORCH-18",
+  "unit": "jobs-rest"
  }
 ]

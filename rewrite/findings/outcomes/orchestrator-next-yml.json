@@ -16,5 +16,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For the unit e2e-story (wave 4), which takes the driver's test support (the files under next/tests/e2e and its scripted stand-in are fenced until then).",
   "where": "rewrite/findings/triage/orchestrator-next-yml.json"
+ },
+ {
+  "id": "ORCH-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit jobs-rest (wave 2): its launch notes carry the finding; until then the test is named in every unit's notes as one that fails only under load.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]
