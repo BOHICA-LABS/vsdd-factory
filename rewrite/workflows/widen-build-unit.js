@@ -1,7 +1,7 @@
 export const meta = {
   name: 'vsdd-1-0-widen-build-unit',
   description: 'Widening: build one unit in its own worktree from its plan (Sonnet), review it (Opus), fix every finding (Sonnet) and confirm each fix (Opus), recording every finding and marking the worktree as it goes',
-  whenToUse: 'Launched by the orchestrating session after rewrite/tools/unit.sh new has cut the unit worktree. One run per unit. Pass args {key, title, packages, worktree, base, plan, order?, in_flight?, landed_since?, base_checks?, outside?, notes?, start_at?, findings? (with start_at "fix")}. base is the commit id that unit.sh new recorded in refs/widen/<key>/onto, never a branch name: a branch moves when the stack is replayed.',
+  whenToUse: 'Launched by the orchestrating session after rewrite/tools/unit.sh new has cut the unit worktree. One run per unit. Pass args {key, title, packages, worktree, base, plan, order?, in_flight?, landed_since?, base_checks?, outside?, notes?, start_at?, findings? (with start_at "fix"), checks_pytest?, checks_pytest_from?}. checks_pytest names the pytest targets the unit is measured on (its own test files, the tests around them, the lint suite), run in one process in place of the whole suite by every step from checks_pytest_from on (build, review, fix, confirm, fix-2 or confirm-2; default review): the builder runs the whole suite once and the full check of the commit that lands is the next whole-suite run. A run stopped at a later step and resumed with a later checks_pytest_from replays every earlier step from the cache. base is the commit id that unit.sh new recorded in refs/widen/<key>/onto, never a branch name: a branch moves when the stack is replayed.',
   phases: [
     { title: 'Build', detail: 'one builder writes the unit from its plan in its worktree', model: 'sonnet' },
     { title: 'Review', detail: 'checks re-run, outcomes checked, findings written in the worktree', model: 'opus' },
@@ -64,6 +64,28 @@ const CHECKS = `Run each of these as one Bash call:
 - cd ${WT} && python3 -B rewrite/tools/spec_lint.py
 
 You never install anything (no uv sync, no uv add, no pip) and you never run uv without --no-sync; report a missing module instead. Import the plugin's code only with python -B. Run the sixth command, cd ${WT}/next && uv run --no-sync python tools/build.py, only after you have changed one of its sources and before your final checks, so that its generated output is on disk with your work. Do not run rewrite/tools/findings.py, gen_packages.py or sections.py --write-index. Your pytest line leaves out tests/cross/ and the latency test; a cross test you write is read by the reviewer and first run when your unit is stacked on the other.`
+
+// The pytest line of the checks is the whole suite by default. With args.checks_pytest every step from
+// args.checks_pytest_from on (default review) runs that set in one process instead: the builder has run
+// the whole suite, the orchestrating session runs the full check of the commit that lands, and a
+// whole-suite run in each of the six steps between them costs two to three hours apiece under this
+// machine's load. Without the argument the text is CHECKS itself, byte for byte, so that a resumed run
+// replays its finished steps.
+const SET_FORM = /^[A-Za-z0-9_.\/*:\[\]=, -]+$/
+if (A.checks_pytest !== undefined && (typeof A.checks_pytest !== 'string' || !SET_FORM.test(A.checks_pytest))) {
+  throw new Error('args.checks_pytest must be a string of pytest targets and options (letters, digits and _ . / * : [ ] = , - and blanks)')
+}
+const SET_STEPS = ['build', 'review', 'fix', 'confirm', 'fix-2', 'confirm-2']
+const SET_FROM = A.checks_pytest_from || 'review'
+if (!SET_STEPS.includes(SET_FROM)) throw new Error(`args.checks_pytest_from must be one of ${SET_STEPS.join(', ')}`)
+if (A.checks_pytest_from && !A.checks_pytest) throw new Error('args.checks_pytest_from needs args.checks_pytest, the set it starts')
+const WHOLE_LINE = `- cd ${WT}/next && uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py`
+const WHOLE_NOTE = 'Your pytest line leaves out tests/cross/ and the latency test; a cross test you write is read by the reviewer and first run when your unit is stacked on the other.'
+const SET_NOTE = 'Your pytest line is the set this unit is measured on in this step, run in one process: the unit\'s own test files, the tests around them and the lint suite. Do not run the whole suite in this step, whatever another sentence of this task or of the checklist says: the builder ran it, the orchestrating session runs the full check of the commit that lands, and a whole-suite run takes two to three hours at this machine\'s load. A test of the set that fails there and passes when you run it once more by itself failed under the load: name it and go on. tests/cross/ stays out of the line: a cross test is read by the reviewer and first run when the unit is stacked on the other. A target of the line that names no file in your worktree is dropped from it; say which.'
+if (!CHECKS.includes(WHOLE_LINE) || !CHECKS.includes(WHOLE_NOTE)) throw new Error('CHECKS no longer holds the pytest line or its note: bring CHECKS_AT level with it')
+const CHECKS_AT = (step) => (A.checks_pytest && SET_STEPS.indexOf(step) >= SET_STEPS.indexOf(SET_FROM)
+  ? CHECKS.replace(WHOLE_LINE, `- cd ${WT}/next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider ${A.checks_pytest}`).replace(WHOLE_NOTE, SET_NOTE)
+  : CHECKS)
 
 const WHERE = `You work in one directory: ${WT}. It is a git worktree of the vsdd-factory repository on its own branch, widen/${KEY}, cut from commit ${BASE}, and it holds the whole repository. Nobody else writes in it. Every path in this task, your plan, the spec and CLAUDE.md means that path under ${WT}. ${ROOT} is another checkout with other people's unfinished work: never read, search, write or run anything there. Your shell starts in ${ROOT} on every call, so every command begins cd ${WT}/next && or cd ${WT} &&, and every Read, Write, Edit, Grep and Glob call names a path that starts with ${WT}/. Report paths relative to ${WT}. This is vsdd-factory 1.0, a from-scratch rewrite of a Claude Code plugin. The repository CLAUDE.md in your context is the rewrite-mode one; follow it, except that this task names the files under rewrite/ that you write.
 
@@ -256,7 +278,7 @@ How to work:
 
 ${SHARED_TREE}
 
-The checks. ${CHECKS} They passed on your base commit${BASE_CHECKS}; run them before you change anything so you know your starting point.
+The checks. ${CHECKS_AT('build')} They passed on your base commit${BASE_CHECKS}; run them before you change anything so you know your starting point.
 
 ${RECORDS}
 
@@ -302,7 +324,7 @@ if (START_AT === 'build' && built && built.mark) BUILT_MARK = built.mark
 phase('Review')
 const SCRATCH_COPY = `Make the break copy as ORCHESTRATION.md section 3 gives it, a clone of the unit's last mark (if the tree has changed since its last mark, say so and take the mark's tree as the one you judge): S=$(mktemp -d) && git clone -q --local --no-checkout ${WT} $S/${KEY} && git -C $S/${KEY} fetch -q ${WT} refs/widen/${KEY}/last && git -C $S/${KEY} checkout -q --detach FETCH_HEAD — change the clone, and from $S/${KEY}/next run the named test with ${WT}/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider <file>.`
 const REVIEW_STEPS = `You did not write this and should not trust the account. The checklist's thirteen steps are your steps; these four are among them and are not the whole of it.
-1. Run the checks yourself and report what they print. ${CHECKS} Up to eight units are in flight on this machine at once, each in its own worktree: the checklist's load rule applies to a failing test that is not this unit's own.
+1. Run the checks yourself and report what they print. ${CHECKS_AT('review')} Up to eight units are in flight on this machine at once, each in its own worktree: the checklist's load rule applies to a failing test that is not this unit's own.
 2. Check every interface the plan's section 3 promises against the code: name, module, signature, return value, each refusal. Other units are built against these promises, so a difference is at least major unless the builder reported the departure and it is right. Count how many you checked and how many are as promised.
 3. Read rewrite/findings/outcomes/${UNIT}.json. For every entry marked fixed, open the finding in the ledger and confirm that the fix is there and that a test would fail without it: apply the break, as the checklist's step 7 requires, in a scratch copy outside the repository, never in place. ${SCRATCH_COPY} For every entry marked left-for-builder or rejected, judge whether that was right. Count how many you checked and how many you confirmed.
 4. Review the code, tests and tables this unit changed under next/, and the spec files it changed. Look for: behaviour that differs from the plan or the design; a claim the code does not support; a test that cannot fail, or behaviour with no test; a failure that would be silent; a race or a partial write that a kill at the wrong moment would leave behind (this tool must be restartable); shell that is not portable; anything beyond the Python standard library at run time; a spec file that now says something the code does not do; a fact now stated in two places; code built beyond what the plan's depth needs.`
@@ -363,7 +385,7 @@ For each finding: make the fix; add or correct the test that would have caught i
 
 ${FIXER_TREE}
 
-Write rewrite/findings/outcomes/${UNIT}-fix${suffix}.json with the Write tool: a JSON array with one object per finding above, {"id": "...", "outcome": "fixed" | "rejected" | "not-fixed", "what_was_done": "...", "where": "file and test"}, plus one object for any other ledger finding whose outcome your work changed. When it is written, check that it parses as an array, together with rewrite/findings/sources/extra-${UNIT}-fix${suffix}.json when you wrote one: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' <files>. When all are done, run every check and report what they print. ${CHECKS}
+Write rewrite/findings/outcomes/${UNIT}-fix${suffix}.json with the Write tool: a JSON array with one object per finding above, {"id": "...", "outcome": "fixed" | "rejected" | "not-fixed", "what_was_done": "...", "where": "file and test"}, plus one object for any other ledger finding whose outcome your work changed. When it is written, check that it parses as an array, together with rewrite/findings/sources/extra-${UNIT}-fix${suffix}.json when you wrote one: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' <files>. When all are done, run every check and report what they print. ${CHECKS_AT(`fix${suffix}`)}
 
 ${MARK(`fix-${round}`)} Return the structured result with one resolution per finding, and your foreign_defects if any.`,
     { label: `fix${suffix}:${KEY}`, phase: 'Fix', model: 'sonnet', effort: 'xhigh', schema: FIX_SCHEMA },
@@ -410,7 +432,7 @@ ${JSON.stringify(fixed.resolutions)}
 
 ${confirmDiff}
 
-You did not make these fixes and should not trust the account. Run the checks yourself and report what they print. ${CHECKS} Then, for every finding: open the code and confirm the problem is gone; confirm there is a test that fails without the fix, breaking the code as the checklist's confirmer steps require and never in place: ${SCRATCH_COPY}; and confirm the fix did not break a promised interface or anything next to it. For a finding marked rejected, judge the reason: if it holds, count the finding as confirmed; if not, the finding is still open.
+You did not make these fixes and should not trust the account. Run the checks yourself and report what they print. ${CHECKS_AT(`confirm${suffix}`)} Then, for every finding: open the code and confirm the problem is gone; confirm there is a test that fails without the fix, breaking the code as the checklist's confirmer steps require and never in place: ${SCRATCH_COPY}; and confirm the fix did not break a promised interface or anything next to it. For a finding marked rejected, judge the reason: if it holds, count the finding as confirmed; if not, the finding is still open.
 
 List under still_open every finding that is not properly fixed, keeping its id, with what is still wrong and what to do. A problem you meet in a file that is not this unit's and that this unit's change did not cause (another unit's red test, a fixture, a level of the stack below this one) is not listed under still_open, because the next fixer of this unit would take it for its own: describe it in checks_rerun, and write it to the sources file below with the package that owns it. If a fix introduced a new problem, add it with a new id (${REVIEW_ID}-C${round}-1, ...) and the package that must settle it. Write rewrite/findings/outcomes/${UNIT}-confirm${suffix}.json with the Write tool: a JSON array with one object per finding in still_open that kept its id, {"id": "...", "outcome": "not-fixed", "what_was_done": "what the check found still wrong", "where": "the file"}; write an empty array if all are fixed. If you added new problems, also write them to rewrite/findings/sources/extra-${UNIT}-confirm${suffix}.json as a JSON array of {"id": "...", "origin": "widening ${KEY}, confirmation", "severity": "...", "where": "the file", "problem": "...", "proposed_resolution": "...", "packages": ["<package id that must settle it>"], "on_slice_path": true or false}. When they are written, check that they parse as arrays: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' <the files you wrote>. Those are the only files you may create or change. Return the structured result.`,
     { label: `confirm${suffix}:${KEY}`, phase: 'Confirm', model: 'opus', effort: 'xhigh', schema: CONFIRM_SCHEMA },

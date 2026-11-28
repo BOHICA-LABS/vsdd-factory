@@ -239,6 +239,30 @@ The independent check's list, unit by unit, word for word:
   `flags`, `coverage` and `perf`), and the three findings its third confirmation left
   (`widen-hook-core-r3-C2-1`, `-C2-2`, `-C1-3`). The lines above that speak of a round following its replay are
   carried by it.
+- `wave-checks` (G6a): from the unit gate-wave: `WR-gate-wave-C2-2`: with your first row that runs in its own tree
+  (mutation), extend `tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded` to two lanes running, as the
+  plan's 5.2 first kill row asks: kill the worker mid-measure; the next attach kills both command groups, removes the
+  key's `_tmp-*` trees, forces `.worktrees/_integration` and finishes within 60 s (a named hunk). Text:
+  `rewrite/findings/sources/extra-widen-gate-wave-confirm-2.json`.
+- `jobs-rest` (G1): from the unit gate-wave: `WB-gate-wave-5` (a product that `vsdd env start` runs for a subject
+  that is no story stands in the project root, and the wave gate's rounds force `.worktrees/_integration` beneath it:
+  pin the product's working directory to a tree the gate does not force, or state the limit), and a further sighting
+  of `ORCH-18`'s test (`WR-gate-wave-C2-3`: `assert 5.39 < 5.0` at a load average near 500; it passed alone).
+  Texts: `rewrite/findings/sources/extra-widen-gate-wave.json` and `-confirm-2.json`.
+- `baseline` (G7, G2): from the unit gate-wave: `WR-gate-wave-F1-1` (`gatelib` gets the public name `base_cases`
+  beside the private one, as promise N2 names it; `gate_wave` then reads the public entry, and the expected-failure
+  mark of `tests/unit/test_gate_wave_cli.py::test_gatelib_exposes_base_cases` goes: a named hunk) and
+  `WB-gate-wave-3` (a JUnit report without a file attribute: the wave gate's suite finding is located by the
+  classname-prefix rule of the junit module before it falls back to `.factory/factory.toml`). `gates/gatelib.py`
+  is yours and the unit gate-wave holds one hunk in it (the helper `serve_own_run` has its public name). The cross
+  test `tests/cross/test_baseline__gate_wave.py` is gate-wave's and runs for the first time on your tree; the round
+  `fix-gate-wave` corrects it first (`WR-gate-wave-15`). Texts: `rewrite/findings/sources/extra-widen-gate-wave.json` and `-fix.json`.
+- `status` (S2c): from the unit gate-wave: `WB-gate-wave-7`: `jobs.prune`, or the checkpoint's sweep, removes the
+  `.worktrees/_tmp-*-<key>` trees and the `.factory/local/tmp/<key>.*` files of a job key that holds no lock and is
+  older than the retention window. Text: `rewrite/findings/sources/extra-widen-gate-wave.json`.
+- `schemas` (C1), for its next round: from the unit gate-wave: `WB-gate-wave-8`: the evidence schema declares the
+  wave record's own fields (`base`, `table`, `checks`, `failed`). Text: `rewrite/findings/sources/extra-widen-gate-wave.json` (on the trunk
+  once the unit gate-wave has landed).
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

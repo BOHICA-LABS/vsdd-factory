@@ -3,7 +3,9 @@
 Usage: python3 make_unit_args_w2.py <key> --checks "<the base's check results>" [--base <commit>] [--trunk] [<in-flight key> ...]
 The unit's worktree must exist (rewrite/tools/unit.sh new <key> widen/<the stack's top>), unless --base
 is given (a dry run). Prints the JSON and saves it as rewrite/plans/widen/launch/widen-<key>.json (or
-under $UNIT_ARGS_DIR). The notes carry every line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md that
+under $UNIT_ARGS_DIR). The field checks_pytest (the set the review, fix and confirmation steps run in place
+of the whole suite) is passed in the Workflow call itself, beside the short arguments: the script reads it
+from its arguments, not from the launch file. The notes carry every line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md that
 names the unit, word for word, so a correction made after the plan was closed reaches the builder.
 """
 import json
@@ -19,7 +21,7 @@ OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
 # What is on the trunk; the orchestrating session extends it at each landing.
 LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
-          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, gate-guard, auto-allow, preview, config-set, seam 2 of this wave "
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, gate-guard, auto-allow, preview, config-set, gate-wave, seam 2 of this wave "
           "(rewrite/plans/widen/wave-2/ORDER.md section 3), seam 3 and the export tests round (eight tests that failed only under load, fixed)")
 
 COMMON = (
@@ -53,6 +55,33 @@ COMMON = (
     "started is still running or a step of your task is still to do; a notification or a monitor does not bring you back. "
     "Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone."
 )
+
+
+# What every review, fix and confirmation step runs beside the unit's own test files: the story path, the corpus
+# of ordinary commands and the lint suite. The builder runs the whole suite once; the full check of the commit
+# that lands is the next whole-suite run (rewrite/workflows/widen-build-unit.js, args.checks_pytest).
+SPINE = ('tests/unit/test_story_ready.py', 'tests/unit/test_e2e_fixture.py', 'tests/hooks/test_step_results.py',
+         'tests/hooks/test_ordinary_commands.py', 'tests/lint')
+
+
+def pytest_set(key: str) -> str:
+    """The pytest targets a unit is measured on after its build: the test files its lines of wave-*/paths.txt
+    name (own and hunk, basename test_*.py; a cross test first runs on a stack and the lint suite is whole in
+    the spine), then the spine."""
+    names = []
+    for path in sorted((R / 'rewrite/plans/widen').glob('wave-*/paths.txt')):
+        for line in path.read_text().split('\n'):
+            cells = line.split()
+            if len(cells) == 3 and cells[0] == key and cells[1] in ('own', 'hunk') and cells[2].startswith('next/tests/'):
+                rel = cells[2][len('next/'):]
+                base = rel.rsplit('/', 1)[-1]
+                if base.startswith('test_') and base.endswith('.py') and not rel.startswith(('tests/cross/', 'tests/lint/')):
+                    if rel not in names:
+                        names.append(rel)
+    text = ' '.join(names + [s for s in SPINE if s not in names])
+    if not re.fullmatch(r'[A-Za-z0-9_./*:\[\]=, -]+', text):
+        raise SystemExit(f'the test paths of {key} hold a character the workflow refuses: {text}')
+    return text
 
 
 def unit_rows() -> dict:
@@ -147,6 +176,7 @@ def main() -> int:
         'plan': f'rewrite/plans/widen/wave-2/{key}.md',
         'in_flight': [f"{other} ({rows[other]['packages']})" if other in rows else other for other in others],
         'base_checks': checks,
+        'checks_pytest': pytest_set(key),
         'notes': COMMON.format(where=where) + special,
     }
     OUT.mkdir(parents=True, exist_ok=True)

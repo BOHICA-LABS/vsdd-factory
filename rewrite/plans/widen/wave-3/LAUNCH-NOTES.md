@@ -62,6 +62,14 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `config/perf.md`, worded as `config/maintain.md` is, registered in a fragment under `rewrite/spec/registry.d/`.
 - `rules-bash` (H2): from the unit config-set: `WB-config-set-5`: `rewrite/spec/rules/bash-git.md` says that `attribution`
   is a strength with the values block, advise and off, as the key table types it.
+- `survey-build` (S3): from the unit gate-wave (G6a): `WB-gate-wave-4`: `worktrees.unit_tree(root, 'wave', subject)`
+  returns the integration worktree (the subject is the wave id), so that a relayed wave finding whose location is a
+  real file of that tree keeps its grounding; today it surfaces as `step-results/tree_unknown`. Text:
+  `rewrite/findings/sources/extra-widen-gate-wave.json`.
+- `delivery-governed` (G4b): from the unit gate-wave (G6a): `WB-gate-wave-6`: `story deliver` proves that
+  `.worktrees/_integration` is the tool's worktree before it resets it (the predicate `gate_wave.integration_is_ours`,
+  or its home in the worktree library), and refuses with the same remedy line when it is not. Text:
+  `rewrite/findings/sources/extra-widen-gate-wave.json`.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

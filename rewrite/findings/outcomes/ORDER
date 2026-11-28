@@ -455,3 +455,9 @@ widen-config-set-confirm-2.json
 orchestrator-widen-config-set.json
 widen-wave3-spec-item3.json
 widen-wave3-spec-item3-confirm.json
+widen-gate-wave.json
+widen-gate-wave-fix.json
+widen-gate-wave-confirm.json
+widen-gate-wave-fix-2.json
+widen-gate-wave-confirm-2.json
+orchestrator-widen-gate-wave.json

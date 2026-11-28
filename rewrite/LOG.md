@@ -1911,3 +1911,90 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   entries of the owner record that named a round after the landing are taken out (the round's own outcomes
   settle them; an owner record listed last would have overridden them).
 
+### 2026-11-28 08:32: `gate-wave` reported; replayed, green where it meets the trunk, story run passed, full check started
+
+- `widen-gate-wave` reported at 08:00 (the build, the review with 15 majors and 6 minors, two fix passes with a
+  green whole suite each: 2,443 and 2,458 passed). The second confirmation left five (three majors, none on the
+  path of ordinary use) and found three more minors.
+- One file outside its lines: `gates/gatelib.py`, where `_serve_own_run` became the public `serve_own_run` so that
+  the story gates and the wave gate call one definition (`WR-gate-wave-C1-4`). Reported by the fixer and the
+  confirmer; the file is `baseline`'s, which is not cut; no unit in flight names the old spelling. Sanctioned in
+  `wave-2/paths.txt` (commit `974b9ef9`).
+- Sealed and replayed onto `974b9ef9` as `a84f01fd`, no conflict. One process (its tests, the gate and story-path
+  tests, every cross test, the lint suite): 558 passed, 6 skipped, 1 expected failure, in 24 minutes. Its two cross
+  tests skip until `gate-plan` and `baseline` are on the tree.
+- The story run from its worktree passed (08:27 to 08:30: 13 of 13 checks, 160 seconds, 43 cents).
+- The full check was started at 08:31 (`by6beva9l`). Closed without a third round: what is open is off the path of
+  ordinary use and goes to `fix-gate-wave` on the trunk; `WR-gate-wave-15` must be done before `baseline` is
+  replayed above the unit.
+- Owner record: 17 entries (`U/.orch/gw_owner.py`); hand-on lines for five units of wave 2 and two of wave 3.
+- Disk: 213 GB free at 08:03 (227 GB at 07:14): the temp folder is 71 GB (58 GB at 05:56) and swap 54 GB
+  (46 GB). About 17 GB an hour. Nothing deleted; the user's word on the five items is awaited.
+
+### 2026-11-28 08:41: rounds run their measured set, not the whole suite; three rounds restarted
+
+- Looked at what `team-core-r3` was doing after two hours for four test files: its fixer had finished and marked
+  by 06:59 and was in a whole-suite run (59% at 08:37), with the confirmer's whole suite to follow. The cause is
+  in `rewrite/workflows/widen-fix-open.js`: the whole pytest line is written into both prompts, and the launch
+  notes ("do not run the whole suite") reach the fixer only. `hook-core-r4`'s confirmer had run every break and
+  was 17% into its whole suite; `delivery-pr-r3`'s confirmer had written its verdict and was waiting for its own.
+- Seven whole-suite runs were going at once (those three, three more fixers, a reviewer) beside `gate-wave`'s
+  full check, each two to three hours at this load.
+- The script gained three optional arguments (`checks_pytest`, `checks_pytest_after_fix_1`,
+  `confirm_checks_pytest`); without them its prompts are unchanged, byte for byte (tested with stand-in agents,
+  four cases). The landing's full check stays the one whole-suite run for a round on a replayed tree.
+- `hook-core-r4` and `delivery-pr-r3` were stopped and resumed (the fixer replayed from the cache, only the
+  confirmer started); `team-core-r3` was stopped and launched again with the set for both steps and a note that
+  the four changes are in the tree. The three stopped whole-suite processes were ended and their scratch files
+  removed.
+- Still to do: the same for `rewrite/workflows/widen-build-unit.js` (its reviewer and confirmers each run the
+  whole suite), before the next unit is cut.
+
+### 2026-11-28 08:47: the build script takes the measured set too; `schemas` switched at its step boundary
+
+- `rewrite/workflows/widen-build-unit.js` has the same pair (`checks_pytest`, `checks_pytest_from`, default
+  `review`), and `widen-fix-open.js` gained `checks_pytest_from`. Both tested against their committed versions
+  with stand-in agents: without the argument every prompt is the same text; with it the set starts at the named
+  step and every earlier prompt is unchanged, so a resumed run replays those steps.
+- `rewrite/tools/make_unit_args_w2.py` and `_w3.py` compute the set of a unit (`pytest_set`: the test files its
+  path lines name, the story-path tests, the corpus of ordinary commands, the lint suite) into the launch file.
+- `U/.orch/watch_steps.sh` waits for a named step of a running workflow to begin; `U/.orch/resume_args.py` prints
+  the launched arguments of a workflow with its set and the step. `schemas` began its fix step at 08:46, was
+  stopped and resumed within a minute (build and review from the cache). The watcher is armed for `lint`,
+  `gate-plan`, `survey-plan-r3`, `walls-read-r3` and `fix-preview`.
+- Disk at 08:45: 191 GB free; swap 60 GB; 107 pytest run folders and 316 `tmp.*` folders older than a day in the
+  temp folder. Told to the user with a recommendation; nothing deleted. Below about 60 GB free, workflows are
+  paused rather than anything deleted.
+
+### 2026-11-28 09:10: the preview round reported; a second round on its catch lint; `walls-read-r3` switched
+
+- `fix-preview` reported at 09:06. Its second confirmation, resumed on the measured set at 08:50, took 16 minutes
+  (341 passed, 2 skipped; every break run); the first, on the whole suite, took 1:54 for the suite alone.
+- Confirmed: the installer's fallback test and the rename fault. Left: two majors in the catch lint, a test-side
+  check; shipped code is not exposed. One is a regression of the round itself (the bare-catch rule turned from
+  refuse-unless-listed into pass-unless-listed). A regression does not land, and the confirmation measured a
+  remedy for each finding (closed sets in place of open lists), so `fix-preview-r2` (`wcpt5srao`,
+  `wf_01b74392-7b9`, 09:07) makes both in that one file, on the measured set. If the lint still has a hole after
+  it, that is recorded as the lint's limit for `close-out`: a lint that reads text by shape does not close.
+- `walls-read-r3` began its second confirmation at 09:08 and was resumed on its set (three steps from the cache).
+- Disk: 187 GB free at 09:09, unchanged since 08:51.
+
+### 2026-11-28 13:18: `gate-wave` has landed (the twentieth level); four hours of silence; three more workflows switched
+
+- `gate-wave`'s full check was green at 09:55: build check clean, 30 of 30, node suites, spec lint, pytest 3,023
+  passed, 11 skipped, 4 expected failures in 83 minutes, no load failure. The notification reached the session
+  at 13:12: between 09:22 and 13:12 no agent of any workflow wrote a line (every newest transcript shows the
+  same gap) and the orchestrating session was not woken. The cause is not known to this session. Commands the
+  agents had started kept running; all agents took up again at 13:12:45 by themselves.
+- Landed at 13:17 as `a84f01fd` on `974b9ef9` (nothing had been committed since its replay). Record: owner file
+  moved, `unit.sh order` with its six files in written order, the ledger rebuilt (1,763 findings: 1,408 fixed,
+  281 left-for-builder, 56 open, 16 rejected, 2 not-fixed), every finding of the unit with an outcome, `LANDED`,
+  package briefs, the source index, spec lint clean, `next.yml` current.
+- As the agents woke, three workflows crossed a step boundary within two minutes and were switched to their
+  measured sets: `survey-plan-r3` (confirmation), `lint` (confirmation; its set holds the whole hooks suite,
+  since it changed `tests/conftest.py` and `runner_helpers.py`), `gate-plan` (second confirmation). Each replayed
+  its finished steps from the cache.
+- `team-core-r3` reported at 13:15: three of three confirmed, nothing open; the measured set green twice
+  (584 passed, 3 skipped).
+- Disk at 13:13: 201 GB free.
+

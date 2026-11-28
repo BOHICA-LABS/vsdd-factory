@@ -180,6 +180,7 @@ def main() -> int:
         'plan': f'rewrite/plans/widen/wave-3/{key}.md',
         'in_flight': [f"{other} ({both[other]['packages']})" if other in both else other for other in others],
         'base_checks': checks,
+        'checks_pytest': w2.pytest_set(key),
         'notes': head + shared_text() + special,
     }
     OUT.mkdir(parents=True, exist_ok=True)

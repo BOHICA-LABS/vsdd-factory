@@ -1,0 +1,104 @@
+[
+ {
+  "id": "WR-gate-wave-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Path F's round write is answered as path H when the store refuses it: one helper for both paths turns the round write's StoreRefused into the not-attempted answer, called from _cached too; the test job::cached_round_refused with its break; the limit of about 36 round entries of one wave closure is stated in commands/gate-wave.md or the oldest entries are trimmed further. Today a refused store, or the 37th round of one wave, ends a passing path-F call with exit 2.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The unit's cross test with baseline (tests/cross/test_baseline__gate_wave.py) skips today, since baseline is not on the trunk, and cannot pass once it is: the sample cites no source file, so gate ingest answers exit 1, and no --wait is passed. The test writes the analysis page that cites every source-class file before gate ingest (or asserts ok true and accepts exit 1), passes --wait 540 and repeats while the answer is pending. Done before the unit baseline is replayed above it; baseline's launch notes say so.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The test fix::position_errors: position raising StoreCorrupt gives a line and admits nothing (break: except Exception); the StoreRefused branch of _undelivered_with_source is removed or tested with its break.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Both tests of the integration tree that is not the tool's move the directory out of .worktrees/ (to tmp_path / 'moved'), as the remedy line says, and assert that the gate passes and the person's file survives.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. One home for the tie between a finding's key and its check: each finding's check is carried into fix_units and fixstories._body reads it; the tail parse and its fallbacks go; the long path's story names commands.test; break: parse the tail in _body.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. One key cutter: treejob._key_of cuts every finding key so that the story's source line fits the flat line (the body derived from the artifacts rule's limit), fixstories._source_of is deleted, and the test fix::long_key_source holds that the long path's story source equals its finding key.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)"
+ },
+ {
+  "id": "WR-gate-wave-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a's second unit, wave-checks (wave 2, cut After gate-wave): with its first row that runs in its own tree (mutation) it extends tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded to two lanes running, as the plan's 5.2 first kill row asks (a named hunk). In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-gate-wave-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2), under ORCH-18, which its launch notes already give it: a further sighting of tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises failing only under load (assert 5.39 < 5.0 at a load average near 500; it passed alone). The sighting is added to the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WR-gate-wave-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G2 and G7 (the unit baseline, wave 2, which owns gates/gatelib.py and whose promise N2 names gatelib.base_cases): the public name base_cases beside the private one; gate_wave then reads the public entry, and the expected-failure mark of tests/unit/test_gate_wave_cli.py::test_gatelib_exposes_base_cases goes (a named hunk). In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once gate-wave and hook-core have landed (with the held text OV-1 and WB-hook-core-2): the sentence about checks in different trees and one tree's commands in table order moves from commands/gate-wave.md into topics/gates.md, 'Checks inside a gate', where every job gate reads it.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ },
+ {
+  "id": "WB-gate-wave-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the same spec round: records/closure.md, 'What a closure record holds', words a wave's record as its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ },
+ {
+  "id": "WB-gate-wave-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7 (the unit baseline, wave 2): when a JUnit report carries no file attribute, the suite's finding of the wave gate is located by the classname-prefix rule the junit module owns before it falls back to .factory/factory.toml. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 (the unit survey-build, wave 3, whose plan rewrites worktrees.unit_tree): unit_tree(root, 'wave', subject) returns the integration worktree, so that a relayed wave finding with a path keeps its grounding instead of step-results/tree_unknown. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2): a product started by vsdd env start for a subject that is no story runs in the project root, and the wave gate's rounds force .worktrees/_integration beneath it; the product's working directory is pinned to a tree the gate does not force, or the limit is stated. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4b (the unit delivery-governed, wave 3, whose plan changes delivery/deliver.py): story deliver proves that .worktrees/_integration is the tool's worktree before it resets it (the predicate gate_wave.integration_is_ours, or its home in the worktree library) and refuses with the same remedy line otherwise. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c (the unit status, wave 2): jobs.prune, or the checkpoint's sweep, removes the .worktrees/_tmp-*-<key> trees and the .factory/local/tmp/<key>.* files of a job key that holds no lock and is older than the retention window. In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "WB-gate-wave-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1 (the unit schemas, wave 2, in review when this was written): the evidence schema declares the wave record's own fields (base, table, checks, failed). In the unit's launch notes, for its next round.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ }
+]

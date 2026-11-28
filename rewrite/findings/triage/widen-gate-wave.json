@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-gate-wave-7",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-15",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-19",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-16",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-C1-5",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-C2-1",
+  "unit": "fix-gate-wave"
+ },
+ {
+  "id": "WR-gate-wave-C2-2",
+  "unit": "wave-checks"
+ },
+ {
+  "id": "WR-gate-wave-C2-3",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "WR-gate-wave-F1-1",
+  "unit": "baseline"
+ },
+ {
+  "id": "WB-gate-wave-3",
+  "unit": "baseline"
+ },
+ {
+  "id": "WB-gate-wave-4",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WB-gate-wave-5",
+  "unit": "jobs-rest"
+ },
+ {
+  "id": "WB-gate-wave-6",
+  "unit": "delivery-governed"
+ },
+ {
+  "id": "WB-gate-wave-7",
+  "unit": "status"
+ },
+ {
+  "id": "WB-gate-wave-8",
+  "unit": "schemas"
+ }
+]
