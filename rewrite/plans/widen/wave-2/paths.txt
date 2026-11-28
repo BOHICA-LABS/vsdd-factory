@@ -70,6 +70,7 @@ survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
 survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py
 survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py
 survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/notify_worker.py
+survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
 survey-plan  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_checkpoint_brief.py
 survey-plan  own  next/tests/unit/survey_plan_project.py
 survey-plan  own  next/tests/unit/test_survey_plan_*.py
@@ -97,6 +98,16 @@ survey-plan  hunk rewrite/spec/commands/checkpoint.md
 survey-plan  hunk rewrite/spec/commands/checkpoint-brief.md
 survey-plan  hunk rewrite/spec/tables/preconditions.toml
 survey-plan  hunk rewrite/spec/tables/routes.toml
+# Sanctioned after the build (2026-11-28, the orchestrating session). A module of its own package that the list
+# above did not name (surveys/steps.py, an own line above). Public names for three helpers that the frame package
+# reads, added at the end of each file and nothing else (WR-survey-plan-25: no underscore name of another module).
+# And, for its third round, the fix of WR-survey-plan-18: `cycle close` of a cycle whose brief or spec decision was
+# settled drop takes no version (decision D39), in the command's file and its spec page.
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/store.py
+survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
+survey-plan  hunk rewrite/spec/commands/cycle-close.md
 
 # After the first real run; After survey-plan, status and hook-core.
 survey-story  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/push_rows.py

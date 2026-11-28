@@ -1803,3 +1803,13 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - A slip of the orchestrating session: the first launch of this round carried a base commit typed from memory with
   invented digits. It was stopped within two minutes, before the fixer changed anything, and launched again with
   the commit read from git.
+
+### 2026-11-28 05:55: `survey-plan` reported; replayed onto the trunk
+
+- The largest unit of wave 2 so far (48 files): built, reviewed (30 findings), fixed and confirmed twice. Eleven
+  findings stand: two majors on the path (the remedy the tool names for a dropped cycle is refused by `cycle close`;
+  a regression in which a gated stage whose gate failed is stored done), six majors off it, three minors.
+- Four files outside its lines sanctioned: a module of its own package that the list did not name, and three files
+  that gain public names for helpers. A hunk in `cmd_cycle.py` is sanctioned for the fix of the first finding.
+- Sealed and replayed onto `d11d2ac1` as `67db3a6c`, no conflict; its tests are running there. A third round
+  follows.
