@@ -231,6 +231,9 @@ walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 walls-read  hunk next/tests/unit/test_policy.py
 walls-read  hunk rewrite/spec/rules/read-walls.md
 walls-read  hunk rewrite/spec/commands/path.md
+# Sanctioned after the build (2026-11-28, the orchestrating session): the rule's own row of the spec's rule table
+# names the tools it is wired for as built (Task beside Agent; the browser's navigation tools).
+walls-read  hunk rewrite/spec/tables/rules.toml
 walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
 walls-read  hunk next/tests/hooks/test_classes.py
 walls-read  hunk next/tests/hooks/test_gate_guard_subcommands.py

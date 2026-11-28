@@ -1719,3 +1719,19 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Disk, for the user's question of the evening: of 70 GB that went between 19:20 and 23:40, 42 GB is swap (128 GB of
   memory, 68 GB of it compressed), 11 GB is agents' scratch copies under `tmp.*`; pytest's folder is stable at 29 GB.
   Nothing deleted; the user's word is awaited.
+
+### 2026-11-28 00:19: `lint` is building
+
+- Record commit `bc150024` (00:18): the sixth and seventh landings and `lint`'s launch file. The three worktrees are
+  dropped. `lint` cut from it and launched (`wx6wljwst`, `wf_62178383-66f`): it waited for `gate-guard`, `preview` and
+  `export`, and heads the chain to `prelude`.
+
+### 2026-11-28 01:18: `walls-read` reported; replayed onto the trunk
+
+- The last unit of wave 1: built, reviewed (16 findings), fixed and confirmed twice, in a run of fifteen hours with
+  the interruption. Four findings stand: one major on the path of ordinary use (a `vsdd list` whose kind is a shell
+  variable or a loop word is refused, with a remedy the main session cannot use) and three minors (a `..` in a glob
+  pattern; two excepts that cannot fire).
+- Its own row of the spec's rule table is sanctioned as a named hunk. Sealed and replayed onto `bc150024` as
+  `150ebc82`; the resolver regenerated `hooks.json` and kept both sides' rows of the registry. The hooks suite, the
+  policy test, the cross tests and the lint suite are running there. A third round follows, held narrow.

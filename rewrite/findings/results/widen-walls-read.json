@@ -1,0 +1,342 @@
+{
+ "logs": [
+  "Review of walls-read: Not done. One major on the path of ordinary use is still open (WR-walls-read-1), so the unit needs another fix round. Seven more majors are open off the path, and eight minors are open. The tree I judged is identical to mark 2b501aa9 (refs/widen/walls-read/last): tracked and untracked files compared, and the only file I added is the findings file. Every changed path falls inside walls-read's lines in wave-1/paths.txt; hooks.json is covered by the `*  any` generated line. I found no trace of /Users/jmagady/dev2/vsdd-factory.\n\nRows of 1.4: I ran each one through the real entry, hook.py gate/notify with the full registry, on a surveyed story project. Holding: W1, W3 to W12 and X1 to X10, plus W2's Grep. W2's Glob from the root is refused. That much is the launch note's item 75, but the refusal also catches patterns rooted below the root (`src/**/*.rs`, `docs/*.md`, `*.md`, `README.md`, `.factory/stories/**`), and it does so for main and for every Glob-holding reviewer and planner (WR-1).\n\nInterfaces: 28 checked, 24 as promised. The four that differ:\n- reads.search_root's E, for a pattern whose literal part is followed by a wildcard component.\n- The ancestor_search fix text keeps a literal `<root>`.\n- SELFTEST_CASES' payload is main's call, not the implementer's.\n- reveal_denied is skipped entirely for a cut vsdd call.\n\nOutcomes: 8 checked, 4 confirmed (L2-c2-2, P3SEAM-24 part 3, WB-walls-write-5, WB-gate-guard-1). Not confirmed:\n- widen-walls-write-r3-C2-1 and C2-2: their full-registry test parts are not built. The code half does hold; I measured the end-to-end symptom as gone.\n- WB-catalogue-2 and WR-catalogue-F1-1: read-walls.md's limit sentence contradicts path.md and the tool, which prints holdout paths.\n\nBreaks: I applied about 60 in a clone of the mark. These were not caught:\n- T10's W1/W3 branches, T11's D4 symlink, T18's absent dispatch list and its Task refusal, T20's printed path, T24's agent.stop check (it reads an empty events directory), T29, T31's OSError (the patch raises TypeError).\n- D6's three other exclude lines, B2 without case, D10's last-user cut, D5's above-project branch, D5's case-insensitive `.factory` for Grep.\n\nThe plan's break for T32 (Read dropped from the row) is caught only by the wiring lint and build --check.\n\nDepartures the builder reported, all right:\n- The D6 fix text.\n- T22's two expected reveal_denied pairs (WB-walls-read-1).\n- The s6 pinned set gaining --help and -h, inside the licensed hunk.\n- The tidy of _bash.\n\nDepartures not reported:\n- The `-c` code strings of python, node, perl and ruby are skipped as words.\n- B2 scans segment.text, not the raw command text.\n- Cut vsdd calls pass.\n- W2's Glob change (the plan's 1.4 needs a row).\n\nChanged promise: ORDER.md row 251 gives classes_of five changed answers, while the plan says four; the code holds.\n\nThe builder's own records leave out what plan section 6 says this unit writes: the H1 Policy.row entry and the H3 open list (WR-7).. 16 findings, 8 blocker or major.",
+  "Round 1 for walls-read: 5 of 16 fixes confirmed, 15 still open.",
+  "Round 2 for walls-read: 13 of 15 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-walls-read",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/walls-read",
+  "base": "69f1be63cf7e270a7c4c7ff1109b5accb4286658",
+  "marks": {
+   "built": "2b501aa9b97830f6ac3b928d2fb7ab0f72d96bbe",
+   "fix-1": "ce1cf819b0b173ae9939919e8035e6e185f32161",
+   "fix-2": "cc842a84e2c3dbac0d9fd5adc80ef8bf3fc3e080"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-walls-read.json",
+    "widen-walls-read-fix.json",
+    "widen-walls-read-confirm.json",
+    "widen-walls-read-fix-2.json",
+    "widen-walls-read-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-walls-read.json",
+    "rewrite/findings/sources/extra-widen-walls-read-review.json",
+    "rewrite/findings/sources/extra-widen-walls-read-fix.json",
+    "rewrite/findings/sources/extra-widen-walls-read-confirm.json",
+    "rewrite/findings/sources/extra-widen-walls-read-fix-2.json",
+    "rewrite/findings/sources/extra-widen-walls-read-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Resumed the cut-off attempt: its work (interfaces, rule, stop check, tests, records) was in the worktree unreported. I read the plan in full, held the build against it section by section, and corrected four things: gate-guard's s6 pinned entry set gained the R3 help flags (one hunk beyond the named s4 mark, licensed by paths.txt); the D6 branch now answers 3.1's exact fix text \"Add the line .factory/ to .git/info/exclude...\", pinned by a T20 assertion; a duplicated mention scan in _bash collapsed to one; record paths made repo-rooted. Verified the six handed-on findings are fixed by the hunks; all 35 unit tests plus neighbors green. Full suite 2474 passed, 1 skipped, 1 xfailed, no failure; static checks, node suites and spec lint clean. Mark recorded.",
+   "mark": "2b501aa9b97830f6ac3b928d2fb7ab0f72d96bbe",
+   "files_changed": 27,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "T1 test_read_keys_shape"
+    },
+    {
+     "state": "passed",
+     "test": "T2 test_read_allow_is_nested"
+    },
+    {
+     "state": "passed",
+     "test": "T3 test_dispatch_and_conventions"
+    },
+    {
+     "state": "passed",
+     "test": "T4 test_contains_is_the_nesting"
+    },
+    {
+     "state": "passed",
+     "test": "T5 test_recursive_roots"
+    },
+    {
+     "state": "passed",
+     "test": "T6 test_read_targets_grammar"
+    },
+    {
+     "state": "passed",
+     "test": "T7 test_expansion_cap"
+    },
+    {
+     "state": "passed",
+     "test": "T8 test_file_address_forms"
+    },
+    {
+     "state": "passed",
+     "test": "T9 test_search_root"
+    },
+    {
+     "state": "passed",
+     "test": "T10 test_read_rows"
+    },
+    {
+     "state": "passed",
+     "test": "T11 test_allow_lifts_its_container_only"
+    },
+    {
+     "state": "passed",
+     "test": "T12 test_search_verdicts"
+    },
+    {
+     "state": "passed",
+     "test": "T13 test_main_wall_switch"
+    },
+    {
+     "state": "passed",
+     "test": "T14 test_stray_state_read"
+    },
+    {
+     "state": "passed",
+     "test": "T15 test_bash_tokens"
+    },
+    {
+     "state": "passed",
+     "test": "T16 test_bash_mentions"
+    },
+    {
+     "state": "passed",
+     "test": "T17 test_vsdd_reveals"
+    },
+    {
+     "state": "passed",
+     "test": "T18 test_dispatch"
+    },
+    {
+     "state": "passed",
+     "test": "T19 test_browser"
+    },
+    {
+     "state": "passed",
+     "test": "T20 test_remedies_work"
+    },
+    {
+     "state": "passed",
+     "test": "T21 test_spike_row_refused"
+    },
+    {
+     "state": "passed",
+     "test": "T22 test_corpus_passes (pins the two expected reveal_denied pairs of finding WB-walls-read-1)"
+    },
+    {
+     "state": "passed",
+     "test": "T23 test_words_case_and_punctuation, test_counts_share_or_pass, test_case_punctuation_and_empty_and_missing_dir, test_nonascii_scenario_name"
+    },
+    {
+     "state": "passed",
+     "test": "T24 test_stop_refuses_a_quote"
+    },
+    {
+     "state": "passed",
+     "test": "T25 test_stop_cannot_measure"
+    },
+    {
+     "state": "passed",
+     "test": "T26 test_stop_scope"
+    },
+    {
+     "state": "passed",
+     "test": "T27 test_bad_rows_block"
+    },
+    {
+     "state": "passed",
+     "test": "T28 test_invalid_config"
+    },
+    {
+     "state": "passed",
+     "test": "T29 test_recursive_reader_walls"
+    },
+    {
+     "state": "passed",
+     "test": "T30 test_selftest_case"
+    },
+    {
+     "state": "passed",
+     "test": "T31 test_spellings_and_regions"
+    },
+    {
+     "state": "passed",
+     "test": "T32 test_read_refreshes_lock"
+    },
+    {
+     "state": "passed",
+     "test": "case table read-walls.toml via tests/hooks/test_rule_tables.py (full suite)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "reads.py: R3 dropped (input-redirect targets not collected) in scratch copy",
+     "test_that_failed": "tests/hooks/test_walls_read_reads.py::test_read_targets_grammar"
+    },
+    {
+     "applied": "reads.py: denied() made return () in scratch copy",
+     "test_that_failed": "tests/hooks/test_walls_read_rule.py::test_read_rows"
+    },
+    {
+     "applied": "scenario_text.py: quote window shortened (len-words instead of len-words+1) in scratch copy",
+     "test_that_failed": "tests/hooks/test_walls_read_scenario_text.py::test_counts_share_or_pass"
+    },
+    {
+     "applied": "read_walls.py: _stop returns None when stop_hook_active set, in scratch copy",
+     "test_that_failed": "tests/hooks/test_walls_read_stop.py::test_stop_refuses_a_quote"
+    },
+    {
+     "applied": "walls.toml: [reveals] entry 'list project-conventions' deleted in scratch copy; test fails broken and passes restored",
+     "test_that_failed": "tests/hooks/test_walls_read_policy.py::test_dispatch_and_conventions"
+    },
+    {
+     "applied": "hooks.json: 'Read' removed from the PreToolUse matcher in scratch copy (the build's output when the row loses Read); test fails broken and passes restored",
+     "test_that_failed": "tests/hooks/test_walls_read_rule.py::test_read_refreshes_lock"
+    }
+   ],
+   "spec_readback": "Section 2 read back: rewrite/spec/rules/read-walls.md now carries the Bash bullet as the 5.4 S1 grammar and its limit sentence, Grep/Glob rewritten to D5/D6 with the item-75 Glob branch, sentences for D2-D4 and D7-D14, the ten block codes of 3.1 with the policy_invalid/rule_error split, and Task beside Agent; rewrite/spec/commands/path.md states path's own wall rule instead of inheriting list's (WB-catalogue-2, WR-catalogue-F1-1). spec_lint: 0 problems.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed\". pytest: \"2474 passed, 1 skipped, 1 deselected, 1 xfailed in 11897.93s (3:18:17)\". node: \"\u2139 pass 132 / \u2139 fail 0\". spec_lint: \"0 problem(s)\". Records: \"PARSE_OK\" and every named path \"MISSING: none\". Mark command printed: \"2b501aa9b97830f6ac3b928d2fb7ab0f72d96bbe\". The one mid-run failure: tests/hooks/test_gate_guard_subcommands.py::test_s6_fix_lines_work (pinned entry set lacked --help/-h) \u2014 fixed, then the file passed 37+1 xfail. No load-named trunk test failed. The D6 fix-string change post-dated the full suite's start; it was validated by re-running the unit's test files and all four other checks.",
+   "tests_passed": 2474,
+   "tests_failed": 0,
+   "findings_fixed": 8,
+   "findings_left": [],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "tests/hooks/test_gate_guard_subcommands.py::test_s6_fix_lines_work: the pinned entry set grew by --help and -h (row R3's read entries); a second edit in the file the paths.txt hunk licenses, beyond its named s4-mark reason",
+    "Interface 3.1 fidelity: the D6 branch of _search_judged now answers the plan's exact fix text 'Add the line .factory/ to .git/info/exclude, or narrow the path.' instead of the generic Narrow-the-path remedy, pinned by a new T20 assertion",
+    "T22 as written (W8: 'no entry is a block for W8's callers') fails on the shipped corpus for two callers; fixed as expected reveal_denied pairs and recorded as WB-walls-read-1",
+    "Internal tidy only: _bash computed the B2 pairings twice per segment and scanned mentions twice; one scan remains, order preserved"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/rules/read-walls.md",
+    "rewrite/spec/commands/path.md"
+   ],
+   "deferred": [
+    "A spike runner's inherited walls and walled spikes (P3REQ-09) \u2014 spike-bounds, wave 2, replaces read_walls._spike_block; meanwhile spike_walls_unbuilt (T21)",
+    "list flag (D31-2) and sync/claim (D33-4) \u2014 flags-core and team-claims, later waves; an unknown kind is refused (T17)",
+    "Companion TR case (main's Write into an existing {wt}/.factory/ through the full registry) in TH/test_walls_write_rule.py \u2014 walls-write's file, recorded under needs"
+   ],
+   "needs": [
+    {
+     "blocking": false,
+     "from_unit": "walls-write",
+     "what": "From the C2-2 fix: a companion TR case in TH/test_walls_write_rule.py (main's Write into an existing {wt}/.factory/ through the full registry) belongs to walls-write's owned file; this unit's hunk does not cover it and it was not edited"
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. One major on the path of ordinary use is still open (WR-walls-read-1), so the unit needs another fix round. Seven more majors are open off the path, and eight minors are open. The tree I judged is identical to mark 2b501aa9 (refs/widen/walls-read/last): tracked and untracked files compared, and the only file I added is the findings file. Every changed path falls inside walls-read's lines in wave-1/paths.txt; hooks.json is covered by the `*  any` generated line. I found no trace of /Users/jmagady/dev2/vsdd-factory.\n\nRows of 1.4: I ran each one through the real entry, hook.py gate/notify with the full registry, on a surveyed story project. Holding: W1, W3 to W12 and X1 to X10, plus W2's Grep. W2's Glob from the root is refused. That much is the launch note's item 75, but the refusal also catches patterns rooted below the root (`src/**/*.rs`, `docs/*.md`, `*.md`, `README.md`, `.factory/stories/**`), and it does so for main and for every Glob-holding reviewer and planner (WR-1).\n\nInterfaces: 28 checked, 24 as promised. The four that differ:\n- reads.search_root's E, for a pattern whose literal part is followed by a wildcard component.\n- The ancestor_search fix text keeps a literal `<root>`.\n- SELFTEST_CASES' payload is main's call, not the implementer's.\n- reveal_denied is skipped entirely for a cut vsdd call.\n\nOutcomes: 8 checked, 4 confirmed (L2-c2-2, P3SEAM-24 part 3, WB-walls-write-5, WB-gate-guard-1). Not confirmed:\n- widen-walls-write-r3-C2-1 and C2-2: their full-registry test parts are not built. The code half does hold; I measured the end-to-end symptom as gone.\n- WB-catalogue-2 and WR-catalogue-F1-1: read-walls.md's limit sentence contradicts path.md and the tool, which prints holdout paths.\n\nBreaks: I applied about 60 in a clone of the mark. These were not caught:\n- T10's W1/W3 branches, T11's D4 symlink, T18's absent dispatch list and its Task refusal, T20's printed path, T24's agent.stop check (it reads an empty events directory), T29, T31's OSError (the patch raises TypeError).\n- D6's three other exclude lines, B2 without case, D10's last-user cut, D5's above-project branch, D5's case-insensitive `.factory` for Grep.\n\nThe plan's break for T32 (Read dropped from the row) is caught only by the wiring lint and build --check.\n\nDepartures the builder reported, all right:\n- The D6 fix text.\n- T22's two expected reveal_denied pairs (WB-walls-read-1).\n- The s6 pinned set gaining --help and -h, inside the licensed hunk.\n- The tidy of _bash.\n\nDepartures not reported:\n- The `-c` code strings of python, node, perl and ruby are skipped as words.\n- B2 scans segment.text, not the raw command text.\n- Cut vsdd calls pass.\n- W2's Glob change (the plan's 1.4 needs a row).\n\nChanged promise: ORDER.md row 251 gives classes_of five changed answers, while the plan says four; the code holds.\n\nThe builder's own records leave out what plan section 6 says this unit writes: the H1 Policy.row entry and the H3 open list (WR-7).",
+   "tests_rerun": "I ran all five task checks and the ruff lines. Two of them are not word for word: I added `-p no:cacheprovider` to the pytest line, and pytest had to be finished in a second run (below).\n\n- `build.py --check`: \"build --check: all generated copies are current\".\n- `check.py static`: \"30/30 checks passed\".\n- pytest (`uv run --no-sync python -m pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py`):\n  - The first run, started in the background, was killed at 84%. It had 2091 results, no failure and 1 xfail, and the process vanished without writing a summary.\n  - I collected all 2476 node ids, then reran the 13 remaining files (from tests/hooks/test_walls_write_examples.py to the end) in their own session: \"392 passed, 1 skipped in 480.23s\".\n  - Combined: 2474 passed, 1 skipped, 1 xfailed, 1 deselected, the same as the builder's numbers. None of the six load-named trunk tests failed.\n- node (`node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`): \"tests 132, pass 132, fail 0\".\n- `spec_lint`: \"0 problem(s)\".\n- ruff `--select F821,F822` on the unit's files and hunks: \"All checks passed!\".\n- ruff default set (not required in wave 1): 10 findings, namely F841 twice in read_walls.py; F401, F541 and E731 in test_walls_read_rule.py; and F401 in test_policy.py, which is already there at the base.\n- Step 12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): 6 failed, 189 passed, 1 xfailed.\n  - The unit's own test_walls_read_rule.py::test_bash_tokens fails (WR-5).\n  - Five test_rule_tables.py cases fail too, and they fail identically at base 69f1be63.",
+   "interfaces_checked": 28,
+   "interfaces_as_promised": 24,
+   "outcomes_checked": 8,
+   "outcomes_confirmed": 4,
+   "findings": 16,
+   "blockers": 0,
+   "majors": 8
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Found the earlier attempt's build intact in the worktree (rule, reader, scenario check, wall-table edits, six test files; all its 35 tests passed as found) and fixed the 16 review findings on top of it. Code: search_root keeps the pattern's literal components when a wildcard follows and item-75 fires only when the rest can reach a denied class (WR-1); recursive roots share D5's full judgment of E via _search_judged (WR-2); cut vsdd calls are judged on their spoken words, fail closed with the --include-walled entry (WR-3); file: schemes are anchored and relative fragments inside http queries are no addresses (WR-9); _ancestor_block formats E into the remedy and SELFTEST_CASES names the implementer (WR-10); B2 scans input-redirect targets, recursive_roots/_product_ancestry catch only KeyError, uploads join cwd, the interpreter -c skip is stated in the spec (WR-11); words_of drops Cf characters and digit-only tokens (WR-13); dead code and duplicate derivations folded into reads (has_globs/is_product/glob_stem/denies_state), payloads used by a new registry test, docstring id corrected (WR-14). Tests: T10 on a real story project, T11's brief.md itself the symlink, T18's unlisted agent_type and Task cases, T24 reading the real events directory with agent.stop asserted both ways, T31's OSError-raising patch and D14 example, T25's both-orders transcript, T12's corpus Glob forms and exclude spellings, T15 shlex-quoted forms (verified under a spaced-TMPDIR/non-English/closed-stdin environment), T17's six cut forms, T19's http and relative-upload cases, T20's fix lines, T23 renamed test_quote_examples plus the S7 cases; new test_walls_read_registry.py carries the C2-1/C2-2 full-registry cases and uses the four idle payloads (WR-4/5/6/12). Records: outcomes/widen-walls-read-fix.json (16 entries), C2-1/C2-2 marked partial with the remainders left-for-builder for walls-write, catalogue departures corrected (WR-6/7/8), sources file reworked with the H1 entry and the WR-walls-read-13 open list, extra-widen-walls-read-fix.json holding one foreign defect. Sanctioned hunks widened per findings: test_policy.py's stale comment (WR-15), spec tables/rules.toml tools row (WR-16), GOVERNED tie test in test_gate_guard_subcommands.py (WR-15). Checks: build --check clean; check.py static 30/30 (after removing two __pycache__ dirs my smoke run created under the plugin); full pytest 2481 passed, 1 skipped, 1 xfailed, 0 failed in 2h12m \u2014 none of the six known load-flaky tests failed, so nothing to hand seam 3; node 132 pass, 0 fail; spec_lint 0 problems; the four record JSONs parse as arrays. Unit files: 41 passed, also under the step-12 environment. Gate-guard's in-flight round untouched; its tool_call/carries/HUMAN_ONLY names are as the plan takes them. Changes observed in the promises of units below: none \u2014 walls.toml's note, [reveals] and hooks.json's matcher behaved as cited. Mark recorded: ce1cf819b0b173ae9939919e8035e6e185f32161.",
+     "mark": "ce1cf819b0b173ae9939919e8035e6e185f32161",
+     "tests_passed": 2481,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current. check.py static: 30/30 passed (after removing two __pycache__ dirs my smoke run created under the plugin). pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 2481 passed, 1 skipped, 1 xfailed, 0 failed (2h12m, full run; none of the six known load-flaky tests failed). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail. spec_lint.py: 0 problems. Unit files alone: 41 passed, also under the step-12 environment. JSON records validated as arrays with the prescribed python3 -B command. Mark: sh rewrite/tools/unit.sh mark walls-read fix-1 printed ce1cf819b0b173ae9939919e8035e6e185f32161.",
+     "foreign_defects": [
+      {
+       "id": "WR-walls-read-F1-1",
+       "file": "rewrite/plans/widen/wave-1/walls-read.md (section 1.4, row W2)",
+       "package": "H3",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree checked = last mark refs/widen/walls-read/last (ce1cf819): every untracked file hash-equal, no tracked difference; nothing changed in the unit's tree but the two files below. Break copy: the clone of the mark as ORCHESTRATION.md 3 gives it (the task's command), tests run from its next/ with the worktree's .venv python -B -p no:cacheprovider; clone removed afterwards. Checks, each one Bash call: build.py --check 'all generated copies are current' (exit 0); check.py static 30/30 passed; pytest (--ignore-glob tests/cross/*, --deselect test_latency) 1 failed, 2480 passed, 1 skipped, 1 deselected, 1 xfailed in 8118 s at load ~400 - the failure tests/unit/test_jobs.py::test_job_outlives_killed_starter (ps -o ppid= exit 1), one of the six named load failures, passed when run alone (1 passed in 0.81 s), no finding written; node --test 132/132 pass; spec_lint 0 problems. ruff --select F821,F822 over the unit's 15 files: clean; default ruff set (info, wave 1): F841 test_walls_read_rule.py:177 (new, left by the WR-14 deletion), F541 x2 (lines 261, 282), E731 (476), F401 test_policy.py:17 (at the base). The unit's seven files: 41 passed in the clone, and 41 passed under the step-12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL/LANG fr_FR.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space). Rows of 1.4 run again through hooks.main.run with the full registry: W1, W3-W7, W11, W12 exit 0; X1-X4, X5, X6, X7, X8 (Agent and Task), X9 refused with their codes; W8, W9, W10, X10 hold through T22, T24, T26, T13. W2 holds only for a resolved root (WR-walls-read-1). Item 74 holds: hooks.json's PreToolUse matcher names Read, Grep, Glob with onFailure block. Breaks applied (clone): WR-1 old stem rule fails T9 and T12, item-75 without descent fails T12; WR-2 pre-fix _recursive_root passes all 41 tests and the case table; WR-3 cut pass restored fails T17, _flagged_names returning [] passes 24 tests and the case table; WR-4 parts 1 (story, contract, event log each), 2, 3 (absent as *, Task unjudged), 4 (lifecycle stand-down removed), 5, 6 all fail; WR-5 unquoted form fails under the spaced TMPDIR; WR-6 C2-2 exists-alone fails, C2-1 anchored-only passes the fixer's test but fails the case measured with tmp_root/_slash_tmp patched (main brief and implementer source through the upper-case root exit 10 write-scopes/outside_project); WR-9 unanchored match passes; WR-10 literal <root> fails T20, selftest agent_type removed passes; WR-11 redirect scan removed and upload join removed fail, except Exception restored passes; WR-12 parts 1, 2, 3, 6 fail, parts 4 and 5 pass; WR-13 Cf filter and digit filter each fail T23; WR-15 GOVERNED changed fails the tie. Promises of the units before: gate_guard.tool_call/carries/longest_entry and paths.classes_of/stray_state_path read as built; no promise found changed. Problems outside this unit's files: none besides the load failure above. The fixer's account is wrong in places: test_recursive_reader_walls holds none of the WR-2 cases, the WR-14 duplicate assertion in test_classes.py is not deleted, WR-12 part 4 is not mentioned, and WR-13 is marked fixed while the shell half stays open. Files written: rewrite/findings/outcomes/widen-walls-read-confirm.json (11 not-fixed), rewrite/findings/sources/extra-widen-walls-read-confirm.json (4 new); both parse as arrays.",
+     "checked": 16,
+     "confirmed": 5,
+     "still_open": 15
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Unit walls-read, fixer round 2, worktree /Users/jmagady/dev2/vsdd-factory-units/walls-read. FOUND ALREADY BUILT: the whole unit from the cut-off earlier attempt \u2014 reads.py, read_walls.py, scenario_text.py, the seven test_walls_read_*.py files, the case table, payloads, registry row, walls.toml and spec amendments, and the round-1 outcomes/sources \u2014 all 41 unit tests green; I did not discard or restart any of it. BUILT THIS ROUND: (1) _pattern_reaches measures the denied-class depth on resolved paths (WR-1); (2) T29 gains the holdout-evaluator's state-root recursive cases (WR-2); (3) T17 gains the fail-closed unread-argument cases (WR-3a) and the spec's vsdd paragraph states the words-before-it rule (WR-3b); (4) the C2-1 registry test patches paths.tmp_root/_slash_tmp off the project and spells the implementer's source through the upper-case root, and the two invalid 'partial' outcomes become left-for-builder naming walls-write (WR-6); (5) extra-widen-walls-read.json loses its WR-walls-read-13 duplicate and WB-walls-read-5's sentence is corrected (WR-7); (6) T8 gains the profile:///x anchoring case and the character-set comments are made truthful (WR-9); (7) T30 pins SELFTEST_CASES' agent_type (WR-10); (8) T29 and T12 gain the ValueError\u2192rule_error fault tests and reads' docstring names the recursive_roots departure from 3.2 (WR-11); (9) T12 gains the no-configured-globs above-project example and the Grep brace-rest example (WR-12); (10) WR-walls-read-13 is recorded left-for-builder as the single open list with the re-measured cases (WR-13); (11) duplicate assertion, F841/F541/E731 and the second derivations folded \u2014 denies_product through is_product, has_globs through _globs_of, prefixes through glob_stem, one home for the word characters (WR-14); (12) quoted() counts under both Cf readings (C1-1); (13) a cut vsdd call answers with its own reason and the write-the-arguments-out fix instead of F2 \u2014 a declared change to the reveal_denied wording other units see (C1-2); (14) search_root gives E = base with the whole pattern as rest when the rest holds '..' (C1-3, a declared 3.2 behaviour refinement); (15) the C1-4 hunk bookkeeping is recorded for the orchestrating session. Twelve break reconstructions verified each named test fails without its fix. INTERFACE CHANGES beyond the findings' own: reads gains public WORD_CHARACTERS; scenario_text gains private _separator_words/_windows; no promised name changed shape. CHECKS: build.py --check clean; check.py static 30/30; full pytest 2481 passed, 1 skipped, 1 xfailed (gate-guard's pre-existing one), no failure (1:50:41 \u2014 none of the six load-fragile trunk tests failed); node --test 132 pass / 0 fail; spec_lint 0 problems; ruff clean on the unit's files. FOREIGN DEFECTS recorded in rewrite/findings/sources/extra-widen-walls-read-fix-2.json: WR-walls-read-F2-1 (plan D5's stale stem wording; joins F1-1's W2 amendment) and WR-walls-read-F2-2 (the rules.toml and test_policy.py hunks awaiting the orchestrating session's landing record); neither blocking. MARK: cc842a84e2c3dbac0d9fd5adc80ef8bf3fc3e080. Promises found changed from the plan where the code holds: none beyond those the findings themselves direct (the cut-call reason and the '..' rest, declared above).",
+     "mark": "cc842a84e2c3dbac0d9fd5adc80ef8bf3fc3e080",
+     "tests_passed": 2481,
+     "tests_failed": 0,
+     "checks": "build.py --check: all generated copies current; check.py static: 30/30 checks passed; full pytest (--ignore-glob tests/cross/*, latency deselected): 2481 passed, 1 skipped, 1 xfailed, no failure in 1:50:41; node --test workflows+conformance: 132 pass, 0 fail; spec_lint: 0 problem(s); ruff clean on all touched files; both new findings JSON files parse as arrays.",
+     "foreign_defects": [
+      {
+       "id": "WR-walls-read-F2-1",
+       "file": "rewrite/plans/widen/wave-1/walls-read.md (section 5, decision D5)",
+       "package": "H3",
+       "blocking": false
+      },
+      {
+       "id": "WR-walls-read-F2-2",
+       "file": "rewrite/spec/tables/rules.toml; next/tests/unit/test_policy.py",
+       "package": "H3",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree is uncommitted on HEAD 69f1be63. Its contents match the last mark refs/widen/walls-read/last = cc842a84 file for file (hash-object against the mark's tree for all 36 changed paths, with nothing extra), so the mark's tree is the one judged. I read the full fix diff ce1cf819..cc842a84.\n\n**The five checks, each run once as one call:**\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: 30/30 checks passed.\n- pytest (without tests/cross and the latency test): 2481 passed, 1 skipped, 1 deselected, 1 xfailed in 6413s, exit 0. None of the six load-sensitive tests failed.\n- node --test: 132 tests, 132 pass, 0 fail.\n- spec_lint: 0 problems.\n\n**Other runs:**\n- ruff F821,F822 on the unit's files and the hunk files: clean.\n- ruff with the default rule set: one F401 (unused pytest import) in tests/unit/test_policy.py. It is also there at base 69f1be63, so the unit did not add it.\n- The unit's seven test files plus test_classes, test_gate_guard_subcommands and test_policy, run alone: 160 passed, 1 xfailed. The xfail is gate-guard's existing WR-gate-guard-11 mark. test_s4_note_names_the_code_homes now passes without its mark.\n\n**Breaks:** done in a clone of the mark, made as ORCHESTRATION.md section 3 gives it, each run with the worktree's .venv python -B -p no:cacheprovider. Each named test failed on its break:\n- WR-1: the unresolved relative_to fails test_search_verdicts on the /var spelling.\n- WR-2: the pre-fix _recursive_root fails T29 at line 574, `find .factory`.\n- WR-3: _flagged_names returning [] fails T17 at line 393.\n- WR-6: re-rooting only the anchored form (_on_disk in _forms) fails at line 77 with write-scopes/outside_project. The implementer half alone also fails, at line 93.\n- WR-9: the unanchored match makes file_address answer /x.\n- WR-10: dropping agent_type gives a KeyError at line 605.\n- WR-11: putting `except Exception` back fails at line 592 (recursive_roots) and line 271 (_product_ancestry).\n- WR-12: removing the above-project branch fails line 230; dropping .lower() fails line 201.\n- C1-1: the drop-only reading fails test_quote_examples.\n- C1-2: F2 for a cut call fails line 401.\n- C1-3: removing the '..' rule fails T9 (line 238), but T12 passes, contrary to the account.\n\n**Rows of plan 1.4:** run through hooks.main.run with the full registry, 49/49 as expected (W1 to W12 except W8, which T22 covers in the suite, and X1 to X10).\n\n**Records checked:**\n- WR-7: Policy.row('reveals') and row('callers') return rows of those names, so the corrected sentence is true. No id appears twice across the sources/extra-*.json files.\n- WR-6(b): both outcomes are now left-for-builder, which findings.py counts as active.\n- WR-13: the left-for-builder open list matches a fresh measurement. Exit 0 for (cd .factory && cat ...), tar cf - .factory | tar tf -, grep -r / rg / find -exec / ls -R on .factory, the python3 -c pathlib literal, and main's Grep glob .fact*/**. The xargs here-string is class_denied, and cp -r .factory /tmp/x is refused by write-scopes/stray_state_path.\n\n**Departures to pass on, all reported by the fixer and right:**\n- 3.1: a cut refs, coverage or review show call answers reveal_denied with its own reason and fix in place of F2.\n- 3.3: quoted counts words under two readings of the format characters.\n- 3.2: recursive_roots lets faults leave as rule_error.\n- 3.2: prefixes now also cuts at '{'. No shipped glob holds one, so nothing changes today.\n- D5: the stem wording needs amending (WR-walls-read-F2-1, beside F1-1).\n\n**For the orchestrating session (C1-4 / F2-2):** two hunks ride outside paths.txt: rewrite/spec/tables/rules.toml, and the comment edit in next/tests/unit/test_policy.py.\n\nNo foreign defect was found. Files written: rewrite/findings/outcomes/widen-walls-read-confirm-2.json and rewrite/findings/sources/extra-widen-walls-read-confirm-2.json; both parse as arrays. All scratch directories I made are removed.",
+     "checked": 15,
+     "confirmed": 13,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-walls-read-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd); next/tests/hooks/test_walls_read_rule.py (test_vsdd_reveals); rewrite/spec/rules/read-walls.md",
+    "problem": "Class not closed, on the path of ordinary use. The cut reason is given only to refs, coverage and review show, and it is given whenever the call is cut, whatever part of the verdict denies. Measured through the full registry:\n(1) Main's `for k in story epic; do vsdd list \"$k\"; done` and `vsdd list $K` exit 10 read-walls/reveal_denied with F2 ('This wall is locked... return blocked'), the remedy main cannot use. `vsdd list story` and `vsdd list epic` exit 0. A list call whose kind is unread takes every class the row denies, so its verdict rests on the unread argument. The cause is the same as C1-2's: round 1's WR-3 fix (as built at 2b501aa9, a cut call passed).\n(2) The adversary's `U=S-1.01; vsdd review show \"$U\"` is told 'Write the arguments out', but its longest entry alone reveals reviews, so the written-out `vsdd review show S-1.01` is refused again with F2.\nThe finding's own refs, coverage and review show cases hold for main.",
+    "proposed_fix": "One branch for every cut read call, decided by which part of the verdict denies.\n- First judge the words that were read alone: the longest entry, or for list the kind's entry when the kind was read, nothing when it was not. When that already denies, answer F2 or F1.\n- When only the fail-closed addition denies (the flagged --include-walled entries, or every denied class for an unread list kind), answer the cut reason with the write-out fix. For list: 'Write the kind out: vsdd list <kind> is judged on the kind it names.'\n- T17 adds main's `for k in story epic; do vsdd list \"$k\"; done` and `vsdd list $K` refused with the write-out fix, `vsdd list story` passing as the remedy, and the adversary's `U=S-1.01; vsdd review show \"$U\"` refused with F2.\n- Breaks: F2 kept for the list cut; the cut reason given whenever the call is cut.\n- Bring the spec's vsdd paragraph into line.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "WR-walls-read-C1-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); rewrite/spec/rules/read-walls.md",
+    "problem": "Class not closed. Not on the ordinary path: written input on the closed surface S3.\n(1) The climb is seen only when the base is the root or above it: _search_judged returns at _above_any before it tests the rest for .factory. Exit 0 through the full registry:\n- main's and the implementer's Glob {path: <root>/.factory/stories, pattern: */../../holdout/*.md};\n- main's */../../holdout/*.md with cwd <root>/.factory/stories;\n- main's and the implementer's Glob {path: <root>/src or <root>/docs, pattern: */../../.factory/holdout/*.md}. This is the fixer's own example, split across path and pattern.\n(2) T12 holds neither Glob of the finding, though the account says it does. With the '..' rule removed in the mark's clone, test_search_verdicts passes; only T9 fails.\n(3) The spec's Grep/Glob paragraph does not state the '..' rule.",
+    "proposed_fix": "Change of approach: judge where the climb leads.\n- In search_root, normalize the pattern lexically before the stem split: a '..' removes the component before it, a wildcard one included; a '..' with nothing before it climbs the base one level. Then split stem and rest as today.\n- Or fail closed while the platform's handling of '..' is unproven: a rest still holding '..' is ancestor_search for a row that denies a class with shipped globs, with its own reason and the fix 'Name the directory the pattern climbs to as the path.'\n- T9: {path: /proj/.factory/stories, pattern: */../../holdout/*.md} gives E = /proj/.factory/holdout.\n- T12 refuses the finding's two root Globs and the path forms above.\n- Break: the '..' kept in the rest.\n- Amend D5 and the spec paragraph.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "WR-walls-read-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root)",
+    "problem": "New, caused by the C1-3 fix. Not on the ordinary path. A rest holding '..' is now the whole pattern, and _pattern_reaches counts each '..' as a level of depth. Main's Glob docs/*/../*.md from the root (with the exclude line present) now exits 10 read-walls/ancestor_search with 'a glob from above the state directory lists its files'. That reason is untrue: the pattern lists docs/*.md. It exited 0 before the fix (measured in the mark's clone with the rule removed).",
+    "proposed_fix": "Settled by C1-3's change of approach. With lexical normalization the pattern becomes docs/*.md with E = <root>/docs and passes; T12 adds it as passing (break: '..' counted as depth). Under the fail-closed alternative it stays refused, but with the '..' reason and fix.",
+    "packages": [
+     "H3"
+    ]
+   },
+   {
+    "id": "WR-walls-read-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (recursive_roots, denies_state, module docstring)",
+    "problem": "Parts (1) and (2) are new, caused by the WR-1 and WR-11 fixes; part (3) was met on the way, in WR-14's class. Not on the ordinary path.\n(1) In _pattern_reaches, the new `except ValueError: continue` cannot fire: _same_or_below has just made the same realpath relative_to succeed.\n(2) In recursive_roots, `except KeyError` guards nothing, since no call in _is_recursive or _segment_targets raises KeyError. Yet both docstrings call it 'its measured fault', and the recorded 3.2 departure rests on that phrase.\n(3) denies_state re-reads spec['globs'] beside _globs_of, a second derivation that agrees today.",
+    "proposed_fix": "- Add one helper returning the resolved relative parts, or None, used by both _same_or_below and _pattern_reaches; the dead except goes.\n- Drop `except KeyError` from recursive_roots, so every fault is rule_error (already tested by T29), and say so in both docstrings and the departure record.\n- Write denies_state through _globs_of.\n- No new test is owed.",
+    "packages": [
+     "H3"
+    ]
+   }
+  ]
+ }
+}
