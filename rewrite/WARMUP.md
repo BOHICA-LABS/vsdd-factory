@@ -1,11 +1,11 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 13:42: twenty levels of the widening are on
-the trunk; `team-core`, `walls-read` and `gate-plan` are stacked above it with a full check running; eight
-workflows run on their measured sets (one of them a round on one test for `gate-plan`); `schemas` is
-closed and stacked on `gate-plan`; nothing since
-`6e4a539e` is committed, because the full check holds the trunk.
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 14:42: twenty-two levels of the widening are on
+the trunk and every unit of wave 1 has landed; `gate-plan`, `schemas` and the preview round are stacked above it
+and wait for the next full check (it starts when `gate-plan`'s round on one test is sealed); eleven workflows
+run on their measured sets, three of them trunk rounds for landed units; the record is committed through the
+cut of `agents-support`.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -24,7 +24,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
      sections 1, 2 and 8;
    - rewrite/plans/widen/wave-3/LAUNCH-NOTES.md;
    - decision D41 at the end of rewrite/spec/decisions-later-2.md;
-   - the last ten entries of rewrite/LOG.md (2026-11-28 from 08:40 on);
+   - the last ten entries of rewrite/LOG.md (2026-11-28 from 13:18 on);
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT.
 3. Run these and read what they print:
    date '+%Y-%m-%d %H:%M' ; uptime
@@ -35,11 +35,11 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    ls /Users/jmagady/dev2/vsdd-factory-units/.check/
    python3 rewrite/tools/findings.py build | head -1 ; python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -12
-   tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/walls-read-stack/full.txt
-   tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/schemas-stack/own.txt
+   ls -t /Users/jmagady/dev2/vsdd-factory-units/.check/ | head -4
+   tail -3 of the full.txt or own.txt that the paragraph "At <time>" of rewrite/STATE.md names as running, if any
    df -h /System/Volumes/Data | tail -1
-   Do not run the full test suite to warm up: a full check of the stack is running in a unit worktree,
-   and no record commit is made until it has ended (STATE.md says why).
+   Do not run the full test suite to warm up: a full check of the stack may be running in a unit worktree
+   (STATE.md says whether), and no record commit is made while one runs (STATE.md says why).
 4. For each workflow and background command that STATE.md lists as in flight, work out its state: still
    running (wf_status names a step with a recent write), finished (its notification arrived, or its result
    is in rewrite/findings/results/), or dead and to be taken up again as the section "In flight" says
