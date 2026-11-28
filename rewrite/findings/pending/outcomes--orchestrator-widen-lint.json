@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-lint-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Parts (a), (c) and (d) are fixed and confirmed: every child the suite starts writes its bytecode under a session folder, the session folder is removed at the finish, and an OSError at the finish fails the run. Part (b) stands: the session hook measures a numbered basetemp it reserves through a private TempPathFactory, a sibling of the one the tests' tmp_path lives in, so a write into the real cache folder that mirrors a test's own temporary plugin copy passes (measured: exit 0, no FAIL line). The remedy the second confirmation measured: pytest_configure runs trylast and takes the root from config._tmp_path_factory.getbasetemp(), the factory the tmp_path fixtures reuse (the given-basetemp and fallback branches kept); a child pytest session whose one test writes such a .pyc must exit 1 with 'FAIL cache-folder'; break: the private factory. With it ORCH-19 and WR-lint-C2-1.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint)"
+ },
+ {
+  "id": "ORCH-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The redirect and the removal of the session folder are built and confirmed (tests that start the real launcher no longer fill the person's cache folder: the measured set printed no FAIL line and left no session folder). The measuring half is WR-lint-2 part (b), with the same remedy and test.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint)"
+ },
+ {
+  "id": "WR-lint-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Resolved by the remedy of WR-lint-2 (no second numbered basetemp is reserved), with the docstring of _temp_roots reworded and the unread _SESSION['config'] dropped; test: a child session with PYTEST_DEBUG_TEMPROOT under tmp_path and one tmp_path test leaves one numbered folder; break: the private factory leaves two.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint)"
+ },
+ {
+  "id": "WR-lint-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Parts (1) and (3) and three of the four branches of (4) are fixed and confirmed. One branch has no test that fails on its break: version_tagged's second mapping of an absent git, around 'git tag --list'. Both git calls of version_tagged go through one helper (check.py's _git, made public), or a stub that succeeds on rev-parse and raises FileNotFoundError on the tag listing asserts the CheckError; break: the second mapping dropped.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint)"
+ },
+ {
+  "id": "WR-lint-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6, which owns tests/lint and tools/check.py then): the Markdown readers of tests/lint/shipped_lint.py were rebuilt twice as a block pass and an inline pass; the twelve cases of the first list hold, and the second confirmation measured ten more of the same class (container blocks, tabs, a fence closed by an indented line, spans across list items and headings, nested brackets, a definition in mid-paragraph). A reader of Markdown by hand does not close by cases. lint-close either gives the block pass CommonMark's container blocks as the entry lists them, or, if the user allows a development dependency on a CommonMark parser (asked: rewrite/STATE.md, 'Waiting on the user', item 25), replaces the readers by that parser's tree with a differential test; until then each open case is the stated limit of its check. It errs in both directions on text nobody ships today: the shipped tree is clean under the check.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-lint-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line stands in rewrite/plans/widen/wave-2/paths.txt with its reason, and unit.sh scope is clean on the commit that lands. 'lint  hunk next/tests/conftest.py' (the ORCH-19 session hook: XDG_CACHE_HOME redirected for the run, the real cache folder measured at the finish). What the hook measures is WR-lint-2's remainder, with its own owner.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WR-lint-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line stands in rewrite/plans/widen/wave-2/paths.txt with its reason, and unit.sh scope is clean on the commit that lands. 'lint  hunk next/tests/hooks/runner_helpers.py' (the launch environment assigns XDG_CACHE_HOME, ORCH-19; hook-core's file, whose own change of it is below this unit on the stack).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WB-lint-3",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line stands in rewrite/plans/widen/wave-2/paths.txt with its reason, and unit.sh scope is clean on the commit that lands. The same line as WR-lint-F1-2: 'lint  hunk next/tests/hooks/runner_helpers.py'.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WB-lint-2",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line stands in rewrite/plans/widen/wave-2/paths.txt with its reason, and unit.sh scope is clean on the commit that lands. 'lint  hunk rewrite/spec/packaging/ci.md': the static row of the job table says that the static tier ends with the lint suite, since the plan's hunk of ci.yml removed the separate 'Lint suite' step. Accepted as built.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt; rewrite/spec/packaging/ci.md"
+ },
+ {
+  "id": "LINT-F1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6, which owns tests/lint and tools/check.py then): the nine ruff findings of the base that tools/check.py tolerates by name (RUFF_KNOWN: unused imports and assignments in hooks/writes.py, rules/step_results.py, state/artifacts.py, state/decisions.py, state/gate_evidence.py, state/unit_outcome.py and tools/build.py). Each file's owner cleans its own when it next edits the file (rules-order has writes.py in its launch notes already); what is left when every wave has landed is cleaned by lint-close with a hunk a file, and RUFF_KNOWN ends empty.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "LINT-F2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed: in rewrite/spec/topics/tool-sets.md the sentence 'not a second table the lint reads' goes, or the topic says that the shell sources L-SH reads are derived from the tree (every *.sh under the plugin and every regular file of bin/), as D13 built it.",
+  "where": "rewrite/STATE.md (Next actions, the spec round)"
+ },
+ {
+  "id": "LINT-F3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6, which owns tests/lint and tools/check.py then): the forms the lint's grammars do not read (a command named outside backticks or inside a script; the arguments after a command's words; a step name built by a helper): one entry a form into its widening, or each recorded as the stated limit of its check.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ }
+]

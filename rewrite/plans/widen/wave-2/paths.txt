@@ -68,6 +68,13 @@ fix-schemas  hunk rewrite/spec/schemas/evidence-record.schema.json
 fix-schemas  hunk next/tests/unit/fixtures/schemas/evidence-record/*
 fix-schemas  hunk rewrite/spec/records/evidence.md
 
+# The round on the trunk after survey-plan's landing (2026-11-28, the orchestrating session):
+# widen-survey-plan-r3-C1-1 and -C2-1 (the reserve's clear in the feature frame: a test of its guarded write, and the
+# race branch keeps the fault text).
+fix-survey-plan  own  rewrite/findings/outcomes/fix-survey-plan*.json
+fix-survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-survey-plan  hunk next/tests/unit/test_survey_plan_request.py
+
 # Seam 2 (ORDER.md section 3), below every unit of the wave but delivery-pr.
 seam-2  own  next/tests/lint/test_seam_2_*.py
 seam-2  own  next/tests/unit/test_seam_2_*.py
@@ -151,7 +158,7 @@ survey-plan  hunk rewrite/spec/tables/routes.toml
 # reads, added at the end of each file and nothing else (WR-survey-plan-25: no underscore name of another module).
 # And, for its third round, the fix of WR-survey-plan-18: `cycle close` of a cycle whose brief or spec decision was
 # settled drop takes no version (decision D39), in the command's file and its spec page. That round also changed
-# cycles.py beyond the public names (sanctioned 2026-11-28 15:05): the rule of a settled drop has one home,
+# cycles.py beyond the public names (sanctioned 2026-11-28, before the seal): the rule of a settled drop has one home,
 # cycles.cycle_dropped, which cycle_close asks for its version_required refusal and cmd_cycle for its own;
 # confirmed by the round's second confirmation, and no unit in flight changes the file.
 survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
@@ -623,6 +630,15 @@ wave-checks  own  next/tests/cross/test_config_set__wave_checks*.py
 # Three row lines between `# >>> wave checks` and `# <<< wave checks`; one section of the spec file.
 wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 wave-checks  hunk rewrite/spec/commands/gate-wave.md
+# Handed to wave-checks by the round fix-gate-wave (2026-11-28, the orchestrating session): fix-gate-wave-C1-1, the
+# key of a finding carried on a fix story's source line by the reader's own rule (treejob.carried), in the wave
+# gate's two modules, their tests and one sentence of the command's page. Cut after that round has landed.
+wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+wave-checks  hunk next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+wave-checks  hunk next/tests/unit/test_gate_wave_fix.py
+wave-checks  hunk next/tests/unit/test_gate_wave_tree.py
+# And, from gate-wave's second confirmation (WR-gate-wave-C2-2, in the unit's launch notes): the kill test with two lanes.
+wave-checks  hunk next/tests/unit/test_gate_wave_job.py
 
 # D/ is delivery-pr's this wave: added lines and keywords with today's default (ORDER.md 1).
 delivery-pr  own  next/plugins/vsdd-factory/py/vsdd/delivery/*
@@ -734,6 +750,15 @@ lint  hunk rewrite/spec/packaging/plugin-manifest.md
 lint  hunk rewrite/spec/packaging/tests-lint.md
 lint  hunk rewrite/spec/tables/lint-checks.toml
 lint  hunk rewrite/spec/topics/hook-launcher.md
+# Sanctioned after the build (2026-11-28, before the seal; the orchestrating session), each named in the unit's return or in
+# its launch notes: the ORCH-19 session hook that keeps a test run out of the person's cache folder (conftest.py,
+# and one line of the launch environment in runner_helpers.py, hook-core's file); WB-preview-3 (tests 1 and 2 of
+# the preview's lint shrink to the preview's own facts); and the static row of packaging/ci.md, which follows the
+# plan's hunk of ci.yml (the separate lint step is gone: the static tier ends with the lint suite).
+lint  hunk next/tests/conftest.py
+lint  hunk next/tests/hooks/runner_helpers.py
+lint  hunk next/tests/lint/test_preview_skill.py
+lint  hunk rewrite/spec/packaging/ci.md
 
 # After the first real run; After doctor. No hunk in workflow-lib/prelude.js: on "differ" the
 # fence's owner changes it before the unit is cut.

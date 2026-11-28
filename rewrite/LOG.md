@@ -2121,3 +2121,114 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   call's notes say so in words, because the build script's sentence about the set was written for the later steps.
 - Eleven workflows are in flight; `widen-gate-plan-r3`, `fix-gate-wave` and `hook-core-r4` are each in their last
   confirmation.
+
+### 2026-11-28 15:18: `survey-plan` and `hook-core` closed; a stack of four in its full check; `gate-plan` waits for a second pass
+
+- `widen-survey-plan-r3` reported at 15:03: all twelve findings fixed and confirmed over two passes (the remedy M4
+  names for a dropped cycle works; a gated stage whose gate failed is no longer stored done; its cross tests skip
+  loudly while their other unit is absent). Four minors of its confirmations stand, none on the path: two go to
+  `fix-survey-plan` on the trunk, two (one home for the default events directory) to `survey-story` with hunks.
+  Owner record of 14 entries; `cycles.py` sanctioned as a hunk beyond the public names (the settled drop's one home).
+- `widen-hook-core-r4` reported at 15:05: seven of eight confirmed. The code of `STACK-hook-core-2` is fixed (the
+  rule's decoder accepts a token exactly when the core's pattern matches it; 200,000 random commands agree); one
+  line of its differential test (no blank in the quoted bodies' alphabet) goes to `rules-secrets` with a hunk.
+- `widen-gate-plan-r3`: its first confirmation confirmed the one test and found the same fault in the unit's own
+  tests (`widen-gate-plan-r3-C1-1`: three tests rest on a later unit's provider being absent; they would fail
+  beside `baseline` or `wave-checks`). The round went into its second pass; its set takes 38 minutes at this load.
+  Not waited for: `schemas` was replayed without `gate-plan` beneath it (no file in common).
+- Record committed as `078f6b12` (15:07), then `unit.sh stack schemas hook-core survey-plan fix-preview`: no
+  conflict; `scope` clean for each level; build check and static checks green on the top.
+- The story run from the top passed (15:08 to 15:17: 13 of 13, 521 seconds under load, 46 cents): the first real
+  run with the widened survey frame, the hook core's fourth round and the new schemas in `story.js`.
+- Started at 15:18: the full check of the top (`bk9yjrqjz`) and, beside it on the `survey-plan` level, the tests
+  where the levels meet in one process (`b7esraxe1`). No record commit until the check ends.
+- 15:19: `agents-builders` cut from `078f6b12` and launched (`w1yo9426j`, `wf_e8ba611b-993`) with its notes in the call
+  (the trunk is held) and the set from the build step. Measured at the cut: the eleven built methods that commit
+  already say "no attribution line in a commit message", which meets RB-5; the note says so, so that `tdd.md` is
+  not named as a hunk.
+
+### 2026-11-28 15:36: `delivery-pr` closed and stacked above the stack in its full check; its story run passed
+
+- `widen-delivery-pr-r3` reported at 15:29 after two passes: the seven findings and the two its first
+  confirmation raised are fixed and confirmed (the pull request's link on every refusal by one rule at the exit;
+  the owed build before the lease push; a repair commit on the tool's own rebase is pushed with the lease and
+  built at that head; the cross test with `verdicts-rest` skips with a measured reason). One minor of the second
+  confirmation stands (after a switch from `pr` to local mode a local refusal carries the link): to
+  `delivery-governed`, which owns `deliver.py` in wave 3. Owner record of nine entries; the remainders of five
+  older findings triaged to their next units; launch-note lines for `doctor`, `jobs-rest`, `delivery-governed`,
+  `team-harness`.
+- Sealed and replayed onto `fix-preview` as `f23c8622`, no conflict, `scope` clean. The story run from its worktree
+  passed (15:31 to 15:35: 13 of 13, 246 seconds, 48 cents). Its measured set with the `team-core` tests and every
+  cross test is running in one process (`b1x08w0us`).
+- At 15:36 the stack's meeting tests were 46% through with no failure and the full check 14% through pytest: three
+  test runs at once slow each other, and the check will take longer than the last (71 minutes).
+- 15:37: `agents-analysis` cut from `078f6b12` and launched (`wg6o76yyn`, `wf_a33b3f84-778`), notes in the call, the set
+  from the build step. Its three cross tests are written against units not on its tree; the notes say each skips
+  loudly until its other unit is there. Ten workflows are in flight; every unit of wave 2 that can be cut is cut.
+- 15:40: the meeting tests of the stack ended green (1,426 passed, 7 skipped, 2 expected failures in 23 minutes),
+  the cross tests of `hook-core` and `survey-plan` with `team-core` among them for the first time. The full check
+  was 18% through pytest. `fix-survey-plan` is prepared (`fix_round.py`, three path lines).
+
+### 2026-11-28 15:49: `lint` reported; its replay stopped on two real conflicts; a round in the stopped replay
+
+- `lint` reported at 15:45 after its build, review and two fix passes: the ten checks, the check command's tiers,
+  ruff and the handed-on findings are built and confirmed. Five findings stand, none on the path of ordinary use:
+  the check that a test run stays out of the person's cache folder measures a temporary root of its own, not the
+  tests' (`WR-lint-2`, `ORCH-19`, `WR-lint-C2-1`: one measured remedy), one untested branch (`WR-lint-4`), and the
+  hand-written Markdown reader, which the second confirmation found wrong in ten more forms (`WR-lint-15`). By the
+  stop rule the first four go to `fix-lint` on the trunk and the reader to `lint-close`, with a question for the
+  user (item 25: a CommonMark parser as a development dependency of the tests).
+- Four files outside its lines are sanctioned as hunks, each named in its notes or its return (`conftest.py`,
+  `runner_helpers.py`, `test_preview_skill.py`, `packaging/ci.md`). Owner record of 12 entries.
+- Sealed. `unit.sh sync lint widen/delivery-pr` stopped on two real conflicts (mark `conflict`):
+  `tests/hooks/runner_helpers.py` (hook-core's `env_only` mode, lint's cache-folder key) and
+  `tests/unit/test_policy.py` (walls-read's comment and spec read, lint's binding from the code). Not the
+  orchestrating session's to resolve (`ORCHESTRATION.md` 5.6): `widen-lint-r3` (`wy9wzyfs3`, `wf_c470b494-3aa`,
+  15:49) with `stopped_sync` and one finding a file; `unit.sh continue lint` follows its confirmation.
+
+### 2026-11-28 15:51: `delivery-pr` is red on the stack in its own fixture; a fourth round
+
+- Its measured set on the stack ended at 15:50 (18 minutes, one process): 647 passed, 8 skipped, 18 failed, all
+  with one cause. The fixture `remote_choice` stands in `team-core`'s `branch_remote` by replacing the module
+  `vsdd.state.remotes` in `sys.modules` with one that holds that name alone; `team-core` is on the trunk now, and
+  init reads `remote_names` from the real module, so every test that makes a project after the stand-in fails
+  with an ImportError. Product code agrees (the story run passed; the three cross tests with `team-core` passed).
+- The third time in this wave that a stand-in for a later unit broke on the first tree that holds both
+  (`config-set` and `team-core`; `gate-wave` and `gate-plan`; now `delivery-pr` and `team-core`). The meeting set in
+  one process found it before a full check did.
+- `widen-delivery-pr-r4` (`wkypg1v78`, `wf_2a6b674c-efa`, 15:51): the fixture patches the one attribute of the real
+  module, each answer it can give is tied to the real function with real git, and a test that asserted an answer
+  the real function never gives is corrected. `STACK-delivery-pr-2` has its source.
+- A scan of the tests on the stack for whole-module stand-ins (`sys.modules`): `vsdd.gates.schedule` (gate-wave's
+  tests; green beside `gate-plan` but for the one test its round fixed), `vsdd.hooks.admissions` (registers-spikes'
+  tests; `spike-bounds` ships the module), `vsdd.hooks.edits` (hook-core's test; `artifacts-rule` ships it),
+  `vsdd.gates.baseline` (gate-wave's cross test, which `fix-gate-wave` corrects). Launch-note lines written for
+  `spike-bounds` and `artifacts-rule`, and one bullet for every unit of wave 3.
+
+### 2026-11-28 16:09: the round `fix-gate-wave` reported; closed and stacked
+
+- Reported at 16:08 after two passes: the six findings `gate-wave` landed with are fixed and confirmed (a refused
+  round write answers as a refusal; the cross test with `baseline` asks what `baseline`'s plan answers; one cutter
+  of a finding's key, at 190 characters, and the check carried with the finding; the untested branch tested; the
+  remedy run as written). Its confirmations raised two findings on the same writer of a fix story's source: one
+  fixed, one left (`fix-gate-wave-C1-1`: the guarantee is a list of characters, not the reader's rule; off the
+  path). It goes to `wave-checks`, which is cut when this round has landed, as a change of approach
+  (`treejob.carried`) with five hunk lines; the key's new form is in the notes of `wave-checks` and
+  `delivery-governed`.
+- Sealed and replayed onto `fix-preview` as `7c1305ee`, no conflict, `scope` clean; its set with every cross test
+  is running in one process on that tree.
+- The full check of the stack was 75% through pytest at 16:09, 51 minutes after its start, with no failure.
+
+### 2026-11-28 16:20: `schemas`, `hook-core`, `survey-plan` and the preview round have landed (levels twenty-three to twenty-six)
+
+- The full check of the stack's top ended green at 16:19 (started 15:18): build check clean, 30 of 30, node suites,
+  spec lint, pytest 3,428 passed, 12 skipped, 2 expected failures in 61 minutes, no load failure.
+- Landed at 16:19 by one fast-forward onto `078f6b12`: `schemas` `9c9434ab`, `hook-core` `d89bdf14`, `survey-plan`
+  `b25b27f5`, `fix-preview` `b74756a5`. No uncommitted file of the main checkout was one the levels change.
+- Record: four owner records moved, `unit.sh order` with 39 outcome files in written order, the ledger rebuilt
+  (1,935 findings: 1,564 fixed, 297 left-for-builder, 53 open, 19 rejected, 2 not-fixed); no finding of the four is
+  open or not fixed; seven left for a builder have no unit because the spec round, the orchestrating session's,
+  takes them. `LANDED` (three units), package briefs, the source index, spec lint clean, `next.yml` current.
+- `widen-gate-plan-r3` reported in the same minute (its steps follow).
+- Opened: `status`, `artifacts-rule`, `rules-secrets`; the trunk rounds `fix-schemas` and `fix-survey-plan`; the
+  spec round that waited for `hook-core`.

@@ -26,6 +26,12 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   session, and none copies, changes or writes under a person's Claude Code configuration.
 - The real story run that rule 3 of `ORDER.md` section 1 asks before a unit lands is made by the
   orchestrating session from the unit's worktree, not by the unit.
+- A test never replaces a whole module in `sys.modules` to stand in for another unit: it patches the one attribute it
+  needs, on the real module when that exists, and a cross test whose other unit is absent skips with a reason that
+  names the unit and the promise. Before you report, search the tests of your tree for `sys.modules` stand-ins of a
+  module you ship (`grep -rn "sys.modules" tests`), run those files in one process with your own tests, and turn any
+  that breaks into a patch of the real module's attribute (a named hunk; say it in your return). Seen three times
+  in wave 2: a stand-in written while a module was absent broke on the first tree that held the real one.
 
 ## From decision D41 and the round that wrote it into the plans
 
@@ -75,6 +81,22 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   then `vsdd lock release` frees it) and `SP-F4` (the story survey and checkpoint join the frame's tables, with the row
   order the story tests pin; until then a row registered on the survey or checkpoint table runs for the frame workflows
   only). Texts: `rewrite/findings/sources/extra-widen-survey-plan.json`.
+- `delivery-governed` (G4b): from the unit delivery-pr (G4a): `widen-delivery-pr-r3-C2-1`: `deliver.work` gives every
+  answer whose `pr` is empty the closure's `delivery.pr`, in every mode; after a pull request was opened in `pr` mode and
+  a person set `delivery.mode = "local"`, a local refusal carries the link, against the Local mode sentence of
+  `commands/story-deliver.md`. The rule applies only when the call ran in `pr` mode (`checks.delivery_mode` of the call's
+  configuration; a configuration that cannot be read leaves `pr` as it is); the comment is corrected; the table
+  `tf::test_refusals_after_the_pull_request` gains the row `mode_switched` (refused with `pr` empty), with its break (the
+  mode test dropped). Text: `rewrite/findings/sources/extra-widen-delivery-pr-r3-confirm-2.json`.
+- `team-harness` (M5): from the unit delivery-pr (G4a): `WB-delivery-pr-2`: the gh double answers a pull request's live
+  branch head and computes `mergeable` anew unless a test pins the value (`control.force`, `control.pin_next`); your
+  harness builds on that default.
+- `delivery-governed` (G4b): from the round fix-gate-wave (G6a): `story new-fix` is the first caller of
+  `fixstories.fix_units` with a key that `treejob.finding` did not make. A finding's key is cut over 190 characters, or
+  when it cannot be carried verbatim on the source line (the unit wave-checks builds the predicate `treejob.carried`):
+  pass every key through it, and treat a refusal line of `fix_units` ('the key cannot be carried verbatim on the
+  source line') as the answer for that key, never rewrite the key yourself. 3.4's 'not written twice' rests on the
+  source reading back as exactly the key.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

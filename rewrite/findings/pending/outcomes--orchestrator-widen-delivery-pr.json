@@ -1,0 +1,56 @@
+[
+ {
+  "id": "widen-delivery-pr-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4b (the unit delivery-governed, wave 3, which owns delivery/deliver.py from then on; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it). Not on the path of ordinary use: it needs a pull request opened in pr mode and then delivery.mode set to local by a person. deliver.work gives every answer whose pr is empty the closure's delivery.pr in every mode, so after such a switch a local refusal carries the pull request's link, against the Local mode sentence of commands/story-deliver.md ('pr is empty'). The first of the entry's two remedies is taken: the rule applies only when the call ran in pr mode (checks.delivery_mode of the call's configuration; a configuration that cannot be read leaves pr as it is), the comment is corrected, and tf::test_refusals_after_the_pull_request gains the row mode_switched (pr mode to ci_failed with the link, then local mode and a dirty worktree: refused with pr ''), with its break (the mode test dropped). The local merged answer is not affected today.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (delivery-governed)"
+ },
+ {
+  "id": "WB-delivery-pr-1",
+  "outcome": "rejected",
+  "what_was_done": "Nothing is built, as the entry itself concludes after its rewrite in the second fix pass: D8's order of the kept rebase stands as built, the resumption before admission answers a kill at either write, and the build the rebase owes rides with the closure and runs before any push (WR-delivery-pr-C1-2 and widen-delivery-pr-r3-C1-1, both fixed and confirmed in round three).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_updated, _owed_build)"
+ },
+ {
+  "id": "WB-delivery-pr-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1 (the unit doctor, wave 2, which holds a hunk in the gh double; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it) and for M5 (team-harness, wave 3; a line of wave-3/LAUNCH-NOTES.md): the double answers a pull request's live branch head and computes mergeable anew unless a test pins the value (control.force with mergeable, control.pin_next for the next create). Keep the live head as the default; nothing changes in the double as built.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (doctor); rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-harness)"
+ },
+ {
+  "id": "WB-delivery-pr-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M4 (the unit team-delivery, wave 6): when adoption widens past the pushed head, a host-merged pull request is matched by its head reference and the patch id the verdict covers, never by the merge commit's id (a squash merge makes the merged commit differ from the pushed head); T-DELIVERY's merged_by law settles what may be adopted.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, team-delivery)"
+ },
+ {
+  "id": "WB-delivery-pr-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, through the unit close-out (wave 6), in its run over the hook core beside WB-hook-core-3: tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end holds a wall-clock window of 1.5 s around the held flush lock and failed once under load (1.76 s; it passed alone); the test measures the window against a control in the same run, or retries the observation once. It has not failed in a full check of the widening.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "G3-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G3, through the unit close-out (wave 6), as the entry gives it: after a kept rebase that did not end merged, where review_state_pr rescues the verdict about delivery.rebased.from, the survey's reviewed rung reads the same rescue, so that the story is not reviewed once more.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "CO-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4a, through the unit close-out (wave 6): the two row sequences of a delivery (_after_run in local mode, pr.deliver) fold into one list of row functions; tf::row_tie already drives both through one table of failing preconditions.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "E1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E1 (the unit e2e-smoke, wave 4, which takes the fixtures of the real runs): the three packaging pages that name tests/e2e/fakebin/gh as the home of a host double name next/tests/doubles/gh, and the slice's scratch double moves or goes with it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 4, e2e-smoke)"
+ },
+ {
+  "id": "H5-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order, wave 2), whose launch notes already hold it as RB-1 of wave 3's planning: in rewrite/spec/rules/merge-guard.md 'runs `gh pr merge`' becomes 'runs the host tool's merge command (`host.MERGE_ARGV`)'.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (rules-order, RB-1)"
+ }
+]

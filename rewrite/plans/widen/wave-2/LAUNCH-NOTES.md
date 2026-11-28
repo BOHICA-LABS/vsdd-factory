@@ -283,6 +283,50 @@ The independent check's list, unit by unit, word for word:
   the test asserts that the reader and the core's pattern agree on `a='x y'` and `'a b.c/d'`. Break: `' '` added to
   `_SINGLE_FORBIDDEN` fails the cross test. No product code changes for it. Text:
   `rewrite/findings/outcomes/widen-hook-core-r4-confirm-2.json` (on the trunk once the unit hook-core has landed).
+- `doctor` (T1): from the unit delivery-pr (G4a): `WB-delivery-pr-2`: the gh double answers a pull request's live
+  branch head and computes `mergeable` anew unless a test pins the value (`control.force` with `mergeable`,
+  `control.pin_next` for the next create). Keep the live head as the default in your hunk of the double. Text:
+  `rewrite/findings/sources/extra-widen-delivery-pr.json`.
+- `jobs-rest` (G1): from the unit delivery-pr (G4a): the remainder of `E2RUN-5`: a delivery with no session (a person
+  at a terminal) writes its `pr.merged` event under the fixed name `terminal`; the job events `job.started` and
+  `job.done` of such a delivery are still to be written in the job layer, under the same name. Acceptance: with no
+  caller marker and no session, both events are left. Text: `rewrite/findings/outcomes/widen-delivery-pr.json`.
+- `spike-bounds` (H8): landed tests stand in the module you ship. `tests/unit/test_registers_spikes_limits.py` and
+  `test_registers_spikes_open.py` (the unit registers-spikes) put a stand-in under `sys.modules['vsdd.hooks.admissions']`,
+  written when the module did not exist. With your real module on the tree, run those files in one process with your
+  own tests before you report. A stand-in that replaces a whole module breaks every other reader of that module in the
+  same test (seen three times in this wave: `config-set` with `team-core`, `gate-wave` with `gate-plan`, `delivery-pr`
+  with `team-core`): where one of those tests fails or no longer tests anything, it patches the one attribute of your
+  real module instead (a named hunk in that test file; say it in your return), with the real result types.
+- `artifacts-rule` (H4): landed tests stand in the module you ship. `tests/hooks/test_hook_core_ctx.py` (the unit
+  hook-core) puts a stand-in under `sys.modules['vsdd.hooks.edits']`, and `Ctx.new_content` raises its
+  `ContextUnavailable` while that module is absent (gate-guard's `test_p6` asserts `settings_unmeasured` on that
+  ground, through real payloads). With your real `hooks/edits.py` on the tree, run `tests/hooks/test_hook_core_ctx.py`
+  and `tests/hooks/test_gate_guard_paths.py` in one process with your own tests before you report: a stand-in that
+  replaces the whole module must become a patch of one attribute of the real one, and a test that asserted the
+  absent-module answer states what is true once the result can be computed (named hunks; say each in your return).
+- `wave-checks` (G6a): from the round fix-gate-wave: (1) a departure from promise 3.3 of the unit gate-wave that your
+  rows are built to: a finding's key is cut by one cutter, `treejob._key_of`, over 190 characters (not 200) or when it
+  holds a quote, a backslash, a C0 control or DEL: a 173-character head with those characters replaced by `_`, then `~`
+  and 16 hex of the SHA-256 of the whole key; the check of a finding is carried with it (`Measured.check_of`, the
+  private `_check` that `fixstories._body` reads), never parsed from the key's tail. Build your rows through
+  `treejob.finding`. (2) `fix-gate-wave-C1-1`, yours with five hunk lines in `paths.txt`: the guarantee that a key is
+  carried verbatim on a fix story's source line becomes the reader's own rule, in one public predicate
+  `treejob.carried(key)` (true only when `source: "<key>"` is one line by `str.splitlines`, within the flat-line limit,
+  and `frontmatter.parse` reads it back as exactly the key); `_key_of` returns a carried key as it is and digests any
+  other (every character that is not printable, a quote or a backslash replaced by `_`); `fixstories._one` answers a
+  refusal line for a key that is not carried, before the lookup and the write; `_UNSAFE_KEY` and the test's
+  `_UNSAFELY_CARRIED` go; the sentence of `rewrite/spec/commands/gate-wave.md` about a key that cannot be carried, the
+  docstring of `fixstories` and the comment of `test_source_round_trips` state the read-back rule;
+  `fix::source_round_trips` becomes a generated differential (a fixed seed, a few hundred keys over an alphabet with
+  `"`, `\`, the pair `\"`, U+0085, U+2028, U+2029, tab, CR, U+00A0, non-ASCII letters and spaces) through both doors:
+  a raw key is either answered as a line or stored, read back equal, served again under the same id and given back
+  by `story_unit.build(...)['fixes']`; every key `treejob.finding` makes is served. Breaks: the read-back clause dropped
+  (a second call mints a second story); the old character class back in `_key_of` (a path with U+2028 becomes a
+  line). (3) Two nits beside it: the comment near `gate_wave.py` line 740 still says 'the key's 200-character cap';
+  `treejob` imports the artifacts module's private `_FLAT_LINE_LIMIT` (leave it: the name is another unit's). Texts:
+  `rewrite/findings/sources/extra-fix-gate-wave-confirm.json` and
+  `rewrite/findings/outcomes/fix-gate-wave-confirm-2.json` (on the trunk once the round has landed).
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

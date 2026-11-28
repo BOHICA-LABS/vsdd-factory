@@ -7,7 +7,7 @@ left-for-builder means the design was settled and the code must now follow it.
 
 ## AU-S2-06 (major; restructure audit 2 (earlier-finding-not-fixed); left-for-builder)
 
-Earlier outcome: The code half stands (locks.py, callers.py, tested), but the finding is spec duplication and the duplication is still there: records/lock.md restates topics/run-lock.md. Left for the spec pass that reduces the records/*.md files to links; the code cannot close it. (Review round: S3R-records-15.)
+Earlier outcome: Built here: part 1 (records/caller-marker.md reduced to path, fields, writer, reader and lifetime, its five bullets and fallback paragraph replaced by 'Why a marker per call, and what rests on it: [[topic:caller-identity]]'; the topic links the marker and drops its duplicated deletion sentence) and part 2 (records/config-fingerprint.md carries the path and the fingerprint's rule). Remainder: S2b (records/lock.md defines, topics/run-lock.md links), H6 (rules/auto-allow.md defines, topics/tool-call-approval.md links), and topics/resume.md states the done test once. HC-1 was settled at this unit's base: topics/rule-tuning.md already reads 'The runner announces a change to a gate-bearing section once ([[record:config-fingerprint]] has the list and the rule.)' (WR-hook-core-8).
 
 Files: records/caller-marker.md, records/lock.md, rules/auto-allow.md, topics/run-lock.md
 

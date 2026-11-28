@@ -94,5 +94,43 @@
   "where": "next/tests/unit/test_gate_wave_settle.py (test_schedule_missing)",
   "problem": "On the tree where gate-plan stands above gate-wave, gate-wave's test of the missing schedule fails: it asserts that gate_wave.measure(..., settle=True) answers ok false with 'the schedule is not built:', and it rests on vsdd.gates.schedule not existing. gate-plan ships that module, so the settle runs and ok is true. One failure of 772 in the measured set; the product code of both units agrees (the unit's cross test with gate-wave passes).",
   "proposed_resolution": "The test makes the module absent itself, so that it proves the refusal on any tree: monkeypatch.setitem(sys.modules, 'vsdd.gates.schedule', None) (an import of a name mapped to None raises ImportError), and it asserts the refusal as before. Break: without the patch the test fails on this tree."
+ },
+ {
+  "id": "STACK-lint-1",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B6",
+   "H1"
+  ],
+  "where": "next/tests/hooks/runner_helpers.py (launch and the in-process helper)",
+  "problem": "The replay of the unit lint (cut from bc150024) onto the stack that holds hook-core stopped on a real conflict (2026-11-28, between 15:45 and 15:49): hook-core gave the helpers an env_only mode (WR-auto-allow-F1-2) and lint assigned XDG_CACHE_HOME in launch's environment (ORCH-19), in the same lines.",
+  "proposed_resolution": "A round in the stopped replay (widen-lint-r3) keeps both: hook-core's env_only handling, and the cache folder's key set with the helper's other keys before env is merged, in both modes; the tests of both units pass unchanged, with a case for the key under env_only."
+ },
+ {
+  "id": "STACK-lint-2",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "B6",
+   "H3"
+  ],
+  "where": "next/tests/unit/test_policy.py (the binding of HUMAN_ONLY and GOVERNED)",
+  "problem": "The replay of the unit lint onto the stack stopped on a real conflict in the policy test: walls-read, landed since the unit was cut, corrected the comment beside the two constants and read them from the design's callers.toml; lint binds them from the code that enforces them (GG-3).",
+  "proposed_resolution": "The same round takes lint's binding from the code, words the comment for what callers.toml is after the change, and keeps every other line walls-read or team-core changed in the file; the policy test passes whole and T9's break still fails."
+ },
+ {
+  "id": "STACK-delivery-pr-2",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G4a"
+  ],
+  "where": "next/tests/unit/delivery_pr_fixtures.py (remote_choice); 18 tests of next/tests/unit/test_delivery_*.py",
+  "problem": "On the stack that holds team-core (landed 14:34 on 2026-11-28) the unit delivery-pr's measured set failed in 18 tests with one cause (15:31 to 15:50, one process: 647 passed, 8 skipped, 18 failed): the fixture remote_choice stands in team-core's branch_remote by replacing sys.modules['vsdd.state.remotes'] with a module that holds that one name, and init, which now reads remote_names from the real module, fails with an ImportError in every test that makes a project after the stand-in. The real story run from the worktree passed and the unit's three cross tests with team-core passed: product code of both units agrees. The third time in this wave that a test's stand-in for a later unit broke on the first tree that holds both.",
+  "proposed_resolution": "A round in the unit's worktree (widen-delivery-pr-r4): the fixture patches the one attribute of the real module and answers with the real result type; a tie test shows that the real branch_remote gives each answer the fixture can give, for a repository in the state the fixture describes; where the two differ the real answer holds."
  }
 ]
