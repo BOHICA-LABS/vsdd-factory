@@ -1,17 +1,21 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-27 at 12:48: twelve levels of the widening are on
-the trunk, the rest of wave 1 and six units of wave 2 are in flight, wave 3 is planned and committed, and three
-light rounds run beside them (the root `next.yml`, the spec pass of wave 3, probe round 10).
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 13:42: twenty levels of the widening are on
+the trunk; `team-core`, `walls-read` and `gate-plan` are stacked above it with a full check running; eight
+workflows run on their measured sets (one of them a round on one test for `gate-plan`); `schemas` is
+closed and stacked on `gate-plan`; nothing since
+`6e4a539e` is committed, because the full check holds the trunk.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
 
 1. Read rewrite/STATE.md from its head through the section "Next actions, in order" (it is long: read it
    in pages; what follows that section is reference). It is the resume record and it wins over anything
-   you remember. Its section "In flight when this was written" has the table of runs, what to do if the
-   login expires again, the nine steps of "When a workflow reports", and what is not committed.
+   you remember. Its section "In flight when this was written" has the paragraph "At <time>" with every
+   run and background command, the stack, how rounds and builds run on their measured sets, the nine
+   steps of "When a workflow reports", and what is not committed. Then read the first three bullets of
+   its section "What has been learned that changes how to work".
 2. Read, for the work now running:
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (the trunk, the stack, a landing and its record),
      7 and 8, and rewrite/plans/widen/HELPER.md;
@@ -20,7 +24,8 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
      sections 1, 2 and 8;
    - rewrite/plans/widen/wave-3/LAUNCH-NOTES.md;
    - decision D41 at the end of rewrite/spec/decisions-later-2.md;
-   - the last eight entries of rewrite/LOG.md.
+   - the last ten entries of rewrite/LOG.md (2026-11-28 from 08:40 on);
+   - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT.
 3. Run these and read what they print:
    date '+%Y-%m-%d %H:%M' ; uptime
    git status --short | grep -v 'wave-3/' | awk '{print $1}' | sort | uniq -c ; git log --format='%h %G? %s' -4
@@ -30,8 +35,11 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    ls /Users/jmagady/dev2/vsdd-factory-units/.check/
    python3 rewrite/tools/findings.py build | head -1 ; python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -12
-   Do not run the full test suite to warm up: units are being built and checked in their worktrees, the
-   load average is 400 to 600, and a full run takes one to two hours.
+   tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/walls-read-stack/full.txt
+   tail -3 /Users/jmagady/dev2/vsdd-factory-units/.check/schemas-stack/own.txt
+   df -h /System/Volumes/Data | tail -1
+   Do not run the full test suite to warm up: a full check of the stack is running in a unit worktree,
+   and no record commit is made until it has ended (STATE.md says why).
 4. For each workflow and background command that STATE.md lists as in flight, work out its state: still
    running (wf_status names a step with a recent write), finished (its notification arrived, or its result
    is in rewrite/findings/results/), or dead and to be taken up again as the section "In flight" says
@@ -40,7 +48,8 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    confirmation already wrote). Never read a task's raw output file whole: use
    python3 -B /Users/jmagady/dev2/vsdd-factory-units/.orch/save_result.py <task id> <name>, or a short
    script of your own, and print the parts you need.
-5. Tell me in a few lines where we are, what is running, what you will do next, and what you need from me.
+5. Tell me in a few lines where we are, what is running, what you will do next, and what you need from me
+   (the disk clean-up is still my question to answer: delete nothing until I say which items).
    Then carry on with the next action in STATE.md without waiting, unless something there waits on me.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at

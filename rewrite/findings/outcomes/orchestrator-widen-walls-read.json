@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WR-walls-read-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The change of approach its last confirmation gives, in place of popping components by hand (which has failed three ways: a '.' component, a symlinked literal component, a wildcard): the pattern is split at its first component that holds a wildcard; the literal prefix is joined to the base as typed and the operating system resolves it (the lexical form and the physical form, as the write rule's paths.forms_of does); the search root is judged at every form; a '..' after a wildcard is refused. T9 and T12 gain the measured cases with their breaks. Open as built: Glob .factory/stories/./../holdout/*.md and the like exit 0.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The behaviour holds (a [reveals] entry that is no list is policy_invalid at all three sites); T27 gains the two calls that reach the longest-entry site alone and the --include-walled scan alone, with their breaks.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The climb check stands before the spike branch of _search_tool, and the spike row is given every form of the search root; T21 gains the two Globs.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The climb refusal gets its own sentence under the tag ancestor_search; T12 asserts the reason for main's docs/*/../*.md.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. T12 gains the fixture that reaches the live filter of _pattern_reaches (a denied class's directory that resolves outside the search root), with its break.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. A Read whose typed file_path holds a '..' is also judged at the physical form of the text as typed (paths.forms_of with raw), as the write rule does; T10 gains the two Reads through a link.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)"
+ },
+ {
+  "id": "widen-walls-read-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the export tests round, which landed on the trunk at 03:47 on 2026-11-28 as commit 7d358269 (fix-export-tests: the eight tests of tests/unit/test_export_engine.py that failed only under load measure a grace no load overruns). The three failures were seen in a whole-suite run of this unit's tree on the base bc150024, which is older than that commit; the unit is replayed above it, and the full check of the commit that lands runs the whole suite there.",
+  "where": "next/tests/unit/test_export_engine.py (fix-export-tests)"
+ },
+ {
+  "id": "WR-walls-read-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "Both hunks are sanctioned for the unit's landing: rewrite/spec/tables/rules.toml is a hunk line of walls-read in rewrite/plans/widen/wave-1/paths.txt (added on 2026-11-28: the row [rules.read-walls].tools), and next/tests/unit/test_policy.py is its hunk line there, which the orchestrating session takes to cover the corrected comment beside the one list. unit.sh scope is clean on the commit that lands.",
+  "where": "rewrite/plans/widen/wave-1/paths.txt"
+ },
+ {
+  "id": "WR-walls-read-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. D5's sentence on the search root's stem (every leading literal component is kept when a wildcard follows; only a trailing literal component is left off), as the round then builds it.",
+  "where": "rewrite/STATE.md (Next actions)"
+ },
+ {
+  "id": "WR-walls-read-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. Row W2 names the refusal and the passing forms that T12 and T9 pin.",
+  "where": "rewrite/STATE.md (Next actions)"
+ },
+ {
+  "id": "WB-walls-read-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. Row W8 reads 'no path read of the corpus is blocked for W8's callers; vsdd reveals follow the callers' own deny lists'. The unit's T22 already pins the two pairs as expected reveal_denied blocks.",
+  "where": "rewrite/STATE.md (Next actions)"
+ },
+ {
+  "id": "WB-walls-read-2",
+  "outcome": "rejected",
+  "what_was_done": "Accepted as built, as the entry itself proposes: a file: address whose host part is percent-encoded is refused as an unknown host, which is the fail-closed answer; no address the platform produces spells the host that way, so no observed form regresses. Nothing is built.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (file_address)"
+ },
+ {
+  "id": "WB-walls-read-3",
+  "outcome": "rejected",
+  "what_was_done": "Left as built, as the entry itself proposes: the Read of an existing directory is judged as a file directly in it and fails closed with the class named; no ordinary use reads a directory with the Read tool. Nothing is built.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_path_block)"
+ },
+ {
+  "id": "WB-walls-read-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1, whose unit hook-core is in its last round and takes nothing more: the unit close-out (wave 6), in its run over the hook core beside WB-hook-core-3. Policy.row refuses an agent_type that names a wall-table key (reveals, callers), or resolves it as [other] names it: one judgment in the core. Today only the read-walls rule's own _validated_row refuses the two keys.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

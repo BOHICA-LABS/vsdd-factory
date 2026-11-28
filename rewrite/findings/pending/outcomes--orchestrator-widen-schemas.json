@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-schemas-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1, in a round on the trunk after the unit's landing (fix-schemas; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it is the unit's own test file, and the schemas as shipped are right (every break of a property or of an items node fails test_constraints_match_the_designs). The structural test of tests/unit/test_schemas_widen.py compares a table node's properties, required and additionalProperties but not the object nodes themselves, as the second confirmation measured; the comparison is carried to those nodes, with the breaks that confirmation names.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-schemas)"
+ },
+ {
+  "id": "WB-schemas-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2 and WB-gate-plan-1 to -3): the output lines of rewrite/spec/commands/release.md ('{ok, error, state, version, tag}') and repos-split.md ('{ok, error, repos}') and the two summaries of rewrite/spec/registry.toml name error beside ok, as the shipped schemas release-result and repos-split-result require; the package briefs are regenerated after it. G7 has no unit that reaches the two command pages before then.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ }
+]

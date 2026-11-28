@@ -1,0 +1,72 @@
+{
+ "name": "fix-gate-wave",
+ "key": "fix-gate-wave",
+ "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-gate-wave",
+ "base": "6e4a539e4d4a7a5581def28c1ae11b1f43460f55",
+ "plan": "rewrite/plans/widen/wave-2/gate-wave.md",
+ "about": "A fix round on the trunk. The wave 2 unit gate-wave (package G6a: `vsdd gate wave` as one job with its check table, the tree job and its lanes, fix stories, the wave closure's rounds) landed on 2026-11-28 at 13:17 as commit a84f01fd after its build, a review and two fix passes; the full check of that commit was green (build check clean; 30 of 30; node suites; spec lint; pytest 3,023 passed, 11 skipped, 4 expected failures) and the real story run from its worktree passed. Its second confirmation left five findings and wrote a sixth beside them, none on the path of ordinary use, and the unit landed with them: a refused store, or the 37th round of one wave, ends a passing cached call with an internal error; its cross test with baseline cannot pass once baseline is on the tree; two key cutters and a tail parse where one home for a finding's key and its check is wanted; an untested branch; two tests that do not run the remedy as it is written. This round makes the six as their entries give them and nothing beyond; it is checked and landed like a unit. Your worktree is cut from the trunk commit 6e4a539e, which holds gate-wave and everything landed before it (all of wave 1 but walls-read, seams 2 and 3, config-set). The unit baseline, which the cross test is written against, is not built; gate-plan is in its last confirmation in its own worktree.",
+ "findings": [
+  {
+   "id": "WR-gate-wave-7",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+   "problem": "The trim now covers the holdout (its break is caught), and _finish answers a refused holdout write as path H. Path F's write is still not answered as path H (5.1 h; the finding's 'Answer a refusal of that write as path H'). _cached calls _round_write(..., holdout=, batches=) unwrapped, and _measure catches only TreeJobError around it. Measured: with closure_update refusing over_cap, a second gate_wave.measure at a passing head raises StoreRefused out of measure (exit 2 'internal error'). Even fully trimmed, the 37th round entry of one wave closure is refused (16,373 bytes), so from 36 entries on every path-F call crashes while path E answers H. This is not on the path of ordinary use: it needs a refused store or about 36 rounds.",
+   "proposed_fix": "Use one helper for both paths that turns the round write's StoreRefused into _Refused(_not_attempted(subject, 'the wave round was refused: <code>', sha=head)), and call it from _cached too. Test job::cached_round_refused: a passing record at H with closure_update refusing gives ok false, exit 1 and that line. Break: the unwrapped call in _cached. State the limit of about 36 entries in commands/gate-wave.md, or trim the oldest entries further.",
+   "packages": [
+    "G6a"
+   ]
+  },
+  {
+   "id": "WR-gate-wave-15",
+   "severity": "major",
+   "file": "next/tests/cross/test_baseline__gate_wave.py",
+   "problem": "Still cannot pass when replayed. Baseline plan 3.4 answers 'Share not met; no source file -> ok true, passed false, exit 1'. D9 counts citations only from *.md directly under .factory/analysis/codebase. No helper of this tree writes one, and the sample holds tally/blade.py, so 'gate ingest' answers exit 1 and 'assert code == 0' fails. Also, no --wait is passed: under load the default wait of 100 s can answer pending, and baseline.load then raises BaselineError('no_record') rather than returning None. Not on the path of ordinary use (a cross test).",
+   "proposed_fix": "Write .factory/analysis/codebase/overview.md citing every source-class file of the head before 'gate ingest'. Or assert ingest['ok'] is True and accept exit 1, as 3.4's share-not-met row gives. Pass --wait 540 and repeat while the answer is pending. Keep the inherited-passes and new-fails assertions.",
+   "packages": [
+    "G6a"
+   ]
+  },
+  {
+   "id": "WR-gate-wave-C1-5",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+   "problem": "Class not closed: reading the check from the key's tail. _fix_groups_of and _findings_of now use the carried map (the break is caught), but fixstories._body still takes the check from key.rsplit('/', 1)[-1]. Measured with the 201-character path: AC-1 reads '`commands.dddd…~39b9606da895e343` passes on the integration head of W-01', and no criterion names `commands.test`, against D8's one AC per failing check.",
+   "proposed_fix": "One home for the key-to-check tie. Carry each finding's check into fix_units (groups as [(check, finding)], or a private field stamped by _fix_groups_of) and let _body read it. Drop the tail parse and the tail fallbacks. Test: the long path's story names `commands.test`. Break: parse the tail in _body.",
+   "packages": [
+    "G6a"
+   ]
+  },
+  {
+   "id": "WR-gate-wave-C2-1",
+   "severity": "minor",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+   "problem": "C1-5's fix caused this. fixstories._source_of is a second key cutter beside treejob._key_of: 173 characters, '~' and 16 hex, under a retyped limit _SOURCE_LIMIT = 190, which is the artifacts rule's _FLAT_LINE_LIMIT = 200 minus 'source: \"\"'. For a finding key of 191 to 200 characters, the story's source is no longer the finding key. Measured with the 201-character test path: the finding key ends '~39b9606da895e343' and the story's source ends '~4dd19ac90a03ea72'. story_unit.build answers 'fixes: [source]', and the schema says fixes are 'the keys of the findings it answers'. So a reader that matches finding keys to delivered fix stories (workflows/wave.md: 'a finding counts as fixed when its fix story was delivered') does not find this one; fix_units' own unit carries the full keys only in its first answer.",
+   "proposed_fix": "Keep one cutter. treejob._key_of cuts every finding key so that 'source: \"<key>\"' fits the flat line: KEY_BODY derived from artifacts._FLAT_LINE_LIMIT, which leaves a key of at most 190 characters, still within the schema's 200. Delete _source_of, so the story's source is always the first finding's key (D8). Test fix::long_key_source: the long path's story source equals its finding key, and story_unit.build(...)['fixes'] holds it. Break: cut at 200.",
+   "packages": [
+    "G6a"
+   ]
+  },
+  {
+   "id": "WR-gate-wave-19",
+   "severity": "major",
+   "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+   "problem": "Parts 2 and 3 hold. Part 1 has no test that fails on its break. The narrowed 'except StoreRefused: pass' around position() in _undelivered_with_source is reached by no test: with the branch removed, 39 fix, cli and settle tests pass. Widening it back to 'except Exception' leaves all 14 fix tests passing. Not on the path of ordinary use.",
+   "proposed_fix": "Test fix::position_errors. (a) position raising StoreCorrupt for the draft with the source: fix_units answers a line and admits nothing; break: 'except Exception'. (b) Either remove the StoreRefused branch (every gate lookup is built on this tree), or test it with position raising StoreRefused('gate_lookup_not_built'), where the draft is served again; break: drop the branch.",
+   "packages": [
+    "G6a"
+   ]
+  },
+  {
+   "id": "WR-gate-wave-16",
+   "severity": "minor",
+   "file": "next/tests/unit/test_gate_wave_job.py",
+   "problem": "The code and the spec are fixed. The tests still do not run the remedy as written: test_integration_not_ours and test_integration_unregistered_with_git rename the directory to .worktrees/_integration.stray, which is inside .worktrees/, while the message says 'moves it out of .worktrees/'. Measured: moving it out (outside the repository, or to the project root) frees the gate, so only the tests are off.",
+   "proposed_fix": "In both tests, move the directory to tmp_path / 'moved', outside .worktrees/, and assert that the gate passes and the person's file survives.",
+   "packages": [
+    "G6a"
+   ]
+  }
+ ],
+ "notes": "This round is held to the six findings: make the changes their entries give, measured, and nothing beyond them; if you see another problem, write it as a finding and leave the code. Read WR-gate-wave-C1-5 and WR-gate-wave-C2-1 together before you change fixstories.py or treejob.py: both are about the tie between a finding's key and its check, and one home for it is wanted (one key cutter, the check carried with the finding), not two patches. The full statements, with what was measured, are in your worktree: rewrite/findings/sources/extra-widen-gate-wave-review.json, extra-widen-gate-wave-confirm.json and extra-widen-gate-wave-confirm-2.json, and the outcome files rewrite/findings/outcomes/widen-gate-wave-fix-2.json and widen-gate-wave-confirm-2.json say what the last pass did and what the confirmation found still wrong: read each finding's history there before you start. Your lines are the nine that begin fix-gate-wave in rewrite/plans/widen/wave-2/paths.txt of the main checkout /Users/jmagady/dev2/vsdd-factory (read it from there; never edit paths.txt in your worktree): one own line for your outcome files (rewrite/findings/outcomes/fix-gate-wave*.json) and eight hunk lines (gates/gate_wave.py, gates/fixstories.py, gates/treejob.py; tests/unit/test_gate_wave_job.py, test_gate_wave_fix.py, test_gate_wave_tree.py; tests/cross/test_baseline__gate_wave.py; rewrite/spec/commands/gate-wave.md). You change no other file; a file you must change beyond them is named in your return as a hunk with its reason, and left alone. gates/gatelib.py is not yours (the unit baseline owns it). For WR-gate-wave-15 the unit baseline is not on your tree, so the cross test still skips when you are done: make the changes its entry gives, show by reading baseline's plan (rewrite/plans/widen/wave-2/baseline.md, section 3.4 and its promise N2 in rewrite/plans/widen/wave-2/ORDER.md section 6) that the test then asks what the plan answers, and say in your outcome what cannot be shown until baseline is stacked. Each proposed fix names the break that must still fail: make each break in a scratch copy (a directory you made with mktemp -d) and see the test fail; the confirmer runs every break. The wave gate is not on the path of the real story run, and the story gates share gates/gatelib.py with it: tests/unit/test_gate_red.py, test_gate_green.py, test_gate_refreeze.py and test_story_ready.py must pass unchanged. Your worktree stands on the trunk, so build.py --check, check.py static and the node suites must stay green. Do not run the whole suite: the orchestrating session runs the full check of the commit that lands. Four tests of the trunk fail only under load and pass when run alone, and are being fixed elsewhere (tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check, by its launcher bound of 500 ms; tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports; tests/unit/test_jobs.py::test_escapee_of_an_earlier_attempt_neither_delays_nor_authorises; tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail): if one of them fails in your run, run it once by itself, and if it passes, name it in your return and go on; do not edit it. A command that runs longer than one Bash call may: start it in the background with its output in a file whose name only you use (under a directory you made with mktemp -d), then wait for it inside your turn with one foreground Bash call after another of the form until [ -s <file> ] || ! ps -p <pid> >/dev/null 2>&1; do sleep 10; done; tail -n 8 <file> (each with a timeout of 600000) until it has ended. Your turn's end is your report: never end a turn, and never answer with text alone, while a command you started is still running or a step of your task is still to do. A scratch copy lives in a directory you made with mktemp -d in that call, and you remove only what you made: never clean or empty a directory you did not make. The disk is short: before you report, remove every scratch directory you made yourself (clones, copies, logs), and nothing else. No builder, fixer or reviewer starts a real claude session, and none copies, changes or writes under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR). Never write rewrite/findings/ledger.json: it is generated. Python runs with -B: a __pycache__ under next/plugins makes two checks fail for everyone.",
+ "checks_pytest": "tests/unit/test_gate_*.py tests/unit/test_junit.py tests/unit/test_seam_2_gate_list.py tests/unit/test_state_gate_evidence.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/cross tests/lint"
+}

@@ -1,0 +1,364 @@
+{
+ "logs": [
+  "Review of gate-plan: NOT DONE: 3 blockers and 17 majors are open, 11 of the majors on the path of ordinary use; 6 minors. The tree equals its mark ce6c6e30 file for file. All 37 changed paths are within the unit's lines of wave-2/paths.txt or are its own record files. Nothing in the diff refers to the other checkout. Breaks and probes ran in clones of refs/widen/gate-plan/last, made exactly as ORCHESTRATION.md section 3 gives; the clones have been removed.\n\nBlockers (ordinary projects): (1) P-READY's chore lookup reads stories whose cycle is 'E-0'. E-0 is an epic (stories S-0.NN), so a chore written the way the remedy says never meets a lack. The plan gate therefore fails on every project with a lack, which is every first release, and on a fast route with any lack nothing can be admitted. (2) --story runs the whole-plan checks, and runs P-ORDER on every route. A planned, undelivered scaffold chore fails every plan fix round (1.4 row 5), and a fix story on a project with two contracts is never admitted (row 7). (3) P-COVER's contract set departs from D6. It falls back to every contract when none changed, ignores plan_scope, and flags citations of existing contracts outside the delta as unknown; a done story with no closed stamp covers regardless.\n\nMajors on the path:\n- A story depending on a story delivered in an earlier cycle is silently dropped from the waves.\n- feature route calls run_set before the delta and cycle.json writes, so a kill there is never finished on the next call.\n- Refused results carry gate '' and subject ''.\n- The real artifacts.RegistryError escapes guarded (exit 2); plan schedule with no live run exits 2; 3.4's 'the route is not standard' refusal is not built.\n- D9's measured suite never reaches P-READY; the baseline is measured after the waves are stored; a test command with no report path crashes the schedule at replay.\n- The readiness story need has the wrong kind (feature on bugfix, which P-ROUTE refuses).\n- D12's 'a module with no row: never trivial' is not built.\n- P-TEXT flags a criterion followed by a blank line.\n- P-ORDER exempts every chore.\n- The registered spec gate ignores the run and raises Refuse when two cycles are open.\n- A re-derived route has sha '' and no record, so step-results blocks it.\n\nStep 5, interfaces: 26 checked, 19 as promised. The 7 that differ: guarded's refused shape, the registered spec measure, measure_story's scopes, SCH.layer, the plan schedule path table, 3.1's record and sha on every call (route without --delta-file), and the remedy messages.\n\nStep 6, rows of 1.4:\n- Hold: rows 1, 2, 8, 9, 10, 11, 12.\n- Fail on ordinary projects: rows 3, 4, 5, 7 (WR-1, -2, -3, -13). In the fixture they pass, because it has no lack, one contract and no readiness chore.\n- Row 3 through the real job at this base answers 'gatelib.base_cases is not built yet', as 5.1 plans until baseline is stacked, but leaves the waves stored.\n- Row 6 at this base answers ok:false 'the intent list is unavailable' until survey-plan is stacked, and cannot give trivial without wave-checks' map reader, both as planned.\n\nStep 7, breaks: 42 applied in clones, covering every plan break T1 to T26, the four ledger fixes and other guards. 24 fail a test. 15 fail none: T1, T5, T6, T20 and T25's own breaks, 5.3's fixed waves, the ci lack, the scaffold lack, the empty [paths].source refusal, 'nothing to check', the ModuleMapError reason, and P-ROUTE, P-SCEN, P-APPROVED and P-VALID switched off. The other 3 (delta never stored, run_set skipped, record first) are guarded only by T18 and T21, which fail at the mark; with a module-map stand-in added in a scratch copy, those tests catch all three.\n\nStep 8, ledger: 4 entries checked, 0 confirmed as recorded. All four are marked fixed, but plan section 6 says all four end left-for-builder. Built parts confirmed on their breaks: CL-R3 part 3, P3REQ-02 part 3, and CL-R1 parts 1-2, the last with WR-5's kill hole.\n\nDepartures the builder reported:\n- Readiness items typed {need, kind, method, repo, depends_on}: right, it is 3.5's shape.\n- D5 using convergence.passes: right; it is the plan's own sentence, so WB-gate-plan-2's claim that the plan reads '1' is wrong and that entry should be rejected.\n- An absent or unreadable map downgrades trivial: right per 5.1, but T18 and T21 were not updated.\n- Emptied waves are dropped in P-WAVES: right.\n- Walled findings fail the gate: right per D4.\n- Unreported: cross_repo is accepted on a non-hub project, against 1.3 (WR-12).\n\nThe builder's account differs from the mark: T18 and T21 fail; T1's named break names a function `_refusal` that planlib does not have; and feature-route.md was not rewritten as the read-back says.\n\nStep 12 environment: same two failures only. Standard input was redirected from /dev/null, not closed. Step 13: the delta grammar's gaps are in WR-11 and WR-25.. 26 findings, 20 blocker or major.",
+  "Round 1 for gate-plan: 8 of 26 fixes confirmed, 19 still open.",
+  "Resume: 5 of the journal's 5 saved results served from cache. Call 6 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it).",
+  "Round 2 for gate-plan: 18 of 19 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-gate-plan",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/gate-plan",
+  "base": "fe898085cafd7065b730cba94728a88f54e47638",
+  "marks": {
+   "built": "ce6c6e3005f499afd277775b11877f68ad33c972",
+   "fix-1": "b93e09a46fb35bfd27720c125552d97517abc55d",
+   "fix-2": "9e46d9d0ab0cb377c89657af7549134809fad197"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-gate-plan.json",
+    "widen-gate-plan-fix.json",
+    "widen-gate-plan-confirm.json",
+    "widen-gate-plan-fix-2.json",
+    "widen-gate-plan-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-gate-plan.json",
+    "rewrite/findings/sources/extra-widen-gate-plan-review.json",
+    "rewrite/findings/sources/extra-widen-gate-plan-confirm.json",
+    "rewrite/findings/sources/extra-widen-gate-plan-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built G5: `gate spec`, `gate plan` (+`--story` admission on fast routes), `plan schedule` (job; waves, scenarios, baseline, estimate), `feature route` (delta-file grammar, route rule, cycle.json/amendment writes), plus planlib, the shipped route-data schema with fixtures, seven unit test files (T1-T26), the fixture project, and my six cross tests (skips where providers are not yet stacked). Ledger P3SEAM-01, P3REQ-02, CL-R1, CL-R3 closed fixed with tests; their text halves route onward as planned. Break pass ran one named break per T-number, each flipping its test. Full suite: 2405 passed, 2 skipped, 1 xfailed, and test_jobs.py::test_job_outlives_killed_starter failed under load and passed alone (launch notes' list; not edited, no finding). Spec files updated to the built facts; spec lint clean; mark recorded. No departures touching promised interfaces; three minor spec-text findings recorded.",
+   "mark": "ce6c6e3005f499afd277775b11877f68ad33c972",
+   "files_changed": 37,
+   "tests": [
+    {
+     "test": "T1 (test_gate_plan_cli.py: test_t1_shapes_against_the_schemas, test_t1_could_not_measure, test_t1_registered_functions_ignore_the_subject, test_t1_finding_cap)",
+     "state": "passed"
+    },
+    {
+     "test": "T2 (test_gate_plan_lib.py: test_t2_stamp_refusal_is_ok_false, test_t2_no_base_cases_is_named)",
+     "state": "passed"
+    },
+    {
+     "test": "T3 (test_gate_plan_lib.py: test_t3_parts_are_classes, test_t3_owner_of_reads_the_table, test_t3_impl_method_matches_story_unit, test_t3_items_answers)",
+     "state": "passed"
+    },
+    {
+     "test": "T4 (test_gate_plan_spec.py: test_t4_clerk_row, test_t4_dangling_reference_and_double_item)",
+     "state": "passed"
+    },
+    {
+     "test": "T5 (test_gate_plan_spec.py: test_t5_scope_by_hand, test_t5_only_part)",
+     "state": "passed"
+    },
+    {
+     "test": "T6 (test_gate_plan_spec.py: test_t6_holdout_wall)",
+     "state": "passed"
+    },
+    {
+     "test": "T7 (test_gate_plan_checks.py: test_t7_story_selection)",
+     "state": "passed"
+    },
+    {
+     "test": "T8 (test_gate_plan_checks.py: test_t8_coverage)",
+     "state": "passed"
+    },
+    {
+     "test": "T9 (test_gate_plan_checks.py: test_t9_graph_and_approval)",
+     "state": "passed"
+    },
+    {
+     "test": "T10 (test_gate_plan_checks.py: test_t10_points)",
+     "state": "passed"
+    },
+    {
+     "test": "T11 (test_gate_plan_checks.py: test_t11_placeholder_text)",
+     "state": "passed"
+    },
+    {
+     "test": "T12 (test_gate_plan_checks.py: test_t12_lacks)",
+     "state": "passed"
+    },
+    {
+     "test": "T13 (test_gate_plan_checks.py: test_t13_waves_current_and_stale)",
+     "state": "passed"
+    },
+    {
+     "test": "T14 (test_gate_plan_checks.py: test_t14_scenarios)",
+     "state": "passed"
+    },
+    {
+     "test": "T15 (test_gate_plan_admit.py: test_t15_judged_not_admitted_on_plan_run, test_t15_fast_route_admits, test_t15_missing_needs)",
+     "state": "passed"
+    },
+    {
+     "test": "T16 (test_gate_plan_admit.py: test_t16_readiness_order)",
+     "state": "passed"
+    },
+    {
+     "test": "T17 (test_gate_plan_route.py: test_t17_rule_by_hand, test_t17_differential)",
+     "state": "passed"
+    },
+    {
+     "test": "T18 (test_gate_plan_route.py: test_t18_the_four_writes)",
+     "state": "passed"
+    },
+    {
+     "test": "T19 (test_gate_plan_route.py: test_t19_amendment_leaves_the_cycle)",
+     "state": "passed"
+    },
+    {
+     "test": "T20 (test_gate_plan_route.py: test_t20_grammar_and_files, test_t20_hub_refusal)",
+     "state": "passed"
+    },
+    {
+     "test": "T21 (test_gate_plan_route.py: test_t21_kill_points)",
+     "state": "passed"
+    },
+    {
+     "test": "T22 (test_gate_plan_schedule.py: test_t22_real_job_pending_then_stored, test_t22_failing_gate_stores_nothing)",
+     "state": "passed"
+    },
+    {
+     "test": "T23 (test_gate_plan_schedule.py: test_layer_orders_numerically, test_p4_move_stories; test_gate_plan_checks.py: test_layer_pure)",
+     "state": "passed"
+    },
+    {
+     "test": "T24 (test_gate_plan_schedule.py: test_t24_baseline_suite_rows)",
+     "state": "passed"
+    },
+    {
+     "test": "T25 (test_gate_plan_schedule.py: test_t25_plan_edited_under_the_job)",
+     "state": "passed"
+    },
+    {
+     "test": "T26 (test_gate_plan_cli.py: test_t26_remedy_messages)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "T1: _refusal dropped the findings key from a refused path's result",
+     "test_that_failed": "tests/unit/test_gate_plan_cli.py::test_t1_could_not_measure"
+    },
+    {
+     "applied": "T2: PL.stamp caught every evidence_write refusal and returned \"\" as if stamped",
+     "test_that_failed": "tests/unit/test_gate_plan_lib.py::test_t2_stamp_refusal_is_ok_false"
+    },
+    {
+     "applied": "T3: PL.owner_of returned a second, hardcoded owner (story-writer for every class)",
+     "test_that_failed": "tests/unit/test_gate_plan_lib.py::test_t3_owner_of_reads_the_table"
+    },
+    {
+     "applied": "T4: gate spec stamped its evidence record with passed=True before the checks",
+     "test_that_failed": "tests/unit/test_gate_plan_spec.py::test_t4_clerk_row"
+    },
+    {
+     "applied": "T5: files_of never narrowed to the delta (every scope full)",
+     "test_that_failed": "tests/unit/test_gate_plan_spec.py::test_t5_scope_by_hand"
+    },
+    {
+     "applied": "T6: reads_holdout decided by the agent's name in the marker instead of the wall row (spike row granted)",
+     "test_that_failed": "tests/unit/test_gate_plan_spec.py::test_t6_holdout_wall"
+    },
+    {
+     "applied": "T7: stories_of matched the cycle by prefix",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t7_story_selection"
+    },
+    {
+     "applied": "T8: P-COVER ignored the closure's closed stamp for done stories",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t8_coverage"
+    },
+    {
+     "applied": "T9: P-COVER accepted a criterion citing a contract the delta does not define",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t9_graph_and_approval"
+    },
+    {
+     "applied": "T10: P-SIZE compared points with >= 13",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t10_points"
+    },
+    {
+     "applied": "T11: P-TEXT stripped the # first, flagging the skeleton words as a heading",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t11_placeholder_text"
+    },
+    {
+     "applied": "T12: _met_chore accepted any chore of E-0 regardless of resolved method",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t12_lacks"
+    },
+    {
+     "applied": "T13: P-WAVES skipped entirely (return [] first)",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t13_waves_current_and_stale"
+    },
+    {
+     "applied": "T14: _first_wave_building took the first wave citing any of the scenario's contracts",
+     "test_that_failed": "tests/unit/test_gate_plan_checks.py::test_t14_scenarios"
+    },
+    {
+     "applied": "T15: _admit's feature-workflow check removed (admits in a plan run)",
+     "test_that_failed": "tests/unit/test_gate_plan_admit.py::test_t15_judged_not_admitted_on_plan_run"
+    },
+    {
+     "applied": "T16: P-ORDER accepted any chore cycle-wide, not the resolved method",
+     "test_that_failed": "tests/unit/test_gate_plan_admit.py::test_t16_readiness_order"
+    },
+    {
+     "applied": "T17: _critical_modules skipped the module-map reader (critical_modules only)",
+     "test_that_failed": "tests/unit/test_gate_plan_route.py::test_t17_rule_by_hand"
+    },
+    {
+     "applied": "T18: feature route skipped run_set(amendment=True) on standard",
+     "test_that_failed": "tests/unit/test_gate_plan_route.py::test_t18_the_four_writes"
+    },
+    {
+     "applied": "T19: the amendment branch wrote cycle.json's route despite holding the amendment",
+     "test_that_failed": "tests/unit/test_gate_plan_route.py::test_t19_amendment_leaves_the_cycle"
+    },
+    {
+     "applied": "T20: the grammar-refusal path excerpted the file body into failures",
+     "test_that_failed": "tests/unit/test_gate_plan_route.py::test_t20_grammar_and_files"
+    },
+    {
+     "applied": "T21: the evidence record written before the closure and cycle.json writes",
+     "test_that_failed": "tests/unit/test_gate_plan_route.py::test_t21_kill_points"
+    },
+    {
+     "applied": "T22: work stored waves even when the gate failed",
+     "test_that_failed": "tests/unit/test_gate_plan_schedule.py::test_t22_failing_gate_stores_nothing"
+    },
+    {
+     "applied": "T23: the layering sorted ids as strings (S-10 before S-2)",
+     "test_that_failed": "tests/unit/test_gate_plan_schedule.py::test_layer_orders_numerically"
+    },
+    {
+     "applied": "T24: an absent kept base report read suite=passing",
+     "test_that_failed": "tests/unit/test_gate_plan_schedule.py::test_t24_baseline_suite_rows"
+    },
+    {
+     "applied": "T25: _store_waves trusted the job's digest and never recomputed inside closure_update",
+     "test_that_failed": "tests/unit/test_gate_plan_schedule.py::test_t25_plan_edited_under_the_job"
+    },
+    {
+     "applied": "T26: the several-cycles message dropped 'add --cycle <id>'",
+     "test_that_failed": "tests/unit/test_gate_plan_cli.py::test_t26_remedy_messages"
+    }
+   ],
+   "spec_readback": "gate-spec.md now carries the full syntax with --cycle, the delta rule (base = the state commit that added the cycle's cycle.json, else state HEAD, plus untracked; part = one class's files; owner = the planner row), the holdout-wall printing rule with metrics.walled, the two checks S-VALID and S-ITEMS, the warnings rule and the \"nothing to check\" row. gate-plan.md carries the whole-plan/--story split, the eleven PLAN_CHECKS rows (P-VALID, P-APPROVED, P-COVER with D6's closed-after rule, P-GRAPH, P-SIZE 13, P-TEXT per D7, P-READY per D9, P-ROUTE/P-ORDER on a fast route, P-WAVES/P-SCEN), and CL-R3's reworded admission sentence with metrics.missing. plan-schedule.md carries the store-only-on-pass rule, D11's fixed waves and stage-chore waves, D13's scenario assignment and reason rule, D5's estimate and the digest-keyed job. feature-route.md carries --delta-file with the nine-key grammar, the delta closure key (D2), the derive rule with the 10-file limit and the map join (D12), the reasons list, and CL-R1's writes-only-in-the-opening-run rule. schemas/route-data.schema.json is a pointer to the shipped file. spec_lint: 0 problems.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed\". node: \"tests 132, pass 132, fail 0\". spec_lint: \"0 problem(s)\". Whole-suite pytest: \"1 failed, 2405 passed, 2 skipped, 1 deselected, 1 xfailed in 6944.30s (1:55:44)\" with \"FAILED tests/unit/test_jobs.py::test_job_outlives_killed_starter - subprocess...\" \u2014 a launch-notes load-flaky; alone: \"1 passed in 0.60s\". Cross tests (my six): \"30 passed, 3 skipped in 108.38s\" across tests/cross. Record-file parse: silent success. Mark command printed: \"ce6c6e3005f499afd277775b11877f68ad33c972\".",
+   "tests_passed": 2405,
+   "tests_failed": 0,
+   "findings_fixed": 4,
+   "findings_left": [
+    "P3REQ-02 part 4 (the E4 assertion that the fix story's red gate reads a JUnit report) stays with proof-drivers, as the plan reserves",
+    "CL-R3 parts 1 and 2 (gated() carrying subjects across attempts) stay with B4a/prelude, as the plan reserves",
+    "CL-R1 part 3 and P3SEAM-01 parts 3-4 (the records/cycle.md, workflows/feature.md, delta-analysis method text) stay with S2a/W6/A2b, as the plan reserves"
+   ],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "route-data's stories and readiness are typed as route descriptors ({repo, depends_on} per cross-repo story; readiness items {need, kind, method, repo, depends_on}), not story-unit objects as the pointer spec implied \u2014 the route derives before any story exists (recorded as WB-gate-plan-1, one with the shipped schema)",
+    "D5's convergence weight is the configured convergence.passes (default 3), so T24's 30 for three feature stories in two waves holds; the plan's sentence reads '1' (WB-gate-plan-2, spec-text fix proposed)",
+    "an unreadable module map (P13's ModuleMapError) downgrades a derived trivial route to standard with the reason appended, applying plan 5.1's 'not trivial, with the reason' to the route as well as the note",
+    "P-WAVES' staleness comparison drops emptied waves: a move (P4) empties a wave, which is a footprint, not staleness (recorded as WB-gate-plan-3)",
+    "the spec gate fails whenever any finding is unseen (walled findings included), not only when shown findings exist \u2014 D4's 'the gate fails' read strictly; the product-owner's own call still sees them"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/gate-spec.md",
+    "rewrite/spec/commands/gate-plan.md",
+    "rewrite/spec/commands/plan-schedule.md",
+    "rewrite/spec/commands/feature-route.md",
+    "rewrite/spec/schemas/route-data.schema.json"
+   ],
+   "deferred": [
+    "the `flags` part of gate spec (F-CHOICE; flags-plan, plan 1.3) \u2014 CHECKS is open for its row, [flags] is not read",
+    "the `spec` claim on feature route (T-CLAIM; team-claims, plan 1.3)",
+    "PL.critical_touched for green failing a trivial story on a critical module (GP-1; G2 close-out, plan 1.3) \u2014 the route side (D12) is built, the close-out side is G2's",
+    "the story-writer's file input to the delta closure and the architect's method text (P3SEAM-01 parts 3-4; W6, A2b)",
+    "the records/cycle.md and workflows/feature.md text of CL-R1 (S2a, W6) and gated()'s cross-attempt accounting (CL-R3 parts 1-2; B4a)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_baseline__gate_plan.py (P24)",
+    "next/tests/cross/test_delivery_pr__gate_plan.py (P11/P23)",
+    "next/tests/cross/test_wave_checks__gate_plan.py (P13/P25)",
+    "next/tests/cross/test_schemas__gate_plan.py (P3/P26)",
+    "next/tests/cross/test_gate_guard__gate_plan.py (the 1.4 grants)",
+    "next/tests/cross/test_verdicts_rest__gate_plan.py (P22/R1)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "NOT DONE: 3 blockers and 17 majors are open, 11 of the majors on the path of ordinary use; 6 minors. The tree equals its mark ce6c6e30 file for file. All 37 changed paths are within the unit's lines of wave-2/paths.txt or are its own record files. Nothing in the diff refers to the other checkout. Breaks and probes ran in clones of refs/widen/gate-plan/last, made exactly as ORCHESTRATION.md section 3 gives; the clones have been removed.\n\nBlockers (ordinary projects): (1) P-READY's chore lookup reads stories whose cycle is 'E-0'. E-0 is an epic (stories S-0.NN), so a chore written the way the remedy says never meets a lack. The plan gate therefore fails on every project with a lack, which is every first release, and on a fast route with any lack nothing can be admitted. (2) --story runs the whole-plan checks, and runs P-ORDER on every route. A planned, undelivered scaffold chore fails every plan fix round (1.4 row 5), and a fix story on a project with two contracts is never admitted (row 7). (3) P-COVER's contract set departs from D6. It falls back to every contract when none changed, ignores plan_scope, and flags citations of existing contracts outside the delta as unknown; a done story with no closed stamp covers regardless.\n\nMajors on the path:\n- A story depending on a story delivered in an earlier cycle is silently dropped from the waves.\n- feature route calls run_set before the delta and cycle.json writes, so a kill there is never finished on the next call.\n- Refused results carry gate '' and subject ''.\n- The real artifacts.RegistryError escapes guarded (exit 2); plan schedule with no live run exits 2; 3.4's 'the route is not standard' refusal is not built.\n- D9's measured suite never reaches P-READY; the baseline is measured after the waves are stored; a test command with no report path crashes the schedule at replay.\n- The readiness story need has the wrong kind (feature on bugfix, which P-ROUTE refuses).\n- D12's 'a module with no row: never trivial' is not built.\n- P-TEXT flags a criterion followed by a blank line.\n- P-ORDER exempts every chore.\n- The registered spec gate ignores the run and raises Refuse when two cycles are open.\n- A re-derived route has sha '' and no record, so step-results blocks it.\n\nStep 5, interfaces: 26 checked, 19 as promised. The 7 that differ: guarded's refused shape, the registered spec measure, measure_story's scopes, SCH.layer, the plan schedule path table, 3.1's record and sha on every call (route without --delta-file), and the remedy messages.\n\nStep 6, rows of 1.4:\n- Hold: rows 1, 2, 8, 9, 10, 11, 12.\n- Fail on ordinary projects: rows 3, 4, 5, 7 (WR-1, -2, -3, -13). In the fixture they pass, because it has no lack, one contract and no readiness chore.\n- Row 3 through the real job at this base answers 'gatelib.base_cases is not built yet', as 5.1 plans until baseline is stacked, but leaves the waves stored.\n- Row 6 at this base answers ok:false 'the intent list is unavailable' until survey-plan is stacked, and cannot give trivial without wave-checks' map reader, both as planned.\n\nStep 7, breaks: 42 applied in clones, covering every plan break T1 to T26, the four ledger fixes and other guards. 24 fail a test. 15 fail none: T1, T5, T6, T20 and T25's own breaks, 5.3's fixed waves, the ci lack, the scaffold lack, the empty [paths].source refusal, 'nothing to check', the ModuleMapError reason, and P-ROUTE, P-SCEN, P-APPROVED and P-VALID switched off. The other 3 (delta never stored, run_set skipped, record first) are guarded only by T18 and T21, which fail at the mark; with a module-map stand-in added in a scratch copy, those tests catch all three.\n\nStep 8, ledger: 4 entries checked, 0 confirmed as recorded. All four are marked fixed, but plan section 6 says all four end left-for-builder. Built parts confirmed on their breaks: CL-R3 part 3, P3REQ-02 part 3, and CL-R1 parts 1-2, the last with WR-5's kill hole.\n\nDepartures the builder reported:\n- Readiness items typed {need, kind, method, repo, depends_on}: right, it is 3.5's shape.\n- D5 using convergence.passes: right; it is the plan's own sentence, so WB-gate-plan-2's claim that the plan reads '1' is wrong and that entry should be rejected.\n- An absent or unreadable map downgrades trivial: right per 5.1, but T18 and T21 were not updated.\n- Emptied waves are dropped in P-WAVES: right.\n- Walled findings fail the gate: right per D4.\n- Unreported: cross_repo is accepted on a non-hub project, against 1.3 (WR-12).\n\nThe builder's account differs from the mark: T18 and T21 fail; T1's named break names a function `_refusal` that planlib does not have; and feature-route.md was not rewritten as the read-back says.\n\nStep 12 environment: same two failures only. Standard input was redirected from /dev/null, not closed. Step 13: the delta grammar's gaps are in WR-11 and WR-25.",
+   "tests_rerun": "- build.py --check: \"build --check: all generated copies are current\".\n- check.py static: \"30/30 checks passed\".\n- Whole pytest suite, cross tests and the latency test left out: \"2 failed, 2404 passed, 2 skipped, 1 deselected, 1 xfailed in 6685.02s (1:51:25)\". The two failures are the unit's own tests/unit/test_gate_plan_route.py::test_t18_the_four_writes and ::test_t21_kill_points. Run alone in the worktree, the route file gives \"2 failed, 5 passed\". test_jobs::test_job_outlives_killed_starter passed this time.\n- The builder reported 2405 passed and 1 failed (test_jobs); the two counts differ.\n- node --test: \"tests 132, pass 132, fail 0\".\n- spec_lint: \"0 problem(s)\".\n- ruff --select F821,F822 over the unit's files: \"All checks passed!\".\n- ruff with the default rules over the unit's files: \"Found 46 errors.\" (wave-2 rule 4; see WR-gate-plan-23).\n- Step 12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input from /dev/null, TMPDIR a symlink to a directory with a space and an accent), the unit's seven test files: \"2 failed, 40 passed\", the same two.\n- Findings file parse check: silent success.",
+   "interfaces_checked": 26,
+   "interfaces_as_promised": 19,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 0,
+   "findings": 26,
+   "blockers": 3,
+   "majors": 17
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 26 review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/gate-plan. Blockers: E-0 epic chore met by id-pattern S-0.NN or stories/E-0/ path with resolved method (--story path too); --story evaluates only both-scope checks plus P-ROUTE/P-ORDER on fast feature runs so unrelated broken stories do not block; cover_contracts implements D6 delta scope with no whole-set fallback, defined-contract catalogue check, and done-without-stamp does not cover. Majors: schedule layering threads done ids so deps delivered earlier cycle meet; feature route writes in 5.2 order (delta\u2192cycle.json\u2192run\u2192record) with kill-completion tests; guarded() names gate/subject on every refusal (spec/spec, plan/plan, story id, route/cycle); cmd_plan_schedule reads inside guard with route!=standard refusal; schedule.work measures baseline first and feeds measured suite to P-READY; readiness story kind is fix on bugfix/hotfix and feature on trivial (verified P-ROUTE admits); D12 no-row modules block trivial; cross_repo refused before anything written; P-TEXT 'under it' spans to next heading; P-ORDER exempts only repo-setup/toolchain methods; gate_spec passes run= to cycle_of; stored-delta sha is digest of units/feature.json; warnings counted from unfiltered checks; git-failure handlers removed from _changed_since/_contract_changed_after/_digest_of/_ci_required/scenario_contracts_by_id; dead code and duplicate helpers homed; message names the run; read_delta refuses duplicate keys, non-empty cross_repo, undefined contracts; P-SCEN reasons from assigned-later-wave only. Ledger entries P3SEAM-01, P3REQ-02, CL-R1, CL-R3 recorded left-for-builder. Six cross tests exercise real providers with skip guards. feature-route.md, gate-spec.md, gate-plan.md corrected and spec_lint clean. No findings rejected; no foreign defects found. Full suite started but still running at 80% under machine load 500+ (nine concurrent unit suites); unit tests (53), cross tests (30 pass 3 skip), node suites (132 pass), build --check, static checks (30/30) and spec_lint all pass.",
+     "mark": "b93e09a46fb35bfd27720c125552d97517abc55d",
+     "tests_passed": 219,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current; check.py static: 30/30 checks passed; node --test: 132 pass 0 fail; spec_lint: 0 problems; ruff over unit files: all clean; unit test files: 53 pass; cross tests: 30 pass 3 skip; adjacent (test_gate_registry, test_schema_fixtures, test_step_results): 136 pass; full pytest suite excluding cross/ and latency: started, at ~80% under machine load 500+ from nine concurrent unit suites, no failures observed in the completed portion",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree is byte-for-byte the tree of the mark refs/widen/gate-plan/last (b93e09a46), so the mark's tree is the one judged. All the checks pass: build.py --check reports 'all generated copies are current'; check.py static passes 30/30; ruff F821,F822 and the default ruff rules over the unit's 23 files report 'All checks passed!'; node passes 132 of 132; spec_lint prints 0 problem(s). The full pytest line (cross tests and the latency test left out) gives 2417 passed, 2 skipped, 1 deselected, 1 xfailed in 5956.77s, exit 0. None of the six tests known to fail under load failed. The unit's seven test files in the worktree give 53 passed.\n\nHow the breaks were run: each in an APFS clonefile copy of a single clone of the mark, made as ORCHESTRATION.md section 3 gives it, using the worktree's .venv python -B -p no:cacheprovider. In those clones, test_t21_kill_points fails at line 502 (the bin/vsdd launcher row) even with no break applied: the control run of the unbroken clone gave '1 failed, 52 passed'. The clone has no next/.venv, and uv finds no Python 3.11 or newer on PATH=/usr/bin:/bin. Trunk tests test_cycles_cmd.py and test_cycles_close.py use the same launcher pattern, so this is a property of the clone, not of this unit, and is written as no finding. Any break whose only failure is that line counts as surviving.\n\nBreaks that a test catches: U3 (WR-3 part 3), U24, U25 and U26 (WR-6), U27 (WR-10), U28 (WR-11), U29 (WR-12), U30 (WR-14), U31 (WR-16), U32 (WR-24), U33 (WR-7), U34 and U35 (WR-8 parts 2 and 3), U36 (WR-1), U37, U38 and U39 (WR-17 parts 3, 5 and 6), U40 (WR-22).\n\nBreaks that no test catches: U1 (WR-2), U2 and U4 (WR-3 parts 1 and 4), U5 and U6 (WR-4), U7 (WR-5), U9 (WR-8 part 1), U11 (WR-9), U14 (WR-13), U16 (WR-15), U18 (WR-17 part 1), U19 (WR-21), U21 (WR-25 part 4), U22 and U23 (WR-26).\n\nProbes, run in mktemp dirs against the clone:\n- Row 5 passes: a plan run with an undelivered repo-setup chore planned.\n- WR-3 delta scope is right: nothing changed gives {}, and full scope names BC-1.01.002.\n- WR-4: a dependency delivered in an earlier cycle is placed in a wave.\n- WR-9: a measured no_report suite raises the harness lack.\n- WR-15: the spec gate with a run while two cycles are open passes.\n- WR-16: the stored-analysis path gives a non-empty sha and a record.\n- WR-12: an amendment run accepts a cross_repo change and answers ok true.\n- New, WR-gate-plan-C1-1: a fast-route fix story citing BC-9.99.999 is admitted.\n\nRows of 1.4: rows 1, 2, 4, 5 and 7 to 12 hold, through the unit's tests and the probes. Row 3 answers 'gatelib.base_cases is not built yet' until P24 is stacked, and row 6 through bin/vsdd answers 'the intent list is unavailable' until P5 is stacked. Both are recorded departures, held by T22 and T21.\n\nNo problem was met that belongs to another package. All scratch copies were removed, and no __pycache__ remains under next/plugins.\n\nFiles written:\n- rewrite/findings/outcomes/widen-gate-plan-confirm.json (18 not-fixed entries)\n- rewrite/findings/sources/extra-widen-gate-plan-confirm.json (WR-gate-plan-C1-1)\nBoth parse as JSON arrays.",
+     "checked": 26,
+     "confirmed": 8,
+     "still_open": 19
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Gate-plan (G5) fixer round 2: all 19 findings fixed, none rejected. Every fix carries the test that would have caught it, and each break named in the findings was applied to the production code and shown to fail the new row before being restored. Production changes: feature_route.py checks cross_repo on every path (amendment included) and no longer answers sha \"\" on a failing digest; gate_plan.py gained the P-CITE row (scope both) with defined_contracts set on the story path, P-COVER losing its unknown-contract half, and _skeleton_lines raising PlanRefused on an unreadable template; planlib.py gained PL.natural (the one home of the wave ordering, used by schedule.py, whose two catalogue._natural imports and misplaced import are gone); schedule.estimate reads the convergence fallback from planlib; the dead _cycle_contracts/_delta_files helpers and the unread ctx[\"delta_files\"] key are deleted. Interface notes for units built against section 3: PLAN_CHECKS gained the P-CITE row and the unknown-contract key moved from P-COVER:unknown_contract to P-CITE:unknown_contract (gate-plan.md names it); ctx no longer carries delta_files. Load note for the report: tests/unit/test_env.py::test_overlapping_starts_agree_over_a_stale_record_at_the_head_commit failed once in the whole-suite run (\"the product lock stays held\") and passes when run alone \u2014 a load failure to report for the package that owns test_env.py (the same file as the known load-flaky test_stop_products_by_subject_session_and_ports, already being fixed elsewhere); no finding file entry written, per the task. No foreign defects found: rewrite/findings/sources/extra-widen-gate-plan-fix-2.json is an empty array; outcomes in rewrite/findings/outcomes/widen-gate-plan-fix-2.json (all 19 \"fixed\") parse as an array together with the extras file and the updated widen-gate-plan.json ledger outcomes. Mark: 9e46d9d0ab0cb377c89657af7549134809fad197.",
+     "mark": "9e46d9d0ab0cb377c89657af7549134809fad197",
+     "tests_passed": 2430,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current; check.py static: 30/30 checks passed; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail; spec_lint.py: 0 problem(s); pytest (whole suite, cross tests and latency test left out): 1 failed, 2429 passed, 2 skipped, 1 deselected, 1 xfailed in 1:54:37, the single failure passing solo \u2014 a load failure reported for the package that owns the test.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree matches the mark refs/widen/gate-plan/last (9e46d9d0). I compared every changed and untracked file by hash and found no difference, so I judged the mark's tree. HEAD is fe898085.\n\nChecks, run in the worktree:\n- build.py --check: \"all generated copies are current\".\n- check.py static: \"30/30 checks passed\".\n- pytest line (one process): \"334 passed, 2 skipped in 283.42s\", exit 0. Every target exists and none was dropped. No test failed, so none needed a rerun for load.\n- node --test: 132 tests, 132 pass, 0 fail.\n- spec_lint: \"0 problem(s)\".\n- ruff --select F821,F822 and default ruff over the 23 unit files: \"All checks passed!\" both times.\n- build.py was not run, because I changed no source.\n\nBreaks were made in a clone of the mark (ORCHESTRATION.md section 3) and run with next/.venv/bin/python -B. Unbroken, the clone fails only T21's bin/vsdd launcher row at line 514: the clone has no .venv for uv, and the worktree run passes it. Each break failed its named test:\n- U1, evaluate's findings joined onto the story path: the three new T15 rows fail (lines 224, 244, 260).\n- U1b, story checks on every route: the plan-run row fails.\n- U2, the fallback to every contract: T8 fails at line 92.\n- U4, 'if closed and': T8 fails at line 114.\n- U5, done=set() in layer_now and _count_waves: test_t23_delivered_dependency_layers fails.\n- U6, break in place of the ValueError: the same test fails.\n- U7, run_set first: T21 fails at line 495, inside the kill loop and before the launcher row.\n- U9, RegistryError out of REFUSALS: test_t1_registry_error_is_a_refusal fails.\n- U11, measured_suite='': the T24 no-report row fails at line 209.\n- U12, cross_repo checked in the opener's branch only: the T20 amendment row fails.\n- U14, the next line only: T11 fails at line 257.\n- U16, run= dropped: test_t1_registered_spec_measures_the_runs_cycle fails.\n- U18, findings popped from guarded's refusal: 3 T1 tests fail with KeyError.\n- U19, errors only: test_t4_warning_counted fails.\n- U21, the narrow compare: test_t20_changed_readiness_rewrites_the_delta fails.\n- U22, any scenario excuses a wave: T14 fails at line 483.\n- U23, one key for every ring, and one for every lack: T9 at line 184 and test_t12_two_lacks_two_keys at line 358 fail.\n- The digest handler restored: test_t18_digest_failure_is_ok_false fails.\n- P-CITE row dropped: the T15 unknown-contract row and T9 fail. P-CITE set to scope plan only: the T15 row fails.\n- WR-23, the literal 3 for passes, and the retyped skeleton line: test_wr23_one_home_leftovers fails for each.\n\nPlan 1.4, rerun through dispatch.main in fresh projects, with schedule.work run in process for row 3:\n- 1: exit 0, passed, a record.\n- 2: --only architecture gives part architecture; --full gives 4 files.\n- 3 and 4: waves stored, then gate plan passes with scheduled true.\n- 5: plan run, judged, no unit.\n- 7: unit admitted, and the same unit again. With BC-9.99.999 cited: exit 1 naming it, admitted_by None.\n- 9: P-CITE, P-COVER, P-GRAPH:ring, P-SIZE and P-READY each named.\n- 10: exit 1, the undelivered chore named.\n- 11: standard, cycle.json byte for byte. A cross_repo delta there: ok false, \"hub layout is not built yet\".\n- 6: trivial route written, a record.\n- 12: standard, \"a critical module is touched\".\n- Row 8 is not touched by the fixes; T4 passed in the line.\n\nCross tests were read and not run.\n- delivery-pr: it now admits through a real begun plan run. I probed the admission: it is recorded with merged_sha.\n- verdicts-rest: it dispatches 'review show S-1.01 --include-walled' and compares walled_shown, as verdicts-rest.md 3.5 defines it. dispatch.commands() and main(stdout, stderr, stdin_tty, environ) exist. It calls pytest.skip while the command is not registered.\n\nDeparture, right and reported by the fixer: PLAN_CHECKS gained P-CITE (scope both), and the unknown-contract key moved from P-COVER:unknown_contract to P-CITE:unknown_contract. Nothing else in next/ or rewrite/spec reads the old key. gate-plan.md says the same. Pass this on to gate-wave and flags-plan, whose rows go last in PLAN_CHECKS.\n\nI met no problem outside this unit's files.",
+     "checked": 19,
+     "confirmed": 18,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-gate-plan-26",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "problem": "Class not closed (not on the path of ordinary use). The two named parts are fixed, and breaks U22 and U23 fail T14, T9 and test_t12_two_lacks_two_keys. Part 2's rule is that two distinct subjects of a row give two findings with two keys. A probe through gate_plan.evaluate shows three other rows break it. (a) P-CITE, the row added this round for C1-1: citing BC-9.99.001 and BC-9.99.002 gives two findings with one key, 'P-CITE:unknown_contract:.factory/stories', and neither finding is located at the citing story. (b) P-GRAPH:dangling: S-1.02 with depends_on [S-9.98, S-9.99] gives one finding, because _unique_findings drops the second, and no failure line names S-9.99. (c) P-SCEN: two waves with no scenario give two findings with one key, 'P-SCEN:uncovered:.factory/holdout'.",
+    "proposed_fix": "Change the approach rather than patch the cases. PL.finding takes a subject that the key carries (code:rel:subject). Every PLAN_CHECKS row passes the id its finding is about: the cited id for P-CITE, which is also located at the citing story's rel; the missing dependency for P-GRAPH:dangling; the wave for P-SCEN; the ring and the lack, as now. _unique_findings then drops only true repeats. Replace the chosen cases with one differential test in test_gate_plan_checks.py: a cycle where every row has two subjects (two unknown ids, two dangling dependencies of one story, two uncovered waves, two rings, two lacks), asserting two findings and two distinct keys per row. Break: drop the subject from the key, and the test fails for every row.",
+    "packages": [
+     "G5"
+    ]
+   },
+   {
+    "id": "WR-gate-plan-C2-1",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-gate-plan.json",
+    "problem": "Caused by the fix of WR-gate-plan-18. The P3REQ-02 entry's what_was_done names test_t23_delivered_dependency_layers (true: it fails under breaks U5 and U6), but it opens a parenthesis it never closes. The entry's where still names only test_t23_fixed_wave_is_copied_as_stored for test_gate_plan_schedule.py.",
+    "proposed_fix": "Close the parenthesis after 'by the failing gate'. Add test_t23_delivered_dependency_layers to the where field of entry P3REQ-02. This is a record-only change and needs no test.",
+    "packages": [
+     "G5"
+    ]
+   }
+  ]
+ }
+}

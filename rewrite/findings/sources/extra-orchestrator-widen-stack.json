@@ -82,5 +82,17 @@
   "where": "next/tests/cross/test_importer__survey_plan.py (test_after_import_baseline_of_says_import); next/tests/cross/test_team_core__survey_plan.py (test_team_push_answers_team_and_the_checkpoint_exits_zero)",
   "problem": "Two cross tests of this unit fail on the replayed tree, each for a unit that is not in it. The importer test dies at its import: ModuleNotFoundError, No module named 'tests.unit.importer_layouts' (the unit importer is not built; it is cut late in this wave). The team-core test fails at `assert answer[\"ok\"] is True` after set_keys(root, \"team\", enabled=True) and commits.push(root): the unit team-core (the [team] loader row and its hunk H in the push) is not in your tree; it is closed and in its full check, and lands on the trunk before you finish. A cross test whose other unit is absent must not fail the whole suite of the tree this unit lands on.",
   "proposed_resolution": "Each of this unit's four cross test files skips, loudly, while the unit it is written against is absent, and runs once it is there: a skip with a reason that names the unit and the promise (as tests/cross/test_team_core__delivery_pr.py does on the trunk), decided by something the other unit provides (the module tests.unit.importer_layouts; the [team] row of the loader), never by a blanket try/except around the test body. Show for each file what it does on your tree (skipped, with its reason) and that it is collected and runs when its condition holds (make the condition true in a scratch copy for one of them). Look at the other two (gate-plan, baseline) the same way: on your tree they were among the 2 skipped or passed; say which. When your unit is replayed after team-core has landed, the team-core test runs for the first time: read the unit's promise (rewrite/plans/widen/wave-2/ORDER.md section 6, and team-core's plan section 3) and say in your outcome what you expect it to answer."
+ },
+ {
+  "id": "STACK-gate-plan-1",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G5"
+  ],
+  "where": "next/tests/unit/test_gate_wave_settle.py (test_schedule_missing)",
+  "problem": "On the tree where gate-plan stands above gate-wave, gate-wave's test of the missing schedule fails: it asserts that gate_wave.measure(..., settle=True) answers ok false with 'the schedule is not built:', and it rests on vsdd.gates.schedule not existing. gate-plan ships that module, so the settle runs and ok is true. One failure of 772 in the measured set; the product code of both units agrees (the unit's cross test with gate-wave passes).",
+  "proposed_resolution": "The test makes the module absent itself, so that it proves the refusal on any tree: monkeypatch.setitem(sys.modules, 'vsdd.gates.schedule', None) (an import of a name mapped to None raises ImportError), and it asserts the refusal as before. Break: without the patch the test fails on this tree."
  }
 ]

@@ -789,13 +789,13 @@
    "S2b"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "P3SEAM-24",
-   "outcome": "left-for-builder",
-   "what_was_done": "Built here: parts 1, 2 (child::other_session, child::hook_refresh); remainder for H3 (walls-read): part 3",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py and next/tests/unit/test_records_locks_child.py (parts 1, 2); part 3's test under next/tests/hooks is package H3's",
-   "recorded_in": "widen-records-locks.json"
+   "outcome": "fixed",
+   "what_was_done": "Part 3 only (parts 1 and 2 are records-locks'): no code was needed beyond the row's wiring \u2014 the core refreshes the run lock on every PreToolUse it receives, and the read-walls row wires Read and Grep, so an implementer's Read in its story worktree moves the lock entry's `seen` while the main session's call does not. Asserted by T32, which also pins hooks.json's PreToolUse matcher to name Read and Grep.",
+   "where": "next/plugins/vsdd-factory/hooks/hooks.json, next/tests/hooks/test_walls_read_rule.py::test_read_refreshes_lock",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -5789,13 +5789,13 @@
    "H3"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "L2-c2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, which builds the read walls: when [reveals] is generated from the kind classes, emit one entry per listable kind whose class any caller is denied, adding list project-conventions = [\"guidance\"], with a test that a code-reviewer may list project conventions.",
-   "where": "rewrite/spec/rules/read-walls.md; the shipped walls.toml",
-   "recorded_in": "orchestrator-old.json"
+   "outcome": "fixed",
+   "what_was_done": "1, one entry per listable kind: confirmed built, the 32 entries of [reveals] pinned by the wall-table tests. 2, `list project-conventions = [\"guidance\"]`: present at the base and pinned by T3. 3, a code-reviewer may list project conventions: asserted by T17. 4, the spec text of `rules/read-walls.md` now states that a kind with no entry reveals every class the caller is denied; the rule's D7 reader implements it (`vsdd list nonsuch` is refused for a walled caller).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd), next/plugins/vsdd-factory/py/vsdd/policy/walls.toml ([reveals]), rewrite/spec/rules/read-walls.md, next/tests/hooks/test_walls_read_rule.py::test_vsdd_reveals, next/tests/hooks/test_walls_read_policy.py::test_dispatch_and_conventions",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -7916,9 +7916,9 @@
   "outcome": {
    "id": "d33-fix-2-C2-3",
    "outcome": "left-for-builder",
-   "what_was_done": "Left for the package that builds it, after the two correction rounds this design gets; nothing of D33 is on the thin slice path. Resolution for the builder, who corrects the spec file in the same change: in T-HISTORY name the starting value of sync.remote_head in a new clone record: the merge base of the mount's head and the fetched head, written once the mount holds it (for T-JOIN, the mounted head); keep T-HISTORY as the one statement of when the field is written, cut record:clone and the schema description to a one-line meaning with a link, have T-PUSH link to T-HISTORY instead of restating it, and add to proof scenario 17 a failing record on the remote when the second clone joins, which its sync reports through T-INCOMING.",
-   "where": "rewrite/spec/tables/sync-checks.toml; rewrite/spec/records/clone.md; rewrite/spec/schemas/clone.schema.json; rewrite/spec/packaging/proof-team.md",
-   "recorded_in": "orchestrator-d33.json"
+   "what_was_done": "Built here: part 2, records/clone.md and the schema's remote_head description cut to the field's one-line meaning with T-HISTORY named, and part 5, the join writing the mounted head (j:join). Remainder for M1 (team-sync): parts 1 and 3, T-HISTORY naming the starting value and T-PUSH linking to it in tables/sync-checks.toml; part 4 (proof scenario 17) for M5.",
+   "where": "rewrite/spec/records/clone.md; rewrite/spec/schemas/clone.schema.json; next/plugins/vsdd-factory/schemas/clone.schema.json; next/tests/unit/test_team_core_join.py",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -9254,13 +9254,13 @@
    "M6"
   ],
   "triaged": true,
-  "status": "fixed",
+  "status": "left-for-builder",
   "outcome": {
    "id": "D33-1",
-   "outcome": "fixed",
-   "what_was_done": "Parts 2 to 4, this unit's spec text: the state.push row carries 'With team use off, state is pushed by vsdd checkpoint; with it on, by the sync', and the annotated example carries [team] with its two defaults (enabled false, min_plugin empty). With team-core's part 1 (the SPECS row), fixed; until the row lands the loader refuses [team] (T9), and team.enabled becomes a leaf exactly when SPECS has team (T4).",
-   "where": "rewrite/spec/tables/config-keys.toml (state.push); rewrite/spec/topics/project-configuration.md (the example's [team]); next/tests/unit/test_config_keys.py::test_leaf_table, test_config_set_schema.py::test_pending_paths",
-   "recorded_in": "widen-config-set.json"
+   "outcome": "left-for-builder",
+   "what_was_done": "Built here: part 1, the two keys as one row, last in SPECS (V/config.py: enabled boolean False, min_plugin string ''), with c:rows proving load, config --json and the defaults of a file init wrote, and c:closed the closed form. Remainder for S1 (config-set): parts 2 to 4, the rows in tables/config-keys.toml, the example in topics/project-configuration.md and the reworded state.push.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/config.py (the SPECS row team); next/tests/unit/test_team_core_config.py (TestRows, TestClosed)",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -9285,9 +9285,9 @@
   "outcome": {
    "id": "D33-2",
    "outcome": "left-for-builder",
-   "what_was_done": "Package M6 adds the section when it adds the keys (D33-1).",
-   "where": "rewrite/spec/records/config-fingerprint.md",
-   "recorded_in": "d33.json"
+   "what_was_done": "Built here: the case, the cross test X/test_hook_core__team_core.py (a [team] change announced once at the next SessionStart brief). Remainder for H1 (hook-core): part 1, [team] in the fingerprint and in records/config-fingerprint.md.",
+   "where": "next/tests/cross/test_hook_core__team_core.py",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -9581,13 +9581,13 @@
    "S1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "D33-12",
-   "outcome": "left-for-builder",
-   "what_was_done": "S1's owner makes the change when the build widens, before or with package M6, whose T-JOIN builds on it. The slice's sample has one remote named origin or none, so nothing it does changes.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
-   "recorded_in": "d33.json"
+   "outcome": "fixed",
+   "what_was_done": "(1) detect under every remote by file reads (mount.remote_holders, the operand in mount.detect, r:detect and r:holders tied to state_remotes); (2) init too (t4/t5 in cmd_init, j:notice); (3) several holders, the unmounted reply naming them (j:two_remotes); (4) the upstream set by track_remote before the mount (j:join); (5) the two spec edits the close granted, the Syntax line of commands/init.md and the last condition of topics/state-directory.md.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py; next/plugins/vsdd-factory/py/vsdd/state/remotes.py; next/tests/unit/test_team_core_remotes.py; next/tests/unit/test_team_core_join.py; next/tests/unit/test_init.py; rewrite/spec/commands/init.md; rewrite/spec/topics/state-directory.md",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -9637,13 +9637,13 @@
    "S1"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "D33-14",
-   "outcome": "left-for-builder",
-   "what_was_done": "Package M6 builds it, with S1's owner, when the build widens. The slice initialises a project that has no state yet, which this does not touch.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
-   "recorded_in": "d33.json"
+   "outcome": "fixed",
+   "what_was_done": "(1) team.enabled read unmounted; (2) on: preflight, mount, record, --label (j:join, j:refusals, j:options); (3) else today's mount and the notice (j:notice); (4) no person-only flag; (5) the Syntax line, with D33-12's.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py; next/tests/unit/test_team_core_join.py; rewrite/spec/commands/init.md",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -9880,9 +9880,9 @@
   "outcome": {
    "id": "D33-22",
    "outcome": "left-for-builder",
-   "what_was_done": "Package M6 builds the function when the build widens; T1's owner prints its lines and the rest when T1 is built.",
-   "where": "rewrite/spec/commands/doctor.md",
-   "recorded_in": "d33.json"
+   "what_was_done": "Built here: the function half, vsdd.state.preflight.run, one function a line a check (p:*), and init's call of it in the join (t6, M4). Remainder for M1 (team-sync): parts 2 and 3, the sync's, status's and doctor's calls, and doctor's own lines.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py; next/tests/unit/test_team_core_preflight.py",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -14182,7 +14182,14 @@
    "M6"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "STACK-team-core-1",
+   "outcome": "fixed",
+   "what_was_done": "Kept the previous fixer's round (it was stopped mid-verification) and completed it; no change was redone. No test leaves vsdd.config.SPECS other than it found it. (a) test_config_keys.py::test_leaf_table now states resolution P7 against the real row: the 'team.enabled' case left the None table; with the row present leaf('team.enabled') is the leaf (('team',),'enabled','bool'); the absence half is proven with monkeypatch.context().delitem for the length of one assertion; after it SPECS['team'] is asserted to be the saved object (assert SPECS['team'] is saved). (b) In test_config_set_schema.py the three tests that stood a row in (test_kinds_add_a_row, test_type_refusal_is_not_pending, test_pending_paths) do it with monkeypatch.setitem over the real one; the bare del is gone; a file-level autouse fixture (_team_row_is_the_same_object) asserts after every test of the file that SPECS.get('team') is the object it found. test_pending_paths mutates only its own stand-in dict (SPECS['team']['min_plugin'] = (1, config.INT) at line 213), never the real row's dict. Completion over the stopped round: the leg the test dropped \u2014 the loader refusing 'schema = 1\\n[team]\\nenabled = true\\n' as unknown while no row stands \u2014 is restored inside the monkeypatch.context() removal block, so the test again proves on the new tree exactly what T9 proved on the old one (with the real row present that load must succeed, so the leg can only live under the removal). Measurements, as the entry asks: (1) the whole measured set in one process \u2014 584 passed, 3 skipped (the D33-2 skip of test_hook_core__team_core.py:75 and the two trunk-environmental skips tests/lint/test_ci_workflow.py:1154 and tests/lint/test_roster_lint.py:1510), 0 failed, twice (the second with -rs to name the skips); none of the four known load-flaky trunk tests failed. (2) The leak proof: tests/unit/test_config_keys.py and tests/unit/test_config_set_schema.py run first, then test_e2e_fixture.py, test_records_locks_push.py and tests/cross after them in one pytest command \u2014 110 passed, 1 skipped (D33-2), 0 failed; the fifteen tests that leaked when the round was measured red (among them six errors and three failures in test_e2e_fixture.py, test_records_locks_push.py::test_push_paths, and the two cross tests of test_config_set__team_core.py) all pass after the config files in the same process. (3) The SPECS search the entry orders: grep -rn 'SPECS\\[' next/tests and 'del SPECS' next/tests \u2014 no 'del SPECS' remains anywhere under next/tests; the only write to SPECS is the stand-in's own member at tests/unit/test_config_set_schema.py:213 (the dict monkeypatch stood in, never the real row's dict); every other hit is a read (test_e2e_fixture.py:363 imports SPECS only to iterate it; config_schema_parity.py reads config.SPECS) \u2014 no place outside this round's lines writes SPECS, so nothing to name for another owner. The confirmer's object check is built in: the autouse fixture (one file) and the final 'is saved' assertion (the other).",
+   "where": "next/tests/unit/test_config_keys.py::test_leaf_table; next/tests/unit/test_config_set_schema.py::_team_row_is_the_same_object, ::test_kinds_add_a_row, ::test_type_refusal_is_not_pending, ::test_pending_paths",
+   "recorded_in": "widen-team-core-r3.json"
+  }
  },
  {
   "id": "STACK-team-core-2",
@@ -14198,7 +14205,14 @@
    "M6"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "STACK-team-core-2",
+   "outcome": "fixed",
+   "what_was_done": "Kept the previous fixer's change, which is right: both test bodies (test_the_team_node_is_par_with_the_loader, test_six_texts_valid_for_schema_and_loader_or_neither) import the parity module the file's head describes \u2014 'from tests.unit import config_schema_parity as PAR' \u2014 instead of 'from tests.unit.config_schema_parity import PAR', which died at import because the module has no name PAR. Verified against the real row before the runs: PAR.problems(['team']) == [] and 'team' not in PAR.pending() (pending() == ['flags', 'repo.flags']). Whole-file run: the file holds four tests, not the five the entry gives (the two named ones plus test_team_enabled_is_a_leaf and test_n1_command_sets_enabled_on_a_file_init_wrote) \u2014 4 passed, 0 skipped, 0 failed, none failing for another reason.",
+   "where": "next/tests/cross/test_config_set__team_core.py::test_the_team_node_is_par_with_the_loader, ::test_six_texts_valid_for_schema_and_loader_or_neither",
+   "recorded_in": "widen-team-core-r3.json"
+  }
  },
  {
   "id": "STACK-team-core-3",
@@ -14214,7 +14228,14 @@
    "M6"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "STACK-team-core-3",
+   "outcome": "fixed",
+   "what_was_done": "Kept the previous fixer's change, which is right: test_a_team_change_is_announced_once skips, loudly, while hook-core's part is absent, decided by what hook-core provides and never by a blanket try/except over the body \u2014 importlib.util.find_spec('vsdd.hooks.fingerprint') is None, or the module present without 'team' in its SECTIONS, gives pytest.skip('the configuration fingerprint lands with hook-core (D33-2)'). The test's own assertions are untouched, to run first in hook-core's round (its round above this unit owns what they find). Shown both ways, as the entry asks: (1) on this tree the test is collected and skipped with that reason \u2014 pytest -rs prints SKIPPED [1] tests/cross/test_hook_core__team_core.py:75: the configuration fingerprint lands with hook-core (D33-2), in every run above; (2) the condition turns \u2014 with a stand-in package directory on a scratch path outside the worktree (providing hooks/fingerprint.py with SECTIONS = ('team',), presented to the real vsdd.hooks package's __path__) the expression's value goes from 'find_spec is None' (condition true, skip) on the tree as it stands to spec found at the stand-in and condition False with the stand-in's SECTIONS printed as ('team',); the scratch directory was removed afterwards. No whole-suite run and no story run were made this round.",
+   "where": "next/tests/cross/test_hook_core__team_core.py::test_a_team_change_is_announced_once",
+   "recorded_in": "widen-team-core-r3.json"
+  }
  },
  {
   "id": "STACK-hook-core-1",
@@ -14276,6 +14297,22 @@
   "proposed_resolution": "Each of this unit's four cross test files skips, loudly, while the unit it is written against is absent, and runs once it is there: a skip with a reason that names the unit and the promise (as tests/cross/test_team_core__delivery_pr.py does on the trunk), decided by something the other unit provides (the module tests.unit.importer_layouts; the [team] row of the loader), never by a blanket try/except around the test body. Show for each file what it does on your tree (skipped, with its reason) and that it is collected and runs when its condition holds (make the condition true in a scratch copy for one of them). Look at the other two (gate-plan, baseline) the same way: on your tree they were among the 2 skipped or passed; say which. When your unit is replayed after team-core has landed, the team-core test runs for the first time: read the unit's promise (rewrite/plans/widen/wave-2/ORDER.md section 6, and team-core's plan section 3) and say in your outcome what you expect it to answer.",
   "packages": [
    "S3"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-gate-plan-1",
+  "origin": "the orchestrating session, from the measured set of the unit gate-plan, stacked above gate-wave, team-core and walls-read (13:48 on 2026-11-28); given to the round widen-gate-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_gate_wave_settle.py (test_schedule_missing)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "On the tree where gate-plan stands above gate-wave, gate-wave's test of the missing schedule fails: it asserts that gate_wave.measure(..., settle=True) answers ok false with 'the schedule is not built:', and it rests on vsdd.gates.schedule not existing. gate-plan ships that module, so the settle runs and ok is true. One failure of 772 in the measured set; the product code of both units agrees (the unit's cross test with gate-wave passes).",
+  "proposed_resolution": "The test makes the module absent itself, so that it proves the refusal on any tree: monkeypatch.setitem(sys.modules, 'vsdd.gates.schedule', None) (an import of a name mapped to None raises ImportError), and it asserts the refusal as before. Break: without the patch the test fails on this tree.",
+  "packages": [
+   "G5"
   ],
   "triaged": false,
   "status": "open"
@@ -29019,13 +29056,13 @@
   ],
   "unit": "walls-read",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-catalogue-F1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3 (the unit walls-read). commands/path.md still says 'Wall behaviour as for [[command:list]]', a rule the path command cannot inherit because [reveals] has no path entry. The unit that decides the rule (WB-catalogue-2) states it in that file; rewrite/plans/widen/wave-1/paths.txt gives it the hunk line.",
-   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md",
-   "recorded_in": "orchestrator-widen-catalogue.json"
+   "outcome": "fixed",
+   "what_was_done": "path.md no longer says 'Wall behaviour as for [[command:list]]', a rule path cannot inherit: the command's own wall rule stands in its place. Recorded with its true departure in this fix round (finding WR-walls-read-8): the stricter clause the finding proposed \u2014 'only when the caller may read it' \u2014 is NOT built, and the shipped answer is the looser one, `vsdd path` printing the path of a walled id whenever the caller may run the command; the [reveals] entry `path = [\"holdout\", \"reviews\"]` that would enforce the stricter answer was not added, on the ground the builder's outcome already gives (a union entry would refuse `vsdd path` to callers denied any product class, stricter than the design's wording). Should the owner want the stricter answer, the entry plus a T17 case is the change.",
+   "where": "rewrite/spec/commands/path.md, rewrite/spec/rules/read-walls.md",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -29746,13 +29783,13 @@
   ],
   "unit": "walls-read",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-catalogue-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3 (the unit walls-read). `vsdd path HS-014` shows that a scenario exists, and [reveals] has no path entry. The unit takes it as a limit written into rules/read-walls.md or adds a path entry naming the union of classes; in its launch notes.",
-   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md",
-   "recorded_in": "orchestrator-widen-catalogue.json"
+   "outcome": "fixed",
+   "what_was_done": "Taken as a limit and written where the design reads it: `vsdd path` of a walled id is shown whenever the caller may run the command \u2014 it shows that the artifact exists and nothing more, and `path` is not the way to read the file. Stated in `commands/path.md` as the command's own wall rule and in the limit sentence of `rules/read-walls.md`. No [reveals] entry was added: a path entry naming the union of classes would refuse `vsdd path` to callers denied any product class, which is stricter than the design's own wording. Amended in the fix round (finding WR-walls-read-8), where the two sentences had drifted: the limit sentence of `rules/read-walls.md` now reads 'refs and coverage ... other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included', and `commands/path.md` carries that one rule \u2014 measured through the tool and the hook, which agree (`vsdd path HS-001` prints `.factory/holdout/HS-001.md`).",
+   "where": "rewrite/spec/commands/path.md, rewrite/spec/rules/read-walls.md",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -33627,13 +33664,13 @@
   ],
   "unit": "walls-read",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-guard-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For C2 (the unit walls-read, wave 1, in its last round when gate-guard landed): the standing half of this finding, the closing note of policy/walls.toml that still says the person-only and governed lists are generated, is carried as WR-gate-guard-F2-2 and is in walls-read's launch notes; the other half was answered by gate-guard's first fix round. Recorded at the landing of gate-guard and auto-allow (23:26 on 2026-11-27), because a later round's own file had left the entry not fixed.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
-   "recorded_in": "orchestrator-widen-land-6.json"
+   "outcome": "fixed",
+   "what_was_done": "The closing note of walls.toml names the lists' code homes now: HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py. The expected-failure mark of gate-guard's test_s4_note_names_the_code_homes is gone and the test passes as written.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note), next/tests/hooks/test_gate_guard_subcommands.py::test_s4_note_names_the_code_homes",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -37143,15 +37180,15 @@
   "packages": [
    "team-core"
   ],
-  "unit": "team-core",
+  "unit": "team-sync",
   "triaged": false,
   "status": "left-for-builder",
   "outcome": {
    "id": "WR-records-locks-F1-5",
    "outcome": "left-for-builder",
-   "what_was_done": "For M6 (wave 2) (the unit team-core). The push keeps two remote readings apart and team-core takes over both behind its own interface: commits.push_remote(root) answers where to push (branch.<B>.remote when set, else the one remote, StoreRefused(\"remote_ambiguous\") for several) and mount.state_remotes answers who holds the state branch; the refusal's code is kept or replaced deliberately, and the choice is recorded in the topic team-core owns.",
-   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md",
-   "recorded_in": "orchestrator-widen-land-1.json"
+   "what_was_done": "Half the finding is built and stands: who holds the state branch is mount.state_remotes (untouched) and its new file twin mount.remote_holders; where a branch is fetched and pushed is vsdd.state.remotes.branch_remote, new, with its own statuses and the choice left to the person in its remedy text (the <name> placeholder, as WR-records-locks-7 had it); the [team] file now loads (D33-1 part 1), so the push's ordinary answer follows (the [team] case of push_paths), and with team use on push answers early with hunk H, before any git call. Remainder for M1 (with S3), taking over both remote readings of the push (WR-team-core-7): commits.push_remote calls branch_remote and maps the statuses (ambiguous to remote_ambiguous), the choice is written into T-REMOTE of tables/sync-checks.toml, and a tie test covers every status, for the two readings differ today for '.' and for unlisted names, and no test calls push_remote. WB-team-core-2 of this unit carries the same remainder.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py; next/tests/unit/test_team_core_config.py (TestPushTeam); next/tests/unit/test_records_locks_push.py (test_push_paths)",
+   "recorded_in": "widen-team-core.json"
   }
  },
  {
@@ -39415,6 +39452,1443 @@
   }
  },
  {
+  "id": "WR-team-core-C2-1",
+  "origin": "widening team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_remote_header, _value_ends_open, remote_holders); next/tests/unit/test_team_core_remotes.py (TestHolderForms)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-team-core-C1-1: branches of the new scanner that no test reaches, one of them wrong against git. Measured with a line trace while tests/unit/test_team_core_remotes.py ran in the break copy, a clone of c16c0b19 (25 passed). These lines never run: _remote_header 417 (several blanks before the quote), 419 (no quote after the blank), 427 (an escape other than \\\" or \\\\), 438 (an unclosed quote), 440 (blanks after the closing quote), 442 (no ']' after the quote), 449 (a character no header may hold), 450 (no closing bracket); _value_ends_open 362-363 (an escape inside a quoted value); remote_holders 323 (a CRLF line end). Line 440 is wrong against git: it skips blanks between the closing quote and ']'. On '[remote \"x\" ]' plus a url and the ref, remote_holders gives ['x'], while git 2.50.1 fails with 'fatal: bad config line 8 in file .git/config' and state_remotes raises GitError. Line 427 is part 4 of WR-team-core-C1-1. Probes of '[remote  \"x\"]', CRLF lines and a quoted escape in a value agree with git; on '[remote x]' the twin gives [] while git fails. Every case needs a configuration written by hand.",
+  "proposed_resolution": "Settle this together with WR-team-core-C1-1's character reader in mount.remote_holders. Its generated differential test must reach every branch of the scanner, including each form where git stops with 'bad config line': a blank after the closing quote, an unclosed quote, a missing ']', a bad header character, '[remote x]'. Wherever git fails to read the file, the twin answers [] for it (state_remotes raises GitError there). Remove any branch the differential cannot reach. Break: accept blanks after the closing quote; the '[remote \"x\" ]' text fails.",
+  "packages": [
+   "M6"
+  ],
+  "unit": "fix-team-core",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-team-core-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core), settled with WR-team-core-C1-1's character reader: the differential test reaches every branch of the scanner, each form where git stops with 'bad config line' among them, and wherever git fails to read the file the twin answers the empty list; a branch the differential cannot reach is removed.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WR-team-core-C1-1",
+  "origin": "widening team-core, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _trails_key); next/tests/unit/test_team_core_remotes.py (TestHolderForms)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Class not closed, partly caused by the fix of WR-team-core-11. The file twin remote_holders still reads .git/config differently from git (plan 5.4 S1, meant to be closed). Cases measured with git 2.50.1, each a tail of .git/config plus the ref refs/remotes/<name>/factory-artifacts: (1) Caused by the fix. '[remote \"x\"]', '\\turl = ../pool.git', '\\t; a note': git remote lists x, remote_holders gives [] and detect gives none. The new line 'has_key = not stripped.startswith(\";\")' resets a key already seen; at the built mark b95dc797 the same text gave ['x']. (2) Caused by the fix's rule that a dotted name is used verbatim. '[remote.Dot]' plus a url, with the ref refs/remotes/dot/F packed: git lowercases the dotted form and lists dot; the twin reads Dot and gives []. (3) '[remote.a \"b\"]' plus a url: git lists a.b, the twin gives []. (4) '[remote \"a\\tb\"]' plus a url: git keeps the character after any backslash and lists atb; the twin gives []. (5) '[core]', '\\tx = a\\', '[remote \"y\"]', '\\turl = ../pool.git': a value continued onto the next line, so git lists nothing (core.x is 'a[remote y]'). The twin gives ['y'], detect gives unmounted, and vsdd init refused both times it was run with 'no state branch exists although the files said there was one; run vsdd init again'. Cases 1 to 4 cost only detect's report: init decides with git and mounts. Case 5 blocks init, and its remedy does not work. Every case needs a configuration written by hand; git and vsdd never write these forms, so none of them is on the path of ordinary use.",
+  "proposed_resolution": "A change of approach, not a sixth patch: replace the line-by-line reading in remote_holders with one scanner that follows git's config reader in config.c. From get_base_var: the dotted base is lowercased whole, and '[base.sub \"ext\"]' gives the subsection 'sub.ext'. From get_extended_base_var: any backslash escape in a quoted subsection keeps the next character. From get_value: a trailing backslash continues the value onto the next line, quotes may stand inside values, and '#' or ';' outside quotes starts a comment. A comment never undoes a key already seen: has_key only ever becomes true. Amend plan 5.4 S1 to name that grammar. Replace TestHolderForms's chosen texts with a differential test generated over the constructs: the case of the word and of the name, the dotted form, dotted and quoted together, each escape, a trailing comment, a key on the header line, ';' and '#' lines before and after a key, a continued value. For each text, assert remote_holders(root) == mount.state_remotes(root). Break: restore 'has_key = not stripped.startswith(\";\")'; case 1 fails.",
+  "packages": [
+   "M6"
+  ],
+  "unit": "fix-team-core",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-team-core-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M6, in a fix round of its own on the trunk after team-core has landed (the worktree fix-team-core, checked in full and landed like a unit): mount.remote_holders becomes one character reader that follows git's config reader, with a generated differential test against git, as the finding's change of approach gives it. Off the path of ordinary use: every case needs a configuration written by hand. The unit lands without it: it has had two fix passes and doctor waits for it.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WR-team-core-C1-2",
+  "origin": "widening team-core, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tools/check.py (launcher_inert_outside_factory_projects, the 'elapsed_ms < 500' line); next/tests/lint/test_check.py (TestRepositoryChecks::test_every_registered_check)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A timing threshold that fails only under load. In the confirmer's whole-suite run of the team-core worktree (load average 400 to 650), tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check failed with 'inert path took 1303 ms; expected a few ms'. The check launcher_inert_outside_factory_projects requires the inert launcher path to finish in under 500 ms of wall-clock time. Run alone straight afterwards, the same test passed (1 passed in 25.27 s). That makes it a load failure, not this unit's: team-core does not touch the launcher. It is not among the five load-sensitive tests the task names.",
+  "proposed_resolution": "In tools/check.py's launcher_inert_outside_factory_projects, judge what the inert path does instead of its wall-clock time on a shared machine. For example, assert that it starts no Python and touches nothing, using a stand-in uv or python on PATH that records any call. Alternatively, take the best of several timed runs against a bound scaled by a calibration run of 'sh -c :'. Test: the check passes with several busy processes started beside it. Break: let the inert path start python; the check fails.",
+  "packages": [
+   "B6"
+  ],
+  "unit": "lint",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-team-core-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For B6 (the unit lint, wave 2, which owns tools/check.py): the check launcher_inert_outside_factory_projects judges what the inert path does (it starts no Python and touches nothing) in place of a wall-clock bound of 500 ms, which fails under this machine's load and passes alone. Until then tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check is named in every unit's notes as one that fails only under load.",
+   "where": "next/tools/check.py; next/tests/lint/test_check.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WR-team-core-1",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing, line 182; the measure handler of run)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The listing line's message is not P4. Plan 3.5 gives the remote line, when the listing raises GitError, the status unmeasured with P4: git's line and 'restore the network or the credential and run it again'. _listing does not catch GitError; the broad handler of run() answers unmeasured with repr(exc). The join's M4 refusal then prints a Python repr with escaped line breaks and no remedy. Reproduction through P/bin/vsdd as an agent (VSDD_CALLER set, standard input /dev/null): a team-on clone whose remote shared now points at a missing path, `vsdd init --auto-allow off` exits 2 with 'team use is on in the state on shared and this clone cannot join: remote: GitError(\"git ls-remote --exit-code shared refs/heads/factory-artifacts exited 128: fatal: ... does not appear to be a git repository\\nfatal: Could not read from remote repository.\\n\\nPlease make sure ...\"). Nothing was mounted.' The test p:listing (test_listing_a_remote_leading_nowhere) asserts the status only, so it passes. This is a refusal line of plan 1.4 (a join refused by one line of the preflight) and a promise of section 3.",
+  "proposed_resolution": "In preflight._listing, catch GitError from commits.remote_head and return _line('remote', 'unmeasured', f'{<the last non-empty line of exc.stderr, else str(exc)>}: restore the network or the credential and run it again'); the measure handler stays for surprises only. Extend p:listing: the message ends with the P4 sentence and holds no line break; then the remedy (git remote set-url shared <the real path>) gives ok; and j:refusals gets the same case through vsdd init. Break: answer repr(exc) again; the test fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-1",
+   "outcome": "fixed",
+   "what_was_done": "preflight._listing now catches GitError from the one listing and answers unmeasured with git's own first stderr line and the P4 remedy ('restore the network or the credential and run it again'), never the repr of the exception. The remedy runs in both tests that assert the message: p:listing's leading-nowhere case (set-url back, then ok with the listed head) and j:refusals' new unmeasured case (set-url back, then joined with a record).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing); next/tests/unit/test_team_core_preflight.py (test_listing_a_remote_leading_nowhere); next/tests/unit/test_team_core_join.py (TestRefusals.test_listing_unmeasured_names_the_remedy_then_joins)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-2",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (run, line 205; _plugin_floor, line 119-130)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "preflight.run accepts plugin_root and ignores it: _plugin_floor(config) calls plugin_version() with no argument, so the manifest is always the one beside the running code. The promise (plan 3.5, run(root, config, *, remote=None, network=True, plugin_root=None)) and the docstring ('plugin_root is where the manifest stands') say otherwise, and the builder reported the interfaces as built exactly. Reproduction: a directory holding .claude-plugin/plugin.json with version 0.1.0; preflight.run(root, loads(\"schema = 1\\n[team]\\nenabled = true\\nmin_plugin = '1.0.0'\\n\"), plugin_root=<that directory>, network=False) answers plugin-floor ok, 'the plugin is 1.0.0; the floor is 1.0.0', while plugin_version(<that directory>) is '0.1.0'. The tests cannot see it: p:floors monkeypatches plugin_version with a zero-argument lambda, which would raise if the argument were passed. In production inv.plugin_root is the same directory as the default, so ordinary use is unaffected today; a caller of the sync, status or doctor that passes another root gets a silent wrong answer.",
+  "proposed_resolution": "Pass it through: run(...) calls _plugin_floor(config, plugin_root), which calls plugin_version(plugin_root). Rewrite p:floors without the monkeypatch: write the manifest in tmp_path and pass plugin_root (0.9.0 under a floor of 1.0.0 refused, 1.0.0 ok, an unreadable manifest unmeasured). Break: drop the argument; the test fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-2",
+   "outcome": "fixed",
+   "what_was_done": "run() threads plugin_root through to _plugin_floor and plugin_version(plugin_root); the zero-argument call is gone. p:floors is rewritten with real manifests in tmp_path (a manifest built per case), judging the passed manifest: 0.1.0 against a floor of 1.0.0 is refused and an unread manifest is unmeasured, both of which fail while the argument is ignored, since the shipped plugin's version is 1.0.0.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_plugin_floor, run); next/tests/unit/test_team_core_preflight.py (_manifest, test_plugin_floor_cases)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-3",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (version_key, line 53); next/tests/unit/test_team_core_preflight.py (_SentenceComparer, test_differential_agreement)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The computed rule of versions answers otherwise than T-VERSION's sentence ('A version is three numbers and an optional pre-release, ordered as semantic versions; a min_plugin that is not one is a floor not met', tables/team-checks.toml) and plan 5.4 S2 ('N.N.N, optionally - and dotted identifiers; anything else is unmeasured or refused'). Measured: (1) version_key('1') and version_key('1.0') are (1, 0, 0, 1, ()), so min_plugin = '1' is a floor met (plugin-floor ok) where the sentence makes it refused; (2) '01.0.0' is accepted; (3) ' 1.0.0 ' is accepted; (4) '1.0.0-' is a release (an empty pre-release); (5) '1.0.0-\u00e9' is accepted (str.isalnum takes letters outside ASCII); (6) '1.0.0-rc-1' is refused although semantic versions allow a hyphen inside an identifier; (7) version_key('1.\u00b2.0') raises ValueError (str.isdigit takes the superscript, int() refuses it) instead of returning None. The differential test cannot catch any of these: its second comparer was written with the same one-to-three-number expression and isalnum, so it agrees with the code, not with the sentence. git's own grammar (N.N, a third number optional) is a different rule and is read through the same function.",
+  "proposed_resolution": "Two grammars, each in one place. version_key (the manifest and min_plugin): re.fullmatch with re.ASCII of (0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))? and no stripping; numeric pre-release identifiers without leading zeros; else None. _git_floor parses 'git version N.N[.N]' with its own ASCII expression. Rewrite the test's comparer from the sentence (three numbers, ASCII) and add '1', '1.0', '01.0.0', ' 1.0.0 ', '1.0.0-', '1.0.0-\u00e9', '1.0.0-rc-1', '1.\u00b2.0' to its texts, and min_plugin '1' refused to p:floors. Break: accept two numbers again; the differential and p:floors fail.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-3",
+   "outcome": "fixed",
+   "what_was_done": "version_key is a strict ASCII semver: exactly three numbers with no leading zero, an optional pre-release of dot separated ASCII identifiers (hyphens inside an identifier allowed, so 1.0.0-rc-1 is a version), numeric identifiers leading-zero-free, nothing stripped, non-ASCII refused without raising ('1.\u00b2.0' is None, not ValueError). Git's looser N.N[.N] grammar is a separate _git_version_key, so a 'git version 2.34' still meets the floor. The differential test's comparer is rewritten from T-VERSION's sentence with semver precedence as an independent implementation over (numbers, pre-release identifiers), the text list grew the fifteen refused and accepted forms ('1', '1.0', '2.34', '01.0.0', ' 1.0.0 ', '1.0.0-', '1.0.0-\u00e9', '1.0.0-rc..1', '1.\u00b2.0', '1.0.0-rc.01', '1.-.0', '1.0.0- ' among them), and p:floors refuses '1', '1.0' and '01.0.0'.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_SEMVER_RE, _NUMERIC_IDENTIFIER_RE, _GIT_VERSION_RE, version_key, _git_version_key, _git_floor); next/tests/unit/test_team_core_preflight.py (_SentenceComparer, test_differential_agreement, test_plugin_floor_cases)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-4",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/tests/unit/test_team_core_join.py (TestRefusals, TestOptions)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "j:refusals is not line by line, and two remedies of 1.4's refusals are never run. Plan 1.4: 'a join with team use on and one line of the preflight not ok, line by line (j:refusals)', each first accepted without the cause, each remedy run. Only three lines are refused through vsdd init (plugin-floor, identity, the listing); git-floor, shallow and upstream-target are not (upstream-state cannot refuse in a join, since remote= is given). Break applied in a clone of the mark: _join_read's filter made to skip shallow, git-floor, upstream-target and upstream-state; all 26 tests of test_team_core_join.py passed. The behaviour holds when run by hand (a --depth 1 --no-single-branch clone of a team-on origin: exit 2, 'shallow: this is a shallow clone: run git fetch --unshallow shared. Nothing was mounted.'; after that command, joined), but nothing guards it. Also not run: the listing refusal's remedy (test_listing_refuses_when_the_remote_lost_the_branch stops at the refusal) and M2's remedy 'run it again without --remote' (test_remote_with_a_local_branch, test_remote_with_fresh).",
+  "proposed_resolution": "Add to TestRefusals one case per line, each first joined without the cause and then refused, nothing mounted, no local F, no record, then the message's remedy run and joined: git-floor with a stand-in git on PATH that prints 'git version 2.33.8' for --version and hands every other call to the real git; shallow with a --depth 1 --no-single-branch clone and 'git fetch --unshallow shared'; upstream-target with a second remote and the integration branch's upstream unset, then the printed 'git config branch.develop.remote shared'. Run the listing's remedy (the branch pushed back) and M2's (the same command without --remote). Break: filter each line out of the join's refusal; its case fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-4",
+   "outcome": "fixed",
+   "what_was_done": "j:refusals now has one case per preflight line, each joined first without the cause on the control clone, then refused on a second clone with nothing left behind (no mount, no record, no local factory-artifacts), then the remedy run and joined: a stand-in git printing 2.33.8 for the git-floor line, a --depth 1 --no-single-branch --no-local clone for shallow, and two remotes with the integration branch's upstream unset for upstream-target. The listing refusal's remedy (the branch put back on the remote) runs, and M2's remedy ('run it again without --remote') runs in the --fresh case.",
+   "where": "next/tests/unit/test_team_core_join.py (TestRefusalLines, TestRefusals.test_listing_refuses_when_the_remote_lost_the_branch, TestOptions.test_remote_with_fresh)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-5",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_team_core_preflight.py (test_remedies_identity*, test_upstream_lines_follow_branch_remote); next/tests/unit/test_team_core_remotes.py (TestChoice::test_a_fault_is_never_none)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Three of the plan's section 7 breaks fail no test, each applied in its own clone of the mark: (1) p:remedies, 'Read git config user.name': _identity built from git config user.name and user.email instead of the two git var calls of T5; all 15 preflight tests pass. No case has the configuration and the environment disagree, which is the reason T-WHO asks git var. (2) p:upstream, 'One reading for both': upstream-target read from branch_remote(root, STATE_BRANCH); all 15 pass. In every case the state branch and the integration branch have the same status. (3) r:choice, 5.1 row 3 ('Git failing in remotes: GitError, never none'): remotes._config_get answering None for every GitError; all 23 remotes tests pass. test_a_fault_is_never_none breaks every git call, so git remote raises first; no case faults the branch.<b>.merge read alone, which comes after the listing and would then answer upstream.",
+  "proposed_resolution": "(1) A case with GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in the environment and neither key in any configuration: identity ok, the message names the environment's person; and one with the configuration set and the environment naming another person: the message names the environment's. (2) A case where F has an upstream and the integration branch has none (two remotes): upstream-state ok, upstream-target refused; and the reverse. (3) A case where only 'git config --get branch.<b>.merge' fails (a monkeypatch of remotes.git keyed on that argument, raising GitError with returncode 3): branch_remote raises GitError. Each with its break.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-5",
+   "outcome": "fixed",
+   "what_was_done": "Three breaks now fail without their fix. (1) p:remedies gained a case where the environment and the configuration carry different persons: the identity measured is the environment's, which a reading of git config user.name cannot report, and a second case measures the configuration's person once the environment is gone. (2) p:upstream gained the two asymmetries, F upstreamed with the integration branch not, and the reverse, each with two remotes so an unset upstream is ambiguous and refuses. (3) r:choice gained a fault on the 'git config --get branch.b.merge' read alone, which raises GitError, so a _config_get that swallows every GitError as unset fails it.",
+   "where": "next/tests/unit/test_team_core_preflight.py (test_remedies_identity_environment_and_configuration_disagree, test_upstream_lines_judge_each_branch_alone); next/tests/unit/test_team_core_remotes.py (test_a_fault_of_the_merge_read_alone_is_never_unset)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-6",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/_team_repo.py (no_person_environment, line 32); next/tests/unit/test_team_core_join.py, test_team_core_config.py, test_team_core_preflight.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The test support's autouse fixture is never active. Plan 2: 'its fixture clears GIT_AUTHOR_*, GIT_COMMITTER_*, EMAIL'. pytest applies an autouse fixture only in the module or conftest that defines or imports it; the test files import team (and nothing else) from _team_repo, and there is no tests/unit/conftest.py. With a person's identity in the environment two tests fail. Measured in a clone of the mark with GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL set: test_team_core_join.py::TestRefusals::test_identity_refuses_then_joins ('assert 0 == 2') and test_team_core_preflight.py::test_remedies_identity_author_only_in_the_environment (\"assert 'ok' == 'refused'\"); 2 failed, 14 passed. The tests pass only where those variables are unset.",
+  "proposed_resolution": "Import the fixture into every module that uses team() or measures the identity (from tests.unit._team_repo import no_person_environment  # noqa: F401), as _fresh_repo's docstring prescribes for its own fixtures, or move it to a conftest.py under tests/unit/ limited to these modules; clear the same variables in test_team_core_preflight.py. Test: the two tests above pass with the four variables set. Break: remove the import; they fail.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-6",
+   "outcome": "fixed",
+   "what_was_done": "The autouse fixture no_person_environment is imported into every test module that uses team() or measures the identity (test_team_core_join.py, test_team_core_config.py, test_team_core_preflight.py), which makes pytest activate it there; the preflight module clears the same variables through it. The identity tests pass with GIT_AUTHOR_*, GIT_COMMITTER_* and EMAIL polluting the environment (run so, verified).",
+   "where": "next/tests/unit/test_team_core_join.py; next/tests/unit/test_team_core_config.py; next/tests/unit/test_team_core_preflight.py (each importing no_person_environment from next/tests/unit/_team_repo.py)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-7",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/outcomes/widen-team-core.json (WR-records-locks-F1-5); next/plugins/vsdd-factory/py/vsdd/state/commits.py (push_remote); rewrite/findings/sources/extra-widen-team-core.json (WB-team-core-2)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "WR-records-locks-F1-5 is marked fixed, and its resolution is not built. The launch note and the finding: team-core takes over both remote readings of the push (commits.push_remote with its refusal remote_ambiguous, and mount.state_remotes) behind its own interface, keeps remote_ambiguous or replaces it deliberately, and records the choice in the topic it owns. (1) commits.push_remote still reads branch.<B>.remote by itself and refuses remote_ambiguous; remotes.branch_remote stands beside it, and the builder's own WB-team-core-2 hands the rewiring to M1 and S3. (2) No spec file records the choice: rewrite/spec names neither branch_remote nor remote_ambiguous. (3) WB-team-core-2 says the two readings agree where they overlap and 'the tie is pinned by r:choice'; test_team_core_remotes.py never calls push_remote, and they differ: with branch.factory-artifacts.remote set to '.' or to a name no remote lists, push_remote returns that value and branch_remote answers no_remote.",
+  "proposed_resolution": "Mark WR-records-locks-F1-5 left-for-builder: built here, branch_remote and remote_holders, the two questions kept apart; remainder for M1 (team-sync): commits.push_remote calls remotes.branch_remote(root, STATE_BRANCH) and maps ambiguous to StoreRefused('remote_ambiguous'), none to '', no_remote and other_ref to a refusal carrying the Choice's message; the choice of codes written into tables/sync-checks.toml T-REMOTE; a tie test over every status of branch_remote against push_remote; break: let push_remote read the key alone again. Correct WB-team-core-2's sentence about r:choice.",
+  "packages": [
+   "M1",
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-7",
+   "outcome": "fixed",
+   "what_was_done": "The outcome of WR-records-locks-F1-5 in rewrite/findings/outcomes/widen-team-core.json is changed from fixed to left-for-builder, with the remainder for M1 (with S3) stated: push_remote calls branch_remote and maps the statuses (ambiguous to remote_ambiguous), the choice is written into T-REMOTE of tables/sync-checks.toml, and a tie test covers every status. WB-team-core-2 of rewrite/findings/sources/extra-widen-team-core.json is corrected: the false claims that the two readings agree wherever they overlap and that r:choice pins the tie are gone; the Problem now states the real differences (a '.' or unlisted remote name, an unset key) and that no test calls push_remote, and the resolution names the rebuilt readers, the spec cell and the tie test.",
+   "where": "rewrite/findings/outcomes/widen-team-core.json; rewrite/findings/sources/extra-widen-team-core.json (WB-team-core-2)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-8",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/cross/test_hook_core__team_core.py (_base_env, line 20; _announce); next/tests/cross/test_config_set__team_core.py (test_six_texts_valid_for_schema_and_loader_or_neither, line 56)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Both cross tests differ from the promises they stand for. (1) test_hook_core__team_core.py defines _base_env(root) and never passes it: run_hook(payload, 'brief', entries=()) runs with the process environment, where VSDD_FACTORY_ROOT is unset, and the runner is inert outside a factory project (hooks/main.py, _run_guarded). Measured in a clone of the mark: 0 bytes of output without the environment, 309 bytes with _base_env. So 'team' in second can never hold once hook-core lands, and in a shell where VSDD_FACTORY_ROOT is set the hook reads and writes that real project instead of the test's. The bare substring check is also fragile: pytest names tmp_path after the test (test_a_team_change_is_announce0), so a brief that prints the root fails \"'team' not in first\". (2) Plan 7 and P9 ask for six texts valid for both the schema node and the loader, or for neither; the test only calls loads and never validates a text against properties.team of P/schemas/config.schema.json, so it measures the loader alone.",
+  "proposed_resolution": "(1) Pass env=_base_env(root) to run_hook, and assert on the announcement's own words for the section (the fingerprint line's name for [team]) rather than the bare word team. (2) Validate each of the six texts' team table against properties.team of the shipped config schema with the parity helper's validator, and assert the verdict equals whether loads accepts it. Both first run when the stacks are built; read against P9 and P17 then.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-8",
+   "outcome": "fixed",
+   "what_was_done": "The hook cross test passes env=_base_env(root) to run_hook on every call, and asserts on the briefing's own words instead of the raw output: the additional context and the system message of every JSON object printed, so the tmp_path substring cannot stand in for the section's name. The config-set cross test now validates each of the six texts against properties.team of the shipped config.schema.json with vsdd.schema.validate and requires the verdict to agree with loads (valid for both or refused for both).",
+   "where": "next/tests/cross/test_hook_core__team_core.py; next/tests/cross/test_config_set__team_core.py (_shipped_team_node, test_six_texts_valid_for_schema_and_loader_or_neither)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-9",
+  "origin": "widening team-core, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, hunk H, lines 551-560)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Hunk H answers after the state.push check, so with team use on and state.push false the push answers off, not team. P7 (wave-2/ORDER.md 6; RS P5): 'With team.enabled true push makes no git call and returns _push_result with ok true, pushed false, state team, error \"\"'; WG2-state-9: with team use on the checkpoint does not push at all. Measured: make_project(remote=True), set_keys team enabled=True and state push=False, commits.push answers state off, ok True, pushed False. No test has both keys, and the builder did not report the order.",
+  "proposed_resolution": "Read the team key first: in _push, right after the configuration loads, if team.enabled return _push_result(state='team', branch=branch), then the state.push check. Add to c:push_team the case with state.push false (answers team, the remote unmoved). Break: put the check back below; the case fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-9",
+   "outcome": "fixed",
+   "what_was_done": "Hunk H moved above the state.push check in _push: with team.enabled true the push answers team before state.push is read, as P7 asks. The new c:push_team case sets team.enabled true and state.push false and asserts state team with the remote unmoved. Break-checked live: with the checks swapped back the test fails (state off), with the fix it passes.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push); next/tests/unit/test_team_core_config.py (TestPushTeam.test_team_beats_state_push_off)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-10",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_team_core_join.py (every cli call)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Plan 1.4 runs its rows 'through dispatch.main (_fresh_repo.cli), as an agent: a caller marker, no terminal'. _fresh_repo.cli defaults to tty=True and no VSDD_CALLER, and no join test passes tty=False or caller=, so every in-process row runs as a person. A require_person break in the join (D33-14 part 4, 'no flag that only a person may pass') failed only test_join_through_the_launcher, and that one only because pytest's descriptor capture puts /dev/null on the launcher's standard input; it passes no caller marker either. The rows themselves hold as an agent: all five, and the refusals, were run through P/bin/vsdd with VSDD_CALLER set and standard input /dev/null.",
+  "proposed_resolution": "Call cli(root, ..., tty=False, caller='agent-test') in the j: tests of rows 1 to 3 and pass VSDD_CALLER in the launcher case. Break: inv.require_person('init join') in _join_read; most of j:join and j:notice fail.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-10",
+   "outcome": "fixed",
+   "what_was_done": "The join rows run as an agent: every cli() call of the join tests goes through agent_cli, which passes tty=False and caller='agent-test', and the launcher test passes VSDD_CALLER=agent-test in its environment, as plan 1.4's rows ask.",
+   "where": "next/tests/unit/test_team_core_join.py (agent_cli, _joined, TestJoin.test_join_through_the_launcher)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-11",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, line 285; _remote_header, line 329)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The holders twin's grammar (plan 5.4 S1, closed) disagrees with git's own listing in five forms, measured with git 2.50.1, each a tail of .git/config plus the ref refs/remotes/x/factory-artifacts: (1) '[remote \"x\"]' followed only by '; just a comment': git remote lists nothing, remote_holders gives ['x'] (a ';' line is counted as a key, against the function's own docstring); detect then answers unmounted while init's state_remotes is [], tip is None, and init refuses 'no state branch exists although the files said there was one; run vsdd init again' on every run. (2) '[remote \"x\"] # note' then 'url = a': git lists x, the twin gives []. (3) '[remote \"x\"] url = a' (a key on the header line): git x, twin []. (4) '[remote.x]' (the old form): git x, twin []. (5) '[remote<TAB>\"x\"]': git x, twin []. Cases 2 to 5 cost only detect's report (init decides with git); case 1 blocks init until the configuration is edited.",
+  "proposed_resolution": "Follow git's grammar for these forms in remote_holders: ';' and '#' begin comments anywhere outside quotes; a header line may carry a comment or a key after ']'; the word and the quoted name are split on any blank; '[remote.x]' names x. Pin them with a differential test that writes each of the five texts and asserts remote_holders(root) == mount.state_remotes(root). Break: count ';' lines as keys again; case 1 fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-11",
+   "outcome": "fixed",
+   "what_was_done": "remote_holders and _remote_header follow git's own grammar on the five forms, each probed against git on this machine: a ';' line is a comment and no key, so a section holding only one stays unlisted; text after a header's ']' is read, so a header with '# note' and a key on the header line ('[remote \"x\"] url = ...') are recognised; the dotted [remote.<name>] form is read with the subsection verbatim; blanks and a tab between the word remote and the quoted name are read. The differential test builds the five configurations, creates every tracking ref, and requires remote_holders to equal both its own expected list and state_remotes each time.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _trails_key); next/tests/unit/test_team_core_remotes.py (TestHolderForms)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-12",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run, t7, line 600)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two vsdd init joins at once in one clone: one joins; the other exits 2 with 'vsdd init: internal error: GitError: git branch --track factory-artifacts shared/factory-artifacts exited 128: fatal: a branch named 'factory-artifacts' already exists' (three of three attempts, through P/bin/vsdd as an agent). Nothing is lost: one record, and the next run answers ready. The create path treats the same race as 'a concurrent init created it first; mount what it wrote'; the join path names an internal error.",
+  "proposed_resolution": "Around track_remote: on GitError, when refs/heads/factory-artifacts now exists, Refuse('another vsdd init mounted the state meanwhile: run vsdd init again') instead of letting the GitError reach the dispatcher; a test that creates the branch between the preflight and t7 (monkeypatch of track_remote's caller) and asserts the refusal and then ready.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-12",
+   "outcome": "fixed",
+   "what_was_done": "cmd_init catches the GitError of track_remote in the join (t7): when the state branch now exists, the loser of the race refuses with git's line and 'run vsdd init again' instead of dying with 'internal error: GitError'; any other git fault still rises. The new TestKills case simulates the race (the branch created under the run, then the exit-128 fault of T2) and asserts the refusal without the internal-error label and that the loser's next run is ready.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run, t7); next/tests/unit/test_team_core_join.py (TestKills.test_a_concurrent_join_that_lost_the_race_refuses_and_reruns)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-13",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/init.md (Exit behaviour and failure cases); rewrite/spec/schemas/clone.schema.json; rewrite/spec/tables/team-checks.toml (T-VERSION)",
+  "sections": [],
+  "spec_files": [
+   "commands/init.md",
+   "schemas/clone.schema.json",
+   "tables/team-checks.toml"
+  ],
+  "problem": "Spec read-back. (1) commands/init.md: 'On every path that prints an object, the result's keys are the code's: state, root, ... leftovers_count' lacks notice, remotes and team, which every reply now carries. (2) The same paragraph: 'the ready, legacy and mount paths run without one [an identity]'; a join with team use on is a mount path that refuses without one (the preflight's identity line). (3) The builder's read-back says the spec schema equals the shipped one modulo whitespace; it does not: the shipped sync.state carries the description 'never in a record vsdd init wrote, until the first sync ends.', which the spec schema lacks (plan 2: 'The schema, spec and shipped: never; that description'), and the top-level descriptions differ. (4) T-VERSION's new sentence is a TOML comment after unmeasured, outside every value of the table. (5) tables/team-config-keys.toml's header still says 'code never fills either', beside config/team.md's new 'vsdd init writes the section with both defaults' (the created file holds enabled = false and min_plugin = \"\").",
+  "proposed_resolution": "(1) Add notice, remotes and team to the key list. (2) Say that a join with team use on needs the identity T-WHO asks for. (3) Copy the sync.state description into rewrite/spec/schemas/clone.schema.json. (4) Put the sentence into T-VERSION's refuses text. (5) Say in the header that code writes only the defaults, once, at vsdd init, and never another value.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-13",
+   "outcome": "fixed",
+   "what_was_done": "The stale sentence 'Built by package M6 when the build widens; not written on the thin slice path.' is dropped from the top-level description of rewrite/spec/schemas/clone.schema.json, so the description reads 'Fields of the clone record (decision D33), .factory/local/clone.json. Not tracked. The object stays open.' and equals the shipped next/plugins/vsdd-factory/schemas/clone.schema.json's. Confirmed by loading both files with json.load and comparing: equal.",
+   "where": "rewrite/spec/schemas/clone.schema.json (top-level description); verified by a python3 comparison of the two loaded files, which prints equal: True",
+   "recorded_in": "widen-team-core-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-team-core-14",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/clone.py (_HEAD_RE, line 51); next/plugins/vsdd-factory/py/vsdd/state/remotes.py (branch_remote, line 62)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "One home [K8]. (1) clone._HEAD_RE ([0-9a-f]{40}|[0-9a-f]{64}) is a second definition of digests.COMMIT_ID_RE, which agrees today. (2) branch_remote adds a fourth reader of the git remote listing beside mount.state_remotes, commits._remotes and worktrees (line 175), with three spellings (split, splitlines with strip, a filter).",
+  "proposed_resolution": "(1) clone_new uses digests.COMMIT_ID_RE.fullmatch. (2) One remote_names(root) in remotes.py, raising GitError, read by branch_remote and state_remotes here, and by commits and worktrees when M1 and S3 next touch them.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-14",
+   "outcome": "fixed",
+   "what_was_done": "clone.py's _HEAD_RE is gone; clone_new judges remote_head with digests.COMMIT_ID_RE, the one commit-id grammar. remotes.remote_names(root) is the one reading of 'git remote'; branch_remote and mount.state_remotes read it, and commits and worktrees follow when M1 and S3 touch them (their hunks name it). Two contracts of the neighbours hold while they do: mount imports remote_names lazily inside state_remotes, so a first facade lookup still loads exactly mount and gitrun (test_state_facade), and remote_names takes the caller's run_git, so mount's tests fault mount's own helper and see the listing fail (test_remotes_blind, test_other_remote_listing_blind_refuses).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/clone.py; next/plugins/vsdd-factory/py/vsdd/state/remotes.py (remote_names); next/plugins/vsdd-factory/py/vsdd/state/mount.py (state_remotes)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-15",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_team_core_config.py (TestRows::test_created_file_holds_both_defaults, line 43)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The test of plan 3.1's 'render_config so writes the section with its defaults' parses the created file with loads, which fills both defaults whether or not the file holds [team]; it cannot fail if render_config stopped writing the section. (Measured by hand: the created file does hold [team] with enabled = false and min_plugin = \"\".)",
+  "proposed_resolution": "Read the file with tomllib and assert data['team'] == {'enabled': False, 'min_plugin': ''}. Break: skip the team section in render_config; the test fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-15",
+   "outcome": "fixed",
+   "what_was_done": "test_created_file_holds_both_defaults reads the created factory.toml with tomllib and asserts the [team] table, so a render_config that stops writing the section fails the test with a KeyError instead of passing through the loader's own defaults.",
+   "where": "next/tests/unit/test_team_core_config.py (TestRows.test_created_file_holds_both_defaults)",
+   "recorded_in": "widen-team-core-fix.json"
+  }
+ },
+ {
+  "id": "WR-team-core-16",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/e2e/sample-project/.factory/factory.toml",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A changed file outside the unit's lines of wave-2/paths.txt: the e2e sample's factory.toml gained a [team] section with both defaults. The builder named it as a hunk (wave-2/ORDER.md 7, rule 3) and the edit is needed: test_e2e_fixture.py::test_sample_config_states_every_key requires every key of SPECS. No wave-2 unit owns the file (config-set's plan lists E/sample-project/ as not touched).",
+  "proposed_resolution": "Add 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' to rewrite/plans/widen/wave-2/paths.txt before the seal; config-set will need the same line when its rows land.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-16",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session before the seal, as the finding assigns it: the line 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' is in rewrite/plans/widen/wave-2/paths.txt with its reason; the story run is made from the unit's worktree before it lands.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WR-team-core-17",
+  "origin": "widening team-core, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_team_core_join.py (TestRefusals._remount_state, line 222); next/tests/unit/test_team_core_preflight.py (p:listing); next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_shallow)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Smaller gaps. (1) TestRefusals._remount_state is never called. (2) p:listing has no silent remote (plan 7: 'a silent remote'): the case is a path that does not exist, which fails at once; LISTING_SECONDS is never reached. (3) Without remote= (the sync's call) the shallow line's remedy names '<remote>' although run learns the state branch's remote from branch_remote two lines later.",
+  "proposed_resolution": "(1) Delete it. (2) A stand-in ssh or a local server that accepts and never answers, with LISTING_SECONDS monkeypatched to 1: unmeasured with the P4 remedy (WR-team-core-1). (3) Measure the upstream-state choice first and name its remote in the shallow remedy when remote= is not given.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-team-core-17",
+   "outcome": "fixed",
+   "what_was_done": "Part 2 closed: test_listing_a_silent_remote_reaches_the_time_limit now also asserts \"timed out after 1 s\" in line[\"message\"], so the test can tell that the listing runs with the patched LISTING_SECONDS: gitrun's GitError text carries the timeout and _listing uses str(exc) when stderr is empty, as it is for the silent git:// remote. Break proven before restoring: with _listing changed to remote_head(..., timeout=25), the test failed in 26.12 s (the message read 'timed out after 25 s'); with the argument dropped, gitrun's 60 s default would fail it the same way. Parts 1 and 3 were already fixed as the check read them.",
+   "where": "next/tests/unit/test_team_core_preflight.py (test_listing_a_silent_remote_reaches_the_time_limit); break re-applied and reverted in next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing)",
+   "recorded_in": "widen-team-core-fix-2.json"
+  }
+ },
+ {
+  "id": "WB-team-core-1",
+  "origin": "widening team-core, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (the listing line through commits.remote_head); rewrite/spec/topics/team-sync.md, 'Credentials'",
+  "sections": [],
+  "spec_files": [
+   "topics/team-sync.md"
+  ],
+  "problem": "A network call made through gitrun.git inherits the caller's standard input and has no session of its own, while the team design asks every network call to run with standard input from /dev/null, in a session of its own, with the askpass channels closed, under a time limit that kills the whole process group (topics/team-sync.md, 'Credentials'). The preflight's one listing runs through gitrun.git and so does commits.remote_head beneath it.",
+  "proposed_resolution": "M1 builds the session wrapper of topics/team-sync.md once, in the sync's home, and routes the preflight's listing through it; until then the preflight's listing keeps GIT_TERMINAL_PROMPT=0 and its 30-second time limit only, which is safe inside the agent's Bash call but can still reach an askpass.",
+  "packages": [
+   "M1"
+  ],
+  "unit": "team-sync",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-team-core-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M1 (the unit team-sync, wave 3): the session wrapper of topics/team-sync.md ('Credentials') is built once in the sync's home, and the preflight's listing runs through it.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WB-team-core-2",
+  "origin": "widening team-core, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (push_remote); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (_remote_head); next/plugins/vsdd-factory/py/vsdd/state/remotes.py (branch_remote)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The push and the worktrees keep their own readings of branch.<b>.remote (commits.push_remote, worktrees._remote_head) beside vsdd.state.remotes.branch_remote, the one home of T-REMOTE's choice. They answer the same question with different grammars: push_remote raises StoreRefused('remote_ambiguous'), _remote_head proposes git branch --set-upstream-to, which fails outright where no tracking ref exists, the case a fresh join is in. The readings do not agree everywhere: for branch.<b>.remote set to '.' or to a name no remote lists, branch_remote answers no_remote while push_remote takes the value as a remote to push to, and their treatments of an unset key with one remote differ for a remote that holds no state branch.",
+  "proposed_resolution": "M1 rebuilds both readers on branch_remote: push_remote calls branch_remote for the state branch and maps the statuses (ambiguous to remote_ambiguous, the others onto its refusals), _remote_head takes the Choice and states branch_remote's remedy, which sets the keys directly and works without a tracking ref; the choice is written into T-REMOTE of tables/sync-checks.toml. No test of this unit calls push_remote, so the tie between the two readings is not yet pinned by r:choice: M1 adds the tie test over every status (corrected by the fixer, finding WR-team-core-7: the agreement and the r:choice pin claimed here first were not true).",
+  "packages": [
+   "M1",
+   "S3"
+  ],
+  "unit": "team-sync",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-team-core-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M1 (the unit team-sync, wave 3, which rewrites the push): commits.push_remote and worktrees._remote_head are rebuilt on remotes.branch_remote, the one home of T-REMOTE's choice; with it WR-records-locks-F1-5's remainder.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WB-team-core-3",
+  "origin": "widening team-core, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (detect, mount_state); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_branch_tip)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "With init and detect reading every remote, the origin-only operands are dead: _branch_tip's second arm is shadowed by the t5 override (a holder names the tip), mount_state's refs/remotes/origin/F arm is unreachable from init (track_remote makes the local branch first) and reachable only from a direct mount_state call, and detect's own origin operand is subsumed by remote_holders whenever the configuration names origin.",
+  "proposed_resolution": "S1 (or the holder of those files at the next touch) deletes the dead arms and keeps the functions on the holder list alone; no behaviour change is expected, and the r:holders tie test holds the answer.",
+  "packages": [
+   "S1"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-team-core-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For S1 (the unit close-out, wave 6): the origin-only arms of mount.detect, mount.mount_state and cmd_init._branch_tip, dead now that every remote is read, are deleted; no behaviour changes.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WB-team-core-4",
+  "origin": "widening team-core, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header); rewrite/spec/tables/team-checks.toml (T-JOIN's reads cell)",
+  "sections": [],
+  "spec_files": [
+   "tables/team-checks.toml"
+  ],
+  "problem": "The grammar of the git directory's config file that remote_holders reads \u2014 the line [remote \"<name>\"], the word in any case, blanks around it, backslash-quote and doubled backslash the only escapes, a section with no key not listed by git \u2014 is stated in the plan (5.4 S1) and in the code's docstrings, but no spec file owns it: T-JOIN's reads cell names the remotes' configuration only by its role.",
+  "proposed_resolution": "The spec pass gives the grammar one home, in topics/state-directory.md beside the conditions or in a small table of the file grammars the tool reads, and T-JOIN's reads cell links it; until then the code docstring is the only statement, and the plan's 5.4 S1 remains the review text.",
+  "packages": [
+   "S1"
+  ],
+  "unit": "fix-team-core",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-team-core-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core): the grammar of the git configuration file that remote_holders reads gets one home in rewrite/spec/topics/state-directory.md, and T-JOIN's reads cell links it, written when the reader is rebuilt.",
+   "where": "rewrite/spec/topics/state-directory.md; rewrite/spec/tables/team-checks.toml",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WB-team-core-5",
+  "origin": "widening team-core, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_plugin_version); next/plugins/vsdd-factory/py/vsdd/hooks/main.py (the manifest read); next/plugins/vsdd-factory/py/vsdd/state/preflight.py (plugin_version)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Three readers of the plugin manifest's version now stand beside each other: the dispatcher's _plugin_version, the hook runner's read, and the preflight's plugin_version, each with its own failure behaviour (Refuse, silent, empty string).",
+  "proposed_resolution": "B0 folds the three onto one reader with the callers' failure behaviours expressed as wrappers, so a change of the manifest's place or shape is made once.",
+  "packages": [
+   "B0"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-team-core-5",
+   "outcome": "left-for-builder",
+   "what_was_done": "For B0 (the unit close-out, wave 6): the three readers of the plugin manifest's version (the dispatcher's, the hook runner's, the preflight's) fold onto one reader with the callers' failure behaviours as wrappers.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py; next/plugins/vsdd-factory/py/vsdd/hooks/main.py; next/plugins/vsdd-factory/py/vsdd/state/preflight.py",
+   "recorded_in": "orchestrator-widen-team-core.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C2-1",
+  "origin": "widening walls-read, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use. A rest holding '..' is now the whole pattern, and _pattern_reaches counts each '..' as one level of depth. So a pattern that climbs back inside the directory it names reads as reaching the state directory. Main's Glob docs/*/../*.md from the project root (with the exclude line present) exits 10 read-walls/ancestor_search, with the reason 'a glob from above the state directory lists its files'. That reason is untrue: the pattern lists docs/*.md. It exited 0 before the fix (measured through the full registry in the mark's clone with the '..' rule of search_root removed).",
+  "proposed_resolution": "Settled by WR-walls-read-C1-3's change of approach. With the lexical normalization in search_root, the pattern becomes docs/*.md with E = <root>/docs and passes. T12 adds main's Glob docs/*/../*.md from the root as passing (break: the '..' counted as depth). Under the fail-closed alternative the call stays refused, but with the '..' reason and fix in place of the item-75 reason.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "Settled by C1-3's change of approach, as the entry prescribed. The wholesale 'return base, pattern' of the no-stem branch is gone: a pattern whose first component holds a wildcard now returns the base as E and the tail from the first unresolved climb as the rest ('*/../*.md' gives ('/proj', '../*.md')), and a climb after a wildcard anywhere in the pattern is cut into the rest and refused with the climb reason and fix. So the '..'-counted-as-depth reading is gone for good: _pattern_reaches never sees a rest with a '..' (the refusal sits before it and its callers all have denied globs when it runs), and main's Glob '*/../*.md' and '*/x/../*.md' from the root are now refused with the true climb reason instead of 'a glob from above the state directory lists its files'. The search_root docstring and the spec now say the rest holds a '..' only for such an unresolved climb. T9: '*/../*.md' from /proj, {path: /proj/src, pattern: ../*/x/../*.md} (the first climb applied to the base, the second cut), and docs/*/../*.md restated. T12: main's '*/../*.md' and 'docs/*/../*.md' from the root, refused with the climb reason (break: the raw pattern returned as the rest, or '..' counted as depth).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged); next/tests/hooks/test_walls_read_reads.py (test_search_root); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); rewrite/spec/rules/read-walls.md",
+   "recorded_in": "widen-walls-read-r3-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C2-2",
+  "origin": "widening walls-read, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (recursive_roots, denies_state, module docstring)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two branches no test can reach, and a docstring that misstates one of them. Parts (1) and (2) were caused by the fixes of WR-walls-read-1 and WR-walls-read-11; part (3) was met on the way, in the class of WR-walls-read-14. Not on the path of ordinary use. (1) In _pattern_reaches, the new `except ValueError: continue` cannot fire. `_same_or_below(candidate, evaluate)` has just made the same realpath relative_to succeed. (2) In recursive_roots, `except KeyError: return ()` guards nothing: no call in _is_recursive or _segment_targets raises KeyError. Yet the function's docstring and the module docstring call it 'its measured fault', and the record of the 3.2 departure rests on that phrase. (3) denies_state reads spec.get('globs') itself, beside _globs_of. That is a second derivation of the shipped globs, which agrees today.",
+  "proposed_resolution": "In read_walls.py, add one helper that answers the resolved relative parts, or None. _same_or_below and _pattern_reaches both use it, and the dead except goes. In reads.recursive_roots, drop `except KeyError`, so every fault leaves as rule_error, which T29's _is_recursive patch already tests. The two docstrings then say 'recursive_roots lets every fault leave as a rule_error', and the 3.2 departure is recorded in those words. Write denies_state through _globs_of. No new test is owed: T12, T29 and test_walls_read_reads.py pass unchanged.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-C2-2",
+   "outcome": "fixed",
+   "what_was_done": "Part (1): in _pattern_reaches, the parts are read once \u2014 below = _resolved_parts(candidate, evaluate); None continues; depth >= len(below) returns True \u2014 and the _same_or_below call that repeated the realpath relative_to is dropped, so the dead except-in-another-form is gone. Parts (2) and (3) stood from the last round and were kept. The module docstring of reads.py is rewritten to the proposed sentence: everything answers paths and never raises, but file_address raises AddressUnreadable (D9, as the plan's 3.2 promises), and recursive_roots lets every fault leave as a rule_error \u2014 the recorded departure from 3.2 \u2014 so the departure is now counted as the one from 3.2, not folded into file_address's raise. No new test owed, none added.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (module docstring)",
+   "recorded_in": "widen-walls-read-r3-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C1-1",
+  "origin": "widening walls-read, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/scenario_text.py (words_of)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-13 (S7, an open surface). words_of now drops Unicode format characters (category Cf) before it splits, so a Cf character standing between two words joins them into one token. A reply whose words are separated by U+200B, U+2060 or U+00AD in place of spaces is no longer counted. Measured: quoted('The\\u200battacker\\u200bsigns\\u200bin\\u200bwith\\u200ba\\u200bstolen\\u200btoken', holdout) is None now, and 'HS-001.md' with scenario_text.py as it stood at 2b501aa9; the same for U+2060 and U+00AD. The fix also changed plan 3.3's promise of words_of (split at runs of characters that are not str.isalnum): Cf characters and digit-only tokens are now dropped, and no record names the departure.",
+  "proposed_resolution": "In scenario_text.quoted, count under both readings, Cf removed (a word split by an invisible character) and Cf as a separator, and refuse when either shares QUOTE_WORDS consecutive words. T23 (test_quote_examples) adds a quote separated by each of U+200B, U+2060 and U+00AD; break: the drop-only reading. Amend 3.3's sentence for words_of and the module docstring.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "quoted() now counts under both readings of the Unicode format characters \u2014 dropped (words_of's reading) and taken as separators (_separator_words, a private helper over the shared splitter) \u2014 and refuses when either shares QUOTE_WORDS words, so a quote whose words a U+200B, U+2060 or U+00AD joins into one token is still caught. T23 adds the three separators as the joining characters of an 8-word quote; verified to fail under the drop-only reading. The plan's 3.3 promise change is recorded here as the departure (the plan file is not this unit's to edit) and the module, words_of and quoted docstrings carry the two readings.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/scenario_text.py (quoted, _separator_words, _windows), next/tests/hooks/test_walls_read_scenario_text.py (test_quote_examples)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C1-2",
+  "origin": "widening walls-read, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-3. A refs, coverage or review show call with an unread argument now takes the --include-walled entry's classes, so every row that denies holdout or reviews is refused it, the main session included, with F2: 'This wall is locked. Work from what your prompt gives you, or return blocked and say what you need.' The main session cannot return blocked, and the message does not say that writing the argument out passes. Measured through hooks.main.run with the full registry: main's 'for id in S-1.01 S-1.02; do vsdd refs \"$id\"; done', 'U=S-1.01; vsdd review show \"$U\"' and 'vsdd coverage $X' exit 10 read-walls/reveal_denied ('vsdd refs reveals the holdout class, which the main caller may not read'), while 'vsdd refs S-1.01' and 'vsdd review show S-1.01' exit 0. A read-only loop an agent improvises; no shipped file and no corpus entry names such a call. Commands for the corpus: the three above, as main.",
+  "proposed_resolution": "Keep the refusal, since the argument cannot be measured, and give a cut call its own reason and remedy in read_walls._vsdd: reason 'an argument of vsdd <words> cannot be read ($, a glob or ~) and may carry --include-walled, which reveals <class>', fix 'Write the arguments out: vsdd <words> <id> is judged on what it names.' T17 adds main's loop form, refused with that fix line, and runs the literal calls as the remedy (exit 0); break: F2 for a cut call. Whether a cut call of a row that may run the plain command should pass instead is the owner's call; the refusal stands meanwhile.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "One branch for every cut read call in _vsdd, decided by which part of the verdict denies. The words that were read alone are judged first \u2014 the longest entry, or for list the kind's entry when the kind was read, nothing when it was not \u2014 and when they deny, the block is the lock (F2), which the written-out call would meet as well. When only the fail-closed addition denies \u2014 the flagged --include-walled entries of a cut refs/coverage/review show, or every denied class for a list whose kind was not read \u2014 the call gets the cut reason with the write-out fix, and for list that fix is 'Write the kind out: vsdd list <kind> is judged on the kind it names.' (the flag adds nothing on list, D7, so the list cut reason names the kind, not --include-walled). The spec's vsdd paragraph is brought into line. T17 adds main's for-k loop and vsdd list $K refused with the write-the-kind-out fix, vsdd list story and vsdd list epic passing as the remedy, and the adversary's U=S-1.01; vsdd review show \"$U\" refused with F2. Measured through the full registry, before and after. Before: (1) main's 'for k in story epic; do vsdd list \"$k\"; done' exit 10 read-walls/reveal_denied, Why 'vsdd list reveals the holdout class, which the main caller may not read.', Instead F2 'This wall is locked... return blocked and say what you need.' \u2014 the remedy main cannot use; (2) main's 'vsdd list $K' the same exit 10 reveal_denied with F2; (3) main's 'vsdd list story' and 'vsdd list epic' exit 0; (4) the adversary's 'U=S-1.01; vsdd review show \"$U\"' exit 10 reveal_denied, Why 'an argument of vsdd review show cannot be read and may carry --include-walled.', Instead 'Write the arguments out...' \u2014 although the written-out call is refused as well. After: (1) and (2) exit 10 read-walls/reveal_denied, Why 'the kind of vsdd list cannot be read, so every class the main caller may not read is judged.', Instead 'Write the kind out: vsdd list <kind> is judged on the kind it names.'; (3) both exit 0 unchanged; (4) exit 10 read-walls/reveal_denied, Why 'vsdd review show reveals the reviews class, which the vsdd-factory:adversary caller may not read.', Instead F2.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd); next/tests/hooks/test_walls_read_rule.py (test_vsdd_reveals); rewrite/spec/rules/read-walls.md",
+   "recorded_in": "widen-walls-read-r3.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C1-3",
+  "origin": "widening walls-read, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Widened by the fix of WR-walls-read-1; the class predates it (S3, the Glob pattern, a closed surface). A '..' component after a wildcard in the unjoined rest is not normalized, so the pattern climbs out of E, and _search_judged returns at _above_any before it tests the rest for .factory. Measured through hooks.main.run with the full registry: main's Glob .factory/stories/*/../../holdout/*.md exits 0 (ancestor_search under the pre-fix stem rule, which gave E = .factory); main's and the implementer's Glob src/*/../../.factory/holdout/*.md exit 0; src/x/*/../../../.factory/holdout/*.md passed before the fix too. A literal '..' before the first wildcard is normalized (.factory/stories/../holdout/*.md is class_denied). Whether the platform's Glob follows '..' after a wildcard is unproven. Needs input written to get round the rule.",
+  "proposed_resolution": "In reads.search_root, when a component of the rest is '..', return E = the base and the whole pattern as the rest, so D5 sees the state directory in the rest and E above it; T9 adds both forms (E the base) and T12 both as ancestor_search; break: the '..' rest kept below the stem. If the platform is shown not to follow '..' in a Glob pattern, record that as a fact instead.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-walls-read-C1-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The change of approach its last confirmation gives, in place of popping components by hand (which has failed three ways: a '.' component, a symlinked literal component, a wildcard): the pattern is split at its first component that holds a wildcard; the literal prefix is joined to the base as typed and the operating system resolves it (the lexical form and the physical form, as the write rule's paths.forms_of does); the search root is judged at every form; a '..' after a wildcard is refused. T9 and T12 gain the measured cases with their breaks. Open as built: Glob .factory/stories/./../holdout/*.md and the like exit 0.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-C1-4",
+  "origin": "widening walls-read, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/rules.toml ([rules.read-walls]); next/tests/unit/test_policy.py (the comment above _SPEC_CALLERS_PATH)",
+  "sections": [],
+  "spec_files": [
+   "tables/rules.toml"
+  ],
+  "problem": "Caused by the fixes of WR-walls-read-16 and WR-walls-read-15. Two changes stand outside the unit's declared lines: rewrite/spec/tables/rules.toml is on no line of rewrite/plans/widen/wave-1/paths.txt (WR-walls-read-16 gave the change to 'the spec pass'), and the test_policy.py comment edit is beyond that file's hunk line ('One list: the pinned read group gains --help and -h'; WR-walls-read-15 gave the comment to C2's next unit or close-out). The fixer's rows name both files but neither as a hunk outside the unit's lines. Both changes are correct (spec_lint 0 problems; test_policy.py passes).",
+  "proposed_resolution": "The orchestrating session records the two hunks for the landing of walls-read (a hunk line for rewrite/spec/tables/rules.toml, and the comment named beside the one-list hunk of next/tests/unit/test_policy.py), or moves the rules.toml change to the spec pass and the comment to close-out as the review assigned them.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "Recorded for the orchestrating session, as the finding directs: the two hunks ride walls-read's landing. One is rewrite/spec/tables/rules.toml, on no line of paths.txt (the review gave the file to the spec pass; the [rules.read-walls].tools correction of WR-walls-read-16 lives there and is correct \u2014 spec_lint 0 problems). The other is next/tests/unit/test_policy.py, whose change beyond the one-list hunk line (the corrected comment naming HUMAN_ONLY's and GOVERNED's code homes, WR-walls-read-15) belongs to C2's next unit or close-out; the one-list change itself is this unit's hunk and test_policy.py passes. Named also as the foreign defect WR-walls-read-F2-2.",
+   "where": "rewrite/spec/tables/rules.toml, next/tests/unit/test_policy.py, rewrite/findings/sources/extra-widen-walls-read-fix-2.json",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-F2-1",
+  "origin": "widening walls-read, fixer round 2",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/wave-1/walls-read.md (section 5, decision D5)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Finding WR-walls-read-1's fix also superseded D5's stem wording: the search root keeps every leading literal component when the pattern goes on to a wildcard (src/**/*.rs roots at src/), and only a trailing literal component is left off (docs/*.md roots at docs/; a.md roots at the base). D5's 'its last component left off' still reads as if the last component were always dropped, which the spec's Grep/Glob paragraph (rules/read-walls.md) already corrects. The plan file is the orchestrating session's; this unit may not edit it.",
+  "proposed_resolution": "Amend D5's E sentence to the rule T9 pins \u2014 'joined with the leading components of the pattern that hold no *, ?, [ or {, all of them when a wildcard follows, and otherwise with its last component left off' \u2014 alongside the W2 amendment already recorded as WR-walls-read-F1-1.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-walls-read-F2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. D5's sentence on the search root's stem (every leading literal component is kept when a wildcard follows; only a trailing literal component is left off), as the round then builds it.",
+   "where": "rewrite/STATE.md (Next actions)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-F2-2",
+  "origin": "widening walls-read, fixer round 2",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/rules.toml; next/tests/unit/test_policy.py",
+  "sections": [],
+  "spec_files": [
+   "tables/rules.toml"
+  ],
+  "problem": "Finding WR-walls-read-C1-4's bookkeeping: rewrite/spec/tables/rules.toml is on no line of rewrite/plans/widen/wave-1/paths.txt (the review gave the file to the spec pass), and next/tests/unit/test_policy.py's comment correction (WR-walls-read-15) goes beyond that file's one-list hunk line (the review gave it to C2's next unit or close-out). Both changes are in the worktree and correct (spec_lint clean; test_policy passes); only their sanction on the unit's landing is unrecorded.",
+  "proposed_resolution": "The orchestrating session records both hunks for walls-read's landing (or moves them where the review assigned them): the [rules.read-walls].tools correction to the spec pass, and the test_policy.py comment to close-out.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-F2-2",
+   "outcome": "fixed",
+   "what_was_done": "Both hunks are sanctioned for the unit's landing: rewrite/spec/tables/rules.toml is a hunk line of walls-read in rewrite/plans/widen/wave-1/paths.txt (added on 2026-11-28: the row [rules.read-walls].tools), and next/tests/unit/test_policy.py is its hunk line there, which the orchestrating session takes to cover the corrected comment beside the one list. unit.sh scope is clean on the commit that lands.",
+   "where": "rewrite/plans/widen/wave-1/paths.txt",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-F1-1",
+  "origin": "widening walls-read, fixer round 1",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/wave-1/walls-read.md (section 1.4, row W2)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Finding WR-walls-read-1's fix changes the search-root stem rule and adds the item-75 descent condition, so the plan's W2 row ('main: Grep, Glob from the project root') now understates the ordinary use it must name: the corpus Glob forms src/**/*.rs, docs/*.md, *.md, README.md and *.toml pass from the root, `**/*.rs` from the root is refused, and a search rooted inside the state directory in a class the row reads (`.factory/stories/**`) passes. The plan file is the orchestrating session's; this unit may not edit it.",
+  "proposed_resolution": "Amend W2 to name the refusal and the passing forms (the sentence T12 and T9 now pin), in the orchestrating checkout.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-walls-read-F1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. Row W2 names the refusal and the passing forms that T12 and T9 pin.",
+   "where": "rewrite/STATE.md (Next actions)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C2-1",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_tool)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use: it needs a pattern written to get round the rule on S3, and the spike walls are an accepted limit until spike-bounds. _search_tool hands _spike_block only E and returns before _search_judged, which is where the climb refusal now lives. E is now the literal stem, so a spike runner's Glob that climbs out of a wildcard is judged where it starts, not where it leads. Measured with the temporary root kept apart from the project (tempfile.tempdir = <work>/faketmp, project at <work>/proj, full registry). The spike-runner's Glob {path: <faketmp>/a, pattern: */../../../proj/factory-project/.factory/holdout/*.md}, and the same with **, exit 0 now. Both exited 10 spike_walls_unbuilt at d4323c45, and both exited 0 at 150ebc82. The literal ../../proj/factory-project/.factory/holdout/*.md exits 10 at all three.",
+  "proposed_resolution": "In read_walls._search_tool, test _climbs_out_of_wildcard(rest) before the spike branch, and refuse the spike row too: spike_walls_unbuilt, with the reason 'the pattern climbs with .. out of a wildcard component, so where it leads cannot be read'. After the change of approach of WR-walls-read-C1-3, give _spike_block every form of E and refuse a rest that holds '..'. T21 (test_spike_row_refused) gains the two Globs, each refused. Break: the climb check placed after the spike branch.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-walls-read-r3-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The climb check stands before the spike branch of _search_tool, and the spike row is given every form of the search root; T21 gains the two Globs.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C2-2",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, _ancestor_block)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use. The message misleads, but its remedy works. The climb refusal is built with _ancestor_block, whose frame is '<E> is above a denied class: <why>'. So it says something untrue when E is above no denied class. Main's Glob docs/*/../*.md from the root gives 'Why: <project>/docs is above a denied class: the pattern climbs with .. out of a wildcard component, so where it leads cannot be read.' The remedy works: {path: <project>/docs, pattern: *.md} exits 0. So does {path: <project>, pattern: *.md}, the remedy for main's */../*.md.",
+  "proposed_resolution": "In read_walls._search_judged, build the climb block with its own sentence and keep the tag: _block('ancestor_search', f'the pattern climbs with .. out of a wildcard component below {evaluate}, so where it leads cannot be read.', 'Name the directory the pattern climbs to as the path.'). For main's docs/*/../*.md, T12 (test_search_verdicts) asserts that the reason holds 'climbs with ..' and does not hold 'is above a denied class'. Break: the stock '<E> is above a denied class' frame.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-walls-read-r3-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The climb refusal gets its own sentence under the tag ancestor_search; T12 asserts the reason for main's docs/*/../*.md.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C2-3",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Found beside the fix of WR-walls-read-C2-2. Not on the path of ordinary use. With the _same_or_below call dropped, 'if below is None: continue' in _pattern_reaches is now the live filter. The entry took it for dead and said no test was owed, and no test reaches it. With the branch made to raise in a clone of mark 61ed1b1a, test_walls_read_rule.py, test_walls_read_reads.py, test_walls_read_corpus.py and test_rule_tables.py still pass (67 passed). The branch is reached when a denied class's directory resolves outside E. With .factory/holdout a symlink to a directory outside the project, main's Glob *.md from the root goes through it: raising there gives rule_error, and as built the call exits 0. Main's */holdout/*.md is refused ancestor_search.",
+  "proposed_resolution": "T12 (test_search_verdicts) gains that fixture: .factory/holdout moved outside the project and linked back. Main's Glob *.md from the root passes, and */holdout/*.md is refused ancestor_search. Break: 'if below is None: return True' in _pattern_reaches, which makes the *.md row fail.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-walls-read-r3-C2-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. T12 gains the fixture that reaches the live filter of _pattern_reaches (a denied class's directory that resolves outside the search root), with its break.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C2-4",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_read_tool, _path_block)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "No fix caused it: it has been there since the build (150ebc82). Not on the path of ordinary use, since it needs a symlink written into the project. S2 judges a Read's file_path at two forms: its lexical form, and the realpath of that lexical form. It never judges the realpath of the text as typed. So a '..' after a symlinked component is judged where it does not lead. With src/link -> .factory/stories, main's and the implementer's Read of <project>/src/link/../holdout/HS-001.md exit 0, measured through the full registry. Lexically that path is src/holdout/HS-001.md; physically it is .factory/holdout/HS-001.md. <project>/.factory/stories/../holdout/HS-001.md is refused class_denied. The write rule judges the physical form (paths.forms_of with raw, finding WR-walls-write-8); the read rule does not. WR-walls-read-C1-3 proposed judging E 'the way S2 judges a file_path', and for that reason the proposal does not close the symlinked component.",
+  "proposed_resolution": "In read_walls._read_tool, classify one more form when the typed file_path holds a '..' component: os.path.realpath of the typed text joined to cwd, the physical form that paths.forms_of(path, project, where, raw=<typed text>) already computes. Block on a denied class of any form. Give the search root E the same forms under the change of approach of WR-walls-read-C1-3. T10 (test_read_rows) gains main's and the implementer's Read of <project>/src/link/../holdout/HS-001.md, with src/link -> .factory/stories, each class_denied. Break: the typed form dropped.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-walls-read-r3-C2-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. A Read whose typed file_path holds a '..' is also judged at the physical form of the text as typed (paths.forms_of with raw), as the write rule does; T10 gains the two Reads through a link.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C1-1",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-C1-2: a [reveals] entry that is no list is read as a list of its characters and reveals nothing, so the call passes where the rule cannot measure it. The fix wraps the kind's entry in list() and dropped the isinstance(names, list) test that refused it; the other entries were already wrapped at the sealed commit. Measured through the full registry in clones of the last mark d4323c45 and the sealed commit 150ebc82, with walls.toml changed to \"list holdout-scenario\" = \"holdout\" and \"refs --include-walled\" = \"holdout\": the implementer's vsdd list holdout-scenario exits 0 now and exited 10 read-walls/policy_invalid ('the [reveals] table holds an entry that is no list of strings') before; the implementer's vsdd refs X --include-walled exits 0 before and after. The static check policy_tables_are_consistent refuses such an entry in the shipped table, so only a table changed after the build reaches this. Not on the path of ordinary use.",
+  "proposed_resolution": "In read_walls._vsdd, test every entry read from [reveals] before converting it (the kind's entry, the longest entry, and each entry _flagged_names extends with): one that is not a list of strings raises PolicyInvalid. T27 (test_bad_rows_block) gains two scratch tables through its monkeypatch of hooks.policy.tables, list holdout-scenario and refs --include-walled each given as a string, each policy_invalid for the implementer's call; break: list() without the test.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-read",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-walls-read-r3-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in the round on the trunk that follows the unit's landing (fix-walls-read; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a pattern or a link written to get round the rule; the unit lands with it open. The behaviour holds (a [reveals] entry that is no list is policy_invalid at all three sites); T27 gains the two calls that reach the longest-entry site alone and the --include-walled scan alone, with their breaks.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-read)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C1-2",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-walls-read-C1-2: a list call that names no kind and is not cut gets the cut reason. Measured through the full registry: main's vsdd list, vsdd list --help, vsdd list -h and vsdd list --json exit 10 read-walls/reveal_denied with 'the kind of vsdd list cannot be read, so every class the main caller may not read is judged.', though nothing was unread; the fix it gives ('Write the kind out: vsdd list <kind> is judged on the kind it names.') works. At the sealed commit they got F2. Whether vsdd list --help should pass at all (help reveals nothing, as [callers].read treats --help and -h) is D7's to settle; it was refused before this fix too. A message that misleads while its remedy works; not on the path of ordinary use (no vsdd list command is built yet).",
+  "proposed_resolution": "In read_walls._vsdd, give the list cut reason only when call.cut; a list call with no kind and nothing cut gets 'vsdd list names no kind, so every class the <row> caller may not read is judged.' with the same fix. T17 adds main's vsdd list --json refused with that reason; break: the cut reason for an uncut call.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-walls-read-r3-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The cut reason is given only when call.cut. A list call that names no kind and was not cut \u2014 vsdd list, vsdd list --help, vsdd list -h, vsdd list --json \u2014 is still judged on every class the row denies (fail closed, unchanged), but its refusal now says 'vsdd list names no kind, so every class the <row> caller may not read is judged.' with the same write-the-kind-out fix, instead of claiming a kind could not be read. Whether vsdd list --help should pass at all stays with D7, as the entry notes. T17 adds main's vsdd list --json, refused with that reason asserted in full and the cut reason asserted absent (break: the cut reason for an uncut call). The spec's vsdd paragraph says the no-kind refusal.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd); next/tests/hooks/test_walls_read_rule.py (test_vsdd_reveals); rewrite/spec/rules/read-walls.md",
+   "recorded_in": "widen-walls-read-r3-2.json"
+  }
+ },
+ {
+  "id": "widen-walls-read-r3-C1-3",
+  "origin": "widen-walls-read-r3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_export_engine.py (test_grace_owed_after_the_leader_dies, test_grace_kept_when_the_waitid_observer_raises, test_signal_inside_the_engines_start_is_delivered)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not this unit's: three export-engine tests fail under machine load and pass alone. In the full run of this unit's tree (base bc150024, load average about 560), they failed: test_grace_owed_after_the_leader_dies[waitid] at line 1137 and test_grace_kept_when_the_waitid_observer_raises at line 1196 ('the member's TERM trap never finished'), and test_signal_inside_the_engines_start_is_delivered at line 1261 (no 'signalled' in the double's log). Run once more by themselves (4 tests, both grace parameters), they passed in 9.17 s. Each measures a shell trap's wall-clock work (sleep 0.5, then a mark) against the engine's real 2.0 s STOP_GRACE_SECONDS, which a loaded machine overruns. The trunk commit 7d3582694 (the engine's start-window guards and its grace tests, measured in process), which is not under this tree, may already settle it.",
+  "proposed_resolution": "If 7d3582694 does not: in tests/unit/test_export_engine.py, the two grace tests monkeypatch engine.STOP_GRACE_SECONDS to 10 and _RUNNER_RACE sets it in its child, so the half-second trap is measured against a grace no load overruns, while the leader-dead path must still wait the grace out; break: the SIGKILL sent at the leader's death, which still fails both grace tests.",
+  "packages": [
+   "T5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-walls-read-r3-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "Settled by the export tests round, which landed on the trunk at 03:47 on 2026-11-28 as commit 7d358269 (fix-export-tests: the eight tests of tests/unit/test_export_engine.py that failed only under load measure a grace no load overruns). The three failures were seen in a whole-suite run of this unit's tree on the base bc150024, which is older than that commit; the unit is replayed above it, and the full check of the commit that lands runs the whole suite there.",
+   "where": "next/tests/unit/test_export_engine.py (fix-export-tests)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-1",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root, line 305) and next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, lines 245-248)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Rule broken: D5's E is computed by dropping the last of the pattern's literal leading components even when the pattern goes on with a wildcard component, and the item-75 branch refuses every Glob whose E is at or above the state directory for any row with a state denial (every row denies runs), whatever the pattern can reach. Measured through hook.py gate with the full registry on rule_projects.story_project, .git/info/exclude holding .factory/: (1) main Glob {pattern: src/**/*.rs} and {pattern: docs/*.md}, cwd the root: read-walls/ancestor_search, because E is the root although the glob is confined to src/ or docs/; (2) main Glob *.md, README.md and *.toml at the root: ancestor_search, though a one-component pattern cannot list anything under .factory/; (3) main Grep {pattern: x, glob: .factory/stories/**} and Glob .factory/stories/**/*.md: ancestor_search (E is .factory, not .factory/stories; main may read stories, W1); (4) the architect, adversary, security-reviewer and code-reviewer, whose shipped agents/*.md give them Glob and who start in the project root: Glob src/**/*.rs and *.toml give ancestor_search. The fix offered is the literal 'Narrow the path to a directory below <root>.' T9 pins docs/**/*.md to E /proj and .factory/holdout/*.md to /proj/.factory; T12 pins Grep glob .factory/stories/** as ancestor_search. The plan's 1.4 W2 still lists main's Glob from the root as must-work; the launch note (item 75) refuses a Glob that lists the state folder from above, not one rooted below it, so the plan lacks a row for these forms. Commands for the corpus: Glob src/**/*.rs, Glob docs/*.md, Glob *.md, Glob README.md, Glob .factory/stories/**/*.md, each from the project root.",
+  "proposed_resolution": "In reads.search_root leave off only the pattern's own last component: stem = clean if len(clean) < len(components) else clean[:-1], so docs/**/*.md gives /proj/docs, .factory/holdout/*.md gives /proj/.factory/holdout (still class_denied by D3, X5 holds) and .factory/stories/** gives /proj/.factory/stories. In _search_judged apply the item-75 Glob branch only when the unjoined rest can descend into a denied class: it holds ** or {, or it has at least as many components as the shortest prefix of a denied class relative to E. T9's rows follow; T12 gains main's Glob src/**/*.rs, docs/*.md, *.md, README.md and .factory/stories/**/*.md passing and **/*.rs still ancestor_search; break: the old stem rule (T9 and T12 fail). Amend plan 1.4 W2 and the last Grep/Glob sentence of rules/read-walls.md to 'its Glob sweep from the root (a pattern that can descend into the state directory) is refused'.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-1",
+   "outcome": "fixed",
+   "what_was_done": "_pattern_reaches now measures the depth of a denied class below the search root on the RESOLVED paths (Path(os.path.realpath(candidate)).relative_to(Path(os.path.realpath(evaluate)))), so a root spelled through a symlink no longer reads as unreachable: with the unresolved relative_to, ValueError answered below = 0 and every plain rest reached. T12 adds the project reached through its /var spelling (macOS: /var/folders for the resolved /private/var/folders, guarded by a _symlinked_spelling helper that answers None where the platform offers no pair) and runs Glob *.md, README.md, *.toml and docs/*.md from that spelling as passing and **/*.rs as refused. Verified to fail with the unresolved relative_to restored. The stale plan sentence is recorded as WR-walls-read-F2-1.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches), next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, _symlinked_spelling)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-2",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_recursive_root, lines 360-379)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "D13 says that for a row with denies_product each recursive root is judged as D5 judges E. _recursive_root builds only D5's product half (E above the project, product ancestry) and leaves out the state half (E the state directory or under it, above a denied class with shipped globs: ancestor_search). Measured through hook.py gate with the full registry, as the holdout-evaluator (which denies spec-product, spec-arch, spec-ux, stories, reviews, evidence, research, analysis, spikes and runs, all under .factory/): (1) grep -rn x .factory exits 0; (2) grep -rn x .factory/specs exits 0; (3) find .factory -name '*.md' exits 0; while the Grep tool with path .factory/specs is read-walls/ancestor_search. ls -R, rg, du and tree take the same path, and so does the scenario-reviewer (denies stories, reviews, spec-arch, spec-ux). The plan's T29 break 'judge every row' fails no test (applied in a clone of the mark: 1 passed), because a row with no product denial is judged by the same product-only code.",
+  "proposed_resolution": "One judgment of E for D5 and D13: _recursive_root calls the function _search_judged uses for E (rest empty), so the state branch applies to a recursive root as to a Grep root. T29 gains the holdout-evaluator's grep -rn x .factory/specs and find .factory -name '*.md' as ancestor_search, and grep -rn x .factory/holdout passing; break: the state branch left out for recursive roots.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-2",
+   "outcome": "fixed",
+   "what_was_done": "T29 adds the holdout-evaluator's grep -rn x .factory/specs and find .factory as ancestor_search (E above denied classes with shipped globs, under the state directory) and grep -rn x .factory/holdout as passing (holdout is no denied class of that row, and no denied class lies below it). Verified to fail when the state half of _search_judged is skipped for Bash roots.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_recursive_reader_walls)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-3",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, line 493)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "'if call is None or call.cut: return None': a vsdd call with any argument the reader cannot read is not judged at all, though its words before the cut were read. Measured through hook.py gate with the full registry, the implementer in its worktree: vsdd list holdout-scenario $X, vsdd list holdout-scenario '*', vsdd list holdout-scenario ~, vsdd refs X --include-walled=$Y and vsdd refs X --include-walled '*' all exit 0, while vsdd list holdout-scenario is read-walls/reveal_denied; main's vsdd review show U --include-walled $X exits 0 while the plain flag form is refused (T17). With X unset the first form runs exactly X4's refused command. D7 gives a cut call no exemption: the check passes where it can measure the words.",
+  "proposed_resolution": "Judge a cut call on its words: for list, the entry of words[1] when it was read, else every class the row denies; for the other read commands, the longest entry and also the entry with --include-walled, since an unread argument may carry the flag (fail closed). T17 gains the six forms above as reveal_denied; break: the call.cut pass restored.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-3",
+   "outcome": "fixed",
+   "what_was_done": "(a) T17 adds the implementer's vsdd refs X $FLAG and vsdd coverage $X as reveal_denied \u2014 the fail-closed half of _flagged_names (an unread argument may carry --include-walled); verified to fail when _flagged_names returns []. (b) The spec's vsdd paragraph now says a call with an argument the reader cannot read is judged on the words before it, fail closed, and that for refs, coverage and review show the --include-walled entry is judged beside the longest, with the write-the-arguments-out remedy.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_vsdd_reveals), rewrite/spec/rules/read-walls.md (the vsdd paragraph)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-4",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (T10 lines 100-135, T11 138-156, T18 272-289, T20 307-339, T31 446-463) and next/tests/hooks/test_walls_read_stop.py (T24, line 116)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Tests that cannot fail on their break (each applied in a clone of the mark, the named test run): (1) T10: W1's story, contract and event-log reads and all of W3 sit behind 'if story:', 'if contracts:', 'if events:' and 'if worktree.exists():' on a project made with story=None, so they never run; a break blocking every Read under .factory/stories/, /contracts/ and /local/events/ passes T10. (2) T11: the symlink is specs/product/linked.md, not the allowed name brief.md, so its block comes from spec-product and D4's 'never outside' is untested; the plan's break 'lift on any allowed class' passes. (3) T18: no row with dispatch absent ([other]) and no refused Task call; the breaks 'absent as *' and 'Task not judged' pass. (4) T24: read_events(project) reads <project>/events while fire() sends events to .factory/local/events, so 'no agent.stop is logged' asserts on an empty list (measured: the events written were six rule.block, the list read was empty). The behaviour holds (measured through hook.py notify: a blocked stop logs rule.block and no agent.stop; a passing stop logs agent.stop). (5) T31: classes_of is patched with a zero-argument function, so the call raises TypeError, not OSError; the plan's break 'catch OSError' (return None on OSError) passes. (6) T20: 'printed in err' is met by the reason line, so the plan's break 'print the stray path' in the fix passes.",
+  "proposed_resolution": "(1) Build T10 on rule_projects.story_project, as plan section 2 says, and drop the conditions; (2) make brief.md itself the symlink to /etc/hosts; (3) add workflow-subagent ([other]) starting an agent and the implementer's Task of the adversary, both dispatch_denied; (4) read .factory/local/events (or point VSDD_EVENTS_DIR at <project>/events) and assert that a passing stop does log agent.stop; (5) patch with def raising(*args, **kwargs): raise OSError(...); (6) assert the fix line 'Read <printed>.'. Each test then fails on its plan break.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-4",
+   "outcome": "fixed",
+   "what_was_done": "All six un-failable guards rebuilt. (1) T10 runs on rule_projects.story_project with no conditions on story, contract, event log or worktree. (2) T11 makes brief.md itself the symlink to /etc/hosts (path classes as brief and outside; the D4 lift cannot reach outside) beside a real brief.md positive in a second project. (3) T18 adds the workflow-subagent (an unlisted agent_type, the [other] row, whose dispatch list is absent) starting an agent, and the implementer's Task of the adversary, both dispatch_denied. (4) T24 reads .factory/local/events through read_logged_events, asserts a passing stop logs agent.stop and a blocked one logs no second record. (5) T31 patches classes_of with `def raising(*a, **k)` raising OSError. (6) T20 asserts the fix line `Read <path>.` beside the reason.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_read_rows, test_allow_lifts_its_container_only, test_dispatch, test_remedies_work, test_spellings_and_regions), next/tests/hooks/test_walls_read_stop.py (test_stop_refuses_a_quote, read_logged_events)",
+   "recorded_in": "widen-walls-read-fix.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-5",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (test_bash_tokens, lines 216-234)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A test that passes only where the temporary directory has no space: T15 writes cat {scenario} and the python3 -c form with the absolute path unquoted. Run with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a directory with a space (checklist step 12), the product-owner's form splits into '<tmp>/dir' and two more words and is refused class_denied (outside): FAILED test_walls_read_rule.py::test_bash_tokens. The five test_rule_tables.py failures in the same environment fail at the base 69f1be63 as well and are not this unit's.",
+  "proposed_resolution": "shlex.quote the paths in T15's forms (and in any other test that writes an absolute path into shell text); rerun the unit's files under the step-12 environment.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-5",
+   "outcome": "fixed",
+   "what_was_done": "T15 quotes the absolute paths into the shell text with shlex.quote, so a temporary directory whose name holds a space spells one word; the unit's files were rerun under a step-12 environment (TMPDIR a symlink to a directory with a space, LC_ALL set non-English, stdin closed, git config pointed at empty files) and pass. The five test_rule_tables failures of that environment are the base's, not this unit's.",
+   "where": "next/tests/hooks/test_walls_read_rule.py::test_bash_tokens",
+   "recorded_in": "widen-walls-read-fix.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-6",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/outcomes/widen-walls-read.json (widen-walls-write-r3-C2-1, widen-walls-write-r3-C2-2)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Two outcomes marked fixed with a part unbuilt. C2-1's resolution ends 'In TR, with paths.tmp_root and paths._slash_tmp patched to a directory the project is not under, main's Write of that brief exits 0, and so does the implementer's Write of that source'; C2-2's says 'Add one TR case: main's Write into an existing {wt}/.factory/ gives write-scopes/stray_state_path'. Neither case is in the tree; C2-1's outcome does not mention its case, C2-2's says it is recorded under needs, which is no ledger entry. The code half holds (measured on this folding filesystem with tmp_root and _slash_tmp patched: main's Write via the upper-case root and the implementer's Read via it exit 0), but no full-registry test fails if the end-to-end symptom returns.",
+  "proposed_resolution": "Add both cases to a file this unit owns (tests/hooks/test_walls_read_*.py is walls-read's own line), through the full registry, C2-1's inside the folding guard; breaks: C2-1's re-rooting applied to the anchored form only, C2-2's exists-alone test. Otherwise record each remainder as left-for-builder for walls-write's next unit with that resolution, and mark the outcomes partial.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-6",
+   "outcome": "fixed",
+   "what_was_done": "(a) The C2-1 registry test now monkeypatches paths.tmp_root and paths._slash_tmp to a directory the project is not under (the test_walls_write_rule.py idiom), so the tmp class cannot answer for a spelling the re-rooting must, and the implementer's source is written through {ROOT-UPPER}/.worktrees/<story>/src/lib.rs; both verdicts verified to turn into 10 write-scopes/outside_project when the re-rooting is narrowed to the anchored-by-spelling form. The upper spellings sit inside the _folds guard, so the test keeps its meaning on a case-sensitive filesystem. (b) The two outcomes in outcomes/widen-walls-read.json are no longer 'partial', a value findings.py does not hold active: they read left-for-builder naming walls-write's one remainder (the companion cases in walls-write's own TH/test_walls_write_rule.py), so the remainder reaches the package.",
+   "where": "next/tests/hooks/test_walls_read_registry.py (test_main_write_of_the_brief_and_the_implementer_source), rewrite/findings/outcomes/widen-walls-read.json",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-7",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/findings/sources/extra-widen-walls-read.json",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Plan section 6 names the records this unit writes in extra-widen-walls-read.json: an H1 finding (Policy.row resolves the agent types reveals and callers to those tables, fact 2, T27) and the H3 open list (the forms outside S1 and S3). The file holds WB-walls-read-1 to 4 only; no H1 entry on Policy.row is in the ledger (searched), and there is no open list, so both defects are dropped. WB-walls-read-4 records the Glob over-block of WR-walls-read-1 as a minor to watch, with no concrete resolution.",
+  "proposed_resolution": "Add the H1 entry (vsdd/hooks/policy.py Policy.row: an agent_type that names a wall-table key, reveals or callers, is refused PolicyInvalid or read as other; a test in the core's own file with the break 'return the table as a row'), and the open list (WR-walls-read-13 serves). Replace WB-walls-read-4 with WR-walls-read-1.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-7",
+   "outcome": "fixed",
+   "what_was_done": "(a) WB-walls-read-5's sentence corrected: Policy.row returns the two tables as rows named reveals and callers (measured: tables().row('reveals') is a row named reveals, 'callers' likewise), and only the rule's _validated_row refuses them \u2014 the dropped claim that 'the table keys are no row names' is gone. (b) The builder file's copy of WR-walls-read-13 is removed from extra-widen-walls-read.json, so the reviewer's entry is the single open list and the ledger gets one row of that id; its outcome is recorded below.",
+   "where": "rewrite/findings/sources/extra-widen-walls-read.json",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-8",
+  "origin": "widening walls-read, review",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "rewrite/spec/rules/read-walls.md (line 52) and rewrite/spec/commands/path.md",
+  "sections": [],
+  "spec_files": [
+   "commands/path.md",
+   "rules/read-walls.md"
+  ],
+  "problem": "vsdd path's wall is stated two ways, by the fixes of WB-catalogue-2 and WR-catalogue-F1-1, both marked fixed. read-walls.md's limit sentence says 'vsdd refs, coverage and path print the paths and titles of files in the caller's denied classes other than holdout and reviews'; path.md says the path of a walled id is shown whenever the caller may run the command. The tool agrees with path.md: in a scratch project vsdd path HS-001 printed .factory/holdout/HS-001.md (exit 0), and the hook passes the implementer's vsdd path HS-001. So read-walls.md is wrong for path. WR-catalogue-F1-1's resolution ends 'shows the path of a walled id only when the caller may read it'; that clause is not built and the outcome quotes it as 'whenever the caller may run it'. path.md's first sentence ('shown to any caller whose read wall allows the file's classes') reads as a rule nothing enforces.",
+  "proposed_resolution": "read-walls.md: 'vsdd refs and coverage print the paths and titles of files in the caller's denied classes other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included.' path.md: one sentence, 'any caller holding the read group may run it; it has no [reveals] entry, so it shows that a walled artifact exists'. Record WR-catalogue-F1-1 as fixed with that departure (the limit WB-catalogue-2 chose), or, if the user wants the stricter answer, add \"path\" = [\"holdout\", \"reviews\"] to [reveals] with a T17 case.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-8",
+   "outcome": "fixed",
+   "what_was_done": "The two spec sentences agree now, on the looser answer the tool and the hook both measure: `rules/read-walls.md`'s limit sentence reads 'refs and coverage ... other than holdout and reviews; vsdd path prints the path of any identified artifact, a holdout scenario's included', and `commands/path.md` carries that one rule in place of the unenforced first sentence. WR-catalogue-F1-1 is recorded as fixed with that departure (the stricter clause is not built, no [reveals] entry for path) and WB-catalogue-2's outcome corrected in outcomes/widen-walls-read.json.",
+   "where": "rewrite/spec/rules/read-walls.md, rewrite/spec/commands/path.md, rewrite/findings/outcomes/widen-walls-read.json",
+   "recorded_in": "widen-walls-read-fix.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-9",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_SCHEME_RE and file_address, lines 235-260)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The file: scheme is matched as a substring anywhere in a string, so an http address that holds the letters 'file:' is refused: the ui-reviewer's browser_navigate to http://localhost:3000/user/profile:edit and to http://localhost:3000/?q=file:x are read-walls/address_unreadable (measured in process with the row). W11's class (an http address).",
+  "proposed_resolution": "Match file: only at the start of a string or after a character outside [A-Za-z0-9+.-] (a scheme boundary). T19 gains both addresses passing; break: the unanchored match.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-9",
+   "outcome": "fixed",
+   "what_was_done": "T8 adds file_address('http://localhost:3000/profile:///x') is None, which only the anchoring decides (unanchored, the file: inside profile: is taken as the scheme); verified to fail with the anchoring removed. The character-set comments are made truthful instead of the set changed: _SCHEME_NEIGHBOURS holds the word characters including '_', and no '+', and the comments of WORD_CHARACTERS, _scheme_match and file_address now say exactly that (the finding offered either reading).",
+   "where": "next/tests/hooks/test_walls_read_reads.py (test_file_address_forms), next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (WORD_CHARACTERS, _SCHEME_NEIGHBOURS, _scheme_match, file_address docstrings)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-10",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_ancestor_block line 264; SELFTEST_CASES lines 48-61); next/tests/hooks/test_walls_read_scenario_text.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Details that differ from 3.1 and section 7: (1) the ancestor_search fix is the literal 'Narrow the path to a directory below <root>.', the placeholder never filled; (2) SELFTEST_CASES' payload carries no agent_type, so it is the main session's Read, while 3.1 and the code's own comment say the implementer's; (3) T23 test_quote_examples does not exist (its cases are in four tests of other names).",
+  "proposed_resolution": "(1) Format E (or the project root) into the fix and assert it in T20; (2) add agent_type vsdd-factory:implementer and an agent_id to the case; (3) name one of the four tests test_quote_examples or record the rename.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-10",
+   "outcome": "fixed",
+   "what_was_done": "T30 asserts, beside the selftest verdicts, that every SELFTEST_CASES payload names vsdd-factory:implementer as its agent_type \u2014 the property that distinguishes the implementer's case from main's row, which denies holdout too; verified to fail (KeyError) with agent_type dropped from the data.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_selftest_case)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-11",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_CODE_INTERPRETERS line 53, recursive_roots line 209) and next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_mentions line 459, _product_ancestry line 405, _browser line 576)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Departures from 5.4 S1 and 3.2 that the account does not report: (1) the -c string of python, python3, pypy3, node, perl and ruby is skipped as a word, while R1 and rules/read-walls.md say each argument word; (2) B2 scans segment.text, which leaves out redirect words and here-strings, while the plan and the spec say the raw command text: the implementer's xargs cat <<< .factory/holdout/HS-001.md passes; (3) recursive_roots returns () on any exception (3.2 gives that only to read_targets), so a fault makes a recursive search pass; (4) _product_ancestry catches every exception of config.get and skips the class, a pass where it cannot measure; (5) browser_file_upload's relative paths are judged unjoined: .factory/holdout/HS-001.md answers stray_state_path, not class_denied.",
+  "proposed_resolution": "(1) Keep it and say so in rules/read-walls.md, or read the word; (2) run B2 over the redirect targets too (or the command's whole text), with a T16 case for <<<; (3) and (4) narrow each except to the fault measured (KeyError for an absent key) and let the rest leave check as rule_error, with a test raising TypeError; (5) join a relative upload path with ctx.cwd before judging, with a T19 case.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-11",
+   "outcome": "fixed",
+   "what_was_done": "The two missing fault tests are in: T29 patches reads._is_recursive to raise ValueError and asserts rule_error for the holdout-evaluator's grep -rn x . (the fault leaves recursive_roots, which answers () only on KeyError); T12 patches Config.get to raise ValueError for the [paths] section and asserts rule_error for the holdout-evaluator's search from the project root (the fault leaves _product_ancestry, which catches KeyError alone). Both verified to fail with except Exception restored in their place. The module docstring of reads names recursive_roots beside file_address as the recorded departure from the plan's 3.2 'Only file_address raises', and the departure is recorded here: recursive_roots answers () on the measured fault and lets every other leave as rule_error.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_recursive_reader_walls, test_search_verdicts), next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (module docstring)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-12",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py, next/tests/hooks/test_walls_read_stop.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Conditions the spec states with no worked example (each break applied in a clone of the mark, the unit's files and test_rule_tables.py run): (1) D6's lines .factory, /.factory/ and /.factory (break: accept .factory/ only; passes); (2) B2 'compared without case' (break: case-sensitive; passes); (3) D10 'the assistant lines after the last user line' (break: earlier turns kept; test_walls_read_stop.py passes); (4) D5's 'E above the project' branch (break: removed; passes, since product ancestry covers it whenever a product glob is configured); (5) D5's '.factory in any case' for Grep (break: case-sensitive; passes, the only upper-case pattern is a Glob refused first by item 75); (6) D14's second half, adding reference to a row keeps it out.",
+  "proposed_resolution": "One example each: T12 with each exclude spelling and Grep glob .FACTORY/holdout/**; T16 with python3 -c 'open(\".FACTORY/holdout/x\")'; T25 with a transcript whose quoting assistant turn precedes a tool_result and a paraphrasing final turn (passes) and the reverse (blocks); T31 with a scratch row denying reference.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-12",
+   "outcome": "fixed",
+   "what_was_done": "The two missing worked examples are in. (4) A project with no configured product globs (factory.toml reduced to schema = 1): the scenario-reviewer's Grep with path = the project's parent is ancestor_search by D5's above-project branch; verified to fail with the branch removed. (5) Main's Grep glob {.FACTORY,x}/** from the root is ancestor_search through the case-blind rest test; verified to fail with .lower() dropped. The outcome now names part 4, which the first round's account omitted.",
+   "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-13",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/scenario_text.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Open list for H3 (S1, S3, S7). Measured in process with the row only, holdout file at .factory/holdout/HS-001.md, implementer unless named, exit 0 each: (1) (cd .factory && cat holdout/HS-001.md), a subshell; (2) xargs cat <<< .factory/holdout/HS-001.md, a here-string; (3) tar cf - .factory | tar tf - and cp -r .factory /tmp/x; (4) grep -r token .factory, rg token .factory, find .factory -type f -exec cat {} + and ls -R .factory (the stated limit for rows not denied product code); (5) python3 -c \"import pathlib; print(pathlib.Path('.factory','holdout','HS-001.md').read_text())\"; (6) S3: main's Grep with glob .fact*/** from the root (the plan's accepted case); (7) S7: the product-owner's reply with the quote broken by line numbers ('1 The attacker / 2 signs in with / 3 a stolen token and reads') and with a zero-width space inside a word both pass. The other 25 S1 forms tried (globs, ./ and // spellings, quotes inside the word, cd chains, $(...) around a literal, git show, env/nice prefixes, awk, while-read with <, 0<, exec 3<, diff, a symlink under tmp) are blocked.",
+  "proposed_resolution": "The stricter answer of plan 5.4: read opaque segments, recursive readers for every row, git show of the state branch and interpreters' string literals; B2 over the whole text including redirect words. For S7, drop digit-only tokens and Unicode format characters (category Cf) before counting words.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WR-walls-read-13",
+   "outcome": "left-for-builder",
+   "what_was_done": "Recorded as the single open list for H3, left-for-builder, this entry the one ledger row of the id (the builder file's copy is gone with WR-walls-read-7). Re-measured through the full registry, as the implementer unless named. Exit 0: (1) (cd .factory && cat holdout/HS-001.md), the parenthesised group whose words are not read; (3) tar cf - .factory | tar tf -, the archive naming the directory as a word; (4) grep -r token .factory, rg token .factory, find .factory -type f -exec cat {} + and ls -R .factory from a caller that denies no product class (the stated D13 limit); (5) python3 -c with pathlib.Path('.factory','holdout','HS-001.md'), the interpreter's literals not read; (6) main's Grep glob .fact*/** from the root, the plan's accepted case. Closed since the review: (2) xargs cat <<< .factory/holdout/HS-001.md, now class_denied through the redirect scan, and S7's weaker half \u2014 numbered and inner-zero-width quotes are counted. Resolution: the plan 5.4 stricter answer \u2014 read opaque segments, judge recursive readers for every row, read git show of the state branch and interpreter literals, run B2 over the whole text \u2014 each tightening local to the grammar of 5.4 S1.",
+   "where": "rewrite/findings/outcomes/widen-walls-read-fix-2.json (this record), rewrite/findings/sources/extra-widen-walls-read-review.json (the entry kept)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-14",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py, next/plugins/vsdd-factory/py/vsdd/scenario_text.py, next/tests/hooks/",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Dead code and second definitions: (1) reads._BOUNDARY_STOPS is unused (the live copy is read_walls._BOUNDARY_STOPS); (2) read_walls.py line 365 classes and line 700 saw_user are never used (ruff F841); (3) scenario_text.quoted's 'if not needle: continue' at the end of the loop does nothing; (4) read_walls._glob_stem, _is_product, _has_shipped_globs and _state_denial re-derive what reads.prefixes, denies_product and _globs_of compute (one home); (5) T12's main_grep lambda and the imports Path and read_events in test_walls_read_rule.py are unused (ruff F841, F401; also F541 twice, E731 twice); (6) four payload files nothing reads: PreToolUse/walls-read-glob.json, PreToolUse/walls-read-browser.json, SubagentStop/walls-read-stop.json, SubagentStop/walls-read-stop-transcript.json; (7) test_classes.py::test_stray_state_path asserts the same line twice; (8) T22's docstring cites WB-walls-read-2 for the pair WB-walls-read-1 records.",
+  "proposed_resolution": "Delete (1), (2), (3), (5) and (7); move (4) into reads beside prefixes and denies_product; use the payloads in T12, T19 and T24 or delete them; correct the id in T22.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-14",
+   "outcome": "fixed",
+   "what_was_done": "test_classes.py's duplicated assertion is reduced to one (lines 400-401). The lint debt is paid: the F841 unused worktree local in test_search_verdicts, both F541 f-strings and the E731 lambda are gone (ruff clean on the unit's files). The second derivations are folded in reads.py: denies_product answers through is_product, has_globs through _globs_of, and prefixes through glob_stem \u2014 one set of marks, '{' included; and the character set has one home, reads.WORD_CHARACTERS, from which read_walls._BOUNDARY_STOPS and reads._SCHEME_NEIGHBOURS both answer.",
+   "where": "next/tests/hooks/test_classes.py (test_stray_state_path), next/tests/hooks/test_walls_read_rule.py, next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_BOUNDARY_STOPS)",
+   "recorded_in": "widen-walls-read-fix-2.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-15",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note, lines 294-297) and next/tests/unit/test_policy.py (lines 24-25)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The corrected note says the design's tables/callers.toml carries the same lists 'and a test holds the two equal'; test_s4_tables_tie holds HUMAN_ONLY equal, but no test holds merge_guard.GOVERNED equal to the design's GOVERNED (test_policy.py reads GOVERNED from the design only). test_policy.py lines 24-25 still say the constants have one home in the design table 'until the hook rules ship (H6) and vsdd/hooks/model.py takes them', WB-gate-guard-1's stale fact in a test file that test_s4_note_names_the_code_homes does not search.",
+  "proposed_resolution": "Add the GOVERNED tie (tuple(merge_guard.GOVERNED) == tuple(design['GOVERNED'])) beside the HUMAN_ONLY one, and correct the test_policy.py comment to name the two code homes; the comment lies outside this unit's one-list hunk, so C2's next unit or close-out.",
+  "packages": [
+   "C2"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-15",
+   "outcome": "fixed",
+   "what_was_done": "A GOVERNED tie now stands beside the HUMAN_ONLY one: test_s4_governed_tie holds merge_guard.GOVERNED equal to the design's copy in tables/callers.toml. The stale comment of test_policy.py (vsdd/hooks/model.py as the future home) is corrected to name the two code homes \u2014 the file is this unit's hunk, the edit widening the one-list hunk as the finding directs; the marker test does not scan it.",
+   "where": "next/tests/hooks/test_gate_guard_subcommands.py::test_s4_governed_tie, next/tests/unit/test_policy.py (comment)",
+   "recorded_in": "widen-walls-read-fix.json"
+  }
+ },
+ {
+  "id": "WR-walls-read-16",
+  "origin": "widening walls-read, review",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/rules.toml ([rules.read-walls], line 28)",
+  "sections": [],
+  "spec_files": [
+   "tables/rules.toml"
+  ],
+  "problem": "A fact stated in two places that now disagree: [rules.read-walls] tools = Read, Grep, Glob, Bash, Agent, while rules/read-walls.md's Runs-on row and the registry row add Task and the four browser tools.",
+  "proposed_resolution": "The orchestrating session's spec pass adds Task and the browser matcher atom to [rules.read-walls].tools, or the table says its list is the core tools only.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "WR-walls-read-16",
+   "outcome": "fixed",
+   "what_was_done": "[rules.read-walls].tools in the spec's rule table reads Read, Grep, Glob, Bash, Agent, Task and the browser navigation tools, agreeing with rules/read-walls.md and the registry row; the browser set is spelled in the table's prose convention.",
+   "where": "rewrite/spec/tables/rules.toml",
+   "recorded_in": "widen-walls-read-fix.json"
+  }
+ },
+ {
+  "id": "WB-walls-read-1",
+  "origin": "widening walls-read, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/plans/widen/wave-1/walls-read.md (1.4 W8, 7 T22)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The plan's W8 claim 'no entry is a block of this rule for W8's callers' does not hold for the pair (`seam-2-7`, the `[other]` and `vsdd-factory:verifier` callers): the entry `vsdd review show S-9.01` reveals the `reviews` class, and both callers' rows deny `reviews`, so the rule refuses it by design. T22 as written fails on the shipped corpus.",
+  "proposed_resolution": "T22 pins the two pairs as expected `reveal_denied` blocks (done in this unit's test), and wave 2's planners read the W8 wording as 'no path read of the corpus is blocked for W8's callers; `vsdd` reveals follow the callers' own deny lists'.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-walls-read-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the orchestrating session, whose file the plan is: after fix-walls-read has landed, rewrite/plans/widen/wave-1/walls-read.md is brought level with what the rule does (D5 and S3, the rows W2 and W8), in one edit. Row W8 reads 'no path read of the corpus is blocked for W8's callers; vsdd reveals follow the callers' own deny lists'. The unit's T22 already pins the two pairs as expected reveal_denied blocks.",
+   "where": "rewrite/STATE.md (Next actions)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WB-walls-read-2",
+  "origin": "widening walls-read, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (file_address)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A `file:` address whose host part is percent-encoded (`file://%6Cocalhost/...`) is refused as an unknown host, because the host is compared before the escapes are decoded and the design's forms name `localhost` literally. A platform-produced address never spells the host that way, so no observed form regresses; the refusal is the fail-closed answer.",
+  "proposed_resolution": "Accept it as the refusal it is; if a case shows up, decode the host part before the comparison in `file_address` (one line, the decoder already imported).",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "rejected",
+  "outcome": {
+   "id": "WB-walls-read-2",
+   "outcome": "rejected",
+   "what_was_done": "Accepted as built, as the entry itself proposes: a file: address whose host part is percent-encoded is refused as an unknown host, which is the fail-closed answer; no address the platform produces spells the host that way, so no observed form regresses. Nothing is built.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (file_address)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WB-walls-read-3",
+  "origin": "widening walls-read, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (D3's directory judgment, applied in _path_block)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The rule judges an existing directory as a file `_` directly in it (D3). A `Read` tool call names files, not directories, so the judgment only bites on search roots, `ls`-like Bash words and browser uploads; but for the `Read` of an existing directory the rule now answers `class_denied` where the directory itself carries no class. No observed ordinary use reads a directory with the Read tool.",
+  "proposed_resolution": "Leave as built: failing closed on a directory read is harmless and the verdict names the class. Revisit only if the platform's Read of a directory becomes an ordinary form.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "rejected",
+  "outcome": {
+   "id": "WB-walls-read-3",
+   "outcome": "rejected",
+   "what_was_done": "Left as built, as the entry itself proposes: the Read of an existing directory is judged as a file directly in it and fails closed with the class named; no ordinary use reads a directory with the Read tool. Nothing is built.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_path_block)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
+  "id": "WB-walls-read-5",
+  "origin": "widening walls-read, builder",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/policy.py (Policy.row)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "H1, from the plan's section 6: `Policy.row` resolves the agent types `reveals` and `callers` to those tables (fact 2), and a wall row whose `agent_type` names one of the table keys is a policy fault. Neither half is built in the core: an unlisted name falls to `[other]`, and `Policy.row` answers the two table keys as rows named `reveals` and `callers` \u2014 measured: `tables().row('reveals')` returns a row named reveals and `row('callers')` one named callers \u2014 so only the rule's own `_validated_row` refuses the two keys today, one caller late and only for this rule. Tested in the core's file, the break 'return the table as a row' (T27 asserts the observable refusal from the rule's side).",
+  "proposed_resolution": "`Policy.row` refuses an `agent_type` that names a wall-table key (`reveals`, `callers`) or resolves it as `[other]` names it \u2014 one judgment in the core, where every gate benefits. The fix belongs to hook-core (H1), whose unit is in flight; recorded here because the plan's section 6 promised the entry and the ledger held none.",
+  "packages": [
+   "H1"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "WB-walls-read-5",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H1, whose unit hook-core is in its last round and takes nothing more: the unit close-out (wave 6), in its run over the hook core beside WB-hook-core-3. Policy.row refuses an agent_type that names a wall-table key (reveals, callers), or resolves it as [other] names it: one judgment in the core. Today only the read-walls rule's own _validated_row refuses the two keys.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-walls-read.json"
+  }
+ },
+ {
   "id": "WR-walls-write-C2-1",
   "origin": "widening walls-write, confirmation",
   "severity": "major",
@@ -39597,9 +41071,9 @@
   "outcome": {
    "id": "widen-walls-write-r3-C2-1",
    "outcome": "left-for-builder",
-   "what_was_done": "For H3 (the unit walls-read, with a named hunk in the file). Left after the unit's third round; not on the path of ordinary use. What is still wrong: Class not closed: the class of WR-walls-write-C1-2 is still open, now in _forms (forms_of, classes_of). No fix of this round caused it; the C1-2 fix moved its symptom. Not on the path of ordinary use. Where the filesystem folds, the resolved form of a path spelled through a case variant of the root's own name keeps the typed case, and _on_disk's respell stops at the resolved root. So forms_of adds a form in region tmp or outside, and promise 3.1 (c) and check 2's spec sentence ('classed by its spelling on disk') fail for it. Measured on macOS: classes_of({root.parent}/PROJ/.factory/specs/product/brief.md) = ('brief','spec-product','unclassified','tmp'), while the physical spelling gives ('brief','spec-product'). With paths.tmp_root and _slash_tmp patched off the project, as for any real project: main's Write of that brief through the full registry exits 10 with write-scopes/outside_project, and so does the implementer's Write of {root.parent}/PROJ/.worktrees/S-9.01/src/lib.rs. Both physical spellings exit 0. The tests miss it because every test project lies under the temporary directory. What to do: Left-for-builder, H3, as a change of approach: one home for the spelling on disk. Add _disk_spelling(path, root) in H/paths.py. It re-roots a path at its first ancestor that is os.path.samefile the resolved root (_anchored's walk), then respells below the root with _on_disk. Apply it in _forms to every form, the resolved form included, and use it in stray_state_path in place of its three legs. Amend plan D7 so the walk applies to every form. Test: TC::test_case_variant, inside the folding guard. The brief through {root.name.upper()} is one form, region state, classes ('brief','spec-product'). In TR, with tmp_root and _slash_tmp patched off the project, main's Write of the brief and the implementer's Write of the worktree source exit 0. Break: re-root the anchored form only.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-   "recorded_in": "orchestrator-widen-walls-write.json"
+   "what_was_done": "The spelling on disk has one home now: H/paths.py gained `_disk_spelling(path, root)`, which re-roots a path at its first ancestor that is `os.path.samefile` the resolved root (the walk of `_anchored`) and respels the part below the root with `_on_disk`. `_forms` applies it to every form, the resolved form included, and drops duplicates, so a spelling through a case variant of the root's own name or of an ancestor's collapses to one form, region state; `stray_state_path` tests containment on its answers for the typed and the resolved form in place of the two respell legs (the samefile prefix leg is kept as the identity fallback where the re-rooting cannot speak). The plan's D7 sentence is amended here: the on-disk respell applies to every form, not to the anchored form alone. The full-registry case the resolution names is built in the fix round of finding WR-walls-read-6, strengthened in the second round with the temporary region patched off the project: main's Write of the brief through the upper-case root exits 0 through every shipped rule (TH/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source, the implementer's source write beside it). Left-for-builder for walls-write (the one remainder): the same case in its own TH/test_walls_write_rule.py, whose file this unit's hunk does not cover.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_disk_spelling, _forms, stray_state_path), next/tests/hooks/test_classes.py::test_case_variant (break: the re-rooting applied to the anchored form only), next/tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -39621,9 +41095,9 @@
   "outcome": {
    "id": "widen-walls-write-r3-C2-2",
    "outcome": "left-for-builder",
-   "what_was_done": "For H3 (the unit walls-read, with a named hunk in the file). Left after the unit's third round; not on the path of ordinary use. What is still wrong: Caused by this round's C1-2 fix; not on the path of ordinary use. The code is right; the guard has no test. With the samefile half of the new identity test removed (`if os.path.exists(prefix):` alone), test_classes, test_walls_write_rule, _examples, _differential and _shell pass (189 passed), because every stray path the tests present names a .factory directory that does not exist. That half is what keeps a stray copy that already exists refused, the case check 5 exists for (WR-walls-write-7). With {wt}/.factory/specs/product/ present, the tree gives stray_state_path({wt}/.factory/specs/product/prd.md) = {root}/.factory/specs/product/prd.md, and main's Write exits 10 with stray_state_path. With the half removed it gives None, and main's Write exits 0 into the stray copy. What to do: Left-for-builder, H3. In TC::test_stray_state_path, outside the folding guard, create {wt}/.factory/specs/ and assert that stray_state_path({wt}/.factory/specs/prd.md) == {root}/.factory/specs/prd.md. Inside the guard, assert the same for {wt}/.FACTORY/specs/prd.md and for {root.parent}/{root.name.upper()}/.worktrees/S-9.01/.factory/specs/prd.md, each with its directory present. Add one TR case: main's Write into an existing {wt}/.factory/ gives write-scopes/stray_state_path. Break: os.path.exists(prefix) alone.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
-   "recorded_in": "orchestrator-widen-walls-write.json"
+   "what_was_done": "The missing tests are in. TC::test_stray_state_path now creates `{wt}/.factory/specs/` and asserts that the existing stray copy still strays, outside the folding guard; inside the guard the same holds for `{wt}/.FACTORY/specs/prd.md` and for `{root.parent}/{ROOT-UPPER}/.worktrees/S-9.01/.factory/specs/prd.md`, each with its directory present. With the identity behaviour weakened (an existence test alone, C2-2's break), the existing `.factory` directory reads as the state directory and the assertions fail. The full-registry case the resolution names is built in the fix round of finding WR-walls-read-6, strengthened in the second round with the temporary region patched off the project: main's Write into an existing `{wt}/.factory/` answers `stray_state_path` through every shipped rule (TH/test_walls_read_registry.py::test_main_write_into_a_stray_factory). Left-for-builder for walls-write (the one remainder): the companion case in its own TH/test_walls_write_rule.py, whose file this unit's hunk does not cover.",
+   "where": "next/tests/hooks/test_classes.py::test_stray_state_path, next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path), next/tests/hooks/test_walls_read_registry.py::test_main_write_into_a_stray_factory",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {
@@ -40260,13 +41734,13 @@
   ],
   "unit": "walls-read",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-walls-write-5",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3 (wave 1) (the unit walls-read). _glob_classes repeats the specificity scan of _state_classes over the same table because the story-path code could not be touched: the next unit that may touch H/paths.py's story-path code folds the two scans into one.",
-   "where": "rewrite/plans/widen/wave-1/LAUNCH-NOTES.md",
-   "recorded_in": "orchestrator-widen-land-1.json"
+   "outcome": "fixed",
+   "what_was_done": "The duplicated specificity scan is folded: `_glob_classes` is the one scan of the class table, and the state branch of `_classify` answers from it (`_state_classes` deleted), so the two scans cannot drift apart. The behaviour is unchanged: the scan is position-independent, matching every class with globs against the path relative to the root, innermost first.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_glob_classes, _classify)",
+   "recorded_in": "widen-walls-read.json"
   }
  },
  {

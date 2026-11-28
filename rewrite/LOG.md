@@ -1998,3 +1998,105 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (584 passed, 3 skipped).
 - Disk at 13:13: 201 GB free.
 
+### 2026-11-28 13:28: `walls-read` reported and is stacked on `team-core`; the stack is in its full check; three launches
+
+- `widen-walls-read-r3` reported at 13:19 after two passes. Fixed and confirmed: the major on the path of ordinary
+  use (`vsdd list` with a loop word or a variable as its kind now gets a remedy the main session can use) and the
+  dead branches. Left: six, none on the path of ordinary use. The climb of a Glob pattern with `..` is open for
+  the fourth time (`WR-walls-read-C1-3`): popping components by hand failed on a wildcard, then on a `.`
+  component and on a linked component. The confirmation's remedy is a change of approach (the operating system
+  resolves the literal prefix; a climb after a wildcard is refused). By the stop rule the unit lands and the six
+  go to `fix-walls-read` on the trunk at once.
+- `team-core` (three of three confirmed at 13:15) was sealed and replayed onto `6e4a539e` as `940d1244`;
+  `walls-read` was sealed and stacked on it as `6eb6b5da` (`hooks.json` regenerated). Build check and static
+  checks green, `scope` clean for both levels.
+- The story run from the top of the stack passed (13:20 to 13:22: 13 of 13, 119 seconds, 46 cents): the first real
+  run with the read-walls rule in the registry, and with `team-core`'s `[team]` section and `gate-wave` below.
+- The full check of the top was started at 13:23 (`bmagvk70s`); one landing takes both levels.
+- Launched without a commit, since the trunk is held: `fix-gate-wave` (13:25; six findings, on its set) and the
+  units `baseline` and `verdicts-rest` (13:27; cut from `6e4a539e`, notes in the call, each with a measured set
+  that holds the tests of the modules it owns). `wave-checks` waits for `fix-gate-wave`: both change the wave
+  gate's module and one of its test files.
+- `hook-core-r4`: its first confirmation confirmed six of eight and left two minors (the rule's decoder still
+  spelled the argument grammar a second time; a missing record entry). Its second fixer made the decoder accept a
+  token exactly when the core's pattern matches it, and is in a whole-suite run; left to finish.
+- Sources for the seven stack findings of this wave's rounds were added to the ledger
+  (`extra-orchestrator-widen-stack.json`, commit `6e4a539e`).
+- Machine at 13:23: load average 90 to 190 (500 this morning), swap 47 GB, 216 GB free.
+
+### 2026-11-28 13:42: `gate-plan` and `schemas` reported; the record written for the ninth compaction
+
+- `gate-plan` reported at 13:30: 18 of 19 confirmed in its second pass (15 minutes on its set), two minors left.
+  Sealed and stacked on `walls-read` as `cdc98227`; build check, static checks and `scope` green; its meeting tests
+  (`b18ovjqfy`) were started at 13:32. Its record had a gap: eight findings of the review, one a blocker, were
+  fixed in the first pass and confirmed, and the fixer's outcome file never listed them; the owner record
+  (`U/.orch/gp_owner.py`, 13 entries) records them as the confirmation found them.
+- Decided: the running full check of `walls-read` is not interrupted for `gate-plan`. One full check at a time;
+  what reports meanwhile is stacked and waits, and the next check takes the whole batch.
+- `schemas` reported at 13:42 (one major left in its own test file); its result is saved, its nine steps are owed.
+- The user asked for a compaction at about 13:35. `rewrite/STATE.md` and `rewrite/WARMUP.md` are brought up to
+  this moment; nothing is committed, because the stack's full check holds the trunk.
+
+### 2026-11-28 13:49: `gate-plan` is red in one test of `gate-wave`'s; a round on that one test
+
+- The meeting tests of `gate-plan` on the three-level stack ended at 13:48 (16 minutes): 762 passed, 8 skipped,
+  1 expected failure, 1 failed: `tests/unit/test_gate_wave_settle.py::test_schedule_missing`. The test asserts
+  the wave gate's refusal when the schedule module is missing, and rests on that module not existing; `gate-plan`
+  ships it. The second time today that a landed test stood on a later unit's absence (the first: `config-set`'s
+  tests and `team-core`'s `[team]` row). The unit's cross test with `gate-wave` passes: the product code agrees.
+- `widen-gate-plan-r3` (`wgxs1k92o`, `wf_5842fe4f-9f5`, 13:49): the one test makes the module absent itself; one
+  hunk line in `wave-2/paths.txt`; `STACK-gate-plan-1` has its source. The full check of `walls-read` runs on.
+
+### 2026-11-28 13:51: `schemas` is closed and stacked on `gate-plan`
+
+- Its second confirmation left one major in its own test file (`WR-schemas-2`: the structural test does not
+  compare the object nodes themselves); what ships is right, so it goes to `fix-schemas` on the trunk. One
+  builder finding (`WB-schemas-1`: two command pages and two registry summaries lack `error`) goes to the spec
+  round. Owner record written.
+- Sealed and stacked on `gate-plan` as `025a649b`, no conflict; build check, static checks, node suites (132)
+  and `scope` green. Meeting tests started at 13:51 (`bzs1u4wzh`): the cross test of `schemas` and `gate-plan`
+  runs for the first time there.
+
+### 2026-11-28 14:13: the preview round reported again; its second pass is not landed; stacked on `schemas`
+
+- `schemas`' meeting tests on the four-level stack ended green at 14:03 (657 passed, 7 skipped, 12 minutes).
+- `fix-preview-r2` reported at 14:06 after two passes. Its first pass (mark `c3f37085`) was confirmed for the
+  block-head grammar and made the bare catch deny by default again; its second pass closed the remaining open
+  list with a closed set of calls, and the confirmation found the set's guard reads function declarations only:
+  a lone `done(p)`, `store.done(p)` or `request.on(p)`, which the trunk flags, passed. A regression does not
+  land, and by the stop rule a test-side lint gets no fifth pass: the lint file was put back to the first pass's
+  confirmed state (18 tests pass), the second pass's tree is kept under `refs/kept/fix-preview-r2-2`
+  (`deedfce3`), and `fix-preview-C2-1` with `fix-preview-r2-C1-1` go to `close-out` with the measured remedy
+  (owner record written). A lint that reads source text by shape has now failed to close in four passes.
+- Sealed (`fix(next): the preview round ...`) and replayed onto `schemas` as `1232e544`; `scope` clean; its
+  measured set is running on the five-level stack (`bzcltr8ei`).
+- Prepared for the landing of `walls-read` and `team-core`: the path lines of `fix-walls-read` and
+  `fix-team-core` in `wave-2/paths.txt`, `U/.orch/fix_round.py` (the launch arguments of a trunk fix round, the
+  base read from git), and the fix rounds' names in `land_record.py`.
+- The full check of `walls-read` was 44% through pytest at 14:04 with no failure.
+- 14:21: the preview round's measured set on the five-level stack ended green (364 passed, 7 skipped; build check
+  clean). It waits in the stack for the next full check.
+
+### 2026-11-28 14:37: `team-core` and `walls-read` have landed (levels twenty-one and twenty-two); every unit of wave 1 is on the trunk
+
+- The full check of the stack's top ended green at 14:34 (started 13:23): build check clean, 30 of 30, node suites,
+  spec lint, pytest 3,187 passed, 12 skipped, 3 expected failures in 71 minutes, no load failure. The story run
+  from the top had passed at 13:22 (13 of 13).
+- Landed at 14:34 by one fast-forward: `team-core` `940d1244` and `walls-read` `6eb6b5da` on `6e4a539e`. No
+  uncommitted file of the main checkout was one the two levels change (checked before the landing).
+- Record: both owner records moved, `unit.sh order` with their 18 outcome files in written order (the owner
+  record last for each), the ledger rebuilt (1,832 findings: 1,458 fixed, 293 left-for-builder, 61 open, 18
+  rejected, 2 not-fixed), no finding of either unit left open or not fixed; `LANDED` (both), package briefs, the
+  source index, spec lint clean, `next.yml` current.
+- With an owner: `fix-walls-read` 6 (the Glob climb, `WR-walls-read-C1-3`, by a change of approach), `fix-team-core`
+  3, `team-sync` 2, `close-out` 3, `lint` 1; three wordings of `wave-1/walls-read.md` are the orchestrating
+  session's after `fix-walls-read`.
+- Prepared while the check ran, for the landings to come: `fix-gate-plan` and `fix-schemas` in
+  `U/.orch/fix_round.py` with their path lines (`fix-schemas` carries `WB-gate-wave-8`), and
+  `U/.orch/gp_p3req02.py`, the record-only correction `WR-gate-plan-C2-1` asks, tried against the files in
+  `gate-plan`'s worktree (each replacement matches once).
+- Found: `schemas` changes the schemas the story reads and the generated block of `story.js` (507 lines), so the
+  stack it lands with owes a story run from its top; it is in the next actions.
+- The process list at 14:26 shows test runs of other projects on this machine (other sessions of the user's):
+  the load average of 470 to 520 is not this work's alone. No process of this work was left behind by a stopped
+  step.

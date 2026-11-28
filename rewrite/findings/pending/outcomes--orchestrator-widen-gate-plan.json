@@ -1,0 +1,80 @@
+[
+ {
+  "id": "WR-gate-plan-1",
+  "outcome": "fixed",
+  "what_was_done": "gate_plan._met_chore finds the chores of the standing epic E-0 among the cycle's stories by their id (S-0.NN) or their place under .factory/stories/E-0/, with the resolved method, on the --story path too; T12 has one row per lack and T26 runs the remedy. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-6",
+  "outcome": "fixed",
+  "what_was_done": "T18 and T21 install the module-map stand-in, and the row 'no reader on the stack: standard, with the reason' has its own assertion. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-7",
+  "outcome": "fixed",
+  "what_was_done": "planlib.guarded names the gate and the subject on every refusal of the four commands (spec, plan, the story id, the run's cycle); T1 asserts both on every refused path. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-10",
+  "outcome": "fixed",
+  "what_was_done": "feature_route has one table for the kind of the fast route's own story: fix on bugfix and hotfix, feature on trivial; T18 asserts the kind per route and that P-ROUTE admits it. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-11",
+  "outcome": "fixed",
+  "what_was_done": "A delta module with no row in the module map is never trivial (D12's second sentence), with its reason; T17 has the row and the cross test's docstring states the rule. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-14",
+  "outcome": "fixed",
+  "what_was_done": "P-ORDER exempts only a story whose resolved method is repo-setup or toolchain; T16 refuses the ci chore while the repo-setup chore is undelivered. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-16",
+  "outcome": "fixed",
+  "what_was_done": "With the stored analysis the sha is the digest of the cycle's units/feature.json and the record is written as on the file path; T18's no-file row reads the record back. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-24",
+  "outcome": "fixed",
+  "what_was_done": "The message names the run, as promise 3.5 does; T26 asserts the text. Fixed by the unit's first fix pass (mark fix-1, b93e09a4) and confirmed by its first confirmation, which confirmed eight of the review's twenty-six and left the eighteen that widen-gate-plan-confirm.json lists; the fixer's outcome file does not name the eight, so the outcome is recorded by the orchestrating session.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/ (gate_plan.py, feature_route.py, planlib.py); next/tests/unit/test_gate_plan_*.py"
+ },
+ {
+  "id": "WR-gate-plan-26",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in a round on the trunk after the unit's landing (fix-gate-plan; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The change of approach its second confirmation gives: PL.finding takes the subject the finding is about and the key carries it (code:rel:subject), every row of PLAN_CHECKS passes that id (the cited contract for P-CITE, located at the citing story; the missing dependency for P-GRAPH:dangling; the wave for P-SCEN), so that two subjects of one row give two findings with two keys.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-plan)"
+ },
+ {
+  "id": "WR-gate-plan-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A record-only correction, made by the orchestrating session on the trunk in the unit's landing record: in rewrite/findings/outcomes/widen-gate-plan.json and widen-gate-plan-fix.json, the entry P3REQ-02 closes its parenthesis after 'by the failing gate' and its where names both tests of tests/unit/test_gate_plan_schedule.py (test_t23_delivered_dependency_layers, test_t23_fixed_wave_is_copied_as_stored).",
+  "where": "rewrite/findings/outcomes/widen-gate-plan.json (entry P3REQ-02)"
+ },
+ {
+  "id": "WB-gate-plan-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): one sentence where the design's pipeline section fed the field list of the route data: the readiness items and the cross-repository story descriptors are typed by the shipped route-data.schema.json ({need, kind, method, repo, depends_on}; {repo, depends_on}), not as story units. The built shape stands.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ },
+ {
+  "id": "WB-gate-plan-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): rewrite/spec/commands/plan-schedule.md, D5's estimate reads 'one per configured convergence.passes', so that the configured default (3) is not taken for a literal 1.",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ },
+ {
+  "id": "WB-gate-plan-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): one sentence in topics/stored-and-derived.md or records/closure.md: an emptied wave is the footprint of a move, not staleness (the rule schedule.py compares stored waves by).",
+  "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)"
+ }
+]

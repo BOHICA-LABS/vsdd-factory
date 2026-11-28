@@ -1,0 +1,259 @@
+{
+ "logs": [
+  "Review of schemas: Not done. The unit works, but two majors are open. All checks pass in the tree, and the counts match the builder's. The tree equals the mark 1bca9023, and the review judged the mark's tree. Every changed path is within the unit's lines in wave-2/paths.txt, apart from its own record files, which ORCHESTRATION allows. Nothing is git-ignored, and nothing points at the other checkout. Rows 1 to 7 of 1.4 hold. Rows 2 and 3 were run through the real entry point, sh bin/vsdd survey story --subject S-9.01 --json, in a story-ready project: row 2 exits 0, the edited schema accepts the output, and config carries review_rules and three numbers; row 3 exits 1, the refusal is accepted, and config is {}. All fourteen of the plan's breaks were applied in a clone of the mark, the build run where a break needs it, and each failed its named tests. The builder's two departures are right: T8 is split into two tests, and the sidecar texts are tighter than the plan's examples. Majors: WR-schemas-1, on the path because it fails promise 3.1: four properties of release-result and repos-split-result have no description, and no test checks for one. WR-schemas-2, not on the path: guards with no test. Seven breaks passed all 170 unit and fixture tests: five on the holdout thresholds (only mean_min is varied by T8), additionalProperties false on a nested node, and the item types of three always-empty lists. The 5.1 row's '../' case is in no fixture. The rest are minors: WR-schemas-3 to WR-schemas-7. Interfaces: 13 checked, 11 as promised. Ledger outcomes: 7 checked, 6 confirmed. S5P-N2's remainder names no package id, and decision D40 item 23 already settled its part 3. The findings are in rewrite/findings/sources/extra-widen-schemas-review.json, which parses as an array. Every scratch directory I made has been removed.. 7 findings, 2 blocker or major.",
+  "Resume: 2 of the journal's 2 saved results served from cache. Call 3 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it).",
+  "Round 1 for schemas: 5 of 7 fixes confirmed, 2 still open.",
+  "Round 2 for schemas: 1 of 2 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-schemas",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/schemas",
+  "base": "1400c846612844d5515c874e940b9df5861d814f",
+  "marks": {
+   "built": "1bca902373bf3173c4ff9331f164d8ddd7e18ebc",
+   "fix-1": "ddafe9bd2857d66e75ae776aeacc48ab7ac272d2",
+   "fix-2": "3e9298b4b4427153390cec950cfc794606ebeec2"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-schemas.json",
+    "widen-schemas-fix.json",
+    "widen-schemas-confirm.json",
+    "widen-schemas-fix-2.json",
+    "widen-schemas-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-schemas.json",
+    "rewrite/findings/sources/extra-widen-schemas-review.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the seven C1 schemas (delta-data, outline-data, module-map-data, score-data, sweep-data, release-result, repos-split-result) typed with every field required, each with valid and invalid fixtures plus sidecars; typed survey.config's review_rules and holdout (stage 1 of D7); fixed the head and bc_paths descriptions; declared ref and proven (WB-records-locks-1); turned the seven spec files into pointers and added the three result-schemas.md sentences. Ran tools/build.py; the prelude block and stamps carry the seven literals. Sixteen tests in tests/unit/test_schemas_widen.py (T1-T11) plus the fixture suite pass through both checkers. Thirteen breaks applied in a scratch copy each failed its named test. Full suite: 2935 passed, 0 failed. Four ledger findings closed fixed, three left-for-builder per plan; one new finding (WB-schemas-1, G7's stale command output lines). Mark recorded.",
+   "mark": "1bca902373bf3173c4ff9331f164d8ddd7e18ebc",
+   "files_changed": 31,
+   "tests": [
+    {
+     "test": "test_the_seven_ship_with_fixtures",
+     "state": "passed"
+    },
+    {
+     "test": "test_every_field_is_typed_and_required",
+     "state": "passed"
+    },
+    {
+     "test": "test_field_lists_are_the_designs",
+     "state": "passed"
+    },
+    {
+     "test": "test_worked_examples",
+     "state": "passed"
+    },
+    {
+     "test": "test_both_checkers_agree_on_every_fixture",
+     "state": "passed"
+    },
+    {
+     "test": "test_relayed_outputs_print_every_field",
+     "state": "passed"
+    },
+    {
+     "test": "test_the_seven_are_prelude_literals",
+     "state": "passed"
+    },
+    {
+     "test": "test_holdout_low_bound_matches_the_configuration (T8, accepted half)",
+     "state": "passed"
+    },
+    {
+     "test": "test_holdout_high_bound_matches_the_configuration (T8, refused half)",
+     "state": "passed"
+    },
+    {
+     "test": "test_real_survey_passes_the_edited_schema (T9a)",
+     "state": "passed"
+    },
+    {
+     "test": "test_refused_survey_passes_the_edited_schema (T9b)",
+     "state": "passed"
+    },
+    {
+     "test": "test_descriptions_say_what_the_code_does (T10)",
+     "state": "passed"
+    },
+    {
+     "test": "test_ref_and_proven_are_declared (T11)",
+     "state": "passed"
+    },
+    {
+     "test": "test_schema_fixtures.py::test_valid_fixture_passes (existing, all new fixtures)",
+     "state": "passed"
+    },
+    {
+     "test": "test_schema_fixtures.py::test_invalid_fixture_fails (existing, all new fixtures with sidecars)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "deleted next/plugins/vsdd-factory/schemas/score-data.schema.json and next/tests/unit/fixtures/schemas/score-data/ in a scratch copy",
+     "test_that_failed": "test_the_seven_ship_with_fixtures"
+    },
+    {
+     "applied": "dropped ui from required in delta-data (scratch copy)",
+     "test_that_failed": "test_every_field_is_typed_and_required"
+    },
+    {
+     "applied": "renamed fixable to fixable_keys in sweep-data (scratch copy)",
+     "test_that_failed": "test_field_lists_are_the_designs"
+    },
+    {
+     "applied": "maximum 11 in score-data value (scratch copy)",
+     "test_that_failed": "test_worked_examples"
+    },
+    {
+     "applied": "minimum -1 in survey holdout mean_min (scratch copy)",
+     "test_that_failed": "test_holdout_high_bound_matches_the_configuration[-0.01]"
+    },
+    {
+     "applied": "value typed [\"number\",\"string\"] and tools/build.py run (scratch copy)",
+     "test_that_failed": "test_both_checkers_agree_on_every_fixture"
+    },
+    {
+     "applied": "error removed from release-result and build run (scratch copy)",
+     "test_that_failed": "test_relayed_outputs_print_every_field"
+    },
+    {
+     "applied": "property late_addition added to delta-data without a build (scratch copy)",
+     "test_that_failed": "test_the_seven_are_prelude_literals"
+    },
+    {
+     "applied": "maximum 2 on the three holdout thresholds in survey.schema.json (scratch copy)",
+     "test_that_failed": "test_holdout_high_bound_matches_the_configuration[1.01]"
+    },
+    {
+     "applied": "review_rules typed integer (scratch copy)",
+     "test_that_failed": "test_real_survey_passes_the_edited_schema"
+    },
+    {
+     "applied": "\"required\": [\"holdout\"] added to config (scratch copy)",
+     "test_that_failed": "test_refused_survey_passes_the_edited_schema"
+    },
+    {
+     "applied": "old head sentence restored in step-result (scratch copy)",
+     "test_that_failed": "test_descriptions_say_what_the_code_does"
+    },
+    {
+     "applied": "proven typed as string (scratch copy)",
+     "test_that_failed": "test_ref_and_proven_are_declared"
+    },
+    {
+     "applied": "\"minimum\": 1 removed from score-data value (scratch copy)",
+     "test_that_failed": "test_schema_fixtures.py::test_invalid_fixture_fails[score-data/invalid_zero.json]"
+    }
+   ],
+   "spec_readback": "rewrite/spec/topics/result-schemas.md: after \"required by that step's data schema.\" now stands the S5P-N2 sentence (\"A fact an agent's row or method names that the step's data schema does not declare is not a data field ... until a schema types it (S5P-N2 part 3).\"); after \"a clerk relaying an error invents nothing.\" stands \"Each of those schemas declares ok and error: the dispatcher prints both on every refusal.\"; a new bullet reads \"A schema that becomes a prelude literal gives each property one type name. The workflow harness refuses a oneOf, an anyOf and a list of types, and emptyOf() has no empty value for one; so survey.config.tier_override stays untyped, and config requires no member, until both read a union.\" The seven files SP/schemas/{delta-data,outline-data,module-map-data,score-data,sweep-data,release-result,repos-split-result}.schema.json are each now a pointer in the words of intake-data.schema.json with its own name. Search for \"{ok, state, version, tag}\" and \"{ok, repos}\": found stale in SP/commands/release.md:49, SP/commands/repos-split.md:39 and the two registry summaries \u2014 recorded as finding WB-schemas-1 (G7), not edited (SP/commands is not this unit's).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | tools/check.py static: \"30/30 checks passed\" | full pytest (background, waited in turn): \"2935 passed, 7 skipped, 1 deselected, 3 xfailed in 7161.91s (1:59:21)\" \u2014 no failure; the three load-flaky tests named in the launch notes did not fail | node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 132 / fail 0 / skipped 0\" | spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow / 0 problem(s)\" | tools/build.py after the schema edits: \"build: 5 file(s) regenerated\" | record files: ARRAYS_OK, ALL_PATHS_VERIFIED | ruff on the new test file: \"All checks passed!\" | git check-ignore on the new fixture paths: exit 1 (nothing ignored)",
+   "tests_passed": 2935,
+   "tests_failed": 0,
+   "findings_fixed": 4,
+   "findings_left": [
+    "L2-catchup-fix-1: parts 1-2 built here (config.review_rules and config.holdout typed with fixtures and T8); stage 2 left-for-builder for prelude (3) (B4a and B5) with the hunks the plan names",
+    "S6B-story-workflow-2: nothing in the shipped file (a union breaks the harness and both empty builders); stage-2 edit rides with prelude (3), scenarios re-run by W2",
+    "S5P-N2: part 1 (the rule) built in result-schemas.md; parts 2 and 3 left-for-builder (agent packages; open question 1)"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [
+    "T8 is implemented as two parametrized tests, test_holdout_low_bound_matches_the_configuration and test_holdout_high_bound_matches_the_configuration, instead of one test named test_holdout_range_is_the_configurations; every case of the plan's T8 table is covered and both halves run config.loads against the schema, but the plan's single test name does not exist",
+    "Invalid-fixture sidecar texts carry the checker's exact message words (e.g. \"$.intent: value 'refactor' is not one of\"), tightened from the plan's looser examples so the substring assertion in test_schema_fixtures is honest"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/schemas/delta-data.schema.json",
+    "rewrite/spec/schemas/outline-data.schema.json",
+    "rewrite/spec/schemas/module-map-data.schema.json",
+    "rewrite/spec/schemas/score-data.schema.json",
+    "rewrite/spec/schemas/sweep-data.schema.json",
+    "rewrite/spec/schemas/release-result.schema.json",
+    "rewrite/spec/schemas/repos-split-result.schema.json",
+    "rewrite/spec/topics/result-schemas.md"
+   ],
+   "deferred": [
+    "L2-catchup-fix-1 stage 2 (tier_override oneOf, emptyOf null branch, dispatch.empty_of, S/survey.py::_empty, holdoutFindings defaults): prelude (3) with B4a/B5, one commit, text in plan section 6",
+    "S6B-story-workflow-2 remainder: re-run of the story scenarios after that stage-2 edit (W2)",
+    "S5P-N2 part 2: the agent-file data rows (tests_added, harnesses, files_covered, screens and the like) to the agent packages; part 3: the five script-read fields of open question 1 (S5P-N2 carries it)",
+    "release-result.state enum: release (4); score dimension names: wf-spike-discover (3); workflows/launch schema: its unit"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "rewrite/spec/commands/release.md, rewrite/spec/commands/repos-split.md, rewrite/spec/registry.toml",
+     "id": "WB-schemas-1",
+     "package": "G7"
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. The unit works, but two majors are open. All checks pass in the tree, and the counts match the builder's. The tree equals the mark 1bca9023, and the review judged the mark's tree. Every changed path is within the unit's lines in wave-2/paths.txt, apart from its own record files, which ORCHESTRATION allows. Nothing is git-ignored, and nothing points at the other checkout. Rows 1 to 7 of 1.4 hold. Rows 2 and 3 were run through the real entry point, sh bin/vsdd survey story --subject S-9.01 --json, in a story-ready project: row 2 exits 0, the edited schema accepts the output, and config carries review_rules and three numbers; row 3 exits 1, the refusal is accepted, and config is {}. All fourteen of the plan's breaks were applied in a clone of the mark, the build run where a break needs it, and each failed its named tests. The builder's two departures are right: T8 is split into two tests, and the sidecar texts are tighter than the plan's examples. Majors: WR-schemas-1, on the path because it fails promise 3.1: four properties of release-result and repos-split-result have no description, and no test checks for one. WR-schemas-2, not on the path: guards with no test. Seven breaks passed all 170 unit and fixture tests: five on the holdout thresholds (only mean_min is varied by T8), additionalProperties false on a nested node, and the item types of three always-empty lists. The 5.1 row's '../' case is in no fixture. The rest are minors: WR-schemas-3 to WR-schemas-7. Interfaces: 13 checked, 11 as promised. Ledger outcomes: 7 checked, 6 confirmed. S5P-N2's remainder names no package id, and decision D40 item 23 already settled its part 3. The findings are in rewrite/findings/sources/extra-widen-schemas-review.json, which parses as an array. Every scratch directory I made has been removed.",
+   "tests_rerun": "The tree was the same as the mark 1bca9023 throughout.\n- build.py --check: \"build --check: all generated copies are current\" (exit 0).\n- check.py static: \"30/30 checks passed\".\n- Full pytest (--ignore-glob='tests/cross/*', latency test deselected): \"2935 passed, 7 skipped, 1 deselected, 3 xfailed in 7218.92s (2:00:18)\", no failures.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 132, pass 132, fail 0.\n- spec_lint: registry 51 schema, \"0 problem(s)\".\n- ruff --select F821,F822 and the default rule set on tests/unit/test_schemas_widen.py: \"All checks passed!\".\n- Unit tests (test_schemas_widen.py with test_schema_fixtures.py): 170 passed. Again with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: 170 passed.\n- Without node on PATH, T5 and T6 fail as the plan says; they do not skip.\n- Breaks in the clone: all 14 of the plan's breaks (T1 to T11, the fixture break, VSA-14) failed their named tests. Seven reviewer breaks passed every test (see WR-schemas-2). Two more failed tests as they should: ref made required, and closure-record closed.",
+   "interfaces_checked": 13,
+   "interfaces_as_promised": 11,
+   "outcomes_checked": 7,
+   "outcomes_confirmed": 6,
+   "findings": 7,
+   "blockers": 0,
+   "majors": 2
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 7 review findings (WR-schemas-1 to -7) in the schemas unit worktree /Users/jmagady/dev2/vsdd-factory-units/schemas. WR-1: the four missing descriptions added in the reviewer's words (release-result ok/version/tag, repos-split-result ok); build run; T2 asserts a non-empty description at every property node of the seven. WR-2: T3 replaced by a structural test (test_constraints_match_the_designs over a hand-typed CONSTRAINTS table covering the seven plus survey.config and survey.config.holdout: property lists, type, enum, minima/maxima, items type/$ref, required, no additionalProperties); T8 parametrized over all three thresholds (test_holdout_range_is_the_configurations[_refused]) plus test_holdout_threshold_missing_is_refused; T4 adds a key at every nested object; valid_hotfix fills the three id lists; valid_two-epics carries '../S-9.04'. All seven reviewer breaks plus the WR-1/WR-3/WR-4/WR-5 breaks were verified failing their named tests in a scratch mutation pass (files restored after; scratch dirs removed). WR-3: the dead assert replaced; lone-$ref passes, type list fails. WR-4: proven's description names the import closure of _standing; T11 asserts it. WR-5: config description now lists every path-A member (tier_override, review_rules, holdout, notes, revise, guidance, frame) with a holding test. This intentionally departs from plan promise 3.2's prose (the finding is about 3.2; structural promises unchanged); the stage-2 remainder of L2-catchup-fix-1 shrinks accordingly, recorded in rewrite/findings/outcomes/widen-schemas-fix.json. WR-6: result-schemas.md's relayed list gained the two schemas (spec_lint clean); WB-schemas-1's resolution extended with the brief-regeneration sentence. WR-7: the spec sentence cites '(decision D40, item 23)'; the corrected S5P-N2 outcome (part 3 settled by D40 item 23, part 2 owned by A2a, A3, A2b, A4, A5 per WG2-agents-6) and the updated L2-catchup-fix-1 are recorded as extra objects in the outcomes file. Transparency note: an early json round-trip reformatted survey.schema.json; restoring from HEAD briefly dropped the builder's uncommitted config edit, which I reconstructed verbatim from the generated S_SURVEY literal, verified equal except my intended description change, and rebuilt. Checks: build --check clean; check.py static 30/30; the unit's pytest line (9 files, one process) 494 passed, 2 skipped, 5:17, nothing failed under load; node suites 132 pass/0 fail; spec_lint 0 problems. No foreign defects found (rewrite/findings/sources/extra-widen-schemas-fix.json is []). Mark: ddafe9bd2857d66e75ae776aeacc48ab7ac272d2. Key paths: next/plugins/vsdd-factory/schemas/{release-result,repos-split-result,closure-record,survey}.schema.json; next/tests/unit/test_schemas_widen.py; next/tests/unit/fixtures/schemas/{delta-data/valid_hotfix,outline-data/valid_two-epics}.json; rewrite/spec/topics/result-schemas.md; rewrite/findings/outcomes/widen-schemas-fix.json; rewrite/findings/sources/extra-widen-schemas-fix.json.",
+     "mark": "ddafe9bd2857d66e75ae776aeacc48ab7ac272d2",
+     "tests_passed": 494,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. cd next && uv run --no-sync python tools/check.py static: '30/30 checks passed'. Pytest line in one process (test_schemas_widen.py, test_schema.py, test_schema_fixtures.py, test_config_set_schema.py, test_story_ready.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint): '494 passed, 2 skipped in 317.68s', no load failures. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'pass 132, fail 0'. python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'. Both findings JSON files parse as arrays. Mark: sh rewrite/tools/unit.sh mark schemas fix-1 printed ddafe9bd2857d66e75ae776aeacc48ab7ac272d2. No target of the pytest line was dropped; every named file exists in the worktree.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree matches the mark refs/widen/schemas/last (ddafe9bd): every file changed since 1400c846 hashes the same as the mark's copy, and the changed-file sets are equal, so the tree I judged is the mark's. I also read the whole of 1bca902..ddafe9bd. Results:\n- `tools/build.py --check`: \"all generated copies are current\".\n- `tools/check.py static`: 30/30 checks passed.\n- The pytest line ran in one process with no target dropped (every target exists): 494 passed, 2 skipped, 0 failed, in 362 s at a load average near 488.\n- `node --test` (workflows and conformance): 132 tests, 132 pass, 0 fail.\n- `spec_lint`: 0 problems.\n- `ruff check --no-cache --select F821,F822` and default `ruff check --no-cache` on `tests/unit/test_schemas_widen.py`: all checks passed.\n- I did not run `tools/build.py` without `--check`, because I changed no source. I wrote only `rewrite/findings/outcomes/widen-schemas-confirm.json`, and it parses as an array.\n\nRows of plan 1.4, through `sh next/plugins/vsdd-factory/bin/vsdd` in a project built by story_ready:\n- Row 2: exit 0, the survey schema accepts the output, config `{tier_override: null, review_rules: '', holdout: {0.85, 0.6, 0.15}}`.\n- Row 3 (no marker): exit 1, accepted, config `{}`.\n- Row 5 cannot be reached through the real command in this tree: `vsdd release --json` and `vsdd repos split --json` exit 2 with only `{ok, error}` (\"no command matches\"), because neither command is built yet (release, wave 4). T6 holds the rule through `empty_of`, as plan 1.3 and seam 2 say. This was already so before the fix and is not a finding.\n- Rows 1, 4, 6 and 7 hold through the checks, T5, T8 and the fixture tests.\n\nBreaks were made in a clone of the mark, as `ORCHESTRATION.md` section 3 gives it, built where a schema changed. Each named test was run with `next/.venv/bin/python -B -m pytest`:\n- WR-schemas-1: removing delta-data's intent description, or release-result's ok description, fails `test_every_field_is_typed_and_required`. All 40 property nodes of the seven now have a description, and S_RELEASE and S_REPOS_SPLIT carry them.\n- WR-schemas-2: each of the reviewer's seven breaks fails `test_constraints_match_the_designs` plus one more test: T8 refused `[1.01-must_pass_min]`, T8 missing `[stddev_max]`, `test_worked_examples` (the key added at nested objects), or T5 and `test_valid_fixture_passes[delta-data/valid_hotfix.json]`.\n  - The class is not closed. Five added constraints the table does not name each left all 184 tests passing: maximum on files_estimate, an enum on dimension, an enum on state, maxLength on title, and min/maxLength on review_rules.\n- WR-schemas-3: a property typed `['string', 'null']` fails T2, and a lone `$ref` with a description passes.\n- WR-schemas-4: restoring the old proven text fails `test_ref_and_proven_are_declared`.\n- WR-schemas-5: dropping 'frame' fails `test_config_description_names_the_surveys_members` with a build, and dropping 'notes' fails it without one.\n- WR-schemas-6 and WR-schemas-7, read back:\n  - result-schemas.md lists `[[schema:release-result]]` and `[[schema:repos-split-result]]`, and cites \"(decision D40, item 23)\". No \"S5P-N2 part 3\" is left in `rewrite/spec`.\n  - D40 item 23 reads \"Not typed: they stay in data, named in each method's Result\".\n  - WB-schemas-1's resolution is extended to regenerate the briefs.\n  - The owners A2a, A3, A2b, A4 and A5 match ORDER.md and WG2-agents-6.\n\nBeside the fix:\n- Plan T3's name `test_field_lists_are_the_designs` is gone, renamed to `test_constraints_match_the_designs`. The account reports the rename. No file still references the old T3 or T8 names, except the builder's own outcome, which widen-schemas-fix.json replaces.\n- No promise of section 3 changed in structure. Only the prose of 3.2 changed, and the account reports it.\n- I found no problem in another unit's files, so there is no sources file this round.\n- I removed every scratch directory I made.",
+     "checked": 7,
+     "confirmed": 5,
+     "still_open": 2
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Both findings fixed in /Users/jmagady/dev2/vsdd-factory-units/schemas; mark recorded. WR-schemas-2 (major): _constraint_problems in next/tests/unit/test_schemas_widen.py now compares each property's whole constraint tree in both directions \u2014 keyword set minus {description, properties, required} equal to the table's, every value with it; items carved and compared as whole dicts so an object items carries only its type and its nested node is checked as its own row; test_constraints_match_the_designs also asserts every node _typed_nodes yields for the seven is a key of CONSTRAINTS and every config-subnode of survey is one. All five reviewer breaks (maximum 100 on files_estimate; enum on scores[].dimension; enum on release-result.state; maxLength on epics[].title; minLength/maxLength on survey.config.review_rules) plus the reviewer's seven original breaks plus a new unnamed-node break now fail the test (14-mutation pass; breaks (a) and (s1) re-proven in strict isolation with byte-identical restores). WR-schemas-5 (minor): new test_config_description_names_the_printed_keys runs vsdd survey story in a story_ready project, takes the config keys the survey really prints, and asserts each is named in the config description of survey.schema.json and of S_SURVEY (break verified: dropping 'review_rules, ' from the description fails it). The plan-frame survey that prints notes/revise/guidance/frame does not exist in this tree (vsdd survey plan refuses), so PATH_A_CONFIG_MEMBERS stays as the description-text guard and the L2-catchup-fix-1 stage-2 remainder takes the measured duty back (recorded in the outcomes file). NOTE FOR THE ORCHESTRATOR: the stage-2 commit of L2-catchup-fix-1 (prelude (3)) needs a hunk on next/tests/unit/test_schemas_widen.py (a schemas-unit file) for two duties recorded in rewrite/findings/outcomes/widen-schemas-fix-2.json: replace PATH_A_CONFIG_MEMBERS with a real plan-frame survey's printed config keys, and bring the CONSTRAINTS survey rows to the stage-2 shape (tier_override oneOf, three members required) \u2014 the tightened comparison fails loudly until then. INCIDENT, DISCLOSED: my first mutation script's EXIT trap fired after it removed its own backup directory, leaving the accumulated schema mutations on disk; I reversed every mutation exactly and rewrote the five touched schema files in the family's house style (survey.schema.json rebuilt from the HEAD bytes plus the builder's config change). Proof of exactness: 31 unit tests pass and tools/build.py --check regenerates the builder's prelude byte for byte; the survey.schema.json diff against HEAD is back to the builder's 17 insertions, 1 deletion (the config block). Scratch files removed. No foreign defects found (extra-widen-schemas-fix-2.json is an empty array). No target of the pytest line named a file missing from the worktree. The three known load-sensitive trunk tests did not arise in this line.",
+     "mark": "3e9298b4b4427153390cec950cfc794606ebeec2",
+     "tests_passed": 627,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"all generated copies are current\"; check.py static: 30/30 passed; pytest line (one process, the unit's ten named paths): 495 passed, 2 skipped in 139.65s; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail; spec_lint.py: 0 problem(s). Mark: sh rewrite/tools/unit.sh mark schemas fix-2 printed 3e9298b4b4427153390cec950cfc794606ebeec2. Both record files (rewrite/findings/outcomes/widen-schemas-fix-2.json, rewrite/findings/sources/extra-widen-schemas-fix-2.json) parse as arrays.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I checked the working tree against the mark refs/widen/schemas/last (3e9298b4) before judging it. Tracked files have no diff against the mark, and every untracked file is byte-identical to its copy in the mark, so the tree I judged is the mark's tree. The fix round's diff, ddafe9bd..3e9298b4, which I read in full, changes these files:\n- next/tests/unit/test_schemas_widen.py: adds _UNCONSTRAINING and _carved, rewrites _constraint_problems and test_constraints_match_the_designs, adds test_config_description_names_the_printed_keys, and adds a comment on PATH_A_CONFIG_MEMBERS.\n- Four shipped schemas (delta-data, outline-data, release-result, score-data): whitespace changes only. Parsed, each is equal to its ddafe9bd version, and the spec pointer files are unchanged.\n- Outcome files: widen-schemas-confirm.json, widen-schemas-fix-2.json (which also re-records L2-catchup-fix-1 as left-for-builder, stage-2 duties 1 and 2), and extra-widen-schemas-fix-2.json, which is an empty list.\nEvery changed file is on the unit's lines of wave-2/paths.txt.\n\nThe five commands, each run once:\n- build.py --check printed \"build --check: all generated copies are current\", exit 0.\n- check.py static printed \"30/30 checks passed\", exit 0.\n- The pytest line printed \"495 passed, 2 skipped in 117.23s\", exit 0. Every target names a file in the worktree, so none was dropped. No test failed under load.\n- node --test (workflows and conformance) gave 132 tests, 132 pass, 0 fail.\n- spec_lint.py printed \"0 problem(s)\".\nI also ran ruff over tests/unit/test_schemas_widen.py, once with --select F821,F822 and once with the default rules; both printed \"All checks passed!\". I did not run tools/build.py in the worktree, because I changed none of its sources.\n\nRows 2 and 3 of 1.4, run through `sh P/bin/vsdd survey story --subject S-9.01 --json` in a project built like story_ready:\n- With the caller marker: exit 0, no schema errors, and config is {tier_override: null, review_rules: \"\", holdout: {0.85, 0.6, 0.15}}.\n- Without the marker: exit 1, no schema errors, and config is {}.\nRow 1 is the build and checks above. Rows 4 to 7 are covered by tests in the pytest line that passed.\n\nBreaks were made in a clone of the mark as ORCHESTRATION.md section 3 gives it, run with next/.venv/bin/python -B -m pytest from the clone's next/, and each was restored byte for byte. The clone ended clean in git status.\n\nWR-schemas-2:\n- These breaks each fail test_constraints_match_the_designs, each alone: the first confirmation's (a) to (e), the reviewer's seven, the unnamed-node break, and an anyOf on the epics items.\n- Three breaks at the object node itself, each built with build.py, left test_schemas_widen.py, test_schema_fixtures.py and test_schema.py at 218 passed: (f) an anyOf with files_estimate maximum 100 on the delta-data root; (g) a oneOf with scores maxItems 3 on the score-data root; (h) an anyOf with review_rules maxLength 200 on survey.config.\n- With (f) built, the Python checker refuses files_estimate 150 and the harness's validateValue accepts it, yet test_both_checkers_agree_on_every_fixture still passes.\n\nWR-schemas-5:\n- Dropping 'review_rules, ' from the config description fails test_config_description_names_the_printed_keys, with or without a build. With a build it also fails test_config_description_names_the_surveys_members.\n- Adding a member (gate_budget) to the config of the story survey in vsdd/state/survey.py fails only the new test; the tuple test and T9a pass.\n- The duty to measure the plan frame is back with the stage-2 commit of L2-catchup-fix-1 (B4a, B5), in widen-schemas-fix-2.json, and widen-schemas-fix.json does not contradict it. One small weakness: the test matches keys as substrings of the prose.\n\nNothing from another unit failed, so nothing went to a sources file and no extra-widen-schemas-confirm-2.json was written. next/tests/__pycache__ and next/tools/__pycache__ were already there before this session (04:21 and 08:52) and are ignored by git; I left them alone. I wrote only rewrite/findings/outcomes/widen-schemas-confirm-2.json, which parses as a list. All scratch directories I made are removed.",
+     "checked": 2,
+     "confirmed": 1,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-schemas-2",
+    "severity": "major",
+    "file": "next/tests/unit/test_schemas_widen.py (_constraint_problems, _typed_nodes, test_constraints_match_the_designs)",
+    "problem": "Class not closed, at the object nodes themselves. The property and items parts are fixed: (a) to (e), the reviewer's seven, the unnamed-node break and an items anyOf each fail test_constraints_match_the_designs. But _constraint_problems compares only a table node's properties, required and additionalProperties, not the node's other keywords. That matters at the nodes that are no property's fragment: the seven roots and survey.config. _typed_nodes does not descend into anyOf or oneOf, so the reverse check does not see them either. Three breaks, each built, left test_schemas_widen.py, test_schema_fixtures.py and test_schema.py at 218 passed: (f) on the delta-data root, anyOf [{properties: {files_estimate: {maximum: 100}}}], which is break (a) moved up one level; (g) on the score-data root, oneOf [{properties: {scores: {maxItems: 3}}}]; (h) on survey.config, anyOf [{properties: {review_rules: {maxLength: 200}}}]. With (f) built, the Python checker refuses files_estimate 150 and the harness's validateValue accepts it (it reads no combinator next to a type), yet test_both_checkers_agree_on_every_fixture passes. So the module's rule that a keyword one checker does not enforce must not survive is not guarded either. The outcome's 'the class is closed' does not hold in this part. This is not on the path of ordinary use: the shipped schemas are right today, and only a later edit goes unguarded.",
+    "proposed_fix": "Change of approach: compare the whole tree in one test, not by chosen keywords. Strip the annotations ($schema, $id, title, description) from the shipped file at every depth. Then assert equality with a schema expanded from the CONSTRAINTS table: {type: object, properties, required} per row, with each object property's or items' node taken from its own row. Do this for each of the seven, and for raw['properties']['config'] of survey. The smallest version of the same rule: in _constraint_problems, for every table node, set(node) - {'$schema', '$id', 'title', 'description', 'properties', 'required'} == {'type'}, and node['type'] == 'object'. Breaks: (f), (g) and (h) each fail test_constraints_match_the_designs, and (a) to (e), the reviewer's seven and the unnamed-node break still fail it. As left-for-builder, the natural owner is the next commit that edits the CONSTRAINTS table: the stage-2 commit of L2-catchup-fix-1 (duty 2 in widen-schemas-fix-2.json).",
+    "packages": [
+     "C1"
+    ]
+   }
+  ]
+ }
+}

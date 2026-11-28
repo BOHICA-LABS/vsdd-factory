@@ -20,6 +20,54 @@
 # builds and commits it.
 *  any  next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml
 
+# The round on the trunk after gate-wave's landing (2026-11-28 13:24, the orchestrating session): the six findings
+# its second confirmation left (WR-gate-wave-7, -15, -16, -19, -C1-5, -C2-1), each a named hunk of the unit's files.
+fix-gate-wave  own  rewrite/findings/outcomes/fix-gate-wave*.json
+fix-gate-wave  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-gate-wave  hunk next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py
+fix-gate-wave  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+fix-gate-wave  hunk next/tests/unit/test_gate_wave_job.py
+fix-gate-wave  hunk next/tests/unit/test_gate_wave_fix.py
+fix-gate-wave  hunk next/tests/unit/test_gate_wave_tree.py
+fix-gate-wave  hunk next/tests/cross/test_baseline__gate_wave.py
+fix-gate-wave  hunk rewrite/spec/commands/gate-wave.md
+
+# The round on the trunk after walls-read's landing (2026-11-28, the orchestrating session): the six findings its
+# third round left (WR-walls-read-C1-3, widen-walls-read-r3-C1-1, -C2-1, -C2-2, -C2-3, -C2-4), each a named hunk of
+# the unit's files.
+fix-walls-read  own  rewrite/findings/outcomes/fix-walls-read*.json
+fix-walls-read  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+fix-walls-read  hunk next/tests/hooks/test_walls_read_*.py
+fix-walls-read  hunk next/tests/hooks/cases/read-walls.toml
+fix-walls-read  hunk rewrite/spec/rules/read-walls.md
+
+# The round on the trunk after team-core's landing (2026-11-28, the orchestrating session): WR-team-core-C1-1 and
+# -C2-1 (one character reader of the git configuration with a generated differential test) and WB-team-core-4 (the
+# grammar's home in the spec).
+fix-team-core  own  rewrite/findings/outcomes/fix-team-core*.json
+fix-team-core  hunk next/plugins/vsdd-factory/py/vsdd/state/mount.py
+fix-team-core  hunk next/tests/unit/test_team_core_remotes.py
+fix-team-core  hunk rewrite/spec/topics/state-directory.md
+fix-team-core  hunk rewrite/spec/tables/team-checks.toml
+
+# The round on the trunk after gate-plan's landing (2026-11-28, the orchestrating session): WR-gate-plan-26 (a
+# finding's key carries its subject).
+fix-gate-plan  own  rewrite/findings/outcomes/fix-gate-plan*.json
+fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-gate-plan  hunk next/tests/unit/test_gate_plan_*.py
+fix-gate-plan  hunk rewrite/spec/commands/gate-plan.md
+
+# The round on the trunk after the landing of schemas (2026-11-28, the orchestrating session): WR-schemas-2 (the
+# structural test compares the whole tree) and WB-gate-wave-8 (the evidence schema declares the wave record's fields).
+fix-schemas  own  rewrite/findings/outcomes/fix-schemas*.json
+fix-schemas  hunk next/tests/unit/test_schemas_widen.py
+fix-schemas  hunk next/plugins/vsdd-factory/schemas/evidence-record.schema.json
+fix-schemas  hunk rewrite/spec/schemas/evidence-record.schema.json
+fix-schemas  hunk next/tests/unit/fixtures/schemas/evidence-record/*
+fix-schemas  hunk rewrite/spec/records/evidence.md
+
 # Seam 2 (ORDER.md section 3), below every unit of the wave but delivery-pr.
 seam-2  own  next/tests/lint/test_seam_2_*.py
 seam-2  own  next/tests/unit/test_seam_2_*.py
@@ -511,6 +559,10 @@ gate-plan  hunk rewrite/spec/commands/gate-plan.md
 gate-plan  hunk rewrite/spec/commands/plan-schedule.md
 gate-plan  hunk rewrite/spec/commands/feature-route.md
 gate-plan  hunk rewrite/spec/schemas/route-data.schema.json
+# Sanctioned for the third round (2026-11-28 13:49, the orchestrating session; STACK-gate-plan-1): gate-wave's test
+# of the missing schedule asserts that no schedule module exists, which is untrue on a tree that holds this unit's;
+# the hunk is that one test, which makes the module absent itself.
+gate-plan  hunk next/tests/unit/test_gate_wave_settle.py
 
 # The story gates are baseline's this wave: insertions only (ORDER.md 1).
 baseline  own  next/plugins/vsdd-factory/py/vsdd/gates/baseline.py
