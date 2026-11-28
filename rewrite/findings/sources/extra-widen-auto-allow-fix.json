@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-auto-allow-F1-1",
+    "origin": "widening auto-allow, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "Review finding WR-auto-allow-1 asks that the four value-taking filter commands (pytest 2>&1 | tail -n 20, | head -n 50, | grep -A 5, git log | head -n 3) enter seam 1's corpus of ordinary commands, so the stacked run exercises them. The corpus file is seam-1's by rewrite/plans/widen/wave-1/paths.txt and this unit holds no hunk on it, so the rows live only in this unit's own cases/auto-allow.toml.",
+    "proposed_resolution": "Seam 1 (or the orchestrating session) adds four [[entry]] rows carrying the value spellings: 'cd {wt} && pytest -q tests/test_x.py 2>&1 | tail -n 20', '... | head -n 50', '... | grep -A 5 FAILED' and 'git -C {wt} log --oneline -5 | head -n 3', where root/worktree placeholders match the file's existing entries.",
+    "packages": ["seam-1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-auto-allow-F1-2",
+    "origin": "widening auto-allow, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/runner_helpers.py (launch, run_hook)",
+    "problem": "Review finding WR-auto-allow-11 asks for an explicit environment on the launcher rows; the test passes one, but both runner_helpers.launch and runner_helpers.run_hook copy os.environ and merge the given environment over it, so a child still inherits every ambient variable the caller does not name (CLAUDE_PLUGIN_ROOT, VSDD_* leftovers). The file is session-rules' and this unit holds no hunk on it.",
+    "proposed_resolution": "Give launch and run_hook an env_only mode (or a parameter that starts from a fixed minimal environment) and use it from the rule units' launcher tests, so a child's environment is exactly what the test names.",
+    "packages": ["H1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-auto-allow-F1-3",
+    "origin": "widening auto-allow, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (parse)",
+    "problem": "Review finding WR-auto-allow-16 notes that sh, bash and dash consult CDPATH for a bare relative cd argument, so a relative cd the parse resolves against the cwd can run elsewhere; this unit now approves a leading cd only with an absolute or ./, ../ argument. The limitation itself lives in shell.parse, which resolves a relative cd against the cwd and cannot know the caller's CDPATH; the file is H5's and this unit holds no hunk on it.",
+    "proposed_resolution": "Record the limit in shell.parse's documentation (a segment's where for a bare relative cd assumes CDPATH is unset), or give parse a flag that marks a cd segment 'divertible'; no behavioural change is needed while auto-allow refuses such cds.",
+    "packages": ["H5"],
+    "on_slice_path": true
+  }
+]

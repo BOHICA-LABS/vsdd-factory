@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-auto-allow-r4-C1-1",
+    "origin": "widen-auto-allow-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md",
+    "problem": "Met on the way, not caused by this round's fix and not auto-allow's: on the wave-1 stack the story-ready loader fails, so 34 tests of tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py fail or error (12 failed, 22 errors), the same way in the full pytest line and when the two files run by themselves (40 s, so not load). Every one is tests.e2e.fixtures.load.LoadFailed: 'load: make_ready: the state flush did not settle: {ok: False, state: partial, ... rejected: [{path: .factory/specs/architecture/SS-01.md, problems: [frontmatter_invalid: depends_on must be a list, got str, reference_malformed: depends_on: '' is not a well-formed subsystem identifier]}], error: some changed files stay uncommitted}'. The overlay file carries `depends_on: \"\"`. Measured in scratch clones with the worktree's interpreter: tests/unit/test_e2e_fixture.py::test_loader_builds_a_ready_project passes at c76c3164, f71f6a81 and 29ba42bb and fails at 8ed26feb (the catalogue unit), 5d78d260, 7bbed381 and the base 987f835f, so the catalogue unit's replay onto the trunk turned the fenced first-run overlay invalid. The first headless story run loads this fixture, so its loader fails on the stack.",
+    "proposed_resolution": "The catalogue unit settles which side is wrong against its spec: either the fenced overlay's SS-01.md writes `depends_on: []` (the orchestrating session edits the fenced file, as the catalogue plan's 'catalogue <- the fence (first-run)' line foresees), or the catalogue's frontmatter check reads an empty `depends_on` as no dependencies (note the plugin's own templates/subsystem.md and templates/story.md write `depends_on: ` empty). Test: on the stack, uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_e2e_fixture.py tests/unit/test_e2e_probe.py passes (48 tests); break: put `depends_on: \"\"` back and test_loader_builds_a_ready_project fails with the rejection above.",
+    "packages": ["S1", "C2", "E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-auto-allow-r4-C1-2",
+    "origin": "widen-auto-allow-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_catalogue_views.py (approve_spec)",
+    "problem": "Met on the way, not caused by this round's fix and not auto-allow's: tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses fails on the stack with ImportError: cannot import name '_cycle' from 'tests.unit.story_ready'. approve_spec does `from .story_ready import _cycle`; commit 4ee27b22 (the story-ready fixture) removed `_cycle` from tests/unit/story_ready.py in favour of tests/e2e/fixtures/load.make_ready, and the catalogue unit (8ed26feb) was replayed after it. It fails the same way by itself in the worktree and in a scratch clone at the base 987f835f, so it is deterministic and older than auto-allow.",
+    "proposed_resolution": "In tests/unit/test_catalogue_views.py::approve_spec, stop importing the removed private helper: write the cycle record directly with vsdd.state.cycles.cycle_write(root, {id, kind: product, title, route: standard, opened: vsdd.state.store.now(), baseline: '', request: brief}) — the record _cycle wrote — or call the loader's public recipe, then open and settle the brief and spec decisions as now. Test: test_n22_epic_adr_and_spec_statuses passes on the stack; break: restore the import and it fails with the ImportError above.",
+    "packages": ["S1", "C2"],
+    "on_slice_path": false
+  }
+]

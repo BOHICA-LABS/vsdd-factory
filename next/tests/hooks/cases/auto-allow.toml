@@ -1,0 +1,935 @@
+# The rows of the auto-allow rule (plan widen wave 1 auto-allow.md 1.3, 1.4).
+# This file is an array of [[row]] tables — deliberately not [[case]], which
+# the fenced test_rule_tables.py and test_rule_cases.py know and pass over.
+#
+# Keys of a row:
+#   id       unique
+#   scope    the configured scope of the case's project: off, core, extended
+#   caller   an agent_type; "" is the main session (no agent_type, no agent_id)
+#   tool     Bash, Read, Edit or Workflow
+#   call     the Bash command text, or the file path of Read/Edit
+#   input    the Workflow tool_input (inline table)
+#   judging  ids of the rules the row needs judging (fixture stand-ins)
+#   force    "" | "advise" | "block": one judging fixture forced to speak
+#   pair     the approved row this refusal differs from in one thing
+#   launcher true: also run through py/launch.sh under sh, bash and dash
+#   expect   allow | none | ask | block | advise
+#
+# Placeholders in call and input: {root} the project root, {wt} the story
+# worktree, {plugin} the running plugin, {other} a second factory project.
+
+# --- approved ------------------------------------------------------------------
+
+[[row]]
+id = "read-method"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{plugin}/methods/tdd.md"
+launcher = true
+expect = "allow"
+
+[[row]]
+id = "vsdd-agent"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "vsdd -C '{root}' config --json"
+expect = "allow"
+
+[[row]]
+id = "vsdd-main"
+scope = "off"
+caller = ""
+tool = "Bash"
+call = "vsdd status"
+expect = "allow"
+
+[[row]]
+id = "vsdd-main-note"
+scope = "core"
+caller = ""
+tool = "Bash"
+call = "vsdd note x"
+pair = "vsdd-main"
+expect = "allow"
+
+[[row]]
+id = "vsdd-agent-gate"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "vsdd -C '{root}' gate green --story S-1.02"
+pair = "vsdd-agent"
+expect = "allow"
+
+[[row]]
+id = "vsdd-main-brief"
+scope = "core"
+caller = ""
+tool = "Bash"
+call = "vsdd checkpoint brief"
+pair = "vsdd-main-note"
+expect = "allow"
+
+[[row]]
+id = "test"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q"
+launcher = true
+expect = "allow"
+
+[[row]]
+id = "test-tail"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q tests/test_x.py 2>&1 | tail -n 20"
+pair = "test"
+expect = "allow"
+
+[[row]]
+id = "test-head-n"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q 2>&1 | head -n 50"
+pair = "test"
+expect = "allow"
+
+[[row]]
+id = "filter-grep"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q 2>&1 | grep -A 5 FAILED"
+pair = "test"
+expect = "allow"
+
+[[row]]
+id = "test-spaced"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = 'cd "{wt}" && pytest -q'
+pair = "test"
+expect = "allow"
+
+[[row]]
+id = "commit"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' add -A && git -C '{wt}' commit -m leg5"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "commit-message"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && git commit -m \"Add the parser's happy path\""
+judging = ["merge-guard"]
+pair = "commit"
+expect = "allow"
+
+[[row]]
+id = "git-status"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && git status --short"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "git-diff"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' diff --stat"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "git-log"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' log --oneline -5 | head -n 3"
+judging = ["merge-guard"]
+expect = "allow"
+
+[[row]]
+id = "edit"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+expect = "allow"
+
+[[row]]
+id = "edit-write"
+scope = "core"
+caller = "vsdd-factory:product-owner"
+tool = "Write"
+call = "{root}/.factory/specs/product/prd.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "allow"
+
+[[row]]
+id = "edit-po"
+scope = "core"
+caller = "vsdd-factory:product-owner"
+tool = "Edit"
+call = "{root}/.factory/specs/product/prd.md"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "allow"
+
+[[row]]
+id = "workflow"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:story", args = "S-1.02" }
+launcher = true
+expect = "allow"
+
+[[row]]
+id = "lint"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && ruff check ."
+expect = "allow"
+
+[[row]]
+id = "read-only"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && grep -rn 'TODO' src | head -20"
+judging = ["read-walls", "secrets"]
+expect = "allow"
+
+[[row]]
+id = "ro-cat"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && cat src/lib.rs"
+judging = ["read-walls", "secrets"]
+pair = "read-only"
+expect = "allow"
+
+[[row]]
+id = "ro-ls"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && ls -la"
+judging = ["read-walls", "secrets"]
+pair = "read-only"
+expect = "allow"
+
+[[row]]
+id = "ro-rg"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && rg -n foo src"
+judging = ["read-walls", "secrets"]
+pair = "read-only"
+expect = "allow"
+
+[[row]]
+id = "ro-find"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && find . -name '*.py' -type f"
+judging = ["read-walls", "secrets"]
+pair = "read-only"
+expect = "allow"
+
+# --- no permit: scope --------------------------------------------------------
+
+[[row]]
+id = "scope-test-at-off"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "scope-git-at-off"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' diff --stat"
+pair = "git-diff"
+expect = "none"
+
+[[row]]
+id = "scope-lint-at-core"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && ruff check ."
+pair = "lint"
+expect = "none"
+
+# --- no permit: cmd-tail ------------------------------------------------------
+
+[[row]]
+id = "cmd-tail-semi"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q ; id"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-curl"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q && curl x"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-subst"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = 'cd "{wt}" && pytest -q $(id)'
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-backtick"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = 'cd "{wt}" && pytest -q `id`'
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-redirect"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q > /tmp/x"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-pipe-sh"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q | sh"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-sh-c"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && sh -c 'pytest -q'"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-eval"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && eval pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-xargs"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && xargs pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-env"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && env pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-assign"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && X=1 pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-tail-fused"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -qx"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cd-opt"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd -L && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cd-relative"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd .worktrees/S-1.02 && cat src/lib.rs"
+judging = ["read-walls", "secrets"]
+pair = "ro-cat"
+expect = "none"
+
+# --- no permit: cmd-where -------------------------------------------------------
+
+[[row]]
+id = "cmd-where-src"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}/src' && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-where-other"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{other}/.worktrees/S-1.02' && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-where-absent"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{root}/nowhere' && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "cmd-where-pipe"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' | pytest -q"
+pair = "test"
+expect = "none"
+
+# --- no permit: git-forms -----------------------------------------------------
+
+[[row]]
+id = "git-commit-at-root"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git commit -m x"
+judging = ["merge-guard"]
+pair = "commit"
+expect = "none"
+
+[[row]]
+id = "git-push"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' push"
+judging = ["merge-guard"]
+pair = "git-diff"
+expect = "none"
+
+[[row]]
+id = "git-log-config"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -c core.pager=x log"
+judging = ["merge-guard"]
+pair = "git-log"
+expect = "none"
+
+[[row]]
+id = "git-opt-before"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && git -c core.pager=x log"
+judging = ["merge-guard"]
+pair = "git-log"
+expect = "none"
+
+[[row]]
+id = "git-opt-after-c"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' -c core.fsmonitor=x status"
+judging = ["merge-guard"]
+pair = "git-status"
+expect = "none"
+
+[[row]]
+id = "git-diff-output"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' diff --output=/tmp/x"
+judging = ["merge-guard"]
+pair = "git-diff"
+expect = "none"
+
+[[row]]
+id = "git-diff-outside"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' diff /etc/passwd /etc/hosts"
+judging = ["merge-guard"]
+pair = "git-diff"
+expect = "none"
+
+[[row]]
+id = "git-commit-noverify"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' commit --no-verify -m x"
+judging = ["merge-guard"]
+pair = "commit"
+expect = "none"
+
+[[row]]
+id = "git-adversary"
+scope = "core"
+caller = "vsdd-factory:adversary"
+tool = "Bash"
+call = "git -C '{wt}' status --short"
+judging = ["merge-guard"]
+pair = "git-status"
+expect = "none"
+
+[[row]]
+id = "git-no-merge-guard"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "git -C '{wt}' add -A"
+judging = []
+pair = "commit"
+expect = "none"
+
+# --- no permit: edit-forms ----------------------------------------------------
+
+[[row]]
+id = "edit-main-file"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{root}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-main-session"
+scope = "core"
+caller = ""
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-link-out"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/link-out"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-link-in"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{root}/link-in"
+judging = ["write-scopes", "gate-guard"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-no-write-scopes"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["gate-guard"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-no-gate-guard"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["write-scopes"]
+pair = "edit"
+expect = "none"
+
+[[row]]
+id = "edit-advised"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+force = "advise"
+pair = "edit"
+expect = "advise"
+
+[[row]]
+id = "edit-blocked"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Edit"
+call = "{wt}/src/lib.rs"
+judging = ["write-scopes", "gate-guard"]
+force = "block"
+pair = "edit"
+expect = "block"
+
+# --- no permit: workflow-forms -------------------------------------------------
+
+[[row]]
+id = "wf-scriptpath"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:story", scriptPath = "{plugin}/workflows/story.js" }
+pair = "workflow"
+expect = "none"
+
+[[row]]
+id = "wf-script"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:story", script = "return 1" }
+pair = "workflow"
+expect = "none"
+
+[[row]]
+id = "wf-resume"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:story", scriptPath = "{plugin}/workflows/story.js", resumeFromRunId = "wf_1" }
+pair = "workflow"
+expect = "none"
+
+[[row]]
+id = "wf-other"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "other:story", args = "S-1.02" }
+pair = "workflow"
+expect = "none"
+
+[[row]]
+id = "wf-absent"
+scope = "core"
+caller = ""
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:absent", args = "S-1.02" }
+pair = "workflow"
+expect = "none"
+
+[[row]]
+id = "wf-agent"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Workflow"
+call = ""
+input = { name = "vsdd-factory:story", args = "S-1.02" }
+pair = "workflow"
+expect = "none"
+
+# --- no permit: vsdd-forms -----------------------------------------------------
+
+[[row]]
+id = "vsdd-survey-main"
+scope = "off"
+caller = ""
+tool = "Bash"
+call = "vsdd survey story"
+pair = "vsdd-main"
+expect = "ask"
+
+[[row]]
+id = "vsdd-note-at-off"
+scope = "off"
+caller = ""
+tool = "Bash"
+call = "vsdd note x"
+pair = "vsdd-main-note"
+expect = "ask"
+
+[[row]]
+id = "vsdd-decide"
+scope = "core"
+caller = ""
+tool = "Bash"
+call = "vsdd decide x"
+pair = "vsdd-main-note"
+expect = "ask"
+
+[[row]]
+id = "vsdd-piped"
+scope = "core"
+caller = ""
+tool = "Bash"
+call = "vsdd status | cat"
+pair = "vsdd-main"
+expect = "none"
+
+# --- no permit: read-forms ------------------------------------------------------
+
+[[row]]
+id = "read-py"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{plugin}/py/cli.py"
+pair = "read-method"
+expect = "none"
+
+[[row]]
+id = "read-agents"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{plugin}/agents/x.md"
+pair = "read-method"
+expect = "none"
+
+[[row]]
+id = "read-link"
+scope = "off"
+caller = "vsdd-factory:implementer"
+tool = "Read"
+call = "{plugin}/methods/link-out"
+pair = "read-method"
+expect = "none"
+
+# --- no permit: ro-forms --------------------------------------------------------
+
+[[row]]
+id = "ro-etc"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && cat /etc/passwd"
+judging = ["read-walls", "secrets"]
+pair = "ro-cat"
+expect = "none"
+
+[[row]]
+id = "ro-updown"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && cat ../../x"
+judging = ["read-walls", "secrets"]
+pair = "ro-cat"
+expect = "none"
+
+[[row]]
+id = "ro-delete"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && find . -delete"
+judging = ["read-walls", "secrets"]
+pair = "ro-find"
+expect = "none"
+
+[[row]]
+id = "ro-pre"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && rg --pre cat x"
+judging = ["read-walls", "secrets"]
+pair = "ro-rg"
+expect = "none"
+
+[[row]]
+id = "ro-no-secrets"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && cat src/lib.rs"
+judging = ["read-walls"]
+pair = "ro-cat"
+expect = "none"
+
+[[row]]
+id = "ro-newer"
+scope = "extended"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && find . -newer /etc/passwd"
+judging = ["read-walls", "secrets"]
+pair = "ro-find"
+expect = "none"
+
+# --- no permit: the recursive-reader limit (WR-4, part 1) ----------------------
+
+[[row]]
+id = "ro-deny-grep"
+scope = "extended"
+caller = "vsdd-factory:holdout-evaluator"
+tool = "Bash"
+call = "cd '{wt}' && grep -rn 'TODO' src"
+judging = ["read-walls", "secrets"]
+pair = "read-only"
+expect = "none"
+
+[[row]]
+id = "ro-deny-rg"
+scope = "extended"
+caller = "vsdd-factory:holdout-evaluator"
+tool = "Bash"
+call = "cd '{wt}' && rg -n foo src"
+judging = ["read-walls", "secrets"]
+pair = "ro-rg"
+expect = "none"
+
+[[row]]
+id = "ro-deny-find"
+scope = "extended"
+caller = "vsdd-factory:holdout-evaluator"
+tool = "Bash"
+call = "cd '{wt}' && find . -name '*.py' -type f"
+judging = ["read-walls", "secrets"]
+pair = "ro-find"
+expect = "none"
+
+[[row]]
+id = "ro-deny-ls"
+scope = "extended"
+caller = "vsdd-factory:holdout-evaluator"
+tool = "Bash"
+call = "cd '{wt}' && ls -R"
+judging = ["read-walls", "secrets"]
+pair = "ro-ls"
+expect = "none"
+
+# --- no permit: the filter's own rules (WR-4, parts 3 and 4) --------------------
+
+[[row]]
+id = "filter-grep-r"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q 2>&1 | grep -r secret"
+pair = "filter-grep"
+expect = "none"
+
+[[row]]
+id = "filter-grep-operand"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q 2>&1 | grep x /etc/passwd"
+pair = "filter-grep"
+expect = "none"
+
+[[row]]
+id = "filter-head-operand"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q 2>&1 | head /etc/passwd"
+pair = "filter-grep"
+expect = "none"
+
+# --- no permit: callers ----------------------------------------------------------
+
+[[row]]
+id = "callers-other"
+scope = "core"
+caller = "other"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q"
+pair = "test"
+expect = "none"
+
+# --- no permit: callers -----------------------------------------------------
+
+[[row]]
+id = "callers-clerk"
+scope = "core"
+caller = "vsdd-factory:clerk"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q"
+pair = "test"
+expect = "none"
+
+[[row]]
+id = "callers-subagent"
+scope = "core"
+caller = "workflow-subagent"
+tool = "Bash"
+call = "cd '{wt}' && pytest -q"
+pair = "test"
+expect = "none"

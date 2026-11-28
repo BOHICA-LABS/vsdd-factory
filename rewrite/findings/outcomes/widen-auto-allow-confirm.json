@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-auto-allow-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The main part holds: _after_cd is gone, _same_calls compares calls, `cdk && npm ci && npm run build` gets no permit, and a revert to text matching fails test_examples (measured). Two parts of the new comparison fail no test: (1) dropping `if position and got.joiner != want.joiner` in _same_calls passes all 138 own tests, so `npm ci | npm run build` would match `build = 'npm ci && npm run build'` unseen; (2) the whole-text branch kept after it (`text.strip() == value.strip()`) can be deleted with every test passing; it now serves only a configured string that begins with its own absolute cd. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_same_calls, _command_form); next/tests/hooks/test_auto_allow_inputs.py::test_examples"
+  },
+  {
+    "id": "WR-auto-allow-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Bare words now refuse a glued 2>&1 (the four texts return None; the old break fails test_paths and test_checker). But _read_raw still lets a 2>&1 follow a closing quote, and read_command reads it as the dup. sh, bash, dash and zsh read it as part of the word plus the redirect >&1. `printf '[%s]' 'x'2>&1` prints [x2] in all four. read_command(\"pytest -q 'x'2>&1\") gives pytest ('-q','x') dup=True, while shell.parse gives ('-q','x2') with Redirect('>&','1'). The same holds for \"x\"2>&1 and k='x'2>&1. The rule's permit is saved by _agree. The fix made the second reader (_CHECKER: `{_SQ}(?:2>&1)?`) and the spec sentence ('A word also ends where ... its quoted literal ends') agree with the wrong reading. test_shells puts a blank before every 2>&1, so no test can see the mismatch. Not on the path of ordinary use.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_read_raw); next/tests/hooks/test_auto_allow_grammar.py (_CHECKER, _shell_texts); rewrite/spec/rules/auto-allow.md (How a command is read)"
+  },
+  {
+    "id": "WR-auto-allow-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 5 and 7 hold: their breaks fail ro-deny-*, ro-newer, git-opt-before/git-opt-after-c and edit-link-in. Part 8 holds for the redirect and the assignment drifts. Still open: 3 and 4. Rows filter-grep-r, filter-grep-operand and filter-head-operand begin with `cat src/lib.rs` at core, which no form approves at core. So they hold whatever the filter does. Each break passes all 138 own tests: letting the filter grep take r, head take operands, or grep take more than one operand. 6. cd-opt cannot fail. With both the option guard and _cd_target_fixed removed it still passes, because shell.parse gives the call after `cd -L` an empty where. The `not ...startswith(\"-\")` guard is dead code beside _cd_target_fixed. 8. The dup's exact redirect is untested: accepting any redirect when the call has a dup passes every test. test_parse_agrees' fourth drift runs on `pytest -q`, which has no dup, so it repeats the second drift. Not on the path of ordinary use.",
+    "where": "next/tests/hooks/cases/auto-allow.toml (filter-grep-r, filter-grep-operand, filter-head-operand, cd-opt); next/tests/hooks/test_auto_allow_grammar.py::test_parse_agrees; next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_forms)"
+  },
+  {
+    "id": "WR-auto-allow-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds: removing the cap fails test_paths. Part 2 is still open. test_shells passes with its own plan break applied (`$` removed from _DOUBLE_FORBIDDEN, measured exit 0). Its texts are fixed strings, and none holds a character special to a shell in either quote kind (`$ ` \\ !` inside '...'; `' * ; & | < > ( ) # ~` inside either). So it cannot see a widened grammar. The account's 'specials each forbids and allows' is not in the texts. Part 3 is still open. test_bypass passes with the plan's break, 'trust the parse when it reads one plain segment'. Measured under that break: `pytest -q *`, `pytest -q ~/x` and `pytest -q #x` get 'auto-allow (core): command', and test_bypass passes. Every ledger variant with pytest -q, git status or cat is opaque or several segments to shell.parse, so the parse refuses them before the grammar decides. Not on the path of ordinary use.",
+    "where": "next/tests/hooks/test_auto_allow_grammar.py (test_shells, _shell_texts, test_bypass)"
+  },
+  {
+    "id": "WR-auto-allow-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2 and 5 hold: rows are matched exactly, scope core is written, and the vsdd rows are measured with AA.check or as the main session. Still open: 3. The walls-write 'real linked story worktree' is a hand-made pointer. git refuses it (`git -C <wt> status`: 'fatal: not a git repository') and `git worktree list` does not list it. Its HEAD `ref: story/S-1.02` does not match project._BRANCH_REF_RE, so detect reads the branch as the string 'ref: story/S-1.02' and story as None (measured). 4. The quarantine case is missing. test_commit_row_strengths sets strength 'off' and calls it a quarantine. A quarantine is VSDD_FACTORY_HOOKS_QUARANTINE=<id> with two recent rule.error events (main._quarantined), a separate branch of _applies, so a judges that tests the strength alone passes the test. Not on the path of ordinary use.",
+    "where": "next/tests/cross/test_walls_write__auto_allow.py (_linked_worktree, _project); next/tests/cross/test_session_rules__auto_allow.py::test_commit_row_strengths"
+  }
+]

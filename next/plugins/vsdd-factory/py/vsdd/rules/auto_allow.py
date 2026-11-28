@@ -1,0 +1,1000 @@
+"""The auto-allow rule ([[rule:auto-allow]]; plan widen wave 1 ``auto-allow.md``).
+
+Approves the plugin's own routine tool calls so that unattended runs do not
+stop on permission prompts, at the scope the project chose in
+``[hooks.rules.auto-allow] scope``: ``off``, ``core`` or ``extended``. It is
+the one mechanism for decision D4.
+
+ORCH-3: every Bash decision is a match of the whole raw command text against
+a positive grammar (:func:`read_command`), never a parse that found nothing
+dangerous. :func:`shell.parse` is the second gate: a permit needs the parse
+to agree call for call (D3). What the grammar does not read meets the
+ordinary permission prompt — nothing is refused.
+
+The rule returns :class:`~vsdd.hooks.model.Permit` only; the runner honours a
+Permit when no rule returned ``Block`` or ``Advise`` (``emit.finish``, D2),
+and a row that rests on another rule's judgement asks that rule through
+``ctx.judges`` — so a call a wall or a gate would block is never approved.
+"""
+
+from __future__ import annotations
+
+import importlib
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..hooks import caller as _caller
+from ..hooks.model import Permit
+
+__all__ = [
+    "SCOPES",
+    "Call",
+    "Opt",
+    "GIT",
+    "FAMILY",
+    "READ",
+    "read_command",
+    "check",
+]
+
+#: The scopes, weakest first; a row of scope ``s`` applies when the configured
+#: scope's index is at least ``s``'s.
+SCOPES = ("off", "core", "extended")
+
+_CORE = SCOPES.index("core")
+_EXTENDED = SCOPES.index("extended")
+
+#: The configured command keys approved at ``core`` (D5, decision D39
+#: answer 11); the other string keys of ``[commands]`` at ``extended`` — never
+#: ``test_report`` (finding P3SEAM-09).
+_CORE_COMMAND_KEYS = ("build", "test")
+_NEVER_COMMAND_KEYS = ("test_report",)
+
+_MAX_TEXT = 8192
+
+
+# ============================================================================
+# 3.2 The token grammar
+# ============================================================================
+
+_BARE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-")
+_BARE_FIRST = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./")
+_CONTROL = frozenset(chr(c) for c in range(0x00, 0x20)) | frozenset(chr(0x7F))
+_DOUBLE_FORBIDDEN = frozenset('"$`\\!') | _CONTROL
+_SINGLE_FORBIDDEN = frozenset("'") | _CONTROL
+
+
+@dataclass(frozen=True)
+class Call:
+    """One call of a :func:`read_command` text. ``args`` holds the decoded
+    arguments (quotes removed), ``raw`` the tokens as typed, ``joiner`` the
+    operator before the call (``""``, ``"&&"`` or ``"|"``, the first call's is
+    ``""``), ``dup`` whether the call's last token is ``2>&1``."""
+
+    program: str
+    args: tuple[str, ...]
+    raw: tuple[str, ...]
+    joiner: str
+    dup: bool
+
+
+def read_command(text: str) -> tuple[Call, ...] | None:
+    """The calls of one Bash command text, or ``None``.
+
+    The whole text must match the token grammar: tokens separated by spaces
+    or tabs — ``&&``, ``|``, ``2>&1`` and words. A word is a bare word of the
+    safe characters (not starting ``=``), or a bare prefix ending ``=``
+    followed by one single- or double-quoted literal. A single-quoted literal
+    holds no ``'`` and no character below U+0020 or U+007F (ORCH-2's); a
+    double-quoted one none of ``" $ ` \\ !`` and no such control character.
+    ``&&`` and ``|`` separate calls and never stand first, last or together;
+    ``2>&1`` is only the last token of a call. A call's first token is a bare
+    word with no ``=``, beginning with a letter, a digit, ``_``, ``.`` or
+    ``/``. ``None`` for a text outside the grammar or over 8192 characters;
+    never an exception.
+    """
+    try:
+        return _read_command(text)
+    except Exception:
+        return None
+
+
+def _read_command(text) -> tuple[Call, ...] | None:
+    if not isinstance(text, str):
+        return None
+    if len(text) > _MAX_TEXT:
+        return None
+    tokens = _tokenise(text)
+    if not tokens:
+        return None
+    calls: list[Call] = []
+    current: list[str] = []
+    joiner = ""
+    saw_dup = False
+    for kind, value in tokens:
+        if kind == "sep":
+            if not current:
+                return None  # first or together
+            if not _assemble(current, joiner, calls):
+                return None
+            current, joiner, saw_dup = [], value, False
+            continue
+        if kind == "dup":
+            if saw_dup:
+                return None
+            saw_dup = True
+            current.append(value)
+            continue
+        if saw_dup:
+            return None  # 2>&1 is only the last token of a call
+        current.append(value)
+    if not current:
+        return None  # the text ends with a separator
+    if not _assemble(current, joiner, calls):
+        return None
+    return tuple(calls)
+
+
+def _assemble(tokens: list[str], joiner: str, calls: list[Call]) -> bool:
+    """Decode one call's tokens onto ``calls``: the first token is a bare
+    program word with no ``=``; a trailing ``2>&1`` token (always lexed as
+    the dup, never as a bare word) makes ``dup``. False when the call's shape
+    is outside the grammar."""
+    tokens = list(tokens)
+    dup = bool(tokens) and tokens[-1] == "2>&1"
+    if dup:
+        tokens.pop()
+    if not tokens:
+        return False
+    program = tokens[0]
+    if "=" in program or program[0] not in _BARE_FIRST:
+        return False
+    if any(char not in _BARE for char in program):
+        return False  # the program is a plain bare word, never a quoted literal
+    args: list[str] = []
+    for token in tokens[1:]:
+        decoded = _decode(token)
+        if decoded is None:
+            return False
+        args.append(decoded)
+    raw = tuple(tokens) + (("2>&1",) if dup else ())
+    calls.append(Call(program=program, args=tuple(args), raw=raw, joiner=joiner, dup=dup))
+    return True
+
+
+def _decode(token: str) -> str | None:
+    """The decoded value of one raw token: the quotes of one quoted literal
+    removed, a bare ``=``-prefixed quote kept."""
+    start = _quote_start(token)
+    if start is None:
+        if not token or token.startswith("=") or any(char not in _BARE for char in token):
+            return None
+        return token
+    prefix, quote, body = start
+    forbidden = _SINGLE_FORBIDDEN if quote == "'" else _DOUBLE_FORBIDDEN
+    if any(char in forbidden for char in body):
+        return None
+    if prefix and (not prefix.endswith("=") or prefix.startswith("=")):
+        return None
+    return prefix + body
+
+
+def _quote_start(token: str) -> tuple[str, str, str] | None:
+    """Split one token into (bare prefix, quote character, quoted body), or
+    ``None`` when the token is a plain bare word. The token ends at its own
+    closing quote — :func:`_read_raw` cut it there."""
+    index, size = 0, len(token)
+    while index < size:
+        char = token[index]
+        if char == "'" or char == '"':
+            if size < 2 or token[-1] != char:
+                return None
+            return token[:index], char, token[index + 1 : size - 1]
+        if char not in _BARE:
+            return None
+        index += 1
+    return None
+
+
+def _tokenise(text: str) -> list[tuple[str, str]]:
+    """The tokens of ``text``: ``("sep", "&&"|"|")``, ``("dup", "2>&1")`` and
+    ``("word", raw)``. Empty when a character or span is outside the
+    grammar."""
+    tokens: list[tuple[str, str]] = []
+    index, size = 0, len(text)
+    while index < size:
+        char = text[index]
+        if char in " \t":
+            index += 1
+            continue
+        if char == "&":
+            if not text.startswith("&&", index):
+                return []
+            tokens.append(("sep", "&&"))
+            index += 2
+            continue
+        if char == "|":
+            tokens.append(("sep", "|"))
+            index += 1
+            continue
+        if text.startswith("2>&1", index):
+            tokens.append(("dup", "2>&1"))
+            index += 4
+            continue
+        word, next_index = _read_raw(text, index)
+        if word is None:
+            return []
+        tokens.append(("word", word))
+        index = next_index
+    return tokens
+
+
+def _read_raw(text: str, index: int) -> tuple[str | None, int]:
+    """One raw word from ``index``: a bare run, or a bare prefix followed by
+    one quoted literal. A quoted body ends at its own quote, and one quote
+    closes the token — a quote may not run into another quote or a bare word
+    (ORCH-2's one-quote rule). ``(None, index)`` when the span is outside the
+    grammar."""
+    buffer: list[str] = []
+    size = len(text)
+    while index < size:
+        char = text[index]
+        if char in " \t" or char == "|" or (char == "&" and text.startswith("&&", index)):
+            break
+        # ``2>&1`` is recognised only at a token start, by the caller's check
+        # above; glued to a word (``pytest -q2>&1``, ``x 12>&1``) the ``>`` is
+        # no bare character and the text is outside the grammar (WR-3).
+        if char in "'\"":
+            quote = char
+            body_start = index + 1
+            body_end = text.find(quote, body_start)
+            if body_end < 0:
+                return None, index
+            body = text[body_start:body_end]
+            forbidden = _SINGLE_FORBIDDEN if quote == "'" else _DOUBLE_FORBIDDEN
+            if any(element in forbidden for element in body):
+                return None, index
+            buffer.append(text[index : body_end + 1])
+            index = body_end + 1
+            # a quoted literal is followed only by a blank, a joiner or the end
+            # (WR-3): the dup glued to the closing quote is, in every shell, the
+            # word with the last bare character still attached and a plain
+            # ``>&1`` redirect (``'x'2>&1`` runs ``x2``), never ``2>&1``
+            if index < size and text[index] not in " \t" and not (
+                text.startswith("&&", index) or text[index] == "|"
+            ):
+                return None, index
+            return "".join(buffer), index
+        if char not in _BARE:
+            return None, index
+        buffer.append(char)
+        index += 1
+    return "".join(buffer), index
+
+
+# ============================================================================
+# 3.3 The option grammar
+# ============================================================================
+
+@dataclass(frozen=True)
+class Opt:
+    """The accepted words of one program's options: ``clusters`` are the
+    letters a bundled short option may carry (``-rn``), ``valued`` short
+    options that take the next word as their value, ``prefixes`` the long
+    options that carry a value attached (``--lines=5``), ``numeric`` the
+    whole-match patterns for options that carry a number (``-20``, ``-U3``),
+    and ``flags`` the plain words."""
+
+    clusters: str = ""
+    valued: tuple[str, ...] = ()
+    prefixes: tuple[str, ...] = ()
+    numeric: tuple[str, ...] = ()
+    flags: tuple[str, ...] = ()
+
+
+def _words(words: tuple[str, ...], opt: Opt) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
+    """Split ``words`` into ``(operands, values)`` by ``opt``, or ``None``:
+    left to right, after ``--`` all are operands; a word in ``valued`` takes
+    the next as its value; a word in ``flags``, a ``--name=…`` whose prefix is
+    in ``prefixes``, a short bundle whose letters are all in ``clusters``, and
+    a whole match of a ``numeric`` pattern pass; any other word starting
+    ``-`` gives ``None``; the rest are operands."""
+    operands: list[str] = []
+    values: list[str] = []
+    end_of_options = False
+    index, count = 0, len(words)
+    while index < count:
+        word = words[index]
+        if end_of_options:
+            operands.append(word)
+            index += 1
+            continue
+        if word == "--":
+            end_of_options = True
+            index += 1
+            continue
+        if word in opt.valued:
+            if index + 1 >= count:
+                return None  # the value is missing
+            values.append(words[index + 1])
+            index += 2
+            continue
+        if word in opt.flags:
+            index += 1
+            continue
+        if word.startswith("--") and any(word.startswith(prefix) for prefix in opt.prefixes):
+            index += 1
+            continue
+        if word.startswith("--"):
+            return None  # a long word is listed, never a cluster bundle (WR-12)
+        if word.startswith("-") and len(word) > 1:
+            if all(letter in opt.clusters for letter in word[1:]):
+                index += 1
+                continue
+            if any(re.fullmatch(pattern, word) for pattern in opt.numeric):
+                index += 1
+                continue
+            return None
+        operands.append(word)
+        index += 1
+    return tuple(operands), tuple(values)
+
+
+def _uses_letter(call: Call, letter: str) -> bool:
+    """Whether any bare short option of ``call`` carries ``letter``."""
+    return any(
+        word.startswith("-") and not word.startswith("--") and letter in word[1:]
+        for word in call.args
+    )
+
+
+# --- the git table -----------------------------------------------------------
+
+#: The git subcommands auto-allow approves, with their options (plan 3.3).
+#: ``add`` and ``commit`` are family ``git-commit``; ``status``, ``diff`` and
+#: ``log`` are ``git-read``. The table is an allow-list over this rule's own
+#: token grammar, not a reader of what a git command means: ``merge-guard``
+#: still judges every call.
+GIT: dict[str, Opt] = {
+    "add": Opt(clusters="Auvn", flags=("--all", "--update")),
+    "commit": Opt(
+        clusters="aqv",
+        valued=("-m", "-am"),
+        prefixes=("--message=",),
+        flags=("--all", "--quiet", "--amend", "--no-edit", "--allow-empty"),
+    ),
+    "status": Opt(
+        clusters="sbz",
+        prefixes=("--porcelain=",),
+        flags=("--short", "--branch", "--porcelain", "-uno", "-uall"),
+    ),
+    "diff": Opt(
+        clusters="wbp",
+        numeric=(r"-U\d+",),
+        prefixes=("--unified=",),
+        flags=("--stat", "--name-only", "--name-status", "--cached", "--staged"),
+    ),
+    "log": Opt(
+        clusters="p",
+        valued=("-n",),
+        numeric=(r"-\d+",),
+        prefixes=("--max-count=", "--format=", "--pretty=", "--since=",
+                  "--author=", "--grep="),
+        flags=("--oneline", "--stat", "--name-only", "--name-status", "--graph", "--all"),
+    ),
+}
+
+#: The command family of each git subcommand, as the wall rows' ``commands``
+#: name them.
+FAMILY: dict[str, str] = {
+    "add": "git-commit",
+    "commit": "git-commit",
+    "status": "git-read",
+    "diff": "git-read",
+    "log": "git-read",
+}
+
+#: The read-only programs of the ``extended`` scope, with their options.
+READ: dict[str, Opt] = {
+    "ls": Opt(clusters="aAlhRtdFSr", flags=("-1", "--all")),
+    "cat": Opt(clusters="nbsveEtTA"),
+    "head": Opt(
+        clusters="qv",
+        valued=("-n", "-c"),
+        numeric=(r"-\d+", r"-n[+-]?\d+"),
+        prefixes=("--lines=", "--bytes="),
+    ),
+    "tail": Opt(
+        clusters="qv",
+        valued=("-n", "-c"),
+        numeric=(r"-\d+", r"-n[+-]?\d+"),
+        prefixes=("--lines=", "--bytes="),
+    ),
+    "wc": Opt(clusters="lwcm"),
+    "grep": Opt(
+        clusters="rnilLcvwxEFPohHsqI",
+        valued=("-e", "-A", "-B", "-C", "-m"),
+        numeric=(r"-[ABCm]?\d+",),
+        prefixes=("--color=", "--include=", "--exclude=", "--exclude-dir="),
+        flags=("--line-number", "--ignore-case"),
+    ),
+    "rg": Opt(
+        clusters="nNilcvwxFoSsuHI",
+        valued=("-e", "-A", "-B", "-C", "-m", "-g", "-t"),
+        numeric=(r"-[ABC]\d+",),
+        prefixes=("--color=", "--glob=", "--type="),
+        flags=("--line-number", "--ignore-case", "--files-with-matches",
+               "--files", "--hidden", "--no-ignore"),
+    ),
+    "find": Opt(
+        valued=("-name", "-iname", "-path", "-type", "-maxdepth", "-mindepth",
+                "-newer", "-mtime", "-size"),
+        flags=("-print", "-print0", "-prune", "-empty", "-o", "-a", "-not"),
+    ),
+}
+
+#: The options of a ``grep`` that follows a pipe: the letters of ``READ`` but
+#: ``r``, one operand and no ``-e``.
+_FILTER_GREP = Opt(
+    clusters=READ["grep"].clusters.replace("r", ""),
+    valued=READ["grep"].valued,
+    numeric=READ["grep"].numeric,
+    prefixes=READ["grep"].prefixes,
+    flags=READ["grep"].flags,
+)
+
+_RECURSIVE = ("rg", "find")
+
+
+# ============================================================================
+# The rule
+# ============================================================================
+
+def _plugin():
+    """The ``gate-guard`` module (its promise, plan 4): the plugin's root and
+    name, and the reader of a ``vsdd`` call. ``None`` while the module is
+    absent — the one handled exception."""
+    try:
+        return importlib.import_module("vsdd.rules.gate_guard")
+    except ImportError:
+        return None
+
+
+def _scope_of(cfg) -> str | None:
+    options = getattr(cfg, "options", None)
+    scope = options.get("scope", "off") if isinstance(options, dict) else "off"
+    if scope not in SCOPES:
+        return None  # configuration validation logs this; the rule permits nothing
+    return scope
+
+
+def check(ctx, cfg):
+    """The rule's one entry point (plan 3.1): ``Permit`` when a row of the
+    configured scope approves the call, ``None`` when none does — and ``None``
+    before the call is read when no row of the scope names the tool."""
+    scope = _scope_of(cfg)
+    if scope is None:
+        return None
+    level = SCOPES.index(scope)
+    tool = ctx.tool
+    rows: list[str] = []
+    if tool == "Read":
+        rows.append("plugin-read")
+    elif tool == "Bash":
+        rows.append("vsdd")
+        if level >= _CORE:
+            rows.extend(["filter", "command", "git"])
+        if level >= _EXTENDED:
+            rows.append("read")
+    elif tool in ("Edit", "Write"):
+        if level >= _CORE:
+            rows.append("edit")
+    elif tool == "Workflow":
+        if level >= _CORE:
+            rows.append("workflow")
+    if not rows:
+        return None
+
+    try:
+        if tool == "Read":
+            if _plugin_read(ctx):
+                return _permit(scope, ["plugin-read"])
+            return None
+        if tool == "Bash":
+            row = ctx.row  # a policy table that does not load leaves (rule.error)
+            ids = _bash(ctx, scope, rows, row)
+            if ids:
+                return _permit(scope, ids)
+            return None
+        if tool in ("Edit", "Write"):
+            if _edit(ctx, level):
+                return _permit(scope, ["edit"])
+            return None
+        if tool == "Workflow" and _workflow(ctx):
+            return _permit(scope, ["workflow"])
+        return None
+    except (AttributeError, _policy_invalid()):
+        raise
+    except Exception:
+        return None
+
+
+def _policy_invalid():
+    from ..hooks.policy import PolicyInvalid
+
+    return PolicyInvalid
+
+
+def _permit(scope: str, ids: list[str]) -> Permit:
+    return Permit(f"auto-allow ({scope}): {', '.join(ids)}")
+
+
+def _judges(ctx, rule_id: str) -> bool:
+    """Whether the named rule judges this call at full strength (the hook
+    core's promise, plan 4). On a core without ``judges`` the call is this
+    rule's crash — never a silent no."""
+    return ctx.judges(rule_id)
+
+
+# --- the tool rows ----------------------------------------------------------
+
+def _plugin_read(ctx) -> bool:
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    root = Path(getattr(plugin, "PLUGIN_ROOT"))
+    target = ctx.target
+    if target is None:
+        return False
+    resolved = Path(os.path.realpath(target))
+    for name in ("methods", "templates", "assets"):
+        if _inside(Path(os.path.realpath(root / name)), resolved):
+            return True
+    return False
+
+
+def _edit(ctx, level: int) -> bool:
+    plugin = _plugin()
+    if plugin is None or level < _CORE:
+        return False
+    name = getattr(plugin, "PLUGIN_NAME")
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    if not str(row.name).startswith(str(name) + ":"):
+        return False  # plugin agents only (D6)
+    if not (_judges(ctx, "write-scopes") and _judges(ctx, "gate-guard")):
+        return False
+    literal = ctx.target_literal
+    target = ctx.target
+    if literal is None or target is None:
+        return False
+    # the literal counts as typed in its last part (D4): a link outside the
+    # worktree that points inside is refused on its own name, though the file
+    # resolves in (WR-4, part 7). Of the literal's directories only the part
+    # that names the project root is measured resolved (WR-C1-2), so a
+    # project reached through a symlinked directory is contained; a link
+    # below the root stays as typed and refuses (WR-C2-1)
+    measured = _literal_as_measured(ctx, literal)
+    return _contained_fact(ctx, measured, resolve=False) and _contained_fact(
+        ctx, Path(target)
+    )
+
+
+def _literal_as_measured(ctx, literal: str) -> Path:
+    """The literal as D4 measures it (WR-C2-1): the shortest ancestor of the
+    literal whose realpath is the project root's stands for the root, and the
+    rest of the literal joins the root's realpath as typed, symlinks
+    unresolved — ``<root>/dirlink/lib.rs`` is measured beside ``dirlink``,
+    not where ``dirlink`` resolves. A literal no ancestor anchors is measured
+    wholly as typed."""
+    path = Path(literal)
+    project = ctx.project
+    if project is None:
+        return path
+    real_root = os.path.realpath(project.root)
+    anchor = None
+    for ancestor in path.parents:  # deepest first; the shallowest match stands
+        if os.path.realpath(ancestor) == real_root:
+            anchor = ancestor
+    if anchor is None:
+        return path
+    return Path(real_root) / path.relative_to(anchor)
+
+
+def _contained_fact(ctx, path: Path, resolve: bool = True) -> bool:
+    """The one fact of D4 for a file path: inside a story or spike worktree
+    that holds the call, or under the state directory ``<root>/.factory``.
+    ``resolve=False`` takes the path as typed, symlinks unresolved."""
+    project = ctx.project
+    if project is None:
+        return False
+    resolved = Path(os.path.realpath(path)) if resolve else Path(os.path.abspath(path))
+    worktree = _worktree_holding(ctx, project)
+    if worktree is not None and _inside(worktree, resolved):
+        return True
+    state = Path(os.path.realpath(Path(project.root) / ".factory"))
+    return _inside(state, resolved)
+
+
+def _worktree_holding(ctx, project, where=None) -> Path | None:
+    """The story or spike worktree of ``project`` that holds ``where`` — the
+    call's ``where``, or a segment's own (D4) — or ``None``."""
+    from .. import project as _project
+
+    where = where or ctx.where
+    if not where:
+        return None
+    detected = _project.detect(where)
+    if detected is None or detected.worktree is None:
+        return None
+    if detected.worktree.kind not in ("story", "spike"):
+        return None
+    if os.path.realpath(detected.root) != os.path.realpath(project.root):
+        return None
+    return Path(os.path.realpath(detected.worktree.path))
+
+
+def _inside(root: Path, path: Path) -> bool:
+    return path == root or str(path).startswith(str(root) + os.sep)
+
+
+def _workflow(ctx) -> bool:
+    if ctx.agent_type or ctx.agent_id:
+        return False  # the main session only
+    tool_input = ctx.tool_input
+    if set(tool_input) - {"name", "args"}:
+        return False
+    name = tool_input.get("name")
+    if not isinstance(name, str) or not name:
+        return False
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    prefix = f"{getattr(plugin, 'PLUGIN_NAME')}:"
+    if not name.startswith(prefix):
+        return False
+    stem = name[len(prefix):]
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", stem):
+        return False
+    root = Path(getattr(plugin, "PLUGIN_ROOT"))
+    return (root / "workflows" / f"{stem}.js").is_file()
+
+
+# --- the Bash forms ---------------------------------------------------------
+
+def _shell_caller(ctx) -> bool:
+    """A shell caller: a row of this plugin's own agents, or the main
+    session's row — never a ``tool_only`` row (the clerk and the planners run
+    the tool alone), never an unlisted row (an agent typed ``other`` has no
+    row of ours; WR-13)."""
+    row = ctx.row  # PolicyInvalid leaves: the reading rule's crash
+    if row.get("tool_only"):
+        return False
+    name = str(row.name)
+    if name == "main":
+        return True
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    return name.startswith(f"{getattr(plugin, 'PLUGIN_NAME')}:")
+
+
+def _bash(ctx, scope: str, rows: list[str], row) -> list[str]:
+    """The Bash rows: the plain ``vsdd`` call belongs to the ``vsdd`` row;
+    every other text is read by :func:`read_command` and each of its calls is
+    approved by the first form that holds."""
+    if ctx.project is None:
+        return []
+    text = ctx.tool_input.get("command")
+    if not isinstance(text, str) or not text:
+        return []
+    ids: list[str] = []
+    command = ctx.command
+    if _is_plain_vsdd(command):
+        if _vsdd(ctx, scope, command, row):
+            ids.append("vsdd")
+        return ids
+    return _forms(ctx, scope, rows, command, text)
+
+
+def _is_plain_vsdd(command) -> bool:
+    # no handler: a reader that raises is this rule's crash, handled by check (5.1)
+    return bool(command) and _caller.is_vsdd_call(command)
+
+
+def _vsdd(ctx, scope: str, command, row) -> bool:
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    if not _caller.is_vsdd_call(command):
+        return False
+    groups = _groups(ctx, plugin, command.segments[0])
+    if not groups:
+        return False
+    if row.name == "main" and SCOPES.index(scope) < _CORE and "read" not in groups:
+        return False  # below core the main session's read-only calls only
+    return True
+
+
+def _groups(ctx, plugin, segment) -> tuple[str, ...]:
+    """The granting groups ``gate-guard`` gives one segment: its ``groups``
+    when ``tool_call`` recognises the call and the verdict is ``granted``;
+    ``()`` when the call is not recognised or not granted (plan 4)."""
+    # no handler: P12 promises tool_call raises nothing; if it raises anyway,
+    # check's own handling applies (5.1)
+    call = plugin.tool_call(segment)
+    if call is None:
+        return ()
+    walls = ctx.project.policy.walls  # PolicyInvalid leaves
+    decision = plugin.decide_tool_call(call, ctx.row, walls)
+    if getattr(decision, "verdict", "") != "granted":
+        return ()
+    return tuple(getattr(decision, "groups", ()) or ())
+
+
+def _forms(ctx, scope: str, rows: list[str], command, text: str) -> list[str]:
+    calls = read_command(text)
+    if calls is None:
+        return []
+    if not _shell_caller(ctx):
+        return []
+    if command is None or command.opaque:
+        return []
+    if not _agree(command, calls):
+        return []
+    index = 0
+    if (
+        len(calls) >= 2
+        and calls[0].program == "cd"
+        and len(calls[0].args) == 1
+        and _cd_target_fixed(calls[0].args[0])
+        and calls[1].joiner == "&&"
+    ):
+        index = 1  # the leading cd approves nothing by itself
+    rest = calls[index:]
+    approved: list[str] = []
+    for position, call in enumerate(calls[index:], start=index):
+        segment = command.segments[position]
+        if segment.opaque or segment.assignments:
+            return []
+        form = _approve_one(ctx, scope, rows, call, segment, rest, calls)
+        if form is None:
+            return []
+        if form not in approved:
+            approved.append(form)
+    return approved
+
+
+def _cd_target_fixed(argument: str) -> bool:
+    """A ``cd`` target no ``CDPATH`` can divert (WR-16): an absolute path, or
+    a relative one that starts ``./`` or ``../``. A bare name is refused —
+    sh, bash and dash consult ``CDPATH`` first, so the approved directory is
+    not the one the call would run in."""
+    return argument.startswith(("/", "./", "../"))
+
+
+def _agree(command, calls: tuple[Call, ...]) -> bool:
+    """The parse as second gate (D3): one segment a call, same program, args
+    and joiner, no assignment, and no redirect but a dup's ``2>&1``."""
+    if command.opaque or len(command.segments) != len(calls):
+        return False
+    for segment, call in zip(command.segments, calls):
+        if segment.opaque or segment.assignments:
+            return False
+        if segment.program != call.program or segment.args != call.args:
+            return False
+        if segment.joiner != call.joiner:
+            return False
+        expected = (("2>&", "1"),) if call.dup else ()
+        observed = tuple((redirect.op, redirect.target) for redirect in segment.redirects)
+        if observed != expected:
+            return False
+    return True
+
+
+def _approve_one(ctx, scope: str, rows: list[str], call: Call, segment,
+                 rest: tuple[Call, ...], calls: tuple[Call, ...]) -> str | None:
+    """The first form of the call that holds, or ``None``. ``rest`` is the
+    call's tail: every call from the leading ``cd`` on, itself first;
+    ``calls`` is the whole text's calls."""
+    if "filter" in rows and call.joiner == "|" and _filter_form(call):
+        return "filter"
+    if "command" in rows and _command_form(ctx, scope, call, segment, rest, calls):
+        return "command"
+    if "git" in rows and _git_form(ctx, call, segment):
+        return "git"
+    if "read" in rows and _read_form(ctx, call, segment):
+        return "read"
+    return None
+
+
+def _filter_form(call: Call) -> bool:
+    """A call after a pipe: ``head``, ``tail`` or ``wc`` with options of
+    ``READ`` and no operand; or ``grep`` with the options of ``READ`` but
+    ``r``, one operand and no ``-e``. Option values are allowed (``tail -n
+    20``, ``grep -A 5``); the operand rules stand (WR-1)."""
+    if call.program in ("head", "tail", "wc"):
+        split = _words(call.args, READ[call.program])
+        return split is not None and not split[0]
+    if call.program == "grep":
+        split = _words(call.args, _FILTER_GREP)
+        if split is None or "-e" in call.args:
+            return False
+        operands, _values = split
+        return len(operands) == 1
+    return False
+
+
+def _command_form(ctx, scope: str, call: Call, segment, rest: tuple[Call, ...],
+                  calls: tuple[Call, ...]) -> bool:
+    """A configured command (D5). A string that reads as one call with no
+    ``dup`` matches a call with the same program whose ``raw`` begins with
+    its ``raw``; a string of several calls, or one that begins with its own
+    ``cd``, matches the text call for call — program, raw, joiner and ``dup``
+    (WR-2) — against the calls from the leading ``cd`` on, or against the
+    whole text's calls when the string carries its own ``cd`` (the
+    remainder's first joiner is the ``&&`` after the ``cd``, the string's is
+    empty). Either way the call's ``where`` is the resolved root of the main
+    checkout or of a worktree."""
+    where_ok = _at_root_or_worktree(ctx, segment.where)
+    if not where_ok:
+        return False
+    project = ctx.project
+    for key, value in _configured_commands(project):
+        wanted = _command_scope(key)
+        if wanted is None or SCOPES.index(scope) < wanted:
+            continue
+        if not isinstance(value, str) or not value.strip():
+            continue
+        parsed = read_command(value)
+        if parsed is not None and len(parsed) == 1 and not parsed[0].dup:
+            want = parsed[0]
+            if want.program == call.program and call.raw[: len(want.raw)] == want.raw:
+                return True
+            continue
+        if _same_calls(rest, parsed) or _same_calls(calls, parsed):
+            return True
+    return False
+
+
+def _same_calls(rest: tuple[Call, ...], parsed: tuple[Call, ...] | None) -> bool:
+    """Whether the calls after a leading ``cd`` equal one configured string's
+    calls, call for call (WR-2)."""
+    if parsed is None or len(parsed) != len(rest):
+        return False
+    for position, (got, want) in enumerate(zip(rest, parsed)):
+        if got.program != want.program or got.raw != want.raw or got.dup != want.dup:
+            return False
+        if position and got.joiner != want.joiner:
+            return False
+    return True
+
+
+def _configured_commands(project) -> list[tuple[str, object]]:
+    """The commands of ``[commands]`` and of each ``[[component]]``. No
+    handler: a configuration reader that raises is check's own handling."""
+    commands = project.config.get("commands")
+    found: list[tuple[str, object]] = []
+    if isinstance(commands, dict):
+        found.extend(commands.items())
+    components = project.config.get("component")
+    if isinstance(components, list):
+        for component in components:
+            if isinstance(component, dict):
+                own = component.get("commands")
+                if isinstance(own, dict):
+                    found.extend(own.items())
+    return found
+
+
+def _command_scope(key: str) -> int | None:
+    if key in _CORE_COMMAND_KEYS:
+        return _CORE
+    if key in _NEVER_COMMAND_KEYS:
+        return None
+    return _EXTENDED
+
+
+def _at_root_or_worktree(ctx, where: str) -> bool:
+    """``where`` is the resolved root of the main checkout or of a worktree."""
+    project = ctx.project
+    if project is None or not where:
+        return False
+    resolved = os.path.realpath(where)
+    if resolved == os.path.realpath(project.root):
+        return True
+    worktree = _worktree_holding(ctx, project, where)
+    return worktree is not None and resolved == str(worktree)
+
+
+def _git_form(ctx, call: Call, segment) -> bool:
+    if call.program != "git":
+        return False
+    args = call.args
+    if args and args[0] == "-C":
+        if len(args) < 3:
+            return False
+        args = args[2:]
+    # the fused ``-C<dir>`` is outside the grammar's forms (WR-12): the
+    # subcommand slot then holds ``-C<dir>`` and no table has it
+    if not args:
+        return False
+    sub = args[0]
+    opt = GIT.get(sub)
+    if opt is None:
+        return False
+    split = _words(args[1:], opt)
+    if split is None:
+        return False
+    operands, _values = split
+    where = segment.where
+    worktree = _worktree_holding(ctx, ctx.project, where) if where else None
+    if worktree is None:
+        return False
+    for operand in operands:
+        resolved = os.path.realpath(os.path.join(where, operand))
+        if not _inside(worktree, Path(resolved)):
+            return False
+    row = ctx.row
+    families = row.get("commands") or ()
+    family = FAMILY[sub]
+    if family not in families and "*" not in families:
+        return False
+    if sub in ("add", "commit") and not _judges(ctx, "merge-guard"):
+        return False
+    return True
+
+
+def _read_form(ctx, call: Call, segment) -> bool:
+    opt = READ.get(call.program)
+    if opt is None:
+        return False
+    split = _words(call.args, opt)
+    if split is None:
+        return False
+    operands, values = split
+    where = segment.where
+    project = ctx.project
+    worktree = _worktree_holding(ctx, project, where) if where else None
+    if worktree is None:
+        return False
+    if not (_judges(ctx, "read-walls") and _judges(ctx, "secrets")):
+        return False
+    for word in tuple(operands) + tuple(values):
+        resolved = os.path.realpath(os.path.join(where, word))
+        if not _inside(worktree, Path(resolved)):
+            return False
+    if _is_recursive(call):
+        row = ctx.row
+        denied = row.get("read_deny") or ()
+        product = _product_classes(project)
+        if product is None or any(name in product for name in denied):
+            return False
+    return True
+
+
+def _is_recursive(call: Call) -> bool:
+    if call.program in _RECURSIVE:
+        return True
+    if call.program == "ls":
+        return _uses_letter(call, "R")
+    if call.program == "grep":
+        return _uses_letter(call, "r")
+    return False
+
+
+def _product_classes(project) -> tuple[str, ...] | None:
+    """The product classes of ``[_product].precedence``, or ``None`` when the
+    precedence cannot be read (5.1): the recursive-reader limit then refuses,
+    it never allows for want of a measurement (WR-10)."""
+    try:
+        classes = project.policy.classes
+    except Exception:
+        return None
+    product = classes.get("_product") if isinstance(classes, dict) else None
+    if isinstance(product, dict):
+        precedence = product.get("precedence")
+        if isinstance(precedence, (list, tuple)):
+            return tuple(precedence)
+    return None

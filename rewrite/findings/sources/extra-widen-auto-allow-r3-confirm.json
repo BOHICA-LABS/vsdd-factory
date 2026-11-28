@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-auto-allow-r3-C1-1",
+    "origin": "widen-auto-allow-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_literal_as_measured, the branch `if anchor is None: return path`); next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder",
+    "problem": "Caused by the fix of WR-auto-allow-C2-1. The fix added a branch to _literal_as_measured: when no ancestor of the literal resolves to the project root, the literal is measured wholly as typed. No test reaches that branch, so a break of it fails nothing. The rule this branch holds is that a link outside the worktree that points into it gets no edit permit (WR-4 part 7, plan section 3's edit row). Measured in a clone of the mark refs/widen/auto-allow/last. (1) A marker written inside the branch: all 140 tests of test_auto_allow_{inputs,rows,grammar}.py pass, and the marker file stays empty. (2) The test_auto_allow_inputs `project` fixture with two links outside the project root: <tmp>/outside/dirlink -> <W>/src and <tmp>/outside/leaf.rs -> <W>/src/lib.rs. As fixed, Edit <tmp>/outside/dirlink/lib.rs gives None and Edit <tmp>/outside/leaf.rs gives None. With the branch's `return path` replaced by `return Path(os.path.realpath(path.parent)) / path.name` (the measure of the C1-2 fix), the dirlink edit gives Permit('auto-allow (core): edit'). With `return Path(os.path.realpath(path))`, both edits give that permit. Under both breaks the 140 tests still pass. The product code is right today; the gap is the missing test. Not on the path of ordinary use: it needs a link placed outside the project that points into the worktree.",
+    "proposed_resolution": "Test only; no product change. Add to next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder, or to a sibling test on the same `project` fixture, two links outside the project root: tmp/outside/dirlink -> W/src and tmp/outside/leaf.rs -> W/src/lib.rs. Assert that _check(project, 'Edit', {'file_path': ...}, 'core') is None for tmp/outside/dirlink/lib.rs and for tmp/outside/leaf.rs. Two breaks, both in vsdd/rules/auto_allow.py::_literal_as_measured. Replacing the unanchored branch's `return path` with `return Path(os.path.realpath(path.parent)) / path.name` must fail the dirlink assertion. Replacing it with `return Path(os.path.realpath(path))` must fail both.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

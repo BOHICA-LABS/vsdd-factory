@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-auto-allow-C2-1",
+    "origin": "widening auto-allow, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit); next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder; rewrite/spec/rules/auto-allow.md (the core edit bullet)",
+    "problem": "Caused by the fix of WR-auto-allow-C1-2. _edit now measures the literal as realpath(literal.parent) / literal.name. That resolves every directory of the literal, including a link that lies inside the project but outside the worktree. So a target_literal outside every worktree gets the edit permit when a directory on its way links into the worktree. Only a link in the last part is still refused. Measured on test_auto_allow_inputs' project, with <root>/dirlink -> <W>/src: Edit <root>/dirlink/lib.rs gives Permit 'auto-allow (core): edit' now. With the rule as of the mark e8d015f7 it gives None. <root>/link-in (a leaf link, row edit-link-in) gives None both times. Plan section 3 promises the edit row only when target_literal and target both lie in a worktree. The spec bullet says 'the target and the resolved file both lie in a story or spike worktree'. Neither now says what the code does, and the fixer reported no departure. Not on the path of ordinary use: it needs a link placed in the main checkout that points into the worktree.",
+    "proposed_resolution": "In _edit, resolve only the part of the literal that names the project root. Walk the literal's ancestors, shortest prefix first, and take the first ancestor A whose realpath equals realpath(project.root). Measure realpath(project.root) / literal.relative_to(A) with resolve=False. When no ancestor resolves to the root, measure the literal as typed, as at the mark. This keeps the C1-2 case (a project reached through a symlinked directory above it, such as /tmp on macOS) and refuses a directory link inside the project. Test in test_auto_allow_inputs: with <root>/dirlink -> <W>/src, an Edit of <root>/dirlink/lib.rs expects None, beside the alias case, which expects the permit. The break is the present realpath of the whole parent. The spec bullet may add that the path above the project root is measured resolved.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-auto-allow-C2-2",
+    "origin": "widening auto-allow, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_gate_guard__auto_allow.py (shipped_tree, _porcelain)",
+    "problem": "Caused by the fix of WR-auto-allow-C1-1, part 3. The module fixture compares the porcelain listing of next/plugins before and after the module. That listing shows one line per changed path, not its content, and one line for an untracked directory. So a test that rewrites a file already modified in the checkout, or writes another file into an already-untracked directory, passes unseen. That is the state of the main checkout today, where the stack first runs: its git status lists modified agent files and workflows/story.js under next/plugins. The break the reviewer named is still caught: the old fixture writing workflows/story.js into a tree without it.",
+    "proposed_resolution": "Snapshot content as well. Before and after the module, take `git --no-optional-locks status --porcelain --untracked-files=all next/plugins` and the sha256 of each file it lists, read from disk (a deleted file counts as absent). Assert that both are unchanged. The break is to have a test append a line to a file that is already modified, in a scratch checkout: the present listing misses it and the content snapshot catches it.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

@@ -21,7 +21,7 @@
             "onFailure": "block"
           }
         ],
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|StructuredOutput"
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|StructuredOutput|Workflow"
       }
     ],
     "SubagentStart": [

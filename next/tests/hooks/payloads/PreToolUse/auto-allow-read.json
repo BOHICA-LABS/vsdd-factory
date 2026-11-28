@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Read",
+  "session_id": "sess_auto_allow",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "tool_input": {"file_path": "{plugin}/methods/tdd.md"}
+}

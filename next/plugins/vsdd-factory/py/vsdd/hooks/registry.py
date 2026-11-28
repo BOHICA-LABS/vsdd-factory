@@ -372,6 +372,17 @@ RULES: tuple[RuleEntry, ...] = (
             "person-only commands, and vsdd subcommands the caller's row does not grant."
         ),
     ),
+    RuleEntry(
+        id="auto-allow",
+        on=(("PreToolUse", ("Bash", "Edit", "Write", "Read", "Workflow")),),
+        kind="advisor",
+        fail="open",
+        summary=(
+            "Approves the plugin's own routine tool calls at the scope the "
+            "project chose (off, core or extended), only when every other "
+            "rule passes."
+        ),
+    ),
     # <<< rules
 )
 

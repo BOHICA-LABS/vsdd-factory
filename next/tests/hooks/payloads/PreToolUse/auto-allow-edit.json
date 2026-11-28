@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Edit",
+  "session_id": "sess_auto_allow",
+  "agent_id": "agent-7",
+  "agent_type": "vsdd-factory:implementer",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "tool_input": {"file_path": "{wt}/src/lib.rs", "old_string": "a", "new_string": "b"}
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-3",
+    "outcome": "fixed",
+    "what_was_done": "Every Bash decision after the built-in part is a match of the whole raw command text against the positive token grammar of read_command (auto_allow.py), with shell.parse as the second gate (D3) and configured strings matched as D5 gives them. Stated in rewrite/spec/rules/auto-allow.md, section 'How a command is read'. Tested by tests/hooks/test_auto_allow_grammar.py (test_paths, test_checker with a second reader written from the spec, test_shells, test_bypass over the ledger's bypass forms, test_parse_agrees) and the cmd-tail rows of tests/hooks/cases/auto-allow.toml.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; next/tests/hooks/test_auto_allow_grammar.py::test_bypass"
+  },
+  {
+    "id": "P3OPS-15",
+    "outcome": "fixed",
+    "what_was_done": "A configured command is approved call by call through the token grammar, with the parse agreeing (D3: no opaque segment, no assignment, no redirect but the dup's 2>&1), and every call of the text approved or there is no permit. The three constructs the finding did not foresee - the double-quoted literal, && and | as tokens, and the trailing 2>&1 - are fixed tokens of the grammar (D3). Proven by test_parse_agrees and the cmd-tail rows (semicolon, substitution, backtick, redirect, pipe to sh, sh -c, eval, xargs, env, assignment, fused option).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_forms, _agree); next/tests/hooks/test_auto_allow_grammar.py::test_parse_agrees; next/tests/hooks/test_auto_allow_rows.py::test_row[cmd-tail-*]"
+  },
+  {
+    "id": "P3SEAM-09",
+    "outcome": "fixed",
+    "what_was_done": "The core scope approves the build and test keys of [commands] and of each [[component]]; the other string keys but test_report are approved at extended (decision D39, answer 11). The alternative of listing the widening in the setup text was not taken; it is written as finding F5 for skills-control. Stated in the core and extended sections of rewrite/spec/rules/auto-allow.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_command_scope, _command_form); next/tests/hooks/test_auto_allow_rows.py::test_row[scope-*], test_row[lint], test_row[lint-at... scope-lint-at-core]; next/tests/hooks/test_auto_allow_inputs.py::test_examples"
+  },
+  {
+    "id": "P3BLD-25",
+    "outcome": "fixed",
+    "what_was_done": "The probe is answered: item 39 of topics/platform-proven-5.md (a rewrite grants nothing; a hook's allow holds for Bash and Workflow). The vsdd row returns a Permit for every granted vsdd call, which travels beside the runner's marker rewrite, so no static-rule fallback is needed; below core the main session's permits only through the read group. Stated in 'Interaction with the caller marker' of rewrite/spec/rules/auto-allow.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_vsdd); next/tests/hooks/test_auto_allow_rows.py::test_vsdd_grant_matrix, test_row[vsdd-*]"
+  },
+  {
+    "id": "D36-15",
+    "outcome": "fixed",
+    "what_was_done": "The Workflow row permits only when the call names one of this plugin's workflows (vsdd-factory:<w>, w matching [a-z][a-z0-9-]*) and the input's keys are within {name, args} and ROOT/workflows/<w>.js is a file; a scriptPath, a script or a resumeFromRunId key refuses, and the main session only. The four cases are the wf-* rows of the case table (round 7's inline scripts carried the requested name: refused). Stated in the core section of rewrite/spec/rules/auto-allow.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_workflow); next/tests/hooks/test_auto_allow_rows.py::test_row[workflow], test_row[wf-*]"
+  }
+]

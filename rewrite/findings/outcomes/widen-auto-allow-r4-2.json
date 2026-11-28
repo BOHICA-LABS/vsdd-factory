@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-auto-allow-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The overlay's SS-01.md now writes `depends_on: []` instead of `depends_on: \"\"`. The catalogue side is the correct one as it stands: the subsystem kind's row in next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml types the key `list[ref:subsystem]?`, an empty string is neither a list nor a subsystem identifier, and the shipped templates already agree with the checker (templates/subsystem.md and templates/story.md leave the key empty, which the frontmatter reader reads as null and the optional row accepts) - so the fence's promise 'its loader's check passes on this unit' is restored by correcting the overlay's data, not by loosening the check. Break proven: with `depends_on: \"\"` restored, tests/unit/test_e2e_fixture.py::test_loader_builds_a_ready_project and ::test_overlay_artifacts_validate fail in the loader with exactly the finding's two problems ('frontmatter_invalid: depends_on must be a list, got str' and 'reference_malformed: depends_on: \\'' is not a well-formed subsystem identifier'); with `depends_on: []` the pair tests/unit/test_e2e_fixture.py + tests/unit/test_e2e_probe.py passes 48/48 alone (88 s). No product code and no spec file changed (the registry row already states the rule).",
+    "where": "next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md (one line); test tests/unit/test_e2e_fixture.py::test_overlay_artifacts_validate and ::test_loader_builds_a_ready_project (48/48 in the loader pair, run alone)"
+  },
+  {
+    "id": "widen-auto-allow-r4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "approve_spec in next/tests/unit/test_catalogue_views.py no longer imports the removed private helper: it writes the cycle record itself with vsdd.state.cycles.cycle_write(root, {id, kind: 'product', title: 'Sample cycle', route: 'standard', opened: vsdd.state.store.now(), baseline: '', request: 'brief'}) - the very record the old _cycle helper wrote (4ee27b22^:next/tests/unit/story_ready.py) and the same shape tests/e2e/fixtures/load.make_ready writes - then opens and settles the brief and spec decisions as before. No product code changed. Break proven: with the `from .story_ready import _cycle` import restored, test_n22_epic_adr_and_spec_statuses fails with 'ImportError: cannot import name '_cycle' from 'tests.unit.story_ready'' (2.2 s); with the fix it passes (2.4 s).",
+    "where": "next/tests/unit/test_catalogue_views.py (approve_spec); test tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses"
+  }
+]

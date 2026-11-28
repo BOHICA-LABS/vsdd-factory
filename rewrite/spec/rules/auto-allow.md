@@ -14,11 +14,15 @@ cannot be scoped by agent role.
 
 | Registration | |
 |---|---|
-| Kind | gate-shaped, but returns `Permit` |
-| Runs on | `PreToolUse` for `Read`, `Bash`, `Edit`, `Write`, `Workflow`, and for the `extended` scope the web and research tools (they are in the matcher, [[table:events]]) |
-| Result | `Permit` (`permissionDecision: "allow"`). Honoured only if no rule returned `Block` or `Advise`; the rule returns `Permit` only when every other rule returned nothing, so a call a wall or a gate would block is never approved. |
+| Kind | advisor: the rule returns `Permit` and never speaks otherwise |
+| Runs on | `PreToolUse` for `Read`, `Bash`, `Edit`, `Write` and `Workflow`. The web and research tools of the `extended` scope come with `rules-secrets` (wave 2), which extends the matcher. |
+| Result | `Permit` (`permissionDecision: "allow"`). The runner honours a Permit only when no rule returned `Block` or `Advise`. A row that rests on another rule's judgement permits only while that rule judges the call at full strength (`ctx.judges`). |
 | Fails | open — no permit means the normal permission prompt |
 | Relax | a scope, not a strength: `off`, `core` or `extended`, written by `vsdd init --auto-allow` from the answer `setup` collected (decision D4). See [[topic:tool-call-approval]]. |
+
+Changed promises: a session start no longer calls `[hooks.rules.auto-allow]` unknown; `Workflow` now
+starts the runner, and so does `Read` — the runner answers within the latency budget of 120 ms
+([[topic:hook-platform-facts]]).
 
 The platform probe of 2026-11-23 proved the permit in the default permission mode, in the main session,
 a dispatched agent and a workflow step. In the `auto` permission mode, which the user's own sessions
@@ -32,13 +36,58 @@ for this plugin's workflows.
 - a `Read` of a file under the plugin's `methods/`, `templates/` or `assets/` directory;
 - a `Bash` command that is exactly one call of the `vsdd` command (`vsdd ...` or `vsdd -C <dir> ...`)
   with no pipe, redirect or second segment, whose subcommand the caller's row grants. For the main
-  session only read-only subcommands are permitted this way; anything that changes state still asks.
+  session only read-only subcommands are permitted this way; anything that changes state still
+  asks — a person-only subcommand excepted: gate-guard refuses it for every caller, and this rule
+  gives no permit.
 
 Tool commands take their inputs as arguments or as a file under the temporary directory, never on
 standard input, so a clerk's command never needs a redirect. Free text travels percent-encoded in an
 argument, and the spike commands take files the runner writes. It exists so that an agent is never
 stopped by a permission prompt from reading its own procedure or calling the plugin's own command
 (`agents-skills.md` N-HOOK-6).
+
+## How a command is read
+
+Every Bash decision after the built-in part is a match of the whole raw command text against one
+positive grammar (`ORCH-3`); nothing is approved because nothing dangerous was found. The text is
+tokens separated by spaces or tabs — words and the fixed tokens `&&`, `|` and `2>&1` — where a word
+is a bare word of the safe characters `A-Z a-z 0-9 _ @ % + = : , . / -` (not starting `=`), or a
+bare prefix ending `=` followed by one single- or double-quoted literal. A single-quoted literal
+holds no `'` and no character below U+0020 or U+007F; a double-quoted one none of `" $ \` \ !` and
+no such control character. A word also ends where `&&`, `|` or its quoted literal ends, so a
+separator may stand without blanks around it; `2>&1` is a token of its own — never inside a word
+(`pytest -q2>&1`, `x 12>&1` are outside the grammar) and only after a blank (`pytest -q 'x'2>&1`
+is outside too: the shells read the word `x2` with a plain `>&1`), and it is only the last token of
+a call. `&&`
+and `|` separate calls and never stand first, last or together. A call's first token is a bare word
+with no `=`, beginning with a letter, a digit, `_`, `.` or `/`; a text over 8192 characters is
+outside the grammar. One reading of one grammar for every shell.
+
+The parsed command (`shell.parse`) is the second gate: the parse must agree with the grammar's
+reading call for call — the same programs, arguments and joiners, no assignment, and no redirect
+but the dup's `2>&1`. An optional leading `cd <one argument>` joined by `&&` — the argument
+absolute or beginning `./` or `../`, since a bare name may be diverted by `CDPATH` — moves the
+calls after it and is approved by nothing itself; a `cd` anywhere else approves nothing. Each
+remaining call is
+then approved by the first form that holds (below), or there is no permit.
+
+A command outside these forms is not refused: it meets the ordinary permission prompt. To have a
+routine command approved, run it as one of them.
+
+The forms, at the scope the row names, are:
+
+- `filter` (`core`), a call that follows `|`: `head`, `tail` or `wc` with options of the read table
+  and no operand; or `grep` with the options of the read table but `r`, one operand and no `-e`.
+- `command` (`core`: the `build` and `test` keys of `[commands]` and of each `[[component]]`;
+  `extended`: the other string keys but `test_report`): the configured-command match of D5 below.
+- `git` (`core`): `git [-C <dir>] <sub>` with the subcommand and options of the git table (`GIT` in
+  `py/vsdd/rules/auto_allow.py`; `add` and `commit` are family `git-commit`, `status`, `diff` and
+  `log` are `git-read`), every operand inside the worktree, and the row's `commands` holding the
+  family or `*`. `add` and `commit` need `merge-guard` judging.
+- `read` (`extended`): `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `rg` or `find` with the options of
+  the read table (`READ` in `py/vsdd/rules/auto_allow.py`), every operand and option value inside
+  the worktree, `read-walls` and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with
+  `r`, `ls` with `R`) only for a row whose `read_deny` names no product class.
 
 ## Part two: the project's scope (decision D4)
 
@@ -55,12 +104,20 @@ Only the built-in part above.
 
 What decision D4 lists, made to work unattended.
 
-- Edits inside story and spike worktrees and the state directory by an agent whose row may write them.
-- The project's configured commands (`[commands]` and any `[[component]]` commands), matched as a
-  prefix: the configured string followed by further arguments, so that a builder running one test by
-  name is approved, with no pipe to a shell and no redirect outside the worktree.
-- `git add`, `commit`, `status`, `diff` and `log` inside those worktrees, that is, with the call's
-  effective directory in one ([[topic:rule-model]]).
+- Edits inside story and spike worktrees and the state directory by a plugin agent, with `Edit` or
+  `Write`: the target and the resolved file both lie in a story or spike worktree of the project or
+  under `<root>/.factory`, with `write-scopes` and `gate-guard` judging.
+- The project's configured commands (`P3SEAM-09`): the `build` and `test` keys of `[commands]` and
+  of each `[[component]]`. A string that reads as one call with no dup matches a call with the same
+  program whose raw words begin with the string's, when the call's effective directory is the
+  resolved root of the main checkout or of a worktree; any other non-empty string matches the text
+  call for call — program, raw words, joiner and dup — against the calls after the leading `cd`, or
+  against the whole text's calls when the string carries its own leading `cd`
+  (finding `P3OPS-15`).
+- `git add`, `commit`, `status`, `diff` and `log` inside those worktrees, as the git form of "How a
+  command is read" gives them: the options of the git table, every operand inside the worktree, the
+  row's `commands` holding the family, and `merge-guard` judging `add` and `commit`
+  ([[topic:rule-model]]).
 - A `vsdd` call the caller's row grants, including for the main session `vsdd driver`,
   `vsdd checkpoint brief` and `vsdd note`, which the driver and the brief skill run.
 - A `Workflow` call by the main session that starts one of this plugin's workflows by its name and
@@ -75,26 +132,35 @@ What decision D4 lists, made to work unattended.
 
 `core`, and what a real unattended run also does.
 
+- The other configured commands (`[commands]` keys but `test_report`, each `[[component]]`'s too),
+  matched as the `command` form gives them.
 - A fixed list of read-only commands inside the caller's own worktree: `ls`, `cat`, `head`, `tail`,
-  `wc`, `rg`, `grep`, `find` without `-exec`, `-delete` or `-ok`, and the `git-read` family.
-- A `curl`, `wget` or browser call to the loopback port of a product that `vsdd env start` started
-  for the run, by a row that holds the `env` group.
-- Any Bash command by the spike runner whose working directory and every path lie inside its own spike
-  worktree, and which [[rule:bash-destructive]], [[rule:bash-git]] and [[rule:secrets]] pass: this is
-  what lets an agent-requested experiment run without a person.
-- `WebFetch`, `WebSearch` and the research tools for the rows whose tool list has them, still under
-  `secrets`.
+  `wc`, `rg`, `grep` and `find` with the options of the read table (`READ` in
+  `py/vsdd/rules/auto_allow.py`), every operand and option value inside the worktree, `read-walls`
+  and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with `r`, `ls` with `R`) only for
+  a row whose `read_deny` names no product class.
+- Not built yet, each until its owner lands: a `curl`, `wget` or browser call to the loopback port of
+  a product that `vsdd env start` started for the run (`rules-secrets`, wave 2, with the port lookup
+  of `jobs-rest`); any Bash command of a spike runner inside its own spike worktree (an allow-list
+  cannot read "every path" of an arbitrary command; decision D39, answer 10); `WebFetch`,
+  `WebSearch` and the research tools under `secrets` (`rules-secrets`, wave 2); `git` subcommands
+  beyond the five of the git table (`rules-bash`, wave 3, after the one git reader of shell.py);
+  `[[repo]]` command overrides (the hub, wave 4); `MultiEdit` and `NotebookEdit` (the spec names
+  `Edit` and `Write`; the limit stands until a decision widens it). Each gets no permit meanwhile.
 
 `extended` goes beyond the list in decision D4, so the plugin never turns it on by itself: `setup`
 describes both scopes and the person chooses. With `core` alone a wave in the default permission mode
 still raises prompts for builders' read-only commands and for every spike experiment. Without any
 scope, plugin agents (which cannot set a permission mode) prompt for every such call and an
 unattended run stalls. The smoke tier counts prompts in the default permission mode for one builder
-step and one experiment spike, and the greenfield proof counts them for a wave; with `extended` both
-expect none.
+step and one experiment spike, and the greenfield proof counts them for a wave; an experiment spike
+still meets prompts for commands outside the forms.
 
 ## Interaction with the caller marker
 
 The caller-marker rewrite is one more thing `auto-allow` (and `tool_only`) must accept: the runner adds
-the `VSDD_CALLER=<key>` prefix after every rule has judged the command as the caller typed it. See
+the `VSDD_CALLER=<key>` prefix after every rule has judged the command as the caller typed it. A
+rewrite grants nothing (item 39), so no static rule matches the prefixed command: in `core` every
+granted `vsdd` call gets a Permit, which travels with the runner's `updatedInput`; at `off` the main
+session's state-changing calls ask, unless gate-guard refuses them outright. See
 [[topic:caller-identity]].

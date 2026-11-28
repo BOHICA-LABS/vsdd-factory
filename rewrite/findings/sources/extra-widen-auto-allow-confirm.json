@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-auto-allow-C1-1",
+    "origin": "widening auto-allow, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_walls_write__auto_allow.py (_run); next/tests/cross/test_gate_guard__auto_allow.py (test_vsdd_main_reads, test_shipped_plugin_tree_untouched)",
+    "problem": "Caused by the fixes of WR-auto-allow-8 and WR-auto-allow-9: three cross tests cannot pass once the unit is stacked. 1. test_walls_write__auto_allow.py::_run passes `entries=entries`, which there is the module-level pytest fixture function, not the rows. Measured: `list(m.entries)` raises TypeError ('FixtureFunctionDefinition' object is not iterable), and run_hook with it returns (0, '', ''). So test_state_directory_write_blocked (expects 10) and test_worktree_write_permitted (expects allow) both fail once the write-scopes and gate-guard rows land. Before the fix, _run used ROWS. 2. test_vsdd_main_reads asserts 'auto-allow (off): vsdd' in the runner's output. For a marked vsdd call the runner's reason is its own: measured on the vsdd-main row, 'vsdd-factory hook: the caller marker ... of this vsdd call'. So the test fails when stacked. test_row skips the reason check for vsdd calls for this reason. 3. test_shipped_plugin_tree_untouched asserts that `git status --porcelain next/plugins` is empty. That fails in any checkout with uncommitted plugin work, whatever the tests wrote: this unit's own tree now (M hooks.json, M registry.py, ?? auto_allow.py), and the main checkout.",
+    "proposed_resolution": "1. Give _run an `entries` parameter and pass the fixture's value from each test. Check: with the stacked rows, test_state_directory_write_blocked exits 10. 2. Drop the reason assertion: the main session's `allow` is the measure, since the runner asks when no permit stands. Or measure the call with AA.check, as test_vsdd_agent_granted does. 3. Record the porcelain listing of next/plugins in a module fixture before the module's tests, and assert after them that it is unchanged. Or assert only that workflows/story.js did not appear. Break: let the fixture write workflows/story.js again; the test fails.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-auto-allow-C1-2",
+    "origin": "widening auto-allow, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit, _contained_fact)",
+    "problem": "Caused by the fix of WR-auto-allow-4 part 7. The edit row now compares the literal unresolved (`resolve=False`, os.path.abspath) against roots that are resolved: _worktree_holding returns a realpath, and the state directory is realpath'd. So an Edit of a worktree file named through a symlinked directory above the project gets no permit. Measured: `<tmp>/real/pro jé/factory-project/.worktrees/S-1.02/src/lib.rs` gets 'auto-allow (core): edit'. The same file named through `<tmp>/alias/...` (alias -> real) gets None. Before the fix, both were permitted.",
+    "proposed_resolution": "In _edit, measure the literal with its parent resolved and its last component kept: `Path(os.path.realpath(literal.parent)) / literal.name`. That still refuses `<root>/link-in` (row edit-link-in) and accepts a symlinked prefix. Test: a row or test_examples case with the project reached through a symlinked directory, expecting allow. Break: compare the unresolved literal again.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-auto-allow-C1-3",
+    "origin": "widening auto-allow, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md (How a command is read; core, the configured-commands bullet)",
+    "problem": "Caused by the fixes of WR-auto-allow-16 and WR-auto-allow-2: two spec sentences no longer say what the code does. 1. 'An optional leading `cd <one argument>` joined by `&&` moves the calls after it.' The code counts the cd only when its argument is absolute or starts ./ or ../ (_cd_target_fixed; CDPATH). A bare relative cd (`cd .worktrees/S-1.02 && pytest -q`) approves nothing. An agent following the spec's advice ('run it as one of them') would use the refused spelling. 2. 'any other non-empty string matches the whole text, stripped, optionally after `cd <one argument> &&`'. The code compares the calls from the leading cd on with the configured string's calls, call for call (program, raw words, joiner, dup).",
+    "proposed_resolution": "Restate both sentences in rewrite/spec/rules/auto-allow.md. 1: the leading cd's one argument is absolute or begins ./ or ../, because sh, bash and dash consult CDPATH for any other. 2: the call-for-call match. spec_lint stays at 0 problems.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

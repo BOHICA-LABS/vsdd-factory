@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-auto-allow-1",
+    "outcome": "fixed",
+    "what_was_done": "_filter_form now keeps the operand rules (head/tail/wc: no operand; grep: exactly one operand, no -e) and drops the value refusals, so 'tail -n 20', 'head -n 50', 'grep -A 5 FAILED' and 'head -n 3' after a pipe are approved. Rows: test-tail now spells 'tail -n 20' and git-log 'head -n 3'; new allow rows test-head-n and filter-grep cover 'head -n 50' and 'grep -A 5'. The corpus addition (seam-1's file, no hunk held) is filed as WR-auto-allow-F1-1 in rewrite/findings/sources/extra-widen-auto-allow-fix.json.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_filter_form); next/tests/hooks/cases/auto-allow.toml (test-tail, git-log, test-head-n, filter-grep)"
+  },
+  {
+    "id": "WR-auto-allow-2",
+    "outcome": "fixed",
+    "what_was_done": "The configured-command match compares calls, not text: _command_form takes the call tail from _forms' leading-cd index and _same_calls requires read_command(value) to equal it call for call (program, raw, joiner from the second on, dup); _after_cd is deleted (with the then-unused _one_argument). 'cdk && <value>' approves nothing. test_examples asserts the multi-call build at the root and after cd '<wt>' (permit) and 'cdk && ...' (none). Break verified: a text-matching revert fails test_examples.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_command_form, _same_calls); next/tests/hooks/test_auto_allow_inputs.py::test_examples"
+  },
+  {
+    "id": "WR-auto-allow-3",
+    "outcome": "fixed",
+    "what_was_done": "2>&1 is recognised only at a token start: _read_raw no longer breaks inside a word, so 'pytest -q2>&1', 'pytest2>&1', 'x 12>&1' and 'cat f2>&1' return None ('x 12>&1' wrongly decoded as an argument plus dup before). The second reader in test_checker agrees: a quoted literal may carry a glued 2>&1, a bare word may not, and a blank-hung dup hangs off the call; its =-prefixed branch now reads a bare prefix ending = (x a=b='c' accepted). The spec's token sentence settles the blanks question: && and | may stand without blanks, 2>&1 never touches a word. Break verified: restoring the old break fails test_paths.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_read_raw); next/tests/hooks/test_auto_allow_grammar.py (_CHECKER, test_paths); rewrite/spec/rules/auto-allow.md"
+  },
+  {
+    "id": "WR-auto-allow-4",
+    "outcome": "fixed",
+    "what_was_done": "Paired refusal rows added for every guard: the recursive-reader limit (ro-deny-grep/rg/find/ls by the holdout-evaluator row, whose read_deny names product classes), read-form value containment (ro-newer: find . -newer /etc/passwd), filter grep without r (filter-grep-r), the filter operand rules (filter-grep-operand, filter-head-operand), options before the git subcommand inside the worktree (git-opt-before, git-opt-after-c), a leading cd with an option argument (cd-opt), and the edit target_literal containment of a link outside the worktree that points inside (edit-link-in; the literal now counts as typed, symlinks unresolved). test_parse_agrees drifts the parse with a redirect, an assignment and a dup whose redirect is not exactly 2>&1. Breaks verified for cd-opt's neighbours, cd-relative and edit-link-in by reverting the code.",
+    "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_auto_allow_rows.py::test_closed; next/tests/hooks/test_auto_allow_grammar.py::test_parse_agrees; next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit, _contained_fact)"
+  },
+  {
+    "id": "WR-auto-allow-5",
+    "outcome": "fixed",
+    "what_was_done": "1. The cap is measured on grammar-valid words: read_command('x'*8191) and ('x'*8192) are not None, ('x'*8193) is None — removing the cap fails the test. 2. _shell_texts generates per token kind (every safe character, bundles, long options, numerics, single- and double-quoted literals with their specials, = prefixes of both quotes, a dup); each shell's cases run under per-shell availability, and the new test_shells_available names a missing shell instead of losing the whole test. 3. test_bypass also runs every ledger variant through AA.check on a core project with test = pytest -q configured, expecting None.",
+    "where": "next/tests/hooks/test_auto_allow_grammar.py (test_paths, _shell_texts, test_shells, test_shells_available, test_bypass)"
+  },
+  {
+    "id": "WR-auto-allow-6",
+    "outcome": "fixed",
+    "what_was_done": "1. The component now carries test = cargo test, lint = cargo clippy and build = npm ci && npm run build: cargo test is permitted at core, cargo clippy at extended and not at core, so disabling the component loop fails test_examples (verified by reverting). 2. The whole-text match after a leading cd is measured: the multi-call build permits after cd '<wt>' and refuses from '<wt>/src', so deleting the cd path fails the test. P3SEAM-09 part 1 and the D5 cd branch are thereby proven.",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py::test_examples"
+  },
+  {
+    "id": "WR-auto-allow-7",
+    "outcome": "fixed",
+    "what_was_done": "1. STANDIN_SOURCE no longer touches Ctx at import: _install_standin binds the environment-answering judges to Ctx through monkeypatch for each test, so it holds against a stacked hook core whose real judges answers nothing for a hand-built context. 2. test_absent_providers makes the module absent with monkeypatch.setitem(sys.modules, 'vsdd.rules.gate_guard', None) instead of a pop that re-imports the real module on the stack. 3. STANDIN_SOURCE carries a check that grants nothing, and _write_standin_tree writes the stand-in module only where no gate_guard.py exists, so a launch copy keeps the real module and no gate-guard row crashes (test_launcher_row exits 0).",
+    "where": "next/tests/hooks/test_auto_allow_rows.py (STANDIN_SOURCE, _write_standin_tree, _install_standin, _patch_judges); next/tests/hooks/test_auto_allow_inputs.py::test_absent_providers"
+  },
+  {
+    "id": "WR-auto-allow-8",
+    "outcome": "fixed",
+    "what_was_done": "1. All three cross tests match rows exactly (_entries: next(r for r in RULES if r.id == rid), lazy per fixture, skipping until a unit lands) — no auto-allow row answer for another id. 2. Both projects write [hooks.rules.auto-allow] scope = core, so the edit and git rows can run. 3. The walls-write project builds a real story worktree (a linked-worktree gitdir pointer with the story branch) instead of a bare mkdir. 4. The strength dimensions moved to merge-guard, which is not locked: the git add row is permitted at block and refused at advise and quarantine (strength off), and fail-open and advisor entry variants refuse too; write-scopes stays the locked blocker of the exit-10 test. 5. The vsdd rows of the gate-guard cross are measured with AA.check (agent gate-green permit, imp survey none) or as the main session (off status allow naming auto-allow, off note ask, core decide ask), where the reason must name or spare auto-allow.",
+    "where": "next/tests/cross/test_session_rules__auto_allow.py; next/tests/cross/test_walls_write__auto_allow.py; next/tests/cross/test_gate_guard__auto_allow.py"
+  },
+  {
+    "id": "WR-auto-allow-9",
+    "outcome": "fixed",
+    "what_was_done": "The gate-guard cross fixture no longer writes '// story' into the shipped plugin tree; test_workflow_named skips when the shipped workflows/story.js is absent, so its skip is reachable. A new test_shipped_plugin_tree_untouched asserts git status --porcelain next/plugins stays empty after a run.",
+    "where": "next/tests/cross/test_gate_guard__auto_allow.py"
+  },
+  {
+    "id": "WR-auto-allow-10",
+    "outcome": "fixed",
+    "what_was_done": "1. _product_classes returns None when [_product].precedence cannot be read and _read_form then refuses every recursive reader (a plain reader still stands); test_recursive_reader_without_product_classes patches the tables without _product, and reverting to the () return fails it. 2-5. The swallowing handlers are dropped: _groups calls gate_guard.tool_call plainly, _is_plain_vsdd and _vsdd call caller.is_vsdd_call plainly, _configured_commands calls config.get plainly, and _shell_caller reads ctx.row without a handler, so PolicyInvalid leaves as 3.1 promises while check's own handling answers None for everything else; test_unexpected_provider_errors exercises each provider raising.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_product_classes, _read_form, _groups, _is_plain_vsdd, _vsdd, _configured_commands, _shell_caller); next/tests/hooks/test_auto_allow_inputs.py (test_recursive_reader_without_product_classes, test_unexpected_provider_errors)"
+  },
+  {
+    "id": "WR-auto-allow-11",
+    "outcome": "fixed",
+    "what_was_done": "1. vsdd-imp-survey, unmeasurable as an agent's allow (the runner's own decision), became vsdd-survey-main: the main session at off expects ask, which fails when the below-core read restriction breaks. 2. test-spaced now carries the double-quoted path form instead of duplicating test. 3. cmd-tail-xargs reads xargs before the command (cd '{wt}' && xargs pytest -q). 4. The edit and write callers stand right: the product-owner writes and edits the prd (edit-write, edit-po), the implementer edits the source. 5. vsdd-agent-gate (vsdd -C <root> gate green --story S-1.02) and vsdd-main-brief (vsdd checkpoint brief) rows added. The launcher rows pass an explicit environment including CLAUDE_PLUGIN_ROOT; the residual os.environ merge inside the shared launch helper is filed as WR-auto-allow-F1-2.",
+    "where": "next/tests/hooks/cases/auto-allow.toml; next/tests/hooks/test_auto_allow_rows.py (test_closed, test_launcher_row)"
+  },
+  {
+    "id": "WR-auto-allow-12",
+    "outcome": "fixed",
+    "what_was_done": "_words applies cluster bundles to single-dash words only: a -- word must be a listed flag or prefix (--q on commit, --u on add now give None, asserted in test_words beside --all passing), and the numeric patterns keep their single-dash whole-match role. The fused -C<dir> form is dropped from _git_form: git -C<dir> <sub> approves nothing, as 3.3 reads.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_words, _git_form); next/tests/hooks/test_auto_allow_inputs.py::test_words"
+  },
+  {
+    "id": "WR-auto-allow-13",
+    "outcome": "fixed",
+    "what_was_done": "_shell_caller tests name == 'main' or name.startswith(<PLUGIN_NAME> + ':'), keeping the tool_only exclusion; an unlisted agent typed 'other' no longer rides the other row. The new refusal row callers-other (caller 'other', cd '<wt>' && pytest -q) fails against the old membership test — verified by reverting.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_shell_caller); next/tests/hooks/cases/auto-allow.toml (callers-other)"
+  },
+  {
+    "id": "WR-auto-allow-14",
+    "outcome": "fixed",
+    "what_was_done": "1. The Runs-on row says the web and research tools come with rules-secrets, which extends the matcher. 2. The git and read tables are named as GIT and READ in py/vsdd/rules/auto_allow.py. 3. The D39 answer 5 citation is dropped from the edits bullet. 4. The token sentence follows WR-3 (2>&1 only its own token, && and | may abut words). 5. A changed-promises paragraph lists that Read now starts the runner within the 120 ms latency budget; test_latency ran once besides (12 passed).",
+    "where": "rewrite/spec/rules/auto-allow.md"
+  },
+  {
+    "id": "WR-auto-allow-15",
+    "outcome": "fixed",
+    "what_was_done": "test_ties asserts AA.SCOPES == config._AUTO_ALLOW_SCOPES == the --auto-allow choices of cmd_init._configure, read back out of a built parser. The break is to add a scope to one of the three.",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py::test_ties"
+  },
+  {
+    "id": "WR-auto-allow-16",
+    "outcome": "fixed",
+    "what_was_done": "A leading cd counts only when its argument is absolute or starts ./ or ../ (_cd_target_fixed), so a CDPATH environment cannot divert an approved cd. The refusal row cd-relative (cd .worktrees/S-1.02 && cat src/lib.rs, the parse resolving it into the worktree) fails against the unguarded code — verified by reverting. The shell.parse side of the note is filed as WR-auto-allow-F1-3 for H5.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_forms, _cd_target_fixed); next/tests/hooks/cases/auto-allow.toml (cd-relative)"
+  }
+]

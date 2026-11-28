@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WB-auto-allow-1",
+    "origin": "widening auto-allow, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py; rewrite/spec/rules/auto-allow.md",
+    "problem": "AA-1 (the plan's section 5.4, ledger entry for H6): forms a routine command commonly takes are outside the token grammar and so get no permit, each written here so close-out can weigh them: a here-document or a multi-line commit message; a tilde in a bare word (HEAD~1); a semicolon, || or a redirect to a file; an assignment before a command (X=1 pytest); python3 -c '...'; an operand beginning /; a cd into a subdirectory of the worktree before a configured command (only the worktree root itself qualifies, D5).",
+    "proposed_resolution": "Leave as the limit of the rule, written in the spec file that owns the fact; a later widening may extend the grammar token by token, never by trusting the parse.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-2",
+    "origin": "widening auto-allow, builder (the plan's F1)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py",
+    "problem": "shell.parse gives a segment after 'cd X |' the directory X, but no shell does: in sh, bash, dash and zsh each pipeline stage runs in its own subshell, so a cd in a pipeline moves no later segment (measured, plan 4 fact 2). auto-allow is immune only because a leading cd joined by | approves nothing and every call must be approved; rules-order's git reader and write-scopes' shell reading inherit the wrong where.",
+    "proposed_resolution": "In shell.parse, a cd whose segment is followed by the joiner | changes no later segment's where (the plan's F1 fix).",
+    "packages": ["H5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-3",
+    "origin": "widening auto-allow, builder (the plan's F2)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "problem": "caller.MARKER_SCHEMA names <plugin>/py/schemas/caller-marker.schema.json, but the shipped schemas sit at <plugin>/schemas/ (parents[2], as hooks/__init__ loads them): the constant names a file that does not exist.",
+    "proposed_resolution": "Point caller.MARKER_SCHEMA at Path(__file__).resolve().parents[2] / 'schemas' / 'caller-marker.schema.json'.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-4",
+    "origin": "widening auto-allow, builder (the plan's F3)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py",
+    "problem": "ORCH-2's argument pattern (the single-quoted literal grammar with its prefix rule) lives as the private _CALL_TEXT_RE in caller.py, and auto-allow's token grammar extends it. Two readers of one grammar must not drift; test_ties ties the acceptance of the two on texts without quotes-or-operators, but the quoted-literal rules themselves are typed twice.",
+    "proposed_resolution": "hook-core (wave 2) publishes the argument pattern of ORCH-2 as a public name in H/caller.py (the regex of one argument, and the bare-character set), and auto-allow imports it.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-5",
+    "origin": "widening auto-allow, builder (the plan's F4)",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "The sentence 'with extended both expect none' of the smoke-tier paragraph overstates the rule after D39 answer 10 (the spike-runner form is not built): an experiment spike still meets prompts for commands outside the forms. The rule's file now carries the corrected sentence; topics/tool-call-approval.md repeats the old claim and no wave 1 unit owns that file.",
+    "proposed_resolution": "e2e-smoke's builder (or the spec pass) carries the corrected sentence into SP/topics/tool-call-approval.md, or links it to rules/auto-allow.md instead of restating it (finding AU-S2-06's direction).",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-6",
+    "origin": "widening auto-allow, builder (the plan's F5)",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md",
+    "problem": "Setup's explanation of the scopes must say what the scopes now mean: core approves the build and test commands (of [commands] and each [[component]]), extended the others too but never test_report, and the read-only commands inside the caller's own worktree. skills-control writes that text in wave 3.",
+    "proposed_resolution": "skills-control writes the explanation from rules/auto-allow.md, one home of the fact.",
+    "packages": ["K1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-auto-allow-7",
+    "origin": "widening auto-allow, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py",
+    "problem": "test_ties reads rewrite/spec/tables/command-families.toml and rewrite/spec/tables/rules.toml to hold the rule's typed views to the design's tables. A test that reads rewrite/spec breaks at cutover step X3 and must be named in ci's finding CI-F2 (wave-1 ORDER.md section 7, rule 6).",
+    "proposed_resolution": "Add tests/hooks/test_auto_allow_inputs.py::test_ties to CI-F2's list; at cutover X3 the two tables move with the registry and the test reads their shipped homes.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  }
+]

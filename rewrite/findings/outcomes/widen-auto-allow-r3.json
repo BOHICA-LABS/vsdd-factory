@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-auto-allow-8",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/cross/test_walls_write__auto_allow.py (_project) and next/tests/cross/test_session_rules__auto_allow.py (surveyed, its body extracted into _surveyed so the unit's own suite can drive it), the append-if-absent guard is replaced by _scope_core: the scope line of the [hooks.rules.auto-allow] table vsdd init always writes is replaced in place by a regex over the table, as _strength does, and the fixture asserts on the reading that Ctx(...).project.rule_config('auto-allow').options == {'scope': 'core'} before it returns. Because the cross tests are not collected in this unit's own run, the proof is carried in the unit's own files: test_auto_allow_inputs.py::test_cross_fixtures_run_the_rule_at_core builds the same projects through the cross modules' own builders (walls_write._project, session_rules._surveyed) and asserts the configuration reads core. Demonstrated: with the old guard restored the proof test fails with {'scope': 'off'} != {'scope': 'core'} (the finding's measurement); with the rewrite it passes.",
+    "where": "next/tests/cross/test_walls_write__auto_allow.py::_scope_core/_project; next/tests/cross/test_session_rules__auto_allow.py::_scope_core/_surveyed; next/tests/hooks/test_auto_allow_inputs.py::test_cross_fixtures_run_the_rule_at_core (break: pytest -k cross_fixtures with the old guard gives {'scope': 'off'} != {'scope': 'core'}; pass: test_cross_fixtures_run_the_rule_at_core)"
+  },
+  {
+    "id": "WR-auto-allow-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In vsdd/rules/auto_allow.py, _edit no longer realpaths the literal's whole parent chain: the new _literal_as_measured takes the shortest ancestor of the literal whose realpath is the project root's, and measures realpath(root) / literal.relative_to(A) with resolve=False; a literal no ancestor anchors is measured wholly as typed. The last part stays as typed (WR-4, part 7) and the symlinked-holder case of WR-C1-2 keeps its permit, because the ancestor that names the root through the alias is resolved. The dirlink edit (<root>/dirlink/lib.rs with dirlink a link in the main checkout into the worktree) is now measured beside dirlink and permits nothing, as plan section 3's edit row and the spec's core bullet promise. test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder gained the dirlink assertion beside the alias case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_edit/_literal_as_measured; next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder (break: pytest -k symlinked with the old whole-parent realpath gives Permit('auto-allow (core): edit') where None is expected; pass: the same test)"
+  },
+  {
+    "id": "WR-auto-allow-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/cross/test_gate_guard__auto_allow.py, _porcelain now snapshots git --no-optional-locks status --porcelain -z --untracked-files=all next/plugins together with the sha256 of every file it lists (a deleted file counts as absent, its sha the empty string), and shipped_tree asserts the whole snapshot — listing and hashes — unchanged. Probed on a scratch checkout: with the old listing-only compare (no -uall) an append to a file the checkout already carries modified and a new file in an already-untracked directory both pass unseen; with the snapshot both are caught (hash of next/plugins/a.py changes; extras/new.txt enters the listing). The real _porcelain was run twice against this worktree and is stable.",
+    "where": "next/tests/cross/test_gate_guard__auto_allow.py::_porcelain/shipped_tree (break: scratch-checkout probe, listing-only compare returns equal before and after the append; pass: the snapshot returns a changed listing and differing hashes)"
+  }
+]

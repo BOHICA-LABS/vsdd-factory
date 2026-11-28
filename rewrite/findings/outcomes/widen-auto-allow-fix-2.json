@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-auto-allow-2",
+    "outcome": "fixed",
+    "what_was_done": "Kept the joiner comparison in _same_calls and added its test: test_examples now expects None for `npm ci | npm run build` under the component's build `npm ci && npm run build`. Removed the whole-text branch (`text.strip() == value.strip()`) and instead compare the configured string's calls with the whole call list as well: `_same_calls(rest, parsed) or _same_calls(calls, parsed)`, so a configured string that begins with its own `cd` still matches when typed exactly. Tested: component `build = \"cd '<wt>' && npm ci\"` typed exactly permits, with ` extra` appended does not. Break verified in process: a joiner-blind _same_calls accepts the pipe text.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_command_form, _approve_one); next/tests/hooks/test_auto_allow_inputs.py::test_examples"
+  },
+  {
+    "id": "WR-auto-allow-3",
+    "outcome": "fixed",
+    "what_was_done": "A quoted literal is now followed only by a blank, a joiner or the end: dropped the 2>&1 exception in _read_raw, so `pytest -q 'x'2>&1` (and the double-quoted and =-prefixed forms) are outside the grammar, which is what the shells read (`x2` with a plain >&1, confirmed against the parse). _CHECKER rewritten without the glued `(?:2>&1)?`. test_shells regenerated as a differential: texts generated from every ordered pair of adjacent token kinds (bare, both quotes, both =-prefixed literals, &&, |, 2>&1) with and without a blank between, in one-call and leading-cd frames; every text read_command accepts runs exactly the decoded calls in the six shells. Explicit negatives for the three glued forms sit in test_shells and test_paths; the spec sentence now says 2>&1 stands only after a blank. Break verified: exec'ing the source with the exception restored accepts the glued forms, so the negative assertions fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_read_raw); next/tests/hooks/test_auto_allow_grammar.py (_CHECKER, _shell_texts, test_shells, test_paths); rewrite/spec/rules/auto-allow.md"
+  },
+  {
+    "id": "WR-auto-allow-4",
+    "outcome": "fixed",
+    "what_was_done": "Parts 3 and 4: the three filter refusal rows now start with the approved core call, `cd '{wt}' && pytest -q 2>&1 | grep -r secret`, `| grep x /etc/passwd`, `| head /etc/passwd`, so the row fails only on its named filter rule. Part 6: deleted the dead `not startswith('-')` guard from _forms; cd-opt stands as an ordinary refusal on _cd_target_fixed and the parse. Part 8: test_parse_agrees now runs each drift on its own text, with the dup drifts on `pytest -q 2>&1` carrying Redirect('2>&','2') and Redirect('>&','1') (accepting any redirect when the call has a dup is the break), and the restored parse permits both `pytest -q` and `pytest -q 2>&1`.",
+    "where": "next/tests/hooks/cases/auto-allow.toml (filter-grep-r, filter-grep-operand, filter-head-operand); next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_forms); next/tests/hooks/test_auto_allow_grammar.py::test_parse_agrees"
+  },
+  {
+    "id": "WR-auto-allow-5",
+    "outcome": "fixed",
+    "what_was_done": "Part 2: test_shells' corpus is generated from token kinds and adjacencies (with WR-3's resolution), and the quoted literals of the corpus and the specials list hold the characters each kind allows — `$ \" ` \\\\` inside single quotes, `'` inside double — with one negative text per forbidden character (a ' closing a single-quoted literal, a control character, and for double quotes \" ` \\\\ !) asserted refused. Part 3: test_bypass adds the six texts the parse reads as one plain segment while the grammar refuses them — `pytest -q *`, `pytest -q ~/x`, `pytest -q tests/[a].py`, `pytest -q x\\\\ y`, `pytest -q {a,b}`, `pytest -q #x` — each asserted refused by read_command and by AA.check.",
+    "where": "next/tests/hooks/test_auto_allow_grammar.py (_shell_texts, _SPECIAL_TEXTS, _NEGATIVE_TEXTS, test_shells, test_bypass)"
+  },
+  {
+    "id": "WR-auto-allow-8",
+    "outcome": "fixed",
+    "what_was_done": "Part 3: the walls-write cross test builds its project with rule_projects.story_project — a surveyed story whose worktree is real (`git -C <wt> status` exits 0, `git worktree list` lists it, project.detect reads kind story at the project's root, [paths] set); the hand-made pointer and _linked_worktree are gone. Part 4: test_commit_row_strengths gained the quarantine case — strength `block` restored, VSDD_FACTORY_HOOKS_QUARANTINE=merge-guard set and two rule.error events of merge-guard written into the newest daily log of the events directory — expecting exit 0 and no permissionDecision, since a quarantined rule judges nothing whatever its strength.",
+    "where": "next/tests/cross/test_walls_write__auto_allow.py (_project, _run); next/tests/cross/test_session_rules__auto_allow.py (_quarantine, test_commit_row_strengths)"
+  },
+  {
+    "id": "WR-auto-allow-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "1. _run takes `entries` as a parameter and each walls-write test passes the fixture's value; the module-level fixture function is no longer referenced where a tuple of rows is wanted. 2. test_vsdd_main_reads drops the reason assertion — for a vsdd call the runner answers with its own caller-marker wording — the allow decision is the measure, because the runner asks when no permit stands. 3. test_shipped_plugin_tree_untouched is now a module fixture `shipped_tree`: it snapshots the porcelain listing of next/plugins before the module's tests, re-measures after them at teardown and asserts it unchanged, so the test passes in any checkout with uncommitted plugin work while still catching a test that writes under the shipped tree (the break, writing workflows/story.js, fails the teardown).",
+    "where": "next/tests/cross/test_walls_write__auto_allow.py (_run, both tests); next/tests/cross/test_gate_guard__auto_allow.py (_porcelain, shipped_tree, ready, test_vsdd_main_reads)"
+  },
+  {
+    "id": "WR-auto-allow-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The edit literal is measured as `Path(os.path.realpath(literal.parent)) / literal.name`: the directories on the way resolve, so a project reached through a symlinked directory permits again, while the literal's last part stays as typed and `<root>/link-in` (a link outside that points in) is still refused. New test test_edit_literal_through_symlinked_holder: the case project reached through a symlinked holder directory permits the edit at core, and the link-in path is refused; the break, the wholly unresolved literal, answers None on the aliased path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_edit); next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_through_symlinked_holder"
+  },
+  {
+    "id": "WR-auto-allow-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Both stale sentences of rewrite/spec/rules/auto-allow.md restated. 1. The leading cd's argument is absolute or begins `./` or `../` (a bare name may be diverted by CDPATH), matching _cd_target_fixed. 2. A configured string that is not one plain call matches the text call for call — program, raw words, joiner and dup — against the calls after the leading cd, or against the whole text's calls when the string carries its own leading cd, matching _same_calls after WR-2. The 2>&1 sentence gained the after-a-blank rule (WR-3).",
+    "where": "rewrite/spec/rules/auto-allow.md"
+  }
+]

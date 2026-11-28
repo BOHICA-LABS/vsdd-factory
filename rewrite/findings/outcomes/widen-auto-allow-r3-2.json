@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-auto-allow-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Test only; no product change (the product code stands exactly as the confirming read measured it). Added next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_no_ancestor_anchors, a sibling of test_edit_literal_through_symlinked_holder on the same `project` fixture, parametrised over the two links of the finding, both outside the project root and pointing into the worktree: <tmp>/outside/dirlink -> <W>/src and <tmp>/outside/leaf.rs -> <W>/src/lib.rs. Both cases assert _check(project, 'Edit', {'file_path': ...}, 'core') is None. The finding's measurements were reproduced: as fixed, both cases pass (the unit's three files test_auto_allow_{inputs,rows,grammar}.py now run 142 tests, all passing); with the unanchored branch's `return path` in _literal_as_measured replaced by `return Path(os.path.realpath(path))` both cases fail with Permit('auto-allow (core): edit'); with it replaced by `return Path(os.path.realpath(path.parent)) / path.name` only the [dirlink] case fails while the [leaf] case passes. The product file was restored byte for byte after each break (sha256 verified).",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py::test_edit_literal_no_ancestor_anchors[dirlink]/[leaf] (break: pytest tests/hooks/test_auto_allow_inputs.py::test_edit_literal_no_ancestor_anchors with the unanchored branch's `return path` replaced — the whole realpath fails both cases, the parent's realpath fails only [dirlink]; pass: the test as it now stands)"
+  }
+]
