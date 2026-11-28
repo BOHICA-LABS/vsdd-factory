@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WB-config-set-1",
+  "outcome": "fixed",
+  "what_was_done": "Done by the unit, as the finding itself records: the [hooks] rows of the key list are a registered table of their own, rewrite/spec/tables/hooks-config-keys.toml, named in the header of tables/config-keys.toml with the flag and team tables as the one key list; the three links that pointed at the old place follow it. The orchestrating session sanctioned the files as named lines of wave-2/paths.txt.",
+  "where": "rewrite/spec/tables/hooks-config-keys.toml"
+ },
+ {
+  "id": "WB-config-set-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1 (the unit close-out, wave 6): an optional help form for raw commands in the dispatcher; until then `vsdd --help` names every command with its summary.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py"
+ },
+ {
+  "id": "WB-config-set-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 with S3 (the unit close-out, wave 6): the renderer's TOML value writer of state/detection.py and the toolchain editor fold onto vsdd.config_edit, with a test that holds the rendered file and the editor's output to the one implementation.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py"
+ },
+ {
+  "id": "WB-config-set-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2), in the round that follows its replay above this unit: the sections [coverage] and [perf] join the fingerprinted sections and rewrite/spec/records/config-fingerprint.md, so that a change to a coverage floor or the regression percentage is announced once.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py; rewrite/spec/records/config-fingerprint.md"
+ },
+ {
+  "id": "WB-config-set-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H2 (the unit rules-bash, wave 3, which builds the rule bash-git): rewrite/spec/rules/bash-git.md says that `attribution` is a strength with the three values block, advise and off, as the key table now types it.",
+  "where": "rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "WB-config-set-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6b (the unit gate-release, wave 3, which reads both sections): the spec files config/coverage.md and config/perf.md, worded as config/maintain.md is and registered in a fragment under rewrite/spec/registry.d/; the key-table rows stay the one key list.",
+  "where": "rewrite/spec/config/coverage.md; rewrite/spec/config/perf.md"
+ },
+ {
+  "id": "WB-config-set-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7 (the unit baseline, wave 2, which builds gate ingest): rewrite/spec/commands/gate-ingest.md names the key that holds 'the configured share', or states the fixed share.",
+  "where": "rewrite/spec/commands/gate-ingest.md"
+ },
+ {
+  "id": "WB-config-set-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (its finding SEAM3-1), on the trunk since 21:17 on 2026-11-27: test_job_outlives_killed_starter holds its job behind a gate file. The unit's worktree was cut before seam 3 landed.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "WR-config-set-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (the unit hook-core, wave 2), in the round that follows its replay above this unit: hooks/model.py binds DEFAULT_STRENGTH and DEFAULT_SCOPE from vsdd.config's public pair and its comment says the names are derived.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py"
+ },
+ {
+  "id": "WR-config-set-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit flags-plan, wave 3, which changes config.py, the leaf table's test and `config set`): the three stale or dead texts in the unit's tests are corrected as the finding gives them; its fourth part, the comment of config.py, becomes true when hook-core's change (WR-config-set-F2-1) lands. No behaviour is involved.",
+  "where": "next/tests/unit/config_schema_parity.py; next/tests/unit/test_config_set_edit.py; next/plugins/vsdd-factory/py/vsdd/config.py"
+ },
+ {
+  "id": "WR-config-set-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit flags-plan, wave 3, which changes `config set`): a value of a list kind whose only fault is a string holding U+007F is refused with the editor remedy, as a text kind's already is, with the T19 row and its break. Off the path of ordinary use: today the refusal is right and its sentence misleads.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py"
+ }
+]

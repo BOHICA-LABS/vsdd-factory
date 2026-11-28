@@ -46,6 +46,18 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `commands = ["git-read"]` of the wall row `other` and the limit as your plan states them; if the user
   decides that the form is refused, the refusal is built in `read-walls` (H3), not in your rules.
 
+## From the builds of wave 2, handed on
+
+- `flags-plan` (F5): from the unit config-set (S1): `WR-config-set-C2-2` (a value of a list kind whose only fault is a
+  string holding U+007F is refused with the editor remedy, as a text kind's is; a T19 row with its break) and
+  `WR-config-set-C2-1` (three stale or dead texts in `tests/unit/config_schema_parity.py` and
+  `tests/unit/test_config_set_edit.py`; named hunks). Texts:
+  `rewrite/findings/sources/extra-widen-config-set-confirm-2.json`.
+- `gate-release` (G6b): from the unit config-set: `WB-config-set-6`: the spec files `config/coverage.md` and
+  `config/perf.md`, worded as `config/maintain.md` is, registered in a fragment under `rewrite/spec/registry.d/`.
+- `rules-bash` (H2): from the unit config-set: `WB-config-set-5`: `rewrite/spec/rules/bash-git.md` says that `attribution`
+  is a strength with the values block, advise and off, as the key table types it.
+
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 
 The round `widen-wave3-spec-pass` applied items 2, 4, 5, 6, 7, 9, 11, 12, 13 and 14. Held:

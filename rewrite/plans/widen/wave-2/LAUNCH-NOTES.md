@@ -209,6 +209,12 @@ The independent check's list, unit by unit, word for word:
   environment that `tests/hooks/runner_helpers.py` builds for `launch` and `run_hook` gets an `XDG_CACHE_HOME` under
   the test's own temporary folder (a named hunk in that file), and a check fails a run that wrote under the real
   cache folder. Text: `rewrite/findings/sources/extra-orchestrator-next-yml.json`.
+- `baseline` (G7): `WB-config-set-7`: `rewrite/spec/commands/gate-ingest.md` says the ingest gate passes at "the configured
+  share" and no key of the key list holds such a share: name the key that holds it, or state the fixed share. Text:
+  `rewrite/findings/sources/extra-widen-config-set.json` (on the trunk once the unit config-set has landed).
+- `hook-core` (H1), for the round that follows its replay above the unit config-set: `WR-config-set-F2-1` (`hooks/model.py`
+  binds `DEFAULT_STRENGTH` and `DEFAULT_SCOPE` from the loader's public pair; the comment says they are derived) and
+  `WB-config-set-4` (`[coverage]` and `[perf]` join the fingerprinted sections and `records/config-fingerprint.md`).
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

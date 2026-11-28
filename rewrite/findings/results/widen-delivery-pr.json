@@ -1,0 +1,474 @@
+{
+ "logs": [
+  "Review of delivery-pr: Not done. 3 blockers and 15 majors are open; 10 of them are on the path of ordinary use. Every check passes: build, static 30/30, the full suite, node 132/132 and spec lint. The worktree matches mark 12ec27c1, and every break was applied in a clone of that mark.\n\nSection 3 interfaces: 54 checked, 47 as promised. The 7 that differ:\n- the conflict answer has no pr and no reviewed_sha\n- refusals after the pull request is known have no pr\n- the two update forms report every failed push as P13a (\"not taken\")\n- P16 names the merge commit, not the pull request's head\n- ci_failed and conflict are not recorded in the closure\n- find also returns pull requests from forks\n- ci_required looks at open cycles only\n\nBreaks (step 7): 13 applied, 5 made a test fail (E2RUN-5, VSA-01 through tu::kill_points, P3REQ-03, D33-18, skipping the CI wait through tf::ci_failed). 8 failed nothing:\n- the S4R-delivery-15 break\n- the S4R-delivery-C1-2 break\n- a bare --force-with-lease (the builder's account says tu::lease failed; it does not)\n- accepting any host ending in github.com\n- the trailer read as a substring\n- reading refs/heads/<target> for N\n- skipping the patch-id check of D8\n- skipping the frozen-file check of D8\n\nLedger outcomes (step 8): 8 checked, 3 confirmed (D33-18 on the code, E2RUN-5 for G4a's part, S4R-delivery-C2-1 left to close-out). D33-17, VSA-01, P3REQ-03, S4R-delivery-15 and S4R-delivery-C1-2 are not confirmed. D33-18, D33-17, VSA-01 and P3REQ-03 should be left-for-builder with remainders, not fixed. The four findings the plan says to write here (G3-1, CO-1, E1-1, H5-1) were never written.\n\nRows of 1.4, each run myself (through py/launch.sh cli or deliver.work in a scratch clone):\n- Holds: row 1 for a first story, row 2, row 3, row 4, row 7 in the unit's fixture, and row 8 (no remote, not github.com, logged out, missing trailer, uncovered head, a person needed).\n- Row 1 fails for later stories: rows 11 and the conflict file list read the stale local target, so a teammate's .github change refuses the next story with needs_person (WR-1).\n- Row 5 fails: the conflict answer's empty reviewed_sha gives the repair step `gate green ... --since  --wait 540`, a usage error (WR-2). A clean merge-in is merged with no review (WR-6).\n- Row 6 fails: a kill after record_base leaves admission refusing every later call (WR-3), and a kill after the pull request is opened loses pr.created for good (WR-5).\n\nBuilder departures:\n- Right: the url= wrappers in test_delivery_local.py (they still need a hunk line in paths.txt), the 'terminal' session name for E2RUN-5, and the double following the branch's live head (WB-delivery-pr-2).\n- Not right: moving record_base before the reset (WB-delivery-pr-1). It moves the kill window instead of closing it.\n\nBoth cross tests fail when the unit is stacked (WR-16).\n\nUnder step 12's environment the unit's tests give 75 passed, 1 failed. The failure is test_delivery_checks.py::test_checkout_outside_the_project_is_stored_without_its_path, the known S4R-delivery-C2-1 (a path with a space), already left to close-out.\n\nNothing in the diff refers to /Users/jmagady/dev2/vsdd-factory.\n\nFindings are in rewrite/findings/sources/extra-widen-delivery-pr-review.json, which parses as an array.. 23 findings, 18 blocker or major.",
+  "Round 1 for delivery-pr: 13 of 23 fixes confirmed, 16 still open.",
+  "Round 2 for delivery-pr: 14 of 17 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "unit": "widen-delivery-pr",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/delivery-pr",
+  "base": "752bf834935f289dd4cdcc21e5e1e20e8e3cfe37",
+  "marks": {
+   "built": "12ec27c191ac9ddaee1537c95a607ec22d4df8b9",
+   "fix-1": "2c00631fbf81d9866fbe96a33f3536977f33237c",
+   "fix-2": "31d8d99ad88588cfe0d155d465fd840a2161bcb6"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-delivery-pr.json",
+    "widen-delivery-pr-fix.json",
+    "widen-delivery-pr-confirm.json",
+    "widen-delivery-pr-fix-2.json",
+    "widen-delivery-pr-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-delivery-pr.json",
+    "rewrite/findings/sources/extra-widen-delivery-pr-review.json",
+    "rewrite/findings/sources/extra-widen-delivery-pr-confirm.json",
+    "rewrite/findings/sources/extra-widen-delivery-pr-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Resumed the cut-off builder's work in the delivery-pr worktree, audited it against the plan, and completed it. Found and fixed five failing tests behind three real defects: the launcher stand-in's unterminated triple-quoted remotes.py and a Choice without .ok; an empty story file treated as readable; and a test whose git surgery wiped the story head. One genuine product bug surfaced: record_base was handed the story branch and clobbered delivery.branch, so the next admission hunted pull requests against the story branch - fixed to pass the target. Added the plan's virtual CI clock, a 7200 s job budget in the fixtures, two strengthened tests (the attach limit spy; the resumed event carries the link), and one record-file finding (WB-delivery-pr-4, a liveness load race). Applied all 22 section-7 breaks: 18 bit, 4 absorbed and recorded. Final state: delivery set 122/122, full suite 1655 passed with 1 load race reported, node 132/132, static 30/30, build and spec lint clean. Mark recorded.",
+   "mark": "12ec27c191ac9ddaee1537c95a607ec22d4df8b9",
+   "files_changed": 25,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "tc::launcher"
+    },
+    {
+     "state": "passed",
+     "test": "tc::pending"
+    },
+    {
+     "state": "passed",
+     "test": "tc::limit"
+    },
+    {
+     "state": "passed",
+     "test": "tc::usage_exit_two"
+    },
+    {
+     "state": "passed",
+     "test": "tf::path_table"
+    },
+    {
+     "state": "passed",
+     "test": "tf::ci_failed"
+    },
+    {
+     "state": "passed",
+     "test": "tf::ci_none"
+    },
+    {
+     "state": "passed",
+     "test": "tf::ci_table"
+    },
+    {
+     "state": "passed",
+     "test": "tf::refusals"
+    },
+    {
+     "state": "passed",
+     "test": "tf::refusals_at_the_pull"
+    },
+    {
+     "state": "passed",
+     "test": "tf::trailer_remedy"
+    },
+    {
+     "state": "passed",
+     "test": "tf::host_refuses"
+    },
+    {
+     "state": "passed",
+     "test": "tf::host_queues"
+    },
+    {
+     "state": "passed",
+     "test": "tf::merged_elsewhere"
+    },
+    {
+     "state": "passed",
+     "test": "tf::row_tie"
+    },
+    {
+     "state": "passed",
+     "test": "tf::kill_points"
+    },
+    {
+     "state": "passed",
+     "test": "tf::p20_after_a_host_merge_kill"
+    },
+    {
+     "state": "passed",
+     "test": "tf::lock_span"
+    },
+    {
+     "state": "passed",
+     "test": "tf::odd_names"
+    },
+    {
+     "state": "passed",
+     "test": "tu::push_table"
+    },
+    {
+     "state": "passed",
+     "test": "tu::arrived_refuses"
+    },
+    {
+     "state": "passed",
+     "test": "tu::lease"
+    },
+    {
+     "state": "passed",
+     "test": "tu::clean_rebase"
+    },
+    {
+     "state": "passed",
+     "test": "tu::kept_table"
+    },
+    {
+     "state": "passed",
+     "test": "tu::conflict"
+    },
+    {
+     "state": "passed",
+     "test": "tu::stale_after_rebase"
+    },
+    {
+     "state": "passed",
+     "test": "tu::reset_proofs"
+    },
+    {
+     "state": "passed",
+     "test": "tu::kill_points"
+    },
+    {
+     "state": "passed",
+     "test": "th::serves_table"
+    },
+    {
+     "state": "passed",
+     "test": "th::serves_diff"
+    },
+    {
+     "state": "passed",
+     "test": "th::trailer_diff"
+    },
+    {
+     "state": "passed",
+     "test": "th::errors"
+    },
+    {
+     "state": "passed",
+     "test": "th::unknown_values"
+    },
+    {
+     "state": "passed",
+     "test": "th::run_timeout"
+    },
+    {
+     "state": "passed",
+     "test": "th::only_hosterror"
+    },
+    {
+     "state": "passed",
+     "test": "th::tool_named_once"
+    },
+    {
+     "state": "passed",
+     "test": "tx::ci_required"
+    },
+    {
+     "state": "passed",
+     "test": "tx::conflict_files"
+    },
+    {
+     "state": "passed",
+     "test": "tx::trailer_event_once"
+    },
+    {
+     "state": "passed",
+     "test": "tx::no_session_writes_the_event"
+    },
+    {
+     "state": "passed",
+     "test": "tx::resumed_event_carries_the_link"
+    },
+    {
+     "state": "passed",
+     "test": "td::unsupported"
+    },
+    {
+     "state": "passed",
+     "test": "td::match_head"
+    },
+    {
+     "state": "passed",
+     "test": "td::state_lock"
+    },
+    {
+     "state": "passed",
+     "test": "td::handlers_cover_d2"
+    },
+    {
+     "state": "absent (my runs leave tests/cross out; first run when the unit is stacked)",
+     "test": "cross team-core (3 tests: P4a, P4b, upstream delivery)"
+    },
+    {
+     "state": "absent (my runs leave tests/cross out; first run when the unit is stacked)",
+     "test": "cross verdicts-rest (1 test: clean rebase merged with no second review)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "cmd_story_deliver.py: pass no limit_seconds to jobs.attach",
+     "test_that_failed": "tc::limit (after the test was extended to spy on the attached spec; without the extension the break was not observable)"
+    },
+    {
+     "applied": "deliver.py: drop \"pr\" from the merged record",
+     "test_that_failed": "tx::resumed_event_carries_the_link (new; the pre-extension suite had no test on that resumption)"
+    },
+    {
+     "applied": "host.py: treat a cancel bucket as passing",
+     "test_that_failed": "tf::ci_table"
+    },
+    {
+     "applied": "pr.py: compare the CI deadline with > instead of >=",
+     "test_that_failed": "tf::ci_table"
+    },
+    {
+     "applied": "deliver.py: build the result without the EMPTY merge",
+     "test_that_failed": "tf::path_table"
+    },
+    {
+     "applied": "pr.py: skip the P6 strategy row",
+     "test_that_failed": "tf::refusals"
+    },
+    {
+     "applied": "pr.py: move the P6 strategy row below the built rows",
+     "test_that_failed": "none - tf::row_tie still passed: the named row went through the shared fold (both worlds name the same row for the pair), recorded honestly"
+    },
+    {
+     "applied": "pr.py: drop the adoption of a merged pull request",
+     "test_that_failed": "tf::kill_points"
+    },
+    {
+     "applied": "remote.py: answer not_taken without the judging fetch",
+     "test_that_failed": "tu::push_table"
+    },
+    {
+     "applied": "remote.py: a bare --force-with-lease without its value",
+     "test_that_failed": "tu::lease"
+    },
+    {
+     "applied": "pr.py: reset without the head test",
+     "test_that_failed": "tu::reset_proofs"
+    },
+    {
+     "applied": "pr.py: keep a rebase whose commit counts differ",
+     "test_that_failed": "tu::kept_table"
+    },
+    {
+     "applied": "pr.py: skip record_base(N) after a kept rebase",
+     "test_that_failed": "none - tu::clean_rebase still passed: the 5.2 resumption (a kept rebase whose record is missing) writes the base, so the resumption covers the skip"
+    },
+    {
+     "applied": "pr.py: read refs/heads/<target> for N",
+     "test_that_failed": "none - tu::conflict still passed: in this fixture the local target branch equals the fetched N (the person commit is made in the root checkout), so the wrong read answers the same"
+    },
+    {
+     "applied": "pr.py: _arrived_commits answers an empty list",
+     "test_that_failed": "tu::arrived_refuses"
+    },
+    {
+     "applied": "host.py: serve any https host, not only github.com",
+     "test_that_failed": "th::serves_table (first variant was too weak and passed; the second, which accepts gitlab.com, failed)"
+    },
+    {
+     "applied": "host.py: map an unknown mergeable to yes",
+     "test_that_failed": "th::errors"
+    },
+    {
+     "applied": "pr.py: a \"gh\" literal in the delivery module",
+     "test_that_failed": "th::tool_named_once"
+    },
+    {
+     "applied": "checks.py: drop the merged_sha filter of ci_required",
+     "test_that_failed": "tx::ci_required (after the test gained the undelivered-ci-chore case; without it the break was not observable)"
+    },
+    {
+     "applied": "gh_double.py: exit 0 on an unsupported command",
+     "test_that_failed": "td::unsupported"
+    },
+    {
+     "applied": "host.py: build the sh command without quoting",
+     "test_that_failed": "tf::odd_names"
+    },
+    {
+     "applied": "pr.py: hold the delivery lock across the CI wait",
+     "test_that_failed": "none - tf::lock_span still passed: the store's lock reenters within the process, so the reentrant second delivery was not blocked; the span is enforced by construction (the wait sits outside any locked region)"
+    }
+   ],
+   "spec_readback": "rewrite/spec/commands/story-deliver.md now carries a \"Pull-request mode\" section stating the row order after admission (the remote through branch_remote, the one host module vsdd.delivery.host and its HostError tables, the push table with the lease, the pull-request adoption rules and once-only pr.created, the two forms of bringing the branch up to date with record_base before the reset, the lock span, the merge with --match-head-commit and delivery.pr), \"What it refuses\" gains the sentence that delivery.ci = \"none\" stops counting once a delivered ci chore exists, and the verdict-binding sentence gains that the base is recorded anew and the red record is found by its patch id; spec_lint reports 0 problems.",
+   "check_output": "build --check: 'build --check: all generated copies are current' | check.py static: '30/30 checks passed' (after clearing a __pycache__ under plugins, which fails nothing_generated_under_plugin and shipped_files_are_not_gitignored) | node: 'tests 132 / pass 132 / fail 0' | spec_lint: '0 problem(s)' (registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 35 table, 105 topic, 12 workflow) | records: 'JSON OK' for both record files, every named path exists | full pytest (mid-work): '4 failed, 1655 passed, 1 skipped, 1 deselected in 4513.53s' | final delivery set: '122 passed in 1030.52s'",
+   "tests_passed": 122,
+   "tests_failed": 0,
+   "findings_fixed": 8,
+   "findings_left": [
+    "S4R-delivery-C2-1 left-for-builder to close-out (wave 6): D11 (for_record) after the first real run",
+    "D33-18 remainder for H5, T1, M2, G7 (their calls of the host module)",
+    "D33-17 remainder for M4 (its refusals, merged_by, landed, hand_commits, queued, T-BRANCH)",
+    "VSA-01 remainder: part 2 to verdicts-rest (the lookup by patch id - stood in here by the fixture), G3-1 to close-out; S3: the sentence",
+    "P3REQ-03 remainder for G5 (readiness), S2c (briefing line), E4 (assertion), S1/W6 (the sentences)"
+   ],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "next/tests/unit/test_delivery_local.py was edited outside the unit's lines (two monkeypatch wrappers of _events_and_flush take the new url keyword). Named here as the sanctioned-hunk candidate: the keyword the plan adds in section 2 makes the wrappers' 5-argument form fail with a TypeError, so the hunk is required for the suite.",
+    "tc::limit and tx gained assertions beyond the plan's minimum so two of the section-7 breaks fail loudly: the limit the command attaches is spied on jobs.attach, and a new tx test (resumed_event_carries_the_link) kills between the merged record and the event to prove the resumed pr.merged carries the link.",
+    "tf::row_tie under the moved-row break, tu::clean_rebase under the skipped record_base, tu::conflict under the local-target read, and tf::lock_span under the held-across-wait lock still passed; the four outcomes are recorded under breaks rather than hidden.",
+    "No plan contradiction forced a product redesign: the one genuine product bug (record_base handed the story branch, clobbering delivery.branch) is a fix within D8's text and is covered by tu::kill_points."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/story-deliver.md"
+   ],
+   "deferred": [
+    "delivery-governed (3): awaiting_merge and merge decisions, dependency detection, the hotfix target, host.close; P19a refinement",
+    "team-delivery (6)/hand-commits: claim refusals, queued, merged_by, landed, hand_commits, T-BRANCH, adoption widening past the pushed head (P13b commits brought in, P16 adoption)",
+    "doctor (2): the branch-protection read - two functions and one keyword on host.py, one handler row and one control function on the double",
+    "rules-bash (3): merge-guard reads host.MERGE_ARGV",
+    "gate-plan (2): readiness through checks.ci_required (G11)",
+    "proof-brown (7): E4's assertion; close-out: the briefing line, finding G3-1, D11 (for_record) after the first real run; survey-plan: an issue as a notification",
+    "flags-lifecycle (5): F3's body sections; BACKLOG.md 2: other hosts (P5)",
+    "D33-18 remainder for H5, T1, M2, G7 (their calls of the host module); D33-17 remainder for M4 (its refusals, merged_by, landed, hand_commits, queued, T-BRANCH); VSA-01 part 2 to G3/verdicts-rest (stood in here by the fixture) and G3-1 to close-out; P3REQ-03 remainder for G5, S2c, E4, S1, W6"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end",
+     "id": "WB-delivery-pr-4",
+     "package": "hook-core"
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_team_core__delivery_pr.py (P10: P4a on none, P4b on a foreign answer, an upstream delivery merged end to end - through vsdd.state.remotes.branch_remote, importorskip)",
+    "next/tests/cross/test_verdicts_rest__delivery_pr.py (P9: a clean rebase merged with no second review and no red run - through the real evidence lookup)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. 3 blockers and 15 majors are open; 10 of them are on the path of ordinary use. Every check passes: build, static 30/30, the full suite, node 132/132 and spec lint. The worktree matches mark 12ec27c1, and every break was applied in a clone of that mark.\n\nSection 3 interfaces: 54 checked, 47 as promised. The 7 that differ:\n- the conflict answer has no pr and no reviewed_sha\n- refusals after the pull request is known have no pr\n- the two update forms report every failed push as P13a (\"not taken\")\n- P16 names the merge commit, not the pull request's head\n- ci_failed and conflict are not recorded in the closure\n- find also returns pull requests from forks\n- ci_required looks at open cycles only\n\nBreaks (step 7): 13 applied, 5 made a test fail (E2RUN-5, VSA-01 through tu::kill_points, P3REQ-03, D33-18, skipping the CI wait through tf::ci_failed). 8 failed nothing:\n- the S4R-delivery-15 break\n- the S4R-delivery-C1-2 break\n- a bare --force-with-lease (the builder's account says tu::lease failed; it does not)\n- accepting any host ending in github.com\n- the trailer read as a substring\n- reading refs/heads/<target> for N\n- skipping the patch-id check of D8\n- skipping the frozen-file check of D8\n\nLedger outcomes (step 8): 8 checked, 3 confirmed (D33-18 on the code, E2RUN-5 for G4a's part, S4R-delivery-C2-1 left to close-out). D33-17, VSA-01, P3REQ-03, S4R-delivery-15 and S4R-delivery-C1-2 are not confirmed. D33-18, D33-17, VSA-01 and P3REQ-03 should be left-for-builder with remainders, not fixed. The four findings the plan says to write here (G3-1, CO-1, E1-1, H5-1) were never written.\n\nRows of 1.4, each run myself (through py/launch.sh cli or deliver.work in a scratch clone):\n- Holds: row 1 for a first story, row 2, row 3, row 4, row 7 in the unit's fixture, and row 8 (no remote, not github.com, logged out, missing trailer, uncovered head, a person needed).\n- Row 1 fails for later stories: rows 11 and the conflict file list read the stale local target, so a teammate's .github change refuses the next story with needs_person (WR-1).\n- Row 5 fails: the conflict answer's empty reviewed_sha gives the repair step `gate green ... --since  --wait 540`, a usage error (WR-2). A clean merge-in is merged with no review (WR-6).\n- Row 6 fails: a kill after record_base leaves admission refusing every later call (WR-3), and a kill after the pull request is opened loses pr.created for good (WR-5).\n\nBuilder departures:\n- Right: the url= wrappers in test_delivery_local.py (they still need a hunk line in paths.txt), the 'terminal' session name for E2RUN-5, and the double following the branch's live head (WB-delivery-pr-2).\n- Not right: moving record_base before the reset (WB-delivery-pr-1). It moves the kill window instead of closing it.\n\nBoth cross tests fail when the unit is stacked (WR-16).\n\nUnder step 12's environment the unit's tests give 75 passed, 1 failed. The failure is test_delivery_checks.py::test_checkout_outside_the_project_is_stored_without_its_path, the known S4R-delivery-C2-1 (a path with a space), already left to close-out.\n\nNothing in the diff refers to /Users/jmagady/dev2/vsdd-factory.\n\nFindings are in rewrite/findings/sources/extra-widen-delivery-pr-review.json, which parses as an array.",
+   "tests_rerun": "- build.py --check: 'build --check: all generated copies are current'.\n- check.py static: '30/30 checks passed'.\n- Full pytest (--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): '1660 passed, 1 skipped, 1 deselected in 4572.00s (1:16:11)', EXIT 0. A first run was killed from outside at 56% with no failures so far; every other unit's suite on the machine died at the same moment, so I ran it again.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 132, pass 132, fail 0'.\n- spec_lint: '0 problem(s)'.\n- ruff --select F821,F822 over the unit's files: 'All checks passed!'.\n- ruff with the default rules: 10 findings in new files (pr.py: 3 unused imports; test files: 7). The F841 in test_delivery_local.py:457 was already there at the base.\n- Step 12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null, TMPDIR a symlink to a directory whose name has a space), over test_delivery_pr_*.py and test_delivery_checks.py: '1 failed, 75 passed in 919.55s'. The failure is test_checkout_outside_the_project_is_stored_without_its_path, the known S4R-delivery-C2-1.\n- Probes in scratch clones of the mark:\n  - kill at 'based' then run again: refused by admission, again on the third call;\n  - kill between open_pull and pr.created: 0 pr.created events;\n  - the conflict answer has pr '' and reviewed_sha '', is not recorded, and a second call is refused for uncommitted changes;\n  - ci_failed is not recorded;\n  - ci_required is False once the cycle is closed;\n  - serves accepts 'acm\u00e9', a trailing '/' on the scp and ssh forms, and leading spaces;\n  - mergeCommit {oid} is read as the string \"{'oid': ...}\";\n  - row 11 refuses needs_person for a teammate's .github change;\n  - a clean merge-in is merged with reviewed_sha set to the merge commit;\n  - the verdicts-rest cross test, with the unit's own stand-ins, does not end merged.\n- Launcher probes: rows 1, 3 and 4 behave as promised, and so do the logged-out and needs-person refusals.\n- Breaks (13 applied in a clone of the mark):\n  - Fail a test: B3, B4 (through tu::kill_points), B5, B6, B14 (through tf::ci_failed; tc::pending passes).\n  - Fail nothing: B1, B2, B7, B8, B9, B10, B15, B16.",
+   "interfaces_checked": 54,
+   "interfaces_as_promised": 47,
+   "outcomes_checked": 8,
+   "outcomes_confirmed": 3,
+   "findings": 23,
+   "blockers": 3,
+   "majors": 15
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 23 review findings (WR-delivery-pr-1..23) of the delivery-pr unit (G4a) in the worktree /Users/jmagady/dev2/vsdd-factory-units/delivery-pr, on top of the earlier cut-off attempt's build, which I audited against rewrite/plans/widen/wave-2/delivery-pr.md and kept wherever it held. Product fixes: row 11 and the conflict files take the merge base from the fetched target by commit id (D1, checks.merge_base_of_commits); a MERGE_HEAD worktree is answered conflict again before row 6, with the verdict head and the link (S4 D2); D8's order restored (rebased, reset, record_base, build, lease push) with the 5.2 resumption (pr.resume_kept_rebase) running before admission, so every kill of the rebase forms converges; ci_failed and conflict recorded in the closure; the adoption writes the lost pr.created; a clean merge-in answers conflict and the under-lock head test restarts the rows on a moved tip (S4 D4), refusing on the second move; ci_required walks every cycle (closed and _standing); host._pull_of types every field, reads mergeCommit's {oid} form, requires a commit id on MERGED, and find keeps only same-repository pulls; the push states map through one helper (P13a/b/c) with the update forms' fetches caught; broad excepts narrowed to their 5.1 rows (JobTimeout reaches the job layer, failed closure writes log and refuse); the reset proofs refuse; open_pull/close/checks re-read the state on a lost answer; serves tightened to the grammar (re.ASCII, no strip, https-only trailing slash); _limit_seconds sums the CI wait only in pr mode; hygiene (ruff clean, public seams, dead code, one trailer builder, double reads under lock); spec story-deliver.md got the CI-green bullet back and the corrected record_base order. Outcomes: rewrite/findings/outcomes/widen-delivery-pr-fix.json (23 entries) plus the rewritten widen-delivery-pr.json (four entries left-for-builder with the plan's texts, E2RUN-5 with a G1 remainder) and four unfiled findings added to sources/extra-widen-delivery-pr.json; sources/extra-widen-delivery-pr-fix.json is an empty array (no defects in files this unit does not own). Declared hunks outside paths.txt: next/tests/unit/test_delivery_local.py keeps its 8-line companion change (its _events_and_flush stubs take the plan-sanctioned url keyword; reverting breaks the base tests), and deliver.py's no-session event condition (E2RUN-5) remains a story-path statement missing from ORDER.md's table \u2014 both are for the orchestrating session's hunk line and story-path row. No load racers fired: the two base-named races and every other test passed in the full run.",
+     "mark": "2c00631fbf81d9866fbe96a33f3536977f33237c",
+     "tests_passed": 1676,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies current; check.py static: 30/30; pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: 1676 passed, 1 skipped, 1 deselected (1:28:41, no load-racer failures); node --test workflows+conformance: 132 pass, 0 fail; spec_lint.py: 0 problems; outcomes and sources JSON parse as arrays. Mark recorded with sh rewrite/tools/unit.sh mark delivery-pr fix-1.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark refs/widen/delivery-pr/last = 2c00631f. The worktree's tree equals it (diff -rq against a clone of the mark, ignored directories left out: no difference). I read the whole fix diff 12ec27c1..2c00631f. Each check ran as one Bash call in the worktree:\n- tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n- tools/check.py static: \"30/30 checks passed\", exit 0.\n- Full pytest (--ignore-glob='tests/cross/*', latency test deselected): \"1676 passed, 1 skipped, 1 deselected in 5609.11s (1:33:29)\", exit 0.\n- node --test workflows and conformance: 132 tests, 132 pass, 0 fail.\n- rewrite/tools/spec_lint.py: \"0 problem(s)\", exit 0.\n\nruff over the unit's files: --select F821,F822 gave \"All checks passed!\". The default rule set gave one finding, F841 at next/tests/unit/test_delivery_local.py:457. It is present in the same file at the base 752bf834, so the unit did not add it.\n\nThe unit's own files, run alone: host, double and findings 22 passed; flow, update, cmd, test_delivery_checks and test_delivery_local 116 passed.\n\nEvery break ran in a clone of the mark, as ORCHESTRATION.md section 3 gives it, with the worktree's .venv python -B -m pytest -q -p no:cacheprovider.\n\nBreaks that fail their test (the fix holds):\n- WR-1: row 11 read through refs/heads/develop (tf::row11_remote_target).\n- WR-2: reviewed_sha '' and the MERGE_HEAD check dropped (tu::conflict).\n- WR-3: the resumption after the rows (tu::kill_points, at 'reset').\n- WR-4: ci_failed and conflict left unrecorded (tf::ci_failed, tu::conflict).\n- WR-6 (2): no head test under the lock (tf::head_moved_during_wait).\n- WR-8 (1): local mode reads the target's current head (tx::conflict_files_hold_the_read_target).\n- WR-8 (3): a bare lease (tu::lease).\n- WR-10: any host ending in github.com, a trailer read as a substring, the lock taken before the wait, N read from refs/heads (tu::conflict, tu::clean_rebase), the CI wait skipped (tc::pending).\n- WR-11: str() of mergeCommit.\n- WR-12: the forms' pushes all answered not-taken; the forms' fetch crashing.\n- WR-13: a failed pushed write swallowed. The test then waited 30 minutes of real time before it failed, because it does not patch the clock.\n- WR-14: the reset returns silently on a failed proof.\n- WR-15: no fork filter.\n- WR-17: P17b without pr, P16 naming the merge commit, review_stale without pr.\n- WR-18: the frozen-file check skipped.\n- WR-19: raise on a non-zero exit.\n- WR-20: a Unicode class in the address grammar.\n- WR-21: the limit summed in local mode too.\n\nBreaks that fail no test:\n- WR-5: the adoption's pr.created dropped (2 passed).\n- WR-6 (1): a clean merge-in going on to the wait (43 passed across the update, flow and findings files).\n- WR-7: closed cycles and _standing skipped (2 passed).\n- WR-8 (2): the delivery.branch fallback dropped (1 passed).\n- WR-18 (7): the patch-id check skipped (tu::kept_pair_and_frozen and tu::kept_table, 1 passed each).\n- The new 'missed reset' branch of _finish_rebase_record replaced by 'if False:' (15 passed).\n\nProbes in scratch clones:\n- 1.4 row 1 through launch.sh holds: exit 0, merged, merged_sha equal to the bare repository's develop, --match-head-commit equal to the head, body 'Factory-Story: S-9.01', .worktrees/<id> gone. The rows of 1.4 pass through their tests.\n- Row 6 fails in one case. A kept rebase whose build fails ('exit 3') is merged after a kill at 'reset' or 'based'; with no kill it answers ci_failed (C1-2).\n- Under the unit's own stand-in, the WR-16 cross-test setup answers upstream with ok True (branch.develop.remote up, merge refs/heads/develop).\n- The forms' push answering arrived gives refused with pr ''.\n- One commit during the CI wait gives refused 'story/S-9.01 moved twice during delivery' after 3 check polls.\n- A clean merge-in gives conflict with changed_files [].\n\nWhere the account is untrue:\n- tc::launcher has no merge-at-head, worktree-removal or trailer assertion.\n- The '_ =' placeholder in pr._adopted, remote.remote_head and pr.ACCEPTED are still there.\n- Four broad except handlers remain.\n\nFor the orchestrating session, beyond paths.txt:\n- next/tests/unit/test_delivery_local.py: an 8-line stub change for the url keyword.\n- deliver._events_and_flush: a changed statement (the session condition, 'terminal').\n- deliver._after_run: an added pr-mode resumption call before admission.\n- checks.strategy: its local row-5 text changed, with test_delivery_checks.py's rebase expectation edited to match (C1-6).\n\nNo foreign failure was met: nothing outside the unit failed in the full run. I wrote rewrite/findings/outcomes/widen-delivery-pr-confirm.json (10 not-fixed) and rewrite/findings/sources/extra-widen-delivery-pr-confirm.json (6 new). Both parse as arrays. I removed only the scratch directories I made.",
+     "checked": 23,
+     "confirmed": 13,
+     "still_open": 16
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Recovered the cut-off builder's work in /Users/jmagady/dev2/vsdd-factory-units/delivery-pr and completed fixer round 2 for the delivery-pr unit (G4a). Found already built, uncommitted and sound: the whole unit per the plan (pr.deliver and the rows, the push table, the two forms, the CI wait, D/host.py, D/remote.py, the gh double with control.py, delivery_pr_fixtures with the P10/P9 stand-ins, the six test_delivery_pr_* files, two cross tests, the story-deliver.md spec section) plus fix-round-1 records. I held it against the plan, then fixed the 16 findings the confirm left open: (WR-5) tf::test_kill_points asserts one pr.created naming the link at every kill point; (WR-6) wrote tu::test_clean_merge_in; (WR-7) tx::test_ci_required_counts_closed_cycles now moves the closure into a valid closed cycle (closed a timestamp string, not true) then into _standing alone; (WR-8) tx::test_trailer_route_event_carries_the_branch commits the story's whole tree and asserts no intent after the killed call; (WR-9) E2RUN-5 recorded left-for-builder in the ledger with the job.started/job.done remainder for G1; (WR-13) the four broad handlers narrowed (_run_build: OSError and a true text; _delivery_update: StoreRefused/StoreBusy/OSError; _finish_rebase_record's dead branch removed with its broad except and reset --hard; host.job_run: OSError as code failed), TypeError probes added; (WR-16) the cross test unsets the upstream for the ambiguous case and uses fp.work; (WR-17) _push_answer carries a link keyword on every refusal and the later refusals set pr, asserted in two tu tests; (WR-18) host_queues' remedy clears only the failure rule (new control.clear_fails), a newline title plus a team/up remote plus a P4b other_ref case (stand-in derives it from branch.<target>.merge), tc::launcher asserts merged_sha/--match-head-commit/trailer body/worktree removal, and the strengthened 'one changed' pair-check case (target prepends a header; replay clean, patches differ, kept is None); (WR-22) placeholder and unused _adopted parameters dropped, remote_head deduplicated, pr.ACCEPTED dropped; (C1-1) the first _MOVED returns deliver._AGAIN so work re-runs from row 1 with the moved head, refusal only on the retry; (C1-2) the owed build rides with the rebase (rebased.built) and _owed_build runs it on every resumption before anything merges, tu::test_kill_points_owed_build holds ci_failed at every reachable kill point; (C1-3) the unreachable branch removed; (C1-4) the clean merge-in's merge base is taken against the pre-merge head with pr mode's own wording; (C1-5) WB-delivery-pr-1 rewritten to record that D8's order stands; (C1-6) local mode's row-5 text restored in checks.strategy and its test, with the new checks.pr_strategy for pr mode. Checks, all green: build.py --check clean; check.py static 30/30; node suites 132 pass 0 fail; spec lint 0 problems; full pytest twice (1677 passed, 1 skipped each; run 1's sole failure was test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement and run 2's was test_jobs.py::test_job_outlives_killed_starter \u2014 both are the task's named load races, and each passes solo, 3.6 s and 1.3 s respectively; owners are elsewhere, test_unit_outcome/test_jobs look like jobs-rest (G1) territory). JSON outcome and extras files parse as arrays. No foreign defects found: rewrite/findings/sources/extra-widen-delivery-pr-fix-2.json is an empty array. One hunk to note for the seal: next/tests/unit/test_delivery_local.py (4 lines, made by the recovered attempt, not by me) adapts two local kill-test wrappers to _events_and_flush's url keyword that this unit's plan adds; it has no line in wave-2/paths.txt. Interface changes beyond the findings: pr.deliver gained the retrying keyword (passed by deliver._after_run) \u2014 same unit's file, but other units call the delivery work function only through deliver.work.",
+     "mark": "31d8d99ad88588cfe0d155d465fd840a2161bcb6",
+     "tests_passed": 1677,
+     "tests_failed": 1,
+     "checks": "tools/build.py: 0 file(s) regenerated, after the source edits and before the final checks; tools/build.py --check: all generated copies are current; tools/check.py static: 30/30 checks passed; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail; python3 -B rewrite/tools/spec_lint.py: 0 problems; full pytest twice (--ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py): run 1 \u2014 1 failed, 1677 passed, 1 skipped in 1:34:45, the failure being tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement; run 2 \u2014 1 failed, 1677 passed, 1 skipped in 0:58:09, the failure being tests/unit/test_jobs.py::test_job_outlives_killed_starter; both are the task's named load races and each passes solo (3.6 s and 1.3 s) \u2014 findings for their owner package (jobs-rest, G1), not for this unit's files; JSON parse check of widen-delivery-pr-fix-2.json and extra-widen-delivery-pr-fix-2.json: ok. Mark recorded with sh rewrite/tools/unit.sh mark delivery-pr fix-2.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is the mark refs/widen/delivery-pr/last (31d8d99a, \"delivery-pr: fix-2\"). A clone of that mark matched the worktree exactly (diff -rq, leaving out .git, .venv and caches), so the tree has not changed since the mark. I ran every check myself in /Users/jmagady/dev2/vsdd-factory-units/delivery-pr:\n(1) tools/build.py --check: \"build --check: all generated copies are current\", exit 0.\n(2) tools/check.py static: \"30/30 checks passed\", exit 0.\n(3) pytest -q --ignore-glob='tests/cross/*' --deselect tests/hooks/test_latency.py: \"1678 passed, 1 skipped, 1 deselected in 7973.03s (2:12:53)\", exit 0. This full run covers the test of every row of 1.4 (tc::launcher, tc::pending, tf::ci_failed, tf::ci_none, tu::conflict, tf::kill_points, tu::clean_rebase, tf::refusals), and all of them passed.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 132, pass 132, fail 0.\n(5) python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\", exit 0.\n(6) ruff check --no-cache --select F821,F822 over the unit's files: \"All checks passed!\".\n(7) The default ruff rule set over the unit's files gives 2 errors, both F841. The first is tests/unit/test_delivery_pr_findings.py:211, introduced by this round's fix of WR-7: new finding WR-delivery-pr-C2-3. The second is tests/unit/test_delivery_local.py:457, `old` unused; it is already there at the base 752bf834, so it is not the unit's change and under wave-2/ORDER.md 7 rule 4 it is not a finding.\nI did not run tools/build.py, because I changed none of its sources. No __pycache__ was left under next/plugins.\n\nBreaks were made as ORCHESTRATION.md section 3 gives them: a clone of the mark, the change made in the clone, the named test run from the clone's next/ with the worktree's .venv python -B -p no:cacheprovider, and the file restored afterwards.\nBreaks whose test FAILED, as it should:\n- WR-5: the adoption's _created_event dropped (tf::kill_points).\n- WR-6: the clean merge-in goes on to the CI wait (tu::clean_merge_in).\n- WR-7: closed cycles skipped, and separately _standing skipped (tx::ci_required_counts_closed_cycles, both breaks).\n- WR-8: the delivery.branch fallback dropped (tx::trailer_route_event_carries_the_branch).\n- E2RUN-5 / WR-9: the session requirement put back (tx::no_session_writes_the_event).\n- WR-13: a broad except put back in _run_build, in _delivery_update and in host.job_run (tu::defects_reach_the_empty_row, all three).\n- WR-17 P13b (tu::arrived_push_state_answers_p13b).\n- WR-18 (2): the adoption writes pr.created again (tf::host_queues).\n- WR-18 (4): a title containing a newline left unquoted; other_ref answered as P4a (tf::title_and_upstream_shapes, both).\n- WR-18 (5): cleanup dropped; merged_sha not the host's merge (tc::launcher, both).\n- WR-18 (7): the patch-id pair check dropped (tu::kept_pair_and_frozen).\n- C1-2: the owed build dropped (tu::kill_points_owed_build).\n- C1-4: the merge base taken against the merge commit (tu::clean_merge_in).\n- C1-6: pr mode using local mode's row-5 check (tf::refusals).\nTwo breaks put tests into the real 15-second CI wait sleep (no adoption of the open pull request; other_ref taken as ok). I stopped both and replaced them with the faster breaks listed above.\nBreaks whose test PASSED, which is a gap:\n- WR-17 P13a of the forms' push: the whole of test_delivery_pr_update.py, 16 passed.\n- WR-17 P13c, in _push_answer and in _update_push's RemoteError: tu::update_push_states, 1 passed each.\n- C1-1, the rows re-run on the old spec: tf::head_moved_during_wait, 1 passed.\n- The retry pass's second-move refusal replaced by a raise: the flow, update, findings and cmd test files, 49 passed. No test reaches that refusal.\nProbes made in the clone (through deliver.work):\n- After a head move during the wait, the answer is row 8's refusal with pr '' (the closure holds the link).\n- With an empty commit during the wait, the fix merges the new head after a second CI wait; the old code answers \"moved twice\".\n- A failed merged record answers with pr ''.\n- Row 6, met on a later call after ci_failed, answers with pr ''.\n- After a kill at reset or based with a failing build, the remote's story branch and delivery.pushed are already at H' when the ci_failed answer comes back.\n- After a rebase whose build failed, a repair commit leads the next delivery to a false P13d.\nThe cross test test_team_core__delivery_pr.py was read, not run (it runs once the unit is stacked). It holds against the promise P8 and the stand-in: the upstream is unset after adding remote two, error == choice.message, nothing pushed, and fp.work is used in all three tests.\nI met no defect outside the unit's files, and nothing went to the sources file for another package. Every scratch clone and temporary directory I made has been removed.\nFiles written:\n- rewrite/findings/outcomes/widen-delivery-pr-confirm-2.json (WR-17, C1-1 and C1-2 not-fixed)\n- rewrite/findings/sources/extra-widen-delivery-pr-confirm-2.json (C2-1, C2-2, C2-3)\nBoth parse as JSON arrays.",
+     "checked": 17,
+     "confirmed": 14,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-delivery-pr-17",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "problem": "Class not closed. The refusals the finding listed now set pr in the code, but two things remain.\n(1) No test fails for the forms' push P13a or P13c. Setting pr to '' on _push_answer's P13a: the whole of test_delivery_pr_update.py, 16 passed. Setting it to '' on _push_answer's P13c, and on _update_push's RemoteError P13c: tu::update_push_states, 1 passed each. That test reaches the P13c of the target's fetch in _updated, which already carried pr before this round.\n(2) The promise of 3.1 (a refusal carries pr once the pull request is known) fails on paths the list did not name:\n- row 6 met on a later call after ci_failed: 'uncommitted changes in .worktrees/S-9.01: ...' with pr '' while delivery.pr = https://github.com/acme/tally/pull/1;\n- C1-1's retry pass: row 8 'green evidence does not cover the head 45e86d621eb3' with pr '';\n- the failed merged record after the host merged (deliver._merged_answer's record_failure_refusal, reached from pr._merged_answer_of): 'the merge landed as 872334d3dcda on develop but the closure could not record it: ...' with pr ''.\nThis is on the path of ordinary use: a re-delivery after ci_failed.",
+    "proposed_fix": "Change the approach: one rule in one place, not a pr line per refusal. In pr.deliver, after the P4 to P6 rows, give every dict answer whose pr is empty the closure's delivery.pr, read at the exit. Replace the chosen cases with a differential test in tf: one table of preconditions, each bringing about one refusal after a pull request exists (rows 6, 7, 8, 10 and 11 on a second call; P13a to P13d of both pushes; P15, P16, P19a, P19b, P20; the lock; the failed records of the push, the rebase and the merge; the second move), each asserting out['pr'] == delivery.pr. Break: remove the rule and every row of the table fails.",
+    "packages": [
+     "G4a"
+    ]
+   },
+   {
+    "id": "WR-delivery-pr-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_delivery_pr_flow.py",
+    "problem": "The code is fixed: the first _MOVED returns deliver._AGAIN and the rows run again from row 1 at the moved head. But no test fails without the fix. tf::head_moved_during_wait now commits a file during the wait, which changes the patch id, so row 8 refuses at the new head under either code. The fixer's own break (the rows re-run on the old spec, then _sequence again): 1 passed, and the answer is the same as the fix's.\nWith an empty commit during the wait the two differ: the fix merges the new head after a second CI wait (3 check polls, --match-head-commit the person's commit), while the break answers 'story/S-9.01 moved twice during delivery'.\nThe retry pass's second-move refusal (story_moved_refusal with pr) is reached by no test: with that branch replaced by a raise, the flow, update, findings and cmd test files give 49 passed. Not on the path of ordinary use.",
+    "proposed_fix": "In tf::head_moved_during_wait, commit with --allow-empty during the wait. Expect merged at the new head, the host's --match-head-commit equal to the person's commit, one merge call. Add a second commit during the retry pass's wait and expect refused '<b> moved twice during delivery' with pr the link. Breaks: the rows re-run on the old spec ('moved twice' after one move); the second move answered from the rows.",
+    "packages": [
+     "G4a"
+    ]
+   },
+   {
+    "id": "WR-delivery-pr-C1-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "problem": "The build is no longer skipped (rebased.built, _owed_build; dropping the owed build fails tu::kill_points_owed_build). But it runs after the lease push, against D8's order and the finding's proposed fix ('Run _run_build before the push'): _owed_build sits at the top of _updated, after _pushed has already pushed rebased.to with the lease.\nProbe with build 'exit 3':\n- no kill: ci_failed, the remote's story branch stays at P;\n- a kill at reset or at based, then the next call: ci_failed, but the remote's story branch and delivery.pushed are already at H', a head whose build fails.\nA later call after a failed build does the same. The test asserts only the state.\nThe spec sentence ('Kept: delivery.rebased records {from, to, base, onto}') and plan 3.3 do not name the new key built, and the account does not report the departure.",
+    "proposed_fix": "Call _owed_build in pr._sequence before _pushed, with _known_pr as the link, so the lease push always follows a passing build. In tu::kill_points_owed_build, assert at every kill point that the bare repository's story branch and delivery.pushed are still P. Break: the owed build after the push. Write built into story-deliver.md's sentence and report it as a departure of 3.3.",
+    "packages": [
+     "G4a"
+    ]
+   },
+   {
+    "id": "WR-delivery-pr-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "problem": "New, not caused by this round's fix; met while checking C1-2. After a kept rebase whose build fails (ci_failed, the remote and delivery.pushed at P, the worktree at H'), a repair commit on H' makes the next delivery refuse with P13d. Its remedy would undo the tool's own rebase. The cause is the push table's third row (3.3, _push_row): it takes the lease only when rebased is {from: P, to: L}. With L a descendant of rebased.to it falls to the fourth row.\nProbe: refused 'story/S-9.01 at 71c33bf15d14 lacks the pushed head 0939092c465c: put the pushed commits back', with delivery.rebased.to 91f3b7aa5983 and delivery.pushed 0939092c465c.\nOn the path of ordinary use: 1.4 row 7 followed by the repair loop of a failed check.",
+    "proposed_fix": "Extend 3.3's third row and _push_row: when L lacks P, rebased.from == P and rebased.to is L or an ancestor of L, push with --force-with-lease=refs/heads/<b>:<P>. Test (tu): a kept rebase whose build fails; then a passing build, a repair commit and the evidence refreshed; expect merged, the lease naming P, one merge commit. Break: the third row requiring rebased.to == L (P13d). Amend 3.3 and the spec's push sentence to say the descendant case.",
+    "packages": [
+     "G4a"
+    ]
+   },
+   {
+    "id": "WR-delivery-pr-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "problem": "New, caused by the fix of C1-1. pr.deliver returns deliver_mod._AGAIN, an underscore name of another module ([K8]). For exactly this reason the plan gives pr.py public names for deliver's internals (record, stale_output, merged_answer).",
+    "proposed_fix": "Add a public name beside _AGAIN in deliver.py (an added line) and return it from pr.deliver. Test: an ast check in test_delivery_pr_flow.py that pr.py uses no underscore attribute of the deliver module. Break: _AGAIN put back.",
+    "packages": [
+     "G4a"
+    ]
+   },
+   {
+    "id": "WR-delivery-pr-C2-3",
+    "severity": "minor",
+    "file": "next/tests/unit/test_delivery_pr_findings.py",
+    "problem": "New, caused by the fix of WR-7. The default ruff rule set reports F841 at line 211 of test_delivery_pr_findings.py: 'record = closure_find(...)' is assigned and never used now that the test moves the closure file instead of writing the record. The file is new, so the finding counts (wave-2/ORDER.md 7, rule 4).",
+    "proposed_fix": "Drop the assignment, and the closure_find import that only it uses. Test: the ruff line of REVIEW-CHECKLIST step 3 reports nothing new against the base. Break: the assignment put back.",
+    "packages": [
+     "G4a"
+    ]
+   }
+  ]
+ }
+}

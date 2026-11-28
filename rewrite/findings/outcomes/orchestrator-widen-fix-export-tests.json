@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-export-tests-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (its finding SEAM3-1), on the trunk since 21:17 on 2026-11-27: test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, as this finding proposes. The round's worktree was cut from b305e5f0, before seam 3 landed, which is why its whole-suite runs still met the race; on the replayed tree the test is the fixed one.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "fix-export-tests-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (its finding SEAM3-1), on the trunk since 21:17 on 2026-11-27: test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, as this finding proposes. The round's worktree was cut from b305e5f0, before seam 3 landed, which is why its whole-suite runs still met the race; on the replayed tree the test is the fixed one.",
+  "where": "next/tests/unit/test_jobs.py"
+ }
+]

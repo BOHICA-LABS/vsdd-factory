@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WB-config-set-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-config-set-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-config-set-4",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WB-config-set-5",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "WB-config-set-6",
+  "unit": "gate-release"
+ },
+ {
+  "id": "WB-config-set-7",
+  "unit": "baseline"
+ },
+ {
+  "id": "WR-config-set-F2-1",
+  "unit": "hook-core"
+ },
+ {
+  "id": "WR-config-set-C2-1",
+  "unit": "flags-plan"
+ },
+ {
+  "id": "WR-config-set-C2-2",
+  "unit": "flags-plan"
+ }
+]

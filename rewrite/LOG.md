@@ -1742,3 +1742,46 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   tests, the lint suite). No stack failure.
 - `widen-walls-read-r3` (`w2sfgpetk`, `wf_92634b3c-650`): the four findings, held narrow. The refusal of git reads of
   the state branch (`RB-6`) is not in it: the user has not answered.
+
+### 2026-11-28 02:20: the export tests round closed and is in its full check; the preview round is launched
+
+- `fix-export-tests` reported at 02:12 with nothing open: two tests for the start window's guards, and the stop's
+  grace measured in process. Its first confirmation had found the first fix loosening what the grace tests guard;
+  the second pass put the guard back. 48 runs under load without a failure, against 19 failures in 20 for the old
+  tests. Sealed, replayed onto `7c270d7e` as `7d358269`; its own files pass there; full check started 02:19.
+- `fix-preview` cut from `7c270d7e` and launched (`wnuw78que`, `wf_b872d40e-064`) with the three findings `preview`
+  landed with. Its path rules and launch file wait uncommitted until the full check has ended.
+
+### 2026-11-28 02:31: `config-set` reported; stacked on the export tests round
+
+- Built, reviewed, fixed and confirmed twice; two minors stand, both with an owner (`flags-plan`). Its fixer had
+  added seven lines to its own worktree's copy of `wave-2/paths.txt`, claiming files outside its lines; the copy was
+  put back and each line was decided in the main checkout: all seven sanctioned (a table file of its own for the
+  `[hooks]` rows of the key list, with its registry entry and three links; one row of a test `init-detect` handed on;
+  and the sample project's `factory.toml`, which a test holds to every key).
+- Because the sample project's configuration changed, the story run is made from its worktree before it lands.
+- Sealed and replayed onto `fix-export-tests` as `4e879ef3`, no conflict. Its own tests, the full check of the stack
+  of two and the story run are started.
+
+### 2026-11-28 03:47: the eighth landing: the export tests round is on the trunk
+
+- 03:46: `unit.sh check fix-export-tests full` green at `7d358269` (pytest 2,888 passed, 7 skipped, 1 deselected, 3
+  expected failures, in 86 minutes; no load failure). `unit.sh land fix-export-tests` fast-forwarded `rewrite/v1`
+  from `7c270d7e`.
+- The record, held uncommitted because `config-set` stands one commit above the tip in its full check: five outcome
+  files ordered; the two findings `export` landed with are fixed; the four export tests are out of the load list in
+  every later unit's notes (three load-only tests remain). Ledger: 1,696 findings, 1,361 fixed, 56 open.
+- `config-set` meanwhile: the story run from its worktree passed (02:31 to 02:38: 13 of 13, 454 seconds, 50 cents),
+  and its own tests with every cross test on the stack passed (461 passed, 2 skipped, 02:41).
+
+### 2026-11-28 04:04: the ninth landing: `config-set` is on the trunk
+
+- 04:03: `unit.sh check config-set full` green at `4e879ef3` (pytest 2,924 passed, 7 skipped, 1 deselected, 3 expected
+  failures, in 91 minutes; no load failure). `unit.sh land config-set` fast-forwarded `rewrite/v1` from `7d358269`. It
+  is the first unit of wave 2 on the trunk after the seams.
+- One record commit for the export tests round and `config-set`. Ledger: 1,724 findings, 1,385 fixed, 56 open. What
+  `config-set` left has owners: two items for `hook-core`'s next round, two for `flags-plan`, two for `close-out`, one
+  each for `baseline`, `gate-release` and `rules-bash`.
+- `delivery-pr` reported at 04:02 with six findings open, two of them on the path of ordinary use (a refusal after a
+  failed check lacks the pull request's link; a repair commit after a kept rebase whose build failed is refused). Its
+  third round follows after the replay.

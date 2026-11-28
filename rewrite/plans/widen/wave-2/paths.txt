@@ -46,6 +46,12 @@ seam-3  hunk next/tests/unit/test_unit_outcome.py
 fix-export-tests  own  rewrite/findings/outcomes/fix-export-tests*.json
 fix-export-tests  hunk next/tests/unit/test_export_engine.py
 fix-export-tests  hunk next/tests/unit/test_export_support.py
+# The preview round (added 2026-11-28, after preview landed): three findings of its last confirmation.
+fix-preview  own  rewrite/findings/outcomes/fix-preview*.json
+fix-preview  hunk next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs
+fix-preview  hunk next/tests/unit/test_preview_cli.py
+fix-preview  hunk next/tests/unit/test_preview_support.py
+fix-preview  hunk next/tests/lint/test_preview_catch_lint.py
 
 # ---------------------------------------------------------------- state group
 
@@ -190,6 +196,19 @@ config-set  hunk rewrite/spec/schemas/config.schema.json
 config-set  hunk rewrite/spec/tables/config-keys.toml
 config-set  hunk rewrite/spec/tables/limits.toml
 config-set  hunk rewrite/spec/topics/project-configuration.md
+# Sanctioned after the build (2026-11-28, the orchestrating session; the unit's fixer had written these lines into
+# its own worktree's copy of this file, which was put back): the [hooks] rows of the key list become a table file
+# of their own, registered, with three links that follow it; the sample project's configuration states the ten
+# new keys, because tests/unit/test_e2e_fixture.py holds it to every key (the story run is made from the unit's
+# worktree before it lands); and the row of the differential test that init-detect handed on
+# (widen-init-detect-r3-C1-1).
+config-set  own  rewrite/spec/tables/hooks-config-keys.toml
+config-set  hunk rewrite/spec/registry.toml
+config-set  hunk rewrite/spec/config/hooks.md
+config-set  hunk rewrite/spec/rules/purity-advice.md
+config-set  hunk rewrite/spec/rules/secrets.md
+config-set  hunk next/tests/e2e/sample-project/.factory/factory.toml
+config-set  hunk next/tests/unit/test_init_detect_trials.py
 
 importer  own  next/plugins/vsdd-factory/py/vsdd/state/cmd_import*.py
 importer  own  next/plugins/vsdd-factory/py/vsdd/state/imports/*
@@ -515,6 +534,9 @@ delivery-pr  own  next/tests/cross/test_verdicts_rest__delivery_pr*.py
 # test_refuses_pr_mode_and_rebase_strategy and test_refusal_order_names_the_first expect P4a.
 delivery-pr  hunk next/tests/unit/test_delivery_checks.py
 delivery-pr  hunk rewrite/spec/commands/story-deliver.md
+# Sanctioned after the build (2026-11-28, the orchestrating session): two stand-ins of the local delivery test
+# follow the event function's new keyword (the pull request's link); four lines, no assertion changed.
+delivery-pr  hunk next/tests/unit/test_delivery_local.py
 
 # After the first real run.
 verdicts-rest  own  next/plugins/vsdd-factory/py/vsdd/state/evaluations.py
