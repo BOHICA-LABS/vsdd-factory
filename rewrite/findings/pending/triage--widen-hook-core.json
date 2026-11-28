@@ -14,5 +14,9 @@
  {
   "id": "widen-hook-core-r3-C1-4",
   "unit": "jobs-rest"
+ },
+ {
+  "id": "STACK-hook-core-2",
+  "unit": "rules-secrets"
  }
 ]

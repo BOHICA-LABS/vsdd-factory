@@ -34,5 +34,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For G1 (the unit jobs-rest, wave 2), under WR-observe-F2-2, which its launch notes already give it with the hunk of tests/unit/test_env.py: a further sighting of test_stop_products_by_subject_session_and_ports failing only under load (assert [] == ['demo-2'] at line 924 in the whole-suite run of this unit's third round; it passed alone in 3.7 s). The sighting is added to the unit's launch notes.",
   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "STACK-hook-core-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The code is fixed and confirmed by the second confirmation of round four (the rule's decoder accepts a token that is no double-quoted literal exactly when the core's ARGUMENT_PATTERN matches it; no disagreement over 200,000 random commands; the hand-spelled decoder fails the differential). What stands is one line of the test: the differential of tests/cross/test_auto_allow__hook_core.py::test_reader_takes_what_the_pattern_takes draws quoted bodies from an alphabet with no blank, though its docstring and the outcome say it has one, so a lexer that refused a blank inside single quotes would pass that test (the hooks suite catches it: 22 tests fail). For H2 (the unit rules-secrets, wave 2, cut after this unit has landed, which changes rules/auto_allow.py and its tests; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it and a hunk line stands for it in wave-2/paths.txt): body_pool gains the blank (safe + \" \\x01\\x7f\\u00e9~$&|>\"), and the test asserts that the reader and the core's pattern agree on a='x y' and 'a b.c/d'; break: ' ' added to _SINGLE_FORBIDDEN fails the cross test. Not on the path of ordinary use; no product code changes; the unit lands with it open.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (rules-secrets)"
  }
 ]

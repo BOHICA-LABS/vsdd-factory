@@ -263,6 +263,26 @@ The independent check's list, unit by unit, word for word:
 - `schemas` (C1), for its next round: from the unit gate-wave: `WB-gate-wave-8`: the evidence schema declares the
   wave record's own fields (`base`, `table`, `checks`, `failed`). Text: `rewrite/findings/sources/extra-widen-gate-wave.json` (on the trunk
   once the unit gate-wave has landed).
+- `survey-story` (S3, S4): from the unit survey-plan: `widen-survey-plan-r3-C1-2` part 2 and `widen-survey-plan-r3-C2-2`:
+  the default events directory gets one home. `vsdd/events.py` gains `events_dir_default(project_root) -> Path`, used as
+  `events_dir_for`'s last line; `state/surveys/notify.py::_failed`'s fallback calls it in place of the retyped path
+  (`test_t22_an_unresolvable_events_directory_is_loud` stands; break: another literal in the fallback); the case
+  environment of the hooks selftest (`cli/cmd_hooks.py`) sets `VSDD_EVENTS_DIR` to `str(events_dir_default(root))`, with a
+  unit test that `events_dir_for(root) == events_dir_default(root)` when the variable is unset and a selftest test that a
+  case's events land under it. Three hunk lines stand for you in `paths.txt`. Texts:
+  `rewrite/findings/sources/extra-widen-survey-plan-r3-confirm.json` and `-confirm-2.json` (on the trunk once the unit
+  survey-plan has landed).
+- `importer` (S5): from the unit survey-plan: `WB-survey-plan-1`: route row 4's 'could run' test is the feature frame's
+  baseline predicate, and a closed standing import or ingest closure with an approved standing spec decision stood in
+  for the baseline record until the unit baseline read it. You write an import's baseline by your own path (P5): show by
+  a test that a project imported that way passes row 4 before its measurement story, with baseline on your tree, or
+  name the limit on the route's page. Text: `rewrite/findings/sources/extra-widen-survey-plan.json`.
+- `rules-secrets` (H2): from the unit hook-core: the remainder of `STACK-hook-core-2`, a hunk in
+  `tests/cross/test_auto_allow__hook_core.py::test_reader_takes_what_the_pattern_takes`: `body_pool` gains the blank
+  (`safe + " \x01\x7fé~$&|>"`), so that the differential draws quoted bodies with a blank as its docstring says, and
+  the test asserts that the reader and the core's pattern agree on `a='x y'` and `'a b.c/d'`. Break: `' '` added to
+  `_SINGLE_FORBIDDEN` fails the cross test. No product code changes for it. Text:
+  `rewrite/findings/outcomes/widen-hook-core-r4-confirm-2.json` (on the trunk once the unit hook-core has landed).
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

@@ -150,7 +150,10 @@ survey-plan  hunk rewrite/spec/tables/routes.toml
 # above did not name (surveys/steps.py, an own line above). Public names for three helpers that the frame package
 # reads, added at the end of each file and nothing else (WR-survey-plan-25: no underscore name of another module).
 # And, for its third round, the fix of WR-survey-plan-18: `cycle close` of a cycle whose brief or spec decision was
-# settled drop takes no version (decision D39), in the command's file and its spec page.
+# settled drop takes no version (decision D39), in the command's file and its spec page. That round also changed
+# cycles.py beyond the public names (sanctioned 2026-11-28 15:05): the rule of a settled drop has one home,
+# cycles.cycle_dropped, which cycle_close asks for its version_required refusal and cmd_cycle for its own;
+# confirmed by the round's second confirmation, and no unit in flight changes the file.
 survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
 survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/store.py
@@ -183,6 +186,13 @@ survey-story  hunk rewrite/spec/tables/routes.toml
 survey-story  hunk rewrite/spec/commands/survey.md
 survey-story  hunk rewrite/spec/commands/checkpoint.md
 survey-story  hunk rewrite/spec/topics/status-report.md
+# Handed to survey-story by survey-plan's third round (2026-11-28, the orchestrating session):
+# widen-survey-plan-r3-C1-2 part 2 and -C2-2: one helper for the default events directory in vsdd/events.py
+# (events_dir_default, used as events_dir_for's last line), called by surveys/notify.py::_failed and by the case
+# environment of the hooks selftest. The unit is cut after hook-core, whose hunk events.py was, has landed.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
 
 status  own  next/plugins/vsdd-factory/py/vsdd/state/status_report.py
 status  own  next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
@@ -532,6 +542,9 @@ rules-secrets  hunk next/tests/hooks/test_auto_allow_inputs.py
 rules-secrets  hunk next/tests/hooks/cases/ordinary-commands.toml
 rules-secrets  hunk rewrite/spec/rules/secrets.md
 rules-secrets  hunk rewrite/spec/rules/auto-allow.md
+# Handed to rules-secrets by hook-core's fourth round (2026-11-28): the remainder of STACK-hook-core-2, one line
+# of the differential in hook-core's cross test with auto-allow (a blank in the quoted bodies' alphabet).
+rules-secrets  hunk next/tests/cross/test_auto_allow__hook_core.py
 
 # ---------------------------------------------------------------- gates group
 

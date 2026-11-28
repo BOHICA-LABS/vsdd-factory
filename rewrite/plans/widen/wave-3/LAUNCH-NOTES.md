@@ -70,6 +70,11 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `.worktrees/_integration` is the tool's worktree before it resets it (the predicate `gate_wave.integration_is_ours`,
   or its home in the worktree library), and refuses with the same remedy line when it is not. Text:
   `rewrite/findings/sources/extra-widen-gate-wave.json`.
+- `survey-build` (S3): from the unit survey-plan (S3, S4): `SP-F1` (status' repair row for a run whose session is gone
+  and whose lock entry stands: a lock-free frame holds no lock, so nothing releases an entry a flush left behind; until
+  then `vsdd lock release` frees it) and `SP-F4` (the story survey and checkpoint join the frame's tables, with the row
+  order the story tests pin; until then a row registered on the survey or checkpoint table runs for the frame workflows
+  only). Texts: `rewrite/findings/sources/extra-widen-survey-plan.json`.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 
