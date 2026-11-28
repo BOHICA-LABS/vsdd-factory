@@ -12,7 +12,7 @@ state.
 
 ## Syntax
 
-`vsdd init [--fresh] [--auto-allow <scope>] [--hub]`
+`vsdd init [--fresh] [--auto-allow <scope>] [--remote <name>] [--label <text>] [--hub]`
 
 ## What it does
 
@@ -84,13 +84,15 @@ state it reports `legacy` and prints the dry-run and import commands; it never c
 is not mounted is reported by `vsdd doctor` and `setup`, not repaired here.
 
 The git identity is needed only where a commit is made: the ready, legacy and mount paths run without
-one, and creating refuses before anything is written. Until team use is built, `init` refuses to
-create while a remote other than `origin` holds the state branch — two state histories could never be
-joined; the message names `git remote rename <name> origin` and `init --fresh`. A branch `init`
+one, and creating refuses before anything is written. One refusal without a commit needs it too: a join
+of a team whose team use is on is refused when git has no identity, by the preflight's identity line
+([[table:team-checks]]). A branch `init`
 creates gets no upstream: with several remotes the first push is refused, naming the `git config` to
 set. On every path that prints an object, the result's keys are the code's: `state`, `root`,
 `config`, `renamed`, `created`, `mounted`, `detected`, `undetected`, `next`, `remote_branches`,
-`trials`, `checks`, `unclassed`, `leftovers`, `unclassed_count`, `leftovers_count`. The checks never
+`trials`, `checks`, `unclassed`, `leftovers`, `unclassed_count`, `leftovers_count` — and `notice`,
+`remotes` and `team`, carried by every reply and filled by a run that measured a team join
+([[table:team-checks]], T-JOIN). The checks never
 change `ok` or the exit code: a missing command is a state, and they are measured on every path whose
 mounted file loads.
 

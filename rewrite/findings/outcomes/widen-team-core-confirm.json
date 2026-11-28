@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-team-core-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 4 and 5 are fixed as read (init.md's key list and identity sentence, T-VERSION's versions cell, the team-config-keys header). Part 3 is not: the spec schema now carries sync.state's 'never' description, but its top-level description still ends 'Built by package M6 when the build widens; not written on the thin slice path.', which the shipped file lacks. Loaded as JSON the two files differ in that one field (measured), so the fixer's 'the shipped file is the spec file's modulo whitespace again' is false, and the sentence is stale now that M6 has built and ships the record. To do: drop that sentence from rewrite/spec/schemas/clone.schema.json's description so that the spec and shipped files load equal, and confirm it by loading both.",
+    "where": "rewrite/spec/schemas/clone.schema.json"
+  },
+  {
+    "id": "WR-team-core-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The sample project's [team] section stands, and test_sample_config_states_every_key needs it. But rewrite/plans/widen/wave-2/paths.txt still has no line for next/tests/e2e/sample-project/.factory/factory.toml (searched). No builder or fixer may edit rewrite/plans/, so this is the orchestrating session's step: add 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' to wave-2/paths.txt before the seal. The unit has no code to change.",
+    "where": "rewrite/plans/widen/wave-2/paths.txt"
+  },
+  {
+    "id": "WR-team-core-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 3 are fixed. TestRefusals._remount_state is gone. The shallow refusal now names the learned remote: with _shallow given remote or '' again in the break copy, test_remedies_shallow fails. Part 2 is not: test_listing_a_silent_remote_reaches_the_time_limit asserts only 'unmeasured' and the remedy, so it cannot tell whether the listing uses LISTING_SECONDS. Break in the copy: _listing calls remote_head(..., timeout=25) instead of timeout=LISTING_SECONDS. The test still passed (1 passed, call 25.6 s). To do: also assert that the remote line names the patched limit ('timed out after 1 s' in the message; _listing uses the GitError text when stderr is empty, as it is for this remote). Break: a fixed timeout in _listing.",
+    "where": "next/tests/unit/test_team_core_preflight.py"
+  }
+]

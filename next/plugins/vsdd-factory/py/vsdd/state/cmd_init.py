@@ -21,6 +21,9 @@ import shlex
 from pathlib import Path
 
 from ..cli.dispatch import Command, Invocation, Reply, Refuse
+from ..config import ConfigError
+from ..config import loads as config_loads
+from .clone import clean_label, clone_new, default_label
 from .gitrun import GitError, git
 from .mount import (
     RC_BRANCH,
@@ -33,8 +36,11 @@ from .mount import (
     mounted,
     rc_push_command,
     state_remotes,
+    track_remote,
 )
 from .detection import check_fields, detect_and_render
+from .preflight import run as run_preflight
+from .store import StoreRefused
 
 
 def _configure(parser) -> None:
@@ -48,6 +54,16 @@ def _configure(parser) -> None:
         "--fresh",
         action="store_true",
         help="rename the old state branch and start a clean one; person only",
+    )
+    parser.add_argument(
+        "--remote",
+        default="",
+        help="the remote whose state branch this clone mounts, when several hold one",
+    )
+    parser.add_argument(
+        "--label",
+        default="",
+        help="the name this clone carries in its claims, 1 to 40 characters",
     )
 
 
@@ -171,36 +187,153 @@ def _fields(
     )
 
 
-def _refuse_other_remote(root: Path) -> None:
-    """Refuse to create while a remote other than ``origin`` holds the state
-    branch (D8, R2): two state histories could never be joined. Until
-    ``team-core`` reads every remote, ``init`` mounts ``origin``'s branch or
-    a local one only.
+class _Team:
+    """The team join's state of one ``vsdd init`` run, and its three reply
+    keys (plan 3.6): ``notice``, ``remotes`` and ``team``. Every reply of the
+    command carries them; only a run that measured a team join fills them."""
 
-    The rename remedy needs a free name: while an ``origin`` exists — holding
-    the state branch or not — ``git remote rename <holder> origin`` fails
-    with ``remote origin already exists``, so with an ``origin`` present the
-    message names ``--fresh`` only."""
+    def __init__(self) -> None:
+        self.notice = ""
+        self.remotes: list[str] = []
+        self.use = ""  # "on" | "off" | "unmeasured" once the remote file is read
+        self.joined = False
+        self.remote = ""
+        self.label = ""
+        self.clone = ""
+        self.problem = ""  # why the remote's factory.toml did not load, for N2
+
+    def fields(self) -> dict:
+        return {
+            "notice": self.notice,
+            "remotes": list(self.remotes),
+            "team": {
+                "use": self.use,
+                "joined": self.joined,
+                "remote": self.remote,
+                "label": self.label,
+                "clone": self.clone,
+            },
+        }
+
+
+#: T-JOIN with team use off: advice, never a refusal (table:team-checks).
+_NOTICE_OFF = (
+    "This state was written on another clone. If both will run the factory, "
+    "first turn team use on there: set enabled = true under [team] in its "
+    ".factory/factory.toml (vsdd config set team.enabled true, in your own "
+    "terminal there)."
+)
+
+_M_LABEL = "--label: a label is 1 to 40 characters with no control character"
+_M_REMOTE_HERE = "--remote chooses nothing here: run it again without --remote"
+
+
+def _check_options(root: Path, args) -> None:
+    """M1 to M3: the options judged before anything is measured or written
+    (plan 3.6, t3)."""
+    if args.label:
+        try:
+            clean_label(args.label)
+        except StoreRefused:
+            raise Refuse(_M_LABEL) from None
+    if not args.remote:
+        return
+    if args.fresh or _local_branch_exists(root):
+        raise Refuse(_M_REMOTE_HERE)
     try:
-        holders = [name for name in state_remotes(root) if name != "origin"]
+        holders = state_remotes(root)
     except GitError as exc:
         raise Refuse(f"cannot list the remotes: {exc.stderr.strip()}")
-    if holders:
-        try:
-            # A failing listing is an unverifiable name, not an empty one:
-            # the fallback below must answer (the finding on check=False,
-            # which turned a blind listing into the rename remedy).
-            origin_exists = "origin" in git(root, "remote").split()
-        except GitError:
-            origin_exists = True  # an unverifiable name is not a safe remedy
-        remedy = (
-            "vsdd init --fresh to start clean"
-            if origin_exists
-            else f"git remote rename {holders[0]} origin, or vsdd init --fresh to start clean"
-        )
+    if args.remote not in holders:
+        named = ", ".join(holders) if holders else "none"
         raise Refuse(
-            f"the state branch is on the remote {', '.join(holders)}, not on origin: "
-            f"run {remedy}"
+            f"--remote {args.remote}: {args.remote} holds no state branch; "
+            f"the remotes that do: {named}"
+        )
+
+
+def _choose_remote(root: Path, args) -> tuple[str | None, Reply | None]:
+    """Which remote this run mounts from, when the state branch is not
+    local (plan 3.6, t4): ``--remote``; else the only holder; a reply that
+    names every holder when there are several, and ``None`` twice when
+    nothing is shared."""
+    if _local_branch_exists(root):
+        return None, None
+    try:
+        holders = state_remotes(root)
+    except GitError as exc:
+        raise Refuse(f"cannot list the remotes: {exc.stderr.strip()}")
+    if args.remote:
+        return args.remote, None
+    if len(holders) == 1:
+        return holders[0], None
+    if len(holders) > 1:
+        args.team.remotes = holders
+        return None, _several_reply(root, holders)
+    return None, None
+
+
+def _several_reply(root: Path, holders: list[str]) -> Reply:
+    """The answer with the choice left to the person (T-JOIN's refusal):
+    nothing mounted, one ``next`` line a holder."""
+    next_steps = [shlex.join(["vsdd", "init", "--remote", name]) for name in holders]
+    return _fields(root, "unmounted", False, False, {}, [], next_steps)
+
+
+def _join_read(inv: Invocation, root: Path, remote: str, args) -> None:
+    """Read team use from the remote's ``factory.toml``, shown out of git
+    without mounting (plan 3.6, t6; T-JOIN). Off mounts with the notice;
+    unmeasured mounts with the other notice and no record; on runs the
+    preflight and refuses what it refuses — nothing is mounted then."""
+    team = args.team
+    team.remote = remote
+    try:
+        text = git(root, "show", f"refs/remotes/{remote}/{STATE_BRANCH}:factory.toml")
+        config = config_loads(text)
+    except GitError as exc:
+        team.use = "unmeasured"
+        team.problem = str(exc)
+        return
+    except ConfigError as exc:
+        team.use = "unmeasured"
+        team.problem = str(exc)
+        return
+    enabled = bool(config.data["team"]["enabled"])
+    team.use = "on" if enabled else "off"
+    if not enabled:
+        return
+    report = run_preflight(root, config, remote=remote, plugin_root=inv.plugin_root)
+    bad = [
+        line for line in report["lines"] if line["status"] not in ("ok", "not_asked")
+    ]
+    if bad:
+        raise Refuse(
+            f"team use is on in the state on {remote} and this clone cannot join: "
+            + "; ".join(f"{line['id']}: {line['message']}" for line in bad)
+            + ". Nothing was mounted."
+        )
+
+
+def _join_record(root: Path, args) -> None:
+    """Write the clone record of the join, after the mount (plan 3.6, t8)."""
+    team = args.team
+    if team.use == "on":
+        head = git(root / ".factory", "rev-parse", "HEAD").strip()
+        record = clone_new(
+            root,
+            how="joined",
+            label=args.label or default_label(),
+            remote_head=head,
+        )
+        team.joined = True
+        team.label = str(record["label"])
+        team.clone = str(record["id"])
+    elif team.use == "off":
+        team.notice = _NOTICE_OFF
+    elif team.use == "unmeasured":
+        team.notice = (
+            f"factory.toml on {team.remote} does not load ({team.problem}): "
+            "team use is not measured and this clone has no record."
         )
 
 
@@ -377,6 +510,7 @@ def _run(inv, args) -> Reply:
         raise Refuse("not a git repository; run git init first")
     if git_path.is_file():
         raise Refuse(f"{root} is a linked worktree; run vsdd init in the main checkout")
+    _check_options(root, args)  # t3: M1 to M3, before anything is measured
     if args.fresh:
         return _run_fresh(inv, args, root)
 
@@ -415,7 +549,13 @@ def _run(inv, args) -> Reply:
                 "move it aside and run vsdd init again"
             )
 
+    remote, several = _choose_remote(root, args)  # t4: who holds the state branch
+    if several is not None:
+        return several
+
     tip = _branch_tip(root)
+    if remote is not None:  # t5: the branch as the chosen remote holds it
+        tip = f"{remote}/{STATE_BRANCH}"
     created = False
     detection = None
     if tip is None:
@@ -424,11 +564,11 @@ def _run(inv, args) -> Reply:
                 "no state branch exists although the files said there was one; "
                 "run vsdd init again"
             )
-        # The refusal of a second, unrelated state branch (D8), then the
-        # identity, then detection, then the write: a refusal and a finding
-        # of the environment happen before anything is written (finding
-        # S3B-state-core-4).
-        _refuse_other_remote(root)
+        # The identity, then detection, then the write: a refusal and a
+        # finding of the environment happen before anything is written
+        # (finding S3B-state-core-4). No remote holds the branch here (with
+        # a holder, tip is never None), so there is no second history to
+        # refuse: D8's R2 check is gone (D33-12).
         if not _identity_ok(root):
             raise Refuse(_IDENTITY_REFUSAL)
         detection = detect_and_render(root, args.auto_allow)
@@ -453,9 +593,25 @@ def _run(inv, args) -> Reply:
                 f"the state branch {tip} holds neither factory.toml nor STATE.md; "
                 "delete it and run vsdd init again"
             )
+        if remote is not None:  # t6: the join, read from the remote's file
+            _join_read(inv, root, remote, args)
     ensure_excludes(root)
+    if remote is not None:  # t7: the chosen remote becomes the upstream
+        try:
+            track_remote(root, remote)
+        except GitError as exc:
+            if _local_branch_exists(root):
+                # A concurrent join made the branch first (T2's "already
+                # exists"): not an internal error, the next run finishes
+                # this join (finding WR-team-core-12).
+                raise Refuse(
+                    f"git refused to set the upstream: {exc.stderr.strip()}; "
+                    "run vsdd init again"
+                ) from None
+            raise
     mount_state(root)
     ensure_excludes(root)
+    _join_record(root, args)  # t8: the record of the join, or the notice
     state = detect(root)
     if detection is None:
         # A branch this run only mounted: the checks read the mounted file.
@@ -467,11 +623,19 @@ def _run(inv, args) -> Reply:
     )
 
 
+def _run_team(inv, args) -> Reply:
+    """``init`` with the team keys laid over the reply (plan 3.6, t2)."""
+    args.team = _Team()
+    reply = _run(inv, args)
+    reply.data.update(args.team.fields())
+    return reply
+
+
 COMMANDS = (
     Command(
         words=("init",),
         summary="create or mount the state branch and write factory.toml by detection",
-        run=_run,
+        run=_run_team,
         configure=_configure,
         needs="none",
     ),

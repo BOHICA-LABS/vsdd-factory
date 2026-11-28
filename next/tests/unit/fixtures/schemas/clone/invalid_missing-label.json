@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "5f0c2a9d81b3e746",
+  "created": "2026-11-27T09:12:40Z",
+  "how": "joined",
+  "sync": {
+    "state": "never",
+    "at": "2026-11-27T09:12:40Z",
+    "remote_head": "9c4888d0aa11bb22cc33dd44ee55ff6677889900",
+    "ahead": 0,
+    "unpublished": [],
+    "unknown": [],
+    "error": ""
+  },
+  "aside": []
+}

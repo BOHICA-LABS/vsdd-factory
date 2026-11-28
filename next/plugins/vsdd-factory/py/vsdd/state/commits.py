@@ -516,7 +516,7 @@ def _push_result(
     authors=(),
 ) -> dict:
     """Every answer, with every key (plan records-locks 3.4)."""
-    ok = state in ("off", "no_remote", "synced")
+    ok = state in ("off", "no_remote", "synced", "team")
     return {
         "ok": ok,
         "pushed": bool(pushed),
@@ -547,11 +547,19 @@ def _push(root, *, budget: float, started: float) -> dict:
     try:
         config = load_config(state_base / "factory.toml")
         data = getattr(config, "data", config)
-        state_section = (data.get("state") or {}) if isinstance(data, dict) else {}
-        if not state_section.get("push", True):
-            return _push_result(state="off", branch=branch)
     except ConfigError as exc:
         return _push_result(state="failed", error=f"factory.toml does not load: {exc}")
+
+    # Hunk H (promise P5): with team use on, the push is the sync's — asked
+    # before state.push, for the answer is `team` whenever team.enabled is
+    # true, `off` only below it (P7; finding WR-team-core-9). Answer here,
+    # where the configuration is loaded and no git call is made yet.
+    team_section = (data.get("team") or {}) if isinstance(data, dict) else {}
+    if team_section.get("enabled"):
+        return _push_result(state="team", branch=branch)
+    state_section = (data.get("state") or {}) if isinstance(data, dict) else {}
+    if not state_section.get("push", True):
+        return _push_result(state="off", branch=branch)
     try:
         head_ref = run_git(state_base, "symbolic-ref", "--quiet", "HEAD", check=False).strip()
         mounted_head = run_git(

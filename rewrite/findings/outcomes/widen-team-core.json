@@ -1,0 +1,44 @@
+[
+  {
+    "id": "D33-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1, the two keys as one row, last in SPECS (V/config.py: enabled boolean False, min_plugin string ''), with c:rows proving load, config --json and the defaults of a file init wrote, and c:closed the closed form. Remainder for S1 (config-set): parts 2 to 4, the rows in tables/config-keys.toml, the example in topics/project-configuration.md and the reworded state.push.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py (the SPECS row team); next/tests/unit/test_team_core_config.py (TestRows, TestClosed)"
+  },
+  {
+    "id": "D33-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the case, the cross test X/test_hook_core__team_core.py (a [team] change announced once at the next SessionStart brief). Remainder for H1 (hook-core): part 1, [team] in the fingerprint and in records/config-fingerprint.md.",
+    "where": "next/tests/cross/test_hook_core__team_core.py"
+  },
+  {
+    "id": "D33-12",
+    "outcome": "fixed",
+    "what_was_done": "(1) detect under every remote by file reads (mount.remote_holders, the operand in mount.detect, r:detect and r:holders tied to state_remotes); (2) init too (t4/t5 in cmd_init, j:notice); (3) several holders, the unmounted reply naming them (j:two_remotes); (4) the upstream set by track_remote before the mount (j:join); (5) the two spec edits the close granted, the Syntax line of commands/init.md and the last condition of topics/state-directory.md.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py; next/plugins/vsdd-factory/py/vsdd/state/remotes.py; next/tests/unit/test_team_core_remotes.py; next/tests/unit/test_team_core_join.py; next/tests/unit/test_init.py; rewrite/spec/commands/init.md; rewrite/spec/topics/state-directory.md"
+  },
+  {
+    "id": "D33-14",
+    "outcome": "fixed",
+    "what_was_done": "(1) team.enabled read unmounted; (2) on: preflight, mount, record, --label (j:join, j:refusals, j:options); (3) else today's mount and the notice (j:notice); (4) no person-only flag; (5) the Syntax line, with D33-12's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py; next/tests/unit/test_team_core_join.py; rewrite/spec/commands/init.md"
+  },
+  {
+    "id": "D33-22",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the function half, vsdd.state.preflight.run, one function a line a check (p:*), and init's call of it in the join (t6, M4). Remainder for M1 (team-sync): parts 2 and 3, the sync's, status's and doctor's calls, and doctor's own lines.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py; next/tests/unit/test_team_core_preflight.py"
+  },
+  {
+    "id": "d33-fix-2-C2-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2, records/clone.md and the schema's remote_head description cut to the field's one-line meaning with T-HISTORY named, and part 5, the join writing the mounted head (j:join). Remainder for M1 (team-sync): parts 1 and 3, T-HISTORY naming the starting value and T-PUSH linking to it in tables/sync-checks.toml; part 4 (proof scenario 17) for M5.",
+    "where": "rewrite/spec/records/clone.md; rewrite/spec/schemas/clone.schema.json; next/plugins/vsdd-factory/schemas/clone.schema.json; next/tests/unit/test_team_core_join.py"
+  },
+  {
+    "id": "WR-records-locks-F1-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Half the finding is built and stands: who holds the state branch is mount.state_remotes (untouched) and its new file twin mount.remote_holders; where a branch is fetched and pushed is vsdd.state.remotes.branch_remote, new, with its own statuses and the choice left to the person in its remedy text (the <name> placeholder, as WR-records-locks-7 had it); the [team] file now loads (D33-1 part 1), so the push's ordinary answer follows (the [team] case of push_paths), and with team use on push answers early with hunk H, before any git call. Remainder for M1 (with S3), taking over both remote readings of the push (WR-team-core-7): commits.push_remote calls branch_remote and maps the statuses (ambiguous to remote_ambiguous), the choice is written into T-REMOTE of tables/sync-checks.toml, and a tie test covers every status, for the two readings differ today for '.' and for unlisted names, and no test calls push_remote. WB-team-core-2 of this unit carries the same remainder.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/remotes.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py; next/tests/unit/test_team_core_config.py (TestPushTeam); next/tests/unit/test_records_locks_push.py (test_push_paths)"
+  }
+]

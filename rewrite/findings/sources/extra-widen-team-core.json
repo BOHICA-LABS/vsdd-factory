@@ -1,0 +1,63 @@
+[
+  {
+    "id": "WB-team-core-1",
+    "origin": "widening team-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (the listing line through commits.remote_head); rewrite/spec/topics/team-sync.md, 'Credentials'",
+    "problem": "A network call made through gitrun.git inherits the caller's standard input and has no session of its own, while the team design asks every network call to run with standard input from /dev/null, in a session of its own, with the askpass channels closed, under a time limit that kills the whole process group (topics/team-sync.md, 'Credentials'). The preflight's one listing runs through gitrun.git and so does commits.remote_head beneath it.",
+    "proposed_resolution": "M1 builds the session wrapper of topics/team-sync.md once, in the sync's home, and routes the preflight's listing through it; until then the preflight's listing keeps GIT_TERMINAL_PROMPT=0 and its 30-second time limit only, which is safe inside the agent's Bash call but can still reach an askpass.",
+    "packages": [
+      "M1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-core-2",
+    "origin": "widening team-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (push_remote); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (_remote_head); next/plugins/vsdd-factory/py/vsdd/state/remotes.py (branch_remote)",
+    "problem": "The push and the worktrees keep their own readings of branch.<b>.remote (commits.push_remote, worktrees._remote_head) beside vsdd.state.remotes.branch_remote, the one home of T-REMOTE's choice. They answer the same question with different grammars: push_remote raises StoreRefused('remote_ambiguous'), _remote_head proposes git branch --set-upstream-to, which fails outright where no tracking ref exists, the case a fresh join is in. The readings do not agree everywhere: for branch.<b>.remote set to '.' or to a name no remote lists, branch_remote answers no_remote while push_remote takes the value as a remote to push to, and their treatments of an unset key with one remote differ for a remote that holds no state branch.",
+    "proposed_resolution": "M1 rebuilds both readers on branch_remote: push_remote calls branch_remote for the state branch and maps the statuses (ambiguous to remote_ambiguous, the others onto its refusals), _remote_head takes the Choice and states branch_remote's remedy, which sets the keys directly and works without a tracking ref; the choice is written into T-REMOTE of tables/sync-checks.toml. No test of this unit calls push_remote, so the tie between the two readings is not yet pinned by r:choice: M1 adds the tie test over every status (corrected by the fixer, finding WR-team-core-7: the agreement and the r:choice pin claimed here first were not true).",
+    "packages": [
+      "M1",
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-core-3",
+    "origin": "widening team-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (detect, mount_state); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_branch_tip)",
+    "problem": "With init and detect reading every remote, the origin-only operands are dead: _branch_tip's second arm is shadowed by the t5 override (a holder names the tip), mount_state's refs/remotes/origin/F arm is unreachable from init (track_remote makes the local branch first) and reachable only from a direct mount_state call, and detect's own origin operand is subsumed by remote_holders whenever the configuration names origin.",
+    "proposed_resolution": "S1 (or the holder of those files at the next touch) deletes the dead arms and keeps the functions on the holder list alone; no behaviour change is expected, and the r:holders tie test holds the answer.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-core-4",
+    "origin": "widening team-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header); rewrite/spec/tables/team-checks.toml (T-JOIN's reads cell)",
+    "problem": "The grammar of the git directory's config file that remote_holders reads — the line [remote \"<name>\"], the word in any case, blanks around it, backslash-quote and doubled backslash the only escapes, a section with no key not listed by git — is stated in the plan (5.4 S1) and in the code's docstrings, but no spec file owns it: T-JOIN's reads cell names the remotes' configuration only by its role.",
+    "proposed_resolution": "The spec pass gives the grammar one home, in topics/state-directory.md beside the conditions or in a small table of the file grammars the tool reads, and T-JOIN's reads cell links it; until then the code docstring is the only statement, and the plan's 5.4 S1 remains the review text.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-core-5",
+    "origin": "widening team-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_plugin_version); next/plugins/vsdd-factory/py/vsdd/hooks/main.py (the manifest read); next/plugins/vsdd-factory/py/vsdd/state/preflight.py (plugin_version)",
+    "problem": "Three readers of the plugin manifest's version now stand beside each other: the dispatcher's _plugin_version, the hook runner's read, and the preflight's plugin_version, each with its own failure behaviour (Refuse, silent, empty string).",
+    "proposed_resolution": "B0 folds the three onto one reader with the callers' failure behaviours expressed as wrappers, so a change of the manifest's place or shape is made once.",
+    "packages": [
+      "B0"
+    ],
+    "on_slice_path": false
+  }
+]

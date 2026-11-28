@@ -53,8 +53,10 @@
 #   stated, and what it names is printed in `vsdd status` when it applies.
 # - "The sync" is `vsdd.state.sync` ([[command:sync]]). "The mount" is the worktree at `.factory/`.
 # - The preflight is one function of package M6. It runs the refusals of T-VERSION, T-REMOTE and T-WHO with
-#   one listing of the remote as its only network call and returns one line for each. The sync,
-#   `vsdd init` when it joins a team, `vsdd status` and `vsdd doctor` all call it, so they cannot disagree.
+#   one listing of the remote as its only network call and returns one line for each. It measures and
+#   writes nothing; it does not read `team.enabled`, its callers do; with the network off (`vsdd status`)
+#   it leaves the listing out. The sync, `vsdd init` when it joins a team, `vsdd status` and `vsdd doctor`
+#   all call it, so they cannot disagree.
 # - The package that builds a check ships one case that must fail and one that must pass for every clause
 #   of `refuses`, and the proof runs each check on two clones ([[packaging:proof-team]]).
 
@@ -70,13 +72,16 @@ With `team.enabled = true` on that branch it runs the preflight, refuses what th
 otherwise mounts, writes the clone record with `how = "joined"` and asks nothing.
 With team use off there it refuses nothing: it mounts as it did before decision D33 and returns one
 `notice`, which `setup` shows: this state was written on another clone, and if both are going to run the
-factory, team use is turned on first on the clone that has the project. T-SOLO guards the first push."""
+factory, team use is turned on first on the clone that has the project. A `factory.toml` there that does
+not load is mounted as with team use off, and the notice says so. Without a listing that shows the state
+branch there is no join. T-SOLO guards the first push."""
 unmeasured = "Whether the other clone is still in use. With team use off nothing can tell, so the notice is advice and T-SOLO is the check. A mount made by hand with git gets no notice and meets T-SOLO the same way"
 
 [T-VERSION]
 form = "A part of the preflight, a step of the sync, and a line of `vsdd status` and of the briefing"
 runs = "At every sync and survey"
 reads = "`git --version`; `schema` and `team.min_plugin` of the fetched `factory.toml`; this plugin's version; the `Plugin:` trailer of each commit that arrived"
+versions = "A version is three numbers and an optional pre-release, ordered as semantic versions; a `min_plugin` that is not one is a floor not met"
 refuses = """
 Team use on a git older than 2.34: every sync refuses with both versions. The facts of
 [[topic:team-git-facts]] were run on that version, and the sync uses no command newer than it.

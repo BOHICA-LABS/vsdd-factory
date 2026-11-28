@@ -119,6 +119,14 @@ def test_push_paths(tmp_path):
     result = commits.push(root)
     assert result["state"] == "no_remote" and result["ok"] is True
 
+    # A [team] section loads (D33-1, WR-records-locks-F1-5): the ordinary
+    # answer follows, not `failed` with "factory.toml does not load".
+    teamed = fx.make_project(tmp_path / "with-team")
+    _push_on(teamed)
+    set_keys(teamed, "team", enabled=False)
+    result = commits.push(teamed)
+    assert result["state"] == "no_remote" and result["ok"] is True
+
     rooted = fx.make_project(tmp_path / "with-remote", remote=True)
     _push_on(rooted)
     result = commits.push(rooted)  # synced, after the first push

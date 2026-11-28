@@ -16,8 +16,8 @@ write its state. Keys, types and defaults: [[table:team-config-keys]]. The check
 
 ## Who writes it
 
-A person, like the rest of `factory.toml`. Code never fills either key, so the cases in which code writes
-the file stay three ([[topic:project-configuration]]). `setup` shows the line to add. That passage is
+A person, like the rest of `factory.toml`. `vsdd init` writes the section with both defaults; no code
+writes another, so the cases in which code writes the file stay three ([[topic:project-configuration]]). `setup` shows the line to add. That passage is
 written when the team proof passes, and cutover waits for the proof, so 1.0 ships with it
 ([[packaging:proof-team]]).
 

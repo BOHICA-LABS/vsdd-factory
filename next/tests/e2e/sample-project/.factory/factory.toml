@@ -132,6 +132,11 @@ lock_stale_minutes = 20
 retain_runs_days = 30
 prune_closed_cycles = true
 
+[team]
+# Team use off: this sample is one clone that holds the state itself.
+enabled = false
+min_plugin = ""
+
 [notify]
 channel = "none"
 command = ""

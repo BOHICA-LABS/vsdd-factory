@@ -1,0 +1,172 @@
+[
+  {
+    "id": "WR-team-core-1",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing, line 182; the measure handler of run)",
+    "problem": "The listing line's message is not P4. Plan 3.5 gives the remote line, when the listing raises GitError, the status unmeasured with P4: git's line and 'restore the network or the credential and run it again'. _listing does not catch GitError; the broad handler of run() answers unmeasured with repr(exc). The join's M4 refusal then prints a Python repr with escaped line breaks and no remedy. Reproduction through P/bin/vsdd as an agent (VSDD_CALLER set, standard input /dev/null): a team-on clone whose remote shared now points at a missing path, `vsdd init --auto-allow off` exits 2 with 'team use is on in the state on shared and this clone cannot join: remote: GitError(\"git ls-remote --exit-code shared refs/heads/factory-artifacts exited 128: fatal: ... does not appear to be a git repository\\nfatal: Could not read from remote repository.\\n\\nPlease make sure ...\"). Nothing was mounted.' The test p:listing (test_listing_a_remote_leading_nowhere) asserts the status only, so it passes. This is a refusal line of plan 1.4 (a join refused by one line of the preflight) and a promise of section 3.",
+    "proposed_resolution": "In preflight._listing, catch GitError from commits.remote_head and return _line('remote', 'unmeasured', f'{<the last non-empty line of exc.stderr, else str(exc)>}: restore the network or the credential and run it again'); the measure handler stays for surprises only. Extend p:listing: the message ends with the P4 sentence and holds no line break; then the remedy (git remote set-url shared <the real path>) gives ok; and j:refusals gets the same case through vsdd init. Break: answer repr(exc) again; the test fails.",
+    "packages": ["M6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-core-2",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (run, line 205; _plugin_floor, line 119-130)",
+    "problem": "preflight.run accepts plugin_root and ignores it: _plugin_floor(config) calls plugin_version() with no argument, so the manifest is always the one beside the running code. The promise (plan 3.5, run(root, config, *, remote=None, network=True, plugin_root=None)) and the docstring ('plugin_root is where the manifest stands') say otherwise, and the builder reported the interfaces as built exactly. Reproduction: a directory holding .claude-plugin/plugin.json with version 0.1.0; preflight.run(root, loads(\"schema = 1\\n[team]\\nenabled = true\\nmin_plugin = '1.0.0'\\n\"), plugin_root=<that directory>, network=False) answers plugin-floor ok, 'the plugin is 1.0.0; the floor is 1.0.0', while plugin_version(<that directory>) is '0.1.0'. The tests cannot see it: p:floors monkeypatches plugin_version with a zero-argument lambda, which would raise if the argument were passed. In production inv.plugin_root is the same directory as the default, so ordinary use is unaffected today; a caller of the sync, status or doctor that passes another root gets a silent wrong answer.",
+    "proposed_resolution": "Pass it through: run(...) calls _plugin_floor(config, plugin_root), which calls plugin_version(plugin_root). Rewrite p:floors without the monkeypatch: write the manifest in tmp_path and pass plugin_root (0.9.0 under a floor of 1.0.0 refused, 1.0.0 ok, an unreadable manifest unmeasured). Break: drop the argument; the test fails.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-3",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (version_key, line 53); next/tests/unit/test_team_core_preflight.py (_SentenceComparer, test_differential_agreement)",
+    "problem": "The computed rule of versions answers otherwise than T-VERSION's sentence ('A version is three numbers and an optional pre-release, ordered as semantic versions; a min_plugin that is not one is a floor not met', tables/team-checks.toml) and plan 5.4 S2 ('N.N.N, optionally - and dotted identifiers; anything else is unmeasured or refused'). Measured: (1) version_key('1') and version_key('1.0') are (1, 0, 0, 1, ()), so min_plugin = '1' is a floor met (plugin-floor ok) where the sentence makes it refused; (2) '01.0.0' is accepted; (3) ' 1.0.0 ' is accepted; (4) '1.0.0-' is a release (an empty pre-release); (5) '1.0.0-\u00e9' is accepted (str.isalnum takes letters outside ASCII); (6) '1.0.0-rc-1' is refused although semantic versions allow a hyphen inside an identifier; (7) version_key('1.\u00b2.0') raises ValueError (str.isdigit takes the superscript, int() refuses it) instead of returning None. The differential test cannot catch any of these: its second comparer was written with the same one-to-three-number expression and isalnum, so it agrees with the code, not with the sentence. git's own grammar (N.N, a third number optional) is a different rule and is read through the same function.",
+    "proposed_resolution": "Two grammars, each in one place. version_key (the manifest and min_plugin): re.fullmatch with re.ASCII of (0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))? and no stripping; numeric pre-release identifiers without leading zeros; else None. _git_floor parses 'git version N.N[.N]' with its own ASCII expression. Rewrite the test's comparer from the sentence (three numbers, ASCII) and add '1', '1.0', '01.0.0', ' 1.0.0 ', '1.0.0-', '1.0.0-\u00e9', '1.0.0-rc-1', '1.\u00b2.0' to its texts, and min_plugin '1' refused to p:floors. Break: accept two numbers again; the differential and p:floors fail.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-4",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_core_join.py (TestRefusals, TestOptions)",
+    "problem": "j:refusals is not line by line, and two remedies of 1.4's refusals are never run. Plan 1.4: 'a join with team use on and one line of the preflight not ok, line by line (j:refusals)', each first accepted without the cause, each remedy run. Only three lines are refused through vsdd init (plugin-floor, identity, the listing); git-floor, shallow and upstream-target are not (upstream-state cannot refuse in a join, since remote= is given). Break applied in a clone of the mark: _join_read's filter made to skip shallow, git-floor, upstream-target and upstream-state; all 26 tests of test_team_core_join.py passed. The behaviour holds when run by hand (a --depth 1 --no-single-branch clone of a team-on origin: exit 2, 'shallow: this is a shallow clone: run git fetch --unshallow shared. Nothing was mounted.'; after that command, joined), but nothing guards it. Also not run: the listing refusal's remedy (test_listing_refuses_when_the_remote_lost_the_branch stops at the refusal) and M2's remedy 'run it again without --remote' (test_remote_with_a_local_branch, test_remote_with_fresh).",
+    "proposed_resolution": "Add to TestRefusals one case per line, each first joined without the cause and then refused, nothing mounted, no local F, no record, then the message's remedy run and joined: git-floor with a stand-in git on PATH that prints 'git version 2.33.8' for --version and hands every other call to the real git; shallow with a --depth 1 --no-single-branch clone and 'git fetch --unshallow shared'; upstream-target with a second remote and the integration branch's upstream unset, then the printed 'git config branch.develop.remote shared'. Run the listing's remedy (the branch pushed back) and M2's (the same command without --remote). Break: filter each line out of the join's refusal; its case fails.",
+    "packages": ["M6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-core-5",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_core_preflight.py (test_remedies_identity*, test_upstream_lines_follow_branch_remote); next/tests/unit/test_team_core_remotes.py (TestChoice::test_a_fault_is_never_none)",
+    "problem": "Three of the plan's section 7 breaks fail no test, each applied in its own clone of the mark: (1) p:remedies, 'Read git config user.name': _identity built from git config user.name and user.email instead of the two git var calls of T5; all 15 preflight tests pass. No case has the configuration and the environment disagree, which is the reason T-WHO asks git var. (2) p:upstream, 'One reading for both': upstream-target read from branch_remote(root, STATE_BRANCH); all 15 pass. In every case the state branch and the integration branch have the same status. (3) r:choice, 5.1 row 3 ('Git failing in remotes: GitError, never none'): remotes._config_get answering None for every GitError; all 23 remotes tests pass. test_a_fault_is_never_none breaks every git call, so git remote raises first; no case faults the branch.<b>.merge read alone, which comes after the listing and would then answer upstream.",
+    "proposed_resolution": "(1) A case with GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in the environment and neither key in any configuration: identity ok, the message names the environment's person; and one with the configuration set and the environment naming another person: the message names the environment's. (2) A case where F has an upstream and the integration branch has none (two remotes): upstream-state ok, upstream-target refused; and the reverse. (3) A case where only 'git config --get branch.<b>.merge' fails (a monkeypatch of remotes.git keyed on that argument, raising GitError with returncode 3): branch_remote raises GitError. Each with its break.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-6",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/_team_repo.py (no_person_environment, line 32); next/tests/unit/test_team_core_join.py, test_team_core_config.py, test_team_core_preflight.py",
+    "problem": "The test support's autouse fixture is never active. Plan 2: 'its fixture clears GIT_AUTHOR_*, GIT_COMMITTER_*, EMAIL'. pytest applies an autouse fixture only in the module or conftest that defines or imports it; the test files import team (and nothing else) from _team_repo, and there is no tests/unit/conftest.py. With a person's identity in the environment two tests fail. Measured in a clone of the mark with GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL set: test_team_core_join.py::TestRefusals::test_identity_refuses_then_joins ('assert 0 == 2') and test_team_core_preflight.py::test_remedies_identity_author_only_in_the_environment (\"assert 'ok' == 'refused'\"); 2 failed, 14 passed. The tests pass only where those variables are unset.",
+    "proposed_resolution": "Import the fixture into every module that uses team() or measures the identity (from tests.unit._team_repo import no_person_environment  # noqa: F401), as _fresh_repo's docstring prescribes for its own fixtures, or move it to a conftest.py under tests/unit/ limited to these modules; clear the same variables in test_team_core_preflight.py. Test: the two tests above pass with the four variables set. Break: remove the import; they fail.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-7",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-team-core.json (WR-records-locks-F1-5); next/plugins/vsdd-factory/py/vsdd/state/commits.py (push_remote); rewrite/findings/sources/extra-widen-team-core.json (WB-team-core-2)",
+    "problem": "WR-records-locks-F1-5 is marked fixed, and its resolution is not built. The launch note and the finding: team-core takes over both remote readings of the push (commits.push_remote with its refusal remote_ambiguous, and mount.state_remotes) behind its own interface, keeps remote_ambiguous or replaces it deliberately, and records the choice in the topic it owns. (1) commits.push_remote still reads branch.<B>.remote by itself and refuses remote_ambiguous; remotes.branch_remote stands beside it, and the builder's own WB-team-core-2 hands the rewiring to M1 and S3. (2) No spec file records the choice: rewrite/spec names neither branch_remote nor remote_ambiguous. (3) WB-team-core-2 says the two readings agree where they overlap and 'the tie is pinned by r:choice'; test_team_core_remotes.py never calls push_remote, and they differ: with branch.factory-artifacts.remote set to '.' or to a name no remote lists, push_remote returns that value and branch_remote answers no_remote.",
+    "proposed_resolution": "Mark WR-records-locks-F1-5 left-for-builder: built here, branch_remote and remote_holders, the two questions kept apart; remainder for M1 (team-sync): commits.push_remote calls remotes.branch_remote(root, STATE_BRANCH) and maps ambiguous to StoreRefused('remote_ambiguous'), none to '', no_remote and other_ref to a refusal carrying the Choice's message; the choice of codes written into tables/sync-checks.toml T-REMOTE; a tie test over every status of branch_remote against push_remote; break: let push_remote read the key alone again. Correct WB-team-core-2's sentence about r:choice.",
+    "packages": ["M6", "M1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-8",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_hook_core__team_core.py (_base_env, line 20; _announce); next/tests/cross/test_config_set__team_core.py (test_six_texts_valid_for_schema_and_loader_or_neither, line 56)",
+    "problem": "Both cross tests differ from the promises they stand for. (1) test_hook_core__team_core.py defines _base_env(root) and never passes it: run_hook(payload, 'brief', entries=()) runs with the process environment, where VSDD_FACTORY_ROOT is unset, and the runner is inert outside a factory project (hooks/main.py, _run_guarded). Measured in a clone of the mark: 0 bytes of output without the environment, 309 bytes with _base_env. So 'team' in second can never hold once hook-core lands, and in a shell where VSDD_FACTORY_ROOT is set the hook reads and writes that real project instead of the test's. The bare substring check is also fragile: pytest names tmp_path after the test (test_a_team_change_is_announce0), so a brief that prints the root fails \"'team' not in first\". (2) Plan 7 and P9 ask for six texts valid for both the schema node and the loader, or for neither; the test only calls loads and never validates a text against properties.team of P/schemas/config.schema.json, so it measures the loader alone.",
+    "proposed_resolution": "(1) Pass env=_base_env(root) to run_hook, and assert on the announcement's own words for the section (the fingerprint line's name for [team]) rather than the bare word team. (2) Validate each of the six texts' team table against properties.team of the shipped config schema with the parity helper's validator, and assert the verdict equals whether loads accepts it. Both first run when the stacks are built; read against P9 and P17 then.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-9",
+    "origin": "widening team-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push, hunk H, lines 551-560)",
+    "problem": "Hunk H answers after the state.push check, so with team use on and state.push false the push answers off, not team. P7 (wave-2/ORDER.md 6; RS P5): 'With team.enabled true push makes no git call and returns _push_result with ok true, pushed false, state team, error \"\"'; WG2-state-9: with team use on the checkpoint does not push at all. Measured: make_project(remote=True), set_keys team enabled=True and state push=False, commits.push answers state off, ok True, pushed False. No test has both keys, and the builder did not report the order.",
+    "proposed_resolution": "Read the team key first: in _push, right after the configuration loads, if team.enabled return _push_result(state='team', branch=branch), then the state.push check. Add to c:push_team the case with state.push false (answers team, the remote unmoved). Break: put the check back below; the case fails.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-10",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_core_join.py (every cli call)",
+    "problem": "Plan 1.4 runs its rows 'through dispatch.main (_fresh_repo.cli), as an agent: a caller marker, no terminal'. _fresh_repo.cli defaults to tty=True and no VSDD_CALLER, and no join test passes tty=False or caller=, so every in-process row runs as a person. A require_person break in the join (D33-14 part 4, 'no flag that only a person may pass') failed only test_join_through_the_launcher, and that one only because pytest's descriptor capture puts /dev/null on the launcher's standard input; it passes no caller marker either. The rows themselves hold as an agent: all five, and the refusals, were run through P/bin/vsdd with VSDD_CALLER set and standard input /dev/null.",
+    "proposed_resolution": "Call cli(root, ..., tty=False, caller='agent-test') in the j: tests of rows 1 to 3 and pass VSDD_CALLER in the launcher case. Break: inv.require_person('init join') in _join_read; most of j:join and j:notice fail.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-11",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, line 285; _remote_header, line 329)",
+    "problem": "The holders twin's grammar (plan 5.4 S1, closed) disagrees with git's own listing in five forms, measured with git 2.50.1, each a tail of .git/config plus the ref refs/remotes/x/factory-artifacts: (1) '[remote \"x\"]' followed only by '; just a comment': git remote lists nothing, remote_holders gives ['x'] (a ';' line is counted as a key, against the function's own docstring); detect then answers unmounted while init's state_remotes is [], tip is None, and init refuses 'no state branch exists although the files said there was one; run vsdd init again' on every run. (2) '[remote \"x\"] # note' then 'url = a': git lists x, the twin gives []. (3) '[remote \"x\"] url = a' (a key on the header line): git x, twin []. (4) '[remote.x]' (the old form): git x, twin []. (5) '[remote<TAB>\"x\"]': git x, twin []. Cases 2 to 5 cost only detect's report (init decides with git); case 1 blocks init until the configuration is edited.",
+    "proposed_resolution": "Follow git's grammar for these forms in remote_holders: ';' and '#' begin comments anywhere outside quotes; a header line may carry a comment or a key after ']'; the word and the quoted name are split on any blank; '[remote.x]' names x. Pin them with a differential test that writes each of the five texts and asserts remote_holders(root) == mount.state_remotes(root). Break: count ';' lines as keys again; case 1 fails.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-12",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run, t7, line 600)",
+    "problem": "Two vsdd init joins at once in one clone: one joins; the other exits 2 with 'vsdd init: internal error: GitError: git branch --track factory-artifacts shared/factory-artifacts exited 128: fatal: a branch named 'factory-artifacts' already exists' (three of three attempts, through P/bin/vsdd as an agent). Nothing is lost: one record, and the next run answers ready. The create path treats the same race as 'a concurrent init created it first; mount what it wrote'; the join path names an internal error.",
+    "proposed_resolution": "Around track_remote: on GitError, when refs/heads/factory-artifacts now exists, Refuse('another vsdd init mounted the state meanwhile: run vsdd init again') instead of letting the GitError reach the dispatcher; a test that creates the branch between the preflight and t7 (monkeypatch of track_remote's caller) and asserts the refusal and then ready.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-13",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/init.md (Exit behaviour and failure cases); rewrite/spec/schemas/clone.schema.json; rewrite/spec/tables/team-checks.toml (T-VERSION)",
+    "problem": "Spec read-back. (1) commands/init.md: 'On every path that prints an object, the result's keys are the code's: state, root, ... leftovers_count' lacks notice, remotes and team, which every reply now carries. (2) The same paragraph: 'the ready, legacy and mount paths run without one [an identity]'; a join with team use on is a mount path that refuses without one (the preflight's identity line). (3) The builder's read-back says the spec schema equals the shipped one modulo whitespace; it does not: the shipped sync.state carries the description 'never in a record vsdd init wrote, until the first sync ends.', which the spec schema lacks (plan 2: 'The schema, spec and shipped: never; that description'), and the top-level descriptions differ. (4) T-VERSION's new sentence is a TOML comment after unmeasured, outside every value of the table. (5) tables/team-config-keys.toml's header still says 'code never fills either', beside config/team.md's new 'vsdd init writes the section with both defaults' (the created file holds enabled = false and min_plugin = \"\").",
+    "proposed_resolution": "(1) Add notice, remotes and team to the key list. (2) Say that a join with team use on needs the identity T-WHO asks for. (3) Copy the sync.state description into rewrite/spec/schemas/clone.schema.json. (4) Put the sentence into T-VERSION's refuses text. (5) Say in the header that code writes only the defaults, once, at vsdd init, and never another value.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-14",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/clone.py (_HEAD_RE, line 51); next/plugins/vsdd-factory/py/vsdd/state/remotes.py (branch_remote, line 62)",
+    "problem": "One home [K8]. (1) clone._HEAD_RE ([0-9a-f]{40}|[0-9a-f]{64}) is a second definition of digests.COMMIT_ID_RE, which agrees today. (2) branch_remote adds a fourth reader of the git remote listing beside mount.state_remotes, commits._remotes and worktrees (line 175), with three spellings (split, splitlines with strip, a filter).",
+    "proposed_resolution": "(1) clone_new uses digests.COMMIT_ID_RE.fullmatch. (2) One remote_names(root) in remotes.py, raising GitError, read by branch_remote and state_remotes here, and by commits and worktrees when M1 and S3 next touch them.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-15",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_core_config.py (TestRows::test_created_file_holds_both_defaults, line 43)",
+    "problem": "The test of plan 3.1's 'render_config so writes the section with its defaults' parses the created file with loads, which fills both defaults whether or not the file holds [team]; it cannot fail if render_config stopped writing the section. (Measured by hand: the created file does hold [team] with enabled = false and min_plugin = \"\".)",
+    "proposed_resolution": "Read the file with tomllib and assert data['team'] == {'enabled': False, 'min_plugin': ''}. Break: skip the team section in render_config; the test fails.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-16",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/sample-project/.factory/factory.toml",
+    "problem": "A changed file outside the unit's lines of wave-2/paths.txt: the e2e sample's factory.toml gained a [team] section with both defaults. The builder named it as a hunk (wave-2/ORDER.md 7, rule 3) and the edit is needed: test_e2e_fixture.py::test_sample_config_states_every_key requires every key of SPECS. No wave-2 unit owns the file (config-set's plan lists E/sample-project/ as not touched).",
+    "proposed_resolution": "Add 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' to rewrite/plans/widen/wave-2/paths.txt before the seal; config-set will need the same line when its rows land.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-17",
+    "origin": "widening team-core, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_core_join.py (TestRefusals._remount_state, line 222); next/tests/unit/test_team_core_preflight.py (p:listing); next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_shallow)",
+    "problem": "Smaller gaps. (1) TestRefusals._remount_state is never called. (2) p:listing has no silent remote (plan 7: 'a silent remote'): the case is a path that does not exist, which fails at once; LISTING_SECONDS is never reached. (3) Without remote= (the sync's call) the shallow line's remedy names '<remote>' although run learns the state branch's remote from branch_remote two lines later.",
+    "proposed_resolution": "(1) Delete it. (2) A stand-in ssh or a local server that accepts and never answers, with LISTING_SECONDS monkeypatched to 1: unmeasured with the P4 remedy (WR-team-core-1). (3) Measure the upstream-state choice first and name its remote in the shallow remedy when remote= is not given.",
+    "packages": ["M6"],
+    "on_slice_path": false
+  }
+]

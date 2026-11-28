@@ -1,0 +1,104 @@
+[
+  {
+    "id": "WR-team-core-1",
+    "outcome": "fixed",
+    "what_was_done": "preflight._listing now catches GitError from the one listing and answers unmeasured with git's own first stderr line and the P4 remedy ('restore the network or the credential and run it again'), never the repr of the exception. The remedy runs in both tests that assert the message: p:listing's leading-nowhere case (set-url back, then ok with the listed head) and j:refusals' new unmeasured case (set-url back, then joined with a record).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing); next/tests/unit/test_team_core_preflight.py (test_listing_a_remote_leading_nowhere); next/tests/unit/test_team_core_join.py (TestRefusals.test_listing_unmeasured_names_the_remedy_then_joins)"
+  },
+  {
+    "id": "WR-team-core-2",
+    "outcome": "fixed",
+    "what_was_done": "run() threads plugin_root through to _plugin_floor and plugin_version(plugin_root); the zero-argument call is gone. p:floors is rewritten with real manifests in tmp_path (a manifest built per case), judging the passed manifest: 0.1.0 against a floor of 1.0.0 is refused and an unread manifest is unmeasured, both of which fail while the argument is ignored, since the shipped plugin's version is 1.0.0.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_plugin_floor, run); next/tests/unit/test_team_core_preflight.py (_manifest, test_plugin_floor_cases)"
+  },
+  {
+    "id": "WR-team-core-3",
+    "outcome": "fixed",
+    "what_was_done": "version_key is a strict ASCII semver: exactly three numbers with no leading zero, an optional pre-release of dot separated ASCII identifiers (hyphens inside an identifier allowed, so 1.0.0-rc-1 is a version), numeric identifiers leading-zero-free, nothing stripped, non-ASCII refused without raising ('1.².0' is None, not ValueError). Git's looser N.N[.N] grammar is a separate _git_version_key, so a 'git version 2.34' still meets the floor. The differential test's comparer is rewritten from T-VERSION's sentence with semver precedence as an independent implementation over (numbers, pre-release identifiers), the text list grew the fifteen refused and accepted forms ('1', '1.0', '2.34', '01.0.0', ' 1.0.0 ', '1.0.0-', '1.0.0-é', '1.0.0-rc..1', '1.².0', '1.0.0-rc.01', '1.-.0', '1.0.0- ' among them), and p:floors refuses '1', '1.0' and '01.0.0'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_SEMVER_RE, _NUMERIC_IDENTIFIER_RE, _GIT_VERSION_RE, version_key, _git_version_key, _git_floor); next/tests/unit/test_team_core_preflight.py (_SentenceComparer, test_differential_agreement, test_plugin_floor_cases)"
+  },
+  {
+    "id": "WR-team-core-4",
+    "outcome": "fixed",
+    "what_was_done": "j:refusals now has one case per preflight line, each joined first without the cause on the control clone, then refused on a second clone with nothing left behind (no mount, no record, no local factory-artifacts), then the remedy run and joined: a stand-in git printing 2.33.8 for the git-floor line, a --depth 1 --no-single-branch --no-local clone for shallow, and two remotes with the integration branch's upstream unset for upstream-target. The listing refusal's remedy (the branch put back on the remote) runs, and M2's remedy ('run it again without --remote') runs in the --fresh case.",
+    "where": "next/tests/unit/test_team_core_join.py (TestRefusalLines, TestRefusals.test_listing_refuses_when_the_remote_lost_the_branch, TestOptions.test_remote_with_fresh)"
+  },
+  {
+    "id": "WR-team-core-5",
+    "outcome": "fixed",
+    "what_was_done": "Three breaks now fail without their fix. (1) p:remedies gained a case where the environment and the configuration carry different persons: the identity measured is the environment's, which a reading of git config user.name cannot report, and a second case measures the configuration's person once the environment is gone. (2) p:upstream gained the two asymmetries, F upstreamed with the integration branch not, and the reverse, each with two remotes so an unset upstream is ambiguous and refuses. (3) r:choice gained a fault on the 'git config --get branch.b.merge' read alone, which raises GitError, so a _config_get that swallows every GitError as unset fails it.",
+    "where": "next/tests/unit/test_team_core_preflight.py (test_remedies_identity_environment_and_configuration_disagree, test_upstream_lines_judge_each_branch_alone); next/tests/unit/test_team_core_remotes.py (test_a_fault_of_the_merge_read_alone_is_never_unset)"
+  },
+  {
+    "id": "WR-team-core-6",
+    "outcome": "fixed",
+    "what_was_done": "The autouse fixture no_person_environment is imported into every test module that uses team() or measures the identity (test_team_core_join.py, test_team_core_config.py, test_team_core_preflight.py), which makes pytest activate it there; the preflight module clears the same variables through it. The identity tests pass with GIT_AUTHOR_*, GIT_COMMITTER_* and EMAIL polluting the environment (run so, verified).",
+    "where": "next/tests/unit/test_team_core_join.py; next/tests/unit/test_team_core_config.py; next/tests/unit/test_team_core_preflight.py (each importing no_person_environment from next/tests/unit/_team_repo.py)"
+  },
+  {
+    "id": "WR-team-core-7",
+    "outcome": "fixed",
+    "what_was_done": "The outcome of WR-records-locks-F1-5 in rewrite/findings/outcomes/widen-team-core.json is changed from fixed to left-for-builder, with the remainder for M1 (with S3) stated: push_remote calls branch_remote and maps the statuses (ambiguous to remote_ambiguous), the choice is written into T-REMOTE of tables/sync-checks.toml, and a tie test covers every status. WB-team-core-2 of rewrite/findings/sources/extra-widen-team-core.json is corrected: the false claims that the two readings agree wherever they overlap and that r:choice pins the tie are gone; the Problem now states the real differences (a '.' or unlisted remote name, an unset key) and that no test calls push_remote, and the resolution names the rebuilt readers, the spec cell and the tie test.",
+    "where": "rewrite/findings/outcomes/widen-team-core.json; rewrite/findings/sources/extra-widen-team-core.json (WB-team-core-2)"
+  },
+  {
+    "id": "WR-team-core-8",
+    "outcome": "fixed",
+    "what_was_done": "The hook cross test passes env=_base_env(root) to run_hook on every call, and asserts on the briefing's own words instead of the raw output: the additional context and the system message of every JSON object printed, so the tmp_path substring cannot stand in for the section's name. The config-set cross test now validates each of the six texts against properties.team of the shipped config.schema.json with vsdd.schema.validate and requires the verdict to agree with loads (valid for both or refused for both).",
+    "where": "next/tests/cross/test_hook_core__team_core.py; next/tests/cross/test_config_set__team_core.py (_shipped_team_node, test_six_texts_valid_for_schema_and_loader_or_neither)"
+  },
+  {
+    "id": "WR-team-core-9",
+    "outcome": "fixed",
+    "what_was_done": "Hunk H moved above the state.push check in _push: with team.enabled true the push answers team before state.push is read, as P7 asks. The new c:push_team case sets team.enabled true and state.push false and asserts state team with the remote unmoved. Break-checked live: with the checks swapped back the test fails (state off), with the fix it passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_push); next/tests/unit/test_team_core_config.py (TestPushTeam.test_team_beats_state_push_off)"
+  },
+  {
+    "id": "WR-team-core-10",
+    "outcome": "fixed",
+    "what_was_done": "The join rows run as an agent: every cli() call of the join tests goes through agent_cli, which passes tty=False and caller='agent-test', and the launcher test passes VSDD_CALLER=agent-test in its environment, as plan 1.4's rows ask.",
+    "where": "next/tests/unit/test_team_core_join.py (agent_cli, _joined, TestJoin.test_join_through_the_launcher)"
+  },
+  {
+    "id": "WR-team-core-11",
+    "outcome": "fixed",
+    "what_was_done": "remote_holders and _remote_header follow git's own grammar on the five forms, each probed against git on this machine: a ';' line is a comment and no key, so a section holding only one stays unlisted; text after a header's ']' is read, so a header with '# note' and a key on the header line ('[remote \"x\"] url = ...') are recognised; the dotted [remote.<name>] form is read with the subsection verbatim; blanks and a tab between the word remote and the quoted name are read. The differential test builds the five configurations, creates every tracking ref, and requires remote_holders to equal both its own expected list and state_remotes each time.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _trails_key); next/tests/unit/test_team_core_remotes.py (TestHolderForms)"
+  },
+  {
+    "id": "WR-team-core-12",
+    "outcome": "fixed",
+    "what_was_done": "cmd_init catches the GitError of track_remote in the join (t7): when the state branch now exists, the loser of the race refuses with git's line and 'run vsdd init again' instead of dying with 'internal error: GitError'; any other git fault still rises. The new TestKills case simulates the race (the branch created under the run, then the exit-128 fault of T2) and asserts the refusal without the internal-error label and that the loser's next run is ready.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run, t7); next/tests/unit/test_team_core_join.py (TestKills.test_a_concurrent_join_that_lost_the_race_refuses_and_reruns)"
+  },
+  {
+    "id": "WR-team-core-13",
+    "outcome": "fixed",
+    "what_was_done": "The five spec sentences are corrected. (1) commands/init.md's key list gains notice, remotes and team, with a pointer to T-JOIN. (2) commands/init.md's identity sentence now says a join of a team with team use on is refused without an identity, by the preflight's identity line. (3) The spec clone schema's sync.state carries the shipped description ('never in a record vsdd init wrote, until the first sync ends.'), so the shipped file is the spec file's modulo whitespace again. (4) T-VERSION's version sentence is a `versions` cell of the row, no longer only a TOML comment. (5) tables/team-config-keys.toml no longer says code never fills either: vsdd init writes the section with its defaults, and no code writes another value.",
+    "where": "rewrite/spec/commands/init.md; rewrite/spec/schemas/clone.schema.json; rewrite/spec/tables/team-checks.toml (T-VERSION); rewrite/spec/tables/team-config-keys.toml"
+  },
+  {
+    "id": "WR-team-core-14",
+    "outcome": "fixed",
+    "what_was_done": "clone.py's _HEAD_RE is gone; clone_new judges remote_head with digests.COMMIT_ID_RE, the one commit-id grammar. remotes.remote_names(root) is the one reading of 'git remote'; branch_remote and mount.state_remotes read it, and commits and worktrees follow when M1 and S3 touch them (their hunks name it). Two contracts of the neighbours hold while they do: mount imports remote_names lazily inside state_remotes, so a first facade lookup still loads exactly mount and gitrun (test_state_facade), and remote_names takes the caller's run_git, so mount's tests fault mount's own helper and see the listing fail (test_remotes_blind, test_other_remote_listing_blind_refuses).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/clone.py; next/plugins/vsdd-factory/py/vsdd/state/remotes.py (remote_names); next/plugins/vsdd-factory/py/vsdd/state/mount.py (state_remotes)"
+  },
+  {
+    "id": "WR-team-core-15",
+    "outcome": "fixed",
+    "what_was_done": "test_created_file_holds_both_defaults reads the created factory.toml with tomllib and asserts the [team] table, so a render_config that stops writing the section fails the test with a KeyError instead of passing through the loader's own defaults.",
+    "where": "next/tests/unit/test_team_core_config.py (TestRows.test_created_file_holds_both_defaults)"
+  },
+  {
+    "id": "WR-team-core-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed here, because no builder edits rewrite/plans/ in this task and paths.txt's own header gives the line-adding to the orchestrating session (ORDER.md 7, rule 3): the hunk to add before the seal is 'team-core hunk next/tests/e2e/sample-project/.factory/factory.toml'. The change itself is in this worktree (the [team] section the sample needs for test_sample_config_states_every_key), the builder reported it, and the orchestrating session adds the line at the seal.",
+    "where": "next/tests/e2e/sample-project/.factory/factory.toml (changed, uncommitted); rewrite/plans/widen/wave-2/paths.txt (the line to add, by the orchestrating session)"
+  },
+  {
+    "id": "WR-team-core-17",
+    "outcome": "fixed",
+    "what_was_done": "The three loose ends. (1) TestRefusals._remount_state, dead code, is deleted. (2) p:listing has a silent remote: a TCP listener that accepts and never answers, with LISTING_SECONDS patched to 1, so the time limit is reached and the line answers unmeasured with the P4 remedy. (3) run measures the state branch's choice before the shallow line, so a shallow refusal without remote= names the remote the reading learned ('run git fetch --unshallow shared'), never the <remote> placeholder, asserted in the shallow remedy test.",
+    "where": "next/tests/unit/test_team_core_join.py (TestRefusals, without _remount_state); next/tests/unit/test_team_core_preflight.py (test_listing_a_silent_remote_reaches_the_time_limit, test_remedies_shallow); next/plugins/vsdd-factory/py/vsdd/state/preflight.py (run, the measurement order)"
+  }
+]

@@ -605,9 +605,9 @@ def test_create_no_identity(tmp_path, monkeypatch):
 
 
 def test_other_remote(tmp_path):
-    """i:other_remote (K13, D8): a remote other than origin holding the state
-    branch refuses to create; first with the remote named origin it mounts;
-    after the message's rename it mounts; --fresh creates."""
+    """i:other_remote (K13, D33-12): the state branch is mounted from
+    whatever remote holds it, named origin or not; the notice says another
+    clone wrote it, no record is written, and --fresh still creates."""
     root = sample_copy(tmp_path)
     commit_id = _state_branch_plumbed(root)
     bare = tmp_path / "team.git"
@@ -620,38 +620,32 @@ def test_other_remote(tmp_path):
         ["git", "update-ref", "-d", "refs/heads/factory-artifacts"],
         cwd=root, check=True, capture_output=True,
     )
-    # The refusal: no branch is created, the message names the rename.
-    code, data, err = init(root)
-    assert code == 2, err
-    assert "the state branch is on the remote team, not on origin" in err
-    assert "git remote rename team origin" in err
-    assert "vsdd init --fresh" in err
-    assert "factory-artifacts" not in subprocess.run(
-        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
-    ).stdout
-    # First with the remote named origin — the rename of the message — it
-    # mounts without a refusal.
-    subprocess.run(
-        ["git", "remote", "rename", "team", "origin"], cwd=root, check=True, capture_output=True
-    )
+    # It mounts from the other remote, with the notice and its upstream.
     code, data, err = init(root)
     assert (code, data["state"]) == (0, "ready"), err
     assert data["created"] is False and data["mounted"] is True
+    assert data["team"]["remote"] == "team"
+    assert data["team"]["use"] == "off"
+    assert "written on another clone" in data["notice"]
+    assert data["team"]["joined"] is False
     assert subprocess.run(
         ["git", "rev-parse", "refs/heads/factory-artifacts"],
         cwd=root, check=True, capture_output=True, text=True,
     ).stdout.strip() == commit_id
-    # --fresh creates instead of mounting the old branch.
+    assert subprocess.run(
+        ["git", "config", "branch.factory-artifacts.remote"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout.strip() == "team"
+    # --fresh creates instead of mounting the remote's branch.
     code, data, err = init(root, "--fresh")
     assert (code, data["state"]) == (0, "ready"), err
     assert data["created"] is True
     assert data["renamed"] == "factory-artifacts-rc"
 
 
-def test_other_remote_remedy_with_origin_present(tmp_path):
-    """R2's rename remedy needs a free name (the finding on `remote origin
-    already exists`): with an `origin` that holds no state branch the message
-    names --fresh only, and that remedy works (K13)."""
+def test_other_remote_with_origin_present(tmp_path):
+    """An origin that holds no state branch is no holder: the clone mounts
+    from the one that holds the branch (D33-12)."""
     root = sample_copy(tmp_path)
     _state_branch_plumbed(root)
     bare = tmp_path / "team.git"
@@ -669,23 +663,18 @@ def test_other_remote_remedy_with_origin_present(tmp_path):
     subprocess.run(["git", "remote", "add", "origin", str(other)], cwd=root, check=True,
                    capture_output=True)
     code, data, err = init(root)
-    assert code == 2, err
-    assert "the state branch is on the remote team, not on origin" in err
-    # The rename would fail with `remote origin already exists`: not named.
-    assert "rename team origin" not in err
-    assert "vsdd init --fresh" in err
-    # K13: the printed remedy runs and creates.
+    assert (code, data["state"]) == (0, "ready"), err
+    assert data["team"]["remote"] == "team"
+    assert "written on another clone" in data["notice"]
+    # K13: --fresh still creates.
     code, data, err = init(root, "--fresh")
     assert (code, data["state"]) == (0, "ready"), err
     assert data["created"] is True
 
 
-def test_other_remote_listing_blind_names_fresh_alone(tmp_path, monkeypatch):
-    """i:other_remote, the listing fallback: when the `git remote` listing of
-    the remedy check fails, R2 does not derive a rename remedy from nothing —
-    it names `vsdd init --fresh` alone (the finding on check=False, which
-    turned a failing listing into an empty one and the rename remedy)."""
-    from vsdd.state import cmd_init
+def test_other_remote_listing_blind_refuses(tmp_path, monkeypatch):
+    """i:other_remote, the blind listing: when the holders cannot be listed,
+    the mount is refused before anything is written, never guessed."""
 
     root = sample_copy(tmp_path)
     _state_branch_plumbed(root)
@@ -704,22 +693,21 @@ def test_other_remote_listing_blind_names_fresh_alone(tmp_path, monkeypatch):
     # difference the finding turns on.
     nowhere = tmp_path / "not-a-repo"
     nowhere.mkdir()
-    real_git = cmd_init.git
+    from vsdd.state import mount
+    real_git = mount.git
 
     def failing_remote_listing(cwd, *args, **kwargs):
         if args and args[0] == "remote":
             return real_git(nowhere, *args, **kwargs)
         return real_git(cwd, *args, **kwargs)
 
-    monkeypatch.setattr(cmd_init, "git", failing_remote_listing)
+    monkeypatch.setattr(mount, "git", failing_remote_listing)
     code, data, err = init(root)
     assert code == 2, err
-    assert "the state branch is on the remote team, not on origin" in err
-    # The remotes were listed once (the holders came from somewhere): this is
-    # the remedy fallback, not a refused listing.
-    assert "cannot list the remotes" not in err
-    assert "git remote rename" not in err
-    assert "vsdd init --fresh" in err
+    assert "cannot list the remotes" in err
+    assert "factory-artifacts" not in subprocess.run(
+        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
+    ).stdout
 
 
 def test_remotes_blind(tmp_path, monkeypatch):

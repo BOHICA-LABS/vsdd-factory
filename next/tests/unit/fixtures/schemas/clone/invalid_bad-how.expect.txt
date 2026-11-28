@@ -1,0 +1,1 @@
+$.how: value 'cloned' is not one of ['switched', 'joined', 'remade']

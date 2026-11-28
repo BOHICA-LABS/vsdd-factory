@@ -250,6 +250,7 @@ SPECS: dict[str, dict[str, tuple]] = {
     # hosts the keys; the checks that read them are other units'.
     "coverage": _sec(min=({}, "crit_floors")),
     "perf": _sec(regression_pct=(10, INT1)),
+    "team": _sec(enabled=(False, BOOL), min_plugin=("", STR)),
 }
 
 #: The sections outside :data:`SPECS` that are still tables: whole sections

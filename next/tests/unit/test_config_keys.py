@@ -98,7 +98,7 @@ def test_fuzz_needs_seconds():
     assert ok_repo.get("repo")[0]["commands"]["fuzz"] == "f {seconds}"
 
 
-def test_leaf_table():
+def test_leaf_table(monkeypatch):
     """T4: the keys of D1, to their table, name and kind — or ``None`` for
     everything that is no scalar key. ``team.enabled`` is a leaf exactly
     when ``SPECS`` has ``team``."""
@@ -148,7 +148,6 @@ def test_leaf_table():
         "release.version_files": None,
         "coverage.min": None,
         "repo.name": None,
-        "team.enabled": None,
         "flags.approved.enabled": None,
         "hooks.rules.x!.strength": None,
         "hooks.rules.bash-git.nokey": None,
@@ -167,19 +166,22 @@ def test_leaf_table():
             assert got is None, key
         else:
             assert got.key == key and (got.table, got.name, got.kind) == want, key
-    # team.enabled is a leaf exactly when SPECS has team (resolution P7).
-    assert leaf("team.enabled") is None
-    SPECS["team"] = {"enabled": (False, "bool"), "min_plugin": ("", "str")}
-    try:
-        got = leaf("team.enabled")
-        assert got is not None and (got.table, got.name, got.kind) == (
-            ("team",),
-            "enabled",
-            "bool",
-        )
-    finally:
-        del SPECS["team"]
-    assert leaf("team.enabled") is None
+    # team.enabled is a leaf exactly when SPECS has team (resolution P7):
+    # the row is real on this tree, and the other half is proven by taking
+    # it away for the length of one assertion — monkeypatch, never a bare
+    # ``del``, which would drop the loader's row for the rest of the
+    # process (finding STACK-team-core-1).
+    saved = SPECS["team"]
+    got = leaf("team.enabled")
+    assert got is not None and (got.table, got.name, got.kind) == (
+        ("team",),
+        "enabled",
+        "bool",
+    ), got
+    with monkeypatch.context() as removal:
+        removal.delitem(SPECS, "team", raising=False)
+        assert leaf("team.enabled") is None
+    assert SPECS["team"] is saved  # the row is back, the same object it was
 
 
 def test_hook_rule_keys_closed_per_rule():

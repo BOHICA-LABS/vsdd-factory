@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-team-core-C2-1",
+    "origin": "widening team-core, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_remote_header, _value_ends_open, remote_holders); next/tests/unit/test_team_core_remotes.py (TestHolderForms)",
+    "problem": "Caused by the fix of WR-team-core-C1-1: branches of the new scanner that no test reaches, one of them wrong against git. Measured with a line trace while tests/unit/test_team_core_remotes.py ran in the break copy, a clone of c16c0b19 (25 passed). These lines never run: _remote_header 417 (several blanks before the quote), 419 (no quote after the blank), 427 (an escape other than \\\" or \\\\), 438 (an unclosed quote), 440 (blanks after the closing quote), 442 (no ']' after the quote), 449 (a character no header may hold), 450 (no closing bracket); _value_ends_open 362-363 (an escape inside a quoted value); remote_holders 323 (a CRLF line end). Line 440 is wrong against git: it skips blanks between the closing quote and ']'. On '[remote \"x\" ]' plus a url and the ref, remote_holders gives ['x'], while git 2.50.1 fails with 'fatal: bad config line 8 in file .git/config' and state_remotes raises GitError. Line 427 is part 4 of WR-team-core-C1-1. Probes of '[remote  \"x\"]', CRLF lines and a quoted escape in a value agree with git; on '[remote x]' the twin gives [] while git fails. Every case needs a configuration written by hand.",
+    "proposed_resolution": "Settle this together with WR-team-core-C1-1's character reader in mount.remote_holders. Its generated differential test must reach every branch of the scanner, including each form where git stops with 'bad config line': a blank after the closing quote, an unclosed quote, a missing ']', a bad header character, '[remote x]'. Wherever git fails to read the file, the twin answers [] for it (state_remotes raises GitError there). Remove any branch the differential cannot reach. Break: accept blanks after the closing quote; the '[remote \"x\" ]' text fails.",
+    "packages": [
+      "M6"
+    ],
+    "on_slice_path": false
+  }
+]

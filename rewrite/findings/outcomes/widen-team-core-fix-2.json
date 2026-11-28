@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-team-core-13",
+    "outcome": "fixed",
+    "what_was_done": "The stale sentence 'Built by package M6 when the build widens; not written on the thin slice path.' is dropped from the top-level description of rewrite/spec/schemas/clone.schema.json, so the description reads 'Fields of the clone record (decision D33), .factory/local/clone.json. Not tracked. The object stays open.' and equals the shipped next/plugins/vsdd-factory/schemas/clone.schema.json's. Confirmed by loading both files with json.load and comparing: equal.",
+    "where": "rewrite/spec/schemas/clone.schema.json (top-level description); verified by a python3 comparison of the two loaded files, which prints equal: True"
+  },
+  {
+    "id": "WR-team-core-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing, by design of the finding: the proposed fix names the orchestrating session ('Before the seal, the orchestrating session adds ... to rewrite/plans/widen/wave-2/paths.txt'), and no builder or fixer may edit rewrite/plans/. Checked before reporting: paths.txt still has no line for the file (searched for sample-project). The sanctioned change itself stands in this worktree as the earlier attempt left it, next/tests/e2e/sample-project/.factory/factory.toml gaining the [team] section with both defaults (enabled = false, min_plugin = \"\"), which test_e2e_fixture.py::test_sample_config_states_every_key requires; the unit has no code to change. Named as a hunk in the return, so the orchestrating session can add 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' before the seal.",
+    "where": "rewrite/plans/widen/wave-2/paths.txt (no line; not this unit's to edit); next/tests/e2e/sample-project/.factory/factory.toml (the change stands)"
+  },
+  {
+    "id": "WR-team-core-17",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 closed: test_listing_a_silent_remote_reaches_the_time_limit now also asserts \"timed out after 1 s\" in line[\"message\"], so the test can tell that the listing runs with the patched LISTING_SECONDS: gitrun's GitError text carries the timeout and _listing uses str(exc) when stderr is empty, as it is for the silent git:// remote. Break proven before restoring: with _listing changed to remote_head(..., timeout=25), the test failed in 26.12 s (the message read 'timed out after 25 s'); with the argument dropped, gitrun's 60 s default would fail it the same way. Parts 1 and 3 were already fixed as the check read them.",
+    "where": "next/tests/unit/test_team_core_preflight.py (test_listing_a_silent_remote_reaches_the_time_limit); break re-applied and reverted in next/plugins/vsdd-factory/py/vsdd/state/preflight.py (_listing)"
+  },
+  {
+    "id": "WR-team-core-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "A change of approach as asked: remote_holders is one scanner over the configuration text that follows git's config.c reader. Grammar now implemented and named in the function's docstring: the dotted parts of a header are lowercased and ASCII only ('[remote.Dot]' names dot); the combined form '[remote.a \"b\"]' names a.b (dotted part lowercased, quoted part appended after a dot, verbatim); a quoted name keeps every character verbatim including blanks and ';'/ '#' (only \\\\\" and \\\\\\\\ are escapes); a value's trailing backslash continues it onto the next physical line, which is value text even when it opens with '[', and a comment's trailing backslash continues nothing; '#' or ';' outside quotes start a comment; a section is keyed by its first key line, on the header line itself or under it, and once keyed stays keyed - has_key only ever becomes true. _remote_header returns (name, keyed, continues) with the rest of the grammar, helped by _value_ends_open and _lower_header_char; _trails_key returns (keyed, continues). Measured against git 2.50.1 by a 20-text probe before writing the tests: the twin agrees with git on all 20, including the finding's five cases (case 4's 'a<TAB>b' is verbatim, and since no ref may hold a tab both readers answer [] and agree). TestHolderForms is replaced by a differential test over 19 generated texts that asserts remote_holders == state_remotes == the expected list for each; the five finding cases come first, named in the generator's comment. Break proven before restoring: with the comment line made to reset keyed (the ';' line of the finding), the differential fails on key_then_comment. The plan amendment (plan 5.4 S1 naming the grammar) is on the orchestrating session: no builder may edit rewrite/plans/, so the grammar is named in the remote_holders docstring instead. No section-3 interface changed: remote_holders(root) -> list[str] keeps its name, sorting, never-raising behaviour and file-reads-only reading; _remote_header and _trails_key are private helpers of the same module and no other module reads them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _value_ends_open, _lower_header_char, _trails_key); next/tests/unit/test_team_core_remotes.py (TestHolderForms::test_each_form_matches_git)"
+  }
+]

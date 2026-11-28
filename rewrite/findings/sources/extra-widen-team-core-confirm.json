@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-team-core-C1-1",
+    "origin": "widening team-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _trails_key); next/tests/unit/test_team_core_remotes.py (TestHolderForms)",
+    "problem": "Class not closed, partly caused by the fix of WR-team-core-11. The file twin remote_holders still reads .git/config differently from git (plan 5.4 S1, meant to be closed). Cases measured with git 2.50.1, each a tail of .git/config plus the ref refs/remotes/<name>/factory-artifacts: (1) Caused by the fix. '[remote \"x\"]', '\\turl = ../pool.git', '\\t; a note': git remote lists x, remote_holders gives [] and detect gives none. The new line 'has_key = not stripped.startswith(\";\")' resets a key already seen; at the built mark b95dc797 the same text gave ['x']. (2) Caused by the fix's rule that a dotted name is used verbatim. '[remote.Dot]' plus a url, with the ref refs/remotes/dot/F packed: git lowercases the dotted form and lists dot; the twin reads Dot and gives []. (3) '[remote.a \"b\"]' plus a url: git lists a.b, the twin gives []. (4) '[remote \"a\\tb\"]' plus a url: git keeps the character after any backslash and lists atb; the twin gives []. (5) '[core]', '\\tx = a\\', '[remote \"y\"]', '\\turl = ../pool.git': a value continued onto the next line, so git lists nothing (core.x is 'a[remote y]'). The twin gives ['y'], detect gives unmounted, and vsdd init refused both times it was run with 'no state branch exists although the files said there was one; run vsdd init again'. Cases 1 to 4 cost only detect's report: init decides with git and mounts. Case 5 blocks init, and its remedy does not work. Every case needs a configuration written by hand; git and vsdd never write these forms, so none of them is on the path of ordinary use.",
+    "proposed_resolution": "A change of approach, not a sixth patch: replace the line-by-line reading in remote_holders with one scanner that follows git's config reader in config.c. From get_base_var: the dotted base is lowercased whole, and '[base.sub \"ext\"]' gives the subsection 'sub.ext'. From get_extended_base_var: any backslash escape in a quoted subsection keeps the next character. From get_value: a trailing backslash continues the value onto the next line, quotes may stand inside values, and '#' or ';' outside quotes starts a comment. A comment never undoes a key already seen: has_key only ever becomes true. Amend plan 5.4 S1 to name that grammar. Replace TestHolderForms's chosen texts with a differential test generated over the constructs: the case of the word and of the name, the dotted form, dotted and quoted together, each escape, a trailing comment, a key on the header line, ';' and '#' lines before and after a key, a continued value. For each text, assert remote_holders(root) == mount.state_remotes(root). Break: restore 'has_key = not stripped.startswith(\";\")'; case 1 fails.",
+    "packages": [
+      "M6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-core-C1-2",
+    "origin": "widening team-core, confirmation",
+    "severity": "minor",
+    "where": "next/tools/check.py (launcher_inert_outside_factory_projects, the 'elapsed_ms < 500' line); next/tests/lint/test_check.py (TestRepositoryChecks::test_every_registered_check)",
+    "problem": "A timing threshold that fails only under load. In the confirmer's whole-suite run of the team-core worktree (load average 400 to 650), tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check failed with 'inert path took 1303 ms; expected a few ms'. The check launcher_inert_outside_factory_projects requires the inert launcher path to finish in under 500 ms of wall-clock time. Run alone straight afterwards, the same test passed (1 passed in 25.27 s). That makes it a load failure, not this unit's: team-core does not touch the launcher. It is not among the five load-sensitive tests the task names.",
+    "proposed_resolution": "In tools/check.py's launcher_inert_outside_factory_projects, judge what the inert path does instead of its wall-clock time on a shared machine. For example, assert that it starts no Python and touches nothing, using a stand-in uv or python on PATH that records any call. Alternatively, take the best of several timed runs against a bound scaled by a calibration run of 'sh -c :'. Test: the check passes with several busy processes started beside it. Break: let the inert path start python; the check fails.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  }
+]

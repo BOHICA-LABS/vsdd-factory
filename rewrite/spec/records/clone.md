@@ -34,9 +34,10 @@ leaves the clone. Fields in [[schema:clone]].
 - **`how`**: `switched` on the clone that turned team use on, `joined` on one that mounted a team's
   state or found a team formed around it, `remade` where the record was lost (T-JOIN, T-SOLO, T-SWITCH).
 - **`sync`**: the outcome of the last sync, which the briefing and `vsdd status` print from here, so
-  neither fetches. `remote_head` is the last head of the remote's state branch whose arrivals this
-  clone checked and took into its mount; when it is written is T-HISTORY's to say, and a fetch that
-  only judges a push does not change it.
+  neither fetches. `remote_head` is the last head of the remote's state branch that this clone took
+  into its mount; when it is written, and what a new record starts with, is T-HISTORY's to say
+  ([[table:sync-checks]]). `sync.state` is `never` in a record `vsdd init` wrote, until the first
+  sync ends.
   `unpublished` lists the settlements the remote does not hold yet, which every reader treats as open
   (T-SETTLE in [[table:work-claim-checks]]). `unknown` lists commits whose push got no answer, until a
   sync measures whether the remote took them (T-PUSH in [[table:sync-checks]]); one that minted an id

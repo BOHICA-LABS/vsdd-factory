@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-team-core-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, as the finding assigns it: rewrite/plans/widen/wave-2/paths.txt still has no line for next/tests/e2e/sample-project/.factory/factory.toml (grep sample-project: exit 1), while the [team] hunk stands in that file in the worktree and in the last mark c16c0b19. The unit has no code to change. The orchestrating session adds 'team-core  hunk next/tests/e2e/sample-project/.factory/factory.toml' to wave-2/paths.txt before the seal.",
+    "where": "rewrite/plans/widen/wave-2/paths.txt"
+  },
+  {
+    "id": "WR-team-core-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 are fixed and guarded. In the break copy (a clone of c16c0b19), making a ';' line reset keyed fails test_each_form_matches_git on key_then_comment ([] against ['x']), and keeping the dotted part verbatim fails it on dotted_lowercases (['Dot'] against ['dot']). The form [remote.a \"b\"] agrees with git. Parts 4 and 5 are not fixed: the fixer's test texts are not the finding's texts. All measured with git 2.50.1 on the last mark's code, each text a tail of .git/config plus the ref refs/remotes/<name>/factory-artifacts. (4) The finding's text has a backslash then t inside the quotes: '[remote \"a\\tb\"]'. The test writes a real tab instead, which no ref can hold, so both readers give [] trivially. On the finding's text, git remote lists atb and state_remotes gives ['atb'], but remote_holders gives [] and detect gives none. '\\z' behaves the same way (git azb, twin []). _remote_header still refuses every escape except \\\" and \\\\, against git's get_extended_base_var, and its docstring says so. (5) The finding's text continues a value under [core]; the test's text continues one under a remote section. The scanner sets continues only when section is not None, so a value in any other section never continues. On '[core]', '\\tx = a\\', '[remote \"y\"]', '\\turl = ../pool.git': git gives [], the twin ['y'], detect unmounted. vsdd init --auto-allow off exited 2 on both runs with 'no state branch exists although the files said there was one; run vsdd init again'. The same happens under [branch \"main\"]. Two more constructs of the class exist and were not caused by the fix. (6) A backslash at the end of a quoted value continues in git: on 'url = \"a\\' followed by '[remote \"y\"]\"', git gives [x] and the twin [x, y]. (7) A second header on the header line: on '[remote \"x\"] [remote \"y\"]' followed by a url, git gives [y] and the twin [x]. The fixer's account that a 20-text probe agreed on the finding's five cases is not true of cases 4 and 5 as the finding wrote them. To do: a character reader in place of the line reader, as in still_open.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders, _remote_header, _value_ends_open); next/tests/unit/test_team_core_remotes.py (TestHolderForms)"
+  }
+]

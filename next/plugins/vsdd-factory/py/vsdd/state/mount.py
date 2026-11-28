@@ -113,7 +113,7 @@ def detect(root) -> str:
                 return "legacy"
         branch_present = _ref_exists(root, f"refs/heads/{STATE_BRANCH}") or _ref_exists(
             root, f"refs/remotes/origin/{STATE_BRANCH}"
-        )
+        ) or bool(remote_holders(root))
         return "unmounted" if branch_present else "none"
     except Exception:  # a broken installation never makes detect raise
         return "none"
@@ -247,7 +247,9 @@ def state_remotes(root) -> list[str]:
     the names come from ``git remote``, not from ref names. Raises
     ``GitError`` when git fails.
     """
-    names = [line.strip() for line in git(root, "remote").splitlines() if line.strip()]
+    from .remotes import remote_names  # lazy: a facade lookup loads mount alone
+
+    names = remote_names(root, run_git=git)
     held = []
     for name in names:
         out = git(
@@ -280,6 +282,190 @@ def rc_push_command(remote: str) -> list[str]:
         f"refs/remotes/{remote}/{STATE_BRANCH}:refs/heads/{RC_BRANCH}",
         f":refs/heads/{STATE_BRANCH}",
     ]
+
+
+def remote_holders(root) -> list[str]:
+    """The remotes whose ``refs/remotes/<name>/`` + ``STATE_BRANCH`` ref
+    exists, by file reads only, never raising (plan 3.4; the file twin of
+    :func:`state_remotes`, which asks git — tied by the holders test).
+
+    One scanner over the common git directory's ``config``, following git's
+    own config.c reader (finding WR-team-core-C1-1; the grammar of plan 5.4
+    S1): a section header is ``[<base>]``, ``[<base> "<extra>"]``, the dotted
+    ``[<base>.<sub>]`` or the combined ``[<base>.<sub> "<extra>"]``. The
+    dotted parts of a header are lowercased and ASCII only, and ``[`` must
+    stand right against the base; the quoted extra keeps every character
+    verbatim, ``\\"`` and ``\\\\`` being the escapes, and may hold ``#`` and
+    ``;``. The subsection is everything after the first dot, so only a
+    ``remote`` section with a subsection can name a holder. ``#`` or ``;``
+    outside quotes start a comment running to the end of the line, and never
+    make a key. A key line is any other non-blank line of the section, or
+    the text after a header's ``]``; once a section has a key it stays
+    keyed — a comment undoes nothing. A value's trailing backslash continues
+    it onto the next physical line, which is therefore value text even when
+    it opens with ``[``. A section with no key under it stays unlisted, as
+    git's own listing skips it. Sorted, like :func:`state_remotes`.
+    """
+    try:
+        root = Path(root)
+        found: list[str] = []
+        for gitdir in _git_dirs(root):
+            config = gitdir / "config"
+            try:
+                text = config.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                continue
+            section: str | None = None
+            keyed = False
+            continues = False  # a trailing backslash eats the next line
+            for line in text.split("\n"):
+                if line.endswith("\r"):
+                    line = line[:-1]
+                if continues:
+                    # Value text of the line before, whatever it opens with.
+                    continues = _value_ends_open(line)
+                    continue
+                stripped = line.strip()
+                if not stripped or stripped[0] in "#;":
+                    continue  # a comment line is no key and undoes none
+                if stripped.startswith("["):
+                    # Any header bounds the section before it: a remote
+                    # with no key under it stays unlisted, as git's own
+                    # listing does.
+                    if section is not None and keyed and section not in found:
+                        found.append(section)
+                    section, keyed, continues = _remote_header(stripped)
+                    continue
+                if section is not None:
+                    keyed = True
+                    continues = _value_ends_open(stripped)
+            if section is not None and keyed and section not in found:
+                found.append(section)
+        held = [name for name in found if _ref_exists(root, f"refs/remotes/{name}/{STATE_BRANCH}")]
+        return sorted(held)
+    except Exception:  # a broken installation never makes the twin raise
+        return []
+
+
+def _value_ends_open(line: str) -> bool:
+    """Whether a value line's text ends with the backslash that continues it
+    onto the next physical line: a trailing ``\\`` outside quotes and
+    outside a ``#`` or ``;`` comment. Comments do not continue; ``\\\\`` at
+    the end is an escaped backslash, no continuation."""
+    quoted = False
+    index = 0
+    length = len(line)
+    while index < length:
+        char = line[index]
+        if quoted:
+            if char == "\\":
+                index += 2
+                continue
+            if char == '"':
+                quoted = False
+            index += 1
+            continue
+        if char in "#;":
+            return False  # the rest is comment: the line ends here
+        if char == '"':
+            quoted = True
+            index += 1
+            continue
+        if char == "\\":
+            if index + 1 >= length:
+                return True  # the value continues on the next line
+            index += 2
+            continue
+        index += 1
+    return False
+
+
+def _lower_header_char(char: str) -> str:
+    """Git lowercases the dotted parts of a header byte by byte: ASCII
+    letters only, every other character verbatim."""
+    if "A" <= char <= "Z":
+        return chr(ord(char) + 32)
+    return char
+
+
+def _remote_header(line: str) -> tuple[str | None, bool, bool]:
+    """``(name, keyed, continues)`` of a section header line, per git's own
+    reader: the subsection of a remote section, whether the header carries a
+    key after ``]``, and whether that key's value continues onto the next
+    line. ``(None, ...)`` for a header that is not a remote section with a
+    subsection, and for anything git itself would call a bad config line
+    (plan 5.4, S1; findings WR-team-core-11 and WR-team-core-C1-1)."""
+    length = len(line)
+    index = 1  # past the '['
+    parts: list[str] = []
+
+    def subsection() -> str | None:
+        base, dot, name = "".join(parts).partition(".")
+        # ``[remote]`` alone names no holder: no dot, no subsection.
+        return name if base == "remote" and dot and name else None
+
+    while index < length:
+        char = line[index]
+        if char == "]":
+            keyed, continues = _trails_key(line[index + 1:])
+            return subsection(), keyed, continues
+        if char in " \t":
+            # Extended form: blanks, then a quoted subsection appended after
+            # a dot, verbatim; then blanks and the closing bracket.
+            index += 1
+            while index < length and line[index] in " \t":
+                index += 1
+            if index >= length or line[index] != '"':
+                return None, False, False
+            index += 1
+            parts.append(".")
+            closed = False
+            while index < length:
+                char = line[index]
+                if char == "\\":
+                    if index + 1 >= length or line[index + 1] not in ('"', "\\"):
+                        return None, False, False
+                    parts.append(line[index + 1])
+                    index += 2
+                    continue
+                if char == '"':
+                    closed = True
+                    index += 1
+                    break
+                parts.append(char)
+                index += 1
+            if not closed:
+                return None, False, False
+            while index < length and line[index] in " \t":
+                index += 1
+            if index >= length or line[index] != "]":
+                return None, False, False
+            keyed, continues = _trails_key(line[index + 1:])
+            return subsection(), keyed, continues
+        if char.isascii() and (char.isalnum() or char in ".-"):
+            parts.append(_lower_header_char(char))
+            index += 1
+            continue
+        return None, False, False  # git: bad config line
+    return None, False, False  # no closing bracket
+
+
+def _trails_key(rest: str) -> tuple[bool, bool]:
+    """``(keyed, continues)`` for the text after a header's ``]``: a ``#``
+    or ``;`` comment and blanks carry no key; any other text is a key on the
+    header line, whose value may continue onto the next line."""
+    stripped = rest.lstrip()
+    if not stripped or stripped[0] in "#;":
+        return False, False
+    return True, _value_ends_open(stripped)
+
+
+def track_remote(root, remote: str) -> None:
+    """Give the state branch its upstream: ``git branch --track F <remote>/F``
+    (plan 3.4; T-JOIN, "The remote chosen becomes the state branch's
+    upstream, which is all the sync reads afterwards"). Makes a branch only
+    where none is (T2); raises ``GitError``."""
+    git(root, "branch", "--track", STATE_BRANCH, f"{remote}/{STATE_BRANCH}")
 
 
 def is_state_mount(root) -> bool:

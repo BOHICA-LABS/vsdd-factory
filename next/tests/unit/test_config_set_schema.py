@@ -26,6 +26,18 @@ PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory"
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "schemas" / "config"
 
 
+@pytest.fixture(autouse=True)
+def _team_row_is_the_same_object():
+    """Every test leaves ``SPECS['team']`` the object it found (finding
+    STACK-team-core-1): a test that stands its own row in does it through
+    ``monkeypatch``, which puts the original back — a bare ``del`` would
+    drop the loader's ``[team]`` row for the rest of the process on a tree
+    that has it, and replacing it would feed the loader other values."""
+    saved = SPECS.get("team")
+    yield
+    assert SPECS.get("team") is saved
+
+
 def samples() -> dict:
     """Values the loader takes where it is stricter than the schema's
     subset, and the open-map keys the walker cannot name without one."""
@@ -121,7 +133,7 @@ def _assert_measured() -> None:
     )
 
 
-def test_kinds_add_a_row():
+def test_kinds_add_a_row(monkeypatch):
     """A ``kinds`` row teaches the helper a kind the built-in table lacks
     (review WR-config-set-2): with ``team``'s promised rows typed by the
     new kind, P1 agrees through it; indexing the built-in table first
@@ -129,18 +141,17 @@ def test_kinds_add_a_row():
     schema = PAR._schema()
     semver_node = {"type": "string", "pattern": "^v"}
     schema["properties"]["team"]["properties"]["min_plugin"] = dict(semver_node)
-    SPECS["team"] = {"enabled": (False, config.BOOL), "min_plugin": ("v1", "semver")}
-    try:
-        problems = PAR._row_problems(["team"], schema, {"semver": dict(semver_node)})
-        assert problems == [], problems
-        # The row is used as given: a wrong node in the schema is reported.
-        bad = dict(semver_node)
-        bad["type"] = "integer"
-        schema["properties"]["team"]["properties"]["min_plugin"] = bad
-        problems = PAR._row_problems(["team"], schema, {"semver": dict(semver_node)})
-        assert problems, "a wrong node passed unnoticed"
-    finally:
-        del SPECS["team"]
+    monkeypatch.setitem(
+        SPECS, "team", {"enabled": (False, config.BOOL), "min_plugin": ("v1", "semver")}
+    )
+    problems = PAR._row_problems(["team"], schema, {"semver": dict(semver_node)})
+    assert problems == [], problems
+    # The row is used as given: a wrong node in the schema is reported.
+    bad = dict(semver_node)
+    bad["type"] = "integer"
+    schema["properties"]["team"]["properties"]["min_plugin"] = bad
+    problems = PAR._row_problems(["team"], schema, {"semver": dict(semver_node)})
+    assert problems, "a wrong node passed unnoticed"
 
 
 def test_pending_does_not_read_problems_state(monkeypatch):
@@ -169,26 +180,24 @@ def test_pending_does_not_read_problems_state(monkeypatch):
     assert set(PAR.pending()) <= {"team", "flags", "repo.flags"}
 
 
-def test_type_refusal_is_not_pending():
+def test_type_refusal_is_not_pending(monkeypatch):
     """A refusal of the value's type is not an unknown-path refusal: with
     ``team``'s promised rows in the loader, a mistyped sample leaves
     ``team`` out of ``pending()`` — any ConfigError counting as pending
     would list it (review WR-config-set-2)."""
-    SPECS["team"] = {"enabled": (False, config.BOOL), "min_plugin": ("", config.STR)}
-    try:
-        listed = PAR.pending(samples={"team.min_plugin": 5})
-        assert "team" not in listed, listed
-    finally:
-        del SPECS["team"]
+    monkeypatch.setitem(
+        SPECS, "team", {"enabled": (False, config.BOOL), "min_plugin": ("", config.STR)}
+    )
+    listed = PAR.pending(samples={"team.min_plugin": 5})
+    assert "team" not in listed, listed
 
 
-def test_pending_paths():
-    """T9: ``pending()`` lies within PENDING, and the loader refuses each as
-    unknown. Once ``SPECS`` has the promised rows of ``team``, its problems
-    are empty and it is not pending; a mistyped row is a disagreement."""
+def test_pending_paths(monkeypatch):
+    """T9: ``pending()`` lies within PENDING, and the loader refuses the
+    sections still without a row as unknown. Once ``SPECS`` has the
+    promised rows of ``team``, its problems are empty and it is not
+    pending; a mistyped row is a disagreement."""
     assert set(PAR.pending()) <= {"team", "flags", "repo.flags"}
-    with pytest.raises(ConfigError):
-        loads("schema = 1\n[team]\nenabled = true\n")
     with pytest.raises(ConfigError):
         loads("schema = 1\n[flags]\nenabled = true\n")
     with pytest.raises(ConfigError):
@@ -196,15 +205,22 @@ def test_pending_paths():
             'schema = 1\n[[repo]]\nname = "a"\npath = "p"\nurl = "u"\n'
             '[repo.flags]\ninterface = []\n'
         )
-    SPECS["team"] = {"enabled": (False, config.BOOL), "min_plugin": ("", config.STR)}
-    try:
-        assert PAR.problems(["team"]) == []
-        assert "team" not in PAR.pending()
-        SPECS["team"]["min_plugin"] = (1, config.INT)
-        assert PAR.problems(["team"]) != []
-    finally:
-        del SPECS["team"]
-    assert "team" in PAR.pending()
+    monkeypatch.setitem(
+        SPECS, "team", {"enabled": (False, config.BOOL), "min_plugin": ("", config.STR)}
+    )
+    assert PAR.problems(["team"]) == []
+    assert "team" not in PAR.pending()
+    SPECS["team"]["min_plugin"] = (1, config.INT)  # the stand-in's own member
+    assert PAR.problems(["team"]) != []
+    # Out of the stand-in the loader knows no ``[team]`` of its own again,
+    # and refuses the section as unknown — the leg the test proved before
+    # the row landed, for the length of this context alone: the row stands
+    # in until monkeypatch puts the real one back (STACK-team-core-1).
+    with monkeypatch.context() as removal:
+        removal.delitem(SPECS, "team", raising=False)
+        with pytest.raises(ConfigError):
+            loads("schema = 1\n[team]\nenabled = true\n")
+        assert "team" in PAR.pending()
 
 
 def test_copies_equal():
