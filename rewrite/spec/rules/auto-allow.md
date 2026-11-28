@@ -84,6 +84,9 @@ The forms, at the scope the row names, are:
   `py/vsdd/rules/auto_allow.py`; `add` and `commit` are family `git-commit`, `status`, `diff` and
   `log` are `git-read`), every operand inside the worktree, and the row's `commands` holding the
   family or `*`. `add` and `commit` need `merge-guard` judging.
+  The form reads `git` alone: the host tool's read commands, which the family `git-read` also
+  holds ([[table:command-families]]), get no permit from the row's `commands` and meet the ordinary
+  permission prompt.
 - `read` (`extended`): `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `rg` or `find` with the options of
   the read table (`READ` in `py/vsdd/rules/auto_allow.py`), every operand and option value inside
   the worktree, `read-walls` and `secrets` judging; a recursive reader (`rg`, `find`, `grep` with

@@ -40,8 +40,8 @@
   "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4, item 3; RB-2 of RESOLUTIONS-rules.md), held by the spec pass of 2026-11-27 until the unit auto-allow landed (23:26 that day)",
   "severity": "minor",
   "where": "rewrite/spec/rules/auto-allow.md",
-  "problem": "The page does not say that the `git-read` family is git's alone. A reader of the row `git`, or a builder of the host tool's families in wave 3 (rules-bash), can take the host tool's read commands for members of `git-read`, and so for commands this rule allows without a prompt.",
-  "proposed_resolution": "Where the page introduces the `git-read` family, the sentence of RB-2: the family is of git; the host tool's read commands meet the prompt. Measured against the rule as built before it is written. The round widen-wave3-spec-item3 (rewrite/workflows/spec-fix-open.js) applies it."
+  "problem": "The page does not say that the form `git` of this rule approves git's commands only. The family `git-read` also holds the host tool's read commands (rewrite/spec/tables/command-families.toml), so a reader of the row `git`, or a builder of the host tool's families in wave 3 (rules-bash), can take those for commands this rule allows without a prompt. (As first written on 2026-11-28 this entry said the family is git's alone; the round that applied it showed from the family table, decision D41 answer 8 and the plan of rules-bash that the family holds both, and that RB-2 decides the narrower thing stated here.)",
+  "proposed_resolution": "Where the page introduces the `git-read` family, the sentence of RB-2 in the page's own words: the form reads git alone; the host tool's read commands get no permit from the row's `commands` and meet the prompt. Measured against the rule as built before it is written. The round widen-wave3-spec-item3 (rewrite/workflows/spec-fix-open.js) applied it."
  },
  {
   "id": "ORCH-14",

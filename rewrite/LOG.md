@@ -1867,3 +1867,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   against the rule as built and places it. No unit in flight has changed the page.
 - `rewrite/STATE.md`: the head paragraph and the next actions are rewritten for the state of this morning.
 
+### 2026-11-28 06:42: the held text for the auto-allow page is applied
+
+- `widen-wave3-spec-item3` reported at 06:41, nothing open (Fable wrote, Opus confirmed by its own measurement
+  through the real hook runner). `rewrite/spec/rules/auto-allow.md` gains three lines at the end of the bullet
+  of the form `git`; no neighbouring line changed.
+- The round corrected the finding as the orchestrating session wrote it. The family `git-read` is not git's
+  alone: the family table, D41 answer 8 and the plan of `rules-bash` put the host tool's read commands in it.
+  RB-2 decides the narrower thing: this rule's form `git` approves git's commands only. The page says that and
+  links the table; the source entry of `W3SP-5` is reworded to match, with a note of what it first said.
+- Measured on the rule as built: 14 host-tool reads got no permit in 56 runs; their git twins were allowed. One
+  host-tool call is approved as built, by the form `command` at `extended`, when the project configures it
+  itself under `[commands]` (D5). Both are in the `rules-bash` bullet of `wave-3/LAUNCH-NOTES.md`.
+- Ledger: 1,725 findings, 1,386 fixed, 265 left-for-builder, 56 open, 16 rejected, 2 not-fixed. Spec lint clean.
+

@@ -65,16 +65,24 @@ A bullet reaches a unit when its head (the text before the first colon) names th
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 
-The round `widen-wave3-spec-pass` applied items 2, 4, 5, 6, 7, 9, 11, 12, 13 and 14. Held:
+The round `widen-wave3-spec-pass` applied items 2, 4, 5, 6, 7, 9, 11, 12, 13 and 14; item 3 was applied on
+2026-11-28, once `auto-allow` had landed. Held, or handed to a unit:
 
 - `origin-verdict` (P4): item 1 (OV-1: the two event types and `launches_pruned`, the `PostToolUse` row, the
   rule row before `step-results`, the counts of rules and events, the rule's two writes, the property of
   `caller-marker`) changes spec files that `hook-core` (wave 2) changed in its worktree. The orchestrating
   session applies it on the trunk once `hook-core` has landed and before your unit is cut; if a part of it
   makes a test of the trunk fail before your code exists, that part is yours, named here at your cut.
-- `rules-bash` (H2): item 3 (in `rewrite/spec/rules/auto-allow.md`, after "the `git-read` family": "of git;
-  the host tool's read commands meet the prompt") waits for `auto-allow` (wave 1) to land; the orchestrating
-  session applies it then.
+- `rules-bash` (H2): item 3 is applied on the trunk (2026-11-28 06:42, the round `widen-wave3-spec-item3`, finding
+  `W3SP-5`). `rewrite/spec/rules/auto-allow.md` now says, at the end of the bullet of the form `git`: "The form
+  reads `git` alone: the host tool's read commands, which the family `git-read` also holds
+  ([[table:command-families]]), get no permit from the row's `commands` and meet the ordinary permission
+  prompt." Measured on the rule as built: 14 host-tool reads got no permit in 56 runs (the implementer and the
+  main session, `core` and `extended`), and their git twins were allowed. Two things for you: the family holds
+  the host tool's reads (the family table, D41 answer 8, your 3.5), and RB-2 only withholds this rule's permit;
+  and one host-tool call is approved as built, by the form `command` at `extended`, when the project itself
+  configures it under `[commands]` (D5; measured with `lint = "gh pr view"`). No case of the trunk holds the
+  sentence yet: your test `Ta::no_permit` does.
 - `flags-plan` (F5): item 8: you give the line of `rewrite/spec/topics/state-layout.md` that lists
   `local/flags.json`, F-FILL's memory.
 - `survey-build` (S3): item 10: you record the sentence for `rewrite/spec/records/run.md` (`P3REQ-07`
