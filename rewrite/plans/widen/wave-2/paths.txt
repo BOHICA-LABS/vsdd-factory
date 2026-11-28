@@ -340,6 +340,12 @@ hook-core  hunk rewrite/spec/topics/hook-runner.md
 hook-core  hunk rewrite/spec/topics/event-log.md
 hook-core  hunk rewrite/spec/tables/event-types.toml
 hook-core  hunk rewrite/spec/tables/environment.toml
+# Sanctioned after the build (2026-11-27, the orchestrating session): the runner must not crash on a factory.toml
+# that is not valid UTF-8 (WB-hook-core-1: one except clause in the project module's branch-pattern read), and the
+# caller tests follow the rewrite the unit changed (E2RUN-9, the plugin's bin first on the call's path;
+# WR-hook-core-16, a quoted -C path that holds a space).
+hook-core  hunk next/plugins/vsdd-factory/py/vsdd/project.py
+hook-core  hunk next/tests/hooks/test_caller.py
 
 # After the first real run; After hook-core.
 rules-order  own  next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py

@@ -1647,3 +1647,14 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the script now falls back to a plain move.
 - The four tests are out of the load list in every later unit's notes; the two `jobs-rest` lines of the launch
   notes say the race is fixed.
+
+### 2026-11-27 21:29: `hook-core` reported; replayed onto the trunk
+
+- Built, reviewed, fixed and confirmed twice (a run of eleven hours with the interruption). Three findings stand after
+  the second confirmation: an untested flush guard (major, off the path of ordinary use, with a measured one-line fix
+  of the test) and two minors. Two files outside its lines are sanctioned as named hunks: one except clause in
+  `vsdd/project.py`, so that the runner does not crash on a `factory.toml` that is not UTF-8, and the caller tests
+  that follow the rewrite it changed.
+- Sealed and replayed onto `cddde311` as `2e719604` with no conflict; the hooks suite, `observe`'s event-type test, the
+  cross tests and the lint suite are running there. A third round follows: the three findings, and what it owes
+  above `observe` (the exemptions of the event-type test and the scan's two open classes).
