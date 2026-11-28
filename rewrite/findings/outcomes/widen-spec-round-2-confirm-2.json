@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WB-survey-plan-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked on the trunk: rewrite/spec/artifacts/idea.md is unchanged, and its line 15 still says only '`decided` with the settled date', with no form. The corrector's reasons hold. The page was outside the round's files. topics/idea-register.md does not exist and was rightly not created. No code is owed: registers.apply_selection's docstring (next/plugins/vsdd-factory/py/vsdd/state/registers.py line 687) says YYYY-MM-DD, its anchored pattern refuses anything else as bad_selection (lines 689 to 690 and 694), and state/surveys/settle.py line 154 cuts the settled timestamp to its first ten characters. The finding stays in S6's by-package list as not-fixed, and no unit of S6 still to come reaches the page. To do: a round that holds artifacts/idea.md, or the orchestrating session, inserts after '(the state function `registers.apply_selection`).' the sentence 'The settled date is `YYYY-MM-DD`, the date part of the decision record's `settled` timestamp: the settle step cuts it, and the function refuses the timestamp whole (`bad_selection`).'",
+    "where": "rewrite/spec/artifacts/idea.md"
+  },
+  {
+    "id": "widen-spec-round-2-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked on the trunk: topics/waves.md line 29 still reads 'A wave's closure record holds its stories and its gate rounds.', and the third x-note of schemas/closure-record.schema.json (line 91) still says 'a wave's record holds its stories and its gate rounds'. Both files were outside the round's files, and no unit of waves 1 to 3 has a paths.txt line for either. The corrector's line-length claim is right (measured): the proposed clause makes line 91 416 characters, and the shorter clause makes it 345. To do, in a round that holds both files: waves.md line 29 becomes 'What a wave's closure record holds is [[record:closure]].'; in the x-note, 'a wave's record holds its stories and its gate rounds' becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories'. Change nothing else in either file.",
+    "where": "rewrite/spec/topics/waves.md; rewrite/spec/schemas/closure-record.schema.json"
+  },
+  {
+    "id": "widen-spec-round-2-C1-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked on the trunk: commands/checkpoint.md lines 53 to 54 still say a configured channel 'is logged as `notify.failed`, never silent, until the channels are built'. That is untrue now that the command channel is built (state/surveys/notify.py, notify_worker.py). D12 (lines 93 to 97) still restates the contract that config/notify.md holds. The page is held by survey-story (wave 2) and by survey-build and survey-upkeep (wave 3), so the round was right not to write it. To do: hand the decided wording to the launch notes of survey-story, the first holder still to come, or to a spec round after survey-upkeep has landed. Lines 53 to 54 become 'a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a `notify.failed` event, never silence'. The D12 bullet becomes '- D12: when a decision opens, the configured channel sends one notification, as [[config:notify]] states.'",
+    "where": "rewrite/spec/commands/checkpoint.md"
+  }
+]

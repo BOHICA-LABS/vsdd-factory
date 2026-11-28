@@ -33,6 +33,9 @@ What each job runs: "`wave` (suite, lint, build, mutation, clone fidelity, UI), 
 `formal`, `perf`, `ui`), `ingest` (coverage, baseline), `sweep` (audit, benchmarks, clone fidelity, spec
 coherence, the debt report, collection). A failing check is reported with the others."
 
+Inside the job the checks run in parallel, which means: checks in different trees run at once, and one
+tree's commands run in table order, as two toolchain commands in one working tree are not safe at once.
+
 `--only <check>` answers and records under `<subject>.<check>`, so the record of one check never stands
 for the whole gate. `--only` on a check that is not due passes, names the reason in `metrics.skipped` and
 writes that record.

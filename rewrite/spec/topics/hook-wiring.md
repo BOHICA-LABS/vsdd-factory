@@ -9,7 +9,7 @@ sources: [hooks.md#2.3, BLUEPRINT.md#5.4]
 `hooks/hooks.json` is generated from the rule table (`vsdd/hooks/registry.py`) by `tools/build.py` and
 checked in. `tools/build.py --check` fails if the checked-in file differs from the generated one.
 There are no per-platform variants and no activation step. The runner starts only for the events and
-tools in [[table:events]]; every other tool never reaches it. Seven events are wired.
+tools in [[table:events]]; every other tool never reaches it. Eight events are wired.
 
 Which event carries which rule is the table's content ([[table:events]]); the rule list itself is
 [[table:rules]].
@@ -54,15 +54,17 @@ The self-guarding command, as generated into `hooks.json`:
   and `step-results` stores it (`pipeline.md` need H1). A call that carries no step identity passes
   untouched. It is also where a spike runner that is a workflow step is held until it has recorded its
   finding.
-- `Workflow` reaches the runner for `auto-allow` only.
+- `Workflow` reaches the runner on `PreToolUse` for `auto-allow` only, and on `PostToolUse` for
+  [[rule:script-origin]] (decision D36, below).
 - `SubagentStop` is synchronous because `spike-bounds` and `read-walls` can refuse a stop. Its mode is
   `notify`, so a launch failure never traps an agent that is trying to finish. The platform probe
   showed that a refused stop holds an agent that returns text and does not hold a workflow step that
   has already returned a schema result; the rules that need to hold a step act on its
   `StructuredOutput` call.
-- `PostToolUse` is not wired. In 1.0 no pipeline agent opens a pull request (the tool does), and a
-  recorder there would cost every commit about 55 ms. The tool writes `pr.created` and `pr.merged`,
-  and the gates write `commit.made` for the commits they measure.
+- `PostToolUse` is wired for `Workflow` alone (decision D36, below), and for no other tool: in 1.0 no
+  pipeline agent opens a pull request (the tool does), and a recorder on every call would cost every
+  commit about 55 ms. The tool writes `pr.created` and `pr.merged`, and the gates write `commit.made`
+  for the commits they measure.
 - `PostToolUseFailure`, `Stop`, `PostCompact`, `PermissionRequest`, `WorktreeCreate` and
   `WorktreeRemove` are deliberately not wired. In short: validation moved before the write, the
   briefing after compaction arrives through `SessionStart` with source `compact` (proven by the
@@ -76,5 +78,4 @@ The self-guarding command, as generated into `hooks.json`:
 
 Not on the thin slice path. Decision D36 wires an eighth event: `PostToolUse`, for the matcher
 `Workflow` and nothing else, in `notify` mode, where [[rule:script-origin]] notes what each call
-launched. The reason `PostToolUse` is otherwise unwired stands: no commit and no other tool call pays
-for it. `Workflow` then reaches the runner for `auto-allow` and for that rule.
+launched.

@@ -1266,7 +1266,7 @@ group = "records"
 sources = ["pipeline.md#2.10.8"]
 
 [schema.release-result]
-summary = "Output of vsdd release: ok, state, version, tag."
+summary = "Output of vsdd release: ok, error, state, version, tag."
 package = "C1"
 group = "records"
 sources = ["state.md#2.16"]
@@ -1278,7 +1278,7 @@ group = "records"
 sources = ["state.md#2.16"]
 
 [schema.repos-split-result]
-summary = "Output of vsdd repos split: ok, repos."
+summary = "Output of vsdd repos split: ok, error, repos."
 package = "C1"
 group = "records"
 sources = ["state.md#2.16"]

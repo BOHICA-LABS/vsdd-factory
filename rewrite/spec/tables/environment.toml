@@ -21,7 +21,7 @@ does = "Captures the JSON Claude Code sends on stdin as recorded payloads for th
 who = ""
 
 [environment.VSDD_EVENTS_DIR]
-does = "Overrides the event log directory, for tests."
+does = "Overrides the event log directory, for tests. The tool also sets it for processes it starts itself: vsdd hooks selftest for each case it runs through the launcher (the case project's own directory), and vsdd checkpoint for its detached notify worker (the directory it resolved; [[config:notify]])."
 who = ""
 
 [environment.VSDD_FACTORY_ROOT]
@@ -60,21 +60,33 @@ who = "The shell that starts Claude Code; no tool call."
 does = "The port of the renderer service of the observability stack (vsdd obs up reads it as ${VSDD_OBS_RENDERER_PORT:-default})."
 who = "The shell that starts Claude Code; no tool call."
 
+# The five rows below are held by one process and the command it runs, and by nothing else: vsdd
+# checkpoint puts them into the environment of the detached notify worker it starts, together with
+# VSDD_EVENTS_DIR set to the event directory it resolved, and the notify command inherits them
+# ([[config:notify]]). The worker is no hook and holds no caller marker. No vsdd call, hook process
+# or session carries these variables, so no caller-facing row, no rule and no vsdd doctor check
+# expects them there; the configuration fingerprint reads sections of factory.toml and no
+# environment variable ([[record:config-fingerprint]]).
+
 [environment.VSDD_DECISION_ID]
 does = "Set for the notify command only: the id of the decision that was opened."
-who = "The checkpoint's notify worker; no tool call."
+who = "vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call."
 
 [environment.VSDD_DECISION_KIND]
 does = "Set for the notify command only: its kind."
-who = "The checkpoint's notify worker; no tool call."
+who = "vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call."
 
 [environment.VSDD_DECISION_SUMMARY]
 does = "Set for the notify command only: the one-line question of its packet."
-who = "The checkpoint's notify worker; no tool call."
+who = "vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call."
 
 [environment.VSDD_DECISION_PACKET]
 does = "Set for the notify command only: the path of its packet."
-who = "The checkpoint's notify worker; no tool call."
+who = "vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call."
+
+[environment.VSDD_NOTIFY_SESSION]
+does = "Set for the notify worker only: the session id it logs notify.failed under. A notify command does not rely on it."
+who = "vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call."
 
 [environment.CLAUDE_PLUGIN_OPTION]
 does = "Each userConfig secret of the plugin manifest, exported to hook processes under its own name: CLAUDE_PLUGIN_OPTION_PERPLEXITY_API_KEY and so on."

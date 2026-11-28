@@ -1,0 +1,65 @@
+[
+  {
+    "id": "widen-spec-round-2-C1-1",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/events.toml",
+    "problem": "The header of the table says each row gives 'the rules that run on it'. The new [rules.script-origin] row of tables/rules.toml runs the rule on SessionStart, and on PreToolUse for Bash and StructuredOutput. But the rules cell of [events.SessionStart] is still [\"session-briefing\"], and the cell of [events.PreToolUse], 'all gates, the advisor, auto-allow', does not cover a recorder. The only place the table says otherwise is a comment in the new PostToolUse row. So the two cells are now wrong against rules.toml. (Left as it was on purpose by the round: design choice 'the PreToolUse and SessionStart cells of events.toml were left as they are'.)",
+    "proposed_resolution": "[events.SessionStart] rules = [\"session-briefing\", \"script-origin\"]; the PreToolUse cell becomes 'all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput)'. Drop the last sentence of the PostToolUse row's comment ('The rule also runs on ... its row in [[table:rules]]'). Change only those two cells and that comment line, so replays do not conflict. It can go into origin-verdict's (P4) launch notes or into the next spec round on the trunk, after the rule units in flight (status, artifacts-rule, rules-secrets) have landed.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-2",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-wiring.md",
+    "problem": "In 'Notes on the wiring', the bullet '`Workflow` reaches the runner for `auto-allow` only.' now sits two bullets above the reworded '`PostToolUse` is wired for `Workflow` alone (decision D36, below)', which sends Workflow to script-origin. The page's own D36 section says '`Workflow` then reaches the runner for `auto-allow` and for that rule'. Before the round, the list said PostToolUse was not wired, so the bullets agreed. Now the page states the widened wiring (eight events) in one bullet and the slice wiring in the next. The D36 section's sentence 'The reason `PostToolUse` is otherwise unwired stands: no commit and no other tool call pays for it' also now repeats the reworded bullet.",
+    "proposed_resolution": "The bullet becomes '`Workflow` reaches the runner on `PreToolUse` for `auto-allow` only, and on `PostToolUse` for [[rule:script-origin]] (decision D36, below).' Drop the D36 section's sentence 'The reason `PostToolUse` is otherwise unwired stands: ...', since the bullet now says it. Change no other line.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-3",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/caller-marker.schema.json",
+    "problem": "The top-level description of the design copy still ends 'No types and no required list are given.' The new property origin (W3SP-6 part f) gives types, a required list of six keys and additionalProperties false. So the file contradicts itself.",
+    "proposed_resolution": "The last sentence of the top-level description becomes 'No types and no required list are given for these four; origin (decision D36) is typed.' Change nothing else in the file.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-4",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-runner.md",
+    "problem": "After WB-hook-core-2, packaging/python-package.md says the runner's modules are 'listed once, under \"Layout\" in [[topic:hook-runner]]'. That list is now the only one, and it has no line for hooks/reads.py. The unit walls-read shipped that module in 6eb6b5da: next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, 'the one reader of what a command reads', the model of writes.py. The corrector saw the gap and did not change it, although hook-runner.md was among the round's files.",
+    "proposed_resolution": "In the Layout block of topics/hook-runner.md, after the writes.py line, add one line: 'reads.py                the reader of what one call reads ([[rule:read-walls]])'. Keep the column alignment and touch no other line.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-5",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/waves.md; rewrite/spec/schemas/closure-record.schema.json",
+    "problem": "WB-gate-wave-2 reworded records/closure.md: a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids). Two other copies of the old sentence remain. topics/waves.md line 29 says 'A wave's closure record holds its stories and its gate rounds.' The x-notes of schemas/closure-record.schema.json (line 91) say 'a wave's record holds its stories and its gate rounds'. The three copies now differ, and the two old ones still suggest the stories are a list beside the rounds, which is the reading the finding removed.",
+    "proposed_resolution": "In topics/waves.md, the sentence becomes 'What a wave's closure record holds is [[record:closure]].' In the schema's x-notes, the clause becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round'. Do this in a spec round that holds those two files.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-6",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/checkpoint.md",
+    "problem": "config/notify.md now holds the notify channel contract (WR-survey-plan-F1-2), and commands/checkpoint.md D12 (lines 93 to 97) states it a second time: /bin/sh -c, the detached worker, 60 seconds, the four VSDD_DECISION_* variables, notify.failed. Lines 53 to 54 of the same page also still say a configured channel 'is logged as `notify.failed`, never silent, until the channels are built'. The built command channel makes that false.",
+    "proposed_resolution": "D12 becomes 'D12: when a decision opens, the configured channel sends one notification, as [[config:notify]] states.' Lines 53 to 54 become '... a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a `notify.failed` event, never silence.' Do this in a round that holds checkpoint.md (S3).",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C1-7",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/environment.toml",
+    "problem": "The table promises, for every variable, who sets it. The row [environment.VSDD_EVENTS_DIR] still says 'Overrides the event log directory, for tests.' and its who cell is empty. vsdd checkpoint now also sets the variable in its notify worker's environment (notify.py _environ). Only the new comment above the VSDD_DECISION_* rows and config/notify.md say so.",
+    "proposed_resolution": "The row's does becomes 'Overrides the event log directory, for tests; vsdd checkpoint also sets it, to the directory it resolved, for its detached notify worker ([[config:notify]]).' Change only that cell.",
+    "on_slice_path": false
+  }
+]

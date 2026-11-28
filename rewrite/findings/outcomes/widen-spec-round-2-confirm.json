@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WB-survey-plan-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded as left-for-builder, but nothing here can be settled only in code: the code already names the form (state/registers.py, apply_selection's docstring at line 687 and its bad_selection texts at lines 690 and 694 say YYYY-MM-DD), and the gap is one spec sentence. That sentence belongs in rewrite/spec/artifacts/idea.md line 15 ('`decided` with the settled date'), which this round could not write (the file it was given, topics/idea-register.md, does not exist). No unit of S6 still to come reaches artifacts/idea.md: registers-ideas (wave 1) has landed and spike-walled (wave 3) is about spikes. So the by-package entry in S6 leaves it with no builder. It stays open for a spec round with artifacts/idea.md in its files, using the corrector's sentence: 'with the settled date' becomes 'with the settled date, `YYYY-MM-DD`: the date part of the decision record's `settled` timestamp, which the settle step cuts; `registers.apply_selection` refuses the timestamp whole, `bad_selection`'.",
+    "where": "rewrite/spec/artifacts/idea.md"
+  }
+]

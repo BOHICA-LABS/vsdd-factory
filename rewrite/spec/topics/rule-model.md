@@ -29,7 +29,7 @@ The individual declarations are in each rule file: [[rule:gate-guard]], [[rule:s
 [[rule:read-walls]], [[rule:write-scopes]], [[rule:artifacts]], [[rule:tests-first]],
 [[rule:merge-guard]], [[rule:bash-destructive]], [[rule:bash-git]], [[rule:spike-bounds]],
 [[rule:decisions]], [[rule:step-results]], [[rule:session-briefing]], [[rule:compaction]],
-[[rule:lifecycle-log]], [[rule:purity-advice]], [[rule:auto-allow]].
+[[rule:lifecycle-log]], [[rule:purity-advice]], [[rule:auto-allow]], [[rule:script-origin]].
 
 ## What a rule receives
 

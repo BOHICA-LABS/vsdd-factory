@@ -46,7 +46,7 @@ record, the release closure. One of the two governed merge routes ([[topic:gover
 
 ## Output and failure cases
 
-`{ok, state, version, tag}` ([[schema:release-result]]). The checkpoint of `release` closes the cycle,
+`{ok, error, state, version, tag}` ([[schema:release-result]]). The checkpoint of `release` closes the cycle,
 "recording the close date, the version and the state commit in `cycle.json`; `next` is done, or `feature`
 when a change request is queued".
 

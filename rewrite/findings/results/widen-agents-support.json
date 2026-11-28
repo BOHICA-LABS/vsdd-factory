@@ -1,0 +1,309 @@
+{
+ "logs": [
+  "Review of agents-support: The unit is built as planned, with no blocker of its own. It cannot land yet: the node story suite and its pytest wrapper fail on a test in the fenced corpus, which only W2 can change (WR-9). No major is on the path of ordinary use.\n\n**Tree and paths.** The tree equals the mark 20894387; I compared every tracked and untracked file with it. Every changed path is inside the unit's lines of wave-2/paths.txt or is a record file under rewrite/findings. Nothing shows an agent read or wrote the main checkout. The only ignored entry is next/.venv/.\n\n**Checks.** My numbers match the builder's:\n- build --check is clean.\n- check.py static: 30/30.\n- spec_lint: 0 problems.\n- pytest line: 1 failed, 298 passed, 2 skipped. The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node; it fails again alone, so it is not load.\n- node: 132 tests, 131 pass. The failure is 'no scenario dispatches the method ci' at story.test.mjs:647.\n- ruff F821/F822 is clean. The default rule set finds F841 and E402 in two of the new test files (WR-4); the builder did not run ruff.\n- The environment run passes: 32 passed under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, a non-English LC_ALL, stdin closed, and TMPDIR a symlink to a directory with a space.\n\n**Breaks.** I ran all twelve of the plan's breaks, and two more on WB-export-4's file, in a clone of the mark. Each fails a test, including the three the builder only demonstrated in scratch runs.\n\n**Interfaces.** I checked 29; 28 are as promised. The one missing is L.SUPPORT_METHODS, the shared name of 3.5 and section 4; it is absent and the account does not report it (WR-1).\n\n**Rows of 1.4.** Rows 1 to 16 hold. I ran rows 1 to 7 and 13 myself through the real `vsdd survey story`. Row 9 is right in the text, but its 'whole command of its own Bash call' half has no test (WR-3).\n\n**Five-point surface (plan 5.4).** I probed it and its grammar is not total. Five spellings of a job gate with no re-run sentence pass the lint, among them '`vsdd gate green`' and 'the green gate' (WR-2).\n\n**Ledger outcomes.** I checked three and confirmed three:\n- L2-c2-b6-fix-1, left-for-builder: right. The sentence is still absent from research-and-browser-tools.md; parts 1 and 2 are built.\n- probes-4-apply-C2-3, left-for-builder: right. Part 5 goes to prelude, per wave-2 ORDER.md line 558.\n- WB-export-4, fixed: confirmed. Removing a step, or changing the pin to @v2, fails the asset test, and the file's pin equals the f6d7db07 that export.md records.\n\n**The builder's six new findings.** All are well founded. WB-6 is reproduced; WR-9 adds that story-rest's D9 already settles it and should be brought forward by the owner of the fenced files.\n\n**Departures.** All four the builder reported are right:\n- the measured pytest line in place of the whole suite;\n- the RB-5 wording in the Inputs tail;\n- the scratch demonstrations of three breaks;\n- the per-method checks kept in L.\n\nWhat is missing is the unreported absence of SUPPORT_METHODS. Pass on to the units built against this one that the six methods and both agent lists match 3.1 to 3.3.. 10 findings, 4 blocker or major.",
+  "Round 1 for agents-support: 6 of 10 fixes confirmed, 7 still open.",
+  "Round 2 for agents-support: 3 of 7 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-agents-support",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/agents-support",
+  "base": "2bef6fb565ce72026c8559a3e8b2464bd5245cbe",
+  "marks": {
+   "built": "20894387c97f5409a8a1cf00a2c0fb7a1ce6569d",
+   "fix-1": "4dc986d1514094d11753b84a1bec93eca849fdb1",
+   "fix-2": "84544cd585f834802f2e5d972376353d7c1c3cff"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-agents-support.json",
+    "widen-agents-support-fix.json",
+    "widen-agents-support-confirm.json",
+    "widen-agents-support-fix-2.json",
+    "widen-agents-support-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-agents-support.json",
+    "rewrite/findings/sources/extra-widen-agents-support-review.json",
+    "rewrite/findings/sources/extra-widen-agents-support-fix.json",
+    "rewrite/findings/sources/extra-widen-agents-support-confirm.json",
+    "rewrite/findings/sources/extra-widen-agents-support-fix-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the six support methods (ci, toolchain, observability of devops; docs-drift, claude-md, release-notes of technical-writer), the two agent files' lists/descriptions/rules, the c1/c2/c4 hunks in demo.md and repo-setup.md, two corpus entries, and the spec pages agent-file.md (template, quoting rule, Method files section, frame-worded example), devops, technical-writer, demo-recorder. L (test_agents_support_files.py, 9 test classes), U (test_agents_support_story.py, rows 1-7 and 13 through the real survey) and X (cross, not run) are in place; L and U are green. Ledger: L2-c2-b6-fix-1 and probes-4-apply-C2-3 left-for-builder with the named remainders (A3, B4a), WB-export-4 fixed in L::assets. Six new findings; one foreign defect: the fenced scenario corpus dispatches no new method, so the node story suite fails until W2 adds rows. Mark recorded after the final checks; nothing changed since.",
+   "mark": "20894387c97f5409a8a1cf00a2c0fb7a1ce6569d",
+   "files_changed": 20,
+   "tests": [
+    {
+     "test": "L::methods (TestBuildingMethods: frame sentences, RB-5 wording, 60-line cap)",
+     "state": "passed"
+    },
+    {
+     "test": "L::drift (TestDocsDrift: no gate, three fields, key form from finding-key.md)",
+     "state": "passed"
+    },
+    {
+     "test": "L::lists (TestAgentLists: the two agents' five methods, agreement with AF.AGENT_METHODS)",
+     "state": "passed"
+    },
+    {
+     "test": "L::rerun (TestFinishRerunRule: 5.4 over every method on disk, row 15 fixtures)",
+     "state": "passed"
+    },
+    {
+     "test": "L::quoted (TestQuotedToolsLines: shipped reader over every agent file, fixture both ways)",
+     "state": "passed"
+    },
+    {
+     "test": "L::paths (TestPathsClasses: unsuffixed write classes, config-schema keys)",
+     "state": "passed"
+    },
+    {
+     "test": "L::assets (TestAssets: citations exist, c1-c3 name the four files, demo-ci.yml five steps and vhs-action pin)",
+     "state": "passed"
+    },
+    {
+     "test": "L::pinned (TestPinnedSentences: p1-p15, c1-c4, PD read from AF)",
+     "state": "passed"
+    },
+    {
+     "test": "L::commands (TestCommands: the three commands named, registered, wall-allowed)",
+     "state": "passed"
+    },
+    {
+     "test": "U::served (TestStoryReachesItsMethod, rows 1-7 through the real survey)",
+     "state": "passed"
+    },
+    {
+     "test": "U::unknown (TestUnknownMethod, row 13: survey resolves, no file, no listing)",
+     "state": "passed"
+    },
+    {
+     "test": "X::sweep_fields (test_schemas__agents_support.py::SweepFieldsAgree)",
+     "state": "absent (collected, 3 tests, per the plan's 'X is not run'; it first runs when schemas is stacked below)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "L::methods break: the M2 sandbox sentence dropped from a scratch copy of M/ci.md",
+     "test_that_failed": "TestBuildingMethods::test_building_methods_carry_the_frame_sentences (scratch run: the missing sentence is named)"
+    },
+    {
+     "applied": "L::drift break: `gate green` added to the sweep's Finish in a scratch copy of M/docs-drift.md",
+     "test_that_failed": "TestDocsDrift::test_no_gate_and_no_rerun_sentence_in_finish (scratch run)"
+    },
+    {
+     "applied": "L::lists break: `ci` removed from a scratch copy of A/devops.md",
+     "test_that_failed": "the list-vs-row check of TestAgentLists (scratch run: devops's list is short of its row)"
+    },
+    {
+     "applied": "L::rerun break: the re-run sentence added to a scratch copy of M/demo.md",
+     "test_that_failed": "TestFinishRerunRule::test_break_adding_the_sentence_to_demo_is_reported"
+    },
+    {
+     "applied": "L::quoted break: A/demo-recorder.md's tools line unquoted on a scratch copy",
+     "test_that_failed": "TestQuotedToolsLines::test_break_unquoting_demo_recorder_is_raised (FrontmatterError raised)"
+    },
+    {
+     "applied": "L::paths break: paths.ci to paths.source in a scratch copy of M/ci.md",
+     "test_that_failed": "TestPathsClasses::test_break_naming_paths_source_in_ci_is_reported"
+    },
+    {
+     "applied": "L::assets break: AC.tape to AC.tap in a scratch copy of M/demo.md",
+     "test_that_failed": "TestAssets::test_break_citing_a_missing_asset_is_reported"
+    },
+    {
+     "applied": "L::pinned break: p7 deleted from a scratch copy of M/docs-drift.md",
+     "test_that_failed": "TestPinnedSentences::test_break_deleting_p7_is_reported"
+    },
+    {
+     "applied": "L::commands break: `vsdd obs up` added to a scratch copy of M/observability.md",
+     "test_that_failed": "TestCommands::test_break_naming_vsdd_obs_up_in_observability_is_reported (outside the devops row's groups)"
+    },
+    {
+     "applied": "U::served break: the service check run for a method with no file (the shipped tree untouched)",
+     "test_that_failed": "TestStoryReachesItsMethod::test_break_a_method_with_no_file_ends_the_service"
+    },
+    {
+     "applied": "U::unknown break: the name added to a scratch copy of A/devops.md",
+     "test_that_failed": "TestUnknownMethod::test_break_adding_the_name_to_the_agent_file_fails_the_listing_half"
+    },
+    {
+     "applied": "X::sweep_fields break: `fixable` renamed to `fixable_keys` in a scratch copy of the method text",
+     "test_that_failed": "SweepFieldsAgree::test_break_renaming_fixable_in_the_method_is_reported"
+    }
+   ],
+   "spec_readback": "Four spec files changed: rewrite/spec/topics/agent-file.md (template: tools 'in double quotes when it names an MCP tool', effort 'low for the clerk', color 'yellow for the clerk', Inputs ending with the blocked sentence, the frame's Method paragraph plus the builders' closing line, the empty stamped:shared pair; the quoting rule in 'Two more keys'; the new 'Method files' section with the Finish rule; the complete example's Inputs and Method in the frame's words, one markdown block kept so RL's example test still reads it); rewrite/spec/agents/devops.md (D1's two sentences and the When of the three, Returns as built); rewrite/spec/agents/technical-writer.md (Is given gains sweep name and tree root, the When of the four, D6's severity and key sentences, Returns as built); rewrite/spec/agents/demo-recorder.md ('a script may start from assets/demo/', Returns as built). Read back, unchanged: rewrite/spec/agents/clerk.md, rewrite/spec/topics/agent-shared-block.md, rewrite/spec/tables/severity.toml (git diff empty). Search of rewrite/spec for 'runs the observability stack': only rewrite/spec/commands/obs.md, where the words describe the operator's own tool.",
+   "check_output": "build.py: 'build: 0 file(s) regenerated'; build.py --check: 'build --check: all generated copies are current'; check.py static: '30/30 checks passed'; pytest line: '1 failed, 298 passed, 2 skipped in 129.06s' with 'FAILED tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node'; node: 'tests 132 / pass 131 / fail 1' with 'every method is dispatched by some scenario -- AssertionError: no scenario dispatches the method ci' at story.test.mjs:647; spec_lint: 'registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow / 0 problem(s)'. The single failure in both batteries is one root cause, WB-agents-support-6: the fenced scenario corpus (TW/story_scenario.mjs) dispatches none of the six new methods, and TW/ is fenced so no agent unit can restore the suite. It fails deterministically (twice, in both runners), not under load; ruff was not run (the lint unit owns the tool's introduction; check.py static covers the tree).",
+   "tests_passed": 298,
+   "tests_failed": 1,
+   "findings_fixed": 3,
+   "findings_left": [],
+   "new_findings": 6,
+   "departures_from_plan": [
+    "The plan's section 8 whole-suite step was replaced by the launch correction's measured pytest line; the whole suite runs at the orchestrating session's full check.",
+    "The docs.md Inputs tail was taken word for word except the RB-5 wording ('with no attribution line'), per the launch notes, which hold over the plan.",
+    "Nine of the twelve section-7 breaks are committed break tests; three (L::methods, L::drift, L::lists) were demonstrated in scratch runs naming the test that failed, to avoid any file change after the mark.",
+    "tests/lint/test_agents_support_files.py states the 60-line cap and the frame sentences for the six, since AF's METHOD_* tables carry no rows for them until lint-close (the plan's 3.5); no AF sentence changed."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/topics/agent-file.md",
+    "rewrite/spec/agents/devops.md",
+    "rewrite/spec/agents/technical-writer.md",
+    "rewrite/spec/agents/demo-recorder.md"
+   ],
+   "deferred": [
+    "maintain.js dispatching docs-drift and fix stories from fixable: wf-maintain (4) / G4b; shipped and listed, nothing runs it",
+    "The clerk re-running a moved job command other than story deliver: prelude (3) D7, with relay()'s 'This command is a job.' line (part 5 of probes-4-apply-C2-3)",
+    "A story whose impl_method its agent does not list checked at the plan gate: G5, AS-1; the agent's blocked answer and U::unknown hold meanwhile",
+    "Stamps by whether an agent returns findings, not by tier: B4a, AS-2; docs-drift states the severity rule and key form, tied to the sources",
+    "Flag duties of ci, docs, release-notes: flags-duties (6); the six stay within 60 lines",
+    "The six's rows in AF's tables: lint-close (6) 3.5; the screenshot route S5P-N12: B8; P/assets/ hunk: export (landed, nothing further owed)"
+   ],
+   "needs": [
+    {
+     "from_unit": "W2 (the fence: next/tests/workflows, step 6's package)",
+     "what": "Scenario rows in TW/story_scenario.mjs that dispatch the six new methods (a chore story with impl_method ci, toolchain and observability; a docs story with claude-md and release-notes; a maintain run dispatching docs-drift), or the check scoped to the methods the corpus claims: without it the node story suite and its pytest wrapper fail once this unit lands",
+     "blocking": true
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-agents-support-6",
+     "file": "next/tests/workflows/story_scenario.mjs (and the check at story.test.mjs:636)",
+     "package": "W2",
+     "blocking": true
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_schemas__agents_support.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "The unit is built as planned, with no blocker of its own. It cannot land yet: the node story suite and its pytest wrapper fail on a test in the fenced corpus, which only W2 can change (WR-9). No major is on the path of ordinary use.\n\n**Tree and paths.** The tree equals the mark 20894387; I compared every tracked and untracked file with it. Every changed path is inside the unit's lines of wave-2/paths.txt or is a record file under rewrite/findings. Nothing shows an agent read or wrote the main checkout. The only ignored entry is next/.venv/.\n\n**Checks.** My numbers match the builder's:\n- build --check is clean.\n- check.py static: 30/30.\n- spec_lint: 0 problems.\n- pytest line: 1 failed, 298 passed, 2 skipped. The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node; it fails again alone, so it is not load.\n- node: 132 tests, 131 pass. The failure is 'no scenario dispatches the method ci' at story.test.mjs:647.\n- ruff F821/F822 is clean. The default rule set finds F841 and E402 in two of the new test files (WR-4); the builder did not run ruff.\n- The environment run passes: 32 passed under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, a non-English LC_ALL, stdin closed, and TMPDIR a symlink to a directory with a space.\n\n**Breaks.** I ran all twelve of the plan's breaks, and two more on WB-export-4's file, in a clone of the mark. Each fails a test, including the three the builder only demonstrated in scratch runs.\n\n**Interfaces.** I checked 29; 28 are as promised. The one missing is L.SUPPORT_METHODS, the shared name of 3.5 and section 4; it is absent and the account does not report it (WR-1).\n\n**Rows of 1.4.** Rows 1 to 16 hold. I ran rows 1 to 7 and 13 myself through the real `vsdd survey story`. Row 9 is right in the text, but its 'whole command of its own Bash call' half has no test (WR-3).\n\n**Five-point surface (plan 5.4).** I probed it and its grammar is not total. Five spellings of a job gate with no re-run sentence pass the lint, among them '`vsdd gate green`' and 'the green gate' (WR-2).\n\n**Ledger outcomes.** I checked three and confirmed three:\n- L2-c2-b6-fix-1, left-for-builder: right. The sentence is still absent from research-and-browser-tools.md; parts 1 and 2 are built.\n- probes-4-apply-C2-3, left-for-builder: right. Part 5 goes to prelude, per wave-2 ORDER.md line 558.\n- WB-export-4, fixed: confirmed. Removing a step, or changing the pin to @v2, fails the asset test, and the file's pin equals the f6d7db07 that export.md records.\n\n**The builder's six new findings.** All are well founded. WB-6 is reproduced; WR-9 adds that story-rest's D9 already settles it and should be brought forward by the owner of the fenced files.\n\n**Departures.** All four the builder reported are right:\n- the measured pytest line in place of the whole suite;\n- the RB-5 wording in the Inputs tail;\n- the scratch demonstrations of three breaks;\n- the per-method checks kept in L.\n\nWhat is missing is the unreported absence of SUPPORT_METHODS. Pass on to the units built against this one that the six methods and both agent lists match 3.1 to 3.3.",
+   "tests_rerun": "The five checks, each as one call in the worktree:\n- build --check: 'all generated copies are current'.\n- check.py static: 30/30 passed.\n- pytest line: 1 failed, 298 passed, 2 skipped in 124.64s. The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node; run alone it fails again ('1 failed in 0.41s').\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 132, pass 131, fail 1 ('every method is dispatched by some scenario', story.test.mjs:636).\n- spec_lint: 0 problems.\n\nNo target of the pytest line was dropped; every file exists.\n\nRuff:\n- F821/F822 over the three new test files: 'All checks passed!'.\n- Default rule set: F841 at test_agents_support_files.py:328 and E402 at test_agents_support_story.py:26.\n\nThe unit's own L and U files: 32 passed in the clone of the mark, and 32 passed under the environment step (git config off, de_DE and fr_FR LC_ALL, stdin closed, TMPDIR a symlink to a directory with a space).\n\nBreaks, applied in a clone of refs/widen/agents-support/last and run with the worktree's .venv python:\n- L::methods, L::drift, L::lists, L::rerun, L::quoted, L::paths, L::assets, L::pinned, L::commands, U::served (ci.md deleted) and U::unknown: each failed the named test.\n- WB-export-4: removing a step from demo-ci.yml, or changing the pin to @v2, failed the asset test.\n- Probes: cutting the whole-command clause from ci.md failed nothing (70 passed); a `git push` span added to ci.md was not reported.\n\nI also ran the real survey for observability, claude-md, no-such-method and the docs default: each exits 0 with the expected impl_agent and impl_method. X (the cross test) was read, not run.",
+   "interfaces_checked": 29,
+   "interfaces_as_promised": 28,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 3,
+   "findings": 10,
+   "blockers": 0,
+   "majors": 4
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all nine findings of unit agents-support in /Users/jmagady/dev2/vsdd-factory-units/agents-support (worktree, branch widen/agents-support, base 2bef6fb5); WR-agents-support-9 is not-fixed by design (a fenced file another party owns) and stands as foreign defect F1-2. Two hunks outside the unit's own files, both sanctioned or declared: next/plugins/vsdd-factory/methods/docs.md (WR-7, the granted one-sentence RB-5 hunk) and next/plugins/vsdd-factory/agents/devops.md is already a sanctioned hunk of this unit (Inputs gained the whole-command clause for WR-3a). Checks: build.py --check clean; check.py static 30/30 PASS; spec_lint 0 problems; the unit's pytest line in one process = 314 passed, 2 skipped, 1 xfailed, 1 failed, where the one failure is the fenced node wrapper test/lint/test_story_workflow.py::test_story_scenarios_pass_in_node carrying WR-agents-support-9 (it failed alone too, so it is not load; it is F1-2, the finding itself, not a load casualty); node suites 132 tests, 131 pass, 1 fail ('no scenario dispatches the method ci' \u2014 the same WR-agents-support-9); ruff --no-cache clean over the three touched test files. Changes to promised interfaces, for units built against them: (1) L.SUPPORT_METHODS is the new shared name of plan 3.5, per method agent/gate/data/commits, from which THE_SIX and BUILDING derive; (2) L::rerun's grammar widened, a job Finish is any case-insensitive mention of gate red/green and must hold the literal backticked `gate ...` and the sentence, other spellings are named \u2014 lint-close takes over both names as the plan says; (3) ci's Steps reordered to write, demo asset, parse, and step 2 now pins every action outside `actions/` (plus every image) to a full id or digest; (4) the five former negated Do-not sentences moved to the closing lines of ## Steps in five methods, L::pinned cells updated; (5) docs-drift step 3 now names `title`, p7 reworded to 'never `done` with an empty `findings` list'; (6) A/devops.md Inputs gained 'run as the whole command of its own Bash call'. Break tests fail without the fix for every finding but WR-9 (whose evidence is the red node suite itself) and WR-8 part 4 (spec-summary wording, recorded as F1-1 for the orchestrating session, which owns registry.toml and the brief regeneration). Target files with no file in this worktree: none dropped; every targeted file exists here. The scratch-mark command printed commit 4dc986d1514094d11753b84a1bec93eca849fdb1.",
+     "mark": "4dc986d1514094d11753b84a1bec93eca849fdb1",
+     "tests_passed": 314,
+     "tests_failed": 1,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: '30/30 checks passed'. pytest line (one process, unit's own files + test_story_ready.py + test_e2e_fixture.py + test_step_results.py + test_ordinary_commands.py + tests/lint): '1 failed, 314 passed, 2 skipped, 1 xfailed in 105.65s' \u2014 the failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, the pytest wrapper of the fenced node suite carrying WR-agents-support-9 (F1-2); it fails alone too, so it is not load. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 tests, 131 pass, 1 fail ('no scenario dispatches the method ci' \u2014 the same finding). ruff check --no-cache over the three touched test files: 'All checks passed!'. spec_lint: '0 problem(s)'.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-support-F1-1",
+       "file": "rewrite/spec/registry.toml ([agent.devops] summary, line 1719) and rewrite/spec/packages/A5.md line 23",
+       "package": "A5",
+       "blocking": false
+      },
+      {
+       "id": "WR-agents-support-F1-2",
+       "file": "next/tests/workflows/story.test.mjs (test 'every method is dispatched by some scenario', line 636; pytest wrapper next/tests/lint/test_story_workflow.py)",
+       "package": "W2",
+       "blocking": true
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-agents-support-9",
+       "outcome": "not-fixed",
+       "what_was_done": "Recorded as foreign defect WR-agents-support-F1-2 (blocking) rather than edited: tests/workflows/story.test.mjs is a fenced file owned by no wave-2 unit, and the fix is story-rest's D9 brought forward by the orchestrating session, exactly as the finding proposes. Evidence on this tree: node suites report 132 tests, 131 pass, 1 fail ('no scenario dispatches the method ci'), and its pytest wrapper tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails identically when run in this unit's line and when run alone, so it is not load. Added the mirror test as an expected failure naming the finding id: it xfails while the fenced file still reads every shipped method and passes once D9 lands.",
+       "test": "next/tests/lint/test_agents_support_files.py :: TestFencedStoryScenarioCoverage.test_the_fenced_story_test_no_longer_reads_every_shipped_method (@unittest.expectedFailure, currently xfailed); node --test output on this tree"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree is the last mark (refs/widen/agents-support/last = 4dc986d1): every tracked and untracked file is byte-identical to it. I read the whole fix diff 20894387..4dc986d1. No target of the pytest line was dropped; all of them name files.\n\nChecks, each run as one Bash call:\n- build.py --check: \"all generated copies are current\".\n- check.py static: 30/30 checks passed.\n- spec_lint: 0 problems.\n- ruff check --no-cache, with --select F821,F822 and with the default rules, over the three unit Python files: \"All checks passed!\" both times.\n- node --test (workflows and conformance): 132 tests, 131 pass, 1 fail, at tests/workflows/story.test.mjs:636, \"no scenario dispatches the method ci\". This is WR-9.\n- pytest, the unit's line in one process: 1 failed, 314 passed, 2 skipped, 1 xfailed in 181.99s. The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, WR-9's wrapper. Run again alone it fails again (1 failed in 0.64s), so it is not load.\n- tests/cross/ stays out of the line. The cross test test_schemas__agents_support.py was read, not run: P/schemas/sweep-data.schema.json (the schemas unit's) is not in this tree. Its break now calls _result_problems on the broken Result.\n\nRows of 1.4: I ran rows 1-7 and 13 through the real survey (story_ready.make_project + vsdd survey story --json, in a mktemp dir).\n- Rows 1-7: every case exits 0 with the expected agent and method; the file exists and the agent lists it.\n- Row 13: no-such-method resolves to devops, with no file and no listing.\n- Row 12: build --check is clean.\n- Rows 9-11 and 14-16: their lint tests pass.\n\nBreaks, in a clone of the last mark made as ORCHESTRATION.md section 3 and the task give it, run with the worktree's .venv python -B. The tests fail as they should for:\n- WR-1: ci's gate set to red, docs-drift's commits set to True, claude-md's agent set to devops.\n- WR-2: `vsdd gate green` with the sentence cut; the backtick-only regex restored.\n- WR-3a: the clause cut from ci.md, and from devops.md.\n- WR-3b: `git push origin HEAD` added.\n- WR-4: AC.tap.\n- WR-5: steps swapped back.\n- WR-6: the secret sentence moved back into Do not, and toolchain's \"Never\" sentence moved back.\n- WR-7: the old spelling restored in docs.md, and in repo-setup.md.\n- WR-10: `title` dropped; p7's old words restored.\n\nBreaks that expose what is still open:\n- WR-2: arbitrate.md's Finish set to \"Run the `green` gate as given\" (and to \"Run gate `green` as given\"), with no re-run sentence: L::rerun and all of test_agent_files.py pass, 43 passed.\n- WR-3b: `git log --oneline <range>` in release-notes.md and `git add -A` in ci.md are both granted families, and both fail the git-family test.\n- WR-9's mirror test: with story.test.mjs's readdirSync string replaced (D9 landed), the expectedFailure test is reported FAILED as an unexpected success.\n\nProbes:\n- The new rerun grammar finds nothing over the 53 methods of agents-builders/last and agents-analysis/last.\n- The new Do-not lint finds no negated bullet in those units' methods.\n- The token-based grammar proposed under WR-2 has no false positive over all 74 method texts and catches all 14 spellings tried.\n\nFor the orchestrating session:\n- methods/docs.md has no line in wave-2/paths.txt. The fixer changed one sentence in it (WR-7) and declared that change as a hunk.\n- WR-6 and WR-10 change pinned placement and pinned words of plan 3.2 (p4, p5, p8, p13, p14 now close ## Steps; p7 reworded), which the session records.\n- docs-drift's ## Do not is now empty; the seven-heading rule allows that.\n\nNo failure of another unit's file was met that this unit did not cause. WR-9's fenced test is kept under its own id, package W2.\n\nCleanup: the two mktemp directories I made (the clone and the logs) and my scratchpad scripts are removed. There is no __pycache__ under next/plugins. I wrote rewrite/findings/outcomes/widen-agents-support-confirm.json (WR-2, WR-3, WR-8, WR-9) and rewrite/findings/sources/extra-widen-agents-support-confirm.json (C1-1 to C1-3). Both parse as arrays.",
+     "checked": 10,
+     "confirmed": 6,
+     "still_open": 7
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of unit agents-support in /Users/jmagady/dev2/vsdd-factory-units/agents-support (branch widen/agents-support), six findings fixed, one foreign defect confirmed and routed. WR-2: the job-gate Finish grammar in TestFinishRerunRule is now total -- literal `gate <name>` spans (names from AF.JOB_GATE_NAMES) are removed from the Finish and three clauses hold on what remains (unreadable gate+name bullet; plain 'closing command' with a job name and no literal span; re-run sentence required exactly when a literal span stands); JOB_MENTION_RE deleted; clean over all 21 shipped methods; 15 spelling fixtures each caught; break test on the arbitrate `green` gate spelling. WR-3: git spans are mapped through imported vsdd.rules.auto_allow.FAMILY past git's global options (-C/-c/--no-pager/--git-dir=/--work-tree=), with granted-span fixture and push breaks (bare, -C, --no-pager, -c, --work-tree= forms). WR-8: spec sentences corrected in rewrite/spec/topics/agent-file.md (blocked sentence holds in ## Inputs; stop sentence of the owners' tier, or the spike method's own) and rewrite/spec/agents/technical-writer.md (fix-pass `resolutions`), twin clause in rewrite/spec/agents/devops.md; part 4 ([agent.devops] summary '... and the product's monitoring configuration' + regenerated A5.md) is the orchestrating session's, since registry.toml is config-set's hunk and gen_packages.py is out of bounds (ledgered separately as WR-agents-support-F1-1). WR-C1-1: TestFencedStoryScenarioCoverage removed. WR-C1-2: _commit_form_problems/_do_not_problems/_pinned_problems factored, every break test runs the live check, ast structural test added with a naming break test. WR-C1-3: the data column is held to schemas/<data>.schema.json required names in ## Result with plan-3.1 fallback for sweep-data, break test added. WR-9 is not-fixed here: reproduced on this tree ('no scenario dispatches the method ci', story.test.mjs:647), recorded as WR-agents-support-F2-1 in rewrite/findings/sources/extra-widen-agents-support-fix-2.json for story-rest/W2 (orchestrating session brings D9 forward); no in-file xfail was kept or re-added because C1-1 removes exactly that trap. Per the corrections to the launch notes, the whole suite was not run; the pytest line is the unit's measured set. The two initial check.py failures were __pycache__ dirs my own probe had created under the plugin (probe ran without -B); removed, and checks pass again. Interfaces promised by plan section 3 were not changed (SUPPORT_METHODS shape and the FACTORED problem-function names are additive). Scratch dirs: none created; none to remove.",
+     "mark": "84544cd585f834802f2e5d972376353d7c1c3cff",
+     "tests_passed": 374,
+     "tests_failed": 2,
+     "checks": "build.py --check: all generated copies are current. check.py static: 30/30 (after removing two __pycache__ dirs my probe had created under next/plugins; now 0). pytest line in one process (tests/unit/test_agents_support_*.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint): 320 passed, 2 skipped, 1 failed -- the failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, the wrapper of the foreign WR-9 defect, not load (the node suite fails identically when run alone). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 55 tests, 54 pass, 1 fail ('no scenario dispatches the method ci', story.test.mjs:647, the WR-9/W2 defect). spec_lint: 0 problem(s). No load-only failures observed: the flaky candidates named in the launch notes (test_check.py::test_every_registered_check among them) passed inside the line run. Tally 374 passed / 2 failed executions is one distinct defect (the node story test executed by two runners); every target of the line named files in this worktree, so no target was dropped. Mark recorded: sh rewrite/tools/unit.sh mark agents-support fix-2 => 84544cd585f834802f2e5d972376353d7c1c3cff.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-support-F2-1",
+       "file": "next/tests/workflows/story.test.mjs",
+       "package": "W2",
+       "blocking": true
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-agents-support-9",
+       "outcome": "not-fixed",
+       "what_was_done": "Foreign file, not edited. Defect reproduced on this tree: node --test fails 'no scenario dispatches the method ci' (AssertionError at story.test.mjs:647; expected set from readdirSync(methods) at line 636), so the pytest wrapper fails too. Fix is story-rest's D9 brought forward by the orchestrating session; recorded as WR-agents-support-F2-1 in rewrite/findings/sources/extra-widen-agents-support-fix-2.json. No replacement xfail added in this unit's lint, because C1-1 removes exactly that unexpected-success trap.",
+       "test": "node --test tests/workflows/story.test.mjs => 54 pass, 1 fail ('no scenario dispatches the method ci'); tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails with it"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the last mark 84544cd5 (refs/widen/agents-support/last). Every changed and untracked file matches the mark byte for byte (cmp), so the tree is the mark's tree. Breaks were made in a clone of that mark, as ORCHESTRATION.md section 3 gives it, and run with next/.venv/bin/python -B -m pytest. The clone was clean after each break.\n\nChecks:\n(1) build.py --check: \"build --check: all generated copies are current\", exit 0. build.py was not run, because no source changed.\n(2) check.py static: 30/30 checks passed.\n(3) pytest line, one process: 1 failed, 320 passed, 2 skipped in 296.89s.\n- The one failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node. It failed again run alone (1 failed in 2.60s), so it is not load; it is WR-agents-support-9.\n- The 2 skips are not this unit's: the skip markers of the set are environment-gated, in tests/lint/test_ci_fixtures_tracked.py and test_ci_workflow.py.\n- No target was dropped: every file of the line exists.\n- The unit's lint file alone gives 50 passed.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 132, pass 131, fail 1. The failure is 'every method is dispatched by some scenario' ('no scenario dispatches the method ci', story.test.mjs:647). That is WR-9, a fenced file of W2.\n(5) spec_lint: 0 problems.\nAlso run, the checklist's ruff lines over the unit's three Python files: --select F821,F822 and the default rule set both print \"All checks passed!\".\n\nBreaks in the clone:\n- WR-2: restoring JOB_MENTION_RE fails 2 tests. arbitrate.md's Finish on disk set to the `green`-gate spelling fails the on-disk test. Two cases still pass both lints (43 passed): arbitrate.md's Finish set to '- Run the closing command as given; again while it prints state `pending`.', and a wrapped bullet ('green' and 'gate' on different lines). Clause (ii) built as the finding gives it keeps all 21 shipped methods clean, and the only test it fails is the fixer's test_a_finish_that_names_no_gate_is_no_job.\n- WR-3: restoring the git-<word> map fails 2 tests, and the old GIT_SPAN_RE fails 1. Removing the option skipping (_git_subcommand returns the first word) fails none of the 10 TestCommands tests. `git --no-pager log`, `git -c core.abbrev=short commit -m x` and `git --git-dir=<d> log` return [], though rules/auto-allow.md's form is `git [-C <dir>] <sub>`.\n- C1-1: with the readdirSync string replaced in story.test.mjs, the lint file passes (50 passed).\n- C1-2: inlining a predicate into the secret-sentence break test makes the structural test fail. Weakening _do_not_problems makes its break test fail.\n- C1-3: removing the data loop fails the break test, and ci's data set to fix-data fails the live test. ci's data set to 'implemnt-data' passes (3 passed).\n- WR-8: the rewritten sentences of agent-file.md, technical-writer.md and devops.md agree with test_agent_files.py (the blocked sentence in ## Inputs, and SPIKE_STOP_SENTENCE for spike) and with fix-findings.md's Result (`resolutions`). Part (4), the [agent.devops] summary in registry.toml and A5.md line 23, still says 'the observability stack'. The finding's own fix gives that part to the orchestrating session, and registry.toml is outside this unit's lines, so it is not listed here. It stays carried as WR-agents-support-F1-1 (A5).\n\nObservation: the proposed_resolution of WR-agents-support-F1-2 in rewrite/findings/sources/extra-widen-agents-support-fix.json still says the expected failure TestFencedStoryScenarioCoverage stands in this unit's lint. C1-1 removed that test, and F2-1 carries the current resolution.\n\nNo new ids, and no foreign problem that is not already ledgered, so no sources file was written. Written: rewrite/findings/outcomes/widen-agents-support-confirm-2.json, which parses as an array. All scratch directories I made are removed.",
+     "checked": 7,
+     "confirmed": 3,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-agents-support-2",
+    "severity": "major",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "problem": "Two parts of the prescribed approach were built narrower than the finding gives them. (1) Clause (ii) requires a whole-word red or green in the Finish ('if not literal and self.NAME_RE.search(finish)'). So the case the finding names, a Finish that says 'the closing command' and names no gate, is still read as no job, and the new test test_a_finish_that_names_no_gate_is_no_job asserts that []. On disk in a clone of the mark, arbitrate.md's Finish set to '- Run the closing command as given; again while it prints state `pending`.' (no re-run sentence) passes this lint and all of test_agent_files.py (43 passed). (2) Clause (i) reads physical lines, not sentences or bullets. A wrapped bullet ('- Close the run with the green\\n  gate as given; ...') returns [], and on disk it passes both lints. The finding's named spellings are fixed, and restoring JOB_MENTION_RE fails 2 tests. On the path of ordinary use through row 15.",
+    "proposed_fix": "Build (ii) as the finding gives it: a 'closing command' not preceded by 'No ', in a Finish that holds no backticked `gate <name>` span of any name (`gate [a-z][a-z-]*`), is reported as unreadable. Drop the NAME_RE condition. Measured in a clone: all 21 shipped methods stay clean, and only test_a_finish_that_names_no_gate_is_no_job fails. Change that test's 'plain' fixture into one that must be reported, and keep the 'No closing command' fixture as no job. Read clause (i) by bullet (a '- ' line with its indented continuation lines) and by sentence, and add the wrapped fixture. Breaks: restore the NAME_RE condition, and the plain fixture passes; read by line, and the wrapped fixture passes.",
+    "packages": [
+     "A5"
+    ]
+   },
+   {
+    "id": "WR-agents-support-3",
+    "severity": "major",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "problem": "Class not closed. Parts 1 and 2 as written are fixed (FAMILY imported; log, add and status pass; spans with an option before the subcommand are read), but the fix adds a second reading of git's options, GIT_GLOBAL_VALUED and GIT_GLOBAL_FLAGS, and it disagrees with the shipped reader. (1) The form auto-allow approves is `git [-C <dir>] <sub>` (rewrite/spec/rules/auto-allow.md; auto_allow._git_form skips only -C <dir>). Yet `git --no-pager log`, `git -c core.abbrev=short commit -m x` and `git --git-dir=<d> log` each return [] from _git_family_problems. (2) No test guards the option skipping. With _git_subcommand returning the first word, all 10 TestCommands tests pass. test_break_git_global_options_still_reach_the_subcommand asserts only that 'push' is in a message, and the quoted span in every message holds that word. (3) The messages mislead. `git show`, `git rev-parse`, `git rm` and `git mv` are reported as 'in no granted family', though [[table:command-families]] puts them in git-read and git-commit, which the row grants. `git --no-optional-locks status` is reported with the option named as the subcommand. Not on the path of ordinary use.",
+    "proposed_fix": "No option list in the lint: read the span as rules/auto-allow.md gives the form. Skip exactly -C and its one value, and take the next word as the subcommand. It must be a key of the imported FAMILY, with its family in the row's commands. Report any other word before the subcommand, and any subcommand outside FAMILY, as 'a git form auto-allow does not approve (git [-C <dir>] <sub>)'. Drop GIT_GLOBAL_VALUED and GIT_GLOBAL_FLAGS. Tests: `git -C <worktree> status --short` passes (break: stop skipping -C, and it is reported); `git --no-pager log` and `git -c core.abbrev=short commit -m x` are reported (break: restore GIT_GLOBAL_FLAGS, and they pass); the global-options break test asserts the subcommand named in the message, not the span text.",
+    "packages": [
+     "A5"
+    ]
+   },
+   {
+    "id": "WR-agents-support-9",
+    "severity": "major",
+    "file": "next/tests/workflows/story.test.mjs (lines 636, 647; fenced)",
+    "problem": "Still red. node reports 132 tests, 131 pass, 1 fail: 'every method is dispatched by some scenario', 'no scenario dispatches the method ci'. The expected set still comes from fs.readdirSync(path.join(PLUGIN, 'methods')). The pytest wrapper tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails in the line and again run alone (1 failed in 2.60s), so it is not load. The file is not this unit's. On the path of ordinary use: a check cannot pass.",
+    "proposed_fix": "The orchestrating session brings story-rest's D9 forward as the change of the fenced files' owner (ORCHESTRATION.md 6.2), before the first wave-2 agent unit lands. The expected set becomes the [[story-kind]] defaults of py/vsdd/policy/artifacts.toml plus D9's seven named methods. Check: the node suites pass on this tree. Break: leave out a scenario for a kind's default method. Also carried as WR-agents-support-F2-1.",
+    "packages": [
+     "W2"
+    ]
+   },
+   {
+    "id": "WR-agents-support-C1-3",
+    "severity": "major",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "problem": "Class not closed. The data column is held only for a name that has a shipped schemas/<data>.schema.json or a DATA_FIELD_FALLBACK entry. Any other name falls to the default of DATA_FIELD_FALLBACK.get(row['data'], ()), so it has no required fields and passes. In a clone, with ci's data set to 'implemnt-data', TestSupportMethodsTable gives 3 passed. This is a check that passes when it cannot measure, against plan 5.1. The named case is fixed: removing the data loop fails the sweep-data break, and setting ci's data to fix-data fails the live test. Beside it: DATA_FIELD_FALLBACK['sweep-data'] repeats the three names that TestDocsDrift spells inline. Not on the path of ordinary use.",
+    "proposed_fix": "In _support_problems, report a data name that has neither a shipped schema nor a fallback entry ('names no shipped schema and no fallback: cannot measure'); never read it as no required fields. Have TestDocsDrift.test_the_three_field_names_in_backticks_in_the_result read DATA_FIELD_FALLBACK['sweep-data'] while the schema is unshipped. Break: set ci's data to 'implemnt-data', and the row is reported.",
+    "packages": [
+     "A5"
+    ]
+   }
+  ]
+ }
+}

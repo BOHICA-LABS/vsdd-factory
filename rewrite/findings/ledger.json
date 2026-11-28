@@ -12246,6 +12246,53 @@
   }
  },
  {
+  "id": "fix-gate-wave-C1-1",
+  "origin": "fix-gate-wave, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "C2-1's class is not closed: the fix story's source is still not always the finding key. C2-1 covered its own case (the second cutter, now deleted; one cutter, treejob._key_of at 190). Two more cases on the same mechanism, the one writer of a fix story's source (fixstories._one, _frontmatter). (1) Not caused by this round: _frontmatter writes 'source: \"' + _clean(source) + '\"', and _clean turns '\"' into a single quote, a newline into a space, and strips. treejob.finding does not screen the path, and D7 places the suite's finding at the first failing test's file. Measured with fix_units and the group {'suite': [{'key': 'integration:tests/a\"b/test_x.py:W-01/suite', '_check': 'suite'}]}: the stored source is \"integration:tests/a'b/test_x.py:W-01/suite\" (not the key), story_unit.build answers fixes with the rewritten form, and a second identical call mints S-0.02 instead of serving S-0.01. That breaks 3.4 ('admitted again, not written twice') and workflows/wave.md's key-to-delivered-story match. (2) Follows from C2-1's fix, which deleted _source_of; latent, since gate wave is today the only caller and passes only treejob's keys: fix_units has no length rule of its own. A key of 191 to 200 characters, which the finding schema admits (maxLength 200) and which story new-fix will hand to this module, is refused. Measured with the key 'integration:' + 'z' * 183 (195 characters): the line 'the fix story for suite cannot be served: frontmatter_invalid: .factory/stories/E-0/S-0.03.md frontmatter line 10 is 205 characters; at most 200.'",
+  "proposed_resolution": "One rule in one place instead of another patch. In treejob.finding, the one builder, a key becomes flat-line safe by construction: a key holding '\"', '\\\\', a control character or a newline, or longer than KEY_LIMIT, takes the digest form _key_of already gives a long key. fixstories._one writes the source verbatim and checks it reads back: when 'source: \"<key>\"' is over the flat line limit, or load_artifact would not read it back as exactly the key, the group is answered as a refusal line naming the rule, never as a rewritten source. Drop _clean from the source line. Test fix::source_round_trips, a differential over generated keys (quote, backslash, tab, newline, non-ASCII, lengths 190, 191 and 200): the stored source loads back equal to the key and a second fix_units call serves the same story id, or the group is a line; story_unit.build(...)['fixes'] == [key] for every key served. Break: restore _clean on the source line (the quote case mints twice). When delivery-governed builds story new-fix on this module, it passes keys through the same rule.",
+  "packages": [
+   "G6a"
+  ],
+  "unit": "wave-checks",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-gate-wave-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For G6a (the unit wave-checks, wave 2, cut once this round has landed; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it and five hunk lines stand for it in wave-2/paths.txt). Not on the path of ordinary use: it needs a file path that holds a quote after a backslash, a doubled backslash, or a line separator outside ASCII (U+0085, U+2028, U+2029). What landed: one cutter of a finding's key (treejob._key_of, at 190 characters, digesting a key that holds a quote, a backslash, a C0 control or DEL), the check carried with the finding, no second cutter and no tail parse; the measured quote case through gate wave is served. What stands, as the round's second confirmation measured it: the guarantee is a list of characters and not the reader's own rule, so a raw key with backslash-quote or a doubled backslash is stored changed and a second identical call mints a second fix story, and a path holding one of the three line separators gives a key whose group is answered as a refusal line; one sentence of rewrite/spec/commands/gate-wave.md ('a group whose key cannot be carried verbatim is answered as a line, never as a rewritten source'), the docstring of fixstories and a test comment say more than the code does. The remedy is a change of approach: one public predicate treejob.carried(key), true only when the source line is a single line within the flat-line limit that the frontmatter reader reads back as exactly the key; _key_of returns a carried key as it is and digests any other; fixstories._one refuses a key that is not carried before the lookup and the write; _UNSAFE_KEY and the test's copy of it go; the three texts state the read-back rule; fix::source_round_trips becomes a generated differential through both doors, with the two breaks the entry names.",
+   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (wave-checks)",
+   "recorded_in": "orchestrator-widen-fix-gate-wave.json"
+  }
+ },
+ {
+  "id": "fix-gate-wave-C1-2",
+  "origin": "fix-gate-wave, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/cross/test_baseline__gate_wave.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by WR-gate-wave-15's fix. The test's comment says 'and the file is committed', and the recorded outcome says the overview is written and committed, but both git calls do nothing and their results are not checked. In the product tree, .factory/ is ignored: it is the factory-artifacts worktree, as the sample's .gitignore says. Measured in a fixture project made by wave_project.make on develop: 'git add .factory/analysis' exits 1 ('The following paths are ignored by one of your .gitignore files: .factory'), and 'git commit -qm ...' exits 1 ('nothing to commit, working tree clean'). The overview stays an untracked file of the .factory worktree, under 'git -C .factory status' as '?? analysis/'. The share is still met if baseline's D9 reads the analysis files from disk (ANALYSIS_DIR is a path under the project root, 'counted in the calling process at every call'). If it reads them from a commit, the test fails when it is stacked on baseline, and the comment points the next reader at the wrong cause.",
+  "proposed_resolution": "In test_baseline_terms_of_a_wave, drop the two subprocess calls and the claim 'and the file is committed'. Assert instead that (ns.root / '.factory/analysis/codebase/overview.md') exists before 'gate ingest', since D9 counts the file on disk. If baseline turns out to read the analysis from the factory-artifacts branch, commit it there ('git -C .factory add analysis' and 'git -C .factory commit', each with check=True). Correct the outcome record's 'commits it'. The check runs once the unit is stacked on baseline: with the overview absent, ingest answers exit 1 on 3.4's share-not-met row and the test fails at 'assert code == 0'.",
+  "packages": [
+   "G6a"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-gate-wave-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "The two unchecked git calls ('git add .factory/analysis', 'git commit') are dropped from test_baseline_terms_of_a_wave together with the claim 'and the file is committed' \u2014 in the product tree .factory/ is ignored (it is the factory-artifacts worktree), so both calls exited 1 and did nothing, as measured. The test now asserts that .factory/analysis/codebase/overview.md exists before 'gate ingest', which is what baseline's D9 reads: the citations are counted on disk at every call ('Counted in the calling process at every call', rewrite/plans/widen/wave-2/baseline.md D9), so the share-met row is reached from the file on disk and no commit is involved; the corrected comment says so. The outcome record fix-gate-wave.json's WR-gate-wave-15 entry no longer says 'commits it' and states the on-disk assertion. The round-trip break of this fix cannot fail on this tree: the test skips while the baseline unit is not on the stack (import of vsdd.gates.baseline fails), with and without the fix \u2014 once stacked, the break that fails it is the share-not-met row, where 'gate ingest' answers exit 1 and 'assert code == 0' trips, as the confirming text predicted. What still cannot be shown until baseline is stacked: that the real 'gate ingest' writes the record and the applied judgments afterwards ('baseline' == 'applied', inherited >= 1) hold \u2014 the test itself carries that caveat forward.",
+   "where": "next/tests/cross/test_baseline__gate_wave.py::test_baseline_terms_of_a_wave; rewrite/findings/outcomes/fix-gate-wave.json (WR-gate-wave-15 corrected)",
+   "recorded_in": "fix-gate-wave-2.json"
+  }
+ },
+ {
   "id": "fix-preview-C2-1",
   "origin": "fix-preview, confirmation",
   "severity": "major",
@@ -14899,7 +14946,14 @@
   "problem": "Item 1 of section 4 of rewrite/plans/widen/wave-3/RESOLUTIONS.md (OV-1; H1, B4b), the design text the unit origin-verdict (wave 3, P4) is built against, was held by wave 3's spec pass until the unit hook-core had landed, which it did at 16:19 on 2026-11-28. The trunk's tests hold several of its files equal to the code as built, and origin-verdict's code does not exist yet, so each part is either true to write now or is origin-verdict's.",
   "proposed_resolution": "A spec round on the trunk (widen-spec-round-2) applies each part that the trunk's tests allow, by measurement, and names each part it leaves for origin-verdict with the test that would fail; the orchestrating session writes those into the unit's launch notes.",
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "W3SP-6",
+   "outcome": "fixed",
+   "what_was_done": "All six parts of OV-1 (rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4, item 1) are in the spec, and nothing of it is left for the unit origin-verdict. Each part was applied alone and followed by the same run, from next/ with python -B: tools/build.py --check ('all generated copies are current'), tools/check.py static (30/30), pytest of tests/lint with tests/unit/test_observe_event_types.py, test_schema.py, test_schema_fixtures.py and test_policy.py (502 passed, 2 skipped), pytest of the three other files that open a changed table (tests/unit/test_observe_stack_files.py, tests/hooks/test_session_rules_core.py, tests/hooks/test_auto_allow_inputs.py: 42 passed), and rewrite/tools/spec_lint.py (0 problems). The numbers were the same before the first change and after every part; no change was taken back. What reads each file was searched for in next/tests and next/tools first. (a) APPLIED, tables/event-types.toml: the rows workflow.launched and workflow.launch_unread, word for word, after step.rejected, and launches_pruned at the end of session.end's extras. Read by test_observe_event_types.py (every emitted type must be documented; a documented type nothing emits yet is allowed), test_observe_stack_files.py (line 24) and test_session_rules_core.py::test_tables_agree (line 171). (b) APPLIED, tables/events.toml: [events.PostToolUse] after [events.PreToolUse], the place of the EventSpec in the plan's section 2 (matcher ^Workflow$, mode notify, timeout 5, rules [script-origin]); 'Eight events are wired'; PostToolUse is out of the closing list of unwired events, and the reason it was there (the tool writes pr.created and pr.merged, the gates commit.made) now stands in the new row's comment, which also says the rule runs on PreToolUse and SessionStart and points at the rule table. No test or tool under next/ opens this file; the one mention is the comment at next/plugins/vsdd-factory/py/vsdd/hooks/registry.py line 89 ('The seven rows of tables/events.toml'), which the unit's plan changes to eight with its EventSpec. (c) APPLIED, tables/rules.toml: [rules.script-origin] directly above [rules.step-results], with tools Workflow on PostToolUse, Bash, StructuredOutput and SessionStart (the row of the plan's 3.3, which adds SessionStart for decision D39 answer 18), result 'None', relax 'Locked', fail 'open', and a comment saying why the row stands there. Read by test_session_rules_core.py::test_tables_agree (line 156; the rows compaction, lifecycle-log, purity-advice) and test_auto_allow_inputs.py::test_ties (line 507; the row auto-allow). (d) APPLIED, counted first: tables/rules.toml holds 18 rows, the registry 18 rules (17 in registry.toml, script-origin in registry.d/d36.toml), rules/ 18 files; tables/events.toml holds 8 rows. The rule units of wave 2 add rows to the code's registry, not to this table, so the item's numbers fit. Written: overview.md '18 rules'; topics/hook-runner.md 'eight events', '18 rules' and, the same count in the layout, '18 modules'; topics/hook-wiring.md 'Eight events are wired', and its note 'PostToolUse is not wired', which is the page's copy of the unwired list, now reads 'wired for Workflow alone (decision D36, below), and for no other tool' with its reason kept. (e) APPLIED, with nothing to add for the two writes: topics/rule-model.md has stated them since the design of D36 (last paragraph of 'Shipped scripts only': script-origin appends launch lines in the runner's own directory and refreshes that file's modification time; they are the two writes finding D36-3 names). One thing was added there: [[rule:script-origin]] closes the list of rule declarations, which had 17 links. The page is 15,455 of 16,384 bytes: whoever next adds to it must split it first (package H1's page). (f) APPLIED, schemas/caller-marker.schema.json, the design copy alone: the optional property origin, a closed object of the six keys state, run, workflow, digest, keys, name, all required. Measured: tools/build.py reads nothing under rewrite/ (no such path in the file) and --check stayed clean; the only test that reads the design's schema folder, tests/lint/test_seam_2_schema_names.py, compares file names. The two copies were not equal before this round either: the design copy is the shape of before the build (four untyped properties, open), the shipped one is typed and closed. So nothing holds the shipped copy to this text, and the shipped property stays the unit's (its plan, 3.4). In the design copy state is a string that points at tables/script-origin-codes.toml and not an enum: a list of states here would be a second copy that no test holds, and it would already differ from that table by session_cleared, which the unit adds. For the unit's launch notes, three things that follow from this text and are the unit's own: the shipped schema's enum (plan 3.4, its test schema_tie); rules/script-origin.md, whose 'Runs on' and row do not name SessionStart yet (its plan's spec files); and the layout of topics/hook-runner.md, which has no line for its modules origin.py and launches.py.",
+   "where": "rewrite/spec/tables/event-types.toml; rewrite/spec/tables/events.toml; rewrite/spec/tables/rules.toml; rewrite/spec/overview.md; rewrite/spec/topics/hook-runner.md; rewrite/spec/topics/hook-wiring.md; rewrite/spec/topics/rule-model.md; rewrite/spec/schemas/caller-marker.schema.json",
+   "recorded_in": "widen-spec-round-2.json"
+  }
  },
  {
   "id": "ORCH-1",
@@ -34014,13 +34068,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. One key cutter: treejob._key_of cuts every finding key so that the story's source line fits the flat line (the body derived from the artifacts rule's limit), fixstories._source_of is deleted, and the test fix::long_key_source holds that the long path's story source equals its finding key.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "One cutter. treejob._key_of is the only place a finding key is cut, and it now cuts to KEY_LIMIT = artifacts._FLAT_LINE_LIMIT (200) minus len('source: \"\"') = 190 characters \u2014 head, '~', 16 hex \u2014 so 'source: \"<key>\"' fits the flat frontmatter line and the key stays within the finding schema's 200. fixstories._source_of and its retyped _SOURCE_LIMIT = 190 are deleted: the story's source is always the first finding's key (D8), so a reader matching finding keys to delivered fix stories finds it, and story_unit.build's 'fixes: [source]' holds the key verbatim. Tests: new fix::long_key_source (the 190-character key's story carries source: \"<key>\" and build(...)['fixes'] == [key]); tree::finding_schema's cut-length assertion follows the new limit (190, head still plain[:173]); fix::long_path_group_carried asserts len(key) == 190. Break verified in a scratch copy: cutting at 200 with the old KEY_BODY 183 \u2014 long_key_source fails (the key is 200, not 190).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (KEY_LIMIT, KEY_BODY, _key_of); next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_source_of deleted); next/tests/unit/test_gate_wave_fix.py::test_long_key_source; next/tests/unit/test_gate_wave_tree.py::test_finding_schema",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34178,13 +34232,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-C1-5",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. One home for the tie between a finding's key and its check: each finding's check is carried into fix_units and fixstories._body reads it; the tail parse and its fallbacks go; the long path's story names commands.test; break: parse the tail in _body.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "One home for the key-to-check tie, read from WR-gate-wave-C2-1 together with this one. The worker's carried map (Measured.check_of, stamped by _judge_all and by _findings_of for the default findings, carried out of the worker as _check_of) is the only source of a finding's check. _fix_groups_of reads the map and stamps each finding of a group with the private _check field; the tail parser _check_of_finding is deleted, and _findings_of's tail fallback with it. fixstories._body reads the carried _check (command_of of it) instead of parsing the key's tail, so a cut key still names its check: the 201-character path's story reads '`commands.test` passes on the integration head of W-01', one AC per failing check (D8). Test fix::long_path_group_carried extended with the AC assertion. Break verified in a scratch copy: _body parsing the tail again \u2014 the test fails, the story names `commands.dddd\u2026~<digest>` and no criterion names `commands.test`.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_fix_groups_of, _findings_of); next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_body); next/tests/unit/test_gate_wave_fix.py::test_long_path_group_carried",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34366,13 +34420,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-7",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Path F's round write is answered as path H when the store refuses it: one helper for both paths turns the round write's StoreRefused into the not-attempted answer, called from _cached too; the test job::cached_round_refused with its break; the limit of about 36 round entries of one wave closure is stated in commands/gate-wave.md or the oldest entries are trimmed further. Today a refused store, or the 37th round of one wave, ends a passing path-F call with exit 2.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "One helper for both paths, _round_refused_is_h (a context manager beside _store_holdout): it turns the round write's StoreRefused into _Refused(_not_attempted(subject, 'the wave round was refused: <code>', sha=head)). _store_holdout (path E's holdout write) keeps it, and _cached's _round_write call \u2014 path F's unwrapped call \u2014 now runs under the same helper, so a refused store ends a passing cached call as path H, ok false, exit 1, never the internal error. The worker's own refusal (path E/F round write inside _measured) already returned the same line. The limit is stated in the spec (commands/gate-wave.md): past rounds shrink oldest-first, about 36 rounds fit the closure, and a round refused even trimmed is answered as a failed gate, never a crash. Test job::cached_round_refused: a passing record at the head, then cycles.closure_update raising StoreRefused('over_cap'), gives ok false, error 'the wave round was refused: over_cap', the failures list and the sha. Break verified in a scratch copy: the unwrapped _round_write call in _cached restored \u2014 the test fails with the StoreRefused rising out of measure.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_store_holdout, _round_refused_is_h, _cached); next/tests/unit/test_gate_wave_job.py::test_cached_round_refused; rewrite/spec/commands/gate-wave.md",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34551,13 +34605,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-15",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The unit's cross test with baseline (tests/cross/test_baseline__gate_wave.py) skips today, since baseline is not on the trunk, and cannot pass once it is: the sample cites no source file, so gate ingest answers exit 1, and no --wait is passed. The test writes the analysis page that cites every source-class file before gate ingest (or asserts ok true and accepts exit 1), passes --wait 540 and repeats while the answer is pending. Done before the unit baseline is replayed above it; baseline's launch notes say so.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "Both breaks named by the entry are made in the cross test. (1) Before 'gate ingest', the test writes .factory/analysis/codebase/overview.md citing every path of 'git ls-tree -r --name-only develop' in D28's backtick form (plus the analysis file itself) and asserts the file exists on disk \u2014 D9 counts the citations at every call from the checkout's .factory, so the coverage share of baseline plan 3.4 D9 is met and 'gate ingest' answers exit 0 on the share-met row, so 'assert code == 0' holds. (The overview is not committed: corrected here \u2014 the product tree ignores .factory/, and the first record's 'commits it' was wrong; no git call is made for it.) (2) The call passes --wait 540 and repeats while the answer's state is pending (four attempts), so a slow machine cannot answer pending and turn baseline.load into BaselineError('no_record'). The inherited-passes and new-fails assertions and the import-only skip are kept. Shown by reading, not by running: baseline plan 3.4's path table (share met -> ok true, passed true, exit 0; share not met also writes the record) and the promise the test asks about is N2/P18 of rewrite/plans/widen/wave-2/ORDER.md section 6 \u2014 an inherited failure passes, a new one fails. What cannot be shown until baseline is stacked: that the real 'gate ingest' of the baseline unit writes the record here (baseline.load answers a record, not None), and the applied judgments afterwards ('baseline' == 'applied', inherited >= 1) \u2014 the test still skips on this tree, whose gates are gate-wave's.",
+   "where": "next/tests/cross/test_baseline__gate_wave.py::test_baseline_terms_of_a_wave",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34575,13 +34629,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-16",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Both tests of the integration tree that is not the tool's move the directory out of .worktrees/ (to tmp_path / 'moved'), as the remedy line says, and assert that the gate passes and the person's file survives.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "Both tests now run the remedy as its message states. test_integration_not_ours and test_integration_unregistered_with_git move the stray directory to tmp_path / 'moved' \u2014 outside .worktrees/, the move-out the message names \u2014 then run the gate again and assert it passes and that the person's file (stray.txt, keep.txt) survives at the moved place. The code and the spec sentence were already right: a plain directory and an unregistered .git directory get the move-out remedy, and only a registered worktree on a branch is offered 'git worktree remove --force' (test_integration_on_a_branch_is_refused runs that one).",
+   "where": "next/tests/unit/test_gate_wave_job.py::test_integration_not_ours, ::test_integration_unregistered_with_git",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34645,13 +34699,13 @@
   ],
   "unit": "fix-gate-wave",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-gate-wave-19",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk that follows the unit's landing (fix-gate-wave; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The test fix::position_errors: position raising StoreCorrupt gives a line and admits nothing (break: except Exception); the StoreRefused branch of _undelivered_with_source is removed or tested with its break.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-wave)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "Part 1 now has a test that fails on its break: new fix::test_position_errors. Setup: a draft of the cycle carries the SOURCE_KEY (a call interrupted after the write, before the admission). (a) position raising StoreCorrupt for the lookup's read: fix_units answers the refusal line 'the fix story for suite cannot be served' and admits nothing; the break \u2014 'except Exception' widened over the position() call \u2014 re-admits the draft and the test fails (verified in a scratch copy). (b) The branch is kept, and tested: position raising StoreRefused('gate_lookup_not_built') at the lookup's read, the evidence layer's own refusal for an unplaced draft, admits the draft (units == 1, fixes == [SOURCE_KEY], no lines); the break \u2014 the StoreRefused branch dropped, so the refusal falls to the four-class handler \u2014 turns it into a line and the test fails (verified in a scratch copy). Parts 2 and 3 of the finding were already closed (job::busy_inside; C1-1's test_write_refused_is_a_line) and stand.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_undelivered_with_source, unchanged in shape, now covered); next/tests/unit/test_gate_wave_fix.py::test_position_errors",
+   "recorded_in": "fix-gate-wave.json"
   }
  },
  {
@@ -34718,13 +34772,13 @@
    "S2a"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-wave-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once gate-wave and hook-core have landed (with the held text OV-1 and WB-hook-core-2): the sentence about checks in different trees and one tree's commands in table order moves from commands/gate-wave.md into topics/gates.md, 'Checks inside a gate', where every job gate reads it.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/gates.md, 'Checks inside a gate': a new paragraph between the paragraph on what each job runs and the one on --only, with no other line touched: 'Inside the job the checks run in parallel, which means: checks in different trees run at once, and one tree's commands run in table order, as two toolchain commands in one working tree are not safe at once.' It is the built rule of the tree job (next/plugins/vsdd-factory/py/vsdd/gates/treejob.py, module text: 'checks in different trees run at once, one tree's commands in table order'; 'Nothing here is wave-specific'), so it now stands where wave, release, ingest and sweep read it. The clause about a check whose tree is its own running in a detached worktree beside the integration one stays in commands/gate-wave.md, where it names the wave's tree. commands/gate-wave.md was not changed, as assigned: a round in flight holds it, and it keeps its copy of the sentence until a round that holds the file cuts it to the link to [[topic:gates]] the same sentence already carries.",
+   "where": "rewrite/spec/topics/gates.md",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -34743,13 +34797,13 @@
    "S2a"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-gate-wave-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the same spec round: records/closure.md, 'What a closure record holds', words a wave's record as its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-gate-wave.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/records/closure.md, 'What a closure record holds', the bullet on a wave's record: 'A wave's record holds its gate rounds, `stages.gate-r<k>`, each with its stories (ids), its failed checks, `needs` and the cut findings of a failed round.' The sentence about a hub that follows is unchanged and keeps its lines. Checked against the code as built: the entry written in next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (stages['gate-r<number>'], lines 1024 to 1033) holds state, sha, at, run, round, stories, failed, needs and findings. The same older sentence ('a wave's record holds its stories and its gate rounds') still stands in two files this round may not write: rewrite/spec/topics/waves.md line 29 and the x-notes of rewrite/spec/schemas/closure-record.schema.json line 91. Each should become a link to [[record:closure]] in a round that holds those files.",
+   "where": "rewrite/spec/records/closure.md",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -35614,13 +35668,13 @@
    "spec-pass"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-hook-core-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once this unit has landed, together with the held text OV-1 (item 1 of rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4): the hook module list of rewrite/spec/packaging/python-package.md is brought level with rewrite/spec/topics/hook-runner.md (records.py dropped; caller.py, liveness.py, writes.py and fingerprint.py added). B3 has no unit in the widening.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work); rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the held texts)",
-   "recorded_in": "orchestrator-widen-hook-core.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/packaging/python-package.md, 'Who owns what', the bullet of py/vsdd/hooks/ and py/vsdd/rules/: the list of the runner's modules is gone, and the bullet now says the runner's modules are listed once, under 'Layout' in [[topic:hook-runner]]. That drops records.py, which never shipped, and makes caller.py, liveness.py, writes.py and fingerprint.py (and gitcmd.py, admissions.py, webcalls.py) part of what the page says, through the one list. Not done, and why: the finding asks for the names to be written into this page again. The finding's own problem is that the fact was stated twice and one copy went wrong; a second list would be wrong again with the next module that lands (README rule 1: a file that needs a fact links to it). A reviewer can check it by searching rewrite/spec for 'records.py' (no hit) and by reading the layout block of topics/hook-runner.md. No test or tool under next/ reads the page. Seen while checking, and not changed because it is no passage of a finding here: the layout of topics/hook-runner.md has no line for hooks/reads.py, which the unit walls-read shipped (next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, 'the one reader of what a command reads').",
+   "where": "rewrite/spec/packaging/python-package.md",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -39803,13 +39857,13 @@
    "G7"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-schemas-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2 and WB-gate-plan-1 to -3): the output lines of rewrite/spec/commands/release.md ('{ok, error, state, version, tag}') and repos-split.md ('{ok, error, repos}') and the two summaries of rewrite/spec/registry.toml name error beside ok, as the shipped schemas release-result and repos-split-result require; the package briefs are regenerated after it. G7 has no unit that reaches the two command pages before then.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-schemas.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/commands/release.md, 'Output and failure cases': '{ok, error, state, version, tag}'. rewrite/spec/commands/repos-split.md, the same section: '{ok, error, repos}'. rewrite/spec/registry.toml: the summaries of [schema.release-result] ('Output of vsdd release: ok, error, state, version, tag.') and [schema.repos-split-result] ('Output of vsdd repos split: ok, error, repos.'). Each is a change inside its own line. They now agree with the shipped schemas, whose properties and required lists are ok, error, state, version, tag and ok, error, repos (next/plugins/vsdd-factory/schemas/release-result.schema.json and repos-split-result.schema.json). The package briefs were regenerated with rewrite/tools/gen_packages.py at the end of the round, so rewrite/spec/packages/C1.md lines 46 and 47 carry the new summaries. A search of rewrite/spec for the old field lists finds them only in conflicts/records.md, which quotes the original design.",
+   "where": "rewrite/spec/commands/release.md; rewrite/spec/commands/repos-split.md; rewrite/spec/registry.toml",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -40681,6 +40735,205 @@
   }
  },
  {
+  "id": "widen-spec-round-2-C2-1",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/environment.toml",
+  "sections": [],
+  "spec_files": [
+   "tables/environment.toml"
+  ],
+  "problem": "The does cell of [environment.VSDD_EVENTS_DIR], as corrected for widen-spec-round-2-C1-7, says vsdd hooks selftest sets the variable '(the case project's own directory)'. The code sets it to the case project's event directory, <case root>/.factory/local/events (next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py line 204), not to the case project's directory. The cell is about the event log directory, but the bare clause can be read as the case project's root, which would put the case's event log in the wrong place. The checkpoint's clause beside it ('the directory it resolved') does not have this problem, because the checkpoint resolves an event directory.",
+  "proposed_resolution": "In that cell only, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. The line stays under 400 characters. No program reads the table.",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-2-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: in the VSDD_EVENTS_DIR cell of rewrite/spec/tables/environment.toml, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. survey-story changes what the selftest sets to a call of events_dir_default (widen-survey-plan-r3-C2-2); the cell names the directory either way.",
+   "where": "rewrite/STATE.md (Next actions, the next spec round)",
+   "recorded_in": "orchestrator-widen-spec-round-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C2-2",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/rules.toml",
+  "sections": [],
+  "spec_files": [
+   "tables/rules.toml"
+  ],
+  "problem": "The tools cell of [rules.read-walls] lists Read, Grep, Glob, Bash, Agent, Task and the browser navigation tools, with no SubagentStop. Three other sources run the rule on SubagentStop for the final-message check: rules/read-walls.md 'Runs on' (line 16), the SubagentStop cell of tables/events.toml, and the code's registry (next/plugins/vsdd-factory/py/vsdd/hooks/registry.py lines 386 to 402, ('SubagentStop', ())). The row has been this way since walls-read's commit 6eb6b5da, so this round did not introduce the gap. The corrector of widen-spec-round-2-C1-1 found it while comparing the tables and left it, which is a design choice. The reason it gave was that rule units in flight replay over the table. But no unit of waves 2 or 3 has a paths.txt line for tables/rules.toml (only walls-read, of wave 1, which has landed), so that reason does not hold. The gap is now written down only inside C1-1's outcome text, where no later round will pick it up.",
+  "proposed_resolution": "In the next spec round on the trunk that holds tables/rules.toml, after the rule units of wave 2 whose ties read rows of that table have landed (status, artifacts-rule, rules-secrets, rules-order), add 'SubagentStop (the final-message check)' as the last item of the tools cell of [rules.read-walls]. Change nothing else.",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-2-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml gains 'SubagentStop (the final-message check)' as its last item, as rules/read-walls.md, tables/events.toml and the code registry have it; nothing else of the table changes.",
+   "where": "rewrite/STATE.md (Next actions, the next spec round)",
+   "recorded_in": "orchestrator-widen-spec-round-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-1",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/events.toml",
+  "sections": [],
+  "spec_files": [
+   "tables/events.toml"
+  ],
+  "problem": "The header of the table says each row gives 'the rules that run on it'. The new [rules.script-origin] row of tables/rules.toml runs the rule on SessionStart, and on PreToolUse for Bash and StructuredOutput. But the rules cell of [events.SessionStart] is still [\"session-briefing\"], and the cell of [events.PreToolUse], 'all gates, the advisor, auto-allow', does not cover a recorder. The only place the table says otherwise is a comment in the new PostToolUse row. So the two cells are now wrong against rules.toml. (Left as it was on purpose by the round: design choice 'the PreToolUse and SessionStart cells of events.toml were left as they are'.)",
+  "proposed_resolution": "[events.SessionStart] rules = [\"session-briefing\", \"script-origin\"]; the PreToolUse cell becomes 'all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput)'. Drop the last sentence of the PostToolUse row's comment ('The rule also runs on ... its row in [[table:rules]]'). Change only those two cells and that comment line, so replays do not conflict. It can go into origin-verdict's (P4) launch notes or into the next spec round on the trunk, after the rule units in flight (status, artifacts-rule, rules-secrets) have landed.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/events.toml. [events.SessionStart] rules = [\"session-briefing\", \"script-origin\"]. The rules cell of [events.PreToolUse] is 'all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput)'. The last sentence of the comment of [events.PostToolUse] ('The rule also runs on PreToolUse (Bash, StructuredOutput) and on SessionStart: its row in [[table:rules]].') is gone, since the cells now say it. One thing more than proposed, because the change made another sentence of the file untrue: the header says 'The rules cells are the wiring table's cells verbatim', and two cells and one row now hold a rule that table (hooks.md#2.3) does not have. Two comment lines are added under that sentence and no existing line of the header is touched: 'Not in the wiring table: script-origin (decision D36), which has the PostToolUse row to itself and stands in the cells of SessionStart and PreToolUse.' Then every cell was compared with tables/rules.toml: each of the 18 rules stands in the cell of every event its row names. The other way round there is one difference, seen and not changed, because no finding here concerns it and the rule units in flight replay over that table: the SubagentStop cell names read-walls (the final-message check), as rules/read-walls.md ('Runs on') and the code's registry do, and the read-walls row of tables/rules.toml does not name SubagentStop. The order inside a cell is not the run order (the SubagentStop cell is not in table order either), so the proposed order was kept. Applied now and not after status, artifacts-rule and rules-secrets have landed: no unit of waves 1 to 3 has a line for tables/events.toml in its paths.txt, so no replay carries a change to these lines. No test or tool under next/ opens the file (searched next/tests and next/tools); the one mention is the comment at next/plugins/vsdd-factory/py/vsdd/hooks/registry.py line 89 ('The seven rows of tables/events.toml'), which origin-verdict's plan changes with its EventSpec. Run after this change alone, from next/ with python -B: tools/build.py --check 'build --check: all generated copies are current'; tools/check.py static '30/30 checks passed'; the pytest selection '502 passed, 2 skipped' (the same as before the first change); rewrite/tools/spec_lint.py '0 problem(s)'.",
+   "where": "rewrite/spec/tables/events.toml",
+   "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-2",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/hook-wiring.md",
+  "sections": [],
+  "spec_files": [
+   "topics/hook-wiring.md"
+  ],
+  "problem": "In 'Notes on the wiring', the bullet '`Workflow` reaches the runner for `auto-allow` only.' now sits two bullets above the reworded '`PostToolUse` is wired for `Workflow` alone (decision D36, below)', which sends Workflow to script-origin. The page's own D36 section says '`Workflow` then reaches the runner for `auto-allow` and for that rule'. Before the round, the list said PostToolUse was not wired, so the bullets agreed. Now the page states the widened wiring (eight events) in one bullet and the slice wiring in the next. The D36 section's sentence 'The reason `PostToolUse` is otherwise unwired stands: no commit and no other tool call pays for it' also now repeats the reworded bullet.",
+  "proposed_resolution": "The bullet becomes '`Workflow` reaches the runner on `PreToolUse` for `auto-allow` only, and on `PostToolUse` for [[rule:script-origin]] (decision D36, below).' Drop the D36 section's sentence 'The reason `PostToolUse` is otherwise unwired stands: ...', since the bullet now says it. Change no other line.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/hook-wiring.md. In 'Notes on the wiring' the bullet reads '`Workflow` reaches the runner on `PreToolUse` for `auto-allow` only, and on `PostToolUse` for [[rule:script-origin]] (decision D36, below).' The D36 section loses 'The reason `PostToolUse` is otherwise unwired stands: no commit and no other tool call pays for it.', which the PostToolUse bullet says. It also loses its last sentence, '`Workflow` then reaches the runner for `auto-allow` and for that rule.', which the finding did not name: with the bullet reworded it was the same fact a second time on one page, and the looser of the two (it names no event, and on PreToolUse script-origin runs for Bash and StructuredOutput, never for Workflow). The section is now its heading, 'Not on the thin slice path.' and the one sentence on what decision D36 wires. No other line of the page changed. A search of rewrite/spec for 'reaches the runner', 'otherwise unwired' and 'not wired' finds no other copy of either fact; the PreToolUse comment of tables/events.toml ('It also names Workflow, for one purpose') speaks of that event's matcher and agrees. No test or tool under next/ reads the page (hooks/registry.py line 163 names it in a docstring). Run after this change alone: build --check current; check.py static 30/30; pytest selection 502 passed, 2 skipped; spec_lint 0 problems.",
+   "where": "rewrite/spec/topics/hook-wiring.md",
+   "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-3",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/schemas/caller-marker.schema.json",
+  "sections": [],
+  "spec_files": [
+   "schemas/caller-marker.schema.json"
+  ],
+  "problem": "The top-level description of the design copy still ends 'No types and no required list are given.' The new property origin (W3SP-6 part f) gives types, a required list of six keys and additionalProperties false. So the file contradicts itself.",
+  "proposed_resolution": "The last sentence of the top-level description becomes 'No types and no required list are given for these four; origin (decision D36) is typed.' Change nothing else in the file.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/schemas/caller-marker.schema.json (the design copy), the top-level description, last sentence: 'No types and no required list are given for these four; origin (decision D36) has both, and is closed.' 'has both, and is closed' stands in place of the proposed 'is typed', because the old sentence denied two things and the property has a third the page should not hide: its types, its required list of six keys and additionalProperties false. The line is 383 characters (limit 400). Nothing else in the file changed, and the shipped schema is not touched (its property is origin-verdict's, plan 3.4). The only test that reads the design's schema folder, tests/lint/test_seam_2_schema_names.py, compares file names. Run after this change alone: build --check current; check.py static 30/30; pytest selection 502 passed, 2 skipped; spec_lint 0 problems.",
+   "where": "rewrite/spec/schemas/caller-marker.schema.json",
+   "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-4",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/hook-runner.md",
+  "sections": [],
+  "spec_files": [
+   "topics/hook-runner.md"
+  ],
+  "problem": "After WB-hook-core-2, packaging/python-package.md says the runner's modules are 'listed once, under \"Layout\" in [[topic:hook-runner]]'. That list is now the only one, and it has no line for hooks/reads.py. The unit walls-read shipped that module in 6eb6b5da: next/plugins/vsdd-factory/py/vsdd/hooks/reads.py, 'the one reader of what a command reads', the model of writes.py. The corrector saw the gap and did not change it, although hook-runner.md was among the round's files.",
+  "proposed_resolution": "In the Layout block of topics/hook-runner.md, after the writes.py line, add one line: 'reads.py                the reader of what one call reads ([[rule:read-walls]])'. Keep the column alignment and touch no other line.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/hook-runner.md, the Layout block: one line after the writes.py line, in the block's columns, 'reads.py                the reader of what one call reads ([[rule:read-walls]])'. No other line changed. The whole of the gap was measured, not only the example: of the thirteen modules on the trunk under next/plugins/vsdd-factory/py/vsdd/hooks/ (caller, emit, fingerprint, gitfs, liveness, main, model, paths, policy, reads, registry, shell, writes) reads.py was the only one without a line. The block's lines for edits.py, gitcmd.py, admissions.py and webcalls.py name modules that are not on the trunk yet and stay as design; origin.py and launches.py stay with the unit origin-verdict, as the round before recorded for its launch notes. No test or tool under next/ reads the page; tools/check.py static scans the fenced blocks of every spec page and passes. Run after this change and the one of C1-7 together (two wordings no test reads): build --check current; check.py static 30/30; pytest selection 502 passed, 2 skipped; spec_lint 0 problems.",
+   "where": "rewrite/spec/topics/hook-runner.md",
+   "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/waves.md; rewrite/spec/schemas/closure-record.schema.json",
+  "sections": [],
+  "spec_files": [
+   "schemas/closure-record.schema.json",
+   "topics/waves.md"
+  ],
+  "problem": "WB-gate-wave-2 reworded records/closure.md: a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids). Two other copies of the old sentence remain. topics/waves.md line 29 says 'A wave's closure record holds its stories and its gate rounds.' The x-notes of schemas/closure-record.schema.json (line 91) say 'a wave's record holds its stories and its gate rounds'. The three copies now differ, and the two old ones still suggest the stories are a list beside the rounds, which is the reading the finding removed.",
+  "proposed_resolution": "In topics/waves.md, the sentence becomes 'What a wave's closure record holds is [[record:closure]].' In the schema's x-notes, the clause becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories (ids), its failed checks, needs and the cut findings of a failed round'. Do this in a spec round that holds those two files.",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-5",
+   "outcome": "left-for-builder",
+   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: rewrite/spec/topics/waves.md line 29 becomes 'What a wave's closure record holds is [[record:closure]].'; in the x-note of rewrite/spec/schemas/closure-record.schema.json 'a wave's record holds its stories and its gate rounds' becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories' (345 characters, within the 400 limit), with the shipped copy of the schema brought level in the same round if a test holds the two equal.",
+   "where": "rewrite/STATE.md (Next actions, the next spec round)",
+   "recorded_in": "orchestrator-widen-spec-round-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-6",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/commands/checkpoint.md",
+  "sections": [],
+  "spec_files": [
+   "commands/checkpoint.md"
+  ],
+  "problem": "config/notify.md now holds the notify channel contract (WR-survey-plan-F1-2), and commands/checkpoint.md D12 (lines 93 to 97) states it a second time: /bin/sh -c, the detached worker, 60 seconds, the four VSDD_DECISION_* variables, notify.failed. Lines 53 to 54 of the same page also still say a configured channel 'is logged as `notify.failed`, never silent, until the channels are built'. The built command channel makes that false.",
+  "proposed_resolution": "D12 becomes 'D12: when a decision opens, the configured channel sends one notification, as [[config:notify]] states.' Lines 53 to 54 become '... a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a `notify.failed` event, never silence.' Do this in a round that holds checkpoint.md (S3).",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-6",
+   "outcome": "left-for-builder",
+   "what_was_done": "For S3, S4 (the unit survey-story, wave 2, which holds rewrite/spec/commands/checkpoint.md as a hunk; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries the decided wording): lines 53 to 54 become 'a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a `notify.failed` event, never silence'; the D12 bullet becomes '- D12: when a decision opens, the configured channel sends one notification, as [[config:notify]] states.' config/notify.md is the contract's one home since this round.",
+   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (survey-story)",
+   "recorded_in": "orchestrator-widen-spec-round-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-2-C1-7",
+  "origin": "widen-spec-round-2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/tables/environment.toml",
+  "sections": [],
+  "spec_files": [
+   "tables/environment.toml"
+  ],
+  "problem": "The table promises, for every variable, who sets it. The row [environment.VSDD_EVENTS_DIR] still says 'Overrides the event log directory, for tests.' and its who cell is empty. vsdd checkpoint now also sets the variable in its notify worker's environment (notify.py _environ). Only the new comment above the VSDD_DECISION_* rows and config/notify.md say so.",
+  "proposed_resolution": "The row's does becomes 'Overrides the event log directory, for tests; vsdd checkpoint also sets it, to the directory it resolved, for its detached notify worker ([[config:notify]]).' Change only that cell.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-2-C1-7",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/environment.toml, [environment.VSDD_EVENTS_DIR], the does cell and nothing else: 'Overrides the event log directory, for tests. The tool also sets it for processes it starts itself: vsdd hooks selftest for each case it runs through the launcher (the case project's own directory), and vsdd checkpoint for its detached notify worker (the directory it resolved; [[config:notify]]).' One clause more than proposed: the shipped code was searched for every place that sets the variable, and there is a second one beside the checkpoint (state/surveys/notify.py line 102): vsdd hooks selftest (cli/cmd_hooks.py line 204, in _run_case). The table's first line promises every variable the plugin sets, so the row names both. The readers are as before (events.py events_dir_of, launch.sh append_event, notify_worker.py). The who cell stays empty, as in the rows VSDD_PORT and VSDD_TEST_TIER, whose does cell names the setter. The line is 306 characters. The comment above the five worker rows and config/notify.md say the same of the checkpoint and were not changed. No program reads the table (two comments under next/plugins name it). Run after this change and the one of C1-4 together, and once more after the cell's last wording: build --check current; check.py static 30/30; pytest selection 502 passed, 2 skipped; spec_lint 0 problems.",
+   "where": "rewrite/spec/tables/environment.toml",
+   "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
   "id": "WR-survey-plan-C2-1",
   "origin": "widening survey-plan, confirmation",
   "severity": "major",
@@ -40972,13 +41225,13 @@
    "W6"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-survey-plan-F1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2, WB-gate-plan-1 to -3 and WB-schemas-1): rewrite/spec/workflows/feature.md names the three survey options (--amend, --intent <value>, --severity <value>) at the survey invocation and has one sentence for D6's request text (a CR id, the body of a queued or active request, or new) and the queue answer of a critical severity; commands/survey.md already states them. W6's own unit is in wave 4 and builds against that page.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/workflows/feature.md, stage 'survey', the bullet 'Step and agent': the invocation now names the three options and where they come from ('the request travels as `--request-uri`, and the arguments `amend`, `intent` and `severity` as `--amend`, `--intent <value>` and `--severity <value>` ([[command:survey]])'), followed by one sentence for D6: 'The request text is a `CR` id, the body of a queued or active request, or new; until the hotfix cycle is built, a critical request that meets an open cycle is queued and told so.' The other bullets of the stage are untouched. The second half is worded as a state of the build on purpose: the gate bullet below it keeps the design (a critical request opens the cycle), and the code as built queues it and answers 'a critical request opens a hotfix cycle, which is not built yet; <id> is queued' (next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py, line 176). The definitions stay in commands/survey.md (syntax line and D6), which the bullet links.",
+   "where": "rewrite/spec/workflows/feature.md",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -40997,13 +41250,13 @@
    "S1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-survey-plan-F1-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2, WB-gate-plan-1 to -3 and WB-schemas-1): rewrite/spec/config/notify.md documents the built value `command` of the channel key: the detached worker, its 60-second budget, the four VSDD_DECISION_* variables and VSDD_EVENTS_DIR in the worker's environment (never in the command text), and the notify.failed event on a failure, with the rows of tables/environment.toml.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/config/notify.md gains the section 'What each channel does', after its one paragraph, which is unchanged. It gives the three values of notify.channel: none (nothing is sent); command (notify.command under /bin/sh -c in a detached worker the checkpoint does not wait for; 60 seconds; the decision in the environment and never in the command text, as VSDD_DECISION_ID, _KIND, _SUMMARY and _PACKET, which exist in the worker's process and nowhere else; VSDD_EVENTS_DIR, resolved by the checkpoint before the worker starts, and VSDD_NOTIFY_SESSION, so that the worker can log; a link to [[table:environment]]); github-issue (not built yet). Then the failure rule: never silent and never a failed checkpoint; an empty command, a worker or command that cannot start, a non-zero exit, a run past the 60 seconds and an unbuilt channel are each one notify.failed event; a delivered notification writes no event. Every statement was read off the code: next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py (NOTIFY_TIMEOUT = 60, start_new_session, _environ, _failed) and notify_worker.py. Two things a reviewer should know. First, the finding's sentence that the behaviour is specified nowhere else no longer holds: commands/checkpoint.md states the same contract under D12, written by the unit survey-plan. This page is the home the checkpoint page links to for the channel, so the D12 text should shrink to that link in a round that holds commands/checkpoint.md; the same page's earlier sentence, 'a configured channel is logged as notify.failed, never silent, until the channels are built' (lines 53 and 54), is out of date. Second, the row notify.failed of tables/event-types.toml lists the extra field channel, which the code does not write (it writes decision and detail); not changed here, as no finding of this round concerns it.",
+   "where": "rewrite/spec/config/notify.md",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -41838,13 +42091,13 @@
    "H1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-survey-plan-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2, WB-gate-plan-1 to -3 and WB-schemas-1): the four VSDD_DECISION_* rows of rewrite/spec/tables/environment.toml say that the variables exist only inside the notify worker's process, a detached process that is no hook and holds no caller marker, so that no caller-facing row and no doctor check expects them on a vsdd call (with SP-F3, the same rows).",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/tables/environment.toml: the who cell of the four rows VSDD_DECISION_ID, _KIND, _SUMMARY and _PACKET now reads 'vsdd checkpoint, for its detached notify worker alone; never set on a vsdd call, and no tool call.', and a comment above them says it once in full: vsdd checkpoint puts the variables into the environment of the detached notify worker it starts, with VSDD_EVENTS_DIR set to the event directory it resolved, and the notify command inherits them; the worker is no hook and holds no caller marker; no vsdd call, hook process or session carries them, so no caller-facing row, no rule and no vsdd doctor check expects them there. The does cells and every other row are unchanged. The writer is named as it is in the code: the checkpoint builds the worker's environment (notify.py, _environ), the worker only holds it. One row was added, because the table's first line promises every variable the plugin reads or sets and the worker holds a sixth one the table did not have: VSDD_NOTIFY_SESSION, the session id the worker logs notify.failed under (notify.py line 103, notify_worker.py line 65), with the same who cell. No program reads this table (search of next/tests and next/tools: no hit; two comments in next/plugins name it).",
+   "where": "rewrite/spec/tables/environment.toml",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {
@@ -41854,20 +42107,22 @@
   "on_slice_path": false,
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_apply_selection)",
   "sections": [],
-  "spec_files": [],
+  "spec_files": [
+   "artifacts/idea.md"
+  ],
   "problem": "The settled date apply_selection requires is a YYYY-MM-DD date while decision records store a full timestamp; the settle step cuts it. RI-2's wording ('with the decision's values and settled date') did not say which form, and a builder passing record['settled'] whole is refused bad_selection.",
   "proposed_resolution": "registers.apply_selection's docstring or the idea-register spec should name the date form.",
   "packages": [
    "S6"
   ],
-  "triaged": false,
+  "triaged": true,
   "status": "left-for-builder",
   "outcome": {
    "id": "WB-survey-plan-3",
    "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2, WB-gate-plan-1 to -3 and WB-schemas-1): the idea register's page names the form of the settled date that registers.apply_selection takes (YYYY-MM-DD, the date part of the decision record's timestamp, which the settle step cuts), so that a caller passing the timestamp whole knows why it is refused bad_selection.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: the orchestrating session gave this round a page that does not exist (topics/idea-register.md); the sentence belongs in rewrite/spec/artifacts/idea.md, as the round found: after '(the state function `registers.apply_selection`).' the sentence 'The settled date is `YYYY-MM-DD`, the date part of the decision record's `settled` timestamp: the settle step cuts it, and the function refuses the timestamp whole (`bad_selection`).' No code is owed.",
+   "where": "rewrite/STATE.md (Next actions, the next spec round)",
+   "recorded_in": "orchestrator-widen-spec-round-2.json"
   }
  },
  {
@@ -41934,13 +42189,13 @@
    "H1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "SP-F3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2, WB-gate-wave-1 and -2, WB-gate-plan-1 to -3 and WB-schemas-1): the same four rows of rewrite/spec/tables/environment.toml as WB-survey-plan-2: the worker is named as the one process that holds them, outside what a rule fingerprints of a vsdd call's environment. hook-core built the fingerprint over configuration sections and reads no environment row, so no code changes.",
-   "where": "rewrite/STATE.md (Next actions, wave 3's pre-work)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "The same rows of rewrite/spec/tables/environment.toml as WB-survey-plan-2. The worker is named as the one process that holds the VSDD_DECISION_* variables (and the command it runs), in each row's who cell and in the comment above the rows, and the comment says what follows for the hooks: no rule expects them on a vsdd call, and the configuration fingerprint reads sections of factory.toml and no environment variable ([[record:config-fingerprint]]). Checked: next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py reads no environment variable, and no module but notify.py and notify_worker.py names VSDD_DECISION_ or VSDD_NOTIFY_SESSION. So there is no exemption list to build and no code changes, as the orchestrating session recorded.",
+   "where": "rewrite/spec/tables/environment.toml",
+   "recorded_in": "widen-spec-round-2.json"
   }
  },
  {

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WB-survey-plan-3",
+  "files": [
+   "artifacts/idea.md"
+  ],
+  "packages": [
+   "S6"
+  ],
+  "on_slice_path": false
+ }
+]

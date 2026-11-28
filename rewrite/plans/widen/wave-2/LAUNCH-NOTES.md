@@ -327,6 +327,21 @@ The independent check's list, unit by unit, word for word:
   `treejob` imports the artifacts module's private `_FLAT_LINE_LIMIT` (leave it: the name is another unit's). Texts:
   `rewrite/findings/sources/extra-fix-gate-wave-confirm.json` and
   `rewrite/findings/outcomes/fix-gate-wave-confirm-2.json` (on the trunk once the round has landed).
+- `spike-bounds` (H8, with its hunks in `H/paths.py` and `R/read_walls.py`): from the round fix-walls-read (H3):
+  `fix-walls-read-C1-3`: the physical form of a typed path is derived three times (`paths._forms`,
+  `read_walls._read_tool`, `reads.search_root`); they agree today. `hooks/paths.py` gains
+  `physical_form(raw, where) -> Path | None`, built from `_forms`' raw branch (the realpath of the typed text joined to
+  `where`; None without a `..` component); `_forms` calls it, `read_walls._read_tool` calls it with `ctx.cwd`, and
+  `reads.search_root` calls it on the joined text (a hunk in `hooks/reads.py`, added to `paths.txt` at your cut). Tests
+  that must stay green: T10's link Read, T12's `src/link` rows, `test_walls_write_rule.py::test_dotdot_after_symlink_write_blocks`.
+  Break: the helper's `..` test dropped fails all three. And a departure of walls-read 3.2 that your rows are built
+  to: `reads.search_root` returns three values, `(lexical, physical, rest)`, and a search root is judged at every form.
+  Texts: `rewrite/findings/sources/extra-fix-walls-read-confirm.json` (on the trunk once the round has landed).
+- `survey-story` (S3, S4): from the spec round of 2026-11-28 (`widen-spec-round-2-C1-6`), in your hunk of
+  `rewrite/spec/commands/checkpoint.md`: the notify contract has one home now, `rewrite/spec/config/notify.md`. Lines 53
+  to 54 of the checkpoint page become 'a configured [[config:notify]] channel sends one notification for each decision
+  this call opened; a failure is a `notify.failed` event, never silence', and the D12 bullet becomes '- D12: when a
+  decision opens, the configured channel sends one notification, as [[config:notify]] states.'
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

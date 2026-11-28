@@ -11,7 +11,7 @@ sources: [BLUEPRINT.md#1, BLUEPRINT.md#3.1, BLUEPRINT.md#3.2]
 vsdd-factory 1.0 is a Claude Code plugin that takes a product from a brief to a released, verified change with as
 little human effort as the work allows. It is rewritten from scratch as plain text: 20 agents, 13 skills,
 12 JavaScript workflows, about 75 method files, one `hooks.json`, and one standard-library Python package that is
-both the hook runner (17 rules) and a command-line tool named `vsdd` (about 48 subcommands). Nothing is compiled.
+both the hook runner (18 rules) and a command-line tool named `vsdd` (about 48 subcommands). Nothing is compiled.
 
 Three layers each do one job. Workflow scripts order the work. The `vsdd` tool measures facts (it runs the
 project's own build and test commands, inspects git and computes review verdicts) and writes the evidence. Hooks

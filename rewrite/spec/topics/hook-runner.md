@@ -7,9 +7,9 @@ sources: [hooks.md#1, hooks.md#2.4, hooks.md#2.3, BLUEPRINT.md#5.4]
 # The hook runner
 
 In 1.0 the hook subsystem is one small Python program that uses only the standard library. A 70-line
-POSIX shell launcher starts it through `uv`, and one checked-in `hooks/hooks.json` wires it to seven
+POSIX shell launcher starts it through `uv`, and one checked-in `hooks/hooks.json` wires it to eight
 events. It replaces the Rust dispatcher, 37 WebAssembly plugins and 36 bash hooks (79 registry
-entries) with 17 rules.
+entries) with 18 rules.
 
 A rule is a plain Python function. It receives the hook payload plus facts about the project and
 returns allow, block, advise, add context, or permit. Gates run before the action, so an invalid write
@@ -55,11 +55,12 @@ hook entry and the `vsdd` command.
                               start, and the record ([[record:config-fingerprint]])
       liveness.py             keeping the run lock fresh and releasing it at session end ([[topic:run-lock]])
       writes.py               the writer table of one shell reader ([[rule:write-scopes]])
+      reads.py                the reader of what one call reads ([[rule:read-walls]])
       gitfs.py                git facts from files; one subprocess helper with a timeout
       gitcmd.py               the governed git command families of the merge guard
       admissions.py           the spike admission store's hook-side writes ([[record:spike-admission]])
       webcalls.py             the web rows of auto-allow's switch ([[topic:tool-call-approval]])
-    rules/                    one module per rule (17 modules)
+    rules/                    one module per rule (18 modules)
     policy/                   walls.toml  classes.toml  artifacts.toml
     state/  cli/              (state and packaging designs)
 ```

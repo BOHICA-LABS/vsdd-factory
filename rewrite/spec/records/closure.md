@@ -24,7 +24,8 @@ validation; no command writes the record file itself.
 
 - The plan's closure record also holds `waves`, the map from wave to stories that `vsdd plan schedule`
   computed.
-- A wave's record holds its stories and its gate rounds. In a hub there is one wave closure record per
+- A wave's record holds its gate rounds, `stages.gate-r<k>`, each with its stories (ids), its failed
+  checks, `needs` and the cut findings of a failed round. In a hub there is one wave closure record per
   repository with stories in the wave (`wave.<W-NN>.<repo>.json`), and the wave is closed when every one of
   them is.
 - `verify.json` holds the checks per round and the properties proven.

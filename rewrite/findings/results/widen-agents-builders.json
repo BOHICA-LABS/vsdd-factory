@@ -1,0 +1,285 @@
+{
+ "logs": [
+  "Review of agents-builders: Not done: one blocker and two majors on the path of ordinary use stay open for another round.\n\n- **WR-agents-builders-1 (blocker).** The unit's tree fails two checks. In the node suite, story.test.mjs:636 'every method is dispatched by some scenario' fails: no scenario dispatches the ten. In the pytest line, test_story_workflow.py::test_story_scenarios_pass_in_node fails; it runs the same node file, and it fails again when run alone. In a clone of the mark with the ten files moved out, that node test passes. So the failure comes from adding the ten files, and landing them turns the trunk red. The fenced file needs story-rest's D9 narrowing before the landing, made by the fence's owner. WB-agents-builders-6 understates this: it is recorded minor and off the path, and its first resolution contradicts story-rest's D9.\n- **WR-agents-builders-2 (major).** fuzzing.md names `commands.proofs`, and clone-fidelity.md names no command. Yet config-keys.toml, config.py and gate_wave name `commands.fuzz` and `commands.fidelity` for those harnesses. The plan's D3 premise ('no other key fits') is false at the base, and the unit's new spec sentence in agents/verifier.md now contradicts config-keys.toml.\n- **WR-agents-builders-3 (major).** clone-fidelity.md keeps proofs' step 1 in place of the plan's '(1) Read the story, the service's contract, the recording, the fake.' The account does not report this departure, and no test holds it.\n\nEverything else holds:\n- All 14 tests of section 7 exist and pass.\n- Every plan break failed its test.\n- Rows W1 to W5 and R1 to R5 of 1.4 hold through the real launcher.\n- The changed paths are all on the unit's lines in paths.txt, plus its own record files.\n- Nothing in the diff refers to the main checkout.\n- The unit's tests pass with no global git config, a non-English locale, standard input closed and a TMPDIR that is a symlink to a directory with a space.\n\nTwo departures in the account are right. WB-agents-builders-5 holds: in a clone, adding `commands.fuzz` beside `commands.proofs` in fuzzing.md leaves tb::config_keys passing. The added expected-failure test is sanctioned by ORCHESTRATION.md 6.2, but it is flawed (WR-agents-builders-7).\n\nThe remaining findings are one major off the path and five minors:\n- WR-agents-builders-4 (major): six guard branches of 5.1 rows 2 and 3 are reached by no test.\n- WR-agents-builders-5: C2 and C5 are not held word for word or in place.\n- WR-agents-builders-6: tb::table's second half cannot fail.\n- WR-agents-builders-7: the expected-failure test does not show its defect and is not strict.\n- WR-agents-builders-8: the head of ## Inputs replaces the sibling's commands item instead of adding to it.\n- WR-agents-builders-9: three stale sentences in agents/verifier.md.\n\nThe one ledger outcome, L2-b6-1 left-for-builder, is confirmed: its write_lines break fails, and its remainders name A5 and B6.\n\nThe worktree holds no commits; its files equal the mark c16b3404 byte for byte, and the mark's tree is the one judged. Breaks ran in a clone of refs/widen/agents-builders/last, as ORCHESTRATION.md section 3 gives it. Both scratch directories are removed. The only file written is rewrite/findings/sources/extra-widen-agents-builders-review.json, which parses as an array.. 9 findings, 4 blocker or major.",
+  "Round 1 for agents-builders: 7 of 9 fixes confirmed, 4 still open.",
+  "Round 2 for agents-builders: 2 of 4 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-agents-builders",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/agents-builders",
+  "base": "078f6b12526856c0ef4729aa55f388df9025961a",
+  "marks": {
+   "built": "c16b34046312df8b3549d779390154ea055a0677",
+   "fix-1": "75aa264720f8cf55b05c3ed7a5fa23634e5f1130",
+   "fix-2": "f355326af58064509f1c3b19126dcc47620ac7a1"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-agents-builders.json",
+    "widen-agents-builders-fix.json",
+    "widen-agents-builders-confirm.json",
+    "widen-agents-builders-fix-2.json",
+    "widen-agents-builders-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-agents-builders.json",
+    "rewrite/findings/sources/extra-widen-agents-builders-review.json",
+    "rewrite/findings/sources/extra-widen-agents-builders-fix.json",
+    "rewrite/findings/sources/extra-widen-agents-builders-confirm.json"
+   ]
+  },
+  "build": {
+   "summary": "Built A4's ten methods (ui-tests, e2e-tests, ui-implementation, data-migration, sdk-generation, fuzzing, mutation, security-scan, performance, clone-fidelity), lifted shared blocks byte-for-byte from siblings (failing-tests/tdd/proofs), added the proofs.md Steps line, set the three agents' method lists in 3.1's order, and wrote the lint tb (14 tests, one-home C1-C5, KEYS, 3.1 rows). Edited the three spec agent files; spec lint clean. All 14 plan-section-7 tests pass; every break applied in a scratch copy fails its test. Final battery: build --check clean, check.py 30/30, spec lint 0 problems, node 131/132, pytest line 280 passed, 2 skipped, 1 xfailed, 1 failed. The one failure is foreign: the fenced story.test.mjs scenario test enumerates all shipped methods and no scenario dispatches the ten; the plan gives that scenario to story-rest (W2). Recorded WB-agents-builders-6 plus an xfail test naming it. Not blocked.",
+   "mark": "c16b34046312df8b3549d779390154ea055a0677",
+   "files_changed": 20,
+   "tests": [
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_frame",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_frame_bites",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_lists",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_reader",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_table",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_siblings",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_sentences",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_write_lines",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_grants",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_config_keys",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_unplaced",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_storybook",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_words",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_no_measure",
+     "state": "passed"
+    },
+    {
+     "test": "tests/lint/test_agents_builders.py::TestAgentsBuilders::test_a_scenario_dispatches_each_of_the_ten (added expected-failure marker naming the foreign defect, not a plan-section-7 test)",
+     "state": "xfailed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "Deleted ## Do not from mutation.md (scratch copy)",
+     "test_that_failed": "frame"
+    },
+    {
+     "applied": "Dropped fuzzing from the in-test data rows (scratch copy)",
+     "test_that_failed": "frame_bites"
+    },
+    {
+     "applied": "Dropped mutation from verifier.md (scratch copy)",
+     "test_that_failed": "lists"
+    },
+    {
+     "applied": "[a-z0-9-] back to [a-z-] in a scratch copy of test_agent_files.py",
+     "test_that_failed": "reader"
+    },
+    {
+     "applied": "Dropped fix-findings from SET[\"verifier\"] (scratch copy)",
+     "test_that_failed": "table"
+    },
+    {
+     "applied": "Changed the data sentence of fuzzing.md (scratch copy)",
+     "test_that_failed": "siblings"
+    },
+    {
+     "applied": "Removed C1 from e2e-tests.md (scratch copy)",
+     "test_that_failed": "sentences"
+    },
+    {
+     "applied": "Added paths.manifests to the write line of fuzzing.md (scratch copy)",
+     "test_that_failed": "write_lines"
+    },
+    {
+     "applied": "Removed the story-gate group from walls.toml (scratch copy)",
+     "test_that_failed": "grants"
+    },
+    {
+     "applied": "Wrote `commands.fromage` in fuzzing.md (scratch copy; departure: the plan's commands.fuzz resolves at the base)",
+     "test_that_failed": "config_keys"
+    },
+    {
+     "applied": "Made cmd_path answer ok for an unknown id, both refusal branches (scratch copy)",
+     "test_that_failed": "unplaced"
+    },
+    {
+     "applied": "Named mcp__storybook__run-story-tests in ui-tests.md (scratch copy)",
+     "test_that_failed": "storybook"
+    },
+    {
+     "applied": "Wrote bare `vsdd env` in e2e-tests.md (scratch copy)",
+     "test_that_failed": "words"
+    },
+    {
+     "applied": "Deleted the C5 bullet from mutation.md (scratch copy)",
+     "test_that_failed": "no_measure"
+    }
+   ],
+   "spec_readback": "rewrite/spec/agents/test-writer.md, Methods: after `e2e-tests` added \"(journeys through the running product, which the tests start themselves)\". Its \"Returns in `data`\" now reads \"the red gate result in `gates` (and, after a fix, the re-freeze and green results); `resolutions` when fixing ([[schema:fix-data]]). `tests_added`, `criteria_covered` and `criteria_uncovered` (with the reason) go in `summary`.\" rewrite/spec/agents/implementer.md, Methods: after `data-migration` added \"(a new versioned migration with its way back)\"; \"Returns in `data`\" keeps `resolutions` and `test_defects`, moves `spec_gaps` and `concerns` to `summary`. rewrite/spec/agents/verifier.md, Methods: added \"Each method names the configured command whose check runs its harness: `commands.proofs` for `proofs` and `fuzzing`, `commands.mutation`, `commands.scan`, `commands.bench`; `clone-fidelity` names none. The verifier builds a harness and never runs that command.\"; \"Returns in `data`\" now \"the green gate result in `gates`; `test_defects`, `[]`. `harnesses` (property or target, path) and `not_buildable` (with the reason) go in `summary`.\" Spec lint: 0 problems.",
+   "check_output": "build.py --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed\" (all named PASS, from skeleton_layout to event_schema_is_the_shipped_file). pytest line: \"1 failed, 280 passed, 2 skipped, 1 xfailed in 123.21s\" \u2014 the one failure: tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, \"AssertionError: no scenario dispatches the method clone-fidelity\" at tests/workflows/story.test.mjs:647. node --test: \"tests 132, pass 131, fail 1, skipped 0\" \u2014 the same single scenario test. spec_lint.py: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow / 0 problem(s)\". ruff on the new file: \"All checks passed!\". Records: both JSON files parse as arrays; every path they name exists.",
+   "tests_passed": 280,
+   "tests_failed": 1,
+   "findings_fixed": 0,
+   "findings_left": [
+    "L2-b6-1 recorded left-for-builder: built here is A4's half (the ten methods held within their agents' grants by tb::write_lines; no need row changes); A5 (agents-support) repeats the check over its six methods; B6 (lint) owes part 2, the need-table reader"
+   ],
+   "new_findings": 6,
+   "departures_from_plan": [
+    "The plan's config_keys break (write `commands.fuzz` in fuzzing.md) cannot fail the test: commands.fuzz is shipped and printed by the base's config (verified in a make_project config --json). Applied the break with `commands.fromage`, which does not resolve; recorded as WB-agents-builders-5.",
+    "Added one expected-failure test to tb (test_a_scenario_dispatches_each_of_the_ten, xfail naming WB-agents-builders-6), the sanctioned showing of a foreign defect; it is not one of the plan's section-7 tests."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/agents/test-writer.md",
+    "rewrite/spec/agents/implementer.md",
+    "rewrite/spec/agents/verifier.md"
+   ],
+   "deferred": [
+    "The harness scenario dispatching the ten: story-rest (W2); T/workflows is fenced (plan 1.3)",
+    "The flag-duty sections of the ten (flags-duties (6)): until flags-core the story row has no flag key (plan 1.3, D8)",
+    "N2: how gate wave's fidelity check finds a harness (G6a); clone-fidelity.md then gains its key and C5",
+    "N3: step-methods.toml's implement note lacks security-scan (B6)",
+    "N5: holding impl_method/tests_method to the stage agent's list (G5)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-agents-builders-6",
+     "file": "next/tests/workflows/story.test.mjs",
+     "package": "W2",
+     "blocking": true
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one blocker and two majors on the path of ordinary use stay open for another round.\n\n- **WR-agents-builders-1 (blocker).** The unit's tree fails two checks. In the node suite, story.test.mjs:636 'every method is dispatched by some scenario' fails: no scenario dispatches the ten. In the pytest line, test_story_workflow.py::test_story_scenarios_pass_in_node fails; it runs the same node file, and it fails again when run alone. In a clone of the mark with the ten files moved out, that node test passes. So the failure comes from adding the ten files, and landing them turns the trunk red. The fenced file needs story-rest's D9 narrowing before the landing, made by the fence's owner. WB-agents-builders-6 understates this: it is recorded minor and off the path, and its first resolution contradicts story-rest's D9.\n- **WR-agents-builders-2 (major).** fuzzing.md names `commands.proofs`, and clone-fidelity.md names no command. Yet config-keys.toml, config.py and gate_wave name `commands.fuzz` and `commands.fidelity` for those harnesses. The plan's D3 premise ('no other key fits') is false at the base, and the unit's new spec sentence in agents/verifier.md now contradicts config-keys.toml.\n- **WR-agents-builders-3 (major).** clone-fidelity.md keeps proofs' step 1 in place of the plan's '(1) Read the story, the service's contract, the recording, the fake.' The account does not report this departure, and no test holds it.\n\nEverything else holds:\n- All 14 tests of section 7 exist and pass.\n- Every plan break failed its test.\n- Rows W1 to W5 and R1 to R5 of 1.4 hold through the real launcher.\n- The changed paths are all on the unit's lines in paths.txt, plus its own record files.\n- Nothing in the diff refers to the main checkout.\n- The unit's tests pass with no global git config, a non-English locale, standard input closed and a TMPDIR that is a symlink to a directory with a space.\n\nTwo departures in the account are right. WB-agents-builders-5 holds: in a clone, adding `commands.fuzz` beside `commands.proofs` in fuzzing.md leaves tb::config_keys passing. The added expected-failure test is sanctioned by ORCHESTRATION.md 6.2, but it is flawed (WR-agents-builders-7).\n\nThe remaining findings are one major off the path and five minors:\n- WR-agents-builders-4 (major): six guard branches of 5.1 rows 2 and 3 are reached by no test.\n- WR-agents-builders-5: C2 and C5 are not held word for word or in place.\n- WR-agents-builders-6: tb::table's second half cannot fail.\n- WR-agents-builders-7: the expected-failure test does not show its defect and is not strict.\n- WR-agents-builders-8: the head of ## Inputs replaces the sibling's commands item instead of adding to it.\n- WR-agents-builders-9: three stale sentences in agents/verifier.md.\n\nThe one ledger outcome, L2-b6-1 left-for-builder, is confirmed: its write_lines break fails, and its remainders name A5 and B6.\n\nThe worktree holds no commits; its files equal the mark c16b3404 byte for byte, and the mark's tree is the one judged. Breaks ran in a clone of refs/widen/agents-builders/last, as ORCHESTRATION.md section 3 gives it. Both scratch directories are removed. The only file written is rewrite/findings/sources/extra-widen-agents-builders-review.json, which parses as an array.",
+   "tests_rerun": "- build.py --check: 'build --check: all generated copies are current'.\n- check.py static: '30/30 checks passed'.\n- pytest line, run in one process (tests/unit/test_story_ready.py, tests/unit/test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint): '1 failed, 280 passed, 2 skipped, 1 xfailed in 117.82s'. The one failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node. Run alone it fails again ('1 failed in 0.38s'), so it is the unit's (WR-agents-builders-1). None of the four tests known to fail under load failed. Every target of the line exists; none was dropped.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 132, pass 131, fail 1'. The failure is story.test.mjs:636 'every method is dispatched by some scenario': 'no scenario dispatches the method clone-fidelity'. In a clone with the ten files moved out, this test passes.\n- spec_lint.py: '0 problem(s)'.\n- ruff --select F821,F822 and the default ruff set on tests/lint/test_agents_builders.py: 'All checks passed!' for both.\n- The unit's test file, in the break clone: '14 passed, 1 xfailed'. Again in the worktree with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 and then fr_FR.UTF-8, standard input from /dev/null and then closed, and TMPDIR a symlink to a directory with a space: '14 passed, 1 xfailed'.\n- I did not run build.py: I changed none of its sources.",
+   "interfaces_checked": 33,
+   "interfaces_as_promised": 31,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 9,
+   "blockers": 1,
+   "majors": 3
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All nine review findings processed in /Users/jmagady/dev2/vsdd-factory-units/agents-builders (eight fixed, one not-fixed by design). WR-2/3/8: the method files now name `commands.fuzz` (fuzzing) and `commands.fidelity` (clone-fidelity) per the shipped config-keys table, keep the sibling's commands item in the head of ## Inputs (adding the KEYS after it), say the fidelity harness exits non-zero on a mismatch, carry clone-fidelity's C5 after C2, give clone-fidelity the plan's step 1, and say \"the kill-rate floors\"; rewrite/spec/agents/verifier.md maps each method to its command and drops the contradictions (opens with builds-only, gains `resolutions` when fixing ([[schema:fix-data]]) and the implement step's [[schema:implement-data]]). WR-4/5/6/7: tb's test_write_lines/test_grants now reach and assert all six guard branches, hold C2 word-for-word first and C5 second for the five keyed methods, test_table asserts shipped rows equal GATES/DATAS instead of reading back its own patch, and the scenario witness runs the named node test under xfail(strict=True) naming WR-agents-builders-1/WB-agents-builders-6. Every new/changed test was shown to bite by a break (mutations of fuzzing.md, clone-fidelity.md, ui-tests.md, af.METHOD_GATE, and two guard branches), then reverted; scratch removed. WR-1 is not-fixed deliberately: next/tests/workflows/story.test.mjs is fenced (wave-2/ORDER.md 1), so the unit stops and reports \u2014 the story-rest D9 narrowing is specified as blocking foreign defect WR-agents-builders-F1-1 for the fence's owner (package W2), and landing this unit turns the trunk's node suite red (tests 132, pass 131, fail 1) until the owner applies it; the six agent units are replayed on that change and the strict xfail mark comes off then. Ledger outcomes recorded in the outcomes file beyond the nine: WB-agents-builders-1 narrowed to fixed (the design gap was overstated; the method text is what was missing) and WB-agents-builders-6 restated as a blocker on the path. No whole-suite run, per the task; the four known load-flaky tests did not appear (my line's test_every_registered_check passed). Interface deltas other units are built against: tb's KEYS/C5 (the one home of the shared names) now cover commands.fuzz/commands.fidelity and five C5 methods, and clone-fidelity carries a command key and C5, superseding the plan's 3.4 line \"clone-fidelity: paths.harness\". Mark 75aa264720f8cf55b05c3ed7a5fa23634e5f1130 taken by rewrite/tools/unit.sh mark agents-builders fix-1.",
+     "mark": "75aa264720f8cf55b05c3ed7a5fa23634e5f1130",
+     "tests_passed": 411,
+     "tests_failed": 2,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: '30/30 checks passed'. pytest line (tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint, one process): '1 failed, 280 passed, 2 skipped, 1 xfailed' \u2014 the failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, which runs the node suite and fails on the fenced-file blocker WR-agents-builders-1 ('no scenario dispatches the method clone-fidelity'); it fails alone too, and it is the recorded finding, not a load flake. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 132, pass 131, fail 1' \u2014 the same single blocker, owned by W2 via WR-agents-builders-F1-1. rewrite/tools/spec_lint.py: '0 problem(s)'. The two failed counts are the same underlying blocker observed in the pytest line and the node suite; every other test passed, including the four known load-flaky ones. The finding's parse check over the outcomes and sources JSONs passed ('PARSE-OK'). Mark: 75aa264720f8cf55b05c3ed7a5fa23634e5f1130. No fenced file (next/tests/workflows/story.test.mjs) was modified \u2014 verified with git diff; all edits stay within the unit's lines, with the only foreign-touching change being the two record files under rewrite/findings/, which are the unit's own.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-builders-F1-1",
+       "file": "next/tests/workflows/story.test.mjs",
+       "package": "W2",
+       "blocking": true
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-agents-builders-1",
+       "outcome": "not-fixed",
+       "test": "next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten (14 passed, 1 xfailed in the file run)",
+       "what_was_done": "Stopped and reported, as wave-2/ORDER.md section 1 directs when the fix lies in a fenced file: next/tests/workflows/story.test.mjs (TW/) is not writable by a wave-2 unit, and the reviewer assigns the change to the fence's owner. The story-rest D9 narrowing is specified as blocking foreign defect WR-agents-builders-F1-1 (package W2) in rewrite/findings/sources/extra-widen-agents-builders-fix.json: the node test checks the tests_method and implement_method of each [[story-kind]] row of policy/artifacts.toml plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike, instead of every file of methods/; break = remove the scenario dispatching one kind's default method. WB-agents-builders-6 is restated as a blocker on the path (own object in the outcomes file). Witness: the unit's pytest test now runs the named node test under xfail(strict=True), so the mark comes off loudly when the narrowing lands."
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree equals its last mark, refs/widen/agents-builders/last = 75aa2647 (\"agents-builders: fix-1\"). Every tracked and untracked file of the unit compares byte-equal to the mark, so the mark's tree is the one judged. I read the whole fix diff c16b3404..75aa2647.\n\nChecks:\n- build.py --check: \"build --check: all generated copies are current\", exit 0.\n- check.py static: \"30/30 checks passed\", exit 0.\n- pytest line (all five targets exist, none dropped), one process: \"1 failed, 280 passed, 2 skipped, 1 xfailed in 251.62s\", exit 1. The failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node. Run alone it fails again (\"1 failed in 0.88s\"), so it is not load. It is this unit's WR-agents-builders-1, not another unit's defect. None of the four load-sensitive trunk tests failed. The xfail is test_a_scenario_dispatches_each_of_the_ten.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 132, pass 131, fail 1, cancelled 0, skipped 0\", exit 1. The failure is 'every method is dispatched by some scenario': \"no scenario dispatches the method clone-fidelity\" (story.test.mjs:647).\n- spec_lint.py: \"0 problem(s)\".\n- ruff (checklist step 3) over tests/lint/test_agents_builders.py, both with --select F821,F822 and with the default rules: \"All checks passed!\".\n\nbuild.py was not run without --check, because no source of it changed.\n\nBreaks were made in a clone of the mark, exactly as ORCHESTRATION.md section 3 and the task give it. Each was run from the clone's next/ with the checkout's .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/lint/test_agents_builders.py; the unchanged file there gives \"14 passed, 1 xfailed\".\n- WR-2: C5 back to commands.proofs fails test_no_measure and test_write_lines. Clone-fidelity's C5 removed fails both. The Inputs key removed from clone-fidelity fails test_config_keys, and so does fuzzing's Inputs key back to commands.proofs. Deleting the \"exits non-zero on a mismatch\" clause fails nothing: 14 passed, 1 xfailed.\n- WR-3: proofs' step 1 restored in clone-fidelity fails test_sentences.\n- WR-4: each of the six guard branches, silenced in turn, fails test_write_lines (three) or test_grants (three).\n- WR-5: mutation's C2 moved last, ui-tests' C2 without its words, and mutation's C5 swapped with the next bullet each fail test_write_lines.\n- WR-6: 'fuzzing': 'red' added to af.METHOD_GATE fails test_table (and test_frame_bites).\n- WR-7: with the D9 narrowing written into story.test.mjs, the witness gives \"[XPASS(strict)] ... FAILED\".\n- WR-8: dropping 'and commands' from fuzzing.md fails test_siblings.\n- WR-9 is spec text only: read against the shipped method files, with spec_lint at 0.\n\nRow W2 of 1.4, run again through the real launcher in a make_project project:\n- config --json exits 0 and prints commands.fuzz='' and commands.fidelity='' (with proofs, mutation, scan, bench, paths.harness and mutation.kill_rate). After set_keys both appear.\n- commands.fuzz='make fuzz', without {seconds}, makes config exit 2 with \"commands.fuzz must hold {seconds} ...\" (recorded as WR-agents-builders-C1-2).\n\nOther observations:\n- Every file the fix changed is on the unit's own or hunk lines of paths.txt, and no agent file changed.\n- No __pycache__ was left under next/plugins, and the worktree's git status is unchanged.\n- I met no defect in another unit's file that this unit did not cause, so nothing was written for another package.\n- The fixer's foreign finding WR-agents-builders-F1-1 (W2) stands as written.\n\nFiles written: rewrite/findings/outcomes/widen-agents-builders-confirm.json and rewrite/findings/sources/extra-widen-agents-builders-confirm.json; both parse as arrays. The two scratch directories I made (logs, and the clone with its scratch project) are removed.",
+     "checked": 9,
+     "confirmed": 7,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 for agents-builders (A4) is done in /Users/jmagady/dev2/vsdd-factory-units/agents-builders, mark f355326af58064509f1c3b19126dcc47620ac7a1. Of the four findings, three are fixed with break-demonstrated tests; the blocker (WR-agents-builders-1) is not-fixed by design: its fix is the D9 narrowing of the fenced next/tests/workflows/story.test.mjs, owned by the orchestrating session (package W2, already recorded as WR-agents-builders-F1-1), and this unit's part of it (keeping the strict witness accurate and hardening it per C1-1 so it cannot mask an infrastructure failure) is in place; the mark comes off at replay, in the same stroke as the narrowing. Verified state on the mark: the node suite prints tests 132, pass 131, fail 1 (the same tracked failure, 'no scenario dispatches the method clone-fidelity'), and tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails with it in the line \u2014 this finding, not new work. Files this unit changed, all within its paths.txt lines, no hunks: next/tests/lint/test_agents_builders.py, next/plugins/vsdd-factory/methods/fuzzing.md, plus the record files. clone-fidelity.md is net-unchanged (break demo only). No interface of the plan's section 3 changed. No new foreign defects; the only foreign problem is the already-recorded F1-1 (W2, blocking for this unit's landing: the D9 change must land with or before it, and the witness mark must be removed at replay). Scratch dir removed; no stray processes; the plain tools/build.py was not run because no build source changed (verified current by build.py --check).",
+     "mark": "f355326af58064509f1c3b19126dcc47620ac7a1",
+     "tests_passed": 412,
+     "tests_failed": 1,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. check.py static: 30/30 checks passed. pytest line in one process (tests/unit/test_story_ready.py, tests/unit/test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/lint): 1 failed, 281 passed, 2 skipped, 1 xfailed in 189.41s \u2014 the single failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node, the tracked WR-agents-builders-1 symptom in the fenced file (W2); the xfailed is the unit's witness; none of the four known load-flaky tests failed (tests/lint/test_check.py's test_every_registered_check passed in the line). Node suites (node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs): tests 132, pass 131, fail 1 \u2014 the same tracked defect ('no scenario dispatches the method clone-fidelity'), so tests_failed above counts the one distinct failing test appearing in both runners; everything else green. spec_lint.py: '0 problem(s)'. Outcomes and extra-files JSONs parse as arrays (python3 -B json check). Sixth command (plain tools/build.py) intentionally not run: no build source changed; --check confirms generated copies current. Mark: f355326af58064509f1c3b19126dcc47620ac7a1 (sh rewrite/tools/unit.sh mark agents-builders fix-2).",
+     "foreign_defects": [],
+     "rejected": [
+      {
+       "id": "WR-agents-builders-1",
+       "outcome": "not-fixed",
+       "what_was_done": "Nothing further was owed in this worktree: next/tests/workflows/story.test.mjs is fenced (wave-2/ORDER.md section 1, ORCHESTRATION.md 6.2); the fix is story-rest's D9 narrowing, made by the fence's owner (the orchestrating session, package W2) before this unit lands, standing recorded as WR-agents-builders-F1-1 in rewrite/findings/sources/extra-widen-agents-builders-fix.json. Verified on the mark, numbers unchanged from the confirmation: the shipped test still reads every file of methods/ (story.test.mjs:645); the node suite prints tests 132, pass 131, fail 1, the failure being 'no scenario dispatches the method clone-fidelity' (story.test.mjs:647); tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails with it in the line (this finding, not new work). The witness test_a_scenario_dispatches_each_of_the_ten ran the named node test under the strict xfail and the line reported 1 xfailed. Its mark now also carries raises=AssertionError (WR-agents-builders-C1-1) and its reason states the removal condition: the mark comes off at replay, in the same stroke as the D9 change, exactly as the finding prescribes.",
+       "test": "next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten (strict xfail, 1 xfailed in the line run); node --test --test-name-pattern 'every method is dispatched by some scenario' reproduces the tracked failure; the final node suite prints tests 132, pass 131, fail 1"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark f355326a. The working tree equals it: every tracked and untracked file was compared, with no differences. I read the fixer's diff 75aa2647..f355326a in full. It changes fuzzing.md (Inputs), test_agents_builders.py (two asserts in test_sentences, raises=AssertionError on the witness's mark, and the new test_witness_xfail_is_narrow) and its own outcome and source files.\n\nWhat the checks printed:\n- build.py --check: \"build --check: all generated copies are current\", exit 0.\n- check.py static: 30/30 checks passed, exit 0.\n- The pytest line (all five targets exist, none dropped): 1 failed, 281 passed, 2 skipped, 1 xfailed in 292.85s, exit 1. The one failure is tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node. It fails again alone (1 failed in 1.33s), so it is WR-agents-builders-1 and not load. None of the four tests known to fail under load failed.\n- The unit's file alone, test_agents_builders.py: 15 passed, 1 xfailed.\n- Node suites: tests 132, pass 131, fail 1, exit 1. The failure is 'every method is dispatched by some scenario': no scenario dispatches the method clone-fidelity (story.test.mjs:647).\n- spec_lint: 0 problems, exit 0.\n- ruff --select F821,F822 and default ruff over test_agents_builders.py: \"All checks passed!\" for both.\n- I did not run build.py, because I changed no source.\n\nBreaks, each in a clone of the mark made as ORCHESTRATION.md section 3 gives it, each run from the clone's next/ with the worktree's .venv python:\n- WR-2: deleted ', and it exits non-zero on a mismatch' from clone-fidelity.md. test_sentences fails (1 failed, 14 passed, 1 xfailed).\n- C1-2: dropped ', which holds `{seconds}`, the time box the runner fills' from fuzzing.md. test_sentences fails.\n- C1-1, the mark: removed the raises= line. test_witness_xfail_is_narrow fails. With that line removed and node off PATH, the witness prints 1 xfailed (the old silent case). Restored, with node off PATH, it prints 1 failed with FileNotFoundError.\n- C1-1, after a D9-style narrowing: with node on PATH the witness prints [XPASS(strict)] FAILED; with node off PATH it fails with FileNotFoundError.\n- C1-1, a pattern that matches nothing: with the narrowing in place and the node test renamed, node exits 0 printing only '\u2714 tests/workflows/story.test.mjs', and the witness prints 1 xfailed. This case is still silent.\n- The proposed pytest.fail remedy, tried in the clone, turns the renamed case into 1 failed ('Failed: the node test was not run') and keeps the shipped red state at 1 xfailed.\n\nRow W2 of 1.4, run through launch.sh cli in a make_project project: config --json exits 0 with commands.fuzz '' and commands.fidelity '' by default; 'make fuzz SECONDS={seconds}' is accepted and shown; 'make fuzz' exits 2 with 'commands.fuzz must hold {seconds} for limits.fuzz_seconds; ...'. So fuzzing.md's new clause matches config.py's _check_placeholders and the spec (config-keys.toml, project-configuration.md). The rows of 1.4 (W1 to W5, R1 to R5, each through its tb test) all pass.\n\nBeside the fixes: the fix makes no spec sentence stale, touches no file outside the unit's lines, and drops no key or row. fuzzing.md is 29 of its 60 lines, and test_siblings, test_words and test_config_keys stay green.\n\nI met no problem in another unit's file, so I wrote no sources file. I wrote rewrite/findings/outcomes/widen-agents-builders-confirm-2.json, which parses as an array. Both scratch directories I made are removed, and no __pycache__ is under next/plugins.",
+     "checked": 4,
+     "confirmed": 2,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-agents-builders-1",
+    "severity": "blocker",
+    "file": "next/tests/workflows/story.test.mjs",
+    "problem": "Still red on the mark f355326a. The node suite prints tests 132, pass 131, fail 1: 'every method is dispatched by some scenario' fails with 'no scenario dispatches the method clone-fidelity' at story.test.mjs:647. tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails in the line and again alone (1 failed in 1.33s). The unit's ten new method files cause it, so landing them as they are turns the trunk red. The fixer was right to change nothing in the fenced file. The resolution stands as WR-agents-builders-F1-1 (W2). In a clone, a D9-style narrowing turns the witness into [XPASS(strict)] FAILED, as intended.",
+    "proposed_fix": "The fence's owner (the orchestrating session, W2) makes story-rest's D9 change before this unit lands. The test then checks the tests_method and implement_method of each [[story-kind]] row of policy/artifacts.toml, plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike, instead of every file of methods/. Keep the node test's title 'every method is dispatched by some scenario', or change the witness's --test-name-pattern in the same stroke. Break: remove the scenario that dispatches one kind's default method, and the test fails. Then replay this unit and remove the xfail mark of test_a_scenario_dispatches_each_of_the_ten in the same stroke.",
+    "packages": [
+     "W2"
+    ]
+   },
+   {
+    "id": "WR-agents-builders-C1-1",
+    "severity": "major",
+    "file": "next/tests/lint/test_agents_builders.py",
+    "problem": "The fix is marked fixed, but one of the finding's three cases is still open. Node missing (FileNotFoundError) and the 900 s TimeoutExpired now fail loudly, as measured. A pattern that matches nothing still counts as the expected failure: the name check `assert \"every method is dispatched by some scenario\" in combined` raises AssertionError, which is exactly what the mark expects. Measured in a clone of the mark, with the narrowing written and the node test renamed to 'every default method is dispatched by some scenario': node exits 0, printing only '\u2714 tests/workflows/story.test.mjs', and the witness prints '1 xfailed'. It is silent in the case it exists for. test_witness_xfail_is_narrow's docstring claims this case 'must fail loudly', which is false. This is major only because an outcome marked fixed was not fixed in every part. It is off the path of ordinary use, so under the stop rule it goes to A4 as left-for-builder for the unit's replay.",
+    "proposed_fix": "In test_a_scenario_dispatches_each_of_the_ten, replace the name assert with: if the name is not in combined, pytest.fail('the node test was not run: ' + combined[-2000:]). pytest.fail raises Failed, which is not an AssertionError, so the mark does not absorb it. This was measured in the clone: the renamed case prints 'Failed: the node test was not run', 1 failed, and the shipped red state stays at 1 xfailed. Correct both docstrings. Add a test that calls the witness's body with subprocess.run patched to return returncode 0 and the output '\u2714 tests/workflows/story.test.mjs', and asserts pytest.fail.Exception. Break: put the name check back as a plain assert, and that test fails.",
+    "packages": [
+     "A4"
+    ]
+   }
+  ]
+ }
+}

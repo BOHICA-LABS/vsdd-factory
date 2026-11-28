@@ -3,11 +3,13 @@
 # the prose ("all gates" = the eleven gates' rules minus the advisor and auto-allow, "the advisor" =
 # purity-advice) are the rule list of [[table:rules]]. The guard command and the wiring notes are
 # [[topic:hook-wiring]].
+# Not in the wiring table: script-origin (decision D36), which has the PostToolUse row to itself and
+# stands in the cells of SessionStart and PreToolUse.
 # Sources: hooks.md#2.3, hooks.md#2.10.
 #
 # hooks/hooks.json is generated from the rule table (vsdd/hooks/registry.py) by tools/build.py and
 # checked in. tools/build.py --check fails if the checked-in file differs from the generated one.
-# There are no per-platform variants and no activation step. Seven events are wired.
+# There are no per-platform variants and no activation step. Eight events are wired.
 # Timeouts are in seconds; a test asserts that no timeout in the file exceeds 60.
 # onFailure: "block" (Claude Code 2.1.295 or later) makes Claude Code itself treat a hook that cannot
 # start, times out, or exits with an unexpected code as a block. async: true is used only for
@@ -17,7 +19,7 @@
 matcher = "none (all sources: startup, resume, clear, compact, fork)"
 mode = "brief"
 timeout_seconds = 15
-rules = ["session-briefing"]
+rules = ["session-briefing", "script-origin"]
 
 [events.UserPromptExpansion]
 matcher = "^vsdd-factory:decide$"
@@ -37,7 +39,15 @@ matcher = "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|Stru
 mode = "gate"
 timeout_seconds = 10
 other = { onFailure = "block" }
-rules = "all gates, the advisor, auto-allow"
+rules = "all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput)"
+
+[events.PostToolUse]
+# Decision D36: wired for Workflow and for nothing else, so no commit and no other tool call starts a
+# hook here; the tool writes pr.created and pr.merged, and the gates write commit.made.
+matcher = "^Workflow$"
+mode = "notify"
+timeout_seconds = 5
+rules = ["script-origin"]
 
 [events.SubagentStart]
 matcher = "^vsdd-factory:|^workflow-subagent$"
@@ -66,6 +76,5 @@ mode = "notify"
 timeout_seconds = "platform budget of 1.5"
 rules = "lifecycle-log (log, prune, and release a run lock the session holds)"
 
-# Deliberately not wired: PostToolUse (the tool writes pr.created and pr.merged, and the gates write
-# commit.made), PostToolUseFailure, Stop, PostCompact (the briefing after compaction arrives through
-# SessionStart with source compact), PermissionRequest, WorktreeCreate and WorktreeRemove.
+# Deliberately not wired: PostToolUseFailure, Stop, PostCompact (the briefing after compaction arrives
+# through SessionStart with source compact), PermissionRequest, WorktreeCreate and WorktreeRemove.

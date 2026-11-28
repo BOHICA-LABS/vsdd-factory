@@ -89,6 +89,15 @@ result = "Block or Context"
 relax = "Locked"
 fail = "closed"
 
+[rules.script-origin]
+# Decision D36. The row stands directly above step-results: PreToolUse rules run in table order, and
+# step-results reads the verdict this rule sets in the same call ([[topic:rule-model]]).
+tools = ["Workflow, on PostToolUse", "Bash", "StructuredOutput", "SessionStart"]
+checks = "Nothing to refuse itself: notes what each Workflow call launched and that a session was cleared, and judges whether the step of an acceptance call belongs to a run of a workflow script the plugin ships; the tool and the step store refuse on its verdict"
+result = "None"
+relax = "Locked"
+fail = "open"
+
 [rules.step-results]
 tools = ["StructuredOutput"]
 checks = "A review finding must point at a real file, line range and quote, and a passing gate result must match its evidence record; then the step result is stored"

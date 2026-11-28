@@ -36,4 +36,4 @@ code writes the configuration file ([[topic:project-configuration]]).
 
 ## Output and failure cases
 
-`{ok, repos}`. Requires a `spec` decision that chose `topology=split`.
+`{ok, error, repos}`. Requires a `spec` decision that chose `topology=split`.

@@ -4,7 +4,7 @@
 
 [event-types]
 "session.start" = "session start (extra: source)"
-"session.end" = "session end, after the prune (extra: reason, pruned, prune_skipped)"
+"session.end" = "session end, after the prune (extra: reason, pruned, prune_skipped, launches_pruned)"
 "agent.start" = "a factory agent or workflow step starts (extra: agent_type, agent_id, cwd)"
 "agent.stop" = "a factory agent or workflow step stops; a refused stop writes none (extra: agent_type, agent_id, cwd, stopped)"
 "rule.block" = "a rule returns Block (extra: id, rule, code, reason, fix, looked, target or command)"
@@ -27,6 +27,8 @@
 "decision.refused" = "a person typed the decide command (extra: decision, choice)"
 "step.recorded" = "a workflow step's result was stored (extra: run, workflow, subject, name, attempt)"
 "step.rejected" = "a result was sent back for ungrounded findings (extra: run, workflow, subject, name, attempt)"
+"workflow.launched" = "a `Workflow` launch was recorded (extra: run, workflow, resume, keys)"
+"workflow.launch_unread" = "a launch could not be read, or its line not written (extra: reason)"
 "spike.start" = "a spike runner was first seen (extra: agent_id, worktree)"
 "spike.timeout" = "a spike runner's time box ended (extra: agent_id, worktree)"
 "spike.stop_unrecorded" = "a spike runner stopped without a finding (extra: agent_id, worktree)"

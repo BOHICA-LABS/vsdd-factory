@@ -15,9 +15,8 @@ All shipped Python is one standard-library package, `py/vsdd/`, shared by the ho
 
 Who owns what:
 
-- `py/vsdd/hooks/` and `py/vsdd/rules/` — the hooks design: the runner (`main.py`, `model.py`, `registry.py`,
-  `emit.py`, `policy.py`, `paths.py`, `shell.py`, `edits.py`, `gitfs.py`, `records.py`) and one module per rule
-  ([[topic:hook-runner]], [[table:rules]]).
+- `py/vsdd/hooks/` and `py/vsdd/rules/` — the hooks design: the runner, whose modules are listed once, under
+  "Layout" in [[topic:hook-runner]], and one module per rule ([[table:rules]]).
 - `py/vsdd/policy/` — the three policy tables `walls.toml`, `classes.toml`, `artifacts.toml`
   ([[table:walls]], [[table:path-classes]], [[table:artifacts]]).
 - `py/vsdd/state/`, `py/vsdd/gates/`, `py/vsdd/delivery/` — the state design: stores, survey, checkpoint, routes,

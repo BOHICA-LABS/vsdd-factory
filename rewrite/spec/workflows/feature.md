@@ -20,7 +20,10 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 
 ### survey
 
-- Step and agent: clerk; the request travels as `--request-uri`.
+- Step and agent: clerk; the request travels as `--request-uri`, and the arguments `amend`, `intent` and
+  `severity` as `--amend`, `--intent <value>` and `--severity <value>` ([[command:survey]]). The request
+  text is a `CR` id, the body of a queued or active request, or new; until the hotfix cycle is built, a
+  critical request that meets an open cycle is queued and told so.
 - Produces: survey — the change request in flight if any, the baseline, and the branch stories are
   delivered to (`hotfix/<version>` for a critical bug, [[topic:worktrees]]).
 - Gate: a baseline exists: a release, an ingest whose `spec` decision is approved, or an import.

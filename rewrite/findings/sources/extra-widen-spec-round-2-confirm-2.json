@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-spec-round-2-C2-1",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/environment.toml",
+    "problem": "The does cell of [environment.VSDD_EVENTS_DIR], as corrected for widen-spec-round-2-C1-7, says vsdd hooks selftest sets the variable '(the case project's own directory)'. The code sets it to the case project's event directory, <case root>/.factory/local/events (next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py line 204), not to the case project's directory. The cell is about the event log directory, but the bare clause can be read as the case project's root, which would put the case's event log in the wrong place. The checkpoint's clause beside it ('the directory it resolved') does not have this problem, because the checkpoint resolves an event directory.",
+    "proposed_resolution": "In that cell only, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. The line stays under 400 characters. No program reads the table.",
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-spec-round-2-C2-2",
+    "origin": "widen-spec-round-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/rules.toml",
+    "problem": "The tools cell of [rules.read-walls] lists Read, Grep, Glob, Bash, Agent, Task and the browser navigation tools, with no SubagentStop. Three other sources run the rule on SubagentStop for the final-message check: rules/read-walls.md 'Runs on' (line 16), the SubagentStop cell of tables/events.toml, and the code's registry (next/plugins/vsdd-factory/py/vsdd/hooks/registry.py lines 386 to 402, ('SubagentStop', ())). The row has been this way since walls-read's commit 6eb6b5da, so this round did not introduce the gap. The corrector of widen-spec-round-2-C1-1 found it while comparing the tables and left it, which is a design choice. The reason it gave was that rule units in flight replay over the table. But no unit of waves 2 or 3 has a paths.txt line for tables/rules.toml (only walls-read, of wave 1, which has landed), so that reason does not hold. The gap is now written down only inside C1-1's outcome text, where no later round will pick it up.",
+    "proposed_resolution": "In the next spec round on the trunk that holds tables/rules.toml, after the rule units of wave 2 whose ties read rows of that table have landed (status, artifacts-rule, rules-secrets, rules-order), add 'SubagentStop (the final-message check)' as the last item of the tools cell of [rules.read-walls]. Change nothing else.",
+    "on_slice_path": false
+  }
+]

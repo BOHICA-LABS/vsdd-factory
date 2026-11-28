@@ -2270,3 +2270,88 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the cross test of the real job with `baseline` (`-C2-2`). `STACK-gate-plan-2` has its source.
 - Sixteen workflows are in flight (four builds of agent files and three of rule units, two older builds, six
   rounds, the spec round); the load average is near 300.
+- 16:32: `fix-gate-wave` replayed onto the tip (`8eb5d746` on `788e7f22`) and its full check started, alone: it was the one
+  closed unit whose set was green on the tip's tree, and landing early opens `wave-checks` an hour sooner than
+  waiting for the five units and rounds that are each in a round. No record commit until it ends.
+
+### 2026-11-28 17:20: the rounds `fix-survey-plan` and `fix-team-core` reported; both closed and stacked above the check
+
+- `fix-survey-plan` reported at 17:08 after one pass: two of two confirmed, nothing open. Sealed and stacked on
+  `fix-gate-wave` (`3145e1ce`).
+- `fix-team-core` reported at 17:14 after two passes. The reader of the git configuration is one character reader
+  ported from git's own, held to git by a generated differential that reaches every line of it; a regression of
+  its first pass (a section whose only key has no value) was found and fixed in the second. Three findings stand,
+  none on the path of ordinary use; the one that matters is older than the round: where the reader names a
+  holder and git finds none, init refuses and its remedy loops (`fix-team-core-C2-2`), and a spec sentence the
+  round wrote describes the remedy as if it were built. All three go to `team-sync` (wave 3) with a launch-note
+  line, `-C2-2` first; a fourth, in `state_remotes`, to `close-out`. Sealed and stacked on `fix-survey-plan`
+  (`345ebbc7`), `scope` clean.
+- The story run from the top of that stack passed (17:15 to 17:19: 13 of 13, 218 seconds, 43 cents). The three
+  rounds' tests with every cross test are running in one process on the top (`blrw5n2hh`).
+- The full check of `fix-gate-wave` was 39% through pytest at 17:19, 47 minutes in: with fourteen workflows beside
+  it, about two hours in all. Free disk 181 GB (196 GB at 15:03); swap 46.7 of 48 GB.
+
+### 2026-11-28 17:27: two builders stopped in whole-suite runs and relaunched at review; `agents-support` reported; a seam for the fenced method test
+
+- `baseline` and `verdicts-rest`, cut at 13:27 before builders ran their set, had each written its outcome file
+  (16:07, 15:15) and sat in a whole-suite run (57 and 55 minutes in, 28% and 26% through; `baseline`'s second,
+  with four failures so far and no names). Each run would have taken two more hours and slowed the full check
+  beside it. Both workflows were stopped at 17:21, their two test processes ended, the mark `built` recorded
+  for each tree as the builder left it (`efed5cde`, `eef71af7`), and each relaunched with `start_at: "review"`
+  and a note that the builder did not report (`wr7ls8iqp`, `wj2c88zfo`). `baseline`'s reviewer runs the hooks
+  suite once to name the four failures. Two hunks of `baseline` named in its notes are sanctioned.
+- `agents-support` reported at 17:22 (built in 2 h 41 min on its set): the six methods and the hunks are
+  confirmed. Four findings stand. One blocks: the fenced node test 'every method is dispatched by some scenario'
+  reads every file of `methods/`, so every agent unit of wave 2 fails it by adding methods no story dispatches.
+  The plan of `story-rest` (wave 3), the test's later owner, already decides the change (D9); the orchestrating
+  session brings it forward as the seam `fix-story-methods` (`w86er2ans`, `wf_f26d2167-e81`, 17:25), cut from the tip,
+  to land below the agent units. The other three are in the unit's own lint file, one of them on the path by
+  the confirmation's reading: `widen-agents-support-r3` (`wkwabjbnd`, `wf_0bf302e5-849`, 17:26). Its hunk in `docs.md` is
+  sanctioned; the unit is sealed (`75995aa8`).
+- Sixteen workflows are in flight; no whole-suite run but the full check.
+- 17:27: `agents-builders` reported (built in 2 h 8 min on its set): the ten methods and the agents' lists are
+  confirmed. Its two open findings both come from the fenced node test: the blocker is the seam's, and the unit's
+  own strict expected-failure witness of that defect would turn into a failure above the seam. Sealed
+  (`5595ade7`); `widen-agents-builders-r3` (`wd215wplg`, `wf_28e188a0-7df`, 17:27) takes the witness out and proves the
+  tree in a scratch copy with the test narrowed as D9 gives it.
+- 17:31: the disk, measured: pytest's run folders in the temp folder hold 32 GB (156 folders; 22 to 24 GB at
+  05:50), the unit worktrees 5.1 GB, the launcher's bytecode cache 2.1 GB, the story runs 57 MB; 540 `tmp.*` and
+  777 `vsdd-*` folders stand in the temp folder. Free 178 GB (248 GB at 06:13); swap 46.6 of 48 GB. Nothing is
+  deleted: the choice is the user's, and the line to pause workflows at stays 60 GB.
+
+### 2026-11-28 17:38: the walls-read round reported; an absolute Glob pattern is read wrongly by the landed rule; a second round
+
+- The set of the three stacked rounds ended green at 17:36 (821 passed, 7 skipped, 1 expected failure).
+- `fix-walls-read` reported at 17:36 after two passes: the six findings are fixed and confirmed; the Glob climb,
+  open four times, is closed by the change of approach (no component is popped any more). Five findings of its
+  confirmations stand.
+- One of them is in the rule as it landed at 14:34, not in the round's change: `search_root` drops the leading `/`
+  of an absolute pattern and joins it under the working directory. So main's Glob of
+  `<project>/.factory/stories/*.md` is blocked with a reason that names a doubled path, and `<project>/**/*.md`
+  passes for main and the implementer where `**/*.md` is refused. The confirmer marked it off the path because no
+  row of the plan names an absolute pattern and left the judgment to the orchestrating session. Judged: on the
+  path of ordinary use, a blocker of the rule (agents type absolute patterns; it blocks an ordinary read and it
+  passes a wall with a plain pattern). The story runs did not meet it.
+- Sealed (`0b2f385b`); `fix-walls-read-r2` (`wni2u8dc6`, `wf_60f7e615-f2d`, 17:38) makes it first, with a table of every form
+  a Grep or Glob call can take and passing rows for the ordinary absolute forms in the rule's case table, and
+  with it two findings of untested branches. A helper in `hooks/paths.py` goes to `spike-bounds` (launch note);
+  the plan of `spike-walled` is amended by hand when the round lands.
+
+### 2026-11-28 17:52: the round `fix-gate-wave` has landed (level twenty-seven); the spec round is applied
+
+- The full check of `fix-gate-wave` ended green at 17:49 (started 16:32, with up to sixteen workflows beside it):
+  build check clean, 30 of 30, node suites, spec lint, pytest 3,432 passed, 12 skipped, 2 expected failures in 77
+  minutes, no load failure. Landed at 17:49 as `8eb5d746` on `788e7f22`.
+- `widen-spec-round-2` reported in the same minute: nine of ten fixed and confirmed in two passes. OV-1 is on the
+  trunk whole: every part was measured against the trunk's tests, which allow documented rows that the code does
+  not yet emit or register, so nothing is left for `origin-verdict` but its own files (its note is rewritten).
+  `WB-survey-plan-3` was not applied: the page the orchestrating session named for it does not exist (the
+  sentence belongs in `artifacts/idea.md`). Five small wordings have owners: four for the next spec round, one in
+  `survey-story`'s notes.
+- The round found five stale `__pycache__` folders dated 06:37 under `next/plugins` of the main checkout, which
+  made two static checks fail there (28 of 30), and removed them. Who wrote them is not known; the main checkout
+  runs no tests but a spec round's, always with -B.
+- Record: the round's owner record moved, `unit.sh order` with its five files and with the spec round's five;
+  the ledger rebuilt (1,948 findings: 1,585 fixed, 288 left-for-builder, 54 open, 19 rejected, 2 not-fixed);
+  `LANDED`; package briefs, the source index, spec lint clean, `next.yml` current; on the main checkout
+  `build.py --check` clean and `check.py static` 30 of 30.

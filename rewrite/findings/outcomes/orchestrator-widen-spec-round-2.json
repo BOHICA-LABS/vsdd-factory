@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WB-survey-plan-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: the orchestrating session gave this round a page that does not exist (topics/idea-register.md); the sentence belongs in rewrite/spec/artifacts/idea.md, as the round found: after '(the state function `registers.apply_selection`).' the sentence 'The settled date is `YYYY-MM-DD`, the date part of the decision record's `settled` timestamp: the settle step cuts it, and the function refuses the timestamp whole (`bad_selection`).' No code is owed.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: rewrite/spec/topics/waves.md line 29 becomes 'What a wave's closure record holds is [[record:closure]].'; in the x-note of rewrite/spec/schemas/closure-record.schema.json 'a wave's record holds its stories and its gate rounds' becomes 'a wave's record holds its gate rounds, stages.gate-r<k>, each with its stories' (345 characters, within the 400 limit), with the shipped copy of the schema brought level in the same round if a test holds the two equal.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "widen-spec-round-2-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, S4 (the unit survey-story, wave 2, which holds rewrite/spec/commands/checkpoint.md as a hunk; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries the decided wording): lines 53 to 54 become 'a configured [[config:notify]] channel sends one notification for each decision this call opened; a failure is a `notify.failed` event, never silence'; the D12 bullet becomes '- D12: when a decision opens, the configured channel sends one notification, as [[config:notify]] states.' config/notify.md is the contract's one home since this round.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (survey-story)"
+ },
+ {
+  "id": "widen-spec-round-2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: in the VSDD_EVENTS_DIR cell of rewrite/spec/tables/environment.toml, '(the case project's own directory)' becomes '(the case project's own event directory, .factory/local/events under its root)'. survey-story changes what the selftest sets to a call of events_dir_default (widen-survey-plan-r3-C2-2); the cell names the directory either way.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "widen-spec-round-2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3 once gate-plan has landed and WB-agents-builders-2), run when the rule units of wave 2 that tie to tables/rules.toml have landed: the tools cell of [rules.read-walls] in rewrite/spec/tables/rules.toml gains 'SubagentStop (the final-message check)' as its last item, as rules/read-walls.md, tables/events.toml and the code registry have it; nothing else of the table changes.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ }
+]

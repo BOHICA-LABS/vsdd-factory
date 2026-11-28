@@ -75,6 +75,13 @@ fix-survey-plan  own  rewrite/findings/outcomes/fix-survey-plan*.json
 fix-survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
 fix-survey-plan  hunk next/tests/unit/test_survey_plan_request.py
 
+# A seam on the trunk before the first agent unit of wave 2 lands (2026-11-28, the orchestrating session, as the
+# owner of the fenced story harness until story-rest of wave 3 takes it): D9 of rewrite/plans/widen/wave-3/story-rest.md
+# brought forward. The node test 'every method is dispatched by some scenario' reads every file of methods/, and
+# wave 2 adds methods no story dispatches (WR-agents-support-9, WB-agents-support-6).
+fix-story-methods  own  rewrite/findings/outcomes/fix-story-methods*.json
+fix-story-methods  hunk next/tests/workflows/story.test.mjs
+
 # Seam 2 (ORDER.md section 3), below every unit of the wave but delivery-pr.
 seam-2  own  next/tests/lint/test_seam_2_*.py
 seam-2  own  next/tests/unit/test_seam_2_*.py
@@ -605,6 +612,11 @@ baseline  hunk rewrite/spec/commands/gate-ingest.md
 baseline  hunk rewrite/spec/commands/gate-green.md
 baseline  hunk rewrite/spec/commands/gate-red.md
 baseline  hunk rewrite/spec/commands/gate-demo.md
+# Sanctioned after the build (2026-11-28, the orchestrating session), named in the unit's launch notes
+# (WR-gate-wave-F1-1): the wave gate reads gatelib's public base_cases, and the expected-failure mark of gate-wave's
+# test of that name goes.
+baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+baseline  hunk next/tests/unit/test_gate_wave_cli.py
 
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave*.py
@@ -891,6 +903,9 @@ agents-support  hunk rewrite/spec/topics/agent-file.md
 agents-support  hunk rewrite/spec/agents/devops.md
 agents-support  hunk rewrite/spec/agents/technical-writer.md
 agents-support  hunk rewrite/spec/agents/demo-recorder.md
+# Sanctioned after the build (2026-11-28, the orchestrating session): the Inputs tail of the technical-writer's
+# built method docs.md, which the unit's plan changes with its own methods (named in the builder's return).
+agents-support  hunk next/plugins/vsdd-factory/methods/docs.md
 
 agents-reviewers  own  next/plugins/vsdd-factory/agents/code-reviewer.md
 agents-reviewers  own  next/plugins/vsdd-factory/agents/holdout-evaluator.md

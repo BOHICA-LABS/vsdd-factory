@@ -97,17 +97,39 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   pass every key through it, and treat a refusal line of `fix_units` ('the key cannot be carried verbatim on the
   source line') as the answer for that key, never rewrite the key yourself. 3.4's 'not written twice' rests on the
   source reading back as exactly the key.
+- `team-sync` (M1, M6): from the round fix-team-core (M6), three findings with hunks in `state/mount.py`, `state/cmd_init.py`,
+  `tests/unit/test_team_core_remotes.py`, the init tests and `rewrite/spec/topics/state-directory.md` (added to
+  `paths.txt` at your cut). `fix-team-core-C2-2` first, because it makes the other differences harmless: in
+  `cmd_init._run`, where `tip` is None and the condition is `unmounted`, `detect` is asked once more; if it still says
+  `unmounted`, the files and git disagree and there was no race, so init goes on as `none`; the refusal 'no state branch
+  exists although the files said there was one' stays for the race alone; the sentence of `topics/state-directory.md`
+  ('The twin's unmounted is then a report only; init still decides with git') then holds. `WR-team-core-C1-1`: (d1)
+  `_holder_ref_valid` ports git's `check_refname_format` for the whole ref `refs/remotes/<name>/factory-artifacts` (one
+  rule in place of a list; two docstrings and one spec bullet corrected; the differential gains a slot inside the name
+  with a seeded ref and the 14 measured names); (d2) the spec's list of value callbacks that make git stop with
+  'missing value' is completed or replaced by the rule. `fix-team-core-C2-1`: a test for the guard around `_git_dirs`.
+  `cmd_init` is on the path of the real story run. Texts: `rewrite/findings/outcomes/fix-team-core-confirm-2.json` and
+  `rewrite/findings/sources/extra-fix-team-core-confirm-2.json` (on the trunk once the round has landed).
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 
 The round `widen-wave3-spec-pass` applied items 2, 4, 5, 6, 7, 9, 11, 12, 13 and 14; item 3 was applied on
 2026-11-28, once `auto-allow` had landed. Held, or handed to a unit:
 
-- `origin-verdict` (P4): item 1 (OV-1: the two event types and `launches_pruned`, the `PostToolUse` row, the
-  rule row before `step-results`, the counts of rules and events, the rule's two writes, the property of
-  `caller-marker`) changes spec files that `hook-core` (wave 2) changed in its worktree. The orchestrating
-  session applies it on the trunk once `hook-core` has landed and before your unit is cut; if a part of it
-  makes a test of the trunk fail before your code exists, that part is yours, named here at your cut.
+- `origin-verdict` (P4): item 1 (OV-1) **is applied on the trunk** (2026-11-28, the round `widen-spec-round-2`, finding
+  `W3SP-6`; every part, measured against the trunk's tests): the two event types and `launches_pruned` in
+  `tables/event-types.toml`; the `PostToolUse` row and eight events in `tables/events.toml`; `[rules.script-origin]`
+  directly above `[rules.step-results]` in `tables/rules.toml` (its tools cell names SessionStart, as your plan's 3.3;
+  a comment says why the row stands there); 18 rules and eight events in `overview.md`, `topics/hook-runner.md` and
+  `topics/hook-wiring.md`; the link in `topics/rule-model.md`; the optional property `origin` in the design copy of
+  `schemas/caller-marker.schema.json` (its `state` a string that points at the codes table, not an enum). The tests of
+  the trunk allow documented rows that the code does not yet emit or register, so the spec is ahead of the code until
+  you land: your registry row, your events and your marker property must match those texts word for word, or you
+  correct the text in your own spec hunk and say so. Yours still: the shipped copy of the caller-marker schema (the
+  property, and the enum of `state` if you type one); `rewrite/spec/rules/script-origin.md`, which does not name
+  SessionStart yet; and the layout of `topics/hook-runner.md`, which has no line for `origin.py` and `launches.py`.
+  What the round's confirmations found beside it in those tables and pages is fixed (`widen-spec-round-2-C1-1` to
+  `-C1-4`, `-C1-7`: `rewrite/findings/outcomes/widen-spec-round-2-2.json` says what was done).
 - `rules-bash` (H2): item 3 is applied on the trunk (2026-11-28 06:42, the round `widen-wave3-spec-item3`, finding
   `W3SP-5`). `rewrite/spec/rules/auto-allow.md` now says, at the end of the bullet of the form `git`: "The form
   reads `git` alone: the host tool's read commands, which the family `git-read` also holds

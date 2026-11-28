@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-team-core-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. What landed: mount.remote_holders is one character reader ported from git's config reader, held to git by a generated differential that reaches every line of it (continuations in any section, every escape of a quoted subsection, a second header on a line, the bad-line forms answered as no holder, CRLF); parts (a) to (c) and most of (d) of the finding are closed and each break fails. What stands, as the round's second confirmation measured it: (d1) the name step: _holder_ref_valid drops only NUL and empty, '.' or '..' components, where git's show-ref refuses every ref check_refname_format refuses, so for a remote named 'a b', 'a..b', '.x', 'x.lock', 'a~b' and nine more forms, with a ref written by hand, the reader names a holder and git none; two docstrings and one spec bullet say otherwise. The remedy is one rule in place of a list: port check_refname_format for the whole ref refs/remotes/<name>/factory-artifacts, correct the three texts, and give the differential a slot inside the name with a seeded ref for each code the file system takes and the 14 measured names. (d2) the spec's list of value callbacks that make git stop with 'missing value' is incomplete (receivepack, uploadpack, proxy, vcs, branch.<n>.remote and .merge and more): the list is completed from git's source or replaced by the rule.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)"
+ },
+ {
+  "id": "fix-team-core-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. The guard around _git_dirs in remote_holders (an OSError counts as no holder; needed on Python 3.11 and 3.12, where Path.is_dir raises on EACCES) has no test: TestHolders gains test_a_git_dir_fault_counts_as_no_holder (mount._git_dirs patched to raise PermissionError: remote_holders answers []), the line-trace comment names both fault tests; break: the guard removed.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)"
+ },
+ {
+  "id": "fix-team-core-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. Since team-core's build, init takes its condition from detect, and detect says 'unmounted' whenever the reader names a holder; where git then finds no state branch, init refuses with 'no state branch exists although the files said there was one; run vsdd init again', and the remedy loops (measured for a remote name git refuses and for a valueless core.editor). The sentence this round wrote into rewrite/spec/topics/state-directory.md ('The twin's unmounted is then a report only; init still decides with git') and plan 5.4 S1 say what init should do, not what it does. The remedy: in cmd_init._run, where tip is None and the condition is 'unmounted', detect is asked once more; if it still says 'unmounted' the files and git disagree and there was no race, so init goes on as 'none'; the refusal stays for the race alone; the spec sentence then holds. With it every remaining difference between the reader and git is a report only. cmd_init is on the path of the real story run: the change is tested through the story-ready fixture and run through the real story before it lands.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)"
+ },
+ {
+  "id": "fix-team-core-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1 (the unit hub-state, a later wave, as the confirmation assigns it; with the unit close-out as the backstop): mount.state_remotes runs git show-ref with check=False, so a fatal of git (exit 128 on a valueless core.editor) reads as 'not held'; the call tells a refusal of git from an absent ref and raises GitError for the first. Not caused by this round and not on the path of ordinary use.",
+  "where": "rewrite/plans/widen/ORDER.md (hub-state; close-out)"
+ }
+]
