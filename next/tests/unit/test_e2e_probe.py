@@ -1123,32 +1123,129 @@ def _attempt_dirs(run_dir: Path) -> list[str]:
     return sorted(p.name for p in run_dir.glob("attempt-*") if p.is_dir())
 
 
-def test_sigint_kills_and_records(template, tmp_path):
+def _kill_group_of(pid_file: Path) -> None:
+    """Best-effort end of the process group a session's pid file names: a
+    kill that missed run_attempt's try leaves the session sleeping, and a
+    test must not leave a 600 s poller behind."""
+    try:
+        pid = int(pid_file.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return
+    if pid <= 1 or pid == os.getpid():
+        return
+    try:
+        os.killpg(pid, 0)  # gone, or someone else's group: nothing to do
+    except OSError:
+        return
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except OSError:
+        pass
+
+
+def test_sigint_kills_and_records(template, tmp_path, monkeypatch):
     """Ctrl-C around the wait terminates the process group and records
     `killed` with what the session wrote (S6R-first-run-7; item 46). The
     test makes its own precondition (E2RUN-11): a suite started in the
     background by a non-interactive shell inherits SIGINT as ignored, and
     Python installs no handler for a signal that starts ignored, so the
     test sets Python's default handler for its duration and restores
-    whatever was there."""
+    whatever was there.
+
+    The interrupt is delivered only once the driver's main thread stands in
+    run_attempt's wait loop, inside its try (seam-2-C1-4,
+    widen-walls-write-r4-C2-2, seam-3-confirm). Files written near the try
+    -- the pid file run_attempt writes the moment the session starts, the
+    fake's `ready_file` -- do not prove where the main thread stands: a
+    start-up stalled between the Popen, the pid write and the try lets an
+    interrupt land outside the try, where no record is written and the
+    session is never terminated. The test therefore watches the wait loop
+    itself: a stand-in for subprocess.Popen whose poll() sets an event once
+    the attempt's pid file holds the session's pid. The first poll() is the
+    loop's first statement, inside the try, so the event proves the main
+    thread is where the interrupt must land; the loop stays there until the
+    session ends or the attempt's 120 s limit passes. The ready file is
+    still required before the signal: it is the fake's own word that it
+    reached its sleep. The fake sleeps
+    600 s against that 120 s limit, so a kill is the interrupt's doing,
+    never the timeout's. A miss -- the wait loop never entered, the ready
+    file never written -- sends no signal and fails loudly with the
+    attempt's stderr, and the finally ends the fake's process group on
+    every path."""
     from tests.e2e.probe import run_attempt
 
     run = Run(tmp_path, template)
-    run.plan.update({"result": BASE_RESULT, "sleep": "120", "record_id": "wf_sigint"})
+    ready = tmp_path / "fake-ready"
+    run.plan.update(
+        {
+            "result": BASE_RESULT,
+            "sleep": "600",
+            "record_id": "wf_sigint",
+            "ready_file": str(ready),
+        }
+    )
+
+    waited = threading.Event()
+
+    class WatchedPopen(subprocess.Popen):
+        """The wait loop made observable: poll() stands in for the loop, so
+        an event set here proves the main thread is inside run_attempt's
+        try, where the interrupt must land."""
+
+        def poll(self):
+            code = super().poll()
+            try:
+                pid_file = run.dir / "attempt-1" / "pid"
+                if pid_file.read_text(encoding="utf-8") == str(self.pid):
+                    waited.set()
+            except OSError:
+                pass
+            return code
+
+    monkeypatch.setattr(subprocess, "Popen", WatchedPopen)
 
     def interrupt() -> None:
-        time.sleep(2.0)
+        # Wait, at most 60 s each, for the wait loop and then for the fake's
+        # ready file. A miss sends nothing; the failure is loud below, with
+        # the attempt's stderr.
+        if not waited.wait(60.0):
+            return
+        deadline = time.monotonic() + 60.0
+        while not ready.is_file():
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.05)
         os.kill(os.getpid(), signal.SIGINT)
 
     previous = signal.signal(signal.SIGINT, signal.default_int_handler)
     timer = threading.Thread(target=interrupt)
     timer.start()
+    raised = False
     try:
-        with pytest.raises(KeyboardInterrupt):
-            run_attempt(PROBE, run.dir, run.options())
+        run_attempt(PROBE, run.dir, run.options())
+    except KeyboardInterrupt:
+        raised = True
     finally:
         timer.join()
         signal.signal(signal.SIGINT, previous)
+        # The kill through the try covered the paths that pass through it;
+        # this ends the fake's group on every other path too.
+        _kill_group_of(run.dir / "attempt-1" / "pid")
+    if not raised:
+        # DID NOT RAISE: say whether the wait loop was ever entered and
+        # whether the fake reached its sleep, and carry the attempt's
+        # stderr, so a late or a dead session is named.
+        try:
+            stderr = (run.dir / "attempt-1" / "stderr.txt").read_text(encoding="utf-8")
+        except OSError:
+            stderr = "(no stderr.txt)"
+        pytest.fail(
+            "run_attempt did not raise KeyboardInterrupt: "
+            f"wait loop polled {waited.is_set()}; "
+            f"ready file {'present' if ready.is_file() else 'never written'}; "
+            f"attempt stderr: {stderr[:2000]}"
+        )
+    assert ready.is_file(), "the fake session never reached its wait"
     attempt_dir = run.dir / "attempt-1"
     assert (attempt_dir / "stdout.txt").is_file()
     assert (attempt_dir / "stderr.txt").is_file()
@@ -1156,6 +1253,7 @@ def test_sigint_kills_and_records(template, tmp_path):
     record = json.loads((run.dir / "run.json").read_text())
     entry = record["attempts"][-1]
     assert entry["killed"] is True
+    assert entry["timed_out"] is False  # the interrupt, not the 120 s limit
     assert entry["cost_usd"] == pytest.approx(6.0)  # a killed attempt pays the cap
 
 

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "seam-3-C1-1",
+    "origin": "seam-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)",
+    "problem": "Caused by the SEAM3-1 fix. The job now waits on a gate file (`while [ ! -f \"<root>/go\" ]; do sleep 0.05; done; echo survivor`) that the test creates only after the kill. On any failure before that line (wait_for_state, ps, the parent and state assertions, killpg, helper.wait), the `finally` kills only the helper. The detached worker and its shell loop then keep polling until the worker's limit_seconds (3600, since the test's factory.toml sets no limit) plus ALARM_MARGIN (30 s). Measured in a scratch clone of the mark with `assert False` after wait_for_state: the test failed in 2.74 s, and 3 s after the run ps still listed the worker (ppid 1, job_worker.py, \"limit_seconds\": 3600) and its `/bin/sh -c while [ ! -f \".../proj/go\" ]` loop. They ended only when the gate was created by hand. Before the fix, the job's `echo survivor` ended by itself whatever the test did. Nothing is lost, but each failing run leaves a poller for an hour on the loaded machine, which adds to the load that causes failures.",
+    "proposed_resolution": "In the `finally` of test_job_outlives_killed_starter, beside helper.kill(), create the gate when it is absent (`if not gate.exists(): gate.write_text(\"go\\n\", encoding=\"utf-8\")`), so the job ends within one poll on every path. Test and break: in a scratch copy, put `assert False` after wait_for_state. Within 2 s of the failing run, `ps -ax -o command | grep -F '<tmp_path>/proj/go'` must list nothing; today it lists the loop for an hour. The finding's breaks must still fail: (a) the worker started without its own session (starts 2 == 1), and (b) the instant `echo survivor` with the poll at 0.5 s.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

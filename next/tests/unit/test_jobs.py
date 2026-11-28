@@ -169,11 +169,22 @@ def test_second_process_reattaches(tmp_path: Path):
 def test_job_outlives_killed_starter(tmp_path: Path):
     root = make_project(tmp_path)
     sp = spec(root)
+    # The job holds `running` until the gate file appears, so no poll of the
+    # store can miss the state: an instant `echo survivor` ran queued, running
+    # and done inside one 0.1 s poll of wait_for_state under load, the test
+    # then never saw `running` (WR-registers-spikes-C2-2, widen-walls-write-
+    # r3-C2-3, WR-export-17/F1-1/F2-1), and `ps` could read a worker already
+    # gone. The test lets the job finish only once the starter is dead, which
+    # is the property the name states.
+    gate = root / "go"
     payload = json.dumps(
         {
             "command": sp.command,
             "subject": sp.subject,
-            "args": {"command": "echo survivor", "cwd": str(root)},
+            "args": {
+                "command": f'while [ ! -f "{gate}" ]; do sleep 0.05; done; echo survivor',
+                "cwd": str(root),
+            },
         }
     )
     helper = subprocess.Popen(
@@ -196,14 +207,24 @@ def test_job_outlives_killed_starter(tmp_path: Path):
         assert listing, "the worker must be alive while it runs"
         worker_ppid = int(listing.split()[0])
         assert worker_ppid != helper.pid, "the worker's parent must not be the starter"
+        # The record still says running at the moment of the kill: the gate
+        # holds it there.
+        assert record_for(root, sp)["state"] == "running"
         # Kill the starter's whole process group; the detached worker lives on.
         os.killpg(helper.pid, signal.SIGKILL)
         helper.wait(timeout=10)
+        # Only now may the worker finish.
+        gate.write_text("go\n", encoding="utf-8")
         outcome = attach(root, sp, wait=30, retry="retry")
         assert outcome.pending is False
         assert outcome.output["ok"] is True
         assert record_for(root, sp)["starts"] == 1
     finally:
+        # Every early exit leaves the detached worker polling for the gate
+        # (its own limit is an hour): open it, so the job ends within one
+        # poll on every path (seam-3-C1-1).
+        if not gate.exists():
+            gate.write_text("go\n", encoding="utf-8")
         if helper.poll() is None:
             helper.kill()
 

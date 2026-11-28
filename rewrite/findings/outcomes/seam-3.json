@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SEAM3-1",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote test_job_outlives_killed_starter: the job's command now waits for a gate file in the project root (`while [ ! -f go ]; do sleep 0.05; done; echo survivor`), the test asserts the record is still `running` at the moment it kills the starter's process group, creates the gate only after the kill, and then attaches and reads the result as before - so the worker can finish only after the starter is dead, which is the property the test's name states. Breaks shown, each in a scratch copy: (a) with the worker killed together with the starter's group (a worker not detached) the test fails every run at `starts == 1` (the loss path restarts the job); (b) the instant `echo survivor` again with the wait_for_state poll at 0.5 s fails with the recorded signature ('the job never reached state running'), while the gated test passes with the same 0.5 s poll. Proof: 20 runs in a row and 8 copies at once, all passing, at a load average of 410-460.",
+    "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter"
+  },
+  {
+    "id": "SEAM3-2",
+    "outcome": "fixed",
+    "what_was_done": "test_sigint_kills_and_records no longer sends SIGINT from a fixed 2.0 s timer. The fake claude writes a ready file just before its sleep (new opt-in plan key `ready_file` in tests/unit/fixtures/e2e/fake_claude.py - the test alone cannot know the session reached its sleep), and the timer thread sends the signal only after the attempt's pid file (run.dir/'attempt-1'/'pid', which run_attempt writes itself) and then the ready file exist, polled with a bound of 60 s; a miss fails loudly with the ready-file state and the attempt's stderr. Both markers are needed: with only the ready file, a main thread preempted between the Popen and the pid write let the interrupt land inside run_attempt's set-up, where no record is written (observed twice in 40 proof runs at load ~450, then eliminated by also requiring the pid file). The fake now sleeps 600 s against the attempt's 120 s timeout, so a kill is the interrupt's doing, and the record's entry is asserted killed True and timed_out False besides the existing cost cap check. Breaks shown: (a) with the re-raise removed from a scratch copy of tests/e2e/probe.py the test fails with DID NOT RAISE; (b) the fixed 2.0 s timer with the session's start delayed by 3 s fails (ready file never written), while the fixed test passes the same 3 s delay. Proof: 20 runs in a row and 8 copies at once, all passing.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_sigint_kills_and_records; next/tests/unit/fixtures/e2e/fake_claude.py (ready_file key)"
+  },
+  {
+    "id": "SEAM3-3",
+    "outcome": "fixed",
+    "what_was_done": "Already fixed on the trunk by H1's WSR-1 change (commit cb4a8bfa, 2026-11-26): the absolute `elapsed < 1.5` bound is gone from test_flush_lock_held_never_blocks_session_end (it included the launcher's child start-up) and the wall-clock bound lives in test_release_wait_bounded, which runs the hook in process and asserts RELEASE_WAIT <= elapsed < RELEASE_WAIT + 1.5 (0.5 <= t < 2.0 s), far below the 20 minute stale window. No edit made here - the test already has the fix. Verified instead: both duty tests pass 20 runs in a row and 8 copies at once at a load average of 410-460, and the break still bites - with the release wait raised to a 30 s stale-window stand-in in a scratch copy of py/vsdd/hooks/liveness.py, test_release_wait_bounded fails at `elapsed < RELEASE_WAIT + 1.5`.",
+    "where": "next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end and ::test_release_wait_bounded (verified, no edit)"
+  },
+  {
+    "id": "SEAM3-4",
+    "outcome": "fixed",
+    "what_was_done": "Already fixed on the trunk by the catalogue unit (commit 0bc8fa90, 2026-11-27, after WR-export-F2-2 was observed): the test drives one explicit stamp shared by the stage entry, run1's end, run2's opening and the failed_runs reading, so no assertion depends on how far apart two clock readings fall. No edit made here. What failed_runs does for a stage stamped exactly at a run's end, as the code has it today: the window test is `start <= stamp <= end` with both ends inclusive, so a stage stamped exactly at the shared second T (= run1's end = run2's start) is inside run2's window, the streak breaks at that run, and the count is 0 - pinned by the existing `assert unit_outcome.failed_runs(root, CYCLE, STORY, run2, stamp) == 0` against the all-equal stamps. failed_runs itself is not wrong for equal stamps; no product change. Break shown: a scratch copy with the entry's stamp moved one second after the shared reading (the order swapped) fails at that == 0 assertion. Verified 20 runs in a row passing at a load average of 410-460.",
+    "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (verified, no edit)"
+  }
+]

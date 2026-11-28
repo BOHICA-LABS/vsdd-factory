@@ -1,0 +1,12 @@
+[
+  {
+    "id": "seam-3-C2-1",
+    "origin": "seam-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fixtures/e2e/fake_claude.py (main, the comment above the ready_file write, lines 260-262); next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records docstring)",
+    "problem": "Made stale by the SEAM3-2 fix. The fix rests on the fact that a file written near run_attempt's try does not prove where the driver's main thread stands, and its docstring says so. Two texts beside it still say otherwise. (1) The fake's comment says the ready file means 'the attempt is inside the driver's wait loop and an interrupt lands in it'. That is the assumption that left the class open twice: a 3 s stall after the pid write in tests/e2e/probe.py, with the round-1 form of the test (timer keyed on the pid file and the ready file), still fails with IndexError at record['attempts'][-1], measured in a scratch clone of the mark. Anyone who builds another test on the ready_file key from that comment repeats the race. (2) The test's docstring says the ready file is required 'so a kill is the interrupt's doing', and then says the same of the 600 s sleep. The ready file proves only that the fake reached its sleep. That the kill is the interrupt's comes from the 600 s sleep against the 120 s limit. Nothing fails today. The texts mislead.",
+    "proposed_resolution": "Comments only, no behaviour change. (1) In fake_claude.py main(), replace the comment with: 'The fake's own word that it reached its sleep. It says nothing about where the driver's main thread stands. A test that must interrupt the wait loop proves that separately, as test_sigint_kills_and_records does with its WatchedPopen (seam-3-C2-1).' (2) In the test's docstring, end the ready-file sentence at 'it is the fake's own word that it reached its sleep', and keep 'so a kill is the interrupt's doing, never the timeout's' only on the 600 s sentence. No test: the change is to text, and the check is a reading. The breaks of SEAM3-2 (fake's ready write removed; probe.py's re-raise removed; a 3 s stall before the pid write, after it, and before the try) must give the same results afterwards.",
+    "packages": ["E2"],
+    "on_slice_path": false
+  }
+]

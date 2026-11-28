@@ -257,6 +257,13 @@ def main(argv: list[str] | None = None) -> int:
         Path(plan["dump_env"]).write_text(
             json.dumps(dict(os.environ), indent=2), encoding="utf-8"
         )
+    # A marker a test can wait for: the fake's own word that it reached its
+    # sleep. It says nothing about where the driver's main thread stands; a
+    # test that must interrupt the driver's wait loop proves that separately,
+    # as test_sigint_kills_and_records does with WatchedPopen (seam-2-C1-4,
+    # seam-3-C2-1).
+    if plan.get("ready_file"):
+        Path(plan["ready_file"]).write_text("ready\n", encoding="utf-8")
     if plan.get("sleep"):
         time.sleep(float(plan["sleep"]))
     known = _parse(argv)  # the flags of 3.5 are parsed and only recorded
