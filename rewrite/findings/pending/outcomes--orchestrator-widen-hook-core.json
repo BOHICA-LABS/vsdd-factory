@@ -30,27 +30,9 @@
   "where": "rewrite/plans/widen/wave-2/survey-story.md"
  },
  {
-  "id": "widen-hook-core-r3-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. next/tests/cross/test_records_locks__catalogue.py line 20 imports pytest and never uses it (ruff F401; the line is the unit catalogue's, which has landed, and config-set, the last unit of S1, has landed too): the import is removed, as a named hunk of that round.",
-  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
- },
- {
   "id": "widen-hook-core-r3-C1-4",
   "outcome": "left-for-builder",
   "what_was_done": "For G1 (the unit jobs-rest, wave 2), under WR-observe-F2-2, which its launch notes already give it with the hunk of tests/unit/test_env.py: a further sighting of test_stop_products_by_subject_session_and_ports failing only under load (assert [] == ['demo-2'] at line 924 in the whole-suite run of this unit's third round; it passed alone in 3.7 s). The sighting is added to the unit's launch notes.",
-  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
- },
- {
-  "id": "widen-hook-core-r3-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. events.mask_all rebuilds in post-order (an explicit stack; a node is rebuilt when it is left), so that a container two paths share keeps its kind on every path and only a cycle's back edge carries the marker, as its docstring says; a differential test against a plain recursive reference mask over acyclic values with shared nodes, with its break (today's pre-order rebuild). Safe as built: no raw value can be reached; off the path of ordinary use (the wholesale mask runs only when the mask faults).",
-  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
- },
- {
-  "id": "widen-hook-core-r3-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "For H1, in the round on the trunk that follows the unit's landing (fix-hook-core; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt), with what the unit owes above gate-guard, auto-allow, config-set and team-core. The scan of next/tests/unit/test_observe_event_types.py (observe's file, which this unit holds as a hunk and whose lookup it rewrote): no test reaches resolve_attribute's final `return None`, the answer that makes test_emitted_known fail on an emit the scan cannot measure. A case built from the scan's own functions (emits through an unbound name, self.KIND inside a method, and a dotted chain, each an unresolved site), with its break. The confirmer named B6 (lint-close); the round on the trunk is sooner and has the file in hand. Off the path of ordinary use.",
   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

@@ -231,16 +231,14 @@ The independent check's list, unit by unit, word for word:
   hook-core's third round (`assert [] == ['demo-2']` at line 924, a load average of about 450) and passed alone in
   3.7 s. Text: `rewrite/findings/sources/extra-widen-hook-core-r3-confirm.json` (on the trunk once the unit
   hook-core has landed).
-- `hook-core` (H1), for the round on the trunk that follows its landing (`fix-hook-core`), with what it owes above
-  `gate-guard`, `auto-allow`, `config-set` and `team-core`: `widen-hook-core-r3-C2-1` (`events.mask_all` rebuilds in
-  post-order, so a container two paths share keeps its kind; a differential test against a plain recursive mask),
-  `widen-hook-core-r3-C2-2` (a case that reaches `resolve_attribute`'s final `return None` in
-  `tests/unit/test_observe_event_types.py`, with its break) and `widen-hook-core-r3-C1-3` (the unused `import pytest`
-  of `tests/cross/test_records_locks__catalogue.py`, a named hunk). `SECTIONS` of `hooks/fingerprint.py` already holds
-  `team`, `flags`, `coverage` and `perf` as built: of `D33-2` part 1 and `WB-config-set-4` the round checks what is
-  left (`records/config-fingerprint.md`, and the cross test with `team-core`, which runs for the first time when both
-  units are on one tree). Texts: `rewrite/findings/sources/extra-widen-hook-core-r3-confirm.json` and
-  `extra-widen-hook-core-r3-confirm-2.json`.
+- `hook-core` (H1), its fourth round (`widen-hook-core-r4`, launched 2026-11-28 07:14, before the unit lands): on the
+  tree replayed above `gate-guard`, `auto-allow`, `preview` and `config-set` the unit's cross test with `auto-allow`
+  failed (`STACK-hook-core-2`: the rule has no `ARGUMENT_PATTERN`), so what the unit owes above the landed units is
+  built in that round and not on the trunk afterwards: `WB-auto-allow-4`, `WB-gate-guard-3` and `-4`,
+  `WR-config-set-F2-1`, what is left of `WB-config-set-4` and `D33-2` part 1 (`SECTIONS` already holds `team`,
+  `flags`, `coverage` and `perf`), and the three findings its third confirmation left
+  (`widen-hook-core-r3-C2-1`, `-C2-2`, `-C1-3`). The lines above that speak of a round following its replay are
+  carried by it.
 
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 

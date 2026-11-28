@@ -1897,3 +1897,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Read in `unit.sh`: `land` asks a green full check of the top commit only and takes the levels below with it.
   So `team-core` is stacked on `hook-core` when its round reports, and one full check lands both.
 
+### 2026-11-28 07:14: `hook-core` is red in one cross test above `auto-allow`; its fourth round builds all it owes there
+
+- The measured set on the replayed tree ended at 07:10 (21 minutes): 1,272 passed, 2 skipped, 2 expected failures,
+  1 failed: the unit's cross test with `auto-allow` (`auto_allow.ARGUMENT_PATTERN` does not exist). That is
+  `WB-auto-allow-4`, which the plan deferred until the rule units were below the unit; they are now. The other
+  six tests of its four cross files pass, the one with `config-set` among them (it no longer skips).
+- The homes are built in the core already; what is left is that landed code uses them. So the round that was to
+  follow the landing on the trunk is made now, in the worktree: `widen-hook-core-r4` (`w73wwi5i0`,
+  `wf_dc32942b-64a`, launched 07:14) carries eight findings and runs the measured set, not the whole suite. One
+  landing, one full check, one story run for the unit.
+- Four hunks are sanctioned for it in `wave-2/paths.txt`; no unit in flight touches those files. The three
+  entries of the owner record that named a round after the landing are taken out (the round's own outcomes
+  settle them; an owner record listed last would have overridden them).
+

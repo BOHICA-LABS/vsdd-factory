@@ -12,19 +12,7 @@
   "unit": "survey-story"
  },
  {
-  "id": "widen-hook-core-r3-C1-3",
-  "unit": "fix-hook-core"
- },
- {
   "id": "widen-hook-core-r3-C1-4",
   "unit": "jobs-rest"
- },
- {
-  "id": "widen-hook-core-r3-C2-1",
-  "unit": "fix-hook-core"
- },
- {
-  "id": "widen-hook-core-r3-C2-2",
-  "unit": "fix-hook-core"
  }
 ]

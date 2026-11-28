@@ -386,6 +386,15 @@ hook-core  hunk rewrite/spec/tables/environment.toml
 # WR-hook-core-16, a quoted -C path that holds a space).
 hook-core  hunk next/plugins/vsdd-factory/py/vsdd/project.py
 hook-core  hunk next/tests/hooks/test_caller.py
+# Sanctioned for the fourth round (2026-11-28 07:12, the orchestrating session), what the unit owes above the rule
+# units that have landed below it, each a named hunk and nothing else of the file: the rule's argument pattern
+# becomes the core's (WB-auto-allow-4; STACK-hook-core-2); the rule's three homed names become reimports of the
+# core's, kept under their names (WB-gate-guard-4); test_p6's stand-in for Ctx.new_content goes (WB-gate-guard-3);
+# one unused import of a cross test (widen-hook-core-r3-C1-3).
+hook-core  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+hook-core  hunk next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py
+hook-core  hunk next/tests/hooks/test_gate_guard_paths.py
+hook-core  hunk next/tests/cross/test_records_locks__catalogue.py
 
 # After the first real run; After hook-core.
 rules-order  own  next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py
