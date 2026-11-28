@@ -72,5 +72,13 @@
   "problem": "Round 10 goes beyond five earlier items and may contradict sentences already in the design: that a workflow's run record can be read while the run goes; that a workflow script's budget reflects a session cap or a token directive; that a hook process sees a variable set in the Bash tool's shell start-up files; that a search from the project root does not enter a kept worktree under .claude/worktrees/ when no exclude line names it.",
   "proposed_resolution": "Give each of the earlier items 14, 31, 56, 57 and 68 one short pointer to the new item that goes beyond it, where its file has room (those files are at the limit: if a pointer does not fit without losing a fact, the new item's own first sentence carries the back-reference and the old item is left). Then search rewrite/spec/ for each of the four statements and correct a sentence that states the opposite as a platform fact, pointing at the new item. Do not change a rule's, a workflow's or a unit's design here: where a spec file of a package would have to change its behaviour (topics/prelude-steps.md on the token floor, which the unit prelude writes; config/flags.md, which flags-plan writes; rules/spike-bounds.md and the step-key admission, which wait for the user's choice), leave it and list it in your outcome with the unit that owns it. The plans of wave 3 are corrected by the orchestrating session when each unit is cut.",
   "on_slice_path": false
+ },
+ {
+  "id": "W3SP-6",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4, item 3; RB-2 of RESOLUTIONS-rules.md), held by the spec pass of 2026-11-27 until the unit auto-allow landed (23:26 that day)",
+  "severity": "major",
+  "where": "rewrite/spec/tables/event-types.toml; tables/events.toml; tables/rules.toml; overview.md; topics/hook-runner.md; topics/hook-wiring.md; topics/rule-model.md; schemas/caller-marker.schema.json",
+  "problem": "Item 1 of section 4 of rewrite/plans/widen/wave-3/RESOLUTIONS.md (OV-1; H1, B4b), the design text the unit origin-verdict (wave 3, P4) is built against, was held by wave 3's spec pass until the unit hook-core had landed, which it did at 16:19 on 2026-11-28. The trunk's tests hold several of its files equal to the code as built, and origin-verdict's code does not exist yet, so each part is either true to write now or is origin-verdict's.",
+  "proposed_resolution": "A spec round on the trunk (widen-spec-round-2) applies each part that the trunk's tests allow, by measurement, and names each part it leaves for origin-verdict with the test that would fail; the orchestrating session writes those into the unit's launch notes."
  }
 ]

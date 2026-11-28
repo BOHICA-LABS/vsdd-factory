@@ -2253,3 +2253,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `11e38458`: `fix-schemas` (`wlyo7fhqq`, `wf_e505b82c-6d2`) and `fix-survey-plan` (`w0qmsiv2x`, `wf_3f405138-6a6`). Their
   launch files were written again after the cut so that they name the commit the worktrees stand on. Fourteen
   workflows are in flight.
+- 16:29: the spec round that waited for `hook-core` is launched (`widen-spec-round-2`, `w2uwmcsix`, `wf_839d75df-7d8`): ten
+  texts, OV-1 among them as `W3SP-6` (source added), each part of which is applied only if the trunk's tests allow
+  it. It may write eighteen named spec files; none is changed in any worktree in flight. Until it reports, the
+  main checkout holds its uncommitted edits: commits name their paths one by one.
