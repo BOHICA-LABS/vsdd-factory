@@ -4,7 +4,7 @@ A session starting cold, or one that has just compacted, reads this file first. 
 remembered. The full dated history of how the work got here is in `rewrite/LOG.md`; this file holds only
 what is needed to continue.
 
-Last updated: 2026-11-28 06:21: **the thin slice is complete, the hold is over, and nineteen levels of the widening are on the trunk** (the unit commits up to `dec81946`; the tip is the record commit `61d21910`, 35 ahead of the remote, nothing pushed): seam 1, `init-detect`, `records-locks`, `catalogue`, `session-rules`, `walls-write`, `registers-spikes`, seam 2, `registers-ideas`, `cycles`, `observe`, `ci` (12:20 on 2026-11-27) `export` (19:14, `dbdbcd8c`), seam 3 (21:17, `94a2dc57`) `gate-guard` (`350685f8`) and `auto-allow` (`6cb931d8`) (23:26) `preview` (00:17 on 2026-11-28, `25516c97`) the export tests round (03:47, `7d358269`) and, since 04:04, `config-set` (`4e879ef3`), the first unit of wave 2 after its seams. **Every workflow died this morning when the login expired; all are taken up again** (the user said "recover" at 10:04). Wave 1 still to land: `walls-read` alone (**built, reviewed, fixed twice; reported 01:18; replayed onto the trunk; a third round follows for one major on the path of ordinary use and three minors**), with two small rounds for landed units (`fix-export-tests` running, `fix-preview` to launch). Wave 2: `hook-core` (**built, reviewed, fixed twice; reported 21:29; replayed onto the trunk; a third round follows for three open findings and what it owes above `observe`**), `delivery-pr` (built, in review), `config-set`, `team-core`, `gate-wave`, `survey-plan` and, since 17:25, `gate-plan` are building. Seam 3 (four tests that failed only under load) **has landed**; three load-only tests are still named in every unit's notes (`test_env`, one of `test_jobs`, one of `test_tests_first`). **Wave 3 is planned and committed** (21 units) and the user answered its questions (decision D41, which is in the plans). Three rounds that run no test suite were launched at 12:44: **the spec pass of wave 3 is applied** (reported 13:52, nothing open but one question for the user, item 23); **the root `.github/workflows/next.yml` is built** (committed with `export`'s landing record; its generator was rebuilt so that a YAML parser judges what it carries, and the last independent fuzz found no source that reaches a wrong file); nothing is pushed; **probe round 10 has reported** (14:05: six yes, three no; the step-key admission of `spike-bounds` needs another mechanism, item 24), its answers are platform items 100 to 108 (`platform-proven-8.md`, applied 14:50), and its evidence folder is completed, redacted, verified and committed (15:35). Open with the user, none blocking: the old plugin's hooks, which take about a fifth of the machine (item 19); a probe that would write under their configuration (item 18); the root `CLAUDE.md` section this session did not write (item 17); the backlog candidates; the D36 backstop; the private marketplace source; step X1; the leftovers in the home directory; a scratch repository on GitHub for probe P10-12 (item 22); whether `git-floor` is a required check after the cutover (item 23); how the hook learns a spike runner's step (item 24).
+Last updated: 2026-11-28 06:26: **the thin slice is complete, the hold is over, and nineteen levels of the widening are on the trunk** (the last unit commit is `4e879ef3`; the tip is a record commit, more than 60 ahead of the remote, nothing pushed): seam 1, `init-detect`, `records-locks`, `catalogue`, `session-rules`, `walls-write`, `registers-spikes`, seam 2, `registers-ideas`, `cycles`, `observe`, `ci` (12:20 on 2026-11-27), `export` (19:14, `dbdbcd8c`), seam 3 (21:17, `94a2dc57`), `gate-guard` (`350685f8`) and `auto-allow` (`6cb931d8`) (23:26), `preview` (00:17 on 2026-11-28, `25516c97`), the export tests round (03:47, `7d358269`) and `config-set` (04:04, `4e879ef3`), the first unit of wave 2 after its seams. **Wave 1 still to land: `walls-read` alone** (its third round is in flight), with one small round for a landed unit (`fix-preview`, in flight). **Wave 2:** `team-core` is closed and replayed, was red where it meets `config-set` (three test files) and has a third round in flight; `delivery-pr`, `survey-plan` and `hook-core` are in their third rounds; `gate-wave` and `gate-plan` are in confirmation; `lint` is in review; `schemas` is building. Four load-only tests are named in every unit's notes (`test_check`'s launcher bound, `test_env`, one of `test_jobs`, one of `test_tests_first`). **Wave 3 is planned and committed** (21 units), the user answered its questions (decision D41, which is in the plans), its spec pass is applied (one held text is being applied now, `widen-wave3-spec-item3`; one waits for `hook-core`), probe round 10 is run, checked and applied (platform items 100 to 108), and **its launch-argument tool is written** (`rewrite/tools/make_unit_args_w3.py`); no unit of it can be cut yet. **The root `.github/workflows/next.yml` is built** and committed; nothing is pushed. **The disk is short** (about 245 GB free of 1.8 TB at 06:13; the user asked what can be cleaned; five items were proposed and await their word; nothing is deleted). Open with the user, none blocking: the disk clean-up; the old plugin's hooks, which take about a fifth of the machine (item 19); a probe that would write under their configuration (item 18); the root `CLAUDE.md` section this session did not write (item 17); whether read-walls refuses git reads of the state branch (item 21); the backlog candidates; the D36 backstop; the private marketplace source; step X1; the leftovers in the home directory; a scratch repository on GitHub for probe P10-12 (item 22); whether `git-floor` is a required check after the cutover (item 23); how the hook learns a spike runner's step (item 24).
 
 ## Resume in one breath
 
@@ -16,16 +16,16 @@ built and committed, and one story was delivered on the sample project through t
 cheap tier and at the roster tier with the documented command (2026-11-26). **Milestone 2, the widening, is
 under way**: 96 units in seven waves, each built in its own git worktree under
 `/Users/jmagady/dev2/vsdd-factory-units` (U), reviewed, fixed, replayed onto the trunk, checked in full and
-landed by fast-forward. The hold ended at 02:37 on 2026-11-27 with the first landing; since 03:49 seam 1, seven units of wave 1 and
-seam 2 of wave 2 are on the trunk. The other eight units of wave 1 are closed and in their full check, in a last
-round, or building; four units of wave 2 are building; wave 3 is planned. After the widening come the
+landed by fast-forward. The hold ended at 02:37 on 2026-11-27 with the first landing; nineteen levels are on the trunk (the head
+paragraph lists them). Of wave 1 only `walls-read` is still to land; eight units of wave 2 are in a round, in
+review or building; wave 3 is planned and waits for its After units. After the widening come the
 proofs and the cutover (`rewrite/plans/widen/ORDER.md`). Two decisions the user adopted on 2026-11-24 are in
 the design and are built by the widening: feature flags (D31) and team use (D33).
 
-## In flight when this was written (06:12 on 2026-11-28)
+## In flight when this was written (06:26 on 2026-11-28)
 
-Nine workflows are running in the background of the session that launched them (the same
-session throughout; this is its seventh compaction): eleven unit builds and rounds, and no light round. A workflow keeps running through a compaction of that session and
+Eleven workflows are running in the background of the session that launched them (the same
+session throughout; it has been compacted eight times): ten unit builds and rounds, and one light round (`widen-wave3-spec-item3`). A workflow keeps running through a compaction of that session and
 reports back with a notification. It cannot be resumed from a new session; there, see which outputs exist on disk and
 relaunch what is missing from the saved script with the same `args` (`rewrite/plans/widen/ORCHESTRATION.md` section 8).
 The launch arguments of every run are in `rewrite/plans/widen/launch/`.
@@ -47,7 +47,7 @@ python3 -B rewrite/tools/wf_status.py wf_89e2d7fa-e06:hook-core-r3 wf_92634b3c-6
   wf_62178383-66f:lint wf_f5a7720b-662:schemas
 ```
 
-At 06:21: no background command. Ten workflows are running: `walls-read-r3`, `hook-core-r3`, `delivery-pr-r3`, `survey-plan-r3`, `team-core-r3`, `fix-preview`, `gate-wave`, `gate-plan`, `lint`, `schemas`.
+At 06:26: no background command. Eleven workflows are running: `walls-read-r3`, `hook-core-r3`, `delivery-pr-r3`, `survey-plan-r3`, `team-core-r3`, `fix-preview`, `gate-wave`, `gate-plan`, `lint`, `schemas`, and the light round `widen-wave3-spec-item3` (`wo73val37`, `wf_c590bd4e-cec`, launched 06:25: Fable places the held sentence of `wave-3/RESOLUTIONS.md` section 4, item 3, in `rewrite/spec/rules/auto-allow.md`, Opus confirms; finding `W3SP-5`; when it reports: save the result, read the diff (one page, no reflow), `findings.py build`, `spec_lint.py`, and change the `rules-bash` bullet of `wave-3/LAUNCH-NOTES.md` to say it is applied).
 
 | Workflow | Task id, run id | Script and args | State | When it reports |
 |---|---|---|---|---|
@@ -214,38 +214,42 @@ What to do next: the section "Next actions, in order" below. Items 9.1 to 9.5 of
 
 ## Next actions, in order
 
-1. **`cycles`, `observe` and `ci` have landed** (12:20) and their record commit is made.
-2. **Now:** `lint` is cut (launch file committed with the record of the sixth and seventh landings; it heads the chain to
-   `prelude`). As runs end, in this order, each with its launch file committed before its worktree is cut:
-   `baseline` (its launch file of `fe898085` is stale: write it again), `agents-support`, `agents-analysis`,
-   `verdicts-rest`, `agents-builders` (`fix-preview` and `schemas` are running); `agents-product` after `gate-plan`; `doctor`
-   after `team-core` and `delivery-pr`. The window is held by memory as much as by processors now: about ten unit
-   workflows, fewer while swap stays above 40 GB. How to cut one: `python3 -B rewrite/tools/make_unit_args_w2.py <key> --base $(git rev-parse HEAD) --checks "<the
-   trunk's last full check>" <in-flight keys>`, commit the launch file, `bash rewrite/tools/unit.sh new <key>`, then
-   `rewrite/workflows/widen-build-unit.js` with the short arguments (the row of `gate-wave` in the table says how). The
-   window is held near ten unit workflows; planning, spec and probe rounds run no test suite and do not count. The root
-   `.github/workflows/next.yml` (decision D39, answer 15) is being built by `next-yml`: its row says what to do when it
-   reports.
-3. **As each workflow reports**, the nine steps of "When a workflow reports"; what each needs is in its row above. The
-   two rule units of H6 land together after `gate-guard-r5`, with the story run from `U/auto-allow`.
-4. **Wave 3's pre-work:** the spec pass and probe round 10 are running (their rows above); the launch notes of both
-   waves are written. When they report: the held spec texts and what the pass left for a builder go into
-   `wave-3/LAUNCH-NOTES.md`; the probe answers into its table; platform items 100 and up. Then a launch-argument tool
-   for wave 3 and, before `rules-bash` is cut, the fix round on the trunk for the driver's attribution keys. A wave 3
-   unit is cut when its After units have landed (`wave-3/ORDER.md` section 8); none can be yet.
-5. **Seam 3**, once it reports: save as `seam-3.json`, `slip`, `scope`, seal, `sync`, full check, land, record. In its
-   record an outcome file of the orchestrating session marks the older records of the same tests fixed
-   (`WR-registers-spikes-C2-2`, `widen-walls-write-r3-C2-3`, `WR-export-17`, `-F1-1`, `-F2-1`, `seam-2-C1-4`,
-   `widen-walls-write-r4-C2-2`, `widen-auto-allow-r4-C2-1`'s test half, `WR-observe-C1-5`, `-F2-1`, `WR-export-F2-2`,
-   `WR-preview-C2-4`), and the two `jobs-rest` lines of `wave-2/LAUNCH-NOTES.md` about `test_job_outlives_killed_starter`
-   say that seam 3 fixed it. Not in the seam: `test_env.py::test_stop_products_by_subject_session_and_ports`
-   (`jobs-rest`) and `test_tests_first.py::test_heredoc_opener_line_keeps_its_tail` (`rules-order`).
-6. **When wave 1 has landed whole:** close the wave (`ORCHESTRATION.md` 5.5): every check on a quiet main checkout, the
+1. **As each workflow reports**, the nine steps of "When a workflow reports"; what each needs is in its row above.
+   `team-core` lands first when its third round reports (test files only: the set of `own.txt` in one process
+   before the full check is started; no record commit while the full check runs). Then, as they come: `delivery-pr`,
+   `survey-plan`, `walls-read` (its landing closes wave 1), `hook-core` (which then owes a further round above
+   `gate-guard`, `auto-allow`, `config-set` and `team-core`), `fix-preview`, `gate-wave`, `gate-plan`, `lint`,
+   `schemas`. A unit replayed onto a tip that gained a unit since it was built is run against that unit's test
+   files in one process first: a landed test that stands something in for a later unit can break where the two meet.
+2. **Units to cut as places free**, each with its launch file committed before its worktree is cut: `baseline` (its
+   launch file of `fe898085` is stale: write it again), `agents-support`, `agents-analysis`, `verdicts-rest`,
+   `agents-builders`; `agents-product` after `gate-plan`; `doctor` after `team-core` and `delivery-pr`;
+   `artifacts-rule`, `spike-bounds`, `rules-secrets` and `rules-order` after `hook-core` (and `walls-read`). The
+   window is held by memory as much as by processors: about ten unit workflows, fewer while swap stays above
+   40 GB (it was 45 of 46 GB at 06:13); planning, spec and probe rounds run no test suite and do not count. How to
+   cut one: `python3 -B rewrite/tools/make_unit_args_w2.py <key> --base $(git rev-parse HEAD) --checks "<the trunk's
+   last full check>" <in-flight keys>`, commit the launch file, `bash rewrite/tools/unit.sh new <key>`, then
+   `rewrite/workflows/widen-build-unit.js` with the short arguments (the row of `gate-wave` in the table says how).
+3. **After `team-core` lands:** `fix-team-core` (`widen-fix-open.js` on the trunk: `WR-team-core-C1-1`, `-C2-1`,
+   `WB-team-core-4`; lines for the key in `wave-2/paths.txt`).
+4. **Wave 3's pre-work.** Done: the spec pass, probe round 10, the launch notes of both waves, and the
+   launch-argument tool `rewrite/tools/make_unit_args_w3.py` (the same call as wave 2's; it refuses a unit whose
+   After units are not in `LANDED` of `make_unit_args_w2.py`, carries the "Every unit" bullets and the unit's own
+   bullets of `wave-3/LAUNCH-NOTES.md` word for word, and prints the at-a-cut items that name the unit). In flight:
+   the held spec text for `auto-allow.md` (`widen-wave3-spec-item3`). Owed: the held text OV-1 on the trunk once
+   `hook-core` has landed; before `rules-bash` is cut, the fix round on the trunk for the driver's attribution keys
+   (`wave-3/LAUNCH-NOTES.md`, item 6 of its at-a-cut section). A wave 3 unit is cut when its After units have landed
+   (`wave-3/ORDER.md` section 8); none can be yet: the tool names what each still waits for.
+5. **When wave 1 has landed whole:** close the wave (`ORCHESTRATION.md` 5.5): every check on a quiet main checkout, the
    cross tests, the story run, the latency test read alone.
-7. Then the rest of wave 2, waves 3 to 7, the two proofs and the two-clone proof, the documents, the release tooling and
+6. Then the rest of wave 2, waves 3 to 7, the two proofs and the two-clone proof, the documents, the release tooling and
    the cutover, as `rewrite/plans/widen/ORDER.md` orders them. Wave 4 is planned while wave 3 builds
    (`U/.orch/plan3_args.py` and `plan3_close_args.py` are the models; the triage of wave 4 is made first, since the
    close of wave 3 did not return it).
+7. **The disk** (the user asked at about 05:50 on 2026-11-28): five items proposed, nothing deleted until they say
+   which: stale entries of the session's scratchpad (2.0 GB), `vsdd-e2e-scripted-*` in the temp folder (1.2 GB;
+   `ORCH-17`), the launcher's bytecode cache under `~/.cache/vsdd-factory/pycache` (1.5 GB; `ORCH-19`), `tmp.*`
+   older than a day, and pytest's run folders untouched for 12 hours (22 to 24 GB). Swap is the largest moving part.
 
 The authoritative order for the widening is `rewrite/plans/widen/ORDER.md`, with each wave's own
 `wave-<n>/ORDER.md`.

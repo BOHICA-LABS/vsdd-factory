@@ -36,6 +36,14 @@
   "on_slice_path": false
  },
  {
+  "id": "W3SP-5",
+  "origin": "the close of wave 3's planning (rewrite/plans/widen/wave-3/RESOLUTIONS.md section 4, item 3; RB-2 of RESOLUTIONS-rules.md), held by the spec pass of 2026-11-27 until the unit auto-allow landed (23:26 that day)",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/auto-allow.md",
+  "problem": "The page does not say that the `git-read` family is git's alone. A reader of the row `git`, or a builder of the host tool's families in wave 3 (rules-bash), can take the host tool's read commands for members of `git-read`, and so for commands this rule allows without a prompt.",
+  "proposed_resolution": "Where the page introduces the `git-read` family, the sentence of RB-2: the family is of git; the host tool's read commands meet the prompt. Measured against the rule as built before it is written. The round widen-wave3-spec-item3 (rewrite/workflows/spec-fix-open.js) applies it."
+ },
+ {
   "id": "ORCH-14",
   "origin": "orchestrating session, from the return of the round widen-wave3-spec-pass (noticed by its corrector, 2026-11-27)",
   "severity": "minor",

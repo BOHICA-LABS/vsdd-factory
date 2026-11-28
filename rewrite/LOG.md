@@ -1854,3 +1854,16 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   its arguments was read from git. The story run of 06:07 stands: no product code changes.
 - Practice kept: the set a unit meets is run in one process before the full check is started, not beside it.
 
+### 2026-11-28 06:26: the launch-argument tool of wave 3; the held text for the auto-allow page is being applied
+
+- `rewrite/tools/make_unit_args_w3.py` is written and dry-run for all 21 units. It takes wave 2's shared text
+  (the load, the load-only tests, scratch directories, the waiting rule) from `make_unit_args_w2.py`, so a line
+  added there reaches both waves; it carries the "Every unit" bullets and the unit's own bullets of
+  `wave-3/LAUNCH-NOTES.md` word for word; it prints the at-a-cut items that name the unit; and it refuses a unit
+  whose After units are not in `LANDED` (every unit of the wave is refused today, as expected).
+- Item 3 of `wave-3/RESOLUTIONS.md` section 4 (the `git-read` family is of git; the host tool's read commands meet
+  the prompt) was held until `auto-allow` landed. The unit rewrote the page, so the item's anchor no longer stands
+  word for word: `widen-wave3-spec-item3` (`wo73val37`, `wf_c590bd4e-cec`; finding `W3SP-5`) measures the sentence
+  against the rule as built and places it. No unit in flight has changed the page.
+- `rewrite/STATE.md`: the head paragraph and the next actions are rewritten for the state of this morning.
+
