@@ -1,0 +1,66 @@
+# sources: hooks.md#2.6
+# The [hooks] rows of the one key list: this table, with [[table:config-keys]],
+# [[table:flag-config-keys]] and [[table:team-config-keys]], is that list.
+# `default` is what the loader takes when the key is absent. The settings'
+# meaning is in [[config:hooks]] and [[topic:rule-tuning]].
+
+[[config_key]]
+key = "hooks.main_session_wall"
+type = "boolean"
+default = "true"
+owner = "hooks"
+meaning = "Decision D6; false relaxes the main session's row only, and is announced."
+
+[[config_key]]
+key = "hooks.log_retention_days"
+type = "integer"
+default = "30"
+owner = "hooks"
+meaning = "Files older than log_retention_days (default 30) are deleted at session end."
+
+[[config_key]]
+key = "hooks.rules.auto-allow.scope"
+type = "string (off | core | extended)"
+default = "off"
+owner = "hooks"
+meaning = "Decision D4: off | core | extended. vsdd init writes the answer setup collected, from --auto-allow; after that no vsdd command an agent can run changes it."
+
+[[config_key]]
+key = "hooks.rules.<rule>.strength"
+type = "string (block | advise | off)"
+default = "block"
+owner = "hooks"
+meaning = "advise turns every block from that rule into advice that begins \"would have blocked\"; off skips the rule. Locked rules ignore strength."
+
+[[config_key]]
+key = "hooks.rules.bash-git.attribution"
+type = "string (block | advise | off)"
+default = "block"
+owner = "hooks"
+meaning = "Commit messages and pull request text."
+
+[[config_key]]
+key = "hooks.rules.bash-destructive.allow_pr_close"
+type = "boolean"
+default = "false"
+owner = "hooks"
+meaning = "A person may close a pull request the destructive-command rule would block."
+
+[[config_key]]
+key = "hooks.rules.secrets.secret_globs"
+type = "array of globs"
+default = "[]"
+owner = "hooks"
+meaning = "Further files the secrets rule treats as secrets."
+
+[[config_key]]
+key = "hooks.rules.purity-advice.pure_paths"
+type = "array of globs"
+default = "[\"*/pure/**\", \"*/core/**\", \"*/kernel/**\", \"*_pure.rs\", \"*.pure.ts\"]"
+owner = "hooks"
+
+[[config_key]]
+key = "hooks.rules.purity-advice.side_effect_patterns"
+type = "array of regular expressions"
+default = "the list built into the rule"
+owner = "hooks"

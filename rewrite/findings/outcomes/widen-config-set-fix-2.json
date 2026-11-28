@@ -1,0 +1,80 @@
+[
+ {
+  "id": "WR-config-set-1",
+  "outcome": "fixed",
+  "what_was_done": "_required_items now walks every array-item object node of the schema, a missing `required` list taken as [], so a node whose whole `required` list was deleted stays on the P2x walk: the optional-drop leg pops each named member and reports every one the loader refuses. Measured both ways with problems(samples=...): the pristine schema answers [], and deleting component's `required` from a copy answers [('component',).name: the loader refuses the member dropped: [[component]][0].name must be a non-empty string] — T8's problems() is non-empty there, so the break fails the test.",
+  "where": "next/tests/unit/config_schema_parity.py (_required_items, and P2x in problems); next/tests/unit/test_config_set_schema.py::test_paths_against_the_loader"
+ },
+ {
+  "id": "WR-config-set-2",
+  "outcome": "fixed",
+  "what_was_done": "The three test-less breaks got their tests. (a) test_pending_does_not_read_problems_state now monkeypatches PAR._still_pending to record PAR._SAMPLES at call time, runs problems(samples=samples()) and then pending(), and asserts the recorded value is {}: a pending() that leaves the problems() samples in place records three samples and fails. (b) New test_type_refusal_is_not_pending: with SPECS['team'] stubbed to the promised rows, pending(samples={'team.min_plugin': 5}) must not list team, because the loader's refusal is a type refusal, not an unknown-path one; measured that an _unknown_refusal answering True on any ConfigError lists team and fails it. (c) New test_problems_measures_only_the_asked_sections: after problems(['perf']) every MEASURED path is 'schema' or starts with 'perf' (and perf.regression_pct is among them); measured that without the asked-section skip 220 non-perf paths would be measured and the assertion would fail.",
+  "where": "next/tests/unit/test_config_set_schema.py (test_pending_does_not_read_problems_state, test_type_refusal_is_not_pending, test_problems_measures_only_the_asked_sections)"
+ },
+ {
+  "id": "WR-config-set-5",
+  "outcome": "fixed",
+  "what_was_done": "The generator changed from chosen spots to one rule: _sprinkle inserts a comment line or a blank, with the fixed probability 0.25, at every line boundary outside a statement — above and below statements, and right after headers — walking the file by fact F1's rule, so a multi-line value or string is never cut into. _forms also adds the [paths] docs = \"\"\" block whose interior reads like a header (5.1's placement row, plan 5.4 item 4), ahead of the tests statement (refusal-or-correct: the differential accepts refusal or a correct placement, and corruption never) or after it (plainly placeable). test_differential_on_the_init_file now adds a comment line directly above and below each target key before setting it (init's own file carries none, as the corrected docstring says), so the kept-lines proof bites on the line above. Measured: a corrupted editor whose replacement also takes the comment line above the statement raises AssertionError at the first such file, and _commented_around's comment-above is consumed by the same corruption.",
+  "where": "next/tests/unit/test_config_set_edit.py (_runs, _sprinkle, _forms, test_differential, _commented_around, test_differential_on_the_init_file)"
+ },
+ {
+  "id": "WR-config-set-9",
+  "outcome": "fixed",
+  "what_was_done": "The leaf docstring now matches decision D1 and the command spec: team.enabled becomes a leaf once SPECS has team (team-core's row); a flags.* key stays None — no row makes it one — until flags-plan (3) adds a fifth form of leaf. The removed sentence ('A team.* or flags.* key is None until its unit adds the row') is gone from config.py.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (leaf docstring)"
+ },
+ {
+  "id": "WR-config-set-10",
+  "outcome": "fixed",
+  "what_was_done": "The second _FREEFORM_SECTIONS binding above is_table_key and its comment are deleted; is_table_key reads the base binding's tuple. Searching next/ for '_FREEFORM_SECTIONS =' finds exactly one line, and the comment that explained the tuple now sits above that one binding. is_table_key, _defaults and the free-form reader were smoke-checked after the edit.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py"
+ },
+ {
+  "id": "WR-config-set-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "test_copies_equal builds the expected repo-flags properties as {key: props['flags']['properties'][key] for key in repo_item['flags']['properties']} — names from the schema's [[repo]] flags node, nodes from the person's [flags] rows, per resolution P8 'typed as their [flags] rows' — and keeps the two equality asserts against flags.approved.repo.additionalProperties and the [[repo]] node. Measured: retyping definitions_check to integer in both repo-flags copies, the [flags] row unchanged, fails the test; the copies compared only with each other (the old form) passed.",
+  "where": "next/tests/unit/test_config_set_schema.py::test_copies_equal"
+ },
+ {
+  "id": "WR-config-set-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The early check in the TEXT_KINDS branch of _value_argument is now the UTF-8 encoding check alone (a lone surrogate is still refused before the file is read); U+007F travels to set_key_text, whose bad_value refusal is wrapped by _run with '; edit <FT> in an editor' — the placement row's remedy of the command spec. T19 gained the row: commands.test with a\\x7fb gives exit 2, the file byte for byte as before, and 'in an editor' in the reply. Measured the break by reading the superseded code path: the early toml_value refusal ended without the remedy.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_value_argument); next/tests/unit/test_config_set_cmd.py::test_refusals_leave_the_file"
+ },
+ {
+  "id": "WR-config-set-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "New test_unresolved_command_honours_the_separator: dispatch.main(['nonsuch-command', '--', '--json']) exits 2, prints the text failure ('no command matches') on stderr and nothing on stdout. Measured the break: with the pre-resolution read set back to '\"--json\" in tokens', the failure object is printed to stdout and the empty-stdout assertion fails.",
+  "where": "next/tests/unit/test_config_set_cmd.py::test_unresolved_command_honours_the_separator (against next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py, main's pre-resolution read)"
+ },
+ {
+  "id": "WR-config-set-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) This outcome file carries the 'fixed' outcome for WB-config-set-8, the builder's blocker: the sanctioned sample hunk (next/tests/e2e/sample-project/.factory/factory.toml with the ten keys at their defaults) and the holding test test_e2e_fixture.py::test_sample_config_states_every_key; measured that dropping [perf] from the sample fails that test. (2) The WB-catalogue-6 outcome's where in rewrite/findings/outcomes/widen-config-set.json now names next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_before_separator, main) first, where the change for it lives, before cmd_config_set.py and the rest.",
+  "where": "rewrite/findings/outcomes/widen-config-set-fix-2.json (the WB-config-set-8 outcome below); rewrite/findings/outcomes/widen-config-set.json (the WB-catalogue-6 where)"
+ },
+ {
+  "id": "WR-config-set-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "No unit agent edited paths.txt in this round. The seven lines the earlier round wrote stand in rewrite/plans/widen/wave-2/paths.txt (lines 180 to 186) for the orchestrating session's decision at the seal: keep them as its own edit, or apply them and drop the unit's paths.txt hunk. Their content was checked against this worktree's diff as the earlier round checked it against git diff --name-status 1500dfea 93726ddc: the hunks are next/tests/e2e/sample-project/.factory/factory.toml, next/tests/unit/test_init_detect_trials.py, rewrite/spec/config/hooks.md, rewrite/spec/registry.toml, rewrite/spec/rules/purity-advice.md and rewrite/spec/rules/secrets.md, and the own line rewrite/spec/tables/hooks-config-keys.toml. This return names every changed path outside the unit's own lines.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (read, not edited); the return of this fix round"
+ },
+ {
+  "id": "WR-session-rules-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "The S1 half: vsdd.config exposes DEFAULT_STRENGTH = 'block' and DEFAULT_SCOPE = 'off' as public names (both in __all__, each spelled once), the loader itself falls back to them (the auto-allow scope read and the strength test), and the cross-unit tie test (test_session_rules_rules_cmd.py::test_scope_default_ties_to_loader) holds model's answer to the loader's. Found already built in this worktree from the interrupted attempt, now verified and reported. The other half of the resolution — hooks/model.py deriving its two names from vsdd.config — is hook-core's file (wave-2 paths.txt line 305), being built concurrently; recorded as foreign defect WR-config-set-F2-1 in extra-widen-config-set-fix-2.json.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (DEFAULT_STRENGTH, DEFAULT_SCOPE, __all__, the two read sites); rewrite/findings/sources/extra-widen-config-set-fix-2.json"
+ },
+ {
+  "id": "widen-init-detect-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The one more differential row against make: _TARGET_CORPUS gained 'lint: X :::= 1', skipped from the make comparison in _MAKE_DIFFERENTIAL_SKIPPED with the residual row named for the confirmation unit, and the skipped-rows paragraph extended. Found already built in this worktree from the interrupted attempt, now verified against the suite and reported.",
+  "where": "next/tests/unit/test_init_detect_trials.py (_TARGET_CORPUS, _MAKE_DIFFERENTIAL_SKIPPED); test_rows_corpus_matches_make holds it"
+ },
+ {
+  "id": "WB-config-set-8",
+  "outcome": "fixed",
+  "what_was_done": "The builder's blocker closes with the sanctioned sample hunk: next/tests/e2e/sample-project/.factory/factory.toml carries the ten keys at their defaults (the seven command keys as empty strings, limits.fuzz_seconds = 300, coverage.min = {} and [perf] regression_pct = 10), and the xfail copy the resolution names was removed in the earlier round. test_e2e_fixture.py::test_sample_config_states_every_key passes on this tree; measured that dropping [perf] from the sample fails it ('[perf] regression_pct is missing from the sample').",
+  "where": "next/tests/e2e/sample-project/.factory/factory.toml (hunk); next/tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key"
+ }
+]

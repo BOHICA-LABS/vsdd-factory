@@ -10,9 +10,224 @@ from pathlib import Path
 
 import pytest
 
-from vsdd.config import ConfigError, loads, SPECS
+from vsdd.config import ConfigError, leaf, loads, SPECS
 
 from ._repo import make_project
+
+
+def test_new_keys():
+    """T1: the ten keys of P3COV-04 and P3OPS-11, and the loader's defaults
+    for ``delivery.mode`` and ``delivery.ci``; the survey's limits keep
+    their twelve names."""
+    cfg = loads("schema = 1\n")
+    for key in (
+        "fidelity",
+        "fuzz",
+        "coverage",
+        "integration",
+        "lint_report",
+        "format_report",
+        "scan_report",
+    ):
+        assert cfg.get("commands", key) == "", key
+    assert cfg.get("limits", "fuzz_seconds") == 300
+    assert cfg.get("coverage") == {"min": {}}
+    assert cfg.get("perf", "regression_pct") == 10
+    assert cfg.get("delivery", "mode") == "pr"
+    assert cfg.get("delivery", "ci") == "required"
+    assert set(cfg.prelude_limits()) == {
+        "agents",
+        "story_agents",
+        "stories_per_run",
+        "attempts",
+        "delivery_rounds",
+        "gate_minutes",
+        "ci_minutes",
+        "passes",
+        "rounds",
+        "spikes_per_step",
+        "spikes_per_run",
+        "spike_minutes",
+    }
+
+
+def test_threshold_examples():
+    """T2: the plan's worked examples, from D8 and 3.1."""
+    ok = loads("schema = 1\n[limits]\nfuzz_seconds = 1\n[perf]\nregression_pct = 1\n")
+    assert ok.get("limits", "fuzz_seconds") == 1
+    assert ok.get("perf", "regression_pct") == 1
+    for text in ("[limits]\nfuzz_seconds = 0\n", "[perf]\nregression_pct = 0\n"):
+        with pytest.raises(ConfigError):
+            loads("schema = 1\n" + text)
+    # coverage.min: empty stays empty; 0 and 1 pass; out of range is refused;
+    # an unnamed criticality is refused.
+    assert loads("schema = 1\n").get("coverage", "min") == {}
+    filled = loads("schema = 1\n[coverage.min]\ncritical = 0\nhigh = 1\n")
+    assert filled.get("coverage", "min") == {"critical": 0, "high": 1}
+    for value in ("1.01", "-0.1"):
+        with pytest.raises(ConfigError):
+            loads(f"schema = 1\n[coverage.min]\ncritical = {value}\n")
+    with pytest.raises(ConfigError):
+        loads("schema = 1\n[coverage.min]\nurgent = 0.5\n")
+    # A fuzz command that is not empty holds {seconds}; "" and one that does
+    # pass; unchanged-vs-set is the command test's (T17).
+    assert loads('schema = 1\n[commands]\nfuzz = ""\n').get("commands", "fuzz") == ""
+    kept = loads('schema = 1\n[commands]\nfuzz = "f {seconds}"\n')
+    assert kept.get("commands", "fuzz") == "f {seconds}"
+
+
+def test_fuzz_needs_seconds():
+    """T3: D8's hole, in ``[commands]``, a component and a repo: a fuzz
+    command without ``{seconds}`` never loads."""
+    with pytest.raises(ConfigError):
+        loads('schema = 1\n[commands]\nfuzz = "f"\n')
+    ok = loads('schema = 1\n[commands]\nfuzz = "f {seconds}"\n')
+    assert ok.get("commands", "fuzz") == "f {seconds}"
+    component = 'schema = 1\n[[component]]\nname = "web"\npaths = []\n[component.commands]\nfuzz = "f"\n'
+    with pytest.raises(ConfigError):
+        loads(component)
+    ok_component = loads(
+        'schema = 1\n[[component]]\nname = "web"\npaths = []\n'
+        '[component.commands]\nfuzz = "f {seconds}"\n'
+    )
+    assert ok_component.get("component")[0]["commands"]["fuzz"] == "f {seconds}"
+    head = 'schema = 1\n[project]\nlayout = "hub"\n[[repo]]\nname = "a"\npath = "p"\nurl = "u"\n'
+    with pytest.raises(ConfigError):
+        loads(head + '[repo.commands]\nfuzz = "f"\n')
+    ok_repo = loads(head + '[repo.commands]\nfuzz = "f {seconds}"\n')
+    assert ok_repo.get("repo")[0]["commands"]["fuzz"] == "f {seconds}"
+
+
+def test_leaf_table():
+    """T4: the keys of D1, to their table, name and kind — or ``None`` for
+    everything that is no scalar key. ``team.enabled`` is a leaf exactly
+    when ``SPECS`` has ``team``."""
+    cases = {
+        "limits.gate_minutes": (("limits",), "gate_minutes", "int1"),
+        "limits.fuzz_seconds": (("limits",), "fuzz_seconds", "int1"),
+        "commands.build": (("commands",), "build", "str"),
+        "commands.fuzz": (("commands",), "fuzz", "str"),
+        "commands.lint_report": (("commands",), "lint_report", "str"),
+        "delivery.mode": (("delivery",), "mode", "str"),
+        "holdout.mean_min": (("holdout",), "mean_min", "unit_ratio"),
+        "evidence.wave_demo": (("evidence",), "wave_demo", "bool"),
+        "maintain.sweeps": (("maintain",), "sweeps", "str_list"),
+        "state.push": (("state",), "push", "bool"),
+        "notify.channel": (("notify",), "channel", "str"),
+        "hooks.main_session_wall": (("hooks",), "main_session_wall", "bool"),
+        "spikes.per_step": (("spikes",), "per_step", "int0"),
+        "release.changelog": (("release",), "changelog", "str"),
+        "convergence.passes": (("convergence",), "passes", "int1"),
+        "stops.plan": (("stops",), "plan", "str"),
+        "hooks.rules.tests-first.strength": (
+            ("hooks", "rules", "tests-first"),
+            "strength",
+            "strength",
+        ),
+        "hooks.rules.bash-git.attribution": (
+            ("hooks", "rules", "bash-git"),
+            "attribution",
+            "strength",
+        ),
+        "hooks.rules.secrets.secret_globs": (
+            ("hooks", "rules", "secrets"),
+            "secret_globs",
+            "str_list",
+        ),
+        "hooks.rules.auto-allow.scope": (("hooks", "rules", "auto-allow"), "scope", "str"),
+        "caps.waived": (("caps",), "waived", "str_list"),
+        "caps.story": (("caps",), "story", "int"),
+        "commands.env.SCCACHE_DIR": (("commands", "env"), "SCCACHE_DIR", "str"),
+        "perf.regression_pct": (("perf",), "regression_pct", "int1"),
+        # Not scalar keys: the schema key, tables, handled composites, keys
+        # of sections other units add, malformed spellings.
+        "schema": None,
+        "limits": None,
+        "hooks.rules": None,
+        "mutation.kill_rate": None,
+        "release.version_files": None,
+        "coverage.min": None,
+        "repo.name": None,
+        "team.enabled": None,
+        "flags.approved.enabled": None,
+        "hooks.rules.x!.strength": None,
+        "hooks.rules.bash-git.nokey": None,
+        "hooks.rules.auto-allow.strength": None,
+        "commands.env.1X": None,
+        "": None,
+        "a..b": None,
+        "with space": None,
+        "é": None,
+        "*": None,
+        "x" * 600: None,
+    }
+    for key, want in cases.items():
+        got = leaf(key)
+        if want is None:
+            assert got is None, key
+        else:
+            assert got.key == key and (got.table, got.name, got.kind) == want, key
+    # team.enabled is a leaf exactly when SPECS has team (resolution P7).
+    assert leaf("team.enabled") is None
+    SPECS["team"] = {"enabled": (False, "bool"), "min_plugin": ("", "str")}
+    try:
+        got = leaf("team.enabled")
+        assert got is not None and (got.table, got.name, got.kind) == (
+            ("team",),
+            "enabled",
+            "bool",
+        )
+    finally:
+        del SPECS["team"]
+    assert leaf("team.enabled") is None
+
+
+def test_hook_rule_keys_closed_per_rule():
+    cfg = loads(
+        "schema = 1\n"
+        '[hooks.rules.bash-git]\nattribution = "block"\n'
+        '[hooks.rules.secrets]\nsecret_globs = ["*.pem"]\n'
+        '[hooks.rules.read-walls]\nstrength = "advise"\n'
+    )
+    rules = cfg.hook_rules()
+    assert rules["bash-git"] == {"attribution": "block"}
+    assert rules["secrets"] == {"secret_globs": ["*.pem"]}
+    # A locked rule ignores strength: the setting is reported, not applied.
+    assert "read-walls" in cfg.hook_problems
+    # The three strengths load under a tunable rule.
+    for strength in ("block", "advise", "off"):
+        tuned = loads(f'schema = 1\n[hooks.rules.tests-first]\nstrength = "{strength}"\n')
+        assert "tests-first" not in tuned.hook_problems, strength
+    bad = loads('schema = 1\n[hooks.rules.tests-first]\nstrength = "blok"\n')
+    assert "tests-first" in bad.hook_problems
+    # An unknown key under a rule costs that rule its settings only; so does
+    # a value of the wrong kind (T5: attribution is a strength, not a bool).
+    faulty = loads(
+        "schema = 1\n"
+        '[hooks.rules.bash-git]\nattribution = true\nwrong_key = 1\n'
+        '[hooks.rules.purity-advice]\npure_paths = ["src/**"]\n'
+    )
+    assert "bash-git" in faulty.hook_problems
+    assert "purity-advice" in faulty.hook_rules()
+    assert faulty.hook_rules()["purity-advice"] == {"pure_paths": ["src/**"]}
+    assert faulty.hook_rules().get("bash-git") is None
+    # Each fault stands alone: a boolean attribution, and a misspelled
+    # strength, each cost their rule its settings by themselves.
+    alone_bool = loads('schema = 1\n[hooks.rules.bash-git]\nattribution = true\n')
+    assert "bash-git" in alone_bool.hook_problems
+    assert alone_bool.hook_rules().get("bash-git") is None
+    alone_typo = loads('schema = 1\n[hooks.rules.tests-first]\nstrength = "blok"\n')
+    assert "tests-first" in alone_typo.hook_problems
+    assert alone_typo.hook_rules().get("tests-first") is None
+    # The two keys are bash-git's and bash-destructive's own: under any
+    # other rule they are that rule's unknown keys (the fixture
+    # attribution-under-another-rule; finding AU-T2-13).
+    misplaced = loads(
+        "schema = 1\n"
+        '[hooks.rules.tests-first]\nattribution = "advise"\nallow_pr_close = true\n'
+    )
+    assert "tests-first" in misplaced.hook_problems
+    assert misplaced.hook_rules().get("tests-first") is None
 
 
 def test_key_table_parity():
@@ -84,29 +299,6 @@ def test_protected_paths_default_follows_release():
         "schema = 1\n[delivery]\nprotected_paths = [\"custom/**\"]\n"
     )
     assert explicit.get("delivery", "protected_paths") == ["custom/**"]
-
-
-def test_hook_rule_keys_closed_per_rule():
-    cfg = loads(
-        "schema = 1\n"
-        "[hooks.rules.bash-git]\nattribution = true\n"
-        "[hooks.rules.secrets]\nsecret_globs = [\"*.pem\"]\n"
-        "[hooks.rules.read-walls]\nstrength = \"advise\"\n"
-    )
-    rules = cfg.hook_rules()
-    assert rules["bash-git"] == {"attribution": True}
-    assert rules["secrets"] == {"secret_globs": ["*.pem"]}
-    # A locked rule ignores strength: the setting is reported, not applied.
-    assert "read-walls" in cfg.hook_problems
-    # An unknown key under a rule costs that rule its settings only.
-    faulty = loads(
-        "schema = 1\n"
-        "[hooks.rules.bash-git]\nattribution = true\nwrong_key = 1\n"
-        "[hooks.rules.purity-advice]\npure_paths = [\"src/**\"]\n"
-    )
-    assert "bash-git" in faulty.hook_problems
-    assert "purity-advice" in faulty.hook_rules()
-    assert faulty.hook_rules()["purity-advice"] == {"pure_paths": ["src/**"]}
 
 
 def test_hook_fault_scope():
@@ -299,3 +491,5 @@ def test_editing_release_changelog_moves_protected_paths(tmp_path):
     protected = edited.get("delivery", "protected_paths")
     assert "RELEASES.md" in protected
     assert "CHANGELOG.md" not in protected
+
+

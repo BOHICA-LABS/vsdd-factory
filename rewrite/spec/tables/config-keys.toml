@@ -1,10 +1,11 @@
 # sources: state.md#2.12, BLUEPRINT.md#4.12, hooks.md#2.6, state.md#2.14
-# Every section and key of factory.toml with its type, default and owner; an unknown key is an error.
-# The annotated example that is the whole key list is in topic:project-configuration. Owners: the state
-# design owns schema, project, branches, commands, paths, state, caps, component, reference and repo; the
-# pipeline design owns delivery, convergence, holdout, mutation, limits, stops, evidence, notify, maintain,
-# release and discover; the pipeline and hooks designs own spikes; the hooks design owns hooks. A key
-# without a meaning has none in the originals.
+# This table, with [[table:flag-config-keys]], [[table:team-config-keys]] and
+# [[table:hooks-config-keys]], is the one key list. `default`
+# is what the loader takes when the key is absent; `init = "detected"` marks a key `vsdd init` detects.
+# Owners: the state design owns schema, project, branches, commands, paths, state, caps, component,
+# reference and repo; the pipeline design owns delivery, convergence, holdout, mutation, limits, stops,
+# evidence, notify, maintain, release and discover; the pipeline and hooks designs own spikes; the hooks
+# design owns hooks. A key without a meaning has none in the originals.
 
 [[config_key]]
 key = "schema"
@@ -15,13 +16,15 @@ owner = "state"
 [[config_key]]
 key = "project.name"
 type = "string"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "project.languages"
 type = "array of strings"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 
 [[config_key]]
@@ -35,19 +38,20 @@ key = "project.layout"
 type = "string (single | hub)"
 default = "single"
 owner = "state"
-meaning = "single | hub"
 
 [[config_key]]
 key = "branches.integration"
 type = "string"
-default = "detected"
+default = "develop"
+init = "detected"
 owner = "state"
 meaning = "Stories merge here."
 
 [[config_key]]
 key = "branches.release"
 type = "string"
-default = "detected"
+default = "main"
+init = "detected"
 owner = "state"
 
 [[config_key]]
@@ -68,37 +72,41 @@ key = "branches.spike"
 type = "string"
 default = "spike/{name}"
 owner = "state"
-meaning = "Branch pattern the hook runner maps back to stories and spikes."
 
 [[config_key]]
 key = "commands.build"
 type = "string (shell command)"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "commands.test"
 type = "string (shell command)"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "commands.test_report"
 type = "string (junit:<path>)"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 meaning = "junit:<path>. Required: the red gate needs per-test results."
 
 [[config_key]]
 key = "commands.lint"
 type = "string (shell command)"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "commands.format_check"
 type = "string (shell command)"
-default = "detected"
+default = "empty"
+init = "detected"
 owner = "state"
 
 [[config_key]]
@@ -152,6 +160,55 @@ default = "empty"
 owner = "state"
 
 [[config_key]]
+key = "commands.fidelity"
+type = "string (shell command)"
+default = "empty"
+owner = "state"
+meaning = "The clone-fidelity harness the wave gate's fidelity check runs, compared with the recorded behaviour of the real service (finding P3COV-04)."
+
+[[config_key]]
+key = "commands.fuzz"
+type = "string (shell command)"
+default = "empty"
+owner = "state"
+meaning = "The fuzz target the wave gate runs. It must hold {seconds}, which the runner fills from limits.fuzz_seconds; an unbounded run never ends."
+
+[[config_key]]
+key = "commands.coverage"
+type = "string (shell command)"
+default = "empty"
+owner = "state"
+meaning = "The coverage measurement the wave gate runs; the floor it is read against is coverage.min."
+
+[[config_key]]
+key = "commands.integration"
+type = "string (shell command)"
+default = "empty"
+owner = "state"
+meaning = "The cross-repository integration suite a hub's gate runs (a hub-level key)."
+
+[[config_key]]
+key = "commands.lint_report"
+type = "string (sarif:<path>)"
+default = "empty"
+owner = "state"
+meaning = "The SARIF report the green gate reads the lint findings from. Without one, the check compares exit statuses and cannot fail only on new findings (finding P3OPS-11)."
+
+[[config_key]]
+key = "commands.format_report"
+type = "string (sarif:<path>)"
+default = "empty"
+owner = "state"
+meaning = "The SARIF report of the format check; see commands.lint_report."
+
+[[config_key]]
+key = "commands.scan_report"
+type = "string (sarif:<path>)"
+default = "empty"
+owner = "state"
+meaning = "The SARIF report of the scan; see commands.lint_report."
+
+[[config_key]]
 key = "commands.env"
 type = "table of strings"
 default = "empty"
@@ -161,59 +218,67 @@ meaning = "Environment for every configured command, for example a shared build 
 [[config_key]]
 key = "paths.tests"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "paths.harness"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 meaning = "proofs, fuzz targets, benchmarks, in-source proof files"
 
 [[config_key]]
 key = "paths.ci"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "paths.repo_config"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 meaning = "toolchain and repository configuration files"
 
 [[config_key]]
 key = "paths.manifests"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 meaning = "build manifests and lock files"
 
 [[config_key]]
 key = "paths.docs"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "paths.source"
 type = "array of globs"
-default = "detected"
+default = "[]"
+init = "detected"
 owner = "state"
 
 [[config_key]]
 key = "delivery.mode"
 type = "string (pr | local)"
-default = "detected"
+default = "pr"
+init = "detected"
 owner = "pipeline"
-meaning = "pr or local (no remote)."
 
 [[config_key]]
 key = "delivery.ci"
 type = "string (required | none)"
-default = "detected"
+default = "required"
+init = "detected"
 owner = "pipeline"
 meaning = "required or none (the repository has no CI). With none, \"no checks\" counts as a pass and a CI chore story is scheduled."
 
@@ -322,35 +387,33 @@ key = "spikes.per_step"
 type = "integer (0 or more)"
 default = "2"
 owner = "pipeline and hooks"
-meaning = "Spikes one workflow step may be served. 0 is legal and means none (decision D34; config:spikes)."
+meaning = "Spikes one workflow step may be served; 0 means none (decision D34)."
 
 [[config_key]]
 key = "spikes.per_run"
 type = "integer (0 or more)"
 default = "6"
 owner = "pipeline and hooks"
-meaning = "Spikes agents may be served in one run. 0 is legal and means agents start none (decision D34; config:spikes)."
+meaning = "Spikes a run may be served; 0 means none (decision D34)."
 
 [[config_key]]
 key = "spikes.per_day"
 type = "integer"
 default = "20"
 owner = "pipeline and hooks"
-meaning = "Enforced by vsdd spike open."
 
 [[config_key]]
 key = "spikes.minutes"
 type = "integer"
 default = "20"
 owner = "pipeline and hooks"
-meaning = "The time box; enforced by the hook runner."
 
 [[config_key]]
 key = "spikes.max_open"
 type = "integer"
 default = "3"
 owner = "pipeline and hooks"
-meaning = "Named spikes open at once; enforced by vsdd spike open --name."
+meaning = "Named spikes open at once."
 
 [[config_key]]
 key = "spikes.retain_days"
@@ -448,6 +511,7 @@ key = "release.version_files"
 type = "array of tables"
 default = "[]"
 owner = "pipeline"
+init = "detected"
 meaning = "Detected by vsdd init; e.g. [{ path = \"Cargo.toml\", key = \"package.version\" }]"
 
 [[config_key]]
@@ -455,6 +519,7 @@ key = "release.changelog"
 type = "string"
 default = "CHANGELOG.md"
 owner = "pipeline"
+init = "detected"
 meaning = "Detected by vsdd init."
 
 [[config_key]]
@@ -462,6 +527,7 @@ key = "release.tag_format"
 type = "string"
 default = "v{version}"
 owner = "pipeline"
+init = "detected"
 meaning = "Detected by vsdd init."
 
 [[config_key]]
@@ -469,6 +535,7 @@ key = "release.publish"
 type = "array of strings"
 default = "[]"
 owner = "pipeline"
+init = "detected"
 meaning = "Detected by vsdd init; commands, e.g. [\"cargo publish\"]"
 
 [[config_key]]
@@ -476,6 +543,7 @@ key = "release.github_release"
 type = "boolean"
 default = "true"
 owner = "pipeline"
+init = "detected"
 meaning = "Detected by vsdd init."
 
 [[config_key]]
@@ -490,21 +558,21 @@ key = "discover.source.command"
 type = "string"
 default = "none"
 owner = "pipeline"
-meaning = "Feedback and analytics pulled by vsdd discover collect."
+meaning = "The command that pulls it."
 
 [[config_key]]
 key = "state.push"
 type = "boolean"
-default = "true (the default when the repository has a remote)"
+default = "true"
 owner = "state"
-meaning = "State is pushed only by vsdd checkpoint."
+meaning = "With team use off, state is pushed by vsdd checkpoint; with it on, by the sync."
 
 [[config_key]]
 key = "state.lock_stale_minutes"
 type = "integer"
 default = "20"
 owner = "state"
-meaning = "without a liveness mark for state.lock_stale_minutes (default 20), the lock is stale and the next survey takes it over"
+meaning = "Without a liveness mark for this many minutes, the lock is stale and the next survey takes it over."
 
 [[config_key]]
 key = "state.retain_runs_days"
@@ -525,7 +593,7 @@ key = "caps.<kind>"
 type = "integer"
 default = "none"
 owner = "state"
-meaning = "A project may raise a cap in [caps] to at most twice the default, and every raised cap is listed in vsdd status."
+meaning = "A project may raise a cap to at most twice the default; every raised cap is listed in vsdd status."
 
 [[config_key]]
 key = "caps.waived"
@@ -626,62 +694,22 @@ default = "none; same keys as the top level"
 owner = "state"
 
 [[config_key]]
-key = "hooks.main_session_wall"
-type = "boolean"
-default = "true"
-owner = "hooks"
-meaning = "Decision D6; false relaxes the main session's row only, and is announced."
-
-[[config_key]]
-key = "hooks.log_retention_days"
+key = "limits.fuzz_seconds"
 type = "integer"
-default = "30"
-owner = "hooks"
-meaning = "Files older than log_retention_days (default 30) are deleted at session end."
+default = "300"
+owner = "pipeline"
+meaning = "The time box, in seconds, the runner fills into the {seconds} hole of commands.fuzz; the old system's five minutes a target."
 
 [[config_key]]
-key = "hooks.rules.auto-allow.scope"
-type = "string (off | core | extended)"
-default = "set at setup"
-owner = "hooks"
-meaning = "Decision D4: off | core | extended. vsdd init writes the answer setup collected, from --auto-allow; after that no vsdd command an agent can run changes it."
+key = "coverage.min"
+type = "table (critical, high, medium, low)"
+default = "nothing; no floor until a person writes one"
+owner = "pipeline"
+meaning = "The coverage floor by module criticality; the design states no number (the planning's open question 1)."
 
 [[config_key]]
-key = "hooks.rules.<rule>.strength"
-type = "string (block | advise | off)"
-default = "block"
-owner = "hooks"
-meaning = "advise turns every block from that rule into advice that begins \"would have blocked\"; off skips the rule. Locked rules ignore strength."
-
-[[config_key]]
-key = "hooks.rules.bash-git.attribution"
-type = "string"
-default = ""
-owner = "hooks"
-meaning = "Commit messages and pull request text; the example value is \"block\"."
-
-[[config_key]]
-key = "hooks.rules.bash-destructive.allow_pr_close"
-type = "boolean"
-default = ""
-owner = "hooks"
-meaning = "The example value is true; no original states a default (records-repair RR4)."
-
-[[config_key]]
-key = "hooks.rules.secrets.secret_globs"
-type = "array of globs"
-default = "[]"
-owner = "hooks"
-meaning = "Further files the secrets rule treats as secrets."
-
-[[config_key]]
-key = "hooks.rules.purity-advice.pure_paths"
-type = "array of globs"
-default = "[\"*/pure/**\", \"*/core/**\", \"*/kernel/**\", \"*_pure.rs\", \"*.pure.ts\"]"
-owner = "hooks"
-
-[[config_key]]
-key = "hooks.rules.purity-advice.side_effect_patterns"
-type = "array of regular expressions"
-default = "the list built into the rule"
-owner = "hooks"
+key = "perf.regression_pct"
+type = "integer"
+default = "10"
+owner = "pipeline"
+meaning = "The regression, in percent, the performance check tolerates; the old system's figure."

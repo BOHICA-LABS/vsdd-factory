@@ -471,11 +471,12 @@ _TARGET_CORPUS = (
     ("lint: private X = 1", None),
     # The rest of the grammar's spellings, each reached by no line above
     # (finding widen-init-detect-r3-C1-1): the `?` and `!` modifiers, the
-    # `unexport` directive, and a `::=` colon run after the name.
+    # `unexport` directive, and a `::=` or `:::=` colon run after the name.
     ("lint: X ?= 1", None),
     ("lint: X != echo 1", None),
     ("lint: unexport X = 1", None),
     ("lint: X ::= 1", None),
+    ("lint: X :::= 1", None),
 )
 
 #: Lines whose verdict make cannot settle the same way on every version, so
@@ -483,11 +484,13 @@ _TARGET_CORPUS = (
 #: 3.81 answers "missing target pattern" and names no target, make 4.4 reads
 #: `:::=`. `lint: private X = 1`: make 3.81 answers "No rule" for a phantom
 #: `private` prerequisite, make 4.x reads `private` as the assignment's
-#: modifier. `lint: X ::= 1`: make 3.81 answers "target pattern contains no
-#: `%'", make 4.x reads `::=`. Every version agrees the line is an
-#: assignment, and the fixed expectation above says so.
+#: modifier. `lint: X ::= 1` and `lint: X :::= 1`: make 3.81 answers "target
+#: pattern contains no `%'", make 4.4 reads `::=` and `:::=` (the residual
+#: row is the confirmation unit's, widen-init-detect-r3-confirm). Every
+#: version agrees the line is an assignment, and the fixed expectation
+#: above says so.
 _MAKE_DIFFERENTIAL_SKIPPED = frozenset(
-    ("build :::= x", "lint: private X = 1", "lint: X ::= 1")
+    ("build :::= x", "lint: private X = 1", "lint: X ::= 1", "lint: X :::= 1")
 )
 
 

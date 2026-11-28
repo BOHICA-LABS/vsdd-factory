@@ -372,6 +372,18 @@ def _wait_type(text: str) -> int:
     return seconds
 
 
+def _before_separator(tokens: list[str]) -> list[str]:
+    """The tokens before the first lone ``--``: only there does ``--json``
+    travel as the output switch, never as a command's value (finding
+    WB-catalogue-6: ``config set notify.command -- --json``)."""
+    out: list[str] = []
+    for token in tokens:
+        if token == "--":
+            break
+        out.append(token)
+    return out
+
+
 def _split_raw(tokens: list[str]) -> tuple[bool, int | None, list[str]]:
     """Take ``--json`` and ``--wait <n>`` out of the tokens before the first
     lone ``--``; the rest, in order, stays (a raw command's grammar)."""
@@ -479,8 +491,10 @@ def main(
         c_value = None
 
     # --json is read from the raw tokens before resolution, so even a command
-    # that never resolves prints its failure object (3.1's Refuse rule).
-    json_requested = "--json" in tokens
+    # that never resolves prints its failure object (3.1's Refuse rule). Only
+    # a token before the first lone -- is the switch; after it, the token is
+    # a value (finding WB-catalogue-6).
+    json_requested = "--json" in _before_separator(tokens)
 
     candidates: list[str] = []
     for token in tokens:
@@ -521,7 +535,7 @@ def main(
             )
             if command.configure is not None:
                 command.configure(parser)
-            json_requested = "--json" in tokens
+            json_requested = "--json" in _before_separator(tokens)
             args = parser.parse_args(rest)
             wait = getattr(args, "wait", None)
 

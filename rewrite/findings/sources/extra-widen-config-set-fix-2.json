@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-config-set-F2-1",
+  "origin": "widening config-set, fixer round 2",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (the comment above DEFAULT_STRENGTH and DEFAULT_SCOPE, and the two literals)",
+  "problem": "The comment above model's DEFAULT_STRENGTH and DEFAULT_SCOPE still says 'The loader of vsdd.config does not read these names yet — it keeps its own spellings of both defaults until the config unit exposes the public pair this module would then derive them from'. That interim state ended in this unit: vsdd.config now exposes DEFAULT_STRENGTH and DEFAULT_SCOPE in __all__, the loader itself reads them (the auto-allow scope fallback and the strength test), and the S1 half of WR-session-rules-F2-1 is done (recorded in the fix round's outcome file). model.py still spells its own two literals and carries the stale comment, so its remaining half of WR-session-rules-F2-1 — DEFAULT_STRENGTH = config.DEFAULT_STRENGTH and DEFAULT_SCOPE = config.DEFAULT_SCOPE, comment updated — is unclaimed.",
+  "proposed_resolution": "hook-core (the file is its, wave-2 paths.txt line 305, and hook-core is being built now): in hooks/model.py, bind DEFAULT_STRENGTH and DEFAULT_SCOPE from vsdd.config's public pair and rewrite the comment to say the names are derived, not re-spelled. No test can distinguish the derivation from the re-spelling after import (the values are equal string literals), so the tie test stays as it is; this record is about the comment and the one-spelling rule, not a behaviour gap.",
+  "packages": ["H1"],
+  "on_slice_path": false
+ }
+]

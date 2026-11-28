@@ -32,6 +32,14 @@ scan = ""
 audit = ""
 bench = ""
 proofs = ""
+# The measured checks and their report keys (P3COV-04, P3OPS-11).
+fidelity = ""
+fuzz = ""
+coverage = ""
+integration = ""
+lint_report = ""
+format_report = ""
+scan_report = ""
 
 [commands.env]
 # none: every command is standard library and needs no environment
@@ -67,6 +75,7 @@ delivery_rounds = 3
 gate_minutes = 60
 parallel_gates = 4
 failed_runs_before_stuck = 2
+fuzz_seconds = 300
 
 [spikes]
 per_step = 2
@@ -91,6 +100,12 @@ log_retention_days = 30
 
 [mutation]
 kill_rate = { critical = 0.95, high = 0.90, medium = 0.80, low = 0.70 }
+
+[coverage]
+[coverage.min]
+
+[perf]
+regression_pct = 10
 
 [stops]
 plan = "auto"

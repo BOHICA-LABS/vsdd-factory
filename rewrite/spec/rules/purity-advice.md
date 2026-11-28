@@ -23,7 +23,7 @@ Advises on side-effect patterns in files on configured pure-core paths.
 For files on the configured pure-core paths (`pure_paths`, default: `*/pure/**`, `*/core/**`,
 `*/kernel/**`, `*_pure.rs`, `*.pure.ts`) it advises when the text the call writes contains one of the
 configured side-effect patterns (`side_effect_patterns`). Both keys are under
-`[hooks.rules.purity-advice]` ([[table:config-keys]]).
+`[hooks.rules.purity-advice]` ([[table:hooks-config-keys]]).
 
 Unexpected input (5.1): a glob in `pure_paths` that does not compile is no silent non-match — it is
 logged as `rule.error`, and the remaining globs still answer. The match compares the file's resolved

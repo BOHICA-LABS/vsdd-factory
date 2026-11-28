@@ -1,0 +1,50 @@
+[
+ {
+  "id": "P3COV-04",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: parts 1 to 6, the keys hosted and validated; remainder for G6a (wave-checks: commands.fidelity, part 7's text), G7 (baseline: coverage; gate-sweep: the record made again; hub-run: commands.integration), G6b (gate-release: fuzz, perf, the budget file as an artifact kind).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (SPECS: seven command keys, limits.fuzz_seconds, coverage.min, perf.regression_pct, _check_placeholders); rewrite/spec/tables/config-keys.toml (ten rows); tests: test_config_keys.py::test_new_keys, ::test_threshold_examples, ::test_fuzz_needs_seconds, test_config_set_schema.py::test_written_files_validate"
+ },
+ {
+  "id": "P3OPS-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: the three keys commands.{lint_report,format_report,scan_report}, strings, empty by default, hosted by the loader, typed in the shipped schema and keyed in tables/config-keys.toml (plan D9). Remainder, for baseline (G2) with part 3's chore going to close-out: the comparison grammar of the report keys and the baseline comparison itself. This plan's section 6 carries the finding only as key rows; the outcome was wrongly marked fixed before the fix round (review WR-config-set-7, item 3).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (_COMMAND_KEYS); next/plugins/vsdd-factory/schemas/config.schema.json; rewrite/spec/tables/config-keys.toml; tests: test_config_keys.py::test_new_keys, test_config_set_schema.py::test_written_files_validate"
+ },
+ {
+  "id": "AU-T2-13",
+  "outcome": "fixed",
+  "what_was_done": "1, the two keys legal only under the rules that own them, typed in SCH rule 3 and held by the fixture attribution-under-another-rule (T6) and test_hook_rule_keys_closed_per_rule; 2, one key list, the schema reduced to structure and held to the loader both ways by config_schema_parity (T7 to T10); 3, the schema is a description written to 3.4 (D7), not generated; 4, the five config files that restated meanings keep their links and state no default (confirmed at the base).",
+  "where": "next/plugins/vsdd-factory/schemas/config.schema.json; next/tests/unit/config_schema_parity.py; next/tests/unit/fixtures/schemas/config/invalid_attribution-under-another-rule.json; next/tests/unit/test_config_keys.py::test_hook_rule_keys_closed_per_rule"
+ },
+ {
+  "id": "AU-S2-03",
+  "outcome": "fixed",
+  "what_was_done": "1, one key list: the config-keys table's header names it and its satellite tables (flag-config-keys, team-config-keys, hooks-config-keys), and the example became 'An annotated example'; 2, the three contested defaults are the loader's (delivery.mode pr, delivery.ci required, auto-allow.scope off), T1 holds the loader's side; 3, the schema is a description (D7), held to the loader by config_schema_parity, never a second list; 4, limits.toml's rows keep only what the key table lacks \u2014 the fix round dropped the eleven duplicated defaults and the header says a row without a default repeats nothing (review WR-config-set-7, item 1).",
+  "where": "rewrite/spec/tables/config-keys.toml (header, defaults); rewrite/spec/tables/limits.toml; rewrite/spec/topics/project-configuration.md; next/tests/unit/config_schema_parity.py; next/tests/unit/test_config_keys.py::test_new_keys"
+ },
+ {
+  "id": "D33-1",
+  "outcome": "fixed",
+  "what_was_done": "Parts 2 to 4, this unit's spec text: the state.push row carries 'With team use off, state is pushed by vsdd checkpoint; with it on, by the sync', and the annotated example carries [team] with its two defaults (enabled false, min_plugin empty). With team-core's part 1 (the SPECS row), fixed; until the row lands the loader refuses [team] (T9), and team.enabled becomes a leaf exactly when SPECS has team (T4).",
+  "where": "rewrite/spec/tables/config-keys.toml (state.push); rewrite/spec/topics/project-configuration.md (the example's [team]); next/tests/unit/test_config_keys.py::test_leaf_table, test_config_set_schema.py::test_pending_paths"
+ },
+ {
+  "id": "WB-catalogue-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "This unit's half: a value that begins with - goes after -- (plan F6), and the dispatcher reads --json only in the tokens before the first lone --, so config set notify.command -- --json takes --json as the value and prints no one-line reply; documented in commands/config-set.md and held by test_path_table. Remainder, left-for-builder: the raw command's help form (vsdd new --help) has no home in this wave; it goes to C1's scope or close-out (extra-widen-config-set.json carries the dispatcher finding). Recorded left-for-builder instead of fixed, as the reviewer asked (review WR-config-set-7, item 2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_before_separator, main); next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py; rewrite/spec/commands/config-set.md; next/tests/unit/test_config_set_cmd.py::test_path_table"
+ },
+ {
+  "id": "widen-init-detect-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The residual row of the confirmation: ('lint: X :::= 1', None) is in _TARGET_CORPUS, and 'lint: X :::= 1' in _MAKE_DIFFERENTIAL_SKIPPED with the reason (make 3.81 answers \"target pattern contains no '%'\", make 4.4 reads ::=:). The confirmed break fails the corpus test in a scratch copy: narrowing {1,3} to {1,2} in _TSVAR_RE.",
+  "where": "next/tests/unit/test_init_detect_trials.py (_TARGET_CORPUS, _MAKE_DIFFERENTIAL_SKIPPED); next/plugins/vsdd-factory/py/vsdd/state/detection.py (_TSVAR_RE, unchanged here, held by the break)"
+ },
+ {
+  "id": "WR-session-rules-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: the loader exposes the public defaults config.DEFAULT_STRENGTH ('block') and config.DEFAULT_SCOPE ('off') as the one home and falls back to them in _apply_hook_rules; a test holds the loader's answer and the tie. Remainder for hook-core: at its cut, hooks/model.py sets its DEFAULT_STRENGTH and DEFAULT_SCOPE from vsdd.config in place of its own literals (its file; the tie test test_scope_default_ties_to_loader then holds the two to each other).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (DEFAULT_STRENGTH, DEFAULT_SCOPE); held by next/tests/unit/test_session_rules_rules_cmd.py (test_scope_default_ties_to_loader) and next/tests/unit/test_config.py (the auto-allow scope rows); remainder: next/plugins/vsdd-factory/py/vsdd/hooks/model.py"
+ }
+]

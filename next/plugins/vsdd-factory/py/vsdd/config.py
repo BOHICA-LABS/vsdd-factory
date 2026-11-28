@@ -2,9 +2,11 @@
 (state.md 2.12).
 
 The file exists if and only if the project is initialised for 1.0. A person
-edits it; code reads it. The example in state.md 2.12 is the whole key list —
-every section and every key the loader accepts appears in it — and an unknown
-key or a wrong type is an error, never a relaxation: an invalid value never
+edits it; code reads it. The one key list is the shipped key tables
+(``spec/tables/config-keys.toml`` and its satellites); the annotated example in
+``spec/topics/project-configuration.md`` shows the sections and their defaults,
+it is not the list. An unknown key or a wrong type is an error, never a
+relaxation: an invalid value never
 loosens a gate. That includes the free-form-looking sections: ``[[component]]``,
 ``[[reference]]``, ``[[repo]]`` and ``[discover]`` each accept exactly the keys
 the example shows, and ``[caps]`` names come from the shipped artifact registry
@@ -40,10 +42,24 @@ unknown name.
 
 from __future__ import annotations
 
+import dataclasses
+import re
 import tomllib
 from pathlib import Path
 
-__all__ = ["Config", "ConfigError", "load", "loads"]
+__all__ = [
+    "Config",
+    "ConfigError",
+    "DEFAULT_SCOPE",
+    "DEFAULT_STRENGTH",
+    "Leaf",
+    "STRENGTH",
+    "TEXT_KINDS",
+    "is_table_key",
+    "load",
+    "loads",
+    "leaf",
+]
 
 SCHEMA_VERSION = 1
 
@@ -56,6 +72,11 @@ FLOAT = "float"
 UNIT_RATIO = "unit_ratio"  # a ratio in 0..1
 BOOL = "bool"
 STR_LIST = "str_list"
+STRENGTH = "strength"  # a string among _HOOK_RULE_STRENGTHS (topics/rule-tuning.md)
+
+#: The kinds whose ``config set`` value is the argument as typed, never
+#: parsed as one TOML value (plan 3.2): a string, and a rule strength.
+TEXT_KINDS = (STR, STRENGTH)
 
 _COMMAND_KEYS = (
     "build",
@@ -71,6 +92,14 @@ _COMMAND_KEYS = (
     "audit",
     "bench",
     "proofs",
+    # The measured checks and their report keys (findings P3COV-04, P3OPS-11).
+    "fidelity",
+    "fuzz",
+    "coverage",
+    "integration",
+    "lint_report",
+    "format_report",
+    "scan_report",
 )
 
 _PATH_CLASSES = ("tests", "harness", "ci", "repo_config", "manifests", "docs", "source")
@@ -86,6 +115,12 @@ _LOCKED_HOOK_RULES = (
 
 _HOOK_RULE_STRENGTHS = ("block", "advise", "off")
 
+#: The public hook defaults (finding WR-session-rules-F2-1): the one home of
+#: both. ``vsdd.hooks.model`` sets its ``DEFAULT_STRENGTH`` and
+#: ``DEFAULT_SCOPE`` from these, and the loader itself falls back to them.
+DEFAULT_STRENGTH = "block"
+DEFAULT_SCOPE = "off"
+
 _AUTO_ALLOW_KEYS = ("scope",)
 _AUTO_ALLOW_SCOPES = ("off", "core", "extended")
 
@@ -93,7 +128,7 @@ _AUTO_ALLOW_SCOPES = ("off", "core", "extended")
 # every tunable rule and is validated apart. A rule id the runner does not
 # know is the hook runner's check, not the loader's.
 _HOOK_RULE_OWN_KEYS: dict[str, tuple] = {
-    "bash-git": (("attribution", BOOL),),
+    "bash-git": (("attribution", STRENGTH),),
     "bash-destructive": (("allow_pr_close", BOOL),),
     "secrets": (("secret_globs", STR_LIST),),
     "purity-advice": (("pure_paths", STR_LIST), ("side_effect_patterns", STR_LIST)),
@@ -161,6 +196,9 @@ SPECS: dict[str, dict[str, tuple]] = {
         gate_minutes=(60, INT1),
         parallel_gates=(4, INT1),
         failed_runs_before_stuck=(2, INT1),
+        # The fuzz time box, in seconds: the hole {seconds} of a non-empty
+        # commands.fuzz is filled from it (finding P3COV-04, decision D8).
+        fuzz_seconds=(300, INT1),
     ),
     "spikes": _sec(
         per_step=(2, INT0),
@@ -208,8 +246,15 @@ SPECS: dict[str, dict[str, tuple]] = {
         log_retention_days=(30, INT1),
         rules=({}, "hook_rules"),
     ),
+    # Measured-check thresholds (finding P3COV-04, decision D8): the loader
+    # hosts the keys; the checks that read them are other units'.
+    "coverage": _sec(min=({}, "crit_floors")),
+    "perf": _sec(regression_pct=(10, INT1)),
 }
 
+#: The sections outside :data:`SPECS` that are still tables: whole sections
+#: or lists of tables a person edits in an editor (command:config-set names
+#: that remedy).
 _FREEFORM_SECTIONS = ("caps", "component", "reference", "repo", "discover")
 
 _KILL_RATE_CRITICALITIES = ("critical", "high", "medium", "low")
@@ -291,6 +336,12 @@ def _check_scalar(value: object, kind: str, where: str) -> object:
         ):
             raise ConfigError(f"{where} must be a list of strings, got {_type(value)}")
         return list(value)
+    if kind == STRENGTH:
+        if not isinstance(value, str) or value not in _HOOK_RULE_STRENGTHS:
+            raise ConfigError(
+                f"{where} must be one of {'|'.join(_HOOK_RULE_STRENGTHS)}, got {value!r}"
+            )
+        return value
     raise ConfigError(f"{where}: unknown kind {kind!r}")
 
 
@@ -329,6 +380,10 @@ def _composite_handlers(target: dict, section: str, problems: dict | None) -> di
     if section == "mutation":
         handlers["kill_rate"] = lambda _data, value, where: target.__setitem__(
             "kill_rate", _kill_rates(value, where)
+        )
+    if section == "coverage":
+        handlers["min"] = lambda _data, value, where: target.__setitem__(
+            "min", _crit_floors(value, where)
         )
     return handlers
 
@@ -386,6 +441,23 @@ def _kill_rates(incoming: object, where: str) -> dict:
     return rates
 
 
+def _crit_floors(incoming: object, where: str) -> dict:
+    """``coverage.min``: a ratio for each criticality a person named, and
+    nothing filled in (decision D8) — the design states no floor, so a
+    criticality left out simply has none."""
+    if not isinstance(incoming, dict):
+        raise ConfigError(f"{where} must be a table, got {_type(incoming)}")
+    floors: dict = {}
+    for criticality, value in incoming.items():
+        if criticality not in _KILL_RATE_CRITICALITIES:
+            raise ConfigError(
+                f"{where}.{criticality}: unknown criticality "
+                f"(known: {', '.join(_KILL_RATE_CRITICALITIES)})"
+            )
+        floors[criticality] = _check_scalar(value, UNIT_RATIO, f"{where}.{criticality}")
+    return floors
+
+
 def _apply_hook_rules(container: dict, incoming: object, where: str, problems: dict | None) -> None:
     """Validate ``[hooks.rules.*]`` per rule, never for the whole file.
 
@@ -408,7 +480,7 @@ def _apply_hook_rules(container: dict, incoming: object, where: str, problems: d
             continue
         rules_entry: dict = {}
         if name == "auto-allow":
-            scope = table.get("scope", "off")
+            scope = table.get("scope", DEFAULT_SCOPE)
             if scope not in _AUTO_ALLOW_SCOPES:
                 problems_of_rule.append(
                     f"{where}.{name}.scope must be one of "
@@ -442,7 +514,11 @@ def _apply_hook_rules(container: dict, incoming: object, where: str, problems: d
                         f"{', '.join(sorted({'strength', *own_keys}))})"
                     )
             if not problems_of_rule:
-                if "strength" in table and name not in _LOCKED_HOOK_RULES and strength != "block":
+                if (
+                    "strength" in table
+                    and name not in _LOCKED_HOOK_RULES
+                    and strength != DEFAULT_STRENGTH
+                ):
                     rules_entry["strength"] = strength
                 for key, kind in own_keys.items():
                     if key in table:
@@ -467,6 +543,11 @@ def _version_files(incoming: object, where: str) -> list:
         item_where = f"{where}[{index}]"
         if not isinstance(entry, dict):
             raise ConfigError(f"{item_where} must be a table, got {_type(entry)}")
+        for key in entry:
+            if key not in ("path", "key"):
+                raise ConfigError(
+                    f"{item_where}.{key}: unknown key (known: path, key)"
+                )
         if not isinstance(entry.get("path"), str) or not entry["path"]:
             raise ConfigError(f"{item_where}.path must be a non-empty string")
         cleaned: dict = {"path": entry["path"]}
@@ -695,6 +776,25 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
     data["repo"] = repos
 
 
+def _check_placeholders(data: dict) -> None:
+    """A fuzz command that is not empty holds the ``{seconds}`` hole, in
+    ``[commands]``, a component or a repo (finding P3COV-04, decision D8):
+    the runner fills it from ``limits.fuzz_seconds``, and an unbounded run
+    would never end."""
+    places: list[tuple[str, dict]] = [("commands", data["commands"])]
+    for index, entry in enumerate(data["component"]):
+        places.append((f"[[component]][{index}]", entry.get("commands", {})))
+    for index, entry in enumerate(data["repo"]):
+        places.append((f"[[repo]][{index}]", entry.get("commands", {})))
+    for where, commands in places:
+        value = commands.get("fuzz", "")
+        if value and "{seconds}" not in value:
+            raise ConfigError(
+                f"{where}.fuzz must hold {{seconds}} for limits.fuzz_seconds; "
+                f"an unbounded fuzz run never ends, got {value!r}"
+            )
+
+
 class Config:
     """A validated project configuration; ``data`` is the merged dictionary."""
 
@@ -757,7 +857,12 @@ def loads(text: str, path: Path | None = None) -> Config:
     if isinstance(schema, bool) or isinstance(schema, float) or schema != SCHEMA_VERSION:
         raise ConfigError(f"schema must be the integer {SCHEMA_VERSION}, got {schema!r}")
 
-    layout = (raw.get("project") or {}).get("layout", "single")
+    project_given = raw.get("project")
+    layout = (
+        project_given.get("layout", "single")
+        if isinstance(project_given, dict)
+        else "single"
+    )
     protected_given = isinstance(raw.get("delivery"), dict) and "protected_paths" in raw["delivery"]
     for section, incoming in raw.items():
         if section == "schema":
@@ -786,6 +891,7 @@ def loads(text: str, path: Path | None = None) -> Config:
             _apply_repo(data, incoming, layout=layout)
     if not protected_given:
         _refresh_protected_paths(data)
+    _check_placeholders(data)
     return Config(data, path)
 
 
@@ -797,3 +903,90 @@ def load(path: str | Path) -> Config:
     except OSError as exc:
         raise ConfigError(f"cannot read {path}: {exc}") from exc
     return loads(text, path)
+
+
+# ------------------------------------------------------- settable keys ---
+
+
+@dataclasses.dataclass(frozen=True)
+class Leaf:
+    """One scalar key of the configuration a person can set (plan 3.2,
+    decision D1): where the key sits, its leaf kind and, when the loader
+    takes a choice of values, the choices."""
+
+    key: str
+    table: tuple[str, ...]
+    name: str
+    kind: str
+    choices: tuple[str, ...] | None
+
+
+_LEAF_RULE_RE = re.compile(r"[a-z][a-z0-9-]*\Z")
+_LEAF_ENV_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+
+
+def _handled_key(section: str, name: str) -> bool:
+    """Whether ``<section>.<name>`` is a composite the loader handles (a
+    table, never a scalar key)."""
+    return name in _composite_handlers({}, section, None)
+
+
+def is_table_key(key: str) -> bool:
+    """Whether ``key`` names a whole section, a handled composite or a
+    free-form section — a table, never one scalar key that can be set."""
+    parts = key.split(".")
+    if len(parts) == 1:
+        return parts[0] in SPECS or parts[0] in _FREEFORM_SECTIONS
+    if len(parts) == 2:
+        return _handled_key(parts[0], parts[1])
+    return False
+
+
+def leaf(key: str) -> Leaf | None:
+    """The scalar key ``key`` names (decision D1), or ``None`` when the key
+    is not one scalar key that can be set — a section, a table, a handled
+    composite, a key the loader does not know. Never raises.
+
+    Four forms answer: ``<section>.<name>``; ``hooks.rules.<rule>.<name>``;
+    ``caps.waived`` and ``caps.<kind>``; ``commands.env.<NAME>``. So
+    ``team.enabled`` becomes a leaf once ``SPECS`` has ``team`` (team-core's
+    row); a ``flags.*`` key stays ``None`` — no row makes it one, and no
+    scalar key waits for one: ``flags-plan`` (3) adds a fifth form of
+    :func:`leaf` for it.
+    """
+    if not isinstance(key, str):
+        return None
+    parts = key.split(".")
+    if len(parts) == 4 and parts[0] == "hooks" and parts[1] == "rules":
+        rule, name = parts[2], parts[3]
+        if not _LEAF_RULE_RE.fullmatch(rule):
+            return None
+        if rule == "auto-allow":
+            if name != "scope":
+                return None
+            return Leaf(key, ("hooks", "rules", "auto-allow"), "scope", STR, _AUTO_ALLOW_SCOPES)
+        if name == "strength":
+            return Leaf(key, ("hooks", "rules", rule), "strength", STRENGTH, _HOOK_RULE_STRENGTHS)
+        for own_name, own_kind in _HOOK_RULE_OWN_KEYS.get(rule, ()):
+            if name == own_name:
+                choices = _HOOK_RULE_STRENGTHS if own_kind == STRENGTH else None
+                return Leaf(key, ("hooks", "rules", rule), name, own_kind, choices)
+        return None
+    if len(parts) == 3 and parts[0] == "commands" and parts[1] == "env":
+        if not _LEAF_ENV_NAME_RE.fullmatch(parts[2]):
+            return None
+        return Leaf(key, ("commands", "env"), parts[2], STR, None)
+    if len(parts) == 2:
+        section, name = parts
+        if section == "caps":
+            if name == "waived":
+                return Leaf(key, ("caps",), "waived", STR_LIST, None)
+            if name in _artifact_caps():
+                return Leaf(key, ("caps",), name, INT, None)
+            return None
+        spec = SPECS.get(section, {}).get(name)
+        if spec is None or _handled_key(section, name):
+            return None
+        choices = spec[2] if len(spec) >= 3 and isinstance(spec[2], tuple) else None
+        return Leaf(key, (section,), name, spec[1], choices)
+    return None

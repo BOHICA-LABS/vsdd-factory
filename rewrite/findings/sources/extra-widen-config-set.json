@@ -1,0 +1,111 @@
+[
+  {
+    "id": "WB-config-set-1",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/config-set.md, section 2 (the spec files)",
+    "problem": "The plan pins the config-keys table's header to two satellite tables and adds ten rows to it, but the enlarged table is 18 KB, over the 16 KB cap of the spec lint (spec_lint.py MAX_BYTES); the plan's header sentence cannot hold without a split.",
+    "proposed_resolution": "Done by this unit: the [hooks] rows moved to a new registered table rewrite/spec/tables/hooks-config-keys.toml, named in the header beside flag-config-keys and team-config-keys, with a [table.hooks-config-keys] row in rewrite/spec/registry.toml. Both files outside the unit's paths.txt lines: name both as hunks at the seal. The seals of later waves hold new satellite tables to the cap.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-2",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (module docstring); next/plugins/vsdd-factory/py/vsdd/hooks/model.py (hook-core's file)",
+    "problem": "WB-catalogue-6's proposed resolution says hook-core or config-set gives raw commands an optional help form; no plan of this wave builds it, and config set is not raw, so the help-form half has no owner on the slice.",
+    "proposed_resolution": "close-out or the wave-3 dispatcher owner adds the optional help form for raw commands (the dispatcher's _split_raw honours --help as a refusal about a kind named --help today); until then vsdd --help names every command and its summary, which is the documented route.",
+    "packages": [
+      "C1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-3",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_toml_value; the toolchain editor is a coming unit's file)",
+    "problem": "CS-F1 of the plan: the renderer's TOML value writer (S/detection.py::_toml_value) and the editor of S/toolchain.py repeat, in their own spellings, what vsdd.config_edit::{toml_value,set_key_text} now carries, and the three can drift.",
+    "proposed_resolution": "close-out folds both onto config_edit (S3, S1 must agree), moving the function or importing it; a test then holds the rendered file and the editor's output to the one implementation.",
+    "packages": [
+      "S1",
+      "close-out"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-4",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/config-fingerprint.md (the fingerprint module itself is hook-core's, not on this trunk yet)",
+    "problem": "CS-F2 of the plan: [coverage] and [perf] are new sections of the configuration, and the configuration fingerprint's section list does not name them, so a person's change to a coverage floor or the regression percentage is not announced (topics/rule-tuning.md: every change to a gate-bearing section is announced once).",
+    "proposed_resolution": "hook-core (H1) adds both names to the fingerprinted sections and to records/config-fingerprint.md when it cuts.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-5",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/bash-git.md",
+    "problem": "CS-F3 of the plan: bash-git's attribution is now a strength with the three values block | advise | off (decision D10, the design's own example attribution = \"block\"), and the rule's file is not confirmed to say so; a reader could take the base's boolean spelling.",
+    "proposed_resolution": "hook-core (H2) confirms the three values in rules/bash-git.md when it cuts (its file; this unit's key-table row is the code side).",
+    "packages": [
+      "H2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-6",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/registry.toml; rewrite/spec/config/coverage.md; rewrite/spec/config/perf.md",
+    "problem": "CS-F4 of the plan: the new sections [coverage] and [perf] have no config/<section>.md file, as every other section the state design hosts has (config/holdout.md, config/maintain.md and the rest); the registry rows are written, the files are not.",
+    "proposed_resolution": "the spec pass writes config/coverage.md and config/perf.md, worded as config/maintain.md is, and registers them; the key-table rows stay the one key list either way.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-7",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-ingest.md",
+    "problem": "CS-F5 of the plan: gate-ingest passes at \"the configured share\" (of findings carried), and no key of the one key list holds such a share; the sentence names a key that does not exist.",
+    "proposed_resolution": "baseline (G7) rewires the sentence to the key that will hold it, or states the fixed share, when gate-ingest is cut.",
+    "packages": [
+      "G7"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-config-set-8",
+    "origin": "widening config-set, builder",
+    "severity": "blocker",
+    "where": "next/tests/e2e/sample-project/.factory/factory.toml (fenced, step 6's E/); held loudly by next/tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key",
+    "problem": "The unit grows SPECS by ten keys (commands.{fidelity,fuzz,coverage,integration,lint_report,format_report,scan_report}, limits.fuzz_seconds, coverage.min, perf.regression_pct), and the shipped sample factory.toml, a static fixture, carries none of them, so the every-key test fails on any stack that holds this unit (1 failed, 2193 passed in this unit's full run; it also fails rerun alone, so it is not the machine's load).",
+    "proposed_resolution": "The fixture's owner (step 6, the fence's first-run owner) refreshes the sample with the ten keys at their defaults, or re-runs vsdd init over it and commits the result; the unit's test_config_keys.py::test_e2e_sample_carries_the_new_keys xfails the deficit until then and passes once refreshed.",
+    "packages": [
+      "first-run"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-config-set-9",
+    "origin": "widening config-set, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter (wait_for_state's 15 s default)",
+    "problem": "Failed in this unit's second full run (1:49:53) and passed rerun alone in 0.56 s: the helper's job record did not reach 'running' inside the 15 s default on a machine at load 250-350, so the test is timing-sensitive to the machine's load, not broken by this unit's change (G1's file; this unit touches no code it reads).",
+    "proposed_resolution": "G1 raises wait_for_state's default for process-spawning cases (the way the latency test is deselected) or marks the test load-tolerant with one bounded retry; nothing of this unit's change is involved.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  }
+]

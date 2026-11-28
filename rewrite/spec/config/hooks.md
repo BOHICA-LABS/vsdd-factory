@@ -14,7 +14,7 @@ session briefing. See [[topic:rule-tuning]] and [[topic:tool-call-approval]]. `h
 once, from the answer `setup` collected before it ran `init`, and no `vsdd` command an agent can run changes
 it afterwards. One approval is outside the key (decision D32): the hook runner approves an agent's own single
 `vsdd` call with the rewrite that carries the caller marker even when the scope is `off`, because the
-platform applies that rewrite only with an approval ([[topic:caller-identity]]). Keys, types and defaults: [[table:config-keys]], which is the whole list: `main_session_wall`,
+platform applies that rewrite only with an approval ([[topic:caller-identity]]). Keys, types and defaults: [[table:hooks-config-keys]], which is the whole list: `main_session_wall`,
 `log_retention_days`, `strength` for each rule, and the keys four rules take of their own (`bash-git`
 `attribution`, `bash-destructive` `allow_pr_close`, `secrets` `secret_globs`, `purity-advice` `pure_paths`
 and `side_effect_patterns`). The loader accepts exactly these and reports any other key under `[hooks]`.

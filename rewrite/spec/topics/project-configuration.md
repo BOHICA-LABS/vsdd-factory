@@ -56,10 +56,10 @@ commands cannot work yet, a chore story makes them work: the scaffold story for 
 harness chore story in `E-0` for a codebase with no suite or no JUnit report, and a CI chore story where
 `delivery.ci = "none"`.
 
-## The whole key list, as an annotated example
+## An annotated example
 
-The example below is the whole key list: every section and every key the loader accepts appears in it, with
-its default. It is the one key list; an unknown key is an error and two lists would reject each other's keys.
+The example shows a Rust project's sections with their defaults. The one key list is
+[[table:config-keys]].
 
 ```toml
 schema = 1
@@ -92,6 +92,13 @@ scan = ""
 audit = ""
 bench = ""
 proofs = ""
+fidelity = ""                        # the clone-fidelity harness the fidelity check runs
+fuzz = ""                            # the fuzz target; it must hold {seconds}, the box in limits.fuzz_seconds
+coverage = ""                        # the coverage measurement; its floor is coverage.min
+integration = ""                     # the cross-repository integration suite (hub layout)
+lint_report = ""                     # sarif:<path>: the report that lets the green gate fail only on new findings
+format_report = ""                   # sarif:<path>
+scan_report = ""                     # sarif:<path>
 
 [commands.env]                       # optional: environment for every configured command, e.g. a shared build cache
 # SCCACHE_DIR = "~/.cache/sccache"
@@ -133,6 +140,7 @@ delivery_rounds = 3
 gate_minutes = 60                    # the longest a gate job may run
 parallel_gates = 4                   # how many gate jobs run at once
 failed_runs_before_stuck = 2
+fuzz_seconds = 300                   # the box the {seconds} hole of commands.fuzz is filled from
 
 [spikes]
 per_step = 2
@@ -151,6 +159,12 @@ batch = 12                           # scenarios per evaluator step
 
 [mutation]
 kill_rate = { critical = 0.95, high = 0.90, medium = 0.80, low = 0.70 }   # by module criticality
+
+[coverage]
+min = { }                            # a coverage floor by criticality; no floor until a person writes one
+
+[perf]
+regression_pct = 10                  # the regression the performance check tolerates
 
 [stops]
 plan = "auto"                        # auto | always: when the plan decision opens
@@ -176,10 +190,14 @@ github_release = true
 # command = "gh issue list --state open --json number,title,body,labels --limit 200"
 
 [state]
-push = true
+push = true                          # with team use off, pushed by vsdd checkpoint; with it on, by the sync
 lock_stale_minutes = 20
 retain_runs_days = 30
 prune_closed_cycles = true
+
+[team]                               # decision D33; built when the build widens
+enabled = false                      # more than one clone runs the factory on this repository
+min_plugin = ""                      # the oldest plugin version that may start a run or push state here
 
 [caps]                               # optional: raise a cap to at most twice its default
 # story = 20000
@@ -235,13 +253,14 @@ Sections whose keys and defaults belong to another design, which this file only 
 
 ## Feature flags (decision D31; built when the build widens)
 
-Not on the thin slice path. Decision D31 adds one section, `[flags]` ([[config:flags]]). It is not in the
-example above, and the loader reads it ([[table:flag-config-keys]]). The survey's third case also keeps the
-table `[flags.approved]`, which only code writes; what it holds is in [[config:flags]].
+Decision D31 adds one section, `[flags]` ([[config:flags]]). It is not in the example above; its nodes are
+in [[schema:config]] and its keys in [[table:flag-config-keys]]. Until package F1 adds the loader's rows,
+the loader rejects the section as an unknown key. The survey's third case also keeps the table
+`[flags.approved]`, which only code writes; what it holds is in [[config:flags]].
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. Decision D33 adds one section, `[team]` ([[config:team]]). It is not in the
-example above, and the loader rejects it as an unknown key, until package M6 adds its keys
-([[table:team-config-keys]]). Code never writes it. Every clone shares the whole file, so nothing that
-exists on one machine only may be a value in it.
+Decision D33 adds one section, `[team]` ([[config:team]]), whose two defaults the example above carries.
+Until package M6 adds the loader's row ([[table:team-config-keys]]), the loader rejects the section as an
+unknown key. Code never writes it. Every clone shares the whole file, so nothing that exists on one machine
+only may be a value in it.

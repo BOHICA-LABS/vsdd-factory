@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-config-set-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The schema part is fixed: component, reference, repo and discover.source carry the loader's required lists, the repo-flags node sits under flags.approved and no longer under flags, the spec copy equals the shipped file (cmp), and moving the node back fails T6 and T10. The test part is not: P2x (_required_items) visits only item nodes that already carry a `required` list, so a node whose whole list is deleted drops out of the check. Measured in a clone of the mark: deleting component's `required` (the break the finding named, 'drop component's required, and T8 fails') gives test_config_set_schema.py 8 passed, and problems(samples=...) returns [] with the required list of each of the five item nodes deleted in turn. Only a shortened list is caught (component required [name, paths] reports paths; reference [name] reports url).",
+    "where": "next/tests/unit/config_schema_parity.py (_required_items, the P2x loop of problems)"
+  },
+  {
+    "id": "WR-config-set-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 2, 4 and 6 are fixed and held: restoring the one-level filter fails T8 ('hooks.rules.zz-rule: the valid document does not carry this key to measure'); indexing _RULE2_NODES first fails test_kinds_add_a_row with KeyError 'semver'; problems(['team'], kinds={'semver': ...}) with team stubbed no longer raises; _OPEN_MAPS and _trimmed are gone; problems(['perf']) measures only schema, perf and perf.regression_pct. Parts 3 and 5 are built but no test fails on their breaks (clone of the mark): (a) pending() reading the leftover global (its `_SAMPLES = dict(samples or {})` removed): test_pending_does_not_read_problems_state 1 passed, because no sample changes pending's answer at this tree; (b) _unknown_refusal answering True for any ConfigError: test_config_set_schema.py and test_config_keys.py 22 passed; (c) P2 walking every section (the asked_section skip removed): 22 passed.",
+    "where": "next/tests/unit/test_config_set_schema.py (test_pending_does_not_read_problems_state; no test of P3's unknown-only rule or of P2's section narrowing); next/tests/unit/config_schema_parity.py (pending, _unknown_refusal, problems)"
+  },
+  {
+    "id": "WR-config-set-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 5 are fixed: the unchanged-shape break fails T17; T17 and T19 compare saved bytes; the xfail test is gone; T5's attribution = true alone fails on the kind-back-to-BOOL break; and a replaced statement that swallows the following blank or comment line now fails test_differential. Part 1 is not: the generator still lacks a comment line directly above a statement, init's file with comments, and 5.1's placement form 'a line like a header inside a multi-line string' (plan 5.4 item 4 asks for 5.1's placement forms in the generator; that one is only in T13). Measured in a clone of the mark: the break 'a replaced statement also takes the comment line directly above it' passes test_config_set_edit.py, T16 and test_crlf_file_keeps_its_ends (7 passed). test_differential_on_the_init_file's docstring says init's file 'carries comments'; the file the real init writes holds no '#' at all, so that test runs on a comment-free file. This is the class of the finding a second time (a person's line beside the replaced statement is lost and T14 cannot see it): the fix covered the example, the following line, and not the class.",
+    "where": "next/tests/unit/test_config_set_edit.py (_forms, test_differential_on_the_init_file)"
+  },
+  {
+    "id": "WR-config-set-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The five named sentences are corrected (config/hooks.md, rules/purity-advice.md and rules/secrets.md link [[table:hooks-config-keys]]; commands/config-set.md D1; init = \"detected\" on the five release rows; the module docstring; the WR-session-rules-F2-1 outcome's where); spec_lint gives 0 problems. The same claim the fix removed from commands/config-set.md D1 still stands in the docstring of config.leaf: 'A team.* or flags.* key is None until its unit adds the row'. A flags.* key waits for flags-plan's fifth form of leaf (plan D1; RS WG2-state-22), not for a row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py (leaf, docstring)"
+  },
+  {
+    "id": "WR-config-set-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 to 7 are fixed: config.is_table_key is public and cmd_config_set._table_like calls it; `started` is gone; set_key_text quotes a non-bare key name (writing the raw name fails T12 case 13); __all__ carries STRENGTH, DEFAULT_STRENGTH, DEFAULT_SCOPE and is_table_key; the test module no longer restates REPO_KEYS or the flags samples; X1 is test_blocked. Part 1 is not: the copy moved into config.py itself. vsdd/config.py binds _FREEFORM_SECTIONS twice, at line 255 (the base's binding) and again at line 934 (added by the fix, the same tuple, with its own comment), so the tuple still has two spellings.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py (_FREEFORM_SECTIONS at lines 255 and 934)"
+  }
+]

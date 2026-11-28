@@ -2119,6 +2119,12 @@ package = "S1"
 group = "records"
 sources = ["state.md#2.12", "BLUEPRINT.md#4.12"]
 
+[table.hooks-config-keys]
+summary = "The [hooks] rows of the configuration key list: the wall, the log retention, the rule strengths and each rule's own keys."
+package = "S1"
+group = "records"
+sources = ["hooks.md#2.6", "state.md#2.12"]
+
 [table.identifiers]
 summary = "Every identifier scheme: the artifact, its pattern, an example and how it is allocated."
 package = "S1"

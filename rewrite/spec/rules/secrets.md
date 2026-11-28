@@ -32,7 +32,7 @@ Blocked:
   are allowed), of `.mcp.json` (it holds live keys in most projects), of home credential files
   (`~/.aws/**`, `~/.ssh/**`, `~/.netrc`, `~/.docker/config.json`, `~/.config/gh/**`, `~/.npmrc`, Claude
   Code's credential files), of `*.pem` and `*.key`, of `/proc/*/environ`, and of the configured
-  `secret_globs` (`[hooks.rules.secrets]`, [[table:config-keys]]).
+  `secret_globs` (`[hooks.rules.secrets]`, [[table:hooks-config-keys]]).
 - Shell reads, copies and archives of the same files.
 - `gh auth token` and `git credential fill`.
 - `echo` or `printf` of a secret-shaped variable. Bare `env`, `printenv` and `set`, and the same piped

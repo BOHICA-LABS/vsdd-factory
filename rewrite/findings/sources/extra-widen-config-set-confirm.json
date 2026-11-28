@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-config-set-C1-1",
+    "origin": "widening config-set, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_config_set_schema.py (test_copies_equal)",
+    "problem": "Caused by the fix of WR-config-set-10 (6). T10 no longer holds the two repo-flags nodes to their [flags] rows (RS P8: the repo-flags keys are 'typed as their [flags] rows'; plan T10: both repo-flags nodes are copies). At 7ac5be1d the expected node was built from props['flags']['properties'][key] for each repository key; now it is built from repo_item['flags']['properties'] itself, so the [[repo]] flags node is compared with itself and the flags.approved.repo node only with it. Measured in a clone of the mark: definitions_check retyped to integer and test_patterns to string in both repo-flags nodes, the [flags] rows unchanged, gives test_config_set_schema.py and test_schema_fixtures.py 126 passed. P2 cannot see it either while [flags] is pending.",
+    "proposed_resolution": "In test_copies_equal take the key names from the schema's [[repo]] flags node, but the values from the [flags] rows: properties = {key: props['flags']['properties'][key] for key in repo_item['flags']['properties']}; keep the two equality asserts and the assert that 'repo' is not under flags. Break: retype definitions_check to integer in both repo-flags nodes, and T10 fails.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-config-set-C1-2",
+    "origin": "widening config-set, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_value_argument, the TEXT_KINDS branch)",
+    "problem": "Caused by the fix of WR-config-set-3. Plan 5.1's placement row gives 'U+007F in the value' the message \"edit <FT> in an editor\". The new early toml_value check refuses a string or strength value before the file is read with the one-TOML-value sentence and no remedy. Measured: config set commands.test $'a\\x7fb' gives exit 2 and \"'a\\x7fb' is not one TOML value: a value holding U+007F is not one writable TOML value\". At 7ac5be1d the same input reached set_key_text's bad_value and ended \"; edit '<FT>' in an editor\". No command-level test holds the row (T13 holds only the editor's code), so nothing failed.",
+    "proposed_resolution": "In _value_argument's TEXT_KINDS branch, run only the UTF-8 check early and leave U+007F to set_key_text's bad_value path, or add \"; edit '<FT>' in an editor\" to the early bad_value refusal. Add a T19 row: commands.test with a U+007F value gives exit 2, equal bytes, and 'in an editor' in the message. Break: the early refusal without the remedy, and the row fails.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-config-set-C1-3",
+    "origin": "widening config-set, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (main: the pre-resolution json_requested read, line 497)",
+    "problem": "Caused by the fix of WR-config-set-7 (2). The fix changed both read sites of json_requested to _before_separator, but only the second site (the re-read after the command resolves) has a test. Measured in a clone of the mark: putting the first site back to '\"--json\" in tokens' passes test_path_table (1 passed). That site decides how a command that never resolves prints its failure, for example vsdd -C <root> nonsuch -- --json.",
+    "proposed_resolution": "Add a test in test_config_set_cmd.py, or in the dispatcher's own tests: a command that does not resolve, with -- --json after it, prints the text failure and no JSON object, exit 2. Break: the first site scans every token, and the test fails.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-config-set-C1-4",
+    "origin": "widening config-set, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-config-set-fix.json; rewrite/findings/outcomes/widen-config-set.json (WB-catalogue-6)",
+    "problem": "Two record defects from the fix round. (1) The fixer says the sanctioned sample hunk 'also resolves the extra finding WB-config-set-8' (the builder's blocker for first-run), but no outcome file records WB-config-set-8. When the unit lands, the ledger will show an open blocker for first-run whose resolution names the removed xfail test test_e2e_sample_carries_the_new_keys. (2) The WB-catalogue-6 outcome's where names cmd_config_set.py, but this unit changed dispatch.py (_before_separator, main) for it.",
+    "proposed_resolution": "In the unit's next outcome file, add {\"id\": \"WB-config-set-8\", \"outcome\": \"fixed\"} naming the hunk in next/tests/e2e/sample-project/.factory/factory.toml and test_e2e_fixture.py::test_sample_config_states_every_key as the holder (break: drop [perf] from the sample, and that test fails, as measured). Add next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_before_separator, main) to the WB-catalogue-6 entry's where.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-config-set-C1-5",
+    "origin": "widening config-set, confirmation",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/paths.txt (config-set block, lines 180 to 186)",
+    "problem": "Caused by the fix of WR-config-set-11. The fixer wrote seven lines into rewrite/plans/widen/wave-2/paths.txt, a file under rewrite/plans/ that no unit agent edits. Wave-2 ORDER.md section 7, rule 3: a unit names the hunk in its return, and the line is added before the seal. The content is right: every changed path outside config-set's own lines is now covered (checked against git diff --name-status 1500dfea 93726ddc). But the unit's commit carries a change to the orchestrating session's file.",
+    "proposed_resolution": "At the seal the orchestrating session either keeps the seven lines as its own edit or applies them itself and drops the unit's paths.txt hunk. The lines: hunk next/tests/e2e/sample-project/.factory/factory.toml, next/tests/unit/test_init_detect_trials.py, rewrite/spec/config/hooks.md, rewrite/spec/registry.toml, rewrite/spec/rules/purity-advice.md and rewrite/spec/rules/secrets.md; own rewrite/spec/tables/hooks-config-keys.toml. Later fixers of this unit name hunks in their return and do not edit paths.txt.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

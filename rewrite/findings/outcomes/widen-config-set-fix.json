@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-config-set-1",
+  "outcome": "fixed",
+  "what_was_done": "The schema gained the loader's required lists: component [name], reference [name, url], repo [name, path, url], discover.source [name, command] — each was measured refusing before the edit. The proposal-side repo-flags node moved from flags.properties to flags.approved.properties (RS P8: a proposal row is written into [flags.approved]), so the closed flags node carries it and flags-core's X1 can hold. The byte copy in rewrite/spec/schemas was replaced, and the fixture valid_every-section.json moved its flags.repo block under flags.approved. A fourth parity check (P2x) joined config_schema_parity.problems: for every array-item node with required, dropping a required member is refused by the loader and dropping an optional one is accepted — verified against the loader's behaviour for all six item nodes including release.version_files.",
+  "where": "next/plugins/vsdd-factory/schemas/config.schema.json (and the spec copy); next/tests/unit/config_schema_parity.py (P2x); next/tests/unit/test_config_set_schema.py::test_copies_equal (asserts the node under approved and absent under flags, keys read from the schema node); next/tests/unit/fixtures/schemas/config/valid_every-section.json"
+ },
+ {
+  "id": "WR-config-set-2",
+  "outcome": "fixed",
+  "what_was_done": "_map_samples takes an open map's member from a sample at any depth, so hooks.rules.zz-rule.strength and flags.repo.acme.interface build their members; a listed path the valid document cannot carry is reported as a problem instead of being skipped (both former silent continues); pending(samples=None) builds its documents from its own argument and a prefix counts as pending only when the loader's refusal names an unknown section or key; _rule2_node consults kinds before _RULE2_NODES, so problems(['team'], kinds={'semver': ...}) cannot raise KeyError; P2 walks only the requested sections (problems(['perf']) loads tens of documents, not 441); _OPEN_MAPS and _trimmed are gone. problems() records the dotted paths it measured in MEASURED.",
+  "where": "next/tests/unit/config_schema_parity.py; tests: test_config_set_schema.py::test_paths_against_the_loader (asserts MEASURED equals the listed paths outside PENDING and the skipped owners — restoring the one-level filter fails it), ::test_kinds_add_a_row (breaking by indexing _RULE2_NODES first raises), ::test_pending_does_not_read_problems_state (pending before and after problems(samples=...)) "
+ },
+ {
+  "id": "WR-config-set-3",
+  "outcome": "fixed",
+  "what_was_done": "_run catches OSError from the lock and the write and refuses with 'cannot write <factory.toml>: <strerror>; the old file stays' — the dispatcher's crash handler is out of the path. config_edit.toml_value refuses a string that does not encode as UTF-8 (a lone surrogate) and an integer beyond TOML's signed 64-bit range, both with bad_value; a TEXT_KINDS value is checked at the value stage, before the file is read, so the refusal is the one-TOML-value sentence. T20 asserts the message names the file, carries 'the old file stays' and never 'internal error'; T19 gained the surrogate row; T15 the 2**63 row.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_run, _value_argument); next/plugins/vsdd-factory/py/vsdd/config_edit.py (toml_value); tests: test_config_set_cmd.py::test_failed_replace, ::test_refusals_leave_the_file; test_config_set_edit.py::test_toml_value"
+ },
+ {
+  "id": "WR-config-set-4",
+  "outcome": "fixed",
+  "what_was_done": "_read decodes ft.read_bytes() instead of Path.read_text, so universal-newline translation cannot flatten the person's CRLF file. The new command-level test converts init's file to CRLF, sets limits.parallel_gates 5, and holds the output byte for byte to the input with only that one line replaced, counting the CRLF ends.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_read); next/tests/unit/test_config_set_cmd.py::test_crlf_file_keeps_its_ends"
+ },
+ {
+  "id": "WR-config-set-5",
+  "outcome": "fixed",
+  "what_was_done": "_lines_kept now bounds the old side: a replace consumes exactly the statement's lines (the span the generator records) and an append consumes none, so a replaced statement that also swallows a following comment or blank line fails the differential. _forms gained comments and blanks after statements, the 5.1 placement forms (an inline table under [commands], dotted keys under [hooks], a multi-line value with a #), a quoted-header target and a refusal-marker table the differential honours (a refusal where the editor must write fails, and only placement forms refuse), and a second test runs the differential on the file the real init wrote, chaining five sets. T17 asserts the exact key set and value types of each 3.1 row (set, unchanged, busy, refused) and saves the bytes before the unchanged call; the two file-with-itself comparisons compare saved bytes. The xfail test_e2e_sample_carries_the_new_keys is removed (the sample carries the keys, WR-config-set-6). T5 loads attribution = true alone and 'blok' alone.",
+  "where": "next/tests/unit/test_config_set_edit.py (test_differential, test_differential_on_the_init_file, _lines_kept, _forms, test_forms case 13); next/tests/unit/test_config_set_cmd.py (test_path_table, test_refusals_leave_the_file); next/tests/unit/test_config_keys.py::test_hook_rule_keys_closed_per_rule"
+ },
+ {
+  "id": "WR-config-set-6",
+  "outcome": "fixed",
+  "what_was_done": "The sanctioned hunk: the sample's factory.toml gained the ten keys at their defaults — the seven command keys as empty strings, limits.fuzz_seconds = 300, [coverage.min] = {} and [perf] regression_pct = 10 — and the xfail copy was removed. tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key passes on this tree, alone, so the done rule holds. This also resolves the extra finding WB-config-set-8 (its blocker). The hunk line is recorded in wave-2/paths.txt.",
+  "where": "next/tests/e2e/sample-project/.factory/factory.toml (hunk); next/tests/unit/test_e2e_fixture.py::test_sample_config_states_every_key (green); next/tests/unit/test_config_keys.py (xfail removed)"
+ },
+ {
+  "id": "WR-config-set-7",
+  "outcome": "fixed",
+  "what_was_done": "1, limits.toml lost the eleven defaults the key table holds (900, 40, 24, 2, 30, 60, 10, '2, 6, 20', 20, 300, 2); the real additions keep their defaults ('3, plus 1 after arbitration', the delivery-rounds sentence, the plan-ingest 2 whose key is nowhere, the token budget), and the header says a row without a default repeats nothing and points at [[table:config-keys]]. 2, WB-catalogue-6 is re-recorded left-for-builder in widen-config-set.json with the remainder named: the raw command's help form goes to C1 or close-out; the unit's half was finished properly — dispatch.main takes json_requested from the tokens before the first lone -- (both the pre-resolution read and the non-raw re-read), the behaviour is documented in commands/config-set.md, and T17 asserts the -- -escaped --json value prints as the indented reply, not the one-line JSON. 3, P3OPS-11 is recorded left-for-builder naming baseline (G2) and close-out.",
+  "where": "rewrite/spec/tables/limits.toml; rewrite/findings/outcomes/widen-config-set.json (AU-S2-03, WB-catalogue-6, P3OPS-11); next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (_before_separator, main); rewrite/spec/commands/config-set.md; next/tests/unit/test_config_set_cmd.py::test_path_table"
+ },
+ {
+  "id": "WR-config-set-8",
+  "outcome": "fixed",
+  "what_was_done": "The unchanged answer runs _load_checked on the old text first: a file invalid in another key (agents_per_run = 0) now refuses with the loader's sentence instead of answering unchanged, and a rule whose strength the loader reports as a hook problem (write-scopes) refuses likewise. Nothing is written in either case. T19 runs both rows, each checked against the saved bytes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_run); next/tests/unit/test_config_set_cmd.py::test_refusals_leave_the_file"
+ },
+ {
+  "id": "WR-config-set-9",
+  "outcome": "fixed",
+  "what_was_done": "config/hooks.md and rules/purity-advice.md and rules/secrets.md now point the hook-key rows at [[table:hooks-config-keys]]; commands/config-set.md's D1 says team.enabled waits for team-core's loader row and a flags.* key waits for flags-plan's fifth form; the five release rows in tables/config-keys.toml carry init = \"detected\"; the config.py docstring says the one key list is the shipped key tables and the example is an illustration. The WR-session-rules-F2-1 outcome's where names the tests that hold the public defaults (test_session_rules_rules_cmd.py's tie test and test_config.py's scope rows), not test_hook_rule_keys_closed_per_rule.",
+  "where": "rewrite/spec/config/hooks.md; rewrite/spec/rules/purity-advice.md; rewrite/spec/rules/secrets.md; rewrite/spec/commands/config-set.md; rewrite/spec/tables/config-keys.toml; next/plugins/vsdd-factory/py/vsdd/config.py (docstring); rewrite/findings/outcomes/widen-config-set.json"
+ },
+ {
+  "id": "WR-config-set-10",
+  "outcome": "fixed",
+  "what_was_done": "A public config.is_table_key(key) (with the free-form tuple) replaces the module copy and the private call; config.__all__ gains STRENGTH, DEFAULT_STRENGTH, DEFAULT_SCOPE and is_table_key; the never-read started in config_edit._region is deleted; set_key_text writes the key name through _key_text, so a non-bare name is quoted (T12 case 13); the test module reads the eight repo-flags keys from the schema's own node instead of restating REPO_KEYS and keeps only config-set's three samples (the flags samples are flags-core's); X1's test is renamed to the plan's test_blocked.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py; next/plugins/vsdd-factory/py/vsdd/config_edit.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_table_like); next/tests/unit/test_config_set_schema.py; next/tests/unit/test_config_set_edit.py::test_forms; next/tests/cross/test_gate_guard__config_set.py"
+ },
+ {
+  "id": "WR-config-set-11",
+  "outcome": "fixed",
+  "what_was_done": "paths.txt records the changed paths outside the unit's own lines: hunk lines for next/tests/unit/test_init_detect_trials.py (the handed C1-1), rewrite/spec/registry.toml (the hooks-config-keys row), the e2e sample factory.toml, config/hooks.md, rules/purity-advice.md and rules/secrets.md, and an own line for rewrite/spec/tables/hooks-config-keys.toml.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt"
+ }
+]
