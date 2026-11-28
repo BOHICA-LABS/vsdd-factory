@@ -2112,3 +2112,12 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   home in the spec. Each owes a story run from its worktree before it lands.
 - Ten workflows are in flight. No full check is running: the stack (`gate-plan`, `schemas`, `fix-preview`) is
   replayed onto the tip when `widen-gate-plan-r3`, now in its confirmation, is sealed.
+
+### 2026-11-28 14:42: `agents-support` is cut and building
+
+- Cut from `2bef6fb5` (its launch file committed first) and launched at 14:41 (`wo0wuooi6`, `wf_39748b16-f98`). Its
+  builder runs the unit's measured set as well (`checks_pytest_from: "build"`): the unit is method files, two
+  agent files and lint tests, and a whole-suite run by its builder would be two to three hours of waiting. The
+  call's notes say so in words, because the build script's sentence about the set was written for the later steps.
+- Eleven workflows are in flight; `widen-gate-plan-r3`, `fix-gate-wave` and `hook-core-r4` are each in their last
+  confirmation.
