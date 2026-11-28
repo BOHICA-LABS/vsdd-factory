@@ -1,0 +1,86 @@
+[
+ {
+  "id": "STACK-team-core-1",
+  "origin": "the orchestrating session, from the measured set of the unit team-core, replayed onto the trunk above config-set (06:07 on 2026-11-28); given to the round widen-team-core-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "M6"
+  ],
+  "where": "next/tests/unit/test_config_keys.py (test_leaf_table, lines 150 to 182); next/tests/unit/test_config_set_schema.py (the three tests that write SPECS[\"team\"], near lines 132 to 143, 177 to 182 and 199 to 206)",
+  "problem": "config-set's tests were written for a tree whose loader has no [team] row, and stand one in. On your tree the real row is there (vsdd.config.SPECS['team'] = {'enabled': (False, 'bool'), 'min_plugin': ('', 'str')}), and two things go wrong. (a) test_leaf_table fails: its table of cases holds \"team.enabled\": None and its tail asserts leaf(\"team.enabled\") is None before it stands the row in (AssertionError: team.enabled; assert Leaf(key='team.enabled', table=('team',), name='enabled', kind='bool', choices=None) is None). (b) Each of the four places writes SPECS[\"team\"] = {...} and runs del SPECS[\"team\"] in its finally. On your tree that deletes the real row of the loader for the rest of the test process, and in test_config_set_schema.py it also replaces the real row with other values while the test runs. Measured in one process (the run of tests/unit/test_team_core_*.py, test_init*.py, test_config_keys.py, test_config_set_*.py, test_e2e_fixture.py, test_state_commits.py, test_records_locks_push.py, tests/cross, tests/lint): after test_leaf_table, fifteen later tests failed or errored that pass when run alone, among them six errors and three failures in tests/unit/test_e2e_fixture.py, tests/unit/test_records_locks_push.py::test_push_paths, and test_team_enabled_is_a_leaf and test_n1_command_sets_enabled_on_a_file_init_wrote of tests/cross/test_config_set__team_core.py.",
+  "proposed_resolution": "No test may leave vsdd.config.SPECS other than it found it, on a tree with the row or without it. In each of the four places, stand the row in and take it out through pytest's monkeypatch (monkeypatch.setitem(SPECS, 'team', {...}) and monkeypatch.delitem(SPECS, 'team', raising=False)), which puts the original object back when the test ends, or through an explicit save and restore that puts the same object back in finally; never a bare del. The test at lines 199 to 206 changes a member of the row it stood in (SPECS['team']['min_plugin'] = ...): make sure it changes its own stand-in dict, never the real row's dict. test_leaf_table states resolution P7 on your tree, where the row is real: 'team.enabled is a leaf exactly when SPECS has team'. Move \"team.enabled\" out of the cases that expect None and prove both halves in the tail: with the row present (the real one) leaf('team.enabled') is the leaf (('team',), 'enabled', 'bool'); with the row removed for the length of the assertion (monkeypatch.delitem) it is None; and at the end the row is back and is the same object as before (assert SPECS['team'] is saved). The three tests of test_config_set_schema.py keep what they prove (WR-config-set-2's kinds row, and the two others): they stand their own row in over the real one and the real one is back afterwards; add to each the assertion that SPECS['team'] is the saved object at the end, or one autouse fixture of the file that asserts it after every test. Then show it: run the measured set above in one process and give its tail; then, as the proof that nothing leaks, run tests/unit/test_config_keys.py and tests/unit/test_config_set_schema.py first and tests/unit/test_e2e_fixture.py, tests/unit/test_records_locks_push.py and tests/cross after them in one pytest command (-p no:randomly if a plugin reorders) and give its tail. Search the tests for any other write to SPECS (grep -rn \"SPECS\\[\" tests and \"del SPECS\"), and say what you found; a place outside your lines is named in your return, not changed."
+ },
+ {
+  "id": "STACK-team-core-2",
+  "origin": "the orchestrating session, from the measured set of the unit team-core, replayed onto the trunk above config-set (06:07 on 2026-11-28); given to the round widen-team-core-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "M6"
+  ],
+  "where": "next/tests/cross/test_config_set__team_core.py (lines 46 and 72)",
+  "problem": "Two tests of this unit's cross test with config-set die at their import on the tree where both units stand: from tests.unit.config_schema_parity import PAR raises ImportError: cannot import name 'PAR' from 'tests.unit.config_schema_parity'. The file's own head says what was meant: 'PAR is tests.unit.config_schema_parity (config-set's)', the module itself, which config-set's own tests import as a module. The failing tests are test_the_team_node_is_par_with_the_loader and test_six_texts_valid_for_schema_and_loader_or_neither. The other three tests of the file pass when run alone.",
+  "proposed_resolution": "Import the module under that name inside the two test bodies (from tests.unit import config_schema_parity as PAR), as the head describes. The landed module's public functions are problems(sections=None, *, kinds=None, samples=None, context=None) and pending(samples=None); read them before you rely on them. Measured on your tree with the real row: PAR.problems(['team']) == [] and PAR.pending() == ['flags', 'repo.flags'], so the promise the test states holds once the import is right. Run the whole file and give its tail: five tests, all passing, none skipped. If a test of the file then fails for another reason, find the cause and say whether it is this unit's (fix it within your lines) or config-set's (write it as a finding with the measurement; do not change config-set's product code)."
+ },
+ {
+  "id": "STACK-team-core-3",
+  "origin": "the orchestrating session, from the measured set of the unit team-core, replayed onto the trunk above config-set (06:07 on 2026-11-28); given to the round widen-team-core-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "M6"
+  ],
+  "where": "next/tests/cross/test_hook_core__team_core.py (test_a_team_change_is_announced_once)",
+  "problem": "This unit's cross test with hook-core fails on the tree the unit lands on: assert \"team\" in _texts(second) fails with an empty text. The test's head says 'First run on a stack that holds hook-core'. hook-core is not on the trunk and not in your tree: the configuration fingerprint (the module vsdd.hooks.fingerprint, whose SECTIONS tuple holds 'team' for decision D33) exists only in hook-core's worktree, and hook-core lands after this unit, with a round above it for case D33-2 part 1. Without that module no session start announces any change of a section, so the test cannot pass here, and a cross test whose other unit is absent must not fail the whole suite of the tree this unit lands on.",
+  "proposed_resolution": "The test skips, loudly, while hook-core's part is absent, and runs once it is there. Decide it by what hook-core provides, never by a blanket try/except around the body: importlib.util.find_spec('vsdd.hooks.fingerprint') is None (or the module present without 'team' in its SECTIONS) gives pytest.skip with a reason that names the unit and the case, such as 'the configuration fingerprint lands with hook-core (D33-2)'. The other cross tests of the trunk skip the same way ('a rule whose unit has not landed skips the test' in tests/cross/test_gate_guard__auto_allow.py). Show both sides: on your tree the test is collected and skipped with its reason (pytest -rs); and that the condition turns: with a stand-in package directory on a scratch path outside your worktree that provides vsdd/hooks/fingerprint.py with SECTIONS = ('team',) the skip condition is false (show the expression's value both ways in a few lines of python; you need not make the test pass there, since the announcement itself is hook-core's code). Remove the scratch directory afterwards. Leave the test's assertions as they are: hook-core's round runs them for the first time and owns what they find."
+ },
+ {
+  "id": "STACK-hook-core-1",
+  "origin": "the orchestrating session, from the measured set of the unit hook-core, replayed onto the trunk above observe (21:49 on 2026-11-27); given to the round widen-hook-core-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H1"
+  ],
+  "where": "next/tests/unit/test_observe_event_types.py (KNOWN_UNDOCUMENTED, test_all_documented and its strict expected-failure mark, the module docstring); your hunk line in rewrite/plans/widen/wave-2/paths.txt gives you this file of observe's",
+  "problem": "On the replayed tree tests/unit/test_observe_event_types.py::test_all_documented fails with XPASS(strict) 'OBS-1: seven emitted types lack table rows': this unit documented the seven rows in rewrite/spec/tables/event-types.toml, observe is now below it on the trunk, and the test still carries the exemptions that were to go in the level that first holds both (rewrite/plans/widen/wave-2/ORDER.md section 8, 'hook-core and observe'; your launch notes, the third and the last line for your unit in rewrite/plans/widen/wave-2/LAUNCH-NOTES.md).",
+  "proposed_resolution": "Empty KNOWN_UNDOCUMENTED (or take it out, with the assertion that used it becoming 'no undocumented type'), drop the expected-failure mark of test_all_documented, and bring the module docstring level with what the file now checks. The file then fails when an emitted type has no row and when a row is taken away: show both breaks in a scratch copy (a row removed from the table; a new emit of an undocumented type in a scratch copy of a module). Also the type prune.refused that this unit added: it must be documented and found by the scan."
+ },
+ {
+  "id": "STACK-hook-core-2",
+  "origin": "the orchestrating session, from the measured set of the unit hook-core, replayed onto the trunk above gate-guard, auto-allow, preview and config-set (07:10 on 2026-11-28); given to the round widen-hook-core-r4",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "H1"
+  ],
+  "where": "next/tests/cross/test_auto_allow__hook_core.py::test_argument_pattern_is_the_core_s; next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (a named hunk)",
+  "problem": "On the replayed tree the unit's cross test with auto-allow fails: assert auto_allow.ARGUMENT_PATTERN is caller.ARGUMENT_PATTERN raises AttributeError: module 'vsdd.rules.auto_allow' has no attribute 'ARGUMENT_PATTERN'. It is finding WB-auto-allow-4 (rewrite/findings/sources/extra-widen-auto-allow.json of your worktree: read it whole): ORCH-2's argument pattern, the single-quoted literal grammar with its prefix rule, is published by the core (caller.ARGUMENT_PATTERN, plan 3.6) and the landed rule still types the quoted-literal rules a second time. Two readers of one grammar must not drift.",
+  "proposed_resolution": "The hunk your plan and launch notes name: rules/auto_allow.py takes the core's pattern (it already imports the caller module as _caller) under the name ARGUMENT_PATTERN, the same object, and its token grammar is built from it where it typed the literal rules itself; nothing of what the rule allows changes. Read how the rule's grammar extends the pattern before you change a line, and say in your return exactly which lines of the rule module you changed. The proof that nothing moved: the three auto-allow test files (tests/hooks/test_auto_allow_inputs.py, test_auto_allow_grammar.py with its tie test, test_auto_allow_rows.py; 142 tests), the case table and the corpus of ordinary commands (tests/hooks/test_ordinary_commands.py) pass unchanged. Break: a second literal spelling of the pattern in the rule module in place of the import, and the cross test fails. If the rule's grammar cannot be built from the core's pattern without changing what it accepts, do not force it: bind the name to the core's object, keep the rule's own grammar, show the tie by test over the quoted-literal forms, and say so."
+ },
+ {
+  "id": "STACK-delivery-pr-1",
+  "origin": "the orchestrating session, from the measured set of the unit delivery-pr, replayed onto the trunk (04:30 on 2026-11-28); given to the round widen-delivery-pr-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "G4a"
+  ],
+  "where": "next/tests/cross/test_verdicts_rest__delivery_pr.py (test_clean_rebase_merged_with_no_second_review); perhaps next/plugins/vsdd-factory/py/vsdd/delivery/",
+  "problem": "On the replayed tree this cross test fails: `fp.work(world.root, run=world.run)` answers state refused with the error 'the remote of develop cannot be read' where the test expects merged. The unit's own runs left tests/cross out, so it has never run before; the three tests of tests/cross/test_team_core__delivery_pr.py skip on this tree. The cause is not known. Either the test needs what verdicts-rest (not built) or team-core (not landed) provides, and then it must say so and skip as the team-core tests do, or pr mode behaves differently on the trunk's tree than on the slice it was built on (init-detect, records-locks, catalogue, cycles and config-set have landed since; records-locks changed how the state push reads its remote), which is a defect of this unit on the tree it will land on.",
+  "proposed_resolution": "Find the cause first: run the test alone on your tree, read where 'the remote of ... cannot be read' is raised and what it read, and compare with the same fixture in tests/unit/test_delivery_pr_update.py (tu::clean_rebase), which passes. If pr mode itself is wrong on this tree, fix it in the unit's files, with a unit test that fails without the fix. If the test needs a unit that is not on the trunk, it skips with a reason that names the unit and the promise (as tests/cross/test_team_core__delivery_pr.py does), and you show that it is collected and runs once its condition holds. Say in your outcome which it was, with the measurement."
+ },
+ {
+  "id": "STACK-survey-plan-1",
+  "origin": "the orchestrating session, from the measured set of the unit survey-plan, replayed onto the trunk (06:10 on 2026-11-28); given to the round widen-survey-plan-r3",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/tests/cross/test_importer__survey_plan.py (test_after_import_baseline_of_says_import); next/tests/cross/test_team_core__survey_plan.py (test_team_push_answers_team_and_the_checkpoint_exits_zero)",
+  "problem": "Two cross tests of this unit fail on the replayed tree, each for a unit that is not in it. The importer test dies at its import: ModuleNotFoundError, No module named 'tests.unit.importer_layouts' (the unit importer is not built; it is cut late in this wave). The team-core test fails at `assert answer[\"ok\"] is True` after set_keys(root, \"team\", enabled=True) and commits.push(root): the unit team-core (the [team] loader row and its hunk H in the push) is not in your tree; it is closed and in its full check, and lands on the trunk before you finish. A cross test whose other unit is absent must not fail the whole suite of the tree this unit lands on.",
+  "proposed_resolution": "Each of this unit's four cross test files skips, loudly, while the unit it is written against is absent, and runs once it is there: a skip with a reason that names the unit and the promise (as tests/cross/test_team_core__delivery_pr.py does on the trunk), decided by something the other unit provides (the module tests.unit.importer_layouts; the [team] row of the loader), never by a blanket try/except around the test body. Show for each file what it does on your tree (skipped, with its reason) and that it is collected and runs when its condition holds (make the condition true in a scratch copy for one of them). Look at the other two (gate-plan, baseline) the same way: on your tree they were among the 2 skipped or passed; say which. When your unit is replayed after team-core has landed, the team-core test runs for the first time: read the unit's promise (rewrite/plans/widen/wave-2/ORDER.md section 6, and team-core's plan section 3) and say in your outcome what you expect it to answer."
+ }
+]
