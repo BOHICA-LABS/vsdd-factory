@@ -22,5 +22,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "For the unit jobs-rest (wave 2): its launch notes carry the finding; until then the test is named in every unit's notes as one that fails only under load.",
   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "ORCH-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit lint (wave 2): its launch notes carry the finding (rewrite/plans/widen/wave-2/LAUNCH-NOTES.md).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
  }
 ]

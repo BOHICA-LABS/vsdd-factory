@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WB-gate-guard-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C2 (the unit walls-read, wave 1, in its last round when gate-guard landed): the standing half of this finding, the closing note of policy/walls.toml that still says the person-only and governed lists are generated, is carried as WR-gate-guard-F2-2 and is in walls-read's launch notes; the other half was answered by gate-guard's first fix round. Recorded at the landing of gate-guard and auto-allow (23:26 on 2026-11-27), because a later round's own file had left the entry not fixed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml"
+ }
+]

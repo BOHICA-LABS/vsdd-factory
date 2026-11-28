@@ -48,5 +48,18 @@
    "G1"
   ],
   "on_slice_path": false
+ },
+ {
+  "id": "ORCH-19",
+  "origin": "orchestrating session, from a measurement of the user's cache folder on 2026-11-27 (1.5 GB under ~/.cache/vsdd-factory/pycache)",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/launch.sh (line 91: PYTHONPYCACHEPREFIX under ${XDG_CACHE_HOME:-$HOME/.cache}/vsdd-factory/pycache); next/tests/hooks/runner_helpers.py and every test that starts the real launcher",
+  "problem": "The launcher keeps Python's bytecode under the person's cache folder, in a tree that mirrors the absolute path of each source file. Tests and reviewers start the real launcher from copies of the plugin in temporary folders, each under a new path, without pointing XDG_CACHE_HOME elsewhere, so every copy leaves its own bytecode tree behind in the person's real cache: 1.5 GB after four days of whole-suite runs. Nothing prunes the folder, in tests or in the product (for a person it grows by one tree for each installed version of the plugin).",
+  "proposed_resolution": "The unit lint (wave 2; B6, B0): the test helpers that start the launcher give it an XDG_CACHE_HOME under the test's own temporary folder (one place: the environment runner_helpers.launch and run_hook build), and a lint or a session-scoped fixture fails the run when a test wrote under the real cache folder. For the product, one sentence in rewrite/spec/packaging/python-package.md says what prunes the bytecode of a plugin version that is no longer installed (doctor's row, or nothing, stated as a limit).",
+  "packages": [
+   "B6",
+   "B4b"
+  ],
+  "on_slice_path": false
  }
 ]

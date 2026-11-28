@@ -1666,3 +1666,56 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`STACK-hook-core-1`).
 - `widen-hook-core-r3` (`wa336cb64`, `wf_89e2d7fa-e06`): that finding, the scan's two open classes
   (`STACK-observe-1`, `widen-observe-r3-C1-1`) and the three findings of its second confirmation.
+
+### 2026-11-27 22:11: `gate-guard` closed; the two rule units of H6 are stacked, in their full check and story run
+
+- `widen-gate-guard-r5` reported at 22:08 with nothing open: the regression of round four in ordinary use is gone
+  (`uv run -m cProfile <script>` and five like it pass; the four bypass forms stay refused), every new branch has a
+  test with its break, and the runpy chain has one home. Its last whole-suite run was green.
+- Record commit `97bea820` (22:09). `gate-guard` replayed onto it as `350685f8`, `auto-allow` onto that as `6cb931d8`,
+  no conflict. Started at 22:11: the full check of the top, both units' own tests with the cross tests, the lint
+  suite and the corpus, and the story run from `U/auto-allow`.
+- A seventh test that fails only under load, met by the round: `test_jobs.py::test_escapee_of_an_earlier_attempt_...`
+  (`ORCH-18`, for `jobs-rest`); it is in every later unit's notes.
+
+### 2026-11-27 22:14: the story run from `U/auto-allow` passed
+
+- 22:11 to 22:14, cheap tier, from the worktree that holds `gate-guard` and `auto-allow` on the trunk's tip: `ok: true`,
+  13 of 13 checks, one attempt, 179 seconds, 51 cents, six agents. Its event log holds 61 hook calls and no block:
+  the two rules stopped nothing of the story. 21 `runner.slow` lines, from the machine's load.
+- Saved as `rewrite/findings/results/widen-h6-story.json` (home name scrubbed).
+
+### 2026-11-27 23:00: `preview` closed after its third round; stacked on the two rule units
+
+- `widen-preview-r3` reported: the round's eight findings and four from its first confirmation are fixed and
+  confirmed. Its second confirmation left three, each with an owner (`fix-preview`, a round on the trunk after the
+  landing): an untested fallback that needs two faults at once (major, off the path of ordinary use), a fourth hole
+  in the catch lint, and a rename fault reported as npm's.
+- Both the both-stacked own tests of H6 were green at 22:16 (595 passed, 2 skipped, 2 expected failures).
+- `preview` sealed and replayed onto `auto-allow` as `25516c97`, no conflict. Its full check is the check of a stack of
+  three: green, all three land together. The H6 check started at 22:11 keeps running, so that the two rules can land
+  alone if `preview`'s level is red.
+
+### 2026-11-27 23:26: the sixth landing: `gate-guard` and `auto-allow` are on the trunk
+
+- 23:26: `unit.sh check auto-allow full` green at `6cb931d8` (pytest 2,844 passed, 7 skipped, 1 deselected, 3 expected
+  failures, in 75 minutes; no load failure). With the stack's own tests (595 passed) and the story run (13 of 13, no
+  hook block) green, `unit.sh land auto-allow` fast-forwarded `rewrite/v1` from `97bea820`: `gate-guard` (`350685f8`),
+  `auto-allow` (`6cb931d8`), each one signed commit. All of wave 1's rules but `walls-read` are on the trunk.
+- The record, made and held uncommitted because `preview` stands one commit above the tip in its full check: 32
+  outcome files ordered, both owner records last; one finding (`WB-gate-guard-1`) that a later round's own file had
+  left not fixed given its owner, `walls-read` (`orchestrator-widen-land-6.json`); `LANDED` extended. Ledger: 1,656
+  findings, 1,325 fixed, 59 open.
+
+### 2026-11-28 00:17: the seventh landing: `preview` is on the trunk; one record for three units
+
+- 00:17: `unit.sh check preview full` green at `25516c97` (pytest 2,886 passed, 7 skipped, 1 deselected, 3 expected
+  failures, in 75 minutes; no load failure); its own tests with every cross test had passed on the stack at 23:07
+  (295 passed), the cross test with `export` for the first time. `unit.sh land preview` fast-forwarded `rewrite/v1`
+  from `6cb931d8`.
+- One record commit for `gate-guard`, `auto-allow` and `preview`: their outcome files in written order with the owner
+  records last; ledger 1,693 findings, 1,356 fixed, 56 open. `LANDED` extended. The launch file of `lint`, which
+  waited for these three, goes into the same commit.
+- Disk, for the user's question of the evening: of 70 GB that went between 19:20 and 23:40, 42 GB is swap (128 GB of
+  memory, 68 GB of it compressed), 11 GB is agents' scratch copies under `tmp.*`; pytest's folder is stable at 29 GB.
+  Nothing deleted; the user's word is awaited.

@@ -19,7 +19,7 @@ OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
 # What is on the trunk; the orchestrating session extends it at each landing.
 LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
-          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, seam 2 of this wave "
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, gate-guard, auto-allow, preview, seam 2 of this wave "
           "(rewrite/plans/widen/wave-2/ORDER.md section 3) and seam 3 (four tests that failed only under load, fixed)")
 
 COMMON = (

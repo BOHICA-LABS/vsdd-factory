@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-preview-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Settled on the trunk before seam 3 and verified by it (its finding SEAM3-4; seam 3 landed at 21:17 on 2026-11-27): tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement drives one explicit stamp (trunk commit 0bc8fa90), so no assertion depends on how far apart two clock readings fall; twenty runs in a row pass and the swapped-stamp break fails.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)"
+ },
+ {
+  "id": "WB-preview-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B8 (the next probe round), the platform half of PR8-3: whether a Bash child of the typed preview skill may create and write the plugin's real data folder (<config>/plugins/data/<name>) under default permissions. The build proved the program creates a --data path it is given. The probe would let the program write under a person's Claude Code configuration, which no probe of this rewrite does without the user's word, so it is put to the user (rewrite/STATE.md, 'Waiting on the user'). Until it is shown, rewrite/spec/skills/preview.md keeps the limit as built; a no moves the data root to the project's ignored local state, a plan change for preview and for export's cache alike.",
+  "where": "rewrite/STATE.md (Waiting on the user)"
+ },
+ {
+  "id": "WB-preview-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B7 (the unit close-out, wave 6; B7 has no unit to come once ci has landed). The preview's floor is Node 20 (nodeOk) and it was built and tested on Node 24.21.0 only; this machine has no Node 20 to 23. The remedy: one CI leg on Node 20 runs tests/unit/test_preview_cli.py, test_preview_server.py and test_preview_support.py, or one run of the three files under Node 20 is recorded.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-preview-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint, wave 2): its plan builds L-SKILL, L-XREF and L-DEAD for every skill directory; with them built, tests 1 and 2 of tests/lint/test_preview_skill.py shrink to the preview's own facts (the roster row, the guide classes, the file list). In the unit's launch notes.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md"
+ },
+ {
+  "id": "widen-preview-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3a, in a fix round of its own on the trunk after preview has landed (the worktree fix-preview, checked in full and landed like a unit): the mixed case of test_install_fail (the PATH stub of case 4 plus a removal of the call's own stage that faults under the data directory), with its break, as the finding's proposed fix gives it. Off the path of ordinary use: the branch needs two faults at once, and it answers the closed reason today. The unit lands without it: it has had three rounds and lint waits for it.",
+  "where": "next/tests/unit/test_preview_cli.py; next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs"
+ },
+ {
+  "id": "widen-preview-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3a, in the same fix round on the trunk (fix-preview): the catch lint judges by a grammar in place of containment (tolerance only when the try body is exactly one statement whose only call is a non-file-system call; 'answered' counts top-level statements of the catch body), with the four cases flagged and the breaks named in the finding. Nothing shipped is exposed today: one clause of the app passes by tolerance alone.",
+  "where": "next/tests/lint/test_preview_catch_lint.py"
+ },
+ {
+  "id": "widen-preview-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3a, in the same fix round on the trunk (fix-preview): the sweep of test_install_fail covers a full install in both modes and both spellings, and the rename's catch answers 'the data directory cannot be written (<code>)' for a fault that lies under the data directory, as the finding's proposed fix gives it. Today a rename that faults only at that call is reported as npm's failure, outside the closed list of reasons.",
+  "where": "next/tests/unit/test_preview_cli.py; next/plugins/vsdd-factory/skills/preview/app/lib/install.mjs"
+ },
+ {
+  "id": "widen-preview-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (its finding SEAM3-1), on the trunk since 21:17 on 2026-11-27: test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed. The unit's worktree was cut before seam 3 landed, which is why its runs still met the race.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "widen-preview-r3-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (its finding SEAM3-1), on the trunk since 21:17 on 2026-11-27: test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed. The unit's worktree was cut before seam 3 landed, which is why its runs still met the race.",
+  "where": "next/tests/unit/test_jobs.py"
+ }
+]
