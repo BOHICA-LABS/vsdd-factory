@@ -40,6 +40,8 @@ seam-3  hunk next/tests/unit/test_e2e_probe.py
 seam-3  hunk next/tests/unit/fixtures/e2e/fake_claude.py
 seam-3  hunk next/tests/hooks/test_liveness.py
 seam-3  hunk next/tests/unit/test_unit_outcome.py
+fix-export-tests  hunk next/tests/unit/test_export_engine.py
+fix-export-tests  hunk next/tests/unit/test_export_support.py
 
 # ---------------------------------------------------------------- state group
 
