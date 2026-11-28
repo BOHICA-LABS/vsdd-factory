@@ -1735,3 +1735,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Its own row of the spec's rule table is sanctioned as a named hunk. Sealed and replayed onto `bc150024` as
   `150ebc82`; the resolver regenerated `hooks.json` and kept both sides' rows of the registry. The hooks suite, the
   policy test, the cross tests and the lint suite are running there. A third round follows, held narrow.
+
+### 2026-11-28 01:41: `walls-read`'s third round is launched
+
+- On the replayed tree: 1,259 passed, 2 skipped, 1 expected failure (the hooks suite, the policy test, the cross
+  tests, the lint suite). No stack failure.
+- `widen-walls-read-r3` (`w2sfgpetk`, `wf_92634b3c-650`): the four findings, held narrow. The refusal of git reads of
+  the state branch (`RB-6`) is not in it: the user has not answered.
