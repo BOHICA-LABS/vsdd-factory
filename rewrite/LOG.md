@@ -2232,3 +2232,20 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - `widen-gate-plan-r3` reported in the same minute (its steps follow).
 - Opened: `status`, `artifacts-rule`, `rules-secrets`; the trunk rounds `fix-schemas` and `fix-survey-plan`; the
   spec round that waited for `hook-core`.
+
+### 2026-11-28 16:24: `status`, `artifacts-rule` and `rules-secrets` are cut; `gate-plan` replayed onto the tip
+
+- The landing's record was committed at 16:21 as `b2d2c81b` (82 ahead); the four worktrees are dropped; the ref
+  `refs/kept/fix-preview-r2-2` stands.
+- `widen-gate-plan-r3` (reported 16:19): the one test of `gate-wave`'s and the three tests of the unit that rested
+  on an absent provider are fixed and confirmed (`gp.ci_required` no longer drops the real module). Its second
+  confirmation found a third case of the class, through a subprocess that no patch reaches
+  (`widen-gate-plan-r3-C2-1`: `test_t21_kill_points` asserts the refusal for an absent `survey-plan`), and said
+  that whichever of the two units lands second fails it. `survey-plan` landed in that same minute. Sealed, replayed
+  onto the tip (`1ab41716`, no conflict), and its tests with `survey-plan`'s and every cross test started in one
+  process to measure it (`brcxvltrb`).
+- `fix-gate-wave`'s set on its tree ended green at 16:22 (535 passed, 7 skipped, 1 expected failure).
+- Cut from `3d300090` with committed launch files and launched at 16:23: `status` (`wh3ysakwt`, `wf_0ee46d94-c0f`),
+  `artifacts-rule` (`w3oxsy9n1`, `wf_e6c4d60a-55b`), `rules-secrets` (`wuwwbspj6`, `wf_cbee4541-bba`). Each runs a set
+  with the whole hooks suite from its build step on; each owes a story run before it lands. Twelve workflows are
+  in flight; the two small trunk rounds (`fix-schemas`, `fix-survey-plan`) wait for a free place.
