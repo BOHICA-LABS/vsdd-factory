@@ -1,0 +1,8 @@
+[
+  {
+    "id": "D33-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "Handed on with the plan (gate-guard.md 6): `claim take` joining the person-only list is one line in `HUMAN_ONLY` (`vsdd/rules/gate_guard.py`), one entry in the design copy `rewrite/spec/tables/callers.toml`, and one s1/s3 case, all to add when the wave 4 unit `team-claims` builds the command; s4's tie keeps the tuple and the table equal meanwhile.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (HUMAN_ONLY), rewrite/spec/tables/callers.toml, next/tests/hooks/test_gate_guard_subcommands.py (test_s4_tables_tie)"
+  }
+]

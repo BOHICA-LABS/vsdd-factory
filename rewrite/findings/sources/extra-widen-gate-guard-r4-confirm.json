@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-gate-guard-r4-C1-1",
+  "origin": "widen-gate-guard-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+  "problem": "Caused by this round's fix of widen-gate-guard-r3-C2-1.\n\n_shell_script_operands also reads a shell's bundled -c through _BUNDLED_C_RE. The fix narrowed that regex to Python's value-less flags, [bBdEhiIOPqRsSuvVx]. So a shell group with a letter outside that class (-lc, -ec, -ac, -fc, -nc, -kc, -tc) is no longer read as -c by the run-operand reading, and its command string is taken for the shell's script operand.\n\nMeasured through run_hook (the gate-guard row, main, plugin outside the project):\n- \"uv run bash -lc '<worker> a'\" exits 10 tool_bypass now, and 0 at HEAD 987f835f.\n- \"uv run bash -c '<worker> a'\" and \"uv run bash -xc '<worker> a'\" exit 0 at both.\n\nSo two spellings of one shell call are now read differently. The spec's run-operand sentence (of a shell, its script operand) and the docstring of _shell_script_operands (the operand is read when no -c comes before it; a command string is the other reading, D8's) no longer hold for -lc and -ec. The comment at _BUNDLED_C_RE calls it the spelling of a Python.\n\nNo ordinary command was found blocked by it. A command string blocks only when, taken as a path, it resolves under py/vsdd/: \"bash -lc 'grep -rn foo .'\" exits 0, and from inside the plugin's py/vsdd/ every relative program word already blocks, at HEAD too.\n\nNot on the path of ordinary use.",
+  "proposed_resolution": "In gate_guard.py, give _shell_script_operands its own regex for a shell's bundled -c: a group of letters ending in c (^-[A-Za-z]*c$, the class before this round). The narrowing to Python's value-less flags then stays in _python_script_operand and _c_code.\n\nIn test_gate_guard_bash.py, add a row asserting that the two spellings read alike: list(gg._shell_script_operands(['-lc', worker, 'a'])) == list(gg._shell_script_operands(['-c', worker, 'a'])) == [].\n\nBreak: _BUNDLED_C_RE put back on the shell reader fails that row.\n\nThis regex should not decide whether the -c string of a shell under uv run is read. That is D8's one level, which the open list of WR-gate-guard-12 carries as part (c).",
+  "packages": [
+   "H6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-gate-guard-r4-C1-2",
+  "origin": "widen-gate-guard-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_catalogue_views.py; next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md; next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml",
+  "problem": "Not this unit's, and not caused by any fix of it. The checklist's pytest line fails on the stack: 13 failed, 2262 passed, 1 skipped, 1 deselected, 2 xfailed, 22 errors in 7225.96 s, in the worktree at the mark 098310fd. Every failing test is outside gate-guard. Each fails again when run by itself, both in the worktree and in a clone at 932ce3b3, the commit gate-guard was replayed onto. So the stack already failed these before this unit.\n\n(1) 34 tests of tests/unit/test_e2e_fixture.py and tests/unit/test_e2e_probe.py (8 there and 26 here, as errors and failures) stop in the story-ready loader with LoadFailed: 'make_ready: the state flush did not settle'. The flush rejects '.factory/specs/architecture/SS-01.md' with 'frontmatter_invalid: depends_on must be a list, got str' and \"reference_malformed: depends_on: '' is not a well-formed subsystem identifier\". The fixture file has 'depends_on: \"\"' (line 5), and the catalogue's artifact rules now require a list.\n(2) tests/unit/test_catalogue_views.py::test_n22_epic_adr_and_spec_statuses fails with \"ImportError: cannot import name '_cycle' from 'tests.unit.story_ready'\" (line 80: 'from .story_ready import _cycle').",
+  "proposed_resolution": "For the catalogue unit (S1).\n(1) Make the story-ready fixture valid under the artifact rules: in next/tests/e2e/fixtures/story-ready/factory/specs/architecture/SS-01.md, write 'depends_on: []'. Alternatively, have the frontmatter reader of S/artifacts.py read an empty scalar as the empty list, which the catalogue's spec must then say. Test: tests/unit/test_e2e_fixture.py::test_loader_builds_a_ready_project passes. Break: 'depends_on: \"\"' restored fails it.\n(2) In test_catalogue_views.py, import the cycle helper story_ready.py actually has, or add '_cycle' to story_ready.py in the catalogue unit's own hunk. Test: test_n22_epic_adr_and_spec_statuses passes.\nRun the pytest line on the stack after both. The orchestrating session decides which unit's replay carries it, because neither file is gate-guard's.",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": false
+ }
+]

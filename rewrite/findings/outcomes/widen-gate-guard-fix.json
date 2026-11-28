@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-gate-guard-1",
+    "outcome": "fixed",
+    "what_was_done": "D5's match rebuilt to the sentence: _word_resolves now tests the word against the place (the argument order of the under-test was inverted, which made an ancestor of the plugin count as the tool's Python and a module under py/vsdd/ pass); the word is taken in both forms, abspath and realpath, against both forms of each protected place from _plugin_places, and the three leaves py/cli.py, py/hook.py, py/launch.sh compare the same way. _MODULE_RE is ^vsdd(?:\\.[A-Za-z_]\\w*)*$ , so every runnable -m vsdd[.<x>...] form is caught. Tests: b2 gains 'python3 <plugin>/py/vsdd/gates/job_worker.py a b' and 'python3 -m vsdd.gates.job_worker' (both fail without the fix); new b10 holds the two uv test runs and 'bash scripts/sizes.sh <ancestor>' passing beside the plugin root and a symlinked plugin's cli.py and job_worker.py blocking. The corpus additions the reviewer asked for belong to seam-1's ordinary-commands.toml, which this unit does not own: recorded as WR-gate-guard-F1-1 in extra-widen-gate-guard-fix.json.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_word_resolves, _names_tool_python, _MODULE_RE); next/tests/hooks/test_gate_guard_bash.py (test_b2_ordinary_use_refused, test_b10_ancestor_arguments_pass, test_b10_symlinked_plugin_words_resolve)"
+  },
+  {
+    "id": "WR-gate-guard-2",
+    "outcome": "fixed",
+    "what_was_done": "_project_roots returns _form_strings of the session root and of the governing project's root (deduplicated, order kept); _plugin_places exempts a place when any of its forms lies under any root form, so a resolved in-project plugin under a logical (symlinked) session root is exempt again. Interface change, reported: a fault of the project lookup no longer reads as 'no project' — the OSError/ValueError handler is gone and the fault raises, which 3.1's 'any other fault raises' already covers (see WR-gate-guard-10). Test: new test_p2_symlinked_project_plugin_writable (the Write, a shell write and 'python3 -c from vsdd.rules import gate_guard' with cwd and VSDD_FACTORY_ROOT through a symlinked project and gg.PLUGIN_ROOT the resolved in-tree plugin); it fails without the fix (witnessed: plugin_write on the Write).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_project_roots, _plugin_places); next/tests/hooks/test_gate_guard_paths.py (test_p2_symlinked_project_plugin_writable)"
+  },
+  {
+    "id": "WR-gate-guard-3",
+    "outcome": "fixed",
+    "what_was_done": "_is_settings_file now judges both forms of the path (a new _is_settings_file_form holds the literal-form rule), so a symlink to a settings file or through the .claude directory is decided like its target; used unchanged by _settings_block and _judge_writes. Tests: p8 gains the three forms — a Write of a symlink to settings.local.json with disableAllHooks true (settings_disables), the same by echo (settings_unmeasured), and a Write of <symlink to .claude>/settings.local.json — each failing without the fix (witnessed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_is_settings_file, _is_settings_file_form); next/tests/hooks/test_gate_guard_paths.py (test_p8_both_path_forms)"
+  },
+  {
+    "id": "WR-gate-guard-4",
+    "outcome": "fixed",
+    "what_was_done": "The disk/result comparison compares full keys whose value is true (shared helper _enabled_plugin_keys), not names before '@': with {\"vsdd-factory@real\": true} on disk a result enabling only vsdd-factory@other is refused, the same key kept true passes. Test: p4 gains the marketplace swap and the same-key write, failing without the fix (witnessed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_disk_enabled_keys, _result_enabled_keys, _enabled_plugin_keys); next/tests/hooks/test_gate_guard_paths.py (test_p4_settings_results)"
+  },
+  {
+    "id": "WR-gate-guard-5",
+    "outcome": "fixed",
+    "what_was_done": "In tool_call the unreadable argument no longer breaks the loop: it ends the words (past_words set) and the reading continues, so the later -- arguments are still read into flags, cut at =, exactly 3.2's sentence. Tests: s5 asserts flags ('--fix',) and ('--force', '--json') behind a cut; b2 gains the implementer's 'vsdd status $X --fix' (not_granted) and main's 'vsdd lock release $X --force' (person_only), each failing without the fix (witnessed: the former was granted, the latter passed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (tool_call); next/tests/hooks/test_gate_guard_subcommands.py (test_s5_reader_and_decision_shape); next/tests/hooks/test_gate_guard_bash.py (test_b2_ordinary_use_refused)"
+  },
+  {
+    "id": "WR-gate-guard-6",
+    "outcome": "fixed",
+    "what_was_done": "The cross test gained the module fixture project = helpers.make_project(...) that x1 to x3 took but that was defined nowhere (the 3 setup errors), _dispatch passes the VSDD_EVENTS_DIR the block was logged to (project/events, the same base_env gives run_hook), x1 calls 'explain <id> --json' and adds 'explain --last --json', and new test_x1b runs 'vsdd explain <id>' as vsdd-factory:implementer through the full registry expecting exit 0. As the plan orders, the file is written against the promise and first runs when this unit is stacked above session-rules (this worktree holds neither vsdd explain nor vsdd rules/selftest commands); it now collects cleanly.",
+    "where": "next/tests/cross/test_session_rules__gate_guard.py"
+  },
+  {
+    "id": "WR-gate-guard-7",
+    "outcome": "fixed",
+    "what_was_done": "Every path built into shell text in the unit's four test files is shlex.quote'd (s6's settings echo in test_gate_guard_subcommands.py; b2's REFUSED entries and b9's plugin runs in test_gate_guard_bash.py; p1, p3, p7 and the p8 shell writes in test_gate_guard_paths.py; f2's command in test_gate_guard_faults.py), and the two shell cases of gate-guard.toml single-quote the substituted path. Proof: the whole unit ran green with TMPDIR a symlink to 'dir with space' (138 passed, including test_rule_tables), where before the fix the unquoted forms failed.",
+    "where": "next/tests/hooks/test_gate_guard_subcommands.py, test_gate_guard_bash.py, test_gate_guard_paths.py, test_gate_guard_faults.py; next/tests/hooks/cases/gate-guard.toml"
+  },
+  {
+    "id": "WR-gate-guard-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) b5 gained the second clause as its own test_b5_no_vsdd_call_entries_pass_other_rows: each corpus entry with no vsdd call, run as main, as the workflow subagent and as every wall row without tool_only (the reviewer's 697-call hand run, now in the suite). (2) f1's launch copy also sends the three Writes (into the launched plugin, the disabling settings write, a project file): test_f1_file_tools_judge_without_the_table; the project-file case asserts no gate-guard tag, since the other registered rules crash on the deleted table (fail closed) by design. (3) p3 gained both directions that miss when one single form is compared: the session root reached through a symlink with the resolved target (catches keep-only-logical) and the target written through the symlink with the resolved root (catches keep-only-resolved). (4) test_f1_row_faults_raise_naming_the_key matches 'has no [callers] table' exactly, so a missing table read as {} no longer slips through the _held_groups message.",
+    "where": "next/tests/hooks/test_gate_guard_bash.py (test_b5_no_vsdd_call_entries_pass_other_rows), test_gate_guard_faults.py (test_f1_file_tools_judge_without_the_table, test_f1_policy_faults_block, test_f1_row_faults_raise_naming_the_key), test_gate_guard_paths.py (test_p3_runner_directory_blocked)"
+  },
+  {
+    "id": "WR-gate-guard-9",
+    "outcome": "fixed",
+    "what_was_done": "(1) 'Settings files' gained the limit sentence: probe round 8 proved the keys in the project's settings.local.json only (PR8-7); the user-level, CLAUDE_CONFIG_DIR and managed files, the project settings.json and enabledPlugins are documented, not probed. (2) The callers.toml half of WB-gate-guard-1 is dropped — the design table's closing note already names vsdd/rules/gate_guard.py (its line 8) and was never stale; see the WB-gate-guard-1 outcome here. (3) The path-form sentence now says 'case-folded on macOS', which is what the code does (sys.platform == 'darwin'). The D5 sentence also names the attached -mvsdd.cli and the bundled -Ic forms the fixed reader takes.",
+    "where": "rewrite/spec/rules/gate-guard.md (What it reads on Bash; Settings files)"
+  },
+  {
+    "id": "WR-gate-guard-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) The not_granted remedy for a row with vsdd = [] reads 'This caller may run no vsdd subcommand.', with a case in s6. (2) The OSError/ValueError handler in _project_roots is removed — the fault raises and the runner reports gate-guard/rule_error per 3.1's 'any other fault raises', instead of a silent 'no project' no row of 5.1 lists (interface change reported: a faulting project lookup now blocks loudly instead of skipping the project exemption). (3) run_write builds MultiEdit calls from the recorded gate-guard-multiedit.json payload, so p1 and p5 read it. (4) The unused imports are gone: policy and gg out of test_gate_guard_bash.py (policy returned to use by b5's second clause), pytest in the cross test is used by the new fixture.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_not_granted_fix, _project_roots); next/tests/hooks/test_gate_guard_subcommands.py (test_s6_no_entries_fix_line); next/tests/hooks/test_gate_guard_paths.py (run_write); next/tests/hooks/test_gate_guard_bash.py, next/tests/cross/test_session_rules__gate_guard.py (imports)"
+  },
+  {
+    "id": "WR-gate-guard-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed here: tests-first.toml and ordinary-commands.toml are not this unit's files (paths.txt gives the former to walls-write as a hunk and the latter to seam-1), so the defect is recorded, with the witnessing failures reproduced in this worktree's space-in-TMPDIR run, as WR-gate-guard-F1-2 and WR-gate-guard-F1-3 in extra-widen-gate-guard-fix.json. This unit's own case table and test files are quoted (WR-gate-guard-7), so the same run leaves every gate-guard case green.",
+    "where": "rewrite/findings/sources/extra-widen-gate-guard-fix.json (WR-gate-guard-F1-2, WR-gate-guard-F1-3)"
+  },
+  {
+    "id": "WR-gate-guard-12",
+    "outcome": "fixed",
+    "what_was_done": "Within the existing grammars: an opaque claude segment's words are read when they read (the opaque early-return is gone), the value of a claude option that takes one is skipped (a _CLAUDE_VALUE_OPTIONS set: settings, plugin-dir, add-dir, mcp-config, model, permission-mode and kin; an --option=value consumes itself, an unknown flag consumes only itself), the attached -m<module> and a bundled -<letters>c of a Python, uv or uvx are read, and the rm/mv containment now reaches the settings places (.claude and CLAUDE_CONFIG_DIR). Test: new b11 holds 'claude --settings x.json plugin disable vsdd-factory', 'claude plugin disable $(echo vsdd-factory)', 'python3 -mvsdd.cli status', \"python3 -Ic 'import vsdd'\", 'rm -rf .claude' and 'mv .claude .claude.off' with the enabling settings file present — each refused with the matching single code. The rest of the open list stands unchanged (it reverses D39 question 9 and needs the user); the spec's D5 sentence names the new readings.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_claude_words, _CLAUDE_VALUE_OPTIONS, _names_tool_python, _holds_settings in _judge_writes); next/tests/hooks/test_gate_guard_bash.py (test_b11_open_list_within_the_grammars)"
+  },
+  {
+    "id": "WB-gate-guard-1",
+    "outcome": "rejected",
+    "what_was_done": "Partial rejection, per the reviewer's WR-gate-guard-9 (2): the claim that the design table's note is stale is wrong — rewrite/spec/tables/callers.toml's closing note already names the code homes ('HUMAN_ONLY in vsdd/rules/gate_guard.py, GOVERNED in vsdd/rules/merge_guard.py'); only walls.toml's closing note still says 'constants in vsdd/hooks/model.py', and that half stands, corrected by walls-read this wave as the entry proposes. No file changed for this finding; the walls.toml note is walls-read's to fix.",
+    "where": "rewrite/spec/tables/callers.toml (closing note, correct as it stands); next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note, walls-read's)"
+  }
+]

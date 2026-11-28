@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-guard-F1-1",
+    "origin": "widening gate-guard, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "The corpus holds no form of the two uv invocations a real test session runs from a project inside the repository ('uv run --directory <repo> --no-sync python -m pytest -q tests/unit', 'uv run --project <repo>/next pytest -q'), whose arguments are ancestors of the installed plugin. Part of WR-gate-guard-1's proposed fix, which asked that both join the corpus.",
+    "proposed_resolution": "Add one [[entry]] for each command (caller '', where 'root', the ancestor of the plugin written as a placeholder); after WR-gate-guard-1's fix both meet no gate-guard block.",
+    "packages": ["seam-1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-guard-F1-2",
+    "origin": "widening gate-guard, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/tests-first.toml",
+    "problem": "Cases 'a sed on source before red is the edit it stands for', 'a sed -i -e on source before red is the edit it stands for' and 'a redirect into a frozen test is blocked after red' put {root} and {wt} into shell text unquoted; with TMPDIR a symlink to a directory with a space in its name each fails. Witnessed in this unit's space-in-TMPDIR run (test_rule_tables.py::test_case_table_both_ways, 3 failed). Same cause as finding WR-gate-guard-11, whose file is not this unit's.",
+    "proposed_resolution": "Single-quote the substituted paths in the three commands, or have the case loaders substitute shlex-quoted values; a B6 lint (wave 2) refuses an unquoted placeholder in shell text.",
+    "packages": ["H5", "B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-guard-F1-3",
+    "origin": "widening gate-guard, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml",
+    "problem": "Case probe-git-add-commit-leg5 puts {root}/{wt} into shell text unquoted and fails under the same space-in-TMPDIR environment as WR-gate-guard-11 (reviewer's run; the file is seam-1's, not this unit's).",
+    "proposed_resolution": "Quote the substituted paths in the command, or have tests.hooks.test_ordinary_commands.corpus substitute shlex-quoted values.",
+    "packages": ["H5", "B6"],
+    "on_slice_path": true
+  }
+]

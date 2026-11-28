@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-gate-guard-1",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_word_resolves, _MODULE_RE, _names_tool_python)",
+    "problem": "D5's match is built differently from its sentence (rules/gate-guard.md: a word that resolves to the plugin's py/cli.py, py/hook.py, py/launch.sh or under py/vsdd/; -m vsdd[.<x>]). (1) The 'under py/vsdd/' test is inverted: _under(os.path.join(root_form, 'py', 'vsdd'), text) asks whether the plugin's py/vsdd lies under the word, and _under's order is (path, base). So a run of a file under py/vsdd/ passes: python3 <plugin>/py/vsdd/gates/job_worker.py a b -> exit 0, although job_worker.py has a __main__; _word_resolves(<plugin>/py/vsdd/gates/job_worker.py) is False while _word_resolves(<plugin root>) and _word_resolves('/Users') are True. And any ancestor of the plugin's py/vsdd given as an argument of a Python, uv, uvx or a shell blocks tool_bypass. Measured, session in <repo>/next/tests/e2e/sample/factory-project with CLAUDE_PLUGIN_ROOT=<repo>/next/plugins/vsdd-factory (how the repository's CLAUDE.md says to try the plugin): the test run 'uv run --directory ../../../.. --no-sync python -m pytest -q tests/unit' -> 10 gate-guard/tool_bypass; 'uv run --project <repo>/next pytest -q' -> 10 gate-guard/tool_bypass; with the installed plugin under ~/.claude, 'bash scripts/sizes.sh /Users/<me>' -> 10 gate-guard/tool_bypass. No test reaches the branch: replacing it with 'if False:' leaves b2 and b9 (25 tests) green. (2) -m vsdd[.<x>] is built as one component, ^vsdd(?:\\.[A-Za-z_]\\w*)?$: 'python3 -m vsdd.gates.job_worker x y' and 'cd <plugin>/py && python3 -m vsdd.gates.job_worker x y' -> 0, and that is the one module with a __main__, while the caught 'python3 -m vsdd.cli' has no __main__.py and runs nothing. (3) The word is compared in its literal form only, against the places' plain strings, not their forms: 'python3 <symlink to the plugin>/py/cli.py survey' -> 0, while a Write through the same symlink is plugin_write. The spec's Python bullet ('it names py/vsdd ...') now says what the code does not do.",
+    "proposed_resolution": "In _word_resolves: test _under(word_form, join(place_form, 'py', 'vsdd')) for each of _form_strings(word) against each form of each protected place (hand _plugin_places' forms to _names_tool_python, not the plain place), and _same_path for the three leaves the same way; _MODULE_RE = ^vsdd(?:\\.[A-Za-z_]\\w*)*$. Tests: b2 gains 'python3 <plugin>/py/vsdd/gates/job_worker.py a b', 'python3 -m vsdd.gates.job_worker' and a symlink to the plugin -> tool_bypass; b1 (or a new b10) gains 'uv run --directory <ancestor of the plugin> --no-sync python -m pytest -q' and 'uv run --project <ancestor> pytest -q' -> pass; both test-run commands join tests/hooks/cases/ordinary-commands.toml. Breaks: the inverted argument order; the one-component regex; the literal form only.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-guard-2",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_project_roots, _plugin_places)",
+    "problem": "D7's in-project exemption compares each plugin place with the session root and the governing project's root in the abspath form only, while the code's own root is PLUGIN_ROOT = Path(__file__).resolve() and the session root is the logical path launch.sh's find-root.sh takes from CLAUDE_PROJECT_DIR or $PWD. When the project's path holds a symlink (macOS /tmp and /var/folders, a symlinked home or volume), the plugin developed in its own repository is protected on Bash. Measured in-process with gg.PLUGIN_ROOT set to the realpath of <project>/plugins/vsdd-factory, project at /var/folders/... (realpath /private/var/...), CLAUDE_PLUGIN_ROOT unset: 'echo x > plugins/vsdd-factory/README.md' -> 10 gate-guard/plugin_write; 'git checkout -- plugins/vsdd-factory/py/cli.py' -> 10 gate-guard/plugin_write; 'python3 -c \"from vsdd.rules import gate_guard\"' -> 10 gate-guard/tool_bypass. The Write tool's form passes only because ctx.project is found from the resolved target. This fails W7 of 1.4 (a write into a plugin inside the project passes) and 5.1's row for a path with a symlink (held in both forms), for the case the spec names: developing the plugin in its own repository still works. p2 does not see it: it names the in-project plugin by CLAUDE_PLUGIN_ROOT in the logical form, and the tests' PLUGIN_ROOT is outside the project.",
+    "proposed_resolution": "_project_roots returns _form_strings of the session root and of the governing project's root; _plugin_places exempts a place when any of its forms is under any root form. Test in p2 and b9: a project reached through a symlinked directory, gg.PLUGIN_ROOT monkeypatched to the realpath of an in-project plugin, CLAUDE_PLUGIN_ROOT unset: the Write, the shell write and 'python3 -c \"import vsdd\"' pass. Break: roots compared in the abspath form only.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-guard-3",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_is_settings_file, _settings_block, _judge_writes)",
+    "problem": "A settings file is recognised by the literal path only, while 5.1 holds every path in both forms and 5.4 rows 7 and 8 are closed surfaces. Measured: with <link> a symlink to <project>/.claude/settings.local.json, a Write of <link> with '{\"disableAllHooks\": true}' -> 0; 'echo {\"disableAllHooks\":true} > <link>' -> 0; with <dir> a symlink to <project>/.claude, a Write of <dir>/settings.local.json with the same content -> 0. The literal Write of <project>/.claude/settings.local.json is settings_disables. The Write tool and the shell write through the link, so the file switches every hook off for the next session.",
+    "proposed_resolution": "_is_settings_file(path) is true when either form of the path (_form_strings) is a settings file by D6's names, in _settings_block and in _judge_writes alike; _disk_enabled_keys already reads both forms. Tests in p8 and p7: the three forms above -> settings_disables (file tool) and settings_unmeasured (shell). Break: the literal form only.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-4",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_disk_enabled_keys, _result_enabled_keys, _settings_fault)",
+    "problem": "D6 and rules/gate-guard.md refuse 'such a key [of enabledPlugins whose part before @ is the plugin's name] true on disk and absent from the result'. The code compares plugin names, not keys: both helpers return key.split('@')[0]. Measured: on disk {\"enabledPlugins\": {\"vsdd-factory@real\": true}}, a Write of {\"enabledPlugins\": {\"vsdd-factory@other\": true}} -> 0, although the key vsdd-factory@real is absent from the result and the plugin it names is no longer enabled by the file. A computed rule that gives another answer than the spec's sentence; p4 tests the removal only with an empty table.",
+    "proposed_resolution": "_disk_enabled_keys returns the full keys of the plugin that are true on disk; dropped = those keys minus the result's keys whose value is true. Test in p4: the marketplace swap above -> settings_disables, beside the same key kept true -> pass. Break: the comparison by name.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-5",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (tool_call)",
+    "problem": "Plan 3.2, the reader promised to auto-allow (P12) and to walls-read: words end before the first argument that cannot be read, which sets cut; flags are 'the later arguments starting --, cut at ='. The code breaks out of the loop at the first unreadable argument, so no flag after it is read; the departure is not reported. Measured: tool_call('vsdd status $X --fix') -> ToolCall(words=('status',), flags=(), cut=True); implementer 'vsdd status $X --fix' -> granted, exit 0 (status --fix releases locks and removes worktrees; 5.4 row 2 names no backstop for it); main 'vsdd lock release $X --force' -> granted, exit 0 (the tool's require_person still refuses); clerk-row reading of 'vsdd gate red * --refreeze' -> granted 'gate'; 'vsdd status --json=$X --fix' -> flags (). walls-read reads carries(tool_call(segment), '--include-walled'), so 'vsdd refs $X --include-walled' would carry no flag there. Not on the path: each needs an expansion written into the call.",
+    "proposed_resolution": "In tool_call, on the first unreadable argument set cut and stop adding words, but go on reading the later arguments: each starting -- joins flags cut at =, an unreadable one cut at = when the part before = is readable and skipped otherwise. s5 gains 'vsdd status $X --fix' -> flags ('--fix',), cut True; b2 gains implementer 'vsdd status $X --fix' -> not_granted and main 'vsdd lock release $X --force' -> person_only. Break: the break at the cut.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-6",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_session_rules__gate_guard.py",
+    "problem": "The cross test x1 to x3 cannot run on any stack: every test takes a fixture 'project' that neither the file nor a conftest defines. Measured: .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/cross/test_session_rules__gate_guard.py -> 3 errors at setup, \"fixture 'project' not found\". Against P10 besides: (1) x1 logs the block through base_env, whose VSDD_EVENTS_DIR is <project>/events, but calls explain with environ {HOME} only, so explain looks in the default event directory and cannot find the block; (2) x1 parses explain's output as JSON without passing --json; (3) P10's 'explain --last' is not tested; (4) x1 does not run 'vsdd explain <id>' as the read-row caller through the hook, which is what 'the More: line works for a caller whose row holds read' promises.",
+    "proposed_resolution": "Add a module fixture project = helpers.make_project(tmp_path_factory.mktemp('gate-guard-cross')); pass the same VSDD_EVENTS_DIR to _dispatch; call ['explain', block_id, '--json'] and ['explain', '--last', '--json']; before dispatching, run 'vsdd explain <id>' as vsdd-factory:implementer through helpers.run_hook with the full registry and assert exit 0. Check by collecting the file (pytest --collect-only shows no setup error) here, and run it when stacked above session-rules.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-7",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_gate_guard_subcommands.py (s6), test_gate_guard_bash.py (b9), test_gate_guard_paths.py (p3, p7), next/tests/hooks/cases/gate-guard.toml (two shell cases)",
+    "problem": "Tests that pass only on a path without a space [K6]: shell texts are built with paths interpolated unquoted, so with a space the shell (and the rule) sees another target. Measured with GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=de_DE.UTF-8 TMPDIR=<symlink to 'dir with space'>: test_s6_fix_lines_work, test_b9_python_reach_exempt_inside_project, test_p3_runner_directory_blocked, test_p7_settings_shell_write_blocked and test_case_table_both_ways['a write into the runner's store is refused'] and ['a shell write to a settings file is unmeasured'] fail with assert 0 == 10 (10 failed, 134 passed over the unit's files and the three base batteries; the other four failures are base files, WR-gate-guard-11). With TMPDIR a symlink to a directory without a space and standard input closed: 131 passed.",
+    "proposed_resolution": "shlex.quote every path built into a command in the four test files; write the two shell cases of gate-guard.toml with the path single-quoted ('{root}/.factory/local/hooks/calls/x.json', '{root}/.claude/settings.json'). Test: the run above passes.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-8",
+    "origin": "widening gate-guard, review",
+    "severity": "major",
+    "where": "next/tests/hooks/test_gate_guard_bash.py (b5), next/tests/hooks/test_gate_guard_faults.py (f1), next/tests/hooks/test_gate_guard_paths.py (p3)",
+    "problem": "Tests that cannot fail for what the plan says they hold. (1) b5 does not run W6's second clause, each corpus entry with no vsdd call as every row not tool_only, although its docstring says it does: its second loop runs the clerk only. Measured by hand: 697 calls, no block, so the behaviour holds and the test is missing. (2) f1 covers 5.1 row 1 on Bash only; its file-tool half ('a file tool reads no table and is still judged') has no test. Measured through a launch copy with walls.toml deleted: a Write into the copy's plugin -> gate-guard/plugin_write, a Write of settings with disableAllHooks -> gate-guard/settings_disables, a Write of a project file -> no gate-guard tag, Bash ls -> gate-guard/policy_invalid. (3) p3's planned break fails no test: replacing _form_strings(directory) in _runner_form_strings by the abspath alone, or by the realpath alone, leaves p3 green (the project found from the path supplies the other form). (4) f1's planned break fails no test: with a missing [callers] read as {}, _held_groups raises '... which the [callers] table does not define', which test_f1_row_faults_raise_naming_the_key's match='callers' also accepts, and the launch case still blocks policy_invalid.",
+    "proposed_resolution": "(1) b5 loops every corpus entry with no tool segment over main, workflow-subagent and each agent row without tool_only, asserting no gate-guard tag; break: block a non-vsdd segment for a builder row. (2) f1's launch copy also sends the three Writes above and asserts their codes; break: read ctx.row on a file tool. (3) p3 adds a runner directory reached through a symlinked session root with the target named in the resolved form (or the redundant form is dropped and 5.1 says which one holds). (4) the in-process test matches 'has no \\[callers\\] table' exactly.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-9",
+    "origin": "widening gate-guard, review",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/gate-guard.md (Settings files; What it reads on Bash), rewrite/findings/sources/extra-widen-gate-guard.json (WB-gate-guard-1)",
+    "problem": "(1) 'Settings files' carries no limit for what probe round 8 proved: only disableAllHooks and env in the project's settings.local.json (platform item 78, PR8-7); the user-level, CLAUDE_CONFIG_DIR and managed files, the project settings.json and enabledPlugins are documented, not probed. The orchestrating session told the builder the limit says so; the fact sits only in WB-gate-guard-5. (2) WB-gate-guard-1 says rewrite/spec/tables/callers.toml still sends the lists to vsdd/hooks/model.py; its comment already names HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py, and only walls.toml's closing note is stale. (3) The spec says paths are case-folded 'where the file system folds case'; the code folds when sys.platform == 'darwin', whatever the volume.",
+    "proposed_resolution": "(1) One limit sentence in 'Settings files' naming the proven and the documented files and keys. (2) The orchestrating session drops the callers.toml half of WB-gate-guard-1 when it triages it; walls-read corrects walls.toml's note. (3) The spec says 'on macOS'.",
+    "packages": ["H6", "C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-10",
+    "origin": "widening gate-guard, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_not_granted_fix, _project_roots); next/tests/hooks/payloads/PreToolUse/gate-guard-multiedit.json; next/tests/hooks/test_gate_guard_bash.py; next/tests/cross/test_session_rules__gate_guard.py",
+    "problem": "(1) For a row whose groups hold no entry (vsdd = []), the not_granted remedy reads 'This caller may run: .' (measured: _not_granted_fix(PolicyRow('probe', {'vsdd': []}, False))), a remedy that names nothing. (2) _project_roots turns an OSError or ValueError from ctx.project into 'no project', a default returned from a handler that no row of 5.1 lists (it fails toward protecting). (3) gate-guard-multiedit.json is read by no test; MultiEdit runs from gate-guard-write.json with the tool name changed. (4) ruff F401: unused imports policy and gg in test_gate_guard_bash.py, pytest in the cross test.",
+    "proposed_resolution": "(1) 'This caller may run no vsdd subcommand.' when the list is empty, with a case in s6. (2) Add the row to 5.1 (project unreadable: no root exempts the plugin) or let the fault raise to rule_error. (3) p1 and p5 load gate-guard-multiedit.json for MultiEdit, or the payload goes. (4) Drop the three imports.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-11",
+    "origin": "widening gate-guard, review",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/tests-first.toml; next/tests/hooks/cases/ordinary-commands.toml with next/tests/hooks/test_ordinary_commands.py",
+    "problem": "Not this unit's: under the step-12 environment with a space in TMPDIR (see WR-gate-guard-7), base tests fail the same way: test_case_table_both_ways['a sed on source before red is the edit it stands for'], ['a sed -i -e on source before red is the edit it stands for'], ['a redirect into a frozen test is blocked after red'], and test_ordinary_commands_run_unblocked (probe-git-add-commit-leg5 -> merge-guard/opaque_git). {root} and {wt} are interpolated unquoted into shell text.",
+    "proposed_resolution": "Quote the {root} and {wt} paths in the shell texts of tests-first.toml and ordinary-commands.toml (single quotes around each path), or have the case loaders substitute shlex-quoted values; a lint of B6 refuses an unquoted placeholder in a shell text.",
+    "packages": ["H5", "B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-12",
+    "origin": "widening gate-guard, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (surfaces 2 to 6 of plan 5.4)",
+    "problem": "Open list for H6. Measured through the hook runner, main session unless said, each exit 0 with no gate-guard tag: '\"$(which vsdd)\" decide D-1 yes'; \"bash <<'EOF'\\nvsdd decide D-1 yes\\nEOF\" (a here-document into a shell; D8 reads -c only); \"echo 'vsdd decide D-1 yes' | sh\"; 'eval vsdd decide D-1 yes', 'echo | xargs vsdd decide D-1 yes', 'script -q /dev/null vsdd decide D-1 yes' (b6 asserts these pass); 'bash -c \"bash -c '\\''vsdd decide D-1 yes'\\''\"' (a second level); 'python3 -mvsdd.cli' (attached -m); \"python3 -Ic 'import vsdd'\" (bundled -c); 'python3 -c '__import__(\"vsdd\")''; 'claude --settings x plugin disable vsdd-factory' (an option with a value before the words); 'npx claude plugin disable vsdd-factory'; 'claude plugin disable $(echo vsdd-factory)' (_claude_words skips an opaque segment although its words read); 'rm -rf .claude' and 'mv .claude .claude.off' with a settings.local.json that enables the plugin (D7's containment covers the plugin and the runner's places, not settings files); 'env -u VSDD_X vsdd status' (harmless).",
+    "proposed_resolution": "Within the grammars, without a new mechanism: read the words of an opaque claude segment as tool_call reads an opaque vsdd segment; skip a claude option's value for the options that take one; read attached -m<module> and a bundled -<letters>c; apply the rm/mv containment to settings files (settings_unmeasured). The change of approach that closes the class, a segment that names the tool, claude or the plugin's package and cannot be read blocks, and a shell's here-document or piped body read as D8 reads -c, reverses D39 question 9 and needs the user.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

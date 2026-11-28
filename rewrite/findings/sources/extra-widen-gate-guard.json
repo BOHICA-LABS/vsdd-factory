@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WB-gate-guard-1",
+    "origin": "widening gate-guard, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/callers.toml (closing note), next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note)",
+    "problem": "Both notes still say the person-only and governed lists are constants \"in vsdd/hooks/model.py\"; the code carries them in vsdd/rules/gate_guard.py (HUMAN_ONLY) and vsdd/rules/merge_guard.py (GOVERNED). The plan's GG-2.",
+    "proposed_resolution": "walls-read corrects the walls.toml note this wave, when it edits walls.toml; the next spec pass corrects the design table's comment.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-guard-2",
+    "origin": "widening gate-guard, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_policy.py, next/tools/check.py",
+    "problem": "Both read the design copy of HUMAN_ONLY from rewrite/spec/tables/callers.toml in place of the code constant; the plan's GG-3. The s4 tie of this unit holds the two equal meanwhile.",
+    "proposed_resolution": "lint (wave 2) makes U/test_policy.py and tools/check.py import vsdd.rules.gate_guard.HUMAN_ONLY; the s4 tie then drops.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-guard-3",
+    "origin": "widening gate-guard, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/model.py (Ctx.new_content)",
+    "problem": "With Ctx.new_content built by H4, an Edit or MultiEdit of a settings file must be judged by its result instead of refusing settings_unmeasured; p5 already runs the rule through a patched new_content. The plan's GG-4.",
+    "proposed_resolution": "hook-core wave 2 (H4) builds Ctx.new_content; the rule's Edit branch needs no change, and test_p6's monkeypatch is retired then.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-guard-4",
+    "origin": "widening gate-guard, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/",
+    "problem": "Three facts of this rule's module want one home in the hook core: \"the program is the tool\" (read in caller.py's is_vsdd_call, liveness, and here as is_tool_program), the reader of a vsdd call (this module's tool_call, which walls-read also consumes), and the running plugin's root and name (PLUGIN_ROOT and PLUGIN_NAME here, C/dispatch.py's _PLUGIN_ROOT, and CLAUDE_PLUGIN_ROOT in Ctx.classes_of). The plan's GG-5.",
+    "proposed_resolution": "hook-core wave 2 (H1) moves the three into the core (H/caller.py and hooks/model.py) with these names kept as aliases or reimported.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-guard-5",
+    "origin": "widening gate-guard, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/platform-proven.md (settings)",
+    "problem": "D6's file list and keys are built as planned, but probe round 8 (P8-6, PR8-7) proved only the project settings.local.json side: disableAllHooks=true there stopped every plugin hook, and a settings env entry reached hook processes and Bash children. The user-level, CLAUDE_CONFIG_DIR and managed settings files, the project settings.json and enabledPlugins were not probed. The plan's GG-6.",
+    "proposed_resolution": "a later probe round covers the remaining files and keys; where the answer differs from D6, the D6 function is the one place that changes.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  }
+]

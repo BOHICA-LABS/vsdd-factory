@@ -569,3 +569,11 @@ name = "seam-2-8"
 command = "vsdd review prepare code S-9.01"
 where = "root"
 caller = ""
+
+# --- a profiler run of the project's own check (widen-gate-guard-r4-C2-1) ----
+
+[[entry]]
+name = "uv-run-module-cprofile-check-static"
+command = "uv run --no-sync -m cProfile tools/check.py static"
+where = "root"
+caller = ""

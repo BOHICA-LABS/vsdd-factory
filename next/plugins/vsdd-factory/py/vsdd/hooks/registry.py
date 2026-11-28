@@ -361,6 +361,17 @@ RULES: tuple[RuleEntry, ...] = (
             "shell writes into the state directory; spike containment"
         ),
     ),
+    RuleEntry(
+        id="gate-guard",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "Bash")),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "Protects the gates themselves: plugin files, runner records, settings, "
+            "person-only commands, and vsdd subcommands the caller's row does not grant."
+        ),
+    ),
     # <<< rules
 )
 

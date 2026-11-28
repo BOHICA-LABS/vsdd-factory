@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-gate-guard-C1-1",
+    "origin": "widening gate-guard, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py",
+    "problem": "Caused by WR-gate-guard-1's fix, which builds D5's argument clause as written: any argument of a Python, uv or uvx that resolves under the plugin's py/vsdd/ is tool_bypass. That includes arguments a program only reads, which runs nothing of the plugin, against D5's own meaning ('names the tool's Python means runs it'). Measured in a session rooted in a factory project that does not hold the plugin, with CLAUDE_PLUGIN_ROOT=<repo>/next/plugins/vsdd-factory. Before the fix (3a5f0b14) each of these exits 0; after it, each exits 10 gate-guard/tool_bypass: 'cd <repo>/next && uv run --no-sync ruff check plugins/vsdd-factory/py/vsdd/rules/gate_guard.py' and 'cd <repo>/next && python3 -m py_compile plugins/vsdd-factory/py/vsdd/rules/gate_guard.py'. 'uv run --no-sync python -m pytest -q plugins/vsdd-factory/py/vsdd' was blocked before and after. Not on the path: it is a lint of the installed plugin's source from a project that does not hold it, and a plugin inside the project is exempt.",
+    "proposed_resolution": "In _names_tool_python, apply the argument clause to the operand a program runs, not to every argument: for a Python, the first non-option argument when no -m or -c comes before it; for uv run and uvx, the program word after run and its options, then that program's own run operand by the same rule; for a shell of HEREDOC_SHELL_READERS, its script operand. -m vsdd[.<x>] and -c import stay as they are. If the package keeps the wide reading instead, D5's sentence in rewrite/spec/rules/gate-guard.md says that a reader of a file under py/vsdd/ (a linter, py_compile, pytest) is refused too. Test b10: the ruff and py_compile commands above pass. b2: 'python3 <plugin>/py/vsdd/gates/job_worker.py a b' still gives tool_bypass. Break: every argument matched.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-guard-C1-2",
+    "origin": "widening gate-guard, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/gate-guard.md",
+    "problem": "Caused by WR-gate-guard-12's fix: the spec does not say what the new code does. (1) 'What it reads on Bash' says that for rm and mv 'a target that contains a protected place counts too — a .claude directory and the CLAUDE_CONFIG_DIR included'. _holds_settings tests equality on the literal target: the target's basename is .claude, or the target is CLAUDE_CONFIG_DIR. Measured: 'rm -rf /x' with CLAUDE_CONFIG_DIR=/x/cfg exits 0, and so does 'rm -rf cfg/' with cfg a symlink to .claude. (2) The spec states no claude grammar, though 5.4 row 5's was 'first two non-option words'. The code now skips the value of the options in _CLAUDE_VALUE_OPTIONS (a --option=value consumes itself) and reads an opaque claude segment's words.",
+    "proposed_resolution": "Either build what the sentence says or narrow the sentence. To build it: _holds_settings takes _form_strings of the target and counts a target that is or contains CLAUDE_CONFIG_DIR, the session root's or the governing project's .claude, or $HOME/.claude (_under(place_form, target_form)), as well as one whose basename is .claude. To narrow it: the sentence says 'a target that is a .claude directory or the CLAUDE_CONFIG_DIR'. Also add the claude grammar to 'What it reads on Bash': the program basename is claude; the first two words that are neither an option nor the value of an option that takes one, plugin disable or plugin uninstall, or a first word config; an opaque segment read the same way. Test for the first option, in b11: 'rm -rf /x' with CLAUDE_CONFIG_DIR=/x/cfg and 'rm -rf cfg/' give settings_unmeasured. Break: equality on the literal form.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

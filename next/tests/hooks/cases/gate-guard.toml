@@ -1,0 +1,79 @@
+# The gate-guard case table (rules/gate-guard.md; plan widen wave 1,
+# gate-guard.md sections 2 and 7). The two launcher cases run the whole
+# registered table through the real launcher; the in-process cases block one
+# code each, for the codes that need no plugin path. The bare project of
+# ``runner_helpers.make_project`` carries every case.
+
+[[case]]
+name = "main's person-only decide is refused through the launcher"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "vsdd decide D-1 yes" }
+expect = { outcome = "block", rule = "gate-guard", code = "person_only" }
+launcher = true
+
+[[case]]
+name = "main's vsdd status passes through the launcher"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "vsdd status" }
+expect = { outcome = "allow", rule = "gate-guard" }
+launcher = true
+
+[[case]]
+name = "a clerk's piped call is tool_only"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:clerk", "tool_input.command" = "vsdd status | head" }
+expect = { outcome = "block", rule = "gate-guard", code = "tool_only" }
+
+[[case]]
+name = "an implementer's status --fix is not granted"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:implementer", "tool_input.command" = "vsdd status --fix" }
+expect = { outcome = "block", rule = "gate-guard", code = "not_granted" }
+
+[[case]]
+name = "a VSDD_ assignment is refused"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "VSDD_DEBUG=1 vsdd status" }
+expect = { outcome = "block", rule = "gate-guard", code = "vsdd_variable" }
+
+[[case]]
+name = "the tool's Python reached by -m is refused"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "python3 -m vsdd.cli status" }
+expect = { outcome = "block", rule = "gate-guard", code = "tool_bypass" }
+
+[[case]]
+name = "claude config is refused"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "claude config set k v" }
+expect = { outcome = "block", rule = "gate-guard", code = "claude_cli" }
+
+[[case]]
+name = "a write into the runner's store is refused"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "echo x > '{root}/.factory/local/hooks/calls/x.json'" }
+expect = { outcome = "block", rule = "gate-guard", code = "runner_write" }
+
+[[case]]
+name = "a Write result that switches the hooks off is refused"
+payload = "PreToolUse/gate-guard-write.json"
+set = { "tool_input.file_path" = "{root}/.claude/settings.json", "tool_input.content" = '{"disableAllHooks": true}' }
+expect = { outcome = "block", rule = "gate-guard", code = "settings_disables" }
+
+[[case]]
+name = "a shell write to a settings file is unmeasured"
+payload = "PreToolUse/bash-main.json"
+set = { "tool_input.command" = "echo x > '{root}/.claude/settings.json'" }
+expect = { outcome = "block", rule = "gate-guard", code = "settings_unmeasured" }
+
+[[case]]
+name = "the clerk's survey passes"
+payload = "PreToolUse/bash-main.json"
+set = { "agent_type" = "vsdd-factory:clerk", "tool_input.command" = "vsdd survey story --subject S-1.02" }
+expect = { outcome = "allow", rule = "gate-guard" }
+
+[[case]]
+name = "main's benign settings Write passes"
+payload = "PreToolUse/gate-guard-write.json"
+set = { "tool_input.file_path" = "{root}/.claude/settings.json", "tool_input.content" = '{"enabledPlugins": {}}' }
+expect = { outcome = "allow", rule = "gate-guard" }

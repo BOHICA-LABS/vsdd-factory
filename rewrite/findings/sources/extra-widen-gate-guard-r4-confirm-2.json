@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-gate-guard-r4-C2-1",
+  "origin": "widen-gate-guard-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_module_flag_word, _module_or_code_word, _run_operands)",
+  "problem": "Caused by this pass's fix of WR-gate-guard-12 (b). The rule broken: a script-running module's operand is read, that is, resolved against py/vsdd/ (spec: 'whose operand is read behind the module'). The new branch of _module_flag_word that hands it on returns the operand itself as the bypass word, unresolved. _module_or_code_word turns any non-empty return into '-m <operand>'. So every 'uv run -m|--module pdb|profile|cProfile|trace <script>' is refused tool_bypass, whatever the script is, for every row, main included.\n\nMeasured through run_hook (the gate-guard row, main, plugin outside the project). Each exits 10 tool_bypass now, and 0 at HEAD 987f835f and at the mark 098310fd:\n1. 'uv run -m cProfile myscript.py'\n2. 'uv run --no-sync -m cProfile tools/check.py static'\n3. 'uv run -m profile tools/build.py'\n4. 'uv run --module cProfile bench.py'\n5. 'uv run -m pdb myscript.py'\n6. 'uv run -m runpy pdb myscript.py'\n\nThe Why line is false: 'Why: -m myscript.py reaches the tool's Python directly, so the checks on subcommands cannot see the call.' A form whose next word is an option passes ('uv run -m cProfile -o out.prof myscript.py', 'uv run -m trace --count myscript.py'), and so do 'python3 -m cProfile myscript.py' and 'uv run --no-sync python -m cProfile tools/check.py'.\n\nNo test reaches the branch. In a clone of the last mark 8183b0c7 with the branch removed, all 137 tests of tests/hooks/test_gate_guard_bash.py pass. The spec's sentence on uv run's -m/--module flag says nothing of a hand-on. The fixer's outcome says the hand-on is built, but nothing measures it.\n\nOn the path of ordinary use: the rule blocks an ordinary command, a profiler run of the project's own script. The corpus lacks the command; it should join it: 'uv run --no-sync -m cProfile tools/check.py static'.",
+  "proposed_resolution": "In gate_guard.py, _module_flag_word returns only a module word that matches _MODULE_RE. The hand-on moves to the run-operand reading. For a uv segment, _run_operands also yields the word after a script-running module that uv's -m/--module flag names (the runpy chain read first), when that word starts with no dash. _names_tool_python then judges it with _word_resolves(..., 'modules'), as it judges 'python3 -m pdb <script>'.\n\nMeasured in a scratch clone of 8183b0c7, with _module_flag_word(args, operand=True) returning the follower and _run_operands yielding it for uv:\n- the six commands above exit 0;\n- 'uv run -m pdb <worker> a', 'uv run --module cProfile <worker> a', 'uv run -m runpy pdb <worker> a' and 'uv run -mq pdb <worker> a' stay at 10 tool_bypass;\n- the unit's four test files give 188 passed, 2 xfailed.\n\nTests in tests/hooks/test_gate_guard_bash.py:\n- PASSING_BESIDE rows: 'uv run -m cProfile myscript.py', 'uv run --module cProfile bench.py', 'uv run -m runpy pdb myscript.py' and 'uv run --no-sync -m cProfile tools/check.py static'.\n- REFUSED rows, each tool_bypass: 'uv run -m pdb <worker> a' and 'uv run --module cProfile <worker> a'.\nBreak: today's branch, which returns the operand as the word, fails the passing rows; the hand-on removed fails the refused rows.\n\nIn rewrite/spec/rules/gate-guard.md, the sentence on uv run's -m/--module flag says that a script-running module named there hands its operand to the run-operand reading.",
+  "packages": [
+   "H6"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-gate-guard-r4-C2-2",
+  "origin": "widen-gate-guard-r4, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_python_script_operand, _module_flag_word, _module_or_code_word, _module_chain)",
+  "problem": "Caused by this pass's fix of WR-gate-guard-12. The rule broken: every guard and path the fix adds has a test that fails on its break. Two branches the fix added are reached by no test. Also, the one module-word function the fixer describes is in fact four copies. Each break below was made in a clone of the last mark 8183b0c7 and measured through run_hook (main).\n1. The runpy loop on the attached -m<module> in _python_script_operand. 'python3 -mrunpy pdb <worker> a' exits 10 tool_bypass now (0 at HEAD 987f835f). With the loop removed, it exits 0 and all 137 tests of tests/hooks/test_gate_guard_bash.py pass.\n2. The stop at a value letter in _module_flag_word's search for m ('elif letter in value_letters: break'). It keeps 'uv run -pm vsdd.cli decide D-1 yes' at exit 0: uv reads -p with the value m, then the command word vsdd.cli. With the stop removed, that command exits 10 and all 137 tests pass.\n3. The runpy chain is written four times. One is _module_chain. The other three are inline while loops: in the attached branch of _python_script_operand, in the attached branch of _module_or_code_word, and in the pending branch of _module_flag_word. The fixer's outcome says every reading calls _module_chain. The copies agree today.\nNot on the path of ordinary use: (1) needs a command written to run the tool's Python by another route, and (2) concerns a command no one runs.",
+  "proposed_resolution": "Tests in tests/hooks/test_gate_guard_bash.py:\n(1) A b2 row 'python3 -mrunpy pdb <worker> a' as tool_bypass, and in b12 an attached runpy-prefixed row for each of _SCRIPT_RUNNING_MODULES ('python3 -mrunpy <mod> <worker> a').\n(2) A unit assertion that gg._module_flag_word(['run', '-pm', 'vsdd.cli']) == '', beside gg._module_flag_word(['run', '-qmp', '3.12', 'vsdd.cli']) == 'vsdd.cli'.\nBreak: removing the attached runpy loop fails (1); removing the value-letter stop fails (2).\n(3) In gate_guard.py, the three inline loops call _module_chain, so the chain has one home. For the attached form, start the chain at the module the group carries.",
+  "packages": [
+   "H6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-gate-guard-r4-C2-3",
+  "origin": "widen-gate-guard-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_tests_first.py",
+  "problem": "Not gate-guard's, and not caused by any fix of it. A test failed under the machine's load. In this confirmation's full pytest line (14 failed, 2286 passed, 1 skipped, 1 deselected, 2 xfailed, 22 errors in 6807.82 s), tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail failed at line 390. The implementer's \"cat <<'EOF' > src/late_module.py\" after red was blocked with '[tests-first/runner_timeout b-5bfa31] Why: the tests-first rule was still running when its 4 s deadline passed'. Run once more by itself in the worktree, it passed (1 passed in 5.76 s). Up to eight suites share the machine. The test's call goes through the 4 s runner deadline, so a slow machine fails it. Not on the path of ordinary use.",
+  "proposed_resolution": "For the owner of tests-first (H5, unit rules-order). In tests/hooks/test_tests_first.py, take the deadline out of what this test measures. The runner arms its alarm from the deadline of the event row (vsdd/hooks/registry.py, the deadline field; vsdd/hooks/main.py, _alarm(spec.deadline)). The test can monkeypatch the deadline of the PreToolUse row to a generous value for its calls, or it can assert the verdict through vsdd.rules.tests_first.check in process. The 4 s deadline stays measured in the runner's own deadline tests. Test: the test passes beside a second full pytest run on the machine. Break: the 4 s row deadline restored for its calls fails it under that load.",
+  "packages": [
+   "H5"
+  ],
+  "on_slice_path": false
+ }
+]

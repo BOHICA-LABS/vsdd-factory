@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-gate-guard-F2-1",
+    "origin": "widening gate-guard, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/tests-first.toml; next/tests/hooks/cases/ordinary-commands.toml (and the two loaders that substitute into them, tests/hooks/test_rule_tables.py and tests/hooks/test_ordinary_commands.py)",
+    "problem": "This is finding WR-gate-guard-11 with the fixer's WR-gate-guard-F1-2 and WR-gate-guard-F1-3 merged into it, as that finding asks. The tests-first cases 'a sed on source before red is the edit it stands for', 'a sed -i -e on source before red is the edit it stands for' and 'a redirect into a frozen test is blocked after red', and the ordinary-commands case 'probe-git-add-commit-leg5', put the substituted {worktree}/{wt} into shell text without quotes ('sed -i s,a,b, {worktree}/src/lib.rs', 'git -C {wt} add -A'); the loaders substitute the raw value verbatim. With TMPDIR a symlink to a directory whose name holds a space, the substituted command splits at the space and the case fails (test_rule_tables 3 failed, assert 0 == 10, witnessed again in this round). None of the four files is this unit's: tests-first.toml is walls-write's hunk (one sanctioned edit), ordinary-commands.toml is seam-1's, the loaders belong to the slice's step-4 record.",
+    "proposed_resolution": "Single-quote the substituted paths in the four commands ('{worktree}' -> '{worktree}' inside single quotes, likewise {wt}), or have both loaders substitute shlex.quote'd values when the placeholder sits in shell text. A B6 lint (wave 2) refuses an unquoted placeholder in shell text. Demonstrated from this unit's own test file as an expected failure: test_wr11_foreign_tables_quote_the_placeholders (naming the finding id) shows the substituted value splitting into three shell words.",
+    "packages": ["H5", "B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-guard-F2-2",
+    "origin": "widening gate-guard, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (closing note, the lines under '# Notes:')",
+    "problem": "The standing half of finding WB-gate-guard-1 (the plan's GG-2, WR-gate-guard-9 part 2): the closing note still says the person-only and governed lists stay in the design's tables/callers.toml 'until H6 writes them as code constants in vsdd/hooks/model.py'. H6 has written them as code constants, and their homes are HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py; the design table rewrite/spec/tables/callers.toml already names those homes correctly. walls.toml is walls-read's file this wave (paths.txt: walls-read own .../policy/walls.toml), so the note is left as found.",
+    "proposed_resolution": "walls-read (C2), which edits walls.toml this wave, corrects the note's last sentence to: their values are code constants, HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py; the design's tables/callers.toml keeps the copy a test holds equal. Recorded left-for-builder. Watched from this unit's test file as an expected failure naming WB-gate-guard-1: test_s4_note_names_the_code_homes, the search of next/plugins for 'hooks/model.py' beside HUMAN_ONLY.",
+    "packages": ["C2"],
+    "on_slice_path": true
+  }
+]

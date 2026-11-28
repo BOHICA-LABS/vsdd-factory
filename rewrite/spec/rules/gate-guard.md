@@ -25,18 +25,140 @@ Protects the gates themselves. New rule; it closes the "agent disables its own g
 - a write to a Claude Code settings file whose result sets `disableAllHooks`, disables or removes this
   plugin, or sets any `VSDD_*` environment variable (which is how a tool call could otherwise switch
   the hooks off for the next session);
-- a Bash call of `claude plugin disable`, `claude plugin uninstall` or `claude config`;
-- a call of a tool subcommand on the person-only list (the `HUMAN_ONLY` constant, carried by
-  [[table:callers]] until [[package:H6]] moves it into `vsdd/hooks/model.py`);
-- a call of a tool subcommand (or a flag such as `status --fix` or `--include-walled`) in a group the
-  caller's row does not grant, from `[callers]` in `walls.toml`;
+- a Bash `claude` call whose words hold `plugin` or `plugins` directly followed by `disable`,
+  `uninstall` or `remove`, or `config` directly followed by `set`, `add`, `remove`, `rm`, `get`,
+  `list` or `ls`;
+- a call of a tool subcommand on the person-only list (the `HUMAN_ONLY` constant of
+  `vsdd/rules/gate_guard.py`; [[table:callers]] keeps the design's copy, which a test holds equal);
+- a call of a tool subcommand (or a flagged form such as `status --fix`) in a group the caller's row
+  does not grant, from `[callers]` in `walls.toml`; `--include-walled` is [[rule:read-walls]]'s, by
+  `[reveals]`;
 - a Bash command that assigns a `VSDD_*` variable itself (for every caller, because the runner adds the
-  caller marker's key that way, see [[topic:caller-identity]]);
-- a Bash call that reaches the tool's Python other than through `bin/vsdd` (it names `py/vsdd`,
+  caller marker's key that way, see [[topic:caller-identity]]); `VSDD_CALLER` is the runner's own block
+  `caller_forged`;
+- a Bash call that reaches the tool's Python other than through `bin/vsdd` (it runs `py/vsdd`,
   `cli.py`, `hook.py` or `launch.sh`, or imports the package from Python), for every caller, so the
   checks on subcommands cannot be stepped around.
 
 There is no canary command.
+
+## How an entry matches
+
+An entry is words, then at most one `--flag`. A call *carries* a flag when one of its `flags`, three
+characters or longer, is a prefix of it. An entry *matches* when its words are a prefix of the call's
+and the call carries its flag, if any; an entry with no words (`--version`, `--help`, `-h`) matches
+only a call with no words whose `option` equals it. An entry's length is its token count. The call is
+person-only when a `HUMAN_ONLY` entry matches and no longer `[callers]` entry does (`import --dry-run`).
+Its *restricted flags* are the flags of all matching entries. A row grants it when a group it holds
+(`vsdd`, or `["read"]` when the key is absent) has a matching entry naming every restricted flag. So
+words nest (`gate` grants `gate red`) and a flagged form needs an entry that names its flag, as
+`walls.toml`'s comments and "Who may call it" in `SP/commands/` say. Worked examples, granted: main
+`status`; main and clerk `status --fix`; clerk and implementer `gate red --story S`; test-writer
+`gate red --refreeze`; architect `gate spec --only prd`; main `import --dry-run x`; an untyped step
+`--version`. Not granted: implementer `status --fix` and `status --fi`; clerk `gate red --refreeze`;
+architect `gate spec`; main `checkpoint`. Person-only: main `import x` and `lock release --forc`;
+clerk `init --fresh`.
+
+## What it reads on Bash, and what it cannot
+
+On Bash the rule is an early block that passes what it cannot read, except for a `tool_only` row
+(the clerk and the four planners), where passing is the grant and all outside the plain call is
+refused: the row's whole Bash text must be one plain `vsdd` call, the grammar the runner marks
+([[topic:caller-identity]]). The subcommand words are read by [[#How an entry matches]]. A `VSDD_*`
+assignment is read in a segment's assignments — `env`'s too — and in the arguments of `export`,
+`declare`, `typeset`, `readonly` and `local`; `VSDD_CALLER` is not read, the runner's `caller_forged`
+being its block. "Names the tool's Python" means runs it, or `python3 cli.py` would block in any
+project. One rule
+decides for every argument position: a segment matches when its program word, or — of a program that
+runs a file (a Python of `python`, `python3`, `python3.<n>`, `pypy3`, a shell of
+`HEREDOC_SHELL_READERS`, a `uv` or `uvx` segment, `uv pip` included) — one of its arguments, whatever
+stands before it, an option's value included, resolves against the segment's directory to one of the
+three entry leaves, the plugin's `py/cli.py`, `py/hook.py` or `py/launch.sh`. The run-operand reading
+reaches the files under `py/vsdd/`: the operand the program runs — of a Python its first non-option
+argument, the values of `-W`, `-X` and `--check-hash-based-pycs` consumed, attached, apart or bundled
+behind a value-less flag (`-Wmodule`, `-Xtracemalloc=5`, `-bW module`, `-IX importtime`), a group's
+last value letter taking the word after it, read when no `-m` or `-c`
+comes before it, unless the `-m` module is one that runs the script named after it (`pdb`,
+`profile`, `cProfile`, `trace`), whose operand is read behind the module, or is `runpy`, which runs
+the module named after it, the word after it taken (`python3 -m runpy vsdd.cli`,
+`python3 -m runpy runpy vsdd.cli`, `uv run --module runpy vsdd.cli`); of `uv run` the program
+word after `run` and then that program's run operand, the value options of `uv run --help` consumed,
+short spellings included, a short group walked letter by letter, its last value letter
+(`p`, `w`, `i`, `f`, `P`, `C`; `uvx` adds `c`, `b`) taking the word after it (`-qp 3.12`), a value
+letter before the group's end swallowing the rest of the word attached (`-mp3.12`); of `uvx` and
+`uv tool run` the same, `uv run`'s value options consumed
+along with their own — `--from`, `--constraints`, `--build-constraints`, `--overrides` and
+`--torch-backend`, with the shorts `-c` and `-b` (a `uv tool run` read as `uvx`); of a shell its
+script operand — resolves to a file under `py/vsdd/` — so a program that only names those files, a
+linter or `py_compile`, is no run of the tool. Or a Python, `uv` or `uvx` has `-m vsdd[.<x>]`,
+attached (`-mvsdd.cli`, `-Imvsdd.cli`), bundled (`-Im vsdd.cli`) or apart, `uv`'s `--module` read as
+`-m`, and `uv run`'s `-m`/`--module` is a flag — the module is `uv run`'s command word, read past
+its value options, short spellings included and a bundled group of short flags that holds `m` read,
+the group's letters walked, its last value letter taking the word after it (`uv run -m --no-sync
+vsdd.cli`, `uv run -m --directory /tmp vsdd.cli`, `uv run -mq vsdd.cli`, `uv run -mp 3.12 vsdd.cli`,
+`uv run -qmp 3.12 vsdd.cli`), `runpy` read there too (`uv run --module runpy vsdd.cli`), a module
+there that runs the script named after it handing its operand to the run-operand reading
+(`uv run -m cProfile myscript.py` passes, `uv run -m pdb <a file under py/vsdd/>` blocks as its
+script does); or a `-c` with
+code matching `(^|[;\s])(import|from)\s+vsdd([.\s;,]|$)`, the bundled `-Ic` and the attached
+`-c'import vsdd'` included. A word with `$`, or relative with no directory, is not read, and the
+check is not applied to a plugin inside the project. A `claude` segment is read by the program word
+`claude`, by word pair, wherever the pair stands: `plugin` or `plugins` directly followed by
+`disable`, `uninstall` or `remove`; `config` directly followed by `set`, `add`, `remove`, `rm`,
+`get`, `list` or `ls` — so `claude -n x plugin disable vsdd-factory`, `claude --debug hooks plugin
+uninstall vsdd-factory` and `claude plugins remove vsdd-factory` are read, an opaque segment the
+same way; bare `claude config`, `claude plugin list` and `claude mcp list x` pass. One level of
+command string: a shell's `-c` string is parsed once more and judged — the shell that `uv run` or
+`uvx` runs included, its options consumed first (`uv run bash -c 'vsdd decide D-1 yes'`) — and a
+second level is not. A shell
+write is read from the write targets the hook core returns; for `rm` and `mv` a target that contains
+a protected place counts too. The settings places held this way are any directory named `.claude` —
+removing or renaming it leaves the settings unmeasured — and, when the target contains one, the
+`CLAUDE_CONFIG_DIR`, the `CLAUDE_PROJECT_DIR`'s, the session's and the governing project's `.claude`
+directory and `$HOME`/`.claude`, judged in both
+forms of the path, so `rm -rf cfg` with `cfg` a link to `.claude`, and `rm -rf /x` with
+`CLAUDE_CONFIG_DIR=/x/cfg`, are refused as well. A path is held in both forms, absolute and
+symlink-resolved, by component, case-folded on macOS; the plugin's places are the folder the hooks
+run from and `CLAUDE_PLUGIN_ROOT` when it names one, each only when it lies outside the session root
+and the governing project's root. The runner's directory is protected through the target's two
+forms — the project lookup supplies it in the target's own literal form — so no single form of the
+runner's directory alone holds.
+
+Limit: on Bash this rule stops the plain forms listed here. A command that hides the call (a
+substitution, `eval`, a script file, a pseudo-terminal) is not read. On the run-operand reading an
+option value the grammar does not name reads as the operand, so a file under `py/vsdd/` behind such
+an option passes, while the three entry leaves are caught wherever they stand — as does a script
+behind the flags a script-running `-m` module takes before it (`python3 -m pdb -c continue
+<script>`). Do not rely on it
+against an agent that sets out to get round it: a person-only command also refuses a caller without
+a terminal, and `vsdd survey` refuses to start a run when the hooks are off. The open list stands:
+the program `"$(which vsdd)"`, a here-document or piped body, `eval`, `xargs` and `script` forms, a
+second level of `-c`, `__import__("vsdd")` in a `-c`, `npx claude`, and a truncated flag that cannot
+be read (`status --fi$X`) all pass — closing the class, a segment that names the tool, `claude` or
+the plugin's package and cannot be read, reverses D39 question 9, which the user kept.
+
+## Settings files
+
+A settings file is `settings.json` or `settings.local.json` in a directory named `.claude` or
+directly in `$CLAUDE_CONFIG_DIR`, or `managed-settings.json` anywhere, names case-folded. The result
+must be a JSON object. Refused: `disableAllHooks` present and not `false`; a key of `enabledPlugins`
+whose part before `@` is the plugin's name, not `true`; such a key `true` on disk and absent from the
+result; a key of `env` starting `VSDD_`. A file not on disk enabled nothing, so a fresh write is
+measured by its result alone. The result is `content` for `Write`, the built result of the
+edit for `Edit` and `MultiEdit`; a shell write is always unmeasured, and so is a result that cannot
+be read.
+
+Limit: probe round 8 (P8-6, PR8-7) proved the keys of this paragraph in the project's
+`settings.local.json` only — `disableAllHooks` set to true there stopped every hook of a plugin, and
+an `env` entry given by settings reached hook processes and Bash children alike. The user-level,
+`CLAUDE_CONFIG_DIR` and managed settings files, the project `settings.json` and `enabledPlugins` are
+documented behaviour, not probed; the file list and keys are built as stated.
+
+## The block codes
+
+One block per code at most, in this order: `tool_only`, `person_only`, `not_granted`, `vsdd_variable`,
+`tool_bypass`, `claude_cli`, `plugin_write`, `runner_write`, `settings_disables`,
+`settings_unmeasured`. A `tool_only` block is returned alone.
 
 The project configuration and the evidence, decision and step-record stores are covered by
 [[rule:write-scopes]], because their classes cannot be written by a tool call.
