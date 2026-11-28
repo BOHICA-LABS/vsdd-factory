@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
+from ..state.artifacts import _FLAT_LINE_LIMIT
 from ..state.store import root_of, safe_segment
 
 __all__ = ["OWN", "SHARED", "Check", "Cmd", "Measured", "Outcome", "Ran", "Scope", "TreeJobError", "command_of", "finding", "load", "run_checks"]  # fmt: skip
@@ -49,9 +50,22 @@ def command_of(check: str) -> str:
     ``commands.test``; every other check's key is its own name."""
     return _COMMAND_KEYS.get(check, check)
 
-#: The length of a finding key before the digest tail (the schema's cap of
-#: 200: 183 characters, ``~``, 16 hex of the key's SHA-256).
-KEY_BODY = 183
+#: The most a finding key may hold (C2-1, one cutter; C1-1, flat-line safe by
+#: construction): a fix story's flat frontmatter line must carry the key as
+#: ``source: "<key>"``, so the key is cut to the artifacts rule's flat line
+#: less that envelope — at most 190 characters, still within the finding
+#: schema's 200.
+KEY_LIMIT = _FLAT_LINE_LIMIT - len('source: ""')
+
+#: The length of a finding key before the digest tail (``~`` and 16 hex of
+#: the key's SHA-256).
+KEY_BODY = KEY_LIMIT - 17
+
+#: The characters a flat double-quoted frontmatter line cannot carry verbatim
+#: (C1-1): the quote that closes the value early, the backslash the reader
+#: treats as an escape, and the control characters — a newline breaks the
+#: flat line, the rest the reader refuses or mangles.
+_UNSAFE_KEY = re.compile(r'["\\\x00-\x1f\x7f]')
 
 
 class TreeJobError(Exception):
@@ -139,7 +153,7 @@ class Measured:
 
     ``check_of`` maps a finding's key to the check that produced it — the
     one home of that tie, so a reader never parses the key's tail (which a
-    key over 200 characters cuts)."""
+    long key cuts)."""
 
     passed: bool
     failures: list
@@ -447,9 +461,15 @@ def finding(
 
 
 def _key_of(key: str) -> str:
-    """The key within the schema's 200 characters (D7): 183 characters, a
-    tilde, and 16 hex of the SHA-256 of the whole key."""
-    if len(key) <= 200:
+    """The key within the flat frontmatter line that will carry it as a fix
+    story's ``source`` (D7, C2-1, C1-1): verbatim while it is at most
+    ``KEY_LIMIT`` characters and holds no character the flat double-quoted
+    line cannot carry; otherwise the head with those characters replaced, a
+    tilde, and 16 hex of the SHA-256 of the whole key. The form is pure in
+    the key, so the same key always takes the same shape and a story served
+    once is found again by its source instead of being written twice."""
+    if len(key) <= KEY_LIMIT and not _UNSAFE_KEY.search(key):
         return key
+    body = _UNSAFE_KEY.sub("_", key[:KEY_BODY])
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
-    return f"{key[:KEY_BODY]}~{digest}"
+    return f"{body}~{digest}"

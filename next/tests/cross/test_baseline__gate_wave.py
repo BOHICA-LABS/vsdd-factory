@@ -117,17 +117,48 @@ def test_baseline_terms_of_a_wave(tmp_path):
     record["baseline"] = "ingest"  # BL.NAMES: ingest or import (plan 3.2)
     cycle_write(ns.root, record)
 
+    # D9 of the baseline plan: the coverage share counts every source-class
+    # file of the head against the paths cited in a *.md directly under
+    # .factory/analysis/codebase, read from disk at every call. Every tracked
+    # path of the head is cited, so the share is met when the ingest
+    # measures and the record is written on the share-met row (3.4, exit 0).
+    # (The product tree ignores .factory/ — it is the factory-artifacts
+    # worktree — so the overview is deliberately not committed here; D9 does
+    # not read it from a commit.)
+    tracked = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", "develop"], cwd=ns.root,
+        capture_output=True, text=True, check=True).stdout.split()
+    analysis = ns.root / ".factory" / "analysis" / "codebase"
+    analysis.mkdir(parents=True, exist_ok=True)
+    cited = "\n".join(f"- `{one}`" for one in sorted(tracked))
+    (analysis / "overview.md").write_text(
+        "# Codebase overview\n\n" + cited
+        + "\n- `.factory/analysis/codebase/overview.md`\n",
+        encoding="utf-8")
+    assert (ns.root / ".factory" / "analysis" / "codebase" / "overview.md").exists()
+
     # the baseline unit's own path measures the standing record here, under
     # a run of the ingest workflow (baseline plan R3: a run that is not an
-    # ingest run is refused)
+    # ingest run is refused). --wait 540, and again while the answer is
+    # pending: under load the job can outlast one wait
     ingest_run = run_open(ns.root, workflow="ingest", cycle=ns.cycle,
                           session="the clerk")
-    out, err = io.StringIO(), io.StringIO()
-    code = dispatch.main(
-        ["-C", str(ns.root), "gate", "ingest", "--run", ingest_run["id"], "--json"],
-        stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp_path)})
-    ingest = json.loads(out.getvalue()) if out.getvalue().strip() else {}
-    assert code == 0, (ingest, err.getvalue())
+
+    def ingest_once():
+        out, err = io.StringIO(), io.StringIO()
+        code = dispatch.main(
+            ["-C", str(ns.root), "gate", "ingest", "--run", ingest_run["id"],
+             "--wait", "540", "--json"],
+            stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp_path)})
+        answer = json.loads(out.getvalue()) if out.getvalue().strip() else {}
+        return code, answer, err.getvalue()
+
+    code, ingest, err = ingest_once()
+    for _attempt in range(4):
+        if code != 0 or ingest.get("state") != "pending":
+            break
+        code, ingest, err = ingest_once()
+    assert code == 0, (ingest, err)
     stored = baseline.load(ns.root, ns.cycle)
     assert stored is not None, "gate ingest wrote no baseline record"
 

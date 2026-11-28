@@ -33,11 +33,17 @@ when no delivered story depends on them, creating a trailing wave if this is the
 story that still blocks the gate in `pending`." Only the wave that is open is measured; a wave emptied by
 `--settle` is measured with the integration head as its base. When the measured gate fails, its output
 already carries the fix units, so no separate `new-fix` clerk is needed in that case; the command writes
-one fix story per fix group, at a location that exists, admitted under the run.
+one fix story per fix group, at a location that exists, admitted under the run. The story's `source` is
+the first finding's key, carried verbatim: the gate builds a finding key so it sits on the story's flat
+frontmatter line (a key holding a quote, a backslash, a control character or a newline, or one too long,
+takes a digest form), and a group whose key cannot be carried verbatim is answered as a line, never as a
+rewritten source.
 
 A round is one head measured by one run: the result is cached per wave and head — a passing record whose
 check table is today's is served without measuring again — and each measurement writes one gate round,
-`gate-r<k>`, into the wave's closure, with the round counting per run. The rotation seed is drawn from the
+`gate-r<k>`, into the wave's closure, with the round counting per run. Past rounds shrink oldest-first so
+the closure stays under its cap; about 36 rounds fit, and a round the store refuses even trimmed is
+answered as a failed gate (`the wave round was refused: <code>`), never a crash. The rotation seed is drawn from the
 wave and the head, so one seed and one sample belong to both; must-pass scenarios are never rotated out,
 the rest are sampled at `holdout.rotation`, and the sample is delivered in batches of `holdout.batch` —
 empty only when an earlier round at another head scored the sample and no source-class file changed since.

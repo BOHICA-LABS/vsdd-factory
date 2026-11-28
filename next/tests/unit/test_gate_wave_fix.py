@@ -9,7 +9,7 @@ import pytest
 
 from tests.unit import gate_project, wave_project
 from tests.unit.gate_project import STORY
-from vsdd.gates import fixstories, gate_wave
+from vsdd.gates import fixstories, gate_wave, treejob
 from vsdd.state.artifacts import check_text, load_artifact
 
 FAILING_TEST = '''import unittest
@@ -422,9 +422,10 @@ def test_write_refused_is_a_line(tmp_path, monkeypatch):
 
 
 def test_long_path_group_carried(tmp_path):
-    """WR-gate-wave-C1-5: a finding key over 200 characters is cut, so the
-    check name cannot be read from the key's tail. The worker carries the
-    check out of the measurement, and the fix group is served anyway."""
+    """WR-gate-wave-C1-5: a finding key over the flat line's reach is cut, so
+    the check name cannot be read from the key's tail. The worker carries the
+    check out of the measurement, the fix group is served anyway, and the
+    story's acceptance criterion names the failing check's command."""
     deep = "d" * 180
     failing = f"tests/{deep}/test_broken.py"
     ns = wave_project.make(tmp_path, [STORY], name="deep")
@@ -437,7 +438,164 @@ def test_long_path_group_carried(tmp_path):
     assert output["ok"] is True and output["passed"] is False, output.get("failures")
     assert output["findings"], output["failures"]
     key = output["findings"][0]["key"]
-    assert "~" in key and len(key) == 200, key  # the key really is cut
+    assert "~" in key and len(key) == 190, key  # the key really is cut (C2-1)
     units = output["fix_units"]
     assert len(units) == 1, output["fix_units"]  # the group was found anyway
     assert key in units[0]["fixes"]
+    story = next((ns.root / ".factory" / "stories" / "E-0").glob("*.md"))
+    text = story.read_text()
+    assert "`commands.test` passes on the integration head" in text, text
+
+
+def test_long_key_source(tmp_path):
+    """WR-gate-wave-C2-1: the story's source is the finding key itself. One
+    cutter (treejob's) keeps every key short enough for the flat
+    ``source: "<key>"`` line, so a reader that matches finding keys to
+    delivered fix stories finds this one."""
+    deep = "e" * 180
+    failing = f"tests/{deep}/test_broken.py"
+    ns = wave_project.make(tmp_path, [STORY], name="srclong")
+    wave_project.deliver(ns, STORY, {"tally/blade.py": GOOD, failing: FAILING_TEST,
+                                     f"tests/{deep}/__init__.py": ""})
+    wave_project.set_keys(ns.root, "commands", build="true", lint="true",
+                          test=f"{sys.executable} tools/junit_runner.py",
+                          test_report="junit:build/junit.xml")
+    output = _measure(ns, tmp_path)
+    assert output["ok"] is True and output["passed"] is False, output.get("failures")
+    key = output["findings"][0]["key"]
+    assert len(key) == 190 and "~" in key, key
+    assert len(output["fix_units"]) == 1, output["fix_units"]
+    from vsdd.state.story_unit import build as story_build
+
+    unit = story_build(ns.root, ns.cycle, output["fix_units"][0]["id"])
+    assert unit["fixes"] == [key], unit["fixes"]  # the key is found again
+    story = next((ns.root / ".factory" / "stories" / "E-0").glob("*.md"))
+    assert f'source: "{key}"' in story.read_text()
+
+
+def test_source_round_trips(tmp_path):
+    """fix-gate-wave-C1-1: the story's ``source`` is the finding key,
+    verbatim, and a second identical call is served, never minted twice
+    (3.4). A differential over the keys that once went wrong — a quote, a
+    backslash, a tab, a newline, non-ASCII, and the lengths at the flat
+    line's reach. Each key either comes back as a refusal line (a key the
+    flat ``source: "<key>"`` line cannot carry verbatim), or is stored,
+    loads back exactly the key, and is served again under the same id."""
+    ns = _failed_ns(tmp_path)
+
+    def group(key):
+        return {"suite": [{"key": key}]}
+
+    def served(key):
+        units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                                            origin=ns.wave, groups=group(key),
+                                            criticality="high")
+        assert not lines, lines
+        assert len(units) == 1
+        ident = units[0]["id"]
+        stored = load_artifact(ns.root, ident).frontmatter.get("source")
+        assert stored == key, (stored, key)  # the key itself, never rewritten
+        again, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                                            origin=ns.wave, groups=group(key),
+                                            criticality="high")
+        assert not lines and [one["id"] for one in again] == [ident]
+        from vsdd.state.story_unit import build as story_build
+
+        assert story_build(ns.root, ns.cycle, ident)["fixes"] == [key]
+
+    def lined(key):
+        units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                                            origin=ns.wave, groups=group(key),
+                                            criticality="high")
+        assert units == []
+        assert len(lines) == 1 and "cannot be served" in lines[0], lines
+
+    def path_of(key_length):
+        # the key is "integration:<path>:W-01/suite"
+        filler = "z" * (key_length - 12 - 11 - len("tests//x.py"))
+        return f"tests/{filler}/x.py"
+
+    # the raw door: keys handed to fix_units as a caller such as the coming
+    # story new-fix would. A key the flat line cannot carry is a line.
+    raw_lines = [
+        'integration:tests/a"b/test_x.py:W-01/suite',  # the measured case
+        "integration:tests/a\\b/test_x.py:W-01/suite",
+        "integration:tests/a\nb/test_x.py:W-01/suite",
+        "integration:" + "z" * 168 + ":W-01/suite",  # 191 characters
+        "integration:" + "z" * 177 + ":W-01/suite",  # 200 characters
+    ]
+    for key in raw_lines:
+        lined(key)
+    raw_stored = [
+        "integration:tests/a\tb/test_x.py:W-01/suite",  # a tab rides the line
+        "integration:tëst/xóö.py:W-01/suite",  # non-ASCII, counted in characters
+        "integration:" + "z" * 167 + ":W-01/suite",  # exactly 190 characters
+    ]
+    for key in raw_stored:
+        served(key)
+
+    # the builder door: every key treejob.finding makes is flat-line safe by
+    # construction, so each one is served, whatever it holds
+    scope = treejob.Scope(root=ns.root, gate="wave", subject="W-01", cycle=ns.cycle,
+                          base="", head="0" * 40, tree=ns.root, config=None,
+                          key="wave0000roundtr00")
+    for path in ('tests/rounded/a"b/x.py', "tests/rounded/a\\b/x.py",
+                 "tests/rounded/a\tb/x.py", "tests/rounded/a\nb/x.py",
+                 "tests/rounded/tëst/x.py", path_of(190), path_of(191),
+                 path_of(200)):
+        made = treejob.finding(scope, "suite", title="t", observed="o",
+                               repro="r", path=path)
+        assert len(made["key"]) <= treejob.KEY_LIMIT, made["key"]
+        served(made["key"])
+
+
+def test_position_errors(tmp_path, monkeypatch):
+    """WR-gate-wave-19 (1): the lookup of an undelivered draft, at the cases
+    it answers. A corrupt store is a refusal line and admits nothing (a);
+    the evidence layer's own refusal — an unplaced draft — serves the draft
+    again (b). Neither may swallow more than its own error class."""
+    from vsdd.state import admission, story_unit as su
+    from vsdd.state.store import StoreCorrupt, StoreRefused
+
+    ns = _failed_ns(tmp_path)
+    groups = {"suite": [{"key": SOURCE_KEY}]}
+    # the draft with the source: written by a call that died before admitting
+    monkeypatch.setattr(admission, "admit", lambda *a, **k: (_ for _ in ()).throw(
+        KeyboardInterrupt()))
+    with pytest.raises(KeyboardInterrupt):
+        fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                             origin=ns.wave, groups=groups, criticality="high")
+    monkeypatch.undo()
+    drafts = sorted((ns.root / ".factory" / "stories" / "E-0").glob("*.md"))
+    assert len(drafts) == 1
+
+    real_position = su.position
+    calls = {"n": 0}
+
+    def corrupt(root, cycle, story):
+        calls["n"] += 1
+        if calls["n"] == 1:  # the lookup's read; admit's build reads it too
+            raise StoreCorrupt("corrupt", "the story closure does not parse")
+        return real_position(root, cycle, story)
+
+    # (a) a corrupt store: a line, and nothing admitted
+    monkeypatch.setattr(su, "position", corrupt)
+    units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                                        origin=ns.wave, groups=groups, criticality="high")
+    assert units == [] and len(lines) == 1, (units, lines)
+    assert "cannot be served" in lines[0]
+
+    # (b) the evidence layer's refusal: the draft is served again
+    calls["n"] = 0
+
+    def unplaced(root, cycle, story):
+        calls["n"] += 1
+        if calls["n"] == 1:  # the lookup's read; admit's build reads it too
+            raise StoreRefused("gate_lookup_not_built", "no evidence lookup for gate 'red'")
+        return real_position(root, cycle, story)
+
+    monkeypatch.setattr(su, "position", unplaced)
+    units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
+                                        origin=ns.wave, groups=groups, criticality="high")
+    assert not lines and len(units) == 1, (units, lines)
+    assert units[0]["fixes"] == [SOURCE_KEY]

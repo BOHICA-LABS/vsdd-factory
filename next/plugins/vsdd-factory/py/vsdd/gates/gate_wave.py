@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from ..cli.dispatch import empty_of
@@ -264,8 +265,19 @@ def _store_holdout(root, cycle: str, subject: str, run: str, head: str,
     """The command's round write, answered as path H when the store refuses
     it (5.1 h): the gate shape with the reason, never a crash out of
     ``measure``."""
-    try:
+    with _round_refused_is_h(subject, head):
         _round_holdout_write(root, cycle, subject, run, head, holdout, batches)
+
+
+@contextmanager
+def _round_refused_is_h(subject: str, head: str):
+    """One home of the round write's refusal on the command's paths (5.1 h,
+    WR-gate-wave-7): the holdout write beside a measured round and the cached
+    path's round are answered as path H — the gate shape with the reason,
+    never a crash out of ``measure``. The worker answers the same line by
+    returning it (``_measured``): the job layer, not ``measure``, awaits it."""
+    try:
+        yield
     except StoreRefused as exc:
         raise _Refused(_not_attempted(
             subject, f"the wave round was refused: {exc.code}", sha=head)) from exc
@@ -281,8 +293,10 @@ def _check_carried(output: dict) -> dict:
 def _fix_groups_of(checks, output: dict, check_of: dict | None = None) -> dict:
     """The fix groups of a failed result: a group a ``fix_group``, its
     findings the ones of its failing checks (D8). The check name comes from
-    the worker's carried map when it is there; the key's tail is the
-    fallback."""
+    the worker's carried map alone (C1-5: one home for the tie, no reader
+    parses the key, whose tail a long path cuts); each finding of a group
+    carries its check on the private ``_check`` field, which the story's
+    body reads."""
     failed = {
         name
         for name, row in (output.get("metrics") or {}).get("checks", {}).items()
@@ -291,20 +305,11 @@ def _fix_groups_of(checks, output: dict, check_of: dict | None = None) -> dict:
     group_of = {one.name: (one.fix_group or one.name) for one in checks}
     groups: dict[str, list[dict]] = {}
     for finding in output.get("findings") or []:
-        check = (check_of or {}).get(str(finding.get("key", ""))) or _check_of_finding(
-            finding, group_of)
+        check = (check_of or {}).get(str(finding.get("key", "")))
         if check is None or check not in failed:
             continue
-        groups.setdefault(group_of.get(check, check), []).append(finding)
+        groups.setdefault(group_of.get(check, check), []).append(dict(finding, _check=check))
     return groups
-
-
-def _check_of_finding(finding: dict, group_of: dict) -> str | None:
-    tail = str(finding.get("key", "")).rsplit("/", 1)[-1]
-    for name in group_of:
-        if tail == name or tail.startswith(name + "."):
-            return name
-    return None
 
 
 def _configuration(root, subject: str):
@@ -584,11 +589,12 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
     holdout, batches = _rotation(root, cycle, wave, head, 0)
     output["holdout"] = holdout
     output["holdout_batches"] = batches
-    output["metrics"]["round"] = _round_write(
-        root, cycle, wave, run, head, "done", [one["id"] for one in stories],
-        [], needs, [], list(record.get("flaky") or []),
-        str(record.get("base", "") or base), "", 0.0,
-        holdout=holdout, batches=len(batches))
+    with _round_refused_is_h(wave, head):  # path F refuses loud, like path E
+        output["metrics"]["round"] = _round_write(
+            root, cycle, wave, run, head, "done", [one["id"] for one in stories],
+            [], needs, [], list(record.get("flaky") or []),
+            str(record.get("base", "") or base), "", 0.0,
+            holdout=holdout, batches=len(batches))
     return output
 
 
@@ -887,18 +893,12 @@ def _highest_criticality(root, stories: list[str]) -> str:
 def _findings_of(scope, measured: treejob.Measured, run: str) -> list[dict]:
     """The findings of a failed measurement (D7): every failing check that
     carries none of its own gains the default finding, and each default's
-    observed text is the failing check's own lines. A row finding's check is
-    read from the carried map first — the key's tail is cut on a long
-    path."""
+    observed text is the failing check's own lines. Which check a finding
+    belongs to is read from the carried map alone (C1-5) — no reader parses
+    the key, whose tail a long path cuts."""
     own = list(measured.findings)
     keys_of = {str(one.get("key", "")) for one in own}
     named = {name for key, name in measured.check_of.items() if key in keys_of}
-    for one in own:  # the tail, for a finding the map somehow missed
-        tail = str(one.get("key", "")).rsplit("/", 1)[-1]
-        for check in measured.metrics.get("checks", {}):
-            if tail == check or tail.startswith(check + "."):
-                named.add(check)
-                break
     out = own
     for check in _table():
         row = measured.metrics.get("checks", {}).get(check.name, {})

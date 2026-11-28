@@ -2,6 +2,7 @@
 RESOLUTIONS-gates P2): lanes, load, only, the finding, the ties."""
 
 import subprocess
+import re
 import time
 from pathlib import Path
 
@@ -10,6 +11,10 @@ import pytest
 from tests.unit import wave_project
 from vsdd.gates import treejob
 from vsdd.gates.treejob import Cmd, Check, Outcome, Scope
+
+#: The characters a flat double-quoted frontmatter line cannot carry verbatim
+#: (C1-1): the test-side oracle for the key cutter's digest branch.
+_UNSAFELY_CARRIED = re.compile(r'["\\\x00-\x1f\x7f]')
 
 
 def _scope(tmp_path: Path) -> Scope:
@@ -340,9 +345,24 @@ def test_finding_schema(tmp_path):
         treejob.finding(scope, "suite", title="t", observed="o", repro="")
     long_clause = "C" * 250
     two = treejob.finding(scope, "suite", title="t", observed="o", repro="r", clause=long_clause)
-    assert len(two["key"]) == 200 and "~" in two["key"]
+    # C2-1: one cutter, the key fits the flat `source: "<key>"` line (190)
+    assert len(two["key"]) == 190 and "~" in two["key"]
     plain = "integration:.factory/factory.toml:W-01/suite." + long_clause
-    assert two["key"].startswith(plain[:183] + "~")
+    assert two["key"].startswith(plain[:173] + "~")
+    # C1-1: a key holding a character the flat ``source: "<key>"`` line cannot
+    # carry verbatim — a quote, a backslash, a control character, a newline —
+    # takes the digest form too, pure in the key, and stays within the limit
+    for where in ('tests/a"b/x.py', "tests/a\\b/x.py", "tests/a\tb/x.py",
+                  "tests/a\nb/x.py"):
+        made = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
+                               path=where)
+        assert "~" in made["key"] and len(made["key"]) <= treejob.KEY_LIMIT, made["key"]
+        assert not _UNSAFELY_CARRIED.search(made["key"]), made["key"]
+    odd = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
+                          path='tests/a"b/x.py')
+    other = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
+                            path='tests/a"b/y.py')
+    assert other["key"] != odd["key"]  # the digest keeps the keys apart
     # valid against the shipped schema
     from vsdd.schema import validate
     from vsdd.state.store import _registry, schema_of

@@ -261,8 +261,8 @@ def test_integration_not_ours(tmp_path):
     # a plain directory: moved out of .worktrees/, not git-removed
     assert "moves it out of .worktrees/" in output["error"]
     assert (integration / "stray.txt").exists()  # 5.3: the person removes it
-    remedy_target = ns.root / ".worktrees" / "_integration.stray"
-    integration.rename(remedy_target)  # the remedy, run
+    remedy_target = tmp_path / "moved"  # the remedy as written: out of .worktrees/
+    integration.rename(remedy_target)
     output, _ = _work(ns)
     assert output["passed"] is True, output["failures"]
     assert (remedy_target / "stray.txt").exists()  # the person's files survive
@@ -725,6 +725,30 @@ def test_evidence_refused(tmp_path, monkeypatch):
     assert not [one for one in (closure.get("stages") or {}) if one.startswith("gate-r")]
 
 
+def test_cached_round_refused(tmp_path, monkeypatch):
+    """5.1 h on the cached path (WR-gate-wave-7): a passing record at the
+    head is served with the round written first, and a store that refuses
+    that write answers path H — the gate shape with the reason — instead of
+    crashing out of ``measure`` with an internal error."""
+    from vsdd.state import cycles as cycles_mod
+    from vsdd.state.store import StoreRefused
+
+    ns = delivered(tmp_path)
+    head = _head(ns.root)
+    output, _ctx = _work(ns)
+    assert output["passed"] is True, output["failures"]
+
+    def refusing(*a, **k):
+        raise StoreRefused("over_cap", "wave.W-01.json is over its cap")
+
+    monkeypatch.setattr(cycles_mod, "closure_update", refusing)
+    served = _measure(ns, scenarios=[])
+    assert served["ok"] is False and served["passed"] is False, served
+    assert served["error"] == "the wave round was refused: over_cap"
+    assert served["failures"] == [served["error"]]
+    assert served["sha"] == head
+
+
 # ---------------------------------------------------- the base reference ---
 
 
@@ -1053,8 +1077,8 @@ def test_integration_unregistered_with_git(tmp_path):
     assert output["ok"] is False and "not the tool's worktree" in output["error"]
     assert "moves it out of .worktrees/" in output["error"]
     assert "git worktree remove" not in output["error"]
-    remedy_target = ns.root / ".worktrees" / "_integration.stray"
-    integration.rename(remedy_target)  # the remedy, run as written
+    remedy_target = tmp_path / "moved"  # the remedy as written: out of .worktrees/
+    integration.rename(remedy_target)
     output, _ = _work(ns)
     assert output["passed"] is True, output["failures"]
     assert (remedy_target / "keep.txt").exists()

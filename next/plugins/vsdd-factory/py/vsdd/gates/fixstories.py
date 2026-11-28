@@ -1,10 +1,15 @@
 """Fix stories for a failed wave gate (plan gate-wave.md 3.4, D8).
 
 One story of kind ``fix`` per failing check: minted in ``E-0``, its
-``source`` the first finding's key, written where ``check_text`` is clean,
-admitted by ``admission.admit(..., admitted_by=run)``. An undelivered story
-of the cycle that already carries the ``source`` is admitted again, never
-written twice. ``story new-fix`` reuses this module.
+``source`` the first finding's key as treejob cut it (C2-1: one cutter, so
+the source is always the key the reader matched; C1-1: the cutter leaves the
+key flat-line safe by construction, and the line carries it verbatim — a key
+that cannot sit on the flat ``source:`` line is a refusal line, never a
+rewritten source), written where ``check_text`` is clean, admitted by
+``admission.admit(..., admitted_by=run)``. An undelivered story of the cycle
+that already carries the ``source`` is admitted again, never written twice.
+Each finding carries the name of its check on the private ``_check`` field
+(C1-5), which the story's body reads. ``story new-fix`` reuses this module.
 
 Nothing leaves the module: a group whose story cannot be written or admitted
 is answered as a line, and the other groups are served.
@@ -47,7 +52,11 @@ def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, cr
     from ..state.worktrees import WorktreeError
 
     try:
-        source = _source_of(str(findings[0].get("key", "")) if findings else group)
+        # the key as the source, uncut again (C2-1) and written verbatim
+        # (C1-1): the one cutter is treejob's, and its keys fit the flat
+        # ``source:`` line by design; a key that would not sit on it
+        # verbatim is refused at the write, never rewritten
+        source = str(findings[0].get("key", "")) if findings else group
         ident = _undelivered_with_source(root, cycle, source)
         if ident is None:
             ident = _write_story(root, cycle, origin, group, findings, criticality, source)
@@ -57,22 +66,6 @@ def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, cr
     unit = dict(unit)
     unit["fixes"] = [str(one.get("key", "")) for one in findings]
     return unit
-
-
-#: The most a flat frontmatter line may hold (the artifacts rule's own cap).
-_SOURCE_LIMIT = 190
-
-
-def _source_of(key: str) -> str:
-    """The finding key as the story's ``source`` (D8): a key over the flat
-    line's 200 characters keeps its head and gains a short digest, so one
-    key answers one source and the lookup finds the story again."""
-    if len(key) <= _SOURCE_LIMIT:
-        return key
-    import hashlib
-
-    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
-    return f"{key[:_SOURCE_LIMIT - 17]}~{digest}"
 
 
 class _Refusal(Exception):
@@ -157,7 +150,7 @@ def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: s
             "priority: P0",
             f"criticality: {criticality}",
             "contracts: []",
-            f'source: "{_clean(source)}"',
+            f'source: "{source}"',  # verbatim (C1-1): the key itself, or the group is a line
             "---",
             "",
         ]
@@ -169,14 +162,17 @@ def _clean(title: str) -> str:
 
 
 def _body(origin: str, group: str, findings: list) -> str:
+    """One acceptance criterion per failing check (D8). Each finding carries
+    its check on the private ``_check`` field, stamped by the caller from
+    the worker's carried map (C1-5: no reader parses the key, whose tail a
+    long path cuts); a finding served without one names its group."""
     from .treejob import command_of
 
     lines = ["## Acceptance criteria", ""]
     seen: set[str] = set()
     number = 1
     for one in findings:
-        tail = str(one.get("key", "")).rsplit("/", 1)[-1] or group
-        command = command_of(tail)
+        command = command_of(str(one.get("_check", "")) or group)
         if command in seen:
             continue  # one acceptance criterion a failing check (D8)
         seen.add(command)
