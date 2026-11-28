@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "score-data.schema.json",
+  "type": "object",
+  "description": "Step data of the discover scorers (pipeline.md 2.10.8): one score per idea and dimension.",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "description": "The scores the scorers gave.",
+      "items": {
+        "type": "object",
+        "description": "One scorer's score of one idea.",
+        "properties": {
+          "idea": {"type": "string", "description": "The idea scored."},
+          "dimension": {"type": "string", "description": "The scoring dimension."},
+          "evidence": {"type": "string", "description": "What the score rests on."},
+          "value": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "From 1 to 10."
+          }
+        },
+        "required": ["idea", "dimension", "evidence", "value"]
+      }
+    }
+  },
+  "required": ["scores"]
+}

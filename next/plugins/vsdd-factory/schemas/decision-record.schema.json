@@ -15,6 +15,7 @@
     },
     "note": { "type": "string", "description": "The free text after --; empty when the kind needs none." },
     "digest": { "type": "string", "description": "The digest of what is being decided: the specification file set for spec (topic digests), the commit for release. Empty when the kind carries none." },
+    "ref": { "type": "string", "description": "A release decision: the ref its digest was measured on." },
     "opened": { "type": "string", "description": "ISO 8601 UTC, whole seconds, ending Z." },
     "settled": { "type": "string", "description": "The settle time; absent while open." },
     "settled_by": { "type": "string", "enum": ["session", "terminal", "import"] },

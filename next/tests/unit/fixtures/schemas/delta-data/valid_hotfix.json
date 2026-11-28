@@ -1,0 +1,11 @@
+{
+  "intent": "bug-fix",
+  "severity": "critical",
+  "contracts_changed": ["BC-9.01.003"],
+  "contracts_added": ["BC-9.01.004"],
+  "modules": ["checkout cart", "café listé"],
+  "critical_modules": ["café listé"],
+  "cross_repo": ["vsdd-docs"],
+  "ui": true,
+  "files_estimate": 3
+}

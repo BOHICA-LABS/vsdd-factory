@@ -1,0 +1,10 @@
+{
+  "epics": [
+    {
+      "id": "E-1",
+      "title": "Menu storage",
+      "contracts": "BC-9.01.002",
+      "stories": []
+    }
+  ]
+}

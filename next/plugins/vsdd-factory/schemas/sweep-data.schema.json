@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sweep-data.schema.json",
+  "type": "object",
+  "description": "Step data of a maintain sweep (pipeline.md 2.10.8): the sweep's name and the findings it made.",
+  "properties": {
+    "sweep": {
+      "type": "string",
+      "description": "The sweep's name."
+    },
+    "findings": {
+      "type": "array",
+      "description": "The findings the sweep made.",
+      "items": { "$ref": "finding.schema.json" }
+    },
+    "fixable": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Keys of the findings that can be fixed mechanically."
+    }
+  },
+  "required": ["sweep", "findings", "fixable"]
+}

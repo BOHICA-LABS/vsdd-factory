@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release-result.schema.json",
+  "type": "object",
+  "description": "Output of vsdd release (state.md 2.16: idempotent; each run does the next missing part).",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the run did the next missing part of the release; false with error set."
+    },
+    "error": {"type": "string", "description": "One line; empty when ok."},
+    "state": {
+      "type": "string",
+      "description": "The part of the release the command reached; empty when it could not run."
+    },
+    "version": {
+      "type": "string",
+      "description": "The version the release prepares or published; empty when the command could not run."
+    },
+    "tag": {
+      "type": "string",
+      "description": "The release tag; empty until the publish part makes it."
+    }
+  },
+  "required": ["ok", "error", "state", "version", "tag"]
+}

@@ -1,0 +1,1 @@
+$.config.review_rules: expected string, got integer

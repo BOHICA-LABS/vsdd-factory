@@ -15,7 +15,8 @@ Every shape is such a file, and package C1 delivers all of them: the step result
 ([[schema:review-data]], [[schema:fix-data]], [[schema:ruling-data]], [[schema:holdout-data]],
 [[schema:intake-data]], [[schema:implement-data]] and the others registered as schemas); the output of each
 tool command a script relays ([[schema:survey]], [[schema:checkpoint-result]], [[schema:delivery-data]],
-[[schema:gate-result]], [[schema:wave-gate-data]]); and the records ([[topic:machine-records]]). No shape is
+[[schema:gate-result]], [[schema:wave-gate-data]], [[schema:release-result]] and
+[[schema:repos-split-result]]); and the records ([[topic:machine-records]]). No shape is
 defined only as a field table, and no `S_*` literal in `workflow-lib/prelude.js` is written by hand: the
 build generates every one from its file, and `tools/build.py --check` fails on one that is not.
 
@@ -26,10 +27,14 @@ so the files compose freely and the literals never carry one.
 Rules that apply across them:
 
 - `data` in a step result is required (it may be empty). The script never reads a field the schema does not
-  require: every field a script reads is required by that step's data schema.
+  require: every field a script reads is required by that step's data schema. A fact an agent's row or method
+  names that the step's data schema does not declare is not a `data` field: the agent says it in `summary`,
+  except a field a script reads, which stays in `data` and is named in the method's Result until a schema
+  types it (decision D40, item 23).
 - A tool command a script relays prints every field of its output schema on every exit, with an empty value
   (`""`, `0`, `false`, `[]`, `{}`) where it has nothing to say, an error included. Every field of those
-  schemas is therefore required, and a clerk relaying an error invents nothing. When the clerk returns
+  schemas is therefore required, and a clerk relaying an error invents nothing. Each of those schemas
+  declares `ok` and `error`: the dispatcher prints both on every refusal. When the clerk returns
   nothing twice, `relay()` returns that same empty object for the schema it was given, with `ok: false` and
   `error` set ([[topic:prelude-steps]]).
 - The checkpoint's output is the workflow result's `status`, `progress`, `decisions` and `next`, typed as
@@ -41,6 +46,9 @@ Rules that apply across them:
   ([[schema:finding]], [[topic:verdicts]]).
 - A walled finding is carried as its walled key and severity only, except inside the holdout class
   ([[topic:walled-findings]]).
+- A schema that becomes a prelude literal gives each property one `type` name. The workflow harness refuses
+  a `oneOf`, an `anyOf` and a list of types, and `emptyOf()` has no empty value for one; so
+  `survey.config.tier_override` stays untyped, and `config` requires no member, until both read a union.
 - The hook runner re-validates nothing the platform has already validated: the `step-results` rule reads only
   the fields it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
   `finding.schema.json`.

@@ -1,0 +1,10 @@
+{
+  "scores": [
+    {
+      "idea": "Import from a folder of reports",
+      "dimension": "novelty",
+      "evidence": "No competitor reads the raw report tree.",
+      "value": "7"
+    }
+  ]
+}

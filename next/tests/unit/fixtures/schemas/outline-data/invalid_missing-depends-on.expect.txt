@@ -1,0 +1,1 @@
+$.epics[0].stories[0].depends_on: missing required property 'depends_on'

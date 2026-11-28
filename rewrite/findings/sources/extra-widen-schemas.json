@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WB-schemas-1",
+    "origin": "widening schemas, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/release.md (output line, line 49), rewrite/spec/commands/repos-split.md (output line, line 39), rewrite/spec/registry.toml ([schema.release-result] and [schema.repos-split-result] summaries)",
+    "problem": "The two tool outputs now carry error beside ok (schemas release-result and repos-split-result declare ok and error, both required, as decision D4 and the relay rule need), but the two command spec files still give the output field lists without error: release.md says 'The command prints {ok, state, version, tag}' and repos-split.md says 'Output: {ok, repos}'. The registry summaries repeat the omission: 'Output of vsdd release: ok, state, version, tag.' and 'Output of vsdd repos split: ok, repos.'. A command spec that disagrees with its schema's required fields is the stale-sentence case the unit's plan section 2 names for SP/commands/ (a finding with its replacement, not a unit edit). Found with the plan section 8 return's search of rewrite/spec for '{ok, state, version, tag}' and '{ok, repos}'.",
+    "proposed_resolution": "In rewrite/spec/commands/release.md the output line becomes '{ok, error, state, version, tag}'; in rewrite/spec/commands/repos-split.md it becomes '{ok, error, repos}'; in rewrite/spec/registry.toml the two summaries become 'Output of vsdd release: ok, error, state, version, tag.' and 'Output of vsdd repos split: ok, error, repos.'. After the registry.toml summaries are edited, the orchestrating session regenerates the package briefs, so that packages/C1.md lines 46-47 read 'ok, error, state, version, tag' and 'ok, error, repos'. Owner: the release package G7, which owns both command files (the spec pass or the orchestrating session applies it; C1's unit cannot, the files are outside its paths).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

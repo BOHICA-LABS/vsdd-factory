@@ -1,0 +1,14 @@
+{
+  "id": "release",
+  "kind": "release",
+  "status": "approved",
+  "choice": "release",
+  "values": {},
+  "note": "",
+  "digest": "e69de29bb2d1d643",
+  "ref": "refs/heads/develop",
+  "opened": "2026-11-24T12:00:00Z",
+  "settled": "2026-11-24T13:00:00Z",
+  "settled_by": "session",
+  "settled_by_session": "sess-1234-5678"
+}

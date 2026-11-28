@@ -1,0 +1,9 @@
+{
+  "modules": [
+    {
+      "name": "export",
+      "paths": ["src/export/**/*.py"],
+      "files": 12
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+$.config.holdout.must_pass_min: missing required property 'must_pass_min'

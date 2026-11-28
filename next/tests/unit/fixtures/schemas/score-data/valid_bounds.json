@@ -1,0 +1,22 @@
+{
+  "scores": [
+    {
+      "idea": "Import from a folder of reports",
+      "dimension": "novelty",
+      "evidence": "No competitor reads the raw report tree.",
+      "value": 1
+    },
+    {
+      "idea": "Import from a folder of reports",
+      "dimension": "challenge",
+      "evidence": "The report formats vary widely.",
+      "value": 10
+    },
+    {
+      "idea": "Scheduled re-ingest",
+      "dimension": "novelty",
+      "evidence": "Common in the category.",
+      "value": 5.5
+    }
+  ]
+}

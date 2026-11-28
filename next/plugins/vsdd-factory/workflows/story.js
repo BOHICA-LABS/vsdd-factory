@@ -896,7 +896,7 @@ const S_STORY_UNIT = {
       "items": {
         "type": "string"
       },
-      "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+      "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
     },
     "acs": {
       "type": "array",
@@ -1247,7 +1247,7 @@ const S_STEP_RESULT = {
     },
     "head": {
       "type": "string",
-      "description": "Commit the step left its branch at; empty if it made none."
+      "description": "The commit the step's worktree is at when it returns. A step that ends with a gate returns that gate's sha, also when it committed nothing: gated() passes a gate only when its sha equals head. Empty when the step has no worktree, or no shell to read it."
     },
     "artifacts": {
       "type": "array",
@@ -2254,7 +2254,7 @@ const S_SURVEY = {
             "items": {
               "type": "string"
             },
-            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
           },
           "acs": {
             "type": "array",
@@ -2423,7 +2423,39 @@ const S_SURVEY = {
     },
     "config": {
       "type": "object",
-      "description": "The configuration values a run needs: tier_override, review_rules, and holdout with its three thresholds (topic:holdout-findings)."
+      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
+      "properties": {
+        "review_rules": {
+          "type": "string",
+          "description": "The path of review-rules.md; empty when the project has none."
+        },
+        "holdout": {
+          "type": "object",
+          "description": "The thresholds holdoutFindings() needs, each a ratio from 0 to 1.",
+          "properties": {
+            "mean_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "must_pass_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stddev_max": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "mean_min",
+            "must_pass_min",
+            "stddev_max"
+          ]
+        }
+      }
     },
     "limits": {
       "type": "object",
@@ -2906,7 +2938,7 @@ const S_WAVE_GATE = {
             "items": {
               "type": "string"
             },
-            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
           },
           "acs": {
             "type": "array",
@@ -3153,7 +3185,7 @@ const S_WAVE_GATE = {
             "items": {
               "type": "string"
             },
-            "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+            "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
           },
           "acs": {
             "type": "array",
@@ -3377,6 +3409,469 @@ const S_WAVE_GATE = {
     "holdout",
     "test_output",
     "changed_files"
+  ]
+};
+const S_DELTA_DATA = {
+  "type": "object",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "feature",
+        "enhancement",
+        "bug-fix",
+        "deprecation",
+        "port"
+      ],
+      "description": "The change the delta makes: feature, enhancement, bug-fix, deprecation or port."
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "",
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "description": "Of a bug fix; empty for any other intent."
+    },
+    "contracts_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The contract ids the delta changes."
+    },
+    "contracts_added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The contract ids the delta adds."
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The module names the delta touches."
+    },
+    "critical_modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Those of modules that are critical; empty when none."
+    },
+    "cross_repo": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The repositories touched."
+    },
+    "ui": {
+      "type": "boolean",
+      "description": "Whether the change has a user-visible surface."
+    },
+    "files_estimate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The estimated count of files the change touches."
+    }
+  },
+  "required": [
+    "intent",
+    "severity",
+    "contracts_changed",
+    "contracts_added",
+    "modules",
+    "critical_modules",
+    "cross_repo",
+    "ui",
+    "files_estimate"
+  ]
+};
+const S_OUTLINE_DATA = {
+  "type": "object",
+  "properties": {
+    "epics": {
+      "type": "array",
+      "description": "The epics of the plan.",
+      "items": {
+        "type": "object",
+        "description": "One epic and the stories that realise it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The epic id."
+          },
+          "title": {
+            "type": "string",
+            "description": "The epic's title."
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contract ids the epic realises."
+          },
+          "stories": {
+            "type": "array",
+            "description": "The epic's stories.",
+            "items": {
+              "type": "object",
+              "description": "One story of the epic.",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The story id."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "The story's title."
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The story ids this story depends on."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "depends_on"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "contracts",
+          "stories"
+        ]
+      }
+    }
+  },
+  "required": [
+    "epics"
+  ]
+};
+const S_MODULE_MAP_DATA = {
+  "type": "object",
+  "properties": {
+    "modules": {
+      "type": "array",
+      "description": "The modules of the codebase.",
+      "items": {
+        "type": "object",
+        "description": "One module of the map.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The module's name."
+          },
+          "language": {
+            "type": "string",
+            "description": "The module's implementation language."
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The path globs the module covers."
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of source files in the module."
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "paths",
+          "files"
+        ]
+      }
+    }
+  },
+  "required": [
+    "modules"
+  ]
+};
+const S_SCORE_DATA = {
+  "type": "object",
+  "properties": {
+    "scores": {
+      "type": "array",
+      "description": "The scores the scorers gave.",
+      "items": {
+        "type": "object",
+        "description": "One scorer's score of one idea.",
+        "properties": {
+          "idea": {
+            "type": "string",
+            "description": "The idea scored."
+          },
+          "dimension": {
+            "type": "string",
+            "description": "The scoring dimension."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "What the score rests on."
+          },
+          "value": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "From 1 to 10."
+          }
+        },
+        "required": [
+          "idea",
+          "dimension",
+          "evidence",
+          "value"
+        ]
+      }
+    }
+  },
+  "required": [
+    "scores"
+  ]
+};
+const S_SWEEP_DATA = {
+  "type": "object",
+  "properties": {
+    "sweep": {
+      "type": "string",
+      "description": "The sweep's name."
+    },
+    "findings": {
+      "type": "array",
+      "description": "The findings the sweep made.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stable identity, <category>:<path>:<symbol or clause>. The same defect has the same key in every pass."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spec-fidelity",
+              "test",
+              "code",
+              "security",
+              "integration",
+              "performance",
+              "accessibility",
+              "ux",
+              "docs",
+              "spec",
+              "traceability",
+              "holdout",
+              "formal",
+              "coverage"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "integration",
+              "system",
+              "spec"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "product-owner",
+              "architect",
+              "ux-designer",
+              "story-writer",
+              "test-writer",
+              "implementer",
+              "verifier",
+              "technical-writer",
+              "devops",
+              "codebase-analyzer",
+              "demo-recorder"
+            ],
+            "description": "The roster agent that should fix it. Fixes are routed on this field."
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative to the root of the reviewed tree: the unit's worktree for a story, the integration worktree for a wave or a release, the project root for files under .factory/."
+              },
+              "line_start": {
+                "type": "integer"
+              },
+              "line_end": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "spec_ref": {
+            "type": "string",
+            "description": "Contract clause or acceptance criterion violated; empty if none."
+          },
+          "repro": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Command or scenario that shows the defect; empty if none."
+          },
+          "observed": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "severity",
+          "category",
+          "scope",
+          "owner",
+          "location",
+          "spec_ref",
+          "repro",
+          "observed",
+          "expected"
+        ]
+      }
+    },
+    "fixable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Keys of the findings that can be fixed mechanically."
+    }
+  },
+  "required": [
+    "sweep",
+    "findings",
+    "fixable"
+  ]
+};
+const S_RELEASE = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the run did the next missing part of the release; false with error set."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "state": {
+      "type": "string",
+      "description": "The part of the release the command reached; empty when it could not run."
+    },
+    "version": {
+      "type": "string",
+      "description": "The version the release prepares or published; empty when the command could not run."
+    },
+    "tag": {
+      "type": "string",
+      "description": "The release tag; empty until the publish part makes it."
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "state",
+    "version",
+    "tag"
+  ]
+};
+const S_REPOS_SPLIT = {
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the member repositories were split; false with error set."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "repos": {
+      "type": "array",
+      "description": "The member repositories.",
+      "items": {
+        "type": "object",
+        "description": "One [[repo]] entry: the keys every entry carries.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The repository's name."
+          },
+          "path": {
+            "type": "string",
+            "description": "The repository's path."
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ok",
+    "error",
+    "repos"
   ]
 };
 // <<< generated:schemas

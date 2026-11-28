@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "error": "",
+  "repos": [
+    { "name": "app", "path": "../app" },
+    { "name": "lib", "path": "../lib" }
+  ]
+}

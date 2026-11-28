@@ -1,0 +1,1 @@
+$.findings[0].owner: value 'adversary' is not one of

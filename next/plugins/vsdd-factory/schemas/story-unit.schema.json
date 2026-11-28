@@ -20,7 +20,7 @@
     "bc_paths": {
       "type": "array",
       "items": {"type": "string"},
-      "description": "The absolute project path of each id in bcs, in the same order (S5P-N11: a reviewer has no shell to resolve an id)."
+      "description": "The absolute project path of each id in bcs, in the same order; the empty string in the position of an id that derives to no project file (S5P-N11: a reviewer has no shell to resolve an id)."
     },
     "acs": {"type": "array", "items": {"type": "string"}, "description": "Acceptance criteria."},
     "conventions": {

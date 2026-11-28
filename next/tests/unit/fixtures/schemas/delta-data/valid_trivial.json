@@ -1,0 +1,11 @@
+{
+  "intent": "feature",
+  "severity": "",
+  "contracts_changed": [],
+  "contracts_added": [],
+  "modules": [],
+  "critical_modules": [],
+  "cross_repo": [],
+  "ui": false,
+  "files_estimate": 0
+}

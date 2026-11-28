@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "repos-split-result.schema.json",
+  "type": "object",
+  "description": "Output of vsdd repos split (state.md 2.16: member repositories; [[repo]] entries appended to factory.toml).",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "Whether the member repositories were split; false with error set."
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "repos": {
+      "type": "array",
+      "description": "The member repositories.",
+      "items": {
+        "type": "object",
+        "description": "One [[repo]] entry: the keys every entry carries.",
+        "properties": {
+          "name": { "type": "string", "description": "The repository's name." },
+          "path": { "type": "string", "description": "The repository's path." }
+        },
+        "required": ["name", "path"]
+      }
+    }
+  },
+  "required": ["ok", "error", "repos"]
+}

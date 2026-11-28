@@ -1,0 +1,1 @@
+$.scores[0].value: 0 is less than the minimum 1

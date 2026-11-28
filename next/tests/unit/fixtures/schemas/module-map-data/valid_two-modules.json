@@ -1,0 +1,16 @@
+{
+  "modules": [
+    {
+      "name": "export",
+      "language": "python",
+      "paths": ["src/export/**/*.py"],
+      "files": 12
+    },
+    {
+      "name": "web",
+      "language": "typescript",
+      "paths": ["web/src/**/*.ts"],
+      "files": 40
+    }
+  ]
+}

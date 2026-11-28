@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-schemas-1",
+    "outcome": "fixed",
+    "what_was_done": "The four missing descriptions added in the reviewer's words: release-result.schema.json ok ('Whether the run did the next missing part of the release; false with error set.'), version ('The version the release prepares or published; empty when the command could not run.') and tag ('The release tag; empty until the publish part makes it.'); repos-split-result.schema.json ok ('Whether the member repositories were split; false with error set.'). tools/build.py run, so S_RELEASE and S_REPOS_SPLIT carry them. T2 (test_every_field_is_typed_and_required) now asserts a non-empty string description at every property node of the seven. Break verified in a scratch mutation pass: deleting delta-data's intent description fails the test.",
+    "where": "next/plugins/vsdd-factory/schemas/release-result.schema.json; next/plugins/vsdd-factory/schemas/repos-split-result.schema.json; next/tests/unit/test_schemas_widen.py::test_every_field_is_typed_and_required"
+  },
+  {
+    "id": "WR-schemas-2",
+    "outcome": "fixed",
+    "what_was_done": "T3 became a structural test, test_constraints_match_the_designs, over a hand-typed CONSTRAINTS table: at every node of the seven and of survey.config and survey.config.holdout it compares the property list, each property's type, enum, minimum and maximum, the items type (or $ref), the required list, and the absence of additionalProperties. T8 replaced by test_holdout_range_is_the_configurations and test_holdout_range_is_the_configurations_refused, parametrized over the three thresholds with 0, 1 and 0.85 accepted and -0.01 and 1.01 refused, each through config.loads and validate, plus test_holdout_threshold_missing_is_refused: each threshold removed from a full holdout, refused with 'missing required property'. T4's opened case adds a key at every nested object of each valid fixture (_opened). valid_hotfix.json fills contracts_changed, contracts_added and cross_repo; one story id in valid_two-epics.json became '../S-9.04' (plan 5.1's case). All seven reviewer breaks verified in the scratch pass, each failing a named test: must_pass_min maximum 2, must_pass_min minimum -1, stddev_max minimum -1, stddev_max and mean_min removed from holdout's required, additionalProperties false on the epic items, the delta-data list items typed integer.",
+    "where": "next/tests/unit/test_schemas_widen.py::test_constraints_match_the_designs, ::test_holdout_range_is_the_configurations, ::test_holdout_range_is_the_configurations_refused, ::test_holdout_threshold_missing_is_refused, ::test_worked_examples; next/tests/unit/fixtures/schemas/delta-data/valid_hotfix.json; next/tests/unit/fixtures/schemas/outline-data/valid_two-epics.json"
+  },
+  {
+    "id": "WR-schemas-3",
+    "outcome": "fixed",
+    "what_was_done": "The dead assertion pair replaced with: assert isinstance(sub.get('type'), str) or set(sub) <= {'$ref', 'description'} — a type list fails, a lone $ref (with or without a description) passes, as plan T2 allows. Verified: a property typed ['string', 'null'] fails test_every_field_is_typed_and_required; a probe property that is a lone $ref to finding.schema.json passes it.",
+    "where": "next/tests/unit/test_schemas_widen.py::test_every_field_is_typed_and_required"
+  },
+  {
+    "id": "WR-schemas-4",
+    "outcome": "fixed",
+    "what_was_done": "The description of proven now reads 'A verify closure, or the import closure of _standing: the ids of the properties it proved.', matching decisions.py::proven_properties (which unions the import closure of _standing) and topics/importer.md. T11 asserts 'import closure' in the description. Break verified: restoring the old text fails test_ref_and_proven_are_declared. tools/build.py run (closure-record is no prelude literal, so the prelude is unchanged by this one).",
+    "where": "next/plugins/vsdd-factory/schemas/closure-record.schema.json; next/tests/unit/test_schemas_widen.py::test_ref_and_proven_are_declared"
+  },
+  {
+    "id": "WR-schemas-5",
+    "outcome": "fixed",
+    "what_was_done": "Changed promise 3.2's prose, which the finding is about (the structural promises stand: type object, no required, no tier_override property, review_rules and holdout typed as before). The config description now reads: 'The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.' — every member of survey-plan's path A (survey-plan.md 3.1), so the text survives the stage-2 landing instead of naming a partial set. New test test_config_description_names_the_surveys_members asserts the description names all seven members and that the S_SURVEY literal carries the same text; break verified (dropping 'frame' fails it). Disclosed to B4a and B5: the stage-2 commit of L2-catchup-fix-1 no longer owes the description edit, only its typing and requiring duties (tier_override oneOf, members required); see the L2-catchup-fix-1 object below. tools/build.py run.",
+    "where": "next/plugins/vsdd-factory/schemas/survey.schema.json (config description, also in S_SURVEY of next/workflow-lib/prelude.js); next/tests/unit/test_schemas_widen.py::test_config_description_names_the_surveys_members"
+  },
+  {
+    "id": "WR-schemas-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) The relayed list in result-schemas.md now names [[schema:release-result]] and [[schema:repos-split-result]] beside survey, checkpoint-result, delivery-data, gate-result and wave-gate-data; spec_lint runs clean. (2) WB-schemas-1's proposed_resolution in rewrite/findings/sources/extra-widen-schemas.json extended: after the registry.toml summaries are edited, the orchestrating session regenerates the package briefs, so packages/C1.md lines 46-47 read 'ok, error, state, version, tag' and 'ok, error, repos'.",
+    "where": "rewrite/spec/topics/result-schemas.md (second paragraph); rewrite/findings/sources/extra-widen-schemas.json (WB-schemas-1)"
+  },
+  {
+    "id": "WR-schemas-7",
+    "outcome": "fixed",
+    "what_was_done": "The rule sentence in result-schemas.md now cites '(decision D40, item 23)' instead of '(S5P-N2 part 3)'; spec_lint runs clean. The S5P-N2 outcome is corrected in the S5P-N2 object below: part 3 is settled by decision D40 item 23 ('Not typed: they stay in data, named in each method's Result'), which the rule sentence built here states; part 2 goes to the agent units by package id, A2a, A3, A2b, A4 and A5, as RESOLUTIONS-agents.md WG2-agents-6 plans. No code change beyond the citation; the ledger entry's packages stay ['C1'] per the finding.",
+    "where": "rewrite/spec/topics/result-schemas.md (first rule bullet); rewrite/findings/outcomes/widen-schemas-fix.json (the corrected S5P-N2 outcome)"
+  },
+  {
+    "id": "S5P-N2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Corrected outcome. Part 1 built: the rule is stated in rewrite/spec/topics/result-schemas.md after 'required by that step's data schema.' — a fact an agent's row or method names that the data schema does not declare is a summary line, except a field a script reads, which stays in data until a schema types it. Part 3 is settled, no longer open: decision D40 item 23 ('Five fields a script reads that are in no schema — Not typed: they stay in data, named in each method's Result') is the decision the rule sentence states, so it cites that decision. Part 2 is the only remainder and has owners by package id from RESOLUTIONS-agents.md WG2-agents-6: A2a (agents-product), A3 (agents-analysis), A2b (agents-architect), A4 (agents-builders) and A5 (agents-support), each for its own rows (tests_added, harnesses, files_covered, screens and the like move to labelled summary lines).",
+    "where": "rewrite/spec/topics/result-schemas.md (first rule bullet, citing decision D40 item 23); owners recorded here for the ledger"
+  },
+  {
+    "id": "L2-catchup-fix-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Outcome updated by this fix round. Parts 1 and 2 stand as built (config.review_rules and config.holdout typed, not required, with fixtures). The stage-2 remainder for prelude (3) (B4a and B5) shrinks by one duty: the config description is already the stage-2 text naming every path-A member (WR-schemas-5, with test_config_description_names_the_surveys_members holding it); stage 2 still owes emptyOf() giving null for a null branch, validateValue/minimal/alternate reading oneOf, the canned surveys of TW/ carrying the three members, tier_override typed as a oneOf with the three members required, the dispatch.empty_of and S/survey.py::_empty hunks, and holdoutFindings() with W3. The holding tests are renamed: test_holdout_range_is_the_configurations and test_holdout_range_is_the_configurations_refused (parametrized over mean_min, must_pass_min and stddev_max) and test_holdout_threshold_missing_is_refused, replacing test_holdout_low_bound_matches_the_configuration and test_holdout_high_bound_matches_the_configuration.",
+    "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/tests/unit/test_schemas_widen.py::test_holdout_range_is_the_configurations, ::test_holdout_range_is_the_configurations_refused, ::test_holdout_threshold_missing_is_refused, ::test_config_description_names_the_surveys_members"
+  }
+]

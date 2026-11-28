@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "workflow": "verify",
+  "subject": "",
+  "cycle": "product-1",
+  "state": "closed",
+  "stages": {
+    "verify": { "at": "2026-11-24T11:30:00Z" }
+  },
+  "proven": ["VP-9.01.001", "VP-9.01.002"],
+  "flaky": []
+}

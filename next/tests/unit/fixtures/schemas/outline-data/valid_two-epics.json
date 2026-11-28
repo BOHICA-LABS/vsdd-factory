@@ -1,0 +1,27 @@
+{
+  "epics": [
+    {
+      "id": "E-1",
+      "title": "Café ordering",
+      "contracts": ["BC-9.01.001"],
+      "stories": []
+    },
+    {
+      "id": "E-2",
+      "title": "Menu storage",
+      "contracts": ["BC-9.01.002"],
+      "stories": [
+        {
+          "id": "S-9.02 first",
+          "title": "Store the menu",
+          "depends_on": []
+        },
+        {
+          "id": "../S-9.04",
+          "title": "Serve the menu",
+          "depends_on": ["S-9.02 first"]
+        }
+      ]
+    }
+  ]
+}

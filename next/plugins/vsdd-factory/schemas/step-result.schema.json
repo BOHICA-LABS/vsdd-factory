@@ -20,7 +20,7 @@
     },
     "status": { "type": "string", "enum": ["done", "needs_spike", "blocked", "failed"] },
     "summary": { "type": "string", "maxLength": 600 },
-    "head": { "type": "string", "description": "Commit the step left its branch at; empty if it made none." },
+    "head": { "type": "string", "description": "The commit the step's worktree is at when it returns. A step that ends with a gate returns that gate's sha, also when it committed nothing: gated() passes a gate only when its sha equals head. Empty when the step has no worktree, or no shell to read it." },
     "artifacts": { "type": "array", "items": { "type": "string" }, "maxItems": 50 },
     "gates": { "type": "array", "items": { "$ref": "gate-result.schema.json" } },
     "blocked": {

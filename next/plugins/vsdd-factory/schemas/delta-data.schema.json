@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "delta-data.schema.json",
+  "type": "object",
+  "description": "Step data of the feature delta step (pipeline.md 2.10.8): what the change touches, which the route and the gates read.",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": ["feature", "enhancement", "bug-fix", "deprecation", "port"],
+      "description": "The change the delta makes: feature, enhancement, bug-fix, deprecation or port."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["", "critical", "high", "medium", "low"],
+      "description": "Of a bug fix; empty for any other intent."
+    },
+    "contracts_changed": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The contract ids the delta changes."
+    },
+    "contracts_added": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The contract ids the delta adds."
+    },
+    "modules": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The module names the delta touches."
+    },
+    "critical_modules": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Those of modules that are critical; empty when none."
+    },
+    "cross_repo": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The repositories touched."
+    },
+    "ui": {"type": "boolean", "description": "Whether the change has a user-visible surface."},
+    "files_estimate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The estimated count of files the change touches."
+    }
+  },
+  "required": [
+    "intent",
+    "severity",
+    "contracts_changed",
+    "contracts_added",
+    "modules",
+    "critical_modules",
+    "cross_repo",
+    "ui",
+    "files_estimate"
+  ]
+}

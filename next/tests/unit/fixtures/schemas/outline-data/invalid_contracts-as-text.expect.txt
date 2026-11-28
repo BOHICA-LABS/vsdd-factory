@@ -1,0 +1,1 @@
+$.epics[0].contracts: expected array, got string

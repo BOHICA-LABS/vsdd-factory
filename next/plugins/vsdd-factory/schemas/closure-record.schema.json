@@ -14,6 +14,11 @@
       "additionalProperties": { "type": "object" },
       "description": "Stage entries in the order the stages finished, which is what lets revise clear from the review stage onward without a list of stages."
     },
+    "proven": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "A verify closure, or the import closure of _standing: the ids of the properties it proved."
+    },
     "verdict": {
       "type": "object",
       "description": "The convergence verdict (topic verdicts) as vsdd.state.verdicts.summary computes it: perimeter, head, patch_id, passes, rounds_used, outcome, and the counts of advisory, dismissed and waived findings.",

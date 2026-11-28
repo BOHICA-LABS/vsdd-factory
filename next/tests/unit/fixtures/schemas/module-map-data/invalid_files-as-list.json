@@ -1,0 +1,10 @@
+{
+  "modules": [
+    {
+      "name": "export",
+      "language": "python",
+      "paths": ["src/export/**/*.py"],
+      "files": ["src/export/csv.py"]
+    }
+  ]
+}

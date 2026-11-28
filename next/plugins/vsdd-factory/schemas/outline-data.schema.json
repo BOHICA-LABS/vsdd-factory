@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "outline-data.schema.json",
+  "type": "object",
+  "description": "Step data of the plan outline step (pipeline.md 2.10.8): the epics and their stories, which the write step and the schedule read.",
+  "properties": {
+    "epics": {
+      "type": "array",
+      "description": "The epics of the plan.",
+      "items": {
+        "type": "object",
+        "description": "One epic and the stories that realise it.",
+        "properties": {
+          "id": {"type": "string", "description": "The epic id."},
+          "title": {"type": "string", "description": "The epic's title."},
+          "contracts": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "The contract ids the epic realises."
+          },
+          "stories": {
+            "type": "array",
+            "description": "The epic's stories.",
+            "items": {
+              "type": "object",
+              "description": "One story of the epic.",
+              "properties": {
+                "id": {"type": "string", "description": "The story id."},
+                "title": {"type": "string", "description": "The story's title."},
+                "depends_on": {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "description": "The story ids this story depends on."
+                }
+              },
+              "required": ["id", "title", "depends_on"]
+            }
+          }
+        },
+        "required": ["id", "title", "contracts", "stories"]
+      }
+    }
+  },
+  "required": ["epics"]
+}

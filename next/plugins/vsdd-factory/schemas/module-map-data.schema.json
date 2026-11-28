@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "module-map-data.schema.json",
+  "type": "object",
+  "description": "Step data of the ingest map step (pipeline.md 2.10.8): the modules of the codebase, which the artifacts rule and the walls read.",
+  "properties": {
+    "modules": {
+      "type": "array",
+      "description": "The modules of the codebase.",
+      "items": {
+        "type": "object",
+        "description": "One module of the map.",
+        "properties": {
+          "name": { "type": "string", "description": "The module's name." },
+          "language": { "type": "string", "description": "The module's implementation language." },
+          "paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The path globs the module covers."
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of source files in the module."
+          }
+        },
+        "required": ["name", "language", "paths", "files"]
+      }
+    }
+  },
+  "required": ["modules"]
+}

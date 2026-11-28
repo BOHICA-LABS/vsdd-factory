@@ -1,0 +1,1 @@
+$.scores[0].value: expected number, got string

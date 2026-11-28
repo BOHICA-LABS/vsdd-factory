@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WR-schemas-1",
+    "origin": "widening schemas, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/schemas/release-result.schema.json; next/plugins/vsdd-factory/schemas/repos-split-result.schema.json; next/tests/unit/test_schemas_widen.py::test_every_field_is_typed_and_required",
+    "problem": "Rule broken: plan 3.1 says every property of the seven has a one-sentence description in the design's words. Four have none, and the builder did not report this as a departure. Instances: (1) release-result.ok, (2) release-result.version, (3) release-result.tag, (4) repos-split-result.ok. Reproduction: walk each of the seven and print every property node without a 'description'. It prints exactly these four; the other 34 property nodes have one. No test checks this rule. Applied in a clone of the mark: deleting delta-data's intent description and running tools/build.py leaves test_schemas_widen.py and test_schema_fixtures.py green (170 passed). The generated literals S_RELEASE and S_REPOS_SPLIT carry the same gaps, so a clerk that relays these outputs reads no text for these fields.",
+    "proposed_resolution": "In release-result.schema.json add descriptions in the words of state.md 2.16 and commands/release.md. ok: 'Whether the run did the next missing part of the release; false with error set.' version: 'The version the release prepares or published; empty when the command could not run.' tag: 'The release tag; empty until the publish part makes it.' In repos-split-result.schema.json add ok: 'Whether the member repositories were split; false with error set.' Run tools/build.py. In test_every_field_is_typed_and_required, assert at every property node of the seven that 'description' is a non-empty string. Break: delete one description, and T2 fails.",
+    "packages": ["C1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-schemas-2",
+    "origin": "widening schemas, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_schemas_widen.py (T2, T4, T8: test_holdout_low_bound_matches_the_configuration, test_holdout_high_bound_matches_the_configuration); next/tests/unit/fixtures/schemas/survey/, delta-data/valid_hotfix.json",
+    "problem": "Class: a constraint of the new and edited schemas is tested only where a chosen fixture happens to hit it. So some guards have no test that fails when they are broken: T8 and T4 vary only mean_min, invalid_holdout-over only stddev_max's maximum, and invalid_holdout-short checks only the message for a missing must_pass_min. Each break below was applied in a clone of the mark (built where marked). Each left tests/unit/test_schemas_widen.py and tests/unit/test_schema_fixtures.py green, 170 passed: (1) holdout.must_pass_min maximum set to 2; (2) must_pass_min minimum set to -1; (3) stddev_max minimum set to -1; (4) stddev_max removed from holdout's required; (5) mean_min removed from holdout's required. These cover row 7 of 1.4 ('a survey whose holdout lacks a threshold or holds one outside 0 to 1') and the tie of all three thresholds to config.py's UNIT_RATIO (the plan's section 4: 'tied by T8'). (6) additionalProperties false on outline-data's epic items, built: plan 3.1 says no object node has additionalProperties (D2, objects stay open), but T4 adds a key at the root only. The harness's validateValue ignores additionalProperties (measured: a nested closed object with an added key passes), so T5 cannot see it either, while the platform's own check would refuse an agent's added key. (7) The items of delta-data's contracts_changed, contracts_added and cross_repo typed integer, built: every fixture leaves these three lists empty. (8) Plan 5.1's row 'a string with a space, a non-ASCII letter or ../ in an id or title: accepted, T5 over valid_hotfix, valid_two-epics' is only partly covered: no fixture holds '../'. The departure in T8's test names also misleads: 'low_bound' holds the accepted values 0, 1 and 0.85, and 'high_bound' holds the refused ones, -0.01 among them.",
+    "proposed_resolution": "Replace the chosen cases with one structural test. In test_schemas_widen.py, T3's DESIGN_FIELDS becomes a hand-typed constraint table, and the test compares each schema's whole constraint tree against it: at every node of the seven and of survey.config, the type, enum, minimum, maximum, the items type, the required list, and the absence of additionalProperties. So no constraint depends on fixture luck. Parametrize T8 over (threshold in mean_min, must_pass_min, stddev_max) x (0, 1, 0.85 accepted; -0.01, 1.01 refused). Each case goes through config.loads with '[holdout]\\n<threshold> = <v>' and through validate. Add one case per threshold removed from a full holdout, refused with \"missing required property '<threshold>'\". Name the test as the plan does, test_holdout_range_is_the_configurations. T4's opened case adds a key at every nested object of each valid fixture, and valid_hotfix gets one id in contracts_changed, one in contracts_added and one repository in cross_repo. One story id in valid_two-epics becomes '../S-9.04'. Breaks: the seven above, each failing a named test.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-schemas-3",
+    "origin": "widening schemas, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_schemas_widen.py::test_every_field_is_typed_and_required (lines 178-180)",
+    "problem": "Line 180, assert '$ref' in sub or one_type, cannot fail: line 179 has already asserted that one_type is a str. Line 179 also refuses a property that is a lone $ref, but the plan's T2 says 'each property has one type name or is a lone $ref'. Nothing in the seven is a lone $ref today (sweep-data's $ref sits under items), so nothing fails now. A later lone-$ref property, which the plan allows and the build inlines, would be refused by the test.",
+    "proposed_resolution": "Replace lines 179-180 with: assert isinstance(sub.get('type'), str) or set(sub) <= {'$ref', 'description'}, together with the description check of WR-schemas-1. Break: give a property the type ['string', 'null'], and T2 fails. Break: give a property a lone $ref to finding.schema.json, and T2 still passes.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-schemas-4",
+    "origin": "widening schemas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/closure-record.schema.json (proven)",
+    "problem": "The description of proven, 'A verify closure: the ids of the properties it proved.', names only the verify closure. The code also reads proven from the import closure of _standing: decisions.py::proven_properties, line 589, does proven |= _proven_of(closure_read(project, '_standing', 'import')). topics/importer.md line 52 also says that properties verified with a lock are listed as proven in the import closure. The text is the wording ORDER.md section 9 gives, so the builder followed it.",
+    "proposed_resolution": "Change the description to 'A verify closure, or the import closure of _standing: the ids of the properties it proved.' In test_ref_and_proven_are_declared, also assert that 'import closure' is in it. Break: restore the old text, and T11 fails.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-schemas-5",
+    "origin": "widening schemas, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/schemas/survey.schema.json (config description; also in S_SURVEY of workflow-lib/prelude.js)",
+    "problem": "The config description, plan 3.2's text, says the config holds 'frame (a workflow's own values)' and that 'a queued feature request prints it whole'. Neither is true of this tree. survey.py::_success prints tier_override, review_rules and holdout only, and cmd_survey builds the story workflow only. Both belong to survey-plan, which is still in flight. That unit's config, its path A in survey-plan.md 3.1, also adds notes, revise and guidance, which the description leaves out, so after the stack lands agents will read a list that is still incomplete. A fixer here cannot change the text without changing promise 3.2.",
+    "proposed_resolution": "In the stage-2 commit of L2-catchup-fix-1, the next edit of survey.schema.json and the one that types tier_override and requires the members, the config description lists every member the survey prints by then: 'tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.' Add a test there that the description names every key survey-plan's path A prints. Break: drop one name, and the test fails.",
+    "packages": ["B4a", "B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-schemas-6",
+    "origin": "widening schemas, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/result-schemas.md (second paragraph); rewrite/spec/packages/C1.md (lines 46-47, generated)",
+    "problem": "Spec read-back, two parts. (1) result-schemas.md lists 'the output of each tool command a script relays' as survey, checkpoint-result, delivery-data, gate-result and wave-gate-data. That list leaves out release-result and repos-split-result, which tools/check.py's relayed tuple now reads. The sentence this unit added, 'Each of those schemas declares ok and error', covers these two as well. (2) WB-schemas-1 names release.md, repos-split.md and the two registry.toml summaries. packages/C1.md lines 46-47 also carry 'Output of vsdd release: ok, state, version, tag.' and 'Output of vsdd repos split: ok, repos.', but in its generated region, so they change only when the brief is regenerated.",
+    "proposed_resolution": "(1) In result-schemas.md add [[schema:release-result]] and [[schema:repos-split-result]] to that list. Run spec_lint: 0 problems. (2) Add to WB-schemas-1's resolution: after the registry.toml summaries are edited, the orchestrating session regenerates the package briefs, so that packages/C1.md lines 46-47 read 'ok, error, state, version, tag' and 'ok, error, repos'.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-schemas-7",
+    "origin": "widening schemas, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-schemas.json (S5P-N2); rewrite/spec/topics/result-schemas.md (first rule bullet)",
+    "problem": "The S5P-N2 outcome leaves part 3 open as 'the five fields of the plan's open question 1'. D40 item 23 (decisions-later-2.md) already settled it: 'Not typed: they stay in data, named in each method's Result', which is the rule sentence this unit built. Part 2 is given to 'the agent packages', with no package id. The ledger entry's packages stay ['C1'], and C1 has no later unit: ORDER.md gives it the one unit 'schemas'. So the remainder has no owner that will build it. The new sentence in result-schemas.md also ends 'until a schema types it (S5P-N2 part 3)', which points at a part D40 closed.",
+    "proposed_resolution": "The outcome's what_was_done says that part 3 is settled by D40 item 23 and that the rule sentence built here is its resolution. Part 2 goes to the agent units that RESOLUTIONS-agents.md WG2-agents-6 already plans it for, by package id: A2a (agents-product), A3 (agents-analysis), A2b (agents-architect), A4 (agents-builders) and A5 (agents-support). In result-schemas.md, '(S5P-N2 part 3)' becomes '(decision D40, item 23)'. Run spec_lint: 0 problems.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  }
+]
