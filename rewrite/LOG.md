@@ -2100,3 +2100,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The process list at 14:26 shows test runs of other projects on this machine (other sessions of the user's):
   the load average of 470 to 520 is not this work's alone. No process of this work was left behind by a stopped
   step.
+
+### 2026-11-28 14:40: the rounds `fix-walls-read` and `fix-team-core` are launched
+
+- The landing's record was committed at 14:37 as `a55e5cf1` (signed; 72 ahead of the remote); the worktrees of
+  `team-core` and `walls-read` are dropped.
+- `U/.orch/fix_round.py` wrote both launch files with the base read from git (`a55e5cf1`); `unit.sh new` cut both
+  worktrees from it. `fix-walls-read` (`wo8o776fb`, `wf_5a83f302-f44`, 14:39): six findings, the Glob climb first
+  as a change of approach; its set holds the whole hooks suite. `fix-team-core` (`w8szf1i8r`, `wf_8ce268ce-db1`,
+  14:40): the character reader of the git configuration with a generated differential test, and the grammar's
+  home in the spec. Each owes a story run from its worktree before it lands.
+- Ten workflows are in flight. No full check is running: the stack (`gate-plan`, `schemas`, `fix-preview`) is
+  replayed onto the tip when `widen-gate-plan-r3`, now in its confirmation, is sealed.
