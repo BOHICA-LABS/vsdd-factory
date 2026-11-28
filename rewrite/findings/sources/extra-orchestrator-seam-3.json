@@ -1,0 +1,50 @@
+[
+ {
+  "id": "SEAM3-1",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, wait_for_state)",
+  "problem": "The test races its own job. The job's command is `echo survivor`, which can pass from running to done inside one 0.1 s poll of wait_for_state, and can exit before the test's `ps -o ppid= -p <pid>` runs. Seen under load in five whole-suite runs, in two forms: AssertionError 'the job never reached state running' with the record already done (collected True, started and finished in the same second), and subprocess.CalledProcessError from ps (exit 1) at the line that reads the worker's parent. Run alone it passes every time. Recorded as WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, WR-export-F1-1 and WR-export-F2-1.",
+  "proposed_resolution": "Hold the job in `running` until the test has done what it names. The job's command waits for a gate file under tmp_path (for example `while [ ! -e <tmp>/go ]; do sleep 0.05; done; echo survivor`). The test sees state running, reads the worker's parent, asserts the record is still `running` at the moment it kills the starter's process group, and only then creates the gate; it then attaches and reads the output as it does today. So the worker can finish only after the starter is dead, which is the property the test's name states. Breaks, each in a scratch copy: (a) start the worker without its own session, so the starter's killpg takes it down: the test must fail every time; (b) the instant `echo survivor` again with the poll at 0.5 s: it fails. Show the fixed test passing 20 runs in a row and eight copies at once.",
+  "packages": [
+   "G1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "SEAM3-2",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records); next/tests/unit/fixtures/e2e/fake_claude.py only if the test alone cannot do it",
+  "problem": "A timer thread sends SIGINT to the test process after a fixed 2.0 s, whatever run_attempt is doing by then. Under load the attempt has not entered its wait loop, the interrupt lands elsewhere, and the test fails with 'Failed: DID NOT RAISE <class KeyboardInterrupt>' (seen at a load average near 400 in two whole-suite runs; alone it passes in 5 to 9 s). Recorded as seam-2-C1-4 and widen-walls-write-r4-C2-2.",
+  "proposed_resolution": "Send the SIGINT only once the attempt is known to be waiting on its session: poll for the attempt's pid file (run.dir/'attempt-1'/'pid', if run_attempt writes it before it waits: read tests/e2e/probe.py to see what exists) with a bound of 60 s, and fail with the attempt's stderr if it never comes. If no such file exists before the wait, the fake session (tests/unit/fixtures/e2e/fake_claude.py) writes a ready file just before its sleep and the thread waits for that. Set the fake session's sleep well above the attempt's timeout_seconds (for example sleep 600 against timeout 300), so that a normal return cannot be taken for an interrupt, and assert that the record's entry has timed_out False and records the kill. Do not change tests/e2e/probe.py: it is not on the seam's lines; if the test cannot be made sound without it, stop and say what is missing. Breaks: (a) run_attempt's `except KeyboardInterrupt` branch does not re-raise (a scratch copy of probe.py): DID NOT RAISE; (b) the fixed 2.0 s again with the fake's start delayed by 3 s: the test fails. Show 20 runs in a row and eight copies at once.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "SEAM3-3",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "where": "next/tests/hooks/test_liveness.py (test_flush_lock_held_never_blocks_session_end)",
+  "problem": "The test asserts `elapsed < 1.5`, an absolute bound that includes the start-up of the launcher's child process, which grows with load: it failed in five whole-suite runs at a load average of 370 to 430 (elapsed 1.66) and passes alone (3.3 s for the file's test). The release mechanism it guards is correct. Recorded as WR-observe-C1-5 and WR-observe-F2-1, and listed as flaky by the helper's full check since 2026-11-25.",
+  "proposed_resolution": "Measure the store's bounded wait apart from the start-up. In the same test, time a control launch of the same hook with the lock free, then the launch with the lock held, and assert that the held-lock launch exceeds the control by less than RELEASE_WAIT plus a margin, which stays far below the stale window. Take the control more than once and use the smallest if one reading is not steady under load; say what you measured. Break: a session end that waits out the stale window (the release wait raised to the stale window in a scratch copy) still fails the test. Show 20 runs in a row and eight copies at once.",
+  "packages": [
+   "H1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "SEAM3-4",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "where": "next/tests/unit/test_unit_outcome.py (test_failed_runs_reset_by_progress_and_settlement)",
+  "problem": "The test stamps a stage entry with now_stamp() inside the first run's window and then calls unit_outcome.failed_runs(root, ..., run2, now_stamp()): two wall-clock stamps taken microseconds apart decide which window the entry falls in, and under load failed_runs answered 1 where the test expects 0 (assert 1 == 0; alone it passes). Recorded as WR-export-F2-2.",
+  "proposed_resolution": "The test drives the stamps it asserts about: explicit stamps in a stated order (or one of the two readings injected), so that no assertion depends on how far apart two clock readings fall. Say in your outcome what failed_runs does for a stage stamped exactly at a run's end, as the code has it today, and pin that with one assertion. Do not change the product code (py/vsdd/state/unit_outcome.py is not on the seam's lines): if you find that failed_runs itself is wrong for equal stamps, say so with the measurement and leave it. Break: swap the order of the two stamps; the test fails. Show 20 runs in a row.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ }
+]

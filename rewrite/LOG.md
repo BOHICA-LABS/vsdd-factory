@@ -1616,3 +1616,34 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `e2e-story`).
 - The user asked at about 18:30 what can be cleaned up on the disk (328 GB free of 1.8 TB). Measured and reported;
   nothing deleted without their word.
+
+### 2026-11-27 19:22: the export tests round is launched
+
+- Record commit `aee9e301` (19:19): `export`'s landing record, the root `next.yml` with its generator and tests, the
+  ledger entries `ORCH-15` to `-17`, the launch notes. `export`'s worktree is dropped.
+- `fix-export-tests` cut from `b305e5f0` and launched (`wl18cekb4`, `wf_e317ccb0-c2b`): the two findings `export` landed
+  with, tests only. The scope tool refuses a key with no own rule, so both tests-only rounds (this one and seam 3)
+  got an own line for their outcome files in `wave-2/paths.txt` (`3a51eb28`).
+
+### 2026-11-27 20:04: seam 3 closed; replayed and in its full check
+
+- `seam-3` reported after two passes (a run of ten hours with its interruptions): the job test and the interrupt test
+  are fixed, the other two were already fixed on the trunk and are verified; every break still fails; twenty runs in
+  a row and eight at once pass under load. A second race in the interrupt test (the driver's main thread stalled
+  between starting the session and entering its wait loop) was found by its first confirmation and closed.
+- One minor left: two comments that described the fake session's ready file wrongly. Reworded by hand before the seal.
+- Sealed, replayed onto `3a51eb28` as `94a2dc57`; its four test files pass there (101 passed). Full check started 20:08.
+
+### 2026-11-27 21:17: the fifth landing: seam 3 is on the trunk
+
+- 21:17: `unit.sh check seam-3 full` green at `94a2dc57` (pytest 2,472 passed, 7 skipped, 1 deselected, 1 expected
+  failure, in 68 minutes; no load failure); `unit.sh land seam-3` fast-forwarded `rewrite/v1` from `3a51eb28`.
+- The record: `SEAM3-1` to `-4` sourced; five outcome files in written order; with them ten older records of the same
+  four tests are fixed (`WR-registers-spikes-C2-2`, `widen-walls-write-r3-C2-3`, `WR-export-17`, `-F1-1`, `-F2-1`,
+  `seam-2-C1-4`, `widen-walls-write-r4-C2-2`, `WR-observe-C1-5`, `-F2-1`, `WR-export-F2-2`). Ledger: 1,587 findings,
+  1,276 fixed, 62 open.
+- Two slips of the record, corrected: the landing-record script stopped on a pending file git did not track, and
+  the ledger tool then appended the seam's outcome files in name order; the order file was put right by hand and
+  the script now falls back to a plain move.
+- The four tests are out of the load list in every later unit's notes; the two `jobs-rest` lines of the launch
+  notes say the race is fixed.

@@ -60,7 +60,8 @@ The independent check's list, unit by unit, word for word:
   failure `test_wr11_foreign_tables_quote_the_placeholders` then passes) and `-F1-1` (two `uv run` entries
   for the corpus whose arguments are ancestors of the plugin).
 - `delivery-pr` (G4a): `E2RUN-5` (a delivery called with no session leaves no `pr.merged` event).
-- `jobs-rest` (G1): `ORCH-12`; `WR-registers-spikes-C2-2` (a test of `tests/unit/test_jobs.py` races its job).
+- `jobs-rest` (G1): `ORCH-12`. (`WR-registers-spikes-C2-2`, the test of `tests/unit/test_jobs.py` that raced its job, was
+  fixed by seam 3, which is on the trunk: nothing is left of it for you.)
 - `spike-bounds` (H8): `WR-registers-spikes-14` with `-F1-1` (the asking step is not checked against the
   dispatch; `-F1-1` gives the fix and three acceptance tests).
 - `schemas` (C1): `WB-records-locks-1`.
@@ -97,8 +98,8 @@ The independent check's list, unit by unit, word for word:
   `registers.apply_selection(project, values, decided, *, config, wait=3.0)` with the decision's values and
   settled date, so that a registered idea leaves `proposed`; it raises `StoreRefused` (`bad_selection`,
   `duplicate_id`, `unknown_idea`) or `StoreCorrupt` before any write.
-- `jobs-rest` (G1): the race of `test_job_outlives_killed_starter` was met again by `export`'s rounds
-  (`WR-export-17`) and by the whole-suite check of the slice; one fix closes all the records of it.
+- `jobs-rest` (G1): the race of `test_job_outlives_killed_starter` (`WR-export-17` and four more records) is fixed by
+  seam 3, which is on the trunk: the test holds its job behind a gate file. Keep that shape if you touch the test.
 - `config-set` (S1): `WR-session-rules-F2-1` (the loader exposes public defaults for the hook strength and
   the auto-allow scope; `hooks/model.py` reads them in place of its own `DEFAULT_STRENGTH` and
   `DEFAULT_SCOPE`).

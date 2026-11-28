@@ -13751,6 +13751,98 @@
   }
  },
  {
+  "id": "SEAM3-1",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, wait_for_state)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The test races its own job. The job's command is `echo survivor`, which can pass from running to done inside one 0.1 s poll of wait_for_state, and can exit before the test's `ps -o ppid= -p <pid>` runs. Seen under load in five whole-suite runs, in two forms: AssertionError 'the job never reached state running' with the record already done (collected True, started and finished in the same second), and subprocess.CalledProcessError from ps (exit 1) at the line that reads the worker's parent. Run alone it passes every time. Recorded as WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, WR-export-F1-1 and WR-export-F2-1.",
+  "proposed_resolution": "Hold the job in `running` until the test has done what it names. The job's command waits for a gate file under tmp_path (for example `while [ ! -e <tmp>/go ]; do sleep 0.05; done; echo survivor`). The test sees state running, reads the worker's parent, asserts the record is still `running` at the moment it kills the starter's process group, and only then creates the gate; it then attaches and reads the output as it does today. So the worker can finish only after the starter is dead, which is the property the test's name states. Breaks, each in a scratch copy: (a) start the worker without its own session, so the starter's killpg takes it down: the test must fail every time; (b) the instant `echo survivor` again with the poll at 0.5 s: it fails. Show the fixed test passing 20 runs in a row and eight copies at once.",
+  "packages": [
+   "G1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "SEAM3-1",
+   "outcome": "fixed",
+   "what_was_done": "Rewrote test_job_outlives_killed_starter: the job's command now waits for a gate file in the project root (`while [ ! -f go ]; do sleep 0.05; done; echo survivor`), the test asserts the record is still `running` at the moment it kills the starter's process group, creates the gate only after the kill, and then attaches and reads the result as before - so the worker can finish only after the starter is dead, which is the property the test's name states. Breaks shown, each in a scratch copy: (a) with the worker killed together with the starter's group (a worker not detached) the test fails every run at `starts == 1` (the loss path restarts the job); (b) the instant `echo survivor` again with the wait_for_state poll at 0.5 s fails with the recorded signature ('the job never reached state running'), while the gated test passes with the same 0.5 s poll. Proof: 20 runs in a row and 8 copies at once, all passing, at a load average of 410-460.",
+   "where": "next/tests/unit/test_jobs.py::test_job_outlives_killed_starter",
+   "recorded_in": "seam-3.json"
+  }
+ },
+ {
+  "id": "SEAM3-2",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records); next/tests/unit/fixtures/e2e/fake_claude.py only if the test alone cannot do it",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A timer thread sends SIGINT to the test process after a fixed 2.0 s, whatever run_attempt is doing by then. Under load the attempt has not entered its wait loop, the interrupt lands elsewhere, and the test fails with 'Failed: DID NOT RAISE <class KeyboardInterrupt>' (seen at a load average near 400 in two whole-suite runs; alone it passes in 5 to 9 s). Recorded as seam-2-C1-4 and widen-walls-write-r4-C2-2.",
+  "proposed_resolution": "Send the SIGINT only once the attempt is known to be waiting on its session: poll for the attempt's pid file (run.dir/'attempt-1'/'pid', if run_attempt writes it before it waits: read tests/e2e/probe.py to see what exists) with a bound of 60 s, and fail with the attempt's stderr if it never comes. If no such file exists before the wait, the fake session (tests/unit/fixtures/e2e/fake_claude.py) writes a ready file just before its sleep and the thread waits for that. Set the fake session's sleep well above the attempt's timeout_seconds (for example sleep 600 against timeout 300), so that a normal return cannot be taken for an interrupt, and assert that the record's entry has timed_out False and records the kill. Do not change tests/e2e/probe.py: it is not on the seam's lines; if the test cannot be made sound without it, stop and say what is missing. Breaks: (a) run_attempt's `except KeyboardInterrupt` branch does not re-raise (a scratch copy of probe.py): DID NOT RAISE; (b) the fixed 2.0 s again with the fake's start delayed by 3 s: the test fails. Show 20 runs in a row and eight copies at once.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "SEAM3-2",
+   "outcome": "fixed",
+   "what_was_done": "Both parts of the confirm finding, in test_sigint_kills_and_records only; tests/e2e/probe.py and the fake are unchanged. (1) The dead branch is gone: the test now calls run_attempt plainly in a try, sets raised under `except KeyboardInterrupt`, and, when raised is False, calls pytest.fail with the three facts - whether the wait loop was seen, the ready-file state, and the first 2000 characters of attempt-1/stderr.txt. No reliance on `except AssertionError` catching pytest's DID NOT RAISE (Failed, MRO Failed, OutcomeException, BaseException, pytest 8.4.2). Measured: with the fake's ready_file write removed in a scratch fixture the test fails after 124 s with 'run_attempt did not raise KeyboardInterrupt: wait loop polled True; ready file never written; attempt stderr:' (the dead branch left the bare 'Failed: DID NOT RAISE' at 133 s); with probe.py's re-raise removed in a scratch copy it fails after 10.6 s naming 'wait loop polled True; ready file present; attempt stderr:'. (2) The class is closed by signalling on the wait loop itself instead of on files written near it: monkeypatch.setattr(subprocess, 'Popen', WatchedPopen), where WatchedPopen subclasses subprocess.Popen and its poll() sets a threading.Event when attempt-1/pid holds str(self.pid); the first poll() is the wait loop's first statement inside run_attempt's try, and the loop stays there until the session ends or the attempt's 120 s limit. The timer waits for that event (60 s bound) and then for the ready file (60 s bound), then sends SIGINT; the fixed 2.0 s timer is gone. The finally calls _kill_group_of on the attempt's pid file, so a session whose group the try never killed is ended on every path instead of sleeping 600 s. The 3 s stall after the pid write that failed the previous form with IndexError at record['attempts'][-1] now passes (12.9 s): the event cannot fire before the main thread stands in the try. Both original breaks still fail (the two measured above); the record asserts are unchanged (killed True, timed_out False, cost cap 6.0). Proof of the fixed test: alone, 20 runs in a row, and 8 copies at once - all passing at a load average near 520.",
+   "where": "next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records, with _kill_group_of)",
+   "recorded_in": "seam-3-2.json"
+  }
+ },
+ {
+  "id": "SEAM3-3",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_liveness.py (test_flush_lock_held_never_blocks_session_end)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The test asserts `elapsed < 1.5`, an absolute bound that includes the start-up of the launcher's child process, which grows with load: it failed in five whole-suite runs at a load average of 370 to 430 (elapsed 1.66) and passes alone (3.3 s for the file's test). The release mechanism it guards is correct. Recorded as WR-observe-C1-5 and WR-observe-F2-1, and listed as flaky by the helper's full check since 2026-11-25.",
+  "proposed_resolution": "Measure the store's bounded wait apart from the start-up. In the same test, time a control launch of the same hook with the lock free, then the launch with the lock held, and assert that the held-lock launch exceeds the control by less than RELEASE_WAIT plus a margin, which stays far below the stale window. Take the control more than once and use the smallest if one reading is not steady under load; say what you measured. Break: a session end that waits out the stale window (the release wait raised to the stale window in a scratch copy) still fails the test. Show 20 runs in a row and eight copies at once.",
+  "packages": [
+   "H1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "SEAM3-3",
+   "outcome": "fixed",
+   "what_was_done": "Already fixed on the trunk by H1's WSR-1 change (commit cb4a8bfa, 2026-11-26): the absolute `elapsed < 1.5` bound is gone from test_flush_lock_held_never_blocks_session_end (it included the launcher's child start-up) and the wall-clock bound lives in test_release_wait_bounded, which runs the hook in process and asserts RELEASE_WAIT <= elapsed < RELEASE_WAIT + 1.5 (0.5 <= t < 2.0 s), far below the 20 minute stale window. No edit made here - the test already has the fix. Verified instead: both duty tests pass 20 runs in a row and 8 copies at once at a load average of 410-460, and the break still bites - with the release wait raised to a 30 s stale-window stand-in in a scratch copy of py/vsdd/hooks/liveness.py, test_release_wait_bounded fails at `elapsed < RELEASE_WAIT + 1.5`.",
+   "where": "next/tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end and ::test_release_wait_bounded (verified, no edit)",
+   "recorded_in": "seam-3.json"
+  }
+ },
+ {
+  "id": "SEAM3-4",
+  "origin": "orchestrating session: seam 3 of the widening (2026-11-27), four tests that failed only under load, gathered from the records of the units that met them",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_unit_outcome.py (test_failed_runs_reset_by_progress_and_settlement)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The test stamps a stage entry with now_stamp() inside the first run's window and then calls unit_outcome.failed_runs(root, ..., run2, now_stamp()): two wall-clock stamps taken microseconds apart decide which window the entry falls in, and under load failed_runs answered 1 where the test expects 0 (assert 1 == 0; alone it passes). Recorded as WR-export-F2-2.",
+  "proposed_resolution": "The test drives the stamps it asserts about: explicit stamps in a stated order (or one of the two readings injected), so that no assertion depends on how far apart two clock readings fall. Say in your outcome what failed_runs does for a stage stamped exactly at a run's end, as the code has it today, and pin that with one assertion. Do not change the product code (py/vsdd/state/unit_outcome.py is not on the seam's lines): if you find that failed_runs itself is wrong for equal stamps, say so with the measurement and leave it. Break: swap the order of the two stamps; the test fails. Show 20 runs in a row.",
+  "packages": [
+   "S3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "SEAM3-4",
+   "outcome": "fixed",
+   "what_was_done": "Already fixed on the trunk by the catalogue unit (commit 0bc8fa90, 2026-11-27, after WR-export-F2-2 was observed): the test drives one explicit stamp shared by the stage entry, run1's end, run2's opening and the failed_runs reading, so no assertion depends on how far apart two clock readings fall. No edit made here. What failed_runs does for a stage stamped exactly at a run's end, as the code has it today: the window test is `start <= stamp <= end` with both ends inclusive, so a stage stamped exactly at the shared second T (= run1's end = run2's start) is inside run2's window, the streak breaks at that run, and the count is 0 - pinned by the existing `assert unit_outcome.failed_runs(root, CYCLE, STORY, run2, stamp) == 0` against the all-equal stamps. failed_runs itself is not wrong for equal stamps; no product change. Break shown: a scratch copy with the entry's stamp moved one second after the shared reading (the order swapped) fails at that == 0 assertion. Verified 20 runs in a row passing at a load average of 410-460.",
+   "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement (verified, no edit)",
+   "recorded_in": "seam-3.json"
+  }
+ },
+ {
   "id": "ORCH-5",
   "origin": "orchestrating session, from the step 6 plan review (PL6-7; rewrite/plans/step-6/ORDER.md 8.1 row 2 and section 5 row 2)",
   "severity": "minor",
@@ -17046,13 +17138,59 @@
   ],
   "unit": "e2e-story",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "seam-2-C1-4",
-   "outcome": "left-for-builder",
-   "what_was_done": "For E2 (the unit e2e-story, wave 4). The cause the confirmer measured (a Python started as a background job of a non-interactive shell inherits SIGINT as ignored) is fixed on the trunk by E2RUN-11 (commit b6e149dc: test_sigint_kills_and_records sets signal.default_int_handler for its duration and restores it; shown passing from a background shell and in the foreground), and the seam's own SIGTERM version is taken out (seam-2-C2-1). What is left is the hardening the confirmer proposes: the fake session writes a ready file before its sleep, the timer thread sends SIGINT only when that file exists and an event set at run_attempt's return is still unset, and the ready file is asserted with the attempt's stderr before the interrupt assertion, so that the 2-second timer cannot outrun a slow start on a loaded machine and a session that ends early cannot let the timer kill pytest.",
-   "where": "rewrite/plans/widen/ORDER.md",
-   "recorded_in": "orchestrator-widen-seam-2.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-2): test_sigint_kills_and_records sends its interrupt only once a stand-in for subprocess.Popen has seen the driver's wait loop poll with the session's pid on file, and the fake session has written its ready file; the fake sleeps 600 s against the attempt's 120 s limit. Confirmed with the breaks, twenty runs in a row and eight at once under load.",
+   "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/fixtures/e2e/fake_claude.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
+  }
+ },
+ {
+  "id": "seam-3-C2-1",
+  "origin": "seam-3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/fixtures/e2e/fake_claude.py (main, the comment above the ready_file write, lines 260-262); next/tests/unit/test_e2e_probe.py (test_sigint_kills_and_records docstring)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Made stale by the SEAM3-2 fix. The fix rests on the fact that a file written near run_attempt's try does not prove where the driver's main thread stands, and its docstring says so. Two texts beside it still say otherwise. (1) The fake's comment says the ready file means 'the attempt is inside the driver's wait loop and an interrupt lands in it'. That is the assumption that left the class open twice: a 3 s stall after the pid write in tests/e2e/probe.py, with the round-1 form of the test (timer keyed on the pid file and the ready file), still fails with IndexError at record['attempts'][-1], measured in a scratch clone of the mark. Anyone who builds another test on the ready_file key from that comment repeats the race. (2) The test's docstring says the ready file is required 'so a kill is the interrupt's doing', and then says the same of the 600 s sleep. The ready file proves only that the fake reached its sleep. That the kill is the interrupt's comes from the 600 s sleep against the 120 s limit. Nothing fails today. The texts mislead.",
+  "proposed_resolution": "Comments only, no behaviour change. (1) In fake_claude.py main(), replace the comment with: 'The fake's own word that it reached its sleep. It says nothing about where the driver's main thread stands. A test that must interrupt the wait loop proves that separately, as test_sigint_kills_and_records does with its WatchedPopen (seam-3-C2-1).' (2) In the test's docstring, end the ready-file sentence at 'it is the fake's own word that it reached its sleep', and keep 'so a kill is the interrupt's doing, never the timeout's' only on the 600 s sentence. No test: the change is to text, and the check is a reading. The breaks of SEAM3-2 (fake's ready write removed; probe.py's re-raise removed; a 3 s stall before the pid write, after it, and before the try) must give the same results afterwards.",
+  "packages": [
+   "E2"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "seam-3-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "By the orchestrating session before the seal, comments only, as the finding proposes: the comment at the ready-file write of next/tests/unit/fixtures/e2e/fake_claude.py says the file is the fake's own word that it reached its sleep and says nothing about where the driver's main thread stands; the docstring of test_sigint_kills_and_records keeps 'so a kill is the interrupt's doing, never the timeout's' on the 600 s sentence alone. The test passed after the change.",
+   "where": "next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
+  }
+ },
+ {
+  "id": "seam-3-C1-1",
+  "origin": "seam-3, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the SEAM3-1 fix. The job now waits on a gate file (`while [ ! -f \"<root>/go\" ]; do sleep 0.05; done; echo survivor`) that the test creates only after the kill. On any failure before that line (wait_for_state, ps, the parent and state assertions, killpg, helper.wait), the `finally` kills only the helper. The detached worker and its shell loop then keep polling until the worker's limit_seconds (3600, since the test's factory.toml sets no limit) plus ALARM_MARGIN (30 s). Measured in a scratch clone of the mark with `assert False` after wait_for_state: the test failed in 2.74 s, and 3 s after the run ps still listed the worker (ppid 1, job_worker.py, \"limit_seconds\": 3600) and its `/bin/sh -c while [ ! -f \".../proj/go\" ]` loop. They ended only when the gate was created by hand. Before the fix, the job's `echo survivor` ended by itself whatever the test did. Nothing is lost, but each failing run leaves a poller for an hour on the loaded machine, which adds to the load that causes failures.",
+  "proposed_resolution": "In the `finally` of test_job_outlives_killed_starter, beside helper.kill(), create the gate when it is absent (`if not gate.exists(): gate.write_text(\"go\\n\", encoding=\"utf-8\")`), so the job ends within one poll on every path. Test and break: in a scratch copy, put `assert False` after wait_for_state. Within 2 s of the failing run, `ps -ax -o command | grep -F '<tmp_path>/proj/go'` must list nothing; today it lists the loop for an hour. The finding's breaks must still fail: (a) the worker started without its own session (starts 2 == 1), and (b) the instant `echo survivor` with the poll at 0.5 s.",
+  "packages": [
+   "G1"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "seam-3-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "In test_job_outlives_killed_starter's finally, beside helper.kill(), the test now opens the gate when it does not exist (`if not gate.exists(): gate.write_text('go\\n', encoding='utf-8')`), so the detached worker - whose own limit is 3600 s plus the 30 s ALARM_MARGIN - ends within one poll (0.05 s loop) on every failure path, not only the paths after the body's gate write. Measured break: a scratch copy of the fixed file with `assert False` after wait_for_state failed in 0.57 s, and 2 s later `ps -ax -o command` listed no process matching the gate path (without the finally the worker and its `while [ ! -f .../proj/go ]` sh loop kept polling for an hour). The body of the test is unchanged, so the SEAM3-1 breaks still stand as recorded: (a) a worker not detached fails at starts == 1, and (b) an instant `echo survivor` with the 0.5 s poll fails with 'the job never reached state running' - the finally runs only after the body's assertions.",
+   "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, finally)",
+   "recorded_in": "seam-3-2.json"
   }
  },
  {
@@ -30326,13 +30464,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-export-F2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement takes two wall-clock stamps and fails under load. The fix on record: the test drives the stamps it asserts about.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-export.json"
+   "outcome": "fixed",
+   "what_was_done": "Settled before seam 3 and verified by it (SEAM3-4): the trunk commit 0bc8fa90 (catalogue) had already made test_failed_runs_reset_by_progress_and_settlement drive one explicit stamp; seam 3 showed it passing twenty runs in a row and the swapped-stamp break failing. failed_runs' window is inclusive at both ends, pinned by the test.",
+   "where": "next/tests/unit/test_unit_outcome.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -30350,13 +30488,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-export-F2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-export.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+   "where": "next/tests/unit/test_jobs.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -30374,13 +30512,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-export-F1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-export.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+   "where": "next/tests/unit/test_jobs.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -30864,13 +31002,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-export-17",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/unit/test_jobs.py::test_job_outlives_killed_starter races its own job: the worker is `echo survivor`, which can finish before the test has seen `running` or has read the worker's parent with ps. The fix on record: the job waits for a gate file the test creates after it has killed the starter. One fix closes every record of it (WR-registers-spikes-C2-2, widen-walls-write-r3-C2-3, WR-export-17, -F1-1, -F2-1).",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-export.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+   "where": "next/tests/unit/test_jobs.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -31909,13 +32047,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-observe-C1-5",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end asserts an absolute 1.5 seconds that includes the launcher's start-up, and has failed under load in five whole-suite runs while passing alone. The fix on record: a control launch with the lock free is timed in the same test, and the held-lock launch may exceed it by less than RELEASE_WAIT plus a margin.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-observe.json"
+   "outcome": "fixed",
+   "what_was_done": "Settled before seam 3 and verified by it (SEAM3-3): the trunk commit cb4a8bfa (session-rules, WSR-1) had already taken the absolute bound out of test_flush_lock_held_never_blocks_session_end and measures the release wait in process (test_release_wait_bounded); seam 3 showed both passing twenty runs in a row and eight at once under load, and the break (the release wait raised to a stale-window stand-in) still failing.",
+   "where": "next/tests/hooks/test_liveness.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -31933,13 +32071,13 @@
   ],
   "unit": "seam-3",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-observe-F2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For seam 3 of the widening (a fix round of its own, cut from the trunk, checked in full and landed like a unit; rewrite/plans/widen/wave-2/paths.txt holds its lines). tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end asserts an absolute 1.5 seconds that includes the launcher's start-up, and has failed under load in five whole-suite runs while passing alone. The fix on record: a control launch with the lock free is timed in the same test, and the held-lock launch may exceed it by less than RELEASE_WAIT plus a margin.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of seam-3)",
-   "recorded_in": "orchestrator-widen-observe.json"
+   "outcome": "fixed",
+   "what_was_done": "Settled before seam 3 and verified by it (SEAM3-3): the trunk commit cb4a8bfa (session-rules, WSR-1) had already taken the absolute bound out of test_flush_lock_held_never_blocks_session_end and measures the release wait in process (test_release_wait_bounded); seam 3 showed both passing twenty runs in a row and eight at once under load, and the break (the release wait raised to a stale-window stand-in) still failing.",
+   "where": "next/tests/hooks/test_liveness.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -33522,13 +33660,13 @@
   ],
   "unit": "jobs-rest",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-registers-spikes-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G1 (the unit jobs-rest, wave 2). test_job_outlives_killed_starter of next/tests/unit/test_jobs.py races its own job under load (the job's `echo survivor` can pass from running to done between two polls); the job waits for a gate file the test creates after its checks. In the unit's launch notes.",
-   "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md",
-   "recorded_in": "orchestrator-widen-registers-spikes.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+   "where": "next/tests/unit/test_jobs.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -35173,13 +35311,13 @@
   ],
   "unit": "jobs-rest",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-walls-write-r3-C2-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G1 (the unit jobs-rest, with a named hunk in the file). Left after the unit's third round; not on the path of ordinary use. What is still wrong: Another unit's test; this unit did not cause it. test_job_outlives_killed_starter failed in the full run at line 187: wait_for_state never saw 'running', because the record was already 'done' and collected, with started and finished in the same second. Run alone it passed (1 passed; file 36 passed). The job's `echo survivor` can start and finish inside one 0.1 s poll, so under load the test never sees 'running'. What to do: Owner G1 (jobs-rest). Hold the job in 'running' until the test has seen it. Make its command `while [ ! -f go ]; do sleep 0.05; done; echo survivor` with cwd {root}, and have the test create {root}/go after os.killpg. Assert that the record is 'running' when the starter is killed. Break: start the worker without its own session, so the starter's killpg takes it down and the test fails every time.",
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
    "where": "next/tests/unit/test_jobs.py",
-   "recorded_in": "orchestrator-widen-walls-write.json"
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {
@@ -35292,13 +35430,13 @@
   ],
   "unit": "e2e-story",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-walls-write-r4-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For E2 (the unit e2e-story, wave 4), with seam-2-C1-4. The cause most runs met (SIGINT inherited as ignored by a background suite) is fixed on the trunk by E2RUN-11 (commit b6e149dc). What is left is the timing: test_sigint_kills_and_records sends its signal after a fixed 2.0 seconds and does not wait for run_attempt to be in its wait loop, which a load average of 400 can outrun. The signal is sent once the attempt's pid file exists (polled, with a 60-second bound), the fake session's sleep stays well above the time limit, and the entry's timed_out is asserted false.",
-   "where": "rewrite/plans/widen/ORDER.md",
-   "recorded_in": "orchestrator-widen-walls-write.json"
+   "outcome": "fixed",
+   "what_was_done": "Fixed by seam 3 of the widening (SEAM3-2): test_sigint_kills_and_records sends its interrupt only once a stand-in for subprocess.Popen has seen the driver's wait loop poll with the session's pid on file, and the fake session has written its ready file; the fake sleeps 600 s against the attempt's 120 s limit. Confirmed with the breaks, twenty runs in a row and eight at once under load.",
+   "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/fixtures/e2e/fake_claude.py",
+   "recorded_in": "orchestrator-widen-seam-3.json"
   }
  },
  {

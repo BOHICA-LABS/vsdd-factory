@@ -1,0 +1,68 @@
+[
+ {
+  "id": "seam-3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal, comments only, as the finding proposes: the comment at the ready-file write of next/tests/unit/fixtures/e2e/fake_claude.py says the file is the fake's own word that it reached its sleep and says nothing about where the driver's main thread stands; the docstring of test_sigint_kills_and_records keeps 'so a kill is the interrupt's doing, never the timeout's' on the 600 s sentence alone. The test passed after the change.",
+  "where": "next/tests/unit/fixtures/e2e/fake_claude.py; next/tests/unit/test_e2e_probe.py"
+ },
+ {
+  "id": "WR-registers-spikes-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "widen-walls-write-r3-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "WR-export-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "WR-export-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "WR-export-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-1): test_job_outlives_killed_starter holds its job in `running` behind a gate file until the starter's process group is killed, so the worker cannot finish before the test has read its parent; confirmed with both breaks, twenty runs in a row and eight at once at a load average of 410 to 620.",
+  "where": "next/tests/unit/test_jobs.py"
+ },
+ {
+  "id": "seam-2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-2): test_sigint_kills_and_records sends its interrupt only once a stand-in for subprocess.Popen has seen the driver's wait loop poll with the session's pid on file, and the fake session has written its ready file; the fake sleeps 600 s against the attempt's 120 s limit. Confirmed with the breaks, twenty runs in a row and eight at once under load.",
+  "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/fixtures/e2e/fake_claude.py"
+ },
+ {
+  "id": "widen-walls-write-r4-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by seam 3 of the widening (SEAM3-2): test_sigint_kills_and_records sends its interrupt only once a stand-in for subprocess.Popen has seen the driver's wait loop poll with the session's pid on file, and the fake session has written its ready file; the fake sleeps 600 s against the attempt's 120 s limit. Confirmed with the breaks, twenty runs in a row and eight at once under load.",
+  "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/fixtures/e2e/fake_claude.py"
+ },
+ {
+  "id": "WR-observe-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Settled before seam 3 and verified by it (SEAM3-3): the trunk commit cb4a8bfa (session-rules, WSR-1) had already taken the absolute bound out of test_flush_lock_held_never_blocks_session_end and measures the release wait in process (test_release_wait_bounded); seam 3 showed both passing twenty runs in a row and eight at once under load, and the break (the release wait raised to a stale-window stand-in) still failing.",
+  "where": "next/tests/hooks/test_liveness.py"
+ },
+ {
+  "id": "WR-observe-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled before seam 3 and verified by it (SEAM3-3): the trunk commit cb4a8bfa (session-rules, WSR-1) had already taken the absolute bound out of test_flush_lock_held_never_blocks_session_end and measures the release wait in process (test_release_wait_bounded); seam 3 showed both passing twenty runs in a row and eight at once under load, and the break (the release wait raised to a stale-window stand-in) still failing.",
+  "where": "next/tests/hooks/test_liveness.py"
+ },
+ {
+  "id": "WR-export-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled before seam 3 and verified by it (SEAM3-4): the trunk commit 0bc8fa90 (catalogue) had already made test_failed_runs_reset_by_progress_and_settlement drive one explicit stamp; seam 3 showed it passing twenty runs in a row and the swapped-stamp break failing. failed_runs' window is inclusive at both ends, pinned by the test.",
+  "where": "next/tests/unit/test_unit_outcome.py"
+ }
+]

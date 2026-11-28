@@ -19,8 +19,8 @@ OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
 # What is on the trunk; the orchestrating session extends it at each landing.
 LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
-          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, and seam 2 of this wave "
-          "(rewrite/plans/widen/wave-2/ORDER.md section 3)")
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, seam 2 of this wave "
+          "(rewrite/plans/widen/wave-2/ORDER.md section 3) and seam 3 (four tests that failed only under load, fixed)")
 
 COMMON = (
     "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "
@@ -35,11 +35,8 @@ COMMON = (
     "under the user's Claude Code configuration (~/.claude, ~/.claude.json, CLAUDE_CONFIG_DIR) or installs anything into it. "
     "This machine is very heavily loaded (a load average of 400 to 600): a full pytest run takes two to three hours, so run your "
     "own test files while you work and the whole suite once before you report, and once more only after a change that could "
-    "reach beyond your files. Ten tests of the trunk have failed only under this load and passed when run alone "
-    "(tests/unit/test_jobs.py::test_job_outlives_killed_starter, tests/unit/test_e2e_probe.py::test_sigint_kills_and_records, "
-    "tests/hooks/test_liveness.py::test_flush_lock_held_never_blocks_session_end, "
-    "tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement, "
-    "tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports, "
+    "reach beyond your files. Six tests of the trunk have failed only under this load and passed when run alone "
+    "(tests/unit/test_env.py::test_stop_products_by_subject_session_and_ports, "
     "tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail, and four of tests/unit/test_export_engine.py: "
     "test_grace_owed_after_the_leader_dies in both cases, test_grace_kept_when_the_waitid_observer_raises, "
     "test_signal_inside_the_engines_start_is_delivered) and are being fixed elsewhere: if one of them "
