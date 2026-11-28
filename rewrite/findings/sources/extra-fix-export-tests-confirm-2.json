@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-export-tests-C2-1",
+    "origin": "fix-export-tests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, through wait_for_state)",
+    "problem": "This is not this unit's test, and this unit's change did not cause the failure. Between the base b305e5f0 and the mark 06031f09, the only file that changed under next/ is tests/unit/test_export_engine.py, which this test never imports. In the confirmer's full run (1 failed, 2453 passed, 7 skipped, 1 deselected, 1 xfailed; load average about 520 to 600), the test failed at tests/unit/test_jobs.py:86 with 'AssertionError: the job never reached state 'running''. The record it read back was already 'done', and its created, started, command_started and finished times were the same second, 2026-11-28T04:42:00Z. The job's command, 'echo survivor', finished between two of wait_for_state's 0.1 s polls. The test also fails when run by itself, at the same rate on both trees in a scratch clone at load averages of 540 to 650: at the mark, 3 of 10 and before that 1 of 4; at the base b305e5f0, 3 of 10 interleaved runs, after 11 passes in a row. Each failure took about 15.5 s, wait_for_state's whole timeout. This is the same race as WR-export-17, WR-export-F1-1, WR-export-F2-1, widen-walls-write-r3-C2-3 and fix-export-tests-C1-2, which are already left-for-builder with G1. It is recorded again here because it now also fails when run alone, under a load of about 600.",
+    "proposed_resolution": "In next/tests/unit/test_jobs.py, test_job_outlives_killed_starter, give the job a command that lasts until the test releases it. For example, args.command 'while [ ! -e release ]; do sleep 0.05; done; echo survivor' with cwd root, and the test writes root/'release' only after wait_for_state has returned 'running', the ps -o ppid= check has run and os.killpg has stopped the starter. Then attach. Then neither 'running' nor the worker's pid can vanish between two polls. This is the single fix jobs-rest makes for every record of this race. Check: four parallel loops of five runs each pass at a load average of 500 or more. Break: putting back 'echo survivor' fails about 3 runs in 10 at that load.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  }
+]

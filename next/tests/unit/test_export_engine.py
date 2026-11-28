@@ -2,8 +2,9 @@
 3.3, the refusals of 5.1, the placements of 5.2 and the pins of 3.4.
 
 The engine doubles come from ``test_export_support``; the clock is driven,
-not waited on, except the test that SIGTERMs a whole ``vsdd`` process, which
-is bounded at 30 seconds.
+not waited on, except the tests that set a child of their own running — a
+whole ``vsdd`` process, or a runner over the engine — each bounded by a
+timeout of its own.
 """
 
 from __future__ import annotations
@@ -78,6 +79,23 @@ class RacingPopen(real_popen):
 
 
 subprocess.Popen = RacingPopen
+
+# The stop of the delivered signal is recorded by the child itself: one line
+# "pgid signal" per killpg, so the test can assert the SIGTERM to the
+# engine's pid followed by the SIGKILL without leaning on the double's own
+# trap having beaten a clock (widen-export-r3-C2-2).
+sent_log = state / "signals"
+real_killpg = os.killpg
+
+
+def spying_killpg(pid, sig, *args):
+    with open(sent_log, "a", encoding="utf-8") as handle:
+        handle.write(f"{pid} {sig}\n")
+    return real_killpg(pid, sig, *args)
+
+
+os.killpg = spying_killpg
+
 outfile = state / "race.pdf"
 engine.run_engine(
     [npx, "--no", "--", "pin", "pdf", "x", str(outfile)],
@@ -86,6 +104,73 @@ engine.run_engine(
     stderr_path=state / "race.err",
     timeout=30,
 )
+"""
+
+_FAILED_START = r"""
+import errno, os, signal, subprocess, sys
+from pathlib import Path
+state, pydir = sys.argv[1], sys.argv[2]
+sys.path.insert(0, pydir)
+from vsdd.export import engine
+
+engine._install_handlers()
+state = Path(state)
+real_popen = subprocess.Popen
+
+
+class DyingStart(real_popen):
+    # The Popen of run_engine, wrapped: as soon as the engine has forked —
+    # its registration in run_engine still ahead of it — the runner SIGTERMs
+    # its own process, and the start then fails with an OSError (ENOEXEC).
+    # The parked signal must be taken on the way out: the child ends by
+    # SIGTERM, never by the OSError (widen-export-r3-C2-1).
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        os.kill(os.getpid(), signal.SIGTERM)
+        raise OSError(errno.ENOEXEC, "Exec format error")
+
+
+subprocess.Popen = DyingStart
+outfile = state / "failed.pdf"
+try:
+    engine.run_engine(
+        [sys.executable, "-B", "-c", "pass"],
+        outfile=outfile,
+        stdout_path=state / "failed.out",
+        stderr_path=state / "failed.err",
+        timeout=30,
+    )
+except OSError as exc:
+    # Reachable only when the parked signal was swallowed: the child then
+    # exits 0, not by the signal.
+    print(
+        f"run_engine raised [{exc.errno}] {exc.strerror} "
+        f"STARTING {engine._STARTING} PENDING {engine._PENDING}"
+    )
+"""
+
+_AFTER_RUN = r"""
+import os, signal, subprocess, sys
+from pathlib import Path
+npx, pydir = sys.argv[1], sys.argv[2]
+sys.path.insert(0, pydir)
+from vsdd.export import engine
+
+engine._install_handlers()
+state = Path(os.environ["DOUBLE_STATE"])
+outfile = state / "after.pdf"
+outcome = engine.run_engine(
+    [npx, "--no", "--", "pin", "pdf", "x", str(outfile)],
+    outfile=outfile,
+    stdout_path=state / "after.out",
+    stderr_path=state / "after.err",
+    timeout=30,
+)
+assert outcome["rendered"] is True, outcome
+# The run is over and the handlers are still installed — run_engine neither
+# installs nor restores them: the signal is taken now, not parked.
+os.kill(os.getpid(), signal.SIGTERM)
+print(f"survived the SIGTERM STARTING {engine._STARTING} PENDING {engine._PENDING}")
 """
 
 
@@ -194,6 +279,60 @@ def _double_env(double_dir: Path, mode: str) -> dict:
         "DOUBLE_STATE": str(double_dir.parent / "state"),
         "DOUBLE_LOG": str(double_dir.parent / "double.log"),
     }
+
+
+def _leader_and_member(state: Path) -> tuple[subprocess.Popen, Path]:
+    """One group stopped on demand: a leader that dies of SIGTERM at once,
+    and a member that ignores TERM, filing its pid — the member lasts until
+    the SIGKILL of the grace's end, so its end shows that SIGKILL reaching
+    the group."""
+    flag = state / "member.pid"
+    leader = subprocess.Popen(  # noqa: S603 - the test's own engine stand-in
+        [
+            "sh",
+            "-c",
+            "trap 'exit 0' TERM\n"
+            'sh -c \'trap "" TERM; echo $$ > "$FLAG"; sleep 300\' &\n'
+            "sleep 300\n",
+        ],
+        env=dict(os.environ, FLAG=str(flag)),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    return leader, flag
+
+
+def _await_armed(flag: Path, seconds: float = 10.0) -> int:
+    """Wait until the member has filed its pid, and answer it."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline and not flag.exists():
+        time.sleep(0.05)
+    assert flag.exists(), "the member never armed its trap"
+    return int(flag.read_text())
+
+
+def _await_gone(pid: int, seconds: float = 10.0) -> None:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline and _alive(pid):
+        time.sleep(0.1)
+    assert not _alive(pid), "the TERM-ignoring member survived the SIGKILL"
+
+
+def _spy_on_killpg(monkeypatch, pid: int) -> list[tuple[int, float]]:
+    """Record one ``(signal, time.monotonic())`` pair per signal aimed at
+    ``pid``'s group: the stop's grace, measured in process, where no machine
+    load can shift a child's chance to beat a clock (widen-export-r3-C2-2)."""
+    real_killpg = os.killpg
+    sent: list[tuple[int, float]] = []
+
+    def spy_killpg(target, sig, *args):
+        if target == pid:
+            sent.append((sig, time.monotonic()))
+        return real_killpg(target, sig, *args)
+
+    monkeypatch.setattr(os, "killpg", spy_killpg)
+    return sent
 
 
 # -------------------------------------------------------------- 3.3 node ----
@@ -488,6 +627,10 @@ def test_cannot_start(tmp_path):
     with pytest.raises(Refuse) as caught:
         engine.deliver(build, source=target, target=target, fmt="pdf", engine="x")
     assert "could not be started" in str(caught.value)
+    # The failed start left the start window shut and empty: the flag of the
+    # start in flight was reset on the way out, and no signal stayed parked
+    # (widen-export-r3-C2-1).
+    assert engine._STARTING is False and engine._PENDING is None
 
 
 def test_run_stderr_not_utf8(double_dir, monkeypatch, tmp_path):
@@ -690,6 +833,10 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     assert code == 0 and result["rendered"] is True and result["stopped"] is False
     assert result["ok"] is True and result["reason"] == "" and result["bytes"] > 0
     assert target.read_bytes().startswith(b"%PDF-1.4")
+    # The start window is shut and empty after every row of the table: the
+    # flag of the start in flight is reset once the engine is registered, and
+    # no signal stayed parked (widen-export-r3-C2-1).
+    assert engine._STARTING is False and engine._PENDING is None
     target.unlink()
 
     # Exited 0, not whole: 1, engine_failed.
@@ -699,12 +846,14 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     assert result["stopped"] is False
     assert not target.exists()
     monkeypatch.setenv("DOUBLE_MODE", "ok")
+    assert engine._STARTING is False and engine._PENDING is None
 
     # Exited non-zero: 1, engine_failed, the detail carrying the standard error.
     result, code = _deliver(double_dir, target, mode="exit_fail", monkeypatch=monkeypatch)
     assert code == 1 and result["reason"] == "engine_failed"
     assert "boom" in result["detail"]
     assert not target.exists()
+    assert engine._STARTING is False and engine._PENDING is None
 
     # A NOT_SET_UP phrase: the Refuse of the set-up message.
     with pytest.raises(Refuse) as caught:
@@ -714,6 +863,7 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     assert "downloads about 220 MB" in message
     assert engine.SETUP_COMMANDS["pdf"] in message
     assert not target.exists()
+    assert engine._STARTING is False and engine._PENDING is None
 
     # Running, file settled: stop the group, rendered, stopped. The double
     # writes nothing (hang_bare); the whole file is in the private directory
@@ -722,6 +872,7 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     result, code = _deliver(double_dir, target, mode="hang_bare", driven=driven, timeout=30.0, monkeypatch=monkeypatch, prewrite=True)
     assert code == 0 and result["rendered"] is True and result["stopped"] is True
     assert result["reason"] == "" and result["bytes"] > 0
+    assert engine._STARTING is False and engine._PENDING is None
 
     # Running at the deadline, whole: stop the group, rendered, stopped.
     # (The settle row left a target; this call replaces it.)
@@ -729,6 +880,7 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     result, code = _deliver(double_dir, target, mode="hang_bare", driven=driven, timeout=1.0, monkeypatch=monkeypatch, prewrite=True, replace=True)
     assert code == 0 and result["rendered"] is True and result["stopped"] is True
     assert result["reason"] == ""
+    assert engine._STARTING is False and engine._PENDING is None
 
     # Running at the deadline, not whole: 1, engine_timeout. (The previous
     # row's target is gone: this call wrote nothing.)
@@ -738,6 +890,7 @@ def test_run_table(project, double_dir, monkeypatch, tmp_path):
     assert code == 1 and result["reason"] == "engine_timeout"
     assert result["stopped"] is True and result["rendered"] is False
     assert not target.exists()
+    assert engine._STARTING is False and engine._PENDING is None
 
 
 def test_settle_boundary(double_dir, monkeypatch, tmp_path):
@@ -1102,39 +1255,28 @@ def test_deliver_without_waitid_still_renders(double_dir, monkeypatch, tmp_path)
 
 
 @pytest.mark.usefixtures("without_waitid")
-def test_grace_owed_after_the_leader_dies(tmp_path):
-    """The SIGKILL waits out the whole grace even once the leader is dead: a
-    member whose TERM trap takes half a second finishes it, and its mark
-    stands, within the two seconds of plan 5.3 — with os.waitid present and
-    with it absent, the floor's shape on macOS before 3.13
-    (WR-export-C1-3, widen-export-r3-C1-1)."""
+def test_grace_owed_after_the_leader_dies(tmp_path, monkeypatch):
+    """The SIGKILL waits out the whole grace even once the leader is dead —
+    measured in process: the stop's two signals are recorded with their
+    times, and the gap between them is the grace less at most one poll —
+    with os.waitid present and with it absent, the floor's shape on macOS
+    before 3.13 (WR-export-C1-3, widen-export-r3-C1-1, widen-export-r3-C2-2).
+    The member ignores TERM, so only the SIGKILL takes it: its end shows the
+    SIGKILL reaching the group."""
     state = tmp_path / "grace"
     state.mkdir()
-    flag = state / "member.pid"
-    mark = state / "mark"
-    leader = subprocess.Popen(  # noqa: S603 - the test's own engine stand-in
-        [
-            "sh",
-            "-c",
-            # The leader dies of SIGTERM at once; the member traps SIGTERM,
-            # takes half a second over it, then marks and leaves on its own.
-            "trap 'exit 0' TERM\n"
-            'sh -c \'trap "sleep 0.5; echo done > \\"$MARK\\"; exit 0" TERM; '
-            'echo $$ > "$FLAG"; sleep 300\' &\n'
-            "sleep 300\n",
-        ],
-        env=dict(os.environ, MARK=str(mark), FLAG=str(flag)),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    leader, flag = _leader_and_member(state)
     try:
-        deadline = time.monotonic() + 10
-        while time.monotonic() < deadline and not flag.exists():
-            time.sleep(0.05)
-        assert flag.exists(), "the member never armed its trap"
+        member = _await_armed(flag)
+        sent = _spy_on_killpg(monkeypatch, leader.pid)
         engine.stop_group(leader.pid)
-        assert mark.exists(), "the member's TERM trap never finished: the SIGKILL preempted the grace"
+        # The whole grace between SIGTERM and SIGKILL. No child has to beat
+        # the clock any more: the monotonic gap cannot be shortened by load.
+        assert [sig for sig, _ in sent] == [signal.SIGTERM, signal.SIGKILL], sent
+        gap = sent[1][1] - sent[0][1]
+        assert engine.STOP_GRACE_SECONDS > 0, "the grace itself was zeroed"
+        assert gap >= engine.STOP_GRACE_SECONDS - engine._POLL_SECONDS, sent
+        _await_gone(member)
     finally:
         if _alive(leader.pid):
             engine.stop_group(leader.pid)
@@ -1143,10 +1285,11 @@ def test_grace_owed_after_the_leader_dies(tmp_path):
 def test_grace_kept_when_the_waitid_observer_raises(tmp_path, monkeypatch):
     """An OSError out of the waitid observation — neither the EINTR that PEP
     475 retries nor the ChildProcessError caught just above — leaves the
-    leader presumed ours: the grace runs out in full and the SIGKILL still
-    goes to the group (widen-export-r3-C1-1). The plant also puts the
-    attribute where the interpreter has none, so the waitid branch itself is
-    what runs, on every interpreter."""
+    leader presumed ours: the grace runs out in full, measured in process,
+    and the SIGKILL still goes to the group (widen-export-r3-C1-1,
+    widen-export-r3-C2-2). The plant also puts the attribute where the
+    interpreter has none, so the waitid branch itself is what runs, on every
+    interpreter."""
     attempts: list[tuple] = []
 
     def broken_waitid(*args, **kwargs):
@@ -1160,44 +1303,20 @@ def test_grace_kept_when_the_waitid_observer_raises(tmp_path, monkeypatch):
 
     state = tmp_path / "waitid-err"
     state.mkdir()
-    flag = state / "member.pid"
-    mark = state / "mark"
-    leader = subprocess.Popen(  # noqa: S603 - the test's own engine stand-in
-        [
-            "sh",
-            "-c",
-            "trap 'exit 0' TERM\n"
-            'sh -c \'trap "sleep 0.5; echo done > \\"$MARK\\"; exit 0" TERM; '
-            'echo $$ > "$FLAG"; sleep 300\' &\n'
-            "sleep 300\n",
-        ],
-        env=dict(os.environ, MARK=str(mark), FLAG=str(flag)),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    leader, flag = _leader_and_member(state)
     try:
-        deadline = time.monotonic() + 10
-        while time.monotonic() < deadline and not flag.exists():
-            time.sleep(0.05)
-        assert flag.exists(), "the member never armed its trap"
-        real_killpg = os.killpg
-        sent: list[int] = []
-
-        def spy_killpg(pid, sig, *args):
-            if pid == leader.pid:
-                sent.append(sig)
-            return real_killpg(pid, sig, *args)
-
-        monkeypatch.setattr(os, "killpg", spy_killpg)
+        member = _await_armed(flag)
+        sent = _spy_on_killpg(monkeypatch, leader.pid)
         engine.stop_group(leader.pid)
-        # The observation never answered: the loop had nothing to break on and
-        # the member's half-second TERM trap finished inside the grace.
-        assert mark.exists(), "the member's TERM trap never finished: the waitid error broke the grace short"
-        # It was asked again and again through the wait, and the SIGKILL of
-        # the grace's end was sent after the SIGTERM.
+        # The observation never answered: the loop had nothing to break on,
+        # and the gap between the stop's two signals is the whole grace.
+        assert [sig for sig, _ in sent] == [signal.SIGTERM, signal.SIGKILL], sent
+        gap = sent[1][1] - sent[0][1]
+        assert engine.STOP_GRACE_SECONDS > 0, "the grace itself was zeroed"
+        assert gap >= engine.STOP_GRACE_SECONDS - engine._POLL_SECONDS, sent
+        # It was asked again and again through the wait.
         assert len(attempts) > 1, attempts
-        assert sent == [signal.SIGTERM, signal.SIGKILL], sent
+        _await_gone(member)
     finally:
         if _alive(leader.pid):
             engine.stop_group(leader.pid)
@@ -1256,9 +1375,56 @@ def test_signal_inside_the_engines_start_is_delivered(project, tmp_path):
             break
         time.sleep(0.1)
     assert not _alive(engine_pid), "the engine outlived the signal parked at its start"
-    # The delivered stop reached the engine's group: the double's TERM trap
-    # answered for it in the log.
-    assert "signalled" in (tmp_path / "double.log").read_text(encoding="utf-8")
+    # The delivered stop reached the engine's group, recorded by the child
+    # itself: SIGTERM to the engine's pid, then the SIGKILL of the grace's
+    # end — no double's trap has to finish inside the grace for it.
+    records = [
+        (int(pgid), int(sig))
+        for pgid, sig in (line.split() for line in (state / "signals").read_text().splitlines())
+    ]
+    assert records == [(engine_pid, signal.SIGTERM), (engine_pid, signal.SIGKILL)], records
+
+
+def test_signal_inside_a_failed_start_is_taken(tmp_path):
+    """A SIGTERM parked inside a start that then fails is taken on the way
+    out: the child ends by SIGTERM, never by the start's OSError — which
+    deliver would turn into its refusal while the signal sits swallowed in
+    the park (widen-export-r3-C2-1). Runs in a child process, whose end by
+    the signal itself is part of the way out."""
+    state = tmp_path / "failed-start"
+    state.mkdir()
+    done = subprocess.run(  # noqa: S603 - the runner is this module's own
+        [sys.executable, "-B", "-c", _FAILED_START, str(state), str(PLUGIN / "py")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == -signal.SIGTERM, done.stdout + done.stderr
+
+
+def test_signal_after_the_run_is_taken(tmp_path):
+    """A SIGTERM after the run, while the handlers are still installed, is
+    taken at once: the start window's flag was reset when the engine was
+    registered, so the signal is not parked for a delivery that never comes
+    — the child ends by SIGTERM, not exit 0 (widen-export-r3-C2-1). Runs in
+    a child process, whose end by the signal itself is part of the way out."""
+    double_dir = doubles(tmp_path / "doubles")
+    state = tmp_path / "state"
+    state.mkdir()
+    env = dict(
+        os.environ,
+        DOUBLE_MODE="ok",
+        DOUBLE_STATE=str(state),
+        DOUBLE_LOG=str(tmp_path / "double.log"),
+    )
+    done = subprocess.run(  # noqa: S603 - the runner is this module's own
+        [sys.executable, "-B", "-c", _AFTER_RUN, str(double_dir / "npx"), str(PLUGIN / "py")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
+    )
+    assert done.returncode == -signal.SIGTERM, done.stdout + done.stderr
 
 
 # ------------------------------------------------------------ 5.2 placing ----
@@ -1392,6 +1558,10 @@ def test_pins_exact():
     assert engine.TIMEOUT == 90
     assert engine.SETTLE_SECONDS == 2.0
     assert engine.MAX_SOURCE_BYTES == 5_000_000
+    # The grace is the plan's promise, "SIGTERM to its group, SIGKILL after
+    # 2 s" (plan 5.3): pinned here because the gap tests measure against the
+    # constant itself, so a shrunk constant slips past them (fix-export-tests-C1-1).
+    assert engine.STOP_GRACE_SECONDS == 2.0
     assert engine.MANAGED_DIRS == (".factory", ".worktrees", ".git")
 
 

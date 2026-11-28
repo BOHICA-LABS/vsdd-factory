@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-export-tests-C1-1",
+    "origin": "fix-export-tests, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_export_engine.py (test_grace_owed_after_the_leader_dies, test_grace_kept_when_the_waitid_observer_raises, test_pins_exact); the value under test is STOP_GRACE_SECONDS of next/plugins/vsdd-factory/py/vsdd/export/engine.py",
+    "problem": "Caused by the fix of widen-export-r3-C2-2: the fix made the grace tests pass under load by loosening what they guard. Rule: a promise of plan 5.3 has a test that fails on its break (REVIEW-CHECKLIST, majors: no test that fails for a guard, a path or a part of a finding). Plan 5.3 (rewrite/plans/widen/wave-1/export.md, line 272) promises 'SIGTERM to its group, SIGKILL after 2 s'. The rewritten grace tests measure the gap against the constant itself: gap >= engine.STOP_GRACE_SECONDS - engine._POLL_SECONDS, together with engine.STOP_GRACE_SECONDS > 0. So they guard that the whole grace is waited out, but not how long it is. Only a grace of 0.0 or less fails them. test_pins_exact pins TIMEOUT == 90, SETTLE_SECONDS == 2.0 and MAX_SOURCE_BYTES == 5_000_000, but not STOP_GRACE_SECONDS. Before the fix, the member's half-second TERM trap in the grace tests rejected any grace below about 0.5 s. Measured in a clone of refs/widen/fix-export-tests/last, with STOP_GRACE_SECONDS = 0.1 in engine.py and the whole of tests/unit/test_export_engine.py run: with the fixed test file, 47 passed and none failed. With the base test file (b305e5f0) and the same break, 3 failed: test_grace_owed_after_the_leader_dies[waitid] and [no-waitid], and test_grace_kept_when_the_waitid_observer_raises. The code is right today (2.0). Not on the path of ordinary use: no command behaves differently, and only a later change to the constant would go unseen.",
+    "proposed_resolution": "In next/tests/unit/test_export_engine.py, add assert engine.STOP_GRACE_SECONDS == 2.0 to test_pins_exact, citing plan 5.3, beside the other pinned constants. Alternatively, assert gap >= 2.0 - engine._POLL_SECONDS in both grace tests, against the plan's literal and not the constant. Break: STOP_GRACE_SECONDS = 0.1 in engine.py must fail the test, where today no test of the file fails. The breaks of widen-export-r3-C2-2 must still fail as they do now: the zeroed deadline, STOP_GRACE_SECONDS = 0.0, the hasattr guard on stop_group's loop, and return False in _still_ours's OSError branch.",
+    "packages": [
+      "T5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-export-tests-C1-2",
+    "origin": "fix-export-tests, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_jobs.py (test_job_outlives_killed_starter, through wait_for_state)",
+    "problem": "Not this unit's: a test of another package fails under load and passes alone. This unit changed no file the test reads. In the confirmer's whole-suite run of the fix-export-tests worktree, the test failed at a load average of about 400 to 530: 'AssertionError: the job never reached state 'running''. The record read back already had state 'done', and its created, started, command_started and finished times were all the same second. The job's command, 'echo survivor', ended inside one 0.1 s poll of wait_for_state, so the test never saw 'running'. Run once more by itself in the same worktree: 1 passed in 1.36 s. It is the same race as WR-export-17 and as the one wave-2/LAUNCH-NOTES.md gives jobs-rest. The launch notes of this round list it among six trunk tests that fail only under load and are being fixed elsewhere.",
+    "proposed_resolution": "In next/tests/unit/test_jobs.py, test_job_outlives_killed_starter: give the job a command that lasts until the test releases it, for example one that waits for a file the test writes after it has seen 'running' and killed the starter. Then 'running' cannot be skipped between two polls. Alternatively, accept a record first read in 'done' only when its starts count and pid show it ran under the killed starter. This is part of the single fix jobs-rest makes for every record of this race. Check: the test passes in four parallel loops of five under the machine's load.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  }
+]
