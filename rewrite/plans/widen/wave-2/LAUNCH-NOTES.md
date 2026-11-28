@@ -231,7 +231,7 @@ The independent check's list, unit by unit, word for word:
   hook-core's third round (`assert [] == ['demo-2']` at line 924, a load average of about 450) and passed alone in
   3.7 s. Text: `rewrite/findings/sources/extra-widen-hook-core-r3-confirm.json` (on the trunk once the unit
   hook-core has landed).
-- `hook-core` (H1), its fourth round (`widen-hook-core-r4`, launched 2026-11-28 07:14, before the unit lands): on the
+- `hook-core` (H1), its fourth round (`widen-hook-core-r4`, launched 2026-11-28 07:13, before the unit lands): on the
   tree replayed above `gate-guard`, `auto-allow`, `preview` and `config-set` the unit's cross test with `auto-allow`
   failed (`STACK-hook-core-2`: the rule has no `ARGUMENT_PATTERN`), so what the unit owes above the landed units is
   built in that round and not on the trunk afterwards: `WB-auto-allow-4`, `WB-gate-guard-3` and `-4`,

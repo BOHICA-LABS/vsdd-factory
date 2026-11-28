@@ -1905,7 +1905,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   six tests of its four cross files pass, the one with `config-set` among them (it no longer skips).
 - The homes are built in the core already; what is left is that landed code uses them. So the round that was to
   follow the landing on the trunk is made now, in the worktree: `widen-hook-core-r4` (`w73wwi5i0`,
-  `wf_dc32942b-64a`, launched 07:14) carries eight findings and runs the measured set, not the whole suite. One
+  `wf_dc32942b-64a`, launched 07:13) carries eight findings and runs the measured set, not the whole suite. One
   landing, one full check, one story run for the unit.
 - Four hunks are sanctioned for it in `wave-2/paths.txt`; no unit in flight touches those files. The three
   entries of the owner record that named a round after the landing are taken out (the round's own outcomes

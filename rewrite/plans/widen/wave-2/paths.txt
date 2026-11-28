@@ -544,6 +544,11 @@ gate-wave  own  next/tests/unit/test_gate_wave_*.py
 gate-wave  own  next/tests/cross/test_gate_plan__gate_wave*.py
 gate-wave  own  next/tests/cross/test_baseline__gate_wave*.py
 gate-wave  hunk rewrite/spec/commands/gate-wave.md
+# Sanctioned after the build (2026-11-28 08:02, the orchestrating session; WR-gate-wave-C1-4): the helper that serves
+# a gate job's result only to the run it was made for gets its public name (serve_own_run, in __all__), so that the
+# story gates and the wave gate call one definition. The file is baseline's (not cut yet); no other unit in flight
+# names the old spelling. The story gates pass through it: the story run is made from the unit's worktree.
+gate-wave  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 
 # After gate-wave.
 wave-checks  own  next/plugins/vsdd-factory/py/vsdd/gates/checks/*
