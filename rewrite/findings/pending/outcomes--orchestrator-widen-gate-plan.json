@@ -60,6 +60,12 @@
   "where": "rewrite/findings/outcomes/widen-gate-plan.json (entry P3REQ-02)"
  },
  {
+  "id": "widen-gate-plan-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's fourth round, where the same defect was measured on the stack as STACK-gate-plan-2 (the last part of test_t21_kill_points asserted, through a subprocess, the refusal for an absent survey-plan; it failed on the first tree that held survey-plan, as this entry predicted). The class is closed in the unit's tests: gate_plan_project.py gained provider(name) and make_absent(monkeypatch, name); every test that measures an absent path in process makes the provider absent itself, and every test that measures through a subprocess branches on whether the provider is on the tree (with survey-plan present, T21 asserts row 6 of plan 1.4 in full). Confirmed in two passes with each break run, and with minimal providers of P24, P25 and P23 put on disk in a clone, alone and together: no failure.",
+  "where": "next/tests/unit/gate_plan_project.py (provider, make_absent); next/tests/unit/test_gate_plan_route.py (test_t21_kill_points, test_t21_no_surveys_in_process)"
+ },
+ {
   "id": "WB-gate-plan-1",
   "outcome": "left-for-builder",
   "what_was_done": "For the spec round the orchestrating session runs on the trunk once hook-core has landed (with the held text OV-1, WB-hook-core-2 and WB-gate-wave-1 and -2): one sentence where the design's pipeline section fed the field list of the route data: the readiness items and the cross-repository story descriptors are typed by the shipped route-data.schema.json ({need, kind, method, repo, depends_on}; {repo, depends_on}), not as story units. The built shape stands.",

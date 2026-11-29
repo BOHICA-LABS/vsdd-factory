@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WB-verdicts-rest-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): item 6 of rewrite/spec/rules/step-results.md, rewrite/spec/topics/state-api.md and rewrite/spec/records/step.md say what was built: the step record keeps a walled finding's full form, and `vsdd checkpoint` writes it to the evaluation file (the pages say the full form lives only in the evaluation file).",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-verdicts-rest-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B4a (the unit prelude, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): judge() in workflow-lib/prelude.js compares a waiver's words to the findings' keys, and a walled finding's key on the script side is never the walled hash the tool's waiver carries (`walled:<12 hex>`), so a waiver of a walled finding is not matched by the script. The waiver read compares after the same hash, or the script is handed the expanded words; a conformance fixture pins the answer. The tool's own verdict already honours the waiver (row 5 of the unit's 1.4, run end to end).",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (prelude)"
+ },
+ {
+  "id": "WB-verdicts-rest-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): rewrite/spec/topics/state-api.md says what the relaxation of the main session's wall row reads (hooks.main_session_wall, as hook-core built it), since nothing outside a hook gives that row. The other half, for S2c through the unit close-out (wave 6): a retention for .factory/local/evidence/on-demand/, where the patch files of `review prepare` accumulate for a person's session; no store trims them today.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round); rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-verdicts-rest-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): the lifecycle of rewrite/spec/records/holdout-evaluation.md states the limit as built (a unit's walled findings over 24,000 bytes are refused over_cap by the evaluation file) and what a checkpoint does then: the step records keep the full form and the tool's verdict stays whole.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-verdicts-rest-5",
+  "outcome": "fixed",
+  "what_was_done": "Settled in the build, as the entry says, and found right by the review (D4 needs it and every expected verdict is unchanged): the arbitration step's identity carries the pass the script arbitrated at (r10 pass 2; r16 loop 1 pass 2 and loop 2 pass 2; r22 pass 3; test_verdicts.py::test_storing_the_summary_moves_nothing pass 3).",
+  "where": "next/tests/conformance/cases/r10-arbitration-record.json, r16-fix-order-last-wins.json, r22-cap-after-arbitration.json; next/tests/unit/test_verdicts.py"
+ }
+]

@@ -336,6 +336,15 @@ The independent check's list, unit by unit, word for word:
   that must stay green: T10's link Read, T12's `src/link` rows, `test_walls_write_rule.py::test_dotdot_after_symlink_write_blocks`.
   Break: the helper's `..` test dropped fails all three. And a departure of walls-read 3.2 that your rows are built
   to: `reads.search_root` returns three values, `(lexical, physical, rest)`, and a search root is judged at every form.
+  From the round's second round (2026-11-28), also yours: `fix-walls-read-r2-C2-1`: `_spike_block` resolves each
+  candidate path and tests it against the unresolved `Path('/tmp')`; on macOS `/tmp` resolves to `/private/tmp`, so the
+  spike runner's `Read` of `/tmp/x` is refused `spike_walls_unbuilt`, against D11. Your replacement of `_spike_block`
+  tests against the resolved `/tmp` (`paths._slash_tmp()`, given a public name); T21 gains the spike runner's `Read` of
+  `/tmp/walls-read-spike/x`, passing; break: `Path('/tmp')` left unresolved (on Linux the row reads through a link to
+  the temporary root, so that the break fails there too). **Not yours, and not to be touched:** the reader of a `Grep`
+  glob in `rules/read_walls.py` (`_grep_glob_form`, `_glob_overrides`, `_gitignore_match`, `_parts_match`,
+  `_wildmatch`) and its tests: the round `fix-walls-glob` on the trunk rebuilds it (`fix-walls-read-r2-C1-2`) while
+  you build, and you meet its change when your unit is replayed.
   Texts: `rewrite/findings/sources/extra-fix-walls-read-confirm.json` (on the trunk once the round has landed).
 - `survey-story` (S3, S4): from the spec round of 2026-11-28 (`widen-spec-round-2-C1-6`), in your hunk of
   `rewrite/spec/commands/checkpoint.md`: the notify contract has one home now, `rewrite/spec/config/notify.md`. Lines 53

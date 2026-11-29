@@ -30,13 +30,13 @@ entries.
 | # | Must work (led to by) | |
 |---|---|---|
 | W1 | main: `Read` of source, a story, a contract, the event log (every skill) | T10 |
-| W2 | main: `Grep`, `Glob` from the project root | T12 |
+| W2 | main: `Grep`, `Glob` from the project root; as built by the rounds `fix-walls-read` (2026-11-28), also by an absolute pattern or path under the project and under the state directory | T12, and passing rows of `TH/cases/read-walls.toml` |
 | W3 | `impl` in a story worktree: `Read` of `src/`, of a contract by absolute path | T10 |
 | W4 | code-reviewer: `Read` of `conventions.md`, of evidence; `vsdd list project-conventions` | T11, T17 |
 | W5 | product-owner: `Read` of a scenario; `vsdd list holdout-scenario` (`classes.toml`) | T10, T17 |
 | W6 | clerk: `vsdd survey story --json` (`WT`) | T17 |
 | W7 | an agent starts `vsdd-factory:spike-runner`; main starts any agent (`WT`) | T18 |
-| W8 | the corpus, for main, `other` and every `story_only` row | T22 |
+| W8 | the corpus, for main, `other` and every `story_only` row; with it since the rounds `fix-walls-read`, the rule's case table holds the ordinary absolute `Grep` and `Glob` forms as passing rows | T22 |
 | W9 | main starts the product-owner, whose reply paraphrases; a workflow step stops | T24, T26 |
 | W10 | main with `main_session_wall = false`: `Read` of a scenario | T13 |
 | W11 | ui-reviewer: `browser_navigate` to an `http` address | T19 |
@@ -124,7 +124,9 @@ a stop the core would only log, so there every exception becomes `final_message_
 - `file_address(text) -> str | None`: the absolute path a `file:` address in `text` names; escapes
   decoded by `cli.dispatch.decode_text`, query and fragment cut; `None` when there is none. Raises
   `AddressUnreadable(ValueError)`: a host other than `localhost`, a relative form, a bad escape.
-- `search_root(tool, tool_input, cwd) -> tuple[str, str]`: E and the unjoined rest of the pattern (D5).
+- `search_root(tool, tool_input, cwd) -> tuple[str, str, str]`: as built by the rounds `fix-walls-read`
+  (a departure from this line as first written, which gave two values): E in its lexical form, E in its
+  physical form, and the unjoined rest of the pattern (D5).
 - `denied(names, deny, allow, classes) -> tuple[str, ...]`: the members of `names` in `deny` that no member
   of `names` in `allow` lifts (D4). `contains(outer, inner, classes) -> bool`: every glob of `inner` begins
   with `X/` for a glob `X/**` of `outer`. `prefixes(name, classes) -> tuple[str, ...]`: each shipped glob
@@ -187,6 +189,15 @@ names: all of 3.2 and 3.3. T4 ties `reads.contains` to `test_policy.nested_class
   ancestry with `<worktree root>/<prefix>` of a configured glob of such a class: `ancestor_search`;
   for E above a denied class with shipped globs: `ancestor_search` if E is the state directory or
   under it, or the unjoined part of the pattern holds `.factory` in any case, or D6 fails.
+  **As built by the rounds `fix-walls-read` (2026-11-28; `rewrite/spec/rules/read-walls.md` is the text):**
+  E is the literal prefix joined as typed and judged at its lexical and its physical form; a `..` in
+  the rest of the pattern is refused, and so is a brace group that cannot be read (unbalanced, or past
+  256 expansions), with its own reason; every brace expansion is judged. An absolute `Glob` pattern is
+  judged at itself (the base is `/`, not `path` or `cwd`). A `Grep` `glob` is a filter, never a root: it
+  keeps `path` or `cwd`, and before the allowance of D6 a glob that can match the state directory's
+  name is refused, because such a glob overrides the skip of `.git/info/exclude` (measured with
+  ripgrep). Open after the second round: the glob reader models `*` and `?` only (a bracket class is
+  read as text), `fix-walls-read-r2-C1-2`, for the round `fix-walls-glob` on the trunk.
 - **D6.** The allowance above the state directory is measured: `<project root>/.git/info/exclude` has a
   line `.factory/`, `.factory`, `/.factory/` or `/.factory`.
 - **D7.** A `vsdd` call, read by `gate_guard.tool_call` on each segment, reveals: for `list`, the entry

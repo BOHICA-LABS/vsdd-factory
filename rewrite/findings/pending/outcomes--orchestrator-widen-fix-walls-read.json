@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-walls-read-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a round of its own on the trunk after this round's landing (fix-walls-glob; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not a regression and not on the path of ordinary use: the rule as it landed at 14:34 let every Grep glob through, and this round refuses the plain ones that match the state directory's name ('*', '*.*', '**', '**/*', '**/*.*', '{*.rs,*}'), because such a glob overrides the skip of .git/info/exclude (measured with ripgrep 15.2.0); ordinary globs ('*.rs', '**/*.md', '*.[ch]') pass. What stands: the hand-written matcher reads '*' and '?' only, so a bracket class that matches the directory's name ('*[a-z]', '[!_]*', '*[.]*') passes; a glob holding '/' is matched relative to the search root where ripgrep anchors it at its working directory; and several branches have no failing test. The remedy the confirmation gives is a change of approach: a grammar closed toward refusal (each component read by the glob grammar with bracket expressions; an unclosed '[' or anything the reader does not model counts as a match), the glob matched against the state directory's path relative to the payload's working directory, and a differential test against rg itself (skipped when rg is not on PATH) in place of chosen cases, with the breaks the entry names.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-glob)"
+ },
+ {
+  "id": "fix-walls-read-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H8 (the unit spike-bounds, wave 2, whose replacement of _spike_block carries the rule; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it). Not caused by this round (the same line at a55e5cf1) and not on the path of ordinary use (no spike works before spike-bounds). _spike_block resolves each candidate path and tests it against the unresolved Path('/tmp'); on macOS /tmp resolves to /private/tmp, so the spike runner's Read of '/tmp/x' is refused spike_walls_unbuilt, against D11. The test is against the resolved /tmp (paths._slash_tmp(), given a public name); T21 gains the spike runner's Read of '/tmp/walls-read-spike/x', passing; break: Path('/tmp') left unresolved (on Linux the row reads through a link to the temporary root, so that the break fails there too).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (spike-bounds)"
+ },
+ {
+  "id": "fix-walls-read-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H8 and C2 (the unit spike-bounds, wave 2, with a hunk in hooks/paths.py; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it since the first round): one helper for the physical form of a typed path, paths.physical_form(raw, where) -> Path | None, built from _forms' raw branch; _forms, read_walls._read_tool and reads.search_root call it. The three derivations agree today.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (spike-bounds)"
+ },
+ {
+  "id": "fix-walls-read-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, as the finding assigns it: rewrite/plans/widen/wave-3/spike-walled.md names the seam as built, RD.search_root(tool, tool_input, cwd) -> tuple[str, str, str] (the lexical root, the physical root, the unjoined rest), and its row S2 judges [0] and [1] at every form, with the test row and the break the finding gives; rewrite/plans/widen/wave-1/walls-read.md records the departure at its promise of search_root and under D5, and rows W2 and W8 name the absolute forms.",
+  "where": "rewrite/plans/widen/wave-3/spike-walled.md (section 4, row S2); rewrite/plans/widen/wave-1/walls-read.md"
+ }
+]

@@ -176,7 +176,9 @@ target_literal,cwd,agent_id}`; `project.containing_worktree`; `commits.flush`;
   row on every `PreToolUse`; `admissions.asker_types(project, *, session_id, agent_id, now="")`;
   `PA.own_roots(where, root, project=None)`, `PA.linked_worktree_of(path, root)`.
 - `walls-read`: `RD.read_targets(seg, home="") -> tuple[str, ...]`, `RD.search_root(tool, tool_input,
-  cwd) -> tuple[str, str]`; its rule's `class_denied` and `reveal_denied`.
+  cwd) -> tuple[str, str, str]` (as built by the rounds `fix-walls-read`, 2026-11-28: the root in its
+  lexical form, in its physical form, and the unjoined rest of the pattern; `fix-walls-read-C1-5`); its
+  rule's `class_denied` and `reveal_denied`.
 - `hook-core` P15: `Ctx.project.own_worktrees`, through `PA.own_roots`. `cycles`: `CYCLE_ID_RE`.
 - `flags-core` 3.2, in `AR`: `Kind.stem`, `STEMS`, `Kind.id_of(rel)`, a stem branch in
   `expected_rel`: both functions of 3.3 are read again at the cut (`flags-plan` adds `headings`).
@@ -259,7 +261,7 @@ sealed (`l::sealed_never_written`).
 | Text | Rests on it | Grammar; everything else |
 |---|---|---|
 | S1. A `Bash` command | An early block with no measured backstop: the template's default | G1: every form (`PA.forms_of`, `where=seg.where`) of each path `RD.read_targets(seg, home)` gives for a segment of `ctx.command`. G2: a walled root's path, absolute or project-relative, in the raw command, bounded by characters outside `[A-Za-z0-9_.-]`. All else passes |
-| S2. A file tool's path; a `Grep` or `Glob` root | The block itself | `ctx.target_literal` for `Read` and `PA.FILE_TOOLS`; `RD.search_root(...)[0]`; every form. Closed |
+| S2. A file tool's path; a `Grep` or `Glob` root | The block itself | `ctx.target_literal` for `Read` and `PA.FILE_TOOLS`; `RD.search_root(...)[0]` and `[1]`, the lexical and the physical root, each judged at every form (`fix-walls-read-C1-5`); its test gains the spike runner's `Glob` `{path: <tmp>/a/l/../holdout, pattern: *.md}` with `<tmp>/a/l -> <project>/.factory/stories`, refused; break: `[0]` alone judged. Closed |
 | S3. `--run`, `--step`, the admission | A grant: the place, and who is handed a walled finding | As built, then `holdout_readers`; second checker `o::readers_differential`. **Open** |
 
 S3 is open, as `WR-registers-spikes-14` and `-F1-1` record: the runner types `--run` and `--step`, so

@@ -41,6 +41,21 @@ fix-walls-read  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
 fix-walls-read  hunk next/tests/hooks/test_walls_read_*.py
 fix-walls-read  hunk next/tests/hooks/cases/read-walls.toml
 fix-walls-read  hunk rewrite/spec/rules/read-walls.md
+# Sanctioned by the orchestrating session before the seal of the round's second round (2026-11-28): the row of the
+# platform fact the rule rests on (`Grep` skips a directory listed in `.git/info/exclude`) says what ripgrep was
+# measured to do with a glob that matches the directory's name.
+fix-walls-read  hunk rewrite/spec/topics/hook-platform-facts.md
+
+# The round on the trunk after the landing of fix-walls-read (2026-11-28, the orchestrating session):
+# fix-walls-read-r2-C1-2, the reader of a Grep glob as a grammar closed toward refusal, held to ripgrep by a
+# differential test.
+fix-walls-glob  own  rewrite/findings/outcomes/fix-walls-glob*.json
+fix-walls-glob  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-glob  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+fix-walls-glob  hunk next/tests/hooks/test_walls_read_*.py
+fix-walls-glob  hunk next/tests/hooks/cases/read-walls.toml
+fix-walls-glob  hunk rewrite/spec/rules/read-walls.md
+fix-walls-glob  hunk rewrite/spec/topics/hook-platform-facts.md
 
 # The round on the trunk after team-core's landing (2026-11-28, the orchestrating session): WR-team-core-C1-1 and
 # -C2-1 (one character reader of the git configuration with a generated differential test) and WB-team-core-4 (the
@@ -98,6 +113,11 @@ fix-lint  hunk next/tests/unit/test_policy.py
 # wave 2 adds methods no story dispatches (WR-agents-support-9, WB-agents-support-6).
 fix-story-methods  own  rewrite/findings/outcomes/fix-story-methods*.json
 fix-story-methods  hunk next/tests/workflows/story.test.mjs
+# Its second round (2026-11-28, the orchestrating session, as the owner of the first real run's harness tests until
+# e2e-smoke of wave 4 takes them): a second test that enumerates a shipped directory, found by the full check of the
+# stack that first held agents-analysis: test_allowed_tools_cover_story_agents pins ten agent files
+# (STACK-agents-analysis-1).
+fix-story-methods  hunk next/tests/unit/test_e2e_probe.py
 
 # Seam 2 (ORDER.md section 3), below every unit of the wave but delivery-pr.
 seam-2  own  next/tests/lint/test_seam_2_*.py

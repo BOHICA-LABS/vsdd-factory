@@ -22,7 +22,9 @@ A bullet reaches a unit when its head (the text before the first colon) names th
 - Run your own test files while you work and the whole suite once before you report, inside your turn; a
   file you changed outside your lines of `paths.txt` is named in your return as a hunk; the check command is
   `tools/check.py static`.
-- Never clean or empty a directory you did not make. No builder, fixer or reviewer starts a real `claude`
+- Never clean or empty a directory you did not make. Remove a scratch directory only by the exact path that your own
+  `mktemp -d` call printed, one path at a time: never by a wildcard, a pattern, a loop over the temp folder or a search
+  (on 2026-11-28 a fixer of wave 2 removed 288 directories of other sessions that way). No builder, fixer or reviewer starts a real `claude`
   session, and none copies, changes or writes under a person's Claude Code configuration.
 - The real story run that rule 3 of `ORDER.md` section 1 asks before a unit lands is made by the
   orchestrating session from the unit's worktree, not by the unit.
@@ -141,6 +143,13 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   agents whose results carry findings (the reviewers and the technical-writer, at least), and the build's
   `is_reviewer` test follows. With it the remainder of `probes-4-apply-C2-3`, part 5: the relay's line "This command
   is a job.".
+- `prelude` (B4a, B5): from the unit verdicts-rest (G3): `WB-verdicts-rest-2`: `judge()` compares a waiver's words to
+  the findings' keys, and a walled finding's key on the script side is never the walled hash the tool's waiver
+  carries (`walled:<12 hex>`), so the script does not match a waiver of a walled finding, where the tool's verdict
+  honours it. The waiver read compares after the same hash, or the script is handed the expanded words; a conformance
+  fixture pins the answer. Also from that unit, for every wave 3 unit that reads review answers: a failed wave or
+  release round now reviews `ok` with the gate's findings and head (R7), and `verdicts.items(root, workflow, subject)`
+  is the public join over `ITEM_SOURCES`; it answers `[]` for a measured row.
 - `gate-release` (G6b): from the round fix-schemas (C1): the evidence schema declares the wave record's fields now
   (`base`, `table`, `checks` with `{passed, seconds, exit}` a check and the inner objects open, `failed`, `skipped`),
   none required, and `failures` is gone from the design copy; your record's `checks` (`{passed, stamp, run, rows}`)

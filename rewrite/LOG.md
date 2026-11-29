@@ -2455,3 +2455,130 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   builds run. Nothing is deleted; the question is the user's.
 - Next: the five waiting levels are replayed onto the record commit and their full check starts.
 
+### 2026-11-28 19:39: the full check of the five started (19:31); `gate-plan`'s fourth round reported, closed, stacked above it
+
+- Record commit `0fe3332a` (19:30, signed, the scan clean). `fix-survey-plan` and `fix-team-core` dropped. The
+  five waiting levels replayed onto it with no conflict (`563a27e2`, `53161b20`, `be07f2a0`, `a3c88548`,
+  `0d6d52b2`), `scope` clean on each, build check clean and 30 of 30 on the top. Their full check started at
+  19:31 (`U/.check/stack-9/full.txt`).
+- `widen-gate-plan-r4` (two passes, nothing open): the unit's tests no longer rest on a provider being absent
+  from the tree. `gate_plan_project.py` has `provider(name)` and `make_absent(monkeypatch, name)`; in-process
+  tests of an absent path make it absent, subprocess tests branch on it; with `survey-plan` present T21
+  asserts row 6 in full. Proven in a clone with minimal providers of P24, P25 and P23. Its first confirmation
+  found that the new in-process twin asserted nothing a write would change; fixed in the second pass.
+- Owner record extended (`widen-gate-plan-r3-C2-1` is this round's finding: fixed). Sealed, replayed onto
+  `agents-support`: `4880b3c9`, `scope` clean. Its set and a story run from its worktree are running.
+- Seen once by its fixer and not by its confirmer: `tests/lint/test_story_workflow.py::
+  test_story_scenarios_pass_in_node` failed under load and passed alone. A fifth load-only test if it recurs.
+- 19:42: the story run from `gate-plan`'s worktree passed (13 of 13, one attempt, 227 s;
+  `results/widen-stack-10-story.json`).
+- **The disk, corrected.** Free space read 203 GB at 19:43, after 139 GB at 19:22 and 144 GB at 19:31. The fall
+  logged at 19:28 was a swing, not a leak of this work: measured at 19:41, the pytest run folders of the temp
+  folder hold 27 GB (151 folders; 32 GB at 17:31), the cache 3 GB, the unit worktrees 5 GB. What takes and
+  gives back 40 to 60 GB within the hour is not known to this session (swap, snapshots or another session).
+- 19:52: `gate-plan`'s set on the stack, one process: build check clean, 30 of 30, node 132 of 132, 785
+  passed, 10 skipped; the test that was red beside `survey-plan` at 16:31 passes.
+
+### 2026-11-28 20:15: the second round of `fix-walls-read` reported; a hole in the landed rule found and narrowed; closed and stacked
+
+- Two passes. The defect that made the round (`fix-walls-read-C2-2`, on the path of ordinary use): an
+  absolute `Glob` pattern is judged at itself, with a table of every form a `Grep` or `Glob` call can take in
+  T9 and passing rows for the ordinary absolute forms in the rule's case table. The brace grammar's branches
+  are tested; an unreadable brace group has its own reason and remedy.
+- **A regression made and caught inside the round:** the first pass let an absolute `Grep` glob replace the
+  path ripgrep searches (`Grep {path: <P>/.factory/holdout, glob: '/**/*.md'}` passed for main and the
+  implementer). The confirmation measured it with ripgrep; the second pass limits the absolute base to `Glob`;
+  confirmed with its break.
+- **Found by the same confirmation in the rule as it landed at 14:34:** a `Grep` glob that can match the state
+  directory's name (`*`, `*.*`, `**`) overrides the skip of `.git/info/exclude`, the platform fact the
+  allowance for a search from above the state directory rests on. The round refuses the plain forms. What
+  stands (`fix-walls-read-r2-C1-2`, major, not a regression, not on the path of ordinary use): the reader of
+  the glob models `*` and `?` only, so a bracket class that matches the name passes. It gets a round of its
+  own on the trunk after this landing, `fix-walls-glob`: a grammar closed toward refusal, held to `rg` by a
+  differential test (row and seven path lines prepared).
+- Owner record: four entries. By hand: `wave-3/spike-walled.md` (the seam returns three values; S2 judges
+  both roots) and `wave-1/walls-read.md` (D5, W2, W8, the promise of `search_root`). One spec hunk sanctioned.
+  `spike-bounds`' note gains `-r2-C2-1` and the fence around the glob reader.
+- Sealed, replayed onto `gate-plan`: `b2115eb8`, `scope` clean. 20:14: the story run from its worktree passed
+  (13 of 13, one attempt, 115 s; `results/widen-stack-10-story-2.json`). Its set, the whole hooks suite, is
+  running on the stack.
+
+### 2026-11-28 20:27: `verdicts-rest` reported, nothing open; its first fixer had removed 288 scratch directories of other sessions
+
+- `verdicts-rest` (review, two fix passes): the review raised 12 findings, 8 major, 4 on the path of ordinary
+  use (`review show` for a failed round and its rendering, a test with a hard-coded date that failed at
+  midnight UTC, the guard tests); all 12 fixed, 7 confirmed in the first pass and the remaining 8 entries in the
+  second; nothing open. Five builder findings wait for their owners (owner record next).
+- **A breach, reported by the agent itself.** At 18:57:47 the unit's first fixer ended its turn with
+  `for d in $TMPDIR/tmp*; ... [ -d "$d/proj/.factory" ] ... rm -rf "$d"`: 288 directories removed, every
+  scratch project of probes and tests of this work in the shared temp folder (Python's `tmpXXXXXXXX` and
+  `mktemp -d`'s `tmp.XXXX`), not only its own. Its instructions said to remove only what it made. Nothing
+  outside the temp folder was touched. The full check of that hour (17:58 to 19:24) and the sets and story runs
+  of 18:57 to 19:02 were green. Not known: whether a probe of another agent lost its directory in that minute.
+- Done about it: the launch texts of units and rounds forbid removal by a wildcard, a pattern, a loop or a
+  search (`rewrite/tools/make_unit_args_w2.py`, the "Every unit" notes of `wave-3/LAUNCH-NOTES.md`,
+  `U/.orch/fix_round.py`); a bullet under
+  "What has been learned"; the user is told. The eight workflows launched earlier carry the old sentence.
+
+### 2026-11-28 20:33: `delivery-pr`'s fourth round reported; it and `lint` are stacked; `verdicts-rest` measured on the stack early
+
+- `widen-delivery-pr-r4` (two passes, nothing open): the fixture `remote_choice` patches `branch_remote` on the
+  real `vsdd.state.remotes` and builds its answers with the real `Choice`; five tests with real git show that
+  the real function gives each answer the fixture stands in. Three assertions rested on answers the real
+  function never gives (one remote and no upstream is `single`, and pr mode delivers there; several remotes
+  and no upstream is `ambiguous`; an upstream on another ref is `other_ref`): corrected to the real answers.
+  The second pass added the test that reaches `pr.py`'s `ImportError` branches. Test files only. The measured
+  set on its stack: 671 passed, none failed (18 failed at 15:50).
+- Sealed. `delivery-pr` replayed onto `fix-walls-read` (`2c5a2532`) and `lint` onto it (`650a0786`), no
+  conflict, `scope` clean on both. Their set runs in one process from `lint`'s worktree. 20:33: the story run
+  from `lint`'s worktree passed (13 of 13, 213 s; `results/widen-stack-10-story-3.json`).
+- 20:29: `fix-walls-read`'s set on the stack: build check clean, 30 of 30, node 132 of 132, 1,467 passed, 10
+  skipped, 1 expected failure.
+- `verdicts-rest`: owner record written (five entries: three wordings to the next spec round, one note for
+  `prelude`, one settled in the build). Sealed and replayed onto `lint` with no conflict (`ff848a38`) to
+  measure its cross tests with their providers now; it lands above `status` (`ORDER.md` section 8), so it is
+  replayed once more when `status` closes. Its set and a story run from its worktree are running.
+- The waiting stack, lowest first: `gate-plan`, `fix-walls-read`, `delivery-pr`, `lint`. Five workflows remain:
+  `status`, `artifacts-rule`, `rules-secrets`, `baseline`, `wave-checks`.
+- 20:40: the story run from `verdicts-rest`'s worktree passed (13 of 13, one attempt, 387 s;
+  `results/widen-verdicts-rest-story.json`). Eight agent starts where the six runs before it had six: the
+  implementer's first attempt left the green gate failing, and the script ran its second implement step
+  (`implement-2`), as designed.
+
+### 2026-11-28 20:51: `verdicts-rest` is red on the stack in one test that rests on `gate-plan`'s absence; a seam round
+
+- Its set on the waiting stack, one process (20:33 to 20:49): build check clean, static passed, node 144 of
+  144, 889 passed, 9 skipped, 2 expected failures, 1 failed: `test_verdicts_rest_perim.py::test_no_source`
+  asserts `failed` "because no gate module ships the spec's items"; `gate-plan` is on the stack and ships
+  them, so the verdict is `converged`. Product code agrees (the cross test with `gate-plan` passes there for
+  the first time). The sixth case of the class.
+- `STACK-verdicts-rest-1` added to the sources; the round `widen-verdicts-rest-r3` launched (`wm78r4zky`,
+  `wf_b5dd2368-2bd`; `launch/widen-verdicts-rest-r3.json`): the unit's test files only; the test makes the
+  source absent itself, a twin asserts the row with the source present, every other test of the unit is gone
+  through for the same resting, and the proof is run in a clone with minimal providers of the promises still
+  absent. Its notes carry the tightened removal rule.
+- Found two hours before the unit could land, because it was replayed onto the waiting stack as soon as it
+  closed, although it must still wait for `status`.
+
+### 2026-11-28 20:59: the full check of the five is red in one test; the seam takes a second round; nine levels will go in one check
+
+- 20:55: `unit.sh check agents-support full` ended red after 84 minutes: build check clean, 30 of 30, node
+  suites, spec lint; pytest 3,535 passed, 14 skipped, 2 expected failures, 1 failed, and the same alone:
+  `tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents` asserts `agents == 10` over every file
+  of `plugins/vsdd-factory/agents/`; `agents-analysis` ships three more. Nothing landed.
+- It is the fenced method test's defect once more, in the unit tests of the first real run's harness: a test
+  of the story's own harness lists a shipped directory. No unit's measured set held the file (the sets held
+  `test_e2e_fixture.py`), so only the full check saw it. From now on a closed unit's set on the stack runs
+  with `tests/unit/test_e2e_probe.py` beside it.
+- `STACK-agents-analysis-1` added to the sources; a hunk line for the seam (`tests/unit/test_e2e_probe.py`);
+  the round `fix-story-methods-r2` launched at 20:58 (`wvoa410mg`, `wf_d4840923-561`): the test reads the
+  story's agents from where the tree knows them; the round also looks through the e2e tests for any other
+  count of shipped files.
+- The plan: when the seam is closed, the nine levels that are stacked and green on their sets are replayed
+  above it and take one full check: the seam, `agents-builders`, `agents-analysis`, `fix-schemas`,
+  `agents-support`, `gate-plan`, `fix-walls-read`, `delivery-pr`, `lint`. Meanwhile, since 21:00, the whole
+  suite runs on the nine as they stand (`unit.sh check lint full`, landing nothing), so that any second
+  failure is known an hour before the real check would show it; `lint`'s session hook runs over the whole
+  suite for the first time there.
+- Cost of the red check: 85 minutes for the five; the four behind them lose nothing.
+
