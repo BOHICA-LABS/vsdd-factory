@@ -41,7 +41,7 @@ The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` pol
 | Path matches no known kind | `unknown_artifact_path` |
 | The file cannot be read or decoded when the tree is checked as a whole (`vsdd validate`, `flush`) — a write-time check always holds the text, so this code arises only there; at a write, only for a neighbour of an item file | `unreadable` |
 | The file is locked (below) | `artifact_frozen` |
-| The call cannot be computed from what the platform gives — another tool, a field missing or of another type, a target that is no file or cannot be read, an `old_string` that is empty, absent or ambiguous, a file that mixes CRLF and lone LF line ends, or a replaced span holding an opening quote (`new_string`'s straight spelling unplaced). `Write` is always a way through | `edit_unmeasured` |
+| The call cannot be computed from what the platform gives — another tool, a field missing or of another type, a target that is no file or cannot be read, an `old_string` that is empty, absent or ambiguous, a file that mixes CRLF and lone LF line ends, or a quote case the placement rule refuses (below). `Write` is always a way through | `edit_unmeasured` |
 | A record the lock must read does not parse, a lock cell nothing answers for, or a form of the call's path the project cannot place | `lock_unreadable` |
 | Frontmatter missing, outside the supported subset, or a required key absent or of the wrong type | `frontmatter_invalid` |
 | Identifier does not match the pattern, the file name, or the directory `dir` derives from it; a stem no record of the kind can carry; or the identifier is already taken: an item heading another file of the directory defines it (the message names the next free one, when the allocator answers) | `id_mismatch` |
@@ -52,6 +52,14 @@ The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` pol
 | Content exceeds the size cap; a write that does not make an over-cap file larger is allowed | `size_cap` |
 | A forbidden pattern is present | `forbidden_pattern` |
 | A table row has the wrong number of cells | `table_malformed` |
+
+The placement rule refuses two quote cases (the quote row of the edit model, which the platform probe
+measured only in part): a straight quote of `new_string` in an opening position — its start, after
+whitespace, or after an opening bracket — where the replaced span holds that family in curly form; and
+a curly `old_string` matched on a straight file. Over such a span, a straight quote in a closing
+position — after a letter, a digit, or punctuation other than an opening bracket — takes the closing
+form, and a `new_string` with no straight quote of the family is computed as written. What may widen
+the rule is a probe of opening-versus-closing placement, recorded in platform-proven.
 
 The `artifact_frozen` check, in full: either the file is in a specification class (`spec-product`,
 `spec-arch`, `spec-ux`), new or existing, while the specification set is locked — the latest `spec`
@@ -70,7 +78,9 @@ The lock is weighed in an order: first the kind's own frozen answer, when its ro
 cell the record stores answer for; then the guidance class while a cycle is open; then the
 specification set. A path the lock cannot measure is never taken as unlocked: a `lock` cell nothing answers for, or a
 form of the call's path the project cannot place, is refused `lock_unreadable`; a stem no record of
-the kind can carry is refused `id_mismatch`, a fault of the file's name against its kind.
+the kind can carry is refused `id_mismatch`, a fault of the file's name against its kind. In the tree
+check of `vsdd validate`, a path whose stem no record of the kind can carry takes no frozen row — the
+content check's `id_mismatch` is its answer — and its guidance and set locks are weighed still.
 
 Blocks are five at most: the fifth's reason names how many more there were. Advices — the warning
 severities of the registry — are delivered beside them.

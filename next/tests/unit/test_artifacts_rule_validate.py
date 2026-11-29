@@ -175,6 +175,98 @@ def test_v_tree(tmp_path):
     assert code == 0, payload
 
 
+def test_v_unplaced_stem_keeps_the_other_rows(tmp_path):
+    """WR-artifacts-rule-C2-2: a path whose stem no record can carry is no
+    whole-tree refusal — its id_mismatch stands, the other changed paths are
+    weighed still, and no lock_unreadable is answered. The unplaced stem's
+    guidance and set locks are weighed too: the tilted ADR sits in a locked
+    specification set, whose row the path takes."""
+    root = locked_project(tmp_path)
+    tilted = ".factory/specs/architecture/decisions/ADR-0~2.md"
+    (root / tilted).write_text("---\nid: x\n---\n\nx\n", encoding="utf-8")
+    (root / PRD).write_text("---\ntitle: Requirements\nstatus: draft\n---\n\nEdited.\n", encoding="utf-8")
+    code, payload = vsdd(root, "validate")
+    assert code == 1, payload
+    assert problems(payload, "id_mismatch", tilted), payload
+    assert problems(payload, "artifact_frozen", PRD), payload
+    hits = problems(payload, "artifact_frozen", tilted)
+    assert len(hits) == 1, payload
+    assert "the specification is approved and locked" in hits[0]["message"], payload
+    assert problems(payload, "lock_unreadable") == [], payload
+
+
+def test_v_unanswered_cell_keeps_the_one_lock_unreadable(tmp_path):
+    """WR-artifacts-rule-C2-2: a lock cell nothing answers for keeps the
+    whole-tree refusal — one lock_unreadable at .factory, naming the cell —
+    where weighing the path as unlocked would silence it."""
+    from vsdd.globs import glob_regex
+    from vsdd.state import artifact_lock
+    from vsdd.state import artifacts as A
+
+    root = locked_project(tmp_path)
+    registry_ = A.registry()
+    registry_.kinds["flag"] = A.Kind(
+        name="flag",
+        raw={},
+        patterns=(glob_regex(".factory/flags/**"),),
+        raw_glob=".factory/flags/**",
+        lock="removed",
+    )
+    try:
+        (root / ".factory/flags").mkdir()
+        (root / ".factory/flags/F-1.md").write_text("x\n", encoding="utf-8")
+        found = artifact_lock.tree_problems(root, None, condition="ready")
+    finally:
+        del registry_.kinds["flag"]
+    assert len(found) == 1, found
+    assert found[0].code == "lock_unreadable", found
+    assert found[0].rel == ".factory", found
+    assert "removed" in found[0].message, found
+
+
+def test_v_deleted_done_story_is_weighed(tmp_path):
+    """WB-artifacts-rule-4: a done story deleted behind the hook is weighed
+    by the tree check, its deletion a D record of git status — in the
+    whole-tree run and under ``--changed`` alike."""
+    root = locked_project(tmp_path)
+    (root / STORY).unlink()
+    code, payload = vsdd(root, "validate")
+    assert code == 1, payload
+    hits = problems(payload, "artifact_frozen", STORY)
+    assert len(hits) == 1, payload
+    assert "differs from the last state commit" in hits[0]["message"]
+    code, payload = vsdd(root, "validate", "--changed")
+    assert code == 1, payload
+    hits = problems(payload, "artifact_frozen", STORY)
+    assert len(hits) == 1, payload
+    assert "differs from the last state commit" in hits[0]["message"], payload
+
+
+def test_v_changed_paths_answer_deletions_when_asked(tmp_path):
+    """The D records of git status answer ``changed_paths`` only when the
+    keyword asks for them (WB-artifacts-rule-4): the content checks keep the
+    default, and the lock check of ``validate`` asks."""
+    from vsdd.state import artifacts
+
+    root = locked_project(tmp_path)
+    (root / STORY).unlink()
+    assert not any(p.endswith("S-7.01.md") for p in artifacts.changed_paths(root))
+    assert any(p.endswith("S-7.01.md") for p in artifacts.changed_paths(root, deletions=True))
+
+
+def test_v_deleted_set_file_is_no_committed_change(tmp_path):
+    """fix-artifacts-rule-C1-1: a set file deleted and not flushed stands
+    among the changed paths, so the whole-tree row at .factory/specs — whose
+    sentence says the change is committed — is not added."""
+    root = locked_project(tmp_path)
+    (root / PRD).unlink()
+    code, payload = vsdd(root, "validate")
+    assert code == 1, payload
+    hits = problems(payload, "artifact_frozen", PRD)
+    assert len(hits) == 1, payload
+    assert problems(payload, "artifact_frozen", ".factory/specs") == [], payload
+
+
 def test_v_unmounted(tmp_path):
     """D6: no mount, no measure — one lock_unreadable error, exit 1."""
     root = locked_project(tmp_path)

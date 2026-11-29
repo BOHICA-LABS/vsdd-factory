@@ -83,11 +83,15 @@ def digest(paths, *, root) -> str:
     return whole[:DIGEST_LENGTH]
 
 
-# The specification classes and the two nested classes a spec decision leaves
-# out; the globs are the shipped classes table's own (py/vsdd/policy/classes.toml),
+# The five class names of the specification set, one definition for every
+# consumer (plan F5, WB-artifacts-rule-5): the three specification classes,
+# and the two classes the set leaves out, which ``artifact_lock`` reads. The
+# globs are the shipped classes table's own (py/vsdd/policy/classes.toml),
 # resolved through the same glob semantics every consumer shares.
-_SPEC_CLASSES = ("spec-product", "spec-arch", "spec-ux")
-_OUTSIDE_CLASSES = ("brief", "guidance")
+SPEC_CLASSES = ("spec-product", "spec-arch", "spec-ux")
+BRIEF_CLASS = "brief"
+GUIDANCE_CLASS = "guidance"
+OUTSIDE_CLASSES = (BRIEF_CLASS, GUIDANCE_CLASS)
 
 
 def spec_file_set(project) -> list[str]:
@@ -100,11 +104,11 @@ def spec_file_set(project) -> list[str]:
     classes = load_policy("classes")
     outside = [
         glob_regex(glob)
-        for name in _OUTSIDE_CLASSES
+        for name in OUTSIDE_CLASSES
         for glob in classes.get(name, {}).get("globs", [])
     ]
     inside = [
-        glob_regex(glob) for name in _SPEC_CLASSES for glob in classes.get(name, {}).get("globs", [])
+        glob_regex(glob) for name in SPEC_CLASSES for glob in classes.get(name, {}).get("globs", [])
     ]
     base = root / ".factory"
     if not base.is_dir():

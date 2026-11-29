@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-artifacts-rule-C2-1",
+    "origin": "fix-artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/validate.md (The lock)",
+    "problem": "Made by the fixes of WB-artifacts-rule-4. The first pass weighed deletions in the whole-tree run; this pass also weighs them under --changed. The spec page that owns validate's lock does not say so. 'The lock' says the command 'carries the write-time lock ... over the files it checks' and that 'a checked file is artifact_frozen when git reports it changed'. A deleted file is not checked: the checked count reads the tree, and under --changed the content checks read rels without deletions. Yet it is now reported. Measured with bin/vsdd -C <locked_project> validate [--changed] --json: with the done story S-7.01 deleted, both modes exit 1 with one artifact_frozen on .factory/stories/E-7/S-7.01.md ('this story is delivered; it differs from the last state commit'). With prd.md deleted, both modes exit 1 with one artifact_frozen on the prd and no row at .factory/specs. grep -i delet over rewrite/spec/commands/validate.md and rewrite/spec/rules/artifacts.md finds nothing. The code docstrings say it (artifact_lock.tree_problems; artifacts.changed_paths); the spec does not. Not on the path of ordinary use.",
+    "proposed_resolution": "In rewrite/spec/commands/validate.md, 'The lock', after the checked-file sentence, add: 'A file deleted since the last state commit (a D record of git status) is weighed the same way in a whole-tree run and under --changed: a deleted frozen file, or a deleted file of the locked set while its approval no longer holds, is artifact_frozen with the lock's sentence; and a deleted set file is a file of the set among the changed paths, so it adds no row at .factory/specs.' No code changes. spec_lint stays clean. The behaviour is already held by test_v_deleted_done_story_is_weighed and test_v_deleted_set_file_is_no_committed_change (tests/unit/test_artifacts_rule_validate.py).",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

@@ -13,16 +13,23 @@ normalising rows the probe measured:
 - a target whose line ends are CRLF is matched with its line ends folded to
   LF, and the result is written back CRLF, ``new_string`` included;
 - an ``old_string`` found only after curly/straight quote folding is applied
-  is matched, and ``new_string`` takes the file's quote style.
+  is matched, and the straight quotes of ``new_string`` are restyled by the
+  placement rule: for a family the replaced span holds in curly form, a
+  straight quote of ``new_string`` in a closing position — after a letter, a
+  digit, or punctuation other than an opening bracket — takes the closing
+  form; one in an opening position — the start of ``new_string``, after
+  whitespace, or after an opening bracket — is refused, the probe not having
+  measured which form it takes; and a ``new_string`` with no straight quote
+  of the family is computed as written. A replaced span with no curly member
+  of either family was matched by a curly ``old_string`` on a straight file,
+  which the probe did not measure either, and which is refused. What may
+  widen the rule is a probe of opening-versus-closing placement, recorded in
+  platform-proven (WR-artifacts-rule-15).
 
 Anything else about the call is unmeasured: the caller answers
 ``edit_unmeasured`` and the agent writes the whole file with ``Write``.
-That includes the normalisations the probe did not measure: a file mixing
-CRLF and lone LF line ends, whose write-back would be all-CRLF, and a
-replaced span holding an opening quote — which form a straight quote
-of that style in ``new_string`` takes, the opening or the closing member, is
-unmeasured. A span holding both members of its style and a ``new_string``
-without a quote of it is the one measured case.
+That includes the normalisation the probe did not measure: a file mixing
+CRLF and lone LF line ends, whose write-back would be all-CRLF.
 """
 
 from __future__ import annotations
@@ -48,8 +55,10 @@ class EditUnreadable(ContextUnavailable):
 #: Every reason a call cannot be measured, the table of plan 3.1: another
 #: tool; a field missing or of another type; ``target`` ``None`` or no file;
 #: not readable, a directory, not UTF-8; the three ``old_string`` faults; and
-#: the normalisation the probe did not measure — a file whose line ends or
-#: quote style the model would rewrite wholesale (WR-artifacts-rule-15).
+#: the normalisation the probe did not measure — a file mixing CRLF and lone
+#: LF line ends, and the placement rule's two refusals: a straight quote of
+#: ``new_string`` in an opening position, and a curly ``old_string`` matched
+#: on a straight file (WR-artifacts-rule-15).
 CODES = (
     "not_an_edit",
     "bad_input",
@@ -142,31 +151,11 @@ def _replace(text: str, old: str, new: str, replace_all: bool) -> str:
     if not positions:
         # The quote row: an old_string found only after curly/straight quote
         # folding is applied — folding is one character each, so the offsets
-        # hold in the unfolded text — and new_string takes the file's style.
+        # hold in the unfolded text — and the placement rule rests on the
+        # replaced span, the first occurrence's (WR-artifacts-rule-15).
         positions = _occurrences(work.translate(_QUOTE_FOLD), needle.translate(_QUOTE_FOLD))
         if positions:
-            span = work[positions[0] : positions[0] + len(needle)]
-            if ("‘" in span and "'" in new) or ("“" in span and '"' in new):
-                # A span holding an opening quote with a straight quote of
-                # that style in new_string: which form each straight quote
-                # takes, the opening or the closing member, is unmeasured —
-                # the restyle would write the closing form everywhere
-                # (WR-artifacts-rule-15).
-                raise EditUnreadable(
-                    "unnormalized",
-                    "Edit: the replaced span holds an opening quote and "
-                    "new_string a straight quote of that style, whose "
-                    "placement is unmeasured",
-                )
-            if ("‘" in span and "’" not in span) or ("“" in span and "”" not in span):
-                # A span holding only opening quotes: which form new's
-                # straight quote takes is unmeasured (WR-artifacts-rule-15).
-                raise EditUnreadable(
-                    "unnormalized",
-                    "Edit: the replaced span holds an opening quote of a style "
-                    "the model cannot adopt",
-                )
-            restyled = _restyle(work, new, positions[0], needle)
+            restyled = _adopt(work[positions[0] : positions[0] + len(needle)], new)
     if not positions:
         raise EditUnreadable("old_absent", "Edit: old_string occurs nowhere in the file")
     if not replace_all and len(positions) > 1:
@@ -186,20 +175,45 @@ def _replace(text: str, old: str, new: str, replace_all: bool) -> str:
     return joined.replace("\n", _CRLF) if crlf else joined
 
 
-def _restyle(work: str, new: str, start: int, needle: str) -> str:
-    """``new`` in the file's quote style (the quote row): the replaced span
-    holds the file's own style, and each straight or curly quote of ``new``
-    takes it, the apostrophe and the closing double the forms prose uses."""
-    span = work[start : start + len(needle)]
+def _adopt(span: str, new: str) -> str:
+    """The placement rule over ``new``'s quotes (the quote row): for a family
+    the replaced span holds in curly form, a straight quote of ``new`` in a
+    closing position takes the closing form, one in an opening position
+    refuses the call, and a ``new_string`` with no straight quote of the
+    family is computed as written; a span with no curly member of either
+    family was matched by a curly ``old_string`` on a straight file, which
+    refuses too (WR-artifacts-rule-15)."""
+    if not any(member in span for member in "‘’“”"):
+        raise EditUnreadable(
+            "unnormalized",
+            "Edit: a curly old_string matched a straight span, which the "
+            "platform probe did not measure",
+        )
     mapping: dict[int, str] = {}
-    if "’" in span and "'" not in span:
-        mapping[ord("'")] = "’"
-    elif "'" in span and "’" not in span:
-        mapping[ord("’")] = "'"
-    if "”" in span and '"' not in span:
-        mapping[ord('"')] = "”"
-    elif '"' in span and "”" not in span:
-        mapping[ord("”")] = '"'
-    if not mapping:
-        return new
-    return new.translate(mapping)
+    for straight, opener, closer in (("'", "‘", "’"), ('"', "“", "”")):
+        if straight not in new or (opener not in span and closer not in span):
+            continue  # no straight quote of the family: computed as written
+        index = _opening_position(new, straight)
+        if index >= 0:
+            raise EditUnreadable(
+                "unnormalized",
+                f"Edit: the straight quote of new_string at {index} stands in an "
+                "opening position, which the platform probe did not measure",
+            )
+        mapping[ord(straight)] = closer
+    return new.translate(mapping) if mapping else new
+
+
+def _opening_position(new: str, straight: str) -> int:
+    """The first opening position of ``straight`` in ``new`` — its start,
+    after whitespace, or after an opening bracket — or -1 when every one
+    stands in a closing position."""
+    for index, char in enumerate(new):
+        if char != straight:
+            continue
+        if index == 0:
+            return 0
+        before = new[index - 1]
+        if before.isspace() or before in "([{":
+            return index
+    return -1

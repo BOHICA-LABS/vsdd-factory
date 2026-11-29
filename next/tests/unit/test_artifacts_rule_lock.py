@@ -6,6 +6,9 @@ the block sentences of 3.2."""
 
 from __future__ import annotations
 
+import ast
+import inspect
+
 import pytest
 
 import tests.hooks.artifacts_rule_support as support
@@ -46,7 +49,9 @@ def test_l_governs(tmp_path):
 def test_l_tie(tmp_path):
     """One file a class: ``governs`` answers ``set`` exactly for the files
     the digest's ``spec_file_set`` holds, and ``guidance`` for the guidance
-    class the set leaves out (F5)."""
+    class the set leaves out (F5); the five class names are digests' one
+    definition, read by ``artifact_lock`` and not spelled a second time
+    there (WB-artifacts-rule-5)."""
     root = make_repo_project(tmp_path)
     planted = [
         PRD,
@@ -69,6 +74,38 @@ def test_l_tie(tmp_path):
     assert AL.governs(PRD) == "set"
     assert AL.governs(BRIEF) == ""
     assert AL.governs(CONVENTIONS) == "guidance"
+    # the tie of the names themselves: identity with digests' constants, and
+    # no literal spelling of the specification classes in the module
+    assert AL.SPEC_CLASSES is digests.SPEC_CLASSES
+    assert AL.BRIEF_CLASS is digests.BRIEF_CLASS
+    assert AL.GUIDANCE_CLASS is digests.GUIDANCE_CLASS
+    source = inspect.getsource(AL)
+    for name in ("spec-product", "spec-arch", "spec-ux"):
+        assert f'"{name}"' not in source, name
+    # the names have one definition: the module reads all three from digests
+    # and no module-level assignment binds any a second time — an identity
+    # with an equally spelled literal holds without the tie
+    # (WB-artifacts-rule-5)
+    tree = ast.parse(source)
+    imported = {
+        alias.name
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "digests"
+        for alias in node.names
+    }
+    assert {"BRIEF_CLASS", "GUIDANCE_CLASS", "SPEC_CLASSES"} <= imported, imported
+    bound = {
+        target.id
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    } | {
+        node.target.id
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    assert not ({"BRIEF_CLASS", "GUIDANCE_CLASS", "SPEC_CLASSES"} & bound), bound
 
 
 def _state(tmp_path, *, name: str, prepared: bool):

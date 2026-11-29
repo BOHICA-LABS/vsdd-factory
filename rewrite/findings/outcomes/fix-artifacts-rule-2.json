@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-artifacts-rule-15",
+    "outcome": "fixed",
+    "what_was_done": "The three untested openings of the placement rule now have their tests in TestExamples: a straight quote at the very start of new_string ('say ‘hi’ now' with old \"say 'hi' now\" and new \"'yo' now\") answers unnormalized, whose break is the start of new_string skipped in _opening_position; a straight quote after an opening bracket ('x ”a”' with old 'x \"a\"' and new '(\"b\"') answers unnormalized, whose break is the bracket clause dropped; and a straight quote of a family the replaced span does not hold curly ('it’s here' with new 'it is \"x\"') is kept as written, whose break is the family condition dropped from _adopt. Each of the three breaks applied alone in a scratch copy fails its test, and the pristine copy passes. The comment over CODES no longer says the model would rewrite a quote style wholesale: it names the placement rule's two refusals — the opening-position straight quote and the curly old_string on a straight file — and the mixed line ends. The module docstring and the placement paragraph of rules/artifacts.md now say that a probe of opening-versus-closing placement, recorded in platform-proven, is what may widen the rule.",
+    "where": "next/tests/unit/test_artifacts_rule_edits.py::TestExamples (test_straight_new_at_the_start_of_new_string_is_unmeasured, test_straight_new_after_an_opening_bracket_is_unmeasured, test_straight_quote_outside_the_span_family_is_kept_as_written); next/plugins/vsdd-factory/py/vsdd/hooks/edits.py (the CODES comment and the module docstring); rewrite/spec/rules/artifacts.md (the placement paragraph)"
+  },
+  {
+    "id": "WR-artifacts-rule-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The seeds reach the quote row now. A share of old_strings is a slice of the stored body's curly span folded to straight, so the fold branch engages and the placement rule decides; a share of new_strings gains a straight quote of the span's family in an opening position (the start, after whitespace, after an opening bracket) or a closing position (after a letter or digit); a further share builds a curly old_string over an all-straight span of the body. agreed is counted only when got is not one of edits.CODES, and floors are asserted for the computed texts (126 of 300, where the old counting gave 300 with 49 real) and for each placement outcome: 52 opening refusals and 46 closing computations and 21 straight-span refusals against floors 30, 30 and 8. The measured agreement of result with _Reference over the 300 seeds is 0 disagreements. Break verified in a scratch copy: with the opening-position raise removed from edits._adopt, test_three_hundred_seeded_edits fails; pristine, it passes.",
+    "where": "next/tests/unit/test_artifacts_rule_edits.py::TestSecond::test_three_hundred_seeded_edits"
+  },
+  {
+    "id": "WR-artifacts-rule-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Part one: test_v_unplaced_stem_keeps_the_other_rows now asserts one artifact_frozen row on the ADR-0~2.md path carrying the set sentence ('the specification is approved and locked'), which `lock = None` in the per-path catch fails — the code's weighing of the unplaced stem's set lock is held by the test. Part two: a new test plants l::unplaced's fixture flag row (lock=\"removed\") beside an untracked .factory/flags/F-1.md and runs artifact_lock.tree_problems(root, None, condition=\"ready\"), which answers exactly one lock_unreadable at .factory naming the cell 'removed' — so the re-raise `if exc.cause != \"unplaced_stem\": raise` is reached by a test, and replacing it with pass fails that test. Both breaks applied alone in a scratch copy fail their test; the pristine copy passes.",
+    "where": "next/tests/unit/test_artifacts_rule_validate.py::test_v_unplaced_stem_keeps_the_other_rows and ::test_v_unanswered_cell_keeps_the_one_lock_unreadable"
+  },
+  {
+    "id": "WB-artifacts-rule-4",
+    "outcome": "fixed",
+    "what_was_done": "In cmd_validate._run, under --changed the lock's rels come from artifacts.changed_paths(root, deletions=True), so the tree check weighs the files a deletion removed; the content checks' rels keep the default answer without deletions, there being no file to read, and the paths-given and whole-tree modes are untouched. test_v_deleted_done_story_is_weighed now also runs vsdd validate --changed on the tree with the done story deleted and expects the one artifact_frozen row on the story with 'differs from the last state commit' in it. Break verified in a scratch copy: lock_rels = rels fails the test; pristine passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py (_run); next/tests/unit/test_artifacts_rule_validate.py::test_v_deleted_done_story_is_weighed"
+  },
+  {
+    "id": "WB-artifacts-rule-5",
+    "outcome": "fixed",
+    "what_was_done": "test_l_tie reads artifact_lock's source with ast and holds the tie itself: the ImportFrom of .digests must name BRIEF_CLASS, GUIDANCE_CLASS and SPEC_CLASSES, and no module-level assignment (Assign or AnnAssign) may bind any of the three — beside the identity checks and the no-literal check, which stand. The identity alone no longer carries the finding, an equally spelled literal satisfying it. Break verified in a scratch copy: the import cut to SPEC_CLASSES with GUIDANCE_CLASS = \"guidance\" and BRIEF_CLASS = \"brief\" spelled in artifact_lock.py fails the test; pristine passes.",
+    "where": "next/tests/unit/test_artifacts_rule_lock.py::test_l_tie"
+  },
+  {
+    "id": "fix-artifacts-rule-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _set_stale_uncommitted, the guard is `if any(governs(rel) == \"set\" for rel in selected): return None` in place of the intersection with spec_file_set: it counts a set path in selected whether the file is present or deleted, since governs answers on the paths' classes and not on what is on disk, which is what [[command:validate]]'s sentence means by a file of the set among the changed paths. Test: locked_project with prd.md deleted gives exactly one artifact_frozen, on the prd, and none at .factory/specs. Break verified in a scratch copy: the old intersection guard restored fails the test; pristine passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_set_stale_uncommitted); next/tests/unit/test_artifacts_rule_validate.py::test_v_deleted_set_file_is_no_committed_change"
+  },
+  {
+    "id": "fix-artifacts-rule-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Taken by the second way the entry gives: the three assertions moved out of test_artifacts.py into a test of the round's own lines, test_v_changed_paths_answer_deletions_when_asked (locked_project with the done story deleted: the path is absent from changed_paths(root) and present in changed_paths(root, deletions=True)), and test_artifacts.py is restored to the base commit's content byte for byte, its diff against HEAD empty. The round's changes now leave no file outside its lines, and unit_scope has no OUTSIDE line to print; catalogue keeps its file.",
+    "where": "next/tests/unit/test_artifacts_rule_validate.py::test_v_changed_paths_answer_deletions_when_asked; next/tests/unit/test_artifacts.py restored to the base of this worktree"
+  },
+  {
+    "id": "fix-artifacts-rule-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Belongs to the owner of state/commits.py (package S2b, the state-commits unit), which this round may not change and has not changed. What its owner does: in commits._flush_locked, call changed_paths(root, deletions=True) in place of changed_paths(root) joined with _deleted_paths(root), and remove _deleted_paths, whose docstring's 'records which changed_paths leaves out' is true only of the default since the keyword exists. The D11 tests in tests/unit/test_state_commits.py stand unchanged, and the break keeps its shape: the keyword dropped from the flush's call must fail test_flush_commits_deletions.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py and next/tests/unit/test_state_commits.py — the owner's files; no change made in this round"
+  }
+]

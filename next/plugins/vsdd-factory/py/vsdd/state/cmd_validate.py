@@ -38,6 +38,11 @@ def _run(inv, args) -> Reply:
         rels = None
     # Only files of the artifact territories are checked; the count says so.
     lock_rels = rels  # None when neither --changed nor a path was given
+    if args.changed:
+        # Under --changed the lock weighs the deletions too, so a deleted
+        # done story is reported (WB-artifacts-rule-4); the content checks'
+        # rels stay without them, there being no file to read.
+        lock_rels = artifacts.changed_paths(root, deletions=True)
     if rels is None:
         rels = artifacts.tree_rels(root)
     checked = sum(1 for rel in rels if artifacts.kind_of(rel) is not None)

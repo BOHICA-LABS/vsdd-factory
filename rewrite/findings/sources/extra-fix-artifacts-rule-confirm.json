@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-artifacts-rule-C1-1",
+    "origin": "fix-artifacts-rule, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_set_stale_uncommitted, called from _tree_problems)",
+    "problem": "Caused by the fix of WB-artifacts-rule-4, which put deletions among the tree check's changed paths without teaching the whole-tree row's guard to count them. [[command:validate]], 'The lock': the row at .factory/specs is added only when 'no file of the set among the changed paths — the change is already committed'. _set_stale_uncommitted tests `selected & set(spec_file_set(project))`, and spec_file_set reads the files on disk, so a deleted set file in `selected` is not seen. Measured on locked_project (tests/unit/test_artifacts_rule_validate.py) with prd.md deleted and not flushed: bin/vsdd validate exits 1 with artifact_frozen on .factory/specs/product/prd.md and a second artifact_frozen at .factory/specs, 'the specification changed after spec@product-1 approved it, and the change is committed' — the change is not committed. Without the deletions (the base's tree check, in a clone of the mark) only the second row appeared. The exit is 1 either way; the second row is a false sentence and a computed condition that answers otherwise than the spec's.",
+    "proposed_resolution": "In artifact_lock._set_stale_uncommitted, count a path of `selected` that governs() answers 'set' for, present or deleted, as a file of the set among the changed paths: `if any(governs(rel) == \"set\" for rel in selected): return None` in place of the intersection with spec_file_set. Test in test_artifacts_rule_validate.py: locked_project, prd.md deleted, validate gives exactly one artifact_frozen, on the prd, and none at .factory/specs. Break: the current guard.",
+    "packages": ["H4", "S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-artifacts-rule-C1-2",
+    "origin": "fix-artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_artifacts.py (test_changed_paths); rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)",
+    "problem": "The round changed a file outside its lines in wave-2/paths.txt (lines 592-600). `python3 -B rewrite/tools/unit_scope.py --repo <worktree> --worktree <worktree> --key fix-artifacts-rule --plans <worktree>/rewrite/plans/widen` prints `OUTSIDE next/tests/unit/test_artifacts.py` and exits 1. The file is catalogue's (wave-1/paths.txt line 97). The six added lines test the keyword `deletions` of changed_paths, which the round's hunk line for state/artifacts.py allows; the account names the file as the test but not as outside the unit's lines.",
+    "proposed_resolution": "The orchestrating session adds `fix-artifacts-rule  hunk next/tests/unit/test_artifacts.py` to wave-2/paths.txt before the round lands, or the three assertions move into test_artifacts_rule_validate.py and test_artifacts.py returns to the base. unit_scope.py then prints nothing for the key.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-artifacts-rule-C1-3",
+    "origin": "fix-artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py (_deleted_paths, _flush_locked), beside next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (changed_paths)",
+    "problem": "Made by the fix of WB-artifacts-rule-4: the D records of `git status --porcelain=v1 -z -uall` now have two readers. changed_paths(root, deletions=True) appends them in its own loop; commits._deleted_paths reads the same records with a second loop (`\"D\" in flag and \"?\" not in flag`), and its docstring says they are records 'which changed_paths leaves out', true now only of the default. The two agree today on D, AD and MD records. A second definition, and a docstring the fix made partly stale, in a file this unit may not change.",
+    "proposed_resolution": "In commits._flush_locked, `changed_paths(root, deletions=True)` in place of `changed_paths(root)` joined with `_deleted_paths(root)`, and _deleted_paths removed with its docstring. The flush's deletion tests (decision D11) in tests/unit/test_state_commits.py stand; break: the keyword dropped from the flush's call fails test_flush_commits_deletions.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

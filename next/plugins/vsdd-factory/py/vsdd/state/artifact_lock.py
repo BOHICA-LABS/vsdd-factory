@@ -24,6 +24,7 @@ from ..globs import glob_regex
 from ..policy import load as load_policy
 from . import artifacts as A
 from . import decisions as DEC
+from .digests import BRIEF_CLASS, GUIDANCE_CLASS, SPEC_CLASSES
 from .gitrun import GitError
 from .store import StoreError, StoreRefused, root_of, safe_segment
 
@@ -50,12 +51,9 @@ class Lock:
     artifact: str
 
 
-# The five class names digests.spec_file_set holds privately, spelled here and
-# tied to it by the lock tests (plan F5): guidance first, because a contained
-# class is matched before the class that holds it.
-_GUIDANCE_CLASS = "guidance"
-_SPEC_CLASSES = ("spec-product", "spec-arch", "spec-ux")
-_BRIEF_CLASS = "brief"
+# The class names are digests' one definition, read here and not spelled a
+# second time (plan F5, WB-artifacts-rule-5): the guidance class first,
+# because a contained class is matched before the class that holds it.
 
 
 def governs(rel: str) -> str:
@@ -64,11 +62,9 @@ def governs(rel: str) -> str:
     classes does and the brief class does not; else ``""``."""
     posix = Path(rel).as_posix()
     classes = load_policy("classes")
-    if _any_class(classes, (_GUIDANCE_CLASS,), posix):
+    if _any_class(classes, (GUIDANCE_CLASS,), posix):
         return "guidance"
-    if _any_class(classes, _SPEC_CLASSES, posix) and not _any_class(
-        classes, (_BRIEF_CLASS,), posix
-    ):
+    if _any_class(classes, SPEC_CLASSES, posix) and not _any_class(classes, (BRIEF_CLASS,), posix):
         return "set"
     return ""
 
@@ -120,6 +116,12 @@ def write_lock(project, rel: str) -> Lock | None:
             raise LockUnmeasured(f"{posix}: no record can carry this stem", cause="unplaced_stem")
         if DEC.artifact_locked(project, posix):
             return Lock("frozen", posix, kind_name or "")
+    return _unfrozen(project, posix, kind_name)
+
+
+def _unfrozen(project, posix: str, kind_name: str | None) -> Lock | None:
+    """The locks after the frozen step of ``write_lock``: the guidance class
+    while a cycle is open, then the specification set."""
     klass = governs(posix)
     if klass == "guidance" and DEC.guidance_locked(project):
         return Lock("guidance", posix, kind_name or "")
@@ -232,9 +234,13 @@ def _next_free(root, items, ident: str) -> str:
 def tree_problems(project, rels=None, *, condition) -> list[A.Problem]:
     """The lock problems of ``vsdd validate`` (the plan's D5, D6), never
     raising: a checked file changed since the last state commit under a lock
-    that counts is ``artifact_frozen``; a whole-tree run adds the set changed
-    after its approval; anything unmeasurable — no mount, a corrupt record, a
-    git fault — is one ``lock_unreadable`` error."""
+    that counts is ``artifact_frozen`` — a deleted file among them
+    (WB-artifacts-rule-4); a whole-tree run adds the set changed after its
+    approval; a path whose stem no record can carry takes no frozen row here,
+    the content check's ``id_mismatch`` being its answer, and its guidance
+    and set locks are weighed still (WR-artifacts-rule-C2-2); anything
+    unmeasurable — no mount, a corrupt record, a git fault — is one
+    ``lock_unreadable`` error."""
     try:
         return _tree_problems(project, rels, condition)
     except (LockUnmeasured, StoreError, GitError, OSError) as exc:
@@ -264,12 +270,20 @@ def _tree_problems(project, rels, condition) -> list[A.Problem]:
             )
         ]
     root = root_of(project)
-    changed = set(A.changed_paths(root))
+    changed = set(A.changed_paths(root, deletions=True))
     selected = changed if rels is None else changed.intersection(rels)
     problems: list[A.Problem] = []
     set_counts: bool | None = None
     for rel in sorted(selected):
-        lock = write_lock(project, rel)
+        try:
+            lock = write_lock(project, rel)
+        except LockUnmeasured as exc:
+            if exc.cause != "unplaced_stem":
+                raise
+            # An unplaced stem is no frozen row here — the content check's
+            # id_mismatch already names the file — but the path's guidance
+            # and set locks are weighed still (WR-artifacts-rule-C2-2).
+            lock = _unfrozen(project, rel, A.kind_of(Path(rel).as_posix()))
         if lock is None:
             continue
         if lock.kind == "set":
@@ -297,7 +311,9 @@ def _tree_problems(project, rels, condition) -> list[A.Problem]:
 def _set_stale_uncommitted(project, selected: set[str]):
     """The whole-tree row: the set locked, its decision stale — the digest
     no longer matches — and no file of the set among the changed paths, so
-    the change is already committed (the plan's D5 row three)."""
+    the change is already committed (the plan's D5 row three). The guard
+    answers on the paths' classes and not on what is still on disk, so a
+    deleted set file counts too (fix-artifacts-rule-C1-1)."""
     if not DEC.spec_locked(project):
         return None
     latest = DEC.latest_decision(project, "spec")
@@ -306,10 +322,7 @@ def _set_stale_uncommitted(project, selected: set[str]):
     qualified, _record = latest
     if DEC.decision_status(project, qualified) != "stale":
         return None
-    from .digests import spec_file_set
-
-    set_files = set(spec_file_set(project))
-    if selected & set_files:
+    if any(governs(rel) == "set" for rel in selected):
         return None
     return A.Problem(
         ".factory/specs",

@@ -1508,12 +1508,16 @@ def _has_item_refs(root, rels: list[str]) -> bool:
     return any(kind_of(rel) in kinds for rel in rels)
 
 
-def changed_paths(root) -> list[str]:
+def changed_paths(root, *, deletions: bool = False) -> list[str]:
     """Modified and untracked files of the state worktree, as project-relative
     paths starting ``.factory/``.
 
     Read from ``git status --porcelain=v1 -z``: NUL-separated records are
     never C-quoted, so dotfiles, spaces and non-ASCII names come back whole.
+    The ``D`` records join the answer only when ``deletions`` is asked for
+    (WB-artifacts-rule-4): the lock check of ``vsdd validate`` asks, so a
+    deleted frozen file is weighed; the flush gathers the deletions itself
+    from the index.
     """
     root = Path(root)
     from .gitrun import git
@@ -1531,5 +1535,7 @@ def changed_paths(root) -> list[str]:
         if flag[0] in ("R", "C") and index < len(records):
             index += 1  # the paired original path follows each R/C record
         if flag == "??" or any(mark in flag for mark in "MATC"):
+            changed.append(".factory/" + name)
+        elif deletions and "D" in flag:
             changed.append(".factory/" + name)
     return changed
