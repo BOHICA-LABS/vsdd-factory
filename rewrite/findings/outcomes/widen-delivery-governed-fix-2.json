@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-delivery-governed-3",
+    "outcome": "fixed",
+    "what_was_done": "Three gp tests added. (a) test_close_the_trailer_must_stand_whole: the double's pull request body forced to 'a body\\nnot Factory-Story: S-9.01 but another\\n' (control.set_body); close_pull answers kept, no 'pr close' in the double's log - the break 'trailer_line(story) in body' (substring) closes it and fails the test. (b) test_close_the_remote_unreadable_answers_failed: remotes.branch_remote patched as the one attribute to answer a Choice with status 'broken', ok False and a message; close_pull answers failed with that message, no 'pr close'. (c) test_close_the_read_back_open_answers_failed: host.close wrapped to call through and answer the pull read back open; close_pull answers failed with 'did not close'.",
+    "where": "next/tests/unit/test_delivery_governed_pr.py (test_close_the_trailer_must_stand_whole, test_close_the_remote_unreadable_answers_failed, test_close_the_read_back_open_answers_failed)"
+  },
+  {
+    "id": "WR-delivery-governed-5",
+    "outcome": "fixed",
+    "what_was_done": "gd: test_unread_not_utf_8 writes b'caf\\xe9==1.0\\n' to requirements.txt in the story worktree and drives dependencies.changes() directly (not through a delivery: gate_evidence.patch_id raises on such a diff); the answer is unread (('requirements.txt', 'not UTF-8')), the break (a text read) raises. nf: test_a_corrupt_step_record_answers_ok_false stores a real sweep step record, overwrites it with '{ not json', and runs 'vsdd story new-fix --maintain --run <id> --json' through py/launch.sh cli: exit 1, ok false, units [], no story file in E-0 - the break (catching StoreRefused alone) escapes StoreCorrupt and gives exit 2.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py (test_unread_not_utf_8); next/tests/unit/test_delivery_governed_newfix.py (test_a_corrupt_step_record_answers_ok_false)"
+  },
+  {
+    "id": "WR-delivery-governed-6",
+    "outcome": "fixed",
+    "what_was_done": "gc::new_fix gained the served row: a real W-01 verdict is written through the store (the wave closure's gate-r1 stage entry of a failed round carrying the finding, read by the real gate_wave.review_rounds and verdicts.rebuilt in the subprocess, as test_verdicts_rest_perim.py builds its rounds), then 'vsdd story new-fix --wave W-01 --round 2 --run <id> --json' through py/launch.sh cli asserts exit 0, ok true, one fix unit whose fixes is ['wave:1:code:a'], the story file in E-0, and every survey key. Dropping 'units' from the result or printing fewer keys fails the test.",
+    "where": "next/tests/unit/test_delivery_governed_cmd.py (test_launcher_new_fix_relays_the_survey)"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "fixed",
+    "what_was_done": "Q7's test no longer calls the opener itself: after the wait (and again after one more commit) it runs the real story checkpoint through dispatch (story_ready.run_vsdd, 'vsdd checkpoint story --run <id> --subject <story>') and reads merge.<story>@<cycle>, asserting digest == delivery.patch_id and dependencies == delivery.dependencies, then the new digest. Q8's test calls vsdd.state.surveys.units.descope(root, cycle, story, decision, config=...) in pr mode with an open pull request and asserts one 'pr close' in the double's log and no merged_sha on the closure. Both tests skip, naming the unit and the promise, while vsdd.state.surveys.story or ...units are absent; the descope return shape is checked against survey-build's code when the unit is stacked.",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py (test_wait_checkpoint_approve_merged, test_reject_runs_the_real_descope)"
+  },
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "fixed",
+    "what_was_done": "(1) gn row 9b: test_worked_row_9b_bound_but_listed_waits - 21 entries each listed with '*' in dependencies.toml wait with needs_person dependency; break: bound=False. (3) gd::approved gains a merge record settled rejected after the newest approved spec contributing nothing; break: dropping the status test. (5) nf::severity_tie already orders by severity within the kind - extended coverage through the existing test's critical/high mix (audit:c critical first), and the audit:a/audit:b tie holds the key order; the new row 9b and differential cover the rest. (7) gp::hotfix_proofs gains the fourth proof, the local hotfix branch deleted: refused G-T, no call, no log line. (8) the differential reads 2000 documents (400 a form) and compares approved() over 400 generated dependencies.toml row documents inside and outside the grammar (oracle.rows_toml/generated_rows), comparing entries and any_version exactly. (10) is WR-delivery-governed-5's not-UTF-8 case.",
+    "where": "next/tests/unit/test_delivery_governed_need.py (test_worked_row_9b_bound_but_listed_waits); next/tests/unit/test_delivery_governed_deps.py (test_approved_the_rows_and_the_decisions, test_differential_four_hundred_documents); next/tests/unit/test_delivery_governed_pr.py (test_hotfix_proofs_of_the_push)"
+  },
+  {
+    "id": "WR-delivery-governed-10",
+    "outcome": "fixed",
+    "what_was_done": "gd::readers reads 'requests >= 2.31' in requirements.txt and in project.dependencies as ('pypi', 'requests', '>=2.31'); the oracle's generator writes spaced requirements and pyproject forms ('name >= n', 'name>= n , <m'), so the differential covers them; the generated dependencies.toml rows carry spaced pypi specs too. Spot-verified: with '_pypi_entry' reduced to stripping the ends, test_readers_the_five_forms and test_differential_four_hundred_documents fail.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py (test_readers_the_five_forms, test_differential_four_hundred_documents); next/tests/unit/delivery_governed_oracle.py (generate, generated_rows)"
+  },
+  {
+    "id": "WR-delivery-governed-12",
+    "outcome": "fixed",
+    "what_was_done": "The problems of G4B-2, G4B-5 and G4B-8 are set to the ORDER.md 9.8 texts word for word (G4B-2's lead clause dropped; G4B-5's parenthesis and tail dropped; G4B-8's 9.8 sentence moved from the resolution into the problem, where it also stays in the resolution), and G4B-4's proposed_resolution now names S4, its package, not S1.",
+    "where": "rewrite/findings/sources/extra-widen-delivery-governed.json"
+  },
+  {
+    "id": "WR-delivery-governed-16",
+    "outcome": "fixed",
+    "what_was_done": "gn: test_two_unlisted_entries_one_reason - alpha>=1 and zeta>=2 give the one detail line 'dependency pypi:alpha >=1, pypi:zeta >=2' (break: a reason each, which splits the line). test_unlisted_quotes_the_merge_base_failure - a head of unrelated history (git mktree of the empty tree, git commit-tree) gives an 11a error ending 'git merge-base <resolved> <orphan>', never ':' (break: last = \"\" in _unlisted, which the bad-object case cannot see because its diff fails too). The _read_requirements docstring literal is closed as '``\\\\``'.",
+    "where": "next/tests/unit/test_delivery_governed_need.py (test_two_unlisted_entries_one_reason, test_unlisted_quotes_the_merge_base_failure); next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_read_requirements docstring)"
+  },
+  {
+    "id": "WR-delivery-governed-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_show builds its environment as gitrun.git does (the inherited environment stripped of the repository-locating GIT_* keys, LC_ALL=C, GIT_TERMINAL_PROMPT=0) and maps TimeoutExpired and OSError to gitrun.GitError, so changes() answers an unread manifest and only StoreCorrupt leaves measure, against 3.3 and 3.4. Spot-verified: with the mapping dropped, test_a_show_timeout_is_an_unread_manifest fails with the stray TimeoutExpired; with it, subprocess.run patched to raise TimeoutExpired for 'git show' answers unread ('git show failed') and the story waits. No gitrun change and no new git runner beyond the one _show already was.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_show); next/tests/unit/test_delivery_governed_deps.py (test_a_show_timeout_is_an_unread_manifest)"
+  },
+  {
+    "id": "WR-delivery-governed-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_hotfix_push_creates_the_branch_once's second half no longer re-runs the delivered story: a second story of the hotfix cycle (S-9.02) is written, admitted through the one admission (the survey command refuses a hotfix cycle's stories - that path is survey-build's), pushed, given its pull request with the trailer and passing checks, and delivered: remote_target runs once and answers None at exit 0 (the branch is on the remote), the hotfix push wrapper counts no call, and the hook's log holds no new hotfix line. The break (pushing on exit 0) makes calls non-empty and fails the test.",
+    "where": "next/tests/unit/test_delivery_governed_pr.py (test_hotfix_push_creates_the_branch_once)"
+  }
+]

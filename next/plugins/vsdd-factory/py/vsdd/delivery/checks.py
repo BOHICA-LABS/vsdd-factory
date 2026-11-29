@@ -13,8 +13,6 @@ ancestor of the head, which is ``review_stale`` and not a refusal.
 
 from __future__ import annotations
 
-import re
-
 from ..state.store import StoreRefused
 
 REFUSED = "refused"
@@ -43,13 +41,33 @@ def dirty_refusal(where: str, files: list[str]) -> dict:
     )
 
 
-def needs_person_refusal(story: str, kind: str, what: str) -> dict:
-    """Row 11."""
+def unlisted_refusal(story: str, target: str, last: str) -> dict:
+    """11a: the files the story changes cannot be listed."""
+    return refused(f"the files {story} changes against {target} cannot be listed: {last}")
+
+
+def descope_refusal(story: str) -> dict:
+    """11b: the story's ``merge`` decision was stored ``rejected``."""
+    return refused(f"{story} was descoped by decision merge.{story}: it is not delivered")
+
+
+def hotfix_target_refusal(target: str, remote: str) -> dict:
+    """G-T: the hotfix target is not on the remote and the one push of D7
+    was not made or was not taken."""
     return refused(
-        f"{story} needs a person's merge decision ({kind}: {what}); "
-        "governed delivery is not built yet",
-        needs_person=kind,
+        f"{target} is not on {remote}: a person pushes it once "
+        f"(git push {remote} {target}), then run the story again"
     )
+
+
+def maintain_report_only_line(cycle: str) -> str:
+    """``--maintain`` beside an open cycle of another kind."""
+    return f"cycle {cycle} is open: maintain is report-only until it closes"
+
+
+def unowned_finding_line(key: str, owner: str) -> str:
+    """A finding whose owner builds no story kind (Q10)."""
+    return f"finding {key}: owner {owner} builds no story kind: a person decides"
 
 
 def target_missing_refusal(target_branch: str) -> dict:
@@ -288,45 +306,6 @@ def demo_holds(root, story: str, run: str, head: str):
     failures = [str(one) for one in outcome.get("failures") or () if one]
     first = failures[0] if failures else str(outcome.get("error", "") or "the demo gate did not pass")
     return None, refused(f"the demo gate did not pass at {head[:12]}: {first}")
-
-
-# ------------------------------------------------------------------ row 11 ---
-
-
-def needs_person(config, files) -> tuple[str, str]:
-    """What would wait for a person is refused until G4b (D9). Returns
-    ``("", "")`` or ``(kind, what)`` for ``configured``, ``protected_path``
-    and ``dependency``. A story that touches a manifest or the protected
-    paths is over-approximated until governed delivery is built."""
-    data = getattr(config, "data", config)
-    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
-    if str((delivery or {}).get("merge", "auto")) == "human":
-        return "configured", 'delivery.merge = "human"'
-    paths = data.get("paths", {}) if isinstance(data, dict) else {}
-    protected = list(delivery.get("protected_paths") or [])
-    manifests = list(paths.get("manifests") or [])
-    touched = list(files or [])
-    hit = _first_match(protected, touched)
-    if hit:
-        return "protected_path", hit
-    if str((delivery or {}).get("dependency_changes", "human")) == "human":
-        hit = _first_match(manifests, touched)
-        if hit:
-            return "dependency", hit
-    return "", ""
-
-
-def _first_match(globs, files) -> str:
-    from ..globs import glob_regex
-
-    for name in files:
-        for pattern in globs:
-            try:
-                if glob_regex(str(pattern)).match(name):
-                    return name
-            except re.error:  # pragma: no cover - the loader validates globs
-                continue
-    return ""
 
 
 # ------------------------------------------------------------------ row 12 ---

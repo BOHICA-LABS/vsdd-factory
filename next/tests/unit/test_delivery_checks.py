@@ -351,18 +351,18 @@ def test_demo_failure_and_unregistered_gate_refuse(tmp_path, monkeypatch):
 # ----------------------------------------------------------------- row 11 ---
 
 
-def test_needs_person_three_kinds_refuse(tmp_path):
+def test_needs_person_three_kinds_wait(tmp_path):
+    """Row 11 as the governed delivery answers it: a wait, `ok` true, the
+    same three kinds (plan widen/wave-3/delivery-governed.md 3.1)."""
     from tests.unit._repo import set_keys
 
     # configured
     ns = fx.deliverable(tmp_path)
     set_keys(ns.root, "delivery", merge="human")
     out = _work(ns)
-    assert out["state"] == "refused" and out["needs_person"] == "configured"
-    assert out["error"] == (
-        f"{STORY} needs a person's merge decision "
-        '(configured: delivery.merge = "human"); governed delivery is not built yet'
-    )
+    assert out["state"] == "awaiting_merge" and out["ok"]
+    assert out["needs_person"] == "configured"
+    assert 'delivery.merge = "human"' in out["detail"]
 
     # protected path: the shipped default protects CHANGELOG.md
     ns2 = fx.deliverable(tmp_path / "protected")
@@ -372,8 +372,9 @@ def test_needs_person_three_kinds_refuse(tmp_path):
     fx._git(tree, "commit", "-qm", "the story edits the changelog")
     fx.refresh(ns2.root, STORY)
     out = fx.work(ns2.root, run=ns2.run)
-    assert out["state"] == "refused" and out["needs_person"] == "protected_path"
-    assert "CHANGELOG.md" in out["error"]
+    assert out["state"] == "awaiting_merge" and out["ok"]
+    assert out["needs_person"] == "protected_path"
+    assert "CHANGELOG.md" in out["detail"]
 
     # dependency: a manifest of the project's [paths]
     ns3 = fx.deliverable(tmp_path / "dependency")
@@ -383,8 +384,9 @@ def test_needs_person_three_kinds_refuse(tmp_path):
     fx._git(ns3.tree, "commit", "-qm", "the manifest moves")
     fx.refresh(ns3.root, STORY)
     out = fx.work(ns3.root, run=ns3.run)
-    assert out["state"] == "refused" and out["needs_person"] == "dependency"
-    assert "manifest.lock" in out["error"]
+    assert out["state"] == "awaiting_merge" and out["ok"]
+    assert out["needs_person"] == "dependency"
+    assert "manifest.lock" in out["detail"]
 
 
 def test_refusal_order_names_the_first(tmp_path, monkeypatch):

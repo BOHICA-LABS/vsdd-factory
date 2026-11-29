@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-delivery-governed-r3-C1-1",
+    "origin": "widen-delivery-governed-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/delivery_governed_oracle.py (rows_toml)",
+    "problem": "Met beside the fix of WR-delivery-governed-C2-2, in a function the fixer changed; not caused by this round (the lines stand unchanged at HEAD ddef4f20). rows_toml opens its loop with 'if not row: continue', a branch no test reaches: generated_rows starts every row with the three cells ecosystem, name and version and at most pops one, so no generated row is empty, and the differential loop of test_differential_four_hundred_documents is rows_toml's only caller. Measured over the 400 seeds: 0 empty rows (56 seeds carry the other top-level table, 24 of them with every row three-celled). The guard also means that an empty [[dependency]] table, a form outside the grammar of 5.4 (2), could never be written even if a row were empty. Not on the path of ordinary use: test oracle only, the product is right.",
+    "proposed_resolution": "In next/tests/unit/delivery_governed_oracle.py, rows_toml: remove the 'if not row: continue' guard, since generated_rows yields no empty row (REVIEW-CHECKLIST step 7: a branch no test reaches is tested or removed; a removal needs no break). If the empty table is a wanted form instead, let generated_rows pop all three cells for a share of rows and let rows_toml write a bare '[[dependency]]' header for such a row, and have test_differential_four_hundred_documents assert that at least one seed wrote one, as it does for the other top-level table.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  }
+]

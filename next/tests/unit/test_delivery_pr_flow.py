@@ -381,7 +381,7 @@ def test_refusals_after_the_pull_request(tmp_path, monkeypatch):
         "dirty": "uncommitted changes in",
         "red": "no passing red or re-freeze record",
         "green": "green evidence does not cover the head",
-        "needs_person": "needs a person's merge decision",
+        "mode_switched": "uncommitted changes in",
         "closed": "was closed unmerged at",
         "host_merge_refused": "the host did not merge",
         "push_not_taken": "was not taken",
@@ -422,14 +422,19 @@ def test_refusals_after_the_pull_request(tmp_path, monkeypatch):
         out = _refuse_by_row(world, row, monkeypatch)
         assert out["state"] == "refused", (row, out)
         assert marker in out["error"], (row, out["error"])
-        if row == "needs_person":
-            assert out["needs_person"] == "protected_path", (row, out)
-        assert out["pr"] == link, (row, out)
+        if row == "mode_switched":
+            # r3-C2-1: a call that ran in local mode takes no link
+            assert out["pr"] == "", (row, out)
+        else:
+            assert out["pr"] == link, (row, out)
 
 
 def _refuse_by_row(world, row: str, monkeypatch):
     """Apply one precondition and run the delivery it refuses."""
     if row == "dirty":
+        (world.tree / "junk.txt").write_text("dirty\n", encoding="utf-8")
+    elif row == "mode_switched":
+        _repo.set_keys(world.root, "delivery", mode="local")
         (world.tree / "junk.txt").write_text("dirty\n", encoding="utf-8")
     elif row == "red":
         from vsdd.state.gate_evidence import evidence_dir
@@ -589,6 +594,9 @@ def _row_of(error: str) -> str:
 def _break(world, row: str) -> None:
     """Make exactly one precondition fail, by its row name."""
     if row == "dirty":
+        (world.tree / "junk.txt").write_text("dirty\n", encoding="utf-8")
+    elif row == "mode_switched":
+        _repo.set_keys(world.root, "delivery", mode="local")
         (world.tree / "junk.txt").write_text("dirty\n", encoding="utf-8")
     elif row == "red":
         from vsdd.state.gate_evidence import evidence_dir
@@ -850,7 +858,9 @@ def test_row11_remote_target(tmp_path, monkeypatch):
     fx.refresh(own.root, own.story)
     _pass_checks(own)
     out = _work(own)
-    assert out["state"] == "refused", out["error"]
+    # a wait, not a refusal (3.7, WR-delivery-governed-17): the need is
+    # answered by a person at the merge, under the lock
+    assert out["state"] == "awaiting_merge", out.get("error")
     assert out["needs_person"] == "protected_path"
 
 

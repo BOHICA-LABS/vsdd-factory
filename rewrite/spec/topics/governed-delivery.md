@@ -24,11 +24,86 @@ opens a `merge` decision ([[record:decision]], [[table:decision-kinds]]). Its ch
   approved."
 - `reject`: "the pull request is closed and the story is descoped."
 
-"While a product cycle is open" a dependency a person approves in a `merge` decision cannot be written into
-`dependencies.toml` during a build: "Dependency detection in `vsdd story deliver` therefore reads
-`dependencies.toml` and the `dependencies` of every approved `merge` decision that is newer than the latest
-approved `spec` decision. The next `spec` or amendment run has the architect fold them into
-`dependencies.toml`." ([[artifact:dependencies]])
+## What the tool measures
+
+`vsdd story deliver` measures, before it merges, the need of the delivery ([[command:story-deliver]],
+[[record:closure]]).
+
+**The need (D1, D2).** Three things always wait for a person: `delivery.merge = "human"`
+(`configured`); a changed file the `protected_paths` of the configuration match (`protected_path`); a
+dependency change beyond the approved list (`dependency`). A need that cannot be listed — a change
+of more than twenty entries, an entry text over 160 bytes — is bound: answered only by `merge.<story>`
+of the story's cycle, stored `approved`, whose `digest` is the story's patch id now, read as
+`git patch-id` of the change between the recorded base and the head. An approval is of a patch: a
+repair changes what was approved, a clean rebase does not, an empty patch id answers nothing. Listed
+dependency entries are answered by the approved list, whichever decision approved them: the next
+story does not ask.
+
+**The approved list (D4, D5).** The list is `dependencies.toml`'s rows ([[artifact:dependencies]])
+and the `dependencies` of every `merge` record stored `approved` and settled later than the newest
+`spec` record stored `approved` (none: all); stamps compare as text, equal is not later. "Beyond" is
+equality of text: the list holds the entry's ecosystem and name with the same `spec`, or `*`. A
+removal is no change; lock files are not read; `dependency_changes = "auto"` reads nothing.
+
+**The manifests (5.4).** The changed files are listed by `git diff --name-only -z --no-renames`
+between the merge-base of the story's head and the target — in `pr` mode, the fetched target by
+commit id — and the head; a list git cannot give refuses the delivery (11a: `the files <story>
+changes against <target> cannot be listed: <git's last line>`). A changed file is judged when its
+basename has a reader, or a `paths.manifests` glob matches it whole; of the globbed, a lock file
+(`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `uv.lock`, `poetry.lock`,
+`go.sum`) is skipped, and any other unread file is a reason: `<path> is not read as a manifest
+(<why>)`. Five forms are read, by basename:
+
+- `package.json` (npm): the pairs of `dependencies`, `devDependencies`, `peerDependencies`,
+  `optionalDependencies`; `name`, `version`, `description`, `license`, `author`, `files`, `main`,
+  `module`, `types`, `exports`, `bin`, `repository`, `scripts`, `engines`, `private`, `type` pass
+  unread.
+- `pyproject.toml` (pypi): the strings of `project.dependencies`, `project.optional-dependencies.*`,
+  `dependency-groups.*`, `build-system.requires`; in `project`, `name`, `version`, `description`,
+  `readme`, `requires-python`, `license`, `authors`, `urls`, `scripts`; `build-system.build-backend`;
+  `tool.ruff`, `tool.pytest`, `tool.mypy`, `tool.coverage` pass unread.
+- `requirements*.txt` (pypi): each line, a comment dropped (a leading `#`, or ` #` to the end); a
+  line that begins `-`, holds `://` or ends `\` means the file is not read.
+- `Cargo.toml` (cargo): the pairs of `dependencies`, `dev-dependencies`, `build-dependencies`,
+  `workspace.dependencies`, and of those three under `target.*`; `package`, `lib`, `bin`, `test`,
+  `bench`, `features`, `profile`, `lints`, and in `workspace` `members`, `exclude`, `resolver`, pass
+  unread.
+- `go.mod` (go): `require <path> <version>`, alone or inside `require (` and `)`, a `//` comment
+  dropped; the lines `module`, `go`, `toolchain` pass unread.
+
+A Python string is a name `[A-Za-z0-9][A-Za-z0-9._-]*` and the rest, whitespace removed, as the
+`spec`; the name lower-cased, each run of `-_.` one `-`. A table pair is a name with no space or
+control character and a value: a string is the `spec`, a table its JSON (sorted keys, no spaces).
+The rest is the document without the entry keys and the keys that pass unread, as such JSON
+(`go.mod`: its other lines), empty written empty. A manifest is read when it fits this grammar at
+the merge-base and the head (absent is empty) and the rest is equal at both; its new entries are the
+head's that the merge-base lacks. A manifest the tool cannot read is seen only when
+`paths.manifests` lists it. `dependencies.toml` is read only as `[[dependency]]` tables of exactly
+`ecosystem` (of npm, pypi, cargo, go), `name` and `version`, strings; `*` approves any; else the
+file approves nothing. An entry text in a decision record is `<ecosystem>:<name>`, one space, the
+`spec` to the end.
+
+**The wait (3.2).** A need waits, not refuses: the answer is `awaiting_merge`, `ok` true, exit 0,
+`needs_person` the first unanswered kind, `detail` the reasons joined by `; `, and the closure's
+`delivery` holds, by one write: `state`, `needs_person`, `detail`, `run`, `at`, `head`, `patch_id`,
+`dependencies` (at most twenty entry texts), `pr`. No answer `refused` carries `needs_person` (S4).
+The checkpoint opens the decision with that `patch_id` as its `digest` and those `dependencies`
+([[record:decision]]). `merge.<story>` stored `rejected` refuses the delivery: `<story> was descoped
+by decision merge.<story>: it is not delivered` (11b).
+
+**The hotfix target (D7, decision D41).** In `pr` mode `story deliver` puts a hotfix cycle's
+`hotfix/<version>` on the remote when the remote lacks it: one plain push, never forced, that only
+creates the branch at the release tag's commit (`refs/tags/<baseline>^{commit}`, the cycle's
+`baseline`) and is made only while `git ls-remote --exit-code --heads <remote>
+refs/heads/<target>` exits 2, the cycle record is of kind `hotfix`, and the local
+`refs/heads/<target>` is at that commit. The push is made at most once in a call; a branch that
+exists is never moved, no other branch is ever pushed. Where the push is refused the delivery
+answers G-T: `<target> is not on <remote>: a person pushes it once (git push <remote> <target>), then
+run the story again`. The close of a descoped story's pull request is `governed.close_pull`
+([[command:story-deliver]]): `closed`, `none`, `already` with `ok` true; `kept`, `failed` with
+`ok` false. A pull request is closed only when the closure holds no `merged_sha`, a decision
+`<kind>.<story>` of the cycle is stored `rejected`, and the pull request is
+open at the story's branch and base with the story's trailer line in its body.
 
 ## The governed merge
 

@@ -28,6 +28,36 @@ findings, at most ten per run, admits each". "With `--maintain` and no open cycl
 its request" — "the tool opens a maintenance cycle (kind `maintenance`, its request written by code from the
 sweep findings)" ([[record:cycle]]).
 
+## How the findings are served
+
+The mode is the run's workflow (D8): `--wave` serves a run whose workflow is `wave` and whose
+subject is the wave id; `--verify` a `verify` run; `--maintain` a `maintain` run. `--round` names
+the origin the fix stories' titles carry (`wave:<W>:r<k>`, `verify:r<k>`, `maintain`) and selects
+nothing. A run that is unknown, ended, `multi`, of another workflow or subject is refused.
+
+One finding, one story (D9): a story records what it answers only in `source`, so one for several
+findings is not found again after a restart. The findings are the blocking findings of the unit's
+rebuilt verdict (`wave`, `verify`), and, for `maintain`, the fixable findings of the run's last
+`done` step records whose data is a valid `sweep-data` record, then of the measured sweeps
+([[command:gate-sweep]]); a source that cannot be read answers `ok` false, exit 1, and nothing is
+written. The kind follows the finding's owner through the `[[story-kind]]` rows of the shipped
+policy table, read, never retyped: `fix` for a finding of category `holdout` and for an owner the
+`fix` row names; else the one row whose `implement_agent` is the owner; else the finding is not
+served — `finding <key>: owner <o> builds no story kind: a person decides` — and it stays blocking
+in the verdict; when nothing is served the command answers `ok` false. The story's criticality is
+the finding's severity; the order is severity, then key. The criterion of a finding that names a
+command is `commands.<command>` on the integration head; any other finding's is its `expected`,
+else its `title`; the regression-test criterion is written only for a kind whose row has
+`red_gate` true (Q10). A finding whose key cannot be carried verbatim on the story's `source` line
+is answered by that refusal line, never rewritten. `--maintain` serves at most
+`maintain.fixes_per_run` less the stories the run admitted.
+
+The cycle (D10): for `wave` and `verify`, the run's; an open maintenance cycle is joined; another
+open cycle refuses — `cycle <id> is open: maintain is report-only until it closes`; none, with a
+finding to serve, opens the request (`Maintenance fixes of run <id>`), the cycle of kind
+`maintenance`, and the run's cycle, in that order, so a kill between the writes is recovered by
+running the command again: one request, one cycle, each story once.
+
 A failing [[command:gate-wave]] carries the fix units in its own output, "so no separate `new-fix` clerk is
 needed in that case".
 
@@ -43,7 +73,11 @@ request.
 
 ## Output and failure cases
 
-Units ([[schema:story-unit]]); a reserve check applies: "a fix round that does not fit beside the reserve
+The survey object ([[schema:survey]]): `ok`, `error`, `run_id`, `workflow`, `subject`, `cycle`,
+`project_dir`, `plugin_root` and the admitted `units`, each with `fixes`, the finding keys it
+answers. Exit 0 with `ok` true, 1 with `ok` false, 2 for a usage defect (no mode or two, a
+`--round` that is no positive integer or absent where it is owed, an unsafe id). Units
+([[schema:story-unit]]); a reserve check applies: "a fix round that does not fit beside the reserve
 for the close returns `partial`."
 
 ## Feature flags (decision D31; built when the build widens)

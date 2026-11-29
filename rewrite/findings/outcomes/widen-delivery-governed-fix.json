@@ -1,0 +1,104 @@
+[
+  {
+    "id": "WR-delivery-governed-1",
+    "outcome": "fixed",
+    "what_was_done": "hotfix_world now passes ci=\"none\" to deliverable_pr, so no hotfix delivery polls CI for thirty minutes (the 0% CPU 'starvation'); _push_counts counts only the remote.push calls of hotfix/<v>; _plant_ahead pushes the tag to the bare remote first and plants from a --no-checkout working clone (the bare clone converted by core.bare=false holds no work tree — a second cause of the exit 128); the story branch's own push is no longer expected in the push log. The kept breaks stand: push on exit 0 fails hotfix_left (planted ahead of T), lease= fails hotfix_push, the refusal and the person's push fail hotfix_refused until the hook is cleared.",
+    "where": "next/tests/unit/delivery_governed_fixtures.py (hotfix_world); next/tests/unit/test_delivery_governed_pr.py (_push_calls, _plant_ahead, test_hotfix_push_creates_the_branch_once)"
+  },
+  {
+    "id": "WR-delivery-governed-2",
+    "outcome": "fixed",
+    "what_was_done": "One rule in every reader: an item of an entry table outside the grammar makes the reader answer None. _pairs_of answers None for a non-table or any failing pair; package.json refuses null values and non-table entry tables; pyproject refuses a non-list dependencies/requires, a non-string item, a non-name string and a non-table optional-dependencies/dependency-groups; requirements refuses a line outside the entry grammar (a wheel, an absolute path, a home-relative path); Cargo refuses a non-table entry table; go.mod refuses a require line without exactly <path> <version> (the pair regex tightened to two tokens) inside or after require. gd::readers gained the cases; gn::worked gained the vendor-wheel row (./vendor/x.whl waits). The oracle mirrors the strict rule. Break: restoring the skip in _read_requirements fails test_readers_one_item_outside_the_grammar_leaves_the_file_unread and the wheel row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_pairs_of, the five readers, _GO_PAIR); next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_delivery_governed_need.py (the wheel row); next/tests/unit/delivery_governed_oracle.py"
+  },
+  {
+    "id": "WR-delivery-governed-3",
+    "outcome": "fixed",
+    "what_was_done": "close_pull reads checks.delivery_mode first and answers {ok true, state none} in local mode; the rejected proof is the one predicate — story_unit.unit_decisions' blocking with status rejected (spec-gap, blocked, finding through the closure's pointer or the first open/rejected) plus merge.<story>; the body proof is delivery-pr's whole-line trailer test, made public as pr.trailer_ok; P8's Choice .ok is read and a not-ok choice answers failed with its message; host.close's read-back decides: closed is answered only on a closed pull; HostError answers failed with its message; the last catch-all remains only as the promised never raising. The spec sentence is restored to '<kind>.<story>'. New gp tests: local mode answers none, a spec-gap descope closes, the body proof failing leaves no 'pr close', a HostError answers failed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py (close_pull, _open_pull, _rejected); next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (trailer_ok); rewrite/spec/topics/governed-delivery.md; next/tests/unit/test_delivery_governed_pr.py (test_close_in_local_mode_answers_none, test_close_a_spec_gap_descope_closes, test_close_proofs_the_body_and_the_host)"
+  },
+  {
+    "id": "WR-delivery-governed-4",
+    "outcome": "fixed",
+    "what_was_done": "_note_of_file collects the rows locally and joins them, and any_version, only when every row passes and the document holds no top-level key beside 'dependency'; a bad row after good ones approves nothing (the decision-fed entries are untouched, as the sentence reads the file alone). Test: a valid row followed by a bad row, and an extra top-level key, each approve nothing from the file. Break: appending inside the loop puts 'goodone' back into the list.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_file); next/tests/unit/test_delivery_governed_deps.py (test_approved_the_rows_and_the_decisions); next/tests/unit/delivery_governed_oracle.py (approved())"
+  },
+  {
+    "id": "WR-delivery-governed-5",
+    "outcome": "fixed",
+    "what_was_done": "_at_revision reads git show in bytes (one subprocess call of its own, the store's reader being text), caps the bytes at SHOW_BYTES, then decodes strictly and answers 'not UTF-8' — a latin-1 manifest waits instead of raising UnicodeDecodeError through measure; new_fix catches StoreCorrupt beside StoreRefused from the sources and from _serve and answers ok false with nothing written (exit 1), so a corrupt step record no longer reaches 'internal error'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_at_revision, _show); next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (new_fix); break: revert the bytes read and a latin-1 manifest raises; catch StoreRefused alone and a corrupt step record answers 'internal error'"
+  },
+  {
+    "id": "WR-delivery-governed-6",
+    "outcome": "fixed",
+    "what_was_done": "new_fix refuses whenever a source line is present, before anything is served or written (the step findings no longer ride over an unreadable measured source); the absence in tests is made by patching newfix._sweep_data to raise ImportError, so nf::no_sweep_source holds with gate-sweep on the tree too and asserts nothing written; gc::new_fix was rewritten to scenarios that hold whatever the sweep source answers (the relay shape on the unknown-run answer, the exit codes), because the launcher's subprocess cannot patch the provider in. Break: answering served with a step finding and a source line present, as built before, fails the patched test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (new_fix); next/tests/unit/test_delivery_governed_newfix.py (test_no_sweep_source_refuses); next/tests/unit/test_delivery_governed_cmd.py (test_launcher_new_fix_relays_the_survey)"
+  },
+  {
+    "id": "WR-delivery-governed-7",
+    "outcome": "fixed",
+    "what_was_done": "_serve always serves the stories found again: the sources this run already admitted are read from the cycle's closures and their story artifacts, and the maintain.fixes_per_run cap counts only newly written stories against it; a second call after ten admits returns the ten (the relay loses nothing, 3.5 row 1) and answers the limit lines for the findings that would be new. nf::limit's second call asserts the ten returned by id; nf::kill_points gained the mid-serve kill case (three written, the rerun serves them again, ten in all, the eleventh at the cap). Break: counting found-again stories against the budget, as built before, leaves the second call at zero units.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_serve, _budget, _admitted_sources); next/tests/unit/test_delivery_governed_newfix.py (test_limit_ten_per_run, test_kill_mid_serve_serves_the_found_again)"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "fixed",
+    "what_was_done": "The cross test probes the real story-survey module (vsdd.state.surveys.story, the file paths.txt gives survey-build), skipping with the unit and promise named; it drives deliver, then the real opener the checkpoint's close rule calls (vsdd.state.surveys.packet.open_unit_decision, real signature kind=/unit=/detail=/digest=/dependencies=), then decide, then merged; a second commit reopens the decision with the new digest (Q7's second-commit case); the Q8 test runs the real descope's closer in pr mode and asserts the 'pr close' in the double's log. It skips until survey-build is stacked; it fails no longer by construction (the former probes of vsdd.surveys.checkpoint and the workflow=/subject=/data= call are gone).",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py"
+  },
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "fixed",
+    "what_was_done": "Added the missing guards and proofs: changed_files answering None refuses the measure (the 'or []' break), an open merge record approves nothing, the maintained bound limit, the D7 (d) case (an unreadable remote: no push, no refusal, gp::hotfix_unreadable_remote_pushes_not), gn::worked rows 3's deletion (a protected file deleted waits and is named), 5's before and same-second settlements and 8's merged continuation, gd::odd_names with '[' and '*', nf::path_table on the served and refused paths, nf::criteria with a named check ('commands.test') and the one-line criterion (an empty command can now be caught), nf::severity_tie stating the kind-then-severity order (docs before chore, ties by key) instead of the tautological sorted assert, the integration test asserting the foreign worktree's content as well as its branch. The oracle now compares the rest and the approved list over generated forms that include ones outside the grammar (400 documents, every seventh outside). The D7 (d) break: reading the 128 as absence pushes when it must not.",
+    "where": "next/tests/unit/test_delivery_governed_need.py; next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_delivery_governed_newfix.py; next/tests/unit/delivery_governed_oracle.py; next/tests/unit/test_delivery_governed_pr.py (test_hotfix_unreadable_remote_pushes_not)"
+  },
+  {
+    "id": "WR-delivery-governed-10",
+    "outcome": "fixed",
+    "what_was_done": "_pypi_entry joins all whitespace out of the rest (''.join(rest.split())), so 'requests >= 2.31' carries the spec '>=2.31' and a dependencies.toml row '>=2.31' matches; the oracle mirrors it; gd::readers and the differential documents carry spaced forms whose break fails on the old strip().",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_pypi_entry); next/tests/unit/delivery_governed_oracle.py; next/tests/unit/test_delivery_governed_newfix.py (the one-line criterion rides the same rule)"
+  },
+  {
+    "id": "WR-delivery-governed-11",
+    "outcome": "fixed",
+    "what_was_done": "story-deliver.md's bullet reverted to the base (G4a's file; G4B-2 already records the ask); the stray dependencies.py.orig is gone from the tree (checked; it left with the tree's state, nothing to delete); test_lint_xref.py keeps its needed change and is named here as this unit's hunk: the D5 mention-example's story new-fix (shipped and registered by this unit) is exchanged for vsdd repos scan, still design until wave 4's hub-run — the hunk line belongs in paths.txt before the seal. A new mark is taken.",
+    "where": "rewrite/spec/commands/story-deliver.md (reverted); next/tests/lint/test_lint_xref.py (the hunk); rewrite/tools/unit.sh mark delivery-governed fix-1"
+  },
+  {
+    "id": "WR-delivery-governed-12",
+    "outcome": "fixed",
+    "what_was_done": "extra-widen-delivery-governed.json re-entered from ORDER.md 9.8, word for word: G4B-3 carries S1, G4B-4 carries S4, G4B-6 carries backlog and its text holds cargo patch again; the paraphrases are gone (G4B-2 keeps 9.8's own wording with 'D7's push').",
+    "where": "rewrite/findings/sources/extra-widen-delivery-governed.json"
+  },
+  {
+    "id": "WR-delivery-governed-13",
+    "outcome": "fixed",
+    "what_was_done": "The broad excepts are narrowed: _protected catches re.error only (a bad glob no longer silently unprotects a path); new_fix's catch around _serve names (StoreRefused, StoreCorrupt); cmd_story_new_fix catches StoreRefused around safe_segment twice; close_pull answers HostError in its own arm and keeps the last catch-all only as the promised never raising.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py; next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py; next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_new_fix.py"
+  },
+  {
+    "id": "WR-delivery-governed-14",
+    "outcome": "fixed",
+    "what_was_done": "_remote_has runs through gitrun.git: the repository-locating variables are stripped, GIT_TERMINAL_PROMPT=0 and the call carries gitrun's timeout; the mapping keeps exit 2 as 2 and answers 1 for every other code, a timeout among them (D7 (d): no push, the fetch answers).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py (_remote_has)"
+  },
+  {
+    "id": "WR-delivery-governed-15",
+    "outcome": "fixed",
+    "what_was_done": "measured_readable and measurable are gone (their one copy of _measured with them); _sweep_schema is gone and _step_findings reads the sweep-data schema through store.schema_of; the MODES alias is gone from newfix; the oracle's unused 'made' (ruff F841) is gone with the approved() rewrite.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py; next/tests/unit/delivery_governed_oracle.py"
+  },
+  {
+    "id": "WR-delivery-governed-16",
+    "outcome": "fixed",
+    "what_was_done": "The dependency wait carries one reason, 'dependency <entry>, ...' with the approved list's note in parentheses, instead of one reason an entry; 11a quotes the merge-base command's own last line when the merge-base, not the diff, fails, so the cause is never empty; the fix-story criterion is joined onto one line (whitespace collapsed) in fixstories._body; _positive answers '--round needs a positive integer' for an absent --round instead of 'not 0'; the G-T sentence's backtick in governed-delivery.md now closes after the remedy's last word.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/governed.py (measure, _merge_base, _unlisted); next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_body); next/plugins/vsdd-factory/py/vsdd/delivery/cmd_story_new_fix.py (_positive); rewrite/spec/topics/governed-delivery.md"
+  },
+  {
+    "id": "WR-delivery-governed-17",
+    "outcome": "fixed",
+    "what_was_done": "h2 measures against the merge-base of the fetched target, the recorded base only when the fetch fails (the anchor read before the lock, delivery-pr's _anchor_merge_base); test_row11_remote_target's second half answers awaiting_merge with needs_person protected_path, the refused answer having gone with 3.7. Break: passing against=recorded, as built before, reads the teammate's merged-in .github change as the story's own and fails the first half.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py (_waited_and_merged); next/tests/unit/test_delivery_pr_flow.py (test_row11_remote_target)"
+  }
+]

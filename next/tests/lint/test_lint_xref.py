@@ -100,8 +100,11 @@ class TestMentionExamples(unittest.TestCase):
         # D5, WR-lint-1: while the build runs a design command is a real
         # subcommand; sealed, only the registered ones are, so the same
         # mention is a problem -- an unregistered design promise, to build.
-        self.assertEqual(self._problems("Try `vsdd story new-fix`.\n", self.building), [])
-        self.assertTrue(self._problems("Try `vsdd story new-fix`.\n", self.complete))
+        # (repos scan is design until wave 4's hub-run; the example's
+        # former tenant, story new-fix, shipped with wave 3's
+        # delivery-governed and is registered now.)
+        self.assertEqual(self._problems("Try `vsdd repos scan`.\n", self.building), [])
+        self.assertTrue(self._problems("Try `vsdd repos scan`.\n", self.complete))
 
     def test_gate_wave_in_both_writings(self):
         # 'both switches': bare `gate` and the `vsdd gate` form are read alike.

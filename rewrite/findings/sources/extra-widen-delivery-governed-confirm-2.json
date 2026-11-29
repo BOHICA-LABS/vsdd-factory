@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-delivery-governed-C2-1",
+    "origin": "widening delivery-governed, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_show)",
+    "problem": "Introduced by the fix of WR-delivery-governed-C1-1. _show reads another module's private name, gitrun._REPO_LOCATING_KEYS. It also copies gitrun.git's environment building, three lines word for word, so two homes agree today. This breaks the one-home rule [K8], which covers imports of another module's underscore names. One precedent exists on the tree: state/status_fix.py imports the same name.",
+    "proposed_resolution": "Give vsdd.state.gitrun one public seam: a bytes mode of git (text=False, the same environment and the same mapping of TimeoutExpired and OSError to GitError) or a public environment() helper. Then _at_revision calls it, and _show and its private import go. gitrun.py is a hunk of team-sync (M1) and flags-plan in wave 3, so G4b takes the seam when one of those units lands, or names the hunk itself. Test: the existing test_a_show_timeout_is_an_unread_manifest and the OSError case of WR-delivery-governed-C1-1 still pass. A lint, or a grep in tests/lint, finds no 'gitrun._' outside gitrun.py.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-governed-C2-2",
+    "origin": "widening delivery-governed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/delivery_governed_oracle.py (generated_rows, rows_toml)",
+    "problem": "Introduced by the fix of WR-delivery-governed-9 (8). The new row generator promises forms it does not make. generated_rows ends with 'if rng.random() < 0.15: return rows' followed by 'return rows', so the branch is dead. Its comment, 'a file of no [[dependency]] row at all', describes nothing that branch does: empty files come only from randint(0, 5) == 0. rows_toml's docstring says 'a top-level table of another name rides along when a row carries no cells but an extra one'. No generated row is ever like that, since every row starts with three cells, and rows_toml writes no other top-level table. So the differential never makes the 'top-level key other than dependency' form of 5.4 (2).",
+    "proposed_resolution": "In generated_rows, make the 0.15 branch produce a document with a top-level key other than 'dependency' (rows_toml writes e.g. 'other = 1' before the first table), or remove the branch. Make both docstrings say what is generated. Test: test_differential_four_hundred_documents. Break: in dependencies._note_of_file, drop 'set(document) - {\"dependency\"}'; the generated differential fails.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  }
+]

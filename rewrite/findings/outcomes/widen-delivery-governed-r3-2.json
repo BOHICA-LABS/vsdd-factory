@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-delivery-governed-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Took the finding's first resolution: removed the dead 'if not row: continue' guard from rows_toml in next/tests/unit/delivery_governed_oracle.py, leaving one '[[dependency]]' block per row, none skipped. The branch was unreachable: generated_rows starts every row with the three cells ecosystem, name and version and pops at most one, so no generated row is ever empty (the confirm measured 0 empty rows over the 400 seeds), and the differential loop of test_differential_four_hundred_documents is rows_toml's only caller. A removal needs no break. The docstring (rewritten in the C2-2 round) describes only reachable forms — one block a row, and the rider '[other]' table when 'other' names one — so it needed no further correction. No product file changed: the guard stood in a test oracle, and the product's dependencies._note_of_file is right. Verified: test_differential_four_hundred_documents passes after the removal (1 passed); the deps and newfix files pass whole (31 passed); build --check reports all generated copies current.",
+    "where": "next/tests/unit/delivery_governed_oracle.py, rows_toml (guard removed); exercised by next/tests/unit/test_delivery_governed_deps.py::test_differential_four_hundred_documents"
+  },
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "fixed",
+    "what_was_done": "Round r3's fix, verified standing this round, test only (the notes hold the round to test files; the code of nf::severity_tie is right). test_severity_tie_orders_by_key carries the tie case the entry gives: two findings of one kind, devops (chore) — audit:a severity low, audit:b severity critical — served by new_fix --maintain; it asserts the fixes order [audit:b, audit:a] and each story's criticality from its finding's severity. Its break was run in round r3: with _serve's sort key reduced to the key alone, the test fails (['audit:a','audit:b'] != ['audit:b','audit:a']); restored, it passes. This round re-ran the file: 31 passed across deps and newfix.",
+    "where": "next/tests/unit/test_delivery_governed_newfix.py, test_severity_tie_orders_by_key (tie case at its end)"
+  },
+  {
+    "id": "WR-delivery-governed-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Round r3's fix, verified standing this round, test only. Beside test_a_show_timeout_is_an_unread_manifest sits test_a_git_that_cannot_start_is_an_unread_manifest: it patches subprocess.run to raise FileNotFoundError for ['git', 'show', ...] and asserts dependencies.changes answers new == () and unread == (('requirements.txt', 'git show failed'),). Its break was run in round r3: with 'except OSError' dropped from _show, the FileNotFoundError escapes changes and the test fails; the clause restored, it passes. This round re-ran the file: 31 passed across deps and newfix.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py, test_a_git_that_cannot_start_is_an_unread_manifest"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "fixed",
+    "what_was_done": "Round r3's fix, verified standing this round, test only. test_reject_runs_the_real_descope now binds descope's answer and asserts answer['state'] == 'descoped', and that the closure of the story holds state 'closed' and descoped == f'merge.{STORY}@{ns.cycle}' (survey-build D2), beside the held assertions (one 'pr close' in the gh double's log, delivery.merged_sha absent). On this tree it is collected and skips with its reason — 'survey-build is not on the tree yet: the promise is Q7 (...)' — since survey-build is not stacked; when it runs it asserts the reject settled, the survey's real descope in pr mode with an open pull request answers state 'descoped', close_pull's one 'pr close' is logged, and the closure record is state 'closed' with descoped 'merge.<story>@<cycle>' and no merged_sha.",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py, test_reject_runs_the_real_descope"
+  },
+  {
+    "id": "WR-delivery-governed-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Round r3's fix, verified standing this round, test oracle only. generated_rows answers (rows, other) and the 0.15 branch now marks a seed whose document rides with a top-level table of another name, which rows_toml writes after the blocks as '[other]\\nk = 1\\n'; both docstrings state this; test_differential_four_hundred_documents asserts rode_along — at least one of the 400 seeds carried the other top-level key (the confirm counted 56). Its break was run in round r3: dropping 'set(document) - {\"dependency\"}' in dependencies._note_of_file fails the differential. This round re-ran the differential alone after the C1-1 guard removal (1 passed) and the deps file whole.",
+    "where": "next/tests/unit/delivery_governed_oracle.py, generated_rows and rows_toml; next/tests/unit/test_delivery_governed_deps.py, test_differential_four_hundred_documents (rode_along assertion)"
+  }
+]

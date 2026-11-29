@@ -24,10 +24,14 @@ from .treejob import carried
 __all__ = ["fix_units"]
 
 
-def fix_units(root, *, cycle: str, run: str, origin: str, groups: dict, criticality: str):
+def fix_units(root, *, cycle: str, run: str, origin: str, groups: dict, criticality: str,
+              kind: str = "fix"):
     """One fix story per group. Answers ``(units, lines)``: the admitted
     story units, each carrying ``fixes`` (the group's finding keys), and a
-    line per group that could not be served."""
+    line per group that could not be served. ``kind`` is the story kind the
+    caller serves (Q10): the frontmatter ``kind`` where the literal ``fix``
+    stood; ``new-fix`` calls it once a kind, in the order of the
+    ``[[story-kind]]`` rows."""
     root = root_of(root)
     units: list[dict] = []
     lines: list[str] = []
@@ -36,13 +40,14 @@ def fix_units(root, *, cycle: str, run: str, origin: str, groups: dict, critical
         if not findings:
             continue
         try:
-            units.append(_one(root, cycle, run, origin, group, findings, criticality))
+            units.append(_one(root, cycle, run, origin, group, findings, criticality, kind))
         except _Refusal as exc:  # a group not served is a line, never a crash
             lines.append(f"the fix story for {group} cannot be served: {exc}")
     return units, lines
 
 
-def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, criticality: str) -> dict:
+def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, criticality: str,
+         kind: str) -> dict:
     """One served group. 3.4: nothing leaves ``fix_units`` — the lookup, the
     write and the admission alike convert exactly the four named error
     classes (``AdmissionError``, ``WorktreeError``, ``ArtifactError``,
@@ -69,7 +74,8 @@ def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, cr
             )
         ident = _undelivered_with_source(root, cycle, source)
         if ident is None:
-            ident = _write_story(root, cycle, origin, group, findings, criticality, source)
+            ident = _write_story(root, cycle, origin, group, findings, criticality, source,
+                                 kind)
         unit = admission.admit(root, cycle=cycle, story=ident, run=run, admitted_by=run)
     except (AdmissionError, WorktreeError, ArtifactError, StoreError) as exc:
         raise _Refusal(str(exc)) from exc
@@ -83,7 +89,7 @@ class _Refusal(Exception):
 
 
 def _write_story(root, cycle: str, origin: str, group: str, findings: list,
-                 criticality: str, source: str) -> str:
+                 criticality: str, source: str, kind: str) -> str:
     """The fix story's id and file under one ``locked(root)`` (5.2): minted,
     checked and written by rename inside the lock, so two writers at once
     mint different ids and a kill mid-write leaves no truncated story."""
@@ -94,7 +100,8 @@ def _write_story(root, cycle: str, origin: str, group: str, findings: list,
         ident = next_id(root, "story", "0")
         _kind, rel = path_for(ident)
         title = f"Fix {origin} integration findings ({group})"
-        text = _frontmatter(ident, title, cycle, criticality, source) + _body(origin, group, findings)
+        text = (_frontmatter(ident, title, cycle, criticality, source, kind)
+                + _body(origin, group, findings, kind))
         problems = check_text(rel, text, config=_config_of(root), references=root)
         real = [one for one in problems if one.severity == "error"]
         if real:
@@ -148,7 +155,8 @@ def _config_of(root):
     return load(root / ".factory" / "factory.toml")
 
 
-def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: str) -> str:
+def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: str,
+                 kind: str) -> str:
     return "\n".join(
         [
             "---",
@@ -156,7 +164,7 @@ def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: s
             f'title: "{_clean(title)}"',
             "status: draft",
             f"cycle: {cycle}",
-            "kind: fix",
+            f"kind: {kind}",
             "priority: P0",
             f"criticality: {criticality}",
             "contracts: []",
@@ -165,36 +173,48 @@ def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: s
             "",
         ]
     )
-
-
 def _clean(title: str) -> str:
     return str(title).replace('"', "'").replace("\n", " ").strip()
 
 
-def _body(origin: str, group: str, findings: list) -> str:
-    """One acceptance criterion per failing check (D8). Each finding carries
-    its check on the private ``_check`` field, stamped by the caller from
-    the worker's carried map (C1-5: no reader parses the key, whose tail a
-    long path cuts); a finding served without one names its group."""
+def _body(origin: str, group: str, findings: list, kind: str) -> str:
+    """One acceptance criterion per failing check (D8, Q10). A finding that
+    names a command carries its check on the private ``_check`` field,
+    stamped by the caller from the worker's carried map (C1-5: no reader
+    parses the key, whose tail a long path cuts), and its criterion is
+    ``commands.<command>`` on the integration head; any other finding's
+    criterion is its ``expected``, else its ``title``, on one line. The last
+    criterion, the regression test, is written only for a kind whose
+    ``[[story-kind]]`` row has ``red_gate`` true."""
     from .treejob import command_of
 
     lines = ["## Acceptance criteria", ""]
     seen: set[str] = set()
     number = 1
     for one in findings:
-        command = command_of(str(one.get("_check", "")) or group)
-        if command in seen:
+        named = str(one.get("_check", ""))
+        if named:
+            criterion = f"`commands.{command_of(named)}` passes on the integration head of {origin}."
+            mark = criterion
+        else:
+            criterion = str(one.get("expected", "") or one.get("title", "")).strip()
+            criterion = " ".join(criterion.split())  # one line, whatever the record holds
+            mark = criterion
+        if not criterion or mark in seen:
             continue  # one acceptance criterion a failing check (D8)
-        seen.add(command)
+        seen.add(mark)
         lines.append(f"### AC-{number}")
         lines.append("")
-        lines.append(f"`commands.{command}` passes on the integration head of {origin}.")
+        lines.append(criterion)
         lines.append("")
         number += 1
-    lines.append(f"### AC-{number}")
-    lines.append("")
-    lines.append(
-        f"A regression test keeps the defect of {group} fixed on the integration head."
-    )
-    lines.append("")
+    from ..state.story_unit import kind_has_red_gate
+
+    if kind_has_red_gate(kind):
+        lines.append(f"### AC-{number}")
+        lines.append("")
+        lines.append(
+            f"A regression test keeps the defect of {group} fixed on the integration head."
+        )
+        lines.append("")
     return "\n".join(lines)

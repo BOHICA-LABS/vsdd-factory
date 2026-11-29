@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 7, 8 and 10 are fixed, and each one's break fails its test in a clone of the mark fix-2 (1014345f): bound=False fails test_worked_row_9b_bound_but_listed_waits; dropping the merge status test in _note_of_decisions fails test_approved_the_rows_and_the_decisions at the new rejected-after-spec case (line 254); treating a missing local hotfix branch as T fails test_hotfix_proofs_of_the_push at the new deleted-branch case (line 310); the generated dependencies.toml rows catch an extra cell accepted (seed 59), which the hand-written cases miss; 2000 seeds are 400 per form (form = seed % 5). Part 5 is not fixed. No test was added. The fixer's reason, that nf::severity_tie already asserts severity then key, does not hold. In that test audit:c (critical) comes first only because its kind, docs, comes before chore in the [[story-kind]] rows. The two chores are both high, so ordering by key gives the same list. Measured: _serve's sort key reduced to str(one.get('key', '')) leaves tests/unit/test_delivery_governed_newfix.py and test_delivery_governed_cmd.py passing (21 passed). D9's 'a kind's findings severity, then key' has no test that fails on its break. Not on the path of ordinary use: the code orders correctly; the test is what is missing. Resolution: in nf::severity_tie (or a new case), two findings of one kind, devops-owned audit:a severity low and audit:b severity critical, served through new_fix --maintain; assert the fixes order [audit:b, audit:a]. Break: order by key only; the test fails.",
+    "where": "next/tests/unit/test_delivery_governed_newfix.py (test_severity_tie_orders_by_key); next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py (_serve)"
+  },
+  {
+    "id": "WR-delivery-governed-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The TimeoutExpired part is fixed. _show builds gitrun.git's environment and maps TimeoutExpired to GitError. test_a_show_timeout_is_an_unread_manifest fails when that mapping is dropped in the clone (1 failed, 10 passed). The OSError part, a git that cannot start, has a mapping but no test. With the 'except OSError' clause removed from _show, test_delivery_governed_deps.py and test_delivery_governed_need.py all pass (26 passed). So a branch the fix added is reached by no test. Not on the path of ordinary use. Resolution: a gd case beside the timeout test, with subprocess.run patched to raise FileNotFoundError for argv ['git', 'show', ...]: changes() answers unread ('requirements.txt', 'git show failed') and new == (). Break: drop the OSError clause; the test raises FileNotFoundError.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_show); next/tests/unit/test_delivery_governed_deps.py"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Q7's test now runs the real story checkpoint through dispatch (story_ready.run_vsdd 'checkpoint story --run --subject') after the wait and again after one more commit. Q8's test now calls vsdd.state.surveys.units.descope(root, cycle, story, decision, config=) in pr mode with an open pull request and asserts exactly one 'pr close'. Neither test can run here: 4 skip, because survey-build is not on the tree. The names match survey-build's plan: section 2 lists FR/units.py and FR/row_packets.py, and 3.3 gives descope(root, cycle, story, decision, *, config) -> dict with state descoped or kept. One part of the proposed fix is not built. The reviewer asked Q8 to assert 'the closure descoped'. The test asserts only that the closure has no merged_sha, which holds whether or not descope wrote anything to the closure, and it ignores descope's answer. Minor. Resolution: in test_reject_runs_the_real_descope, assert that descope(...)['state'] == 'descoped', and that the closure holds state 'closed' and descoped == f'merge.{STORY}@{cycle}' (survey-build D2). Check these against survey-build's code when the unit is stacked.",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py (test_reject_runs_the_real_descope)"
+  }
+]

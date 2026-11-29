@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "fixed",
+    "what_was_done": "Part 5, test only (the notes hold this round to test files; the code is right). test_severity_tie_orders_by_key gained the case the entry gives: a fresh project (tmp_path/'tie'), two findings of one kind, devops (chore), audit:a severity low and audit:b severity critical, served by new_fix --maintain; the test asserts the fixes order [audit:b, audit:a] and each story's criticality from its finding's severity. Break run on the tree: _serve's sort key reduced to the key alone (newfix.py, ordered = sorted(...)) made the test fail at the new assertion (['audit:a','audit:b'] != ['audit:b','audit:a']); the sort restored, the test passes. The old case (docs critical first by [[story-kind]] row order) still passes under the key-only break, which is why the guard was missing.",
+    "where": "next/tests/unit/test_delivery_governed_newfix.py, test_severity_tie_orders_by_key (new tie case at its end)"
+  },
+  {
+    "id": "WR-delivery-governed-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Test only. Beside test_a_show_timeout_is_an_unread_manifest: new test_a_git_that_cannot_start_is_an_unread_manifest, which patches subprocess.run to raise FileNotFoundError for ['git', 'show', ...] and asserts dependencies.changes answers new == () and unread == (('requirements.txt', 'git show failed'),). Break run on the tree: the 'except OSError' clause dropped from _show, the FileNotFoundError escaped changes and the test failed; the clause restored, the test passes.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py, test_a_git_that_cannot_start_is_an_unread_manifest"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "fixed",
+    "what_was_done": "Test only. test_reject_runs_the_real_descope now binds descope's answer and asserts answer['state'] == 'descoped', and that the closure of the story holds state 'closed' and descoped == f'merge.{STORY}@{ns.cycle}' (survey-build plan D2: the closure gets state: closed, closed, descoped: <decision>), beside the held assertions (one 'pr close' in the double's log, delivery.merged_sha absent). On this tree the test is collected (2 collected in the file) and skips with its reason: 'survey-build is not on the tree yet: the promise is Q7 (...)'. When it runs (survey-build stacked, the unit's promise checked against its code then), it asserts: the reject settled, the survey's real units.descope in pr mode with an open pull request answers state 'descoped', close_pull's one 'pr close' is in the gh double's log, the closure record is state 'closed' with descoped 'merge.<story>@<cycle>', and delivery.merged_sha is absent. No break is runnable while survey-build is off the tree; the assertions are written to survey-build's promised descope (its plan, descope -> dict with state descoped/kept, D2's closure cells).",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py, test_reject_runs_the_real_descope"
+  },
+  {
+    "id": "WR-delivery-governed-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Test only. generated_rows answers (rows, other): the former dead 'if rng.random() < 0.15: return rows' branch now marks the document, for 56 of the 400 seeds, as carrying a top-level table of another name ('other'); the rng draw order is unchanged, so every seed's rows are as before. rows_toml(rows, other) writes, when other names one, the top-level '[other]\\nk = 1' table after the [[dependency]] blocks; both docstrings now say what the functions do (the old rows_toml docstring promised a rider no row generated). The differential loop of test_differential_four_hundred_documents unpacks the pair and asserts, after the 400 documents, that at least one seed rode with the other key. Break run on the tree: 'set(document) - {\"dependency\"}' dropped from dependencies._note_of_file, the test failed at seed 132 (built approved [('pypi','a-b-c','1.0')] where the oracle refuses (grammar)); the check restored, the test passes.",
+    "where": "next/tests/unit/delivery_governed_oracle.py (generated_rows, rows_toml); next/tests/unit/test_delivery_governed_deps.py, test_differential_four_hundred_documents (caller)"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "G4B-1",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/governed-delivery.md (What the tool measures, The manifests); SP/artifacts/dependencies.md; P/templates/dependencies.toml; methods/architecture",
+    "problem": "Nothing states the form of `dependencies.toml`. Text for the template, `SP/artifacts/dependencies.md` and the `architecture` method: 5.4 (2), with \"`version`: the constraint as the manifest writes it, or `*`\". Until then the file approves nothing.",
+    "proposed_resolution": "Copy the grammar sentences of the spec section into SP/artifacts/dependencies.md, the template's comment and the architecture method (C2, A2b).",
+    "packages": ["C2", "A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-2",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/story-deliver.md",
+    "problem": "story-deliver.md: `awaiting_merge` in local mode has `pr` empty; 11a, 11b, G-T, D7's push; \"an approval counts for the patch it was given for\".",
+    "proposed_resolution": "G4a's next touch of the file takes the sentences from SP/topics/governed-delivery.md (What the tool measures), which is the one home of them.",
+    "packages": ["G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-3",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/governed-delivery.md (the defaults, D15); next/plugins/vsdd-factory/py/vsdd/config.py (the delivery defaults)",
+    "problem": "The default protects `CODEOWNERS` and `.env*` at the root only; proposed `**/CODEOWNERS`, `**/.env*`.",
+    "proposed_resolution": "Change the two default cells to **/CODEOWNERS and **/.env* when the user agrees; the code reads the configuration and needs no change.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-4",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (line 219)",
+    "problem": "`packets.py` quotes `needs_person` only for `refused`.",
+    "proposed_resolution": "S4 widens the quoted keys by the waiting answer's needs_person when the closure's delivery.state is awaiting_merge.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-5",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "problem": "Q10's criterion and `kind`: built here.",
+    "proposed_resolution": "No action for G6a beyond the record: the hunks are in paths.txt under delivery-governed and hold gate-wave's tests unedited.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-6",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/governed-delivery.md (What the tool measures); BACKLOG.md",
+    "problem": "`Pipfile`, `setup.py`, `pom.xml`, `build.gradle`, `tool.poetry`, npm `overrides`, go `replace`, cargo `patch` wait for a person where seen; ranges are not computed.",
+    "proposed_resolution": "Item 5 of BACKLOG.md stays no (D41 answer 6); the ledger keeps the forms as a stated limit.",
+    "packages": ["backlog"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-7",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/decision-kinds.toml",
+    "problem": "`decision-kinds.toml` batches `maintain`'s dependency changes into one decision a run; `wf-maintain` (4) opens it.",
+    "proposed_resolution": "wf-maintain (wave 4) opens the batch, with a hunk in FR/maintain.py; an approval of the batch approves each story's own merge.<s>.",
+    "packages": ["S3", "W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "G4B-8",
+    "origin": "widening delivery-governed, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/team-delivery-checks.toml",
+    "problem": "In `SP/tables/team-delivery-checks.toml`, T-NEVER, after \"In `pr` mode the tool moves no target branch by a push of its own.\": \"It creates one: `hotfix/<version>`, at the release tag's commit, by one plain push that is made only while the remote has no branch of that name (decision D41).\"",
+    "proposed_resolution": "M4 adds to T-NEVER, after 'In `pr` mode the tool moves no target branch by a push of its own.': \"It creates one: `hotfix/<version>`, at the release tag's commit, by one plain push that is made only while the remote has no branch of that name (decision D41).\"",
+    "packages": ["M4"],
+    "on_slice_path": false
+  }
+]

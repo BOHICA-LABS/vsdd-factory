@@ -19,7 +19,7 @@ import json
 import time
 from pathlib import Path
 
-from . import checks, host, local, remote
+from . import checks, governed, host, local, remote
 
 #: How often the checks are asked while the CI wait runs (D5).
 CI_POLL = 15.0
@@ -257,23 +257,25 @@ def _built_rows(ctx, root, story, run, spec, config, remote_name: str) -> dict |
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
 
-    story_files = _story_files(ctx, root, story, spec, remote_name)
-    kind, what = checks.needs_person(config, story_files)
-    if kind:                                                        # row 11
-        return _remembered(root, story, run, checks.needs_person_refusal(story, kind, what),
-                           log=ctx.log)
+    # h3 (D7, D41 answer 3): the one plain push that creates a hotfix target
+    # on the remote, made before anything fetches the target — the anchor of
+    # row 11 reads it first.
+    target = target_of(spec)
+    refusal = governed.remote_target(ctx, remote_name, target, cycle=str(spec["cycle"]))
+    if refusal is not None:                                         # G-T
+        return _remembered(root, story, run, refusal, log=ctx.log)
+
+    # h1: row 11 measures (3.2). In ``pr`` mode the files are listed against
+    # N, the fetched target by commit id — or the recorded base when the
+    # fetch fails — never ``refs/heads/<target>`` (D1). Only a refusal is
+    # answered here; a wait is answered at the merge, under D6's lock (h2).
+    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name)
+    need = governed.measure(root, config, story=story, cycle=str(spec["cycle"]),
+                            tree=tree, base=str(spec["base"]), head=head,
+                            against=anchor, target=target)
+    if need.refusal is not None:                                    # 11a, 11b, row 12
+        return _remembered(root, story, run, need.refusal, log=ctx.log)
     return None
-
-
-def _story_files(ctx, root, story: str, spec: dict, remote_name: str) -> list:
-    """The story's own changed files, for row 11 (D1): the anchor is the
-    fetched target by commit id — or the recorded base when the fetch fails —
-    never ``refs/heads/<target>``, which ``pr`` mode does not read."""
-    from ..state.verdicts import changed_files as changed_between
-
-    head = str(spec["head"])
-    merge_base = _anchor_merge_base(ctx, root, story, spec, remote_name)
-    return (changed_between(root, merge_base, head) or []) if merge_base else []
 
 
 def _anchor_merge_base(ctx, root, story: str, spec: dict, remote_name: str) -> str:
@@ -435,8 +437,14 @@ def _arrived_commits(root, head: str, fetched: str) -> list:
 # -------------------------------------------- the pull request (D4) and P14-P16 ---
 
 
-def _trailer_ok(body: str, story: str) -> bool:
+def trailer_ok(body: str, story: str) -> bool:
+    """The one trailer test (5.4 (2)): the story's trailer line stands as a
+    whole line of the body. Public for the governed closer's proof (3.3,
+    plan 4 N1)."""
     return checks.trailer_line(story) in (body or "").splitlines()
+
+
+_trailer_ok = trailer_ok
 
 
 def _opened(ctx, root, story, run, cycle, runner, repo, branch: str, target: str, tree, head,
@@ -527,6 +535,12 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
     rebased = _closure_delivery(root, story).get("rebased") or {}
     if rebased.get("to"):
         allowed.add(str(rebased["to"]))
+    # h2 lists the story's files against the fetched target's merge-base, the
+    # recorded base only when the fetch fails (WR-delivery-governed-17); the
+    # anchor is read before the lock.
+    recorded_base_of_anchor = _recorded_base(root, story)
+    anchor = _anchor_merge_base(ctx, root, story, spec, remote_name) \
+        or recorded_base_of_anchor
 
     try:
         with locked(root, local.LOCK, wait=wait):
@@ -544,6 +558,23 @@ def _waited_and_merged(ctx, root, story, run, cycle, spec, config, runner, repo,
                 return _remembered(root, story, run,
                                    checks.closed_unmerged_refusal(pull.url, merge_head),
                                    log=ctx.log)
+            # h2: the rows measured again under the lock, just before the
+            # merge — a story a decision descopes, or one whose last state
+            # needs a person, is answered here and never merged (3.2). The
+            # wait is recorded with its keys and answered.
+            recorded = _recorded_base(root, story)
+            need = governed.measure(root, config, story=story, cycle=cycle, tree=tree,
+                                    base=recorded, head=merge_head, against=anchor,
+                                    target=target)
+            if need.refusal is not None:
+                return _remembered(root, story, run, need.refusal, log=ctx.log)
+            if need.waits:
+                return _remembered(
+                    root, story, run,
+                    governed.waiting(need, head=merge_head, pr=pull.url),
+                    log=ctx.log,
+                    extra=governed.record(need, head=merge_head, pr=pull.url),
+                )
             local.point("host_merge")
             merged_pull, line = host.merge(
                 runner, repo, number, merge_head, strategy_name,
@@ -1097,10 +1128,10 @@ def _closure_delivery(root, story: str) -> dict:
     return dict(closure.get("delivery") or {})
 
 
-def _remembered(root, story, run, result: dict, log=None) -> dict:
+def _remembered(root, story, run, result: dict, log=None, extra: dict | None = None) -> dict:
     from . import deliver as deliver_mod
 
-    return deliver_mod.record(root, story, run, result, log=log)
+    return deliver_mod.record(root, story, run, result, log=log, extra=extra)
 
 
 def _created_event(ctx, root, story, head: str, branch: str, url: str) -> None:

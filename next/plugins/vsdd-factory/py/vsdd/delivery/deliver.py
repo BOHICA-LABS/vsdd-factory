@@ -63,13 +63,32 @@ def work(ctx) -> dict:
         result = _guarded(ctx, story, retrying=True)
     result = {**EMPTY, **result}
     result["run"] = str(ctx.args.get("run", ""))
-    if not result.get("pr"):
-        # 3.1 (r3-C1-2): answers given before ``pr`` mode runs — rows 2 and
-        # 3, a WorktreeError — carry the link once the closure knows it.
-        # Local mode writes none, so its answers are unchanged.
+    if not result.get("pr") and _ran_in_pr_mode(ctx):
+        # 3.1 (r3-C1-2), as one rule in one place: a call that ran in ``pr``
+        # mode carries the link — the closure's, read at the exit. Local mode
+        # takes no link, so a mode switch after a pull request was opened
+        # leaves the local answers ``pr``-empty (r3-C2-1); a configuration
+        # that cannot be read leaves ``pr`` as it is.
         result["pr"] = str(_closure_delivery(ctx.root, story).get("pr", "") or "")
     _checked(ctx, result)
     return result
+
+
+def _ran_in_pr_mode(ctx) -> bool:
+    """Whether the call ran in ``pr`` mode (r3-C2-1): the configured
+    ``delivery.mode``, read through the call's configuration. A
+    configuration that cannot be read leaves ``pr`` as it is."""
+    try:
+        config = ctx.config if ctx.config is not None else _config_of(Path(ctx.root))
+        return checks.delivery_mode(config) == "pr"
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _config_of(root):
+    from ..config import load
+
+    return load(root / ".factory" / "factory.toml")
 
 
 def _checked(ctx, result: dict) -> None:
@@ -210,15 +229,16 @@ def _after_run(ctx, root, story: str, run: str, retrying: bool) -> dict:
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
 
-    from ..state.verdicts import changed_files as changed_between
+    from . import governed
 
-    merge_base = checks.merge_base_of(root, target_branch, head)
-    story_files = (changed_between(root, merge_base, head) or []) if merge_base else []
-    kind, what = checks.needs_person(config, story_files)
-    if kind:                                                          # row 11
-        return _remembered(
-            root, story, run, checks.needs_person_refusal(story, kind, what), log=ctx.log,
-        )
+    need = governed.measure(root, config, story=story, cycle=spec["cycle"], tree=tree,
+                            base=base, head=head,
+                            against=f"refs/heads/{target_branch}", target=target_branch)
+    if need.refusal is not None:                                      # rows 11a, 11b, 12
+        return _remembered(root, story, run, need.refusal, log=ctx.log)
+    if need.waits:                                                    # row 11
+        return _remembered(root, story, run, governed.waiting(need, head=head), log=ctx.log,
+                           extra=governed.record(need, head=head))
     refusal = checks.target_exists(root, target_branch)               # row 12
     if refusal is not None:
         return _remembered(root, story, run, refusal, log=ctx.log)
@@ -249,8 +269,22 @@ def _under_lock(ctx, root, story, run, spec, config, strategy_name, review, retr
                     )
                 integration = worktrees.integration_path(root)
                 if (integration / ".git").exists():
-                    # D2: the worktree is the tool's own; a merge a killed
-                    # worker left in progress must not fail the next one.
+                    # WB-gate-wave-6: the worktree is the tool's own — proved
+                    # by the gate-wave predicate before anything resets it;
+                    # a person's or a foreign worktree standing there is
+                    # refused with the gate's remedy line, never reset.
+                    from ..gates.gate_wave import integration_is_ours
+
+                    own, what = integration_is_ours(root)
+                    if not own:
+                        return _remembered(
+                            root, story, run,
+                            checks.refused(".worktrees/_integration is not the tool's "
+                                           f"worktree ({what})"),
+                            log=ctx.log,
+                        )
+                    # D2: a merge a killed worker left in progress must not
+                    # fail the next one.
                     try:
                         gitrun.git(integration, "reset", "--hard")
                     except gitrun.GitError:
@@ -385,9 +419,10 @@ def _merge_refusal(ctx, line: str, integration) -> dict:
 # -------------------------------------------------------------- the record ---
 
 
-def _remembered(root, story, run, result: dict, log=None) -> dict:
+def _remembered(root, story, run, result: dict, log=None, extra: dict | None = None) -> dict:
     """Record the outcome in the closure — every outcome after row 2 (3.4).
-    A record that fails is logged (S4R-delivery-2) and the answer stands."""
+    A record that fails is logged (S4R-delivery-2) and the answer stands.
+    ``extra`` carries the governed delivery's wait keys (3.2), written last."""
     from ..state.cycles import closure_update
     from ..state.store import now as now_stamp
 
@@ -405,6 +440,7 @@ def _remembered(root, story, run, result: dict, log=None) -> dict:
             delivery["needs_person"] = needs
             delivery["run"] = run
             delivery["at"] = now_stamp()
+            delivery.update(extra or {})
 
         try:
             closure_update(root, cycle, "story", story, mutate)
@@ -807,9 +843,9 @@ def _now() -> str:
 # to make, in both modes.
 
 
-def record(root, story, run, result: dict, log=None) -> dict:
+def record(root, story, run, result: dict, log=None, extra: dict | None = None) -> dict:
     """Record the outcome in the closure, as every outcome after row 2 (3.4)."""
-    return _remembered(root, story, run, result, log=log)
+    return _remembered(root, story, run, result, log=log, extra=extra)
 
 
 def stale_output(root, story, reviewed, head, base, tree) -> dict:

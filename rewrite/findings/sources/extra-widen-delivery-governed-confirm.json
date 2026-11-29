@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-delivery-governed-C1-1",
+    "origin": "widening delivery-governed, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_show, _at_revision)",
+    "problem": "Introduced by the fix of WR-delivery-governed-5. _show runs subprocess.run(['git', 'show', spec], timeout=60, env={PATH, LC_ALL, GIT_TERMINAL_PROMPT}) itself. A timeout raises subprocess.TimeoutExpired, and a git that cannot start raises OSError. _at_revision catches gitrun.GitError only, so both leave dependencies.changes and governed.measure, against 3.3 and 3.4 ('only StoreCorrupt leaves'). gitrun.git maps both to GitError. _show is also a second git runner beside gitrun.git (one home): it drops HOME and every other variable that gitrun keeps.",
+    "proposed_resolution": "Give gitrun.git a bytes mode (text=False, the same environment and the same mapping of timeouts and start failures to GitError) and call it from _at_revision; or make _show raise GitError for TimeoutExpired and OSError and build its environment as gitrun does. Test in gd::unread: subprocess.run patched in dependencies' call to raise TimeoutExpired, so changes() marks the manifest unread ('git show failed') and the story waits. Break: drop the mapping; the test raises TimeoutExpired.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-governed-C1-2",
+    "origin": "widening delivery-governed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_delivery_governed_pr.py (test_hotfix_push_creates_the_branch_once)",
+    "problem": "Introduced by the fix of WR-delivery-governed-1. The test's second half now runs the already delivered story again. That call never reaches h3: measured with governed.remote_target counted, 0 calls on the second _work. So 'a later delivery makes no call' holds vacuously, and ORDER.md 9.7's case 'A second story of the cycle: no call, no new line' is not tested.",
+    "proposed_resolution": "After the first story merges, deliver a second story of the hotfix cycle: push its branch, open its pull request with the trailer, and pass its checks. Assert that remote_target was reached once (the remote answers exit 0 at T), that no hotfix push call was made, and that the hook's log gained no hotfix line. Break: push on exit 0; the test sees a call.",
+    "packages": ["G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-delivery-governed-C1-3",
+    "origin": "widening delivery-governed, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py (patch_id)",
+    "problem": "Pre-existing; not caused by this unit. patch_id runs 'git diff base head' through store.git with strict text decoding. A story diff that holds a non-UTF-8 text file raises UnicodeDecodeError. Measured in a clone of the delivery-governed fix-1 mark: a commit adding notes.txt = b'caf\\xe9\\n' raises in patch_id, and the delivery fixtures' evidence_at fails there. So no evidence can be written for such a story. governed.measure's own patch_of call catches StoreRefused only, so it would let the error out if it were reached, and 5.1's 'not UTF-8: the story waits' row of delivery-governed cannot be driven through a delivery.",
+    "proposed_resolution": "In gate_evidence.patch_id, read the diff as bytes and pass the bytes to 'git patch-id --stable' (or decode with surrogateescape and encode back), so that the id is computed for any diff git can show. Test: a commit whose file holds b'caf\\xe9\\n' gets a non-empty patch id that equals 'git diff | git patch-id --stable' run by hand. Break: strict text decoding; the test raises UnicodeDecodeError.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  }
+]

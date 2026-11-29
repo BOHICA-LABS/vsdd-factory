@@ -141,12 +141,28 @@ def run_admit(project, run_id: str, story: str) -> dict:
         return record
 
 
-def run_set(project, run_id: str, *, agents=None, amendment=None, request=None, push=None) -> dict:
+def run_set(project, run_id: str, *, agents=None, amendment=None, request=None, push=None,
+            cycle=None) -> dict:
     """Update the mutable fields of a live run: the agent count, the amendment
-    flag, the request or question, or the state push the checkpoint made. Under
-    ``flush.lock`` (decision D1)."""
+    flag, the request or question, the state push the checkpoint made, or the
+    cycle a run joined after its opening (Q9: ``new-fix --maintain``). Under
+    ``flush.lock`` (decision D1). With ``cycle``: the record's cycle must be
+    empty, ``_standing``, or already this value, and the value must be a safe
+    path segment; else ``StoreRefused`` and nothing is written."""
     with locked(project, "flush.lock"):
         record = run_require(project, run_id)
+        if cycle is not None:
+            try:
+                safe_segment(str(cycle))
+            except StoreRefused as exc:
+                raise StoreRefused("unsafe_id", str(exc)) from exc
+            current = str(record.get("cycle", ""))
+            if current not in ("", "_standing", str(cycle)):
+                raise StoreRefused(
+                    "run_cycle",
+                    f"run {run_id!r} is of cycle {current!r}; it cannot join {str(cycle)!r}",
+                )
+            record["cycle"] = str(cycle)
         if agents is not None:
             record["agents"] = int(agents)
         if amendment is not None:

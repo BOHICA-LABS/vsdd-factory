@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WB-gate-wave-6",
+    "outcome": "fixed",
+    "what_was_done": "story deliver proves that .worktrees/_integration is the tool's own worktree before it resets it: the predicate is gate_wave.integration_is_ours, called in deliver._under_lock ahead of the reset --hard, and a foreign worktree is refused with the gate's remedy line (.worktrees/_integration is not the tool's worktree (<what>)), nothing reset.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_under_lock); test tests/unit/test_delivery_governed_need.py::test_integration_is_ours_before_the_reset"
+  },
+  {
+    "id": "widen-delivery-pr-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Resolution (1): deliver.work applies the fill-the-link rule only when the call ran in pr mode (checks.delivery_mode of the call's configuration; a configuration that cannot be read leaves pr as it is); the comment says so. The table tf::test_refusals_after_the_pull_request gained the row mode_switched (refused with pr empty), whose break is the mode test dropped; the row needs_person is gone, its answer now being a wait.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (work, _ran_in_pr_mode); test next/tests/unit/test_delivery_pr_flow.py::test_refusals_after_the_pull_request (the row mode_switched)"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-delivery-governed-3",
+    "outcome": "not-fixed",
+    "what_was_done": "close_pull's code holds all six parts. Measured in a clone of fix-1: local mode answers none; a spec-gap descope closes; an open pull request whose body is 'a body\\nnot Factory-Story: S-9.01 but another' is kept with no 'pr close'; host.close reading back an open pull answers failed 'did not close'. Three proofs have no test that fails on their break. Each break was run against tests/unit/test_delivery_governed_pr.py and all 12 tests passed: the substring trailer test in _open_pull (part 3), 'if not choice.ok' made 'if False' (part 4), and the read-back 'if after.state != \"closed\"' made 'if False' (part 5). The reviewer's case 'a body naming the trailer inside a sentence' was not written.",
+    "where": "next/tests/unit/test_delivery_governed_pr.py; next/plugins/vsdd-factory/py/vsdd/delivery/governed.py (close_pull, _open_pull)"
+  },
+  {
+    "id": "WR-delivery-governed-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Both parts are fixed in the code. Measured in a clone of fix-1: dependencies.changes over a commit whose requirements.txt holds b'caf\\xe9==1.0\\n' marks the file unread with 'not UTF-8'; new_fix over a run whose sweep step record was overwritten with '{ not json' answers ok false with units [], and py/launch.sh cli exits 1. Neither part has a test. The account's 'a latin-1 requirements file waits' test does not exist: no non-UTF-8 case is in the unit's tests. The break 'git show read as text through gitrun.git' leaves the deps and need files passing. The break 'StoreCorrupt dropped from the catch around _sources' leaves the newfix and cmd files passing.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_delivery_governed_newfix.py; next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_at_revision); newfix.py (new_fix)"
+  },
+  {
+    "id": "WR-delivery-governed-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The product fix holds: a source line refuses and nothing is written. nf::no_sweep_source now patches newfix._sweep_data and fails on the break 'if lines and not findings'. But gc::new_fix (test_launcher_new_fix_relays_the_survey) was cut down to the unknown-run refusal and the usage exit 2. No case through py/launch.sh cli serves a unit any more. 1.4 row 6 ('Fix stories in E-0, admitted, as units') and plan section 7 ('gc::launcher, ::new_fix | 1.4 rows 2, 3, 6 through py/launch.sh cli') therefore have no launcher test of the served answer.",
+    "where": "next/tests/unit/test_delivery_governed_cmd.py (test_launcher_new_fix_relays_the_survey)"
+  },
+  {
+    "id": "WR-delivery-governed-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 2 are fixed. The probe is vsdd.state.surveys.story (survey-build's FR/story.py). The call is open_unit_decision(kind=, unit=, detail=, digest=, dependencies=), the signature survey-build's plan gives the opener; its 'dependencies=()' has not been added yet, and on this tree both tests skip. Parts 3 and 4 are not fixed. test_wait_checkpoint_approve_merged calls the opener itself instead of the checkpoint, for the first wait and for the second commit, so it passes whatever digest the real checkpoint opens with. test_reject_runs_the_real_close_pull calls this unit's close_pull itself, not the survey's descope, so it passes whatever survey-build's descope does.",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py"
+  },
+  {
+    "id": "WR-delivery-governed-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed parts: (2) the 'or []' break is caught; (4) closing without the trailer test is caught; (6) the empty command is caught; (7) for D7 (d), reading 128 as absent is caught; (9) nf::path_table exists; (11) the foreign worktree's file is checked (caught), and the new mid-serve kill covers a kill after run_set; in (10), rows 3 (deletion), 5 (before, and the same second) and 8 (merged), and the odd names '[' and '*', are added. Still open, each break run in a clone of fix-1 with the named files passing: (1) bound = False in _dependency_change passes the need and deps files; 21 entries all listed with '*' do wait (measured), but no test asserts it. (3) With the status test of merge records dropped in _note_of_decisions, test_an_open_merge_record_approves_nothing still passes: an open record has no settled stamp, and the fixture's approved spec is later, so the stamp rule skips it anyway. (5) With the sort key reduced to the finding key, nf::severity_tie passes: its two chores are both high, and the docs story leads by kind. (7) gp::hotfix_proofs still lacks 'the local branch deleted'. (8) gd::differential reads 400 documents in all (80 per form), not 400 per form, and approved() is compared over four hand-written files, not over generated ones. (10) gd::unread has no not-UTF-8 case.",
+    "where": "next/tests/unit/test_delivery_governed_{need,deps,pr,newfix}.py; next/tests/unit/delivery_governed_oracle.py"
+  },
+  {
+    "id": "WR-delivery-governed-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The code removes all whitespace from the spec. Measured: 'requests >= 2.31' in requirements.txt and in project.dependencies reads spec '>=2.31', and with a dependencies.toml row '>=2.31' the story merges. No test fails on the break: with _pypi_entry restored to text[found.end():].strip(), test_delivery_governed_deps.py and test_delivery_governed_need.py pass. The oracle's generated strings have no whitespace inside the spec ('{name}>={n}'), so the differential cannot see the difference, and test_readers_the_five_forms has no spaced string.",
+    "where": "next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/delivery_governed_oracle.py (generate)"
+  },
+  {
+    "id": "WR-delivery-governed-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The packages are corrected: G4B-3 S1, G4B-4 S4, and G4B-6 backlog with 'cargo patch' restored. The texts are not word for word yet. G4B-2's problem adds 'still describes row 11 as a refusal and does not carry the governed answers' before 9.8's text. G4B-8's problem is a paraphrase and carries 9.8's sentence only in its resolution. G4B-5 adds a parenthesis. G4B-4's resolution names S1, though its package is S4.",
+    "where": "rewrite/findings/sources/extra-widen-delivery-governed.json"
+  },
+  {
+    "id": "WR-delivery-governed-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The messages are fixed. Measured: 'dependency pypi:alpha >=1, pypi:beta >=2' comes as one reason; 11a over unrelated histories quotes 'git merge-base <a> <b>'; an absent --round gives '--round needs a positive integer' with no 'not 0'; the spec's backtick is fixed; the criterion is on one line, and its break fails nf::criteria. Two fixes have no failing test. Restoring one reason per entry leaves the need file passing. Making 'last = why' into 'last = \"\"' also leaves it passing: test_unlisted fails at the diff as well, so it never sees the merge-base's own cause. The fix also broke the docstring of _read_requirements: '``\\\\`:' leaves a literal open.",
+    "where": "next/tests/unit/test_delivery_governed_need.py; next/plugins/vsdd-factory/py/vsdd/delivery/governed.py (measure, _unlisted); dependencies.py (_read_requirements docstring)"
+  }
+]
