@@ -634,17 +634,78 @@ test('each kind is fixed by its own builder', async () => {
 })
 
 test('every method is dispatched by some scenario', async () => {
-  const methods = new Set()
+  // D9 (rewrite/plans/widen/wave-3/story-rest.md): wave 2's agent units add methods no story
+  // dispatches, so the expected set is not every file of P/methods/. It is the methods of the
+  // [[story-kind]] rows of py/vsdd/policy/artifacts.toml (the stages a story of any kind runs,
+  // empty cells left out), read here the way story_scenario.mjs reads roster.toml, plus the steps
+  // every story shares: the test-writer's test-fixes, the loop's fix-findings, the review lenses
+  // review-story-diff and security-review, arbitrate and the demo recorder.
+  const kindText = fs.readFileSync(path.join(PLUGIN, 'py', 'vsdd', 'policy', 'artifacts.toml'), 'utf8')
+  const expected = new Set(['test-fixes', 'fix-findings', 'review-story-diff', 'security-review', 'arbitrate', 'demo'])
+  // The reader is deliberately strict, so the set cannot lose a member in silence: every row must
+  // give one readable implement_method, every tests_method or implement_method line of a row must
+  // be read by the "quoted"-cell pattern, and any table header ends the row. A cell tomllib reads
+  // and this reader does not - a literal string, say - fails the test naming the row; it is not
+  // left out with the method unmeasured.
+  const keyLine = /^\s*(tests_method|implement_method)\s*=/
+  const quotedCell = /^\s*(tests_method|implement_method)\s*=\s*"([^"]*)"\s*(?:#.*)?$/
+  const rowId = /^\s*id\s*=\s*"([^"]*)"/
+  let inKind = false
+  let kindId = ''
+  let implCells = 0
+  let kinds = 0
+  const endRow = () => {
+    if (!inKind) return
+    assert.equal(implCells, 1,
+      `artifacts.toml: the [[story-kind]] row ${kindId || '(id not read)'} gave ${implCells} readable implement_method cells, not one`)
+    inKind = false
+  }
+  for (const line of kindText.split('\n')) {
+    if (line.startsWith('[')) { // any header, [table] or [[table]], ends the row being read
+      endRow()
+      inKind = line.startsWith('[[story-kind]]')
+      if (inKind) { kinds += 1; kindId = ''; implCells = 0 }
+      continue
+    }
+    if (!inKind) continue
+    const id = rowId.exec(line)
+    if (id) kindId = id[1]
+    const key = keyLine.exec(line)
+    if (!key) continue
+    const cell = quotedCell.exec(line)
+    assert.ok(cell, `artifacts.toml: the [[story-kind]] row ${kindId || '(id not read)'} has a ${key[1]} cell this test cannot read: ${line.trim()}`)
+    if (!cell[2]) continue
+    expected.add(cell[2])
+    if (key[1] === 'implement_method') implCells += 1
+  }
+  endRow()
+  assert.ok(kinds > 0, 'artifacts.toml holds no readable [[story-kind]] row: the set would hold the shared steps only')
+  const dispatched = new Set()
   for (const name of scenarioNamesSafe()) {
     const run = await runStory(SCENARIOS[name])
     for (const call of run.calls) {
       const m = /^Method: (\S+)\./m.exec(call.prompt || '')
-      if (m) methods.add(m[1])
+      if (m) dispatched.add(m[1])
     }
   }
-  const shipped = fs.readdirSync(path.join(PLUGIN, 'methods')).filter((f) => f.endsWith('.md')).map((f) => f.replace('.md', ''))
-  for (const method of shipped) {
-    assert.ok(methods.has(method), `no scenario dispatches the method ${method}`)
+  // D9's last name, spike: no scenario of the corpus serves it yet (a spike runner starts only
+  // inside a limit no scenario here sets above 0), and no methods/spike.md ships - agents-analysis
+  // ships the file, story-rest's D9 the scenario that serves it. The absence is pinned, for the
+  // conditional that stood here read its set member only once already dispatched and so asserted
+  // nothing: the first scenario that dispatches spike fails here, and the test changes with it -
+  // spike joins the expected set unconditionally, and the spike excuse in the converse goes, so
+  // dropping the spike scenario again fails 'no scenario dispatches the method spike'.
+  assert.equal(dispatched.has('spike'), false,
+    'a scenario of the corpus now dispatches the method spike: take spike into the expected set unconditionally and drop the spike excuse in the converse (story-rest, D9)')
+  for (const method of expected) {
+    assert.ok(dispatched.has(method), `no scenario dispatches the method ${method}`)
+  }
+  // The converse holds too: a method the corpus dispatches is one P/methods/ ships (spike is
+  // excused by name until story-rest's D9 lands its scenario), so no scenario names a method
+  // nobody ships.
+  const shipped = new Set(fs.readdirSync(path.join(PLUGIN, 'methods')).filter((f) => f.endsWith('.md')).map((f) => f.replace('.md', '')))
+  for (const method of dispatched) {
+    assert.ok(shipped.has(method) || method === 'spike', `the scenario corpus dispatches ${method}, which P/methods/ does not ship`)
   }
 })
 

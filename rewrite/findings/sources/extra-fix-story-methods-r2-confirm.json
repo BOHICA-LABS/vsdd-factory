@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-story-methods-r2-C1-1",
+    "origin": "fix-story-methods-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-story-methods-r2.json (the outcome of STACK-agents-analysis-1, its last sentence); rewrite/plans/widen/wave-2/paths.txt lines 99 to 100",
+    "problem": "Caused by this round's fix: the outcome it recorded ends 'the change sits inside the fix-story-methods hunk line for next/tests/unit/test_e2e_probe.py of rewrite/plans/widen/wave-2/paths.txt'. No such line exists on this tree. The seam's lines are only 'fix-story-methods own rewrite/findings/outcomes/fix-story-methods*.json' and 'fix-story-methods hunk next/tests/workflows/story.test.mjs' (paths.txt lines 99 and 100); the one line of any paths.txt that names the file is 'seam-3 hunk next/tests/unit/test_e2e_probe.py' (line 119). Measured: grep -rn test_e2e_probe rewrite/plans/widen/ prints only that seam-3 line and launch notes. The change itself is sanctioned, because the finding names the file and the orchestrating session, as the harness's owner until e2e-story, assigned it to this seam. But the recorded outcome states something untrue of the tree, and unit.sh seal's scope step will print next/tests/unit/test_e2e_probe.py as outside what the wave gives fix-story-methods.",
+    "proposed_resolution": "Before the seal, the orchestrating session (the only writer of rewrite/plans) adds 'fix-story-methods  hunk next/tests/unit/test_e2e_probe.py' under the seam's comment in rewrite/plans/widen/wave-2/paths.txt, with one comment line that names STACK-agents-analysis-1 (the allowed-tools test of the story harness, brought forward like D9). In the same commit it changes the last sentence of the outcome in rewrite/findings/outcomes/fix-story-methods-r2.json to say the file was named by the finding and given to this seam by the orchestrating session. Check: unit.sh scope fix-story-methods prints nothing and exits 0, and grep -n 'fix-story-methods' rewrite/plans/widen/wave-2/paths.txt prints the new line.",
+    "packages": ["fix-story-methods"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-story-methods-r2-C1-2",
+    "origin": "fix-story-methods-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_probe.py, test_allowed_tools_cover_story_agents (docstring, lines 2159 to 2160, and the web set at line 2174)",
+    "problem": "Not caused by this round. It was in the docstring at the base, the fixer's rewrite restates it, and it comes from rewrite/plans/step-6/first-run.md line 356. The docstring says the list holds every built-in tool a story agent names 'but the architect's web tools'. The code subtracts the set {WebSearch, WebFetch, ToolSearch} from the tools of every measured agent, and the architect is not the only story agent that names web tools: security-reviewer, a story lens (story.js, the lens table, for a critical or high or security story), names WebSearch and WebFetch in plugins/vsdd-factory/agents/security-reviewer.md line 6, and ALLOWED_TOOLS ('Workflow Agent Bash Read Write Edit Glob Grep', tests/e2e/probes/story.py line 21) has neither. Measured in a scratch clone: the test passes with WebSearch added to the architect's tools line. Today it has no effect on a run, because the real run's story S-1.01 has criticality low (tests/e2e/fixtures/story-ready/factory/stories/E-1/S-1.01.md line 8), so the security lens does not start. But the sentence misstates which story agents' web tools the test excuses.",
+    "proposed_resolution": "In test_allowed_tools_cover_story_agents, say what the code does. Either the docstring names the web tools of every story agent that has them ('but the web tools, WebSearch, WebFetch and ToolSearch, of the architect and the security reviewer, which the real run's low-criticality story never needs'), or the web set is subtracted only for the agents the design gives web tools, read from the agent files that name them, so that a new story agent naming WebSearch fails the test by name. Break for the second form: in a scratch copy, WebSearch added to the clerk's tools line fails the test naming WebSearch.",
+    "packages": ["e2e-story"],
+    "on_slice_path": false
+  }
+]

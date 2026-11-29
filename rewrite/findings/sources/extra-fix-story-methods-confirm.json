@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-story-methods-C1-1",
+    "origin": "fix-story-methods, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/story.test.mjs (the test 'every method is dispatched by some scenario', lines 643-663)",
+    "problem": "The fix (WR-agents-support-9) lets the test's expected set lose a member without the test failing. Rule: a check that reads its expected set from a table fails when it cannot read the table, and adds no line that asserts nothing. Two parts. (1) The line reader takes a cell only as /^\\s*(?:tests_method|implement_method)\\s*=\\s*\"([^\"]*)\"/ and ends a [[story-kind]] section only at a line beginning '[['. A cell written as a TOML literal string, which tomllib and the product (state/story_unit.py) read the same, is left out with no error, and the test then passes without measuring that kind. Measured in a clone of refs/widen/fix-story-methods/last: port's two cells written tests_method = 'equivalence-tests' and implement_method = 'port-translation' (tomllib reads 'equivalence-tests port-translation'), and kindPort taken out of scenarioNamesSafe: node --test --test-name-pattern='every method is dispatched' passes 1/1; with the cells as shipped the same drop fails 'no scenario dispatches the method equivalence-tests'. (2) Line 663, if (dispatched.has('spike')) expected.add('spike'), adds spike only when it is already dispatched, so the assertion it feeds can never fail on spike, and the comment's 'the set takes spike in the moment a scenario dispatches it' holds nothing: once story-rest's spikeServed lands, taking it out again (story-rest's section 7 break for this test) would fail nothing unless the line is changed.",
+    "proposed_resolution": "story-rest, in the same test of next/tests/workflows/story.test.mjs when it makes D9's spike change: (1) count the [[story-kind]] headers and assert that each section gave one implement_method cell (and fail on a tests_method or implement_method line inside a section that the pattern does not read), and end the section at any line beginning '['; test and break: in a scratch copy write one cell as a literal string and the test fails naming that row. (2) replace the conditional with an unconditional expected.add('spike') when the spikeServed scenario lands, and drop the excuse '|| method === \"spike\"' in direction (b) once agents-analysis's methods/spike.md is in its base; break: drop spikeServed from the scenarios and the test fails 'no scenario dispatches the method spike'.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

@@ -2118,27 +2118,69 @@ def test_tests_first_names_the_missing_recorded_line(tmp_path):
     _assert_broken(results, "tests_first", "no step.recorded line")
 
 
+def _story_agents() -> set[str]:
+    """The agents the story run can start, measured, not the directory's.
+
+    Two sources the tree already owns:
+    - the shipped script plugins/vsdd-factory/workflows/story.js: the literal
+      agents of its ``step()`` and ``gated()`` calls, the rows of its
+      review-lens table (``[['<agent>', '<method>'], ...]``), and its
+      ``agentType`` literals, which give the relayed steps' clerk;
+    - the [[story-kind]] rows of py/vsdd/policy/artifacts.toml, the tests and
+      implement agents a story of any kind runs, which tomllib reads the way
+      the product's own reader does.
+    """
+    import re
+    import tomllib
+
+    plugin = NEXT / "plugins" / "vsdd-factory"
+    script = (plugin / "workflows" / "story.js").read_text(encoding="utf-8")
+    agents = set(re.findall(r"\b(?:gated|step)\(\s*'([a-z][a-z-]*)'", script))
+    agents |= set(re.findall(r"\[\[\s*'([a-z][a-z-]*)'\s*,\s*'[a-z-]*'\s*\]", script))
+    agents |= set(re.findall(r"agentType:\s*'vsdd-factory:([a-z-]+)'", script))
+    assert agents, "story.js yields no literal agent of any dispatch"
+    kinds = tomllib.loads(
+        (plugin / "py" / "vsdd" / "policy" / "artifacts.toml").read_text(encoding="utf-8")
+    ).get("story-kind", [])
+    assert kinds, "artifacts.toml holds no readable [[story-kind]] row"
+    for row in kinds:
+        agents |= {row[key] for key in ("tests_agent", "implement_agent") if row.get(key)}
+    # The story script can start a spike runner, but the real run's spikes are
+    # pinned to none: the story-ready fixture writes spikes.per_step = 0 and
+    # spikes.per_run = 0 (tests/e2e/fixtures/load.py, decision D34), so every
+    # needs_spike is stopped at the limit and the script's runSpike never
+    # opens. Spike-runner joins this set when story-rest (wave 3) serves a
+    # spike inside the run, or the e2e-story unit (wave 4) probes one.
+    agents.discard("spike-runner")
+    return agents
+
+
 def test_allowed_tools_cover_story_agents():
-    """3.5's list holds every built-in tool of the ten agent files but the
-    architect's web tools. `StructuredOutput` is the step result tool the
-    platform gives a workflow step beside the list (item 38), and the
-    `mcp__` tools are kept out with their servers by --strict-mcp-config."""
+    """3.5's list holds every built-in tool that an agent the story run can
+    start names in its file, but the architect's web tools. The story's
+    agents are measured (see _story_agents), so an agent file shipped for
+    another workflow is not compared here. `StructuredOutput` is the step
+    result tool the platform gives a workflow step beside the list (item 38),
+    and the `mcp__` tools are kept out with their servers by
+    --strict-mcp-config."""
     import yaml
 
+    story_agents = _story_agents()
+    assert story_agents, "the story's agents measured to nothing"
+    agents_dir = NEXT / "plugins" / "vsdd-factory" / "agents"
+    without_file = sorted(name for name in story_agents if not (agents_dir / f"{name}.md").is_file())
+    assert not without_file, f"the story's agents have no agent file: {without_file}"
     platform_tools = {"StructuredOutput"}
     web = {"WebSearch", "WebFetch", "ToolSearch"}
     named: set[str] = set()
-    agents = 0
-    for path in sorted((NEXT / "plugins" / "vsdd-factory" / "agents").glob("*.md")):
-        text = path.read_text(encoding="utf-8")
+    for name in sorted(story_agents):
+        text = (agents_dir / f"{name}.md").read_text(encoding="utf-8")
         frontmatter = yaml.safe_load(text.split("---")[1])
         tools = frontmatter.get("tools") or []
         if isinstance(tools, str):
             tools = tools.split(",")
         named |= {str(tool).strip() for tool in tools}
-        agents += 1
-    assert agents == 10, f"{agents} agent files"
+    assert named, "no agent of the story names a tool"
     mcp = {tool for tool in named if tool.startswith("mcp__")}
-    assert named, "no agent names a tool"
     missing = named - set(ALLOWED_TOOLS.split()) - web - platform_tools - mcp
     assert not missing, f"the allowed-tools list lacks: {sorted(missing)}"
