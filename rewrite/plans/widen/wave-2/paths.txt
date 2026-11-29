@@ -305,6 +305,9 @@ status  hunk next/tests/hooks/test_hook_core_fingerprint.py
 status  hunk next/tests/hooks/test_runner.py
 status  hunk rewrite/spec/schemas/run-record.schema.json
 status  hunk rewrite/spec/topics/state-api.md
+# For the unit's third round, on the stack (2026-11-29): a cross test of config-set and hook-core asserted that a
+# fresh project's session start prints nothing (STACK-status-1).
+status  hunk next/tests/cross/test_config_set__hook_core.py
 
 # The round on the trunk after the landing of status (2026-11-29, the orchestrating session): six findings of its
 # second confirmation, none on the path of ordinary use (the mount repair's real cases; two repairs' proofs).

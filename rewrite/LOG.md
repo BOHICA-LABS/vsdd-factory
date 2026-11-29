@@ -2781,3 +2781,17 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   `tmp_path` lives in, through pytest's own factory; the last git mapping gets its test; two small ones from
   the replay round. Nine workflows run. Still to launch: `spike-bounds`, the spec round.
 
+### 2026-11-29 00:45: `status` is red on the stack in one cross test; its third round; `artifacts-rule` goes into its full check alone
+
+- The set of `artifacts-rule` and `status` on the tip, one process (00:22 to 00:43): build check clean, static
+  passed, node 132 of 132, 2,028 passed, 11 skipped, 2 expected failures, 1 failed, again alone:
+  `tests/cross/test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced` asserts that a
+  fresh project's first session start prints nothing; the rule `session-briefing` prints the briefing there.
+  The unit had corrected the same premise in two test files of hook-core; its measured set held no cross
+  test. The briefing printed for that fixture project (no git repository) carries the text of a subprocess
+  error twice.
+- `STACK-status-1` added to the sources, with both parts; one more hunk line for `status`; the round
+  `widen-status-r3` launched at 00:45 (`wsmal2uoz`, `wf_b7fe1e2b-191`).
+- `artifacts-rule` does not wait for it: it is green on its set on the landed tree and beside `status`, and
+  the story run from its tree passed. It is replayed onto the tip and takes a full check by itself.
+
