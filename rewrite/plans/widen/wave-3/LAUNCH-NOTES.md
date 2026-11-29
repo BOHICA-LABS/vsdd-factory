@@ -405,9 +405,12 @@ the units (its section 6), unit by unit.
   partial with a clean review): the adversary returned its step without `loop` and `pass`, the script's test of a
   usable result (`step` in the story workflow: name, subject and method only) took it, and the verdict reader
   counts no review record without a pass, so the delivery found no verdict. The step-results rule refuses such a
-  result from the fifth round of rules-order on. Yours, in the script: a result whose `step.loop` or `step.pass`
-  differs from the identity the step was given is unusable, and the step is started again as for a wrong name;
-  a test of the workflow's own harness holds it.
+  result from the fifth round of rules-order on. **Corrected at 17:21 on 2026-11-29: the script's side is not
+  yours.** The test of a usable result is the prelude's `step()` (`workflow-lib/prelude.js`), stamped into every
+  script, and the prelude's third round makes it (`ORCH-33`: a result whose `step.loop` or `step.pass` differs from
+  the identity the step was given is unusable, and the step is started again as for a wrong name). Yours: every
+  stub of a reviewing, fixing or arbitrating agent in `tests/workflows/story_scenario.mjs` returns the step object
+  as its brief gave it, loop and pass included.
 - `survey-build` (S4): from the unit delivery-governed (G4b), `G4B-4`: `state/packets.py` (line 219 at its build)
   quotes `needs_person` only for a refused delivery. Quote the waiting answer's `needs_person` too when the
   closure's `delivery.state` is `awaiting_merge`, so that a packet says which person a waiting merge needs
@@ -438,9 +441,9 @@ the units (its section 6), unit by unit.
   below you. Your plan was written against its promises; the code holds. Read as built before you write:
   `workflow-lib/prelude.js` whole, `tests/workflows/harness.mjs` (its validator reads a `oneOf` of `null` and one
   other type; `surveyConfig`, `stampedTempWorkflow`, `shippedWorkflows`, `universalProfile`, `HOLDERS`) and
-  `tests/workflows/universal.test.mjs` (the profile `UNIVERSAL`; tests u1 to u13 run over every shipped script by its
-  profile entry, with `seedFor(file, profile)` and `argsFor(file, profile, text)`: your script joins by adding its
-  entry, and u10 plants in it too). As built: `gated()` takes `each` (E1 to E4; E4 reads every entry of the attempt);
+  `tests/workflows/universal.test.mjs` (tests u1 to u13 run over every shipped script by its profile, with
+  `seedFor(file, profile)` and `argsFor(file, profile, text)`: your script joins by the `UNIVERSAL` export of its own
+  scenario module, which `universalProfile` reads, and u10 plants in it too). As built: `gated()` takes `each` (E1 to E4; E4 reads every entry of the attempt);
   the relay's job line follows `JOB_COMMANDS`; `runSpike`'s unnamed label is `spike <n> <run>: <stepKey>` and its
   named form `spike <mode> <name>`; `CLOSE_RESERVE` is generated from `config.py`; `rewrite/spec/tables/step-methods.toml`
   holds three more rows (plan/review, ingest/synthesize, test defects in a delivery round), and the lint literal

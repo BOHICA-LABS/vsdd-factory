@@ -3810,3 +3810,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   sealed at 17:13, **replayed onto the top of the waiting stack at 17:14 without a conflict (`9c35d0a4`)**. Its set
   on the stack and its real story run started at 17:14. Launch notes written for `story-rest`, `survey-build` and
   the four workflow units. A short third round follows its set (`WR-prelude-C2-1` to `-C2-3` and two spec sentences).
+- **The real story run from `prelude`'s worktree passed** (17:14 to 17:18, 13 of 13 checks, $0.52;
+  `results/widen-prelude-story.json`): a story end to end on fourteen unlanded levels with the new prelude.
+- **`survey-build` (S3) cut from `9c35d0a4` and launched at 17:19** (`wn1gidwpt`); **`wf-spec`, `wf-plan` and
+  `wf-ingest` cut from it and launched at 17:22** (`wyzh8o9zo`, `wuv6dse9p`, `wm1gfoiwe`). Nine unit builds and six
+  rounds are in flight; no further unit is cut until two builds have closed.
+- **Found while writing their notes: the script's side of `ORCH-31` is the prelude's `step()`, not `story.js`.** The
+  test of a usable result (name, subject, method) is in `workflow-lib/prelude.js` and is stamped into every script.
+  The launch note of `story-rest` is corrected; the repair goes into `prelude`'s third round as `ORCH-33`.
