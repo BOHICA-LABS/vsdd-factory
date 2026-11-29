@@ -2581,4 +2581,27 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   failure is known an hour before the real check would show it; `lint`'s session hook runs over the whole
   suite for the first time there.
 - Cost of the red check: 85 minutes for the five; the four behind them lose nothing.
+- 21:29: the whole-suite measurement on the nine was stopped, 7% through after 29 minutes: at this load it would
+  have taken two hours, and its first 45% are tests the sets already ran on that tree (conformance, cross,
+  hooks, lint). In its place since 21:31: `tests/unit` alone on the top of the nine, one process, with -B
+  (`U/.check/stack-10/unit-on-nine.txt`). The stopped run left `next/tests/__pycache__` in `lint`'s worktree
+  (the full check runs without -B; the folder is ignored by git): removed.
+- 21:41: the set of `delivery-pr` and `lint` on the stack, one process (68 minutes at this load): build check
+  clean, static passed, node 132 of 132, 1,909 passed, 11 skipped, 2 expected failures, no `FAIL cache-folder`
+  line. Each of the nine levels is green on its set on the stack.
+
+### 2026-11-28 21:54: `agents-product` and `doctor` are cut from the top of the waiting stack
+
+- Their After units (`gate-plan`; `team-core` and `delivery-pr`) are on the stack and green on their sets
+  there, so both are cut from `widen/lint` (`650a0786`) and not held for the landing (`wave-2/ORDER.md`
+  section 8: a unit is cut when its After units are on the stack). Launched at 21:54: `agents-product`
+  (`wx7nbl1ci`, `wf_27be2810-0fd`) and `doctor` (`wfl9es565`, `wf_0bd576b1-8d8`), set from the build on,
+  `tests/unit/test_e2e_probe.py` in both sets.
+- Their launch files are in the main checkout, which their trees do not hold; the arguments tell each to read
+  that one file there. Corrections carried in the call: the base is the stack's top and what its nine levels
+  hold; one test of the line fails by the seam's known cause; fenced files are not edited even on a
+  reviewer's word; a test of an absent provider makes it absent itself; removal only by exact path. `doctor`
+  is told never to read, print or quote the user's real Claude Code settings or a `.mcp.json`.
+- The seam's second round: its fixer has made the change and waits for its set (the machine is slow: load
+  average 320 to 400).
 
