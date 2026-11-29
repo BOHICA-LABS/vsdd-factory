@@ -16,7 +16,7 @@ from tests.unit.state_fixtures import CYCLE
 
 
 
-def test_registered_gates_measure_the_frames(tmp_path):
+def test_registered_gates_measure_the_frames(tmp_path, monkeypatch):
     from vsdd.state import gate_evidence
 
     calls: list[tuple[str, str]] = []
@@ -30,42 +30,38 @@ def test_registered_gates_measure_the_frames(tmp_path):
         calls.append(("spec", subject))
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    gate_evidence.register_gate("plan", plan_gate)
-    gate_evidence.register_gate("spec", spec_gate)
-    try:
-        root = spp.make(tmp_path)
-        spp.approve_spec(root, CYCLE)
-        key = spp.caller_key(root)
-        code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
-                                   tmp=tmp_path)
-        assert code == 0, out
-        data = json.loads(out)
-        run_id = data["run_id"]
-        # P2: the plan scope is full with no baseline on the cycle.
-        assert data["scope"] == "full"
-        from vsdd.state.cycles import cycle_read, cycle_write
-        from vsdd.state.surveys.plan import plan_scope
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", plan_gate)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", spec_gate)
+    root = spp.make(tmp_path)
+    spp.approve_spec(root, CYCLE)
+    key = spp.caller_key(root)
+    code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
+                               tmp=tmp_path)
+    assert code == 0, out
+    data = json.loads(out)
+    run_id = data["run_id"]
+    # P2: the plan scope is full with no baseline on the cycle.
+    assert data["scope"] == "full"
+    from vsdd.state.cycles import cycle_read, cycle_write
+    from vsdd.state.surveys.plan import plan_scope
 
-        assert plan_scope(root, CYCLE) == "full"
-        record = dict(cycle_read(root, CYCLE))
-        record["baseline"] = "v1.2.0"
-        cycle_write(root, record)
-        assert plan_scope(root, CYCLE) == "delta"
-        record["baseline"] = ""
-        cycle_write(root, record)
-        # The survey measures nothing yet (no gated stage done); the
-        # checkpoint measures the schedule stage's gate under "plan".
-        spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
-        spp.step_record(root, run_id, "review", workflow="plan", subject="")
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0, data
-        assert data["status"] == "done", data
-        assert calls == [("plan", "plan")]  # GATE_SUBJECTS["plan"] == "plan"
-    finally:
-        gate_evidence._REGISTERED.pop("plan", None)
-        gate_evidence._REGISTERED.pop("spec", None)
+    assert plan_scope(root, CYCLE) == "full"
+    record = dict(cycle_read(root, CYCLE))
+    record["baseline"] = "v1.2.0"
+    cycle_write(root, record)
+    assert plan_scope(root, CYCLE) == "delta"
+    record["baseline"] = ""
+    cycle_write(root, record)
+    # The survey measures nothing yet (no gated stage done); the
+    # checkpoint measures the schedule stage's gate under "plan".
+    spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
+    spp.step_record(root, run_id, "review", workflow="plan", subject="")
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0, data
+    assert data["status"] == "done", data
+    assert calls == [("plan", "plan")]  # GATE_SUBJECTS["plan"] == "plan"
 
 
 def test_intents_and_severities_are_the_delta_enums(tmp_path):

@@ -121,7 +121,7 @@ def _settled_at(root):
     return str(decision_read(root, f"spec@{CYCLE}").get("settled", ""))
 
 
-def test_t7_revise_clearance_through_the_real_run(tmp_path):
+def test_t7_revise_clearance_through_the_real_run(tmp_path, monkeypatch):
     """D3 over the real survey and checkpoint: the named stage and the
     later entries at or before T go, an earlier stage is kept, the closed
     closure reopens, an entry stamped at T goes, and one after T stays."""
@@ -130,10 +130,12 @@ def test_t7_revise_clearance_through_the_real_run(tmp_path):
     root = spp.make(tmp_path)
     key = spp.caller_key(root)
     far = "2026-12-31T08:00:00Z"
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
+    from vsdd.state import gate_evidence
 
-    register_gate("spec", lambda root, subject, run, wait=0, retry="": {
-        "ok": True, "passed": True, "state": "ok", "error": ""})
+    def passing_gate(root, subject, run, wait=0, retry=""):
+        return {"ok": True, "passed": True, "state": "ok", "error": ""}
+
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", passing_gate)
 
     # Run A: intake and review done; the checkpoint writes the entries.
     code, out, _err = spp.vsdd(root, "survey", "spec", "--json", key=key, tmp=tmp_path)
@@ -184,7 +186,6 @@ def test_t7_revise_clearance_through_the_real_run(tmp_path):
     assert closure["stages"]["review"]["at"]  # rewritten with a fresh at
     assert data["status"] == "needs_human"
     assert [row["id"] for row in data["decisions"]] == ["spec"]
-    _REGISTERED.pop("spec", None)
 
 
 def test_t5_records_of_another_cycle_do_not_count(tmp_path):
@@ -291,10 +292,10 @@ def test_t7_a_plan_revise_does_not_move_the_spec_unit(tmp_path):
     assert measured["done"] == ["review"], measured
 
 
-def test_t5_gate_measured_but_failed_leaves_the_stage(tmp_path):
+def test_t5_gate_measured_but_failed_leaves_the_stage(tmp_path, monkeypatch):
     """D2: a gate that answers ok true and passed false does not leave its
     stage done — the spec whose checks fail does not close."""
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
+    from vsdd.state import gate_evidence
     from vsdd.state.runs import run_open
 
     root = spp.make(tmp_path)
@@ -302,28 +303,22 @@ def test_t5_gate_measured_but_failed_leaves_the_stage(tmp_path):
     def failed_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": False, "state": "ok", "error": ""}
 
-    register_gate("spec", failed_gate)
-    try:
-        run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
-        spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert measured["state"] == "ok"
-        assert "checks" not in measured["done"], measured
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", failed_gate)
+    run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
+    spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert measured["state"] == "ok"
+    assert "checks" not in measured["done"], measured
 
     # The same gate passing: the stage is done and the close rule holds.
     def passed_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("spec", passed_gate)
-    try:
-        run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
-        spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert measured["done"] == ["checks"]
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", passed_gate)
+    run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
+    spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert measured["done"] == ["checks"]
 
 
 def test_t7_stage_absent_unknown_and_artifact_gone(tmp_path):
@@ -364,9 +359,9 @@ def test_t7_stage_absent_unknown_and_artifact_gone(tmp_path):
     assert "synthesis" not in stages_map
 
 
-def test_t5_d2_the_gate_is_measured_under_its_subject(tmp_path):
+def test_t5_d2_the_gate_is_measured_under_its_subject(tmp_path, monkeypatch):
     root = spp.make(tmp_path)
-    from vsdd.state.gate_evidence import register_gate
+    from vsdd.state import gate_evidence
     from vsdd.state.runs import run_open
 
     seen: list = []
@@ -375,46 +370,39 @@ def test_t5_d2_the_gate_is_measured_under_its_subject(tmp_path):
         seen.append(subject)
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("spec", gate)
-    try:
-        run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
-        spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert "checks" in measured["done"]
-        assert "spec" in measured["gates"]
-        assert seen == ["spec"]  # GATE_SUBJECTS: the gate's own name
-    finally:
-        from vsdd.state.gate_evidence import _REGISTERED
-
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", gate)
+    run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
+    spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert "checks" in measured["done"]
+    assert "spec" in measured["gates"]
+    assert seen == ["spec"]  # GATE_SUBJECTS: the gate's own name
 
 
-def test_t5_pending_and_failed_gates(tmp_path):
+def test_t5_pending_and_failed_gates(tmp_path, monkeypatch):
     root = spp.make(tmp_path)
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
+    from vsdd.state import gate_evidence
     from vsdd.state.runs import run_open
 
     def pending(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": False, "state": "pending", "error": ""}
 
-    register_gate("spec", pending)
-    try:
-        run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
-        spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert measured["state"] == "pending"
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", pending)
+    run = run_open(root, workflow="spec", cycle=CYCLE, session="s", subject="")
+    spp.step_record(root, run["id"], "checks", workflow="spec", subject="")
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert measured["state"] == "pending"
 
-        _REGISTERED["spec"] = lambda root, subject, run, wait=0, retry="": {
-            "ok": False, "passed": False, "state": "failed", "error": "no job",
-        }
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert measured["state"] == "failed"
-        assert "the spec gate" in measured["error"] or "no job" in measured["error"]
+    def failed_job(root, subject, run, wait=0, retry=""):
+        return {"ok": False, "passed": False, "state": "failed", "error": "no job"}
 
-        # A gate that is not registered: the stage is not done.
-        _REGISTERED.pop("spec")
-        measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
-        assert measured["state"] == "ok"
-        assert "checks" not in measured["done"]
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", failed_job)
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert measured["state"] == "failed"
+    assert "the spec gate" in measured["error"] or "no job" in measured["error"]
+
+    # A gate that is not registered: the stage is not done.
+    monkeypatch.delitem(gate_evidence._REGISTERED, "spec")
+    measured = stages(root, SPEC_FRAME, CYCLE, "", run=run["id"])
+    assert measured["state"] == "ok"
+    assert "checks" not in measured["done"]

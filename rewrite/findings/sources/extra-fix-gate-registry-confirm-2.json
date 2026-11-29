@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-gate-registry-C2-1",
+    "origin": "fix-gate-registry, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_registry_fixture.py (test_a_stand_in_under_an_unregistered_gate_fails_the_test_that_made_it; test_a_stand_in_left_behind_fails_the_test_that_made_it; test_a_removed_real_gate_fails_the_test_that_made_it)",
+    "problem": "Caused by this round's fix (part 1) and left by the first round's judge (part 2); test files only. (1) The new test proves the added leg only while no gate module registers 'release': its precondition is 'assert \"release\" not in module._REGISTERED'. The unit gate-release (G6b, wave 3) ships vsdd/gates/gate_release.py, and every gate_<name>.py calls register_gate('<name>', measure) at import. Measured in a clone of the mark 44bb7be6f with a stand-in plugins/vsdd-factory/py/vsdd/gates/gate_release.py that registers 'release': test_gate_registry_fixture.py runs '1 failed, 4 passed', and the new test fails at that assert. gate-release's lines in rewrite/plans/widen/wave-3/paths.txt (346 to 359) do not name this file, so that unit would meet a red test it may not change. (2) Nothing asserts the other side of the message's ', and the loaded marks' clause. In a clone of the mark where the judge always appends the clause, the file still runs '5 passed'. So the message could claim the marks were changed when they were not, and no test would fail.",
+    "proposed_resolution": "In next/tests/unit/test_gate_registry_fixture.py, rewrite the added-leg test so that it works whatever the registry holds. Lend the judge a snapshot with one real gate taken out: module, registry, marks = snapshot; real = module._REGISTERED['spec']; lent = (module, {k: v for k, v in registry.items() if k != 'spec'}, marks); module._GATES_LOADED = False. With pytest.raises(pytest.fail.Exception), call _gate_registry_judge(lent); the message must hold \"installed a stand-in gate over 'spec'\" and ', and the loaded marks'. Then assert 'spec' not in module._REGISTERED and module._GATES_LOADED is True, and put the real gate back with module._REGISTERED['spec'] = real. In the replaced and removed tests, add: assert ', and the loaded marks' not in message. Tests: the file passes. Breaks: 'installed = []' in _gate_registry_judge fails the rewritten test; so does dropping the marks restore; always appending the clause fails the replaced and removed tests; and a stand-in gate_release.py registering 'release' in a scratch clone leaves the file passing, where it fails today. If G6b makes the change, its line in wave-3/paths.txt must name this file.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-registry-C2-2",
+    "origin": "fix-gate-registry, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems, total_max=3 * 1024 * 1024)",
+    "problem": "Not this unit's, and not caused by it: no file under next/plugins differs from the base 0c2273154. L-SIZE fails on the stack's tree as it is cut. tools/check.py static and the measured pytest set both fail in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree with 'the plugin is 3317933 bytes in all, over the 3145728-byte cap (icon included)'. That is 172,205 bytes over. It is the open question of rewrite/plans/widen/wave-2/lint.md (line 363) and row 21 of wave-2/RESOLUTIONS.md: the default is that the cap stands and the unit that crossed it reports it. The question is not in this tree's ledger, nor under 'Waiting on the user' in rewrite/STATE.md.",
+    "proposed_resolution": "The orchestrating session puts the L-SIZE cap under 'Waiting on the user' in rewrite/STATE.md. It gives the measured total (3,317,933 of 3,145,728 bytes at the stack's top, 0c2273154) and the default that stands meanwhile (the cap as written; the check stays red). If the user raises the cap, B6 (lint-close) changes total_max in tests/lint/shipped_lint.py size_problems, together with rewrite/spec/packaging/tests-lint.md and rewrite/spec/tables/lint-checks.toml. Test: test_the_real_tree passes. Break: test_the_total_at_the_cap_and_one_over fails if a total one byte over the new cap is let through. If the cap stays, the units that grew next/plugins/vsdd-factory/py shrink it until test_the_real_tree passes.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

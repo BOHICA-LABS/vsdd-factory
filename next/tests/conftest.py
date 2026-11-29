@@ -158,3 +158,94 @@ def pytest_sessionfinish(session, exitstatus) -> None:
     folder = _SESSION.pop("session", None)
     if folder is not None:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+# The gate registry's standing (STACK-status-2).
+#
+# The gate modules register their measuring functions in
+# ``gate_evidence._REGISTERED`` at import, and they import once a process:
+# the first ``registered_gate`` call that misses a name imports them, and
+# ``_GATES_LOADED`` then stops every later import. A test that installs a
+# stand-in with ``register_gate`` and pops names in a ``finally`` therefore
+# strips the real registrations for the rest of the process — invisible
+# while the suite's order happens to run the gate tests first, wrong in
+# every other order. One fixture stands over every test: it loads the gate
+# modules, lends the test the registry and the loaded marks, and takes
+# them back afterwards. A test that leaves a name a later lookup reads
+# added, removed or replaced fails by itself, whatever runs after it. A
+# stand-in is installed with
+# ``monkeypatch.setitem(gate_evidence._REGISTERED, name, fn)`` — it puts
+# back what was there, the real gate or nothing — and a test that needs a
+# gate absent makes it absent with ``monkeypatch.delitem``. A name added
+# that no gate ships and no lookup reads (nothing reads outside
+# ``GATES``) is restored in silence; every removal and replacement fails,
+# so a leak is never only repaired.
+
+
+def _gate_registry_snapshot():
+    """The gate-evidence module with its registry and loaded marks lent
+    out, or ``None`` where the shipped package is not importable. Loading
+    the gate modules costs one import a process; afterwards the call is a
+    mark read and a small dict copy."""
+    try:
+        from vsdd.state import gate_evidence
+    except ImportError:
+        return None
+    gate_evidence._ensure_gates_loaded()
+    return (
+        gate_evidence,
+        dict(gate_evidence._REGISTERED),
+        (gate_evidence._GATES_LOADED, gate_evidence._GATES_LOADING),
+    )
+
+
+def _gate_registry_judge(snapshot):
+    """Take back what the test borrowed, and fail the test that left the
+    registry changed under a name a later lookup can read, naming the
+    names. The restore happens before the failure, so the next test starts
+    from the snapshot whatever the verdict."""
+    module, registry, marks = snapshot
+    before, after = registry, module._REGISTERED
+    installed = sorted(
+        name for name in after if name not in before and name in module.GATES
+    )
+    removed = sorted(name for name in before if name not in after)
+    replaced = sorted(
+        name for name in before if name in after and after[name] is not before[name]
+    )
+    marks_now = (module._GATES_LOADED, module._GATES_LOADING)
+    module._REGISTERED.clear()
+    module._REGISTERED.update(before)
+    module._GATES_LOADED, module._GATES_LOADING = marks
+    charges = []
+    if installed:
+        charges.append("installed a stand-in gate over "
+                       + ", ".join(repr(name) for name in installed))
+    if removed:
+        charges.append("removed " + ", ".join(repr(name) for name in removed))
+    if replaced:
+        charges.append("replaced " + ", ".join(repr(name) for name in replaced))
+    if charges:
+        pytest.fail(
+            "the test left the gate registry changed (STACK-status-2): it "
+            + "; ".join(charges)
+            + " in vsdd.state.gate_evidence._REGISTERED"
+            + ("" if marks_now == marks else ", and the loaded marks") + ". "
+            "Install a stand-in with monkeypatch.setitem("
+            "gate_evidence._REGISTERED, name, fn) and pop nothing; make a "
+            "gate absent with monkeypatch.delitem.",
+            pytrace=False,
+        )
+
+
+@pytest.fixture(autouse=True)
+def gate_registry_standing():
+    """Every test meets the gate registry as the gate modules left it and
+    leaves it so (STACK-status-2): the modules are loaded once, the
+    registry and the loaded marks are the test's to borrow, and a test
+    that leaves a lookup's name changed fails by itself."""
+    snapshot = _gate_registry_snapshot()
+    yield
+    if snapshot is not None:
+        _gate_registry_judge(snapshot)

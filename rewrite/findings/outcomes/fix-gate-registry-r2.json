@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-gate-registry-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the added-leg test so it proves its leg whatever the registry holds: it takes the whole snapshot, lends the judge a copy with the real 'spec' gate taken out (lent = (module, {k: v for k, v in registry.items() if k != 'spec'}, marks)), registers a stand-in over 'spec', sets module._GATES_LOADED = False, judges, and asserts the message holds \"installed a stand-in gate over 'spec'\" and ', and the loaded marks'; it then asserts 'spec' not in module._REGISTERED and module._GATES_LOADED is True, and puts the real gate back with module._REGISTERED['spec'] = real. Added assert ', and the loaded marks' not in message to the replaced test and the removed test. Every named break rehearsed in scratch clones (made with mktemp -d, removed): 'installed = []' in _gate_registry_judge fails the rewritten test (judge raises nothing, DID NOT RAISE); dropping the marks-restore line fails it at 'assert module._GATES_LOADED is True' (test line 85); appending the marks clause unconditionally fails the replaced and removed tests (2 failed, 3 passed); a stand-in plugins/vsdd-factory/py/vsdd/gates/gate_release.py registering 'release' leaves the file at 5 passed (the old text stood at 1 failed, 4 passed, dying at 'assert \"release\" not in module._REGISTERED'), so the G6b unit meets a green file.",
+    "where": "next/tests/unit/test_gate_registry_fixture.py (test_a_stand_in_under_an_unregistered_gate_fails_the_test_that_made_it; test_a_stand_in_left_behind_fails_the_test_that_made_it; test_a_removed_real_gate_fails_the_test_that_made_it)"
+  },
+  {
+    "id": "fix-gate-registry-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_evidence_lookup now takes monkeypatch and installs its sentinel with monkeypatch.setitem(gate_evidence._REGISTERED, 'performance', sentinel); the two surrounding asserts stand unchanged (registered_gate('performance') is None before the install, is sentinel after). One hunk in the file: the signature gains monkeypatch and the raw gate_evidence.register_gate('performance', sentinel) call is replaced; nothing else in the file moved. Break rehearsed in a scratch clone with the GATES filter of the 'installed' list in tests/conftest.py _gate_registry_judge dropped: the test as it was fails at teardown naming 'performance' (\"installed a stand-in gate over 'performance'\"); with the change it passes under the same dropped filter (1 passed).",
+    "where": "next/tests/unit/test_state_gate_evidence.py (test_evidence_lookup)"
+  },
+  {
+    "id": "fix-gate-registry-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Removed the unused import 'from vsdd.state import locks as locks_store' at line 631 of next/tests/unit/test_status_report.py. Read first, per the round's notes: the name locks_store is used in this file only inside test_push_row_survives_a_busy_store_through_a_real_checkpoint, which imports its own copy (line 885 after the change) and calls locks_store.lock_entries; no test reads the line-631 name. uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py prints 'All checks passed!'; break rehearsed in a scratch clone by putting the import back at its old line: ruff reports exactly 1 error, F401 at line 631 ('Remove unused import: vsdd.state.locks').",
+    "where": "next/tests/unit/test_status_report.py (test_corrupt_run_of_a_live_locked_run_is_named_by_both_readers)"
+  }
+]

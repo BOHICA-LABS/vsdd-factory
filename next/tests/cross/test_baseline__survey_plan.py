@@ -14,7 +14,7 @@ from tests.unit import survey_plan_project as spp
 from tests.unit.story_ready import run_vsdd
 
 
-def test_ingest_gate_measured_under_empty_subject(tmp_path):
+def test_ingest_gate_measured_under_empty_subject(tmp_path, monkeypatch):
     from vsdd.state import gate_evidence
 
     seen: list[str] = []
@@ -23,32 +23,29 @@ def test_ingest_gate_measured_under_empty_subject(tmp_path):
         seen.append(subject)
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    gate_evidence.register_gate("ingest", ingest_gate)
-    try:
-        root = spp.make(tmp_path)
-        key = spp.caller_key(root)
-        code, out, _err = run_vsdd(
-            root, "survey", "ingest", "--json",
-            environ={"VSDD_CALLER": key, "HOME": str(tmp_path)},
-        )
-        data = json.loads(out)
-        assert code == 0, data
-        run_id = data["run_id"]
-        # The ingest frame's gated stage is coverage; a done record there
-        # makes the checkpoint measure the gate under "" (P4) and drop the
-        # evidence at the close.
-        spp.step_record(root, run_id, "coverage", workflow="ingest", subject="")
-        spp.step_record(root, run_id, "review", workflow="ingest", subject="")
-        code, out, _err = run_vsdd(
-            root, "checkpoint", "ingest", "--run", run_id, "--json",
-            environ={"HOME": str(tmp_path)},
-        )
-        data = json.loads(out)
-        assert code == 0, data
-        assert seen == [""], seen
-        assert not gate_evidence.evidence_dir(root, "ingest").exists()
-    finally:
-        gate_evidence._REGISTERED.pop("ingest", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "ingest", ingest_gate)
+    root = spp.make(tmp_path)
+    key = spp.caller_key(root)
+    code, out, _err = run_vsdd(
+        root, "survey", "ingest", "--json",
+        environ={"VSDD_CALLER": key, "HOME": str(tmp_path)},
+    )
+    data = json.loads(out)
+    assert code == 0, data
+    run_id = data["run_id"]
+    # The ingest frame's gated stage is coverage; a done record there
+    # makes the checkpoint measure the gate under "" (P4) and drop the
+    # evidence at the close.
+    spp.step_record(root, run_id, "coverage", workflow="ingest", subject="")
+    spp.step_record(root, run_id, "review", workflow="ingest", subject="")
+    code, out, _err = run_vsdd(
+        root, "checkpoint", "ingest", "--run", run_id, "--json",
+        environ={"HOME": str(tmp_path)},
+    )
+    data = json.loads(out)
+    assert code == 0, data
+    assert seen == [""], seen
+    assert not gate_evidence.evidence_dir(root, "ingest").exists()
 
 
 def test_a_paged_baseline_keeps_the_standing_import(tmp_path):

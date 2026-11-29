@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-gate-registry-r2-C1-1",
+    "origin": "fix-gate-registry-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_state_gate_evidence.py (test_gate_modules_are_discovered, lines 470-472)",
+    "problem": "This unit's change did not cause it. It is in the base 0c2273154 and in HEAD 648116eb8 too: ruff's default rule set over the base text and over the HEAD text of the file reports the same single finding. The file came into this round's set because the C1-1 fix edited it. The default ruff rule set (uv run --no-sync ruff check --no-cache tests/unit/test_state_gate_evidence.py) reports F841 at line 472: 'Local variable importlib_reload_ge is assigned to but never used'. Line 470, 'import vsdd.state.gate_evidence as ge', exists only to feed that assignment, because the module is already imported at the top of the file as gate_evidence. Both lines are dead code in a test file. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/unit/test_state_gate_evidence.py test_gate_modules_are_discovered, delete line 470 ('import vsdd.state.gate_evidence as ge'), the blank line after it, and line 472 ('importlib_reload_ge = ge'). If only line 472 goes, line 470 becomes an F401. The rest of the try block stays as it is: the lookup of 'probe-gate' and the two asserts. Test: uv run --no-sync ruff check --no-cache tests/unit/test_state_gate_evidence.py prints 'All checks passed!', and the file still passes (13 passed). This test also guards the GATES filter of _gate_registry_judge: with that filter dropped in a scratch clone it must still error at teardown, naming 'probe-gate'. Break: put 'importlib_reload_ge = ge' back and the ruff line reports F841 again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

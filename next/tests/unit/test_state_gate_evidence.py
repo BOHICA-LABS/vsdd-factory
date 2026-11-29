@@ -172,7 +172,7 @@ def test_refreeze_chaining(tmp_path):
     assert "tests/a.py" in exc.value.args[0]
 
 
-def test_evidence_lookup(tmp_path):
+def test_evidence_lookup(tmp_path, monkeypatch):
     root, wt, base = _prepared(tmp_path)
     head = _commit(wt, "one", "one\n")
     red = {
@@ -242,7 +242,7 @@ def test_evidence_lookup(tmp_path):
     assert gate_evidence.registered_gate("performance") is None
 
     sentinel = object()
-    gate_evidence.register_gate("performance", sentinel)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "performance", sentinel)
     assert gate_evidence.registered_gate("performance") is sentinel
     del head3
 

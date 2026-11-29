@@ -13,10 +13,10 @@ from tomllib import loads
 
 from vsdd.state.cycles import closure_update
 
-from vsdd.state.gate_evidence import _REGISTERED, register_gate
+from vsdd.state import gate_evidence
 
 
-def test_t24_approve_survey_plan_checkpoint(tmp_path):
+def test_t24_approve_survey_plan_checkpoint(tmp_path, monkeypatch):
     root = spp.make(tmp_path)
     # The toolchain file is part of the specification set; [commands].test
     # is unset, so the approval's file fills it.
@@ -35,38 +35,34 @@ def test_t24_approve_survey_plan_checkpoint(tmp_path):
         return {"ok": True, "passed": True, "state": "ok", "error": "",
                 "metrics": {"estimate": {"stories": 4, "waves": 2, "agents": 30}}}
 
-    register_gate("plan", plan_gate)
-    try:
-        key = spp.caller_key(root)
-        code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
-                                   tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0, data
-        assert data["scope"] == "full"
-        run_id = data["run_id"]
-        config = loads((root / ".factory" / "factory.toml").read_text("utf-8"))
-        assert config["commands"]["test"] == "python -m pytest -q"  # applied
-        # The plan's steps: schedule and review done (the script names a
-        # stage's closing step by its heading, D1).
-        spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
-        spp.step_record(root, run_id, "review", workflow="plan", subject="")
-        # The plan traces one wave; it is open until its closure closes.
-        closure_update(root, CYCLE, "plan", "",
-                       lambda record: record.update({"waves": {"w1": []}}))
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", plan_gate)
+    key = spp.caller_key(root)
+    code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
+                               tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0, data
+    assert data["scope"] == "full"
+    run_id = data["run_id"]
+    config = loads((root / ".factory" / "factory.toml").read_text("utf-8"))
+    assert config["commands"]["test"] == "python -m pytest -q"  # applied
+    # The plan's steps: schedule and review done (the script names a
+    # stage's closing step by its heading, D1).
+    spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
+    spp.step_record(root, run_id, "review", workflow="plan", subject="")
+    # The plan traces one wave; it is open until its closure closes.
+    closure_update(root, CYCLE, "plan", "",
+                   lambda record: record.update({"waves": {"w1": []}}))
 
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0 and data["status"] == "done", data
-        assert data["progress"] is True
-        closure = closure_read(root, CYCLE, "plan", "")
-        assert closure["state"] == "closed" and closure["closed"]
-        closure = closure_read(root, CYCLE, "plan", "")
-        # `next` sends the project to wave: the plan unit is closed.
-        assert data["next"] == {"kind": "workflow", "command": "wave", "args": {}}
-    finally:
-        _REGISTERED.pop("plan", None)
-        _REGISTERED.pop("spec", None)
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0 and data["status"] == "done", data
+    assert data["progress"] is True
+    closure = closure_read(root, CYCLE, "plan", "")
+    assert closure["state"] == "closed" and closure["closed"]
+    closure = closure_read(root, CYCLE, "plan", "")
+    # `next` sends the project to wave: the plan unit is closed.
+    assert data["next"] == {"kind": "workflow", "command": "wave", "args": {}}
 
 
 from vsdd.state.cycles import closure_read  # noqa: E402

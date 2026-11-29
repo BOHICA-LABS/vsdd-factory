@@ -10,7 +10,7 @@ import time
 from . import survey_plan_project as spp
 from .state_fixtures import CYCLE
 
-from vsdd.state.gate_evidence import _REGISTERED, register_gate
+from vsdd.state import gate_evidence
 from vsdd.state.locks import lock_entries
 
 PACKET_HEAD = "# spec\n"
@@ -27,37 +27,34 @@ def _stage_step(root, run_id, stage: str):
     spp.step_record(root, run_id, stage, workflow="spec", subject="")
 
 
-def test_t17_plan_ceiling_decision(tmp_path):
+def test_t17_plan_ceiling_decision(tmp_path, monkeypatch):
     def gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": "",
                 "metrics": {"estimate": {"stories": 3, "waves": 1,
                                          "agents": _AGENTS[0]}}}
 
-    register_gate("plan", gate)
-    try:
-        for name, agents, opens in (("under", 599, False), ("edge", 600, False),
-                                    ("over", 601, True)):
-            _AGENTS[0] = agents
-            root, run_id, _key = _spec_plan_ready(tmp_path, name)
-            code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                       "--json", tmp=tmp_path)
-            data = json.loads(out)
-            assert code == 0, data
-            assert data["status"] == "needs_human" if opens else "done", data
-            ids = [row["id"] for row in data["decisions"]]
-            if opens:
-                assert "plan" in ids
-                _packet_holds(root, "plan")
-            else:
-                assert "plan" not in ids
-    finally:
-        _REGISTERED.pop("plan", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", gate)
+    for name, agents, opens in (("under", 599, False), ("edge", 600, False),
+                                ("over", 601, True)):
+        _AGENTS[0] = agents
+        root, run_id, _key = _spec_plan_ready(tmp_path, name, monkeypatch)
+        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                                   "--json", tmp=tmp_path)
+        data = json.loads(out)
+        assert code == 0, data
+        assert data["status"] == "needs_human" if opens else "done", data
+        ids = [row["id"] for row in data["decisions"]]
+        if opens:
+            assert "plan" in ids
+            _packet_holds(root, "plan")
+        else:
+            assert "plan" not in ids
 
 
 _AGENTS = [599]
 
 
-def _spec_plan_ready(tmp_path, name: str):
+def _spec_plan_ready(tmp_path, name: str, monkeypatch):
     """A plan run whose schedule and review steps are done, and whose spec
     gate passes: the plan close rule's inputs."""
     root = spp.make(tmp_path / name)
@@ -66,16 +63,13 @@ def _spec_plan_ready(tmp_path, name: str):
     def spec_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("spec", spec_gate)
-    try:
-        key = spp.caller_key(root)
-        _code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
-                                    tmp=tmp_path)
-        run_id = json.loads(out)["run_id"]
-        _stage_step(root, run_id, "schedule")
-        _stage_step(root, run_id, "review")
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", spec_gate)
+    key = spp.caller_key(root)
+    _code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
+                                tmp=tmp_path)
+    run_id = json.loads(out)["run_id"]
+    _stage_step(root, run_id, "schedule")
+    _stage_step(root, run_id, "review")
     return root, run_id, key
 
 
@@ -90,92 +84,83 @@ def _packet_holds(root, ident: str) -> None:
     assert packet.splitlines()[2]
 
 
-def test_t17_always_and_approved_plan(tmp_path):
+def test_t17_always_and_approved_plan(tmp_path, monkeypatch):
     def gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": "",
                 "metrics": {"estimate": {"stories": 1, "waves": 1, "agents": 2}}}
 
-    register_gate("plan", gate)
-    try:
-        from tests.unit._repo import set_keys
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", gate)
+    from tests.unit._repo import set_keys
 
-        root, run_id, key = _spec_plan_ready(tmp_path, "always")
-        set_keys(root, "stops", plan="always")
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert [row["id"] for row in data["decisions"]] == ["plan"]
-        assert data["status"] == "needs_human"
+    root, run_id, key = _spec_plan_ready(tmp_path, "always", monkeypatch)
+    set_keys(root, "stops", plan="always")
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert [row["id"] for row in data["decisions"]] == ["plan"]
+    assert data["status"] == "needs_human"
 
-        # An approved plan after the newest entry: no decision opens again —
-        # read off a live successor run, not the ended one. The approval
-        # settles a second after the entries' stamps, strictly after them.
-        from vsdd.state.decisions import decision_read, settle_decision
+    # An approved plan after the newest entry: no decision opens again —
+    # read off a live successor run, not the ended one. The approval
+    # settles a second after the entries' stamps, strictly after them.
+    from vsdd.state.decisions import decision_read, settle_decision
 
-        time.sleep(1.2)
-        settle_decision(root, "plan@" + CYCLE, "approve", [], "", "s")
-        code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
-                                   tmp=tmp_path)
-        successor = json.loads(out)["run_id"]
-        assert successor and successor != run_id
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", successor,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert data["status"] == "done" and data["decisions"] == [], data
-        settled = decision_read(root, f"plan@{CYCLE}").get("settled", "")
-        assert settled
-    finally:
-        _REGISTERED.pop("plan", None)
+    time.sleep(1.2)
+    settle_decision(root, "plan@" + CYCLE, "approve", [], "", "s")
+    code, out, _err = spp.vsdd(root, "survey", "plan", "--json", key=key,
+                               tmp=tmp_path)
+    successor = json.loads(out)["run_id"]
+    assert successor and successor != run_id
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", successor,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert data["status"] == "done" and data["decisions"] == [], data
+    settled = decision_read(root, f"plan@{CYCLE}").get("settled", "")
+    assert settled
 
 
-def test_t17_no_estimate_opens_with_a_fault(tmp_path):
+def test_t17_no_estimate_opens_with_a_fault(tmp_path, monkeypatch):
     def gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": "",
                 "metrics": {}}
 
-    register_gate("plan", gate)
-    try:
-        root, run_id, _key = _spec_plan_ready(tmp_path, "noest")
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert data["ok"] is False  # the fault is named
-        assert "metrics.estimate.agents" in data["error"]
-        assert data["status"] == "needs_human"  # plan open
-        assert [row["id"] for row in data["decisions"]] == ["plan"]
-    finally:
-        _REGISTERED.pop("plan", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", gate)
+    root, run_id, _key = _spec_plan_ready(tmp_path, "noest", monkeypatch)
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert data["ok"] is False  # the fault is named
+    assert "metrics.estimate.agents" in data["error"]
+    assert data["status"] == "needs_human"  # plan open
+    assert [row["id"] for row in data["decisions"]] == ["plan"]
 
 
-def test_t17_evidence_dropped_on_close_kept_on_partial(tmp_path):
+def test_t17_evidence_dropped_on_close_kept_on_partial(tmp_path, monkeypatch):
     from vsdd.state.gate_evidence import evidence_dir
 
     def gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": "",
                 "metrics": {"estimate": {"stories": 1, "waves": 1, "agents": 2}}}
 
-    register_gate("plan", gate)
-    try:
-        root, run_id, _key = _spec_plan_ready(tmp_path, "drop")
-        evidence_dir(root, "plan").mkdir(parents=True, exist_ok=True)
-        code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert data["status"] == "done", data  # the close rule held
-        assert not evidence_dir(root, "plan").exists()  # dropped
+    monkeypatch.setitem(gate_evidence._REGISTERED, "plan", gate)
+    root, run_id, _key = _spec_plan_ready(tmp_path, "drop", monkeypatch)
+    evidence_dir(root, "plan").mkdir(parents=True, exist_ok=True)
+    code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert data["status"] == "done", data  # the close rule held
+    assert not evidence_dir(root, "plan").exists()  # dropped
 
-        # Kept on partial: the plan gate unregistered, the schedule stage is
-        # not done, and the close does not happen.
-        root2, run2, _key = _spec_plan_ready(tmp_path / "keep", "keep")
-        evidence_dir(root2, "plan").mkdir(parents=True, exist_ok=True)
-        _REGISTERED.pop("plan")
-        code, out, _err = spp.vsdd(root2, "checkpoint", "plan", "--run", run2,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert data["status"] == "partial", data
-        assert evidence_dir(root2, "plan").is_dir()
-    finally:
-        _REGISTERED.pop("plan", None)
+    # Kept on partial: the plan gate unregistered, the schedule stage is
+    # not done, and the close does not happen.
+    root2, run2, _key = _spec_plan_ready(tmp_path / "keep", "keep", monkeypatch)
+    evidence_dir(root2, "plan").mkdir(parents=True, exist_ok=True)
+    monkeypatch.delitem(gate_evidence._REGISTERED, "plan")
+    code, out, _err = spp.vsdd(root2, "checkpoint", "plan", "--run", run2,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert data["status"] == "partial", data
+    assert evidence_dir(root2, "plan").is_dir()
 
 
 def test_t18_inventory_and_the_discover_rows(tmp_path):
@@ -242,11 +227,11 @@ def test_t18_the_assess_close_goes_through_open_brief(tmp_path):
     assert [row["id"] for row in data["decisions"]] == ["ideas"], data
 
 
-def test_t19_the_lock_released_on_a_fault_and_ctx_push(tmp_path):
+def test_t19_the_lock_released_on_a_fault_and_ctx_push(tmp_path, monkeypatch):
     """A row after ``push`` sees ``ctx.push``; the checkpoint ends with the
     lock free (T19; the probe row lands after the frame load,
     WR-survey-plan-C2-2)."""
-    root, run_id, _key = _spec_plan_ready(tmp_path, "fault")
+    root, run_id, _key = _spec_plan_ready(tmp_path, "fault", monkeypatch)
     seen_push: list = []
 
     def row_fn(ctx):
@@ -352,15 +337,15 @@ def _last_run_id(root):
     return list(runs_list(root, workflow="spec"))[-1]["id"]
 
 
-def test_t17_closure_writes_only_measured_done_stages(tmp_path):
+def test_t17_closure_writes_only_measured_done_stages(tmp_path, monkeypatch):
     """D2 at the closure (WR-survey-plan-C2-1): a gated stage whose gate
     measured failed — or is not registered — is stored no entry, whatever
     the run's step records hold."""
     from vsdd.state.cycles import closure_read
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
 
     # No spec gate registered: checks is not done, the closure holds review
     # only — the raw done records would store checks too.
+    monkeypatch.delitem(gate_evidence._REGISTERED, "spec", raising=False)
     root, run_id, _key = _spec_run(tmp_path, "closure")
     spp.step_record(root, run_id, "review", workflow="spec", subject="")
     spp.step_record(root, run_id, "checks", workflow="spec", subject="")
@@ -377,20 +362,17 @@ def test_t17_closure_writes_only_measured_done_stages(tmp_path):
     def failed_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": False, "state": "ok", "error": ""}
 
-    register_gate("spec", failed_gate)
-    try:
-        root2, run2, _key = _spec_run(tmp_path / "failed", "failed")
-        spp.step_record(root2, run2, "review", workflow="spec", subject="")
-        spp.step_record(root2, run2, "checks", workflow="spec", subject="")
-        code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0, data
-        stages = (closure_read(root2, CYCLE, "spec", "") or {}).get("stages", {})
-        assert "checks" not in stages, stages
-        assert "review" in stages, stages
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", failed_gate)
+    root2, run2, _key = _spec_run(tmp_path / "failed", "failed")
+    spp.step_record(root2, run2, "review", workflow="spec", subject="")
+    spp.step_record(root2, run2, "checks", workflow="spec", subject="")
+    code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0, data
+    stages = (closure_read(root2, CYCLE, "spec", "") or {}).get("stages", {})
+    assert "checks" not in stages, stages
+    assert "review" in stages, stages
 
 
 def test_t18_the_assess_close_notifies_the_right_packet(tmp_path, monkeypatch):
@@ -453,12 +435,12 @@ def _wait_for_packet(out_path, seconds: float = 20.0) -> bool:
     return False
 
 
-def test_t20_blocked_kinds_and_stuck_count(tmp_path):
+def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
     import json as _json
 
     # An environment block runs through the checkpoint: the decision opens
     # and the status is blocked (3.2's second row).
-    root, run_id, _key = _spec_plan_ready(tmp_path, "outcome")
+    root, run_id, _key = _spec_plan_ready(tmp_path, "outcome", monkeypatch)
     from vsdd.state import steps
 
     result = {
@@ -611,33 +593,29 @@ def test_t19_flush_first_ends_the_run_and_releases_the_lock(tmp_path):
     assert run_read(root, run_id).get("ended"), data
 
 
-def test_t19_a_reconcile_refusal_is_a_loud_note(tmp_path):
+def test_t19_a_reconcile_refusal_is_a_loud_note(tmp_path, monkeypatch):
     """The close's request reconciliation refusing is the checkpoint's
     error, never silence (5.1; WR-survey-plan-19)."""
     from vsdd.state.decisions import decision_read
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
 
     def spec_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("spec", spec_gate)
-    try:
-        root, run_id, _key = _spec_run(tmp_path, "reconcile")
-        requests = root / ".factory" / "requests"
-        requests.mkdir(parents=True, exist_ok=True)
-        (requests / "CR-001.md").write_text("A change request\n", encoding="utf-8")
-        spp.step_record(root, run_id, "review", workflow="spec", subject="")
-        spp.step_record(root, run_id, "checks", workflow="spec", subject="")
-        code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 1, data
-        assert data["ok"] is False, data
-        assert "CR-001.md" in data["error"], data
-        record = decision_read(root, f"spec@{CYCLE}")
-        assert record["status"] == "open"  # the close itself stands
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", spec_gate)
+    root, run_id, _key = _spec_run(tmp_path, "reconcile")
+    requests = root / ".factory" / "requests"
+    requests.mkdir(parents=True, exist_ok=True)
+    (requests / "CR-001.md").write_text("A change request\n", encoding="utf-8")
+    spp.step_record(root, run_id, "review", workflow="spec", subject="")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="")
+    code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 1, data
+    assert data["ok"] is False, data
+    assert "CR-001.md" in data["error"], data
+    record = decision_read(root, f"spec@{CYCLE}")
+    assert record["status"] == "open"  # the close itself stands
 
 
 def _invalidate_spec(root, *, commit: bool) -> None:
@@ -651,85 +629,76 @@ def _invalidate_spec(root, *, commit: bool) -> None:
     assert not commit
 
 
-def test_t17_packet_budget_sections_and_accepted(tmp_path):
+def test_t17_packet_budget_sections_and_accepted(tmp_path, monkeypatch):
     """Packets stay within PACKET_CAP with the head and the decide lines
     whole; the issues and recommended lines travel; an ingest close stores
     accepted (WR-survey-plan-17)."""
     from vsdd.state.decisions import decision_read
-    from vsdd.state.gate_evidence import _REGISTERED, register_gate
 
     def spec_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("spec", spec_gate)
-    try:
-        # The budget: 2,000 issues lines, the packet within the cap. Four
-        # records carry them: one step record holds 64,000 bytes at most.
-        root, run_id, _key = _spec_run(tmp_path, "budget")
-        for chunk in range(4):
-            flood = [
-                f"the queue depth exceeds the budget on story "
-                f"{chunk * 500 + index}"
-                for index in range(500)
-            ]
-            spp.step_record(root, run_id, f"flood-{chunk}", workflow="spec",
-                            subject="", data={"feasibility": {"issues": flood}})
-        spp.step_record(root, run_id, "review", workflow="spec", subject="")
-        spp.step_record(root, run_id, "checks", workflow="spec", subject="")
-        code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0, data
-        _packet_holds(root, "spec")
-        packet = (root / ".factory" / "cycles" / CYCLE / "decisions" /
-                  "spec.md").read_text(encoding="utf-8")
-        assert "## How to decide" in packet  # the choice heading
-        assert "vsdd decide spec" in packet  # the decide lines survive
-        # The sections' lines travel when the budget lets them.
-        root2, run2, _key = _spec_run(tmp_path / "lines", "lines")
-        spp.step_record(root2, run2, "review", workflow="spec", subject="",
-                        data={"feasibility": {"issues": ["the queue depth hurts"]},
-                              "recommended": ["raise the budget"]})
-        spp.step_record(root2, run2, "checks", workflow="spec", subject="")
-        code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
-                                   "--json", tmp=tmp_path)
-        packet2 = (root2 / ".factory" / "cycles" / CYCLE / "decisions" /
-                   "spec.md").read_text(encoding="utf-8")
-        assert "- the queue depth hurts" in packet2
-        assert "- raise the budget" in packet2
-    finally:
-        _REGISTERED.pop("spec", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", spec_gate)
+    # The budget: 2,000 issues lines, the packet within the cap. Four
+    # records carry them: one step record holds 64,000 bytes at most.
+    root, run_id, _key = _spec_run(tmp_path, "budget")
+    for chunk in range(4):
+        flood = [
+            f"the queue depth exceeds the budget on story "
+            f"{chunk * 500 + index}"
+            for index in range(500)
+        ]
+        spp.step_record(root, run_id, f"flood-{chunk}", workflow="spec",
+                        subject="", data={"feasibility": {"issues": flood}})
+    spp.step_record(root, run_id, "review", workflow="spec", subject="")
+    spp.step_record(root, run_id, "checks", workflow="spec", subject="")
+    code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0, data
+    _packet_holds(root, "spec")
+    packet = (root / ".factory" / "cycles" / CYCLE / "decisions" /
+              "spec.md").read_text(encoding="utf-8")
+    assert "## How to decide" in packet  # the choice heading
+    assert "vsdd decide spec" in packet  # the decide lines survive
+    # The sections' lines travel when the budget lets them.
+    root2, run2, _key = _spec_run(tmp_path / "lines", "lines")
+    spp.step_record(root2, run2, "review", workflow="spec", subject="",
+                    data={"feasibility": {"issues": ["the queue depth hurts"]},
+                          "recommended": ["raise the budget"]})
+    spp.step_record(root2, run2, "checks", workflow="spec", subject="")
+    code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
+                               "--json", tmp=tmp_path)
+    packet2 = (root2 / ".factory" / "cycles" / CYCLE / "decisions" /
+               "spec.md").read_text(encoding="utf-8")
+    assert "- the queue depth hurts" in packet2
+    assert "- raise the budget" in packet2
 
     # The ingest close stores accepted: the ADR ids not rejected.
-    from vsdd.state.gate_evidence import _REGISTERED as registered
-
     def ingest_gate(root, subject, run, wait=0, retry=""):
         return {"ok": True, "passed": True, "state": "ok", "error": ""}
 
-    register_gate("ingest", ingest_gate)
-    try:
-        root3 = spp.make(tmp_path / "accepted")
-        adr = root3 / ".factory" / "specs" / "architecture" / "decisions"
-        adr.mkdir(parents=True, exist_ok=True)
-        (adr / "ADR-001.md").write_text(
-            "---\nid: ADR-001\ntitle: The queue sizing\nstatus: proposed\n---\n\n"
-            "The queue is sized.\n",
-            encoding="utf-8",
-        )
-        key3 = spp.caller_key(root3)
-        code, out, _err = spp.vsdd(root3, "survey", "ingest", "--json",
-                                   key=key3, tmp=tmp_path)
-        run3 = json.loads(out)["run_id"]
-        for stage in ("review", "coverage"):
-            spp.step_record(root3, run3, stage, workflow="ingest", subject="")
-        code, out, _err = spp.vsdd(root3, "checkpoint", "ingest", "--run", run3,
-                                   "--json", tmp=tmp_path)
-        data = json.loads(out)
-        assert code == 0, data
-        record = decision_read(root3, "spec@_standing")
-        assert record["accepted"] == ["ADR-001"], record
-    finally:
-        registered.pop("ingest", None)
+    monkeypatch.setitem(gate_evidence._REGISTERED, "ingest", ingest_gate)
+    root3 = spp.make(tmp_path / "accepted")
+    adr = root3 / ".factory" / "specs" / "architecture" / "decisions"
+    adr.mkdir(parents=True, exist_ok=True)
+    (adr / "ADR-001.md").write_text(
+        "---\nid: ADR-001\ntitle: The queue sizing\nstatus: proposed\n---\n\n"
+        "The queue is sized.\n",
+        encoding="utf-8",
+    )
+    key3 = spp.caller_key(root3)
+    code, out, _err = spp.vsdd(root3, "survey", "ingest", "--json",
+                               key=key3, tmp=tmp_path)
+    run3 = json.loads(out)["run_id"]
+    for stage in ("review", "coverage"):
+        spp.step_record(root3, run3, stage, workflow="ingest", subject="")
+    code, out, _err = spp.vsdd(root3, "checkpoint", "ingest", "--run", run3,
+                               "--json", tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0, data
+    record = decision_read(root3, "spec@_standing")
+    assert record["accepted"] == ["ADR-001"], record
 
 
 def _FRAME():

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-gate-registry-C1-1",
+    "origin": "fix-gate-registry, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_state_gate_evidence.py (test_evidence_lookup, lines 244-246)",
+    "problem": "Not caused by this unit's change; met on the way and named, not corrected, in the fixer's outcome. test_evidence_lookup installs a sentinel with gate_evidence.register_gate('performance', sentinel) and never takes it back. The fixture gate_registry_standing in next/tests/conftest.py restores it in silence, because 'performance' is not in gate_evidence.GATES, so nothing leaks today. But it is the last test of next/tests that writes the registry raw, and it is why the fixture cannot fail every added name: with the 'name in module.GATES' filter of _gate_registry_judge dropped, this test fails at teardown.",
+    "proposed_resolution": "In test_evidence_lookup take monkeypatch and install with monkeypatch.setitem(gate_evidence._REGISTERED, 'performance', sentinel), keeping the two asserts around it (registered_gate('performance') is None before, is sentinel after). Test: the file passes as it stands. Break: drop the GATES filter of the 'installed' list in tests/conftest.py _gate_registry_judge in a scratch copy; test_evidence_lookup then passes where, before the change, it fails naming 'performance'.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-gate-registry-C1-2",
+    "origin": "fix-gate-registry, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_status_report.py (line 631)",
+    "problem": "Not caused by this unit's change; it is there at the base 0c2273154 too (ruff on the base text reports the same one finding). The default ruff rule set reports F401 at line 631: 'from vsdd.state import locks as locks_store' is imported and not used. It is dead code in a test file only.",
+    "proposed_resolution": "Remove the import at next/tests/unit/test_status_report.py line 631. Test: uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py prints 'All checks passed!' and the file's tests pass as before. Break: put the import back, and the ruff line reports F401 again.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]
