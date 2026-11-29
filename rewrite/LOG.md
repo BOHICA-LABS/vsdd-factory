@@ -3828,6 +3828,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`fix-driver-attribution` reported at 17:31 with nothing open** (one pass; `ORCH-32` fixed and confirmed, three
   breaks run by the confirmer and two of its own). Sealed, replayed onto the tip at 17:32 (`d5585c31`); its real
   story run started at 17:32. It lands with `fix-walls-identity` on one full check.
-- **The preparation of wave 4's planning launched at 17:34** (`wo7fn7hn3`; a new script,
+- **The preparation of wave 4's planning launched at 17:33** (`wo7fn7hn3`; a new script,
   `rewrite/workflows/widen-plan-prep.js`): the preliminary order file of wave 4 and its triage file, which the close
   of wave 3 did not return. The planning groups are launched when the stack is quiet.
+- **The real story run from `fix-driver-attribution` passed** (17:32 to 17:37, 13 of 13 checks;
+  `results/fix-driver-attribution-story.json`): the session's recorded `--settings` value holds the sandbox off and
+  the two attribution keys empty. Read beside `prelude`'s run of 17:14, made without the keys: in neither does a
+  builder's commit carry an attribution line (the methods' sentence already keeps it out), so the pair does not
+  show what the keys add for a dispatched step.
