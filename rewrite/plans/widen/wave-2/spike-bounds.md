@@ -340,3 +340,11 @@ search of `rewrite/spec/` for `spike_walls_unbuilt` and `spike_attach`.
    type. (c) Once, before this unit is cut: an Agent-tool dispatch with `isolation: worktree` runs in
    a linked worktree of the project under `<project>/.claude/worktrees/` (item 81: a workflow step
    only); if not, 3.4 needs another proof.
+
+**Amended on 2026-11-29** (the orchestrating session, from the unit's third round, WR-spike-bounds-C2-1): the
+error row of 3.2 for `asker_types` reads "`asker_types` the same, but `StoreRefused` `runners_full` where the
+pairing must create the runner's record and the file holds 64 already". It is unreachable in ordinary use,
+because `note_runner` makes the record at the runner's first sight, before a `spike open` pairs it; the record
+spec says so. And the rule compares the step key alone: no run is read from the platform's run directory
+(WR-spike-bounds-2); the comparison of runs returns with the label the unit `prelude` writes.
+

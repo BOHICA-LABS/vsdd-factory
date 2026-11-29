@@ -66,6 +66,27 @@ fix-walls-anchor  hunk next/tests/hooks/test_walls_read_*.py
 fix-walls-anchor  hunk next/tests/hooks/cases/read-walls.toml
 fix-walls-anchor  hunk rewrite/spec/rules/read-walls.md
 fix-walls-anchor  hunk rewrite/spec/topics/hook-platform-facts.md
+# Sanctioned at the round's close (2026-11-29): the Grep glob reading moved to a topic page of its own, with its
+# registry file, so that rules/read-walls.md keeps two sentences it had lost and stays under 16 KB (fix-walls-anchor-C1-1).
+fix-walls-anchor  own  rewrite/spec/topics/grep-glob-readings.md
+fix-walls-anchor  own  rewrite/spec/registry.d/grep-glob-readings.toml
+# The round fix-paths-long (2026-11-29, on the trunk): ORCH-25, the path helper's listing crashes a guard rule on a
+# long word, on a word below a file and on a component longer than a name may be.
+fix-paths-long  own  rewrite/findings/outcomes/fix-paths-long*.json
+fix-paths-long  own  next/tests/hooks/test_paths_unlistable.py
+fix-paths-long  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+# The round fix-trunk-smalls (2026-11-29, on the trunk): four small findings of landed code, ORCH-21, -22, -24, -26.
+fix-trunk-smalls  own  rewrite/findings/outcomes/fix-trunk-smalls*.json
+fix-trunk-smalls  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-trunk-smalls  hunk next/tests/unit/test_catalogue_validate.py
+fix-trunk-smalls  hunk next/tests/unit/test_artifacts.py
+fix-trunk-smalls  hunk next/tests/hooks/test_artifacts_rule_rule.py
+fix-trunk-smalls  hunk next/plugins/vsdd-factory/methods/research.md
+fix-trunk-smalls  hunk next/plugins/vsdd-factory/methods/market-intel.md
+fix-trunk-smalls  hunk next/plugins/vsdd-factory/templates/research-report.md
+fix-trunk-smalls  hunk next/plugins/vsdd-factory/py/vsdd/gates/treejob.py
+fix-trunk-smalls  hunk next/tests/unit/test_gate_wave_tree.py
+fix-trunk-smalls  hunk next/tests/unit/test_export_engine.py
 
 # The round on the trunk after team-core's landing (2026-11-28, the orchestrating session): WR-team-core-C1-1 and
 # -C2-1 (one character reader of the git configuration with a generated differential test) and WB-team-core-4 (the
@@ -302,6 +323,25 @@ survey-story  hunk rewrite/spec/topics/status-report.md
 survey-story  hunk next/plugins/vsdd-factory/py/vsdd/events.py
 survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py
 survey-story  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
+# Sanctioned at its close (2026-11-29, the orchestrating session), each named by the unit's review or by its fix
+# rounds: one public function in the hook core, quarantine_fix, the one home of the remedy line for a crashing rule,
+# which the status row of repeated rule errors prints (WR-survey-story-5); the cycle-scoped query amendments_active
+# and the public spike_release_due in the request store, with their callers in survey-plan's modules and the settle
+# test's rename to the public reopen_stale_spec (WR-survey-story-2 and -10); the mission line of a spike packet
+# (WR-survey-story-6); one optional field, rule, on a problem of the status schema, in both copies
+# (WR-survey-story-C1-3); the selftest's events test that widen-survey-plan-r3-C2-2 asked for; the reasoned entry
+# for push_rows in survey-plan's lint of broad handlers; the sentence of hook-failure.md that names the count.
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/requests.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+survey-story  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py
+survey-story  hunk next/plugins/vsdd-factory/schemas/status.schema.json
+survey-story  hunk rewrite/spec/schemas/status.schema.json
+survey-story  hunk next/tests/unit/test_session_rules_selftest.py
+survey-story  hunk next/tests/unit/test_survey_plan_lint.py
+survey-story  hunk next/tests/unit/test_survey_plan_settle.py
+survey-story  hunk rewrite/spec/topics/hook-failure.md
 
 status  own  next/plugins/vsdd-factory/py/vsdd/state/status_report.py
 status  own  next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
@@ -543,6 +583,11 @@ flags-core  hunk next/tests/unit/test_artifacts_rule_lock.py
 flags-core  hunk next/tests/unit/test_config_set_schema.py
 flags-core  hunk next/tests/unit/test_records_locks_pred.py
 flags-core  hunk rewrite/spec/topics/state-layout.md
+# Sanctioned at the close of its third round (2026-11-29): a test of the artifacts rule stood a row named flag in for
+# an unanswered cell and deleted it afterwards, which with this unit's real [flag] row removed that row from the
+# cached registry and took eleven of the unit's tests down in suite order; it stands in a row of its own name
+# (widen-flags-core-r3-C1-1).
+flags-core  hunk next/tests/unit/test_artifacts_rule_validate.py
 
 # ---------------------------------------------------------------- rules group
 
@@ -631,6 +676,17 @@ rules-order  hunk rewrite/spec/rules/tests-first.md
 rules-order  hunk rewrite/spec/rules/decisions.md
 rules-order  hunk rewrite/spec/rules/step-results.md
 rules-order  hunk rewrite/spec/rules/write-scopes.md
+# Sanctioned at its close (2026-11-29, the orchestrating session), each named by the unit's builder or its rounds:
+# two tests of hook-core's files that the unit's own decisions (the decisions row in the registry; D6's
+# config_invalid) made stale and that are re-pointed (WB-rules-order-3 and -5); the placeholders of two case tables
+# quoted where they ride shell text, with the gate guard's test that showed it (WR-gate-guard-11, WR-rules-order-11);
+# the stand-in test of walled findings in step-results, replaced by the unit's own (D8).
+rules-order  hunk next/tests/hooks/test_hook_core_prompt.py
+rules-order  hunk next/tests/hooks/test_rules_fail_closed.py
+rules-order  hunk next/tests/hooks/cases/read-walls.toml
+rules-order  hunk next/tests/hooks/cases/tests-first.toml
+rules-order  hunk next/tests/hooks/test_gate_guard_subcommands.py
+rules-order  hunk next/tests/hooks/test_step_results.py
 
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/hooks/edits.py
@@ -704,6 +760,12 @@ spike-bounds  hunk rewrite/spec/tables/rules.toml
 # unclassified Bash target is narrowed for the spike row, in _check_bash_unclassified and nowhere else in the
 # file; rules-order holds the file and meets the hunk on replay.
 spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
+# Sanctioned at the close of its third round (2026-11-29): with the granted hunk go the two tests of the write walls
+# that pinned the earlier verdict for the spike row, and the three sentences of the rule's spec that name the row's
+# exception (WR-spike-bounds-8, widen-spike-bounds-r3-C1-1 part 3).
+spike-bounds  hunk next/tests/hooks/test_walls_write_differential.py
+spike-bounds  hunk next/tests/hooks/test_walls_write_shell.py
+spike-bounds  hunk rewrite/spec/rules/write-scopes.md
 
 rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/rules/secrets.py
 rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/hooks/webcalls.py
@@ -1016,6 +1078,9 @@ origin-manifest  hunk next/tools/build.py
 # One row: origin.install (ORDER.md 6.2, R6).
 origin-manifest  hunk next/plugins/vsdd-factory/py/vsdd/doctor/table.py
 origin-manifest  hunk rewrite/spec/packaging/workflow-manifest.md
+# Sanctioned at its close (2026-11-29): one sentence of doctor's command page that names the wire line of the row
+# origin.install as a known warning of this stage, until the unit origin-verdict wires PostToolUse (WR-origin-manifest-13).
+origin-manifest  hunk rewrite/spec/commands/doctor.md
 
 # ---------------------------------------------------------------- agents group
 # No agent unit has a line for next/tests/lint/test_agent_files.py. A stamped region of an agent

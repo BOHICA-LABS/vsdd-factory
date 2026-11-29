@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-flags-core-r3-C2-1",
+  "unit": "fix-flags-core"
+ },
+ {
+  "id": "WR-flags-core-F1-1",
+  "unit": "fix-flags-core"
+ },
+ {
+  "id": "WB-flags-core-4",
+  "unit": "fix-flags-core"
+ },
+ {
+  "id": "WR-flags-core-F1-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-core-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-flags-core-5",
+  "unit": "flags-plan"
+ },
+ {
+  "id": "WB-flags-core-6",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-flags-core-7",
+  "unit": "fix-flags-core"
+ },
+ {
+  "id": "WB-flags-core-8",
+  "unit": "close-out"
+ }
+]

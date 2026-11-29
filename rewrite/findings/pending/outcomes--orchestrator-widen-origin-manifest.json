@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WR-origin-manifest-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "The record the unit's two confirmations asked for; the fixer's last file had it as fixed. Built here: only the meanwhile part, the sentence of rewrite/spec/commands/doctor.md and of the checks_origin.py docstring that names the wire line of the row origin.install as a known warning of this stage (a sanctioned hunk). For P4, in the unit origin-verdict (wave 3): it wires PostToolUse for Workflow in the rule registry (tools/build.py regenerates hooks.json), replaces the like_sound comparisons of the wire line in tests/unit/test_origin_manifest_install.py::TestDoctorRow by an assertion that the sound copy shows no origin.install.wire line, and drops the known-line sentence from both places. Until then every doctor run on a sound install prints that warning, with a remedy that cannot remove it; the statement is true and the exit status is untouched.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of origin-verdict from the unit origin-manifest)"
+ },
+ {
+  "id": "WB-origin-manifest-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (OM-1). For B4a, in the unit prelude (wave 3), which holds rewrite/spec/packaging/build-step.md: 'tools/build.py generates six things' becomes seven; 'The build generates nothing for the hook runner from the workflows:' becomes 'From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:'; the table of generated files gains the row for py/vsdd/hooks/workflow-scripts.toml.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of prelude from the unit origin-manifest)"
+ },
+ {
+  "id": "WB-origin-manifest-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (OM-2). For B3, in the next spec round on the trunk after this unit has landed: the runner's file list of rewrite/spec/packaging/python-package.md gains py/vsdd/hooks/workflow_manifest.py and the generated, committed py/vsdd/hooks/workflow-scripts.toml.",
+  "where": "rewrite/STATE.md (held for the spec round after the unit's landing)"
+ },
+ {
+  "id": "WB-origin-manifest-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (OM-4). For P3 and B8, in the next probe round: a leg that sets CLAUDE_CODE_SKIP_PROMPT_HISTORY to '', ' 1', '2' and 'true' on a real session and records which leave a transcript; then the O-INSTALL row narrows to the measured set or keeps 'any other value unmeasured' knowingly. Until then the row prints an unmeasured line for every value but 1, 0 and absent.",
+  "where": "rewrite/STATE.md (the next probe round)"
+ },
+ {
+  "id": "D36-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1 to 5 are built here (the seventh product, the reader, the text rules, the git attribute, the generated manifest). Remainder for B4a, the unit prelude: the wording of packaging/build-step.md, which is WB-origin-manifest-1.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of prelude from the unit origin-manifest)"
+ },
+ {
+  "id": "D36-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "The probe's fact is built in and recorded (item 94 of topics/platform-proven-7.md, round 9: the launched text is byte-identical to the file, so ASCII_ONLY is false and the prelude keeps its two characters). Remainder for P3, the unit origin-proof (wave 5): the Linux leg of the probe and the conformance row of packaging/proof-script-origin.md.",
+  "where": "rewrite/plans/widen/ORDER.md (origin-proof, wave 5)"
+ },
+ {
+  "id": "D36-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "O-INSTALL's row of vsdd doctor is built here, with the variable read by its value. Remainder for P5, the unit origin-report (wave 4): O-REPORT's row.",
+  "where": "rewrite/plans/widen/ORDER.md (origin-report, wave 4)"
+ }
+]

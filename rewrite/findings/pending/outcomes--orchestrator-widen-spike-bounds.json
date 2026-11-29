@@ -1,0 +1,104 @@
+[
+ {
+  "id": "WR-spike-bounds-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's third round, through the one hunk the orchestrating session granted it in rules/write_scopes.py (_check_bash_unclassified): for the row that grants own-worktree, an unclassified Bash target outside the runner's own roots and the temporary region is class_not_granted; the pass stays for every other row. Confirmed: the four shell forms of plan 1.4's B3 block, the acceptance test lost its expected-failure mark, and its break fails. The entry is the second filing of WR-spike-bounds-8.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "WR-spike-bounds-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's third round, through the one hunk the orchestrating session granted it in rules/write_scopes.py (_check_bash_unclassified): for the row that grants own-worktree, an unclassified Bash target outside the runner's own roots and the temporary region is class_not_granted; the pass stays for every other row. Confirmed: the four shell forms of plan 1.4's B3 block, the acceptance test lost its expected-failure mark, and its break fails. The entry is the first filing of WR-spike-bounds-8.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py"
+ },
+ {
+  "id": "WB-spike-bounds-4",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's first fix round, under the sanction of its launch note 6: the cross test's two run_hook calls pass the environment base_env gives and the dispatching asker is the implementer, whose row reads no holdout. The test passes in the unit's set (2,340 passed at the last mark). The file is a sanctioned hunk of the unit.",
+  "where": "next/tests/cross/test_spike_bounds__agents_analysis.py"
+ },
+ {
+  "id": "WR-spike-bounds-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "The same change as WB-spike-bounds-4, recorded by the fixer: the two helper fixes stand and the assertions are untouched.",
+  "where": "next/tests/cross/test_spike_bounds__agents_analysis.py"
+ },
+ {
+  "id": "SB-2",
+  "outcome": "fixed",
+  "what_was_done": "The row of the rules table stays as built, and the edit is sanctioned: a hunk line for rewrite/spec/tables/rules.toml stands in the unit's lines of wave-2/paths.txt.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of spike-bounds)"
+ },
+ {
+  "id": "SB-4",
+  "outcome": "fixed",
+  "what_was_done": "The first bound's closing sentence stands in the rule spec as the entry quotes it, with the plain-program clause apart at lines 38 and 39; the third round corrected the record's quote (WR-spike-bounds-12) and changed no spec text.",
+  "where": "rewrite/spec/rules/spike-bounds.md"
+ },
+ {
+  "id": "SB-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The record spec's sentence stands as built (the store deletes nothing; the bound at 64 runner records is a refusal). Remainder for H9, in the unit survey-build (wave 3): a survey removes the session files of sessions that are over.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of survey-build from the unit spike-bounds)"
+ },
+ {
+  "id": "WR-spike-bounds-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's. For the corpus of ordinary commands under a temporary directory with a space: the unit rules-order made the loaders quote the values they substitute (WR-rules-order-11) and its third round quotes the three entries that still carry a bare placeholder and extends the test of placeholders to the corpus (WR-rules-order-12). When rules-order has landed, test_ordinary_commands is run under the spaced TMPDIR; what is left then goes to lint-close.",
+  "where": "rewrite/plans/widen/launch/widen-rules-order-r3.json (WR-rules-order-12)"
+ },
+ {
+  "id": "WR-spike-bounds-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H6, in the unit rules-bash (wave 3), which holds auto-allow's hunks next: the recursive branch of rules/auto_allow.py judges the wall row's own read_deny, not the list read-walls judges by (for the spike row, the row's list joined with the ledger entry's); it reads the joined list as read_walls._deny_list does, with a test in which an entry denies a class the row does not name: the recursive command is not auto-allowed. Until then the allow and the block can name different walls for a spike runner; the block still holds.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of rules-bash from the unit spike-bounds)"
+ },
+ {
+  "id": "WB-spike-bounds-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk after this unit has landed (the spec is true of the code only then). rewrite/spec/rules/read-walls.md (and the topic page the round fix-walls-anchor split from it) still gives the code spike_walls_unbuilt for the spike row's paths, searches, shell reads and addresses and lists it among the block codes; this unit removes the code. The rows go, and the page says that the spike row is judged by its read_deny joined with the read_deny of the runner's ledger entry ([[record:spike-admission]]).",
+  "where": "rewrite/STATE.md (held for the spec round after the unit's landing)"
+ },
+ {
+  "id": "WB-spike-bounds-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk after this unit has landed (the spec is true of the code only then). One sentence in [[rule:spike-bounds]] and one in [[command:spike-record]] that say what is built: a named entry that the runner's own session opened carries that session's line from the open, so the refusal of a finish without an increment fires only for a named entry another session opened. Whether the open should write no line is registers-spikes' question and is not reopened here.",
+  "where": "rewrite/STATE.md (held for the spec round after the unit's landing)"
+ },
+ {
+  "id": "WB-spike-bounds-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round on the trunk after this unit has landed (the spec is true of the code only then). One sentence in the state design's lock paragraph: store.locked is re-entrant in one thread, so a wait bound bites only across processes or threads.",
+  "where": "rewrite/STATE.md (held for the spec round after the unit's landing)"
+ },
+ {
+  "id": "widen-spike-bounds-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a short round on the trunk after this unit has landed (fix-spike-walls; rewrite/workflows/widen-fix-open.js). Caused by the third round's hunk; no unsafe pass: the two shell forms that pass through a symlink land in regions the runner is granted (its own worktree, the temporary region), where the Write tool refuses the same path by its lexical form. The shell and the Write tool get one verdict a path, by one of the two ways the entry gives; the redundant realpath and the unreachable guard of _own_reach go; the module docstring names the spike row's exception; test_symlink_probes becomes a differential of the two tools over the three paths. Not on the path of ordinary use: each case needs a symlink.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, after the unit's landing)"
+ },
+ {
+  "id": "widen-spike-bounds-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a short round on the trunk after this unit has landed (fix-spike-walls; rewrite/workflows/widen-fix-open.js). Not caused by this unit: on the trunk the spike row is refused before it gets this far. A spike runner with an open entry is refused read-walls/class_denied for a command whose standard input is /dev/null (ls </dev/null, git status </dev/null, python3 -m pytest -q </dev/null). The unit agents-reviewers, closed and not landed, exempts the devices in the Bash word lookup of read_walls.py for every row (WR-agents-reviewers-1: /dev/null, the standard streams, /dev/tty, /dev/fd/<n>). When both units stand on one stack the four commands are measured for the spike row: if the exemption reaches a '<' redirect they pass and the round adds only their corpus rows and corrects the comment of walls.toml and the sentence of information-walls.md; if not, the round extends the exemption to the redirect's target.",
+  "where": "rewrite/STATE.md (the round fix-spike-walls, after the unit's landing)"
+ },
+ {
+  "id": "widen-spike-bounds-r3-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-20, measured on this unit's tree by its confirmer: with the unit's files the plugin is 3,175,571 bytes, 29,843 over the cap of the lint check L-SIZE. The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The unit lands after the answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "WR-registers-spikes-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "This unit's half is built: the rule records the step key of a spike step from the step journal and refuses an opening that names another step; it compares no run (its third round took the comparison with the platform's run directory out, WR-spike-bounds-2). The shipped label of a spike step still carries the question, so nothing is recorded in a shipped run until the unit prelude (B4a, wave 3) labels the step with its key and vsdd's run id; its launch note says so.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of prelude from the unit spike-bounds)"
+ },
+ {
+  "id": "P3COV-08",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part 1 is built here (spike open claims the admission itself at the question-file entrance) and part 2 rejected for the plan's D2. Remainder, part 3: probe 35's ordering case, a platform probe of package B8, which is the orchestrating session's: it joins the next probe round.",
+  "where": "rewrite/STATE.md (the next probe round)"
+ }
+]

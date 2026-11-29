@@ -1,0 +1,68 @@
+[
+ {
+  "id": "widen-flags-core-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For F1. In a short round on the trunk after this unit has landed (fix-flags-core; rewrite/workflows/widen-fix-open.js). The opening of state/gitrun.py's module docstring claims every git call the product makes; it says 'every git call made through this module', and the test of the docstring asserts that the wider claim is gone. A docstring and one assertion; the other modules' own git calls stay where they are.",
+  "where": "rewrite/STATE.md (the round fix-flags-core, after the unit's landing)"
+ },
+ {
+  "id": "WR-flags-core-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4. In a short round on the trunk after this unit has landed (fix-flags-core; rewrite/workflows/widen-fix-open.js). In state/artifact_lock.py the problem lock_unreadable names the state directory where it could name the artifact whose lock was being measured: the message and the problem's path carry the rel, the store fault's own naming of the story file kept. The case exists only with this unit's flag records, so it cannot be made before the unit lands.",
+  "where": "rewrite/STATE.md (the round fix-flags-core, after the unit's landing)"
+ },
+ {
+  "id": "WB-flags-core-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 (FC-1 of the unit's plan). In a short round on the trunk after this unit has landed (fix-flags-core; rewrite/workflows/widen-fix-open.js). One assertion in hook-core's fingerprint tests that the fingerprinted section list and the flags loader's section stay in step when a flags key is added.",
+  "where": "rewrite/STATE.md (the round fix-flags-core, after the unit's landing)"
+ },
+ {
+  "id": "WR-flags-core-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C2, in the next spec round on the trunk after this unit has landed: rewrite/spec/topics/project-configuration.md, lines 256 to 258, still says the loader rejects a [flags] section; it says the loader reads it (the two tables and the repository flags table, [[config:flags]]), and the annotated example gains the section.",
+  "where": "rewrite/STATE.md (held for the spec round after the unit's landing)"
+ },
+ {
+  "id": "WR-flags-core-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "Not this unit's, and no longer there: the cross test test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules was corrected by the units that own it before this unit's replay base (the trunk commit 0bd364c9 holds wave-checks and its rounds). It passes in the set of the unit's third round, where the one failure of 2,463 is L-SIZE.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py (on the trunk)"
+ },
+ {
+  "id": "WB-flags-core-3",
+  "outcome": "fixed",
+  "what_was_done": "The plan is amended (rewrite/plans/widen/wave-2/flags-core.md, 'Amended on 2026-11-29'): the refusal of a record in a subdirectory is unknown_artifact_path, exit 1, as built; the row's code cell id_mismatch is superseded. No code changes.",
+  "where": "rewrite/plans/widen/wave-2/flags-core.md"
+ },
+ {
+  "id": "WB-flags-core-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1, through the unit close-out (wave 6), or sooner by a round that changes the parity helper: tests/unit/config_schema_parity.py misplaces its wrong-type mutation for a sampled member of an open map inside a section node and reports two findings that the loader does not have; the unit's cross test isolates the two. A test helper only.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-flags-core-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (FC-6). For F5, in the unit flags-plan (wave 3): config.leaf gains the leaf form flags.<k> for the person's keys, with the cross test through the real loader; until then vsdd config set cannot set a flags key.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of flags-plan from the unit flags-core)"
+ },
+ {
+  "id": "WB-flags-core-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (FC-2). Through the unit close-out (wave 6): the computed state 'on' of a live flag needs the fact that the cycle which delivered the enabling story has closed; close-out homes that fact and the flags units read it through the records module.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-flags-core-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (FC-5). For G2. In a short round on the trunk after this unit has landed (fix-flags-core; rewrite/workflows/widen-fix-open.js). gates/diffpatch.py::write_patch reads a diff as text, so a story that adds a file which is not UTF-8 raises UnicodeDecodeError in a gate; it reads the diff through gitrun.git_bytes, which this unit adds, with a test that fails on the break. The writer is on the trunk since the unit baseline landed; the bytes reader comes with this unit, so the fix follows its landing.",
+  "where": "rewrite/STATE.md (the round fix-flags-core, after the unit's landing)"
+ },
+ {
+  "id": "WB-flags-core-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (FC-4). For H4, through the unit close-out (wave 6): the artifacts rule states the case-folding fact in its remedy for a content mismatch on a folded path (where the platform folds case, a write to a name that differs only in case lands in the existing file). No change of flags code.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

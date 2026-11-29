@@ -37,6 +37,11 @@ group = "index"
 sources = ["BLUEPRINT.md#10"]
 
 [topic.platform-proven-8]
-summary = "Round-10 platform probes as their independent check left them (items 100 to 108) and item 109, unchecked: $ARGUMENTS in a skill, a script's budget, parallel()'s width, an open data object, shell start-up variables, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label, the built plugin's typed fork, legs not run; evidence in rewrite/spike/probes-round-10/."
+summary = "Round-10 platform probes as their independent check left them (items 100 to 108): $ARGUMENTS in a skill, a script's budget, parallel()'s width, an open data object, shell start-up variables, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label, legs not run; evidence in rewrite/spike/probes-round-10/."
+group = "index"
+sources = ["BLUEPRINT.md#10"]
+
+[topic.platform-proven-9]
+summary = "Item 109, leg P10-2 of the round-10 platform probes as its independent check left it: the built plugin's typed forked research skill, whose reply is the session's; the agent file's type, model and effort; MCP tools that file lists, offered whole where a server had them, some called, in both spellings; ToolSearch not offered; evidence in rewrite/spike/probes-round-10/skills/P10-2/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]

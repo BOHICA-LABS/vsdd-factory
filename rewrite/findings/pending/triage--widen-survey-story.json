@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-survey-story-C1-4",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WR-survey-story-F1-1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WB-survey-story-2",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WB-baseline-SP-1",
+  "unit": "survey-build"
+ },
+ {
+  "id": "P3OPS-14",
+  "unit": "close-out"
+ },
+ {
+  "id": "CL-R2",
+  "unit": "close-out"
+ }
+]

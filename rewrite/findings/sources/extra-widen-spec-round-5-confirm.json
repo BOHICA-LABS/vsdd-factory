@@ -1,0 +1,20 @@
+[
+ {
+  "id": "widen-spec-round-5-C1-1",
+  "origin": "widen-spec-round-5, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/registry.d/probes.toml",
+  "problem": "The new summary of [topic.platform-proven-9] (line 45) says 'the MCP tools that file lists, offered whole and called in both spellings'. Read as written, it says that every MCP tool the researcher's agent file lists was offered and called. The page it summarises says otherwise. In r1 to r3 the fork was offered only the stand-in's two tools of the eleven bare-spelling names the file lists. In r4 it was offered the eleven plugin-spelling tools and called four of them ('It called four of the 11', topics/platform-proven-9.md; CHECK.md row 58). The summary overstates the page.",
+  "proposed_resolution": "In that summary only, replace 'the MCP tools that file lists, offered whole and called in both spellings' with 'MCP tools that file lists, offered whole if a server has them, some called, in both spellings'. The line is then 392 characters, under the limit of 400. Change no other line of probes.toml.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-5-C1-2",
+  "origin": "widen-spec-round-5, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-9.md",
+  "problem": "The first bullet of item 109 ends '(`claude-fable-5-2`, `xhigh`; the session was started with `sonnet` and `medium`)'. This says again what the page's head already gives ('--effort medium', Mode and flags) and what page 8's head gives (`--model sonnet`), which page 9 says holds. The same fact now stands twice on the page and once on page 8, against the rule 'one fact, one place'. It also goes against the round's own design choice that the effort is 'in the head once'.",
+  "proposed_resolution": "Replace '(`claude-fable-5-2`, `xhigh`; the session was started with `sonnet` and `medium`)' with '(`claude-fable-5-2`, `xhigh`, not the session's)'. The contrast stays and the head remains the one place for the session's flags. Change nothing else on the page.",
+  "on_slice_path": false
+ }
+]

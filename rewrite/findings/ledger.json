@@ -12447,13 +12447,13 @@
   ],
   "unit": "fix-plan-schedule",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-gate-plan-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G5, in a round on the trunk after this round has landed (fix-plan-schedule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Caused by this round's fix, not on the path of ordinary use: the subject of P-TEXT:empty_criterion is the whole heading line where the entry and the outcome say the criterion's id, the title lowercases the heading, and no test fails when the subject of P-TEXT:placeholder is dropped. The id as the subject, the title without capitalize(), and the two assertions the entry gives, each with its break.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)",
-   "recorded_in": "orchestrator-widen-fix-gate-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "(1) gate_plan._p_text now takes the criterion's id from the heading \u2014 criterion = stripped.lstrip('#').strip().split()[0].rstrip(':'), which gives 'AC-2' and 'AC-3' for '### AC-2' and '### AC-3 (BC-1.01.001)' \u2014 passes it as the subject (the key keeps the two-subjects-two-keys rule), and titles the finding f\"{story['id']} has a criterion {criterion} with no text under it\" with no capitalize(): the title names the criterion as the story writes it, contracts and hashes out of the subject and title. Measured through gate_plan.evaluate on the finding's fixture (S-1.02 with '### AC-2' and '### AC-3 (BC-1.01.001)', nothing under either): the keys are 'P-TEXT:empty_criterion:.factory/stories/E-1/S-1.02.md:AC-2' and '...:AC-3', the titles 'S-1.08 has a criterion AC-2 with no text under it' and its AC-3 twin. (2) The P-TEXT:placeholder subject (subject=stripped) is now guarded: test_t11_placeholder_text monkeypatches gate_plan._SKELETON_LINES to two lines, writes S-1.09 carrying both, and asserts two P-TEXT:placeholder findings with two distinct keys ending ':First placeholder line.' and ':Second placeholder line.' \u2014 no shipped input can show it (the shipped skeleton has one non-heading line), so the stand-in is the measurement. test_two_subjects_two_findings_two_keys additionally asserts the two P-TEXT:empty_criterion keys end with ':AC-2' and ':AC-3' and that each title contains 'criterion AC-2 with no text under it' / 'criterion AC-3 ...' as written. Breaks, in a scratch clone: (a) the whole heading line as the subject restored fails the differential test (StopIteration \u2014 no key ends ':AC-2'); (b) capitalize() restored in the title fails it at the title assertion ('Ac-2' against 'AC-2'); (c) subject=stripped dropped from the placeholder row fails test_t11 (1 finding of 2, both keys collapse to the rel-only key).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_text); next/tests/unit/test_gate_plan_checks.py (test_two_subjects_two_findings_two_keys, test_t11_placeholder_text)",
+   "recorded_in": "fix-plan-schedule.json"
   }
  },
  {
@@ -12471,13 +12471,13 @@
   ],
   "unit": "fix-plan-schedule",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-gate-plan-C2-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G5, in a round on the trunk after this round has landed (fix-plan-schedule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not caused by this round: the code is the unit gate-plan's as landed. The schedule job (gates/schedule.py, work) judges the plan gate over the stored waves, of which a first schedule has none, so P-WAVES and P-SCEN are skipped, the job answers passed and stores a layout whose scenario coverage it never judged; the next plain 'gate plan' then fails with P-SCEN. No shipped file leads there yet (the plan workflow is wave 3's wf-plan, which gates on that job's result), so the round lands before wf-plan is cut. The job computes the layout first and evaluates the gate over it (gate_plan.evaluate takes the waves to judge), and stores that same layout only when that evaluation passes; the tests and the break as the entry gives them; plan-schedule.md's sentence 'only when the gate passes' then holds.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)",
-   "recorded_in": "orchestrator-widen-fix-gate-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "Reproduced first through the command before any change (dispatch.main in a scratch project, P12 stood in by _work as the finding did): 'plan schedule --run <id> --wait 0' exit 0 pending; the work answered passed true and stored {'W-01': ['S-1.01', 'S-1.02']}; 'gate plan' afterwards exit 1 with P-SCEN:uncovered:.factory/holdout:W-01 \u2014 the finding's measurement, word for word. The fix: schedule.work layers the plan first (layer_now) and evaluates gate_plan.evaluate(..., for_schedule=True, waves=layout, measured_suite=...) over that layout; gate_plan.evaluate gained the keyword waves= which, when given, replaces the stored closure waves (a first schedule has none) in every place the checks read them \u2014 ctx['waves'], ctx['stories_by_wave'] and the scenario assignment computed from them \u2014 so P-WAVES and P-SCEN run on a first schedule too and P-SCEN judges the coverage of the layout about to be stored. The work stores that same layout (_store_waves takes it instead of recomputing inside the lock; the digest check inside the closure write is unchanged) only when the evaluation passes; a failing evaluation stores nothing and answers the findings. Kill point: the job is killed between evaluation and store leaves no waves stored and no evidence record; the next run layers, evaluates and stores the same layout again \u2014 the unit's kill-point tests (test_t25_break_edit_between_outside_check_and_write, test_t25_plan_edited_under_the_job: refusal inside the write, nothing stored, a rerun rewriting the same bytes) stayed green unmodified. Spec: rewrite/spec/commands/plan-schedule.md's 'What it does' now says the gate is judged over the layout the job is about to store, stored or not, and what a kill leaves; spec lint 0 problems. Tests: new test_t22_work_judges_the_layout_it_stores (S-1.02 citing BC-1.01.001 and no scenario: the work answers passed false with key P-SCEN:uncovered:.factory/holdout:W-01 and closure_read(...)['waves'] stays absent; with the covering scenario HS-002 the work passes and stores W-01); test_t13_waves_current_and_stale gains the covering scenario and asserts result['passed'] for row 4 beside metrics.scheduled. Six further fixtures of test_gate_plan_schedule.py and T14's third act needed the consequences: fixtures whose second wave cites the contract carry the covering scenario (or cite nothing, a self-sufficient wave, D13), and T14's stored-uncovered-waves act seeds the stored waves directly, since the job now judges before it stores and never stores an uncovered layout. Measured after the fix through the command: the work answers passed false with P-SCEN:uncovered:.factory/holdout:W-01 and stores nothing; after the scenario the work passes, stores {'W-01': ['S-1.01', 'S-1.02']}, and 'gate plan' answers exit 0, passed true, scheduled true. Break in a scratch clone of the py tree (evaluate over the stored waves again, waves= dropped at the work's call): test_t22_work_judges_the_layout_it_stores fails at passed False (answers passed true, 1 of 2 assertions). The plan gate's finding keys are untouched (the round before this one made them; kept as they are).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work, _store_waves, module docstring); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (evaluate's waves=); next/tests/unit/test_gate_plan_schedule.py (test_t22_work_judges_the_layout_it_stores; _covering_scenario; T25 kill-point rows unchanged); next/tests/unit/test_gate_plan_checks.py (test_t13_waves_current_and_stale); rewrite/spec/commands/plan-schedule.md",
+   "recorded_in": "fix-plan-schedule.json"
   }
  },
  {
@@ -12524,6 +12524,124 @@
    "what_was_done": "The two never-reaching branches are gone: the 'for story in ctx.get(\"cycle_stories\")' setdefault loop is dropped, and rel_of[story_id] is indexed directly instead of rel_of.get(story_id, '.factory/stories'); the docstring says the citations are those of ctx['stories'], so each citing story has its rel here. Both callers build ctx['citations'] from exactly ctx['stories'] (evaluate passes _citations(root, stories), _evaluate_story _citations(root, [chosen])), so every citing id has a rel in the first comprehension. No new test: the existing ones reach the remaining path. Break, in the scratch clone: rel_of filled from an empty list, and test_two_subjects_two_findings_two_keys and test_t15_story_citing_an_unknown_contract_is_refused both fail with KeyError('S-1.02') at the rel_of index.",
    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_cite)",
    "recorded_in": "fix-gate-plan-2.json"
+  }
+ },
+ {
+  "id": "fix-gate-registry-C2-1",
+  "origin": "fix-gate-registry, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_gate_registry_fixture.py (test_a_stand_in_under_an_unregistered_gate_fails_the_test_that_made_it; test_a_stand_in_left_behind_fails_the_test_that_made_it; test_a_removed_real_gate_fails_the_test_that_made_it)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix (part 1) and left by the first round's judge (part 2); test files only. (1) The new test proves the added leg only while no gate module registers 'release': its precondition is 'assert \"release\" not in module._REGISTERED'. The unit gate-release (G6b, wave 3) ships vsdd/gates/gate_release.py, and every gate_<name>.py calls register_gate('<name>', measure) at import. Measured in a clone of the mark 44bb7be6f with a stand-in plugins/vsdd-factory/py/vsdd/gates/gate_release.py that registers 'release': test_gate_registry_fixture.py runs '1 failed, 4 passed', and the new test fails at that assert. gate-release's lines in rewrite/plans/widen/wave-3/paths.txt (346 to 359) do not name this file, so that unit would meet a red test it may not change. (2) Nothing asserts the other side of the message's ', and the loaded marks' clause. In a clone of the mark where the judge always appends the clause, the file still runs '5 passed'. So the message could claim the marks were changed when they were not, and no test would fail.",
+  "proposed_resolution": "In next/tests/unit/test_gate_registry_fixture.py, rewrite the added-leg test so that it works whatever the registry holds. Lend the judge a snapshot with one real gate taken out: module, registry, marks = snapshot; real = module._REGISTERED['spec']; lent = (module, {k: v for k, v in registry.items() if k != 'spec'}, marks); module._GATES_LOADED = False. With pytest.raises(pytest.fail.Exception), call _gate_registry_judge(lent); the message must hold \"installed a stand-in gate over 'spec'\" and ', and the loaded marks'. Then assert 'spec' not in module._REGISTERED and module._GATES_LOADED is True, and put the real gate back with module._REGISTERED['spec'] = real. In the replaced and removed tests, add: assert ', and the loaded marks' not in message. Tests: the file passes. Breaks: 'installed = []' in _gate_registry_judge fails the rewritten test; so does dropping the marks restore; always appending the clause fails the replaced and removed tests; and a stand-in gate_release.py registering 'release' in a scratch clone leaves the file passing, where it fails today. If G6b makes the change, its line in wave-3/paths.txt must name this file.",
+  "packages": [
+   "G6b"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-gate-registry-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "Rewrote the added-leg test so it proves its leg whatever the registry holds: it takes the whole snapshot, lends the judge a copy with the real 'spec' gate taken out (lent = (module, {k: v for k, v in registry.items() if k != 'spec'}, marks)), registers a stand-in over 'spec', sets module._GATES_LOADED = False, judges, and asserts the message holds \"installed a stand-in gate over 'spec'\" and ', and the loaded marks'; it then asserts 'spec' not in module._REGISTERED and module._GATES_LOADED is True, and puts the real gate back with module._REGISTERED['spec'] = real. Added assert ', and the loaded marks' not in message to the replaced test and the removed test. Every named break rehearsed in scratch clones (made with mktemp -d, removed): 'installed = []' in _gate_registry_judge fails the rewritten test (judge raises nothing, DID NOT RAISE); dropping the marks-restore line fails it at 'assert module._GATES_LOADED is True' (test line 85); appending the marks clause unconditionally fails the replaced and removed tests (2 failed, 3 passed); a stand-in plugins/vsdd-factory/py/vsdd/gates/gate_release.py registering 'release' leaves the file at 5 passed (the old text stood at 1 failed, 4 passed, dying at 'assert \"release\" not in module._REGISTERED'), so the G6b unit meets a green file.",
+   "where": "next/tests/unit/test_gate_registry_fixture.py (test_a_stand_in_under_an_unregistered_gate_fails_the_test_that_made_it; test_a_stand_in_left_behind_fails_the_test_that_made_it; test_a_removed_real_gate_fails_the_test_that_made_it)",
+   "recorded_in": "fix-gate-registry-r2.json"
+  }
+ },
+ {
+  "id": "fix-gate-registry-C2-2",
+  "origin": "fix-gate-registry, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_real_tree); next/tests/lint/shipped_lint.py (size_problems, total_max=3 * 1024 * 1024)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not this unit's, and not caused by it: no file under next/plugins differs from the base 0c2273154. L-SIZE fails on the stack's tree as it is cut. tools/check.py static and the measured pytest set both fail in tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree with 'the plugin is 3317933 bytes in all, over the 3145728-byte cap (icon included)'. That is 172,205 bytes over. It is the open question of rewrite/plans/widen/wave-2/lint.md (line 363) and row 21 of wave-2/RESOLUTIONS.md: the default is that the cap stands and the unit that crossed it reports it. The question is not in this tree's ledger, nor under 'Waiting on the user' in rewrite/STATE.md.",
+  "proposed_resolution": "The orchestrating session puts the L-SIZE cap under 'Waiting on the user' in rewrite/STATE.md. It gives the measured total (3,317,933 of 3,145,728 bytes at the stack's top, 0c2273154) and the default that stands meanwhile (the cap as written; the check stays red). If the user raises the cap, B6 (lint-close) changes total_max in tests/lint/shipped_lint.py size_problems, together with rewrite/spec/packaging/tests-lint.md and rewrite/spec/tables/lint-checks.toml. Test: test_the_real_tree passes. Break: test_the_total_at_the_cap_and_one_over fails if a total one byte over the new cap is let through. If the cap stays, the units that grew next/plugins/vsdd-factory/py shrink it until test_the_real_tree passes.",
+  "packages": [
+   "B6"
+  ],
+  "unit": "fix-size-cap",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-gate-registry-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "The same matter as ORCH-20, written by the round's second confirmer from the stack the round was first cut from (seven closed levels above the trunk, the base 0c227315): there the plugin's total size is over the cap of the lint check L-SIZE (3,317,933 bytes against 3,145,728). No file of this round is under next/plugins. The round was replayed before 08:47 onto the trunk's own stack (fix-walls-glob, fix-skills-tools), where the plugin is under the cap, and lands there. The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The round fix-size-cap is built for one of the three ways and lands only on the user's word.",
+   "where": "rewrite/STATE.md (Waiting on the user, item 27)",
+   "recorded_in": "orchestrator-widen-fix-gate-registry.json"
+  }
+ },
+ {
+  "id": "fix-gate-registry-C1-1",
+  "origin": "fix-gate-registry, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_state_gate_evidence.py (test_evidence_lookup, lines 244-246)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not caused by this unit's change; met on the way and named, not corrected, in the fixer's outcome. test_evidence_lookup installs a sentinel with gate_evidence.register_gate('performance', sentinel) and never takes it back. The fixture gate_registry_standing in next/tests/conftest.py restores it in silence, because 'performance' is not in gate_evidence.GATES, so nothing leaks today. But it is the last test of next/tests that writes the registry raw, and it is why the fixture cannot fail every added name: with the 'name in module.GATES' filter of _gate_registry_judge dropped, this test fails at teardown.",
+  "proposed_resolution": "In test_evidence_lookup take monkeypatch and install with monkeypatch.setitem(gate_evidence._REGISTERED, 'performance', sentinel), keeping the two asserts around it (registered_gate('performance') is None before, is sentinel after). Test: the file passes as it stands. Break: drop the GATES filter of the 'installed' list in tests/conftest.py _gate_registry_judge in a scratch copy; test_evidence_lookup then passes where, before the change, it fails naming 'performance'.",
+  "packages": [
+   "S3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-gate-registry-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "test_evidence_lookup now takes monkeypatch and installs its sentinel with monkeypatch.setitem(gate_evidence._REGISTERED, 'performance', sentinel); the two surrounding asserts stand unchanged (registered_gate('performance') is None before the install, is sentinel after). One hunk in the file: the signature gains monkeypatch and the raw gate_evidence.register_gate('performance', sentinel) call is replaced; nothing else in the file moved. Break rehearsed in a scratch clone with the GATES filter of the 'installed' list in tests/conftest.py _gate_registry_judge dropped: the test as it was fails at teardown naming 'performance' (\"installed a stand-in gate over 'performance'\"); with the change it passes under the same dropped filter (1 passed).",
+   "where": "next/tests/unit/test_state_gate_evidence.py (test_evidence_lookup)",
+   "recorded_in": "fix-gate-registry-r2.json"
+  }
+ },
+ {
+  "id": "fix-gate-registry-C1-2",
+  "origin": "fix-gate-registry, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_status_report.py (line 631)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Not caused by this unit's change; it is there at the base 0c2273154 too (ruff on the base text reports the same one finding). The default ruff rule set reports F401 at line 631: 'from vsdd.state import locks as locks_store' is imported and not used. It is dead code in a test file only.",
+  "proposed_resolution": "Remove the import at next/tests/unit/test_status_report.py line 631. Test: uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py prints 'All checks passed!' and the file's tests pass as before. Break: put the import back, and the ruff line reports F401 again.",
+  "packages": [
+   "S2c"
+  ],
+  "unit": "status",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-gate-registry-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "Made by the second round and confirmed (the unused import of line 631 removed), in a file that is not on the trunk. Its hunks of next/tests/unit/test_status_report.py are kept as /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (156 lines; it applies in the worktree of the unit status) and are applied and sealed there before status is replayed above the trunk: the file is the unit status's and the trunk does not hold it. ",
+   "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (the unit status)",
+   "recorded_in": "orchestrator-widen-fix-gate-registry.json"
+  }
+ },
+ {
+  "id": "fix-gate-registry-r2-C1-1",
+  "origin": "fix-gate-registry-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/unit/test_state_gate_evidence.py (test_gate_modules_are_discovered, lines 470-472)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "This unit's change did not cause it. It is in the base 0c2273154 and in HEAD 648116eb8 too: ruff's default rule set over the base text and over the HEAD text of the file reports the same single finding. The file came into this round's set because the C1-1 fix edited it. The default ruff rule set (uv run --no-sync ruff check --no-cache tests/unit/test_state_gate_evidence.py) reports F841 at line 472: 'Local variable importlib_reload_ge is assigned to but never used'. Line 470, 'import vsdd.state.gate_evidence as ge', exists only to feed that assignment, because the module is already imported at the top of the file as gate_evidence. Both lines are dead code in a test file. Not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/test_state_gate_evidence.py test_gate_modules_are_discovered, delete line 470 ('import vsdd.state.gate_evidence as ge'), the blank line after it, and line 472 ('importlib_reload_ge = ge'). If only line 472 goes, line 470 becomes an F401. The rest of the try block stays as it is: the lookup of 'probe-gate' and the two asserts. Test: uv run --no-sync ruff check --no-cache tests/unit/test_state_gate_evidence.py prints 'All checks passed!', and the file still passes (13 passed). This test also guards the GATES filter of _gate_registry_judge: with that filter dropped in a scratch clone it must still error at teardown, naming 'probe-gate'. Break: put 'importlib_reload_ge = ge' back and the ruff line reports F841 again.",
+  "packages": [
+   "S3"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-gate-registry-r2-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not caused by the round: the two lines are in the base. For S3, through the unit close-out (wave 6): next/tests/unit/test_state_gate_evidence.py lines 470 and 472 are dead code (a second import of vsdd.state.gate_evidence and an assignment nothing reads; ruff's default rule set reports F841). A test file only; no check of the tree runs that rule set, and the round's set and the full check pass with the lines in.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-fix-gate-registry.json"
   }
  },
  {
@@ -12641,6 +12759,98 @@
    "what_was_done": "By the orchestrating session (02:04 on 2026-11-29), whose tool wrote the line. Measured again: with pytest 8.4.2, 'tests/hooks tests/hooks/test_step_results.py' collects 16 tests where 'tests/hooks' alone collects 985, so a set that names a folder and a file inside it runs only the file. The round's confirmer ran the hooks suite by itself (983 passed), and the orchestrating session ran the round's corrected set on the stack before the landing. The tool that writes a trunk round's arguments (the session's fix_round.py) now refuses such a line, and its four rows that had the shape are corrected; a scan of every launch file under rewrite/plans/widen/launch found the shape in fix-lint.json alone (the three other files the entry names give the folder without a file of it). The lesson is in rewrite/STATE.md.",
    "where": "rewrite/STATE.md (What has been learned); rewrite/plans/widen/launch/fix-lint.json",
    "recorded_in": "orchestrator-widen-fix-lint.json"
+  }
+ },
+ {
+  "id": "fix-plan-schedule-C2-1",
+  "origin": "fix-plan-schedule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work, metrics['scheduled'])",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix for fix-plan-schedule-C1-2. The rule broken: metrics.scheduled has one meaning, gate-plan.md 3.3's 'waves stored and current', and gate_plan.evaluate computes it as bool(waves) with no P-WAVES finding. schedule.work now sets metrics['scheduled'] = bool(passed), so a schedule that passes and stores an empty layout answers scheduled true, and the plain gate plan that follows answers scheduled false over the same stored state. Measured on the tree at the mark 14d1a6f3, through the unit's _work (base_cases stand-in): gp.project with its one story S-1.01 admitted by another run (closure_update(root, 'c-1', 'story', 'S-1.01', admitted_by='r-other')) and the covering scenario HS-001 answered 'work: ok True passed True scheduled True waves {} []'. The stored waves were {}. Then dispatch.main(['gate', 'plan', '--json']) answered 'exit 0, passed True, scheduled False'. At the mark 2361e338 the job took evaluate's bool(layout), which is False there, so its answer agreed with gate plan's. This needs a cycle whose stories are all done or admitted by other runs. It is off the path of ordinary use.",
+  "proposed_resolution": "In schedule.work, set metrics['scheduled'] = bool(passed and metrics.get('waves')) after the store branch. On the pass path, metrics['waves'] is the stored map that _store_waves returns, so the metric is true only when this run stored a non-empty layout, which evaluate would then also call scheduled. The failing path stays false. Test in test_gate_plan_schedule.py: gp.project, then closure_update story S-1.01 admitted_by 'r-other', then _covering_scenario. _work should answer passed True and metrics.scheduled False, and dispatch.main gate plan afterwards should answer metrics.scheduled False too. Keep the two assertions test_t22_work_judges_the_layout_it_stores already makes. Break: bool(passed) alone. The new test then fails, answering True.",
+  "packages": [
+   "G5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-plan-schedule-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "In schedule.work the job's own metrics.scheduled is set to bool(passed and metrics.get('waves')) after the store branch, so the metric keeps its one meaning, gate-plan.md 3.3's 'waves stored and current' as gate_plan.evaluate computes it (bool(waves) with no P-WAVES finding). Past the store, metrics.waves holds the stored map _store_waves read back, so the metric is true only when this run judged the plan gate and stored a layout that holds a wave; the failing path stays false, which keeps fix-plan-schedule-C1-2, and a passing schedule that stores an empty layout now answers false, agreeing with the plain gate plan that reads the same stored state. The two assertions test_t22_work_judges_the_layout_it_stores makes are unchanged and hold. rewrite/spec/commands/plan-schedule.md was checked and says nothing about the scheduled metric that would now read otherwise, so it is untouched.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_empty_layout_answers_not_scheduled, new: gp.project, closure_update story S-1.01 admitted_by 'r-other', the covering scenario HS-001; the work answers ok True, passed True, waves {} and scheduled False, and dispatch.main gate plan --json after it answers exit 0, passed True, scheduled False. Proven against the break on a scratch copy of the tree with bool(passed) alone: the new test failed there, assert True is False; it passes in the worktree, and the whole test_gate_plan_schedule.py file is 18 passed.",
+   "recorded_in": "fix-plan-schedule-r2.json"
+  }
+ },
+ {
+  "id": "fix-plan-schedule-C1-1",
+  "origin": "fix-plan-schedule, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix for fix-gate-plan-C2-2. The rule broken: the job's result is the plan gate's, and a plan that fails a check answers that check's findings with a failing record (gate-plan.md 3.4, row 'The gate fails | nothing stored; a failing record; exit 1'; plan-schedule.md 'the fixes route back to the story-writer'). schedule.work now calls layer_now(root, cycle) before gate_plan.evaluate. layer_now raises ValueError for any plan the layering cannot place, so a plan that P-GRAPH fails never reaches P-GRAPH in the job: the work raises, and the worker in jobs.py (lines 662-669) turns the exception into {gate: plan, subject: plan, ok: false, error: 'the job crashed: ValueError: the plan does not layer; no wave can take: ...; log: ...'}. That answer has no passed, no findings with an owner and no failing record. The parts found: (1) a ring in depends_on; (2) a dependency on a story that is neither in the cycle nor done. Measured in a clone of refs/widen/fix-plan-schedule/last through the unit's _work (base_cases stand-in, covering scenario present). (1) S-1.01 depends on S-1.02 and S-1.02 on S-1.01: 'RAISED ValueError the plan does not layer; no wave can take: S-1.01, S-1.02', nothing stored. (2) S-1.02 depends on S-1.77: 'RAISED ValueError the plan does not layer; no wave can take: S-1.02'. With the base 916cb25b's schedule.py and gate_plan.py in the same clone, the same inputs answered ok true and passed false, keyed 'P-GRAPH:ring:ring: S-1.01 -> S-1.02 -> S-1.01' and 'P-GRAPH:dangling:.factory/stories/E-1/S-1.02.md:S-1.77', with metrics.scheduled false. The plan workflow's schedule step (rewrite/spec/workflows/plan.md, 'schedule and readiness') is the first plan-gate measure after the write stage. So a ring that a story-writer writes, which is 1.4 row 9's case, reaches the job as a crash and not as a fix round. The fixer's account does not report this departure. No test runs a ring or a dangling dependency through the work.",
+  "proposed_resolution": "In schedule.work, layer inside a handler: try: layout = layer_now(root, cycle) except ValueError as exc: layout, unlayered = {}, exc. Then evaluate with waves=layout. When unlayered is set and the evaluation passed, raise unlayered as the work does today. That covers a layering failure P-GRAPH does not explain, such as more than 99 waves or a dependency admitted by another run and not delivered, and keeps the pytest.raises(ValueError) row of test_gate_plan_schedule.py::test_t23_delivered_dependency_layers green. When the evaluation failed, answer its findings, store nothing, and write the failing record as for any failing gate. Test in test_gate_plan_schedule.py: on gp.project with S-1.01 depends_on S-1.02, S-1.02 depends_on S-1.01, and _covering_scenario, _work answers ok true and passed false with a finding keyed 'P-GRAPH:ring:ring: S-1.01 -> S-1.02 -> S-1.01'. Also evidence_read(root, 'plan', 'plan', output['sha'])['passed'] is False, and closure_read(...)['waves'] is absent. A second case, S-1.02 depending on S-1.77, answers 'P-GRAPH:dangling:.factory/stories/E-1/S-1.02.md:S-1.77'. Break: call layer_now outside the handler, as at the mark 2361e338. The new test then fails with ValueError.",
+  "packages": [
+   "G5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-plan-schedule-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "In schedule.work the layout is now layered inside a try/except ValueError: on a ValueError the unlayered exception is kept and the evaluation runs with waves={} \u2014 the empty layout skips only the wave-scoped checks, so P-GRAPH still names the ring ('P-GRAPH:ring:ring: S-1.01 -> S-1.02 -> S-1.01') and the dangling dependency ('P-GRAPH:dangling:.factory/stories/E-1/S-1.02.md:S-1.77') \u2014 the gate answers passed false with those findings, the failing evidence record is written and nothing is stored. Only when the evaluation passed does the work re-raise the layering's ValueError (test_t23_delivered_dependency_layers' pytest.raises row keeps holding: the admitted-and-not-delivered story produces no P-GRAPH finding, so the job still fails the way the job layer turns into the job's error). The job no longer answers the worker's crash shape for a plan the story-writer must fix.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_unlayerable_plan_is_judged_not_crashed (ring: ok true, passed false, the ring key, a failing evidence record, no stored waves; dangling: the dangling key, no stored waves). Break verified in a scratch copy: layer_now called outside the handler fails the test with ValueError ('the plan does not layer; no wave can take: S-1.01, S-1.02').",
+   "recorded_in": "fix-plan-schedule-2.json"
+  }
+ },
+ {
+  "id": "fix-plan-schedule-C1-2",
+  "origin": "fix-plan-schedule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (evaluate, metrics.scheduled)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix for fix-gate-plan-C2-2. gate-plan.md 3.3 defines metrics.scheduled as 'waves stored and current'. evaluate computes it as bool(waves) with no P-WAVES finding. The job evaluates for_schedule, where P-WAVES is silent, over the layout it is about to store, so a failing schedule answers scheduled true while nothing is stored. Measured in a clone of refs/widen/fix-plan-schedule/last: on gp.project with S-1.02 citing BC-1.01.001 and no holdout scenario, _work answered passed false with P-SCEN:uncovered:.factory/holdout:W-01, metrics.scheduled True and metrics.waves 1, and closure_read(...)['waves'] was None. At the base 916cb25b the value was wrong the other way: the passing job stored {'W-01': ['S-1.01', 'S-1.02']} and answered scheduled False. The failing first schedule's true is new.",
+  "proposed_resolution": "In schedule.work, after the store branch, set metrics['scheduled'] = bool(passed). It is true only when this run stored the layout it judged, which is then stored, and current by the digest check, and false on a failing schedule. In test_gate_plan_schedule.py::test_t22_work_judges_the_layout_it_stores, assert output['metrics']['scheduled'] is False on the failing first schedule, and True after the covered store. Break: drop the assignment. The first assertion then fails, answering True as at the mark.",
+  "packages": [
+   "G5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-plan-schedule-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "In schedule.work the job's own metric now answers what the run did: metrics['scheduled'] = bool(passed) is set after the store branch, so a failing first schedule answers scheduled false (nothing was stored, whatever the evaluation's bool(waves) said) and a covered store answers scheduled true. evaluate's metric is untouched for the gate command's path.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_work_judges_the_layout_it_stores now asserts metrics.scheduled is False on the failing first schedule and True after the covered store. Break verified in a scratch copy: the assignment dropped fails the first assertion ('assert True is False').",
+   "recorded_in": "fix-plan-schedule-2.json"
+  }
+ },
+ {
+  "id": "fix-plan-schedule-C1-3",
+  "origin": "fix-plan-schedule, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (_store_waves, work)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by this round's fix for fix-gate-plan-C2-2, which built the order that finding's resolution gave. The layout is now computed before the evaluation, outside closure_update's lock. Before, layer_now ran inside the mutate, after the digest check. _store_waves's docstring says 'the digest check guarantees the plan has not moved, so it layers the same'. The digest covers only the story files. layer_now also reads the plan closure's moved and stored waves, the wave closure records (_wave_fixed), admitted_by, story_done and limits.stories_per_wave_run. Any of these can change while the evaluation runs: a move_stories (P4), a new wave closure, an admission or a limit change. The change is then missing from the stored layout, and the digest check still passes. This needs overlapping calls and heals: the next plain gate plan finds P-WAVES:stale, and its remedy runs the schedule again. Read from the code; not reproduced.",
+  "proposed_resolution": "Inside _store_waves's mutate, after the digest check, compute layer_now(root, cycle) again. When it differs from the judged layout, raise PL.PlanRefused('plan_moved', 'the plan changed during scheduling; run this again'), the refusal T25 already measures. Correct the docstring. Test in test_gate_plan_schedule.py: monkeypatch gate_plan.evaluate with a wrapper that calls the original and then set_keys(root, 'limits', stories_per_wave_run=1) on a two-story plan with no dependency, so the layering at the store differs from the judged one. Assert that _work raises PlanRefused with 'changed during scheduling', and that closure_read(...)['waves'] is absent. Break: drop the comparison. The stale layout is then stored and the test fails.",
+  "packages": [
+   "G5"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-plan-schedule-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "Inside _store_waves's mutate, after the digest check, the plan is layered again (layer_now(root, cycle)) and a layout other than the judged one raises PlanRefused('plan_moved', 'the plan changed during scheduling; run this again'); the docstring no longer claims the digest guarantees the layering \u2014 it names what else the layering reads (moved, the stored waves, the wave closures, admitted_by, story_done, stories_per_wave_run). The spec page rewrite/spec/commands/plan-schedule.md now says the write layers the plan again before it stores and refuses when the layout is not the judged one. Heals overlap through the plan_moved refusal instead of storing an unjudged layout.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (_store_waves); test next/tests/unit/test_gate_plan_schedule.py::test_t25_store_relayers_inside_the_lock wraps gate_plan.evaluate so it sets limits.stories_per_wave_run=1 after evaluating a two-story plan, and asserts PlanRefused and no stored waves. Break verified in a scratch copy: the comparison dropped fails with 'DID NOT RAISE PlanRefused'.",
+   "recorded_in": "fix-plan-schedule-2.json"
   }
  },
  {
@@ -15881,7 +16091,14 @@
    "['S2c', 'S3', 'G5', 'G7']"
   ],
   "triaged": false,
-  "status": "open"
+  "status": "fixed",
+  "outcome": {
+   "id": "STACK-status-2",
+   "outcome": "fixed",
+   "what_was_done": "By the seam's two rounds, confirmed, for every file the trunk holds: the fixture gate_registry_standing of next/tests/conftest.py puts the gate registry and the loaded marks back after every test and fails the test that left a name of GATES added, removed or replaced; the registry writes of the survey-plan tests, the two cross tests and test_state_gate_evidence.py go through monkeypatch. One part travels with another unit. Its hunks of next/tests/unit/test_status_report.py are kept as /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (156 lines; it applies in the worktree of the unit status) and are applied and sealed there before status is replayed above the trunk: the file is the unit status's and the trunk does not hold it. Until then the order that failed cannot be run on the trunk, since it begins with that file.",
+   "where": "next/tests/conftest.py; /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch",
+   "recorded_in": "orchestrator-widen-fix-gate-registry.json"
+  }
  },
  {
   "id": "STACK-baseline-2",
@@ -15947,6 +16164,47 @@
   "status": "open"
  },
  {
+  "id": "ORCH-23",
+  "origin": "the orchestrating session, from the independent check of probe P10-2 (rewrite/spike/probes-round-10/skills/P10-2/CHECK.md, sections 2 and 5; reported 09:04 on 2026-11-29)",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "rewrite/spec/topics/platform-proven-8.md (item 109); rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-8.md"
+  ],
+  "problem": "Item 109 of rewrite/spec/topics/platform-proven-8.md (the built plugin's typed fork; probe P10-2) stands in the state Unchecked, and its text is not level with the independent check of the probe, which reported at 09:04 on 2026-11-29: rewrite/spike/probes-round-10/skills/P10-2/CHECK.md (61 claims: 46 supported, 10 partly, 2 not supported, 3 without a verdict; the core result holds). The check's section 5 says the item may carry the state 'As corrected' once its corrections 20 to 25 are made; they are in CHECK.md, section 2, under 'Item 109', word for word, and in short: (20) the lead names the legs r1 and r2 and leaves out r3 (the plugin at 6910b999), and the page's head says of every item that the caller's CLAUDECODE was removed, which is not so for this probe (its launchers' pattern cannot match CLAUDECODE, which stayed set in every leg; only the CLAUDE_* names were removed); (21) 'tool calls' carry agent_type and the effort: true only of the tool calls the plugin's hooks are registered for (Read, Glob, Write); (22) 'the main session takes no turn after it': it takes no turn at all, and each request of the fork asked the agent file's model and effort; (23) 'never ToolSearch': ToolSearch was not offered, each request sent its ten tools whole, none deferred, so the sentence holds only where nothing is deferred; (24) 'Not shown' lacks a tool list the platform defers, an interactive session, and the hooks' view of web and MCP calls; (25) the row of the page's table. Beside these, the probe has a fourth leg that the item does not hold and that the check read (CHECK.md rows 57 to 61; rewrite/spike/probes-round-10/skills/P10-2/RESULTS.md, 'The fourth leg'; legs.json, r4): four stand-in servers given on the command line under the names a plugin's own servers get (plugin_vsdd-factory_perplexity, _tavily, _context7, _playwright; 33 tools; still --strict-mcp-config); the fork was offered 19 tools in each request, its eight built-in tools and the 11 MCP tools its agent file lists in the plugin's spelling, the 22 tools of the fourth server never; it called four tools by that spelling on three servers, WebSearch and WebFetch, and never ToolSearch, which was not offered. THE PAGE IS FULL: 16,380 bytes of the 16,384 a spec file may hold, so the corrected item does not fit where it stands.",
+  "proposed_resolution": "Move item 109 to a new page, rewrite/spec/topics/platform-proven-9.md, and write it there as the check corrected it. (a) The new page: front matter as page 8 has it (kind topic, id platform-proven-9, the same sources); a title that names the item; a head that says it continues [[topic:platform-proven-8]] and gives what differs for this item from page 8's head: run on 2026-11-29 by the orchestrating session after the unit skills-tools landed; the BUILT plugin (a copy at 42a374d1 for r1 and r2, at 6910b999 for r3 and r4), not a throwaway plugin; --effort medium; a stand-in MCP server given with --mcp-config under --strict-mcp-config; the caller's CLAUDE_* variables removed and CLAUDECODE not; the evidence in rewrite/spike/probes-round-10/skills/P10-2/ (RESULTS.md, legs.json, the launchers and the stand-ins, and CHECK.md, which holds wherever they differ); the states as page 8 defines them, by a pointer and not copied. (b) The item: state 'As corrected'. Its sentences are the present ones with corrections 20 to 24 made as CHECK.md words them (use its wording where it fits the page's style; say nothing the check does not support: read the rows it cites, 14 to 24, 37, 38 and 50 to 61, before you word a sentence), and one bullet for the fourth leg that says only what rows 57 to 61 support: under the names a plugin's own servers get, the fork is offered the MCP tools its agent file lists in that spelling and no other tool of those servers, and calls them by that spelling; the number of tools is the stand-ins'; who starts the plugin's servers is not shown. 'Not shown' as correction 24 gives it, and with it: the servers as the plugin's own .mcp.json starts them, a fork in a workflow step, an installed plugin, a run without --strict-mcp-config, Linux. Keep 'Extends item 89 of [[topic:platform-proven-7]]'. The table row as correction 25 gives it, with the state As corrected, in a one-row table of the new page. (c) Page 8: its title, its first paragraph and its table say items 100 to 108 and point at [[topic:platform-proven-9]] for item 109 (the sentence that counts the legs the items answer stays true: say where the tenth is); the section 'Item 109' and its table row go; 'Legs not run' stays. The sentence of its States paragraph that defines 'Unchecked' may stay or go, as the page's other items need it (none carries it then: say what you did). (d) The index places: rewrite/spec/platform.md (the sentence that lists the pages with their item ranges, and the row '73-109 rounds 8-10', where '109 is unchecked' no longer holds: 109 is as corrected and is indexed at the head of the new page); rewrite/spec/registry.d/probes.toml (the summary of platform-proven-8, items 100 to 108, and a new entry [topic.platform-proven-9] with a summary, the same group and sources). Search rewrite/spec, next/tests and next/tools for 'platform-proven-8' and make every place that lists the PAGES level (not the places that cite one of its other items); a test or a tool that counts or lists the topic pages is found by that search and by the checks. Tests: the spec lint with 0 problems, both pages under 16 KB, sections.py coverage and gen_packages.py as the guidance names them, the build check, the static check and the guidance's pytest line green. Nothing under rewrite/spike/ is changed: the probe's record is the orchestrating session's.",
+  "packages": [
+   "['B8']"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "ORCH-23",
+   "outcome": "fixed",
+   "what_was_done": "Item 109 is moved to a new page, rewrite/spec/topics/platform-proven-9.md (4,151 bytes), and written there as the independent check of probe P10-2 corrected it (rewrite/spike/probes-round-10/skills/P10-2/CHECK.md, read whole with RESULTS.md, legs.json, both launchers, both server configurations and both stand-ins; nothing under rewrite/spike/ is changed). (a) The new page: front matter as page 8 (kind topic, id platform-proven-9, sources BLUEPRINT.md#10); the title 'Round-10 platform probes: item 109, the built plugin's typed fork'; a head that says it continues [[topic:platform-proven-8]], that item 109 answers leg P10-2 in four headless sessions r1 to r4 run on 2026-11-29 by the orchestrating session once the unit skills-tools was on the trunk, that the check read the records, started no session and reran no leg (CHECK.md, head), and that page 8's head holds except in four bullets. Version: the versions of CHECK.md row 1, and that the record gives no git version, CPU count or load (page 8's head gives them for the round of 2026-11-27; this probe's record holds none). Mode and flags: the built plugin, not a throwaway one, a copy at 42a374d1 in r1 and r2 and at 6910b999 in r3 and r4 (rows 3, 33, 57); --effort medium; stand-in MCP servers given with --mcp-config under --strict-mcp-config, answering from a canned text with no network (rows 6, 21, 57); the caller's CLAUDE_* variables removed, 14 names, and its CLAUDECODE not, because the launchers' pattern cannot match it, so it stayed set in every leg (row 4). Evidence: the folder skills/P10-2 with RESULTS.md, legs.json, the stand-ins, the launchers and the folder's own CHECK.md, which holds wherever they differ; the first launcher is kept as r3 ran it, and what r1 and r2 ran is not kept though their records agree (row 5); the logs and the platform's records are outside the repository. States: 'As that page defines them', a pointer, not a copy. A one-row table holds the row as correction 25 words it, state As corrected. (b) The item, state As corrected. Its lead names r1 to r3 (one stand-in server named perplexity with two tools) and r4 (four servers), says which bullets hold which legs, and keeps 'Extends item 89 of [[topic:platform-proven-7]]'. First bullet, corrections 21 and 22 in the check's words: the fork's SubagentStart, the tool calls the plugin's hooks are registered for (Read, Glob, Write) and SubagentStop carry agent_type and an agent_id with the agent file's effort (none at SubagentStart); the main session takes no turn at all; each request of the fork asked the agent file's model and effort, with the values the check read (claude-fable-5-2, xhigh; the session started with sonnet and medium: rows 5, 14, 15, 16). Second bullet, correction 23: never ToolSearch, which was not offered, each request sent its ten tools whole; the spelling mcp__perplexity__<tool> named (row 23). Third bullet, the fourth leg, only what rows 57 to 61 support: four stand-in servers, 33 tools, given on the command line under the names plugin_vsdd-factory_perplexity, _tavily, _context7 and _playwright, so that a tool is spelled as a plugin's own server's is (item 88 of page 7 is cited for that spelling); each request of the fork offered 19 tools whole, its eight built-in tools and the 11 MCP tools its agent file lists in that spelling, and none of the fourth server's 22; it called four of the 11 by that spelling on three servers, with WebSearch and WebFetch, and never ToolSearch, which was not offered; the main session made no call; the number of tools is the stand-ins'. It does not say that the names or the number are a default install's (rows 24 and 60 carry no verdict). Not shown, correction 24 and the finding's list: the servers as the plugin's own .mcp.json starts them (r4 copies their names only), a tool list the platform defers (with the check's sentence that 'never ToolSearch' is shown only where nothing was deferred), an interactive session, the hooks' view of web and MCP calls (the plugin's PreToolUse matcher names none of those called: row 28), a fork in a workflow step, an installed plugin, a run without --strict-mcp-config, what the CLAUDECODE left set did (CHECK.md sections 3 and 4), Linux. Correction 20 is made across the page and not in one sentence: the lead names r3, the head gives its commit and says CLAUDECODE was not removed. (c) Page 8 (now 15,475 bytes): the title says items 100 to 108; the sentence of the first paragraph that counts the legs says nine of the thirteen and that a tenth, P10-2, run on 2026-11-29, is item 109 of [[topic:platform-proven-9]]; the table row of item 109 and the section 'Item 109' are gone; 'Legs not run' stays. The definition of the state Unchecked is removed from the States paragraph: no item of page 8 carries it after the move, item 109 on page 9 is As corrected, and no other spec file uses the state. No other line of page 8 is changed and no paragraph reflowed. (d) rewrite/spec/platform.md (now 16,361 bytes of 16,384): the sentence that lists the pages reads '[[topic:platform-proven-7]] (84-99), [[topic:platform-proven-8]] (100-108) and [[topic:platform-proven-9]] (109)'; the row '73-109 rounds 8-10' reads 'Indexed at the heads of [[topic:platform-proven-6]] to [[topic:platform-proven-9]]', without '109 is unchecked'. The row names the first and the last page because the file had 10 bytes spare and four links would put it at 16,420 bytes; the sentence above the table gives each page with its item range. rewrite/spec/registry.d/probes.toml: the summary of platform-proven-8 says items 100 to 108 and no longer names item 109 or the typed fork; a new entry [topic.platform-proven-9] with a summary, group index and sources BLUEPRINT.md#10. The search of rewrite/spec, next/tests and next/tools for 'platform-proven-8' found, beside these, only places that cite one of its other items (topics/platform-proven.md items 105 and 107, topics/platform-proven-5.md item 106, topics/skill-file.md item 100), which stand, and the generated source-index.json; no test or tool under next/ counts, lists or reads the platform pages, platform.md or probes.toml. Not done here, the orchestrating session's: rewrite/spec/source-index.json is generated and does not yet list topics/platform-proven-9.md under BLUEPRINT.md#10 (sections.py coverage --write-index writes it; coverage itself passes without it). Checks after the change: tools/build.py --check 'all generated copies are current'; tools/check.py static 30/30, 'check: static passed'; the guidance's pytest line 800 passed, 2 skipped, 2 xfailed; spec_lint.py 107 topics, 0 problems; both pages under 16 KB.",
+   "where": "rewrite/spec/topics/platform-proven-9.md (new); rewrite/spec/topics/platform-proven-8.md; rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml",
+   "recorded_in": "widen-spec-round-5.json"
+  }
+ },
+ {
+  "id": "ORCH-24",
+  "origin": "the orchestrating session, from a note of the fixer of the round fix-wave-checks (its first pass, reported 10:01 on 2026-11-29) and a reading of the line on the trunk commit c9a2e8c7",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (finding, the line that sets repro)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A gate finding's repro is a command the person can run to see the failure again. treejob.finding stores str(repro)[:800]: a repro longer than 800 characters is cut without a mark, in the middle of a word or a quoted string, so what the person is given is not a command, and nothing says it was cut. The round fix-wave-checks made repro lines hold a project path with a space as one quoted word; with a project root near the limits it tests and a long configured command the line rides near 800 characters (the round compacted its test's payload so that its lines fit). Not on the path of ordinary use: a configured check command of several hundred characters under a long project root.",
+  "proposed_resolution": "Decide what a repro promises at the cap and say it in rewrite/spec where a finding's fields are defined: either no cap on repro (the record's size is bounded elsewhere), or a cap that is visible (the line ends in a mark that says it was cut and where the whole command is, the job's log). Test: a finding built with a repro of 2,000 characters is either whole or ends in the mark; break: the silent slice.",
+  "packages": [
+   "['G6a']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
   "id": "STACK-spike-bounds-1",
   "origin": "the orchestrating session, from the replay of the unit spike-bounds onto the round fix-walls-glob (08:25 on 2026-11-29): unit.sh sync stopped on one hand-written file",
   "severity": "major",
@@ -15958,6 +16216,38 @@
   "proposed_resolution": "HEAD's side is the base: the whole search branch of fix-walls-glob stays as it is, with its signatures, its stems and its confinement. The unit's join is applied to it: (1) every call of _deny_list in the file takes (ctx, row), _denies_shipped_globs among them, which is given ctx and gets it from each caller; (2) every reads.denies_product(row, ...) and reads.denies_state(row, ...) of the search branch and of the shell branch reads _joined_row(ctx, row), as the unit's own commit made it in the lines it had (git -C <worktree> diff 4f20a9b6 bd15d3431 -- next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py shows the unit's change of the file before the replay), the new lines of fix-walls-glob that read the row's denied classes among them: read each use of row in the code that round added and decide by what it asks (a denied class: the joined row; the row's own relief at the stop check: the row itself, as _row_deny_list has it); (3) _class_block keeps its ctx. After the edit no marker is left, the module imports, and the file's difference from 9bb9a5d8 is the unit's join and nothing else. Tests: tests/hooks/test_walls_read_*.py with the round's differential against rg, tests/hooks/test_spike_bounds_walls.py and the rest of the unit's files pass; one row is added where none holds it: a spike runner whose ledger entry carries the asker's holdout wall is refused a Grep whose glob reaches the state directory, exactly as the asker is (through the full registry), and passes the same search without the entry's wall. Break: one denies_product or _deny_list call of the round's new code left reading the bare row, after which that row fails. No git command that continues or ends the rebase is run: the orchestrating session finishes the replay with unit.sh continue when the round has closed.",
   "packages": [
    "['H8', 'H3']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-25",
+  "origin": "the orchestrating session, from a finding of the fifth round of the unit rules-secrets (widen-rules-secrets-r5-C1-7, its second confirmer) measured wider on the trunk commit c9a2e8c7 between 10:04 and 10:07 on 2026-11-29",
+  "severity": "major",
+  "on_slice_path": "True",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_on_disk)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Landed code, on the path of ordinary use; measured on the trunk commit c9a2e8c7 between 10:04 and 10:07 on 2026-11-29, as the main session and as an agent, with the whole registry. hooks/paths.py::_on_disk respells a path below the project root by listing each directory on the way (os.listdir) and treats only FileNotFoundError as 'this component does not exist yet'. When a component is not there it goes on and lists the directories below it, which cannot exist; and every other fault of listdir surfaces as the runner's rule_error, which blocks the call. Three faults that only say 'this path cannot exist as typed' are therefore crashes of a guard rule: ENAMETOOLONG when the joined path passes the system's path limit (a quoted word of about 1.1 kB that holds a slash, with a project root of 117 characters: a commit message or a pull-request body typed as one quoted word and naming paths, a JSON or base64 body of a curl call, a printf of a paragraph), ENAMETOOLONG when one component is longer than a file name may be (300 characters), and ENOTDIR when a word continues below a file (echo src/lib.rs/x). The reason line the person gets is 'the read-walls rule crashed: OSError: [Errno 63] File name too long', with the long word in it. The heredoc spellings of a long message pass, and so does a word under about 900 characters, which is why no story run has met it. First reported, narrower, as widen-rules-secrets-r5-C1-7 by the confirmer of the fifth round of the unit rules-secrets (not landed), which did not cause it. THE MEASUREMENTS: Each row is one Bash PreToolUse payload sent through the hook runner in a scratch factory project (the helpers of tests/hooks/test_walls_read_rule.py: make, fire; tests/hooks/test_runner.py: bash_call), with the whole registry, as the main session and as vsdd-factory:implementer; both callers gave the same answer in every row. The project root was 117 characters long. BLOCKED, exit 10, read-walls/rule_error, 'the read-walls rule crashed: OSError: [Errno 63] File name too long': (1) curl -sS -d '<8 kB of base64 text>' https://example.com/api ; (2) the same with 1 kB of base64 text; (3) curl -sS -d '<a word of 500 parts abcdefghijklmno joined by />' https://example.com/api ; (4) echo '<2 kB of base64 text>' ; (5) curl -sS -H 'Content-Type: application/json' -d '{\"u\": \"https://example.com/seg/seg/...\"}' https://example.com/api with a body of 3 kB; (6) git commit -m '<1.4 kB of prose that names src/lib.rs, tests/test_lib.rs and docs/design.md>' as one quoted word, on one line and on 14 lines; (7) gh pr create --title t --body '<the same 1.4 kB>'; (8) printf '%s' '<the same 1.4 kB>' > notes.txt ; (9) git commit -m '<one line of 1,100 characters with slashes>'; (10) echo src/<a component of 300 characters>/x ; (11) echo <a component of 300 characters>/x . BLOCKED, exit 10, read-walls/rule_error, 'NotADirectoryError: [Errno 20] Not a directory': (12) echo src/lib.rs/x ; (13) cat src/lib.rs/x (src/lib.rs is a file of the project). PASSED, exit 0: (14) git commit -m '<600 characters of the same prose>'; (15) git commit -m '<one line of 900 characters with slashes>'; (16) git commit -m '<1.4 kB of prose with no slash at all>'; (17) git commit -m \"$(cat <<'EOF' ... EOF)\" with 1.4 kB in 14 lines; (18) gh pr create --title t --body \"$(cat <<'EOF' ... EOF)\" with 1.4 kB; (19) cat > notes.md <<'EOF' with 1.4 kB; (20) python3 -c \"print('<1.4 kB>')\" ; (21) curl -sS -d '<300 characters without a slash>' https://example.com/api ; (22) the same with 'x/<300 characters>'; (23) ls src/lib.rs/ ; (24) grep -n foo src/lib.rs/.. .",
+  "proposed_resolution": "In hooks/paths.py::_on_disk, and nowhere else unless a measurement of yours shows the same fault at another call of the module (say which): (a) once a component is not found, in a listing that is empty or absent or that does not hold the component under any folded spelling, every later component keeps its typed spelling and nothing below it is listed: a path that does not exist is never handed to listdir, so no path longer than the system allows is built from a word. (b) A fault of listdir that says the directory cannot exist as typed is read as FileNotFoundError is read: NotADirectoryError, and an OSError whose errno is ENAMETOOLONG (compare by errno, with the errno module; no number is typed); the component and everything below keep the typed spelling. (c) EVERY OTHER FAULT STILL SURFACES, as now: a directory that exists and cannot be listed (PermissionError; the finding WR-walls-write-3, plan walls-write.md 3.1 and its rows at lines 131, 156 and 267) is the runner's rule_error, and tests/hooks/test_classes.py and tests/hooks/test_walls_write_rule.py hold that with their two tests, which must pass unchanged. The docstring of _on_disk says the three cases. Tests, in a new file tests/hooks/test_paths_unlistable.py: (1) through the hook runner with the whole registry, as the main session and as vsdd-factory:implementer, measurements 1 to 13 each exit 0 (generate the long words in the test; do not paste them), and measurements 14 to 24 still exit 0; no output names rule_error. (2) On forms_of or _on_disk directly: the respelling of an existing path through a case variant is unchanged (a row that exists in test_classes.py already shows how), a path below a missing directory keeps its typed spelling and listdir is called for no directory below the missing one (count the calls through a patched os.listdir), a path below a file keeps its typed spelling, and a word of 8 kB returns without a fault. (3) The classes do not move: for ten ordinary paths of the scratch project (a source file, a test file, a file of the state directory, a file outside the project, a new file in a new directory, each as typed and through a case variant where the filesystem folds) the classes paths.classify gives are the same before and after your change; compute the 'before' column by running the same rows against the base commit's module in a scratch clone and write the expected classes into the test as literals. Breaks, each in a scratch copy, each must fail a test: listing below a missing component again (the call count and rows 1 to 11); ENAMETOOLONG surfacing again (rows 10 and 11); NotADirectoryError surfacing again (rows 12 and 13); and swallowing every OSError (the two unchanged tests of WR-walls-write-3 must fail on it: show that they do).",
+  "packages": [
+   "['H3']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "ORCH-26",
+  "origin": "the orchestrating session, from the full check of the stack fix-skills-tools and fix-gate-registry (09:10 to 10:28 on 2026-11-29; U/.check/stack-25/full.txt, U/.check/fix-gate-registry/pytest.txt)",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "next/tests/unit/test_export_engine.py (_await_armed, line 312)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "A test of the landed unit export fails under load and passes alone: test_grace_kept_when_the_waitid_observer_raises failed once in a whole run beside a second full check, two sets and ten workflows, with 'ValueError: invalid literal for int() with base 10: \\'\\'' at _await_armed. The helper waits until the member's pid file exists and then reads it; the member writes it with `echo $$ > \"$FLAG\"`, which creates the file before it writes the number, so a reader that comes between the two finds the file empty. The stack that was checked does not touch the file or the export package. The full check's own rerun passed it alone, so the check was green; the test is one more that can fail a set under load. The round fix-export-tests closed eight tests of this kind in the same package; this helper was not among them.",
+  "proposed_resolution": "In _await_armed, wait until the file holds a number: read the text inside the loop and go on waiting while it is empty or does not end in a newline, with the same deadline and the same failure message; or have the member write to a temporary name and rename it. Look for the same shape in the file's other helpers that read a file a child writes. Test: the helper called on a file that exists and is empty returns only after the number is written (a thread writes it after 0.2 s); break: the present exists-then-read.",
+  "packages": [
+   "['T5']"
   ],
   "triaged": false,
   "status": "open"
@@ -18936,6 +19226,7 @@
    "topics/platform-proven-6.md",
    "topics/platform-proven-7.md",
    "topics/platform-proven-8.md",
+   "topics/platform-proven-9.md",
    "topics/platform-proven.md",
    "topics/rule-model.md"
   ],
@@ -33101,13 +33392,13 @@
   ],
   "unit": "fix-wave-checks",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-baseline-r3-C1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in the round on the trunk after the landing of wave-checks and of this unit (fix-wave-checks; two hunk lines stand for it). Not on the path of ordinary use, and not this unit's code: gate_wave._suite_baseline calls judge_tests with a reference of {} where the wave's base wrote no report, and the green gate passes None there (D4 of this unit's plan), so a recorded inherited failure passes the green gate and fails the wave gate at such a base. The wave gate errs on the strict side. The round passes None as the green path does, with the test and the break the entry gives, or writes the strict reading into the wave gate's page and tests that.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)",
-   "recorded_in": "orchestrator-widen-baseline.json"
+   "outcome": "fixed",
+   "what_was_done": "The missing test for the second judge_tests call is in: test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call in next/tests/unit/test_gate_wave_job.py, beside test_baseline_reference_none_when_the_base_wrote_no_report. The same no-report base (test command conditional on tests/test_broken.py) with an ingest record taken by the real BL.create and BL.take_job listing case A alone; then case B (tests/test_once.py, which fails on the first run in a tree and passes on the rerun through a build/once marker file, as test_rerun_report's) is delivered as a second story, so the record cannot list it and no red record does \u2014 the wave's head is read at work time. The wave run reaches the second call with second=failing_second: the suite passes with baseline applied, inherited 1, B's identity 'tests.test_once.TestOnce::test_once' in the output's flaky, and no failure line speaking of new. Break measured in a scratch copy: 'or {}' at the second judge_tests call alone fails the test with exactly 'the suite fails on what the baseline does not list: 2 new'. No product change; both calls already pass reference None when the base wrote no report.",
+   "where": "next/tests/unit/test_gate_wave_job.py::test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call (break: next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_suite_baseline, the judge_tests call with second=failing_second)",
+   "recorded_in": "fix-wave-checks-2.json"
   }
  },
  {
@@ -47999,13 +48290,13 @@
   ],
   "unit": "fix-skills-tools",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-skills-tools-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. _framing_line_problems of tests/lint/test_skills_tools_files.py refuses only the braced form of a plugin variable; a defaulted or a bare one in a prose line passes. The pattern covers the braced, the defaulted and the bare form on every line, with the case the entry gives; break: the present pattern.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)",
-   "recorded_in": "orchestrator-widen-skills-tools.json"
+   "outcome": "fixed",
+   "what_was_done": "test_checks_are_loud's one combined case is split into two scratch trees, one per form, so neither form hides behind the other on a shared line. 'f-g-defaulted' holds a prose line in research reading 'The plugin's files are under ${CLAUDE_PLUGIN_ROOT:-.}.' and 'f-g-bare' one reading 'The plugin's files are under $CLAUDE_PLUGIN_ROOT.'; each asserts frame_problems names its line. _framing_line_problems is unchanged (the pattern stays \\$\\{?CLAUDE_[A-Z0-9_). Breaks, each measured in a scratch copy of next/ (rsync, .venv and rewrite symlinked) against the new cases: with \\$\\{CLAUDE_[A-Z0-9_] (the bare form let through) the case fails at the f-g-bare assertion, frame_problems returning []; with \\$CLAUDE_[A-Z0-9_|\\$\\{CLAUDE_[A-Z0-9_]+\\} (the defaulted form let through) it fails at the f-g-defaulted assertion, also []; with the old brace-closed \\$\\{CLAUDE_[A-Z0-9_]+\\} it fails at the defaulted assertion first. With the real pattern restored, all 8 tests of the file pass in the scratch copy and in the worktree.",
+   "where": "next/tests/lint/test_skills_tools_files.py::test_checks_are_loud (the f-g-defaulted and f-g-bare cases)",
+   "recorded_in": "fix-skills-tools-2.json"
   }
  },
  {
@@ -48046,13 +48337,13 @@
   ],
   "unit": "fix-skills-tools",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-skills-tools-C1-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. tests/unit/test_skills_tools_commands.py::test_export_lines passes with the set-up line dropped: the double's not-set-up state comes from the environment, not from whether the set-up ran, so 'its set-up command, then the same command works' is measured only in name. The npx double writes a marker only on the set-up form; the test asserts the marker absent after the refusal, runs the set-up entry, and reruns under the state the marker gives. Break: the set-up line dropped, after which the rerun exits 2.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)",
-   "recorded_in": "orchestrator-widen-skills-tools.json"
+   "outcome": "fixed",
+   "what_was_done": "test_export_lines now measures the set-up by its effect, not by the environment. The double was already correct (its set-up form, the `npx -y` of corpus entry 17, alone writes $DOUBLE_STATE/installed; renders run `npx --no --` and write nothing), so the change is in the unit's own file and not in the double: after the not-set-up refusal on the --css line the test asserts the installed marker is absent, runs entry 17 (exit 0), then chooses the rerun's environment from the marker -- env_ok when it exists, else env_setup -- and expects exit 0, rendered true and the default target on disk. Break tried in a scratch copy of next/ (rsync of next, .venv symlinked): with the entry-17 run dropped the marker stays absent, the rerun is refused again, exits 2 with the not-set-up message, and the test fails at the 0-and-rendered assertion (assert 2 == 0); with the set-up restored it passes (1 passed).",
+   "where": "next/tests/unit/test_skills_tools_commands.py::test_export_lines; the break in a scratch copy of the tree",
+   "recorded_in": "fix-skills-tools.json"
   }
  },
  {
@@ -48070,13 +48361,13 @@
   ],
   "unit": "fix-skills-tools",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-skills-tools-F1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. For A3's two method files, taken into the same round: the Result section of methods/research.md and methods/market-intel.md says '`blocked`, `environment`: no topic or no input path', which, read alone, stops a typed research run of the skill (it is given no input path). The clause becomes 'no topic, no input named, and no collected inputs' in both, inside the frame the agent units' lint holds. Probe P10-2 (the orchestrating session's, after this unit has landed) measures the forked run end to end.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)",
-   "recorded_in": "orchestrator-widen-skills-tools.json"
+   "outcome": "fixed",
+   "what_was_done": "The Result clause of methods/research.md and methods/market-intel.md now reads '`blocked`, `environment`: no topic, no input named, and no collected inputs.' -- a typed research run (no result schema, no earlier report, no input path, no collected inputs) no longer reads itself blocked on a healthy run. The pinning test was brought level in the same change: next/tests/lint/test_agents_analysis_files.py STOP_SENTENCES rows for research and market-intel now carry the new clause (a hunk beyond my paths.txt lines, named here; discovery and risk-sweep keep the old wording and their rows, their files unchanged). Nothing else pins the old clause (grep over next/ and rewrite/spec/: only STOP_SENTENCES and the four method files; no spec file names it, so no spec change). The files stay inside the agents units' frame and line budgets. Break tried in a scratch copy: with research.md reverted to the old clause and the row level, two tests of the file fail ('methods/research.md: ## Result lacks the 3.4 stop (no topic, no input named, and no collected inputs)').",
+   "where": "next/plugins/vsdd-factory/methods/research.md and next/plugins/vsdd-factory/methods/market-intel.md, section Result; next/tests/lint/test_agents_analysis_files.py::STOP_SENTENCES, TestAgentFiles::test_data_fields; the break in a scratch copy of the tree",
+   "recorded_in": "fix-skills-tools.json"
   }
  },
  {
@@ -48706,6 +48997,48 @@
    "what_was_done": "Not made here: rewrite/spec/platform.md and rewrite/spec/registry.d/probes.toml are again outside this round's files. Nothing in it is a question about the product and no code is owed; it is left for B8, the package that implements doc:platform, with the wording decided so that whoever holds the two files only writes it. Item 109 stays on topics/platform-proven-8.md (widen-spec-round-4-C1-1 trimmed that page and opened no page 9), so both places index that page. Both are near their limits, and the wording below is measured to fit. (1) platform.md line 16: '[[topic:platform-proven-8]] (100-108)' becomes '(100-109)'. (2) platform.md, the index row '| 73-108 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]] |' becomes '| 73-109 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]]; 109 is unchecked |'. That is 18 bytes more on a page of 16,356 bytes of 16,384; the row of its own that the finding proposes is about 70 bytes and does not fit unless the page is trimmed. The words '; 109 is unchecked' go out when the check of widen-spec-round-4-C1-1 is recorded and supports the item. (3) registry.d/probes.toml, the summary of [topic.platform-proven-8], a line of 394 characters against the limit of 400, becomes: 'Round-10 platform probes as their independent check left them (items 100 to 108) and item 109, unchecked: $ARGUMENTS in a skill, a script's budget, parallel()'s width, an open data object, shell start-up variables, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label, the built plugin's typed fork, legs not run; evidence in rewrite/spike/probes-round-10/.' With 'summary = ' and its quotes that line is 398 characters and parses as TOML (measured). ', unchecked' goes out with the check, as in (2). Not asked for and not needed: rows 10 and 32 of platform.md and item 10 of topics/platform-proven.md could point at item 109; they are right as they stand. A search of rewrite/spec for '100-108', '100 to 108' and '73-108' finds these three places and no other. The package briefs and the source index that carry the summary are generated, and the orchestrating session regenerates them. Reviewer: the confirmer of the round that writes the two files.",
    "where": "rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml (neither written)",
    "recorded_in": "widen-spec-round-4-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-5-C1-1",
+  "origin": "widen-spec-round-5, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/registry.d/probes.toml",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The new summary of [topic.platform-proven-9] (line 45) says 'the MCP tools that file lists, offered whole and called in both spellings'. Read as written, it says that every MCP tool the researcher's agent file lists was offered and called. The page it summarises says otherwise. In r1 to r3 the fork was offered only the stand-in's two tools of the eleven bare-spelling names the file lists. In r4 it was offered the eleven plugin-spelling tools and called four of them ('It called four of the 11', topics/platform-proven-9.md; CHECK.md row 58). The summary overstates the page.",
+  "proposed_resolution": "In that summary only, replace 'the MCP tools that file lists, offered whole and called in both spellings' with 'MCP tools that file lists, offered whole if a server has them, some called, in both spellings'. The line is then 392 characters, under the limit of 400. Change no other line of probes.toml.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-5-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/registry.d/probes.toml, the summary of [topic.platform-proven-9] (line 45) and no other line: 'the MCP tools that file lists, offered whole and called in both spellings' now reads 'MCP tools that file lists, offered whole where a server had them, some called, in both spellings'. The summary no longer says that every MCP tool the researcher's agent file lists was offered and called. It says what the page and the check hold: the file lists 11 MCP names in each spelling (counted in next/plugins/vsdd-factory/agents/researcher.md); in r1 to r3 the one stand-in server had two of them and each request offered those two whole (CHECK.md rows 22 and 23); in r4 the stand-ins had the 11 of the plugin's spelling and each request offered those 11 whole (row 58); a listed tool that no server had was left out without an error (CHECK.md section 3); the fork called both of the two, and four of the 11 (rows 17, 35, 58). One departure from the proposed words, in tense only: 'where a server had them', not 'if a server has them'. The proposed clause reads as a rule of the platform, and the check supports it only as what these legs showed, with stand-in servers and no tool deferred (CHECK.md sections 3 and 4; the page's 'Not shown' names a tool list the platform defers); the past tense keeps the summary a record of the legs. The line is 395 characters (392 as proposed), under the limit of 400; the file's longest line is still its line 30, 398. The registry entry's group and sources are unchanged. No test or tool under next/ reads this file. Checks after the change: tools/build.py --check 'all generated copies are current'; tools/check.py static 30/30, 'check: static passed'; the guidance's pytest line 800 passed, 2 skipped, 2 xfailed; spec_lint.py 107 topics, 0 problems.",
+   "where": "rewrite/spec/registry.d/probes.toml",
+   "recorded_in": "widen-spec-round-5-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-5-C1-2",
+  "origin": "widen-spec-round-5, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-9.md",
+  "sections": [],
+  "spec_files": [
+   "topics/platform-proven-9.md"
+  ],
+  "problem": "The first bullet of item 109 ends '(`claude-fable-5-2`, `xhigh`; the session was started with `sonnet` and `medium`)'. This says again what the page's head already gives ('--effort medium', Mode and flags) and what page 8's head gives (`--model sonnet`), which page 9 says holds. The same fact now stands twice on the page and once on page 8, against the rule 'one fact, one place'. It also goes against the round's own design choice that the effort is 'in the head once'.",
+  "proposed_resolution": "Replace '(`claude-fable-5-2`, `xhigh`; the session was started with `sonnet` and `medium`)' with '(`claude-fable-5-2`, `xhigh`, not the session's)'. The contrast stays and the head remains the one place for the session's flags. Change nothing else on the page.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-5-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/platform-proven-9.md, the first bullet of item 109, as proposed: '(`claude-fable-5-2`, `xhigh`; the session was started with `sonnet` and `medium`)' now reads '(`claude-fable-5-2`, `xhigh`, not the session's)'. The session's flags stand once each: '--effort medium' in this page's head (Mode and flags) and '--model sonnet' in the head of [[topic:platform-proven-8]], which this page says holds for the item except where its own bullets differ; the item keeps the contrast and no longer repeats the values. The contrast is the check's: the launcher's command line gives '--model sonnet --effort medium' (CHECK.md row 5), every request of the fork asked claude-fable-5-2 with the effort xhigh (rows 14 and 15), and the main session sent no request (row 16). The bullet's last two lines became one; no other line of the page is changed and no paragraph reflowed. A search of rewrite/spec for the session's model and effort of this probe finds no third place. The page is 4,116 bytes. No test or tool under next/ reads the page. Checks after the change: tools/build.py --check 'all generated copies are current'; tools/check.py static 30/30, 'check: static passed'; the guidance's pytest line 800 passed, 2 skipped, 2 xfailed; spec_lint.py 107 topics, 0 problems.",
+   "where": "rewrite/spec/topics/platform-proven-9.md",
+   "recorded_in": "widen-spec-round-5-2.json"
   }
  },
  {
@@ -52322,13 +52655,13 @@
   ],
   "unit": "fix-wave-checks",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-wave-checks-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Both need a project root of roughly 270 to 335 characters. (1) _kept_line cuts the kept path only when the room is negative; with a room of 0 to 9 the line loses its 'mutation: ' head. (2) The old-report line ('mutation: the old report cannot be removed: ...') is not fitted and passes FAILURE_LENGTH at such a root. Both lines are built through one fitting helper that cuts the path whenever the room is less than the head's fixed clause; tests and the break ('room < 0' restored; the old-report line built without the helper) as the entry gives them.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)",
-   "recorded_in": "orchestrator-widen-wave-checks.json"
+   "outcome": "fixed",
+   "what_was_done": "Both failure lines of mutation.py that name a path are built through one fitting helper, _fitted(fixed, reason, path, sep): the line is fixed + reason + sep + path, within gatelib.FAILURE_LENGTH, the head's fixed clause surviving whole so the line begins 'mutation: ' (plan 3.3), and the path cut to its end \u2014 which names the file \u2014 whenever the room left is less than that clause, not only when the room is negative. The read line ('mutation: the report cannot be read: <reason>; it is kept at <path>') and the old-report line ('mutation: the old report cannot be removed: no command ran and one still lies at <path>') both go through it; _kept_line is gone. Tests: new test_line_keeps_its_head_when_the_room_is_five \u2014 with FAILURE_LENGTH patched to 250 as test_line_fits_when_the_kept_path_alone_passes_the_cap does, a kept path that leaves room 5 gives a line within the cap that begins 'mutation: the report cannot be read: ' and ends '.mutation.json'; test_unremovable_old_report_fails now takes a report path long enough to pass the lowered cap and asserts its line within it, headed, and ending '.mutation.json' (a line the cap alone would cut through the path's end). Breaks measured: restoring 'room < 0' fails the room-5 test (the head loses its clause); building the old-report line without the helper fails its test on the endswith assertion.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_fitted, next/tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five, next/tests/unit/test_wave_checks_mutation.py::test_unremovable_old_report_fails",
+   "recorded_in": "fix-wave-checks.json"
   }
  },
  {
@@ -52346,13 +52679,13 @@
   ],
   "unit": "fix-wave-checks",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-wave-checks-C1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The measured-run repro is fixed (quoted root, absolute cd; T3 fails on a relative cd). The class is open in the package's other repro builders: mutation.py _repro_of (two lines), _judge's source-class repro and _unmapped's repro, and checks/__init__.py ('vsdd -C {root} config --json', 'cd {scope.tree} && {shell}', 'cd {entry.cwd} && {shell}'): a project path with a space splits. And the measured-run repro's tree is named for the job key and nothing removes it, so a second use fails at worktree add (it fails safe). One repro builder in checks/__init__.py that shlex-quotes every path it is given and is used by every repro of the package; for the measured run a fresh tree per use (a mktemp template under .worktrees/), no deletion. Test: T3 once more with a project root that holds a space; every finding's repro carries root, tree or cwd as one word. Break: any one path unquoted, or a fixed tree name.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)",
-   "recorded_in": "orchestrator-widen-wave-checks.json"
+   "outcome": "fixed",
+   "what_was_done": "The missing test half of test_finding_table is in: three new cases run under both root_name params ('plain' and 'a project') in next/tests/unit/test_wave_checks_rows.py \u2014 (1) a range git cannot list (a project built with the passing report command, then scope.base = '0' * 40, as test_wave_checks_mutation.py's range half does; the judge answers the 'range' cannot-measure and mutation._repro_of takes repro's range branch); (2) a source class that cannot be told (path_class patched on vsdd.project to raise ValueError after the project is built, as test_path_class_fault_is_a_finding_not_a_crash does; _judge answers the source-class finding, whose repro is the config shape); (3) a due ui check whose command did not run (commands.ui_check set, story ui: true, and ui.CHECK.judge called with no entry in ran; the repro is command_row's not-run at shape). Each case asserts the failure line of its branch and that shlex.split(finding['repro']) carries str(ns.root) or str(ns.scope.tree) as one word. Breaks measured in a scratch copy of next/, each failing 'a project' and only it: (1) the range branch's shlex.quote(str(root)) back to str(root) fails at the range words assertion; (2) _judge's source-class repro back to f\"vsdd -C {root_of(scope.root)} config --json\" fails; (3) command_row's not-run repro back to f\"cd {scope.tree} && {shell}\" fails. No product change; the code and the measured-run line were already right.",
+   "where": "next/tests/unit/test_wave_checks_rows.py::test_finding_table (breaks: next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py::repro range branch and ::command_row not-run; next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_judge source-class)",
+   "recorded_in": "fix-wave-checks-2.json"
   }
  },
  {
@@ -52417,13 +52750,13 @@
   ],
   "unit": "fix-plan-schedule",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-wave-checks-r3-C1-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G5, in a round on the trunk after the landing of this unit and of fix-gate-plan (fix-plan-schedule; a hunk line stands for it). Not this unit's code and not on the path of ordinary use: gate-plan's cross test tests/cross/test_wave_checks__gate_plan.py still falls back to a stand-in when the reader of the module map cannot be imported, and with this unit on every tree that half runs on no healthy tree and would hide a broken import of the reader. The reader is imported without the fallback and the stand-in half goes; the stand-in path stays measured by tests/unit/test_gate_plan_route.py.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)",
-   "recorded_in": "orchestrator-widen-wave-checks.json"
+   "outcome": "fixed",
+   "what_was_done": "next/tests/cross/test_wave_checks__gate_plan.py imports the reader unconditionally (`from vsdd.gates.checks import modules`, no `except ImportError`); _provider is dropped and with it the stand-in half of test_derive_joins_the_maps_critical_modules (the gp.modules_installed rows and the `route == 'trivial'` rows) \u2014 the file measures the real reader on every tree. The test also reads the map once through the real reader and asserts its rows, so a reader broken at import fails the file at collection. The stand-in path stays measured by tests/unit/test_gate_plan_route.py (gp.modules_installed, gp.make_absent), untouched. Measured on the fixed tree: the cross file 2 passed with the real reader. Break in a scratch clone with modules.py's `from ...globs import glob_regex` changed to a name that does not exist: the cross file fails at collection (ImportError) instead of passing on the stand-in \u2014 exactly the mirror of the finding's measurement, where the same break left the file '2 passed' while tests/unit/test_wave_checks_modules.py errored.",
+   "where": "next/tests/cross/test_wave_checks__gate_plan.py (_provider dropped; test_derive_joins_the_maps_critical_modules)",
+   "recorded_in": "fix-plan-schedule.json"
   }
  },
  {
@@ -52740,13 +53073,13 @@
   ],
   "unit": "fix-wave-checks",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-wave-checks-14",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The code and T8 are right (fidelity._due is keyed on the kind; T8 fails on the break 'due on impl_method'). The cross test's half stands: tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due passes with that break, because the fixture's story builder fills impl_method 'service-clone' for a story of kind facade. Both projects are built with story_fields={'kind': 'facade', 'impl_method': 'fix-findings'}, so that the kind alone decides; both halves kept (due and passing with commands.fidelity set through config set; due and failing with the unset line without it). Break: _due keyed on impl_method.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)",
-   "recorded_in": "orchestrator-widen-wave-checks.json"
+   "outcome": "fixed",
+   "what_was_done": "tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due now builds both projects with story_fields={'kind': 'facade', 'impl_method': 'fix-findings'} \u2014 the method overridden as T8's row has it, so the kind alone decides (the fixture's builder fills 'service-clone', which cannot tell the kind rule from the method rule). Both halves kept: due and passing with commands.fidelity set through config set; due and failing with the unset line without it. The code and T8 were already right; only the test changed. Break measured: with fidelity._due restored to the pre-fix rule keyed on impl_method in ('service-clone', 'clone-fidelity'), the test fails (the check is then skipped for a fix-findings facade story, and the passing half's 'fidelity not in skipped' assertion breaks).",
+   "where": "next/tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due (break: next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py::_due)",
+   "recorded_in": "fix-wave-checks.json"
   }
  },
  {
@@ -52813,13 +53146,13 @@
   ],
   "unit": "fix-wave-checks",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-wave-checks-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For G6a, in a round on the trunk after the unit's landing (fix-wave-checks; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The plan's WC-1 (S1, A4), now that agents-builders has landed the two methods: in rewrite/spec/tables/config-keys.toml the row commands.mutation gains its meaning (the mutation run; it must name {report}, the path at which it writes a mutation-testing-elements JSON report); methods/mutation.md and methods/clone-fidelity.md say that the harness is what that command runs and that the fidelity command exits non-zero on a mismatch. The round reads how the lint suite and check.py static hold the table and the method files before it changes them.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)",
-   "recorded_in": "orchestrator-widen-wave-checks.json"
+   "outcome": "fixed",
+   "what_was_done": "The commands.mutation row of rewrite/spec/tables/config-keys.toml gained meaning = \"The mutation run. It must name {report}: the path at which it writes a mutation-testing-elements JSON report.\" \u2014 word for word the entry's. methods/mutation.md and methods/clone-fidelity.md each gained one short sentence in the Inputs paragraph \u2014 'The harness the story writes is what `commands.mutation` runs.' and 'The harness the story writes is what `commands.fidelity` runs.' \u2014 inside the frame the agent units' lint tests hold (pinned sentences, sibling equality from ## Finish, C3 after its anchor, the 60-line budget: all still pass); clone-fidelity's step 2 carries the exit rule as the lint test pins it ('`commands.fidelity` is that harness, and it exits non-zero on a mismatch.'). The table file passed the 16 KB file limit only after its preamble comment was tightened to the same facts in fewer words; spec_lint answers 0 problems.",
+   "where": "rewrite/spec/tables/config-keys.toml (commands.mutation row and its preamble), next/plugins/vsdd-factory/methods/mutation.md, next/plugins/vsdd-factory/methods/clone-fidelity.md",
+   "recorded_in": "fix-wave-checks.json"
   }
  },
  {

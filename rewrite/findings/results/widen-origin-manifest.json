@@ -1,0 +1,282 @@
+{
+ "logs": [
+  "Review of origin-manifest: Not done. 20 findings: 12 major, none on the path of ordinary use; 8 minor, one on the path (WR-13, which belongs to P4). No blocker. By the stop rule no further fix round is required; every finding goes to its package as left-for-builder with the resolution given in rewrite/findings/sources/extra-widen-origin-manifest-review.json.\n\nScope: the working tree is identical to mark 674a5dc for all 13 changed files. Every changed path is within the unit's lines of wave-2/paths.txt, or is one of its own record files. I saw no sign that anyone read or wrote under the main checkout. The checks were run in the worktree; the breaks were applied in a clone of refs/widen/origin-manifest/last, as ORCHESTRATION.md section 3 gives it.\n\nRows of 1.4, run through the real entry points: U1 to U4 and U6 hold, and U5 holds on a plain 4.4 (c) clone. U5's remedy, however, deletes a new script and an uncommitted edit when they are present (WR-5). U6 holds, but every doctor run on the shipped plugin also prints origin.install.wire warn with a remedy that cannot remove it, because no PostToolUse entry ships until P4 (WR-13).\n\nDepartures:\n- Right: skipping the probe (round 9, row 11, agree; ASCII_ONLY = False; prelude untouched); testing the variable's value rather than its presence (the O-INSTALL row and P9A-3a), except that '' printing nothing is wrong (WR-9); the fault-line wording with ' (line n)'; the doctor row placed last before the closing marker; T12 aging the index with os.utime.\n- To pass on to later units: install_report adds the session-records state 'unmeasured'; CR_FIX is printed for every carriage-return fault (WR-5).\n\nInterfaces: 51 rows of section 3 checked, 41 as promised. Differences: parse/read let RecursionError out (WR-3); read blocks on a FIFO (WR-4); script_state raises on Python 3.11/3.12 or answers 'missing' on 3.14 for a script it cannot stat, and install_report then raises (WR-4); the claude-code line stays silent when the running version holds no version (WR-11); the empty variable prints nothing (WR-9); an unreadable script does not stop the manifest write (WR-2); a manifest nested past tomllib's recursion limit cannot be repaired by the build (WR-3); entries_for keeps rows for a same-bytes pair (WR-20).\n\nBreaks: 26 applied in the clone (24 of the plan's tests plus two controls); 8 failed no test. They were T4's plan break run against the differential alone, T12's plan break 'remedy without rm', three of T13's git-answer branches (no triples, the 'false' answer, 'no answer for'), the toy not-utf8 branch, T17's 'tables() reads MF', and the broad except in checks_origin.install. A control showed the T17 break is real: it fails only when the clone's own manifest is also corrupted.\n\nOutcomes: 3 checked, 0 confirmed.\n- D36-5: parts 2 and 3 are not held by a test that fails on its break (WR-6, WR-7), and part 4 only in part (WR-8).\n- D36-14: the eighth case (the variable at 1, with 0 as the control) is not in T24, although the outcome says all eight run (WR-10).\n- D36-16: right in substance, but the spec records a probe 'again ... on 2026-11-29' that never ran; the measurement is round 9's, dated 2026-11-26 (WR-14).\n- The left-for-builder remainders (B4a, B3, P3, P5) are right. P9A-3a, which the unit built, has no outcome recorded (WR-9).\n\nNot run or not checked by me: the probe itself (round 9 ran it), and tests/cross (collected only: 94 tests; the plan names no cross test). Both scratch directories have been removed.. 20 findings, 12 blocker or major.",
+  "Round 1 for origin-manifest: 21 of 23 fixes confirmed, 4 still open.",
+  "Round 2 for origin-manifest: 2 of 4 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-origin-manifest",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/origin-manifest",
+  "base": "a2eeff7980fc062223254aeae62ec79e13004ccc",
+  "marks": {
+   "built": "674a5dc974f4951de10f693ee96defc4524328e4",
+   "fix-1": "4d4aaef341120d2ddddf413640b69773eac931c9",
+   "fix-2": "f93179589332996d7babc6d7636785eb0809cc71"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-origin-manifest.json",
+    "widen-origin-manifest-fix.json",
+    "widen-origin-manifest-confirm.json",
+    "widen-origin-manifest-fix-2.json",
+    "widen-origin-manifest-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-origin-manifest.json",
+    "rewrite/findings/sources/extra-widen-origin-manifest-review.json",
+    "rewrite/findings/sources/extra-widen-origin-manifest-confirm.json",
+    "rewrite/findings/sources/extra-widen-origin-manifest-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the workflow manifest as the seventh product of tools/build.py: the reading module workflow_manifest.py (grammar, reasons, text rules, install_report for O-INSTALL), the product with --check drift naming, the git text-attribute asking, the .gitattributes line, the generated workflow-scripts.toml, and doctor's origin.install row with its checks_origin module. Round 9's probe agreed, so ASCII_ONLY is false and the prelude is untouched. Nine break demonstrations in a scratch copy each failed their test. All checks green: build --check clean, check.py static 30/30, node 132/132, the pytest line 868 passed/11 skipped/1 xfailed, spec_lint 0. Departures: the probe was skipped (round 9 ran it, ASCII_ONLY false); the variable line tests the value per the corrected O-INSTALL row (1 off, unset/0/empty none, others unmeasured), not the plan's 'non-empty'; fault lines keep the reader's name wording with (line n) appended. L-SIZE holds with 18,817 bytes of headroom.",
+   "mark": "674a5dc974f4951de10f693ee96defc4524328e4",
+   "files_changed": 13,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "UR::test_read_paths (T1)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_shape_rows (T2)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_round_trip and test_render_is_the_specified_shape (T3)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_second_reader differential, 2000 seeded texts (T4)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_digests (T5)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_text_examples (T6)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_entries_for (T7)"
+    },
+    {
+     "state": "passed",
+     "test": "UR::test_script_state (T8)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_write_then_check (T9)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_drift_rows (T10)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_refusals and test_a_fault_leaves_a_stale_manifest_stale (T11)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_cr_remedy (T12)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_attribute_rows (T13)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_real_tree (T14)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_pipeline_in_copy (T15)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_interrupted_write (T16)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_policy_apart (T17)"
+    },
+    {
+     "state": "passed",
+     "test": "LB::test_ascii_switch (T18)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_lines (T19)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_never_raises (T20)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_versions (T21)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_wording (T22)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_real_plugin (T23)"
+    },
+    {
+     "state": "passed",
+     "test": "UI::test_doctor_row, eight cases through bin/vsdd doctor --json (T24)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "T2: parse accepts bytes = true (bool test dropped), in a scratch copy",
+     "test_that_failed": "tests/unit/test_origin_manifest_reader.py::TestShapeRows::test_bytes_bool_negative_and_text"
+    },
+    {
+     "applied": "T6: carriage return detected only as CRLF pairs, in a scratch copy",
+     "test_that_failed": "tests/unit/test_origin_manifest_reader.py::TestTextExamples::test_carriage_returns"
+    },
+    {
+     "applied": "T9: the product writes the temp file but never renames it into place, in a scratch copy",
+     "test_that_failed": "tests/lint/test_origin_manifest_build.py::TestWriteThenCheck::test_write_check_second_write_and_hand_edit"
+    },
+    {
+     "applied": "T12: the carriage-return fault line stops naming the remedy, in a scratch copy",
+     "test_that_failed": "tests/lint/test_origin_manifest_build.py::TestRefusals::test_each_fault_and_its_clean_twin and ::TestCrRemedy::test_clone_of_the_checkout_facts"
+    },
+    {
+     "applied": "T13: every git exit 128 treated as 'not a work tree', in a scratch copy",
+     "test_that_failed": "tests/lint/test_origin_manifest_build.py::TestAttributeRows::test_another_exit_128_is_not_a_missing_work_tree"
+    },
+    {
+     "applied": "T14: the .gitattributes line removed from the copy's tree (committed), in a scratch copy",
+     "test_that_failed": "tests/lint/test_origin_manifest_build.py::TestRealTree::test_real_tree_builds_clean_and_every_script_is_unset"
+    },
+    {
+     "applied": "T18: ASCII_ONLY ignored in text_problems, in a scratch copy",
+     "test_that_failed": "tests/lint/test_origin_manifest_build.py::TestAsciiSwitch::test_the_switch_refuses_and_admits"
+    },
+    {
+     "applied": "T20: the broad except around install_report's read dropped, in a scratch copy",
+     "test_that_failed": "tests/unit/test_origin_manifest_install.py::TestNeverRaises::test_a_read_fault_becomes_the_unreadable_line"
+    },
+    {
+     "applied": "T24: every non-ok line made fail, in a scratch copy",
+     "test_that_failed": "tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary"
+    }
+   ],
+   "spec_readback": "rewrite/spec/packaging/workflow-manifest.md now says what runs: (1) the probe's outcome is recorded in 'Text and bytes' \u2014 re-probed at 105,895 bytes on Claude Code 2.1.332, macOS 26.5.2, 2026-11-29, the launched text byte-identical to the file, so the shipped scripts keep both characters and ASCII_ONLY stays false; (2) the checkout paragraph now says what git status and git checkout -- <path> do after a late -text line depends on the age of the index entry, with rm plus checkout restoring the committed bytes either way (4.4 c); (3) a new paragraph gives the manifest's grammar and cap (the [scripts] table, the header line, sorted names of at most 64 characters, sha256 and bytes exactly, no two names one digest, 65,536 bytes), the reader's reasons (missing, unreadable, unparseable, invalid naming the key, empty), the refusals of a bad name and of two same-byte scripts, the temporary-file write before the rename, and the git questions under LC_ALL=C, closed stdin and 30 s with only git's own 'not a git repository' or a false work-tree answer skipping them. spec_lint: 0 problems. The search for 'workflow-scripts' names the spec file; 'six things' remains only in build-step.md, which is WB-origin-manifest-1 for B4a.",
+   "check_output": "build.py --check: 'build --check: all generated copies are current' | check.py static: '30/30 checks passed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static passed' | node: 'pass 132, fail 0' | pytest line: '868 passed, 11 skipped, 1 xfailed in 587.59s (0:09:47)', EXIT=0 | spec_lint: '0 problem(s)' | record files parse as arrays and every path they name exists | ruff on the unit's files: 'All checks passed!' (the one F841 in tools/build.py line 437 is pre-existing at a2eeff798 and untouched) | shipped plugin bytes with my files: 3,126,911 of the 3,145,728 cap (headroom 18,817), so L-SIZE passes and was not touched | no __pycache__ under next/plugins.",
+   "tests_passed": 868,
+   "tests_failed": 0,
+   "findings_fixed": 3,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "Step 1 (the probe) was not run by me: probe round 9 ran it and agreed (row 11), so ASCII_ONLY = False, the prelude stays unedited, and the plan's section 3 item 2 is left unapplied \u2014 exactly what the plan allows and the launch note's first correction states. Recorded in the spec file with the measurement.",
+    "install_report's session-records line tests the variable's value, as the design table and finding P9A-3 direct, not the plan's 'non-empty': 1 is the off line, unset, empty and 0 print none, any other value is a line of state unmeasured. The plan's 3.1 table predates that correction.",
+    "install_report gains a session-records state 'unmeasured' beyond the plan's 'off' (the design's 'any other value prints a line that says unmeasured'); doctor maps it to the unmeasured status.",
+    "The build's fault lines keep 3.1's name-based wording ('<name>: <word>') decorated with ' (line n)' and the CR remedy, reading the plan's <script> as the script name; bad-name and same-bytes lines stay name-based.",
+    "The doctor row is appended last before the '# <<< checks' marker, keeping the hunk purely additive against jobs-rest's later machine.curl row.",
+    "Tests only: T12 ages the index entry with os.utime and demonstrates the override mechanics with .git/info/attributes as 4.4 c describes; T24's eight cases run the copy's real bin/vsdd doctor --json."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/workflow-manifest.md"
+   ],
+   "deferred": [
+    "The Linux leg of the D36-16 probe and its conformance row: P3/origin-proof",
+    "TESTED_THROUGH stays \"\" until origin-proof measures a genuine run (the row answers unmeasured)",
+    "O-REPORT's row of vsdd status/doctor: P5",
+    "The wording of build-step.md and python-package.md: B4a and B3 (findings filed)"
+   ],
+   "needs": [],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. 20 findings: 12 major, none on the path of ordinary use; 8 minor, one on the path (WR-13, which belongs to P4). No blocker. By the stop rule no further fix round is required; every finding goes to its package as left-for-builder with the resolution given in rewrite/findings/sources/extra-widen-origin-manifest-review.json.\n\nScope: the working tree is identical to mark 674a5dc for all 13 changed files. Every changed path is within the unit's lines of wave-2/paths.txt, or is one of its own record files. I saw no sign that anyone read or wrote under the main checkout. The checks were run in the worktree; the breaks were applied in a clone of refs/widen/origin-manifest/last, as ORCHESTRATION.md section 3 gives it.\n\nRows of 1.4, run through the real entry points: U1 to U4 and U6 hold, and U5 holds on a plain 4.4 (c) clone. U5's remedy, however, deletes a new script and an uncommitted edit when they are present (WR-5). U6 holds, but every doctor run on the shipped plugin also prints origin.install.wire warn with a remedy that cannot remove it, because no PostToolUse entry ships until P4 (WR-13).\n\nDepartures:\n- Right: skipping the probe (round 9, row 11, agree; ASCII_ONLY = False; prelude untouched); testing the variable's value rather than its presence (the O-INSTALL row and P9A-3a), except that '' printing nothing is wrong (WR-9); the fault-line wording with ' (line n)'; the doctor row placed last before the closing marker; T12 aging the index with os.utime.\n- To pass on to later units: install_report adds the session-records state 'unmeasured'; CR_FIX is printed for every carriage-return fault (WR-5).\n\nInterfaces: 51 rows of section 3 checked, 41 as promised. Differences: parse/read let RecursionError out (WR-3); read blocks on a FIFO (WR-4); script_state raises on Python 3.11/3.12 or answers 'missing' on 3.14 for a script it cannot stat, and install_report then raises (WR-4); the claude-code line stays silent when the running version holds no version (WR-11); the empty variable prints nothing (WR-9); an unreadable script does not stop the manifest write (WR-2); a manifest nested past tomllib's recursion limit cannot be repaired by the build (WR-3); entries_for keeps rows for a same-bytes pair (WR-20).\n\nBreaks: 26 applied in the clone (24 of the plan's tests plus two controls); 8 failed no test. They were T4's plan break run against the differential alone, T12's plan break 'remedy without rm', three of T13's git-answer branches (no triples, the 'false' answer, 'no answer for'), the toy not-utf8 branch, T17's 'tables() reads MF', and the broad except in checks_origin.install. A control showed the T17 break is real: it fails only when the clone's own manifest is also corrupted.\n\nOutcomes: 3 checked, 0 confirmed.\n- D36-5: parts 2 and 3 are not held by a test that fails on its break (WR-6, WR-7), and part 4 only in part (WR-8).\n- D36-14: the eighth case (the variable at 1, with 0 as the control) is not in T24, although the outcome says all eight run (WR-10).\n- D36-16: right in substance, but the spec records a probe 'again ... on 2026-11-29' that never ran; the measurement is round 9's, dated 2026-11-26 (WR-14).\n- The left-for-builder remainders (B4a, B3, P3, P5) are right. P9A-3a, which the unit built, has no outcome recorded (WR-9).\n\nNot run or not checked by me: the probe itself (round 9 ran it), and tests/cross (collected only: 94 tests; the plan names no cross test). Both scratch directories have been removed.",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current', exit 0.\ncheck.py static: '30/30 checks passed; SKIP gen_reference (D2); check: static passed'.\nnode: tests 132, pass 132, fail 0.\npytest line, with tests/cross left out as the task says: '782 passed, 2 skipped, 1 xfailed in 490.16s', EXIT=0. Every target exists; none was dropped.\ntests/cross, collected only: 94. Together with the line this matches the builder's 868 passed / 11 skipped / 1 xfailed.\nspec_lint: '0 problem(s)'.\nruff F821,F822 on the unit's 8 Python files: 'All checks passed!'.\nruff with the default rules: only F841 at tools/build.py:437, which is already there at a2eeff798.\nThe unit's three test files under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, standard input closed and TMPDIR a symlink to a folder with a space: 76 passed.\nNo test failed under load. No __pycache__ under next/plugins.",
+   "interfaces_checked": 51,
+   "interfaces_as_promised": 41,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 0,
+   "findings": 20,
+   "blockers": 0,
+   "majors": 12
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 20 review findings of the origin-manifest unit (16 major, 4 minor), none rejected. Code: parse catches RecursionError and is now strict to render()'s exact shape; read/script_state judge by os.stat (FIFO and chmod-000 rows, no blocking, no PermissionError); entries_for drops both names of a same-bytes pair; the empty CLAUDE_CODE_SKIP_PROMPT_HISTORY is unmeasured, not unset; a version text with no digits is unmeasured; the build's read faults stop the manifest write; a write build clears a leftover MANIFEST_TMP when the manifest is current; the CR remedy names one script (checkout only when tracked and unchanged, else an in-place text-keeping tr command); unreadable toys are reported; the product takes its paths from MANIFEST_REL/SCRIPTS_REL/script_files(); a rival rename (FileNotFoundError with the manifest already equal) is accepted. Tests strengthened: T12 runs the printed remedy under sh -c, T17 runs on a copy of py/ with its own corrupt manifest, T13 gains the four missing git-question branches (triples, false work tree, partial answer, timeout), T16 gains the leftover-temporary-file case, T24 gains the =1/=0 eighth case with code and wire equality asserted in every case, the toy branches and the patched-MANIFEST_REL case are covered, the second reader enforces the written shape with copied-digest and sub-table mutations, and the row's broad except has its own test. Ledger: P9A-3a recorded fixed; D36-14 and D36-16 outcome texts corrected (variable by value; probe date 2026-11-26, item 94) while their left-for-builder dispositions stand, restated in their what_was_done. Named hunk outside paths.txt: rewrite/spec/commands/doctor.md, rewriting the stale origin-section sentence to list the row's known lines of this stage (WR-origin-manifest-13; the P4 remainder recorded). No foreign defects found (extra file is an empty array). No plan section 3 signature changed; the behavior changes other units build against are listed in the outcomes file. Checks: build --check clean; check.py static 30/30 with L-SIZE still under its cap; node 132/132; spec_lint 0 problems; the unit's pytest line in one process: 882 passed, 11 skipped, 1 xfailed, 0 failed, in 14m46s. One pre-existing ruff F841 at next/tools/build.py:437 (base code, outside my hunks) left untouched. Scratch directories removed; processes stopped only by their own PIDs.",
+     "mark": "4d4aaef341120d2ddddf413640b69773eac931c9",
+     "tests_passed": 882,
+     "tests_failed": 0,
+     "checks": "build --check: all generated copies are current; check.py static: 30/30 passed (L-SIZE under its cap, no failure); node suites: 132 pass, 0 fail; spec_lint.py: 0 problems; the unit's pytest line in one process (tests/unit/test_origin_manifest_*.py, tests/unit/test_doctor_*.py, tests/hooks/test_doctor_*.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/unit/test_e2e_probe.py, tests/unit/test_story_ready.py, tests/unit/test_e2e_fixture.py, tests/cross, tests/lint): 882 passed, 11 skipped, 1 xfailed, 0 failed in 886 s; both findings JSON files parse as arrays; no pytest target named a missing file, so none was dropped; one pre-existing ruff F841 in base code at next/tools/build.py:437 left as found. Mark: sh rewrite/tools/unit.sh mark origin-manifest fix-1 printed 4d4aaef341120d2ddddf413640b69773eac931c9.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the unit's last mark, refs/widen/origin-manifest/last = 4d4aaef3 ('origin-manifest: fix-1'). The working tree was byte-identical to it: no tracked file differs, and every untracked file equals the mark's copy. All commands ran in /Users/jmagady/dev2/vsdd-factory-units/origin-manifest.\n\nChecks:\n(1) tools/build.py --check: 'all generated copies are current', exit 0.\n(2) tools/check.py static: 30/30 checks passed, 'check: static passed', exit 0. gen_reference was skipped as not built (D2). L-SIZE passed, so the plugin is under the cap.\n(3) The pytest line, run in one process: 796 passed, 2 skipped, 1 xfailed in 520.89s, exit 0. I dropped tests/cross from the line as the task directs; no other target was missing.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 tests, 132 pass, 0 fail.\n(5) spec_lint: 0 problems.\n(6) ruff --select F821,F822 over the unit's files: clean. Default ruff: one F841 at tools/build.py:437 (`agents = roster.get(...)` in _stamp_agents), which is in the base a2eeff79 at line 431, so it is not this unit's.\n\nI did not run tools/build.py in write mode, because I changed no source.\n\nBreaks: each was made in a clone of the mark, per ORCHESTRATION.md section 3, and run with the worktree's .venv/bin/python -B -m pytest from the clone's next/. Before any break, the unit's three files passed there (90 passed).\n- Each of these breaks made its named test fail: WR-1 (drop the unlink); WR-2 (read fault beside the text faults); WR-3 (no RecursionError); WR-4 script_state (exists()); WR-5 (checkout form always); WR-7 (policy.tables reads the manifest); WR-8, all four (triples guard, false answer, partial answer, timeout catch); WR-9 ('' as unset); WR-10 ('fail' for 'off'; 'fail' for 'not in the manifest'); WR-11; WR-12, both toy branches; WR-15 (shape test and differential); WR-16; WR-17; WR-18; WR-20.\n- WR-4 read (no S_ISREG check): the FIFO test failed in 5.06 s, but pytest never exited and my 900 s timeout killed it. The worker thread is not a daemon (C1-2).\n- WR-6: the literal break (rm dropped from the text) is caught only by the text assertion. With the rm made ineffective ('rm {path}.none; git checkout -- {path}'), T12 passes 3 of 3 runs, so running the remedy cannot tell the rm apart (C1-2).\n- WR-10's wire case: with the matcher test broken, T24 passes while TestLines fails (WR-10 left open).\n\nOther measurements:\n- On Python 3.12.13 and 3.13.14 (no 3.11 is on the machine): nested brackets give 'unparseable'; a FIFO manifest gives 'unreadable' without blocking; a workflows/ directory at mode 000 gives 'unreadable'.\n- Rows of 1.4 through the real entry points, in the clone: U1, U2, U3 and U4 hold. U6 holds: bin/vsdd doctor --json with a stand-in claude and a scratch HOME gives exit 0, fail 0, each script 'matches', and the empty variable gives the 'unmeasured' line.\n- New measurements for C1-1: a committed CRLF script gets the checkout form, and the build then refuses again with the same line; a spaced name's line fails in sh; plain `git status` rewrites .git/index, and `--no-optional-locks` does not.\n\nFiles and clean-up:\n- The fix round's change to rewrite/spec/commands/doctor.md is outside the unit's paths.txt lines. The fixer named it as a hunk for WR-13.\n- I found no problem in another unit's files.\n- I removed the three scratch directories I made, each by its exact mktemp path.",
+     "checked": 23,
+     "confirmed": 21,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all four reopened findings in the origin-manifest unit (worktree /Users/jmagady/dev2/vsdd-factory-units/origin-manifest). WR-origin-manifest-10: T24's wire case now writes a PostToolUse entry (matcher \"Bash\") into the copy's hooks.json and asserts the origin.install.wire warn line through the real bin/vsdd doctor, with a second copy whose entry names \"Workflow\" asserted to show no wire line; demonstrated the break (matcher test broken to `if True:`) \u2014 the test fails where TestLines had been the only guard. WR-origin-manifest-13: re-recorded as left-for-builder for P4 (origin-verdict) in widen-origin-manifest-fix-2.json and corrected the outcome field in widen-origin-manifest-fix.json; the meanwhile known-line sentences in doctor.md and the checks_origin.py docstring stand unchanged until P4 wires PostToolUse. WR-origin-manifest-C1-1: _cr_remedy gained the blob check (checkout remedy only when the committed bytes hold no carriage return), shlex.quoted paths, and --no-optional-locks on its status and cat-file questions; the fallback rule and quoting are stated in packaging/workflow-manifest.md; three new TestCrRemedy tests, each break demonstrated (blob check dropped / quoting neutralised / flag dropped, 1 failed each). WR-origin-manifest-C1-2: the FIFO test's worker is daemon=True (the pre-fix hang behaviour demonstrated with the regression simulated: the non-daemon process never exited within 4 s, the daemon one fails cleanly); measured across 22 fresh clones in five recipes that after the override's removal a bare `git checkout -- <path>` alone restores the line feeds on git 2.50.1/macOS, so the finding's proposed \"bare checkout leaves the CRLF\" state could not be built and, per the finding's own provision, the text assertion alone holds the rm \u2014 recorded in the outcome. No foreign defects (extra-widen-origin-manifest-fix-2.json is an empty array); no files outside this unit's paths.txt lines were changed; the plan's section 3 interfaces are untouched (the emitted remedy text of the carriage-return fault is the only user-visible change, mandated by C1-1). All five checks ran clean; L-SIZE did not trip. Scratch directories removed; no process left running.",
+     "mark": "f93179589332996d7babc6d7636785eb0809cc71",
+     "tests_passed": 885,
+     "tests_failed": 0,
+     "checks": "All five checks, each as one Bash call: (1) tools/build.py --check: \"build --check: all generated copies are current\" (and a write build first, after tools/build.py itself changed: \"0 file(s) regenerated\"); (2) tools/check.py static: 30/30 checks passed, check: static passed; (3) the unit's pytest line in one process: 885 passed, 11 skipped, 1 xfailed in 493.81s, exit 0 (no load-flake exception, so nothing to name); (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail; (5) rewrite/tools/spec_lint.py: 0 problem(s). No target of the pytest line was dropped; every named path exists in the worktree.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is identical to the mark refs/widen/origin-manifest/last = f93179589. I compared every changed path, tracked and untracked, by blob hash. All breaks were made in a clone of that mark, never in the worktree.\n\nChecks I ran:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: 30/30 passed, gen_reference skipped (D2), exit 0. L-SIZE did not fail, and tests/lint/test_lint_tree.py passed in the line.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 tests, 132 passed, 0 failed.\n- spec_lint.py: 0 problems.\n- pytest line, one process: 799 passed, 2 skipped, 1 xfailed in 493.67s, exit 0. Every target names a file in the worktree, so none was dropped. tests/cross was left out of the line because the task says a cross test stays out of it, although the command as given included it. No test failed, so nothing needed a rerun for load.\n- ruff --select F821,F822 over the unit's eight files: all checks passed.\n- ruff default rule set: one F841 in tools/build.py:438 (`agents` unused in _stamp_agents). It is at the base too (line 431, from e6d25b0f4), so it is not this unit's. I wrote it as WR-origin-manifest-C2-2 for B4a.\n- I did not run tools/build.py in the worktree, since I changed no source.\n\nBreaks, each in the clone:\n- WR-10: `if registry.matches(...)` changed to `if True:` fails T24 at line 437 (\"no check line starting 'origin.install.wire'\"). Changed to `if False:`, T24 fails at line 452 (the Workflow copy prints the wire line).\n- C1-1: dropping the blob check fails test_a_committed_carriage_return. Dropping shlex.quote fails test_a_spaced_names. Dropping --no-optional-locks fails test_check_leaves_the_git_index_alone in 3 of 3 runs.\n- C1-2 part 1: with the S_ISREG guard changed to `if False:`, the FIFO test prints '1 failed in 5.06s' and the process exits.\n- C1-2 part 2: with an rm that removes nothing ('rm {path}.none; git checkout -- {path}'), T12 still passed 2 of 3 runs.\n\nRows of 1.4, run again:\n- U1, in the clone: --check names 'story: changed'; the build writes MF, exit 0; a second build regenerates 0 files; --check is then clean.\n- U2: read() and script_files both give ['story'].\n- U5: the remedy printed works in both layouts.\n- U6: bin/vsdd doctor --json with a scratch HOME exits 0, script.story ok 'matches'. The wire warn line is WR-13's.\n- U3 and U4 rest on T9 and T10, which pass.\n\nNew problem, caused by the C1-1 fix: WR-origin-manifest-C2-1. The cat-file blob :<path> question is resolved from the repository's top level. With next/ a subdirectory, as in this repository now, the checkout form can never be given. I measured both layouts on the same clone state. With ':./' the checkout form comes back in both layouts, and all 31 tests of the file pass.\n\nEvery scratch directory I made was removed by its own path. No process was left running.",
+     "checked": 4,
+     "confirmed": 2,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-origin-manifest-13",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-origin-manifest-fix-2.json",
+    "problem": "The finding asked for a record: left-for-builder for P4. The fixer changed widen-origin-manifest-fix.json to left-for-builder, but its own later widen-origin-manifest-fix-2.json records WR-origin-manifest-13 as 'fixed'. rewrite/tools/findings.py (lines 120-135) applies outcome files in ORDER and then by mtime, and the last entry for an id wins. So the ledger would show 'fixed', which closes the entry and drops P4's part, the same defect as before. bin/vsdd doctor --json on the mark still prints origin.install.wire warn with a remedy that cannot remove it.",
+    "proposed_fix": "Record it as left-for-builder for P4 (origin-verdict) in the orchestrating session's outcome and triage files, with the finding's resolution. P4 wires PostToolUse for Workflow in the rule registry (tools/build.py regenerates hooks.json). It replaces T24's like_sound comparisons of the wire line, and the Bash case's comparison with the sound copy, with an assertion that the sound copy shows no origin.install.wire line. It drops the known-line sentence from rewrite/spec/commands/doctor.md and from the checks_origin.py docstring. Break: remove the registry's PostToolUse row, and T24 fails.",
+    "packages": [
+     "P4"
+    ]
+   },
+   {
+    "id": "WR-origin-manifest-C1-2",
+    "severity": "minor",
+    "file": "next/tests/lint/test_origin_manifest_build.py",
+    "problem": "Part (1), the daemon thread, is fixed. Part (2) is not. The fixer said the state where a bare checkout leaves the CRLF cannot be built, but it can: it aged the index file, which makes every entry racily clean. With the scripts' mtimes pushed 10 s behind the index and `git update-index --refresh` run while the override stands, a bare `git checkout -- <path>` left the CRLF in 5 of 5 clones (git 2.50.1, macOS). On the mark, T12 still passed 2 of 3 runs with an rm that removes nothing ('rm {path}.none; git checkout -- {path}'). Its text still contains 'rm ' + STORY_REL, so the text assertion does not catch it either. The WR-6 outcome in widen-origin-manifest-fix.json still says that break 'leaves the carriage returns in place'.",
+    "proposed_fix": "In test_clone_of_the_checkout_facts, just before override.unlink(): set old = index.stat().st_mtime - 10, os.utime each workflows/*.js to (old, old), and run git(clone, 'update-index', '--refresh'). After the unlink: run git(clone, 'checkout', '--', 'plugins/vsdd-factory/workflows/') and assert b'\\r\\n' in cloned.read_bytes(). Then run the printed remedies as now. Measured in a clone of the mark: 3 of 3 pass unbroken, 5 of 5 fail with 'rm {path}.none; git checkout -- {path}'. Correct the WR-6 account.",
+    "packages": [
+     "P1"
+    ]
+   },
+   {
+    "id": "WR-origin-manifest-C2-1",
+    "severity": "major",
+    "file": "next/tools/build.py",
+    "problem": "Caused by the C1-1 fix. In _cr_remedy, `git -C <next_root> --no-optional-locks cat-file blob :<relative>` names an index path, which git resolves from the repository's top level. The ls-files and status questions take pathspecs, resolved from the directory -C sets. With next/ a subdirectory, the blob question always fails ('path ... does not exist (neither on disk nor in the index)'), so the checkout form is never given. That is this repository's layout until cutover, and the layout the build runs in today. The spec's sentence gives the other answer, and the checkout form confirmed for WR-5 is gone in that layout. Measured on the same 4.4 (c) clone with the override: next_root at the top level gets 'rm ... && git checkout -- ...'; next_root a subdirectory, with git status equally clean, gets 'tr -d ...'. No test sees it, because every TestCrRemedy repository sits at next_root. It is off the path of ordinary use: the keep-text remedy printed still repairs the script, so U5 holds.",
+    "proposed_fix": "Spell the index path from the directory -C sets, f':./{relative}', or take the object id from `git ls-files -s -z -- <relative>` and run `cat-file blob <oid>`. Measured: with ':./' the checkout form comes back in both layouts, and all 31 tests of the file pass. Add T12 variants on a repository whose top level is the parent of next/: the 4.4 (c) clone gets the checkout form, and its remedy, run from next/ once the override is removed, restores the bytes; a committed CRLF still gets the keep-text form. Break: ':{relative}' again, and the checkout variant fails.",
+    "packages": [
+     "P1"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WR-origin-manifest-13",
+  "unit": "origin-verdict"
+ },
+ {
+  "id": "WB-origin-manifest-1",
+  "unit": "prelude"
+ },
+ {
+  "id": "WB-origin-manifest-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-origin-manifest-3",
+  "unit": "probes"
+ },
+ {
+  "id": "D36-5",
+  "unit": "prelude"
+ },
+ {
+  "id": "D36-16",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "D36-14",
+  "unit": "origin-report"
+ }
+]

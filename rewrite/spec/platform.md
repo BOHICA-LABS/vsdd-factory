@@ -13,7 +13,7 @@ before the packages that depend on it. Every settled item, its result, mode and 
 [[topic:platform-proven]] (items 1-35), [[topic:platform-proven-2]] (36-49),
 [[topic:platform-proven-3]] (50-55), [[topic:platform-proven-4]] (56-66),
 [[topic:platform-proven-5]] (67-72), [[topic:platform-proven-6]] (73-83),
-[[topic:platform-proven-7]] (84-99) and [[topic:platform-proven-8]] (100-109); the table below is
+[[topic:platform-proven-7]] (84-99), [[topic:platform-proven-8]] (100-108) and [[topic:platform-proven-9]] (109); the table below is
 the index.
 Slice-deciding items: 6, 10, 27-31, 34, plus 32, 35, 13's missing-launcher case, and the standing
 CLAUDE.md observation (round 3).
@@ -49,7 +49,7 @@ CLAUDE.md observation (round 3).
 | 50-55 round 5 | Proven | Typed command, no skill; isolation flags; tool names; a step's refusal; step effort; budget stop; records |
 | 56-66 round 6 | Checked | Proven: 56, 59, 60, 62; as corrected: 57, 58; not supported: 61; seen by the check only: 63-66; beyond 56 and 57: item 108 |
 | 67-72 round 7 | Checked | Marketplace `agent_type`; `/clear`, SIGTERM; resume; a step's writes; the cap; a hook's timeout; the sandbox wall |
-| 73-109 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]]; 109 is unchecked |
+| 73-109 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]] to [[topic:platform-proven-9]] |
 | 27 hook rewrite through updatedInput | Proven | Bash rewritten in main, dispatch and step, and a `StructuredOutput` field, in auto mode; the default mode is item 38; nested slot is the honoured spelling |
 | 28 session id inside steps | Proven | Every hook event, step events included, carries the main session's id |
 | 29 platform process among ancestors | Partly | On macOS with no sandbox, a Bash call in a step finds the session's `claude` as its nearest `claude` ancestor; hook, sandbox-on and Linux legs untested |

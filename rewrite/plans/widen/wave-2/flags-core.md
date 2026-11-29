@@ -355,3 +355,9 @@ section 2 extends, but the cells it names.
 
 Return the seven items of the template's section 8; FC-1 to FC-6 by name; each edit of a
 `U/test_catalogue_*.py` test.
+
+**Amended on 2026-11-29** (the orchestrating session, from the builder's ticket WB-flags-core-3): in 5.1, row 4,
+a flag record in a subdirectory (`.factory/stories/flags/deep/foo.md`) matches no kind's glob, so the
+registry's policy for an unknown path answers `unknown_artifact_path`, exit 1. That is the built behaviour and
+it stands; the row's code cell `id_mismatch` is superseded.
+

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WB-survey-story-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the unit baseline as it landed (c7448bfb, 07:26 on 2026-11-29; its findings STACK-baseline-1 and -2), after this unit's base was cut: an imported project whose standing closure is closed and whose record is written by the importer's own path (baseline.create before the closure closes) is in the steady state and the route answers done; the same project without a record is sent to ingest, and tests/unit/test_route.py holds both sides (test_unbuilt_state_is_loud with the record, test_standing_import_without_a_record_routes_ingest without). The case failed on this unit's base because the base held the baseline package before that correction of the test's fixture. Measured at 09:30 on this unit's tree with the trunk's text of the case: tests/unit/test_route.py and test_survey_story_routes.py, 21 passed.",
+  "where": "next/tests/unit/test_route.py (on the trunk since c7448bfb)"
+ },
+ {
+  "id": "WR-survey-story-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the unit baseline as it landed (c7448bfb, 07:26 on 2026-11-29; its findings STACK-baseline-1 and -2), after this unit's base was cut: an imported project whose standing closure is closed and whose record is written by the importer's own path (baseline.create before the closure closes) is in the steady state and the route answers done; the same project without a record is sent to ingest, and tests/unit/test_route.py holds both sides (test_unbuilt_state_is_loud with the record, test_standing_import_without_a_record_routes_ingest without). So the answer the entry calls the defect, ingest for an import without a record, is the built rule (records/baseline.md: the closure's baseline payload is the record), and the case's fixture was what lacked the record. Neither gates/baseline.py nor surveys/feature.py changes.",
+  "where": "next/tests/unit/test_route.py (on the trunk since c7448bfb)"
+ },
+ {
+  "id": "WR-survey-story-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session at 09:30, before the unit was sealed: the edit of test_unbuilt_state_is_loud that the unit's second fix round made (the assertion turned to ingest, gates.baseline.read replaced by a stand-in for the done half) is dropped. The unit's test_route.py is now the trunk's text of the file with the unit's one sanctioned hunk, test_row_spec (the cases R2 to R4 serve), so that at replay the two sides of the case are equal. Settled by the unit baseline as it landed (c7448bfb, 07:26 on 2026-11-29; its findings STACK-baseline-1 and -2), after this unit's base was cut: an imported project whose standing closure is closed and whose record is written by the importer's own path (baseline.create before the closure closes) is in the steady state and the route answers done; the same project without a record is sent to ingest, and tests/unit/test_route.py holds both sides (test_unbuilt_state_is_loud with the record, test_standing_import_without_a_record_routes_ingest without). Measured on the unit's tree: the two route test files, 21 passed.",
+  "where": "next/tests/unit/test_route.py (the unit's worktree)"
+ },
+ {
+  "id": "WR-survey-story-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Part 1 is fixed and confirmed (the docstring of requests.amendments_active names its two readers). Part 2 for S3, in the unit survey-build (wave 3), which next changes surveys/feature.py and state/preconditions.py: the three typed queries (surveys/feature.py lines 53 and 318, state/preconditions.py line 103) move onto requests.amendments_active(root, <the frame's cycle>); test: with two cycles open, an active amendment request of the other cycle does not make this cycle's feature run an amendment and does not meet its precondition; break: the all-cycles query. Not on the path of ordinary use while one cycle is open at a time.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of survey-build from the unit survey-story)"
+ },
+ {
+  "id": "WR-survey-story-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-build (wave 3), which owns the survey frame's steps next: the docstring of surveys/steps.py::checkpoint_push names _push_gap, which this unit removed as dead code; its first sentence names the step itself, as the entry words it. A docstring only.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of survey-build from the unit survey-story)"
+ },
+ {
+  "id": "WB-survey-story-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "As planned (SS-1 of the unit's plan, section 6). For S3, in the unit survey-build (wave 3): the two hunks in state/survey.py (the hold in _decision_refusal, the stale reopening at the unmet-precondition return) and the story checkpoint's call of surveys.push_rows move into frame rows (SP-F4) when the story survey and checkpoint join survey-plan's row tables; until then the story-path tests of this unit hold them.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of survey-build from the unit survey-story)"
+ },
+ {
+  "id": "WB-baseline-SP-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Handed to this unit and not made here, rightly: the story survey on this tree calls no baseline take job, so the sentences cannot be written as built behaviour. For S3, in the unit survey-build (wave 3), with the call: the sentences for commands/survey.md are written out in this unit's outcome entry (widen-survey-story-fix.json), and story-life.md links [[record:baseline]] at the stage where the baseline is taken, a hunk of survey-build's.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of survey-build from the unit survey-story)"
+ }
+]

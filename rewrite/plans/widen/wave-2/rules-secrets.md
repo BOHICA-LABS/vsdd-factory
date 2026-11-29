@@ -401,3 +401,18 @@ While working: the unit's test files, `tests/hooks/test_rule_tables.py`,
 `ORCHESTRATION.md` 3.
 
 **Return**: the template's seven items; in (7), first any test of another owner this row breaks.
+
+**Amended a second time on 2026-11-29** (the orchestrating session, with the unit's fifth and sixth rounds). The
+refusal of a file word in a `curl` or `wget` command reads no option table and no option grammar, which
+supersedes D9's list of candidates and 3.4's pattern for `upload_flag`. Every word after the program word is
+searched, but for an `http://` or `https://` address and, for `wget` only, the word directly after a writer
+word (`--output-document`, `--output-file`, `--append-output`, `--ca-certificate`, or a one-dash word ending in
+`O`, `o` or `a`) when it begins with no `-` and holds no `:`, `{` or `[`. For `curl` no word is exempt but an
+address: a config that curl finds (`-K`, a `.curlrc` through `HOME`, `CURL_HOME` or `XDG_CONFIG_HOME`) can set
+`proto-default = file`, after which a word that falls out of an option's value is read from the disk, and no
+reading of the shell for the ways those variables are set proved sound (measured on curl 8.5.0). Candidates are
+cut from a word's characters and judged as literal names. An agent's upload is found by spelling. The accepted
+cost, stated in `rules/secrets.md` with its way out: a `curl` download to a name of a secret class (`-o
+ca.pem`, `-o server.key`, `-o .env`) and `--cacert` with such a name are refused. What the rule cannot see, a
+config that names the file by itself, is the open list for `rules-bash`.
+

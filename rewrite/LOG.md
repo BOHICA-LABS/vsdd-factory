@@ -3509,4 +3509,147 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **The owner record of `fix-gate-registry`** is written (four entries, pending until it lands).
 - **Record commit** at 09:09: the landing's record, the spec round's nine pages and index places, the probe's
   folder with its check, the results and launch files since 07:31, `STATE.md`, `LOG.md`.
+- **After the record** (09:09 to 09:13): the worktree of `fix-walls-glob` dropped. `fix-gate-registry`'s set on
+  the stack ended green at 09:09 (1,152 passed, 8 skipped, 1 expected failure, in 21 minutes).
+  `fix-skills-tools` was replayed onto the record commit (`793fd381`) and `fix-gate-registry` onto it
+  (`f2285218`); both scopes clean. **The full check of `fix-gate-registry` runs since 09:10** and covers both.
+  **`widen-spec-round-5` launched** for item 109 (one finding, `ORCH-23`: the item as the check corrected it,
+  on a new page, since page 8 is full).
+- **`fix-plan-schedule-r2` reported at 09:16**, one pass, nothing open (`results/fix-plan-schedule-r2.json`):
+  `metrics.scheduled` of the schedule job is true only when the run passed and stored a layout that holds a
+  wave; the confirmer broke each operand and a test failed for each. Sealed, replayed onto
+  `fix-gate-registry` (`670876bf` on `f2285218`), scopes clean; its set on the stack runs since 09:17.
+- **`survey-story` reported at 09:27** and is closed: 16 review findings (one blocker: the route had the
+  amendment flow backwards and looped) fixed in two rounds, 9 of 10 confirmed. The tenth and two foreign
+  findings were one case of `test_route.py` that the second fix round had rewritten to assert the other
+  answer; `baseline`, landed since the unit was cut, holds both sides of that case on the trunk, so the
+  unit's edit was dropped by hand at 09:29 (the trunk's text plus the unit's sanctioned hunk; 21 passed).
+  Eleven hunks sanctioned; four findings to `survey-build` by a launch note; sealed `7a44721a` on the old
+  stack. Its set and **a real story run from its worktree** started at 09:32.
+- **The real story run from `survey-story`'s worktree passed** (09:32 to 09:34: 13 of 13, one attempt, 134 s,
+  $0.44, six agent starts; `results/widen-survey-story-story.json`).
+- **`widen-spec-round-5` reported at 09:40**, two passes, nothing open: item 109 stands on the new page
+  `topics/platform-proven-9.md` in the state `As corrected`, with the fourth leg; page 8 holds items 100 to
+  108; `platform.md` and `probes.toml` are level. Read against `CHECK.md` by hand; generators run (107
+  topics, spec lint 0 problems; the ledger holds 2,301 findings, 39 open).
+- **`fix-plan-schedule`'s set on the stack was green at 09:40** (931 passed, 8 skipped, 1 expected failure, in
+  23 minutes). **Its full check runs since 09:41**, beside the one of `fix-gate-registry` (since 09:10).
+- **`survey-story`'s set on its sealed commit** ended at 09:49: 1,089 passed, 5 skipped, 1 expected failure,
+  and the one failure the stack has, L-SIZE (item 27). Nothing of the unit's fails.
+
+## 2026-11-29 10:13 — a crash of the path helper measured on the trunk; rules-secrets round six; fix-wave-checks closed
+
+- **`fix-wave-checks` reported at 10:01**, two passes, nothing open. Sealed, replayed onto `fix-plan-schedule`
+  (`a1c3fb96`); the story run from its worktree passed (10:02 to 10:05, 13 of 13, $0.48); its set on the stack
+  runs since 10:02. Its fixer noted that `treejob.finding` cuts a repro at 800 characters without a mark:
+  `ORCH-24` (minor, open). Its first confirmer left two scratch folders it could not remove (a clone under the
+  system's temporary folder and `reprotry` in the scratchpad): on the clean-up list, nothing deleted.
+- **`widen-rules-secrets-r5` reported at 10:02**, two passes, six left. The exemption for a writer's value was
+  refuted again for curl, through the ways a `.curlrc` is found. **Ruling for round six, measured first**
+  (10:10, a clone of the mark, `_net_skips` patched): the exemption goes for curl and stays for wget. Fifteen
+  hostile rows refuse (twelve pass at the sealed commit); eleven ordinary downloads pass; four commands that
+  write or read a file with a secret-class name are refused and the spec says so. Round five sealed
+  (`322edfc4`); round six launched at 10:13.
+- **`ORCH-25`, measured on the trunk between 10:04 and 10:07** after that round's confirmer reported a crash
+  of the read-walls rule on a long word: `paths._on_disk` lists below a component that is not there and lets
+  every fault but a missing directory through. 24 rows, main and implementer alike: a quoted word of about
+  1.1 kB with a slash (a commit message or PR body that names paths, a curl body), a component of 300
+  characters and a word below a file are blocked as a crash; the heredoc spellings and shorter words pass.
+  **`fix-paths-long` launched at 10:08** on the trunk.
+- **`fix-wave-checks`'s set on the stack was green at 10:22** (975 passed, 8 skipped, 1 expected failure, in 20
+  minutes; the static check with L-SIZE passes with the two methods' new sentences). Its full check waits for
+  `fix-walls-anchor`, which is in its second confirmation and stacks above it.
+- **`fix-skills-tools` and `fix-gate-registry` landed at 10:29** (`793fd381`, `f2285218`) on the full check
+  of the top (09:10 to 10:28: 4,156 passed, 13 skipped, 2 expected failures; one test failed in the whole run
+  and passed alone). The trunk holds forty-eight levels. The one test,
+  `test_export_engine.py::test_grace_kept_when_the_waitid_observer_raises`, read a pid file between its
+  creation and its writing (`int('')`): a race of the test's helper under load, in a file the stack does not
+  touch: `ORCH-26`. Their record waits for `fix-plan-schedule`'s full check, whose commit sits on the tip.
+- **`rules-order` reported at 10:31**, eight left after two rounds; three majors on the path of ordinary use
+  (an endless loop on an attached option value in the reader of what a command writes: ordinary `curl
+  --output=`, `wget -O-` and `tar --directory=` calls blocked after four seconds; a reset in the agent's own
+  worktree refused; `git rebase --continue` and `--abort` refused) and one guard regression of the second
+  pass. Six hunks sanctioned, the unit sealed (`5a60ebcd`), **a third round launched at 10:34**. Ruling: of the
+  open list for H5 only the regression is built now; the closed grammar for configuration keys goes to
+  `rules-bash`.
+- **`fix-walls-anchor` reported at 10:35**, two passes, four left, none a call the rule lets through. Sealed
+  (`63ab627d`), two new spec files sanctioned, **a short further round launched at 10:37** (tests and spec
+  text). **The full check of `fix-wave-checks` started at 10:36**, alone, beside the one of
+  `fix-plan-schedule`.
+- **Two confirmers had not read their launch files** (the scripts forbade every read in the main checkout,
+  the short arguments point there). The two workflow scripts now name the launch file and the paths file as
+  what is read there. One of them also cloned into a fixed name in the shared scratchpad and removed what
+  stood there.
+- **Two launch notes for `rules-bash`** (wave 3): the open list of rules-secrets (`widen-rules-secrets-r4-C1-7`,
+  with the config a program finds by itself) and the open list for H5 of rules-order (`WR-rules-order-18`: a
+  closed grammar for git's configuration keys).
+- **`widen-spike-bounds-r3` reported at 10:45** and the unit is closed: the stopped replay resolved and ended
+  (`unit.sh continue`: `eb9c63a6` on `9bb9a5d8`), the two majors fixed and confirmed, one minor left (a
+  symlink case in which the shell and the Write tool differ; no unsafe pass). Owner record of 17 outcomes;
+  three hunks sanctioned; launch notes for `survey-build` and `rules-bash`; the plan's 3.2 error row
+  amended. With its files the plugin is 29,843 bytes over the cap (item 27). Its set and a story run from
+  its worktree started at 10:49.
+- **The real story run from `spike-bounds`'s worktree passed** (10:49 to 10:51: 13 of 13, one attempt, 154 s,
+  $0.45; `results/widen-spike-bounds-r3-story.json`).
+- **`fix-plan-schedule` landed at 10:52** (`670876bf`) on its own full check (09:41 to 10:51: 4,161 passed, 13
+  skipped, 2 expected failures, in 70 minutes, nothing rerun). The trunk holds forty-nine levels. Its outcome
+  files ordered before any ledger build; `LANDED` extended by the three rounds; generators and the main
+  checkout's checks green on the tip. The record commit waits for `fix-wave-checks`, whose full check stands
+  on the tip since 10:36.
+- **`origin-manifest` reported at 10:58**: 20 review findings fixed in two rounds, three of its package left
+  (a regression in the remedy the build prints, in this repository's layout only; a test that passes on its
+  break; an unused assignment). Sealed (`df05fa99` on `doctor`'s commit), one hunk sanctioned, **a short
+  third round launched at 11:00**.
+- **The plugin's size, measured at 10:59**: 3,128,272 bytes on the trunk at `670876bf`, 17,456 under the cap
+  (3,108,785 at 07:31); 3,130,447 with `fix-wave-checks`. The rounds on the trunk have about 15 KB left
+  before they too wait for item 27.
+- **`spike-bounds`'s set on its replayed commit** ended at 11:08: 2,340 passed, 6 skipped, 2 expected
+  failures, and the one failure that is the size cap (item 27). Nothing of the unit's fails.
+- **`widen-flags-core-r3` reported at 11:10** and the unit is closed: four of four confirmed, one new minor
+  left (a docstring). Owner record of 11 outcomes; one hunk sanctioned; the plan's 5.1 row amended; a launch
+  note for `flags-plan`. Sealed and replayed onto the trunk's tip (`73d83ca0` on `670876bf`); with its files
+  the plugin is 42,715 bytes over the cap (item 27). Its set and a story run started at 11:12.
+- **`importer` (S5) cut from `flags-core`'s commit and launched at 11:13** (its After units are `baseline`,
+  landed, and `flags-core`, closed).
+- **The real story run from `flags-core`'s worktree passed** (11:12 to 11:14: 13 of 13, $0.47).
+- **`fix-trunk-smalls` launched at 11:17** on the trunk's tip for `ORCH-22`, `ORCH-21`, `ORCH-24` and `ORCH-26`,
+  with two rulings: the line-cap refusal names a body line and counts the lines over the cap; a repro over
+  the schema's 800 characters ends in a visible mark. `WB-flags-core-7` moved to `fix-flags-core` (it needs
+  the bytes reader that `flags-core` adds).
+- Read in `agents-reviewers`' tree: its device exemption sits in the loop over every read target of a Bash
+  segment, before the spike row's branch, so it reaches a `</dev/null` of a spike runner; to be measured
+  when the two units stand on one stack.
+- **`fix-paths-long` reported at 11:30**, two passes, nothing open. Its confirmer found one more fault of the
+  same class, a symlink loop (ELOOP), and a test that assumed a case-folding disk; both fixed in the second
+  pass. The orchestrating session's own 53 measured rows all exit 0 on the fixed tree (29 were blocked on the
+  trunk). Sealed, replayed onto `fix-wave-checks` (`6a003a58`); its set and a story run started at 11:31. The
+  plugin is 3,132,686 bytes with it, 13,042 under the cap.
+- **The real story run from `fix-paths-long`'s worktree passed** (11:31 to 11:33: 13 of 13, one attempt, 113 s, $0.50;
+  `results/fix-paths-long-story.json`).
+- **`flags-core`'s set on the trunk's tip** ended at 11:34: 2,466 passed, 7 skipped, 2 expected failures, and
+  the one failure that is the size cap (item 27). Nothing of the unit's fails.
+- **`widen-origin-manifest-r3` reported at 11:34**, one pass, nothing open; the unit is closed. Owner record of
+  seven outcomes; launch notes for `origin-verdict` and `prelude`.
+- **A stack on the trunk's tip**: `doctor` replayed at 11:36 (`7dec28dd`) and `origin-manifest` onto it at
+  11:37 (`ee81d28e`), no conflict, build check clean; their set runs on it.
+- **`prelude` (wave 3) cut from that top and launched at 11:39**: it waited only for `origin-manifest`, and
+  three workflow units of wave 3 wait for it. Its notes say that the rule's side of the spike step's label is
+  not built by it (`spike-bounds` is not on its tree).
+- **`fix-paths-long`'s set on the stack was green at 11:45** (1,797 passed, 7 skipped, 2 expected
+  failures; the whole hooks suite, the cross tests and the lint suite).
+- **The set of `doctor` and `origin-manifest` on their new stack** ended at 11:49: 904 passed, 7 skipped, 1
+  expected failure, and the one failure that is the size cap. The base `prelude` is built on is sound.
+- **`widen-rules-secrets-r6` reported at 11:50** and the unit is closed after six rounds, nothing open: the
+  exemption for a writer's value is gone for curl and kept for wget; no condition reads the shell; every
+  hostile row is refused through the full registry and the ordinary downloads pass. Owner record of seven
+  outcomes; the plan amended with the net as built; a launch note for `flags-story`; sealed (`998c73e2`). Its
+  replay, set and story run follow the record commit.
+- **`fix-wave-checks` landed at 11:51** (`a1c3fb96`) on its own full check (10:36 to 11:51: 4,165 passed, 13
+  skipped, 2 expected failures, in 75 minutes, nothing rerun). The trunk holds fifty levels; the plugin is
+  3,130,447 bytes, 15,281 under the cap.
+- **Record commit** at 11:53: the record of the four levels landed since 09:09 (their outcome files ordered
+  before any ledger build, `LANDED`, the generators, the checks on the tip), the fifth spec round's pages,
+  five pending owner records, the launch files and results since 09:09, `paths.txt`, both launch notes, three
+  plan amendments, the two workflow scripts (an agent may read its launch file and the paths file in the
+  main checkout), `STATE.md`, `LOG.md`.
 
