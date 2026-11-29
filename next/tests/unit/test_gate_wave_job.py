@@ -308,13 +308,19 @@ def test_no_report_when_command_writes_nothing(tmp_path):
     assert any("wrote no JUnit report" in one for one in output["failures"])
 
 
-def test_baseline_not_built_line(tmp_path):
+def test_baseline_not_built_line(tmp_path, monkeypatch):
     ns = delivered(tmp_path)
+    import vsdd.gates
     from vsdd.state.cycles import cycle_read, cycle_write
 
     record = cycle_read(ns.root, ns.cycle)
     record["baseline"] = "led"
     cycle_write(ns.root, record)
+    # The provider is stood out on both roads (the review's finding 21
+    # part 1): the real module is on this tree, so the package attribute goes
+    # and an import blocker stands in sys.modules.
+    monkeypatch.delattr(vsdd.gates, "baseline", raising=False)
+    monkeypatch.setitem(sys.modules, "vsdd.gates.baseline", None)
     output, _ = _work(ns)  # N2 absent in this tree: the green gate's line
     assert output["passed"] is False  # loud: a named comparison that is absent
     assert any(
@@ -843,6 +849,45 @@ def test_baseline_reference(tmp_path, monkeypatch):
                in one for one in output["failures"])
     # the worker's own answer agrees with the suite row: not applied (C1-2)
     assert output["metrics"]["baseline"] == "not applied"
+
+
+def test_place_of_failure_locates_by_classname(tmp_path):
+    """WB-gate-wave-3 as finding 14 shapes it: a failing case without a file
+    attribute is located by the classname rule the red and green gates share
+    (gatelib.file_of), and a case whose file cannot be found is skipped for
+    the next failing one — the wave's suite finding is not the
+    configuration's but a test file's."""
+    import types
+
+    from vsdd.config import load
+    from vsdd.gates.gate_wave import _place_of_failure
+
+    ns = delivered(tmp_path, failing=FAILING_TEST)
+    report = ns.root / "build" / "junit.xml"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(
+        "<testsuite name='suite'>"
+        "<testcase classname='nothing.maps.here' name='lost'>"
+        "<failure message='x'/></testcase>"
+        "<testcase classname='tests.test_broken' name='found'>"
+        "<failure message='x'/></testcase>"
+        "</testsuite>",
+        encoding="utf-8",
+    )
+    scope = types.SimpleNamespace(
+        tree=str(ns.root), config=load(ns.root / ".factory" / "factory.toml"))
+    # the first failing case's file cannot be found: skipped, the next speaks
+    assert _place_of_failure(scope, "suite") == "tests/test_broken.py"
+
+    report.write_text(
+        "<testsuite name='suite'>"
+        "<testcase classname='tests.test_broken' name='found'>"
+        "<failure message='x'/></testcase>"
+        "</testsuite>",
+        encoding="utf-8",
+    )
+    assert _place_of_failure(scope, "suite") == "tests/test_broken.py"
+    assert _place_of_failure(scope, "build") == ".factory/factory.toml"
 
 
 def test_default_findings_per_failing_check(tmp_path, monkeypatch):

@@ -56,6 +56,18 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
 
 The worktree must be clean, as for every story gate ([[topic:gates]]).
 
+## Red at a recorded commit
+
+`--at <commit>` measures the red rule at a commit between the base and the head — never with
+`--refreeze`. The commit is resolved with `rev-parse --verify <at>^{commit}` (a branch name or a tag
+resolves too), the base must be its strict ancestor and it an ancestor of the head; the head itself
+measures as built. A passing record at the commit is returned unmeasured; otherwise one job, keyed by the
+commit (`gate red --at <sha>`, work `vsdd.gates.gate_red:work_at`), measures in a detached worktree at it
+under the story's gate lock, and the record is `red.<at12>.json`. A kill leaves
+`.worktrees/_tmp-red-<key>` behind, which the next measure at that key removes. At a commit whose tests
+pass, the red rule fails and the failing record is written there — no frozen set is; the widening plan's
+D10 wording "nothing is written" is departed from, reported by the unit's outcome.
+
 ## Re-freezing
 
 "A review finding of category `test` ... is the test-writer's to fix, and the hook lets it change a frozen

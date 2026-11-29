@@ -948,20 +948,19 @@ def _place_of_failure(scope, check: str) -> str:
         cases = read_report(Path(scope.tree) / relative)
     except JUnitError:
         return ".factory/factory.toml"
+    # Finding WB-gate-wave-3, as the review's finding 14 shapes it: a failing
+    # case is located by the classname rule the red and green gates share
+    # (gatelib.file_of); a case whose file cannot be found is skipped and the
+    # next failing case is tried, as the base built.
+    tests_files = gatelib.tracked_of_class(scope.tree, scope.config, "tests")
     for case in cases.values():
         if not (case.failed or case.harness_error):
             continue
-        raw = case.file_attr
-        if not raw:
+        candidate = gatelib.file_of(case, Path(scope.tree), tests_files)
+        if not candidate:
             continue
-        candidate = Path(raw)
-        if candidate.is_absolute():
-            try:
-                candidate = candidate.relative_to(Path(scope.tree))
-            except ValueError:
-                continue
         if (Path(scope.tree) / candidate).is_file():
-            return candidate.as_posix()
+            return candidate
         return ".factory/factory.toml"
     return ".factory/factory.toml"
 
@@ -1567,7 +1566,7 @@ def _reference_of(ctx, scope):
     """The report of the wave's base, measured once (P3: ``reference``), by
     the green gate's base-case runner with the worker's own context and the
     report relative of the measured configuration."""
-    base_cases = getattr(gatelib, "base_cases", None) or gatelib._base_cases
+    base_cases = gatelib.base_cases  # the public name (WR-gate-wave-F1-1)
     spec = {
         "story": scope.subject,
         "base": scope.base,
@@ -1619,8 +1618,11 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         record = bl.load(scope.root, scope.cycle)
         if record is None:
             return "no-record", [], []
+        # P3's terms: judge_tests takes the identities of the failing cases
+        # (plan 3.3's examples), and the reference is a read_report dict.
+        failing = [one.identity for one in cases.values() if one.failed or one.harness_error]
         verdict = bl.judge_tests(
-            record.parts["tests"], cases, reference=getattr(scope, "reference", {}) or {}, own=scope.own
+            record.parts["tests"], failing, reference=getattr(scope, "reference", {}) or {}, own=scope.own
         )
         if verdict.rerun and scope.run is not None:
             relative = gatelib.report_relative(scope.config)
@@ -1635,17 +1637,21 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
                 if second_ran.code != -1:
                     try:
                         second = read_report(Path(scope.tree) / relative)
+                        failing_second = [
+                            one.identity for one in second.values()
+                            if one.failed or one.harness_error
+                        ]
                         verdict = bl.judge_tests(
-                            record.parts["tests"], cases, second=second,
+                            record.parts["tests"], failing, second=failing_second,
                             reference=getattr(scope, "reference", {}) or {}, own=scope.own,
                         )
                     except JUnitError:
                         pass
         failures: list[str] = []
-        if verdict.new or verdict.failed:
+        if verdict.new:  # a TestVerdict has no failed: the cases spoke (finding 10)
             failures.append(
                 f"the suite fails on what the baseline does not list: "
-                f"{len(verdict.new)} new, {len(verdict.failed)} failed"
+                f"{len(verdict.new)} new"
             )
         metrics["baseline"] = "applied"
         metrics["inherited"] = len(verdict.inherited)
@@ -1692,14 +1698,18 @@ def _lint_exit(ran: dict) -> int:
 
 def _lint_identities(scope) -> list[str] | None:
     """The identities of the SARIF file ``commands.lint_report`` names, read
-    in the measured tree; ``None`` without one (P3). A file that does not
-    read fails lint loud — it is never counted as no findings."""
+    in the measured tree; ``None`` without one, or without a readable one —
+    judge_findings answers failed for that (P3, the review's finding 10)."""
     from . import baseline as bl
 
     relative = bl.sarif_relative(scope.config, "lint_report")
     if not relative:
         return None
-    return bl.read_sarif(Path(scope.tree) / relative, scope.tree)
+    try:
+        findings = bl.read_sarif(Path(scope.tree) / relative, scope.tree)
+    except bl.ReportError:
+        return None
+    return [one.identity for one in findings]
 
 
 _SUITE = treejob.Check(

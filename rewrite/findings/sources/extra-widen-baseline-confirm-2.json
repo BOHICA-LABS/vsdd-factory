@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-baseline-C2-1",
+    "origin": "widening baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (measure, lines 77-79)",
+    "problem": "Caused by this fix round: none of its findings asked for this change, and it is most likely left over from the break test of WR-baseline-9 part 3. `git diff 7bcc835d 78c3903f -- gate_ingest.py` adds one line only, a second copy of `return not_attempted(\"ingest\", \"ingest\", error, sha=head)` right after the first, inside `if error:`. The line can never run (dead code). The default ruff rule set does not report it. Behaviour is unchanged: the first return still answers not attempted, and ing::test_job_refused_record_row still fails when `if error:` is broken.",
+    "proposed_resolution": "Delete the second `return not_attempted(...)` line in GI.measure so that `git diff 7bcc835d -- gate_ingest.py` shows nothing. No test is needed for dead code; ing::test_job_refused_record_row stays the guard of the branch (break: `if error:` made `if False:`).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

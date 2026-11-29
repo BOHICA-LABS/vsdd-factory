@@ -1,0 +1,31 @@
+{
+  "kind": "summary",
+  "v": 1,
+  "source": "ingest",
+  "head": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+  "release_tag": "v1.2.0",
+  "facts": { "suite": true, "junit": true, "ci": false },
+  "contracts": { "count": 2, "pages": 1, "digest": "3d1c3c2d6d1abbcd8cb0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b01234" },
+  "parts": {
+    "tests": {
+      "mode": "ids",
+      "at": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "exit": 1,
+      "count": 2,
+      "pages": 1,
+      "digest": "3d1c3c2d6d1abbcd8cb0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b01234",
+      "sample": ["tests.test_a::TestA::test_one"],
+      "reason": ""
+    },
+    "lint": {
+      "mode": "none",
+      "at": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "exit": null,
+      "count": 0,
+      "pages": 0,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sample": [],
+      "reason": "commands.lint is not configured"
+    }
+  }
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "WR-baseline-21",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_job.py; next/tests/unit/wave_project.py (baseline_stub); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (base_cases alias)",
+    "problem": "Four tests of the measured set fail on this tree, all gate-wave's, all caused by this unit (the base had no vsdd.gates.baseline). Measured line: 4 failed, 521 passed, 2 skipped. (1) test_baseline_not_built_line fails alone: it asserts the N2-absent line 'the cycle has a baseline, and the comparison is not built', and the real module now answers 'led' with BaselineError(no_record), 'the baseline could not be applied'. (2) test_baseline_stand_in and (3) test_rerun_report pass alone and fail once any earlier test of the process has imported vsdd.gates.baseline: wave_project.baseline_stub stands the module in through sys.modules only, and gate_wave's `from . import baseline` takes the package attribute the real import set, so the stub is bypassed and 'led' is refused. (4) test_baseline_reference fails alone at line 765: it patches gatelib._base_cases to fail, but gate_wave now reads gatelib.base_cases, an alias bound to the original function at import, so the patch has no effect and the suite passes. The unit's account names none of this; the only test hunk sanctioned is test_gate_wave_cli.py.",
+    "proposed_resolution": "In gatelib: make base_cases a function that calls _base_cases (def base_cases(ctx, spec, report_rel, outputs): return _base_cases(...)), so a patch of either name holds, or have test_baseline_reference patch gatelib.base_cases. In wave_project.baseline_stub: also monkeypatch.setattr(vsdd.gates, 'baseline', module, raising=False). In test_baseline_not_built_line: stand the provider out (monkeypatch.setitem(sys.modules, 'vsdd.gates.baseline', None) and delattr on the package) or assert the real module's strict line. The two test files are gate-wave's: named hunks for the orchestrating session. Then the measured line passes in one process, and each of the four alone.",
+    "packages": ["G7", "G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-1",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare, _green)",
+    "problem": "D3 (the green gate takes, at the story's base, the parts that can rise) is not built as written. Rule broken: the gate that takes the parts must compare against what it took, and it takes only what can rise under today's configuration. Parts: (1) _baseline_prepare loads the record, calls BL.take, and returns the record it loaded before the take, so the first green after an import or after the commands were filled in compares against the stale parts (mode none: only the story's own tests fail). Reproduction (scratch clone, the grn fixtures): record created with every part none, the base report has tests.mod::Suite::test_known passing, the story's head makes it fail; green answers exit 0, passed true, failures [], notes ['tests is not measured: only the story's own tests can fail'], while BL.read now shows tests in ids. With the taken record the test is not inherited, is in the reference, is rerun, fails again and is new: the gate must fail. This is O4 of 1.4 and P3OPS-12 part 1 used by the gate that measured it. (2) risable is every part not in ids, whatever today's configuration: a part whose command or report is unset is taken again on every green (none to none is a write, so every green rewrites the tracked cycles/_standing/units/ingest.json with at = that story's base, and _write_facts always writes), and tests in exit are taken without D3's condition 'only when the kept base report parses', so a story cut from a base that cannot report runs the whole suite once more at the base on every green. (3) No test fails when the take is made at the head instead of the base (applied in the scratch clone: test_takes_at_base, test_exit_mode_note, test_inherited_passes all pass); test_takes_at_base asserts only mode in (exit, ids).",
+    "proposed_resolution": "In gatelib._baseline_prepare: compute risable as the PARTS rows whose command and report are configured today (config.command(row.command) and BL._report_relative(config, row) both non-empty) and, for tests in exit, only when evidence_dir(root, '_base')/<base12>.xml parses; after BL.take return BL.load(ctx.root, spec['cycle']) (the risen record), keeping the BaselineError handler. Tests in test_baseline_green.py: takes_at_base gains a stranger that passes at the base and fails at the head, and must fail as new (break: return the pre-take record); assert record.parts['tests'].at == base (break: take at spec['head']); with lint, format and scan unset, a green of a story cut from a later base leaves ingest.json byte-identical (today the unset parts' at moves to that base; break: take every non-ids part).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-2",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline)",
+    "problem": "A findings verdict that fails is lost when no exit line carries it. Rule broken: D7 and 5.1 ('no readable report now is failed'; 'SARIF absent ... failed at a gate'). _with_baseline turns FindingVerdict.failed only into 'keep the command's exit line'; when the command exited 0, or never ran at green, there is no such line and the gate passes. Parts: (1) lint in ids, commands.lint_report set, the lint command exits 0 and writes no SARIF: reproduction in the scratch clone (grn fixtures, lint set to `python -c pass` after the take) answers exit 0, passed true, failures [], notes ['no readable lint report now']; (2) format_check likewise (same loop); (3) scan: the green gate never runs commands.scan (_green_commands runs build, test, lint, format_check, ui_check, docs_check), so a scan part in ids gives failed=True and the note 'no readable scan report now' on every green, and never a failure; a scan part in exit is never judged; _COMMAND_LINE_RE lists scan, which never appears. Also the SARIF report is not deleted before the lint command runs at green (D7 'deleted before its command runs'), only after it is read, so a report left in the worktree by a killed run or by hand is read as today's when the command writes none.",
+    "proposed_resolution": "In gatelib._with_baseline: when verdict.failed and the command's exit line did not survive, append the line f\"no readable {name} report at {rel}\" (one line per part); judge only the parts whose command green ran (row.command in codes), so scan is skipped with no note; call BL._drop_report(tree, rel) for each findings part before _green_commands runs (in _baseline_prepare or at the head of _with_baseline's caller). Tests: grn::lint_no_report (break: drop the appended line), grn::scan_not_judged (break: judge scan), grn::stale_sarif_not_read (break: no deletion before the command).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-3",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, _rerun_suite); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (judge_tests)",
+    "problem": "The flaky rerun passes the tests it reruns when the second run writes no readable report. Rule broken: D5 ('after one more run of commands.test it is flaky if it passed there, else new'): a test that did not pass in the second run is new. _rerun_suite returns None, judge_tests(second=None) leaves the identities in rerun, and _with_baseline keeps only verdict.new, so their 'failed:' lines are dropped and the exit line is dropped by D6 (the report lists failed cases). Reproduction (scratch clone, grn fixtures; the head's suite reports tests.mod::Suite::test_known failing on its first run and exits 1 without a report on its second): green answers exit 0, passed true, failures [], flaky []. Second effect: _rerun_suite returns before writing the first report back, so evidence_write finds no report and the record has no green.<sha12>.xml: the cached green measures again on every call and the demo gate fails 'the green report copy is missing'.",
+    "proposed_resolution": "In gatelib._with_baseline: when the rerun is not empty and _rerun_suite returns None, every rerun identity is new and a line 'the suite's second run wrote no JUnit report at <rel>' is added. In gatelib._rerun_suite: write the first report back in a finally, on every path. In baseline.judge_tests: when second is given as an empty answer the rerun list is empty by construction (document that second=None means 'not run yet'). Test: grn::rerun_without_report (break: drop the None branch) asserting passed false, the identity in failures and the .xml copy present.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-4",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (create, _valid_enough, take_work)",
+    "problem": "gate ingest cannot measure again over a corrupt record at the same head. Rule broken: 5.1 ('a page missing; digest not met: BaselineError(corrupt) ... gate ingest measures again') and D11 ('replace ... over a corrupt record'). take_work sets replace=True on corrupt, but create returns the stored summary 'as stored' when _valid_enough (only kind == 'summary') holds and the head is the same, so take's read raises corrupt again and the job answers {ok: false}. Reproduction (scratch clone, ing fixtures): after a passing measure, the tests part's digest and count are tampered (kind kept); BL.read raises corrupt; the second and third measure answer ok false, passed false, 'the baseline record could not serve: the ingest tests count is 1, items 0'. Only a move of the integration head repairs it; green stays strict meanwhile. ing::corrupt_replaced corrupts only kind, which _valid_enough already rejects.",
+    "proposed_resolution": "In baseline.create: return as stored only when the stored record reads (call read(root, name) inside the lock; a BaselineError there makes the record replaceable under replace=True), or take an explicit flag from take_work that forces the rewrite over a corrupt record. Test: ing::corrupt_replaced parametrized over a deleted page, a digest mismatch and a misshaped part at the same head (break: keep _valid_enough kind-only).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-5",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read, _check_summary_shape, _read_part_items); next/plugins/vsdd-factory/schemas/baseline.schema.json",
+    "problem": "read does not check the record against its schema. Rule broken: 3.2 and 5.1 ('BaselineError(corrupt): the schema'); one home [K8]. The shipped baseline.schema.json is used by no reader or writer (the closure-record schema still types baseline as a plain object); _check_summary_shape is a partial hand copy of it. Parts: (1) a part with count \"x\" escapes read as ValueError (scratch probe: 'escaped as ValueError invalid literal for int()'): in green the job fails instead of the strict path with metrics.baseline_error, and in gate ingest take_work raises on every call, a state the next run cannot finish; (2) exit \"boom\", release_tag 7 and source [\"x\"] read as valid (scratch probe); (3) the schema gives head no pattern, where 3.1 says 40 or 64 hex; (4) an empty part (count 0, pages 0) with a wrong digest is never checked.",
+    "proposed_resolution": "In baseline.read: validate the summary and each page payload with vsdd.schema.validate(obj, store.schema_of('baseline'), registry) and raise BaselineError('corrupt', <first problem>) on any problem; keep only the checks the schema cannot state (count, digest and page count against the pages; items sorted); check the digest for every part. Give head the pattern ^([0-9a-f]{40}|[0-9a-f]{64})$ in the schema with a fixture. Test: rec::corrupt parametrized over count \"x\", exit \"boom\", release_tag 7, an empty part with a wrong digest (break: skip the schema validation).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-6",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_analysis_texts, measure)",
+    "problem": "An analysis file that cannot be read is skipped in silence. Rule broken: 3.4's row 'an analysis file unreadable: ok true, passed false, failures[0] says which', repeated in rewrite/spec/commands/gate-ingest.md. _analysis_texts does `except OSError: continue` and decodes with errors=\"replace\". Reproduction: two analysis files, one chmod 000: coverage answers share 0.5, cited 1 of 2, and no failure names the unreadable file; with enough other citations the gate passes. No test covers the row.",
+    "proposed_resolution": "In gate_ingest._analysis_texts: return the names that cannot be read (OSError, or UnicodeDecodeError with errors=\"strict\"); in measure, when there are any, passed is false and failures[0] is f\"an analysis file cannot be read: {name}\". Test: ing::unreadable_analysis (break: skip the file).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-7",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_take_locked)",
+    "problem": "facts.suite says the test command ran when it did not. Rule broken: D2 ('facts: suite, the test command ran') and the outcome's claim for P3REQ-04 part 3 ('facts records whether the suite ran'). _take_locked sets facts = {suite: True, junit: report_read} for the tests row whatever _measure_part answered. Reproduction (scratch clone): commands.test and test_report unset, take: tests part none, stored facts {'suite': True, 'junit': False, 'ci': False}. A missing tool (exit 127) also records suite true. Readiness (close-out) is to read 'has a suite' from this fact. rec::facts covers only configured commands.",
+    "proposed_resolution": "In baseline._take_locked: suite = answer['mode'] != 'none' and answer['exit'] != 127; junit = report_read. Test: rec::facts extended with unset commands (suite false or null) and a missing tool (break: the constant True).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-8",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_release_tag); rewrite/spec/records/baseline.md; next/plugins/vsdd-factory/schemas/baseline.schema.json",
+    "problem": "release_tag ignores release.tag_format. Promise 3.1: release_tag is git describe 'matching release.tag_format with {version} as *'. _release_tag hard-codes --match 'v*', and the unit rewrote records/baseline.md and the schema's description to say 'v*', so the spec now states the departure as the rule. The key exists (config-keys.toml: release.tag_format, default v{version}); a project whose tags are rel-1.2.0 records \"\" or an older v* tag. The departure is not reported.",
+    "proposed_resolution": "In baseline.take_work: read config.get('release', 'tag_format'), replace '{version}' with '*', pass it to _release_tag as the --match pattern; records/baseline.md and the schema description say 'matching release.tag_format'. Test: rec::release_tag with tag_format rel-{version} and a tag rel-1.2.0 (break: the constant 'v*').",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-9",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_baseline_ingest.py; next/tests/unit/test_baseline_record.py; next/tests/unit/test_baseline_red_at.py; next/tests/unit/test_baseline_green.py",
+    "problem": "Guards and rows with no test that fails on their break (section 7, [K1]). Each break applied in a clone of refs/widen/baseline/last and run there: (1) '>' for '>=' in gate_ingest.measure: test_baseline_ingest.py 13 passed (share_examples computes passed itself from cov['share'], and no measure lands on exactly 0.8); (2) a no-op baseline.lock in BL.take together with (3) an ids part measured and written again (the skip in _take_locked removed): test_baseline_record.py and test_baseline_ingest.py 29 passed (two_takers takes two different names, which never contend); (4) pages written after the summary in create and _write_part: test_baseline_record.py 16 passed (killed_between_pages edits the summary by hand, so the order 5.2 (2) relies on is untested); (5) R4's ancestry tests removed from _resolve_at (only resolved == base kept): test_at_refused passes, because its 'develop' and base cases both equal the base; a commit off the story's branch, or before the base, is never tried; (6) the take at the head (WR-baseline-1 part 3). Rows with no test: (7) O1 'pending, then the result' through py/launch.sh: test_launcher_round passes --wait 180, the first call answers the result, and the whole pending branch (with the exit-0 assertion) is skipped; (8) R3 'a run that is ended' is not in test_refusals; (9) 3.4's row 'the job failed, or the record was refused' is not reached by any test.",
+    "proposed_resolution": "Tests, each with the break above: ing::share_boundary through measure with 4 of 5 and 80 of 100 sources (break 1); rec::two_takers_one_name, two take calls of one name whose parts rise in a fixed order, asserting one write per part (breaks 2 and 3); rec::pages_before_summary, a closure_update spy that records the order of writes (break 4); red::at_refused with a commit on another branch and a commit before the base (break 5); ing::launcher_round with --wait 0 first, then the result, asserting exit 0 after the citation (row 7); ing::refusals with run_end first (row 8); ing::job_failed with a store that refuses the record (row 9).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-10",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_suite_baseline, _lint_identities)",
+    "problem": "Promise P3 (baseline 3.3 to gate-wave) does not hold on this stack: the consumer calls the provider in another form. (1) _suite_baseline passes `cases or {}`, the read_report dict of every case, as judge_tests' first, and the rerun's read_report dict as second; judge_tests takes the identities of the failing cases (plan 3.3 and its cmp examples 'First {A}'). Probe: record {A}, report {A failed, P passed}: first=report gives rerun [P]; second=report gives new [P]: the wave fails on a passing test. (2) It reads verdict.failed, which TestVerdict does not have (P3 lists new, flaky, inherited, fixed, rerun, note): AttributeError whenever no test is new. (3) _lint_identities hands read_sarif's Finding objects as now, where judge_findings hashes identities, so every finding is new; a ReportError escapes the strict handler. The promise's sentence ('identity lists; reports as junit.read_report gives them') can be read either way. tests/cross/test_baseline__gate_wave.py, which would show this, cannot pass yet (WR-gate-wave-15). The provider's reading matches the plan's examples; the defect is in gate-wave's file.",
+    "proposed_resolution": "In gate_wave._suite_baseline: pass [i for i, c in cases.items() if c.failed or c.harness_error] as first and the same of the second report as second; test verdict.new only. In gate_wave._lint_identities: return [one.identity for one in read_sarif(...)] and turn ReportError into None. In RESOLUTIONS-gates P3 (the orchestrating session): state that first and second are identity lists of the failing cases and reference is a read_report dict. Test: the fixed cross test, plus a unit test of _suite_baseline with a passing case in the report (break: pass the dict).",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-11",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-baseline.json; rewrite/findings/sources/extra-widen-baseline.json",
+    "problem": "Hand-offs and outcomes that the plan and the launch notes require are missing, so they have no owner. (1) No outcome entry for WB-config-set-7 (launch note 1; the spec now states the constant 0.8), WB-gate-wave-3 (built in gate_wave.py and junit.py) or WR-gate-wave-F1-1 (built in gatelib.py). (2) None of the findings the plan makes the unit write is there: BL-1 (G6b: the mutation row of BL.PARTS) and BL-2 (S3: nobody gives create the ids an ingest recovers after its gate), section 6; the spec findings of section 2 for commands/survey.md and topics/story-life.md (S3), tables/config-keys.toml (S1), commands/feature-route.md and topics/brownfield.md (G5), topics/gates.md (--only for ingest); and 5.4 (4)'s one ledger entry for what lies outside the grammars (reference-style code spans, SARIF relatedLocations). The builder's file holds only WB-baseline-1 to 3.",
+    "proposed_resolution": "Add outcome entries for WB-config-set-7 (fixed: gate-ingest.md states the share), WB-gate-wave-3 and WR-gate-wave-F1-1, each with its test; add BL-1, BL-2, the six spec findings with their texts and the 5.4 (4) entry to the unit's findings file, each naming its package.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-12",
+    "origin": "widening baseline, review",
+    "severity": "major",
+    "where": "rewrite/spec/records/baseline.md; rewrite/spec/commands/gate-green.md",
+    "problem": "AU-P2-06 is marked fixed and is not; AU-P2-03 part 1 is claimed built and is not. The flaky rule is now stated four times in two files, in two forms that disagree: gate-green.md line 73 and baseline.md line 61 keep the blueprint's sentence ('An inherited test that fails and then passes when the gate runs the suite once more does not fail the gate; the gate result lists it in flaky'), while gate-green.md's new bullet (line 30) and baseline.md's new Judgement section (line 43) state D5 (a test that is not inherited and not the story's own is rerun and may be flaky). The code builds D5: an inherited failing test is never rerun and never listed in flaky, so the blueprint sentence says what the code does not do. baseline.md's Judgement also restates the green comparison while saying '[[command:gate-green]] states the rules once', a fact now in two places.",
+    "proposed_resolution": "State D5's rule once, in records/baseline.md's Judgement, and link to it from gate-green.md (drop gate-green's bullets that restate it and the two blueprint sentences); record in the decisions file that D5 departs from BLUEPRINT 4.13's wording (adopted by D40), or, if the blueprint's rule is kept, rerun inherited failures and list those passing the second run in flaky. Outcome AU-P2-06 becomes fixed only then.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-13",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-ingest.md; rewrite/spec/commands/gate-red.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (module docstring)",
+    "problem": "Spec sentences that say what the code does not do. (1) gate-ingest.md and gate_ingest's docstring: 'a second call at the same head answers from the job's recorded result, so only the coverage is counted again'; the job layer serves a result once (jobs._serves), so every later call starts the job again, which measures every part not in ids again (O1 holds only because ids parts are skipped). (2) gate-ingest.md's Writes still opens with 'Closure rounds for ingest;', which section 2 of the plan takes out. (3) D10 says that at a re-freeze commit 'nothing is written'; the code writes a failing red record there (test_at_refreeze_commit asserts it) and gate-red.md was changed to 'no frozen set is written': a departure not reported.",
+    "proposed_resolution": "(1) Say that each call starts the baseline job, which takes only the parts that can still rise; (2) remove 'Closure rounds for ingest;' from Writes; (3) either write no record in work_context_at when the red rule fails at the commit (and the test asserts none), or report the departure and keep the sentence.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-14",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_place_of_failure); next/plugins/vsdd-factory/py/vsdd/gates/junit.py (case_file_of)",
+    "problem": "The sanctioned hunk in gate_wave.py holds a second change beyond the public base_cases line: WB-gate-wave-3's location rule in _place_of_failure (named by launch note 2, not by the sanction, and with no outcome entry). It changes behaviour: the loop now answers at the first failing case, so a first failing case with no file attribute and no classname match falls back to .factory/factory.toml at once, where the base skipped it and used the next failing case that has a file; an absolute path outside the tree also stops the loop. No test covers the new rule or the change. junit.py is 'Not touched' in plan section 2 (paths.txt gives it to the unit), and the new junit.case_file_of is a second definition of gatelib._file_of (the same body); its docstring says the red and green gates' _file_of consume it, which they do not.",
+    "proposed_resolution": "In gate_wave._place_of_failure call gatelib.file_of(case, Path(scope.tree), tests_files) (public now) and keep `continue` for a failing case whose file is not found; remove junit.case_file_of so junit.py is untouched; add a test in tests/unit/test_gate_wave_job.py with a report without file attributes whose classname maps to a tests file (break: return .factory/factory.toml) and one whose first failing case has no file (break: answer at the first case). The orchestrating session adds the gate_wave.py hunk line for WB-gate-wave-3.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-15",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_ci_fact, _pages_of); next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_integration_head, _relay)",
+    "problem": "Broad excepts and swallowed failures that are no row of 5.1, which says 'No broad except is added' [K4] [K15]. (1) baseline._ci_fact: except Exception (noqa BLE001) around ci_required; (2) baseline._pages_of: except Exception around read_record, so a StoreBusy or OSError of a page becomes corrupt, against 5.1's row 'a closure that does not parse: StoreCorrupt to the job layer'; (3) gate_ingest._integration_head: except Exception around git; and except (KeyError, AttributeError, TypeError, ConfigError) falling back to 'develop'; (4) gate_ingest._relay swallows StoreRefused: a refused relay record leaves an ok-true, passed-true result that step-results then refuses, while plan 7's ing::relayed says a refused record answers ok false.",
+    "proposed_resolution": "(1) except (TypeError, ValueError) or none; (2) except (StoreCorrupt, ValueError) only, letting StoreBusy and OSError rise; (3) except StoreRefused, and read branches.integration without a fallback; (4) on StoreRefused return not_attempted('ingest', 'ingest', f'the relay record was refused: {exc.code}', sha=head). Test: ing::relayed with a refused evidence_write (break: swallow).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-16",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_measure_at, measure); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (take_job)",
+    "problem": "Retry texts name commands that do not exist, and at reaches gates it is not for. (1) _measure_at's default retry 'vsdd gate red --at <sha> --story <id> --run <id>': cmd_gate_story registers no --at (the builder's WB-baseline-2); (2) take_job's default retry 'vsdd baseline take --name <name> --commit <sha>': no such command is registered; running either remedy is a usage error. (3) GL.measure accepts at for every gate and answers with a red job: GL.measure(..., gate='green', at=<sha>) measures red.",
+    "proposed_resolution": "(1) and (2): give the retry the job layer's re-attach wording for a registered-function caller (or teach cmd_gate_story --at, G2's call), and never name an unregistered command; (3) in GL._resolve_at refuse at unless gate == 'red'. Test: red::at_retry_runs (the retry text dispatches without a usage error) and a refusal of at for green.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-17",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (citations); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_sarif_location, _uri_path)",
+    "problem": "The closed surfaces of 5.4 accept texts outside their grammars (step 13). (1) Citations: str.splitlines breaks lines at \\x0b, \\x0c, \\x1c to \\x1e, \\x85, \\u2028 and \\u2029, so '`x\\u2028`src/mod.py`' (and the same with \\x0b or \\x85) cites src/mod.py, though on one line its backticks pair as '`x\\u2028`'; the differential's second reader shares splitlines, so it cannot see this. (2) SARIF: locations that is an object, a string or a number reads as no location (identity 't|R||') instead of ReportError. (3) A relative artifactLocation.uri that climbs out of the tree ('../../outside.py') is accepted and its line is read outside the measured tree. Each measured with GI.citations and BL.read_sarif.",
+    "proposed_resolution": "(1) Split analysis texts on '\\n' only (stripping a trailing '\\r'), and give the differential's second reader its own line splitter; (2) in _sarif_location, locations present and not a list is ReportError; (3) in _uri_path, a relative path that is absolute or has a '..' part is ReportError. Tests: rows in ing::citation_forms and fnd::sarif_forms (break each).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-18",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py",
+    "problem": "Plan sections 2 and 8 ('insertions only'; 'git diff <base> shows insertions only' but the two def lines that gain at) are broken in existing lines: gatelib's __all__ line and measure's docstring line are modified; gate_red's docstring line and its _measure(...) call line are modified; gate_demo's existing raise line is re-indented into a new if.",
+    "proposed_resolution": "Restore those lines and insert instead: `__all__ += [...]` after the public names; in gate_red.measure an inserted `if at: return _measure(..., at=at)` before the existing call; in gate_demo._green_cases an inserted `if head and head_path.is_file(): return read_report(head_path)` before the existing raise.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-19",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_line_failed, _line_command, _COMMAND_LINE_RE, _with_baseline); next/tests/unit/test_baseline_green.py (test_line_tie)",
+    "problem": "D8's tie is not built: _line_failed and _line_command are defined and called by nothing; _with_baseline matches the lines with its own prefix test and _COMMAND_LINE_RE, a second spelling of _green_commands' wording; test_line_tie calls neither helper, so a change of the wording is not caught (it fails safe: unmatched lines are kept).",
+    "proposed_resolution": "In _with_baseline remove the lines that _line_failed(identity) and _line_command(name, code) rebuild from cases and codes, delete _COMMAND_LINE_RE, and have _green_commands write its lines through the same helpers; test_line_tie asserts that each line _green_commands writes equals a helper's output (break: change one helper's wording).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-20",
+    "origin": "widening baseline, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_baseline_*.py; next/tests/cross/test_config_set__baseline.py; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_drop_pages)",
+    "problem": "Tests weaker than stated, and one race. (1) Section 7 names with no test: rec::flush_commits_pages (flush commits the page records), rec::analysis_row_tie (ANALYSIS_DIR tied to the [analysis] row), ing::paths (3.4 each row's keys, exit code and schema), grn::own_only; rec::exit_127, cmp::examples, cmp::findings_examples, fnd::moved_line, ing::unmeasured_named, ing::hub_refused, ing::no_analysis and ing::space_non_ascii live under other names. (2) Assertions that cannot fail: test_head_move_replaces ends with `... or record.parts['tests'].count >= 0`; test_killed_before_write_back kills nothing and ends with `Path(...) is not None`. (3) The cross test calls judge_findings by hand; plan 4 says 'a moved inherited finding passes green'. (4) _drop_pages unlinks page files outside flush.lock and before the new summary is written; a green running at the same moment (load takes no lock) reads the old summary with its pages gone, is strict for that call, and heals on the next.",
+    "proposed_resolution": "(1) Add rec::flush_commits_pages (vsdd.state.commits flush over a written record accepts every page) and rec::analysis_row_tie, ing::paths over 3.4's rows, grn::own_only; (2) replace the two assertions with ones about the replaced record and the record written after a kill injected between the second run and the write-back; (3) run gate green in the cross test; (4) write the new pages and summary first and remove pages beyond the new counts after, under the same lock.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

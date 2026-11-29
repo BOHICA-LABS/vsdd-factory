@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-baseline-C1-1",
+    "origin": "widening baseline, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read); next/plugins/vsdd-factory/schemas/baseline.schema.json (parts)",
+    "problem": "A check that passes when it cannot measure. The summary's `parts` is an open object in the schema, and BL.read accepts a record that lacks a row of PARTS (reproduced: a created record with `parts` set to {} reads with parts {}). _with_baseline then drops the lines of the part it did not judge: with codes {'lint': 1} and failures ['commands.lint failed (exit 1)'], it answers ([], [], 'ingest'), so green passes with failing lint. The fix of WR-baseline-19 caused the lint and format half (the built mark kept the line by `keep_command.get(key, True)`); the tests half (every 'failed:' line dropped when the tests row is missing) was already there at the built mark. Only a record written outside BL.create can lack a row, so not on the path of ordinary use.",
+    "proposed_resolution": "BL.read raises BaselineError('corrupt') when any PARTS row is missing from `parts` (or the schema requires the four part names), and _with_baseline keeps every written line of a part it did not judge. Tests: a rec::corrupt_rows row 'a part missing', and a grn row where a record without its lint row leaves a failing lint failing; break: drop the check.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-C1-2",
+    "origin": "widening baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, the branch for a rerun with no second report)",
+    "problem": "Caused by the fix of WR-baseline-3: when the second run writes no readable report, the verdict is rebuilt as TestVerdict(new=list(verdict.rerun), ...), which drops verdict.new, so a story's own failing test (new outright, never rerun) loses its line. Reproduced with own {t::own}, base reference with t::x passing, failures ['commands.test failed (exit 1)', 'failed: t::own', 'failed: t::x']: with _rerun_suite answering None the result is ['failed: t::x', \"the suite's second run wrote no JUnit report at build/junit.xml\"]; with a second report that fails t::x it is ['failed: t::own', 'failed: t::x']. The gate still fails (the note line), but failures no longer name the own test.",
+    "proposed_resolution": "new = list(verdict.new) + list(verdict.rerun) in that branch; extend grn::rerun_without_report with a failing own test and assert its 'failed:' line; break: new=list(verdict.rerun).",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-C1-3",
+    "origin": "widening baseline, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py:35; next/tests/unit/test_baseline_green.py:342",
+    "problem": "The default ruff rule set (wave-2/ORDER.md 7, rule 4) finds two unused imports that the fix round added, both clean at the built mark: F401 `..state.store.SCHEMA_DIR` imported but unused in baseline.py (the fix of WR-baseline-5 replaced its last use with schema_of), and F401 `vsdd.gates.gatelib._line_command` imported but unused in test_baseline_green.py::test_line_tie. The third ruff finding of the round, F823 in tests/cross/test_config_set__baseline.py, is recorded under WR-baseline-20.",
+    "proposed_resolution": "Remove both imports; `uv run --no-sync ruff check --no-cache` over the unit's files prints nothing new against the base.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-baseline-C1-4",
+    "origin": "widening baseline, confirmation",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-baseline.json (AU-P2-06, AU-P2-03); rewrite/spec/decisions-later-2.md (the departure paragraph under D40)",
+    "problem": "The fix of WR-baseline-12 made two of the unit's ledger outcomes untrue, and neither was rewritten. AU-P2-06 (outcome fixed) still says 'The flaky rule is stated once, in the blueprint's words, in records/baseline.md'; the tree now states D5's rule ('an inherited failure is never rerun and never in flaky') with BLUEPRINT 4.13's sentence removed, and the plan's part 1 asks for the blueprint's words. AU-P2-03 still says the green rules 'stay in commands/gate-green.md, now with the comparison'; gate-green.md now only links to records/baseline.md's Judgement. The departure itself is recorded by the fixer as a paragraph under the user's decision D40 in decisions-later-2.md ('adopted over BLUEPRINT 4.13's wording by decision D40'), a hunk the orchestrating session has not yet ruled on.",
+    "proposed_resolution": "The orchestrating session rules on the departure hunk (D5's words over BLUEPRINT 4.13, or the blueprint's words restored in records/baseline.md); then AU-P2-06's what_was_done states what part 1 became (and its outcome is left-for-builder if the departure is not accepted), and AU-P2-03's says the comparison is stated in records/baseline.md with gate-green.md linking to it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

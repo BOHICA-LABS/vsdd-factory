@@ -61,18 +61,43 @@ def test_a_paged_baseline_keeps_the_standing_import(tmp_path):
     from vsdd.state.route import next_step
     from vsdd.state.surveys.feature import baseline_of
 
+    try:
+        from vsdd.gates.baseline import create as bl_create
+    except ImportError:
+        import pytest
+
+        pytest.skip("baseline is not on the stack: no BL.create writes the "
+                    "import record")
+
     root = spp.make(tmp_path, brief=False, with_cycle=False)
     spp.approve_spec(root, standing=True)
+    # The record an imported project carries (P5, P6): the importer's
+    # ``BL.create`` writes the standing import closure's ``baseline`` before
+    # the closure is closed, so the standing read has a record to hold once
+    # the baseline package is on the stack.
+    from vsdd.config import load
+    from vsdd.state.worktrees import target_head
+
+    config = load(root / ".factory" / "factory.toml")
+    _branch, head = target_head(root, config)
+    bl_create(root, "import", head=head)
     closure_update(root, STANDING, "import", "",
                    lambda record: record.update({"state": "closed",
                                                  "closed": "2026-11-20T08:00:00Z"}))
     assert baseline_of(root) == "import"
     before = next_step(root)
 
-    # The pager's page: a separate closure of its own.
+    # The pager's page: a separate closure of its own, shaped as P4 says —
+    # the page payload beside the closure state — and named in the import's
+    # own namespace. The summary counts no contract pages, so the reader
+    # counts none: the page is skipped, never corrupting the read.
     closure_update(root, STANDING, "baseline-page", "import-contracts-001",
                    lambda record: record.update({"state": "baseline-page",
-                                                 "closed": "2026-11-21T08:00:00Z"}))
+                                                 "closed": "2026-11-21T08:00:00Z",
+                                                 "baseline": {"kind": "page", "v": 1,
+                                                              "part": "contracts",
+                                                              "page": 1,
+                                                              "items": ["BC-IMPORT-001"]}}))
     page = closure_read(root, STANDING, "baseline-page", "import-contracts-001")
     assert page["state"] == "baseline-page"
     assert baseline_of(root) == "import"

@@ -212,6 +212,14 @@ def _green_cases(root, spec: dict, green: dict) -> dict:
         raise _failed(["no green evidence covers the head"], {})
     path = evidence_dir(root, spec["story"]) / f"green.{sha[:12]}.xml"
     if not path.is_file():
+        # D12 (finding S4B-delivery-2): the record may have been found by
+        # patch id after a clean rebase, its own copy gone; the head's copy
+        # is read before the gate fails as built. Inserted beside the raise
+        # as built (the review's finding 18).
+        head = str(spec.get("head", ""))
+        head_path = evidence_dir(root, spec["story"]) / f"green.{head[:12]}.xml"
+        if head and head_path.is_file():
+            return read_report(head_path)
         raise _failed([f"the green report copy is missing: {path}"], {})
     return read_report(path)
 

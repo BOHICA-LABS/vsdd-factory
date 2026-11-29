@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-baseline-1",
+    "origin": "widening baseline, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/baseline.schema.json",
+    "problem": "The spec's schema file for `baseline` is still the pre-build stub (\"The design gives no key names, no types and no required list, so this schema names none\") while the shipped `schemas/baseline.schema.json` now types the summary and the page (C1's one home is the spec file). The shipped file's shape is final as built: a oneOf of the summary and the page, the part row's eight keys always present, the item bounds of the record spec.",
+    "proposed_resolution": "Replace the stub's body with the shipped schema's content (C1 or the next pass over the file); the shipped file is the single source and this is a copy, so the spec file shrinks to the pointer once C1 next passes over it.",
+    "packages": ["C1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-2",
+    "origin": "widening baseline, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py",
+    "problem": "The retry text of a red measure at a recorded commit is `vsdd gate red --at <sha> --story <id> --run <id>`, but `cmd_gate_story.py` registers no `--at` argument, so a clerk or survey that re-runs the retry line by hand gets a usage error. The job itself re-attaches by key, and the registered-function contract (`registered_gate(\"red\")(root, story, run, wait=, retry=, at=)`) is unaffected.",
+    "proposed_resolution": "Teach `cmd_gate_story._configure` the `--at` argument and pass it through to `measure` for red (a command file with no other change), or shorten the retry to the plain `gate red` wording. The command file is the slice's; a hunk there is the owner's call.",
+    "packages": ["G2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-3",
+    "origin": "widening baseline, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/baseline.md",
+    "problem": "The record spec's page subject is spelled `<name>-<part>-<NNN>` and the state `baseline-page`, but no sentence says a page record of another name is refused (`not_a_page`, 5.3 (b) of the plan) and that a kill between pages leaves pages the summary does not count (5.2 (2) of the plan). Both facts are built and tested (`rec::foreign_record_kept`, `rec::killed_between_pages`) and belong in the one home of the record.",
+    "proposed_resolution": "Add the two sentences to `records/baseline.md` in the next pass: a record at a page's path that is no baseline page refuses the write, and pages beyond the summary's count are not counted.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  }
+]

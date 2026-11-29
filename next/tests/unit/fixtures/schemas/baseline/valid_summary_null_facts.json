@@ -1,0 +1,21 @@
+{
+  "kind": "summary",
+  "v": 1,
+  "source": "import",
+  "head": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+  "release_tag": "",
+  "facts": { "suite": null, "junit": null, "ci": true },
+  "contracts": { "count": 0, "pages": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+  "parts": {
+    "tests": {
+      "mode": "exit",
+      "at": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+      "exit": 127,
+      "count": 0,
+      "pages": 0,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sample": [],
+      "reason": "no readable report at build/junit.xml"
+    }
+  }
+}

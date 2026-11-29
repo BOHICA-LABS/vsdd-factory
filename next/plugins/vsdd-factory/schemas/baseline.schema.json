@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseline.schema.json",
+  "type": "object",
+  "description": "The baseline object of the ingest or import closure record (record:baseline): a summary, or one page of one of its lists. The summary is the baseline of closure(_standing, ingest|import, \"\"); a page is the baseline of closure(_standing, \"baseline-page\", \"<name>-<part>-<NNN>\") with the closure state \"baseline-page\".",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "kind", "v", "source", "head", "release_tag", "facts", "contracts", "parts"
+      ],
+      "properties": {
+        "kind": { "enum": ["summary"] },
+        "v": { "enum": [1] },
+        "source": {
+          "type": "string",
+          "description": "The measurement's name: ingest or import."
+        },
+        "head": {
+          "type": "string",
+          "description": "The integration head the baseline was measured on: 40 or 64 hex digits."
+        },
+        "release_tag": {
+          "type": "string",
+          "description": "git describe --tags --abbrev=0 at the head, matching release.tag_format with {version} as *; \"\" when git exits 128."
+        },
+        "facts": {
+          "type": "object",
+          "required": ["suite", "junit", "ci"],
+          "properties": {
+            "suite": { "type": ["boolean", "null"], "description": "The test command ran." },
+            "junit": { "type": ["boolean", "null"], "description": "A JUnit report was read." },
+            "ci": { "type": "boolean", "description": "Continuous integration is required at the write." }
+          }
+        },
+        "contracts": {
+          "type": "object",
+          "required": ["count", "pages", "digest"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 0 },
+            "pages": { "type": "integer", "minimum": 0 },
+            "digest": { "type": "string" }
+          }
+        },
+        "parts": {
+          "type": "object",
+          "description": "Every measured part, keyed by its name: tests, lint, format, scan today.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["mode", "at", "exit", "count", "pages", "digest", "sample", "reason"],
+            "properties": {
+              "mode": { "enum": ["none", "exit", "ids"], "description": "A part rises none, exit, ids and never falls." },
+              "at": { "type": "string", "description": "The commit the part was measured on." },
+              "exit": { "type": ["integer", "null"], "description": "The part command's exit code, or null when it did not run." },
+              "count": { "type": "integer", "minimum": 0, "description": "The number of items across the part's pages." },
+              "pages": { "type": "integer", "minimum": 0 },
+              "digest": { "type": "string", "description": "SHA-256 of the items joined by newlines." },
+              "sample": {
+                "type": "array",
+                "items": { "type": "string", "maxLength": 120 },
+                "description": "At most 5 identities, each cut to 120 characters."
+              },
+              "reason": { "type": "string", "description": "Why the part is not ids, when it is not." }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["kind", "v", "part", "page", "items"],
+      "properties": {
+        "kind": { "enum": ["page"] },
+        "v": { "enum": [1] },
+        "part": {
+          "type": "string",
+          "description": "The part the page lists, or contracts."
+        },
+        "page": { "type": "integer", "minimum": 1 },
+        "items": {
+          "type": "array",
+          "maxItems": 400,
+          "items": { "type": "string", "maxLength": 24 },
+          "description": "Sorted identity items: a repeated identity repeated. An item is the first 16 hex digits of the SHA-256 of the identity's UTF-8; a contract id of at most 24 characters is its own item."
+        }
+      }
+    }
+  ]
+}

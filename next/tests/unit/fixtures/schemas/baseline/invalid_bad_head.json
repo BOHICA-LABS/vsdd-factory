@@ -1,0 +1,18 @@
+{
+  "kind": "summary",
+  "v": 1,
+  "source": "ingest",
+  "head": 12345,
+  "release_tag": "",
+  "facts": {
+    "suite": null,
+    "junit": null,
+    "ci": false
+  },
+  "contracts": {
+    "count": 0,
+    "pages": 0,
+    "digest": ""
+  },
+  "parts": {}
+}

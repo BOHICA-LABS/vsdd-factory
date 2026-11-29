@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-baseline-1",
+    "outcome": "fixed",
+    "what_was_done": "test_unset_parts_are_not_taken_again rewritten: the record is created and taken at c0, then the integration branch moves and the story is cut from a later base; the green asserts the summary is byte-identical and every part's `at` is still c0. The break — a `_risable_today` that answers True for an unset command — makes the take rewrite the unset parts at the base, the bytes move and the assertion fails: verified by applying the break and running the test (1 failed under the break, 1 passed with the fix).",
+    "where": "next/tests/unit/test_baseline_green.py::test_unset_parts_are_not_taken_again"
+  },
+  {
+    "id": "WR-baseline-2",
+    "outcome": "fixed",
+    "what_was_done": "New green row test_stale_sarif_dropped_before_commands: the baseline's lint part is in `ids`, a stale build/lint.sarif (the baseline's finding) stands in the story worktree under a committed .gitignore (an ignored path, so the tree is clean), today's lint exits 0 and writes nothing; the gate fails with 'no readable lint report at build/lint.sarif'. The break — the `_drop_finding_reports(spec)` call removed from `_green` — makes the gate read the stale report and pass: verified (1 failed under the break).",
+    "where": "next/tests/unit/test_baseline_green.py::test_stale_sarif_dropped_before_commands; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_green)"
+  },
+  {
+    "id": "WR-baseline-5",
+    "outcome": "fixed",
+    "what_was_done": "rec::test_corrupt_page_shapes: a page payload whose `v` is 2, and one whose `page` is \"x\", each pass `_pages_of`'s manual checks and fail only the shipped schema; `BL.read` answers corrupt. The break — `_validate_against_schema(payload, ...)` removed from `_pages_of` — makes both rows read: verified (2 failed under the break).",
+    "where": "next/tests/unit/test_baseline_record.py::test_corrupt_page_shapes; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_pages_of)"
+  },
+  {
+    "id": "WR-baseline-6",
+    "outcome": "fixed",
+    "what_was_done": "ing::test_analysis_not_utf8: an analysis file of raw bytes b'\\xff\\xfe`src/mod.py`' among otherwise-met citations; the gate answers passed false with failures[0] 'an analysis file cannot be read: broken.md (...)' naming it. The break — errors=\"replace\" back in `_analysis_texts` — decodes the citation and passes the gate: verified (1 failed under the break).",
+    "where": "next/tests/unit/test_baseline_ingest.py::test_analysis_not_utf8; next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_analysis_texts)"
+  },
+  {
+    "id": "WR-baseline-9",
+    "outcome": "fixed",
+    "what_was_done": "The four breaks each got a test, each verified on its break. (1) rec::test_lock_serialises_two_takers: two threads of one name under a `_measure_part` that sleeps, each part measured once (sorted ['lint', 'tests']); the lock made a no-op measures both twice — verified. (2) rec::test_take_pages_before_summary: a spy on `closure_update` during a take of a failing suite sees the tests page written before the summary; `_write_part` reordered writes the summary first — verified. (3) ing::test_job_refused_record_row: a foreign record at baseline-page.ingest-tests-001 fails the take job for real, and `measure` answers ok false, not attempted, naming the page; `if error:` made `if False:` answers a pass — verified. (4) ing::test_launcher_round rewritten: the first call runs with --wait 0 and answers the pending object at exit 0, the second the negative result, the third the positive one; the pending branch removed from cmd_gate_ingest._run makes the first call exit 1 — verified.",
+    "where": "next/tests/unit/test_baseline_record.py::test_lock_serialises_two_takers; next/tests/unit/test_baseline_record.py::test_take_pages_before_summary; next/tests/unit/test_baseline_ingest.py::test_job_refused_record_row; next/tests/unit/test_baseline_ingest.py::test_launcher_round"
+  },
+  {
+    "id": "WR-baseline-10",
+    "outcome": "fixed",
+    "what_was_done": "cmp::test_wave_suite_baseline_terms: a real record through `BL.take`, then gate_wave._suite_baseline with a SimpleNamespace scope — the listed failing case is inherited against a base report that shows it failing (metrics['inherited'] == 1, failures empty), the passing stranger is never judged new, and gate_wave._lint_identities answers None for an unreadable SARIF whose judge_findings verdict is failed. The break — the first judge_tests argument back to `cases` — judges the stranger new and fails the assertion: verified.",
+    "where": "next/tests/unit/test_baseline_compare.py::test_wave_suite_baseline_terms"
+  },
+  {
+    "id": "WR-baseline-17",
+    "outcome": "fixed",
+    "what_was_done": "ing::test_citation_form_feed_is_within_line: the analysis line 'odd: `x\\x0c`src/mod.py`' cites nothing under the `\\n` split and cites src/mod.py under `splitlines`; the differential's generator now plants \\x0b \\x0c \\x1c \\x1d \\x1e \\x85 \\u2028 \\u2029 through a new form, and its second reader splits on '\\n' (with the trailing '\\r' stripped) like `cite_from`. With `splitlines` put back in `cite_from`, the new row and the differential both fail: verified (2 failed under the break).",
+    "where": "next/tests/unit/test_baseline_ingest.py::test_citation_form_feed_is_within_line; next/tests/unit/test_baseline_ingest.py::test_citations_differential"
+  },
+  {
+    "id": "WR-baseline-18",
+    "outcome": "fixed",
+    "what_was_done": "The two base lines are restored in `_green_commands`: `failures.append(f\"commands.{name} failed (exit {codes[name]})\")` and `failures.append(f\"failed: {case.identity}\")`. `git diff 6e4a539e` over gatelib.py now removes no line; over gate_red.py the one removal is `measure`'s def line gaining `at` (the plan's sanctioned exception) and gate_demo.py removes none. D8's tie stays as designed: `_with_baseline` rebuilds the written lines through `_line_failed`/`_line_command` and grn::test_line_tie proves the helpers equal what green wrote (it passes on the fixed tree).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_green_commands)"
+  },
+  {
+    "id": "WR-baseline-20",
+    "outcome": "fixed",
+    "what_was_done": "STORY dropped from the inner import (the module-level import is the one), so line 37 no longer raises UnboundLocalError. Running the test then surfaced two more faults of the added green part, both fixed: the `spec_approved` monkeypatch of the record phase starved the survey's precondition (undone before the survey), and the fix commit's suite case lacked `outcome`, so the fake suite crashed at green (added \"outcome\": \"pass\"); the survey assert now shows the output too. The cross test passes once here (1 passed; it stays out of the measured line and first runs for the reviewer on the stack).",
+    "where": "next/tests/cross/test_config_set__baseline.py::test_moved_inherited_finding_passes"
+  },
+  {
+    "id": "WR-baseline-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "`BL.read` raises BaselineError(\"corrupt\") when a row of `PARTS` is missing from the summary's parts (the schema is open on parts; the code closes it), so the gate goes strict with metrics.baseline_error instead of comparing against a record that cannot measure. `rec::corrupt_rows` gained the parts.lint row — verified against the break (the raise removed). `_with_baseline` keeps the command's exit line of a part it cannot judge (the defensive half), and grn::test_unjudged_part_lines_survive calls `_with_baseline` directly with a record that has no lint part and a failing lint exit, asserting the line survives — verified against the break (the keep removed, the line dropped).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline); next/tests/unit/test_baseline_record.py::test_corrupt_rows; next/tests/unit/test_baseline_green.py::test_unjudged_part_lines_survive"
+  },
+  {
+    "id": "WR-baseline-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In `_with_baseline`'s lost-second-report branch the verdict is rebuilt with `new=list(verdict.new) + list(verdict.rerun)`, so a story's own failing test keeps its 'failed:' line beside the rerun's. grn::test_rerun_without_report now fails the story's own test at the head as well and asserts its line — verified against the break (`new=list(verdict.rerun)` alone drops it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline); next/tests/unit/test_baseline_green.py::test_rerun_without_report"
+  },
+  {
+    "id": "WR-baseline-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The two unused imports are gone: SCHEMA_DIR from baseline.py's store import and `_line_command` from test_line_tie's inner import (the test uses `_line_failed` only). tools/build.py --check, tools/check.py static (30/30) and the lint suite are clean after the round's edits.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/tests/unit/test_baseline_green.py::test_line_tie"
+  },
+  {
+    "id": "WR-baseline-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The two entries of rewrite/findings/outcomes/widen-baseline.json are rewritten to state the tree as it is: AU-P2-06 no longer claims the blueprint's 4.13 wording (the flaky rule is stated once in records/baseline.md's Judgement as the code runs it, D5's wording, the departure recorded under decision D40 in rewrite/spec/decisions-later-2.md), and AU-P2-03 no longer claims the comparison stays in gate-green.md (it is stated in records/baseline.md, which gate-green.md links to). The decisions-later-2 hunk stays the orchestrating session's to rule on; the outcome file parses as an array.",
+    "where": "rewrite/findings/outcomes/widen-baseline.json (entries AU-P2-03 and AU-P2-06)"
+  }
+]

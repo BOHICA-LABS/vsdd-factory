@@ -263,6 +263,116 @@ def resolve_story(root, subject: str, run: str) -> dict:
     return spec
 
 
+def _resolve_at(spec: dict, at: str, refreeze: bool, gate: str = "") -> str:
+    """``--at`` resolved (the widening's D10): ``rev-parse --verify
+    <at>^{commit}`` — a branch name or a tag resolves too, a commit id is
+    expected — the base a strict ancestor of it, it an ancestor of the head.
+    ``""`` (as built) without one, or at the head itself. Anything else is a
+    refusal: not between the base and the head (R4), and never with
+    ``--refreeze``."""
+    from ..state import gitrun
+
+    if not at:
+        return ""
+    if gate and gate != "red":
+        # the review's finding 16 part 3: ``at`` reaches no gate it is not for
+        raise Refused(f"--at restores a red record: the {gate} gate takes no --at")
+    if refreeze:
+        raise Refused(
+            "--refreeze measures the head; --at restores a red record at an earlier "
+            "commit: run them one at a time"
+        )
+    tree, base, head = spec["worktree"], spec["base"], spec["head"]
+    try:
+        resolved = gitrun.git(tree, "rev-parse", "--verify", f"{at}^{{commit}}").strip()
+    except gitrun.GitError as exc:
+        raise Refused(f"--at {at!r} names no commit: {exc}") from exc
+    if resolved == head:
+        return ""
+    if (
+        resolved == base
+        or not _worktrees.is_ancestor(tree, base, resolved)
+        or not _worktrees.is_ancestor(tree, resolved, head)
+    ):
+        raise Refused(
+            f"--at {resolved[:12]} is not between the base {base[:12]} and "
+            f"the head {head[:12]}"
+        )
+    return resolved
+
+
+def _measure_at(root, subject: str, run: str, spec: dict, at: str, *, wait, retry,
+                session_id) -> dict:
+    """The red result at a recorded commit (the widening's 3.6): a passing
+    record there returned unmeasured, else one job, keyed by the commit,
+    whose work measures in a detached tree at it."""
+    cached = evidence_read(root, subject, "red", at)
+    if cached is not None and cached.get("passed"):
+        return result(
+            "red", subject, at, passed=True, failures=[],
+            evidence_path=record_path(root, subject, "red", at),
+        )
+    job = jobs.JobSpec(
+        command=f"gate red --at {at}",
+        subject=subject,
+        commit=at,
+        work="vsdd.gates.gate_red:work_at",
+        args={
+            "gate": "red",
+            "story": subject,
+            "run": run,
+            "head": at,
+            "base": spec["base"],
+            "cycle": spec["cycle"],
+            "since": "",
+            "refreeze": False,
+            "at": at,
+        },
+        error_shape={"gate": "red"},
+        session_id=session_id,
+    )
+    if not retry:
+        # The job re-attaches by key; the text names no command line, for the
+        # registered-function caller has none with ``--at`` (WB-baseline-2,
+        # the review's finding 16 part 1).
+        retry = f"red at {at[:12]} re-attaches by key: rerun the registered red gate"
+    try:
+        outcome = jobs.attach(root, job, wait=wait, retry=retry)
+    except ValueError as exc:  # a malformed spec: nothing written
+        return not_attempted("red", subject, f"the gate job cannot start: {exc}", sha=at)
+    if outcome.pending:
+        return dict(outcome.output)
+    output = serve_own_run(root, job, outcome.output, run, wait=wait, retry=retry)
+    return normalize("red", subject, at, output)
+
+
+def work_context_at(ctx) -> dict:
+    """The worker's body for a red measure at a recorded commit (D10):
+    ``_measured`` on the story's spec with the worktree and the head replaced
+    by a detached tree at the commit, under the story's gate lock. A kill
+    leaves ``.worktrees/_tmp-red-<key>`` behind, which
+    :func:`worktrees.detached` removes before the next measure at that key."""
+    args = ctx.args
+    try:
+        spec = resolve_story(ctx.root, args["story"], args["run"])
+    except Refused as exc:
+        return _with_run(args, not_attempted("red", args["story"], str(exc)))
+    at = args["at"]
+    with locked(ctx.root, f"gate-{args['story']}.lock", wait=max(ctx.remaining(), 0.0)):
+        with _worktrees.detached(ctx.root, at, f"red-{ctx.key}") as tmp:
+            at_spec = dict(spec)
+            at_spec["worktree"] = str(tmp)
+            at_spec["head"] = at
+            try:
+                output = _measured(ctx, at_spec)
+            except WorkFailed as exc:
+                output = result(
+                    "red", args["story"], at, passed=False,
+                    failures=tuple(exc.args[0]), metrics=exc.metrics,
+                )
+            return _with_run(args, output)
+
+
 def measure(
     project,
     subject: str,
@@ -273,6 +383,7 @@ def measure(
     retry: str = "",
     refreeze: bool = False,
     since: str = "",
+    at: str = "",
     session_id: str | None = None,
 ) -> dict:
     """The one path to a gate result (D1): resolve the story, refuse what a
@@ -296,10 +407,14 @@ def measure(
                 )
         _require_report(spec["config"])
         since_full = resolve_since(spec["worktree"], since, spec["head"]) if since else ""
+        at_full = _resolve_at(spec, at, refreeze, gate)
     except Refused as exc:
         # The story resolved: the head is named even on a refusal (plan
         # gates.md 3.1 — sha is "" only when the story could not be resolved).
         return not_attempted(gate, subject, str(exc), sha=spec["head"] if spec else "")
+    if at_full:
+        return _measure_at(root, subject, run, spec, at_full, wait=wait, retry=retry,
+                           session_id=session_id)
     tree, head = spec["worktree"], spec["head"]
     dirty = dirty_files(tree, spec["config"])
     if dirty:
@@ -859,9 +974,21 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     static.extend(_required_check_failures(root, story, config))
     failures: list[str] = list(static)
     passed = False
+    flaky: list[str] = []
+    applied_name = ""
+    applied = None
     if not static:
+        baseline_record = _baseline_prepare(ctx, spec, metrics)
+        _drop_finding_reports(spec)  # D7: deleted before their commands run
         failures = _green_commands(ctx, spec, report_rel, outputs, metrics, red_record)
         passed = not failures
+        cases = metrics.pop("_cases", {})
+        codes = metrics.pop("_codes", {})
+        applied = _with_baseline(ctx, spec, baseline_record, failures, cases, codes,
+                                 red_record, report_rel, outputs, metrics)
+        if applied is not None:
+            failures, flaky, applied_name = applied
+            passed = not failures
     record = {
         "gate": "green",
         "subject": story,
@@ -870,13 +997,231 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
         "patch_id": patch_id(tree, base, head),
         "flaky": [],
     }
+    if flaky:
+        record["flaky"] = flaky
     from ..state.cycles import cycle_read
 
     baseline = (cycle_read(root, spec["cycle"]) or {}).get("baseline", "")
     if baseline:
         metrics["baseline"] = "not applied"
     metrics["_baseline"] = baseline
+    if applied is not None:
+        metrics["baseline"] = applied_name
+        metrics["_baseline"] = ""
     return record, metrics, failures
+
+
+def _line_failed(identity: str) -> str:
+    """The failure line of one test identity, as ``_green_commands`` writes it."""
+    return f"failed: {identity}"
+
+
+def _line_command(name: str, code: int) -> str:
+    """The failure line of one command's exit code, as ``_green_commands``
+    writes it."""
+    return f"commands.{name} failed (exit {code})"
+
+
+def _baseline_prepare(ctx, spec: dict, metrics: dict):
+    """Load the cycle's baseline and, in the job, take at the story's base the
+    parts that can rise under today's configuration (D3), then read the
+    record the take wrote: the gate compares against what it took, not
+    against the stale parts (the review's finding 1). A corrupt record leaves
+    the gate strict with ``metrics.baseline_error`` (3.5); the store's own
+    failures rise to the job layer."""
+    from . import baseline as _bl
+
+    try:
+        record = _bl.load(ctx.root, spec["cycle"])
+        if record is None:
+            return None
+        risable = _bl.risable_parts(ctx.root, record, spec["config"], spec["base"],
+                                    tests_need_kept_report=True)
+        if risable:
+            _bl.take(ctx, record.name, spec["base"], config=spec["config"],
+                     outputs=[], parts=risable)
+            return _bl.load(ctx.root, spec["cycle"])
+        return record
+    except _bl.BaselineError as exc:
+        metrics["baseline_error"] = str(exc)
+        return None
+
+
+def _with_baseline(ctx, spec: dict, record, failures: list[str], cases: dict,
+                   codes: dict, red_record, report_rel: str, outputs: list[str],
+                   metrics: dict) -> tuple | None:
+    """The comparison (the widening's D4 to D8), ``None`` without a record.
+    A ``failed:`` line survives when its identity is new or inherited by the
+    verdict; the suite's exit-code line survives when the report lists no
+    failed case (D6); a findings command's exit line survives when its verdict
+    failed, and a failed verdict with no exit line speaks for itself; every
+    new finding is added by name. Writes ``inherited``, ``fixed`` and
+    ``notes`` into ``metrics`` and answers ``(failures, flaky, name)``."""
+    if record is None:
+        return None
+    from . import baseline as _bl
+
+    tree = Path(spec["worktree"])
+    keep_failed: set = set()
+    keep_command: set = set()
+    additions: list[str] = []
+    missed: list[str] = []
+    flaky: list[str] = []
+    notes: list[str] = []
+    inherited = 0
+    fixed: list[str] = []
+    failing_now = [one.identity for one in cases.values() if one.failed or one.harness_error]
+
+    tests_part = record.parts.get("tests")
+    if tests_part is not None and failing_now:
+        reference = base_cases(ctx, spec, report_rel, outputs) or None
+        verdict = _bl.judge_tests(tests_part, failing_now, reference=reference,
+                                  own=_own_tests(spec, red_record, cases))
+        if verdict.rerun:
+            second = _rerun_suite(ctx, spec, report_rel, outputs)
+            if second is None:
+                # D5: not passed again — a suite that wrote no readable second
+                # report leaves every rerun identity new, and says so (the
+                # review's finding 3). The verdict's own news keep their line
+                # beside the rerun's (the review's finding C1-2): a story's
+                # own failing test is not silenced by a lost second report.
+                verdict = _bl.TestVerdict(
+                    new=list(verdict.new) + list(verdict.rerun), flaky=[],
+                    inherited=verdict.inherited, fixed=verdict.fixed, rerun=[],
+                    note=verdict.note,
+                )
+                missed.append(f"the suite's second run wrote no JUnit report at {report_rel}")
+            else:
+                verdict = _bl.judge_tests(
+                    tests_part, failing_now, second=second,
+                    reference=reference, own=_own_tests(spec, red_record, cases),
+                )
+        keep_failed.update(verdict.new)
+        flaky = list(verdict.flaky)
+        inherited = len(verdict.inherited)
+        fixed = list(verdict.fixed)[:50]
+        if verdict.note:
+            notes.append(verdict.note)
+
+    for name in ("lint", "format", "scan"):
+        part = record.parts.get(name)
+        row = next(one for one in _bl.PARTS if one.name == name)
+        if part is None or row.command not in codes:
+            if row.command in codes:
+                # a part the comparison cannot judge keeps its command's
+                # failure line: a check may not pass because it could not be
+                # measured (the review's finding C1-1)
+                keep_command.add(row.command)
+            continue  # judged only where green ran the command (finding 2)
+        rel = _bl.sarif_relative(spec["config"], row.report)
+        now_findings: list = []
+        now = None
+        if rel:
+            try:
+                now_findings = _bl.read_sarif(tree / rel, tree)
+                now = [one.identity for one in now_findings]
+            except _bl.ReportError:
+                now = None
+            _bl._drop_report(tree, rel)  # D7: the report is deleted after it is read
+        verdict = _bl.judge_findings(part, exit_code=codes[row.command], now=now)
+        if verdict.failed:
+            keep_command.add(row.command)
+            if _line_command(row.command, codes[row.command]) not in failures:
+                missed.append(f"no readable {name} report at {rel}")
+        by_identity = {one.identity: one for one in now_findings}
+        for identity in verdict.new:
+            found = by_identity.get(identity)
+            if found is not None:
+                additions.append(
+                    f"new {name} finding: {found.tool} {found.rule} {found.path}:{found.line}"
+                )
+        if verdict.note:
+            notes.append(verdict.note)
+
+    # D8: the lines _green_commands writes are rebuilt through the two helpers,
+    # so the wording is spelled once; the verdicts decide which return.
+    judged = ("test", "lint", "format_check", "scan")
+    written = {_line_failed(one) for one in cases}
+    written |= {_line_command(key, code) for key, code in codes.items()}
+    survivors = {_line_command(key, code) for key, code in codes.items()
+                 if key not in judged}
+    if "test" in codes and not any(one.failed or one.harness_error
+                                   for one in cases.values()):
+        survivors.add(_line_command("test", codes["test"]))  # D6: cases or exit
+    survivors |= {_line_failed(one) for one in keep_failed}
+    survivors |= {_line_command(key, codes[key]) for key in keep_command}
+
+    built: list[str] = []
+    for line in failures:
+        if line in written and line not in survivors:
+            continue
+        built.append(line)
+    built.extend(additions)
+    built.extend(missed)
+    metrics["inherited"] = inherited
+    metrics["fixed"] = fixed
+    metrics["notes"] = [one for one in notes if one]
+    return built, flaky, record.name
+
+
+def _own_tests(spec: dict, red_record, cases: dict) -> frozenset:
+    """The story's own tests (D5): the red record's tests, and each test whose
+    file the diff from the base to the head adds or changes of class
+    ``tests``."""
+    own = set(red_record.get("tests", [])) if red_record else set()
+    tree = Path(spec["worktree"])
+    frozen, tests_files = frozen_set(tree, spec["config"], spec["base"], spec["head"])
+    files = {entry["file"] for entry in frozen}
+    for case in cases.values():
+        if _file_of(case, tree, tests_files) in files:
+            own.add(case.identity)
+    return frozenset(own)
+
+
+def _rerun_suite(ctx, spec: dict, report_rel: str, outputs: list[str]):
+    """One more run of ``commands.test`` (D5): the failing identities of the
+    second report, or ``None`` when it wrote no readable one. The first
+    report is written back on every path, so the record's copy is the first
+    report (the review's finding 3)."""
+    tree = Path(spec["worktree"])
+    report = tree / report_rel
+    try:
+        first = report.read_bytes()
+    except OSError:
+        first = None
+    try:
+        report.unlink()
+    except FileNotFoundError:
+        pass
+    _coded_command(ctx, "test", spec["config"].command("test"), tree, outputs)
+    try:
+        try:
+            cases = read_report(report)
+        except JUnitError:
+            return None
+        return [one.identity for one in cases.values() if one.failed or one.harness_error]
+    finally:
+        if first is not None:
+            try:
+                report.write_bytes(first)
+            except OSError:
+                pass
+
+
+
+def _drop_finding_reports(spec: dict) -> None:
+    """Each findings report is deleted before its command runs (D7), so a
+    report a killed earlier run or a hand left in the worktree is never read
+    as today's (the review's finding 2 part 4)."""
+    from . import baseline as _bl
+
+    tree = Path(spec["worktree"])
+    for row in _bl.PARTS:
+        if row.measure != "sarif":
+            continue
+        rel = _bl.sarif_relative(spec["config"], row.report)
+        if rel:
+            _bl._drop_report(tree, rel)
 
 
 def _green_commands(ctx, spec, report_rel, outputs, metrics, red_record) -> list[str]:
@@ -923,6 +1268,10 @@ def _green_commands(ctx, spec, report_rel, outputs, metrics, red_record) -> list
                 failures.append(f"frozen test did not run: {identity}")
             elif not case.passed:
                 failures.append(f"frozen test did not pass: {identity}")
+    # The comparison reads the report's cases and the commands' exit codes
+    # (the widening's h4); the two private keys are popped by _green.
+    metrics["_cases"] = cases
+    metrics["_codes"] = codes
     return failures
 
 
@@ -963,3 +1312,22 @@ def _hash_at(tree: Path, file: str) -> str | None:
         return sha256_of(path)
     except OSError:
         return None
+
+
+# ---------------------------------------------------------------------------
+# The public names of the private implementations (promises P12, P18 and P24;
+# finding WR-gate-wave-F1-1): the base-case runner, the coded-command runner
+# and the test-file rule under their promised spellings, each the one
+# definition beside its private name. ``base_cases`` is a real function that
+# calls the private name, so a patch of either spelling holds (the review's
+# finding 21 part 4).
+
+def base_cases(ctx, spec: dict, report_rel: str, outputs: list[str]) -> dict:
+    """The base-case runner under its public name (promise P3's consumer)."""
+    return _base_cases(ctx, spec, report_rel, outputs)
+
+
+coded_command = _coded_command
+file_of = _file_of
+
+__all__ += ["base_cases", "coded_command", "file_of"]

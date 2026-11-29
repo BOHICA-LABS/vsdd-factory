@@ -49,14 +49,7 @@ def _head(root) -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
-def _base(ns) -> str:
-    from vsdd.state.cycles import closure_read
-
-    closure = closure_read(ns.root, ns.cycle, "story", STORY) or {}
-    return (closure.get("delivery") or {}).get("base", "") or _head(ns.root)
-
-
-def _work(ns):
+def _work(ns, base):
     import time
     import types
 
@@ -69,7 +62,7 @@ def _work(ns):
     ctx = JobContext(
         root=ns.root, key="wave0000cross00",
         args={"wave": ns.wave, "cycle": ns.cycle, "run": ns.run, "head": _head(ns.root),
-              "base": _base(ns), "branch": "develop", "moved": []},
+              "base": base, "branch": "develop", "moved": []},
         config=load(ns.root / ".factory" / "factory.toml"),
         log=log, deadline=time.monotonic() + 3600.0, guard={"pgid": None},
         limit_seconds=3600,
@@ -137,10 +130,17 @@ def test_baseline_terms_of_a_wave(tmp_path):
         encoding="utf-8")
     assert (ns.root / ".factory" / "analysis" / "codebase" / "overview.md").exists()
 
-    # the baseline unit's own path measures the standing record here, under
-    # a run of the ingest workflow (baseline plan R3: a run that is not an
-    # ingest run is refused). --wait 540, and again while the answer is
-    # pending: under load the job can outlast one wait
+    # The ingest gate measures an existing codebase before the specification
+    # settles, not after (plan 3.4's R-row, `_refuse_approved`): the loader
+    # has approved the cycle's spec decision, so it stands open while the
+    # baseline is measured, and is approved again after — the story's own
+    # order (measure, then settle the specification).
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.digests import spec_digest
+
+    digest, files = spec_digest(ns.root)
+    decision_open(ns.root, cycle=ns.cycle, kind="spec",
+                  packet="# the specification", digest=digest, files=files)
     ingest_run = run_open(ns.root, workflow="ingest", cycle=ns.cycle,
                           session="the clerk")
 
@@ -159,8 +159,13 @@ def test_baseline_terms_of_a_wave(tmp_path):
             break
         code, ingest, err = ingest_once()
     assert code == 0, (ingest, err)
+    settle_decision(ns.root, f"spec@{ns.cycle}", "approve", [], "", "the clerk")
     stored = baseline.load(ns.root, ns.cycle)
     assert stored is not None, "gate ingest wrote no baseline record"
+    # The wave's base is the head the record measured: the real wave's base
+    # stands at or after the record's head, and the base report the record's
+    # own measure kept is the reference (D7: one suite run at the base).
+    baseline_head = str(ingest["sha"])
 
     # the second failing test is new against the baseline: the gate fails
     wave_project.deliver(ns, STORY, {}, message="keep the head")
@@ -168,7 +173,7 @@ def test_baseline_terms_of_a_wave(tmp_path):
     subprocess.run(["git", "add", "-A"], cwd=ns.root, capture_output=True)
     subprocess.run(["git", "commit", "-qm", "a new failing test"], cwd=ns.root,
                    capture_output=True)
-    output = _work(ns)
+    output = _work(ns, baseline_head)
     assert output["ok"] is True
     suite = output["metrics"]["checks"]["suite"]
     if suite.get("baseline") != "applied":
@@ -183,7 +188,7 @@ def test_baseline_terms_of_a_wave(tmp_path):
     subprocess.run(["git", "add", "-A"], cwd=ns.root, capture_output=True)
     subprocess.run(["git", "commit", "-qm", "the new failure is gone"], cwd=ns.root,
                    capture_output=True)
-    output = _work(ns)
+    output = _work(ns, baseline_head)
     assert output["passed"] is True, output["failures"]
     suite = output["metrics"]["checks"]["suite"]
     assert suite.get("baseline") == "applied"

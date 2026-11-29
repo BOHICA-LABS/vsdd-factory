@@ -1,0 +1,44 @@
+[
+  {
+    "id": "P3OPS-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2 (the finding identity hashes the line's text, whitespace collapsed, at the measured tree: `G/baseline.py::judge_findings`, `fnd::identity`); part 3 in the gates (an exit-only part cannot fail a gate and says so in the result's notes: `grn::exit_mode_note`); part 4 (a moved finding is the same identity: `fnd::identity`). Remainder for S1: the report keys of `commands.{lint,format,scan}_report` — the keys exist in the loader and schema (landed with config-set) and are read by `BL.PARTS` and `sarif_relative`; the chore of part 3 for G5.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/tests/unit/test_baseline_findings.py; next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "P3OPS-12",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 (the identities the baseline measures, and the gates judge only their own and the recorded ones: `grn::own_no_rerun`, `grn::takes_at_base`); part 3 (a fixed test is no longer inherited: `grn::fixed_then_regressed`, the reference being the story's base report). Remainder for G5: part 2 (one readiness condition); for S2a: the closure's list of fixed tests.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{baseline,gatelib}.py; next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "P3REQ-04",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 (unset commands are recorded as not measured: `ing::unset_commands`); part 2 in the gates (a part nobody measured is taken at the story's base by the first green that can: `grn::takes_at_base`; the survey's own call is survey-build's); part 3's source (`facts` records whether the suite ran, a report was read and CI is required: `rec::facts`; its reader stays with close-out). Remainder for S3: `take_job`'s caller; for G5: the readiness reader.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{baseline,gate_ingest}.py; next/tests/unit/test_baseline_record.py; next/tests/unit/test_baseline_ingest.py"
+  },
+  {
+    "id": "S4B-survey-2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 (red at a recorded commit: `red.at_restores`, `red.at_cached`, `red.at_refused`, `red.at_refreeze_commit`, `red.killed`, through `registered_gate` and a real job keyed by the commit). Remainder for S3: `remeasure` passes `at` when the closure's red stage is at an earlier commit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{gatelib,gate_red}.py; next/tests/unit/test_baseline_red_at.py"
+  },
+  {
+    "id": "AU-P2-03",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 1 — the rules are stated where the tree keeps them, as the code runs: the comparison and the flaky rule in `records/baseline.md` (Judgement), with `commands/gate-green.md` linking to that page and keeping only the facts green alone owns, and the red and re-freeze rules in `commands/gate-red.md` (spec read-back, this unit's hunks). Remainder for W2, G4a, S1 and S4: their copies of the other facts link to the owners.",
+    "where": "rewrite/spec/records/baseline.md; rewrite/spec/commands/gate-green.md; rewrite/spec/commands/gate-red.md"
+  },
+  {
+    "id": "AU-P2-06",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the flaky rule is stated once, in `records/baseline.md`'s Judgement, as the code runs it (D5: an inherited failure is never rerun and never in `flaky`), and `commands/gate-green.md` links to that page — not in the blueprint's 4.13 wording, which the tree deliberately departs from under the user's decision D40 (`rewrite/spec/decisions-later-2.md`). Part 3: the rule built as written (`grn::flaky_once`, and the record and the cached result carry the list, the `.xml` copy the first report). The first-release sentence is the blueprint's (part 2).",
+    "where": "rewrite/spec/records/baseline.md; rewrite/spec/commands/gate-green.md; next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "S4B-delivery-2",
+    "outcome": "fixed",
+    "what_was_done": "The demo gate reads the report of the latest green evidence, `green.<record sha12>.xml`, and falls back to the head's own copy before it fails as built (D12); the sentence is in `commands/gate-demo.md` (`dem::patch_id_report`).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py; rewrite/spec/commands/gate-demo.md; next/tests/unit/test_baseline_demo.py"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-baseline-r3-C1-1",
+    "origin": "widen-baseline-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_suite_baseline, the two judge_tests calls at lines 1622 and 1643)",
+    "problem": "Not caused by the baseline unit: the `or {}` is gate-wave's own code, and baseline's sanctioned hunk on these lines left it as it was. Found while checking the corner the round's fixer reported. The wave gate calls judge_tests with `reference=getattr(scope, 'reference', {}) or {}`. When the test command at the wave's base writes no report, gatelib.base_cases answers {} ('the base set is empty'). The wave gate then judges against a base report that holds no case. The green gate instead passes `base_cases(...) or None` (gatelib.py line 1077), which is D4's 'None when the base has none' (wave-2/baseline.md D4; the judge_tests docstring). Measured with BL.judge_tests directly, Part tests in mode ids listing t.TestA.test_a, first ['t.TestA.test_a']: reference None gives inherited ['t.TestA.test_a'] and new []; reference {} gives new ['t.TestA.test_a'] and inherited []. So with the same record and the same rule, a recorded inherited failure passes the green gate but fails the wave gate whenever the wave's base has no report. The wave gate errs on the strict side: it fails, and never passes something it did not measure. The case needs a base whose suite writes no report while the record holds tests in ids, so it is not on the path of ordinary use.",
+    "proposed_resolution": "In gate_wave._suite_baseline, pass `reference=getattr(scope, 'reference', None) or None` at both judge_tests calls, as gatelib's green path does at line 1077. Leave reference_error and its strict failure as they are. Test in tests/unit/test_gate_wave_job.py: a cycle with baseline ingest whose record lists A in ids, a wave base whose test command writes no report, and A failing at the head. The suite check passes with inherited 1 and new 0. Break: putting `or {}` back makes it fail with '1 new'. If gate-wave means the strict reading, write it instead into P3's terms of a wave (wave-2/RESOLUTIONS-gates.md P3) and into rewrite/spec/commands/gate-wave.md, and make the test assert the strict answer.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

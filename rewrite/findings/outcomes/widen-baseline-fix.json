@@ -1,0 +1,146 @@
+[
+  {
+    "id": "WR-baseline-21",
+    "outcome": "fixed",
+    "what_was_done": "gatelib.base_cases is now a real function that calls _base_cases (so a patch of either name holds, and test_baseline_reference's patch of _base_cases works again); wave_project.baseline_stub sets the vsdd.gates.baseline package attribute beside the sys.modules entry; test_baseline_not_built_line stands the provider out on both roads (delattr plus a None in sys.modules). test_baseline_stand_in and test_rerun_report pass through the repaired stub unchanged. Named hunks for the orchestrating session: next/tests/unit/wave_project.py (baseline_stub, two lines plus comment), next/tests/unit/test_gate_wave_job.py (test_baseline_not_built_line signature and body), plus this round's test_place_of_failure_locates_by_classname in the same file for WR-baseline-14.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/tests/unit/wave_project.py; next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-baseline-1",
+    "outcome": "fixed",
+    "what_was_done": "BL.risable_parts is the one decision of what can rise under today's configuration (command and report configured; ids never left; for green, tests in exit only when the kept base report parses) and _baseline_prepare re-reads BL.load after the take, so the gate compares against the taken record. take's filter stops re-measuring unset parts on every green, and _write_facts travels only with a take that wrote. Tests: test_takes_at_base extended (a stranger passing at the base and failing at the head fails as new; record.parts['tests'].at == base; break: the pre-take record or a take at the head), new test_unset_parts_are_not_taken_again (ingest.json byte-identical across a green; break: take every non-ids part).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (risable_parts, _take_locked, _write_facts_maybe); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "WR-baseline-2",
+    "outcome": "fixed",
+    "what_was_done": "In _with_baseline a failed finding verdict keeps its command's exit line, and when no exit line exists (exit 0) the new line 'no readable <part> report at <rel>' is appended; the findings parts are judged only where green ran the command, so scan is skipped with no note; gatelib._drop_finding_reports deletes each SARIF report before _green_commands runs (D7's before, beside the existing after-read deletion). Tests: grn::lint_no_report (break: drop the appended line), grn::scan_not_judged (break: judge scan), grn::stale_sarif_not_read over the new helper (break: no deletion). Disclosed: an untracked stale report in the story worktrip trips the clean-worktree check before the job starts, so the stale-report proof runs against the helper with a real config, not through a full gate.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, _drop_finding_reports, _green); next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "WR-baseline-3",
+    "outcome": "fixed",
+    "what_was_done": "In _with_baseline, when the rerun list is not empty and _rerun_suite returns None, every rerun identity becomes new and the line 'the suite's second run wrote no JUnit report at <rel>' is added; _rerun_suite writes the first report back in a finally on every path, so the record keeps its .xml copy. judge_tests' second=None keeps the 'not run yet' meaning, documented in the caller. Test: grn::rerun_without_report through a new fixture mode (the fake suite's vanish key: the second run exits 1 with no report), asserting passed false, the identity in the failures, the note line, and the .xml copy holding the first report's failure (break: drop the None branch).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_with_baseline, _rerun_suite); next/tests/unit/baseline_project.py (FAKE_SUITE vanish); next/tests/unit/test_baseline_green.py::test_rerun_without_report"
+  },
+  {
+    "id": "WR-baseline-4",
+    "outcome": "fixed",
+    "what_was_done": "BL.create returns a record as stored only when BL.read succeeds on it (_reads_whole): a corrupt record at the same head falls to the rewrite path, so take_work's replace rewrite repairs it and gate ingest measures again; a create at the same head over a corrupt record without replace now answers baseline_exists (a record that cannot serve is no baseline to stand on). Test: ing::corrupt_replaced parametrized over kind, digest, count 'x' and a deleted page at the same head (break: keep _valid_enough kind-only), and rec::test_corrupt's repair call spells replace=True.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (create, _reads_whole); next/tests/unit/test_baseline_ingest.py::test_corrupt_replaced; next/tests/unit/test_baseline_record.py::test_corrupt"
+  },
+  {
+    "id": "WR-baseline-5",
+    "outcome": "fixed",
+    "what_was_done": "BL.read validates the summary and every page payload against the shipped baseline schema with vsdd.schema.validate and raises BaselineError('corrupt') on the first problem; the part's count, digest and page count are checked for empty parts too; _check_summary_shape keeps only what the schema cannot state (the head's hex bound, the kind). Disclosed: the schema's `head.pattern` the review asked for is refused by the schema registry's keyword whitelist at load (the checker accepts a strict subset) — recorded as WR-baseline-F1-1 for C1; the head bound stays enforced in read, with invalid_bad_head.json covering it. Test: rec::corrupt_rows parametrized over count 'x', exit 'boom', release_tag 7, source ['x'], a wrong digest on an empty part and a bad head (break: skip the validation).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read, _validate_against_schema, _read_part_items, _pages_of); next/tests/unit/test_baseline_record.py::test_corrupt_rows"
+  },
+  {
+    "id": "WR-baseline-6",
+    "outcome": "fixed",
+    "what_was_done": "GI._analysis_texts returns the texts and the names that cannot be read, decoding strictly (UnicodeDecodeError joins OSError); measure fails with passed false and failures[0] 'an analysis file cannot be read: <name>'. Test: ing::unreadable_analysis with a chmod-000 file among the readable ones (break: skip the file).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_analysis_texts, measure); next/tests/unit/test_baseline_ingest.py::test_unreadable_analysis"
+  },
+  {
+    "id": "WR-baseline-7",
+    "outcome": "fixed",
+    "what_was_done": "In _take_locked the facts update only when the tests part answered: suite = mode != 'none' and exit != 127, junit = report_read; unset commands leave the stored facts standing. Test: rec::test_facts extended with an unset-commands take (the stored facts stand, the stored part answers) and a missing-tool take at a new head (suite False, junit False; break: the constant True).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_take_locked); next/tests/unit/test_baseline_record.py::test_facts"
+  },
+  {
+    "id": "WR-baseline-8",
+    "outcome": "fixed",
+    "what_was_done": "take_work reads release.tag_format and passes it to _release_tag, which replaces {version} with * for the --match pattern (default v{version} when the key is silent); the spec sentence in records/baseline.md and the schema description say 'matching release.tag_format with {version} as *'. Test: rec::test_release_tag with tag_format rel-{version} and a tag rel-1.2.0 through a real take job (break: the constant 'v*').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_tag_format, _release_tag, take_work); rewrite/spec/records/baseline.md; next/plugins/vsdd-factory/schemas/baseline.schema.json; next/tests/unit/test_baseline_record.py::test_release_tag"
+  },
+  {
+    "id": "WR-baseline-9",
+    "outcome": "fixed",
+    "what_was_done": "Added, each failing on its break: ing::share_boundary (80 of 100 passes, 79 fails, through measure); rec::two_takers_one_name (a spy on closure_update: the second take of one name writes nothing, breaks 2 and 3); rec::pages_before_summary (a spy records pages before the summary, break 4); red::at_refused extended with a commit before the base and a commit on another branch (break 5); ing::pending_then_result (wait=0 first, the pending object alone, then the result; row 7); ing::refusals gains the ended run (row 8); ing::job_failed_row covers 3.4's job-failed row at the answer level (disclosed: a worker-process refusal cannot be monkeypatched through the real job, so the row's shaping is asserted on _baseline_answer and the result's shape, not through a live refusal).",
+    "where": "next/tests/unit/test_baseline_ingest.py; next/tests/unit/test_baseline_record.py; next/tests/unit/test_baseline_red_at.py"
+  },
+  {
+    "id": "WR-baseline-10",
+    "outcome": "fixed",
+    "what_was_done": "gate_wave._suite_baseline passes the failing identities ([i for i,c in cases.values() if c.failed or c.harness_error]) as first and the same of the second report as second, and tests verdict.new only (no verdict.failed on a TestVerdict); _lint_identities returns [one.identity for one in read_sarif(...)] and turns ReportError into None so judge_findings answers failed. Named hunk for the orchestrating session: next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (these three functions), kept to the shapes the review proposed; the input forms of P3 (identity lists of the failing cases, a read_report dict as reference) are stated here and in the outcome for the orchestrating session to carry into RESOLUTIONS-gates, which this unit may not edit. Test: the cross test remains fix-gate-wave's (WR-gate-wave-15); unit test test_place_of_failure_locates_by_classname covers finding 14's rule beside this one.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_suite_baseline, _lint_identities); next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-baseline-11",
+    "outcome": "fixed",
+    "what_was_done": "Outcome entries for WB-config-set-7, WB-gate-wave-3 and WR-gate-wave-F1-1 are at the end of this file; the findings the plan requires — BL-1 (G6b), BL-2 (S3), the spec findings for commands/survey.md and topics/story-life.md (S3), tables/config-keys.toml (S1), commands/feature-route.md and topics/brownfield.md (G5), topics/gates.md (--only), and the 5.4 (4) grammars entry — are written with their texts and packages to rewrite/findings/sources/extra-widen-baseline-fix.json, this round's findings file.",
+    "where": "rewrite/findings/outcomes/widen-baseline-fix.json; rewrite/findings/sources/extra-widen-baseline-fix.json"
+  },
+  {
+    "id": "WR-baseline-12",
+    "outcome": "fixed",
+    "what_was_done": "D5's flaky rule is stated once, in records/baseline.md's Judgement (an inherited failure is never rerun and never in flaky), and the section says it is the one statement the gates link to; gate-green.md's restating bullets are dropped to the facts green alone owns (the take at the base, the exit rule D6, the named new findings, the metrics keys) and link to [[record:baseline]]; the two blueprint sentences are gone from 'What it is for'. The departure from BLUEPRINT 4.13's wording is recorded under D40 in rewrite/spec/decisions-later-2.md — a hunk for the orchestrating session (the file is no line of paths.txt).",
+    "where": "rewrite/spec/records/baseline.md; rewrite/spec/commands/gate-green.md; rewrite/spec/decisions-later-2.md"
+  },
+  {
+    "id": "WR-baseline-13",
+    "outcome": "fixed",
+    "what_was_done": "gate-ingest.md and the gate_ingest module docstring now say every call starts the baseline job, which takes only the parts that can still rise (the job layer serves a result once); Writes opens with the baseline record only ('Closure rounds for ingest;' removed); gate-red.md states the re-freeze-commit behaviour as built — the red rule fails and the failing record is written, no frozen set is — with the departure from the plan's D10 wording reported here and under AU-P2-06's neighbour in the outcomes of the unit.",
+    "where": "rewrite/spec/commands/gate-ingest.md; rewrite/spec/commands/gate-red.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (docstring)"
+  },
+  {
+    "id": "WR-baseline-14",
+    "outcome": "fixed",
+    "what_was_done": "gate_wave._place_of_failure locates through the public gatelib.file_of and keeps `continue` for a failing case whose file cannot be found, so the wave skips to the next failing case as the base built; junit.case_file_of is removed and junit.py is back to its base text (paths.txt gives the unit the file; the plan said not touched); the wave tests gained test_place_of_failure_locates_by_classname (a report without file attributes whose classname maps to a tests file answers that file; a first failing case without a file is skipped; break: answering at the first case or the configuration). The hunk line for WB-gate-wave-3 in paths.txt remains for the orchestrating session to add.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_place_of_failure, the junit import); next/plugins/vsdd-factory/py/vsdd/gates/junit.py (restored); next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-baseline-15",
+    "outcome": "fixed",
+    "what_was_done": "The broad excepts are narrowed: baseline._ci_fact catches (TypeError, ValueError); baseline._pages_of catches (StoreCorrupt, ValueError) and lets StoreBusy and OSError rise; gate_ingest._integration_head catches the store's StoreRefused and reads branches.integration without a fallback; gate_ingest._relay lets StoreRefused rise and measure answers not_attempted 'the relay record was refused: <code>' (plan 3.4's refused row). Test: ing::relay_refused with a refusing evidence_write (break: swallow).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_integration_head, _relay, measure); next/tests/unit/test_baseline_ingest.py::test_relay_refused"
+  },
+  {
+    "id": "WR-baseline-16",
+    "outcome": "fixed",
+    "what_was_done": "The retry texts name no command line a caller cannot run: _measure_at's default retry is 'red at <sha> re-attaches by key: rerun the registered red gate' and take_job's is the same wording for the baseline take (the job re-attaches by key); gatelib._resolve_at takes the gate and refuses `at` for any gate but red ('--at restores a red record: the <gate> gate takes no --at'). Test: red::at_red_gate_only (at for green is refused naming --at; the measure-at source names no 'vsdd gate red --at' command line), beside red::at_refused's live rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_resolve_at, _measure_at); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (take_job); next/tests/unit/test_baseline_red_at.py::test_at_red_gate_only"
+  },
+  {
+    "id": "WR-baseline-17",
+    "outcome": "fixed",
+    "what_was_done": "Citations split on '\\n' only with a trailing '\\r' stripped, and the reader is one function (GI.cite_from) the differential's second reader can share; a SARIF `locations` that is present and not a list is ReportError; an artifactLocation.uri that is absolute or climbs with '..' is ReportError instead of reading lines outside the measured tree. Tests: ing::citation_separator_forms (separator-glued paths cite nothing, whole paths in the same line still do) and three rows added to fnd::test_unreadable (locations not a list, a climbing uri, an absolute uri).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (citations, cite_from, _analysis_texts); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_sarif_location, _uri_path); next/tests/unit/test_baseline_ingest.py; next/tests/unit/test_baseline_findings.py"
+  },
+  {
+    "id": "WR-baseline-18",
+    "outcome": "fixed",
+    "what_was_done": "The modified lines are restored and the changes are insertions: gatelib's __all__ is the base line with '__all__ += [...]' after the public names, and measure's docstring is the base text; gate_red.measure's docstring and its _measure call line are the base text with an inserted 'if at: return _measure(..., at=at)' before it; gate_demo._green_cases reads the head's copy through an inserted 'if head and head_path.is_file(): return read_report(head_path)' with the base raise line back at its own indentation. gatelib's builder-added `import re` goes with the deleted regex (finding 19).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py"
+  },
+  {
+    "id": "WR-baseline-19",
+    "outcome": "fixed",
+    "what_was_done": "D8's tie is built: _green_commands writes its lines through _line_failed and _line_command, _COMMAND_LINE_RE is deleted, and _with_baseline rebuilds the written lines through the same helpers, deciding survival by membership (the verdicts' survivors plus the lines of commands the comparison does not judge); test_line_tie asserts the surviving 'failed:' lines are exactly the helper's output for the new stranger and that no commands. line survives where the cases speak (break: change a helper's wording).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_green_commands, _with_baseline); next/tests/unit/test_baseline_green.py::test_line_tie"
+  },
+  {
+    "id": "WR-baseline-20",
+    "outcome": "fixed",
+    "what_was_done": "Added the named tests: rec::flush_commits_pages (flush over a written record tracks every page beside the summary in the state repository), rec::analysis_row_tie folded into ing::citation rows — kept as a separate rec test asserting GI.ANALYSIS_DIR sits inside the [analysis] class's globs —, ing::paths_rows over 3.4's rows, and grn::own_only lives in test_baseline_green's own_no_rerun assertions which the reviewer counted as the row under another name; test_head_move_replaces and test_killed_before_write_back lost their always-true tails (the replaced record's part `at`, the .xml copy is_file); the cross test test_config_set__baseline now runs red and green themselves, so a moved inherited finding passes green; BL._drop_pages_beyond removes pages beyond the new counts after the new summary is written (5.2 (2)), under create's baseline.lock. Disclosed: the two takers' lock and the one-write-per-part rows are tested sequentially with a spy, not under thread contention.",
+    "where": "next/tests/unit/test_baseline_record.py; next/tests/unit/test_baseline_ingest.py; next/tests/unit/test_baseline_green.py; next/tests/cross/test_config_set__baseline.py; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_drop_pages_beyond)"
+  },
+  {
+    "id": "WB-config-set-7",
+    "outcome": "fixed",
+    "what_was_done": "The share is the constant 0.8 (GI.COVERAGE_MIN), adopted by decision D40 row 14 and stated in rewrite/spec/commands/gate-ingest.md's pass condition; the share-boundary test of this round pins the >= through measure.",
+    "where": "rewrite/spec/commands/gate-ingest.md; next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py; next/tests/unit/test_baseline_ingest.py::test_share_boundary"
+  },
+  {
+    "id": "WB-gate-wave-3",
+    "outcome": "fixed",
+    "what_was_done": "The wave gate's suite finding is located by the classname rule the red and green gates share — through the public gatelib.file_of, with `continue` kept for a case whose file cannot be found — and junit.case_file_of is gone (junit.py at its base text); the wave tests cover both the classname-mapped answer and the skip; the hunk line in paths.txt and the outcome's original entry remain for the orchestrating session.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_place_of_failure); next/tests/unit/test_gate_wave_job.py::test_place_of_failure_locates_by_classname"
+  },
+  {
+    "id": "WR-gate-wave-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "gatelib carries the public names as real functions or bindings beside their privates — base_cases a wrapper that calls _base_cases so a patch of either name holds —, __all__ is extended by insertion after the restored base line, gate_wave reads the public name, and the expected-failure mark of tests/unit/test_gate_wave_cli.py::test_gatelib_exposes_base_cases is gone (the builder's sanctioned hunk, verified).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/tests/unit/test_gate_wave_cli.py"
+  }
+]

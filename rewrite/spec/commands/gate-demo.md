@@ -18,7 +18,10 @@ Records a story's demo evidence, or the criterion-to-test table when no recordin
 Records the story's demo evidence ([[artifact:demo-evidence]]). "For a story with no user-visible criteria
 the demo gate is satisfied by the tool itself: it builds the table of acceptance criterion to test to result
 at delivery, with no agent." The rows of that table come from the `criteria` map of the story's red record
-([[command:gate-red]]), each with the test's result in the latest green evidence. A wave-level demo is not part of the wave gate; it "can be switched on in
+([[command:gate-red]]), each with the test's result in the latest green evidence. The report is the copy
+beside the green record, `green.<record sha12>.xml`; when that copy is missing — the record was found by
+patch id after a clean rebase — the head's own copy, `green.<head12>.xml`, is read before the gate fails
+as built. A wave-level demo is not part of the wave gate; it "can be switched on in
 project configuration" (`evidence.wave_demo`, `evidence.final_demo`).
 
 ## Pass condition

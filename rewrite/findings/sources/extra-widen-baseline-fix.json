@@ -1,0 +1,82 @@
+[
+  {
+    "id": "BL-1",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (PARTS, DESIGN_PARTS)",
+    "problem": "The mutation part has no row in BL.PARTS: gate-release must add it over mutation.scores (the widen plan's 1.3 row and section 6). DESIGN_PARTS carries the name, so take's unmeasured list names `mutation` today; no row exists to measure it.",
+    "proposed_resolution": "gate-release (unit 3 of wave 3) adds one PartRow(\"mutation\", command, report, measure-reader) over mutation.scores and teaches take's judgement its rule; the record spec's part list already reserves the name.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "BL-2",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (create, take_work); next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "problem": "Nobody gives create the ids an ingest recovers after its gate (the widen plan section 6): an import writes the contract ids through BL.create(contracts=...), but an ingest's record is created by take_work with contracts=() and nothing refills contracts from the ingest run's recoveries, so an ingest baseline's contracts count stays 0.",
+    "proposed_resolution": "survey-build or the import-integration unit hands the recovered ids to create(replace=True) at a settle point, or take_work grows an optional contracts argument fed by the ingest run's recovery record; a test that the ingest baseline's contracts list is non-empty once an import has recovered ids.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-SP-1",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md; rewrite/spec/topics/story-life.md",
+    "problem": "The survey's two new calls have no sentence in their spec texts (the widen plan section 2 requires findings for both): the survey's story stage calls BL.take_job for a baseline nobody measured (P3REQ-04 part 2's remainder), and its remeasure passes `at` when a red stage is at an earlier commit (S4B-survey-2-1 part 2's remainder). The topics' timelines say neither.",
+    "proposed_resolution": "S3 adds to commands/survey.md the take_job call (the job, keyed by the commit, whose answer rides in the stage's metrics) and to the remeasure paragraph the `at` passing; topics/story-life.md links [[record:baseline]] at the stage where the baseline is taken.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-SP-2",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/config-keys.toml",
+    "problem": "The three keys `commands.{lint,format,scan}_report` are typed `sarif:<path>` by the configuration schema and read by BL.sarif_relative, but the config-keys table has no row for them (the widen plan section 2 requires the finding): a reader of the table alone does not learn the value form or that the empty string means the part is not measured.",
+    "proposed_resolution": "S1 adds three rows: value `sarif:<path inside the worktree>`, empty when the part is not measured, consumed by [[record:baseline]]'s take.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-SP-3",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/feature-route.md; rewrite/spec/topics/brownfield.md",
+    "problem": "P3OPS-11 part 3's chore has no home in the brownfield texts (the widen plan section 2 requires the finding): a part measured only as an exit status is announced in the gate result's notes (`<part> failed at the baseline and has no report: it cannot fail this gate`), and the brownfield route's result should say the announcement happens, so a reader of the route knows where the note comes from.",
+    "proposed_resolution": "G5 adds one sentence to commands/feature-route.md's brownfield route and to topics/brownfield.md: a baseline part on exit status alone announces its inability to fail in the result's notes.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-SP-4",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/gates.md",
+    "problem": "topics/gates.md's gate list carries no `--only` column value for `ingest`, and D11 builds `gate ingest` with no `--only` (the widen plan section 2 requires the finding): the topic is where a reader learns which gates take `--only`.",
+    "proposed_resolution": "G5 adds the row/wording: `gate ingest` takes no `--only` (one subject, the integration head).",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-baseline-GRAMMARS",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (citations); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read_sarif)",
+    "problem": "5.4 (4)'s one ledger entry for what lies outside the closed grammars: reference-style code spans in analysis files (a text like [`a` and `b`][x] cites `a` and `b`, though a Markdown reader would bind nothing) and SARIF `relatedLocations` (unread, so a result whose first location is outside the tree is refused rather than relocated). Both are outside the grammars and therefore unverifiable claims, as 5.4 (4) requires the entry to say.",
+    "proposed_resolution": "Kept as written in the spec's 5.4 (4) sentence: the surfaces are closed and these forms are simply not citations and not locations; no reader change.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-baseline-F1-1",
+    "origin": "widening baseline, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/schema.py (validate)",
+    "problem": "The shipped schema validator supports no `pattern` keyword, and load_registry's subset check refuses a shipped schema that declares one, so a record schema cannot state a lexical bound (the baseline head's 40-or-64-hex): the bound lives in the reader's code instead, one home short of the schema.",
+    "proposed_resolution": "C1 teaches vsdd.schema.validate `pattern` (re.fullmatch on string instances) and the subset checker the keyword; baseline.schema.json's `head` then gains the pattern the review's finding 5 asks for.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  }
+]

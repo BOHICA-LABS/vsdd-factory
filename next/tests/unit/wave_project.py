@@ -281,6 +281,12 @@ def baseline_stub(monkeypatch, *, judge_tests=None, judge_findings=None, load=No
 
     module.read_sarif = _read_sarif
     module.sarif_relative = _sarif_relative
+    # Stood in on both roads a consumer may take (the review's finding 21
+    # part 2): ``from . import baseline`` takes the package attribute the real
+    # import set, and sys.modules is the fallback.
+    import vsdd.gates
+
+    monkeypatch.setattr(vsdd.gates, "baseline", module, raising=False)
     monkeypatch.setitem(sys.modules, "vsdd.gates.baseline", module)
     return module
 

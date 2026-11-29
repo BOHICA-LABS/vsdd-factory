@@ -404,10 +404,9 @@ def test_paths_subject_and_exit_codes(tmp_path):
     assert code == 1 and result["subject"] == "W-07", result
 
 
-@pytest.mark.xfail(reason="WR-gate-wave-F1: gatelib exposes base_cases publicly", strict=False)
 def test_gatelib_exposes_base_cases():
-    """The wave's reference is the green gate's base-case runner; the wave
-    reaches it through a private name until gatelib exposes it."""
+    """The wave's reference is the green gate's base-case runner; gatelib
+    exposes it publicly (finding WR-gate-wave-F1-1)."""
     from vsdd.gates import gatelib
 
     assert hasattr(gatelib, "base_cases")

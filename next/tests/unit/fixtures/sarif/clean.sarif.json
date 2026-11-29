@@ -1,0 +1,20 @@
+{
+  "runs": [
+    {
+      "tool": {"driver": {"name": "linty"}},
+      "results": [
+        {
+          "ruleId": "style.double-quote",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {"uri": "src/mod.py"},
+                "region": {"startLine": 1}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

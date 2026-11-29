@@ -1,0 +1,1274 @@
+"""The baseline record and its comparison rules (record:baseline; the widen
+plan ``wave-2/baseline.md`` 3.1 to 3.3).
+
+The baseline is the ``baseline`` object of the closure record
+``cycles/_standing/units/<name>.json`` (``name`` in :data:`NAMES`), with its
+lists beside it as page records: ``cycles/_standing/units/baseline-page.<name>-<part>-<NNN>.json``,
+each carrying the closure ``state`` ``"baseline-page"``. Pages are written
+before the summary and are read only when the summary counts them, because a
+closure is capped at 16,000 bytes (the widening plan's D1) and a list of
+identities is not: an import brings 2,000 contract ids.
+
+Every list item is an identity digest — the first 16 hex digits of the
+SHA-256 of the identity's UTF-8 — except a contract id of at most 24
+characters, which is stored as itself so :func:`read` can hand the ids back
+to the importer (promise P6). The digest of a list is the SHA-256 of its
+items joined by newlines; ``count`` is the number of items.
+
+Parts rise ``none``, ``exit``, ``ids`` and never fall (D2): the judgement
+rules :func:`judge_tests` and :func:`judge_findings` are pure, so the gates
+and the wave gate (promise P3) can call them against any part row.
+``create`` and ``read`` run no git, because the importer's workspace holds
+``.factory`` and no repository (P6).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from ..state.cycles import STANDING, closure_path, closure_read, closure_update
+from ..state.store import (
+    StoreCorrupt,
+    StoreRefused,
+    locked,
+    read_record,
+    root_of,
+    safe_segment,
+    write_via_tmp,
+)
+from .junit import JUnitError, read_report
+
+__all__: list[str] = []
+
+#: The closure cap of the state store, restated for the page-size check: a
+#: full page of 24-character items is 13,843 bytes as ``write_record`` writes
+#: it, well under it.
+CLOSURE_CAP = 16_000
+
+#: Identities per page; the one home of the page size.
+PAGE_ITEMS = 400
+
+#: An item is at most this long: a 16-hex identity digest, or a contract id
+#: kept as itself.
+ITEM_MAX = 24
+
+#: Sample identities carried in the summary, each cut to 120 characters.
+SAMPLE_IDS = 5
+SAMPLE_CUT = 120
+
+#: The records' names ([[record:baseline]]); the closure's workflow key too.
+NAMES = ("ingest", "import")
+
+#: The modes of a part, in rise order.
+MODES = ("none", "exit", "ids")
+
+
+class PartRow:
+    """One measured part: its name, the ``commands`` key of its command, the
+    ``commands`` key of its report path, and the reader of that report
+    (``junit`` or ``sarif``)."""
+
+    def __init__(self, name: str, command: str, report: str, measure: str):
+        self.name = name
+        self.command = command
+        self.report = report
+        self.measure = measure  # the report's reader: "junit" or "sarif"
+
+    def __repr__(self) -> str:  # pragma: no cover - diagnostics only
+        return f"PartRow({self.name!r})"
+
+
+def _measure_junit(tree, config, report_rel: str):
+    """The failing identities of a JUnit report: the tests that fail today."""
+    cases = read_report(Path(tree) / report_rel)
+    return [
+        identity
+        for identity, case in cases.items()
+        if case.failed or case.harness_error
+    ]
+
+
+def _measure_sarif(tree, config, report_rel: str):
+    """The finding identities of a SARIF report in the measured tree."""
+    return [one.identity for one in read_sarif(Path(tree) / report_rel, tree)]
+
+
+def _row(name: str, command: str, report: str, measure: str) -> PartRow:
+    return PartRow(name, command, report, measure)
+
+
+#: The measured parts, in write order. ``mutation`` is a later part
+#: (``gate-release`` adds its row over ``mutation.scores``; finding BL-1),
+#: which is why it is in :data:`DESIGN_PARTS` and not here.
+PARTS: tuple[PartRow, ...] = (
+    _row("tests", "test", "test_report", "junit"),
+    _row("lint", "lint", "lint_report", "sarif"),
+    _row("format", "format_check", "format_report", "sarif"),
+    _row("scan", "scan", "scan_report", "sarif"),
+)
+
+#: Every part the design measures, today's rows and the ones a later unit adds.
+DESIGN_PARTS = ("tests", "lint", "format", "scan", "mutation")
+
+#: Which baseline a cycle uses: ``cycle.json``'s ``baseline`` must equal one
+#: row's name (5.4 (3)); the match is by equality.
+SOURCES: tuple[tuple, ...] = (
+    (lambda value: value == "ingest", "ingest"),
+    (lambda value: value == "import", "import"),
+)
+
+
+class BaselineError(Exception):
+    """A baseline record that cannot serve; ``code`` is ``corrupt``,
+    ``no_record`` or ``unsafe_id``."""
+
+    def __init__(self, code: str, message: str | None = None):
+        super().__init__(message or code)
+        self.code = code
+
+
+class ReportError(Exception):
+    """A finding report that cannot be read (5.4 (2)): never an empty list."""
+
+
+@dataclass(frozen=True)
+class Part:
+    """One part of a read record: its state and its items."""
+
+    name: str
+    mode: str
+    at: str
+    exit: int | None
+    count: int
+    ids: Counter
+    sample: list[str] = field(default_factory=list)
+    reason: str = ""
+
+
+@dataclass(frozen=True)
+class Baseline:
+    """A read baseline record."""
+
+    name: str
+    head: str
+    release_tag: str
+    facts: dict
+    parts: dict
+    contracts: frozenset
+
+
+# --------------------------------------------------------------------------
+# Identity digests
+
+
+def ident(identity: str) -> str:
+    """The item of an identity: the first 16 hex digits of the SHA-256 of its
+    UTF-8 (3.1)."""
+    return hashlib.sha256(str(identity).encode("utf-8")).hexdigest()[:16]
+
+
+def digest_of(items) -> str:
+    """The SHA-256 of the items joined by newlines."""
+    return hashlib.sha256("\n".join(items).encode("utf-8")).hexdigest()
+
+
+def _paged_count(total: int) -> int:
+    return (total + PAGE_ITEMS - 1) // PAGE_ITEMS
+
+
+# --------------------------------------------------------------------------
+# Creating and reading
+
+
+def _baseline_safe_segment(name: str) -> str:
+    if name not in NAMES:
+        raise StoreRefused("unsafe_id", f"{name!r} is not a baseline name")
+    return safe_segment(name)
+
+
+def _ci_fact(root, config) -> bool:
+    """The ``ci`` fact at the write: ``delivery.checks.ci_required`` (P11)
+    when delivery is on the stack, else ``delivery.ci != "none"`` (D2)."""
+    data = getattr(config, "data", config)
+    delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
+    delivery = delivery if isinstance(delivery, dict) else {}
+    try:
+        from ..delivery.checks import ci_required
+    except ImportError:  # delivery-pr is not on the stack yet (P11)
+        return delivery.get("ci", "") != "none"
+    try:
+        return bool(ci_required(root, config))
+    except (TypeError, ValueError):  # a stand-in fact, never a gate failure
+        return delivery.get("ci", "") != "none"
+
+
+def _empty_part(head: str, reason: str = "") -> dict:
+    return {
+        "mode": "none",
+        "at": head,
+        "exit": None,
+        "count": 0,
+        "pages": 0,
+        "digest": digest_of([]),
+        "sample": [],
+        "reason": reason,
+    }
+
+
+def _empty_summary(name: str, head: str, release_tag: str, project) -> dict:
+    return {
+        "kind": "summary",
+        "v": 1,
+        "source": name,
+        "head": head,
+        "release_tag": release_tag,
+        "facts": {"suite": None, "junit": None, "ci": _ci_of_root(project)},
+        "contracts": {"count": 0, "pages": 0, "digest": digest_of([])},
+        "parts": {row.name: _empty_part(head) for row in PARTS},
+    }
+
+
+def _ci_of_root(project) -> bool:
+    """The ``ci`` fact of the project the write happens in."""
+    root = root_of(project)
+    from ..config import ConfigError, load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+    except ConfigError:
+        return False
+    return _ci_fact(root, config)
+
+
+def _contracts_items(contracts) -> list[str]:
+    """The page items of the contract ids: an id of at most 24 characters is
+    its own item, the rest are identity digests (3.1), all sorted."""
+    items = []
+    for one in contracts:
+        text = str(one)
+        items.append(text if len(text) <= ITEM_MAX else ident(text))
+    return sorted(items)
+
+
+def _write_pages(project, name: str, part: str, items: list[str]) -> int:
+    """Write the page records of one list, page 1 upward; returns the page
+    count. Each page is a closure of workflow ``baseline-page`` with the
+    state ``baseline-page`` (P17). A record already at a page's path must be
+    a baseline page, else ``not_a_page`` (5.3 (b))."""
+    total = _paged_count(len(items))
+    for number in range(1, total + 1):
+        subject = f"{name}-{part}-{number:03d}"
+
+        def mutate(record, _chunk=items[(number - 1) * PAGE_ITEMS : number * PAGE_ITEMS],
+                   _number=number, _part=part):
+            record["state"] = "baseline-page"
+            record["baseline"] = {
+                "kind": "page",
+                "v": 1,
+                "part": _part,
+                "page": _number,
+                "items": list(_chunk),
+            }
+
+        _refuse_foreign_page(project, subject)
+        closure_update(project, STANDING, "baseline-page", subject, mutate)
+    return total
+
+
+def _refuse_foreign_page(project, subject: str) -> None:
+    existing = closure_read(project, STANDING, "baseline-page", subject)
+    if existing is None:
+        return
+    payload = existing.get("baseline") or {}
+    if existing.get("workflow") != "baseline-page" or payload.get("kind") != "page":
+        raise StoreRefused(
+            "not_a_page",
+            f"a record that is no baseline page stands at {subject!r}; move it aside",
+        )
+
+
+def _drop_pages_beyond(project, name: str, counts: dict) -> None:
+    """Remove the page records of ``name`` beyond the new summary's counts —
+    a ``create(replace=True)`` makes the old lists void — after the new
+    summary is written, so a concurrent reader never meets a summary whose
+    pages are gone (5.2 (2)). A record at a page's path that is no baseline
+    page is left standing, so the write that follows refuses with
+    ``not_a_page`` (5.3 (b))."""
+    directory = closure_path(project, STANDING, "baseline-page", "x").parent
+    if not directory.is_dir():
+        return
+    for part, keep in counts.items():
+        pattern = re.compile(
+            rf"^baseline-page\.{re.escape(name)}-{re.escape(part)}-(\d+)\.json$"
+        )
+        for path in sorted(directory.iterdir()):
+            match = pattern.fullmatch(path.name)
+            if not match:
+                continue
+            if int(match.group(1)) <= keep:
+                continue
+            record = closure_read(project, STANDING, "baseline-page",
+                                  path.name[len("baseline-page."):-len(".json")])
+            payload = (record or {}).get("baseline") or {}
+            if record is not None and (
+                record.get("workflow") != "baseline-page" or payload.get("kind") != "page"
+            ):
+                continue  # a foreign record: the page write refuses, it is not ours
+            path.unlink()
+
+
+def create(project, name: str, *, head: str, release_tag: str = "", contracts=(),
+           replace: bool = False) -> dict:
+    """Write the summary with every part ``none`` and the contract ids paged
+    (P6); the one writer of a first record. With a record already there: as
+    stored when it names this ``head``, else ``StoreRefused
+    ("baseline_exists")`` — or, with ``replace``, rewritten unless the
+    specification is approved (``"baseline_approved"``, read under the lock,
+    5.3 (c)). ``name`` outside :data:`NAMES` is ``unsafe_id``. Runs no git."""
+    _baseline_safe_segment(name)
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(head)):
+        raise StoreRefused("unsafe_id", f"head {head!r} is not a 40- or 64-hex commit id")
+    root = root_of(project)
+    with locked(root, "baseline.lock"):
+        existing = closure_read(root, STANDING, name, "")
+        if existing is not None and existing.get("baseline"):
+            stored = existing["baseline"]
+            if _valid_enough(stored) and stored.get("head") == head and _reads_whole(root, name):
+                return stored
+            if not replace:
+                raise StoreRefused(
+                    "baseline_exists",
+                    f"a baseline for {name} exists at {str(stored.get('head'))[:12]}; "
+                    "pass replace to measure again",
+                )
+            _refuse_approved(root)
+        summary = _empty_summary(name, head, release_tag, root)
+        items = _contracts_items(contracts)
+        # The pages and the summary are written before any old page is
+        # dropped, so a reader never meets a summary whose pages are already
+        # gone (5.2 (2); the review's finding 20 part 4).
+        summary["contracts"] = {
+            "count": len(items),
+            "pages": _write_pages(root, name, "contracts", items),
+            "digest": digest_of(items),
+        }
+
+        def mutate(record, _summary=summary):
+            record["baseline"] = _summary
+
+        closure_update(root, STANDING, name, "", mutate)
+        _drop_pages_beyond(root, name, {**{row.name: 0 for row in PARTS},
+                                        "contracts": summary["contracts"]["pages"]})
+        return summary
+
+
+def _valid_enough(stored) -> bool:
+    """Whether a stored object can be compared against at all: a well-formed
+    summary or a stale page. Anything else is replaceable."""
+    return isinstance(stored, dict) and stored.get("kind") == "summary"
+
+
+def _reads_whole(root, name: str) -> bool:
+    """Whether the stored record reads whole (WR-baseline-4): a corrupt
+    record at the same head is measured again (5.1), never returned as
+    stored — the second take would raise corrupt again."""
+    try:
+        read(root, name)
+    except BaselineError:
+        return False
+    return True
+
+
+def _refuse_approved(root) -> None:
+    from ..state.decisions import spec_approved
+
+    approved, detail = spec_approved(root)
+    if approved:
+        raise StoreRefused(
+            "baseline_approved",
+            f"the specification is approved ({detail or 'approved'}); a baseline is not "
+            "measured again over it",
+        )
+
+
+_PAGE_ITEM_RE = re.compile(r"^.{1,24}$", re.DOTALL)
+
+_HEAD_RE = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def _validate_against_schema(payload, where: str) -> None:
+    """The payload against the shipped ``baseline`` schema (3.2, 5.1: the
+    schema is the one home of the shape; WR-baseline-5): any problem is
+    ``corrupt``, never a loose read."""
+    from ..schema import validate as _validate
+    from ..state.store import schema_of
+
+    problems = _validate(payload, schema_of("baseline"))
+    if problems:
+        raise BaselineError("corrupt", f"{where}: {problems[0]}")
+
+
+def _check_summary_shape(baseline) -> None:
+    """The summary's shape: the schema first, then the semantic bounds the
+    schema cannot state — the head is 40 or 64 hex (5.1: corrupt, never
+    loose)."""
+    if not isinstance(baseline, dict) or baseline.get("kind") != "summary":
+        raise BaselineError("corrupt", "the baseline summary is missing its kind")
+    _validate_against_schema(baseline, "the baseline summary")
+    if not isinstance(baseline.get("head"), str) or not _HEAD_RE.fullmatch(
+        str(baseline.get("head"))
+    ):
+        raise BaselineError("corrupt", "the baseline summary's head is not a commit id")
+
+
+def read(project, name: str) -> Baseline | None:
+    """The record's :class:`Baseline`, or ``None`` when there is no closure,
+    or its ``baseline`` is absent or ``{}``. A summary that fails its shape,
+    a missing page, a count or digest not met: :class:`BaselineError
+    ("corrupt")` (5.1). Runs no git."""
+    _baseline_safe_segment(name)
+    root = root_of(project)
+    closure = closure_read(root, STANDING, name, "")
+    if closure is None:
+        return None
+    baseline = closure.get("baseline")
+    if not baseline:
+        return None
+    _check_summary_shape(baseline)
+    stored_parts = baseline.get("parts")
+    if not isinstance(stored_parts, dict):
+        raise BaselineError("corrupt", "the baseline summary's parts are misshaped")
+    for row in PARTS:
+        # A record without a part row cannot serve: the gate would drop the
+        # lines of a check it cannot measure, and a check may not pass for
+        # that (the review's finding C1-1).
+        if not isinstance(stored_parts.get(row.name), dict):
+            raise BaselineError(
+                "corrupt", f"the baseline summary's {row.name} part is missing"
+            )
+    parts: dict[str, Part] = {}
+    for part_name, row in baseline["parts"].items():
+        items = _read_part_items(root, name, part_name, row)
+        parts[part_name] = Part(
+            name=part_name,
+            mode=row["mode"],
+            at=str(row.get("at", "")),
+            exit=row.get("exit"),
+            count=int(row.get("count", 0)),
+            ids=Counter(items),
+            sample=[str(one) for one in row.get("sample", [])][:SAMPLE_IDS],
+            reason=str(row.get("reason", "")),
+        )
+    contracts = _read_contract_items(root, name, baseline)
+    return Baseline(
+        name=name,
+        head=str(baseline["head"]),
+        release_tag=str(baseline.get("release_tag", "")),
+        facts=dict(baseline["facts"]),
+        parts=parts,
+        contracts=frozenset(contracts),
+    )
+
+
+def _pages_of(root, name: str, part: str) -> list[dict]:
+    """The page records of one list, in page order; a missing page number,
+    a misshaped page or a baseline payload that fails the schema is corrupt."""
+    directory = closure_path(root, STANDING, "baseline-page", "x").parent
+    found: dict[int, dict] = {}
+    if directory.is_dir():
+        for path in sorted(directory.iterdir()):
+            match = re.fullmatch(
+                rf"baseline-page\.{re.escape(name)}-{re.escape(part)}-(\d{{3}})\.json",
+                path.name,
+            )
+            if not match:
+                continue
+            try:
+                record = read_record(path, "closure-record")
+            except (StoreCorrupt, ValueError) as exc:
+                # a page that does not parse is corrupt; a busy store or an
+                # unreadable file rises (the review's finding 15 part 2)
+                raise BaselineError("corrupt", f"{path.name}: {exc}") from exc
+            if record is None:
+                continue
+            payload = record.get("baseline")
+            if (
+                record.get("state") != "baseline-page"
+                or not isinstance(payload, dict)
+                or payload.get("kind") != "page"
+                or payload.get("part") != part
+            ):
+                raise BaselineError("corrupt", f"{path.name}: not a {part} page")
+            _validate_against_schema(payload, f"{path.name}")
+            found[int(match.group(1))] = payload
+    pages: list[dict] = []
+    for number in range(1, len(found) + 1):
+        if number not in found:
+            raise BaselineError("corrupt", f"the {name} {part} page {number} is missing")
+        pages.append(found[number])
+    return pages
+
+
+def _read_part_items(root, name: str, part: str, row: dict) -> list[str]:
+    """The items of one part: read from its pages when the summary counts
+    any, checked against the summary's count and digest. Pages beyond the
+    summary's count are not counted (5.2 (2): a kill between pages leaves
+    them, and the next measure writes pages 1 to n again)."""
+    items: list[str] = []
+    pages = _pages_of(root, name, part)[: max(int(row.get("pages", 0)), 0)]
+    for page in pages:
+        page_items = page.get("items")
+        if not isinstance(page_items, list) or any(
+            not isinstance(one, str) or not _PAGE_ITEM_RE.fullmatch(one) for one in page_items
+        ):
+            raise BaselineError("corrupt", f"the {name} {part} pages hold a misshaped item")
+        if page_items != sorted(page_items):
+            raise BaselineError("corrupt", f"the {name} {part} pages are not sorted")
+        items.extend(page_items)
+    # Every part's count, digest and page count is checked, an empty one too
+    # (WR-baseline-5 part 4).
+    if len(items) != int(row.get("count", 0)):
+        raise BaselineError(
+            "corrupt", f"the {name} {part} count is {row.get('count')}, items {len(items)}"
+        )
+    if digest_of(items) != row.get("digest"):
+        raise BaselineError("corrupt", f"the {name} {part} digest does not match its items")
+    if len(pages) != int(row.get("pages", 0)):
+        raise BaselineError("corrupt", f"the {name} {part} page count does not match")
+    return items
+
+
+def _read_contract_items(root, name: str, baseline: dict) -> list[str]:
+    contracts = baseline.get("contracts")
+    if not isinstance(contracts, dict):
+        raise BaselineError("corrupt", "the baseline summary's contracts are misshaped")
+    items: list[str] = []
+    pages = _pages_of(root, name, "contracts")[: max(int(contracts.get("pages", 0)), 0)]
+    for page in pages:
+        page_items = page.get("items")
+        if not isinstance(page_items, list) or any(
+            not isinstance(one, str) or not _PAGE_ITEM_RE.fullmatch(one) for one in page_items
+        ):
+            raise BaselineError("corrupt", "a contracts page holds a misshaped item")
+        items.extend(page_items)
+    if len(items) != int(contracts.get("count", 0)) or digest_of(items) != contracts.get(
+        "digest"
+    ):
+        raise BaselineError("corrupt", "the contracts count or digest does not match its pages")
+    return items
+
+
+def load(project, cycle: str) -> Baseline | None:
+    """The baseline the cycle names: ``cycle.json``'s ``baseline`` matched
+    against :data:`SOURCES` by equality, then :func:`read`. ``None`` when the
+    cycle names none; ``no_record`` when the name is no source's or no record
+    is there (3.2)."""
+    root = root_of(project)
+    from ..state.cycles import cycle_read
+
+    named = (cycle_read(root, cycle) or {}).get("baseline", "")
+    if not named:
+        return None
+    name = next((row_name for match, row_name in SOURCES if match(named)), "")
+    if not name:
+        raise BaselineError("no_record", f"{named!r} names no baseline this tool measures")
+    record = read(root, name)
+    if record is None:
+        raise BaselineError("no_record", f"the cycle names {name}, and no record is there")
+    return record
+
+
+def _rise(old: str, new: str) -> bool:
+    """Whether a part may move from ``old`` to ``new``: it rises over
+    :data:`MODES`, may hold its mode (a new measurement, a new commit), and
+    never falls (D2)."""
+    if old not in MODES or new not in MODES:
+        return False
+    return MODES.index(new) >= MODES.index(old)
+
+
+# --------------------------------------------------------------------------
+# Measuring: take, in a job
+
+
+def take(ctx, name: str, commit: str, *, config, outputs, parts=None) -> dict:
+    """Measure the parts of ``name`` that can rise at ``commit``, in a
+    detached worktree, under ``baseline.lock`` over read, decision and write
+    (5.2). Always answers ``{parts, changed, unmeasured, facts}``;
+    ``StoreBusy``, ``JobTimeout`` and ``WorktreeError`` rise to the job
+    layer."""
+    root = root_of(ctx.root if not hasattr(ctx, "root") else ctx.root)
+    with locked(root, "baseline.lock", wait=max(float(ctx.remaining()), 0.0)):
+        return _take_locked(ctx, name, commit, config, outputs, parts)
+
+
+def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
+    root = root_of(ctx.root)
+    _baseline_safe_segment(name)
+    stored = read(root, name)
+    if stored is None:
+        raise BaselineError("no_record", f"no baseline record for {name}")
+    risable = set(risable_parts(root, stored, config, commit))
+    wanted = [row for row in PARTS
+              if (parts is None or row.name in parts) and row.name in risable]
+    facts = {"suite": stored.facts.get("suite"), "junit": stored.facts.get("junit")}
+    measured: dict[str, dict] = {}
+    changed = False
+    with _detached(root, commit, f"baseline-{ctx.key}") as tree:
+        for row in wanted:
+            old = stored.parts.get(row.name)
+            if old is not None and old.mode == "ids":
+                measured[row.name] = _part_answer(old)
+                continue  # in ids it is never written again, but by create(replace=True)
+            answer, items, sample, report_read = _measure_part(
+                ctx, row, tree, config, outputs, commit
+            )
+            new_mode = answer["mode"]
+            if old is None or _rise(old.mode, new_mode):
+                _write_part(root, name, row.name, answer, items, sample, commit)
+                changed = True
+            measured[row.name] = answer
+            if row.name == "tests":
+                # D2: the facts say the test command ran only when a part
+                # answer stands, and a missing tool is no suite (the review's
+                # finding 7).
+                facts = {"suite": answer["mode"] != "none" and answer["exit"] != 127,
+                         "junit": report_read}
+    summary = read(root, name)
+    if summary is None:
+        raise BaselineError("corrupt", "the summary vanished while it was measured")
+    for row in PARTS:
+        if row.name not in measured:
+            old = summary.parts.get(row.name)
+            measured[row.name] = _part_answer(old) if old else {
+                "mode": "none", "count": 0, "exit": None, "reason": ""
+            }
+    _write_facts_maybe(root, name, facts, changed)
+    unmeasured = [
+        one for one in DESIGN_PARTS
+        if one not in measured or measured[one]["mode"] == "none"
+    ]
+    return {
+        "name": name,
+        "head": commit,
+        "parts": measured,
+        "changed": changed,
+        "unmeasured": unmeasured,
+        "facts": {**facts, "ci": _ci_of_root(root)},
+    }
+
+
+def risable_parts(root, record, config, base: str, *,
+                  tests_need_kept_report: bool = False) -> list[str]:
+    """The part rows that can rise under today's configuration (D3): the
+    command and its report are configured and ``ids`` is never left. The
+    green gate's prepare asks for ``tests_need_kept_report`` besides — its
+    take of a ``tests`` part in ``exit`` pays one suite run at the base, and
+    is worth it only when the kept base report parses (the review's finding 1
+    part 2)."""
+    out: list[str] = []
+    for row in PARTS:
+        old = record.parts.get(row.name)
+        if old is not None and old.mode == "ids":
+            continue
+        if _risable_today(root, row, old, config, base, tests_need_kept_report):
+            out.append(row.name)
+    return out
+
+
+def _risable_today(root, row: PartRow, old, config, base: str,
+                   tests_need_kept_report: bool) -> bool:
+    command = config.command(row.command)
+    report_rel = _report_relative(config, row)
+    if not command or not report_rel:
+        return False  # nothing can rise today: the stored part stands
+    if (tests_need_kept_report and row.name == "tests" and old is not None
+            and old.mode == "exit"):
+        return _kept_report_parses(root, base)
+    return True
+
+
+def _kept_report_parses(root, commit: str) -> bool:
+    """Whether the base report kept at ``evidence/_base`` parses (D3's
+    parenthesis): without one, a take could only answer ``exit`` again."""
+    from ..state.gate_evidence import evidence_dir
+
+    kept = evidence_dir(root, "_base") / f"{str(commit)[:12]}.xml"
+    if not kept.is_file():
+        return False
+    try:
+        read_report(kept)
+    except JUnitError:
+        return False
+    return True
+
+
+def _detached(root, commit: str, name: str):
+    from ..state import worktrees
+
+    return worktrees.detached(root, commit, name)
+
+
+def _part_answer(part: Part) -> dict:
+    return {
+        "mode": part.mode,
+        "count": part.count,
+        "exit": part.exit,
+        "reason": part.reason,
+    }
+
+
+def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tuple[dict, list[str], list[str], bool]:
+    """One part at ``tree``: its command run, its report read (D7). The
+    answer is ``ids`` with the identity items, ``exit`` with the exit code and
+    a reason — never an empty ``ids`` (5.1) — or ``none`` when the command or
+    its report is not configured (D2)."""
+    command = config.command(row.command)
+    report_rel = _report_relative(config, row)
+    if not command or not report_rel:
+        return (
+            {
+                "mode": "none",
+                "count": 0,
+                "exit": None,
+                "reason": f"commands.{row.command} or commands.{row.report} is not configured",
+            },
+            [],
+            [],
+            False,
+        )
+    output = ctx.root / ".factory" / "local" / "tmp" / f"{ctx.key}.{row.name}.out"
+    _drop_report(Path(tree), report_rel)
+    outcome = ctx.run(command, cwd=Path(tree), output=output)
+    try:
+        outputs.append(output.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        outputs.append("")
+    try:
+        if row.measure == "junit":
+            identities = _measure_junit(tree, config, report_rel)
+        else:
+            identities = _measure_sarif(tree, config, report_rel)
+    except (ReportError, JUnitError) as exc:
+        return (
+            {
+                "mode": "exit",
+                "count": 0,
+                "exit": outcome.returncode,
+                "reason": f"no readable {row.name} report at {report_rel}: {exc}",
+            },
+            [],
+            [],
+            False,
+        )
+    items = [ident(one) for one in identities]
+    sample = [one[:SAMPLE_CUT] for one in sorted(identities)[:SAMPLE_IDS]]
+    _keep_base_report(ctx, row, tree, report_rel, commit)
+    return (
+        {
+            "mode": "ids",
+            "count": len(items),
+            "exit": outcome.returncode,
+            "reason": "",
+        },
+        items,
+        sample,
+        True,
+    )
+
+
+def _report_relative(config, row: PartRow) -> str:
+    if row.measure == "junit":
+        from .gatelib import report_relative
+
+        return report_relative(config)
+    return sarif_relative(config, row.report)
+
+
+def _drop_report(tree: Path, report_rel: str) -> None:
+    """Delete the report before its command runs; a tracked report is kept
+    (5.3 (a))."""
+    report = Path(tree) / report_rel
+    if not report.is_file():
+        return
+    from ..state.store import git
+
+    try:
+        git(tree, "ls-files", "--error-unmatch", "--", report_rel)
+    except StoreRefused:
+        try:
+            report.unlink()
+        except OSError:
+            pass
+
+
+def _keep_base_report(ctx, row: PartRow, tree, report_rel: str, commit: str) -> None:
+    """Keep a tests report just measured, so the green gate's base-case
+    runner and the take share one suite run at the same commit."""
+    if row.name != "tests":
+        return
+    source = Path(tree) / report_rel
+    if not source.is_file():
+        return
+    from ..state.gate_evidence import evidence_dir
+
+    kept = evidence_dir(ctx.root, "_base") / f"{str(commit)[:12]}.xml"
+    if not kept.is_file():
+        try:
+            write_via_tmp(kept, source.read_bytes())
+        except OSError:
+            pass
+
+
+def _write_part(root, name: str, part: str, answer: dict, items: list[str],
+                sample: list[str], at: str) -> None:
+    pages = _write_pages(root, name, part, sorted(items))
+    sample = [str(one)[:SAMPLE_CUT] for one in sorted(sample)[:SAMPLE_IDS]]
+
+    def mutate(record, _part=part, _answer=answer, _pages=pages, _sample=sample, _items=items):
+        baseline = record.get("baseline") or {}
+        parts = baseline.get("parts") or {}
+        parts[_part] = {
+            "mode": _answer["mode"],
+            "at": at,
+            "exit": _answer["exit"],
+            "count": len(_items),
+            "pages": _pages,
+            "digest": digest_of(sorted(_items)),
+            "sample": _sample,
+            "reason": _answer["reason"],
+        }
+        baseline["parts"] = parts
+        record["baseline"] = baseline
+
+    closure_update(root, STANDING, name, "", mutate)
+
+
+def _write_facts_maybe(root, name: str, facts: dict, changed: bool) -> None:
+    """The facts travel with a measurement that wrote: a take where nothing
+    rose rewrites nothing (the tracked closure does not move under every
+    green; the review's finding 1 part 2)."""
+    if changed:
+        _write_facts(root, name, facts)
+
+
+def _write_facts(root, name: str, facts: dict) -> None:
+    """Store the facts of the measurement just made: whether the project has
+    a suite and a JUnit report, and whether CI is required at the write
+    (D2)."""
+
+    def mutate(record, _facts=facts):
+        baseline = record.get("baseline") or {}
+        stored = baseline.get("facts") or {}
+        stored.update({k: v for k, v in _facts.items() if v is not None})
+        stored["ci"] = _ci_of_root(root)
+        baseline["facts"] = stored
+        record["baseline"] = baseline
+
+    closure_update(root, STANDING, name, "", mutate)
+
+
+# --------------------------------------------------------------------------
+# The judgement rules (pure)
+
+
+@dataclass(frozen=True)
+class TestVerdict:
+    """The comparison of one suite run against a part row (D4, D5). The lists
+    hold the identities as the caller gave them; ``fixed`` holds the
+    baseline's items — identity digests — that no longer fail."""
+
+    new: list
+    flaky: list
+    inherited: list
+    fixed: list
+    rerun: list
+    note: str
+
+
+@dataclass(frozen=True)
+class FindingVerdict:
+    """The comparison of one findings report against a part row (D7)."""
+
+    failed: bool
+    new: list
+    note: str
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One finding read from a SARIF report."""
+
+    tool: str
+    rule: str
+    path: str
+    line: int
+    identity: str
+
+
+def _uniq(identities) -> list:
+    seen: set = set()
+    out = []
+    for one in identities:
+        if one not in seen:
+            seen.add(one)
+            out.append(one)
+    return out
+
+
+def _fails_at(reference, identity: str) -> bool:
+    case = reference.get(identity)
+    if case is None:
+        return False
+    return bool(case.failed or case.errored)
+
+
+def judge_tests(part: Part, first, second=None, *, reference=None, own=frozenset()) -> TestVerdict:
+    """The suite comparison (D4, D5). ``first`` and ``second`` are identity
+    lists of the cases that failed, as ``junit.read_report`` gives them; the
+    reference is the story's base report (``gatelib.base_cases``; ``None``
+    when the base has none) and ``own`` the story's red record's tests and
+    the tests of the files the frozen set lists. When ``rerun`` is not empty
+    the caller runs the suite again and calls again with ``second``."""
+    first_unique = _uniq(first)
+    base_ids = part.ids
+    if part.mode == "none":
+        return TestVerdict(
+            new=[one for one in first_unique if one in own],
+            flaky=[],
+            inherited=[],
+            fixed=[],
+            rerun=[],
+            note=f"{part.name} is not measured: only the story's own tests can fail",
+        )
+    if part.mode == "exit" and (part.exit or 0) != 0:
+        return TestVerdict(
+            new=[one for one in first_unique if one in own],
+            flaky=[],
+            inherited=[],
+            fixed=[],
+            rerun=[],
+            note=f"{part.name} failed at the baseline and has no report: "
+            "it cannot fail this gate",
+        )
+    new: list = []
+    inherited: list = []
+    rerun: list = []
+    for identity in first_unique:
+        if ident(identity) in base_ids:
+            if reference is None or _fails_at(reference, identity):
+                inherited.append(identity)
+                continue
+            if reference is not None and identity in reference:
+                rerun.append(identity)
+                continue
+            new.append(identity)
+            continue
+        if identity in own:
+            new.append(identity)
+        elif reference is None or identity in reference:
+            rerun.append(identity)
+        else:
+            new.append(identity)
+    flaky: list = []
+    if second is not None:
+        failed_second = {ident(one) for one in second}
+        kept = rerun
+        rerun = []
+        flaky = [one for one in kept if ident(one) not in failed_second]
+        new.extend(one for one in kept if ident(one) in failed_second)
+    now_items = {ident(one) for one in first_unique}
+    fixed = [item for item in sorted(base_ids) if item not in now_items]
+    return TestVerdict(new=new, flaky=flaky, inherited=inherited, fixed=fixed,
+                       rerun=rerun, note="")
+
+
+def judge_findings(part: Part, *, exit_code: int | None, now) -> FindingVerdict:
+    """The findings comparison (D7). ``now`` is the identity list of the
+    report the measured tree holds now, or ``None`` without a readable one.
+    ``new`` is the multiset now less the baseline."""
+    if part.mode == "ids":
+        if now is None:
+            return FindingVerdict(
+                failed=True, new=[], note=f"no readable {part.name} report now"
+            )
+        baseline_ids = +part.ids
+        now_counter = Counter(ident(one) for one in now)
+        less = now_counter - baseline_ids
+        new = _expand(less, now)
+        return FindingVerdict(failed=False, new=new, note="")
+    if part.mode == "exit":
+        if (part.exit or 0) == 0:
+            failed = bool(exit_code)
+            return FindingVerdict(failed=failed, new=[], note="")
+        return FindingVerdict(
+            failed=False,
+            new=[],
+            note=f"{part.name} failed at the baseline and has no report: "
+            "it cannot fail this gate",
+        )
+    return FindingVerdict(failed=bool(exit_code), new=[], note="")
+
+
+def _expand(counter: Counter, identities) -> list:
+    """The identities of a Counter difference, in the order the report gave
+    them, a repeated identity repeated."""
+    out = []
+    for one in _uniq(identities):
+        count = counter.get(ident(one), 0)
+        out.extend([one] * count)
+    return out
+
+
+_SARIF_URI_RE = re.compile(r"^file://")
+
+
+def read_sarif(path, tree) -> list[Finding]:
+    """The findings of a SARIF report (5.4 (2)): an object with ``runs``; a
+    run ``tool.driver.name`` and ``results``; a result ``ruleId`` and
+    optionally ``locations[0].physicalLocation`` with ``artifactLocation.uri``
+    — a relative path, or a ``file:`` URI under the tree, percent-decoded —
+    and ``region.startLine`` from 1. Anything else is
+    :class:`ReportError`, never an empty list."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ReportError(f"{path}: cannot be read: {exc}") from exc
+    import json
+
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise ReportError(f"{path}: does not parse: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        raise ReportError(f"{path}: holds no runs")
+    findings: list[Finding] = []
+    for run in data["runs"]:
+        if not isinstance(run, dict):
+            raise ReportError(f"{path}: a run is not an object")
+        tool = _sarif_tool(run, path)
+        results = run.get("results")
+        if not isinstance(results, list):
+            raise ReportError(f"{path}: a run holds no results")
+        for result in results:
+            findings.append(_sarif_finding(path, tool, result, tree))
+    return findings
+
+
+def _sarif_tool(run: dict, path) -> str:
+    tool = run.get("tool") or {}
+    driver = tool.get("driver") or {} if isinstance(tool, dict) else {}
+    name = driver.get("name") if isinstance(driver, dict) else None
+    if not isinstance(name, str) or not name:
+        raise ReportError(f"{path}: a run names no tool")
+    return name
+
+
+def _sarif_finding(path, tool: str, result, tree) -> Finding:
+    if not isinstance(result, dict):
+        raise ReportError(f"{path}: a result is not an object")
+    rule = result.get("ruleId")
+    if not isinstance(rule, str) or not rule:
+        raise ReportError(f"{path}: a result names no ruleId")
+    line, where = _sarif_location(path, result, tree)
+    identity = f"{tool}|{rule}|{where}|{_line_hash(path, tree, where, line)}"
+    return Finding(tool=tool, rule=rule, path=where, line=line, identity=identity)
+
+
+def _sarif_location(path, result: dict, tree) -> tuple[int, str]:
+    locations = result.get("locations")
+    if locations is None:
+        return 0, ""
+    if not isinstance(locations, list):
+        # the grammar's closed surface: a location is a list, so anything else
+        # is refused, never read as no location (the review's finding 17)
+        raise ReportError(f"{path}: locations is not a list")
+    if not locations:
+        return 0, ""
+    entry = locations[0] if isinstance(locations[0], dict) else None
+    physical = entry.get("physicalLocation") or {} if entry is not None else {}
+    if not isinstance(physical, dict):
+        raise ReportError(f"{path}: a location is misshaped")
+    artifact = physical.get("artifactLocation") or {}
+    uri = artifact.get("uri") if isinstance(artifact, dict) else None
+    if not isinstance(uri, str) or not uri:
+        raise ReportError(f"{path}: a location names no artifact uri")
+    where = _uri_path(uri, tree, path)
+    region = physical.get("region") or {}
+    line = region.get("startLine", 0) if isinstance(region, dict) else 0
+    if not isinstance(line, int) or isinstance(line, bool) or line < 1:
+        raise ReportError(f"{path}: a location's startLine is not an int from 1")
+    return line, where
+
+
+def _uri_path(uri: str, tree, path) -> str:
+    if _SARIF_URI_RE.match(uri):
+        rest = uri[len("file://"):]
+        candidate = Path(_percent_decode(rest))
+        try:
+            where = candidate.resolve().relative_to(Path(tree).resolve()).as_posix()
+        except ValueError as exc:
+            raise ReportError(f"{path}: the file uri is not under the tree: {uri}") from exc
+        return where
+    relative = _percent_decode(uri)
+    # a path that climbs, or an absolute one, is read outside the measured
+    # tree: refused, like the review's finding 17 part 3
+    if os_abs(relative) or ".." in Path(relative).parts:
+        raise ReportError(f"{path}: the uri leaves the tree: {uri}")
+    return relative
+
+
+def _percent_decode(text: str) -> str:
+    """Percent-decoding without the urllib import (shipped Python is offline
+    stdlib): `%hh` pairs, decoded as UTF-8, which is all a `file:` URI's path
+    carries."""
+    out = bytearray()
+    index = 0
+    while index < len(text):
+        pair = text[index + 1:index + 3]
+        if text[index] == "%" and len(pair) == 2 and all(
+            one in "0123456789abcdefABCDEF" for one in pair
+        ):
+            out.append(int(pair, 16))
+            index += 3
+        else:
+            out.extend(text[index].encode("utf-8"))
+            index += 1
+    return out.decode("utf-8")
+
+
+def _line_hash(path, tree, where: str, line: int) -> str:
+    """The identity's line component: the line read in the measured tree,
+    whitespace collapsed; ``""`` without one (D7)."""
+    if not where or not line:
+        return ""
+    try:
+        text = (Path(tree) / where).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = text.splitlines()
+    if line > len(lines):
+        return ""
+    return ident(" ".join(lines[line - 1].split()))
+
+
+def sarif_relative(config, key: str) -> str:
+    """The SARIF report path inside the worktree, from ``commands.<key>``
+    (``sarif:<path>``); ``""`` when unset or not a path inside the tree."""
+    raw = config.command(key)
+    if not raw.startswith("sarif:"):
+        return ""
+    relative = raw[len("sarif:"):].strip()
+    if not relative or os_abs(relative) or ".." in Path(relative).parts:
+        return ""
+    return Path(relative).as_posix()
+
+
+def os_abs(relative: str) -> bool:
+    from os.path import isabs
+
+    return isabs(relative)
+
+
+# --------------------------------------------------------------------------
+# The job
+
+
+def take_job(project, name: str, commit: str, *, wait: int | None = None, retry: str = "",
+             session_id: str | None = None) -> dict:
+    """Measure ``name`` at ``commit`` through the job layer: ``take``'s
+    object with ``ok: true``, the pending object, or ``{ok: false, error}``.
+    Job ``baseline take``, keyed by the commit; the survey's caller — no gate
+    waits for one (D3)."""
+    from . import jobs
+
+    root = root_of(project)
+    job = jobs.JobSpec(
+        command="baseline take",
+        subject=name,
+        commit=commit,
+        work="vsdd.gates.baseline:take_work",
+        args={"name": name, "commit": commit},
+        error_shape={},
+        session_id=session_id,
+    )
+    if not retry:
+        # The job re-attaches by key; the text names no command line, for no
+        # registered command starts a take (the review's finding 16 part 2).
+        retry = f"baseline take of {name} at {str(commit)[:12]} re-attaches by key: " \
+                "rerun the caller"
+    outcome = jobs.attach(root, job, wait=wait, retry=retry)
+    if outcome.pending:
+        return dict(outcome.output)
+    output = dict(outcome.output)
+    if output.get("ok"):
+        output["state"] = output.get("state", "done")
+        output.pop("run", None)
+        return output
+    return {"ok": False, "error": str(output.get("error") or "the baseline job failed")}
+
+
+def take_work(ctx) -> dict:
+    """The job's work (``vsdd.gates.baseline:take_work``): the record is
+    created for a first measure and replaced at a new head or over a corrupt
+    record — ``replace`` at the ingest's commit, unless the specification is
+    approved (D11, 5.3 (c)) — then the parts are measured. Configuration
+    that does not load and a refused record are the job's failure; the
+    store's business rises as it is (3.2)."""
+    from ..config import ConfigError, load
+
+    try:
+        config = load(ctx.root / ".factory" / "factory.toml")
+    except ConfigError as exc:
+        return {"ok": False, "error": f"the configuration is invalid: {exc}"}
+    name, commit = ctx.args["name"], ctx.args["commit"]
+    replace = False
+    try:
+        stored = read(ctx.root, name)
+    except BaselineError as exc:
+        if exc.code != "corrupt":
+            return {"ok": False, "error": f"the baseline record could not serve: {exc}"}
+        stored, replace = None, True  # over a corrupt record: replaced
+    if stored is not None and stored.head != commit:
+        replace = True  # a record at another head is replaced by this measure
+    if stored is None or replace:
+        try:
+            create(ctx.root, name, head=commit,
+                   release_tag=_release_tag(ctx.root, commit, _tag_format(config)),
+                   replace=replace)
+        except StoreRefused as exc:
+            return {"ok": False, "error": f"the record was refused: {exc.code}: {exc}"}
+    outputs: list[str] = []
+    try:
+        answer = take(ctx, name, commit, config=config, outputs=outputs)
+    except BaselineError as exc:
+        return {"ok": False, "error": f"the baseline record could not serve: {exc}"}
+    answer["log"] = "\n".join(outputs)[-4096:]
+    answer["ok"] = True
+    return answer
+
+
+def _tag_format(config) -> str:
+    """``release.tag_format`` from the configuration; ``v{version}`` when the
+    key is silent (promise 3.1, the review's finding 8)."""
+    try:
+        return str(config.get("release", "tag_format") or "v{version}")
+    except (KeyError, AttributeError, TypeError):
+        return "v{version}"
+
+
+def _release_tag(root, commit: str, tag_format: str = "v{version}") -> str:
+    """``git describe --tags --abbrev=0 --match <tag_format with {version} as
+    *>`` at the commit; ``""`` when git exits 128 (3.1)."""
+    from ..state.store import git
+
+    pattern = str(tag_format or "v{version}").replace("{version}", "*")
+    try:
+        return git(root, "describe", "--tags", "--abbrev=0", "--match", pattern,
+                   commit).strip()
+    except StoreRefused:
+        return ""

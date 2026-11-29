@@ -121,9 +121,21 @@ def test_unbuilt_state_is_loud(tmp_path):
     import shutil
 
     # No cycle open: the walk ends at the steady state, done. An imported
-    # project is in steady state (a baseline stood in: routes.toml row 9).
+    # project with its record is in steady state (routes.toml row 9).
     root = make_story_project(tmp_path / "no-cycle")
     shutil.rmtree(root / ".factory" / "cycles" / "c-1")
+    # The record the importer writes (P6), by the importer's own path and
+    # before the standing closure closes, as the round-three cross test
+    # (STACK-baseline-1) writes it: with the baseline package on the stack
+    # the route reads the record, and a closed standing closure without one
+    # is sent to ingest — the test beside this one holds that side.
+    from vsdd.config import load as load_config
+    from vsdd.gates.baseline import create as bl_create
+    from vsdd.state.worktrees import target_head
+
+    config = load_config(root / ".factory" / "factory.toml")
+    _branch, head = target_head(root, config)
+    bl_create(root, "import", head=head)
     closure_update(root, "_standing", "import", "",
                    lambda record: record.update({"state": "closed",
                                                  "closed": "2026-11-20T08:00:00Z"}))
@@ -151,6 +163,25 @@ def test_unbuilt_state_is_loud(tmp_path):
     root = make_story_project(tmp_path / "closed")
     closure_update(root, "c-1", "wave", "w1", lambda record: record.update({"state": "closed"}))
     assert next_step(root)["args"]["reason"] == NOT_BUILT
+
+
+def test_standing_import_without_a_record_routes_ingest(tmp_path):
+    """The other side of the imported project (STACK-baseline-2): the same
+    project whose standing import closure is hand-closed but carries no
+    baseline record is not the steady state — the route reads the record
+    and sends the project to ingest, whose gate measures it. The old
+    stand-in, a closed standing closure accepted without a record, fails
+    here."""
+    import shutil
+
+    root = make_story_project(tmp_path)
+    shutil.rmtree(root / ".factory" / "cycles" / "c-1")
+    closure_update(root, "_standing", "import", "",
+                   lambda record: record.update({"state": "closed",
+                                                 "closed": "2026-11-20T08:00:00Z"}))
+    spp.approve_spec(root, standing=True)
+    next_move = next_step(root)
+    assert next_move == {"kind": "workflow", "command": "ingest", "args": {}}
 
 
 def test_row_configuration_does_not_load(tmp_path):

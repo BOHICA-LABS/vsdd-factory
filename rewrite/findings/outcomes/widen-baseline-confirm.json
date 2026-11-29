@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-baseline-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: _baseline_prepare re-reads the record after the take (break 'return record' fails grn::takes_at_base), the take is at the base (break spec['head'] fails it), BL.risable_parts takes only parts configured today and tests in exit only with a parsable kept base report (break fails grn::exit_mode_note). Still wrong: the part 'no rewrite for unset parts' has no test that fails on its break. With _risable_today answering True for an unset command (the fixer's own named break, 'take every non-ids part'), test_unset_parts_are_not_taken_again passes (1 passed): the setup take_job and the green's take run at the same commit, so the rewrite is byte-identical, and the docstring's 'cut from a later base' is not what the test builds. To do: take the record at a commit before the story's base (so a rewrite moves `at`), or spy on closure_update/_measure_part during the green and assert no call for lint, format, scan; confirm the break fails it.",
+    "where": "next/tests/unit/test_baseline_green.py::test_unset_parts_are_not_taken_again"
+  },
+  {
+    "id": "WR-baseline-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 3 hold: the 'no readable <part> report at <rel>' line (break fails grn::lint_no_report) and scan not judged at green (break fails grn::scan_not_judged). Part 4 (D7: a report is deleted before its command runs) has no test that fails on its break: with the call `_drop_finding_reports(spec)` removed from gatelib._green, all 19 tests of test_baseline_green.py pass; test_stale_sarif_not_read calls the helper directly and never proves green calls it. To do: a green row with a stale build/lint.sarif left in the story worktree (an ignored path does not make the tree dirty) listing nothing new while today's lint exits 0 and writes no report, asserting the gate fails with the no-readable-report line; or assert the helper runs before _green_commands. Break: remove the call.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_green); next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "WR-baseline-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The summary is validated against the shipped schema and every part's count, digest and pages are checked (breaks of the summary validation, the empty-part digest and the head bound each fail rec::corrupt_rows). The page half has no test: with `_validate_against_schema(payload, ...)` removed from BL._pages_of, all 27 tests of test_baseline_record.py pass, so 'every page against the schema' is claimed without a test. To do: rec::corrupt_rows rows for a page that fails only the schema (for example `page: \"x\"` or `v: 2`), each failing on that break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (_pages_of); next/tests/unit/test_baseline_record.py::test_corrupt_rows"
+  },
+  {
+    "id": "WR-baseline-6",
+    "outcome": "not-fixed",
+    "what_was_done": "An unreadable analysis file now fails the gate naming it (chmod 000; the break that drops `not unreadable` fails ing::unreadable_analysis). The strict decoding the fix claims has no test: with `errors=\"replace\"` put back in GI._analysis_texts, all 23 tests of test_baseline_ingest.py pass. To do: a row with a non-UTF-8 analysis file (bytes b'\\xff\\xfe`src/mod.py`') asserting passed false and failures[0] naming it; break: errors='replace'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_analysis_texts); next/tests/unit/test_baseline_ingest.py::test_unreadable_analysis"
+  },
+  {
+    "id": "WR-baseline-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Now failing on their breaks: '>' for '>=' (ing::share_boundary), ids rewritten (rec::two_takers_one_name), create's summary before its pages (rec::pages_before_summary), R4 without the ancestry test (red::at_refused), the take at the head (grn::takes_at_base). Still failing no test: (1) a no-op baseline.lock in BL.take (nullcontext): 27 of 27 rec tests pass; the plan's rec::two_takers break; (2) the summary before the pages in BL._write_part (the take's writer, 5.2 (2)): 27 of 27 rec tests pass; (3) 3.4's row 'the job failed, or the record was refused' through GI.measure: with `if error:` made `if False:` all 23 ing tests pass; test_job_failed_row calls _baseline_answer only, though a real path exists (a foreign record at closure baseline-page.ingest-tests-001 makes the take raise not_a_page in the job); (4) the launcher's pending branch: with cmd_gate_ingest._run's pending exit-0 branch removed all 23 ing tests pass; test_launcher_round passes --wait 180 and skips its whole body when the first answer is not pending. To do: (1) two threads take one name, the suite counting its runs (or a barrier in _measure_part): one measurement; (2) a spy on closure_update in a take with a failing suite: pages before the summary; (3) the not_a_page row through measure: ok false, not attempted; (4) the launcher round's first call with --wait 0: pending, exit 0, then the result. Each failing on its break.",
+    "where": "next/tests/unit/test_baseline_record.py; next/tests/unit/test_baseline_ingest.py (test_job_failed_row, test_launcher_round)"
+  },
+  {
+    "id": "WR-baseline-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right now (gate_wave._suite_baseline passes failing identities and reads verdict.new only; _lint_identities maps .identity and turns ReportError into None), but no test fails without it: with `failing` put back to `cases` in the first judge_tests call, all 36 tests of test_gate_wave_job.py pass (they stand judge_tests in through baseline_stub). The only test that reaches the real rule is gate-wave's cross test tests/cross/test_baseline__gate_wave.py::test_baseline_terms_of_a_wave, not run here and still to be corrected by fix-gate-wave (WR-gate-wave-15). To do: a unit test in this unit's lines (for example in test_baseline_compare.py) calling gate_wave._suite_baseline and _lint_identities with the real BL: a passing case is not new, a listed failing case is inherited, an unreadable SARIF is failed; or name the cross test as the guard and have the gate-wave round run it on the stack.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_suite_baseline, _lint_identities); next/tests/unit/test_gate_wave_job.py"
+  },
+  {
+    "id": "WR-baseline-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 3 hold (non-list locations and climbing or absolute uris are ReportError; each break fails a test_unreadable row). Part 1 is fixed in code (GI.cite_from splits on '\\n') but its test does not fail on its break: with `text.splitlines()` put back, test_citation_separator_forms and test_citations_differential pass (2 passed). The separator row's texts give {src/mod.py} under either split, the differential's generator emits no separator, and its second reader itself uses splitlines. To do: a row like '`x\\x0c`src/mod.py`' (cites nothing when split on '\\n', cites under splitlines); the differential's generator draws from \\x0b \\x0c \\x1c-\\x1e \\x85 \\u2028 and its second reader splits on '\\n' only.",
+    "where": "next/tests/unit/test_baseline_ingest.py (test_citation_separator_forms, test_citations_differential)"
+  },
+  {
+    "id": "WR-baseline-18",
+    "outcome": "not-fixed",
+    "what_was_done": "gate_red.py and gate_demo.py are insertions only now, and gatelib's __all__ and measure docstring are restored. But `git diff 6e4a539e refs/widen/baseline/last -- gatelib.py` still removes two base lines, both in _green_commands and both changed by the fix of WR-baseline-19: `failures.append(f\"commands.{name} failed (exit {codes[name]})\")` became `failures.append(_line_command(name, codes[name]))` and `failures.append(f\"failed: {case.identity}\")` became `failures.append(_line_failed(case.identity))`. The account's 'insertions only beside the two def lines that gain at' is false. To do: restore the two base lines; D8's tie stays as _with_baseline rebuilding through the helpers and grn::line_tie proving the helpers equal what green wrote.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_green_commands)"
+  },
+  {
+    "id": "WR-baseline-20",
+    "outcome": "not-fixed",
+    "what_was_done": "Added and present: rec::flush_commits_pages, rec::analysis_row_tie, ing::paths_rows; the two always-true assertions are replaced; BL._drop_pages_beyond runs after the new summary. Still wrong: the cross test cannot run. The green part added to tests/cross/test_config_set__baseline.py imports `from tests.unit.gate_project import STORY, run_gate` inside the test function (line 90), which makes STORY local to the whole function, so line 37 (`story=STORY`) raises UnboundLocalError before anything is measured (ruff F823 at 37:79; ruff was clean on this file at the built mark). 'The cross test runs red and green itself' is not true of the tree. To do: drop STORY from the inner import (it is imported at module level) and run ruff over the file.",
+    "where": "next/tests/cross/test_config_set__baseline.py"
+  }
+]

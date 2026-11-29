@@ -110,11 +110,18 @@ def test_x2_the_two_cited_files_count(tmp_path, ingested):
     # The run the gate measures in: the `ingest` workflow's own run, live on
     # this project, by id -- an unknown run is `not_attempted`.
     run_id = run_open(root, workflow="ingest", cycle="_standing", session="x2-coverage")["id"]
-    answer = ingested(root, "", run_id, wait=0, retry=0)
+    # The gate is a job command (SP/topics/long-commands.md): the clerk's call
+    # waits for the worker and answers the result (baseline.md 3.4, "pending,
+    # then the result"). A wait of 0 answers the pending object alone --
+    # {"ok": true, "state": "pending"} -- which names no metric, so the drive
+    # is the clerk's: one call that blocks on the job (WR-agents-analysis-4).
+    answer = ingested(root, "", run_id, wait=540, retry="")
+    assert answer.get("state") != "pending", answer
     assert answer.get("ok") is True, answer
     texts = list(_strings(answer))
-    for name in CITED:
-        assert any(name in s for s in texts), (name, answer)
+    # The names the answer strings carry are the ones it did not count; the
+    # cited files' names ride the counters alone (metrics.cited, metrics.total).
+    assert any(UNCITED in s for s in texts), (UNCITED, answer)
     # The counts are the gate's own: two of the three source files are cited.
     assert _metric(answer, "cited") == 2, answer
     assert _metric(answer, "total") == 3, answer

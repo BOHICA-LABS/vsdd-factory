@@ -20,7 +20,20 @@ diff patch.
 commit, no stub marker remains, the frozen tests are unchanged since the latest red or re-freeze record,
 and for a UI story the configured UI check passes. On a project with a baseline, 'pass' means no new
 failure: a test, lint finding or format finding that the baseline lists does not fail the gate, and
-anything else does" ([[record:baseline]]). A `docs` story's green gate "runs the documentation check
+anything else does" ([[record:baseline]] states the comparison once, under Judgement). What the green
+gate adds to it:
+
+- Before the commands run, the gate takes at the story's base, in a detached worktree, every part of the
+  baseline that can rise under today's configuration — that is the first green's work after an import or
+  after `commands` were filled in. A corrupted record is strict with `metrics.baseline_error`.
+- With the baseline, the suite's exit code fails the gate only when the report lists no failed case; the
+  comparison is not built while the record is missing, and the result says so.
+- Every new finding is named: `new <part> finding: <tool> <rule> <path>:<line>`. A lint that failed at
+  the baseline and has no report cannot fail this gate.
+
+`metrics.baseline` is `""`, `not applied` or the record's name; with a name the metrics also carry
+`inherited` (int), `fixed` (at most 50) and `notes`, and `flaky` in the result and the record. A
+`docs` story's green gate "runs the documentation check
 (`commands.docs_check`)" as well as the others — see [[table:story-kinds]]; a story with `ui` also needs
 `commands.ui_check`, and a story whose kind or frontmatter requires a check that is not configured fails
 the gate, naming it. The static checks — the red record, the frozen files, the stub marker and the
@@ -53,9 +66,8 @@ written again on every call, a cached result included.
 
 ## Output and failure cases
 
-The gate result with `diff_patch` ([[schema:gate-result]]). The flaky rule — an inherited test that fails
-and then passes when the gate runs the suite once more does not fail the gate — is stated once, in
-[[record:baseline]]; the gate result lists such a test in `flaky`, and the list reaches the unit's
+The gate result with `diff_patch` ([[schema:gate-result]]). The flaky rule is stated once, in
+[[record:baseline]]; the gate result lists the flaky tests in `flaky`, and the list reaches the unit's
 closure record with the evidence.
 
 Evidence lookup: "For `green` and `demo` it returns the record for the head commit, or one whose patch id

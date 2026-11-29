@@ -5,6 +5,7 @@ exactly that kept file. With the baseline unit on the stack the real
 ``base_cases`` runs both ways — a command that writes a report and one that
 does not (WR-gate-plan-19)."""
 
+import subprocess
 import time
 from pathlib import Path
 
@@ -36,7 +37,9 @@ def test_base_cases_keeps_the_report_it_measured(tmp_path):
     """P24: the promise's name exists on ``gatelib``; when it is on the
     stack, a command that writes the report leaves the kept file, and a
     command that writes none leaves none — the schedule then answers
-    ``passing`` and ``no_report`` by exactly that file."""
+    ``passing`` and ``no_report`` by exactly that file. The ``report_rel``
+    the promise names is the path inside the worktree, the one
+    ``gatelib.report_relative`` derives from the configured value."""
     if not hasattr(gatelib, "base_cases"):
         pytest.skip("P24 runs when the baseline unit is on the stack")
     root = gp.project(tmp_path / "named")
@@ -54,14 +57,26 @@ def test_base_cases_keeps_the_report_it_measured(tmp_path):
     spec = {"base": head, "head": head, "config": config, "story": "plan",
             "worktree": str(root), "cycle": ""}
     outputs: list[str] = []
-    gatelib.base_cases(ctx, spec, "junit:build/junit.xml", outputs)
+    gatelib.base_cases(ctx, spec, gatelib.report_relative(config), outputs)
     assert kept.is_file(), "the writing command's report is kept"
-    # a command that writes no report: the kept file is gone after a run
+    # a command that writes no report keeps nothing: a base whose kept file
+    # does not exist yet (the first base's kept report stands — it is what
+    # that base measured, and a kept report is reused, never re-judged)
     set_keys(root, "commands", test="true", test_report="junit:build/junit.xml")
     config = load(Path(root) / ".factory" / "factory.toml")
+    (root / "note.txt").write_text("the second base\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=A",
+                    "-c", "user.email=a@example.org", "commit", "-qm", "a second base"],
+                   check=True, capture_output=True)
+    _branch, second = target_head(root, config)
+    assert second != head
+    spec["base"] = second
+    spec["head"] = second
     spec["config"] = config
-    gatelib.base_cases(ctx, spec, "junit:build/junit.xml", outputs)
-    assert not kept.is_file(), "no report written, none kept"
+    gatelib.base_cases(ctx, spec, gatelib.report_relative(config), outputs)
+    assert not (evidence_dir(root, "_base") / f"{second[:12]}.xml").is_file(), \
+        "no report written, none kept"
 
 
 def test_schedule_judges_the_kept_report(tmp_path):
