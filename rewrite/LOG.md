@@ -2744,3 +2744,27 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Next: wave 1's close; the rounds `fix-gate-plan`, `fix-lint`, `fix-walls-glob`; `spike-bounds`; the spec
   round; the next stack (`artifacts-rule` is closed; `baseline` and `rules-secrets` are in their third rounds).
 
+### 2026-11-29 00:24: wave 1 closed but for the latency reading; `status` reported and is stacked; `verdicts-rest` meets it in one conflict
+
+- Record commits `f6469c35` (the landing of the nine) and `b9c877b6` (the root `next.yml`); the nine worktrees
+  dropped; 106 ahead of the remote.
+- **Wave 1's close** (00:16 to 00:20): the story run from `next/` of the main checkout passed (13 of 13, 168
+  s; `results/widen-wave-1-close-story.json`); the landing's full check was its check 1; `check.py static` on
+  the main checkout passed. `tests/hooks/test_latency.py` by itself failed under the load (median gate launch
+  318 ms over 20 runs, limit 120, with six workflows running): by 5.5 it is read again when fewer than three
+  units are in flight. A snapshot archive of `rewrite/` and `next/` is in the session's scratchpad.
+- **`status`** reported at 00:20 (build, review, two fix passes). Review: 16 findings, a blocker (the section
+  table ran only three of its verbs), eleven majors, nine on the path of ordinary use. Confirmed: 5 of 19,
+  then 14 of 20. Eight left, none on the path (missing tests of the mount repair's real cases, two repairs'
+  proofs, a docstring, two record texts). Four hunks sanctioned. Owner record: twelve entries; seven findings
+  to a round `fix-status` after its landing; path lines written. Sealed.
+- **The stack on the tip:** `artifacts-rule` replayed onto `b9c877b6` (`98f7b04f`), `status` onto it
+  (`72af8613`; the registry's additive rows resolved by the tool). Their set and a story run from the top
+  started at 00:27. `verdicts-rest`'s replay onto `status` stopped on one real conflict in `state/steps.py`,
+  the one the wave's order foresaw (status changed the text of `run_not_live`; verdicts-rest removed
+  `walled_not_built` beside it): the round `widen-verdicts-rest-r4` with `stopped_sync` launched at 00:26
+  (`w1jmidbo5`, `wf_5f467a42-42b`).
+- The launch files of `fix-gate-plan`, `fix-lint` and `fix-walls-glob` were generated as a trial (base
+  `b9c877b6`) and are regenerated at their cut; the three rows of `fix_round.py` take the landing's date from
+  their argument now.
+

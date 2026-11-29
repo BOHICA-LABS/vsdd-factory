@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-status-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Row 3 of 1.4 holds by hand (pointer deleted, moved, another branch; the printed remedy works). Missing: tf::mount's four cases through the real git calls with their expected answers (repository moved, interrupted mount, another branch, the two remedies of 3.2 as printed), among them one where git worktree repair exits 0 and the mount stays broken (B28 fails no test today), and a tb::lines case where the compaction rule itself logs compaction.flush_failed and the next SessionStart briefing carries the line; each with its break. A mount with pointer and admin entry both gone answers failed where plan 7 says ready: the round measures it and builds what the plan says, or says why not.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-14",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The docstring of _store_push in state/surveys/row_push_record.py says the answer 'must not degrade to ok false'; it is ok false with the error that names the push record, and the release and answer steps still run. The docstring says so.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. (1) The unused locks_store import at tests/unit/test_status_report.py:521 goes. (2) In tests/hooks/test_status_clear.py step_ctx and run_ctx take a session id other than the lock entry's, so that only the run id can match; breaks: run_of's StructuredOutput branch returns '', and _run_argument returns ''. With it WR-status-C1-5.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The record of P3OPS-20 names tx::refresh as the guard of its part 1 (the lock is refreshed on a step result and on --run, through liveness.run_of); that test fails on no break of run_of until WR-status-15's change is made, after which the record is true as written. The behaviour itself is built.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. test_sections_raising_verbs_are_loud_in_every_loop asserts that the rendered briefing carries 'Problem: the boom section's brief raised'; break: the problem lines built before the brief loop.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The proof of the repair that removes a killed removal's leftover tree: the tree is listed with ls-tree -r -z (a quoted name never matches today), and every file left must be in the head tree with the same blob (a subset; equality keeps a removal that was killed after git deleted one file forever). The proof is written into commands/status.md, the dead second holder check of repair_spike_worktrees goes; tests in tf::killed and breaks as the entry gives them. By hand with the round's record: plan wave-2/status.md 5.3 names the rmtree and its proof. Nothing is lost on any of these paths today.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. _prune_worktrees runs git by its own subprocess call and imports gitrun's private _REPO_LOCATING_KEYS (and drops GIT_TERMINAL_PROMPT=0). Through gitrun.git: git worktree list --porcelain before the prune, the 'prunable' paths taken, then the prune; the directory's own path is compared with the observed paths. Break: the observation ignored.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "WR-status-12",
+  "outcome": "fixed",
+  "what_was_done": "By this record: the two entries the finding names are recorded below as left-for-builder to H9 through the unit close-out, with the ledger's resolution text; the records of WSR-2, WB-gate-wave-7 and WB-status-3 stand as the unit wrote them.",
+  "where": "rewrite/findings/outcomes/orchestrator-widen-status.json"
+ },
+ {
+  "id": "WR-session-rules-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H9, through the unit close-out (wave 6); the unit status, which the entry named, has ended its run. As the ledger gives it: (1) Either drop `confirmed` and `gates` from the reply and rename the function's per-gate list, or add them to plan 3.4 and commands/hooks-selftest.md and pass the change on to gate-guard and walls-write. (2) Print each failing case's `detail` in the FAIL line. (3) Validate each case in `_cases_of`, and widen `_run_case`'s prepare step to TypeError and ValueError, so that a bad case becomes one `launch_failed` case with the error. Tests: a run with VSDD_FACTORY_HOOKS=off whose text names the switch, and a fixture module whose case is not a dict.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-session-rules-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H9, through the unit close-out (wave 6); the unit status, which the entry named, has ended its run. As the ledger gives it: In _run, call _answer inside the same `try: ... except OSError as error: raise Refuse(f\"cannot read the event log at {directory}: {error}\")`, so the lazy read keeps the newest-first stop and the plan's message. In _blocks_newest_first list the days with os.scandir(directory) (which raises PermissionError) in place of Path.glob, keeping the *.jsonl filter and the reverse name order. Tests in te::test_unreadable: a daily file whose open raises PermissionError (monkeypatch, or chmod with a skip when os.geteuid() == 0) gives exit 2 with 'cannot read the event log at'; a directory whose listing raises gives exit 2. Breaks: move _answer out of the try; go back to Path.glob.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-status-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S6 (the unit survey-upkeep, wave 3, which builds spike retention; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): the retention window of spike worktrees has its interim home in state/status_fix.py (SPIKE_RETAIN_DAYS = 30); it moves into the spike package beside the ledger's caps, and status_fix.repair_spike_worktrees reads it from there.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-upkeep)"
+ },
+ {
+  "id": "WB-status-2",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'status  hunk rewrite/spec/topics/state-api.md' stands in rewrite/plans/widen/wave-2/paths.txt with its reason; the topic names status(root) and briefing(root, session_id, source) in the call form tests/unit/test_state_facade.py reads.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt; rewrite/spec/topics/state-api.md"
+ }
+]

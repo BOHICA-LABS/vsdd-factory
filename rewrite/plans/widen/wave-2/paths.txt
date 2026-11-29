@@ -297,6 +297,23 @@ status  hunk rewrite/spec/rules/session-briefing.md
 status  hunk rewrite/spec/schemas/status.schema.json
 status  hunk rewrite/spec/schemas/notes.schema.json
 status  hunk rewrite/spec/schemas/driver-flag.schema.json
+# Sanctioned by the orchestrating session before the seal (2026-11-29): two test files of hook-core asserted that a
+# healthy session start prints nothing, which the session-briefing row changes (six tests, named by the builder);
+# the design copy of the run record's schema gains ended_by and push with the shipped copy; the state-api topic
+# names status(root) and briefing(root, session_id, source), which a facade test reads (WB-status-2).
+status  hunk next/tests/hooks/test_hook_core_fingerprint.py
+status  hunk next/tests/hooks/test_runner.py
+status  hunk rewrite/spec/schemas/run-record.schema.json
+status  hunk rewrite/spec/topics/state-api.md
+
+# The round on the trunk after the landing of status (2026-11-29, the orchestrating session): six findings of its
+# second confirmation, none on the path of ordinary use (the mount repair's real cases; two repairs' proofs).
+fix-status  own  rewrite/findings/outcomes/fix-status*.json
+fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/status_fix.py
+fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py
+fix-status  hunk next/tests/unit/test_status_*.py
+fix-status  hunk next/tests/hooks/test_status_*.py
+fix-status  hunk rewrite/spec/commands/status.md
 
 # The dispatcher, the entry script and the facade are config-set's this wave (no edit planned).
 config-set  own  next/plugins/vsdd-factory/py/vsdd/config.py

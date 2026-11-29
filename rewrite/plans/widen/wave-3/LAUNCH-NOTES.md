@@ -150,6 +150,10 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   fixture pins the answer. Also from that unit, for every wave 3 unit that reads review answers: a failed wave or
   release round now reviews `ok` with the gate's findings and head (R7), and `verdicts.items(root, workflow, subject)`
   is the public join over `ITEM_SOURCES`; it answers `[]` for a measured row.
+- `survey-upkeep` (S6): from the unit status (S2c): `WB-status-1`: the retention window of spike worktrees has its
+  interim home in `state/status_fix.py` (`SPIKE_RETAIN_DAYS = 30`), because the spike package defined none. When you
+  build spike retention, the window moves into the spike package beside the ledger's caps, and
+  `status_fix.repair_spike_worktrees` reads it from there (a hunk in `state/status_fix.py`).
 - `gate-release` (G6b): from the unit baseline (G7, G2): `BL-1`: the baseline's `mutation` part has no row in
   `baseline.PARTS` (`DESIGN_PARTS` carries the name, so a take lists `mutation` as unmeasured). You add one `PartRow`
   over `mutation.scores` and teach take's judgement its rule. And how the wave gate calls the comparison, as built:

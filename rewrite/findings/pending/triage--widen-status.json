@@ -1,0 +1,42 @@
+[
+ {
+  "id": "WR-status-10",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-14",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-15",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-C1-5",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-C1-3",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-C2-1",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-status-C2-2",
+  "unit": "fix-status"
+ },
+ {
+  "id": "WR-session-rules-10",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-session-rules-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-status-1",
+  "unit": "survey-upkeep"
+ }
+]
