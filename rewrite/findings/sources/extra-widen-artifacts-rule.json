@@ -1,0 +1,128 @@
+[
+  {
+    "id": "WB-artifacts-rule-1",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (TOOL_ATOMS and the rows of the built rules), next/plugins/vsdd-factory/hooks/hooks.json, next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (FILE_TOOLS), next/plugins/vsdd-factory/py/vsdd/hooks/model.py (_FILE_TOOL_FIELDS), next/plugins/vsdd-factory/py/vsdd/rules/tests_first.py (_FILE_TOOLS), next/plugins/vsdd-factory/py/vsdd/rules/purity_advice.py (its tool list), next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py, next/tests/hooks/test_hook_core_ctx.py (the tool list of test_tx_new_content), rewrite/spec/tables/rules.toml (the tools cells of the built rules), rewrite/spec/tables/events.toml:36, and the spec prose that names MultiEdit: rewrite/spec/topics/rule-model.md:19, :44 and :47 and rewrite/spec/topics/hook-runner.md:53 (H1, the new_content row and the edits.py line), rewrite/spec/topics/hook-wiring.md:38 (B4b), rewrite/spec/rules/tests-first.md:17 (H5), rewrite/spec/rules/gate-guard.md:15 and :148 and rewrite/spec/rules/auto-allow.md:151 (H6), rewrite/spec/rules/purity-advice.md:15 and :36 (H9), rewrite/spec/rules/write-scopes.md:16 and rewrite/spec/topics/seams-hooks.md:20 (H3), the payload fixtures next/tests/hooks/payloads/PreToolUse/gate-guard-multiedit.json (H6) and next/tests/hooks/payloads/PreToolUse/walls-write-multiedit.json (H3), and the tests that enumerate tools: next/tests/hooks/test_tests_first.py (its ATOMS) and next/tests/hooks/test_rules_fail_closed.py (the expected tests-first row) (H5), next/tests/hooks/test_gate_guard_paths.py and next/tests/hooks/test_gate_guard_faults.py (H6), next/tests/hooks/test_session_rules_purity.py and next/tests/unit/test_session_rules_rules_cmd.py (H9), next/tests/lint/test_hooks_wiring.py and next/tests/lint/test_ci_validate.py (the lint suite)",
+    "problem": "Launch note [1] removes MultiEdit from the matchers, the atom lists and the lint and test constants (PR9-tools-2). This unit removed it from its own module, its tests and its registry row, and the generated hooks.json is unchanged because the matcher is the union of the rows' atoms; the atom list and the built rows are the hook core's, and FILE_TOOLS is walls-write's, so those mentions stand. Correction of the fixer round (WR-artifacts-rule-12): the record left out further sites, each named here with its owning package — model._FILE_TOOL_FIELDS (H1), tests_first._FILE_TOOLS (H5), purity_advice's tool list (H9), gate_guard's tool spellings (H6), the tools cells of the spec table tables/rules.toml (the rules' own packages), and the tests that enumerate tools (their owners). Correction of the second round (WR-artifacts-rule-12): the spec prose of the packages above, the two payload fixtures and the tool-enumerating tests, each named in where with its owner, also spell MultiEdit; the sentence \"the tests that enumerate tools (their owners)\" now names its files and owners.",
+    "proposed_resolution": "By owning package: H1 drops MultiEdit from TOOL_ATOMS in hooks/registry.py, from _FILE_TOOL_FIELDS in hooks/model.py and from the built rows' on tuples that still name it (tests-first is H5's, purity-advice H9's, write-scopes H3's, gate-guard and auto-allow H6's), regenerating hooks.json; H5 drops it from rules/tests_first._FILE_TOOLS; H9 from rules/purity_advice.py; H6 from rules/gate_guard.py; H3 drops it from paths.FILE_TOOLS; the spec table's tools cells lose it (spec pass); the tests that enumerate tools follow their owners. No behaviour change is expected: the platform has no MultiEdit tool. The two sentences describing this unit's module, rule-model.md:47 and hook-runner.md:53, are corrected in a spec-pass hunk to say Write and Edit.",
+    "packages": [
+      "H1",
+      "H3",
+      "H5",
+      "H6",
+      "H9",
+      "B4b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-2",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/writes.py, next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py",
+    "problem": "F1 of the plan: flush commits a frozen file that was changed behind the hook, because the flush path reads no lock. The commit should leave the file uncommitted, decided by artifact_lock.tree_problems, once the checkpoint's order (closure, then flush) is settled for an edit made before the freeze.",
+    "proposed_resolution": "S2b (the status unit) adds the lock read to flush's reject set when it settles the checkpoint order; the test is v::tree's case 2 driven through flush.",
+    "packages": [
+      "S2b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-3",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py",
+    "problem": "F2 of the plan: NotebookEdit into the state directory meets no artifact check, because the rule's row names Edit and Write only and hooks/edits.py models Write and Edit.",
+    "proposed_resolution": "A later H4 unit adds the NotebookEdit atom to the row, a notebook branch in edits.result, and the block for an unknown notebook path.",
+    "packages": [
+      "H4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-4",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (changed_paths)",
+    "problem": "F3 of the plan: changed_paths leaves deletions out of its answer only as paths of the vanished file, so a deleted done story is reported by nothing in vsdd validate.",
+    "proposed_resolution": "S1 teaches changed_paths to answer deletions (git status D records) and tree_problems to weigh them; the test deletes a done story and expects the lock row.",
+    "packages": [
+      "S1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-5",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/digests.py (_SPEC_CLASSES, _OUTSIDE_CLASSES), next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "F5 of the plan: the five class names are held privately by digests.spec_file_set and spelled a second time in artifact_lock; the tie is kept by a test (l::tie), not by one definition.",
+    "proposed_resolution": "S1 publishes the class names from digests (public constants) and artifact_lock reads them; l::tie then holds the two modules without spelling the names twice.",
+    "packages": [
+      "S2a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-6",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (taken)",
+    "problem": "F6 of the plan: 'already taken' is decided on the item heading alone; one number in two spellings (ADR-0005 against ADR-5) is the registry's business, and taken does not compare an id with what mint renders for its number.",
+    "proposed_resolution": "C2 makes the mint render the one spelling and compares item ids through it when the taken check runs.",
+    "packages": [
+      "C2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-7",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py, rewrite/spec/rules/artifacts.md",
+    "problem": "F7 of the plan: outside the two normalisation rows the probe measured, the platform's own normalisations of an edit are unmeasured - a hard link into the state directory and a ~ in a path are judged by the form the hook names. The limit is written in the spec (the write-time check reads the call as edits.result models it; what reaches the disk another way is judged by flush and by vsdd validate), so the finding stands as the recorded limit, not as open work.",
+    "proposed_resolution": "Closed as the limit: rules/artifacts.md states it. Reopen only if a probe shows a normalisation large enough to need its own row of edits.result.",
+    "packages": [
+      "H4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-8",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/rule-model.md",
+    "problem": "F8 of the plan: hook-core's section 2 was to write the new_content row of topics/rule-model.md when the field could be read; with hooks/edits.py landed, the topic file's last state still describes the field as the built-later H4 answer.",
+    "proposed_resolution": "H1's next touch rewords the row to the built delegation: Ctx.new_content is vsdd.hooks.edits.result of the call, computed once, its EditUnreadable raised again at each read.",
+    "packages": [
+      "H1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-10",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "major",
+    "where": "next/tests/hooks/test_walls_read_registry.py (test_main_write_of_the_brief_and_the_implementer_source, the fire() payload)",
+    "problem": "The case runs the full registry and main's Write of the brief carries the bare content 'the brief', with no frontmatter. Once the artifacts rule's row is in the registry (this unit), that write is blocked frontmatter_invalid (status is required of a brief), so the case that should prove the case-variant respelling exits 10 first: measured on this tree, the test fails alone, not only under load.",
+    "proposed_resolution": "The test's payload gets a valid brief as its content ('---\\ntitle: The brief\\nstatus: draft\\n---\\n\\nthe brief\\n'); the path spelling it exercises is untouched. Owner of the file: walls-read (H3, wave 1); no hunk for it in this unit's paths.txt.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-artifacts-rule-9",
+    "origin": "widening artifacts-rule, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/spec-lock.md, rewrite/spec/topics/artifact-rules.md",
+    "problem": "F9 of the plan: the two topic files do not yet name validate's lock check, and the size-cap wording there predates D8 ('a write that makes the file smaller is always allowed' versus the built 'does not make an over-cap file larger'). Both files are outside this unit's spec hunks.",
+    "proposed_resolution": "The spec pass adds the lock pointer to both topic files ([[command:validate]], 'The lock') and takes D8's wording.",
+    "packages": [
+      "H4",
+      "S1"
+    ],
+    "on_slice_path": true
+  }
+]

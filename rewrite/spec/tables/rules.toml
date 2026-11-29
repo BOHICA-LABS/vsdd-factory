@@ -39,7 +39,7 @@ relax = "Locked"
 fail = "closed"
 
 [rules.artifacts]
-tools = ["Edit", "Write", "MultiEdit"]
+tools = ["Edit", "Write"]
 checks = "The file's content after the call is a valid artifact of its kind: path, identifier, frontmatter, headings, references, size cap, frozen status, forbidden patterns"
 result = "Block"
 relax = "Yes"

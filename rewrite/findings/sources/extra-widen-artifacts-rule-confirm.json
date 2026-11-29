@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-artifacts-rule-C1-1",
+    "origin": "widening artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (line 8; the local import at line 413, in the WR-hook-core-4 test)",
+    "problem": "Caused by the fix of WR-artifacts-rule-5. That fix removed the one use of the module-level 'import importlib' (the BoomFinder phase's importlib.import_module) but kept the import. The default ruff set now reports F401 ('importlib' imported but unused, line 8) and F811 (redefinition at line 413). The same file is ruff-clean at the base 3d300090 and at the built mark 4cc9cc0f: a ruff finding added in an edited file (wave-2/ORDER.md 7, rule 4).",
+    "proposed_resolution": "Delete 'import importlib' at line 8 of the hunk; the local import at line 413 stays. Check: 'uv run --no-sync ruff check --no-cache tests/hooks/test_hook_core_ctx.py' prints 'All checks passed!'.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-artifacts-rule-C1-2",
+    "origin": "widening artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/artifacts.md (lines 44, 45, 47, 71-72); rewrite/plans/widen/wave-2/artifacts-rule.md 5.1 (line 267)",
+    "problem": "Caused by the fix of WR-artifacts-rule-15. The rule now answers id_mismatch for a stem no record can carry (test_r_unplaced_stem), but the spec still says otherwise: line 45 gives 'a path the lock cannot place' as lock_unreadable, and lines 71-72 say 'a stem no record can carry — is refused lock_unreadable'. Plan 5.1's row 'a stem no record can carry -> lock_unreadable' also differs from the code now. Line 44's list of edit_unmeasured calls lacks the two rows the same fix added (a file mixing CRLF and lone LF line ends; a replaced span holding only opening quotes). Line 47's id_mismatch row does not name the unplaceable stem.",
+    "proposed_resolution": "In the spec pass hunk of rules/artifacts.md: line 44 adds the mixed line ends and the opening-only quote span to the edit_unmeasured cases; line 45 keeps lock_unreadable for a record that does not parse, a lock cell nothing answers for and a form the project cannot place; line 47 adds 'or the file's stem is one no record can carry'; lines 71-72 say the unplaced lock cell is lock_unreadable and the uncarriable stem id_mismatch. The orchestrating session records this as a departure from plan 5.1's row, which this unit cannot edit.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-artifacts-rule-C1-3",
+    "origin": "widening artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (write_lock, LockUnmeasured)",
+    "problem": "Caused by the fix of WR-artifacts-rule-15. The rule tells the two causes of LockUnmeasured apart by a substring of the message, 'no record can carry this stem' in str(exc), a sentence spelled again from artifact_lock.write_lock's raise. Any change to that sentence turns the id_mismatch back into lock_unreadable without a word (still a block, so nothing is let through), and the text then has two homes.",
+    "proposed_resolution": "Give LockUnmeasured a 'cause' attribute ('unplaced_stem' or 'unanswered_cell'), set at the two raise sites in write_lock, and have _form_outcomes test exc.cause == 'unplaced_stem'. Add a test in test_artifacts_rule_lock.py asserting the cause of each raise. Break: reword the stem message in write_lock; with the attribute in place test_r_unplaced_stem still passes, and the new test fails if the cause is dropped.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  }
+]

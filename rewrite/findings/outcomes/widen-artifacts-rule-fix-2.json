@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-artifacts-rule-5",
+    "outcome": "fixed",
+    "what_was_done": "test_tx_new_content_absent carries every phase of the base's test, changing only the stand-in. The base's None-entry phase is restored with the real module present: the parent attribute vsdd.hooks.edits is deleted and sys.modules['vsdd.hooks.edits'] set to None, and the property reads ContextUnavailable - a probe confirms CPython's import machinery raises ModuleNotFoundError('import of vsdd.hooks.edits halted; None in sys.modules', name='vsdd.hooks.edits') there, which reaches the ModuleNotFoundError translation the AbsentFinder phase misses. The AbsentFinder phase is kept and its comment corrected: a finder's ModuleNotFoundError is folded by the from-list handling into ImportError \"cannot import name 'edits'\", so it exercises the cannot-import translation (probe-measured), not the branch the plan's break named. Each phase now names its exit by its break: the ModuleNotFoundError translation, the cannot-import translation, no translation of any other ImportError, and the unqualified AttributeError of a module without result.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py::test_tx_new_content_absent"
+  },
+  {
+    "id": "WR-artifacts-rule-7",
+    "outcome": "fixed",
+    "what_was_done": "Part (2): test_r_forms gains the link-out case - the locked prd path is replaced by a symlink to <root>/elsewhere-prd.md (outside .factory), a Write of the prd's literal path is made, and exit 10 with artifacts/artifact_frozen is asserted; the break (paths.forms_of(ctx.target, ...) in check) judges the physical target alone, which names no state form, and passes 0. Part (5): test_r_unknown now takes the remedy text after 'Kinds here: ', strips the sentence's final '.', splits it on '; ' and asserts each 'name glob' pair's glob equals one of that kind's comma-separated raw_glob alternatives, so appending '.bak' to the listed glob in _kind_globs fails it; the old regex-and-containment check is gone. Parts 1, 3 and 4 and the supersedes half of part 5 stand from the first fix round, unchanged.",
+    "where": "next/tests/hooks/test_artifacts_rule_rule.py::test_r_forms, next/tests/hooks/test_artifacts_rule_rule.py::test_r_unknown"
+  },
+  {
+    "id": "WR-artifacts-rule-12",
+    "outcome": "fixed",
+    "what_was_done": "WB-artifacts-rule-1 now names every site that spells MultiEdit under its owning package. Spec prose of H1: topics/rule-model.md:19, :44 and :47 (the new_content row) and topics/hook-runner.md:53 (the edits.py line) and tables/events.toml:36. Spec prose of other packages: topics/hook-wiring.md:38 (B4b), rules/tests-first.md:17 (H5), rules/gate-guard.md:15 and :148 and rules/auto-allow.md:151 (H6), rules/purity-advice.md:15 and :36 (H9), rules/write-scopes.md:16 and topics/seams-hooks.md:20 (H3). Payload fixtures: gate-guard-multiedit.json (H6) and walls-write-multiedit.json (H3). The sentence 'the tests that enumerate tools (their owners)' now names its files and owners: test_tests_first.py (its ATOMS) and test_rules_fail_closed.py (the expected tests-first row) for H5; test_gate_guard_paths.py and test_gate_guard_faults.py for H6; test_session_rules_purity.py and test_session_rules_rules_cmd.py for H9; test_hooks_wiring.py and test_ci_validate.py for the lint suite; test_hook_core_ctx.py stays named for H1. The packages list grows B4b. Per the proposed fix, the rule-model.md:47 and hook-runner.md:53 sentences themselves are left to the spec-pass hunk.",
+    "where": "rewrite/findings/sources/extra-widen-artifacts-rule.json (WB-artifacts-rule-1)"
+  },
+  {
+    "id": "WR-artifacts-rule-13",
+    "outcome": "fixed",
+    "what_was_done": "No paths.txt edit was made in this worktree, per the standing rule that the orchestrating session decides each hunk. This record names all three changed files lying outside the unit's lines (500 to 514) of rewrite/plans/widen/wave-2/paths.txt, each of which needs a hunk line before the seal: next/tests/hooks/test_hook_core_ctx.py (the stand-in change of launch note 3), next/tests/hooks/test_walls_read_registry.py (WR-artifacts-rule-3's brief fixture) and rewrite/spec/tables/rules.toml (WR-artifacts-rule-11). The first fix round's correction ('the one changed file outside the unit's lines') was wrong for this tree; this account supersedes it.",
+    "where": "this record; rewrite/plans/widen/wave-2/paths.txt is the orchestrating session's"
+  },
+  {
+    "id": "WR-artifacts-rule-15",
+    "outcome": "fixed",
+    "what_was_done": "In _replace, an EditUnreadable('unnormalized') is raised whenever the folded-match span holds an opening quote and new_string holds a straight quote of that family, until a probe measures the placement - the former restyle wrote the closing form into every straight quote ('say ‘hi’ now' with new_string \"say 'yo' now\" gave 'say ’yo’ now'). The both-member test with new_string 'ok' (no quote of the family) still passes as measured. The opening-only raise of the first round stands beside the new one. The two cases of the finding are added to TestExamples and mirrored in _Reference, and the module docstring states the third unmeasured case. Break verified: with the raise replaced by a pass, the new test fails ('say ’yo’ now' returned); with it, the file's 29 tests pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py::_replace, next/tests/unit/test_artifacts_rule_edits.py::TestExamples::test_both_member_span_with_straight_new_is_unmeasured, next/tests/unit/test_artifacts_rule_edits.py::_Reference"
+  },
+  {
+    "id": "WR-artifacts-rule-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The module-level 'import importlib' at line 8 is deleted. The first fix round's restructure of the fake_edits fixture removed its only use; the local import inside test_tx_strength_spelling (line 413) remains the module's one importer, which also clears the F811 redefinition. ruff check --no-cache on the file reports no findings (verified with the unit's static checks).",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (former line 8)"
+  },
+  {
+    "id": "WR-artifacts-rule-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/spec/rules/artifacts.md: the edit_unmeasured row (line 44) gains the unmeasured normalisations - a file that mixes CRLF and lone LF line ends, and a replaced span that holds an opening quote with the opening-versus-closing placement of new_string's straight quote unmeasured (wording that covers both the opening-only span and, since the fix of WR-artifacts-rule-15, the both-member span with a straight quote of that family in new_string); the lock_unreadable row (line 45) keeps a record that does not parse, a lock cell nothing answers for, and a form of the call's path the project cannot place; the id_mismatch row (line 47) gains 'a stem no record of the kind can carry'; the lock-order paragraph (lines 71-72) splits the unplaced lock cell (lock_unreadable) from the stem (id_mismatch, a fault of the file's name against its kind). The departure from plan 5.1's row - which sent both the unanswerable lock cell and the uncarriable stem to lock_unreadable - is recorded here for the orchestrating session.",
+    "where": "rewrite/spec/rules/artifacts.md (rows of lines 44, 45, 47 and the lock-order paragraph)"
+  },
+  {
+    "id": "WR-artifacts-rule-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "LockUnmeasured gained a cause attribute, 'unanswered_cell' at the lock-cell raise and 'unplaced_stem' at the stem raise, both set in write_lock; the message sentences are unchanged. _form_outcomes tests exc.cause == 'unplaced_stem' instead of the message substring 'no record can carry this stem', so rewording the sentence can no longer turn the id_mismatch back into lock_unreadable. test_l_unplaced asserts each raise's cause at its two raises. Break verified: with the cause argument dropped at the stem raise, the constructor's required cause turns the raise into a TypeError and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (LockUnmeasured, write_lock), next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py::_form_outcomes, next/tests/unit/test_artifacts_rule_lock.py::test_l_unplaced"
+  }
+]

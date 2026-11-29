@@ -68,8 +68,13 @@ def test_main_write_of_the_brief_and_the_implementer_source(tmp_path, monkeypatc
     brief_dir = project / ".factory" / "specs" / "product"
     brief_dir.mkdir(parents=True, exist_ok=True)
     upper_root = project.parent / project.name.upper()
+    # a valid brief: with the artifacts rule's row in the registry, main's
+    # bare text would be blocked frontmatter_invalid ahead of the case the
+    # test proves (WB-artifacts-rule-10; hunk sanctioned by the
+    # orchestrating session, WR-artifacts-rule-3)
     payload = write_payload(
-        str(upper_root / ".factory" / "specs" / "product" / "brief.md"), "the brief"
+        str(upper_root / ".factory" / "specs" / "product" / "brief.md"),
+        "---\ntitle: The brief\nstatus: draft\n---\n\nthe brief\n",
     )
     payload["agent_id"] = "agent-main"
     if hook_paths._folds(project):

@@ -37,6 +37,7 @@ def _run(inv, args) -> Reply:
     else:
         rels = None
     # Only files of the artifact territories are checked; the count says so.
+    lock_rels = rels  # None when neither --changed nor a path was given
     if rels is None:
         rels = artifacts.tree_rels(root)
     checked = sum(1 for rel in rels if artifacts.kind_of(rel) is not None)
@@ -46,6 +47,14 @@ def _run(inv, args) -> Reply:
     # problem, not two (a finding of the widening): merged on
     # (path, code, severity, message).
     problems = list(problems) + artifacts.tree_problems(root, rels, config=inv.config)
+    # The lock (artifacts-rule): a frozen file changed behind the hook, the
+    # set changed after its approval, and the unmeasurable cases, each an
+    # error ([[command:validate]], "The lock").
+    from . import artifact_lock
+
+    problems = list(problems) + artifact_lock.tree_problems(
+        root, lock_rels, condition=inv.condition
+    )
     seen: set[tuple[str, str, str, str]] = set()
     merged = []
     for problem in problems:

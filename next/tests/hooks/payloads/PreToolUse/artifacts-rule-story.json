@@ -1,0 +1,13 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "session_id": "sess_artifacts",
+  "agent_type": "vsdd-factory:story-writer",
+  "agent_id": "agent-1",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "tool_input": {
+    "file_path": "{root}/.factory/stories/E-9/S-9.02.md",
+    "content": "---\nid: \"S-9.02\"\ntitle: Ingest one\nstatus: draft\ncycle: c-1\nkind: feature\npriority: P0\ncriticality: high\ncontracts: [BC-1.00.001]\n---\n\n## Acceptance criteria\n\n### AC-1 (BC-1.00.001)\n\nIt ingests.\n"
+  }
+}

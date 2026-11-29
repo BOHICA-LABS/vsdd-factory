@@ -1,0 +1,21 @@
+# The artifacts case table ([[rule:artifacts]]), read by TH/test_rule_tables.py.
+# The projects are the named fixtures of rule_projects.CASE_PROJECTS: the
+# develop checkout holds an approved, flushed specification, so the
+# product-owner's write of the prd meets the specification lock; the
+# story-after-red project holds the story worktree a story-writer writes in.
+
+[[case]]
+name = "the product-owner's write of the locked prd is refused"
+project = "develop-checkout"
+payload = "PreToolUse/artifacts-rule-write.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/specs/product/prd.md" }
+expect = { outcome = "block", rule = "artifacts", code = "artifact_frozen" }
+launcher = true
+
+[[case]]
+name = "the story-writer's valid story passes"
+project = "story-after-red"
+payload = "PreToolUse/artifacts-rule-story.json"
+set = { "cwd" = "{root}", "tool_input.file_path" = "{root}/.factory/stories/E-9/S-9.02.md" }
+expect = { outcome = "allow", rule = "artifacts" }
+launcher = true

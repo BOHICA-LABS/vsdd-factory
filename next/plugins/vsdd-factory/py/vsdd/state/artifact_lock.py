@@ -1,0 +1,319 @@
+"""Which lock is in force for a state path (plan artifacts-rule 3.2;
+[[topic:spec-lock]], [[rule:artifacts]]).
+
+Three locks, in the order the rule and ``vsdd validate`` weigh them: a kind
+the record stores froze once and for all (``frozen``), the two guidance files
+while a cycle is open (``guidance``), and the specification set while the
+latest ``spec`` decision is approved and no amendment run is live
+(``set``). The predicates are the record stores' own
+(:mod:`vsdd.state.decisions`), read and never retyped; the class globs are
+the shipped classes table's; the kinds are the shipped registry's.
+
+A path the lock cannot be measured for answers ``LockUnmeasured`` here and
+``lock_unreadable`` in the callers: a lock that switches the check off
+without saying so is the worst defect this project can have.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..globs import glob_regex
+from ..policy import load as load_policy
+from . import artifacts as A
+from . import decisions as DEC
+from .gitrun import GitError
+from .store import StoreError, StoreRefused, root_of, safe_segment
+
+__all__ = []  # the facade lists only state-api names
+
+
+class LockUnmeasured(Exception):
+    """A path the lock cannot be placed for: a ``lock`` cell nothing answers
+    for (``cause`` ``unanswered_cell``), or a stem no record can carry
+    (``cause`` ``unplaced_stem``)."""
+
+    def __init__(self, message: str, cause: str):
+        super().__init__(message)
+        self.cause = cause
+
+
+@dataclass(frozen=True)
+class Lock:
+    """One lock in force: ``frozen``, ``guidance`` or ``set``, on the
+    project-relative path ``rel``, of the artifact kind ``artifact``."""
+
+    kind: str
+    rel: str
+    artifact: str
+
+
+# The five class names digests.spec_file_set holds privately, spelled here and
+# tied to it by the lock tests (plan F5): guidance first, because a contained
+# class is matched before the class that holds it.
+_GUIDANCE_CLASS = "guidance"
+_SPEC_CLASSES = ("spec-product", "spec-arch", "spec-ux")
+_BRIEF_CLASS = "brief"
+
+
+def governs(rel: str) -> str:
+    """``"guidance"`` when a glob of the guidance class matches the
+    project-relative path; ``"set"`` when one of the three specification
+    classes does and the brief class does not; else ``""``."""
+    posix = Path(rel).as_posix()
+    classes = load_policy("classes")
+    if _any_class(classes, (_GUIDANCE_CLASS,), posix):
+        return "guidance"
+    if _any_class(classes, _SPEC_CLASSES, posix) and not _any_class(
+        classes, (_BRIEF_CLASS,), posix
+    ):
+        return "set"
+    return ""
+
+
+def _any_class(classes, names, posix: str) -> bool:
+    for name in names:
+        for glob in classes.get(name, {}).get("globs", []):
+            if glob_regex(glob).fullmatch(posix):
+                return True
+    return False
+
+
+def reason(lock: Lock) -> str:
+    """The block sentence of one lock; the ``set`` sentence is the one
+    ``catalogue``'s interim rule read."""
+    if lock.kind == "set":
+        return f"{lock.rel}: the specification is approved and locked; it changes in an amendment run"
+    if lock.kind == "guidance":
+        return f"{lock.rel}: guidance is locked while a cycle is open; it is edited between cycles"
+    frozen = {
+        "adr": "an approved specification accepted this decision record",
+        "verification-property": "this property is proven",
+        "story": "this story is delivered",
+    }
+    return f"{lock.rel} is frozen: {frozen.get(lock.artifact, f'this {lock.artifact} is final')}"
+
+
+def write_lock(project, rel: str) -> Lock | None:
+    """The lock a write of ``rel`` meets now, or ``None`` when none does.
+
+    Raises :class:`LockUnmeasured` for a path it cannot place — a ``lock``
+    cell nothing answers for, a stem no record can carry — and the
+    predicates' :class:`~vsdd.state.store.StoreCorrupt`; nothing else. The
+    order is the plan's D4: a kind the record stores freeze, then guidance,
+    then the specification set.
+    """
+    posix = Path(rel).as_posix()
+    kind_name = A.kind_of(posix)
+    registry_ = A.registry()
+    row = registry_.kinds.get(kind_name) if kind_name is not None else None
+    cell = row.lock if row is not None else ""
+    if cell and cell != "spec":
+        if kind_name not in DEC.FROZEN_KINDS:
+            raise LockUnmeasured(
+                f"{posix}: the {kind_name} row's lock cell {cell!r} is answered by no record store",
+                cause="unanswered_cell",
+            )
+        if not _placed(row, posix):
+            raise LockUnmeasured(f"{posix}: no record can carry this stem", cause="unplaced_stem")
+        if DEC.artifact_locked(project, posix):
+            return Lock("frozen", posix, kind_name or "")
+    klass = governs(posix)
+    if klass == "guidance" and DEC.guidance_locked(project):
+        return Lock("guidance", posix, kind_name or "")
+    if klass == "set" and DEC.spec_locked(project):
+        return Lock("set", posix, kind_name or "")
+    return None
+
+
+def _placed(row, posix: str) -> bool:
+    """Whether the record stores can place the file: a kind with a ``stem``
+    cell (flags-core's, read by ``getattr``) places it by the registry's own
+    id reader, any other by its stem being a segment a record can carry."""
+    if getattr(row, "stem", ""):
+        return row.id_of(posix) is not None
+    try:
+        safe_segment(Path(posix).stem)
+    except StoreRefused:
+        return False
+    return True
+
+
+def taken(root, rel: str, text: str) -> list[A.Problem]:
+    """The ``id_mismatch`` problems of the item headings of ``text``: an id
+    the file defines twice, or one another file of its directory and kind
+    defines. An unreadable neighbour is one ``unreadable`` problem. Never
+    raises."""
+    problems: list[A.Problem] = []
+    posix = Path(rel).as_posix()
+    kind_name = A.kind_of(posix)
+    if kind_name in (None, "_unknown"):
+        return problems
+    registry_ = A.registry()
+    items = [item for item in (registry_.items or {}).values() if item.in_kind == kind_name]
+    if not items:
+        return problems
+    root = Path(root)
+    heads = A.defined_items(text, kind_name)
+    seen: set[str] = set()
+    counted: dict[str, int] = {}
+    for ident, _title in heads:
+        counted[ident] = counted.get(ident, 0) + 1
+    for ident, _title in heads:
+        if counted[ident] > 1 and ident not in seen:
+            seen.add(ident)
+            problems.append(
+                A.Problem(
+                    posix,
+                    "id_mismatch",
+                    f"{ident} is defined more than once by this file",
+                    "error",
+                )
+            )
+    defined_elsewhere = _neighbour_items(root, posix, kind_name, problems)
+    for ident, _title in heads:
+        if counted.get(ident, 0) > 1:
+            continue  # the twice-defined answer is given above
+        other = defined_elsewhere.get(ident)
+        if other is None:
+            continue
+        message = f"{ident} is already taken: {other} defines it"
+        nxt = _next_free(root, items, ident)
+        if nxt:
+            message += f"; the next free id is {nxt}"
+        problems.append(A.Problem(posix, "id_mismatch", message, "error"))
+    return problems
+
+
+def _neighbour_items(root: Path, rel: str, kind_name: str, problems: list) -> dict[str, str]:
+    """The item ids the other files of ``rel``'s directory and kind define,
+    as ``id -> defining path``; an unreadable neighbour is one ``unreadable``
+    problem in ``problems``."""
+    defined: dict[str, str] = {}
+    directory = Path(rel).parent
+    try:
+        entries = sorted(os.scandir(root / directory), key=lambda entry: entry.name)
+    except OSError:
+        return defined
+    for entry in entries:
+        if not entry.is_file() or entry.name == Path(rel).name:
+            continue
+        other = (directory / entry.name).as_posix()
+        if A.kind_of(other) != kind_name:
+            continue
+        try:
+            other_text = (root / other).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            problems.append(
+                A.Problem(other, "unreadable", f"{other} cannot be read or decoded: {exc}", "error")
+            )
+            continue
+        for ident, _title in A.defined_items(other_text, kind_name):
+            defined.setdefault(ident, other)
+    return defined
+
+
+def _next_free(root, items, ident: str) -> str:
+    """The next free id of the item ``ident`` belongs to, when the allocator
+    answers: a grouped item needs its group spelled, which the caller's scan
+    does not carry, and then no id is named."""
+    for item in items:
+        if item.pattern.fullmatch(ident) is None:
+            continue
+        try:
+            return A.next_id(root, item.name)
+        except A.ArtifactError:
+            return ""
+    return ""
+
+
+def tree_problems(project, rels=None, *, condition) -> list[A.Problem]:
+    """The lock problems of ``vsdd validate`` (the plan's D5, D6), never
+    raising: a checked file changed since the last state commit under a lock
+    that counts is ``artifact_frozen``; a whole-tree run adds the set changed
+    after its approval; anything unmeasurable — no mount, a corrupt record, a
+    git fault — is one ``lock_unreadable`` error."""
+    try:
+        return _tree_problems(project, rels, condition)
+    except (LockUnmeasured, StoreError, GitError, OSError) as exc:
+        return _unreadable(exc)
+
+
+def _unreadable(exc: Exception) -> list[A.Problem]:
+    return [
+        A.Problem(
+            ".factory",
+            "lock_unreadable",
+            f"the lock of the state directory cannot be read: {exc}",
+            "error",
+        )
+    ]
+
+
+def _tree_problems(project, rels, condition) -> list[A.Problem]:
+    if condition != "ready":
+        return [
+            A.Problem(
+                ".factory",
+                "lock_unreadable",
+                f"the state directory is not mounted (condition {condition!r}); "
+                "nothing says what changed since the last state commit",
+                "error",
+            )
+        ]
+    root = root_of(project)
+    changed = set(A.changed_paths(root))
+    selected = changed if rels is None else changed.intersection(rels)
+    problems: list[A.Problem] = []
+    set_counts: bool | None = None
+    for rel in sorted(selected):
+        lock = write_lock(project, rel)
+        if lock is None:
+            continue
+        if lock.kind == "set":
+            # D5: a set lock counts only when the approval no longer holds —
+            # while the digest matches, the files are as approved.
+            if set_counts is None:
+                set_counts = not DEC.spec_approved(project)[0]
+            if not set_counts:
+                continue
+        problems.append(
+            A.Problem(
+                rel,
+                "artifact_frozen",
+                reason(lock) + "; it differs from the last state commit",
+                "error",
+            )
+        )
+    if rels is None:
+        stale = _set_stale_uncommitted(project, selected)
+        if stale is not None:
+            problems.append(stale)
+    return problems
+
+
+def _set_stale_uncommitted(project, selected: set[str]):
+    """The whole-tree row: the set locked, its decision stale — the digest
+    no longer matches — and no file of the set among the changed paths, so
+    the change is already committed (the plan's D5 row three)."""
+    if not DEC.spec_locked(project):
+        return None
+    latest = DEC.latest_decision(project, "spec")
+    if latest is None:
+        return None
+    qualified, _record = latest
+    if DEC.decision_status(project, qualified) != "stale":
+        return None
+    from .digests import spec_file_set
+
+    set_files = set(spec_file_set(project))
+    if selected & set_files:
+        return None
+    return A.Problem(
+        ".factory/specs",
+        "artifact_frozen",
+        f"the specification changed after {qualified} approved it, and the change is committed",
+        "error",
+    )

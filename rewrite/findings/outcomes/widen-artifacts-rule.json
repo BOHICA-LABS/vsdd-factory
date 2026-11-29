@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SL1-17",
+    "outcome": "fixed",
+    "what_was_done": "The reader keeps the hooks.md superset; flatness and the 200-character line are held for artifacts by the registry check and proven through the rule (r::content: a nested map and a 203-character frontmatter line are frontmatter_invalid), and rules/artifacts.md now says which constraint holds where: the reader's superset in its last paragraph, the artifact's narrower flat form named as [[topic:artifact-rules]]'s.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; next/tests/hooks/test_artifacts_rule_rule.py (r::content); rewrite/spec/rules/artifacts.md"
+  },
+  {
+    "id": "SL1-18",
+    "outcome": "fixed",
+    "what_was_done": "rules/artifacts.md lists a bare ISO date among the scalars the reader takes; the reader itself already read it (tests/unit/test_frontmatter.py, built at the slice), so only the spec sentence was owed.",
+    "where": "rewrite/spec/rules/artifacts.md (last paragraph); next/tests/unit/test_frontmatter.py"
+  },
+  {
+    "id": "PR9-tools-2",
+    "outcome": "fixed",
+    "what_was_done": "edits.result is worded for Edit alone: no MultiEdit row is modelled and a call naming another tool is not_an_edit; the two normalising rows the probe measured are built (a CRLF target matched with line ends folded to LF and written back CRLF, new_string included; an old_string found only after curly/straight quote folding applied, new_string taking the file's quote style); the unit's registry row and hooks contributions carry Edit and Write only. The 'byte-for-byte new_string' sentence of the finding is not built, per the launch note. The MultiEdit mentions in files other units own are recorded as WB-artifacts-rule-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py; next/tests/unit/test_artifacts_rule_edits.py; next/tests/hooks/test_artifacts_rule_rule.py; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+  },
+  {
+    "id": "PR9-tools-3",
+    "outcome": "fixed",
+    "what_was_done": "As the launch note rules: file_path is judged exactly as the hook gives it - absolute, dot segments resolved, links not followed - and that is where the file lands (the typed-path claims of the finding are withdrawn, and the stray-folder half needs no row because hooks see trailing whitespace stripped for non-.md/.mdx paths); the checks judge the hook-logged tool_input, never a dictated expectation.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py; next/plugins/vsdd-factory/py/vsdd/hooks/edits.py; rewrite/spec/rules/artifacts.md"
+  }
+]

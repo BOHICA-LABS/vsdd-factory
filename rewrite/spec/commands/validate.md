@@ -28,8 +28,22 @@ item is reported when at least one of its defining files is among the files chec
 tree. A `toml` or `json` body must parse (`frontmatter_invalid`), a `raw` file is checked for its size
 only, and for a kind with a template the frontmatter block is flat: a line over 200 characters, or
 starting with a space or a dash, is `frontmatter_invalid`. Every reference is checked for existence — a
-kind's file by its derived path, an item by its heading, the items read from the whole tree. The check
-of the lock itself is `artifacts-rule`'s (the hook design's batch side), not this command's.
+kind's file by its derived path, an item by its heading, the items read from the whole tree.
+
+## The lock
+
+The command carries the write-time lock of [[rule:artifacts]] over the files it checks. A checked file
+is `artifact_frozen` when git reports it changed since the last state commit and the lock answers; the
+reason is the lock's own sentence, then "it differs from the last state commit". A `set` lock counts
+only while the approval no longer holds — while the digest still matches, the files are as approved.
+A whole-tree run adds one row of its own: the set locked, its decision read stale, and no file of the
+set among the changed paths — the change is already committed — reported at `.factory/specs` as "the
+specification changed after \<id\> approved it, and the change is committed". With `--changed` or
+explicit paths the row is not added: the check speaks of the files it was given.
+
+When the state directory is not mounted, nothing says what changed: one `lock_unreadable` error. The
+same answer carries a record the lock must read that does not parse, and a git fault: the lock is
+never silently switched off. `artifact_frozen` and `lock_unreadable` are errors (exit 1).
 
 ## Who may call it
 
@@ -40,4 +54,7 @@ own CI and called by [[command:status]] for files changed since the last flush.
 
 One JSON object under `--json` ([[topic:command-conventions]]). A register over its limit is a warning
 with exit 0, in every mode, so it can never turn a project's CI red. A structural defect is the negative
-answer (exit 1); a usage or environment error exits 2.
+answer (exit 1); a usage or environment error exits 2. The one exception is the lock's no-mount answer
+and its kin: when the lock cannot be read — the state directory not mounted, a record it must read that
+does not parse, a git fault — the answer is the `lock_unreadable` error with exit 1, an environment
+fault that is still a defect of the check.

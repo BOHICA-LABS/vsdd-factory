@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-artifacts-rule-C2-1",
+    "origin": "widening artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_artifacts_rule_edits.py (_Reference.apply, TestSecond.test_three_hundred_seeded_edits)",
+    "problem": "Caused by the fix of WR-artifacts-rule-15. The clause it mirrored into _Reference.apply reads (\"‘\" in span and '\"' in new): for the single family it tests the straight double quote, not \"'\". Measured: _Reference.apply('say ‘hi’ now', \"say 'hi' now\", \"say 'yo' now\", False) returns 'say ’yo’ now', where edits.result raises unnormalized. With new 'say \"yo\" now' it returns 'unnormalized', where edits.result computes 'say \"yo\" now'. e::second cannot see this, because its alphabet holds neither ‘ nor ”: no seeded span holds a single opening quote or a closing double. Measured on a clone of the mark: with the new raise removed from edits._replace, the 300 seeded edits still pass, and only the hand test fails. The fix's account says the two cases are 'mirrored in _Reference'.",
+    "proposed_resolution": "In _Reference.apply, test \"'\" in new for the single family. Add '‘' and '”' to TestSecond's alphabet, and put _Reference's refusals in the code's order (unnormalized before old_ambiguous), keeping 'agreed > 150'. If WR-artifacts-rule-15's one rule is adopted, write _Reference from that rule instead. Break: the new raise removed from edits._replace must fail test_three_hundred_seeded_edits as well as the hand test.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-artifacts-rule-C2-2",
+    "origin": "widening artifacts-rule, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_tree_problems, tree_problems), rewrite/spec/rules/artifacts.md (the lock-order paragraph, lines 69-73)",
+    "problem": "Caused by the fix of WR-artifacts-rule-C1-2, together with the earlier split of WR-artifacts-rule-15. The lock paragraph now says 'a stem no record of the kind can carry is refused id_mismatch', and the spec's Backstop says the same module backs vsdd validate. Validate's lock check does otherwise. _tree_problems calls write_lock for each changed path, and the LockUnmeasured with cause unplaced_stem reaches tree_problems' catch. The catch turns it into one whole-tree lock_unreadable ('the lock of the state directory cannot be read: ...: no record can carry this stem') and drops every other lock row of the run. Measured on the unit's fixture (test_artifacts_rule_validate.locked_project): a changed prd under a stale approval, beside a new .factory/specs/architecture/decisions/ADR-0~2.md. bin/vsdd validate --json (whole tree, and with that path) exits 1 with frontmatter_invalid and id_mismatch for the ADR and lock_unreadable at .factory; the prd's artifact_frozen row is missing. The exit is still 1, so nothing passes; the message misleads, and the frozen file's row appears only after the stem is fixed.",
+    "proposed_resolution": "In artifact_lock._tree_problems, catch LockUnmeasured for each path. For cause unplaced_stem, add no frozen row for that path (the content check's id_mismatch already names the file, as measured), still weigh its guidance and set locks as write_lock does after its frozen step, and go on with the loop. Cause unanswered_cell, StoreError, GitError and OSError keep the one lock_unreadable. If the whole-tree answer is meant instead, say so in rules/artifacts.md's lock paragraph and in commands/validate.md. Test in test_artifacts_rule_validate.py: the case above gives id_mismatch for the ADR, artifact_frozen for the prd and no lock_unreadable. Break: the current catch.",
+    "packages": ["H4", "S1"],
+    "on_slice_path": false
+  }
+]

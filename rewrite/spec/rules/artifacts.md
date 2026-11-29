@@ -13,7 +13,7 @@ must be a valid artifact of its kind.
 | Registration | |
 |---|---|
 | Kind | gate |
-| Runs on | `PreToolUse`, tools `Edit`, `Write`, `MultiEdit` |
+| Runs on | `PreToolUse`, tools `Edit`, `Write` (the platform has no `MultiEdit` tool) |
 | Result | `Block` |
 | Fails | closed — "the write would land; the agent can simply retry once the fault is fixed" |
 | Relax | yes |
@@ -22,9 +22,14 @@ must be a valid artifact of its kind.
 ## How it works
 
 The rule looks up the target path in `artifacts.toml` and validates `ctx.new_content`, the text the
-file would contain after the call. Because it runs on `PreToolUse`, an invalid artifact never reaches
+file would contain after the call, as `vsdd.hooks.edits.result` computes it; a call it cannot compute
+is blocked `edit_unmeasured`. Because it runs on `PreToolUse`, an invalid artifact never reaches
 the disk. The old validators ran after the write, could only complain, and needed a marker file and two
 more hooks to cope when they timed out.
+
+Every form of the call's path is judged: the place the call names and the place it lands, and a call
+none of whose paths carries a `.factory` component — compared case-insensitively, since a folding
+filesystem spells the directory in any case — is left alone entirely, no state module imported.
 
 The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` policy, are
 [[table:artifacts]]; there is one copy, which the state design owns and this rule reads.
@@ -34,14 +39,17 @@ The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` pol
 | Check | Reason code |
 |---|---|
 | Path matches no known kind | `unknown_artifact_path` |
-| The file cannot be read or decoded when the tree is checked as a whole (`vsdd validate`, `flush`) — a write-time check always holds the text, so this code arises only there | `unreadable` |
+| The file cannot be read or decoded when the tree is checked as a whole (`vsdd validate`, `flush`) — a write-time check always holds the text, so this code arises only there; at a write, only for a neighbour of an item file | `unreadable` |
 | The file is locked (below) | `artifact_frozen` |
+| The call cannot be computed from what the platform gives — another tool, a field missing or of another type, a target that is no file or cannot be read, an `old_string` that is empty, absent or ambiguous, a file that mixes CRLF and lone LF line ends, or a replaced span holding an opening quote (`new_string`'s straight spelling unplaced). `Write` is always a way through | `edit_unmeasured` |
+| A record the lock must read does not parse, a lock cell nothing answers for, or a form of the call's path the project cannot place | `lock_unreadable` |
 | Frontmatter missing, outside the supported subset, or a required key absent or of the wrong type | `frontmatter_invalid` |
-| Identifier does not match the pattern, the file name, or the directory `dir` derives from it; or the identifier is already taken (the message names the next free one) | `id_mismatch` |
+| Identifier does not match the pattern, the file name, or the directory `dir` derives from it; a stem no record of the kind can carry; or the identifier is already taken: an item heading another file of the directory defines it (the message names the next free one, when the allocator answers) | `id_mismatch` |
 | The status value is not one the kind's frontmatter lists. The lists hold only values an agent may set (`draft`, `retired`, `dropped`, and so on); `approved`, `ready`, `done`, `proven` and `accepted` are computed from records and are in no list, so an agent that writes one is refused by the ordinary frontmatter check. There is no separate `code_only_value` check | `frontmatter_invalid` |
 | A reference is not a well-formed identifier of the referenced kind. Whether the artifact exists is not checked at the write, because stages write in an order (contracts before subsystems) and in parallel (stories by epic); `vsdd gate spec`, `vsdd gate plan`, `vsdd validate` and approval check existence | `reference_malformed` at the write; `dangling_reference` at a gate |
+| An acceptance criterion names a contract the grammar refuses | `criterion_contract` |
 | A required heading is missing | `heading_missing` |
-| Content exceeds the size cap (a write that makes the file smaller is always allowed) | `size_cap` |
+| Content exceeds the size cap; a write that does not make an over-cap file larger is allowed | `size_cap` |
 | A forbidden pattern is present | `forbidden_pattern` |
 | A table row has the wrong number of cells | `table_malformed` |
 
@@ -58,12 +66,26 @@ that edit leaves the approval current. Or the file is individually frozen whatev
 a decision record an approved `spec` decision accepted, a proven property, a done story
 (`artifact_locked(project, path)`). One record read per guarded write.
 
+The lock is weighed in an order: first the kind's own frozen answer, when its row carries a `lock`
+cell the record stores answer for; then the guidance class while a cycle is open; then the
+specification set. A path the lock cannot measure is never taken as unlocked: a `lock` cell nothing answers for, or a
+form of the call's path the project cannot place, is refused `lock_unreadable`; a stem no record of
+the kind can carry is refused `id_mismatch`, a fault of the file's name against its kind.
+
+Blocks are five at most: the fifth's reason names how many more there were. Advices — the warning
+severities of the registry — are delivered beside them.
+
 ## Backstop
 
-The same module backs `vsdd validate` ([[command:validate]]), which workflows and CI call at gates.
-That is the backstop for anything that reached the disk some other way.
+The same module backs `vsdd validate` ([[command:validate]]), which workflows and CI call at gates,
+and `validate` carries the lock check too, for the files changed since the last state commit. That is
+the backstop for anything that reached the disk some other way: the write-time check reads the call as
+`edits.result` models it, and what reaches the disk another way, or differs from the model, is judged
+by flush, which checks the content a commit carries, and by `vsdd validate`, which checks the lock.
 
 The frontmatter reader this rule uses accepts one `---` fenced block at the top of a file containing
-scalars (string, integer, boolean, null), flow lists (`[a, b]`), block lists of scalars, and one level
-of nested mapping. Anything else raises an error with a line number, which this rule reports as a
-block (the reader is the one described in [[topic:hook-runner]]).
+scalars (string, integer, boolean, null, a bare ISO date included), flow lists (`[a, b]`), block
+lists of scalars, and one level of nested mapping. Anything else raises an error with a line number,
+which this rule reports as a block (the reader is the one described in [[topic:hook-runner]]). An
+artifact's own frontmatter is narrower: flat lines of at most 200 characters
+([[topic:artifact-rules]]), which the registry check holds.

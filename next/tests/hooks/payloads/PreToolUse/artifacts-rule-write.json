@@ -1,0 +1,13 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "session_id": "sess_artifacts",
+  "agent_type": "vsdd-factory:product-owner",
+  "agent_id": "agent-1",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "tool_input": {
+    "file_path": "{root}/.factory/specs/product/prd.md",
+    "content": "---\ntitle: Requirements\nstatus: draft\n---\n\nGoals and scope.\n"
+  }
+}

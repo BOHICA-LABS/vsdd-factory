@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-artifacts-rule-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The BoomFinder phase is restored: the break 'translate every ImportError of the import' fails test_tx_new_content_absent. But the same hunk dropped a second phase of WR-hook-core-3's test, the base's 'None entry in sys.modules' phase. It was the only phase that reached new_content's ModuleNotFoundError branch (hooks/model.py, the 'if exc.name == \"vsdd.hooks.edits\"' translation). The AbsentFinder phase that replaced it says 'the branch the plan's break named, still reached', but it reaches the ImportError branch: CPython's _handle_fromlist swallows a ModuleNotFoundError for an absent from-list name, and the from-import then raises \"cannot import name 'edits'\". Measured on a clone of the mark: with that translation replaced by a bare raise, test_hook_core_ctx.py, test_gate_guard_paths.py, test_gate_guard_faults.py and tests/cross/test_hook_core__artifacts_rule.py give 29 passed. Restoring the base's phase beside the real module (monkeypatch.delattr(vsdd.hooks, 'edits', raising=False); monkeypatch.setitem(sys.modules, 'vsdd.hooks.edits', None); expect ContextUnavailable) gives 20 passed unbroken and fails on that break.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py"
+  },
+  {
+    "id": "WR-artifacts-rule-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3 and 4, and the supersedes half of part 5, hold: each break fails a test. Part 2 is open. The break 'judge ctx.target only' (paths.forms_of(ctx.target, ...) in check) fails none of the unit's 68 tests. Both added cases (prd-link.md outside the state directory linking to the prd, and a write through the alias) land on the state form, which ctx.target already names. The reviewer's case, a link out of the state directory, measured on the clone: .factory/specs/product/prd.md made a symlink to a file outside .factory, set locked, a Write of 'garbage\\n' to it. It exits 10 artifact_frozen unbroken and 0 under the break. The glob half of part 5 is open. test_r_unknown's regex (\\.factory/\\S+?)(?:[;.]|$) stops at the first '.', so from '.factory/stories/E-*/S-*.md' it captures '.factory/stories/E-*/S-*', and 'glob in row.raw_glob' only tests containment. A glob of no kind passes: the break that appends '.bak' to the listed glob in _kind_globs passes test_r_unknown.",
+    "where": "next/tests/hooks/test_artifacts_rule_rule.py"
+  },
+  {
+    "id": "WR-artifacts-rule-12",
+    "outcome": "not-fixed",
+    "what_was_done": "WB-artifacts-rule-5 is addressed to S2a, and WB-artifacts-rule-1 now names the code sites by package. The record still leaves out sites that name MultiEdit. Spec prose: topics/rule-model.md:19, :44 and :47 (the new_content row, 'For Write, Edit and MultiEdit', this unit's own interface), topics/hook-runner.md:53 (the edits.py line, 'after a Write, Edit or MultiEdit') and tables/events.toml:36, all H1; topics/hook-wiring.md:38 (B4b); rules/tests-first.md:17 (H5); rules/gate-guard.md:15 and :148 and rules/auto-allow.md:151 (H6); rules/purity-advice.md:15 and :36 (H9); rules/write-scopes.md:16 and topics/seams-hooks.md:20 (H3). Payload fixtures: tests/hooks/payloads/PreToolUse/gate-guard-multiedit.json (H6) and walls-write-multiedit.json (H3). 'The tests that enumerate tools (their owners)' names no file and no package.",
+    "where": "rewrite/findings/sources/extra-widen-artifacts-rule.json"
+  },
+  {
+    "id": "WR-artifacts-rule-13",
+    "outcome": "not-fixed",
+    "what_was_done": "At the mark, three changed files lie outside the unit's paths.txt lines, not one: next/tests/hooks/test_hook_core_ctx.py (launch note 3), next/tests/hooks/test_walls_read_registry.py (WR-artifacts-rule-3) and rewrite/spec/tables/rules.toml (WR-artifacts-rule-11). The fixer's correction says 'the one changed file outside the unit's lines is tests/hooks/test_hook_core_ctx.py', which is wrong for this tree (paths.txt lines 500 to 514 of wave 2).",
+    "where": "rewrite/plans/widen/wave-2/paths.txt"
+  },
+  {
+    "id": "WR-artifacts-rule-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Open list for H4, measured again. Three items hold, each break failing its test: mixed line ends answer 'unnormalized', a span holding only opening quotes answers 'unnormalized', and an unplaceable stem answers id_mismatch. One case of the restyle class remains: a span holding both members of a family. 'say ‘hi’ now' with old_string \"say 'hi' now\" and new_string \"say 'yo' now\" gives 'say ’yo’ now'. 'say “hi” now' with new_string 'say \"yo\" now' gives 'say ”yo” now'. Every straight quote of new_string takes the closing form. platform-proven-7 item 86 measured only that curly quotes reached the disk, not whether each was opening or closing. The test of the both-member span uses new_string 'ok', which has no quote.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py"
+  }
+]

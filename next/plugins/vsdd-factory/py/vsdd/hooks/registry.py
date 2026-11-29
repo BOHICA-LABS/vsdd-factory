@@ -409,6 +409,18 @@ RULES: tuple[RuleEntry, ...] = (
             "carries no scenario text to the main session."
         ),
     ),
+    RuleEntry(
+        id="artifacts",
+        on=(("PreToolUse", ("Edit", "Write")),),
+        kind="gate",
+        fail="closed",
+        spike_exempt=True,
+        summary=(
+            "The file's content after the call is a valid artifact of its kind: path, "
+            "identifier, frontmatter, headings, references, size cap, frozen status, "
+            "forbidden patterns"
+        ),
+    ),
     # <<< rules
 )
 

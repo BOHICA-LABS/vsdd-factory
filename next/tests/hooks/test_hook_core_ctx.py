@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-import types
 
 import pytest
 
@@ -49,10 +48,11 @@ class _EditUnreadable(ContextUnavailable):
 
 @pytest.fixture()
 def fake_edits(monkeypatch):
-    """The stand-in stood in `sys.modules` only; never a product copy."""
-    module = types.ModuleType("vsdd.hooks.edits")
-    module.result = _FakeEdits.result
-    monkeypatch.setitem(sys.modules, "vsdd.hooks.edits", module)
+    """The stand-in patches one attribute of the real module, now that the
+    unit artifacts-rule has built it: a whole-module stand-in under
+    `sys.modules` cannot win the from-import once the real module is
+    imported (the launch note's named hunk)."""
+    monkeypatch.setattr("vsdd.hooks.edits.result", _FakeEdits.result)
     _FakeEdits.calls = 0
     _FakeEdits.fault = None
     monkeypatch.setattr(_FakeEdits, "fault", None)
@@ -86,49 +86,84 @@ def test_tx_new_content(tmp_path, fake_edits):
 
 
 def test_tx_new_content_absent(tmp_path, monkeypatch):
-    """5.1: no module at all reads `ContextUnavailable`; a module without
-    `result` reads that AttributeError — the reading rule's crash; another
-    `ImportError` leaves the property untranslated."""
+    """5.1: the three exits of `new_content`'s import, each named by its
+    break — a `ModuleNotFoundError` naming `vsdd.hooks.edits` reads
+    `ContextUnavailable` (the plan's break: a bare raise loses the
+    quarantine); the `ImportError` "cannot import name 'edits'" CPython's
+    from-list handling raises for an absent submodule reads it too; any
+    other `ImportError` leaves the property untranslated, the reading
+    rule's crash; a module without `result` likewise."""
     project = helpers.make_project(tmp_path)
 
-    # A fresh Ctx per phase: the fault is cached once a call.
-    monkeypatch.delitem(sys.modules, "vsdd.hooks.edits", raising=False)
-    with pytest.raises(ContextUnavailable):
-        make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
+    # A fresh Ctx per phase: the fault is cached once a call. The module is
+    # built now (artifacts-rule), so each phase faults one link of the
+    # import the property makes — a whole-module stand-in under
+    # `sys.modules` cannot win the from-import once the module is imported
+    # (the launch note's named hunk).
 
-    # A module present but without `result`: the AttributeError escapes.
-    hollow = types.ModuleType("vsdd.hooks.edits")
-    monkeypatch.setitem(sys.modules, "vsdd.hooks.edits", hollow)
+    # An unqualified exit: a module present but without `result` — the
+    # AttributeError escapes.
+    import vsdd.hooks.edits as real_edits
+
+    monkeypatch.delattr(real_edits, "result")
     with pytest.raises(AttributeError):
         make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
+    monkeypatch.undo()
 
-    # Another ImportError — one `edits.result` itself raises — leaves the
-    # property untranslated: the reading rule's crash, not a quarantine.
-    def faulty_result(tool, tool_input, target):
-        raise ImportError("circular import inside result")
-
-    faulty = types.ModuleType("vsdd.hooks.edits")
-    faulty.result = faulty_result
-    monkeypatch.setitem(sys.modules, "vsdd.hooks.edits", faulty)
-    with pytest.raises(ImportError) as exc_info:
-        make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
-    assert "circular import inside result" in str(exc_info.value)
-
-    # A None entry in sys.modules: the submodule import halts with a
-    # ModuleNotFoundError naming vsdd.hooks.edits, and the property reads
-    # ContextUnavailable — the branch the plan's break named, now reached by
-    # a test (WR-hook-core-3).
+    # Exit 1, the ModuleNotFoundError translation (WR-hook-core-3,
+    # WR-artifacts-rule-5): a None entry in sys.modules makes the submodule
+    # import halt with a ModuleNotFoundError naming vsdd.hooks.edits, and
+    # the parent attribute gone, the from-list handling re-raises it rather
+    # than folding it into "cannot import name": the property reads
+    # ContextUnavailable. Break: the translation replaced by a bare raise.
     import vsdd.hooks
 
     monkeypatch.delattr(vsdd.hooks, "edits", raising=False)
     monkeypatch.setitem(sys.modules, "vsdd.hooks.edits", None)
     with pytest.raises(ContextUnavailable):
         make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
+    monkeypatch.undo()
 
-    # An ImportError raised by the import machinery itself — a meta-path
-    # finder that faults — escapes untranslated (WR-hook-core-3): only the
-    # absent module is quarantined, not every ImportError on the path.
+    # Exit 2, the cannot-import translation: with both caches the
+    # from-import consults cleared — the sys.modules entry and the parent
+    # package's attribute — a finder answering the module's name with a
+    # ModuleNotFoundError has that error folded by CPython's from-list
+    # handling into ImportError "cannot import name 'edits'", which the
+    # property also reads ContextUnavailable. Break: the cannot-import
+    # translation replaced by a bare raise.
     monkeypatch.delitem(sys.modules, "vsdd.hooks.edits", raising=False)
+    monkeypatch.delattr(vsdd.hooks, "edits")
+
+    class AbsentFinder:
+        def find_spec(self, name, path=None, target=None):
+            if name == "vsdd.hooks.edits":
+                raise ModuleNotFoundError("No module named 'vsdd.hooks.edits'", name=name)
+            return None
+
+    monkeypatch.setattr(sys, "meta_path", [AbsentFinder(), *sys.meta_path])
+    with pytest.raises(ContextUnavailable):
+        make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
+    monkeypatch.undo()
+
+    # Exit 3, an ImportError `edits.result` itself raises: it escapes
+    # untranslated — the reading rule's crash, not a quarantine.
+    def faulty_result(tool, tool_input, target):
+        raise ImportError("circular import inside result")
+
+    monkeypatch.setattr(real_edits, "result", faulty_result)
+    with pytest.raises(ImportError) as exc_info:
+        make_ctx(project, {"tool_name": "Edit", "tool_input": {"file_path": "x"}}).new_content
+    assert "circular import inside result" in str(exc_info.value)
+    monkeypatch.undo()
+
+    # Exit 3 again: an ImportError raised by the import machinery itself —
+    # a meta-path finder that faults — escapes untranslated
+    # (WR-hook-core-3): only the absent module is quarantined, not every
+    # ImportError on the path. The finder faults for the module's own
+    # name, whose caches the from-import consults are cleared first, as in
+    # the phase above.
+    monkeypatch.delitem(sys.modules, "vsdd.hooks.edits", raising=False)
+    monkeypatch.delattr(vsdd.hooks, "edits", raising=False)
 
     class BoomFinder:
         def find_spec(self, name, path=None, target=None):

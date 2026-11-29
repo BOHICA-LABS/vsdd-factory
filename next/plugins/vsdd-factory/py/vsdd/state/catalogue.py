@@ -970,17 +970,16 @@ def stamp(root, kind: str, name: str = "", values=None, *, config) -> dict:
                 if (root / rel).exists():
                     return {"kind": kind, "id": "", "path": rel, "created": False}
                 ident = row.id_of(rel) or Path(rel).stem
-            if rel.startswith(".factory/specs/") and kind != "brief":
-                # the lock rule of new (1.3): the specification set is locked
-                # as a whole while decisions.spec_locked holds, the brief
-                # apart.
-                from . import decisions
+            # The lock rule of new (1.3), one reader for every lock: the
+            # specification set while it is approved and no amendment runs,
+            # the two guidance files while a cycle is open, and the record
+            # stores' frozen kinds (artifact_lock; flags-core adds its
+            # branch above this lock line).
+            from . import artifact_lock
 
-                if decisions.spec_locked(root):
-                    raise ArtifactError(
-                        "the specification is approved and locked; "
-                        "it changes in an amendment run"
-                    )
+            lock = artifact_lock.write_lock(root, rel)
+            if lock is not None:
+                raise ArtifactError(artifact_lock.reason(lock))
             if row.fm_spec is None:
                 text = skeleton  # a comments skeleton: stamped as it stands
             else:

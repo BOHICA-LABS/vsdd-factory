@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-artifacts-rule-1",
+    "outcome": "fixed",
+    "what_was_done": "SELFTEST_CASES' pointer file now reads 'gitdir: {root}/.statemachine' and the payload carries agent_type 'vsdd-factory:story-writer' and agent_id 'selftest'. tests/unit/test_session_rules_selftest.py: 9 passed (3 failed at the mark). Added r::selftest (test_r_selftest) running the case through the real launcher via cmd_hooks._run_case, asserting blocked as artifacts/unknown_artifact_path and wrong_block with write-scopes/state_unmounted when the gitdir typo is restored; the wrong_block assertion is the typo break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (SELFTEST_CASES); test at next/tests/hooks/test_artifacts_rule_rule.py::test_r_selftest"
+  },
+  {
+    "id": "WR-artifacts-rule-2",
+    "outcome": "fixed",
+    "what_was_done": "x2 and x3 build their project with helpers.make_project(tmp_path) so gate-guard runs inside a project; x2's second edit is '\"a\": 1' to '\"disableAllHooks\": true', which keeps the settings file valid JSON and lands settings_disables; x3's fixture entry is given on=(('PreToolUse', ('Edit',),),) so the rule runs on the Edit.",
+    "where": "next/tests/cross/test_hook_core__artifacts_rule.py; tests/cross/test_hook_core__artifacts_rule.py: 3 passed"
+  },
+  {
+    "id": "WR-artifacts-rule-3",
+    "outcome": "fixed",
+    "what_was_done": "The sanctioned hunk: main's Write of the brief in the registry test carries a valid brief ('---\\ntitle: The brief\\nstatus: draft\\n---\\n\\nthe brief\\n'); the case-variant path spelling it exercises is untouched. Hunk owner H3; the hunk line for next/tests/hooks/test_walls_read_*.py sits in paths.txt already.",
+    "where": "next/tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source; tests/hooks/test_walls_read_registry.py: 5 passed"
+  },
+  {
+    "id": "WR-artifacts-rule-4",
+    "outcome": "fixed",
+    "what_was_done": "_mentions_state compares each path component case-insensitively (part.casefold() == '.factory'), so a case variant of the directory cannot skip the rule on a folding filesystem. The spec sentence in rewrite/spec/rules/artifacts.md now states the case-insensitive comparison. r::names gained a '*' name, a '[' name and, under hook_paths._folds, Writes of '.FACTORY/...' and '.Factory/...' onto the locked prd, each asserted artifact_frozen. Break verified: reverting to the exact comparison fails test_r_names.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_mentions_state); next/tests/hooks/test_artifacts_rule_rule.py::test_r_names; rewrite/spec/rules/artifacts.md"
+  },
+  {
+    "id": "WR-artifacts-rule-5",
+    "outcome": "fixed",
+    "what_was_done": "The BoomFinder phase of test_tx_new_content_absent again exercises the property: sys.modules['vsdd.hooks.edits'] and the parent package's edits attribute are cleared, the finder raises ImportError('other') for vsdd.hooks.edits itself, and the test expects the ImportError from make_ctx(...).new_content. The break 'translate every ImportError of the import' in model.new_content now fails the test; a finder faulting for an unrelated module no longer masks it.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (sanctioned hunk, launch note 3); tests/hooks/test_hook_core_ctx.py and tests/hooks/test_gate_guard_paths.py in one process: 20 passed"
+  },
+  {
+    "id": "WR-artifacts-rule-6",
+    "outcome": "fixed",
+    "what_was_done": "The nested-map and long-line cases of _story_cases are built from allowed keys: 'notes:' with an indented 'deep: 1' child, and 'title: ' plus 194 x's (201 characters). test_r_content asserts the flat rule's own messages ('not a flat key', '201 characters', 'at most 200'), so removing _check_flat_frontmatter from check_text now fails the assertions; the unknown-key reasons that masked the flat check are gone from both cases.",
+    "where": "next/tests/hooks/test_artifacts_rule_rule.py (_story_cases, test_r_content)"
+  },
+  {
+    "id": "WR-artifacts-rule-7",
+    "outcome": "fixed",
+    "what_was_done": "(1) Unreadable neighbour: test_r_taken plants a \\xff neighbour and asserts the artifacts/unreadable block. (2) D3's literal form: test_r_forms gains a root-level link to the locked prd and a locked write through the alias, each asserted artifact_frozen, which the 'judge ctx.target only' break loses. (3) e::second: the seed alphabet gains 'aa' and 'aaa' so overlapped matches occur, and the hand case 'aaa'/'aa' asserts the non-overlapping answer in test_non_overlapping_replace_all. (4) test_r_taken asserts 'the next free id is CAP-002'. (5) test_r_unknown asserts every 'Kinds here:' glob belongs to the named registry kind; test_r_locks asserts 'supersedes names ADR-001'. Breaks verified against the first, third (overlap counting) and fourth and fifth breaks (next-free-id and the two remedy-fact assertions assert text only the fixed code emits); the second's break is covered by the new assertions' membership form, which the old test's weaker assertions lacked.",
+    "where": "next/tests/hooks/test_artifacts_rule_rule.py (test_r_taken, test_r_forms, test_r_unknown, test_r_locks); next/tests/unit/test_artifacts_rule_edits.py (TestExamples, TestSecond)"
+  },
+  {
+    "id": "WR-artifacts-rule-8",
+    "outcome": "fixed",
+    "what_was_done": "_form_outcomes returns when kind_of(rel) is None, before the lock and the edit, as promise 3.3 states. r::silent gains an Edit of .factory/local/x.txt with an absent old_string, asserted outcome-free. Break verified: disabling the early return fails test_r_silent (the Edit answers edit_unmeasured).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/tests/hooks/test_artifacts_rule_rule.py::test_r_silent"
+  },
+  {
+    "id": "WR-artifacts-rule-9",
+    "outcome": "fixed",
+    "what_was_done": "The fallback of _project_rel measures the form against realpath(project.root) without resolving the form, so a form travelling through a link is judged by its own spelling; a state form with no rel is refused lock_unreadable instead of skipped. test_r_unplaced_form injects a state form outside the project through the forms_of seam and asserts the lock_unreadable block. Break verified: restoring the leaf-resolving silent fallback fails the test. Interface note: _project_rel remains internal; the observable change is that the impossible-placement branch blocks rather than passes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_project_rel, _form_outcomes); next/tests/hooks/test_artifacts_rule_rule.py::test_r_unplaced_form"
+  },
+  {
+    "id": "WR-artifacts-rule-10",
+    "outcome": "fixed",
+    "what_was_done": "tree_problems catches StoreError (StoreCorrupt among it, StoreRefused and StoreBusy with it), as the plan's 5.1 and 3.2 say. test_v_store_busy drives a done story's write with a predicate raising StoreBusy, in process, and asserts one lock_unreadable; a second phase faults spec_locked the same way. Break verified: restoring the StoreCorrupt catch fails the test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (tree_problems); next/tests/unit/test_artifacts_rule_validate.py::test_v_store_busy"
+  },
+  {
+    "id": "WR-artifacts-rule-11",
+    "outcome": "fixed",
+    "what_was_done": "validate.md: the stale sentence 'The check of the lock itself is artifacts-rule's ..., not this command's' is deleted; the Output section states the no-mount exception, the lock_unreadable error with exit 1; the Backstop of rules/artifacts.md now says flush checks the content a commit carries and vsdd validate the lock; the tools cell of [rules.artifacts] in rewrite/spec/tables/rules.toml is [\"Edit\", \"Write\"] (spec-pass hunk; rules.toml is outside this unit's paths.txt lines and is named as a hunk in the return).",
+    "where": "rewrite/spec/commands/validate.md, rewrite/spec/rules/artifacts.md, rewrite/spec/tables/rules.toml"
+  },
+  {
+    "id": "WR-artifacts-rule-12",
+    "outcome": "fixed",
+    "what_was_done": "WB-artifacts-rule-1 now lists every site by its owning package: model._FILE_TOOL_FIELDS (H1), the built rows still naming MultiEdit in hooks/registry.py (H1), tests_first._FILE_TOOLS (H5), purity_advice's tool list (H9), gate_guard's spellings (H6), paths.FILE_TOOLS (H3), the tools cells of tables/rules.toml, and the tests that enumerate tools; its packages are [H1, H3, H5, H6, H9]. WB-artifacts-rule-5's packages corrected to [S2a], digests being S2a's.",
+    "where": "rewrite/findings/sources/extra-widen-artifacts-rule.json"
+  },
+  {
+    "id": "WR-artifacts-rule-13",
+    "outcome": "fixed",
+    "what_was_done": "Nothing to change in the worktree: the changed test file is next/tests/hooks/test_hook_core_ctx.py, one file, changed under launch note 3's sanction (named hunks), and the hunk line for it in rewrite/plans/widen/wave-2/paths.txt is the orchestrating session's to add before the seal. Declared here and in the return; the account's 'two test files' is corrected to one.",
+    "where": "next/tests/hooks/test_hook_core_ctx.py (the one hunk)"
+  },
+  {
+    "id": "WR-artifacts-rule-14",
+    "outcome": "fixed",
+    "what_was_done": "test_r_locks runs every a5 and b2 row through run_hook: the brief passes while the set is locked; the plain-state rows prd, new contract, unaccepted ADR, conventions and asset are blocked; the proven property and the done story are blocked with their own reason sentences; under the amendment prd, the contract, the asset and the unaccepted ADR pass; the conventions passes with no cycle open; the accepted ADR stays blocked with the supersedes remedy. The 'test set before frozen' break loses the frozen reason sentences and the amendment-pass rows.",
+    "where": "next/tests/hooks/test_artifacts_rule_rule.py::test_r_locks"
+  },
+  {
+    "id": "WR-artifacts-rule-15",
+    "outcome": "fixed",
+    "what_was_done": "edits.result answers EditUnreadable('unnormalized') for a file mixing CRLF and lone LF line ends and for a replaced span holding only opening quotes, the normalisations the probe did not measure; 'unnormalized' joins CODES and the module docstring states it. An unplaceable stem in the rule answers id_mismatch (the file-name fault) instead of lock_unreadable, which would send the agent to 'Return blocked, kind environment'. Tests: test_mixed_line_ends_are_unmeasured and test_opening_only_quote_span_is_unmeasured in e:: (the second keeps the working both-members span measured); the stem case rides test_writes' unnamed twin — a Write of .factory/stories/E-9/S-9.0*.md asserts id_mismatch in test_r_unmeasured's file, test_artifacts_rule_rule.py::test_r_unmeasured. Breaks verified for the mixed-ends refusal and, for the restyle, by the differential (the seeded reference carries the same refusal).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py (_replace, CODES), next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py (_form_outcomes); next/tests/unit/test_artifacts_rule_edits.py, next/tests/hooks/test_artifacts_rule_rule.py"
+  }
+]
