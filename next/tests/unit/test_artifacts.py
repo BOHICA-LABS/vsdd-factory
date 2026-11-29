@@ -93,6 +93,45 @@ def test_each_reason_code():
     assert artifacts.check_text("src/module.py", "whatever", config=config) == []
 
 
+def _story_with_body(body_lines: list[str]) -> str:
+    front = (
+        "---\nid: S-9.03\ntitle: Lines\nstatus: draft\ncycle: C-1\n"
+        "kind: feature\npriority: P1\ncriticality: high\ncontracts: [BC-2.03.007]\n---\n"
+    )
+    return front + "\n".join(body_lines) + "\n"
+
+
+def test_size_cap_names_the_body_line_number():
+    """The refusal counts from the end of the front matter and says so
+    (ORCH-22): a long line at the file's line 17 is told of as body line 7."""
+    config = loads("schema = 1\n")
+    text = _story_with_body(["filler"] * 6 + ["y" * 1438])
+    (found,) = [
+        p
+        for p in artifacts.check_text(STORY_REL, text, config=config)
+        if p.code == "size_cap" and "body line" in p.message
+    ]
+    assert "body line 7 is 1,438 characters" in found.message
+    assert "Break it or split the file." in found.message
+    assert "lines are over" not in found.message
+
+
+def test_size_cap_counts_every_line_over():
+    """Three long lines are told of in one problem, naming the first and the
+    count (ORCH-22), not only the first with the rest to be paid line by line."""
+    config = loads("schema = 1\n")
+    text = _story_with_body(["y" * 1100, "filler", "z" * 1200, "filler", "w" * 1300])
+    found = [
+        p
+        for p in artifacts.check_text(STORY_REL, text, config=config)
+        if p.code == "size_cap" and "body line" in p.message
+    ]
+    assert len(found) == 1
+    assert "body line 1 is 1,100 characters" in found[0].message
+    assert "a body line is at most 1,000 (3 lines are over)." in found[0].message
+    assert "Break them or split the file." in found[0].message
+
+
 def test_smaller_write_always_allowed():
     config = loads("schema = 1\n")
     big = fixture("invalid_size_cap.md")

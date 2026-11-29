@@ -422,6 +422,13 @@ def _judge_all(ctx, scope: Scope, checks, dues, commands, times, crashes, cwds) 
     )
 
 
+#: The finding schema's ``repro`` ``maxLength``; a longer repro is cut to
+#: the cap and ends in ``REPRO_CUT``, so the reader knows it was cut and
+#: that the whole command is in the check's log.
+REPRO_MAX = 800
+REPRO_CUT = " [cut: longer than 800 characters]"
+
+
 def finding(
     scope: Scope,
     check: str,
@@ -448,6 +455,9 @@ def finding(
     if clause:
         key = f"{key}.{clause}"
     key = _key_of(key)
+    stored_repro = str(repro)
+    if len(stored_repro) > REPRO_MAX:
+        stored_repro = stored_repro[: REPRO_MAX - len(REPRO_CUT)] + REPRO_CUT
     return {
         "key": key,
         "title": str(title)[:160],
@@ -457,7 +467,7 @@ def finding(
         "owner": str(owner),
         "location": {"path": where},
         "spec_ref": str(clause),
-        "repro": str(repro)[:800],
+        "repro": stored_repro,
         "observed": str(observed)[:600],
         "expected": str(expected)[:600],
         "suggestion": str(suggestion)[:600],

@@ -393,6 +393,24 @@ def test_finding_schema(tmp_path):
     assert validate(result, schema_of("wave-gate-data"), _registry()) == []
 
 
+def test_finding_repro_cut_is_marked(tmp_path):
+    """ORCH-24: a repro over the schema's 800 cap is stored at exactly 800
+    characters ending in the cut mark; one of the cap or less is whole."""
+    ns = wave_project.make(tmp_path, [wave_project.STORY])
+    scope = _scope(ns.root)
+    from vsdd.schema import validate
+    from vsdd.state.store import _registry, schema_of
+
+    long = treejob.finding(scope, "suite", title="t", observed="o", repro="r" * 2000)
+    assert len(long["repro"]) == 800
+    assert long["repro"].endswith(treejob.REPRO_CUT)
+    assert validate(long, schema_of("finding"), _registry()) == []
+    edge = treejob.finding(scope, "suite", title="t", observed="o", repro="r" * 800)
+    assert edge["repro"] == "r" * 800 and treejob.REPRO_CUT not in edge["repro"]
+    under = treejob.finding(scope, "suite", title="t", observed="o", repro="r" * 799)
+    assert under["repro"] == "r" * 799
+
+
 def test_table_ties():
     """Section 4's tie: the criticality order is the policy table's."""
     from vsdd.gates.gate_wave import _criticality_order

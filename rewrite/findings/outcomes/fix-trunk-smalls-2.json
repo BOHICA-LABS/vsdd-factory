@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-26",
+    "outcome": "fixed",
+    "what_was_done": "Both numbered parts. (1) test_sigterm_stops_ignored_term_child no longer reads second.pid after a bare is_file poll: the 30 s polling loop now reads _pid_text(second_file) — the whole-number-guarded read — keeps the proc.poll() break, the deadline and the message 'the engine never started its ignorer', and takes ignorer_pid from that text (as test_sigterm_stops_engine does); the engine_file existence check is folded away, the ignorer's pid file alone is waited on. Measured both ways: with the term_ignorer double's write of second.pid held 1 s after the file is created (a scratch patch of the double script, restored since), the old exists-then-read form fails at the read with \"ValueError: invalid literal for int() with base 10: ''\" and the new form passes. (2) _await_armed is now `return _await_pid(flag, seconds, \"the member never armed its trap\")`, so the one loop of _await_pid/_pid_text carries the guard everywhere and the existing empty-window test measures it; with _pid_text returning the raw text (a scratch patch, restored since), test_await_armed_waits_out_the_empty_window fails with \"ValueError: invalid literal for int() with base 10: ''\", while the previous duplicated loop had passed with the same broken _pid_text — the checker's observation, reproduced before the remedy and removed by it. No product file changes; test_export_support.py was patched only inside the scratch break and restored byte-for-byte.",
+    "where": "next/tests/unit/test_export_engine.py — test_sigterm_stops_ignored_term_child and _await_armed, measured by test_await_armed_waits_out_the_empty_window and the five other callsites of _await_pid/_await_armed"
+  },
+  {
+    "id": "fix-trunk-smalls-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The docstring of test_size_cap_names_the_body_line_number now says 'a long line at the file's line 17': the built text is ten front-matter lines, six filler lines (11-16) and the long line, which enumerate(text.splitlines(), 1) numbers 17 — body line 7 — as computed directly on the constructed text. No code or assertion changes; the assertions were already right.",
+    "where": "next/tests/unit/test_artifacts.py — test_size_cap_names_the_body_line_number (docstring only)"
+  }
+]

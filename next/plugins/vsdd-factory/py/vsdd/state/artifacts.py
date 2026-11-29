@@ -776,18 +776,27 @@ def _line_problem(kind: Kind, rel: str, body: str) -> list[Problem]:
     """Body lines over ``LINE_LIMIT`` characters are a ``size_cap``."""
     if kind.max_bytes is None:
         return []
-    for number, line in enumerate(body.splitlines(), start=1):
-        if len(line) > LINE_LIMIT:
-            return [
-                Problem(
-                    rel,
-                    "size_cap",
-                    f"{rel} line {number} is {len(line):,} characters; "
-                    f"a body line is at most {LINE_LIMIT:,}. Break it or split the file.",
-                    "error",
-                )
-            ]
-    return []
+    over = [
+        (number, len(line))
+        for number, line in enumerate(body.splitlines(), start=1)
+        if len(line) > LINE_LIMIT
+    ]
+    if not over:
+        return []
+    # The number is the body's own, counted from the end of the front
+    # matter: the message says "body line" so it is not read as the file's.
+    first, size = over[0]
+    more = "" if len(over) == 1 else f" ({len(over)} lines are over)"
+    pronoun = "it" if len(over) == 1 else "them"
+    return [
+        Problem(
+            rel,
+            "size_cap",
+            f"{rel} body line {first} is {size:,} characters; "
+            f"a body line is at most {LINE_LIMIT:,}{more}. Break {pronoun} or split the file.",
+            "error",
+        )
+    ]
 
 
 def _size_problem(kind: Kind, rel: str, text: str, config, old_size) -> list[Problem]:

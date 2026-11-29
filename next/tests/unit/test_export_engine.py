@@ -15,6 +15,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -303,13 +304,30 @@ def _leader_and_member(state: Path) -> tuple[subprocess.Popen, Path]:
     return leader, flag
 
 
+def _pid_text(path: Path) -> str | None:
+    """The file's text once it holds a whole number, else ``None``:
+    `echo $$ > f` creates the file before it writes the number, so a reader
+    that comes between the two finds it empty (ORCH-26)."""
+    if not path.is_file():
+        return None
+    text = path.read_text()
+    return text if text.strip().isdigit() else None
+
+
+def _await_pid(path: Path, seconds: float, message: str) -> int:
+    """Wait until ``path`` holds a pid, and answer it."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        text = _pid_text(path)
+        if text is not None:
+            return int(text)
+        time.sleep(0.05)
+    raise AssertionError(message)
+
+
 def _await_armed(flag: Path, seconds: float = 10.0) -> int:
     """Wait until the member has filed its pid, and answer it."""
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline and not flag.exists():
-        time.sleep(0.05)
-    assert flag.exists(), "the member never armed its trap"
-    return int(flag.read_text())
+    return _await_pid(flag, seconds, "the member never armed its trap")
 
 
 def _await_gone(pid: int, seconds: float = 10.0) -> None:
@@ -333,6 +351,25 @@ def _spy_on_killpg(monkeypatch, pid: int) -> list[tuple[int, float]]:
 
     monkeypatch.setattr(os, "killpg", spy_killpg)
     return sent
+
+
+def test_await_armed_waits_out_the_empty_window(tmp_path):
+    """ORCH-26: `echo $$ > f` creates the file before it writes the number,
+    so the helper waits until the number is there instead of reading an
+    empty file — a thread writes the pid 0.2 s after the file appears."""
+    flag = tmp_path / "member.pid"
+    flag.write_text("", encoding="utf-8")
+
+    def late_writer():
+        time.sleep(0.2)
+        flag.write_text("4321\n", encoding="utf-8")
+
+    writer = threading.Thread(target=late_writer)
+    writer.start()
+    try:
+        assert _await_armed(flag, seconds=5.0) == 4321
+    finally:
+        writer.join()
 
 
 # -------------------------------------------------------------- 3.3 node ----
@@ -1041,12 +1078,9 @@ def test_stop_takes_child(double_dir, monkeypatch, tmp_path):
     )
     try:
         second_file = double_dir.parent / "state" / "second.pid"
-        for _ in range(100):
-            if second_file.is_file():
-                break
-            time.sleep(0.1)
-        assert second_file.is_file(), "the double never started its second process"
-        second_pid = int(second_file.read_text().strip())
+        second_pid = _await_pid(
+            second_file, 10.0, "the double never started its second process"
+        )
         assert _alive(second_pid)
         engine.stop_group(engine_proc.pid)
         # The SIGKILL of the grace's end needs a moment to take effect.
@@ -1080,12 +1114,9 @@ def test_stop_takes_term_ignoring_child(double_dir, monkeypatch, tmp_path):
     )
     try:
         second_file = double_dir.parent / "state" / "second.pid"
-        for _ in range(100):
-            if second_file.is_file():
-                break
-            time.sleep(0.1)
-        assert second_file.is_file(), "the double never started its ignorer"
-        ignorer_pid = int(second_file.read_text().strip())
+        ignorer_pid = _await_pid(
+            second_file, 10.0, "the double never started its ignorer"
+        )
         assert _alive(ignorer_pid)
         engine.stop_group(engine_proc.pid)
         for _ in range(50):
@@ -1135,12 +1166,9 @@ def test_leader_unreaped_at_the_sigkill(double_dir, monkeypatch, tmp_path):
     monkeypatch.setattr(os, "killpg", spy_killpg)
     try:
         second_file = double_dir.parent / "state" / "second.pid"
-        for _ in range(100):
-            if second_file.is_file():
-                break
-            time.sleep(0.1)
-        assert second_file.is_file(), "the double never started its ignorer"
-        ignorer_pid = int(second_file.read_text().strip())
+        ignorer_pid = _await_pid(
+            second_file, 10.0, "the double never started its ignorer"
+        )
         engine.stop_group(engine_proc.pid)
         assert observed == [True], observed
         for _ in range(50):
@@ -1171,19 +1199,18 @@ def test_sigterm_stops_ignored_term_child(project, tmp_path):
         text=True,
     )
     state = Path(env["DOUBLE_STATE"])
-    engine_file = state / "engine.pid"
     second_file = state / "second.pid"
     deadline = time.monotonic() + 30
-    started = False
+    ignorer_pid = None
     while time.monotonic() < deadline:
         if proc.poll() is not None:
             break
-        if engine_file.is_file() and second_file.is_file():
-            started = True
+        text = _pid_text(second_file)
+        if text is not None:
+            ignorer_pid = int(text)
             break
         time.sleep(0.1)
-    assert started, "the engine never started its ignorer"
-    ignorer_pid = int(second_file.read_text().strip())
+    assert ignorer_pid is not None, "the engine never started its ignorer"
     proc.send_signal(signal.SIGTERM)
     stopped_at = time.monotonic()
     while time.monotonic() < stopped_at + 30:
@@ -1212,16 +1239,16 @@ def test_sigterm_stops_engine(project, tmp_path):
     state = Path(env["DOUBLE_STATE"])
     engine_file = state / "engine.pid"
     deadline = time.monotonic() + 30
-    started = False
+    engine_pid = None
     while time.monotonic() < deadline:
         if proc.poll() is not None:
             break
-        if engine_file.is_file():
-            started = True
+        text = _pid_text(engine_file)
+        if text is not None:
+            engine_pid = int(text)
             break
         time.sleep(0.1)
-    assert started, "the engine never started"
-    engine_pid = int(engine_file.read_text().strip())
+    assert engine_pid is not None, "the engine never started"
     assert _alive(engine_pid)
     proc.send_signal(signal.SIGTERM)
     stopped_at = time.monotonic()

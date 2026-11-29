@@ -23,7 +23,8 @@ applies the fourth.
 1. Its severity is `critical` or `high`.
 2. It is anchored: it cites the contract clause or acceptance criterion it violates (`spec_ref`), or
    gives a command or scenario that shows the defect (`repro`). A severe finding with no anchor is
-   advisory.
+   advisory. A gate's check cuts a `repro` longer than 800 characters to the cap, ending in the mark
+   ` [cut: longer than 800 characters]`; one of the cap or less is stored whole.
 3. Its scope is within reach of the perimeter. A story review reaches `unit` findings. A wave reaches
    `unit` and `integration`. Release reaches those and `system`. A finding beyond reach is deferred to
    the perimeter that can judge it and does not block here. A finding whose scope is `spec` cannot be

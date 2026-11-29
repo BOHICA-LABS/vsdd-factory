@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-trunk-smalls-C1-1",
+    "origin": "fix-trunk-smalls, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/discovery.md (step 6); next/plugins/vsdd-factory/methods/risk-sweep.md (step 4); next/plugins/vsdd-factory/methods/retrospective.md (step 4)",
+    "problem": "The researcher has five methods, and all five write the same report, <project dir>/.factory/research/<yyyy-mm-dd>-<slug>.md, from the same skeleton templates/research-report.md, under the same body-line cap of 1,000 characters. ORCH-21's round put the sentence 'A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.' into the write step of research.md (step 4) and market-intel.md (step 5) only. The write steps of discovery.md (step 6), risk-sweep.md (step 4) and retrospective.md (step 4) still do not name the cap, so a discovery, risk-sweep or retrospective run pays the same refused first Write (size_cap) that ORCH-21 describes. ORCH-21's outcome, asked to name the other writers that meet this cap, names the five analyzer methods and spike but not these three. The gap is older than this round, which did not cause it, and the three files are not on fix-trunk-smalls's lines of paths.txt. Nothing is lost: the refusal's text is enough to recover.",
+    "proposed_resolution": "Add the same sentence to the write step of methods/discovery.md (step 6), methods/risk-sweep.md (step 4) and methods/retrospective.md (step 4), inside the frame that tests/lint/test_agents_analysis_files.py holds, changing no pinned sentence. Or put it once in templates/research-report.md, the skeleton all five methods name, as a comment line where the body begins, and then drop it from research.md and market-intel.md so that it has one home. Test: the frame lint stays green; grep -L 'at most 1,000 characters' over the five methods prints nothing. Proof by a real run is the orchestrating session's: a discovery run's first Write of its report passes.",
+    "packages": ["A3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-trunk-smalls-C1-2",
+    "origin": "fix-trunk-smalls, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_artifacts.py (test_size_cap_names_the_body_line_number, its docstring)",
+    "problem": "Caused by the fix of ORCH-22. The new test's docstring says 'a long line at the file's line 16 is told of as body line 7'. In the text the test builds (_story_with_body: ten lines of front matter, then six filler lines and the long line), the long line is the file's line 17: enumerate(text.splitlines(), 1) over that text gives [17]. The assertions are right; only the number in the docstring is wrong, in a test whose subject is which line number the message names.",
+    "proposed_resolution": "In the docstring of test_size_cap_names_the_body_line_number, write 'the file's line 17'. No code changes; the test stays as it is.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
