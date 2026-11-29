@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-agents-support-F2-1",
+    "origin": "widening agents-support, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/workflows/story.test.mjs:636,647",
+    "problem": "The fenced dispatch test 'every method is dispatched by some scenario' still builds its expected set from fs.readdirSync(path.join(PLUGIN, 'methods')), so every shipped method name must be dispatched by a scenario; on the wave-2 slice it fails with 'no scenario dispatches the method ci' (the pytest wrapper test_story_scenarios_pass_in_node fails with it). Ledgered as WR-agents-support-9, whose resolution this entry carries: the expected set becomes the [[story-kind]] defaults of py/vsdd/policy/artifacts.toml plus D9's seven named methods (story-rest, ORCHESTRATION.md 6.2), and the orchestrating session brings that change forward before the first wave-2 agent unit lands. Reproduced on the widen/agents-support worktree at 2bef6fb5 + this round's edits: node --test reports 55 tests, 54 pass, 1 fail.",
+    "proposed_resolution": "Land story-rest's D9 on the fenced files' side: replace the readdirSync(methods) expected set with the [[story-kind]] defaults of py/vsdd/policy/artifacts.toml plus D9's seven named methods. Check: the node suites pass on this tree. Break: leave out a scenario for a kind's default method.",
+    "packages": ["W2"],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-agents-support-C1-1",
+    "origin": "widening agents-support, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py (TestFencedStoryScenarioCoverage.test_the_fenced_story_test_no_longer_reads_every_shipped_method)",
+    "problem": "Caused by the fix of WR-agents-support-9. The mirror test is a unittest.expectedFailure that asserts the string \"readdirSync(path.join(PLUGIN, 'methods'))\" is gone from tests/workflows/story.test.mjs. When the fenced file's owner applies D9, the test passes, and pytest counts an unexpected success of a unittest.expectedFailure as a failure: in a clone of the mark, with that string replaced in story.test.mjs, the test was reported FAILED (exit 1). So the correct landing of D9 turns this unit's lint red, on a file the D9 change does not own and cannot edit without a hunk.",
+    "proposed_resolution": "Remove TestFencedStoryScenarioCoverage from next/tests/lint/test_agents_support_files.py: WR-agents-support-9 and WR-agents-support-F1-2 already hold the defect in the ledger, and the node suite and its pytest wrapper are the test that turns green when D9 lands. Check: with the string replaced in a scratch copy of story.test.mjs, the unit's lint file passes; with it in place, only test_story_scenarios_pass_in_node fails.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-C1-2",
+    "origin": "widening agents-support, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py",
+    "problem": "Class not closed (WR-agents-support-4: a break test that runs none of the check it stands for). The fix repaired the two break tests the finding named and added three more of the same kind: (1) TestPinnedSentences.test_break_moving_a_secret_sentence_back_into_do_not_is_reported filters the Do-not lines with its own, narrower predicate (only '- No ') and never runs the check of test_no_do_not_bullet_is_a_negated_sentence, which is written inline in that test; (2) TestBuildingMethods.test_break_restoring_the_old_commit_spelling_is_reported asserts only that its own replace took effect, restating the live assertion instead of calling it; (3) TestFinishRerunRule.test_break_the_restored_backtick_only_regex_reads_none_of_the_spellings exercises a regex local to the test, not _rule_problems. The p7 break (test_break_deleting_p7_is_reported) has the same shape and predates the round. The live checks do fail on the real breaks (measured in a clone of the mark for the Do-not, commit-spelling and regex breaks), so no guard is missing; the in-file break tests would keep passing if the live check were weakened.",
+    "proposed_resolution": "Change of approach: one function per check. Factor _do_not_problems(methods), _commit_form_problems(methods) and use TestFinishRerunRule._rule_problems; have each live test and its break test call the same function, the break on the broken text. Then add one structural test in the same file: every method named test_break_* calls a _*_problems function (or vsdd.frontmatter.parse) that a test not named test_break_* also calls, read with ast. Break: inline a predicate back into one break test; the structural test names it.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-C1-3",
+    "origin": "widening agents-support, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py (SUPPORT_METHODS, _support_problems)",
+    "problem": "Beside the fix of WR-agents-support-1: the `data` column of L.SUPPORT_METHODS, which plan 3.5 hands to lint-close for AF.METHOD_DATA, is read by no test (no reader of row['data'] in the file). Setting ci's data to 'sweep-data' fails nothing, so lint-close would take over a column no check has held.",
+    "proposed_resolution": "In _support_problems, hold each row's data to the method's ## Result: every required name of plugins/vsdd-factory/schemas/<data>.schema.json in backticks there, the check AF.method_file_problems makes for METHOD_DATA; where the schema file is not shipped yet (sweep-data, the schemas unit's), hold the names the plan's 3.1 gives (`sweep`, `findings`, `fixable`). Break: set ci's data to 'sweep-data'; the row is reported.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  }
+]

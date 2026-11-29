@@ -619,3 +619,17 @@ name = "agents-analysis-3"
 command = 'grep -rn "def " src | head -50'
 where = "root"
 caller = "vsdd-factory:codebase-analyzer"
+
+# --- agents-support: the configuration read the support methods are given (wave-2) ---
+
+[[entry]]
+name = "agents-support-1"
+command = "vsdd -C {root} config --json"
+where = "root"
+caller = "vsdd-factory:technical-writer"
+
+[[entry]]
+name = "agents-support-2"
+command = "vsdd -C {root} config --json"
+where = "worktree"
+caller = "vsdd-factory:devops"

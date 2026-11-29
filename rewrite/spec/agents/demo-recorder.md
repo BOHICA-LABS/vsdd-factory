@@ -25,10 +25,10 @@ missing, in [[topic:research-and-browser-tools]].
 
 Is given: story path; worktree path; the criteria to show; how to start the product (`vsdd env start`).
 
-Writes: demo scripts, transcripts and small screenshots under `demo/`.
+Writes: demo scripts, transcripts and small screenshots under `demo/`; a script may start from `assets/demo/`.
 
-Returns in `data`: the demo gate result in `gates`; `criteria_with_evidence`; `criteria_missing` (with the
-reason).
+Returns in `data`: `{}`; the demo gate result in `gates`; `criteria_with_evidence`, and `criteria_missing`
+with the reason, go in `summary`.
 
 Result schema: the common fields of [[schema:step-result]].
 

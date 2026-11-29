@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-agents-support-r3-C1-1",
+    "origin": "widen-agents-support-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py (_git_family_problems, TestCommands.GIT_SPAN_RE comment, TestCommands::test_break_git_global_options_still_reach_the_subcommand)",
+    "problem": "This round's fix for WR-agents-support-3 caused this. The new message detail calls the first undashed word after the dashed ones 'the subcommand'. For a valued option, that word is the option's value. Measured at the mark c6cf08e1: `git -c core.abbrev=short push` -> \"'-c' stands before the subcommand 'core.abbrev=short'\"; `git --git-dir <d> push` -> \"... the subcommand '<d>'\"; `git --work-tree <dir> log` -> \"... the subcommand '<dir>'\"; `git -C <worktree> -C <other> status` -> \"'-C' stands before the subcommand '<other>'\". In every case the verdict is right (the span is reported), and the message's remedy, git [-C <dir>] <sub>, works. The fixer replaced the break test's earlier fixture `git -c core.abbrev=short push` with `git --git-dir=<d> push`. With the old fixture, the new assertion \"the subcommand 'push'\" fails at the mark. At HEAD 75995aa8 valued options were skipped and these spans gave no message. The comment over GIT_SPAN_RE still says 'possibly over git's global options'.",
+    "proposed_resolution": "In _git_family_problems, when a word other than -C <dir> stands before the subcommand, name the first such word as the one in the subcommand slot (\"'-c' stands where the form puts the subcommand\"), and call no later word the subcommand. Keep \"the subcommand 'push' is no key of vsdd.rules.auto_allow.FAMILY\" for a span whose slot holds an undashed word. Put `git -c core.abbrev=short push` back in test_break_git_global_options_still_reach_the_subcommand. Assert that each dashed fixture's message names its first dashed word as the one in the slot, and that the message for `git -C <worktree> push origin HEAD` names the subcommand 'push'. Break: name the first undashed word as the subcommand again, and the -c fixture fails. Reword the GIT_SPAN_RE comment to the form git [-C <dir>] <sub>.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  }
+]

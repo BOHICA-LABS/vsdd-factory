@@ -1,0 +1,20 @@
+[
+  {
+    "id": "L2-c2-b6-fix-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 2. Part 1: every shipped agent file's tools line was confirmed to parse with the shipped frontmatter reader, and every tools line that names an MCP tool is confirmed quoted, over all files on disk, by next/tests/lint/test_agents_support_files.py::TestQuotedToolsLines (a fixture line passes quoted and raises FrontmatterError bare; the break unquotes A/demo-recorder.md's line on a scratch copy). Part 2: rewrite/spec/topics/agent-file.md now says, in the template and in 'Two more keys', that a tools value naming an MCP tool is written in double quotes, the whole list, because the reader refuses a bare value that holds an underscore. Remainder for A3 (agents-analysis, wave 2): part 3, the sentence 'In an agent file the whole tools value is written in double quotes.' after the example block of rewrite/spec/topics/research-and-browser-tools.md, which is that unit's file this wave and did not carry the sentence on this unit's base (commit 2bef6fb5). Part 4 stands as the design ruled: no looser reader.",
+    "where": "next/tests/lint/test_agents_support_files.py::TestQuotedToolsLines; rewrite/spec/topics/agent-file.md"
+  },
+  {
+    "id": "probes-4-apply-C2-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 4. Parts 1 to 3 were confirmed built by AF's own tests and are now held over every method on disk by next/tests/lint/test_agents_support_files.py::TestFinishRerunRule (a ## Finish carries the re-run sentence exactly when its closing command is a job command, read from the literal `gate <name>` spans against AF.JOB_GATE_NAMES; the row 15 fixtures fail, and the break adds the sentence to M/demo.md on a scratch copy). The six new methods carry the sentence in their five job-closed Finishes, and docs-drift, whose sweep has no closing command, carries neither a gate nor the sentence (TestDocsDrift). Part 4: rewrite/spec/topics/agent-file.md gained the section 'Method files', which states the rule as one fact. Remainder for B4a (prelude, wave 3): part 5, relay() in next/workflow-lib/prelude.js adds 'This command is a job.' to the task of a job command, with the harness test and the reworded rule of the plan's section 6.",
+    "where": "next/tests/lint/test_agents_support_files.py::TestFinishRerunRule and ::TestDocsDrift; rewrite/spec/topics/agent-file.md"
+  },
+  {
+    "id": "WB-export-4",
+    "outcome": "fixed",
+    "what_was_done": "XF4: the method that first cites assets/demo/demo-ci.yml is ci.md (its step 4, sentence c3), and the citation is confirmed by parsing the file where it is cited: next/tests/lint/test_agents_support_files.py::TestAssets::test_the_demo_ci_job_keeps_its_five_steps_and_the_vhs_action_pin parses the shipped file and asserts exactly five steps and that charmbracelet/vhs-action is pinned to a full 40-character commit id (the pin of 2026-11-25). The break test replaces the AC.tape citation in M/demo.md with a missing asset and the existence check names it. Evidence of the pin's provenance lives on the state branch, as the finding's resolution says.",
+    "where": "next/plugins/vsdd-factory/methods/ci.md; next/tests/lint/test_agents_support_files.py::TestAssets; next/plugins/vsdd-factory/assets/demo/demo-ci.yml"
+  }
+]

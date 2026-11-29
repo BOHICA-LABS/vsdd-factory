@@ -4,11 +4,11 @@
 The `implement` step of a chore story. What the story lists, so the configured build, test, lint and format commands run and pass: layout, manifests, first source and test file, CI, repository configuration.
 
 ## Inputs
-The story path; the worktree path; what the story must set up; the commands and globs, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only; no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
+The story path; the worktree path; what the story must set up; the commands and globs, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only, with no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps
 1. Read the story and the list of what it must set up.
-2. Build it: the layout, the manifests, the first source and test file, the CI, the repository configuration, each item the story lists.
+2. Build it: the layout, the manifests, the first source and test file, the CI, the repository configuration, each item the story lists. Where the story lists a task runner, start from `assets/scaffold/justfile` in the plugin directory (the parent of this file's `methods` folder).
 3. Run the configured build, test, lint and format commands; they pass. Commit.
 A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
 

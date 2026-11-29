@@ -1,0 +1,102 @@
+[
+  {
+    "id": "WR-agents-support-1",
+    "origin": "widening agents-support, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_support_files.py",
+    "problem": "The plan's section 3.5 promises a shared name, `L.SUPPORT_METHODS`: for each of the six, its agent, closing gate, data schema and whether it commits. These are the rows that AF's METHOD_GATE, METHOD_DATA, BUILDER_METHODS and COMMITTING_METHODS lack (docs-drift belongs in none), and they stay in L until lint-close takes them. Section 4 says the same: 'New shared name: `L.SUPPORT_METHODS`.' The file defines no such name. `grep -rn SUPPORT_METHODS next/` finds nothing, and the plan and two planning reviews (REVIEW-tools.md line 223, REVIEW-agents.md line 357) are the only places it appears. L holds the facts only as the bare tuples THE_NINE, THE_SIX and BUILDING, with the gate and the data schema written inline in its assertions. The builder's departures list does not report the missing name; it says only that L 'states the 60-line cap and the frame sentences for the six'. A promised interface that differs and is not reported.",
+    "proposed_resolution": "In next/tests/lint/test_agents_support_files.py, add `SUPPORT_METHODS: dict[str, dict]` with the keys agent, gate, data and commits: ci, toolchain and observability -> {devops, 'green', 'implement-data', True}; claude-md and release-notes -> {technical-writer, 'green', 'implement-data', True}; docs-drift -> {technical-writer, None, 'sweep-data', False}. Derive THE_SIX (its keys) and BUILDING (the rows that commit) from it. Add a test that holds each row to the shipped text and to AF: agent equals AF.METHOD_OWNERS[name]; gate set means the literal `gate <gate>` is in ## Finish and gate None means no `gate ` at all; commits means AF.M2_ATTRIBUTION_SENTENCE and AF.M2_SANDBOX_SENTENCE are in ## Inputs. Break: set ci's gate to 'red' in the table, and the test fails.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-2",
+    "origin": "widening agents-support, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_support_files.py (TestFinishRerunRule._rule_problems)",
+    "problem": "The plan calls 5.4 a closed surface. Its grammar is not total. `_rule_problems` sees a job gate only in the literal span matched by r\"`gate ([a-z][a-z-]*)\". Any other spelling of a job closing command reads as 'no job gate', so a ## Finish that lacks the re-run sentence passes. Plan 5.4 (3) says such a method 'fails loudly'; that holds only when the sentence is present. The spec sentence the unit added to agent-file.md is 'a ## Finish carries the re-run sentence exactly when its closing command is a job command', and the lint answers otherwise for these cases, each a ## Finish with no re-run sentence, measured by calling _rule_problems on a fixture: (1) '(`vsdd gate green`)' -> []; (2) '(gate green)' -> []; (3) '(`gate  green`)' -> []; (4) '(`gate Green`)' -> []; (5) 'Run the green gate as given.' -> []. Controls: '(`gate red --refreeze`)' and a re-run sentence wrapped over two lines are both reported. L::rerun is the only guard of this rule for every method outside AF.METHOD_GATE: the six (whose own L::methods catches cases 1 and 2 by a fixed list) and the 62 methods the other agent units of the wave ship until lint-close. Part 3 of probes-4-apply-C2-3 ('held over every method by L::rerun') rests on it. The check passes on a text it cannot read.",
+    "proposed_resolution": "In _rule_problems, find every mention of a job gate, case-insensitively, with r\"(?i)\\b(?:vsdd\\s+)?gate\\s+(red|green)\\b|\\b(red|green)\\s+gate\\b\". A ## Finish that mentions one is a job Finish: it must hold the literal backticked `gate red` or `gate green` and the re-run sentence. A mention that is not that literal span is a problem: 'names its gate in a form the lint does not read'. A ## Finish with no mention must not carry the sentence. Tests: one fixture for each of cases (1) to (5), each reported; the existing three fixtures unchanged; every method on disk still passes. Break: put the backtick-only regex back, and the five fixture tests fail.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-3",
+    "origin": "widening agents-support, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_support_files.py (TestCommands)",
+    "problem": "Row 9 of 1.4 has a half that no test holds: 'a `vsdd` call the whole command of its Bash call'. The plan's L::commands row also says it reads spans that begin `git `, which the built test does not. Two parts, each run in a clone of the mark: (1) the clause '; run that command as the whole command of its own Bash call' cut from M/ci.md: L and AF together give '70 passed'. TestCommands only checks that the commands are named, registered and allowed by the wall. (2) A span '`git push origin HEAD`' added to M/ci.md's ## Do not: `_wall_problems` returns [] and `AF.subcommand_problems` returns [], because both skip every span that does not begin with vsdd or gate. A method could then tell devops to push, and only the wall at run time would refuse it.",
+    "proposed_resolution": "In TestCommands, add two checks. (a) For each of the six and the two agent files, every sentence that names `vsdd -C <project dir> config --json` or `vsdd -C <project dir> path <id>` also holds 'the whole command of its own Bash call'. Split sentences on '. ' within the section, as the shipped texts write them. (b) A backticked span that begins `git ` is mapped to its family (read: status, log, diff, show, rev-parse; commit: add, commit, rm, mv, restore), and a family outside the agent row's `commands` key in walls.toml is a problem. Break (a): cut the clause from M/ci.md. Break (b): add `git push origin HEAD` to M/ci.md. Each fails.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-4",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py; next/tests/cross/test_schemas__agents_support.py; next/tests/unit/test_agents_support_story.py",
+    "problem": "Two break tests run no part of the check they stand for, and the unit's new files carry two ruff findings. Rule 4 of wave-2 ORDER.md section 7 forbids both, and the account says ruff was not run, although `uv run --no-sync ruff` works in the worktree. (1) TestAssets.test_break_citing_a_missing_asset_is_reported builds `broken` and never uses it. It then asserts over a hand-written dict {'assets/demo/AC.tap': ['demo']}, so it passes whatever `_citations` does. `ruff check --no-cache` reports F841 at line 328. The real guard holds: in the clone, the break AC.tape -> AC.tap fails test_every_cited_asset_exists, test_c1_to_c3_name_the_four_files and the pinned test. (2) X's test_break_renaming_fixable_in_the_method_is_reported asserts assertNotIn and then, inside assertRaises(AssertionError), the same assertIn. That is a tautology: it never runs the `problems` comprehension of test_the_method_result_names_each_property_and_required_name. (3) ruff E402 at test_agents_support_story.py line 26: `from tests.unit import story_ready` sits below `sys.path.insert`. tests/unit/test_delivery_cmd.py imports the same module at the top, with no insert.",
+    "proposed_resolution": "(1) Factor `_citation_problems(texts: dict) -> list` out of TestAssets. The live test calls it on the shipped nine; the break calls it on {'demo': broken} and asserts that the missing path is named. (2) Factor `_result_problems(schema: dict, method_text: str) -> list` in X; the live test asserts [] and the break asserts ['fixable'] for the renamed text. (3) Move the import up with the others and drop the unneeded sys.path line, or keep the line and import after it under `# noqa: E402`. Check: `uv run --no-sync ruff check --no-cache` over the three files prints 'All checks passed!'.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-5",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/ci.md (## Steps)",
+    "problem": "Two defects in ci's Steps. (1) The order departs from plan 3.2, which is: write the pipeline, then c3 (start from the demo asset), then 'parse each file written'. The built order is step 2 write, step 3 'Parse each file written.', step 4 c3. An agent that follows the steps in order writes the demo job after the parse step, so that file goes unparsed. (2) Step 2 says the pipeline 'pins every outside action or image to a full commit id or digest'. The asset c3 cites, assets/demo/demo-ci.yml, pins actions/checkout@v4 (twice) and actions/upload-artifact@v4 by tag. The export unit's own test holds the asset to 'every uses outside actions/ ends @<40 hex>', and the repository's own next/.github/workflows/ci.yml does the same (actions/checkout@v6, setup-uv by full id). Read literally, 'outside action' sets the method against the file it tells the agent to start from.",
+    "proposed_resolution": "Reorder ci.md's Steps to: 2 write the pipeline, 3 c3, 4 'Parse each file written.' Reword step 2 to say it 'pins every action outside `actions/`, and every image, to a full commit id or digest'. In L::pinned, add an order assertion: c3's index in ## Steps is below the index of 'Parse each file written'. Break: swap the two steps back, and the assertion fails.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-6",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/{ci,observability,toolchain,release-notes,docs-drift}.md (## Do not)",
+    "problem": "Under the heading '## Do not', the six methods put bullets that are themselves negated, so the heading and the bullet read as a double negative. Every Do-not bullet of the shipped fifteen names the act not to do ('Change source or tests (enforced).'). Six instances, from an awk scan of every ## Do not on disk: ci 'No secret value in any file: ...' and 'Change no setting of the repository on its host.'; observability 'No secret value in any file: ...'; toolchain 'Never make a command pass by weakening it, unless the story says so.'; release-notes 'Never edit the change log the tool renders ...'; docs-drift 'Write nothing: no file, no commit.' This last is the sweep's only Do-not bullet, and it reads literally as 'Do not write nothing'. They are plan 3.2's pinned sentences p4, p14, p5, p13 and p8, placed where 3.2 puts them.",
+    "proposed_resolution": "Keep the pinned words, and move each negated sentence from ## Do not to the closing lines of ## Steps, where p1, p2 and p6 already stand. Update L::pinned's section cells to match, and add a lint that a ## Do not bullet does not begin with 'No ', 'Never ' or 'Write nothing'. Break: move one back, and the lint fails. The orchestrating session records this as a change of 3.2's placement, because the plan pins the sections.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-7",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/docs.md and next/plugins/vsdd-factory/methods/repo-setup.md (## Inputs, the 'Git writes' sentence)",
+    "problem": "RB-5 asks for 'with no attribution line' in the commit sentence of 'each other method that commits' (wave-3 RESOLUTIONS.md item 4; LAUNCH-NOTES line 177: 'each method of yours that commits'). The six carry it. A5's two other committing methods still read '... read commands only; no attribution line in a commit message; ...', so A5's seven committing methods carry two spellings of one M2 clause. The instruction is present in both spellings, so behaviour is the same. But L::methods holds the RB-5 words for the five new methods only, and the account does not say that docs.md and repo-setup.md were left out. paths.txt gives repo-setup.md only the c2 hunk and docs.md none, so the builder could not edit them.",
+    "proposed_resolution": "The orchestrating session chooses one of two. Either it grants this unit's fix round a one-sentence hunk in docs.md and repo-setup.md ('read commands only, with no attribution line in a commit message') and extends L::methods' RB-5 assertion to both files (break: put the old spelling back in docs.md). Or it records that AF.M2_ATTRIBUTION_SENTENCE ('no attribution line in a commit message'), which both spellings contain, is the held form of RB-5, so that A4 and A5 need no second spelling.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-8",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/agent-file.md (## Method files); rewrite/spec/agents/technical-writer.md (Returns); rewrite/spec/registry.toml ([agent.devops] summary) and rewrite/spec/packages/A5.md line 23",
+    "problem": "The spec read-back finds four sentences that say something the code does not. (1) agent-file.md, ## Method files: 'The sentences every method carries ... the M2 sentences and the id-to-path sentence in ## Inputs, the M4 stop sentence in ## Result'. This is false for review-story-diff and security-review, which have no M2 clause, no id-to-path sentence (glob form) and the reviewer stop, and for arbitrate (no M2), measured by grep over the 21 methods on disk. AF also gives spike its own stop. (2) The same paragraph says 'a method with no closing command carries neither', but only one sentence has been named before it. (3) technical-writer.md: 'Returns in data: `test_defects`, `[]`; for `docs-drift`, `sweep`, `findings` and `fixable` ...' reads as if the sweep's data also holds test_defects, which docs-drift.md's Result does not. (4) Plan D1 changed devops to 'the product's monitoring configuration', but the registry summary of [agent.devops] still reads 'Builder. Chore stories: project scaffold, CI, repository and toolchain configuration; the observability stack.', and the generated brief packages/A5.md line 23 repeats it. The builder searched for the exact words 'runs the observability stack', which miss it.",
+    "proposed_resolution": "(1) Reword to: 'The sentences a method carries depend on its owners' tier and id form; their one source of record is the lint, next/tests/lint/test_agent_files.py (the M2 clauses for a builder method, the id-to-path or Glob sentence by form, the stop sentence by tier).' (2) Change '... carries neither' to '... carries no re-run sentence'. (3) Change the Returns sentence to: 'Returns in data: for a docs story, `test_defects`, `[]`, with the green gate result in `gates`; for `docs-drift`, `sweep`, `findings` and `fixable` ([[schema:sweep-data]]) and no gate.' (4) The orchestrating session sets the registry summary to 'Builder. Chore stories: project scaffold, CI, repository and toolchain configuration, and the product's monitoring configuration.' and regenerates the briefs. Afterwards rewrite/tools/spec_lint.py reports 0 problems.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-9",
+    "origin": "widening agents-support, review",
+    "severity": "major",
+    "where": "next/tests/workflows/story.test.mjs (test 'every method is dispatched by some scenario', line 636), fenced",
+    "problem": "WB-agents-support-6 is real and reproduces. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs prints 'tests 132, pass 131, fail 1' with 'no scenario dispatches the method ci' at story.test.mjs:647. Its pytest wrapper tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails in the measured line and again when run alone ('1 failed in 0.41s'), so it is not load. The test reads every file of P/methods/, so any agent unit that ships a method turns it red, this one first. The settled fix already exists and the builder's finding does not cite it: rewrite/plans/widen/wave-3/story-rest.md D9 narrows the set to 'the methods of the [[story-kind]] rows with test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike'. That set leaves out ci, toolchain, observability, claude-md, release-notes and docs-drift. But story-rest is a wave 3 unit (W2), so the trunk stays red from the first wave 2 agent landing until it lands. This unit cannot fix the test, because TW/ is fenced (wave-2 ORDER.md section 1). It holds the Done rule ('every check passes in its tree') until the fence's owner acts.",
+    "proposed_resolution": "The orchestrating session brings story-rest's D9 forward as the fence owner's change (ORCHESTRATION.md 6.2, 'Landed'), before any wave 2 agent unit lands. In TW/story.test.mjs, the test builds its expected set from the [[story-kind]] rows of next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml (each kind's default tests and impl methods) plus the seven methods D9 names, in place of readdirSync(methods). Check: the node suites pass on this unit's tree. Break: put a story kind's default impl_method into no scenario, and the test fails. Wave 3's story-rest then finds D9 already built ('if the base at the cut already narrowed it, the narrower stands').",
+    "packages": ["W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-10",
+    "origin": "widening agents-support, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/docs-drift.md (## Steps step 3; ## Finish p7 against ## Result)",
+    "problem": "Two defects in docs-drift. (1) Step 3 lists the fields of a finding: category, owner, scope, severity, key, location with line and quote, observed, expected, repro, spec_ref. That is every required property of finding.schema.json except `title`, which is required (its 'required' list holds 11 names). An agent that fills the finding from the method alone returns objects the schema refuses. (2) The plan's p7 in ## Finish says a step that cannot compare 'means `blocked`: never an empty `findings` list', while ## Result says 'all three on every path, the lists empty when the sweep did not compare'. On the blocked path the method therefore both requires and forbids `findings: []`. The intent, not `done` with an empty list, is carried by p15 and by the word `blocked`.",
+    "proposed_resolution": "(1) In step 3, add '`title` one line naming the statement'. A test in L::drift loads finding.schema.json and asserts that every name in its required list appears in backticks in step 3. Break: drop `title`, and it fails. (2) Reword p7 to: 'A path that is missing or unreadable, or a comparison that did not run, means `blocked`, never `done` with an empty `findings` list.' Change L::pinned's p7 row to match. This is a change to 3.2's pinned words, which the orchestrating session records.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  }
+]

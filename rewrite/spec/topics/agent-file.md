@@ -17,9 +17,9 @@ a body of at most 60 ([[table:roster]]).
 name: <kebab-case, no colon>
 description: <one sentence, at most 200 characters: what it does and when to use it>
 model: <fable | sonnet | opus>
-effort: xhigh
-tools: <explicit comma-separated list; never omitted>
-color: <blue for planner | green for builder | red for reviewer>
+effort: <xhigh; low for the clerk>
+tools: <explicit comma-separated list, in double quotes when it names an MCP tool; never omitted>
+color: <blue for planner | green for builder | red for reviewer | yellow for the clerk>
 omitClaudeMd: true
 ---
 
@@ -30,17 +30,23 @@ You are the <role> of a vsdd-factory project. <Two or three sentences: the missi
 the result.>
 
 ## Inputs
-<What the caller must give you. If a required input is missing, return blocked; do not look for a substitute.>
+<What the caller must give you. It ends with the blocked sentence: A required input that is missing means
+`blocked`, not a substitute.>
 
 ## Method
-Your task names a method. Read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md` before you start.
-<One line per method this agent has.>
+Your task's first line names your method and its file: read that file first and follow it. Your methods: `a`, `b`.
+A method not in this list, or a missing file, means blocked. Dispatched without that line, read
+`${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.
+<An agent that may be handed a closing command -- the builders and the four planners -- adds the builders'
+closing line: If your task ends with a command to finish with, run it exactly as written and put its final JSON
+in `gates` unchanged.>
 
 ## Result
 <The role fields of the agent's "Is given / writes / returns" row.> Fill in the result schema you were given.
 If you were given none, end your reply with the same facts under the headings STATUS, SUMMARY and ARTIFACTS.
 
-<the shared block, below>
+<!-- >>> stamped:shared -->
+<!-- <<< stamped:shared -->
 ```
 
 ## Two more keys
@@ -52,6 +58,21 @@ configuration. `isolation: worktree` is set on `spike-runner` alone.
 
 A frontmatter value that holds a colon followed by a space is written in double quotes, a `description`
 above all: the tool's frontmatter reader refuses such a value written bare ([[topic:artifact-rules]], flat frontmatter).
+A `tools` value that names an MCP tool is written in double quotes, the whole list: the reader refuses a
+bare value that holds an underscore.
+
+## Method files
+
+A method file is `<plugin>/methods/<name>.md`, with no frontmatter and the seven headings `# <name>`,
+`## When`, `## Inputs`, `## Steps`, `## Do not`, `## Finish`, `## Result`, in that order. Which frame
+sentences a method carries its owners' tier and id form decide, and their one source of record is the
+lint, `next/tests/lint/test_agent_files.py`: a builder's method carries the M2 sentences in `## Inputs`
+(the git clauses only where the method commits), a method whose owners take ids by path carries the
+id-to-path sentence, one whose owners glob the specs directory the Glob sentence, a method every owner
+of which is given no ids holds the blocked sentence in `## Inputs`, and the stop sentence of the
+owners' tier, or the spike method's own, stands in `## Result`. A `## Finish` carries the re-run sentence exactly when its closing
+command is a job command ([[topic:long-commands]]): a gate that returns directly carries it not, and a
+method with no closing command carries no re-run sentence.
 
 ## What the Result section carries
 
@@ -119,10 +140,13 @@ a list of claims (a finding key, its location, "fixed" or "disputed", a commit):
 ## Inputs
 A method name, the tree root and target paths, the evidence paths when reviewing code, the items to account
 for, the project's review rules file if there is one, and claims to verify if this is not the first pass.
+A required input that is missing means `blocked`, not a substitute.
 
 ## Method
-Your task names one of `review-specs`, `review-stories`, `review-story-diff`, `review-wave`, `review-system`,
-`review-extraction`. Read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md` before you start.
+Your task's first line names your method and its file: read that file first and follow it. Your methods:
+`review-specs`, `review-stories`, `review-story-diff`, `review-wave`, `review-system`, `review-extraction`.
+A method not in this list, or a missing file, means blocked. Dispatched without that line, read
+`${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.
 
 ## Result
 Return `reviewed_sha`, `findings`, `claim_checks` and `coverage` in the result schema you were given. If you

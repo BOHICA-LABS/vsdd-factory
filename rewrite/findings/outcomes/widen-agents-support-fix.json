@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-agents-support-1",
+    "outcome": "fixed",
+    "what_was_done": "Added L.SUPPORT_METHODS, dict[str, dict] with the keys agent, gate, data, commits (ci, toolchain, observability: devops, green, implement-data, True; claude-md, release-notes: technical-writer, green, implement-data, True; docs-drift: technical-writer, None, sweep-data, False). THE_SIX and BUILDING are now derived from it. _support_problems holds each row to AF.METHOD_OWNERS (exact owner), to the literal 'gate <gate>' in ## Finish (or no 'gate ' when None), and to the M2 git clauses (attribution, sandbox) exactly when commits is True; TestSupportMethodsTable runs it live and on the break.",
+    "where": "next/tests/lint/test_agents_support_files.py (_support_problems, TestSupportMethodsTable; break: test_break_setting_cis_gate_to_red_is_reported)"
+  },
+  {
+    "id": "WR-agents-support-2",
+    "outcome": "fixed",
+    "what_was_done": "Made the re-run rule's grammar total. L::rerun now treats any case-insensitive mention matching \\b(?:vsdd\\s+)?gate\\s+(red|green)\\b or \\b(red|green)\\s+gate\\b as a job Finish; a job Finish must hold the literal backticked span that starts `gate red`/`gate green` (flags allowed, so `gate red --refreeze` stays readable) and the re-run sentence, and any other spelling is reported as one the lint cannot read; a Finish with no mention must not carry the sentence. One fixture test per spelling (vsdd gate green, gate green, two-space gate Green forms, green gate in prose), plus the control fixture and the on-disk rule. Break: the restored backtick-only regex is shown to read none of the five spellings.",
+    "where": "next/tests/lint/test_agents_support_files.py (TestFinishRerunRule; break: test_break_the_restored_backtick_only_regex_reads_none_of_the_spellings)"
+  },
+  {
+    "id": "WR-agents-support-3",
+    "outcome": "fixed",
+    "what_was_done": "(a) TestCommands gained _whole_command_problems: every sentence of the six and the two agent files that names `vsdd -C <project dir> config --json` or `... path <id>` must hold 'the whole command of its own Bash call' in its window; A/devops.md's Inputs gained the clause (sanctioned hunk) so the agent file satisfies it. Break (a) cuts the clause from M/ci.md. (b) Added _git_family_problems: every backticked span beginning 'git ' maps to the family git-<first word>, and a family missing from the agent row's commands in walls.toml is named (the devops row grants git-commit and git-read). Break (b) adds `git push origin HEAD` to M/ci.md and the lint names git-push.",
+    "where": "next/tests/lint/test_agents_support_files.py (TestCommands._whole_command_problems, TestCommands._git_family_problems and their live and break tests); next/plugins/vsdd-factory/agents/devops.md"
+  },
+  {
+    "id": "WR-agents-support-4",
+    "outcome": "fixed",
+    "what_was_done": "Factored _citation_problems(texts) in TestAssets and _result_problems(schema, text) in the cross test; each live test and each break test now runs the same real check on the broken text (the asset break test exercises the citation scan on M/demo.md with AC.tap; the X break test asserts 'fixable' in _result_problems on the scratched Result, dropping the tautology). Moved the story_ready import to the top of the story test, as tests/unit/test_delivery_cmd.py does. ruff check --no-cache over the three files is clean.",
+    "where": "next/tests/lint/test_agents_support_files.py (TestAssets); next/tests/cross/test_schemas__agents_support.py (_result_problems); next/tests/unit/test_agents_support_story.py (import)"
+  },
+  {
+    "id": "WR-agents-support-5",
+    "outcome": "fixed",
+    "what_was_done": "Reordered ci's Steps to write, c3 (the demo asset), parse, so a demo job written from the asset is parsed. Reworded step 2 to 'pins every action outside `actions/`, and every image, to a full commit id or digest', matching the export test's G3 rule and the repository's own ci.yml. _parse_after_demo_problems asserts the order in L::pinned, live and on the break that swaps the two steps back. The placement change of plan 3.2 is for the orchestrating session to record.",
+    "where": "next/plugins/vsdd-factory/methods/ci.md; next/tests/lint/test_agents_support_files.py (_parse_after_demo_problems, TestPinnedSentences.test_ci_writes_the_demo_job_before_it_parses, test_break_swapping_the_parse_step_ahead_is_reported)"
+  },
+  {
+    "id": "WR-agents-support-6",
+    "outcome": "fixed",
+    "what_was_done": "Moved the five negated sentences out of ## Do not into the closing lines of ## Steps (ci: the secret and repository-setting sentences; observability: the secret sentence; toolchain: 'Never make a command pass by weakening it...'; release-notes: 'Never edit the change log...'; docs-drift: 'Write nothing: no file, no commit.'), words unchanged; the L::pinned section cells now say ## Steps for them. Added the lint that no ## Do not bullet of any method on disk begins with 'No ', 'Never ' or 'Write nothing', with the break that moves one back. docs-drift's ## Do not is left empty; its heading stays, as AF requires.",
+    "where": "next/plugins/vsdd-factory/methods/{ci,toolchain,observability,release-notes,docs-drift}.md; next/tests/lint/test_agents_support_files.py (TestPinnedSentences cells, test_no_do_not_bullet_is_a_negated_sentence, test_break_moving_a_secret_sentence_back_into_do_not_is_reported)"
+  },
+  {
+    "id": "WR-agents-support-7",
+    "outcome": "fixed",
+    "what_was_done": "Granted the one-sentence hunk: M/docs.md and M/repo-setup.md now read 'read commands only, with no attribution line in a commit message' (the AF.M2_ATTRIBUTION_SENTENCE form the six carry), so A5's committing methods hold one spelling of the M2 clause and RB-5's sentence. Extended the RB-5 assertion of L::methods to both files with the held-form test and the break that restores the old spelling. Note: M/docs.md is outside this unit's paths.txt lines; the edit is declared as a hunk (M/repo-setup.md is already a sanctioned hunk of this unit).",
+    "where": "next/plugins/vsdd-factory/methods/{docs,repo-setup}.md; next/tests/lint/test_agents_support_files.py (TestBuildingMethods.test_the_other_committing_methods_hold_the_same_commit_form, test_break_restoring_the_old_commit_spelling_is_reported)"
+  },
+  {
+    "id": "WR-agents-support-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) R/topics/agent-file.md 'Method files' now states the sentences by tier and id form, with next/tests/lint/test_agent_files.py as the one source of record (builder M2, git clauses only where the method commits, id-to-path by path form, Glob by glob form, blocked sentence for every-none, stop by the owners' tier). (2) 'carries neither' became 'carries no re-run sentence'. (3) R/agents/technical-writer.md's Returns is split: test_defects in a docs story (and every building method), sweep/findings/fixable and no gate in docs-drift. (4) Not done here: the [agent.devops] summary of rewrite/spec/registry.toml (config-set's hunk) and packages/A5.md line 23 (the briefs regenerate through gen_packages.py) still read 'the observability stack'; recorded as foreign defect WR-agents-support-F1-1 for the orchestrating session. spec_lint reports 0 problems.",
+    "where": "rewrite/spec/topics/agent-file.md; rewrite/spec/agents/technical-writer.md; rewrite/findings/sources/extra-widen-agents-support-fix.json (F1-1)"
+  },
+  {
+    "id": "WR-agents-support-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded as foreign defect WR-agents-support-F1-2 (blocking): the fenced tests/workflows/story.test.mjs dispatch test derives its expected set from readdirSync(methods), so the six turn it red. story.test.mjs is no wave-2 unit's file and the edit is story-rest D9 brought forward by the orchestrating session, as the finding says. Evidence on this tree: node suites report 132 tests, 131 pass, 1 fail ('no scenario dispatches the method ci'), and its pytest wrapper tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails identically in this unit's line. Added the expected-failure mirror test naming the finding id, which passes (xfails) while the fenced file still reads every shipped method.",
+    "where": "rewrite/findings/sources/extra-widen-agents-support-fix.json (F1-2); next/tests/lint/test_agents_support_files.py (TestFencedStoryScenarioCoverage, xfail WR-agents-support-9)"
+  },
+  {
+    "id": "WR-agents-support-10",
+    "outcome": "fixed",
+    "what_was_done": "Added '`title` one line naming the statement' to step 3 of docs-drift, which now names every required field of finding.schema.json. L::drift gained the test that every required name of the shipped finding schema appears in backticks in step 3, with the break that drops `title`. Reworded p7 of ## Finish to '... means `blocked`, never `done` with an empty `findings` list', which agrees with the Result on the blocked path, and updated the p7 row of L::pinned and its break test.",
+    "where": "next/plugins/vsdd-factory/methods/docs-drift.md; next/tests/lint/test_agents_support_files.py (TestDocsDrift.step 3 tests; TestPinnedSentences p7 cell)"
+  }
+]

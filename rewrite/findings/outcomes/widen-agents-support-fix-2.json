@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-agents-support-2",
+    "outcome": "fixed",
+    "what_was_done": "Changed the approach in next/tests/lint/test_agents_support_files.py as prescribed. TestFinishRerunRule._rule_problems no longer consults a mention list: it removes every literal backticked `gate <name>` span (the names taken from AF.JOB_GATE_NAMES) and then applies the three clauses -- (i) a bullet of the stripped Finish holding both the whole word 'gate' (any case) and a whole-word job-gate name is reported as a closing command the lint cannot read; (ii) a Finish saying 'closing command' not preceded by 'No ', holding a job-gate name and no literal span, is reported as unreadable; (iii) the re-run sentence is required exactly when a literal job-gate span stands. JOB_MENTION_RE is gone. Verified over all 21 shipped method texts: no false positive (the No-closing-command shapes of arbitrate, review-story-diff and security-review, the `gate demo` shape of demo and the `gates holds the red entry` shape of test-fixes stay clean). One fixture per spelling over 15 spellings -- the four earlier ones plus the finding's ten, with 'Run the green gate as given.' shared -- each caught with no re-run sentence. Break: the arbitrate `green` gate fixture, which JOB_MENTION_RE restored would read as no job again.",
+    "where": "next/tests/lint/test_agents_support_files.py::TestFinishRerunRule (test_every_method_on_disk_follows_the_job_gate_rule, test_each_unreadable_spelling_is_caught, test_a_finish_that_names_no_gate_is_no_job, test_break_the_arbitrate_green_gate_spelling_is_reported and the neighbouring fixtures)"
+  },
+  {
+    "id": "WR-agents-support-3",
+    "outcome": "fixed",
+    "what_was_done": "Rewrote the git-family leg. GIT_SPAN_RE now reads every backticked span that begins 'git ', and _git_subcommand strips git's global options and their values (-C <dir>, -c <k=v>, --no-pager, --git-dir=, --work-tree=, the equal-sign and spaced forms) before the subcommand. The subcommand is mapped through vsdd.rules.auto_allow.FAMILY, imported rather than copied; a subcommand missing from FAMILY is reported as in no granted family, a family missing from the agent row's commands as before. New test: `git log --oneline <range>`, `git add -A` and `git status --short` injected into ci.md pass (devops and technical-writer hold git-read and git-commit). Breaks: `git push origin HEAD` and the four global-option spellings (`git -C <worktree> push origin HEAD`, `git --no-pager push`, `git -c core.abbrev=short push`, `git --work-tree=<dir> push`) added to ci.md are each reported.",
+    "where": "next/tests/lint/test_agents_support_files.py::_git_family_problems/TestCommands (test_every_git_span_maps_to_a_granted_family, test_git_log_add_and_status_spans_are_granted, test_break_adding_a_git_push_span_to_ci_is_reported, test_break_git_global_options_still_reach_the_subcommand)"
+  },
+  {
+    "id": "WR-agents-support-8",
+    "outcome": "fixed",
+    "what_was_done": "(1a) agent-file.md now reads 'and the stop sentence of the owners' tier, or the spike method's own, stands in ## Result'. (1b) it reads 'holds the blocked sentence in ## Inputs' instead of 'ends ## Inputs with'. (3) technical-writer.md reads 'in a docs story and its other building methods, `test_defects`, `[]`; in a fix pass, `resolutions` (fix-data)'; the twin sentence in rewrite/spec/agents/devops.md (within this unit's hunk lines) gained the same fix-pass clause, so the two agent files agree with fix-findings.md's own wording. spec_lint reports 0 problems. (4) The [agent.devops] summary in rewrite/spec/registry.toml and the generated brief rewrite/spec/packages/A5.md line 23 are left to the orchestrating session, as the proposed fix itself assigns: registry.toml is config-set's hunk in rewrite/plans/widen/wave-2/paths.txt, the brief is generated, and this step may not run gen_packages.py. The summary is to read '... and the product's monitoring configuration' (also ledgered as WR-agents-support-F1-1).",
+    "where": "rewrite/spec/topics/agent-file.md (Method files), rewrite/spec/agents/technical-writer.md (Returns in data), rewrite/spec/agents/devops.md (Returns in data); part 4 outstanding in rewrite/spec/registry.toml and rewrite/spec/packages/A5.md"
+  },
+  {
+    "id": "WR-agents-support-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Confirmed, and left to the file's owner: tests/workflows/story.test.mjs still builds its expected method set from readdirSync(methods) at line 636 and fails on this tree with 'no scenario dispatches the method ci' (AssertionError at story.test.mjs:647), which fails the pytest wrapper test_story_scenarios_pass_in_node too. The file is not this unit's, so it was not edited. The fix is the finding's own: the orchestrating session brings story-rest's D9 forward (the expected set becomes the [[story-kind]] defaults of py/vsdd/policy/artifacts.toml plus D9's seven named methods) before this unit lands. Recorded as WR-agents-support-F2-1 in rewrite/findings/sources/extra-widen-agents-support-fix-2.json. No replacement expectedFailure test was added to this unit's lint: the C1-1 fix below removes exactly that trap (the test would report an unexpected success once D9 lands); the node suite and its pytest wrapper remain the test that turns green with D9.",
+    "where": "next/tests/workflows/story.test.mjs:636,647 (foreign); evidence in the node suite run of this tree"
+  },
+  {
+    "id": "WR-agents-support-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Removed TestFencedStoryScenarioCoverage (the unittest.expectedFailure on the readdirSync(methods) string) from next/tests/lint/test_agents_support_files.py. WR-9 and WR-agents-support-F1-2 hold the defect in the ledger, and the node suite with its pytest wrapper is the test that turns green when D9 lands; the in-file xfail would have turned an unexpected success into a red lint on a file D9's change does not own.",
+    "where": "next/tests/lint/test_agents_support_files.py (class removed)"
+  },
+  {
+    "id": "WR-agents-support-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "One function per check. Factored _commit_form_problems (TestBuildingMethods), _do_not_problems and _pinned_problems (TestPinnedSentences); each live test and its break test now call the same function, the break on the broken text -- the two named offenders and the p7 break of the same shape. Removed test_break_the_restored_backtick_only_regex_reads_none_of_the_spellings, which exercised a regex local to the test. Added the ast-based structural check: _structural_problems holds every test_break_* to call a _*_problems function (or vsdd.frontmatter.parse) that a non-break test also calls; its own break test feeds it a synthetic source with an inlined predicate and the break is named.",
+    "where": "next/tests/lint/test_agents_support_files.py (TestBuildingMethods, TestPinnedSentences, _structural_problems, TestBreakTestsRunTheLiveCheck)"
+  },
+  {
+    "id": "WR-agents-support-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_support_problems now holds each row's data column to the method's ## Result: every required name of schemas/<data>.schema.json must appear there in backticks, as AF.method_file_problems checks METHOD_DATA. For sweep-data, not shipped, the check falls back to plan 3.1's names: `sweep`, `findings`, `fixable` (DATA_FIELD_FALLBACK). The live test now exercises the column for all six rows; break: pointing ci's data at sweep-data reports the row.",
+    "where": "next/tests/lint/test_agents_support_files.py (_support_problems, TestSupportMethodsTable.test_break_pointing_cis_data_at_the_unshipped_sweep_schema_is_reported)"
+  }
+]

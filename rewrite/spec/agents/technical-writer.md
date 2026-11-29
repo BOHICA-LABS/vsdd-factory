@@ -22,12 +22,16 @@ The named sets are defined in [[topic:tool-sets]].
 
 ## Is given / writes / returns
 
-Is given: method name; scope; source paths; for `docs-drift`, the documentation paths to compare with the code.
+Is given: method name; scope; source paths; for `docs-drift`, the sweep name, the tree root and the
+documentation paths to compare with the code.
 
 Writes: documentation files.
 
-Returns in `data`: the green gate result in `gates` in a `docs` story; `files`; `unverified` (behaviour it
-could not confirm from the code); sweep data for `docs-drift` (`findings`, `fixable`) ([[schema:sweep-data]]).
+Returns in `data`: in a docs story and its other building methods, `test_defects`, `[]`; in a fix
+pass, `resolutions` (fix-data). In `docs-drift`:
+`sweep`, `findings` and `fixable` ([[schema:sweep-data]]), and no gate. `files` and `unverified`
+(behaviour it could not confirm from the code) go in `summary`; the green gate result in `gates` in a
+`docs` story.
 
 Result schema: the common fields of [[schema:step-result]].
 
@@ -38,9 +42,12 @@ builders must not build to the hidden scenarios).
 
 ## Methods
 
-`docs`, `docs-drift` (the maintenance sweep: compares the documentation with the code and returns findings and
-which are mechanically fixable), `claude-md`, `release-notes`. It also carries `fix-findings`, the
-fix pass of a docs story.
+`docs` (the `implement` step of a docs story), `docs-drift` (the maintenance sweep of `maintain`: it is
+given the sweep name and the tree root and writes nothing; a finding's `severity` is `medium` where a reader
+who follows the statement gets a wrong result, else `low`, and its `key` is `<category>:<path>:<symbol or
+clause>` with the category `docs`), `claude-md` (the `implement` step of a docs story about the project's
+`CLAUDE.md`), `release-notes` (the `implement` step of a docs story that asks for the notes of a release). It
+also carries `fix-findings`, the fix pass of a docs story.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].
 

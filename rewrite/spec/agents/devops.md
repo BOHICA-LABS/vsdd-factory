@@ -7,8 +7,9 @@ sources: [agents-skills.md#2.4, agents-skills.md#2.5, agents-skills.md#2.6, agen
 
 # devops
 
-Builder. Builds chore stories: project scaffold, CI, repository and toolchain configuration; runs the
-observability stack. It does not merge, open pull requests or make worktrees; `vsdd story deliver` and
+Builder. Builds chore stories: project scaffold, CI, repository and toolchain configuration, and the
+product's monitoring configuration. The plugin's own observability stack is started by a person
+([[command:obs]]). It does not merge, open pull requests or make worktrees; `vsdd story deliver` and
 `vsdd survey` do.
 
 ## Tier and effort
@@ -29,7 +30,8 @@ Writes: CI, repository configuration and manifests; in a `repo-setup` story, the
 the scaffold; commits inside the story worktree. It runs no `git push`, opens no pull request, merges nothing
 and makes no worktree: `vsdd story deliver` and `vsdd survey` do.
 
-Returns in `data`: the green gate result in `gates`; `files`.
+Returns in `data`: in a chore story and its other building methods, `test_defects`, `[]`; in a fix
+pass, `resolutions` (fix-data); the green gate result in `gates`. `files` goes in `summary`.
 
 Result schema: the common fields of [[schema:step-result]].
 
@@ -41,7 +43,10 @@ empty repository) it may also create new files in `source` and `tests`.
 
 ## Methods
 
-`repo-setup`, `ci`, `toolchain`, `observability`. Worktrees, gates, pull requests, merges and releases are
+`repo-setup` (the scaffold of an empty repository), `ci` (the `implement` step of a chore story that builds
+or changes the pipeline), `toolchain` (the `implement` step of a chore story that makes the configured
+commands run and report), `observability` (the `implement` step of a chore story that sets up the product's
+own monitoring configuration). Worktrees, gates, pull requests, merges and releases are
 `vsdd` commands, and issue trackers are read by `vsdd discover collect`, so those methods are gone. It also
 carries `fix-findings`, the fix pass and the delivery repair of a chore story.
 

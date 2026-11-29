@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-agents-support-F1-1",
+    "origin": "widening agents-support, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/registry.toml ([agent.devops] summary, line 1719) and rewrite/spec/packages/A5.md line 23",
+    "problem": "Both still describe devops with 'the observability stack', the reading D1 replaced with 'the product's monitoring configuration' (WR-agents-support-8, part 4). The builder's search for 'runs the observability stack' missed the summary's wording, and the brief A5.md is generated from the registry, so both must change together.",
+    "proposed_resolution": "The orchestrating session sets the [agent.devops] summary to 'Builder. Chore stories: project scaffold, CI, repository and toolchain configuration; and the product's monitoring configuration.' and regenerates the briefs with rewrite/tools/gen_packages.py. registry.toml is config-set's hunk in wave 2 and the briefs are generated, so this unit left both untouched.",
+    "packages": ["A5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-support-F1-2",
+    "origin": "widening agents-support, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/workflows/story.test.mjs (test 'every method is dispatched by some scenario', line 636; its pytest wrapper next/tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node)",
+    "problem": "The expected method set is read off disk with fs.readdirSync(path.join(PLUGIN, 'methods')), so every method file a wave-2 agent unit ships turns the node suite red: on this tree node reports 1 fail of 132 ('no scenario dispatches the method ci') and the pytest wrapper fails likewise. This is WR-agents-support-9; the file is fenced and owned by no wave-2 unit, so the agents-support fixer cannot make its own line green here.",
+    "proposed_resolution": "Bring story-rest's D9 forward as the change of the fenced files' owner (ORCHESTRATION.md 6.2) before the first wave 2 agent unit lands: the expected set becomes the [[story-kind]] defaults of py/vsdd/policy/artifacts.toml plus D9's seven named methods, in place of readdirSync(methods). Break: leave out a scenario for a kind's default method. A mirror of the defect stands in this unit's lint as the expected failure TestFencedStoryScenarioCoverage (names the finding id).",
+    "packages": ["W2"],
+    "on_slice_path": true
+  }
+]
