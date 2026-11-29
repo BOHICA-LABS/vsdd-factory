@@ -3825,3 +3825,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - **`widen-prelude-r3` launched at 17:29** (`wjca69etq`): `STACK-prelude-1`, `ORCH-33` (the prelude's `step()` holds a
   returned identity to its loop and pass), `WR-prelude-C2-1` to `-C2-3`, two spec sentences. Its set on the stack
   was stopped at 34 percent to free the worktree (nothing else red until then).
+- **`fix-driver-attribution` reported at 17:31 with nothing open** (one pass; `ORCH-32` fixed and confirmed, three
+  breaks run by the confirmer and two of its own). Sealed, replayed onto the tip at 17:32 (`d5585c31`); its real
+  story run started at 17:32. It lands with `fix-walls-identity` on one full check.
+- **The preparation of wave 4's planning launched at 17:34** (`wo7fn7hn3`; a new script,
+  `rewrite/workflows/widen-plan-prep.js`): the preliminary order file of wave 4 and its triage file, which the close
+  of wave 3 did not return. The planning groups are launched when the stack is quiet.
