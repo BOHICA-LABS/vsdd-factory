@@ -272,6 +272,20 @@ team-sync  hunk rewrite/spec/commands/sync.md
 team-sync  hunk rewrite/spec/records/clone.md
 team-sync  hunk rewrite/spec/tables/team-checks.toml
 team-sync  hunk rewrite/spec/topics/team-git-facts.md
+# Added at the cut (2026-11-29), for what team-core and the round fix-team-core handed to this unit after its plan
+# was closed (wave-3/LAUNCH-NOTES.md, the two bullets 'from the unit team-core' and 'from the round fix-team-core'):
+# WB-team-core-1 and D33-22 parts 2 and 3 (the session wrapper built once; the preflight's listing through it);
+# WB-team-core-2 with the remainder of WR-records-locks-F1-5 (worktrees._remote_head on remotes.branch_remote: that
+# one function; survey-build and survey-upkeep, After, change other statements of worktrees.py);
+# fix-team-core-C2-2 (cmd_init._run), WR-team-core-C1-1 (mount._holder_ref_valid; one spec bullet), fix-team-core-C2-1.
+team-sync  hunk next/plugins/vsdd-factory/py/vsdd/state/remotes.py
+team-sync  hunk next/plugins/vsdd-factory/py/vsdd/state/worktrees.py
+team-sync  hunk next/plugins/vsdd-factory/py/vsdd/state/mount.py
+team-sync  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py
+team-sync  hunk next/tests/unit/test_init*.py
+team-sync  hunk next/tests/unit/test_mount.py
+team-sync  hunk next/tests/unit/test_worktrees.py
+team-sync  hunk rewrite/spec/topics/state-directory.md
 
 # After flags-core, baseline, rules-secrets, verdicts-rest, jobs-rest; After survey-build,
 # team-sync, rules-bash, gate-release.

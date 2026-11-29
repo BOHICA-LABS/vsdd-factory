@@ -3798,3 +3798,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   a fixture test, one spec sentence; no plugin file. It owes a real story run and lands with `fix-walls-identity`.
 - The stale waiter of the failed story run of 14:58 (a loop that waited for a line a failed run never prints) was
   stopped at 16:56.
+- **`team-sync` (M1, M6; wave 3) cut from `e810dabd` at 17:04 and launched at 17:06** (`w7a0sgyui`): its After
+  units stand on the stack since `jobs-rest` closed at 15:50. Six hunk lines added to `wave-3/paths.txt` for what
+  `team-core` and `fix-team-core` handed to it. Its notes forbid network git and any `vsdd sync` on this repository.
+- The full check of the stack's top is past the ten-minute mark and running (4 percent at 17:04).
