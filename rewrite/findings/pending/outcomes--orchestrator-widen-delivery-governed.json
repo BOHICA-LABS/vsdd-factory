@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-delivery-governed-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the round fix-flags-core, cut after the unit flags-core has landed, which adds a bytes reader to state/gitrun.py: delivery/dependencies.py::_show reads gitrun's private environment keys and copies three lines of its environment building; one public seam in gitrun (a bytes mode of git with the same environment and the same mapping of a timeout and an OSError) replaces both, and state/status_fix.py's import of the same private name goes with it.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-flags-core)"
+ },
+ {
+  "id": "WR-delivery-governed-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Landed code of G3, not caused by the unit: state/gate_evidence.py::patch_id reads a story's diff with strict text decoding, so a story whose diff holds a text file that is not UTF-8 raises there and gets no gate evidence. For the round fix-flags-core, with the bytes seam of state/gitrun.py: the diff is read as bytes and given to git patch-id as bytes; test: a commit whose file holds b'caf\\xe9\\n' gets the patch id that git computes by hand.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-flags-core)"
+ },
+ {
+  "id": "G4B-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing a person reads states the form of dependencies.toml yet, so the file approves nothing until someone copies the grammar out of rewrite/spec/topics/governed-delivery.md. For the spec round after landings: the artifact's page (rewrite/spec/artifacts/dependencies.md) takes the grammar sentences of that topic, with 'version: the constraint as the manifest writes it, or *'. The template's comment (templates/dependencies.toml, C2) and the sentence of the architecture method (A2b) follow through the unit close-out (wave 6), once the plugin has room.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "G4B-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings: rewrite/spec/commands/story-deliver.md takes from the topic governed-delivery, which is their one home, that awaiting_merge in local mode has pr empty, the checks 11a and 11b, G-T, the one push of D7 and 'an approval counts for the patch it was given for'.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "G4B-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "A question for the user, asked in rewrite/STATE.md (Waiting on the user, item 29; not blocking; until they answer the default stands): the default of the protected paths names CODEOWNERS and .env* at the repository's root only; the builder proposes **/CODEOWNERS and **/.env*, so that a change to such a file in any directory waits for a person. The code reads the configuration and needs no change; on a yes, two cells of the defaults (config.py and rewrite/spec/topics/governed-delivery.md) change in a round of S1.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 29)"
+ },
+ {
+  "id": "G4B-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S4, in the unit survey-build (wave 3), whose launch note is written: state/packets.py quotes needs_person only for a refused delivery; it quotes the waiting answer's needs_person too when the closure's delivery.state is awaiting_merge.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-build)"
+ },
+ {
+  "id": "G4B-5",
+  "outcome": "fixed",
+  "what_was_done": "Built in this unit under its hunks of gates/fixstories.py (the criterion of Q10 and the kind of a fix story); gate-wave's tests are unedited and pass. A record for G6a, nothing to build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py"
+ },
+ {
+  "id": "G4B-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "A stated limit under the user's decision D41 (answer 6: item 5 of BACKLOG.md stays no): Pipfile, setup.py, pom.xml, build.gradle, tool.poetry, npm overrides, go replace and cargo patch wait for a person where they are seen, and version ranges are not computed. The topic governed-delivery says so. Nothing to build for 1.0; through the unit close-out (wave 6) the limit is checked to stand in the list of what 1.0 does not do.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "G4B-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 and W11, in the unit wf-maintain (wave 4): rewrite/spec/tables/decision-kinds.toml batches the dependency changes of a maintain run into one decision; wf-maintain opens the batch, with a hunk in the maintain module, and an approval of the batch approves each story's own merge decision.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 4, wf-maintain)"
+ },
+ {
+  "id": "G4B-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the table is M4's): in rewrite/spec/tables/team-delivery-checks.toml, T-NEVER, after 'In `pr` mode the tool moves no target branch by a push of its own.', the sentence 'It creates one: `hotfix/<version>`, at the release tag's commit, by one plain push that is made only while the remote has no branch of that name (decision D41).'",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ }
+]

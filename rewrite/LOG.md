@@ -3758,4 +3758,25 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   (`f6fe7714`) and `jobs-rest` (`05e8671f`) replayed above `rules-order` at 15:50; its set and its story run
   started at 15:50. The plugin is 3,830,185 bytes at the top of the waiting stack.
 - **`origin-verdict` (P4, wave 3) cut from `21bd119e` at 15:51 and launched at 15:53** (`w4ma7pvym`).
+- **The story run from the top of the waiting stack passed** (`jobs-rest`, `05e8671f`; 15:50 to 15:58, 13 of 13):
+  twelve unlanded levels on the trunk run a story end to end, `rules-order` among them.
+- **The third round of `delivery-governed` reported at 16:02 with nothing open; the unit is closed** (two
+  passes, five of five confirmed, test files only). Owner record written; `G4B-3`, the default of the protected
+  paths, is asked of the user (item 29, not blocking). Sealed, replayed onto the top of the waiting stack at
+  16:03 (`e810dabd`); its set and its story run started at 16:03.
+- Item 27 holds the new measurement: the trunk 3,141,885 bytes, the stack of the waiting units 3,830,185.
+- The story run of `delivery-governed` from the top of the waiting stack passed (16:03 to 16:12, 13 of 13).
+- **The third round of `gate-release` reported at 16:27 with nothing open; the unit is closed** (two passes; nine
+  entries fixed and confirmed). Owner record written (five sentences to the spec round, five to a round after
+  its landing, `GR-5` to `gate-sweep`, `GR-6` to `flags-story`, `WR-gate-release-F1-3` to `survey-build`, `GR-7`
+  to the close-out), three launch notes written, sealed (`60a39bd6`).
+- **Its replay onto the stack stopped at 16:28** on three regions of `gates/checks/__init__.py`: the landed round
+  `fix-wave-checks` gave the package one repro builder, and the unit changed `command_row` and builds its own
+  repro lines by hand, unquoted. **`widen-gate-release-r4` launched at 16:31** (`ww6f6p1ub`; `stopped_sync`;
+  `STACK-gate-release-1`): the regions resolved with both kept, and the unit's repro lines through the builder.
+- The set of `jobs-rest` on the stack ended at 16:29: 1,441 passed, 6 skipped, 1 expected failure, and the one
+  failure L-SIZE. The set of `delivery-governed` on the stack shows one failure at 19 percent, to be read when
+  it has ended.
+- The user asked for a compaction at 16:29: `STATE.md` given a short head, `WARMUP.md` refreshed, the record
+  committed at 16:32.
 

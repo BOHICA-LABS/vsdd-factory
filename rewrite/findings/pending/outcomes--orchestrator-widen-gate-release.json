@@ -1,0 +1,86 @@
+[
+ {
+  "id": "GR-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the page is W7's): rewrite/spec/workflows/verify.md, Required checks by the cycle's route, still says 'trivial, baseline only'; it says 'trivial, the suite and traceability (decision D40, answer 3)', as commands/gate-release.md does.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "GR-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the table is S1's): the row commands.bench of rewrite/spec/tables/config-keys.toml states the one grammar the gate reads: the command names {report}, unquoted, where it takes the path of its report, and writes a JSON array of objects with a unique name and a value of 0 or more, lower being better.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "GR-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the artifact is C2's): the page of the verification-property artifact says that its frontmatter key harness is informative only (the formal check finds a harness by the tracked harness files that name the property id) and that proven lists the proof, model-check and fuzz properties the verify closure's proven key holds, not those of method unit, property and manual.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "GR-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the topic is G1's): rewrite/spec/topics/gates.md, Checks inside a gate, gains the two sentences of Q4: '--only <check> answers and records under <subject>.<check>, so the record of one check never stands for the whole gate. --only on a check that is not due passes, names the reason in metrics.skipped and writes that record.'",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "WR-gate-release-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round after landings (the page is G7's): rewrite/spec/records/baseline.md names mutation among today's parts, and says that a summary taken before a part that no story gate takes reads that part as none, and that the next take measures it.",
+  "where": "rewrite/STATE.md (the spec round after landings, its held list)"
+ },
+ {
+  "id": "GR-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A4, in the round fix-gate-release, cut after this unit has landed and once the plugin has room (two sentences of shipped methods): methods/fuzzing.md names commands.proofs as the runner of a fuzz target where the gate runs commands.fuzz, with {seconds} from limits.fuzz_seconds; methods/proofs.md and fuzzing.md each say 'Name each property id in its harness file', which is how the formal check ties a harness to a property. Until then a verifier that follows fuzzing.md configures the wrong key and the formal check reports the property as without a harness, loudly.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-gate-release)"
+ },
+ {
+  "id": "WR-gate-release-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round fix-gate-release, cut after this unit has landed (one hunk in a file of the wave checks and one call site here, no change of behaviour): gates/gate_wave.py publishes rotation, its refusal and the rounds trimmer under public names, and gates/gate_release.py imports those in place of gate_wave._rotation, _Refused and _trim_rounds.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-gate-release)"
+ },
+ {
+  "id": "WR-gate-release-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-gate-release-F1-1, filed again by the second fix pass: one change closes both. For G6a, in the round fix-gate-release, cut after this unit has landed (one hunk in a file of the wave checks and one call site here, no change of behaviour): public names in gates/gate_wave.py for the rotation, its refusal and the rounds trimmer.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-gate-release)"
+ },
+ {
+  "id": "WR-gate-release-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6a, in the round fix-gate-release, cut after this unit has landed (one hunk in a file of the wave checks and one call site here, no change of behaviour): gates/checks/mutation.py publishes the reading of the thresholds under a public name, and gates/checks/baseline_part.py calls it in place of mutation._thresholds.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-gate-release)"
+ },
+ {
+  "id": "WR-gate-release-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as WR-gate-release-F1-2, filed again by the second fix pass: one change closes both. For G6a, in the round fix-gate-release, cut after this unit has landed (one hunk in a file of the wave checks and one call site here, no change of behaviour): a public name in gates/checks/mutation.py for the thresholds.",
+  "where": "rewrite/STATE.md (the rounds planned after landings: fix-gate-release)"
+ },
+ {
+  "id": "GR-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the unit gate-sweep (wave 3), the third gate, whose launch note is written: the release gate re-uses gate-wave's proof that the integration worktree is set under the delivery lock and the mutation check's placeholder; gate-sweep takes both from one shared home (a context manager in gates/gatelib.py for the integration worktree under the lock; the placeholder outside the wave-checks module) in place of a third copy.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (gate-sweep)"
+ },
+ {
+  "id": "GR-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1, in the unit flags-story (wave 3), which holds a hunk in the schema and whose launch note is written: the description of checks in schemas/evidence-record.schema.json says 'wave and release records' and names what a release record's checks hold (passed, stamp, run, rows) and what the record carries (base, route, patch_id, flaky). The fields fit the schema as declared; only the description is behind.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (flags-story)"
+ },
+ {
+  "id": "GR-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Declared limits of the unit's plan (5.4), none of which blocks 1.0; through the unit close-out (wave 6), one entry each in the list of what 1.0 does not do: a benchmark report where higher is better is refused or judged wrongly; a SARIF report's security-severity is not read, only its level; the carry of a pass across a fix round is by commit, never by patch id.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-gate-release-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W7, in the unit survey-build (wave 3), which holds the hunk and whose launch note is written: the comment above the fixtures in rewrite/spec/tables/routes.toml still carries the trivial route's verify as an unresolved disagreement; decision D40, answer 3 settled it (trivial runs the suite and traceability).",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-build)"
+ }
+]

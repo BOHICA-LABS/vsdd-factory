@@ -1,0 +1,58 @@
+[
+ {
+  "id": "GR-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "GR-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "GR-4",
+  "unit": "spec-round"
+ },
+ {
+  "id": "GR-8",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WR-gate-release-C1-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "GR-2",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "WR-gate-release-F1-1",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "WR-gate-release-F2-1",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "WR-gate-release-F1-2",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "WR-gate-release-F2-2",
+  "unit": "fix-gate-release"
+ },
+ {
+  "id": "GR-5",
+  "unit": "gate-sweep"
+ },
+ {
+  "id": "GR-6",
+  "unit": "flags-story"
+ },
+ {
+  "id": "GR-7",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-gate-release-F1-3",
+  "unit": "survey-build"
+ }
+]

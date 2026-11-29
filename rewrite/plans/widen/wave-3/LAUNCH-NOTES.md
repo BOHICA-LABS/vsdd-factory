@@ -399,4 +399,29 @@ the units (its section 6), unit by unit.
   result from the fifth round of rules-order on. Yours, in the script: a result whose `step.loop` or `step.pass`
   differs from the identity the step was given is unusable, and the step is started again as for a wrong name;
   a test of the workflow's own harness holds it.
+- `survey-build` (S4): from the unit delivery-governed (G4b), `G4B-4`: `state/packets.py` (line 219 at its build)
+  quotes `needs_person` only for a refused delivery. Quote the waiting answer's `needs_person` too when the
+  closure's `delivery.state` is `awaiting_merge`, so that a packet says which person a waiting merge needs
+  (configured, dependency or protected_path). Its cross test `tests/cross/test_survey_build__delivery_governed.py`
+  is collected and skips until you are on the tree: it asserts `descope`'s answer (`state` `descoped`) and the
+  closure (`state` `closed`, `descoped` the decision `merge.<story>@<cycle>`), your D2; make it run.
+- `gate-sweep` (wave 3): from the unit gate-release (G6b), `GR-5`: the release gate re-uses gate-wave's proof
+  that the integration worktree is set under the delivery lock (`gates/gate_wave.py`) and the mutation check's
+  placeholder constant (`gates/checks/mutation.py`). You are the third gate: do not make a third copy. Take
+  both from one shared home, a context manager in `gates/gatelib.py` for 'the integration worktree under the
+  lock' and a home for the placeholder outside the wave-checks module, with the wave gate and the release gate
+  moved to it in the same hunk if your lines allow, or named as a hunk in your return if they do not. Not
+  yours: the public names of `gate_wave.py` and `checks/mutation.py` that the release gate reads by underscore
+  (`WR-gate-release-F1-1`, `-F1-2`) are the round `fix-gate-release`'s, cut after gate-release has landed.
+- `flags-story` (F2): from the unit gate-release (G6b), `GR-6`: the description of `checks` in
+  `schemas/evidence-record.schema.json` names what wave records carry; say 'wave and release records', and name
+  what a release record's checks hold (`passed`, `stamp`, `run`, `rows`) and what the record carries (`base`,
+  `route`, `patch_id`, `flaky`). The fields fit the schema as declared; only the description is behind.
+- `survey-build` (W7): from the unit gate-release (G6b), `WR-gate-release-F1-3`: the comment above the fixtures
+  in `rewrite/spec/tables/routes.toml` (line 41 at its build) still carries the trivial route's verify as an
+  unresolved disagreement. Replace the sentence with: 'the disagreement over the trivial route's verify (2.4
+  "suite and traceability only" against 2.9.6 "baseline only") is settled by decision D40, answer 3: trivial
+  runs the suite and traceability (verify.md 2 and commands/gate-release.md agree).' Its cross test
+  `tests/cross/test_survey_build__gate_release.py` is collected and skips until you are on the tree (promises
+  2 and 3 of wave-3/ORDER.md 6.1: `worktrees.target_of` and `surveys.verify.required_checks`); make it run.
 
