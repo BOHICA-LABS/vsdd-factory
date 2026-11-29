@@ -3802,3 +3802,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   units stand on the stack since `jobs-rest` closed at 15:50. Six hunk lines added to `wave-3/paths.txt` for what
   `team-core` and `fix-team-core` handed to it. Its notes forbid network git and any `vsdd sync` on this repository.
 - The full check of the stack's top is past the ten-minute mark and running (4 percent at 17:04).
+- **`skills-authoring` (K2; wave 3) cut from `e810dabd` at 17:08 and launched at 17:09** (`wqjdtvp7g`): its After
+  units stand on the stack or the trunk. Its notes carry what the review and the fix round of `skills-tools` found.
