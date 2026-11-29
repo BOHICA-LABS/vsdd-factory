@@ -392,6 +392,15 @@ the units (its section 6), unit by unit.
   `rules/merge-guard.md` states); you may unite a substitution's literal output with the outer option words.
   Not yours: the resolver of a git directory (`widen-rules-order-r4-C2-1`, `-C2-2`, `-C2-3`) is the round
   `fix-rules-order`'s, cut after rules-order has landed.
+- `rules-bash` (H2): from the seventh round of rules-secrets (`STACK-rules-secrets-1`, 2026-11-29): when you are
+  cut, `tests/unit/test_delivery_pr_host.py::test_tool_named_once` already exempts `rules/secrets.py` by its path and
+  holds the quoted word there at exactly one statement, the program-name comparison of `_credential_block` (a count
+  beside the test). That is the ruling of `RESOLUTIONS-rules.md` 1.1 (WG3-rules-9), made early because the landed
+  test failed wherever rules-secrets was on the tree. Your hunk in that test takes the exemption of `merge_guard.py`
+  out and nothing more; your plan's `Th::tool_named_once` ('no file but `HO` and `SEC` names the tool') is the test
+  as it then stands. If your `SEC` hunk adds or moves a statement that spells the quoted word in `rules/secrets.py`,
+  the count fails: read the name through the host module. (The sentence above about a round `fix-rules-order` is
+  overtaken: those three entries are made in rules-order's fifth round.)
 - `story-rest` (W2): from the orchestrating session's finding `ORCH-31` (a real story run of 2026-11-29 ended
   partial with a clean review): the adversary returned its step without `loop` and `pass`, the script's test of a
   usable result (`step` in the story workflow: name, subject and method only) took it, and the verdict reader

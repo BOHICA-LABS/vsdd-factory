@@ -816,6 +816,11 @@ rules-secrets  hunk next/tests/cross/test_auto_allow__hook_core.py
 # tie test compares with the registry rows).
 rules-secrets  hunk next/tests/hooks/test_auto_allow_rows.py
 rules-secrets  hunk rewrite/spec/tables/rules.toml
+# Sanctioned by the orchestrating session for the unit's seventh round (2026-11-29; STACK-rules-secrets-1):
+# delivery-pr's landed test test_tool_named_once fails wherever rules/secrets.py is on the tree (the quoted word
+# of the rows X6). Wave 3's RESOLUTIONS-rules.md 1.1 rules that the rows stay and the test exempts the file; the
+# edit was planned for rules-bash, which is cut after this unit lands. The one function, and a count beside it.
+rules-secrets  hunk next/tests/unit/test_delivery_pr_host.py
 
 # ---------------------------------------------------------------- gates group
 

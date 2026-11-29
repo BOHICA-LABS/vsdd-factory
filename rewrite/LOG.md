@@ -3779,4 +3779,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   it has ended.
 - The user asked for a compaction at 16:29: `STATE.md` given a short head, `WARMUP.md` refreshed, the record
   committed at 16:32.
-
+- **After the compaction (warm-up 16:47 to 16:50): all eight workflows alive.** The set of `delivery-governed` on
+  the stack had ended at 16:38: 1,111 passed, 9 skipped, 1 expected failure, 2 failed: L-SIZE and
+  `tests/unit/test_delivery_pr_host.py::test_tool_named_once`.
+- **`STACK-rules-secrets-1` (major)**: `delivery-pr`'s landed test allows the quoted word `"gh"` in `host.py` and
+  `merge_guard.py` only; `rules/secrets.py` of `rules-secrets` holds it once (the rows X6). Run alone at 16:50: fails
+  at `rules-secrets`, passes at `rules-order` and on the trunk. The plans had ruled (wave 3's `RESOLUTIONS-rules.md`
+  1.1: the rows stay, the test exempts the file) and given the edit to `rules-bash`, cut after `rules-secrets` lands.
+  `delivery-governed` is closed.
+- **`widen-rules-secrets-r7` launched at 16:54** (`wbn090zk3`): the exemption by path and a count of one, in the
+  test alone; the hunk sanctioned in `wave-2/paths.txt`; a launch note for `rules-bash`.
+- **A full check of the stack's top started at 16:51** in a throwaway worktree (`U/stack-check`, at `e810dabd`;
+  `U/.check/stack-check.log`): it lands nothing; it is run to find other places where the waiting units meet badly.
