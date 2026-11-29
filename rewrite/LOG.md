@@ -3791,3 +3791,10 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   test alone; the hunk sanctioned in `wave-2/paths.txt`; a launch note for `rules-bash`.
 - **A full check of the stack's top started at 16:51** in a throwaway worktree (`U/stack-check`, at `e810dabd`;
   `U/.check/stack-check.log`): it lands nothing; it is run to find other places where the waiting units meet badly.
+- **`ORCH-32` (minor): a condition of `rules-bash` was not made on the trunk.** `wave-3/ORDER.md` 9.2 sets two
+  before that unit is cut and run through the story: RB-5 in the builders' methods (met) and the driver of the real
+  story run passing empty attribution keys (`next/tests/e2e/probe.py::_command` still passes the sandbox key alone).
+  **`fix-driver-attribution` cut from `029b5059` and launched at 17:00** (`weqpvvc9g`): the value, its pinned test,
+  a fixture test, one spec sentence; no plugin file. It owes a real story run and lands with `fix-walls-identity`.
+- The stale waiter of the failed story run of 14:58 (a loop that waited for a line a failed run never prints) was
+  stopped at 16:56.

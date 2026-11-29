@@ -98,6 +98,14 @@ fix-walls-identity  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
 fix-walls-identity  hunk next/tests/hooks/test_walls_read_*.py
 fix-walls-identity  hunk next/tests/hooks/cases/read-walls.toml
 fix-walls-identity  hunk rewrite/spec/rules/read-walls.md
+# The round fix-driver-attribution (2026-11-29, on the trunk): ORCH-32, the driver of the real story run passes
+# empty attribution keys, the condition wave 3's ORDER.md 9.2 sets on the trunk before rules-bash is cut. E/ is
+# fenced until wave 4; the orchestrating session grants these hunks for the round, as RESOLUTIONS.md item 7 says.
+fix-driver-attribution  own  rewrite/findings/outcomes/fix-driver-attribution*.json
+fix-driver-attribution  hunk next/tests/e2e/probe.py
+fix-driver-attribution  hunk next/tests/unit/test_e2e_probe.py
+fix-driver-attribution  hunk next/tests/unit/test_e2e_fixture.py
+fix-driver-attribution  hunk rewrite/spec/packaging/tests-e2e.md
 fix-walls-identity  hunk rewrite/spec/topics/grep-glob-readings.md
 fix-walls-identity  hunk rewrite/spec/topics/hook-platform-facts.md
 
