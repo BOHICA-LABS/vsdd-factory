@@ -72,6 +72,7 @@ fix-gate-plan  own  rewrite/findings/outcomes/fix-gate-plan*.json
 fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
 fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
 fix-gate-plan  hunk next/tests/unit/test_gate_plan_*.py
+fix-gate-plan  hunk next/tests/unit/gate_plan_project.py
 fix-gate-plan  hunk rewrite/spec/commands/gate-plan.md
 
 # The round on the trunk after the landing of schemas (2026-11-28, the orchestrating session): WR-schemas-2 (the
@@ -556,6 +557,14 @@ artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
 artifacts-rule  hunk next/plugins/vsdd-factory/py/vsdd/state/catalogue.py
 artifacts-rule  hunk rewrite/spec/rules/artifacts.md
 artifacts-rule  hunk rewrite/spec/commands/validate.md
+# Sanctioned by the orchestrating session before the seal (2026-11-28): the test file of hook-core that stood in
+# the module this unit ships patches one attribute of the real module (its launch note); the registry test of
+# walls-read writes a valid brief, since a bare text is refused by this unit's rule before the case it proves
+# (WB-artifacts-rule-10); the tools cell of [rules.artifacts] loses MultiEdit, which the platform does not have
+# (probe round 9, PR9-tools-2).
+artifacts-rule  hunk next/tests/hooks/test_hook_core_ctx.py
+artifacts-rule  hunk next/tests/hooks/test_walls_read_registry.py
+artifacts-rule  hunk rewrite/spec/tables/rules.toml
 
 spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
 spike-bounds  own  next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py
@@ -596,6 +605,13 @@ rules-secrets  hunk rewrite/spec/rules/auto-allow.md
 # Handed to rules-secrets by hook-core's fourth round (2026-11-28): the remainder of STACK-hook-core-2, one line
 # of the differential in hook-core's cross test with auto-allow (a blank in the quoted bodies' alphabet).
 rules-secrets  hunk next/tests/cross/test_auto_allow__hook_core.py
+# Sanctioned by the orchestrating session before the seal (2026-11-28): WB-rules-secrets-2 (the rows harness of
+# auto-allow's case table gains the WebFetch payload, a real product on a loopback port for the loopback rows, and
+# the six new ids of its closed set: the unit's planned hunk in cases/auto-allow.toml cannot run without them) and
+# WB-rules-secrets-3 (the plan's section 6 widens the tools cells of [rules.secrets] and [rules.auto-allow], which a
+# tie test compares with the registry rows).
+rules-secrets  hunk next/tests/hooks/test_auto_allow_rows.py
+rules-secrets  hunk rewrite/spec/tables/rules.toml
 
 # ---------------------------------------------------------------- gates group
 
@@ -654,6 +670,22 @@ baseline  hunk rewrite/spec/commands/gate-demo.md
 # test of that name goes.
 baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 baseline  hunk next/tests/unit/test_gate_wave_cli.py
+# Sanctioned by the orchestrating session before the seal (2026-11-28): with the unit's sanctioned hunk in
+# gates/gate_wave.py the wave gate passes the failing identities to judge_tests as the plan's examples give them
+# (WR-baseline-10), and four tests of gate-wave failed on the unit's tree until their project helper and one test
+# file followed (WR-baseline-21). Not sanctioned and put back: a paragraph in rewrite/spec/decisions-later-2.md that
+# recorded a departure from the blueprint under decision D40, which the user never ruled on.
+baseline  hunk next/tests/unit/test_gate_wave_job.py
+baseline  hunk next/tests/unit/wave_project.py
+# For the unit's third round, on the stack (2026-11-28, the orchestrating session): four cross tests that other
+# units wrote against baseline's promises before it existed fail at their first meeting with it
+# (STACK-baseline-1, WR-agents-analysis-4); the round settles each by measurement and may change the test file
+# where the test is what is wrong. The design copy of the unit's own schema follows the shipped one (WB-baseline-1).
+baseline  hunk next/tests/cross/test_baseline__agents_analysis.py
+baseline  hunk next/tests/cross/test_baseline__gate_plan.py
+baseline  hunk next/tests/cross/test_baseline__gate_wave.py
+baseline  hunk next/tests/cross/test_baseline__survey_plan.py
+baseline  hunk rewrite/spec/schemas/baseline.schema.json
 
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave*.py

@@ -1,0 +1,74 @@
+{
+ "logs": [
+  "Assembled by the orchestrating session from the run's journal (wf_d4840923-561): the workflow was stopped at 22:24 on 2026-11-28 in its second fix pass, before that pass had changed a file (the worktree equalled the first confirmation's mark, 6724ae25, file by file), so that the confirmed fix of the blocker could be sealed and the stack of nine checked 40 minutes sooner. The two minors of the first confirmation have owners."
+ ],
+ "result": {
+  "name": "fix-story-methods-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-story-methods",
+  "base": "0fe3332a5832c053eb4a2d94ec81e97450f84890",
+  "given": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed STACK-agents-analysis-1 in the one permitted file, next/tests/unit/test_e2e_probe.py. The test test_allowed_tools_cover_story_agents no longer counts files of plugins/vsdd-factory/agents/: a new helper _story_agents measures the story's agents from (a) the shipped script plugins/vsdd-factory/workflows/story.js \u2014 literal first args of step()/gated() calls, the review-lens table [['adversary','review-story-diff'],['security-reviewer','security-review']], and agentType: 'vsdd-factory:<name>' literals (clerk relay, spike-runner) \u2014 and (b) the [[story-kind]] rows of plugins/vsdd-factory/py/vsdd/policy/artifacts.toml read with tomllib (tests_agent, implement_agent of every kind). These two sources were chosen because the shipped run executes exactly them and the scenario contract tests of tests/workflows/story_scenario.mjs hold every dispatched call to these rows, so the measured set cannot drift from the story's behaviour. The bare count assert is gone; the test fails by name when a measured agent has no file, when a story agent names a tool of no list, and when the reader measures nothing (script yield, kind rows, agent set and tool set each asserted non-empty). spike-runner decided by measurement: the script can start it (runSpike) but the real run's story-ready fixture pins spikes.per_step/per_run to 0 (tests/e2e/fixtures/load.py, D34), so it is left out with a comment naming story-rest (wave 3) and the e2e spike unit (wave 4) as where it joins. An agent file outside the story's set is not compared, stated in the docstring. Proof in a mktemp -d scratch copy of next/ with three extra shipped agent files (tools only of the list; WebSearch; Frobnicate): the old test fails 'AssertionError: 13 agent files' there, the new test passes on the same tree and measures exactly the ten story agents. Breaks, each made and seen to fail in the scratch copy, then undone: Frobnicate in clerk's tools fails 'the allowed-tools list lacks: [Frobnicate]'; demo-recorder.md removed fails 'the story's agents have no agent file: [demo-recorder]'; the reader made to return an empty set fails 'the story's agents measured to nothing'. Sweep of tests/unit/test_e2e_*.py, tests/e2e/probe.py, tests/e2e/run.py, tests/e2e/probes/ without changes: no other assertion counts or lists shipped agents, methods, skills or workflows (all glob/iterdir reads there are run records and run directories; roster lookups are keyed on what a run recorded against the 20-name roster.toml), so none to name. Allowed-tools list, story workflow, agent files and the real story run untouched. No build source changed, so tools/build.py was not run; build --check confirms generated copies current. Scratch copy and scratch log directory removed by their exact mktemp paths; scratch disk clean. The four known load-sensitive trunk tests did not fail in the line.",
+     "mark": "9bf8c9b4751fcaf32347a103a0edee1018f3fa62",
+     "resolutions": [
+      {
+       "id": "STACK-agents-analysis-1",
+       "outcome": "fixed",
+       "what_was_done": "Rewrote the one test (test_allowed_tools_cover_story_agents plus module-private helper _story_agents) in next/tests/unit/test_e2e_probe.py, nothing else. Expected agents measured from story.js (step/gated literals, lens table, agentType literals) and the [[story-kind]] rows of artifacts.toml via tomllib; file count gone; empty-measure and missing-agent-file guards fail by name; spike-runner left out by measurement with comment naming story-rest/e2e-story; non-story agent files not compared. Old test shown failing '13 agent files' in a scratch copy holding three extra agent files; new test passes there and in the worktree; three breaks shown to fail naming the tool, the agent, and the empty measure. Sweep found no other shipped-directory assertion in tests/unit/test_e2e_*.py or tests/e2e/.",
+       "test": "uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_e2e_probe.py::test_allowed_tools_cover_story_agents \u2014 passes alone (1.8 s) and in the measured line; breaks reproduced and restored in a mktemp -d scratch copy."
+      }
+     ],
+     "tests_passed": 317,
+     "tests_failed": 0,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: 30/30 checks passed. Measured pytest line (test_e2e_probe.py, test_story_ready.py, test_e2e_fixture.py, test_step_results.py, test_ordinary_commands.py, tests/lint, one process): 317 passed, 2 skipped in 2350.63s. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail. spec_lint.py: 0 problem(s). Outcome file rewrite/findings/outcomes/fix-story-methods-r2.json parses as a one-element array."
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check myself in /Users/jmagady/dev2/vsdd-factory-units/fix-story-methods, at the fixer's last mark 9bf8c9b4. The tree matched that mark. The only change against HEAD 563a27e2 is next/tests/unit/test_e2e_probe.py, plus the fixer's outcome file.\n\nResults:\n- tools/build.py --check: \"all generated copies are current\", exit 0.\n- tools/check.py static: 30/30 checks passed, exit 0.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 tests, 132 pass, 0 fail. story.test.mjs alone: 78 of 78, including \"every method is dispatched by some scenario\" and \"each position starts at its stage\". next/tests/workflows/ is unchanged against HEAD.\n- rewrite/tools/spec_lint.py: 0 problems. Run again after my record files were written: 0.\n- Measured pytest line, in one process: 316 passed, 2 skipped, 1 failed in 800 s. The failure was tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check: \"inert path took 1048 ms; expected a few ms\". The load average was 190 to 230. Run once more by itself, it passed (1 passed in 8.54 s), so it failed under the load. It is the launcher's wall-clock bound, already known to fail this way. It is not this unit's.\n- ruff --select F821,F822 on the changed file: all checks passed.\n- Default ruff rule set on the changed file: F401 and F811 (contextlib at lines 8 and 1375). Both are at HEAD and at the base 0fe3332a too, so this round added nothing.\n- The tool build.py was not run: no source of it was changed.\n\nSTACK-agents-analysis-1 is fixed. I checked every part:\n- The bare count of files is gone.\n- _story_agents reads the story's own sources: story.js (the literal first arguments of step/gated, the lens table, the agentType literals) and the [[story-kind]] rows of artifacts.toml, through tomllib. I checked the reading against story.js:\n  - All three agent() calls are covered: lines 3956, 3989 and 4054.\n  - Every first argument of step() and gated() is either a literal or one of l, u.tests_agent, u.impl_agent, who; all of these resolve to the lens table or the kind rows.\n  - The measured set is exactly the ten agents on this tree.\n  - The roster has no per-workflow agent table, so the script and the kind table are the right sources.\n- spike-runner was decided by measurement, and the decision holds. load.py lines 244 to 251 write spikes.per_step = 0 and spikes.per_run = 0. config.py line 837 maps per_step to spikes_per_step, so story.js line 4000 is always \"over\" and runSpike never opens. On the stack, spike-runner's own tools would also pass, so leaving it out hides nothing.\n\nProofs, in a clone of the last mark:\n- Unchanged clone: passes. With three extra agent files (note-taker, which names only listed tools; web-reader, which names WebSearch; widget-fitter, which names Frobnicate): the new test passes, and HEAD's test fails with \"AssertionError: 13 agent files\".\n- On a clone of the real stack top 650a07869, which holds 13 agent files: the stack's own test fails \"13 agent files\", and with the fixed file overlaid it passes, measuring the same ten agents.\n\nBreaks, each seen to fail by name:\n- Frobnicate added to the tools line of clerk, adversary, security-reviewer, verifier, technical-writer or devops; NotebookEdit added to the architect's: fails \"the allowed-tools list lacks: [...]\". This shows each source (agentType, lens table, kind rows, step literal) carries weight.\n- demo-recorder.md or verifier.md removed: fails \"the story's agents have no agent file: [...]\".\n- The reader returns set(): fails \"measured to nothing\".\n- story.js emptied: fails \"story.js yields no literal agent\".\n- No [[story-kind]] row: fails \"holds no readable [[story-kind]] row\".\n- The spike-runner discard dropped: fails, naming spike-runner.\n- story.js naming the agent \"arbiter\": fails, naming arbiter.\n- Controls that should pass do pass: WebSearch on the architect, an mcp__ tool on the clerk.\n\nSweep part: the fixer's \"none\" holds. Every glob or iterdir in tests/unit/test_e2e_*.py and tests/e2e/ reads run records or the copied plugin. The roster lookups are keyed on recorded agents.\n\nBeside the fix: no branch is unreached, no import, row or path of a promise was dropped, and no spec sentence went stale. Nothing outside the one test and its helper changed.\n\nTwo minors, written to rewrite/findings/sources/extra-fix-story-methods-r2-confirm.json:\n- fix-story-methods-r2-C1-1, caused by the fix. The outcome file says the change sits inside a \"fix-story-methods hunk line\" for test_e2e_probe.py in wave-2/paths.txt. No such line exists: only seam-3's line 119 names that file. The change is sanctioned by the finding and the task. The orchestrating session adds the line and corrects the sentence.\n- fix-story-methods-r2-C1-2, pre-existing, in a harness file owned by e2e-story, so not listed under still_open. The docstring says \"but the architect's web tools\", but the web set is excused for every story agent, and security-reviewer also names WebSearch and WebFetch. It has no effect on a run, because the real story S-1.01 has criticality low.\n\nRecords:\n- rewrite/findings/outcomes/fix-story-methods-r2-confirm.json is an empty array.\n- Both record files parse as arrays.\n- Mark: unit.sh mark fix-story-methods fix-story-methods-r2-confirm-1 printed 6724ae2590591ef400feeed23a2ce8be75752ca9.\n- The scratch clones I made were removed.",
+     "checked": 1,
+     "confirmed": 1,
+     "still_open": [
+      {
+       "id": "fix-story-methods-r2-C1-1",
+       "severity": "minor",
+       "file": "rewrite/findings/outcomes/fix-story-methods-r2.json",
+       "problem": "New, caused by this round's fix (its recorded outcome). The outcome of STACK-agents-analysis-1 ends by saying the change sits inside the fix-story-methods hunk line for next/tests/unit/test_e2e_probe.py of rewrite/plans/widen/wave-2/paths.txt. No such line exists. The seam's lines are only 'own rewrite/findings/outcomes/fix-story-methods*.json' and 'hunk next/tests/workflows/story.test.mjs' (lines 99 and 100). The only line that names the file is 'seam-3 hunk next/tests/unit/test_e2e_probe.py' (line 119). The change is sanctioned, because the finding names the file and the orchestrating session gave it to this seam. But the record is untrue of the tree, and unit.sh seal's scope step will list the file as outside the seam's lines.",
+       "proposed_fix": "Before the seal, the orchestrating session adds 'fix-story-methods  hunk next/tests/unit/test_e2e_probe.py' to rewrite/plans/widen/wave-2/paths.txt under the seam's comment, with a comment naming STACK-agents-analysis-1. It also corrects the last sentence of the outcome in rewrite/findings/outcomes/fix-story-methods-r2.json to say the file was named by the finding and assigned by the orchestrating session. Check: unit.sh scope fix-story-methods prints nothing and exits 0.",
+       "packages": [
+        "fix-story-methods"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-story-methods-r2-C1-1",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/fix-story-methods-r2.json",
+    "problem": "New, caused by this round's fix (its recorded outcome). The outcome of STACK-agents-analysis-1 ends by saying the change sits inside the fix-story-methods hunk line for next/tests/unit/test_e2e_probe.py of rewrite/plans/widen/wave-2/paths.txt. No such line exists. The seam's lines are only 'own rewrite/findings/outcomes/fix-story-methods*.json' and 'hunk next/tests/workflows/story.test.mjs' (lines 99 and 100). The only line that names the file is 'seam-3 hunk next/tests/unit/test_e2e_probe.py' (line 119). The change is sanctioned, because the finding names the file and the orchestrating session gave it to this seam. But the record is untrue of the tree, and unit.sh seal's scope step will list the file as outside the seam's lines.",
+    "proposed_fix": "Before the seal, the orchestrating session adds 'fix-story-methods  hunk next/tests/unit/test_e2e_probe.py' to rewrite/plans/widen/wave-2/paths.txt under the seam's comment, with a comment naming STACK-agents-analysis-1. It also corrects the last sentence of the outcome in rewrite/findings/outcomes/fix-story-methods-r2.json to say the file was named by the finding and assigned by the orchestrating session. Check: unit.sh scope fix-story-methods prints nothing and exits 0.",
+    "packages": [
+     "fix-story-methods"
+    ]
+   }
+  ],
+  "marks": {
+   "fix-story-methods-r2-1": "9bf8c9b4751fcaf32347a103a0edee1018f3fa62",
+   "fix-story-methods-r2-confirm-1": "6724ae259"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-story-methods-r2.json",
+    "fix-story-methods-r2-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-story-methods-r2-confirm.json"
+   ]
+  },
+  "stopped": "second pass stopped by the orchestrating session at 22:24; nothing of it is in the tree"
+ }
+}

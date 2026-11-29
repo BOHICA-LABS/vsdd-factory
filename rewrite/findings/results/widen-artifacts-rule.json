@@ -1,0 +1,239 @@
+{
+ "logs": [
+  "Review of artifacts-rule: Not done: 3 blockers, 5 majors and 7 minors are open. The rule, the edit model, the lock and validate's lock check work on the rows of plan 1.4: I ran all 17 rows (a1-a9, b1-b8) through run_hook, the launcher cases and bin/vsdd, and each holds. What keeps the unit open: (1) Its own SELFTEST_CASES is broken. The .factory/.git pointer says 'statemachine' while the file written is '.statemachine/HEAD', and the payload has no agent. So `vsdd hooks selftest` reports 6 of 7 gates (wrong_block write-scopes/state_unmounted), and tests/unit/test_session_rules_selftest.py fails 3 tests at the mark that pass at the base. These are outside the step's line and the builder did not report them. (2) The unit's cross test fails x2 and x3 now that hook-core is below: it runs in a non-project tmp_path, x2's edit is not JSON, and x3's fixture row matches only Bash. (3) walls-read's registry test fails alone (WB-artifacts-rule-10); fixing it needs a sanctioned hunk in H3's file. Majors: a '.FACTORY' or '.Factory' spelling skips the rule entirely on macOS (a garbage Write onto the locked prd.md exits 0 even with the whole registry), which fails a row of plan 5.1. The named hunk in test_hook_core_ctx.py dropped WR-hook-core-3's guard: the break is caught at the base and not at the mark. SL1-17's 'fixed' is not proven: r::content's nested and long-line cases trip the unknown-key check, and removing the flat check fails no test. Five guarded behaviours have breaks that fail no test (unreadable neighbour, D3's literal form, e::second's overlap, the next free id, the remedy facts). An Edit of a no-kind state file is blocked edit_unmeasured, contrary to 3.3. Departures that are right, to pass to the units built on the promise: MultiEdit is dropped everywhere this unit owns (launch note 1, PR9-tools-2); the two normalising rows of ED.result (CRLF folded and written back, quote folding with restyle) are built; D3's second form for a raw '..' path is dropped, and file_path is judged as the hook gives it (note 1, PR9-tools-3 withdrawn); SELFTEST_CASES uses the mapping form; Ctx.new_content delegates to edits.result (x1 holds). Interface counts: 21 of the 24 section 3 interfaces are as promised. The three that are not: SELFTEST_CASES is unusable; the 3.3 path row 'a state form of no kind gives None' does not hold for an Edit; tree_problems catches StoreCorrupt where the plan says StoreError. Breaks: 36 applied, 28 caught. Not caught: e4 overlapping matches, l6 unreadable neighbour, l7 next free id, r2 judge ctx.target only, r13 a glob of no kind, r14 a wrong supersedes id, sl17 the flat-frontmatter check, hc1 the hook-core import guard. Findings are in rewrite/findings/sources/extra-widen-artifacts-rule-review.json. The worktree tree equals the mark 4cc9cc0f. No file was read or written under /Users/jmagady/dev2/vsdd-factory. Every scratch clone was removed.. 15 findings, 8 blocker or major.",
+  "Round 1 for artifacts-rule: 10 of 15 fixes confirmed, 8 still open.",
+  "Round 2 for artifacts-rule: 6 of 8 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-artifacts-rule",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/artifacts-rule",
+  "base": "3d3000903d8061e13195eb8988f84e9d93238e86",
+  "marks": {
+   "built": "4cc9cc0fe2c90d28c1cbca3fda35d179328153ba",
+   "fix-1": "1a73bcd1e566dc4796118d47d5b82572921b7f6a",
+   "fix-2": "3627d1e24102eaf3a693ab613903861d22509ed5"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-artifacts-rule.json",
+    "widen-artifacts-rule-fix.json",
+    "widen-artifacts-rule-confirm.json",
+    "widen-artifacts-rule-fix-2.json",
+    "widen-artifacts-rule-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-artifacts-rule.json",
+    "rewrite/findings/sources/extra-widen-artifacts-rule-review.json",
+    "rewrite/findings/sources/extra-widen-artifacts-rule-confirm.json",
+    "rewrite/findings/sources/extra-widen-artifacts-rule-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the artifacts rule (Edit/Write; no MultiEdit per PR9-tools-2), hooks/edits.result with the probe's two normalising rows (CRLF fold-back, quote folding with restyle), state/artifact_lock (D4 order, LockUnmeasured for unplaced paths), the validate lock check (D5/D6) and the catalogue.stamp hunk; registry row added, hooks.json regenerated unchanged. 65 new tests plus two hook-core test files migrate to attribute patches (launch note 3). Check results: build --check clean; check static 30/30; spec lint 0; node 132/0; pytest line 1355 passed, 1 failed \u2014 walls-read's registry test (foreign defect WB-artifacts-rule-10, its payload writes a frontmatter-less brief my rule now blocks). Spec pages updated (edit_unmeasured, lock_unreadable, criterion_contract, the lock, cap wording, ISO date). Ledger: SL1-17/18, PR9-tools-2/3 closed; 10 new findings recorded. Mark recorded.",
+   "mark": "4cc9cc0fe2c90d28c1cbca3fda35d179328153ba",
+   "files_changed": 21,
+   "tests": [
+    {
+     "test": "tests/unit/test_artifacts_rule_edits.py (e::paths, e::examples, e::closed, e::second: 25 tests)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_artifacts_rule_lock.py (l::governs, l::tie, l::locks, l::unplaced, l::reasons)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_artifacts_rule_validate.py (v::clean, v::new under amendment, v::new refused, v::tree's nine cases, v::unmounted, v::corrupt)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_artifacts_rule_rule.py (r::demo, r::kinds, r::edits, r::silent, r::relaxed, r::unknown, r::locks, r::content, r::edits_bad, r::taken, r::sizes, r::unmeasured, r::remedy[5], r::forms, r::registry, r::policy, r::config, r::corrupt, r::names, r::five, r::warning)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/cases/artifacts.toml via tests/hooks/test_rule_tables.py (c: block + allow, in process and through the launcher under sh/bash/dash)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_hook_core_ctx.py (x:: seam partner; the launch note's named hunks applied)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_gate_guard_paths.py (GG p5/p6 through the real edits module)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_hook_core__artifacts_rule.py (x:: x1, x2, x3)",
+     "state": "absent (tests/cross/ is out of the line by rule; syntactically checked, first runs stacked above hook-core)"
+    },
+    {
+     "test": "tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source",
+     "state": "failed (foreign defect WB-artifacts-rule-10: its payload writes a frontmatter-less brief, which the artifacts rule now blocks; file owned by walls-read, H3)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "Second implementation composed on the original text instead of the running text (e::examples' break, 'Apply each edit to the original text'): the seeded harness diverged at seed 12 (CRLF case)",
+     "test_that_failed": "tests/unit/test_artifacts_rule_edits.py::TestSecond::test_three_hundred_seeded_edits"
+    },
+    {
+     "applied": "Quote-restyle mapping inverted (file style read from the caller's new_string rather than the replaced span)",
+     "test_that_failed": "tests/unit/test_artifacts_rule_edits.py::TestExamples::test_quote_folding_applies_and_restyles"
+    },
+    {
+     "applied": "Lock computed after the edit instead of before (r::locks' break): test_r_locks's absent-old_string-on-a-frozen-file assertion is the guard; its failure mode was observed while the fixture wrote the edit before approving",
+     "test_that_failed": "tests/hooks/test_artifacts_rule_rule.py::test_r_locks"
+    },
+    {
+     "applied": "Interim lock rule left in catalogue.stamp (the reverse of the hunk): vsdd new of a locked guidance file exited 0 and the refusal test failed before the hunk was applied",
+     "test_that_failed": "tests/unit/test_artifacts_rule_validate.py::test_v_new_refused"
+    }
+   ],
+   "spec_readback": "rewrite/spec/rules/artifacts.md now states: runs on Edit and Write (the platform has no MultiEdit tool); validates the text as vsdd.hooks.edits.result computes it, a call it cannot compute blocked edit_unmeasured; every form of the call's path judged and a call with no .factory path left alone; the table gained edit_unmeasured, lock_unreadable, criterion_contract, id_mismatch's taken wording (an item heading another file of the directory defines) and unreadable's at-a-write neighbour sense; the lock paragraph states the D4 weighing order and the refusal of unplaceable paths; \"Backstop\" names validate's lock check and the 5.4 limit sentence; the reader paragraph lists the bare ISO date and the narrower flat artifact frontmatter; the cap cell says \"does not make an over-cap file larger\". rewrite/spec/commands/validate.md gained \"The lock\" (D5: changed-under-lock artifact_frozen with the reason plus \"it differs from the last state commit\"; a set lock counts only when the approval no longer holds; the whole-tree changed-after-approval row at .factory/specs; D6's no-mount lock_unreadable; both codes errors).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"30/30 checks passed\" | pytest line: \"1 failed, 1355 passed, 2 skipped, 1 deselected, 1 xfailed in 1594.07s\"; FAILED tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source (the failure survives a solo run: the payload's bare 'the brief' brief is frontmatter_invalid once the artifacts row is in the registry) | node: \"pass 132, fail 0\" | spec_lint: \"0 problem(s)\" | mark: \"4cc9cc0fe2c90d28c1cbca3fda35d179328153ba\"",
+   "tests_passed": 1355,
+   "tests_failed": 1,
+   "findings_fixed": 4,
+   "findings_left": [
+    "WB-artifacts-rule-1: MultiEdit mentions in TOOL_ATOMS, the built rows, paths.FILE_TOOLS and constants (owners H1, H3)",
+    "WB-artifacts-rule-2: flush should refuse a frozen file changed behind the hook (F1, owner S2b)",
+    "WB-artifacts-rule-3: NotebookEdit meets no artifact check (F2, owner H4)",
+    "WB-artifacts-rule-4: changed_paths leaves deletions out (F3, owner S1)",
+    "WB-artifacts-rule-5: the five class names held twice, digests and artifact_lock (F5, owner S1)",
+    "WB-artifacts-rule-6: item id spelling two ways is the mint's (F6, owner C2)",
+    "WB-artifacts-rule-7: the unmeasured-normalisation limit, recorded as the spec's limit (F7)",
+    "WB-artifacts-rule-8: topics/rule-model.md new_content row to reword (F8, owner H1)",
+    "WB-artifacts-rule-9: topics spec-lock/artifact-rules pointers and D8 wording (F9, spec pass)",
+    "WB-artifacts-rule-10: walls-read registry test payload needs a valid brief (owner H3)"
+   ],
+   "new_findings": 10,
+   "departures_from_plan": [
+    "The rule row and the spec name Edit and Write only, dropping MultiEdit from 3.1, e::examples, the matchers, the atom lists and the lint/test constants, as launch note [1] (PR9-tools-2) directs; a call naming any other tool is not_an_edit.",
+    "3.1's two normalising rows are built as launch note [1] words them: CRLF fold-back with new_string included, and quote folding with new_string taking the file's style, symmetric across curly and straight; the plan's 'byte-for-byte new_string' sentence was not built (note [1] withdraws it).",
+    "3.1 has no MultiEdit row, so e::examples' 'MultiEdit whose second edit matches only the first's output' is tested as two sequential Edits (test_second_edit_matches_only_the_first_output).",
+    "tree_problems takes `project` and reads root_of(project); the rule derives rel with a fallback to the resolved form because on this machine /var and /private spellings differ between the call and the project root, which the plan's D3 did not name.",
+    "SELFTEST_CASES uses the mapping form cli/cmd_hooks.py checks (the plan's SelfCase constructor form is refused by _checked_case)."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/rules/artifacts.md",
+    "rewrite/spec/commands/validate.md"
+   ],
+   "deferred": [
+    "NotebookEdit artefact judging (WB-artifacts-rule-3, later H4 unit)",
+    "flush's refusal of a frozen file changed behind the hook (F1, S2b)",
+    "deleted-done-story reporting in validate (F3, S1)",
+    "flag-kind lock support rides flags-core's P13 branch above my catalogue.stamp lock line"
+   ],
+   "needs": [
+    {
+     "from_unit": "flags-core",
+     "what": "P13: FROZEN_KINDS['flag'], Kind.stem and id_of, so D4 places a flag record at any stem; until then a flag record answers lock_unreadable (l::unplaced proves the refusal)",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-artifacts-rule-10",
+     "file": "next/tests/hooks/test_walls_read_registry.py",
+     "package": "H3",
+     "blocking": true
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_hook_core__artifacts_rule.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 3 blockers, 5 majors and 7 minors are open. The rule, the edit model, the lock and validate's lock check work on the rows of plan 1.4: I ran all 17 rows (a1-a9, b1-b8) through run_hook, the launcher cases and bin/vsdd, and each holds. What keeps the unit open: (1) Its own SELFTEST_CASES is broken. The .factory/.git pointer says 'statemachine' while the file written is '.statemachine/HEAD', and the payload has no agent. So `vsdd hooks selftest` reports 6 of 7 gates (wrong_block write-scopes/state_unmounted), and tests/unit/test_session_rules_selftest.py fails 3 tests at the mark that pass at the base. These are outside the step's line and the builder did not report them. (2) The unit's cross test fails x2 and x3 now that hook-core is below: it runs in a non-project tmp_path, x2's edit is not JSON, and x3's fixture row matches only Bash. (3) walls-read's registry test fails alone (WB-artifacts-rule-10); fixing it needs a sanctioned hunk in H3's file. Majors: a '.FACTORY' or '.Factory' spelling skips the rule entirely on macOS (a garbage Write onto the locked prd.md exits 0 even with the whole registry), which fails a row of plan 5.1. The named hunk in test_hook_core_ctx.py dropped WR-hook-core-3's guard: the break is caught at the base and not at the mark. SL1-17's 'fixed' is not proven: r::content's nested and long-line cases trip the unknown-key check, and removing the flat check fails no test. Five guarded behaviours have breaks that fail no test (unreadable neighbour, D3's literal form, e::second's overlap, the next free id, the remedy facts). An Edit of a no-kind state file is blocked edit_unmeasured, contrary to 3.3. Departures that are right, to pass to the units built on the promise: MultiEdit is dropped everywhere this unit owns (launch note 1, PR9-tools-2); the two normalising rows of ED.result (CRLF folded and written back, quote folding with restyle) are built; D3's second form for a raw '..' path is dropped, and file_path is judged as the hook gives it (note 1, PR9-tools-3 withdrawn); SELFTEST_CASES uses the mapping form; Ctx.new_content delegates to edits.result (x1 holds). Interface counts: 21 of the 24 section 3 interfaces are as promised. The three that are not: SELFTEST_CASES is unusable; the 3.3 path row 'a state form of no kind gives None' does not hold for an Edit; tree_problems catches StoreCorrupt where the plan says StoreError. Breaks: 36 applied, 28 caught. Not caught: e4 overlapping matches, l6 unreadable neighbour, l7 next free id, r2 judge ctx.target only, r13 a glob of no kind, r14 a wrong supersedes id, sl17 the flat-frontmatter check, hc1 the hook-core import guard. Findings are in rewrite/findings/sources/extra-widen-artifacts-rule-review.json. The worktree tree equals the mark 4cc9cc0f. No file was read or written under /Users/jmagady/dev2/vsdd-factory. Every scratch clone was removed.",
+   "tests_rerun": "I ran every check myself from /Users/jmagady/dev2/vsdd-factory-units/artifacts-rule/next. build.py --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed'. The pytest line (tests/hooks, tests/unit/test_artifacts*.py, tests/unit/test_catalogue*.py, test_story_ready.py, test_e2e_fixture.py, tests/lint, latency deselected): '1 failed, 1355 passed, 2 skipped, 1 deselected, 1 xfailed in 1952.31s', the same counts as the builder's. The one failure is tests/hooks/test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source. Run again alone it still fails ('[artifacts/frontmatter_invalid]'), so it is not a load failure. node: 'pass 132, fail 0'. spec_lint: '0 problem(s)'. ruff --select F821,F822 and default ruff over the unit's 13 files: 'All checks passed!'. No target of the line was dropped. Environment: the unit's four test files with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null and TMPDIR a symlink to a directory named 'with space \u00e9': '61 passed'. Outside the line, in a clone of the mark: tests/unit/test_session_rules_selftest.py gives 3 failed, 6 passed, against 9 passed at the base 3d300090. tests/cross/test_hook_core__artifacts_rule.py gives 2 failed, 1 passed, and 3 passed with the fixes I propose.",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 21,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 3,
+   "findings": 15,
+   "blockers": 3,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of widening unit artifacts-rule, worktree /Users/jmagady/dev2/vsdd-factory-units/artifacts-rule, branch widen/artifacts-rule. All fifteen review findings are fixed, none rejected; the outcomes record is rewrite/findings/outcomes/widen-artifacts-rule-fix.json and the foreign-defects file rewrite/findings/sources/extra-widen-artifacts-rule-fix.json is an empty array (no defect in a file outside this unit's lines was left unfixed). Two blockers were broken selftests: the gate's own SELFTEST_CASES case now blocks as artifacts/unknown_artifact_path through the real launcher (gitdir pointer corrected, story-writer agent identity added, 9 of 9 selftest tests pass, an r::selftest with the gitdir typo as break), and the cross tests x2/x3 pass (project fixture, valid-JSON settings edit, Edit atom on the fixture entry). The third blocker was the sanctioned hunk giving the walls-read registry test a valid brief. Majors: case-folded .factory recognition with spec sentence and r::names case/asterisk/bracket rows; the BoomFinder phase of test_hook_core_ctx re-aimed at the property (WR-hook-core-3 regression closed); SL1-17's nested and 201-character cases rebuilt from allowed keys and asserted on the flat rule's messages; six new breaks covered (unreadable neighbour, D3's literal form via an out-of-state link and a locked alias write, overlapped seeds plus the aaa/aa hand case, the next free id, the remedy globs, the supersedes id); a state form of no kind now ends before the edit; _project_rel no longer resolves the leaf and answers lock_unreadable instead of silently skipping. Minors: tree_problems catches StoreError with a StoreBusy v::corrupt case; four spec sentences of validate.md, the Backstop, and the tools cell of tables/rules.toml; WB-1/WB-5 of the sources record corrected by owning package (S2a); every a5/b2 row now runs through the runner in r::locks; edits.result answers edit_unmeasured for mixed line ends and opening-only quote spans (new code unnormalized) and the rule answers id_mismatch for unplaceable stems. Hunks beyond paths.txt, declared for the orchestrating session: (1) next/tests/hooks/test_hook_core_ctx.py, sanctioned by launch note 3 and WR-artifacts-rule-13 (one test file changed, not two); (2) next/tests/hooks/test_walls_read_registry.py, sanctioned by WR-artifacts-rule-3 (the paths.txt hunk line for fix-walls-read already covers it); (3) rewrite/spec/tables/rules.toml, WR-artifacts-rule-11's spec-pass hunk \u2014 add its line before the seal. tests/unit/test_session_rules_selftest.py is not in the prescribed pytest line; it was run separately (9 passed) and finding 1's request to add it to the line belongs to the session that owns the line. No test failed under load in the line run. Work is uncommitted; the mark commit was made by rewrite/tools/unit.sh.",
+     "mark": "1a73bcd1e566dc4796118d47d5b82572921b7f6a",
+     "tests_passed": 1363,
+     "tests_failed": 0,
+     "checks": "build.py --check: \"all generated copies are current\" (plain build.py not needed: no generator source changed). check.py static: \"30/30 checks passed\". pytest line in one process (tests/hooks + tests/unit/test_artifacts*.py + test_catalogue*.py + test_story_ready.py + test_e2e_fixture.py + tests/lint, latency deselected): \"1363 passed, 2 skipped, 1 deselected, 1 xfailed in 1481.71s\", zero failures, so no load-failure finding. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 132, fail 0\". spec_lint.py: \"0 problem(s)\". Supplementary single runs: tests/cross/test_hook_core__artifacts_rule.py 3 passed; tests/unit/test_session_rules_selftest.py 9 passed; tests/hooks/test_hook_core_ctx.py + test_gate_guard_paths.py in one process 20 passed; tests/hooks/test_walls_read_registry.py 5 passed. Every pytest-line target names a file in the worktree; none dropped. Break verification (six simulated reverts of the fixes, then restored and re-green) is described per resolution; all breaks bite their tests.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the last mark, refs/widen/artifacts-rule/last = 1a73bcd1. The working tree is identical to it: tracked files show no diff against it, and every untracked file hashes the same. The fix diff 4cc9cc0f..1a73bcd1 was read whole.\n\nChecks, each run by me:\n- build.py --check: \"all generated copies are current\", exit 0.\n- check.py static: 30/30 checks passed, exit 0.\n- pytest line, one process (the whole tests/hooks minus test_latency.py, tests/unit/test_artifacts*.py, test_catalogue*.py, test_story_ready.py, test_e2e_fixture.py, tests/lint): 1363 passed, 2 skipped, 1 deselected, 1 xfailed, no failure, in 1789 s at a load near 200 to 300. Every target exists, so none was dropped. No test failed under load.\n- node --test (workflows and conformance): 132 pass, 0 fail.\n- spec_lint: 0 problems.\n- ruff F821,F822 over the unit's 14 files: all checks passed.\n- ruff default set: 2 errors, both added by the fix in next/tests/hooks/test_hook_core_ctx.py (F401 unused 'import importlib' at line 8, F811 at line 413). The same file is clean at the base 3d300090 and at the built mark 4cc9cc0f. Recorded as WR-artifacts-rule-C1-1.\n\nAlso run once, outside the line: tests/unit/test_session_rules_selftest.py (9 passed; it confirms WR-1) and tests/cross/test_hook_core__artifacts_rule.py (3 passed; it confirms WR-2). In the clone, unbroken, these and the unit's tests gave 100 passed.\n\nBreaks: all in a clone of the mark, made as ORCHESTRATION.md section 3 gives it (git clone --local --no-checkout, fetch refs/widen/artifacts-rule/last, checkout --detach). Tests were run from the clone's next/ with the worktree's .venv/bin/python -B, which imports the clone's code (pytest pythonpath is relative). Each file was restored from HEAD after its run, and the clone was verified clean each time. Each break below failed its test:\n- WR-1: the gitdir typo, and dropping agent_type/agent_id: 4 tests fail each time.\n- WR-2: edits.result returning the old text: x1, x2, x3 fail on real assertions.\n- WR-4: exact '.factory' comparison: r::names fails. This filesystem folds case.\n- WR-5: 'translate every ImportError' fails tx_new_content_absent.\n- WR-6: the flat check removed: r::content fails.\n- WR-7: parts 1, 3 and 4 and the supersedes id fail their tests.\n- WR-8: no-kind return removed: r::silent fails.\n- WR-9: silent skip of an unplaced form: r::unplaced_form fails.\n- WR-10: StoreCorrupt-only catch: v::store_busy fails.\n- WR-14: set lock weighed before frozen: r::locks fails on 'this property is proven'.\n- WR-15: mixed ends, opening-only span and the stem branch each fail their test.\n\nThese breaks failed no test:\n- 'judge ctx.target only' fails none of the unit's 68 tests. The reviewer's case, a link out of the state directory, blocks unbroken and passes under the break; measured with a temporary test in the clone.\n- A glob of no kind, '.md.bak' appended in _kind_globs, passes r::unknown.\n- With new_content's ModuleNotFoundError translation disabled, 29 tests pass. Restoring the base's None-entry phase makes that break fail.\n\nRows of 1.4: run through the tests the plan names (r::demo, kinds, edits, sizes, locks, silent, relaxed, v::clean, v::new, unknown, content, taken, edits_bad, unmeasured, v::tree and c), all in the passing line. test_ordinary_commands.py passes with the rule in the registry.\n\nDepartures the fixes made to promised paths, right and to be passed on:\n- WR-9: a state form the project cannot place now blocks lock_unreadable. It is reachable only through the forms_of seam, because _region's state forms always lie under the resolved root.\n- WR-15: a stem no record can carry now answers id_mismatch, where plan 5.1 row 267 and the spec say lock_unreadable (C1-2).\n- WR-15: edits.CODES gains 'unnormalized'. No product code enumerates CODES.\n\nNo problem was found in another unit's file that this unit did not cause, so nothing was written for another package beyond the entries above. The checks of WR-12 and WR-13 are by reading: the record still misses MultiEdit sites, and three changed files are outside paths.txt lines 500 to 514 (test_hook_core_ctx.py, test_walls_read_registry.py, rewrite/spec/tables/rules.toml).\n\nCleanup: I removed the clone and my log directory. One mistake: the shared scratchpad already held a file named brk.py, and my Write overwrote it before I deleted it with my own break files. b1.json, b2.json and b4.json may also have existed before; my shell redirects would have overwritten them. Nothing else was touched.\n\nFiles written: rewrite/findings/outcomes/widen-artifacts-rule-confirm.json (5 entries) and rewrite/findings/sources/extra-widen-artifacts-rule-confirm.json (3 entries). Both parse as arrays.",
+     "checked": 15,
+     "confirmed": 10,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All eight findings fixed in the artifacts-rule unit worktree (branch widen/artifacts-rule). WR-5: test_tx_new_content_absent restored to every phase of the base's test with only the stand-in changed \u2014 the None-entry-in-sys.modules phase (empirically verified to reach the ModuleNotFoundError translation: probe showed a None entry raises ModuleNotFoundError named vsdd.hooks.edits, while a finder's error is folded into \"cannot import name 'edits'\"), the AbsentFinder comment corrected to name the cannot-import translation, and each exit named by its break. WR-7: test_r_forms gained the link-out case (prd itself a symlink to a file outside .factory; break = forms_of(ctx.target) judged the physical target alone) and test_r_unknown now asserts each remedy glob equals one of the kind's raw_glob alternatives exactly (regex-and-containment check removed). WR-12: WB-artifacts-rule-1 in rewrite/findings/sources/extra-widen-artifacts-rule.json names every MultiEdit site under its package (spec prose, both payload fixtures, and the tool-enumerating tests with their files and owners); packages grew B4b; the rule-model.md:47 / hook-runner.md:53 sentences stay for the spec-pass hunk. WR-13: no paths.txt edit in the worktree; the record names all three files for the orchestrating session's hunk lines: next/tests/hooks/test_hook_core_ctx.py, next/tests/hooks/test_walls_read_registry.py, rewrite/spec/tables/rules.toml. WR-15: _replace raises EditUnreadable('unnormalized') when the folded-match span holds an opening quote and new_string a straight quote of that family; the two cases added to TestExamples and mirrored in _Reference; docstring updated. C1-1: unused module-level import importlib deleted. C1-2: spec rules/artifacts.md rows updated (edit_unmeasured gains the two unmeasured normalisations, lock_unreadable keeps unparsable record/unanswered cell/unplaceable form, id_mismatch gains the uncarriable stem, lock-order paragraph splits the two; the departure from plan 5.1's row is recorded for the orchestrating session). C1-3: LockUnmeasured carries cause (unanswered_cell / unplaced_stem), _form_outcomes reads exc.cause, test_l_unplaced asserts both causes. All edits that would have touched quote-heavy Python were done via escaping scripts after the Edit tool twice corrupted quotes; every file re-verified by ast.parse and ruff. No foreign defects found (empty extras file). No load-induced failures in the final line, so the four known flaky tests were not needed. Check results: build.py \"0 file(s) regenerated\"; build.py --check \"all generated copies are current\"; check.py static \"30/30 checks passed\"; pytest line \"1364 passed, 2 skipped, 1 deselected, 1 xfailed\" (latency test deselected as prescribed; cross tests stayed out, though next/tests/cross/test_hook_core__artifacts_rule.py passes locally); node suites 132 tests, 132 pass, 0 fail; spec_lint \"0 problem(s)\" after tightening the edited table row under its 400-character limit; ruff --no-cache \"All checks passed!\" on every edited file. Mark recorded after scratch directories were removed.",
+     "mark": "3627d1e24102eaf3a693ab613903861d22509ed5",
+     "tests_passed": 1364,
+     "tests_failed": 0,
+     "checks": "build.py: 'build: 0 file(s) regenerated'; build.py --check: 'all generated copies are current'; check.py static: '30/30 checks passed'; pytest line (one process, latency test deselected): '1364 passed, 2 skipped, 1 deselected, 1 xfailed in 2120.91s' with no failures, so no load-flake follow-ups; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 132, pass 132, fail 0'; spec_lint.py: '0 problem(s)' (registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow); ruff check --no-cache on every edited file: 'All checks passed!'; both findings JSON files verified as arrays with the prescribed parse command; cross test next/tests/cross/test_hook_core__artifacts_rule.py passed locally (31 passed with the rule tests) though it stays out of the formal line; scratch directories removed before the mark.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree's files match the mark refs/widen/artifacts-rule/last = 3627d1e2 exactly. Hashing all 7,179 entries of the mark's tree found no file that differs, and every untracked file is in the mark. The one entry with no file is a gitlink under .lazyclaude/worktrees. So the tree judged is the mark's tree.\n\nChecks run in the worktree:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: 30/30 checks passed, exit 0.\n- pytest, the given line in one process (tests/hooks, the unit's own tests, test_artifacts.py, test_catalogue_*.py, test_story_ready.py, test_e2e_fixture.py, tests/lint, with test_latency.py deselected): 1364 passed, 2 skipped, 1 deselected, 1 xfailed in 19:16, exit 0. No load failures, and no target was dropped (every file exists).\n- node --test of the workflows and conformance suites: 132 tests, 132 pass, 0 fail.\n- spec_lint.py: 0 problems.\n- ruff over the unit's 14 Python files, both with --select F821,F822 and with the default rules: 'All checks passed!' each time.\n\nBreaks were made in a clone of the mark, as ORCHESTRATION section 3 gives it. Each file was restored after its run. All 73 targeted tests passed in the clone before any break.\n- WR-5, three breaks, each fails test_tx_new_content_absent: the ModuleNotFoundError translation replaced by a bare raise (fails on 'None in sys.modules'); the cannot-import translation replaced by a bare raise; every ImportError translated (BoomFinder).\n- WR-7: judging ctx.target only fails test_r_forms at line 588, the new link-out case (0 == 10). Appending '.bak' to the listed glob fails test_r_unknown.\n- WR-15: three breaks each fail test_both_member_span_with_straight_new_is_unmeasured: the new raise removed, the single-family clause dropped, the double-family clause dropped. With the raise removed, TestSecond still passes; that is finding C2-1.\n- C1-3: the stem raise given cause unanswered_cell fails test_l_unplaced and test_r_unplaced_stem. _form_outcomes ignoring the cause fails test_r_unplaced_stem. The cell raise given cause unplaced_stem fails test_l_unplaced.\n- C1-1: the default ruff rules pass on the file, and the remaining importlib is local to test_tx_strength_spelling.\n- WR-12: a grep of MultiEdit under next/ and rewrite/spec matches the record's site list. The only sites left out are the unit's own edits.py and its test, rules/artifacts.md:16 (which says there is no MultiEdit) and platform-proven-7. The cited line numbers check out.\n- WR-13: git status shows exactly three changed files outside paths.txt lines 500 to 514.\n\nRows of 1.4 rerun through the whole registry (hook_main.run, no entries override), each with the exit and tag expected: a9 and a3 (Edit, Edit with replace_all) exit 0; b7 (old_string absent, twice, empty, no file) exit 10 edit_unmeasured; b4 exit 10 id_mismatch; b1 exit 10 unknown_artifact_path; b6 exit 10 heading_missing. Edits of a story with curly prose: a closing-only span exits 0; a both-member span with a quote-free new_string exits 0; with a straight new_string, exit 10 edit_unmeasured. The v:: rows pass in the pytest run.\n\nBeside the fix I measured vsdd validate on a stem no record can carry (C2-2). No failure was met in another unit's file.\n\nFiles written: rewrite/findings/outcomes/widen-artifacts-rule-confirm-2.json (WR-15 and C1-2) and rewrite/findings/sources/extra-widen-artifacts-rule-confirm-2.json (C2-1 and C2-2). Both parse as JSON arrays. Every scratch directory and script I made has been removed, and there is no __pycache__ under next/.",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-artifacts-rule-15",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/edits.py",
+    "problem": "Class not closed: the open list for H4, measured again. This is the third case of the quote restyle on one mechanism: the opening-only span in round 1, the both-member span in round 2, and now the closing-only span. The both-member case now holds: its three breaks each fail the new test. Mixed line ends, the opening-only span and the uncarriable stem hold too. Still restyled where the placement is not measured:\n(1) 'it\u2019s here', old \"it's here\", new \"it's 'here'\" gives 'it\u2019s \u2019here\u2019'.\n(2) 'he said \u201drun\u201d', old 'he said \"run\"', new 'he said \"walk\"' gives 'he said \u201dwalk\u201d'.\n(3) A curly old_string on a straight file, a direction item 86 did not measure: new_string's curly quotes are mapped to straight (test_quote_folding_is_symmetric pins it).\n(4) The module docstring written by this fix calls 'a span holding both members ... and a new_string without a quote of it' 'the one measured case', but _restyle also computes (1) to (3) and the pinned apostrophe case.\nNot on the path of ordinary use: the hook's text and the disk differ only by a quote glyph.",
+    "proposed_fix": "Change of approach: one rule over new_string's quotes in place of the span shapes in _replace and _restyle. For a family the folded span holds in curly form, a straight quote of new_string in a closing position (after a letter, a digit, or punctuation other than an opening bracket) takes the closing form. One in an opening position (the start, after whitespace, or after ( [ {) answers EditUnreadable('unnormalized'). A new_string with no quote of the family is computed as written. A curly old_string matched on a straight file answers unnormalized. The docstring and rules/artifacts.md line 44 state the rule; a probe of the placement, recorded in platform-proven, may widen it later. Tests: (1) to (3) answer unnormalized; 'it\u2019s here' + \"it's gone\" stays 'it\u2019s gone'; e::second gains \u2018 and \u201d with _Reference written from the rule. Break: the current restyle.",
+    "packages": [
+     "H4"
+    ]
+   },
+   {
+    "id": "WR-artifacts-rule-C1-2",
+    "severity": "major",
+    "file": "rewrite/spec/rules/artifacts.md",
+    "problem": "Lines 45 and 47 and the lock paragraph (69-73) now match the rule's code, and the departure from plan 5.1 is recorded. Line 44's new clause, 'a replaced span holding an opening quote (new_string's straight spelling unplaced)', disagrees under either reading with test_opening_only_quote_span_is_unmeasured:\n- Read plainly, it makes 'say \u201chello\u201d now' + new 'ok' edit_unmeasured, but the code computes 'ok\\n' and the test asserts that.\n- Read with the parenthesis as the condition, it passes the opening-only span 'say \u201chello' + 'ok', which the code refuses and the test asserts.\nA finding marked fixed was about this sentence, so it is major by the checklist. It is not on the path of ordinary use, so the stop rule makes it left-for-builder.",
+    "proposed_fix": "Reword line 44's clause to the code's two refusals: 'a replaced span holding an opening quote without its closing partner, or an opening quote while new_string holds a straight quote of that family'. Once WR-artifacts-rule-15's rule is settled, use that rule's sentence instead. Check by hand against the two quote tests of TestExamples.",
+    "packages": [
+     "H4"
+    ]
+   },
+   {
+    "id": "WR-artifacts-rule-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_artifacts_rule_edits.py",
+    "problem": "New, caused by the fix of WR-artifacts-rule-15. The clause mirrored into _Reference.apply tests '\"' in new for the single family instead of \"'\". Measured:\n- _Reference gives 'say \u2019yo\u2019 now' for 'say \u2018hi\u2019 now' + \"say 'yo' now\", where edits.result raises unnormalized.\n- It gives 'unnormalized' for new 'say \"yo\" now', which the code computes.\ne::second's alphabet has neither \u2018 nor \u201d, so no seeded edit reaches the case. With the new raise removed, the 300 seeded edits still pass.",
+    "proposed_fix": "In _Reference.apply, test \"'\" in new for the single family. Add \u2018 and \u201d to TestSecond's alphabet, put _Reference's refusals in the code's order (unnormalized before old_ambiguous) and keep agreed > 150. Or write _Reference from WR-15's rule if it is adopted. Break: removing the new raise must fail test_three_hundred_seeded_edits.",
+    "packages": [
+     "H4"
+    ]
+   },
+   {
+    "id": "WR-artifacts-rule-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "New, caused by the fix of WR-artifacts-rule-C1-2. rules/artifacts.md's lock paragraph now says a stem no record can carry is refused id_mismatch, but vsdd validate's lock check answers otherwise. _tree_problems lets the LockUnmeasured (cause unplaced_stem) reach tree_problems' catch, which returns one whole-tree lock_unreadable and drops every other lock row. Measured on locked_project: a changed prd under a stale approval, beside a new decisions/ADR-0~2.md. validate exits 1 with frontmatter_invalid, id_mismatch and lock_unreadable at .factory, and the prd's artifact_frozen row is missing. The exit is still 1, so nothing passes.",
+    "proposed_fix": "In _tree_problems, catch LockUnmeasured for each path. For cause unplaced_stem, add no frozen row (the content check's id_mismatch already names the file), still weigh the path's guidance and set locks, and continue. Every other cause and StoreError, GitError and OSError keep the one lock_unreadable. Or, if the whole-tree answer is meant, state it in rules/artifacts.md and commands/validate.md. Test in test_artifacts_rule_validate.py: the case above gives id_mismatch for the ADR and artifact_frozen for the prd, with no lock_unreadable. Break: the current catch.",
+    "packages": [
+     "H4",
+     "S1"
+    ]
+   }
+  ]
+ }
+}

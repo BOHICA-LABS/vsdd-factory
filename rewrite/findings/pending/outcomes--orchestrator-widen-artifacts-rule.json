@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WR-artifacts-rule-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The third case of the quote restyle on one mechanism (the opening-only span, the both-member span, now the closing-only span): the hook's text and the disk can differ by a quote glyph where the placement of a straight quote of new_string is not measured. The remedy the second confirmation gives is a change of approach: one rule over new_string's quotes in place of the span shapes of _replace and _restyle (a straight quote in a closing position takes the closing form; one in an opening position answers EditUnreadable('unnormalized'); a curly old_string matched on a straight file answers unnormalized), stated in the docstring and in rules/artifacts.md, with the tests the entry names. With it WR-artifacts-rule-C1-2 and -C2-1.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WR-artifacts-rule-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Line 44 of rewrite/spec/rules/artifacts.md disagrees with test_opening_only_quote_span_is_unmeasured under either reading; it takes the sentence of the rule WR-artifacts-rule-15 settles (until then the code's two refusals are: a replaced span holding an opening quote without its closing partner, or an opening quote while new_string holds a straight quote of that family).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WR-artifacts-rule-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. The second implementation of the edit model in tests/unit/test_artifacts_rule_edits.py (_Reference.apply) tests the wrong character for the single-quote family, and the seeded alphabet has neither a left single nor a right double quote, so no seeded edit reaches the case: the reference follows the rule WR-artifacts-rule-15 settles, the alphabet gains both characters, and removing the raise fails test_three_hundred_seeded_edits.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WR-artifacts-rule-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. vsdd validate's lock check answers one whole-tree lock_unreadable when one path has a stem no record can carry, and drops every other lock row (a changed prd under a stale approval beside a new decisions/ADR-0~2.md loses its artifact_frozen row; the exit is still 1, so nothing passes). _tree_problems catches LockUnmeasured per path: for the cause unplaced_stem no frozen row (the content check's id_mismatch names the file), the other paths weighed; every other cause keeps the one lock_unreadable. The test and break as the entry gives them.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WB-artifacts-rule-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. F3 of the plan, taken into the same round since validate's lock check is this unit's: state/artifacts.changed_paths answers deletions too (git's D records) and artifact_lock.tree_problems weighs them, so that a deleted done story is reported by vsdd validate; the test deletes a done story and expects the lock row. A hunk line for state/artifacts.py stands for the round.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WB-artifacts-rule-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. F5 of the plan, in the same round: the five class names are public constants of state/digests.py and state/artifact_lock.py reads them; l::tie then holds the two modules without the names being spelled twice. A hunk line for state/digests.py stands for the round.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-artifacts-rule)"
+ },
+ {
+  "id": "WB-artifacts-rule-10",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'artifacts-rule  hunk next/tests/hooks/test_walls_read_registry.py' stands in rewrite/plans/widen/wave-2/paths.txt with its reason; the payload of test_main_write_of_the_brief_and_the_implementer_source writes a valid brief, so that the case it proves (the case-variant respelling) is reached with this unit's rule in the registry. unit.sh scope is clean on the commit that lands.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt; next/tests/hooks/test_walls_read_registry.py"
+ },
+ {
+  "id": "WB-artifacts-rule-7",
+  "outcome": "fixed",
+  "what_was_done": "Closed as the stated limit, as the entry says: rewrite/spec/rules/artifacts.md says that the write-time check reads the call as hooks/edits.result models it, and that what reaches the disk another way is judged by flush and by vsdd validate. Reopened only if a probe shows a normalisation that needs its own row of edits.result.",
+  "where": "rewrite/spec/rules/artifacts.md"
+ },
+ {
+  "id": "WB-artifacts-rule-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Through the unit close-out (wave 6), in its run over the hook core, for the packages the entry lists (H1, H3, H5, H6, H9): MultiEdit, a tool the platform does not have (probe round 9, PR9-tools-2), goes from TOOL_ATOMS and the built rows of hooks/registry.py, hooks/model._FILE_TOOL_FIELDS, paths.FILE_TOOLS, rules/tests_first._FILE_TOOLS, rules/purity_advice.py and rules/gate_guard.py, with hooks.json regenerated, the tools cells of rewrite/spec/tables/rules.toml and events.toml and the spec prose that names it, and the tests that enumerate tools, in one change (the cells are tied to the registry by a test, so code and table move together). No behaviour changes: no call names that tool. A unit that edits one of those files before then (rules-order: tests_first) may drop its own mention.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-artifacts-rule-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2b, through the unit close-out (wave 6); the unit status, which the entry names, was already in its fix passes when this was assigned. F1 of the plan: flush commits a frozen file that was changed behind the hook, because the flush path reads no lock; the lock read (artifact_lock.tree_problems) joins flush's reject set once the checkpoint's order (closure, then flush) is settled for an edit made before the freeze; the test is v::tree's case 2 driven through flush. Until then vsdd validate reports such a file (artifact_frozen).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-artifacts-rule-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H4, through the unit close-out (wave 6): a NotebookEdit into the state directory meets no artifact check (the row names Edit and Write, and hooks/edits.py models those two). The row gains the NotebookEdit atom, edits.result a notebook branch, and an unknown notebook path blocks. No artifact kind is a notebook, and the write walls judge the path.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-artifacts-rule-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C2, through the unit close-out (wave 6): 'already taken' is decided on the item heading alone, so one number in two spellings (ADR-0005 and ADR-5) is not seen as one; the mint renders the one spelling and the taken check compares item ids through it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-artifacts-rule-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): the new_content row of rewrite/spec/topics/rule-model.md says what is built: Ctx.new_content is vsdd.hooks.edits.result of the call, computed once, its EditUnreadable raised again at each read.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)"
+ },
+ {
+  "id": "WB-artifacts-rule-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): rewrite/spec/topics/spec-lock.md and rewrite/spec/topics/artifact-rules.md name validate's lock check ([[command:validate]], 'The lock') and take D8's wording of the size cap ('does not make an over-cap file larger').",
+  "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)"
+ }
+]

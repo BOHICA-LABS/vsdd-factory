@@ -150,6 +150,14 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   fixture pins the answer. Also from that unit, for every wave 3 unit that reads review answers: a failed wave or
   release round now reviews `ok` with the gate's findings and head (R7), and `verdicts.items(root, workflow, subject)`
   is the public join over `ITEM_SOURCES`; it answers `[]` for a measured row.
+- `gate-release` (G6b): from the unit baseline (G7, G2): `BL-1`: the baseline's `mutation` part has no row in
+  `baseline.PARTS` (`DESIGN_PARTS` carries the name, so a take lists `mutation` as unmeasured). You add one `PartRow`
+  over `mutation.scores` and teach take's judgement its rule. And how the wave gate calls the comparison, as built:
+  `judge_tests` takes the failing identities as `first` and `second`, with the reference a `read_report` dict.
+- `survey-build` (S3): from the unit baseline (G7, G2): `BL-2`: nobody gives `baseline.create` the contract ids an
+  ingest recovers after its gate, so an ingest baseline's `contracts` stays empty. The recovered ids reach
+  `create(replace=True)` at a settle point, or `take_work` takes them from the ingest run's recovery record; a test
+  shows the list non-empty once ids are recovered (`importer` of wave 2 holds the import's half).
 - `gate-release` (G6b): from the round fix-schemas (C1): the evidence schema declares the wave record's fields now
   (`base`, `table`, `checks` with `{passed, seconds, exit}` a check and the inner objects open, `failed`, `skipped`),
   none required, and `failures` is gone from the design copy; your record's `checks` (`{passed, stamp, run, rows}`)

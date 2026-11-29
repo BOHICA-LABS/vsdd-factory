@@ -1,11 +1,14 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 18:00: twenty-seven levels of the widening are on
-the trunk and every unit of wave 1 has landed; a stack of two trunk rounds is in its full check; seven closed
-units and rounds of wave 2 are in a last round each and wait for the stack after it; fifteen workflows run on
-their measured sets; the record is committed through the landing of the round `fix-gate-wave` and the spec
-round that applied OV-1.
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-29 at 00:15: thirty-eight levels of the widening are
+on the trunk (nine landed in one full check at 00:13) and every unit of wave 1 has landed; no full check is
+running; next come wave 1's close, three rounds on the trunk for what landed units left, the cut of
+`spike-bounds`, a spec round, and the next stack (`artifacts-rule` is closed; `baseline` and `rules-secrets`
+are in a third round each; `verdicts-rest` waits for `status`); six workflows run; the record is committed
+through the landing. Two things the user was told on the evening of 2026-11-28: an agent removed 288 scratch
+directories of other sessions at 18:57 against its instructions, and a paragraph an agent wrote into the
+decisions record was taken out and became a question (item 26).
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -14,8 +17,9 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    in pages; what follows that section is reference). It is the resume record and it wins over anything
    you remember. Its section "In flight when this was written" has the paragraph "At <time>" with every
    run and background command, the stack, how rounds and builds run on their measured sets, the nine
-   steps of "When a workflow reports", and what is not committed. Then read the first three bullets of
-   its section "What has been learned that changes how to work".
+   steps of "When a workflow reports", and what is not committed. Then read items 25 and 26 of its
+   section "Waiting on the user" and the first five bullets of its section "What has been learned that
+   changes how to work".
 2. Read, for the work now running:
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (the trunk, the stack, a landing and its record),
      7 and 8, and rewrite/plans/widen/HELPER.md;
@@ -24,7 +28,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
      sections 1, 2 and 8;
    - rewrite/plans/widen/wave-3/LAUNCH-NOTES.md;
    - decision D41 at the end of rewrite/spec/decisions-later-2.md;
-   - the last ten entries of rewrite/LOG.md (2026-11-28 from 15:30 on);
+   - the last twelve entries of rewrite/LOG.md (from 20:59 on 2026-11-28);
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT.
 3. Run these and read what they print:
    date '+%Y-%m-%d %H:%M' ; uptime
@@ -36,7 +40,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    python3 rewrite/tools/findings.py build | head -1 ; python3 rewrite/tools/spec_lint.py | tail -1
    ls -t rewrite/findings/results | head -12
    ls -t /Users/jmagady/dev2/vsdd-factory-units/.check/ | head -4
-   tail -3 of the full.txt or own.txt that the paragraph "At <time>" of rewrite/STATE.md names as running, if any
+   tail -3 of each full.txt and own.txt that the paragraph "At <time>" of rewrite/STATE.md names as running
    df -h /System/Volumes/Data | tail -1
    Do not run the full test suite to warm up: a full check of the stack may be running in a unit worktree
    (STATE.md says whether), and no record commit is made while one runs (STATE.md says why).
@@ -49,7 +53,8 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
    python3 -B /Users/jmagady/dev2/vsdd-factory-units/.orch/save_result.py <task id> <name>, or a short
    script of your own, and print the parts you need.
 5. Tell me in a few lines where we are, what is running, what you will do next, and what you need from me
-   (the disk clean-up is still my question to answer: delete nothing until I say which items).
+   (the disk clean-up is still my question to answer: delete nothing until I say which items; items 25
+   and 26 of "Waiting on the user" are mine too, and neither blocks).
    Then carry on with the next action in STATE.md without waiting, unless something there waits on me.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "WR-baseline-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session before the seal, as the confirmation's remedy gives it and with the ruling it asked for. (1) rewrite/spec/commands/gate-green.md, 'Output and failure cases', no longer states the flaky rule inline: 'The flaky rule is stated once, in [[record:baseline]]; the gate result lists the flaky tests in `flaky`, and the list reaches the unit's closure record with the evidence.' (2) The ruling: the paragraph the first fix pass added to rewrite/spec/decisions-later-2.md ('Departure recorded ... decision D40') is not sanctioned and was put back to the base: the flaky rule was none of the twenty-three questions the user answered with D40, and the decisions record holds what the user decided. The parenthesis of rewrite/spec/records/baseline.md that named D40 says instead that the rule is D5 of the unit's plan as built and that whether it reads BLUEPRINT 4.13's sentence or departs from it is a question put to the user (rewrite/STATE.md, 'Waiting on the user', item 26). The rule as built stands meanwhile: it is stated once, in records/baseline.md, and tested. spec_lint: 0 problems. AU-P2-06 and AU-P2-03 hold as their outcomes say, but for the open question.",
+  "where": "rewrite/spec/commands/gate-green.md; rewrite/spec/records/baseline.md; rewrite/STATE.md (Waiting on the user, item 26)"
+ },
+ {
+  "id": "WR-baseline-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the unit's round on the stack that first holds it with agents-analysis (widen-baseline-r3; the orchestrating session runs the two units' cross test there, WR-agents-analysis-4). gates/gate_ingest.py holds the line 'return not_attempted(\"ingest\", \"ingest\", error, sha=head)' twice inside 'if error:', left over from a break test; the second can never run. It goes; ing::test_job_refused_record_row stays the guard of the branch.",
+  "where": "rewrite/STATE.md (In flight, the row of baseline)"
+ },
+ {
+  "id": "WB-baseline-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G7, in the unit's round on the stack that first holds it with agents-analysis (widen-baseline-r3; the orchestrating session runs the two units' cross test there, WR-agents-analysis-4). The design copy rewrite/spec/schemas/baseline.schema.json is still the stub from before the build; it takes the content of the shipped schemas/baseline.schema.json (a oneOf of the summary and the page), and the round says whether tools/build.py --check holds the two equal afterwards (the name joins the list the build compares, if it is not on it). A hunk line stands for the round.",
+  "where": "rewrite/STATE.md (In flight, the row of baseline)"
+ },
+ {
+  "id": "WB-baseline-2",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the fix of WR-baseline-16 in the first fix pass, confirmed: the retry texts name no command line a caller cannot run ('red at <sha> re-attaches by key: rerun the registered red gate'), and `at` is refused for any gate but red; test red::at_red_gate_only.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_red.py; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+ },
+ {
+  "id": "WB-baseline-GRAMMARS",
+  "outcome": "fixed",
+  "what_was_done": "Closed as the stated limit, as the entry says: the two grammars are closed (the citations of an analysis file; the locations of a SARIF result), and what lies outside them (reference-style code spans; relatedLocations) is no citation and no location; the spec's sentence says so. No reader changes.",
+  "where": "rewrite/spec/commands/gate-ingest.md; rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "WB-baseline-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): rewrite/spec/records/baseline.md gains the two built and tested facts: a record at a page's path that is no baseline page refuses the write (not_a_page), and pages beyond the summary's count, as a kill between pages leaves them, are not counted.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)"
+ },
+ {
+  "id": "WB-baseline-SP-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): rewrite/spec/tables/config-keys.toml gains the rows of commands.lint_report, commands.format_report and commands.scan_report: the value `sarif:<path inside the worktree>`, empty when the part is not measured, read by [[record:baseline]]'s take (the round first finds the test that ties the table to the configuration schema).",
+  "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)"
+ },
+ {
+  "id": "WB-baseline-SP-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): one sentence in rewrite/spec/commands/feature-route.md's brownfield route and in rewrite/spec/topics/brownfield.md: a baseline part measured only as an exit status announces in the gate result's notes that it cannot fail the gate.",
+  "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)"
+ },
+ {
+  "id": "WB-baseline-SP-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): rewrite/spec/topics/gates.md says that `gate ingest` takes no --only (one subject, the integration head).",
+  "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)"
+ },
+ {
+  "id": "WB-baseline-SP-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 (the unit survey-story, wave 2, which holds the survey's spec pages as hunks; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it): rewrite/spec/commands/survey.md says that the survey's story stage calls the baseline's take job for a baseline nobody measured (keyed by the commit; its answer rides in the stage's metrics) and that its remeasure passes `at` when a red stage is at an earlier commit; rewrite/spec/topics/story-life.md links [[record:baseline]] at the stage where the baseline is taken.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (survey-story)"
+ },
+ {
+  "id": "BL-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6b (the unit gate-release, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): the baseline's `mutation` part has no row in baseline.PARTS; DESIGN_PARTS carries the name, so a take lists `mutation` as unmeasured today. gate-release adds one PartRow over mutation.scores and teaches take's judgement its rule, as its plan and wave-checks' 1.3 give it.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (gate-release)"
+ },
+ {
+  "id": "BL-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3 and S5 (the units survey-build, wave 3, and importer, wave 2; a line of each wave's launch notes carries it): nobody gives baseline.create the contract ids an ingest recovers after its gate, so an ingest baseline's contracts count stays 0 (an import writes its ids through create(contracts=...)). The recovered ids reach create(replace=True) at a settle point, or take_work takes them from the ingest run's recovery record; a test shows the ingest baseline's contracts list non-empty once ids are recovered.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (survey-build); rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (importer)"
+ },
+ {
+  "id": "WR-baseline-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1, through the unit close-out (wave 6): the shipped schema checker knows no `pattern` keyword and the registry's subset check refuses a schema that declares one, so the lexical bound of the baseline's head (40 or 64 hex) lives in baseline.read and not in baseline.schema.json. vsdd.schema.validate learns `pattern` (re.fullmatch on strings) with the subset checker and the node harness's validator, and the schema's `head` gains it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-baseline-C2-1",
+  "unit": "baseline"
+ },
+ {
+  "id": "WB-baseline-1",
+  "unit": "baseline"
+ },
+ {
+  "id": "WB-baseline-SP-1",
+  "unit": "survey-story"
+ },
+ {
+  "id": "BL-1",
+  "unit": "gate-release"
+ },
+ {
+  "id": "BL-2",
+  "unit": "survey-build"
+ },
+ {
+  "id": "WR-baseline-F1-1",
+  "unit": "close-out"
+ }
+]

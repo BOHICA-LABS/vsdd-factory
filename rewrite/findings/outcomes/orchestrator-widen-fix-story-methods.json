@@ -1,0 +1,20 @@
+[
+ {
+  "id": "fix-story-methods-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2 (the unit story-rest, wave 3, which owns the story harness from then on and changes this same test for D9's spike flip; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it). Not on the path of ordinary use: it needs policy/artifacts.toml rewritten in a spelling it does not use. Part (2) is fixed and confirmed (the test pins that no scenario dispatches spike, so the day one does the pin fails and the set must gain it). Part (1) stands as a class: the test's line reader of the [[story-kind]] rows can still lose a row that tomllib reads (a header written `[[ story-kind ]]`, `[[\"story-kind\"]]` or indented; a quoted key), and then the expected set loses a member while the test passes. The remedy the second confirmation gives, a guarantee measured elsewhere in place of more chosen spellings: (a) the test asserts that the ids of the rows its reader read equal the kind enum of schemas/story-unit.schema.json, and tests/lint/test_story_workflow.py gains a tomllib check that the ids of load_policy('artifacts')['story-kind'] equal that enum, so the node reader is held to tomllib by transitivity; (b) keyLine reads a quoted key, so that one fails as a cell the test cannot read; (c) the comment says what is true. Breaks: the header `[[ story-kind ]]` on port with kindPort dropped fails naming port; a quoted tests_method key fails 'has a tests_method cell this test cannot read'.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (story-rest)"
+ },
+ {
+  "id": "fix-story-methods-r2-C1-1",
+  "outcome": "rejected",
+  "what_was_done": "The sentence of the outcome is true of the main checkout, where the path rules are read: the line 'fix-story-methods  hunk next/tests/unit/test_e2e_probe.py' stands in rewrite/plans/widen/wave-2/paths.txt since 20:57 on 2026-11-28, with its comment naming STACK-agents-analysis-1, written by the orchestrating session before the round was launched. The confirmation read the copy of paths.txt in its worktree, which is the trunk's as it was when the worktree was cut. unit.sh scope is clean on the commit that lands. Nothing to change.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-story-methods)"
+ },
+ {
+  "id": "fix-story-methods-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For E2 (the unit e2e-story, wave 4, which takes the real run's harness and its tests). Not caused by the seam and without effect on a run today (the real run's story has criticality low, so the security lens does not start). The docstring of test_allowed_tools_cover_story_agents says the list holds every built-in tool a story agent names 'but the architect's web tools'; the code subtracts WebSearch, WebFetch and ToolSearch from every measured agent, and the security-reviewer, a story lens, names WebSearch and WebFetch too. Either the docstring names the web tools of every story agent that has them, or the web set is subtracted only for the agents whose files name it, so that a new story agent naming WebSearch fails the test by name (break: WebSearch added to the clerk's tools line). The seam's second round was stopped before its second pass, which had this as its one change of substance, so that the confirmed fix of the blocker could land with the stack of nine.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 4, e2e-story)"
+ }
+]

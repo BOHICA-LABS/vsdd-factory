@@ -1,0 +1,8 @@
+[
+ {
+  "id": "STACK-gate-plan-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in the round on the trunk after the unit's landing (fix-gate-plan; its row in the orchestrating session's fix_round.py carries the finding beside WR-gate-plan-26, and the hunk line 'fix-gate-plan  hunk next/tests/unit/gate_plan_project.py' stands in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: a helper of the unit's tests, whose tests pass their breaks today. make_absent's module branch also drops the parent package's attribute, with the test and the break the entry gives.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-plan)"
+ }
+]

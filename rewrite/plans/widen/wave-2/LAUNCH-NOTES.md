@@ -352,6 +352,16 @@ The independent check's list, unit by unit, word for word:
   this call opened; a failure is a `notify.failed` event, never silence', and the D12 bullet becomes '- D12: when a
   decision opens, the configured channel sends one notification, as [[config:notify]] states.'
 
+- `survey-story` (S3, S4): from the unit baseline (G7, G2): `WB-baseline-SP-1`: `rewrite/spec/commands/survey.md`
+  says that the survey's story stage calls the baseline's take job for a baseline nobody measured (keyed by the
+  commit; its answer rides in the stage's metrics) and that its remeasure passes `at` when a red stage is at an
+  earlier commit; `rewrite/spec/topics/story-life.md` links `[[record:baseline]]` at the stage where the baseline
+  is taken.
+- `importer` (S5): from the unit baseline (G7, G2): `BL-2`: an import writes its contract ids through
+  `baseline.create(contracts=...)`; an ingest's record is created with none, and nothing refills them. If your
+  import path can hand the recovered ids to `create(replace=True)` at its settle point, build it with a test that
+  the baseline's `contracts` list is non-empty; else say so in your return: `survey-build` of wave 3 holds the
+  ingest's half.
 - `jobs-rest` (G1): from the unit agents-support (A5, A1): `WB-agents-support-5`: in
   `rewrite/spec/topics/long-commands.md`, the paragraph that begins "The platform's notice at that moment" says the
   re-run rule is given "in the clerk's rules, where it applies to the job commands the clerk relays"; the clerk's two

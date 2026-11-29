@@ -9,7 +9,7 @@
     "id": "P3REQ-02",
     "outcome": "left-for-builder",
     "what_was_done": "Part 1 built at the base (the base at admission reads delivery.base; T15). Part 2's own half here is P-ORDER: `gate plan --story` refuses a change story whose resolved implement method is not a readiness method while the cycle's repo-setup or toolchain chore is undelivered — a ci chore is refused like any change story (T16; the break exempts by kind). Part 3 built: the layering puts each repo-setup chore alone, then each toolchain chore (T13, test_layer_pure), and a dependency `story_done` holds meets the stories that name it, so stories building on delivered cycles layer (T23's rows in test_gate_plan_schedule.py). Remainders: part 2's two-pass work is W6 (GP-2); part 4 (the E4 assertion) is proof-drivers'.",
-    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_order), next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (layer, done_ids); next/tests/unit/test_gate_plan_admit.py (T16), next/tests/unit/test_gate_plan_checks.py (test_layer_pure, T13), next/tests/unit/test_gate_plan_schedule.py (test_t23_fixed_wave_is_copied_as_stored)"
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_p_order), next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (layer, done_ids); next/tests/unit/test_gate_plan_admit.py (T16), next/tests/unit/test_gate_plan_checks.py (test_layer_pure, T13), next/tests/unit/test_gate_plan_schedule.py (test_t23_delivered_dependency_layers, test_t23_fixed_wave_is_copied_as_stored)"
   },
   {
     "id": "CL-R1",
