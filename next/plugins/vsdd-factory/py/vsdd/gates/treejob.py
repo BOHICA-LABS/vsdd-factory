@@ -31,7 +31,7 @@ from typing import Callable, Mapping, Sequence
 from ..state.artifacts import _FLAT_LINE_LIMIT
 from ..state.store import root_of, safe_segment
 
-__all__ = ["OWN", "SHARED", "Check", "Cmd", "Measured", "Outcome", "Ran", "Scope", "TreeJobError", "command_of", "finding", "load", "run_checks"]  # fmt: skip
+__all__ = ["OWN", "SHARED", "Check", "Cmd", "Measured", "Outcome", "Ran", "Scope", "TreeJobError", "carried", "command_of", "finding", "load", "run_checks"]  # fmt: skip
 
 #: The measured tree: the integration worktree itself.
 SHARED = "shared"
@@ -60,12 +60,6 @@ KEY_LIMIT = _FLAT_LINE_LIMIT - len('source: ""')
 #: The length of a finding key before the digest tail (``~`` and 16 hex of
 #: the key's SHA-256).
 KEY_BODY = KEY_LIMIT - 17
-
-#: The characters a flat double-quoted frontmatter line cannot carry verbatim
-#: (C1-1): the quote that closes the value early, the backslash the reader
-#: treats as an escape, and the control characters — a newline breaks the
-#: flat line, the rest the reader refuses or mangles.
-_UNSAFE_KEY = re.compile(r'["\\\x00-\x1f\x7f]')
 
 
 class TreeJobError(Exception):
@@ -233,9 +227,9 @@ def run_checks(ctx, scope: Scope, checks: Sequence[Check], *, only: str = "") ->
             crashes[check.name] = exc
             commands[check.name] = []
     with ExitStack() as stack:
-        plan_path, plan = _plan_of(stack, scope, checks, commands)
+        plan_path, plan, cwds = _plan_of(stack, scope, checks, commands)
         times = _run_lanes(ctx, scope, plan_path, plan)
-    return _judge_all(ctx, scope, checks, dues, commands, times, crashes)
+    return _judge_all(ctx, scope, checks, dues, commands, times, crashes, cwds)
 
 
 def _crashed(ctx, name: str, exc: Exception) -> None:
@@ -273,6 +267,7 @@ def _plan_of(stack: ExitStack, scope: Scope, checks, commands):
 
     shared: list[dict] = []
     own_lanes: list[list[dict]] = []
+    cwds: dict[str, str] = {}
     for check in checks:
         check_commands = commands.get(check.name, ())
         own_commands = [one for one in check_commands if one.tree == OWN]
@@ -281,17 +276,21 @@ def _plan_of(stack: ExitStack, scope: Scope, checks, commands):
             tree = stack.enter_context(
                 worktrees.detached(root_of(scope.root), scope.head, name)
             )
-            own_lanes.append(
-                [
-                    {
-                        "name": command.name,
-                        "shell": command.shell,
-                        "cwd": str(tree),
-                        "output": str(_output_of(scope, command.name)),
-                    }
-                    for command in own_commands
-                ]
-            )
+            lane = [
+                {
+                    "name": command.name,
+                    "shell": command.shell,
+                    "cwd": str(tree),
+                    "output": str(_output_of(scope, command.name)),
+                }
+                for command in own_commands
+            ]
+            own_lanes.append(lane)
+            for entry in lane:
+                cwds[entry["name"]] = entry["cwd"]
+        for command in check_commands:
+            if command.tree != OWN:
+                cwds[command.name] = str(scope.tree)
         shared.extend(
             {
                 "name": command.name,
@@ -306,7 +305,7 @@ def _plan_of(stack: ExitStack, scope: Scope, checks, commands):
     plan = {"lanes": [shared, *own_lanes], "result": str(tmp_dir / f"{scope.key}.lanes.json")}
     plan_path = tmp_dir / f"{scope.key}.lanes.plan"
     write_via_tmp(plan_path, json.dumps(plan).encode("utf-8"))
-    return plan_path, plan
+    return plan_path, plan, cwds
 
 
 def _run_lanes(ctx, scope: Scope, plan_path: Path, plan: dict) -> dict:
@@ -342,7 +341,11 @@ def _exit_of(ran: dict) -> int:
     return next((code for code in codes if code != 0), 0)
 
 
-def _judge_all(ctx, scope: Scope, checks, dues, commands, times, crashes) -> Measured:
+def _judge_all(ctx, scope: Scope, checks, dues, commands, times, crashes, cwds) -> Measured:
+    """Judge in table order. Each ``Ran`` carries the cwd its lane recorded
+    (WR-wave-checks-1: an OWN command's cwd is the detached tree it ran in,
+    not the integration tree), so a check that reads a written file by an
+    absolute key resolves it under the tree the command ran in."""
     failures: list[str] = []
     findings: list[dict] = []
     flaky: list[str] = []
@@ -357,16 +360,17 @@ def _judge_all(ctx, scope: Scope, checks, dues, commands, times, crashes) -> Mea
             continue
         ran: dict[str, Ran] = {}
         for command in commands.get(check.name, ()):
+            where = cwds.get(command.name, str(scope.tree))
             timing = times.get(command.name)
             if timing is None:
                 # The lanes left no result for it: the command did not run.
-                ran[command.name] = Ran(-1, 0.0, str(_output_of(scope, command.name)), str(scope.tree))
+                ran[command.name] = Ran(-1, 0.0, str(_output_of(scope, command.name)), where)
             else:
                 ran[command.name] = Ran(
                     int(timing.get("code", -1)),
                     float(timing.get("seconds", 0.0)),
                     str(_output_of(scope, command.name)),
-                    str(scope.tree),
+                    where,
                 )
         crash = crashes.get(check.name)
         if crash is not None:
@@ -460,16 +464,36 @@ def finding(
     }
 
 
+def carried(key: str) -> bool:
+    """The reader's own rule (C1-1): true only when ``source: "<key>"`` is
+    one line by :meth:`str.splitlines`, within the artifacts rule's flat-line
+    limit, and the frontmatter reader reads that line back as exactly the
+    key. A key that is carried sits on a fix story's ``source:`` line
+    verbatim; every other key takes the digest form of ``_key_of``."""
+    line = f'source: "{key}"'
+    if len(line) > _FLAT_LINE_LIMIT or len(line.splitlines()) != 1:
+        return False
+    from ..frontmatter import FrontmatterError, parse
+
+    try:
+        return parse(f"---\n{line}\n---\n").get("source") == key
+    except FrontmatterError:
+        return False
+
+
 def _key_of(key: str) -> str:
     """The key within the flat frontmatter line that will carry it as a fix
-    story's ``source`` (D7, C2-1, C1-1): verbatim while it is at most
-    ``KEY_LIMIT`` characters and holds no character the flat double-quoted
-    line cannot carry; otherwise the head with those characters replaced, a
-    tilde, and 16 hex of the SHA-256 of the whole key. The form is pure in
-    the key, so the same key always takes the same shape and a story served
-    once is found again by its source instead of being written twice."""
-    if len(key) <= KEY_LIMIT and not _UNSAFE_KEY.search(key):
+    story's ``source`` (D7, C2-1, C1-1): a carried key as it is; any other
+    key as its head — every character that is not printable, a quote or a
+    backslash replaced by ``_`` — then a tilde and 16 hex of the SHA-256 of
+    the whole key. The form is pure in the key, so the same key always takes
+    the same shape and a story served once is found again by its source
+    instead of being written twice."""
+    if carried(key):
         return key
-    body = _UNSAFE_KEY.sub("_", key[:KEY_BODY])
+    body = "".join(
+        character if character.isprintable() and character not in '"\\' else "_"
+        for character in key[:KEY_BODY]
+    )
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
     return f"{body}~{digest}"

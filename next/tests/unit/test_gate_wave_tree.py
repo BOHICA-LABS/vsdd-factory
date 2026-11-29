@@ -2,7 +2,6 @@
 RESOLUTIONS-gates P2): lanes, load, only, the finding, the ties."""
 
 import subprocess
-import re
 import time
 from pathlib import Path
 
@@ -11,10 +10,6 @@ import pytest
 from tests.unit import wave_project
 from vsdd.gates import treejob
 from vsdd.gates.treejob import Cmd, Check, Outcome, Scope
-
-#: The characters a flat double-quoted frontmatter line cannot carry verbatim
-#: (C1-1): the test-side oracle for the key cutter's digest branch.
-_UNSAFELY_CARRIED = re.compile(r'["\\\x00-\x1f\x7f]')
 
 
 def _scope(tmp_path: Path) -> Scope:
@@ -349,15 +344,27 @@ def test_finding_schema(tmp_path):
     assert len(two["key"]) == 190 and "~" in two["key"]
     plain = "integration:.factory/factory.toml:W-01/suite." + long_clause
     assert two["key"].startswith(plain[:173] + "~")
-    # C1-1: a key holding a character the flat ``source: "<key>"`` line cannot
-    # carry verbatim — a quote, a backslash, a control character, a newline —
-    # takes the digest form too, pure in the key, and stays within the limit
-    for where in ('tests/a"b/x.py', "tests/a\\b/x.py", "tests/a\tb/x.py",
-                  "tests/a\nb/x.py"):
+    # C1-1: a key the flat `source: "<key>"` line cannot carry verbatim: a
+    # quote, a backslash, a line separator (newline, U+2028), a C0 control,
+    # DEL; the digest form is pure in the key, within the limit, and itself
+    # carried. A tab rides the flat line, so its key is carried verbatim.
+    for where in ('tests/a"b/x.py', "tests/a\\b/x.py", "tests/a\nb/x.py",
+                  "tests/a\u2028b/x.py", "tests/a\x85b/x.py"):
         made = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
                                path=where)
         assert "~" in made["key"] and len(made["key"]) <= treejob.KEY_LIMIT, made["key"]
-        assert not _UNSAFELY_CARRIED.search(made["key"]), made["key"]
+        assert treejob.carried(made["key"]), made["key"]
+    tabbed = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
+                             path="tests/a\tb/x.py")
+    assert treejob.carried(tabbed["key"]) and "~" not in tabbed["key"]
+    # WR-wave-checks-8: a printable non-ASCII path is carried verbatim — the
+    # rule is the test's own, stated once beside the differentials
+    from tests.unit.test_gate_wave_fix import carried_rule
+
+    accented = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
+                               path="tests/café/x.py")
+    assert carried_rule(accented["key"]), accented["key"]
+    assert treejob.carried(accented["key"]) and "~" not in accented["key"]
     odd = treejob.finding(scope, "suite", title="t", observed="o", repro="r",
                           path='tests/a"b/x.py')
     other = treejob.finding(scope, "suite", title="t", observed="o", repro="r",

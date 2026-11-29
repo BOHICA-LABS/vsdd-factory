@@ -2,6 +2,7 @@
 group, valid and admitted once, found again by its source, a refusal a line;
 the command serves them with its own run (D1)."""
 
+import random
 import sys
 import time
 
@@ -23,6 +24,24 @@ class TestBroken(unittest.TestCase):
 GOOD = gate_project.BLADE_FIXED
 
 SOURCE_KEY = "integration:tally/x.py:W-01/suite"
+
+
+def carried_rule(key: str) -> bool:
+    """The read-back rule of fix-gate-wave-C1-1, stated in the test from its
+    sentence and never read from the function under test (WR-wave-checks-8):
+    ``source: "<key>"`` is one line by :meth:`str.splitlines`, within the
+    artifacts rule's flat-line limit, that the frontmatter reader reads back
+    as exactly the key."""
+    from vsdd.frontmatter import FrontmatterError, parse
+    from vsdd.state.artifacts import _FLAT_LINE_LIMIT
+
+    line = f'source: "{key}"'
+    if len(line) > _FLAT_LINE_LIMIT or len(line.splitlines()) != 1:
+        return False
+    try:
+        return parse(f"---\n{line}\n---\n").get("source") == key
+    except FrontmatterError:
+        return False
 
 
 def _head(root) -> str:
@@ -474,79 +493,131 @@ def test_long_key_source(tmp_path):
 
 
 def test_source_round_trips(tmp_path):
-    """fix-gate-wave-C1-1: the story's ``source`` is the finding key,
-    verbatim, and a second identical call is served, never minted twice
-    (3.4). A differential over the keys that once went wrong — a quote, a
-    backslash, a tab, a newline, non-ASCII, and the lengths at the flat
-    line's reach. Each key either comes back as a refusal line (a key the
-    flat ``source: "<key>"`` line cannot carry verbatim), or is stored,
-    loads back exactly the key, and is served again under the same id."""
-    ns = _failed_ns(tmp_path)
+    """fix-gate-wave-C1-1: the story's ``source`` reads back as exactly the
+    finding key. The rule is the reader's own: ``source: "<key>"`` must be
+    one line by ``str.splitlines``, within the flat-line limit, that the
+    frontmatter reader reads back as exactly the key, which is
+    ``vsdd.gates.treejob.carried``; ``fixstories`` answers a key that is not
+    carried as a refusal line, before the lookup and the write. The
+    differential runs a fixed seed of a few hundred keys over an alphabet
+    with a quote, a backslash, the pair backslash-quote, U+0085, U+2028,
+    U+2029, a tab, CR, U+00A0, non-ASCII letters and spaces through both
+    doors: a raw key is either answered as a line, or stored, read back
+    equal, served again under the same id and given back by
+    ``story_unit.build(...)['fixes']``; every key ``treejob.finding`` makes
+    is served."""
+    rng = random.Random(20261128)
+    serial = [0]
+    nel, u2028, u2029, nbsp = chr(0x85), chr(0x2028), chr(0x2029), chr(0xA0)
+    alphabet = [
+        "a", "Z", "0", "7", "_", "-", chr(0xE9), chr(0xD8), chr(0x3A9), " ",
+        '"', "\\", '\\"', nel, u2028, u2029, "\t", "\r", nbsp, chr(0xC168),
+    ]
 
-    def group(key):
-        return {"suite": [{"key": key}]}
+    def one_key() -> str:
+        serial[0] += 1
+        middle = "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 6)))
+        return f"integration:tests/{middle}/x_{serial[0]:04d}.py:W-01/suite"
 
-    def served(key):
-        units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
-                                            origin=ns.wave, groups=group(key),
-                                            criticality="high")
-        assert not lines, lines
-        assert len(units) == 1
-        ident = units[0]["id"]
-        stored = load_artifact(ns.root, ident).frontmatter.get("source")
-        assert stored == key, (stored, key)  # the key itself, never rewritten
-        again, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
-                                            origin=ns.wave, groups=group(key),
-                                            criticality="high")
-        assert not lines and [one["id"] for one in again] == [ident]
-        from vsdd.state.story_unit import build as story_build
-
-        assert story_build(ns.root, ns.cycle, ident)["fixes"] == [key]
-
-    def lined(key):
-        units, lines = fixstories.fix_units(ns.root, cycle=ns.cycle, run=ns.run,
-                                            origin=ns.wave, groups=group(key),
-                                            criticality="high")
-        assert units == []
-        assert len(lines) == 1 and "cannot be served" in lines[0], lines
-
-    def path_of(key_length):
-        # the key is "integration:<path>:W-01/suite"
-        filler = "z" * (key_length - 12 - 11 - len("tests//x.py"))
-        return f"tests/{filler}/x.py"
-
-    # the raw door: keys handed to fix_units as a caller such as the coming
-    # story new-fix would. A key the flat line cannot carry is a line.
-    raw_lines = [
+    raw_keys = [one_key() for _ in range(240)]
+    raw_keys += [
         'integration:tests/a"b/test_x.py:W-01/suite',  # the measured case
         "integration:tests/a\\b/test_x.py:W-01/suite",
-        "integration:tests/a\nb/test_x.py:W-01/suite",
-        "integration:" + "z" * 168 + ":W-01/suite",  # 191 characters
-        "integration:" + "z" * 177 + ":W-01/suite",  # 200 characters
+        "integration:tests/a\\\"b/test_x.py:W-01/suite",  # backslash-quote
+        f"integration:tests/a{nel}b/test_x.py:W-01/suite",  # U+0085: a line
+        f"integration:tests/a{u2028}b/test_x.py:W-01/suite",  # U+2028: a line
+        f"integration:tests/a{u2029}b/test_x.py:W-01/suite",  # U+2029: a line
+        f"integration:tests/a{nbsp}b/test_x.py:W-01/suite",  # U+00A0 rides
+        "integration:tests/a\tb/test_x.py:W-01/suite",  # a tab rides
+        "integration:" + "z" * 167 + ":W-01/suite",  # exactly 190: carried
+        "integration:" + "z" * 168 + ":W-01/suite",  # 191: over the line
+        "integration:" + "z" * 177 + ":W-01/suite",  # 200: refused
     ]
-    for key in raw_lines:
-        lined(key)
-    raw_stored = [
-        "integration:tests/a\tb/test_x.py:W-01/suite",  # a tab rides the line
-        "integration:tëst/xóö.py:W-01/suite",  # non-ASCII, counted in characters
-        "integration:" + "z" * 167 + ":W-01/suite",  # exactly 190 characters
-    ]
-    for key in raw_stored:
-        served(key)
 
-    # the builder door: every key treejob.finding makes is flat-line safe by
-    # construction, so each one is served, whatever it holds
-    scope = treejob.Scope(root=ns.root, gate="wave", subject="W-01", cycle=ns.cycle,
+    def served(ns, key) -> None:
+        """The rule — carried_rule, stated above, not the function under
+        test — predicts the outcome, and when the rule carries the key the
+        group is served: stored, read back equal, served again under the
+        same id, and given back by the story unit's ``fixes``."""
+
+        def call():
+            return fixstories.fix_units(
+                ns.root, cycle=ns.cycle, run=ns.run, origin=ns.wave,
+                groups={"suite": [{"key": key}]}, criticality="high")
+
+        units, lines = call()
+        if carried_rule(key):
+            assert not lines, (key, lines)
+            assert len(units) == 1, (key, units)
+            ident = units[0]["id"]
+            stored = load_artifact(ns.root, ident).frontmatter.get("source")
+            assert stored == key, (stored, key)  # the key, never rewritten
+            again, lines = call()
+            assert not lines and [one["id"] for one in again] == [ident], key
+            from vsdd.state.story_unit import build as story_build
+
+            assert story_build(ns.root, ns.cycle, ident)["fixes"] == [key]
+        else:
+            assert units == [] and len(lines) == 1, (key, units, lines)
+            assert "cannot be served" in lines[0], lines
+
+    served_count = lined_count = 0
+    for index in range((len(raw_keys) + 29) // 30):
+        ns = _failed_ns(tmp_path, name=f"diff{index}")
+        for key in raw_keys[index * 30:(index + 1) * 30]:
+            served(ns, key)
+            served_count += 1
+            if not carried_rule(key):
+                lined_count += 1
+    assert served_count > 0 and lined_count > 0, (served_count, lined_count)
+
+    # the explicit cases of the table, each served or refused as the rule
+    # says, and the rule agreeing with the function it holds (a ``carried``
+    # that grew an extra refusal would break the prediction above)
+    nel, u2028, u2029, nbsp = chr(0x85), chr(0x2028), chr(0x2029), chr(0xA0)
+    served_explicitly = [
+        f"integration:tests/a{nbsp}b/test_x.py:W-01/suite",  # U+00A0 rides
+        "integration:tests/a\tb/test_x.py:W-01/suite",  # a tab rides
+        "integration:tests/a café/test_x.py:W-01/suite",  # printable non-ASCII
+        "integration:" + "z" * 167 + ":W-01/suite",  # exactly 190: carried
+    ]
+    for key in served_explicitly:
+        assert carried_rule(key), key  # WR-wave-checks-8: these are served
+    refused_explicitly = [
+        "integration:" + "z" * 168 + ":W-01/suite",  # 191: over the line
+        "integration:" + "z" * 177 + ":W-01/suite",  # 200: refused
+        f"integration:tests/a{u2028}b/test_x.py:W-01/suite",  # U+2028: a line
+        f"integration:tests/a{nel}b/x.py:W-01/suite",  # U+0085: a line
+    ]
+    for key in refused_explicitly:
+        assert not carried_rule(key), key
+    assert carried_rule('integration:tests/a"b/test_x.py:W-01/suite') is False
+    assert carried_rule("integration:tests/a\\b/test_x.py:W-01/suite") is False
+
+    # the builder door: every key treejob.finding makes is carried by
+    # construction, so each one is served, whatever its path holds
+    ns = _failed_ns(tmp_path, name="builder")
+    scope = treejob.Scope(root=ns.root, gate="wave", subject=ns.wave, cycle=ns.cycle,
                           base="", head="0" * 40, tree=ns.root, config=None,
                           key="wave0000roundtr00")
-    for path in ('tests/rounded/a"b/x.py', "tests/rounded/a\\b/x.py",
-                 "tests/rounded/a\tb/x.py", "tests/rounded/a\nb/x.py",
-                 "tests/rounded/tëst/x.py", path_of(190), path_of(191),
-                 path_of(200)):
+    hostile = [
+        'tests/rounded/a"b/x.py',
+        "tests/rounded/a\\b/x.py",
+        "tests/rounded/a\\\"b/x.py",
+        "tests/rounded/a\nb/x.py",
+        f"tests/rounded/a{u2028}b/x.py",
+        f"tests/rounded/a{nel}b/x.py",
+        "tests/rounded/a\tb/x.py",
+        "tests/rounded/a\rb/x.py",
+        "tests/rounded/café/x.py",  # printable non-ASCII, carried verbatim
+        "tests/rounded/" + "z" * 300 + "/x.py",
+    ]
+    for where in hostile:
         made = treejob.finding(scope, "suite", title="t", observed="o",
-                               repro="r", path=path)
+                               repro="r", path=where)
         assert len(made["key"]) <= treejob.KEY_LIMIT, made["key"]
-        served(made["key"])
+        assert treejob.carried(made["key"]), made["key"]
+        served(ns, made["key"])
 
 
 def test_position_errors(tmp_path, monkeypatch):

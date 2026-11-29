@@ -1,0 +1,162 @@
+[
+  {
+    "id": "WR-wave-checks-1",
+    "origin": "widening wave-checks, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_measure: tree = entry.cwd); next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (_judge_all stamps every Ran.cwd with scope.tree)",
+    "problem": "Row U7 of plan 1.4 does not hold through the frame: a report whose file keys are absolute under the tree the mutation command ran in is refused. Rule broken: G-R reads an absolute key under the resolved tree the command ran in (ran[\"mutation\"].cwd), but treejob._judge_all builds every Ran with cwd=str(scope.tree), the integration worktree, also for an OWN command, while the command ran in .worktrees/_tmp-mutation-<key> (_plan_of puts the own tree's path in the lane's own \"cwd\" and then drops it). mutation._measure trusts entry.cwd, so every absolute key is \"not under\" the integration tree. Measured twice. (1) Through TJ.run_checks with the sample (commands.mutation = printf '{\"files\": {\"%s/tally/blade.py\": {\"mutants\": [{\"status\": \"Killed\"}, {\"status\": \"Killed\"}]}}}' \"$PWD\" > {report}): passed=False, \"mutation: the report cannot be read: ... the file key '<root>/.worktrees/_tmp-mutation-wave0000checks00/tally/blade.py' is not under <root>/.worktrees/_integration; it is kept at ...\". (2) Through bin/vsdd gate wave on gate-wave's delivered sample with the same command: metrics.checks.mutation {\"passed\": false, \"exit\": 0} with the same line. T21 proves the absolute form only at report.read with a hand-given tree, never through the frame, so no test fails. The builder recorded this as WB-wave-checks-7, minor and off the path; it is a row of 1.4 (U7) that does not work, which the checklist calls a blocker.",
+    "proposed_resolution": "In treejob._judge_all (a hunk of treejob.py, which wave-checks already holds for C1-1; the orchestrating session names it), stamp each Ran with the cwd its lane recorded: _plan_of already builds {name, shell, cwd, output} per command; return a name-to-cwd map with the plan and pass it to _judge_all, so an OWN command's Ran.cwd is its own tree (the -1 not-run entry too). mutation._measure keeps reading entry.cwd. Test: rows::test_u7_through_the_frame (or a case of T21 run through sample.run): the $PWD printf command above passes with metrics.modules.tally detected 2, valid 2; and through bin/vsdd in T26. Break: stamp str(scope.tree) again; the test fails with the 'is not under' line. WB-wave-checks-7 is closed by this entry.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-2",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_due, _changed, _touched, _unmapped); next/tests/unit/test_wave_checks_mutation.py::test_dependencies_leave",
+    "problem": "The mutation check passes when it cannot list the wave's range, an under-rate module included. Rule broken: 5.1 row 4 (git cannot list base..head: the check does not pass) and the severity rule 'a check that passes when it cannot measure'. verdicts.changed_files answers None when git fails (it catches GitError) or when a commit id is empty; it never raises WorktreeError. Parts: (1) _due answers \"\" (due) on None; (2) _changed turns None into [], so _touched is empty, every module is 'not judged' (verdict passed) and _unmapped finds nothing; (3) the range is read three times (due, _touched, _unmapped), so a git fault in any later call alone makes the same pass; (4) T19 cannot catch it: its first half monkeypatches changed_files to raise WorktreeError, which the real function never does, and its 'range that cannot be listed makes the judge fail loud' half fails only because its command, 'true', lacks {report} (the failure is the placeholder line). Reproduction (sample, MAP tally medium, report 7 Killed + 3 Survived for tally/blade.py, command cp '<report>' {report}): with the range listed, passed=False, 'mutation: module tally (medium) kill rate 0.7 is under 0.8: 7 of 10 mutants detected'; with scope.base = '0'*40 (git cannot list the range), due '' and passed=True, metrics.modules.tally {detected 7, valid 10, score 0.7, verdict 'passed'}, no failure, no finding.",
+    "proposed_resolution": "One reader of the range in mutation.py, _range(scope), calling changed_files once per judge and raising Unmeasured('range', ('mutation: git cannot list the wave range <base12>..<head12>',)) when it answers None; _judge reads the touched set and the unmapped files from it, and _due keeps answering '' for None so the judge fails loud. The finding is test/integration/verifier at .factory/factory.toml (a row added to 3.5 and 5.1 row 4 amended: the frame catches every exception a row raises, so a WorktreeError cannot 'leave' through it and would be a failure with no finding). Test: T19 rewritten with a real git fault (scope.base = '0'*40) and a command that names {report} and writes a passing report: the check fails with the range line and one finding; the monkeypatch to WorktreeError goes. Break: return [] for None in _range; the test fails because the check passes.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-3",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_unmapped, _project_relative, _FINDING_FIELDS); next/tests/unit/test_wave_checks_rows.py::test_finding_table",
+    "problem": "The finding table of 3.5 is not held by T3, and one of its rows is wrong. Rule broken: 3.5 gives category, level, owner and path for every case, T3 is to prove 'each case's category, level, owner, path and exact line', and its break is 'swap two owners'. Parts: (1) the unmapped-source finding (R6) sits at '.' instead of the map: _project_relative(where) calls root_of(where) on the map's own path, which answers that path, so relative_to gives '.'; measured: finding key 'traceability:.:W-01/mutation.unmapped', location {'path': '.'}; the module-map case uses the correct _map_location, so the same fact has two helpers and one is wrong; (2) T3 covers only under, unscored, no report, unreadable and placeholder; the map-unreadable, unmapped, command-failed, due-and-unset and component rows have no check of category, level, owner and path (T15 checks only the category, T5 only the owner, T7 only the category). Breaks applied in a clone of the mark, none caught (33 passed over the six files): the module-map owner set to verifier; the unmapped owner set to implementer.",
+    "proposed_resolution": "Delete _project_relative and place the unmapped finding with _map_location(scope) (the map's project-relative path, '.factory/factory.toml' when it is absent), so one helper places both traceability findings. T3 gains a row for each remaining case of 3.5 (map unreadable, file in no module, command failed for ui and fidelity, due and unset, component) asserting category, scope, owner, location.path and the exact line. Breaks: the two owner swaps above and _project_relative restored; each fails T3.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-4",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py (read); next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_due, _measure)",
+    "problem": "A module map that is not UTF-8 crashes the row instead of failing it with a finding. Rule broken: 3.2 (due never raises for what a project file holds), 3.6 Errors (modules.read raises ModuleMapError for a corrupt input), 5.1 row 3 (unreadable map: due '', failed with 3.5's line) and 3.3 (a failure exists exactly when a finding does). modules.read calls path.read_text(encoding='utf-8') under 'except OSError' only; UnicodeDecodeError is a ValueError and leaves read. _due catches only ModuleMapError, so due raises; the frame answers it as a crash with no finding. Measured: map bytes '[[module]]\\nname = \"t\\xffy\"\\n' gives failures ['check mutation crashed: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 20: invalid start byte'] and no finding, which converge() reads as no work. gate-plan reads the map through the same function (P25) and gets the same exception. T24 tests absent, not-TOML and not-an-array maps, not bytes that are not UTF-8.",
+    "proposed_resolution": "In modules.read, read bytes and decode inside the guarded block: 'except (OSError, UnicodeError) as exc: raise ModuleMapError(f\"cannot be read ({...})\", str(path) if path.exists() else \"\")'. Test: mod::test_absent_and_broken_maps gains a map with a 0xff byte (ModuleMapError, path set) and rows::test_path_table a run with it (failed, one traceability finding at the map). Break: catch OSError only; both fail.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-5",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (command_row judge, _component_sets); next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py (_due); next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_due, _judge)",
+    "problem": "The component clause is applied only where the top-level key is empty, and never by mutation. Rule broken: sentence 5 of the spec section ('A [[component]] that sets one of the three commands fails that check until component commands are built'), plan 3.4 (judge fails 'on a component that sets the key') and 5.1 row 12. Measured with [[component]] name = \"kit\" and [component.commands] ui_check = \"exit 9\", fidelity = \"exit 9\", mutation = \"exit 9 {report}\" on the sample: (1) ui with commands.ui_check = \"true\" and a ui story: passed=True, the component's command never named; the same holds for fidelity with commands.fidelity set; (2) fidelity with only the component setting it and no clone story: skipped, 'commands.fidelity is not configured'; (3) mutation never reads components: with only the component setting it, skipped 'commands.mutation is not configured'; with the top-level key set too it judges the top-level report and can pass. T7 tests only ui with the top-level key empty, so its break 'drop the component test' catches only that branch.",
+    "proposed_resolution": "One predicate in checks/__init__.py, component_sets(config, key) (without the broad except, see WR-wave-checks-12), used in three places: command_row's judge tests it first, before any exit is read; each due rule (ui, fidelity, mutation) answers '' when it holds, so the check is due and fails; mutation's judge raises Unmeasured('component', (\"mutation: a [[component]] sets commands.mutation: component commands are not built\",)) with the spec/spec/architect finding of 3.5. Test: T7 extended to the three measured cases above (each fails with the component line and one finding). Break: the component test only under 'not shell'; T7 fails.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-6",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_commands); next/tests/unit/test_wave_checks_mutation.py::test_placeholder_and_remedy",
+    "problem": "commands gives the mutation command when the check cannot measure. Rule broken: promise 3.3 ('commands gives the check's TJ.Cmds, [] when a due check cannot run'). Parts: (1) a command without {report} runs in full in a fresh worktree, and only then judge fails with the placeholder line; (2) a command with an unreadable module map runs in full too; mutation runs last tens of minutes to hours, and the job's time limit is shared. Measured: commands.mutation = \"touch '<tmp>/ran.marker'\" gives commands() = [Cmd('mutation', \"touch '...'\", tree='own')], the gate fails with the placeholder line, and the marker exists; with \"touch '<tmp>/ran2.marker' {report}\" and the map 'module = 3', the gate fails with the map line and the marker exists. T13's break 'run without {report}' is the built behaviour, so T13 cannot catch it. test_kill_mid_measure_is_bounded rests on this defect: its mutation = \"sleep 12\" names no {report}, so once (1) is fixed its second lane disappears silently (see WR-wave-checks-7).",
+    "proposed_resolution": "mutation._commands answers [] when PLACEHOLDER is not in the command or modules.read raises ModuleMapError (judge then fails with 3.5's line as now). Test: T13 asserts the command did not run (a marker file the command would touch is absent) and T12's unreadable-map case the same. Break: return the Cmd without {report}; T13 fails. The kill test's command becomes 'sleep 12; : {report}'.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-7",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded (the wave-checks hunk for WR-gate-wave-C2-2)",
+    "problem": "WR-gate-wave-C2-2 is marked fixed, but its test does not fail on its break. Rule broken: the finding's break is 'leave the command groups alive'; an outcome 'fixed' needs a test that fails on it. Parts: (1) with the attach's os.killpg(orphan, signal.SIGKILL) in jobs.py replaced by 'pass' (the lost worker's command group left alive), the test passes in a clone of the mark: '1 passed, 35 deselected in 66.18s'. The lane commands are 'sleep 12'; the retry runs longer than 12 s, so the orphans end by themselves before the ps scan. The builder's caught break added a 'sleep 90' survivor to the test's own inputs, which is a change of the test, not of the code. (2) The scan reads every process of the machine: 'ps -axo command=' decoded strictly as UTF-8 and filtered for 'sleep 12' or 'sleep 90'. In the measured pytest line of this review it failed with UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 113512 (another process's command line) and passed when run once more by itself; with eight suites on this machine running the same gate-wave test, another run's 'sleep 12' fails it or satisfies the pre-kill wait; the test passes only when the machine is quiet. (3) Nothing asserts that the second lane ran: no check that .worktrees/_tmp-mutation-<key> existed before the kill, and the mutation lane exists only because of WR-wave-checks-6.",
+    "proposed_resolution": "Before the kill, read the job record's command_pgid (the field jobs.py signals) and assert .worktrees/_tmp-mutation-<key> exists; give the first attempt long, unique sleeps (for example 'sleep 45.217' in the shared lane and 'sleep 45.219; : {report}' as commands.mutation), then set short commands for the retry; after the attach returns, assert os.killpg(pgid, 0) raises ProcessLookupError and that no process of that group remains (os.killpg only, no machine-wide ps scan, so no decoding of other processes). Keep the 60 s bound, the _tmp-* removal and the integration_is_ours checks. Break: os.killpg(orphan, SIGKILL) in jobs.py replaced by pass; the test then fails on the live group. The outcome of WR-gate-wave-C2-2 stays not-fixed until this holds.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-8",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_fix.py::test_source_round_trips; next/tests/unit/test_gate_wave_tree.py::test_finding_schema",
+    "problem": "The C1-1 differential uses the predicate under test as its oracle, so a carried() that refuses keys it should carry passes. Rule broken: a differential needs an oracle independent of the code it checks; the round's own statement 'every key treejob.finding makes is served'. served() predicts the outcome with treejob.carried(key) and fixstories refuses with the same predicate, so an over-strict carried turns 'served' into 'lined' on both sides. The previous version asserted that a tab, a non-ASCII key and the 190-character key are served; the rewrite keeps them only as comments ('a tab rides', 'exactly 190: carried'). Break applied in a clone of the mark: 'or not key.isascii()' added to carried's first test; test_source_round_trips and test_finding_schema both pass ('2 passed, 27 deselected'). In that tree every finding at a non-ASCII path (U4 has a non-ASCII letter in a source file) takes a digest form that keeps the letter, is not carried, and its fix story is answered as a refusal line and never written. The builder door's hostile list has no printable non-ASCII path, so it does not catch it either. This is a regression of a test the round fix-gate-wave's confirmation confirmed.",
+    "proposed_resolution": "Keep the generated keys, and add an oracle written from the rule's sentence, not from carried: a key is expected served when it holds no '\"', no '\\\\', no character at which str.splitlines splits, and is at most KEY_LIMIT characters; assert the outcome equals that expectation for every generated key, and restore the explicit served list (a tab, U+00A0, a non-ASCII letter, exactly 190 characters). The builder door gains printable non-ASCII paths ('tests/tëst/x.py', 'tests/Ω/x.py'). Break: 'or not key.isascii()' in carried; the test fails on the non-ASCII key.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-9",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons; next/tests/unit/test_gate_wave_job.py::test_pass_records_everything",
+    "problem": "The three rows break two of gate-wave's tests that pin the table as it was, and the unit's tree is red. Rule broken: the checklist ('a failure is this unit's, a broken test of an earlier unit included') and Done ('every check passes in its tree'). Parts: (1) test_cached_keeps_skipped_reasons pins mutation, fidelity and ui as 'not built yet' in the served record; it fails in this review's measured line and by itself (the builder's WB-wave-checks-6, filed as minor, which understates it: the unit cannot be done while its check is red); (2) test_pass_records_everything in test_gate_wave_job.py pinned the same table; the builder changed its expected table and skipped dict inside the hunk paths.txt sanctions for the kill test only, and the account does not name that edit, although plan 8 says such a break is a finding for gate-wave. One class: gate-wave tests that pin the pre-row table.",
+    "proposed_resolution": "The orchestrating session adds 'wave-checks hunk next/tests/unit/test_gate_wave_cli.py' (and notes that the test_gate_wave_job.py hunk covers test_pass_records_everything), and the fix round sets the pinned dict to the rows' own reasons: mutation 'commands.mutation is not configured', fidelity 'commands.fidelity is not configured', ui 'no story of the wave has ui', beside build, lint and flags. Test: the measured pytest line passes. WB-wave-checks-6 is closed by this entry.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wave-checks-10",
+    "origin": "widening wave-checks, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_judge: metric_rows, limited)",
+    "problem": "metrics.modules drops modules. Rule broken: promise 3.3, mutation's metrics are modules, name to {criticality, threshold, detected, valid, score, verdict}, for the map's modules, and the unmapped files at most 20 paths. The build puts the unmapped paths into the same dict as rows {'verdict': 'unmapped'} and then keeps the first 20 entries of the whole dict, so a map of more than 20 modules loses modules, the one under its rate among them, and an unmapped path equal to a module's name overwrites that module's row. Measured: 25 modules m00..m24, the range touching m24, a report of 1 Killed and 9 Survived: the check fails with 'module m24 (medium) kill rate 0.1 is under 0.8', and metrics.modules holds 20 rows without m24. gate-release builds the baseline's mutation part over these scores and the status report reads the gate's metrics.",
+    "proposed_resolution": "metrics = {'modules': every module of the map, 'unmapped': sorted(unmapped)[:20]}; no cap on modules (or, if a cap is wanted, the touched modules first and the cap stated in 3.3). Test: rows::test_path_table or T20 with 25 modules asserts all 25 rows and the under-rate verdict of the 25th; a test with an unmapped path asserts metrics.unmapped. Break: the cap of 20 over modules; the test fails.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-11",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wave_checks_mutation.py; next/tests/unit/test_wave_checks_report.py; next/tests/unit/test_wave_checks_gate.py; next/tests/unit/test_wave_checks_modules.py",
+    "problem": "Test hygiene: names, dead code and assertions that cannot fail. Parts: (1) test names of section 7 differ from the plan without being reported: T13 test_placeholder is test_placeholder_and_remedy; T21 test_grammar is test_grammar_accepts and test_grammar_refusals; T24 test_grammar is test_accepted_forms, test_absent_and_broken_maps and test_row_refusals; T6 is split into test_exit_codes and test_signal_and_missing_entry; (2) the splice the account mentions left a copy of T15's body inside test_no_report_and_old_report (test_wave_checks_mutation.py lines 217-241: a stray docstring, then a second unmapped project and a second mapped project run as part of T14), so T14 builds three projects instead of one; (3) T22's verdict half asserts 'under == (Fraction(...) < Fraction(repr(0.8)))' against the same expression, which cannot fail, and the check's verdicts are never compared with a second checker (T22 compares the reader's counts only); (4) test_max_bytes_constant builds a 32 MiB string 'big' and discards it, and never reads a report just under the cap; (5) gate_wave_names() in test_wave_checks_gate.py is unused; (6) T25's break 'a second literal path' is not caught: with map_path returning the literal '.factory/specs/architecture/modules.toml' instead of the registry cell, the modules tests pass (test_registry_cell_is_the_home checks the sample's constant, not modules.map_path).",
+    "proposed_resolution": "Rename the tests to the plan's names or record the names in the plan; delete the spliced block of T14; give T22 a second checker of the verdict (a module's verdict from sentence 2 computed by hand from the generated statuses and a generated touched set, compared with mutation._judge's metrics.modules) or drop its verdict half; drop 'big' and add a report of MAX_BYTES bytes that is read; delete gate_wave_names; T25 asserts modules.map_path(root) == root / load_policy('artifacts')['module-map']['glob'] with the cell patched on the real module to another value. Break for (6): the literal path; the test fails.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-12",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py (_component_sets); next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py (read: _criticalities); next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_commands, _is_source, _threshold)",
+    "problem": "Broad excepts and defaults returned from handlers, against plan 5.1 ('No broad except: report.read catches (OSError, ValueError, RecursionError), modules.read (OSError, ValueError)'). Parts: (1) _component_sets catches Exception around config.get('component'), which the loader has already validated as a list of tables with name, paths and commands; the except and the flat 'key in entry' branch are dead; (2) modules.read wraps _criticalities in 'except Exception'; (3) _commands swallows OSError when step (a) cannot unlink the old report, which is then read at step (d) as this run's, against 5.2 ('no old or partial one is read'); (4) _is_source answers False on (ValueError, KeyError, OSError), so a changed file whose class cannot be told is not source and the unmapped check skips it, a pass by default; (5) _threshold answers 0.0 for a criticality missing from scope.config's rates, which passes every module; the map's criticalities are checked against a second load of the configuration file in modules._criticalities, so the two can differ when scope.config is not the file's.",
+    "proposed_resolution": "(1) drop the except and the flat branch; (2) catch ConfigError and OSError only; (3) when the unlink fails, raise Unmeasured('report', ('mutation: the old report <path> cannot be removed: <why>',)) from judge (record the failure in commands and fail in judge); (4) let ConfigError leave as a failure of the check (Unmeasured with a finding), not a default; (5) rates[module.criticality] with KeyError answered as Unmeasured('module-map'). Each with a case in T1 and a break that restores the default.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-13",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_judge repro lines, _repro_of, _measure's report line); next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py (ReportError texts)",
+    "problem": "Messages that mislead. Parts: (1) the repro of the under-rate, unscored, no-report and unreadable findings is 'cd <scope.tree> && <commands.mutation>': the integration worktree, with the literal '{report}' left in; an agent that follows it runs a tool that rewrites source in the shared tree, which D5 and sentence 1 exist to prevent, and passes the word '{report}' as the path; (2) the unreadable-report line names the report twice (each ReportError text begins with the path, then '; it is kept at <path>'), so it passes gatelib.FAILURE_LENGTH (the measured U7 line is about 700 characters) and the 400-character cap at the gate's output cuts the remedy 'it is kept at <path>'; promise 3.3 says each failure is at most FAILURE_LENGTH.",
+    "proposed_resolution": "(1) repro 'git -C <root> worktree add --detach <a tmp path> <head> && cd <that path> && <the command with {report} quoted as the gate gives it>'; (2) ReportError texts without the path, the line 'mutation: the report <path> cannot be read: <why>' with <why> cut so the line fits FAILURE_LENGTH. Test: T3's unreadable row asserts len(line) <= FAILURE_LENGTH and that it ends with the kept path; the under row's repro holds no '{report}'.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-14",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py (_due); next/tests/unit/test_wave_checks_commands.py::test_fidelity_due_table; next/tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due",
+    "problem": "Sentence 3's 'facade story' is read as a method, not a kind. The spec says the check is due when the wave holds a facade story (kind facade, policy artifacts.toml [[story-kind]] id = 'facade') or a harness story of method clone-fidelity; _due tests only impl_method in ('service-clone', 'clone-fidelity'). It works for an ordinary facade story because story_unit.build fills impl_method from the kind row, but a facade story whose impl_method names another implementer method does not make the check due, and a harness story is not distinguished from any other kind. T8 and the cross test set impl_method by hand and never kind: facade, so the spec's sentence has no test.",
+    "proposed_resolution": "Due when unit['kind'] == 'facade', or unit['kind'] == 'harness' and unit['impl_method'] == 'clone-fidelity' (keeping impl_method service-clone as a further trigger is allowed by D9). T8's rows build stories with kind: facade and kind: harness plus impl_method: clone-fidelity. Break: the method test alone; the kind row fails.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-15",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (scores, _measure)",
+    "problem": "scores() consumes the report. Plan 5.2 puts the unlink (step (e)) in judge; the build puts it in _measure, which scores calls, so scores is a destructive read. Plan 1.3 and 3.6 give scores to gate-release as the hook its baseline part adds over; a reader that calls scores and then judge (or judge then scores) finds no report and fails 'the command wrote no report'. test_scores asserts the unlink, which pins the behaviour.",
+    "proposed_resolution": "_measure only reads; _judge unlinks after the verdict (and only on a successful read). test_scores asserts the report is still there after scores; T18 asserts it is gone after the run. Break: unlink inside scores; test_scores fails.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-16",
+    "origin": "widening wave-checks, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py (_counts_of, _relative_of); next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py (read: the paths check)",
+    "problem": "Closed surfaces that accept text outside their grammar; each fails closed. Parts: (1) G-R: a files entry with no 'mutants' key is read as an empty array (value.get('mutants', [])), while the grammar requires mutants to be an array; (2) G-R: a key with a backslash ('src\\\\a.py') is accepted as a relative name, while the account says keys with backslashes 'stay refused by the reader' (WC-5); (3) G-M: a glob with a '.' segment ('./tally/*') passes the relative-path check (PurePosixPath drops the '.'), and glob_regex then matches no changed file, so the module never matches and its files count as unmapped.",
+    "proposed_resolution": "Refuse a missing mutants key and a '.' or empty segment in a module glob (split on '/', as the report keys are checked); either refuse backslash keys or correct the account and WC-5's entry to say they are read as names. One case each in T21 and T24.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

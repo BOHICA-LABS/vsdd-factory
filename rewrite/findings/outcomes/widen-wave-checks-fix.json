@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-wave-checks-1",
+    "outcome": "fixed",
+    "what_was_done": "treejob._plan_of now records the cwd it builds for every command (the detached tree for an OWN command, the integration tree for a shared one) and _judge_all stamps each Ran with the lane's recorded cwd instead of scope.tree, so a report whose file keys are absolute under the tree the command ran in is read (U7 through TJ.run_checks and through bin/vsdd gate wave). This closes WB-wave-checks-7. Internal-signature change in the sanctioned hunk: _plan_of returns (plan_path, plan, cwds) and _judge_all takes cwds; no public interface moved.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (_plan_of, _judge_all); next/tests/unit/test_wave_checks_mutation.py::test_report_keys_resolve_in_the_command_s_tree (a $PWD-keyed report through sample.run) and next/tests/unit/test_wave_checks_gate.py::_plant_report (T26's report keys absolute under the command's tree). Break verified: stamping scope.tree again fails the new test."
+  },
+  {
+    "id": "WR-wave-checks-2",
+    "outcome": "fixed",
+    "what_was_done": "New _range(scope) reads changed_files once for the judge and raises Unmeasured(\"range\") with a test/integration/verifier finding when git cannot list base..head; _judge reads the range once and feeds _touched and _unmapped; _changed (which turned None into []) is gone. The never-swallowed exceptions stay out (row 4 of 5.1 amended to 'the frame catches every exception a row raises' in the plan text; as built, run_checks already does).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_range, _judge); next/tests/unit/test_wave_checks_mutation.py::test_dependencies_leave rewritten with a real git fault (base of forty zeros) and a passing report."
+  },
+  {
+    "id": "WR-wave-checks-3",
+    "outcome": "fixed",
+    "what_was_done": "The unmapped-source finding sits at the module map via _map_location; _project_relative (whose root_of on a plain path gave '.') is deleted — the unmapped finding key is now 'traceability:.factory/specs/architecture/modules.toml:W-01/mutation.unmapped'. T3 gained a row for every case of 3.5: under, unscored, no report, unreadable report, placeholder, map unreadable, file in no module, command failed, due-and-unset, component, asserting category, scope, owner, path and exact line, plus FAILURE_LENGTH and the absence of a literal {report} in the repro.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_unmapped, _map_location); next/tests/unit/test_wave_checks_rows.py::test_finding_table."
+  },
+  {
+    "id": "WR-wave-checks-4",
+    "outcome": "fixed",
+    "what_was_done": "modules.read decodes inside the guarded block and catches (OSError, UnicodeError), raising ModuleMapError('cannot be read (...)') — a map that is no UTF-8 is a cannot-measure finding, never a bare UnicodeDecodeError out of the gate.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py (read); next/tests/unit/test_wave_checks_modules.py::test_absent_and_broken_maps gained the 0xff-bytes map."
+  },
+  {
+    "id": "WR-wave-checks-5",
+    "outcome": "fixed",
+    "what_was_done": "New public component_sets(config, key) (the dead flat-key branch and the broad except dropped). command_row's judge reads it first, before any exit: a [[component]] that sets the key fails the check with 3.5's component line, top-level key set or not. fidelity._due and mutation._due answer '' (due) when a component sets the key, so it is never skipped; mutation's judge raises Unmeasured(\"component\") with 3.5's line. The command_row judge order is a promised-interface nuance other rows already met (component before unset, before the exit).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py, fidelity.py, mutation.py; next/tests/unit/test_wave_checks_commands.py::test_due_and_unset (the three measured cases) and ::test_component_cases; next/tests/unit/test_wave_checks_rows.py::test_finding_table (component row)."
+  },
+  {
+    "id": "WR-wave-checks-6",
+    "outcome": "fixed",
+    "what_was_done": "_commands returns [] when a [[component]] sets the key, when the command lacks {report}, and when modules.read raises, so a due check that cannot run runs nothing (promise 3.3). T12 and T13 assert the command did not run with a marker file; the kill test's mutation command names {report} and the test writes the module map, so its second lane really runs.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_commands); next/tests/unit/test_wave_checks_mutation.py (test_placeholder_and_remedy, test_due_rule), next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded."
+  },
+  {
+    "id": "WR-wave-checks-7",
+    "outcome": "fixed",
+    "what_was_done": "test_kill_mid_measure_is_bounded now reads the record's command_pgid before the kill and asserts the key's _tmp-mutation-* tree stands; the first attempt sleeps on unique lengths (31, 32, 33) and both lanes are awaited and asserted (the startup ps wait decodes with errors=\"replace\"); the retry runs short commands; after the attach the test probes os.killpg(pgid, 0) for ProcessLookupError and no longer scans the whole machine's ps output. A neutered group kill now fails the test.",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded."
+  },
+  {
+    "id": "WR-wave-checks-8",
+    "outcome": "fixed",
+    "what_was_done": "The C1-1 differential predicts each outcome with carried_rule, an oracle written in the test from the rule's sentence (flat line within the limit, one line by splitlines, frontmatter reads back exactly), never with treejob.carried itself. The explicit served keys are restored with their verdicts (U+00A0, tab, printable non-ASCII, exactly 190 carried; 191, 200, quote, backslash, U+2028, U+0085 refused), and the builder door gained a printable non-ASCII path; test_finding_schema holds the same door.",
+    "where": "next/tests/unit/test_gate_wave_fix.py (carried_rule, test_source_round_trips), next/tests/unit/test_gate_wave_tree.py::test_finding_schema. Break verified: 'or not key.isascii()' added to carried fails both tests."
+  },
+  {
+    "id": "WR-wave-checks-9",
+    "outcome": "fixed",
+    "what_was_done": "test_cached_keeps_skipped_reasons pins the served record's skipped dict to the three rows' own reasons — mutation and fidelity 'commands.<key> is not configured', ui 'no story of the wave has ui' — leaving 'not built yet' to flags; this closes WB-wave-checks-6. The edit to test_pass_records_everything (its skipped dict already carrying the rows' reasons) was made under the kill-test hunk and is hereby recorded as a named hunk of this unit.",
+    "where": "next/tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons (a wave-checks hunk in another unit's file, sanctioned by the finding); next/tests/unit/test_gate_wave_job.py::test_pass_records_everything (recorded hunk)."
+  },
+  {
+    "id": "WR-wave-checks-10",
+    "outcome": "fixed",
+    "what_was_done": "The outcome's metrics are {'modules': every module of the map, 'unmapped': at most 20 changed unmapped paths, sorted} — the modules are no longer mixed with the unmapped paths and capped at 20. Interface note for other units: metrics.checks.mutation no longer holds unmapped rows inside 'modules'; the unmapped paths ride in the sibling 'unmapped' list (3.3's 'and unmapped, at most 20 paths' read as the list).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_judge); next/tests/unit/test_wave_checks_mutation.py::test_metrics_keep_every_module (25 modules, 25 unmapped) and ::test_source_file_in_no_module (updated to the new shape)."
+  },
+  {
+    "id": "WR-wave-checks-11",
+    "outcome": "fixed",
+    "what_was_done": "The spliced copy of T15's body inside test_no_report_and_old_report is deleted. T22's verdict assertion now compares against a second computation (the rate against 0.8 as scaled integers). test_max_bytes_constant reads a report under the cap and the unused 'big' is gone. The dead helper gate_wave_names is deleted. T25's break is caught: a later module's literal path no longer outranks an earlier module's glob in file order. Names recorded (the plan's spellings differ): T6 = test_exit_codes and test_signal_and_missing_entry, T13 = test_placeholder_and_remedy, T21 = test_grammar_accepts and test_grammar_refusals, T24 = test_accepted_forms, test_absent_and_broken_maps and test_row_refusals.",
+    "where": "next/tests/unit/test_wave_checks_mutation.py, test_wave_checks_report.py, test_wave_checks_gate.py, test_wave_checks_modules.py."
+  },
+  {
+    "id": "WR-wave-checks-12",
+    "outcome": "fixed",
+    "what_was_done": "(1) component_sets: the 'except Exception' and the dead flat-key branch dropped. (2) modules.read catches only (OSError, ValueError) around the kill rates' configuration. (3) An old report that cannot be unlinked at step (a) raises Unmeasured(\"old-report\") instead of being silently read. (4) _is_source re-raises ConfigError: the due rule answers '' where it cannot tell (3.2), the judge turns the fault into a source-class finding, so the unmapped check never passes by default. (5) _thresholds indexes rates[criticality] directly and a KeyError becomes Unmeasured(\"module-map\"); no default of 0.0 passes every module.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py, modules.py, mutation.py; next/tests/unit/test_wave_checks_mutation.py::test_unremovable_old_report_fails and ::test_unknown_criticality_is_no_default_pass."
+  },
+  {
+    "id": "WR-wave-checks-13",
+    "outcome": "fixed",
+    "what_was_done": "The mutation findings' repro is now a detached worktree add followed by the command with the report path substituted (_repro_command) — following it no longer rewrites source in the shared integration tree — and _repro_of uses it for every measured-run clause. ReportError's texts no longer name the file (the check's line carries it once); _kept_line fits 'mutation: the report cannot be read: <why>; it is kept at <path>' inside FAILURE_LENGTH so the kept-at tail survives the cap. T3 asserts both the length and the absence of a literal {report} on every row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_repro_command, _kept_line, _repro_of, _judge), next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py (texts), next/tests/unit/test_wave_checks_rows.py::test_finding_table."
+  },
+  {
+    "id": "WR-wave-checks-14",
+    "outcome": "fixed",
+    "what_was_done": "Fidelity's due rule is kind-driven: due on a facade story, or on a harness story of method clone-fidelity; a harness story of another method or a bare impl_method no longer makes it due. _CLONE_METHODS is gone. T8's table rows by kind, including the overridden method on each side and the method-without-kind row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/fidelity.py; next/tests/unit/test_wave_checks_commands.py::test_fidelity_due_table."
+  },
+  {
+    "id": "WR-wave-checks-15",
+    "outcome": "fixed",
+    "what_was_done": "_measure only reads the report; _judge unlinks it after the verdict (step (e) of 5.2), so scores() leaves the report in place for gate-release to layer over.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_measure, _judge); next/tests/unit/test_wave_checks_mutation.py::test_scores asserts the report survives scores."
+  },
+  {
+    "id": "WR-wave-checks-16",
+    "outcome": "fixed",
+    "what_was_done": "The closed surfaces refuse what they never meant to accept: a files entry with no mutants key raises ReportError; a report key holding a backslash is refused as a non-POSIX path (WC-5's entry stands as written); a module-map path with an empty or '.' segment (which a PurePosixPath would silently normalise away) raises ModuleMapError. One case each added to T21 and T24.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py (_relative_of, _counts_of), modules.py (read); next/tests/unit/test_wave_checks_report.py::test_grammar_refusals, next/tests/unit/test_wave_checks_modules.py::test_row_refusals."
+  }
+]

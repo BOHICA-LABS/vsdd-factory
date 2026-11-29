@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-wave-checks-r3-C1-1",
+    "origin": "widen-wave-checks-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py (test_derive_joins_the_maps_critical_modules, line 91)",
+    "problem": "Caused by this round's fix (part 2 of STACK-wave-checks-1). The added line `assert route != \"trivial\" or notes` cannot fail. FR.derive(silenced, critical=critical) answers \"trivial\" there: the ModuleMapError branch of feature_route._critical_modules leaves critical empty, and in a clone of refs/widen/wave-checks/last FR.derive({intent 'enhancement', no contracts, files_estimate 2, modules ['app'], critical_modules []}, critical=set())[0] prints 'trivial'. notes is asserted non-empty on line 89, so the disjunction is true on every tree. The fixer's account says this line measures \"trivial holds only beside the note (5.1's never-trivial-by-silence, which _measure turns into standard)\". The file does not measure that. The flip itself (feature_route._measure: notes and route == 'trivial' -> 'standard') is measured elsewhere, by tests/unit/test_gate_plan_route.py lines 204-209 through FR.measure with the stand-in, so no guard goes unmeasured. This is an assertion that cannot fail, not a missing test.",
+    "proposed_resolution": "In next/tests/cross/test_wave_checks__gate_plan.py, test_derive_joins_the_maps_critical_modules, do one of two things. (a) Drop line 91 and the comment's 'trivial holds only beside the note' clause. (b) Replace line 91 with the measurement it names. Run FR.measure on a gp project (gp.feature_run; gp.delta_file with intent 'enhancement', modules ['app'], files_estimate 4 and no contracts; gp.surveys_installed), with the unparseable map written by _write_map at the registry place and the real reader. Assert out['route'] == 'standard' and that a reason holds both 'cannot be read' and 'no trivial route'. Break: remove the `if route == \"trivial\": route = \"standard\"` of feature_route._measure; the test must fail on it.",
+    "packages": ["G6a", "G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wave-checks-r3-C1-2",
+    "origin": "widen-wave-checks-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py (_provider; test_derive_joins_the_maps_critical_modules, lines 93-103)",
+    "problem": "Pre-existing in gate-plan's file (rewrite/plans/widen/wave-2/paths.txt line 654); this round did not cause it. test_derive_joins_the_maps_critical_modules picks what it measures from the state of the tree. When `from vsdd.gates.checks import modules` raises ImportError, _provider returns None and the test measures the stand-in gp.modules_installed instead of the reader. From this landing on, wave-checks stands on every tree, so that half runs on no healthy tree. On a tree where the reader exists but fails to import, the P25 cross test passes without measuring the reader. Measured in a clone of refs/widen/wave-checks/last, with modules.py's `from ...globs import glob_regex` changed to a missing name: the cross file gave '2 passed', while tests/unit/test_wave_checks_modules.py gave '1 error'. So the suite still goes red, but this file does not; feature_route._critical_modules would then answer 'not built yet' on every project. This is the mirror of part (3) of STACK-wave-checks-1, a test resting on whether the provider is present. That finding's proposed fix kept this fallback, so it is recorded here and not as 'class not closed'.",
+    "proposed_resolution": "In next/tests/cross/test_wave_checks__gate_plan.py, import the reader unconditionally (`from vsdd.gates.checks import modules`, with no except ImportError). Drop _provider and the stand-in half of test_derive_joins_the_maps_critical_modules (lines 93-103). The stand-in path stays measured by tests/unit/test_gate_plan_route.py (gp.modules_installed, gp.make_absent). Break: make modules.py's import fail; test_derive_joins_the_maps_critical_modules must then fail, where today it passes.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

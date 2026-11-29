@@ -1,11 +1,12 @@
 """Fix stories for a failed wave gate (plan gate-wave.md 3.4, D8).
 
 One story of kind ``fix`` per failing check: minted in ``E-0``, its
-``source`` the first finding's key as treejob cut it (C2-1: one cutter, so
-the source is always the key the reader matched; C1-1: the cutter leaves the
-key flat-line safe by construction, and the line carries it verbatim — a key
-that cannot sit on the flat ``source:`` line is a refusal line, never a
-rewritten source), written where ``check_text`` is clean, admitted by
+``source`` the first finding's key (C2-1: one cutter, so the source is
+always the key the reader matched; C1-1: the reader's own rule — the key is
+written verbatim only when :func:`vsdd.gates.treejob.carried` holds it, that
+is, when ``source: "<key>"`` is one flat line the frontmatter reader reads
+back as exactly the key; a key that is not carried is a refusal line, never
+a rewritten source), written where ``check_text`` is clean, admitted by
 ``admission.admit(..., admitted_by=run)``. An undelivered story of the cycle
 that already carries the ``source`` is admitted again, never written twice.
 Each finding carries the name of its check on the private ``_check`` field
@@ -18,6 +19,7 @@ is answered as a line, and the other groups are served.
 from __future__ import annotations
 
 from ..state.store import locked, root_of
+from .treejob import carried
 
 __all__ = ["fix_units"]
 
@@ -53,10 +55,18 @@ def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, cr
 
     try:
         # the key as the source, uncut again (C2-1) and written verbatim
-        # (C1-1): the one cutter is treejob's, and its keys fit the flat
-        # ``source:`` line by design; a key that would not sit on it
-        # verbatim is refused at the write, never rewritten
+        # (C1-1): the one cutter is treejob's, and the read-back rule is
+        # treejob.carried — a key the flat ``source:`` line would not read
+        # back as exactly the key is refused here, before the lookup and
+        # the write, never rewritten
         source = str(findings[0].get("key", "")) if findings else group
+        if not carried(source):
+            raise _Refusal(
+                "the finding key is not carried: source: "
+                f'"{source[:40]}" is no flat source line the frontmatter reader '
+                "reads back as exactly the key (the rule is vsdd.gates.treejob.carried), "
+                "and the source is never rewritten"
+            )
         ident = _undelivered_with_source(root, cycle, source)
         if ident is None:
             ident = _write_story(root, cycle, origin, group, findings, criticality, source)
@@ -150,7 +160,7 @@ def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: s
             "priority: P0",
             f"criticality: {criticality}",
             "contracts: []",
-            f'source: "{source}"',  # verbatim (C1-1): the key itself, or the group is a line
+            f'source: "{source}"',  # the carried key itself (C1-1): reads back exactly
             "---",
             "",
         ]

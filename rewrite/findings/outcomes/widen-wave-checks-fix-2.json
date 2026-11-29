@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-wave-checks-5",
+    "outcome": "fixed",
+    "what_was_done": "Added part (3) of the finding to test_component_calls: a mutation project whose commands.mutation is unset at the top level with a [[component]] setting it and the wave's range touching tally. The test asserts 'mutation' is not in metrics.skipped, that failures is exactly the component line, and that the finding is spec/spec/architect at .factory/factory.toml. Verified the break: with 'and not component_sets(scope.config, \"mutation\")' dropped from mutation._due the test fails (the check is skipped instead). No product change was needed; the behaviour already held.",
+    "where": "next/tests/unit/test_wave_checks_commands.py::test_component_cases"
+  },
+  {
+    "id": "WR-wave-checks-11",
+    "outcome": "fixed",
+    "what_was_done": "(3) T22 now compares each generated report with the verdict the product's judge answers for the same counts: the test builds one real project (module tally over src/*, threshold 0.8 asserted), patches the one attribute mutation._range to return the report's own file keys, and calls mutation.CHECK.judge 300 times plus two deterministic closers — an exact-equality report (8 of 10, passed) and one under (7 of 10) — so a strict '>' in mutation._judge fails the test. Verified: with 'rate > threshold' in _judge the test fails. (4) test_max_bytes_constant now builds a report of exactly MAX_BYTES and reads it, so an exclusive 'size >= MAX_BYTES' check fails. Verified. (6) test_registry_cell_is_the_home now patches the artifacts policy's module-map cell to a moved path and asserts modules.map_path and modules.read follow it (the map is read at the moved path and the rows come back), so a literal path retyped into map_path fails. The former T25 argument that compared sample.MAP_REL with itself is gone.",
+    "where": "next/tests/unit/test_wave_checks_report.py::test_differential, ::test_max_bytes_constant; next/tests/unit/test_wave_checks_modules.py::test_registry_cell_is_the_home"
+  },
+  {
+    "id": "WR-wave-checks-12",
+    "outcome": "fixed",
+    "what_was_done": "(3) _commands no longer raises Unmeasured from commands() — the frame answers a raised one with 'check mutation crashed: ...', a failure with no finding: it returns [] when the old report cannot be unlinked, and _measure raises Unmeasured('old-report') with 3.5's verifier fields when no command ran and a report still lies at the path. test_unremovable_old_report_fails now asserts one failure that begins 'mutation: ' within FAILURE_LENGTH and exactly one finding of test/integration/verifier. Verified: with the raise restored in _commands the test fails. (4) The catches around _is_source in _due and _judge are widened to (ConfigError, ValueError) — path_class with a config passed never raises ConfigError, but a fault it raises leaks as a crash the frame reports with no finding. A new test patches path_class on the real vsdd.project module to raise ValueError and asserts the due rule keeps the check due and the judge answers 'mutation: the source class cannot be told: ...' with its traceability/spec/architect finding. Verified: with the catches narrowed back to ConfigError the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_commands, _measure, _due, _judge); next/tests/unit/test_wave_checks_mutation.py::test_unremovable_old_report_fails, ::test_path_class_fault_is_a_finding_not_a_crash"
+  },
+  {
+    "id": "WR-wave-checks-13",
+    "outcome": "fixed",
+    "what_was_done": "Part (2): _kept_line now clamps room at zero and, when the kept path alone passes the cap, cuts the path to half the cap keeping its end — the file's name — so the line stays within FAILURE_LENGTH, keeps its 'mutation: ' head (plan 3.3) and keeps the '; it is kept at <path>' tail. A T3 companion test builds the case: a report whose key is an absolute path outside the tree under a long directory (the reason grows) and a job key that makes the kept path long, with the cap lowered for the test so the case does not depend on the tester's temporary root depth; it asserts the length, the head and the kept-at tail. Verified: with the unfitted head+tail restored the test fails. Part (1)'s repro defect is WR-wave-checks-C1-1, fixed separately.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_kept_line); next/tests/unit/test_wave_checks_rows.py::test_line_fits_when_the_kept_path_alone_passes_the_cap"
+  },
+  {
+    "id": "WR-wave-checks-14",
+    "outcome": "fixed",
+    "what_was_done": "test_facade_story_is_due now builds its facade story with story_fields={'kind': 'facade'} — the kind decides, not impl_method — and adds the half that was missing: a second project with the facade story and no command, asserting the check is due ('fidelity' not in metrics.skipped) and fails with 3.5's unset line. Verified the break: with fidelity._due keyed on impl_method alone (no kind) the test fails, since the facade story no longer makes the check due.",
+    "where": "next/tests/cross/test_config_set__wave_checks.py::test_facade_story_is_due"
+  },
+  {
+    "id": "WR-wave-checks-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_repro_command now builds 'git -C <q(root)> worktree add --detach <q(root)>/.worktrees/_repro-<safe key> <head> && cd <q(root)>/.worktrees/_repro-<safe key> && <command>' with shlex.quote on the root and the tree: the cd target is an absolute quoted path (it holds from any directory, and a root with a space survives), and the tree is named for the job key, so a second use is its own tree. T3 asserts, for every finding whose repro carries the worktree step, that shlex.split of the cd target is exactly the absolute per-key path. Verified: with a relative cd restored the T3 run fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py (_repro_command); next/tests/unit/test_wave_checks_rows.py::test_finding_table"
+  },
+  {
+    "id": "WR-wave-checks-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "modules.read now answers FileNotFoundError without a path (an absent map's finding lands at the project configuration) and passes str(path) for a UnicodeError and for every other OSError, with the fault the bare reason — so the caller's line reads 'the module map <path> cannot be read: <reason>' once, and a map that exists but is not UTF-8 puts its finding at the map. The same doubling in the sibling reader report.py (its 'cannot be read (...)' faults fed 'the report cannot be read: cannot be read (...)') is answered the same way: the bare reason only. T3 gained a 'map not utf-8' row asserting the map location and the exact line (reconstructed from the reader's own fault), and test_absent_and_broken_maps asserts the path rides with the error. Verified: with the path dropped from the ModuleMapError both tests fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py (read); next/plugins/vsdd-factory/py/vsdd/gates/checks/report.py (read); next/tests/unit/test_wave_checks_rows.py::test_finding_table; next/tests/unit/test_wave_checks_modules.py::test_absent_and_broken_maps"
+  }
+]

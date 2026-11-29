@@ -80,6 +80,9 @@ CHECKS = (
     ("suite", "vsdd.gates.gate_wave:_SUITE"),
     ("lint", "vsdd.gates.gate_wave:_LINT"),
     ("build", "vsdd.gates.gate_wave:_BUILD"),
+    ("mutation", "vsdd.gates.checks.mutation:CHECK"),
+    ("fidelity", "vsdd.gates.checks.fidelity:CHECK"),
+    ("ui", "vsdd.gates.checks.ui:CHECK"),
     # <<< wave checks
 )
 
@@ -737,8 +740,8 @@ def _measured(ctx) -> dict:
         metrics=metrics,
     )
     output["run"] = run  # private (D1): the command serves its own run only
-    # private (the key's 200-character cap cuts its tail): which check a
-    # finding belongs to, carried out of the worker (D7, C1-5)
+    # private (the key's one cutter in treejob cuts its tail at 190): which
+    # check a finding belongs to, carried out of the worker (D7, C1-5)
     output["_check_of"] = dict(measured.check_of)
     return output
 

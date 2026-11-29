@@ -34,10 +34,10 @@ story that still blocks the gate in `pending`." Only the wave that is open is me
 `--settle` is measured with the integration head as its base. When the measured gate fails, its output
 already carries the fix units, so no separate `new-fix` clerk is needed in that case; the command writes
 one fix story per fix group, at a location that exists, admitted under the run. The story's `source` is
-the first finding's key, carried verbatim: the gate builds a finding key so it sits on the story's flat
-frontmatter line (a key holding a quote, a backslash, a control character or a newline, or one too long,
-takes a digest form), and a group whose key cannot be carried verbatim is answered as a line, never as a
-rewritten source.
+the first finding's key, carried verbatim: `treejob.carried` holds a key only when `source: "<key>"` is
+one line the flat-line limit allows that the frontmatter reader reads back as exactly the key; a key
+that is not carried takes a digest form in the finding, and a group whose key cannot be carried is
+answered as a line, never as a rewritten source.
 
 A round is one head measured by one run: the result is cached per wave and head — a passing record whose
 check table is today's is served without measuring again — and each measurement writes one gate round,
@@ -55,6 +55,24 @@ The wave's fix rounds come through [[command:story-new-fix]]; "a finding counts 
 was delivered". In a multi-repository project "the gate, its rounds and its integration worktree are per
 repository" ([[topic:multi-repo]]). "A wave-level demo is no longer part of the gate. It can be switched on
 in project configuration."
+
+## Mutation, clone fidelity and the UI check
+
+Mutation is due when `commands.mutation` is set and the wave's range changed a file of a module of the
+module map. The command must name `{report}`: the gate puts there the path at which the command writes a
+report in the mutation-testing-elements JSON form. It runs at the root of a worktree of its own at the
+measured commit, because mutation tools rewrite source. A module's kill rate is its detected mutants
+(`Killed`, `Timeout`) over its valid ones (those and `Survived`, `NoCoverage`), over every file of the
+module in the report. Each module the range touched must reach `mutation.kill_rate` for its criticality;
+one with no valid mutant, or with a mutant not run, fails. An untouched module is not judged, and the
+baseline is not read. A changed source file in no module fails the check.
+
+Clone fidelity is due when `commands.fidelity` is set, or the wave holds a `facade` story or a harness
+story of method `clone-fidelity`. The tool cannot tell which files are a clone's, so once the command is
+set it runs at every wave gate. It passes on exit 0. The UI check is due when a story of the wave has
+`ui`. It runs `commands.ui_check` and passes on exit 0; the gate does not start the product for it. A
+due check that cannot measure fails with a finding. A `[[component]]` that sets one of the three
+commands fails that check until component commands are built.
 
 ## Who may call it
 

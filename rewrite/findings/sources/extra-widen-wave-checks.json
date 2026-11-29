@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WB-wave-checks-1",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/config-keys.toml (the commands.mutation row); the methods mutation and clone-fidelity (agents-builders)",
+    "problem": "WC-1: the key table's row for commands.mutation carries no meaning, so a project configuring it is not told the one rule the gate imposes. The methods mutation and clone-fidelity do not say that the harness is that command, or that the fidelity command exits non-zero on a mismatch.",
+    "proposed_resolution": "commands.mutation gains meaning = \"The mutation run. It must name {report}: the path at which it writes a mutation-testing-elements JSON report.\"; methods/mutation.md and methods/clone-fidelity.md say the harness is that command and that the fidelity command exits non-zero on a mismatch.",
+    "packages": ["S1", "A4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wave-checks-2",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-sweep.md; the commands.fidelity row of rewrite/spec/tables/config-keys.toml",
+    "problem": "WC-2: gate-sweep.md says the fidelity check runs \"(when service clones exist)\", which the gate cannot know; the fidelity row of config-keys.toml is left-for-builder for the sweep's part of the sentence.",
+    "proposed_resolution": "The parenthetical becomes \"when it is set\", as the wave gate's page now words it.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wave-checks-3",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "the [[component]] section of the configuration (G2, S1)",
+    "problem": "WC-3: no gate reads [[component]] commands at the base, so a component that sets one of the three command keys fails its wave check with a line naming the component commands, and there is no ticket that says when that refusal goes.",
+    "proposed_resolution": "When component commands are built (G2, S1), the wave gate's command rows read them and the refusal line goes.",
+    "packages": ["G2", "S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wave-checks-4",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "the job layer (G1) and the status sweep (S2c); .worktrees/ and .factory/local/tmp/",
+    "problem": "WC-4: nothing removes a .worktrees/_tmp-* worktree whose job is gone for good, and nothing prunes the check's leftovers under .factory/local/tmp/<key>.* after the job has ended; a killed worker leaves both and only the same job key cleans them.",
+    "proposed_resolution": "A sweeper row of status or the job layer's reaper removes _tmp-* trees and tmp files whose recorded job no longer exists.",
+    "packages": ["S2c", "G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wave-checks-5",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-wave.md, the report grammar G-R (open list)",
+    "problem": "WC-5: reports in another interchange form (cargo-mutants, mutmut, PIT), keys with backslashes and absolute keys under another tree are refused by the reader; the ledger keeps the open list.",
+    "proposed_resolution": "Each form joins the grammar or keeps the refusal, by the finding that asks for it.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wave-checks-6",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons",
+    "problem": "The test pins the served record's skipped table with mutation, fidelity and ui as \"not built yet\". The three rows are now built, so path F serves their own reasons and the pinned dict is stale: on any stack that holds wave-checks the test fails.",
+    "proposed_resolution": "The expected dict becomes the three rows' own reasons (mutation and fidelity not configured, ui's no-story line) beside build's, lint's and flags' entries, exactly as the measured run answers.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wave-checks-7",
+    "origin": "widening wave-checks, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (_judge_all's Ran.cwd)",
+    "problem": "The frame stamps every Ran.cwd with the integration tree, also for a command that ran in its own detached tree, so a report whose file keys are absolute under that detached tree cannot be relativised at judge time; the grammar G-R accepts absolute keys only under the recorded cwd. The absolute form is proven at the reader (T21), and the relative form through the frame.",
+    "proposed_resolution": "treejob_lanes records each command's own cwd in its timing, and _judge_all stamps it into Ran.cwd, so the recorded tree is the one the command ran in.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

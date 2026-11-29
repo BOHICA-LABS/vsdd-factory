@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wave-checks-C1-1",
+    "origin": "widening wave-checks, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_repro_command",
+    "problem": "The fix of WR-wave-checks-13 (1) caused this. Every measured-run mutation finding (R1's under-rate, unscored, no report, unreadable report) now has the repro 'git -C <root> worktree add --detach .worktrees/_repro <head> && cd .worktrees/_repro && <command>'. Measured: 'git -C /private/var/.../r2/proj/proj worktree add --detach .worktrees/_repro c8dc8776... && cd .worktrees/_repro && cp ... /.../wave0000checks00.mutation.json'. It has three faults. (1) The cd is relative to the caller's cwd, not the root, so it fails from anywhere but the root, for example from a story worktree where a test-writer works. (2) The root is not quoted, while the report path is, so a project path with a space (U4) splits the git argument. (3) The tree name is fixed and nothing removes it, so a second use fails at 'worktree add' because .worktrees/_repro exists. Each fails safe (the && chain stops before the command), so this is a message that misleads.",
+    "proposed_resolution": "In _repro_command, build 'git -C <q(root)> worktree add --detach <q(root)>/.worktrees/_repro-<safe key> <head> && cd <q(root)>/.worktrees/_repro-<safe key> && <command with the report path substituted>', with q = shlex.quote. In T3 (test_finding_table), assert that shlex.split of each measured-run repro has an absolute cd target equal to the worktree-add path, and that the repro parses under a project path that holds a space. Break: a relative cd, which must then fail it.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wave-checks-C1-2",
+    "origin": "widening wave-checks, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/modules.py::read",
+    "problem": "The fix of WR-wave-checks-4 caused this. A module map that exists but is not UTF-8 now raises ModuleMapError with no path, so its finding sits at .factory/factory.toml. 3.5 places a map-unreadable finding at the map, and at F only when the map is absent. A broken-TOML map is placed at the map. The line also repeats its clause, because the fault text is 'cannot be read (...)' inside 3.5's 'cannot be read: <why>'. Measured: failures ['mutation: the module map /.../modules.toml cannot be read: cannot be read (\\'utf-8\\' codec can\\'t decode byte 0xff in position 16: invalid start byte)'], location '.factory/factory.toml'. The absent map has the same doubled clause, from before this round.",
+    "proposed_resolution": "In modules.read, raise ModuleMapError(<bare reason>, str(path)) for a UnicodeError and for an OSError other than FileNotFoundError, and ModuleMapError(<bare reason>) with no path for an absent map. The bare reason is e.g. 'not UTF-8 (...)' or the strerror, so the line reads 'mutation: the module map <path> cannot be read: <why>' once. Give T3 a 'map not UTF-8' row asserting that the location is the map and the line is exact. Break: drop the path from the UnicodeError branch, which must then fail it.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

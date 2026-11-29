@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-gate-wave-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The guarantee that a finding key is carried on a fix story's source line became the reader's own rule: one public predicate, treejob.carried(key), true only when 'source: \"<key>\"' is one line by str.splitlines, within the artifacts rule's flat-line limit, that the frontmatter reader reads back as exactly the key; _key_of returns a carried key verbatim and digests any other (every character that is not printable, a quote or a backslash replaced by _), so every key treejob.finding makes is served by construction. fixstories._one answers a refusal line for a key that is not carried before the lookup and the write; _UNSAFE_KEY and the test's _UNSAFELY_CARRIED are gone; the sentence of rewrite/spec/commands/gate-wave.md, the docstring of fixstories and the test's comment state the read-back rule; test_gate_wave_fix.py::test_source_round_trips is now a generated differential (fixed seed, 251 keys over an alphabet with a quote, a backslash, the backslash-quote pair, U+0085, U+2028, U+2029, tab, CR, U+00A0, non-ASCII letters and spaces) through both doors, with the prediction of treejob.carried checked against the outcome. Breaks applied and caught in a scratch copy: the read-back clause dropped (the backslash-quote key then mints a second story) and the old character class restored in _key_of (a U+2028 path key becomes a refusal line).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py (carried, _key_of), next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py (_one, docstring), next/tests/unit/test_gate_wave_fix.py::test_source_round_trips, next/tests/unit/test_gate_wave_tree.py::test_finding_schema, rewrite/spec/commands/gate-wave.md"
+  },
+  {
+    "id": "WR-gate-wave-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "test_gate_wave_job.py::test_kill_mid_measure_is_bounded now runs two lanes: the shared lane (build sleep 12, test sleep 12 and the junit runner) and the mutation row's own tree (commands.mutation = sleep 12). The worker is killed mid-measure; the next attach kills both command groups, removes the key's _tmp-* trees, forces .worktrees/_integration and finishes within 60 s, and the test asserts each. Break applied and caught in a scratch copy: with the lost worker's process group left alive (killpg neutered and a surviving sleeper in the lanes), the new assertion fails.",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded"
+  }
+]

@@ -110,7 +110,7 @@ def test_pass_records_everything(tmp_path):
     assert output["worktree"] == str(ns.root / ".worktrees" / "_integration")
     record = json.loads(Path(output["evidence"]).read_text())
     assert record["gate"] == "wave" and record["passed"] is True
-    assert record["table"] == ["suite", "lint", "build"]
+    assert record["table"] == ["suite", "lint", "build", "mutation", "fidelity", "ui"]
     assert Path(record["diff_patch"]).is_file()
     assert Path(output["test_output"]).is_file()
     assert Path(output["evidence"]).with_suffix(".xml").is_file()
@@ -118,10 +118,14 @@ def test_pass_records_everything(tmp_path):
     assert checks["suite"]["passed"] is True
     assert checks["build"]["passed"] is True
     assert output["metrics"]["checks"] == checks
-    built = set(checks)
+    built = set(checks) | set(output["metrics"]["skipped"])
     assert output["metrics"]["skipped"] == {
-        name: "not built yet" for name in gate_wave.DESIGN_CHECKS if name not in built
+        "mutation": "commands.mutation is not configured",
+        "fidelity": "commands.fidelity is not configured",
+        "ui": "no story of the wave has ui",
+        "flags": "not built yet",
     }
+    assert set(gate_wave.DESIGN_CHECKS) - built == set()
     assert output["metrics"]["round"] == 1
     from vsdd.state.cycles import closure_read
 
@@ -438,14 +442,22 @@ def test_kill_mid_measure_is_bounded(tmp_path):
     """A worker killed while its lane commands run is restarted by the next
     call, and the whole run stays inside its bound (5.2). The gate fails (a
     delivered failing test) because the pass path needs the schedule unit,
-    which is another unit's file. The built table's rows all run SHARED, so
-    the lanes here are one; the two-lane overlap itself is proved by
-    tree::lanes_overlap and tree::own_one_tree — an OWN row is
-    wave-checks' to add."""
+    which is another unit's file. Two lanes run: the shared one and the
+    wave-checks' mutation row in its own tree (WR-gate-wave-C2-2) — the next
+    attach kills both command groups, removes the key's ``_tmp-*`` trees,
+    forces ``.worktrees/_integration`` and finishes within 60 s."""
+    from tests.unit import wave_checks_project
+
     ns = delivered(tmp_path, failing=FAILING_TEST)
-    _set_commands(ns.root, build="sleep 12", lint="true",
-                  test=f"sleep 12 && {sys.executable} tools/junit_runner.py",
-                  test_report="junit:build/junit.xml")
+    # WR-wave-checks-6: the mutation command runs only when the module map is
+    # readable, so the two-lane shape of this test rests on writing one
+    wave_checks_project.write_modules(
+        ns.root, [{"name": "tally", "paths": ["tally/*"], "criticality": "medium"}])
+    # the first attempt sleeps long, each command on its own number, so the
+    # orphans cannot end by themselves before the assertions look
+    _set_commands(ns.root, build="sleep 31", lint="true",
+                  test=f"sleep 32 && {sys.executable} tools/junit_runner.py",
+                  test_report="junit:build/junit.xml", mutation="sleep 33; : {report}")
     py = str(Path(gate_wave.__file__).resolve().parents[2])
     argv = ["-C", str(ns.root), "gate", "wave", "--wave", ns.wave,
             "--run", ns.run, "--json"]
@@ -457,6 +469,7 @@ def test_kill_mid_measure_is_bounded(tmp_path):
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
     store = ns.root / ".factory" / "local" / "jobs"
     pid = None
+    pgid = None
     started = time.monotonic()
     while time.monotonic() - started < 30:
         for path in sorted(store.glob("*.json")) if store.is_dir() else []:
@@ -466,6 +479,7 @@ def test_kill_mid_measure_is_bounded(tmp_path):
                 continue
             if record.get("state") == "running" and record.get("pid"):
                 pid = record["pid"]
+                pgid = record.get("command_pgid")
         if pid:
             break
         time.sleep(0.4)
@@ -473,10 +487,39 @@ def test_kill_mid_measure_is_bounded(tmp_path):
         "the worker never ran: "
         + (f"rc={first.poll()} out={first.stdout.read()!r} err={first.stderr.read()!r}"
            if first.poll() is not None else "still running"))
+    # both lanes must be under way before the kill: wait until the unique
+    # long sleeps of the shared lane and of the mutation lane run at once
+    seen_shared = seen_own = False
+    for _ in range(60):
+        scan = subprocess.run(["ps", "-axo", "command="], capture_output=True)
+        text = scan.stdout.decode("utf-8", "replace")
+        seen_shared = "sleep 32" in text
+        seen_own = "sleep 33" in text
+        if seen_shared and seen_own:
+            break
+        time.sleep(0.5)
+    assert seen_shared and seen_own, (seen_shared, seen_own)  # the second lane ran
     time.sleep(1.0)  # the lane commands are under way
+    # WR-gate-wave-C2-2: the record carries the command's process group, and
+    # the own tree of the mutation row stands
+    for path in sorted(store.glob("*.json")) if store.is_dir() else []:
+        try:
+            record = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if record.get("state") == "running" and record.get("pid"):
+            pid = record["pid"]
+            pgid = record.get("command_pgid")
+    assert isinstance(pgid, int) and pgid > 0, pgid
+    assert list((ns.root / ".worktrees").glob("_tmp-mutation-*")), "no own tree"
     subprocess.run(["kill", "-9", str(pid)], capture_output=True)
     first.kill()
     first.wait(timeout=10)
+    # the retry runs short commands, so the bound measures the restart, not
+    # the sleeps of the killed attempt
+    _set_commands(ns.root, build="true", lint="true",
+                  test=f"{sys.executable} tools/junit_runner.py",
+                  test_report="junit:build/junit.xml", mutation="true; : {report}")
     began = time.monotonic()
     retried = subprocess.run(
         [sys.executable, "-B", "-c",
@@ -487,6 +530,15 @@ def test_kill_mid_measure_is_bounded(tmp_path):
     result = json.loads(retried.stdout)
     assert result["ok"] is True and result["passed"] is False, result.get("error")
     assert any("failed: " in one for one in result["failures"])
+    # WR-gate-wave-C2-2: the killed worker's command group is dead — no
+    # command of the job outlives the attach — and no ``_tmp-mutation-*``
+    # tree of this job key is left; ``.worktrees/_integration`` is the
+    # tool's again.
+    with pytest.raises(ProcessLookupError):
+        os.killpg(pgid, 0)  # WR-wave-checks-7: the group is gone, probed, not scanned
+    assert not list((ns.root / ".worktrees").glob("_tmp-mutation-*"))
+    own, what = gate_wave.integration_is_ours(ns.root)
+    assert own is True, what
 
 
 # ------------------------------------------------------------ the cap (P7) ---

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wave-checks-C2-1",
+    "origin": "widening wave-checks, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py::_kept_line, ::_measure",
+    "problem": "The fix of WR-wave-checks-13 (2) and WR-wave-checks-12 (3) caused this. (1) _kept_line cuts the kept path only when room < 0. Its docstring promises that the line keeps its 'mutation:' head, but when the room left for the head is 0 to 9 characters, the head is cut below 'mutation: '. Measured at the real cap of 400, a kept path that leaves room 0 gives a 400-character line that begins '; it is kept at /ppp...'. Room 5 begins 'mutat; it is kept at', room 9 begins 'mutation:; it is kept at', and room 10 and above keep the head. Plan 3.3's lines begin '<check>: '. (2) The old-report line that the fix of WR-12 (3) adds to _measure, 'mutation: the old report cannot be removed: no command ran and one still lies at <path>', puts a path at its tail without fitting it. With a 16-hex job key it passes FAILURE_LENGTH once the project root is over about 269 characters; the output's capped_failures then cuts the path's end. Both cases need a project root of roughly 270 to 335 characters, so this is off the path of ordinary use.",
+    "proposed_resolution": "In mutation.py, build both lines through one fitting helper (_kept_line, or a generalisation of it given the line's fixed head). It cuts the path to its end whenever the room left for the head is less than the head's fixed clause ('mutation: the report cannot be read: ' or 'mutation: the old report cannot be removed: '), not only when the room is negative, so that every line stays within FAILURE_LENGTH and begins 'mutation: '. Test: in test_wave_checks_rows.py, beside test_line_fits_when_the_kept_path_alone_passes_the_cap, with gatelib.FAILURE_LENGTH patched as that test does, a kept path that leaves room 5, and assert that the line begins 'mutation: the report cannot be read: ' and is within the cap. In test_wave_checks_mutation.py::test_unremovable_old_report_fails, a report_path long enough to pass the lowered cap, and assert the same of the old-report line. Break: the condition back to 'room < 0', and the old-report line built without the helper.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]
