@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-size-cap-C1-1",
+    "origin": "fix-size-cap, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_tree.py (TestSizeExamples::test_the_spec_sentences_tie_to_the_constants, lines 137 to 145)",
+    "problem": "Caused by the fix of ORCH-20. The rule broken: a check that cannot measure fails (lint.md D3 and 5.1: 'a design file in neither home: CheckError'), and design files are read through design_path, CI-F2's one switch (lint.md D5, 3.3). The new tie test does neither. (1) It reads tables/lint-checks.toml and packaging/repo-layout.md from SL._check.SPEC_DIR directly, not through SL._check.design_path, so once release-tools copies the tables under next/tests/design (CI-F2) the test still reads the rewrite/spec copy and not the first home. (2) When a file is absent it calls skipTest, so the static tier passes with the tie unmeasured. Measured in a clone of the mark 8b8f9ba1 with rewrite/ moved away: tests/lint/test_lint_tree.py gives '20 passed, 1 skipped', with 'SKIPPED ... cannot tie: .../rewrite/spec/tables/lint-checks.toml is not on this tree'. In the same clone tests/lint/test_lint_homes.py, which reads the same table through design_path, fails: 'CheckError: cannot measure: the design file tables/lint-checks.toml is in neither next/tests/design nor rewrite/spec'. No test reaches the skip branch. (3) The skip reason says 'the lint also runs against an installed plugin, with no rewrite/spec beside it'. Nothing in the tree does that: tests/lint and tools/check.py read only NEXT/plugins/vsdd-factory, and tests/ is not shipped. (4) The outcome says SPEC_DIR is 'the home the lint suite's other spec readers use'. They use design_path instead: test_lint_homes.py:27, test_lint_method.py:22-23, test_agent_files.py:64, test_seam_2_schema_names.py:53 and shipped_lint.py:310. The test is also not on CI-F2's list of tests that read rewrite/spec. Not on the path of ordinary use: rewrite/spec is present in every layout before cutover step X8.",
+    "proposed_resolution": "In test_the_spec_sentences_tie_to_the_constants, read the two files as SL._check.design_path('tables/lint-checks.toml') and SL._check.design_path('packaging/repo-layout.md') and delete the skip loop, so that an absent file raises CheckError (cannot measure) as 5.1 requires. Add the test to CI-F2's list, so that release-tools copies packaging/repo-layout.md beside the tables or decides the tie's after-X8 form. Test: in a clone with rewrite/ moved away, the tie test fails and names the path (break: the skip restored makes it skip). With the table copied under next/tests/design and the copy's L-SIZE row edited to 3 MB, the tie test fails (break: SPEC_DIR read again makes it pass).",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-size-cap-C1-2",
+    "origin": "fix-size-cap, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/lint-checks.toml [L-SIZE]; rewrite/spec/packaging/repo-layout.md (size bullet, line 69); next/tests/lint/test_lint_tree.py (the pattern r\"under (\\d+) MB\" of the tie test)",
+    "problem": "Not caused by the fix: the base read 'under 3 MB' with the same code. The fix restated it, and its new tie test now pins it. Both spec sentences say the plugin is 'under 10 MB -- 10 x 1024 x 1024 bytes'. size_problems reports only 'total > total_max', and the fix's own test_the_total_at_the_default_cap_and_one_over asserts that a plugin of exactly 10,485,760 bytes passes. That is what ORCH-20 asked for and what lint.md 3.2 states ('at most total_max'). Worked from the sentence, a plugin of exactly 10 x 1024 x 1024 bytes is not under 10 MB and should report. Worked from the code, it passes. The tie test's first pattern, r\"under (\\d+) MB\", holds the word 'under' in both sentences, so correcting the wording also needs a test edit.",
+    "proposed_resolution": "Write 'at most 10 MB (10 x 1024 x 1024 bytes ...)' in the L-SIZE row of tables/lint-checks.toml and in the size bullet of packaging/repo-layout.md, and change the tie test's first pattern to r\"at most (\\d+) MB\". Do it in the same pass that sets the user's figure for item 27, if that figure is not 10. Test: the tie test. Break: a sentence that says 'under' again fails it.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

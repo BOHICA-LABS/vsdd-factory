@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -83,6 +85,83 @@ class TestSizeExamples(unittest.TestCase):
         holder = tempfile.TemporaryDirectory(prefix="vsdd-size-")
         self.addCleanup(holder.cleanup)
         return SL.plugin_tree(Path(holder.name), files)
+
+    def _sparse_plugin_with(self, sizes):
+        """A tree of sparse files: ``sizes`` maps a relative name to the
+        ``st_size`` the file is truncated to, so a many-megabyte total costs no
+        megabytes of writes."""
+        holder = tempfile.TemporaryDirectory(prefix="vsdd-size-sparse-")
+        self.addCleanup(holder.cleanup)
+        root = SL.plugin_tree(Path(holder.name), {name: b"" for name in sizes})
+        for name, size in sizes.items():
+            os.truncate(root / name, size)
+        return root
+
+    def _parts_totalling(self, total):
+        """Relative names and sizes that sum to exactly ``total``, each file at
+        most ``PLUGIN_FILE_MAX``: whole files of the file cap, then one file
+        with the remainder."""
+        whole, rest = divmod(total, SL.PLUGIN_FILE_MAX)
+        parts = {f"part{i:03}.bin": SL.PLUGIN_FILE_MAX for i in range(whole)}
+        if rest:
+            parts["remainder.bin"] = rest
+        return parts
+
+    def test_the_total_at_the_default_cap_and_one_over(self):
+        # The total at PLUGIN_TOTAL_MAX exactly: the tree passes. One byte
+        # more: it reports.
+        at_the_cap = self._sparse_plugin_with(self._parts_totalling(SL.PLUGIN_TOTAL_MAX))
+        measured = sum(path.stat().st_size for path in at_the_cap.rglob("*") if path.is_file())
+        self.assertEqual(measured, SL.PLUGIN_TOTAL_MAX)
+        self.assertEqual(SL.size_problems(at_the_cap), [])
+        one_over = self._parts_totalling(SL.PLUGIN_TOTAL_MAX)
+        one_over["one-more.bin"] = 1
+        problems = SL.size_problems(self._sparse_plugin_with(one_over))
+        self.assertTrue(any("over the" in p for p in problems), problems)
+
+    def test_a_total_over_the_old_figure_passes(self):
+        # 3 x 1024 x 1024 plus one byte: over the figure the total cap carried
+        # before the raise, under the raised one -- the proof the raise is
+        # real. Its break: PLUGIN_TOTAL_MAX set back to 3 * 1024 * 1024 fails
+        # here.
+        parts = self._parts_totalling(3 * 1024 * 1024)
+        parts["one-more.bin"] = 1
+        self.assertEqual(SL.size_problems(self._sparse_plugin_with(parts)), [])
+
+    def test_the_spec_sentences_tie_to_the_constants(self):
+        # Three statements of the cap, one number: the megabyte figure of the
+        # L-SIZE row and of repo-layout's size bullet equals PLUGIN_TOTAL_MAX
+        # divided by 1024 x 1024, and the kilobyte figure PLUGIN_FILE_MAX
+        # divided by 1024. Its break: a sentence or the constant left at an
+        # old figure fails here.
+        #
+        # On CI-F2's list of tests that read rewrite/spec: both files are read
+        # through check.design_path (lint.md D5, 3.3), the one switch, so the
+        # release-tools promotion (X8) holds here too -- its copy under
+        # next/tests/design wins once it is made, and till then the spec home
+        # is read. A design file in neither home is a CheckError, for a check
+        # that cannot measure fails (lint.md 5.1): there is no skip.
+        row_path = SL._check.design_path("tables/lint-checks.toml")
+        bullet_path = SL._check.design_path("packaging/repo-layout.md")
+        row = tomllib.loads(row_path.read_text(encoding="utf-8"))["L-SIZE"]["what"]
+        bullet = bullet_path.read_text(encoding="utf-8")
+        mega = 1024 * 1024
+        common = (
+            (r"at most (\d+) MB", mega, SL.PLUGIN_TOTAL_MAX),
+            (r"(\d+) ?[×x] 1024 ?[×x] 1024", mega, SL.PLUGIN_TOTAL_MAX),
+            (r"no (?:single )?file over (\d+) KB", 1024, SL.PLUGIN_FILE_MAX),
+        )
+        repo_layout_extra = (r"\((\d+) ?[×x] 1024 bytes\)", 1024, SL.PLUGIN_FILE_MAX)
+        for where, text, patterns in (
+            ("tables/lint-checks.toml [L-SIZE]", row, common),
+            ("packaging/repo-layout.md size bullet", bullet, common + (repo_layout_extra,)),
+        ):
+            for pattern, unit, constant in patterns:
+                found = re.findall(pattern, text)
+                self.assertEqual(
+                    [int(hit) * unit for hit in found], [constant],
+                    f"{where}: the figure {found} does not tie to the constant {constant}",
+                )
 
     def test_at_and_over_the_file_cap(self):
         icon = b"P NG" + b"0" * 256  # just bytes; the icon is special by name

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-size-cap-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_the_spec_sentences_tie_to_the_constants now reads its two design files through SL._check.design_path('tables/lint-checks.toml') and SL._check.design_path('packaging/repo-layout.md') (lint.md D5, 3.3 -- CI-F2's one switch) and the skip loop is deleted, so an absent file raises CheckError 'cannot measure: the design file <rel> is in neither next/tests/design nor rewrite/spec' and the test fails loudly instead of skipping (lint.md 5.1). The test's comment declares it on CI-F2's list of tests that read rewrite/spec, naming the release-tools duty after X8 (copy both files under next/tests/design or settle the tie's form); repo-layout.md is newly named there because the tie reads it. Demonstrated in scratch copies made with mktemp -d: with rewrite/ moved away the fixed test fails with the CheckError naming tables/lint-checks.toml, while with the skip restored it escapes as '1 skipped'; with a copy of the table under next/tests/design/tables edited to 3 MB the fixed test fails at the tie, while a direct SPEC_DIR read again passes, blind to the design home. The skip branch no longer exists, so there is no unreachable branch left untested.",
+    "where": "next/tests/lint/test_lint_tree.py TestSizeExamples.test_the_spec_sentences_tie_to_the_constants"
+  },
+  {
+    "id": "fix-size-cap-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Both spec sentences now say 'at most 10 MB': the L-SIZE row of rewrite/spec/tables/lint-checks.toml reads 'The plugin directory is at most 10 MB -- 10 x 1024 x 1024 bytes, the icon in the total; no file over 256 KB except the icon.', and the size bullet of rewrite/spec/packaging/repo-layout.md reads 'Total size at most 10 MB (10 x 1024 x 1024 bytes; the icon counts in the total) and no single file over 256 KB (256 x 1024 bytes) except the icon.' (the sentence that the old plugin directory was 102 MB is untouched). The tie test's first pattern is now r\"at most (\\d+) MB\", matching the 'at most' of size_problems' report, which passes a total of exactly PLUGIN_TOTAL_MAX (lint.md 3.2). Figure kept at 10, as already built in round 1. Demonstrated in a scratch copy: a sentence returned to 'under 10 MB' fails the tie test (the pattern finds no figure, [] != [10485760]).",
+    "where": "rewrite/spec/tables/lint-checks.toml [L-SIZE]; rewrite/spec/packaging/repo-layout.md size bullet; next/tests/lint/test_lint_tree.py TestSizeExamples.test_the_spec_sentences_tie_to_the_constants"
+  }
+]

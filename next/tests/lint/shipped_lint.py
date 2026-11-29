@@ -868,7 +868,18 @@ def gates_table_problems(plugin: Path) -> list:
 # L-SIZE
 
 
-def size_problems(plugin: Path, total_max=3 * 1024 * 1024, file_max=256 * 1024) -> list:
+#: L-SIZE's two caps (D8): every file is measured by ``st_size``; each file but
+#: the icon is at most ``PLUGIN_FILE_MAX`` bytes, and all of them, the icon
+#: included, are at most ``PLUGIN_TOTAL_MAX`` in all. The L-SIZE row of
+#: ``rewrite/spec/tables/lint-checks.toml`` and the size bullet of
+#: ``rewrite/spec/packaging/repo-layout.md`` state the same figures; the tie
+#: test of ``TestSizeExamples`` holds each sentence to its constant, so the
+#: three statements of the cap carry one number.
+PLUGIN_TOTAL_MAX = 10 * 1024 * 1024
+PLUGIN_FILE_MAX = 256 * 1024
+
+
+def size_problems(plugin: Path, total_max=PLUGIN_TOTAL_MAX, file_max=PLUGIN_FILE_MAX) -> list:
     """L-SIZE: each file at most ``file_max`` bytes but the icon; all files, the
     icon included, at most ``total_max`` (D8: the sizes are ``st_size``)."""
     files = shipped_files(plugin)

@@ -112,7 +112,7 @@ of bin/, derived from the tree -- and all start with #!/bin/sh.
 
 [L-SIZE]
 what = """
-The plugin directory is under 3 MB -- 3 x 1024 x 1024 bytes, the icon in the total; no file over 256 KB except
+The plugin directory is at most 10 MB -- 10 x 1024 x 1024 bytes, the icon in the total; no file over 256 KB except
 the icon. The sizes are st_size.
 """
 
