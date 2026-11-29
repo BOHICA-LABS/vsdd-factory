@@ -1,0 +1,116 @@
+[
+  {
+    "id": "WR-flags-core-1",
+    "outcome": "fixed",
+    "what_was_done": "scan now builds its every answer through one _result, which returns Scan((), (), (), failed) whenever failed is set, so a failure anywhere in the call discards the matches, stopped and unreadable files an earlier round answered (the path table's row 4 in full). End of output after the ready line maps to the reason 'the scanner ended while scanning <path>' (previously failed = payload, i.e. None, which restarted a new child over the same files forever); an answer of another shape - not a dict naming the file, no matches list, or match rows of another arity, which previously raised out of scan or unpacked wrongly - is failed 'answered out of turn/out of shape for <path>' through _shape_problem and the try around _recorded; and the worker catches (OSError, ValueError) around the read, so a NUL in a file name answers unreadable and the worker goes on. Tests in TestC5FailedStarts: a stub that answers the ready line and one file then ends, a stub that answers out of turn after a good answer, a stub held past START_SECONDS patched to 0.5, and a file name holding a NUL - each bounded at 20 s and asserting matches () (with TestC5's other rows).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (scan, _result, _shape_problem, _worker); next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts"
+  },
+  {
+    "id": "WR-flags-core-2",
+    "outcome": "fixed",
+    "what_was_done": "parse no longer injects approved['repo'] = {}: approved is the table as written, carrying the approved repository map only when one was written, which value() reads through its .get chain (a project with no [flags] has approved == {}). The eight list-kind rows of KEYS default to lists, so data['flags'] is plain JSON on every path (a JSON round trip is the identity). TIDY_RE is anchored ^[a-z0-9][a-z0-9._-]*\\Z and homed in state/artifacts.py beside the stem alphabet it is composed from, re-shared by records. check() validates an approved table's repo subtable through the same _repo_flags_problem helper parse's two repository loops use (keys against REPO_KEYS, values by their rows) instead of falling into _one_problem's 'unknown kind table'. removes joined records' __all__. Tests: S1's no-section row asserts approved == {} and the round trip; S1 keeps-an-approved-as-written; S3 accepts check with a repo subtable and refuses a ninth key and a non-table; S6 asserts the default and repo-miss values equal []; records' TestTidyAnchors asserts TIDY_RE.match('ok B') is None and search agreement.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py (KEYS, parse, check, _repo_flags_problem), flags/records.py (__all__, TIDY_RE), state/artifacts.py (TIDY_RE, _TIDY_FIRST/_TIDY_REST); next/tests/unit/test_flags_core_settings.py, test_flags_core_records.py"
+  },
+  {
+    "id": "WR-flags-core-3",
+    "outcome": "fixed",
+    "what_was_done": "percent_stem encodes each character with errors='surrogateescape', so a key carrying a lone surrogate - the scanner's yield from a source file that is not UTF-8 - is total ('caf\\udce9' -> 'caf%E9'); key_of_stem answers None for a stem holding a character that cannot encode ('%41\\udcff' -> None) instead of raising UnicodeEncodeError, which is what Kind.id_of read on Linux for a name whose bytes are no UTF-8; Kind.expected_rel's stem branch answers None unless key_of_stem(stem) == ident, so a key that does not round trip through its own encoding has no path, and RC.rel_of with it. Neither function raises on any of it. Tests: R1's lone-surrogate row (percent_stem, key_of_stem, expected_rel, rel_of, and key_of_stem('%41\\udcff') is None) and R1's non-canonical stems ('%61', 'x%2f', '%C3', 'a b' all None, 'a' itself).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (percent_stem, key_of_stem, Kind.expected_rel); next/tests/unit/test_flags_core_records.py::TestR1Stem"
+  },
+  {
+    "id": "WR-flags-core-4",
+    "outcome": "fixed",
+    "what_was_done": "A guard test for each break, each first accepting the same input: (1) S4 the adr decision held to the adr id cell ('nope' refused); (2) S4 contracts' four names and string items; (3) S4 the str kind typed (runbook = 3 refused); (4) S4 the list kinds typed (interface = a string refused); (5) C2 an optional group that did not take part answers '' and a group capturing the Latin-1 byte carries its surrogateescape character; (6) C6 _added_of_patch raises GitError for an @@ line outside D11's grammar, real hunks accepted first; (7) G1 asserts all twelve [flag.frontmatter] cells member for member, and R7 is one project per refusal row with the refusal named by its own code (id_mismatch at checkoutv2.md; frontmatter_invalid naming status; frontmatter_invalid naming default, the quoted form accepted first; size_cap at big.md), so neither the cap leg nor the unquoted-default leg is vacuous; (8) R1 non-canonical stems give None from key_of_stem; (9) G1 an unknown stem scheme is a RegistryError naming the row, the shipped row compiling first; (10) C2 the surrogateescape capture of a non-UTF-8 file; (11) C4 a process the test started before the scan is alive after the kill and reaped by its own handle; (12) C6 nofinal.txt, a file whose last line has no final newline; (13) S7's tie rewritten: requires_flag's kinds are the red-gated story kinds ({'feature', 'port'} a subset of red) and its criticalities are the story row's own values.",
+    "where": "next/tests/unit/test_flags_core_settings.py (TestS4, TestS7), test_flags_core_scanner.py (TestC2, TestC4, TestC6), test_flags_core_records.py (TestR1, TestR7), test_flags_core_registry.py (TestG1)"
+  },
+  {
+    "id": "WR-flags-core-5",
+    "outcome": "fixed",
+    "what_was_done": "C4's reap check no longer pgreps a machine-wide pattern: it wraps SC._start, records the Popen objects this scan started and asserts those pids exited, so another tree's worker cannot fail the run. C1's mode-000 leg is its own test skipped with a reason when geteuid() == 0. C5's alone-worker test and C4's spare-process test kill and wait their own child in a finally, so a failing assert leaves no worker spinning.",
+    "where": "next/tests/unit/test_flags_core_scanner.py (TestC1, TestC4, TestC5)"
+  },
+  {
+    "id": "WR-flags-core-6",
+    "outcome": "fixed",
+    "what_was_done": "G2's assert len(story frontmatter) == 23 is gone; the test pins the four cells of F1 (flag, flag_exempt, flag_irreversible as str? and flag_change's four values) without pinning the table's size for the importer. S7 asserts {'feature', 'port'} is a subset of the red-gated kinds rather than the exact set. (tests/unit/test_policy.py's 23-count is importer's own named hunk, left to importer.)",
+    "where": "next/tests/unit/test_flags_core_registry.py::TestG2StoryKeys, next/tests/unit/test_flags_core_settings.py::TestS7"
+  },
+  {
+    "id": "WR-flags-core-7",
+    "outcome": "fixed",
+    "what_was_done": "The per-file diff passes --inter-hunk-context=0 beside -U0 in both the rename and the plain invocation, so a repository's diff.interHunkContext cannot smuggle context lines into the @@ counts D11 reads. C6 sets diff.interHunkContext = 3 in its repository, and asserts wide.txt (changes at lines 2 and 6, three untouched lines between) adds exactly {2, 6} and changed.txt {2, 4} - under the old code the merged hunk made those {2..6} and {2, 3, 4}.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (added_lines); next/tests/unit/test_flags_core_scanner.py::test_c6_added_lines_by_shape"
+  },
+  {
+    "id": "WR-flags-core-8",
+    "outcome": "fixed",
+    "what_was_done": "The ledger-facing corrections are recorded in this file (widen-flags-core-fix.json) as separate entries below: D31-3 is left-for-builder with its spec remainder named for C2, D31-6's text and WB-flags-core-1 are corrected, and WB-flags-core-9 is recorded. D31-1's fixed outcome stands, its guard tests now being on this tree (WR-flags-core-4).",
+    "where": "rewrite/findings/outcomes/widen-flags-core-fix.json; rewrite/findings/sources/extra-widen-flags-core-fix.json"
+  },
+  {
+    "id": "WR-flags-core-9",
+    "outcome": "fixed",
+    "what_was_done": "templates/story.md keeps every pre-existing line byte for byte (the trailing spaces of the screens, repo and source lines restored; the unit's four key lines are the only addition, verified against the base by diff). test_l_unplaced's placement leg uses .factory/stories/flags/a%2Fb.md, which only the registry's id reader places, the fixture restores the lock value it found rather than \"\", and the dead glob_flag helper is deleted. The builder's hunks in test_records_locks_pred.py and test_config_set_schema.py stand as they are, and rewrite/spec/topics/state-layout.md keeps the plan's named change; the orchestrator adds the paths.txt lines for these files.",
+    "where": "next/plugins/vsdd-factory/templates/story.md; next/tests/unit/test_artifacts_rule_lock.py::test_l_unplaced"
+  },
+  {
+    "id": "WR-flags-core-10",
+    "outcome": "fixed",
+    "what_was_done": "The three flag status rows of catalogue compute through the call's one Context: the predicate notes every story entry the index holds unreadable and feeds RC.state the readable entries and ctx.story_done, so a listing of many records reads the store once and an undecodable story is a noted dependency - `list flag` exits 1 naming the story, as `list story` does - instead of StoreCorrupt escaping status() and the listing dying at exit 2 with 'internal error'. Interface note: RC.state grew optional keyword parameters stories (entries, unreadable ones left out) and story_done (the call's delivery fact), a compatible widening of plan 3.4's signature; the no-argument call keeps its StoreCorrupt behaviour, which R10 pins. Named-testing: R10's new test proves status through a Context notes the unreadable story and answers. The lock message naming the artifact is H4's artifact_lock.py and is written to rewrite/findings/sources/extra-widen-flags-core-fix.json (WR-flags-core-F1-1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_flag_state), flags/records.py (state); next/tests/unit/test_flags_core_records.py::TestR10; rewrite/findings/sources/extra-widen-flags-core-fix.json"
+  },
+  {
+    "id": "WR-flags-core-11",
+    "outcome": "fixed",
+    "what_was_done": "One home each: the environment-name pattern is config's _LEAF_ENV_NAME_RE, imported by settings (settings._ENV_NAME_RE deleted); the tidy alphabet is state/artifacts.py's _TIDY_CHARS, from which TIDY_RE and _CANONICAL_RE are composed (records re-shares TIDY_RE; no second spelling of the class); the git environment is gitrun._environment, used by git and git_bytes (the copied environment construction deleted); the project-relative normalisation of a locked path is decisions._project_rel, used by _placed and _stem_kind_locked (the duplicated try/resolve deleted); pattern_problem compiles the pattern once and reads its groupindex, so the second compile and its 'pragma: no cover' branch are gone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py, state/artifacts.py, state/gitrun.py, state/decisions.py"
+  },
+  {
+    "id": "WR-flags-core-12",
+    "outcome": "fixed",
+    "what_was_done": "The four default-ruff findings are removed: the unused module-level imports (subprocess in tests/cross/test_artifacts_rule__flags_core.py, Path in tests/cross/test_config_set__flags_core.py and in tests/unit/test_flags_core_records.py) and the unused assignment in test_flags_core_scanner.py (the multi fixture's handle). Ruff over the unit's files answers nothing.",
+    "where": "next/tests/cross/test_artifacts_rule__flags_core.py, tests/cross/test_config_set__flags_core.py, tests/unit/test_flags_core_records.py, tests/unit/test_flags_core_scanner.py"
+  },
+  {
+    "id": "WR-flags-core-13",
+    "outcome": "fixed",
+    "what_was_done": "flag.md:65 no longer says 'Package F1 adds four optional keys' but states the four keys of the story's frontmatter as fact. flags.md's refusal sentence now refuses 'a proposal's key that is no override written in [flags]', since override keys are taken there; the compile-error statement is stated once (the Compiling bullet keeps the loader compiles, the Syntax bullet the error and its naming of key and index) and the read order once (the 'One value for a key' paragraph; the reader paragraph keeps only its consequence). _check_identity gives a length-specific message for a stem kind ('has no path: its file name passes 255 bytes') instead of claiming the id pattern mismatch, and a round-trip message otherwise. WB-flags-core-1's false claim (the identifiers row exists, at rewrite/spec/tables/identifiers.toml 215) and WB-flags-core-8's where (FC-4 is the artifacts rule's, not flags/scanner.py) are corrected, and WB-flags-core-9 is recorded: all in the -fix outcomes and sources files.",
+    "where": "rewrite/spec/artifacts/flag.md, rewrite/spec/config/flags.md, next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_check_identity), rewrite/findings/outcomes/widen-flags-core-fix.json, rewrite/findings/sources/extra-widen-flags-core-fix.json"
+  },
+  {
+    "id": "WR-flags-core-14",
+    "outcome": "fixed",
+    "what_was_done": "The worker's command is (python, -I, -B, scanner.py, --worker): -I keeps vsdd/flags/ off the child's sys.path, so a later flags module named like a standard-library module cannot shadow it; -B stays. C5's new test asserts -I is in _BASE_CMD and that a real scan answers measured through it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_BASE_CMD); next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_the_worker_runs_isolated"
+  },
+  {
+    "id": "D31-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Correction of the outcome recorded for this finding (review WR-flags-core-8): the loader half is built and guarded here (both tables, the states, accept and reject cases S1 to S8; the schema half landed with config-set), and D31-3's outcome stands 'fixed' for that half. The remainder is spec-side and stays open for the wave's spec pass (FC-3, package C2): rewrite/spec/topics/project-configuration.md lines 256-258 still say the loader rejects a [flags] section, the annotated example carries no [flags] section, and the finding's own text ties the reject cases to that page. Recorded as WR-flags-core-F1-2 in sources/extra-widen-flags-core-fix.json.",
+    "where": "rewrite/findings/sources/extra-widen-flags-core-fix.json; next/tests/unit/test_flags_core_settings.py"
+  },
+  {
+    "id": "D31-6",
+    "outcome": "fixed",
+    "what_was_done": "Outcome unchanged (the scheme is built and guarded; the identifiers row the remainder asked for landed at rewrite/spec/tables/identifiers.toml 215); the recorded text is corrected here: the earlier account said the identifiers-row remainder 'stays on record as WB-flags-core-1' as if still owed, and WB-flags-core-1 claimed the table carries no flag row - both stale since the row landed (review WR-flags-core-8). The tidy-form part of D31-6 additionally gained the anchored TIDY_RE and the surrogate-total stem of WR-flags-core-2 and -3.",
+    "where": "rewrite/findings/outcomes/widen-flags-core-fix.json"
+  },
+  {
+    "id": "WB-flags-core-1",
+    "outcome": "fixed",
+    "what_was_done": "Correction of the builder's finding entry (its claim, not a code change): the identifiers table does carry the flag row (rewrite/spec/tables/identifiers.toml, 'Flag key', pattern 'any key existing code reads; ^[a-z0-9][a-z0-9._-]*$ for a new flag'), so that clause is dropped. What remains true and owed to the wave's spec pass (C2) is the project-configuration topic alone, its stale reject lines and its annotated example; carried in sources/extra-widen-flags-core-fix.json as WR-flags-core-F1-2. (An earlier text of this entry also charged the three artifact pages with stale 'built when the build widens' sentences; the review of this file found none there, so the charge is withdrawn, WR-flags-core-13.)",
+    "where": "rewrite/findings/sources/extra-widen-flags-core-fix.json; rewrite/spec/tables/identifiers.toml"
+  },
+  {
+    "id": "WB-flags-core-8",
+    "outcome": "left-for-builder",
+    "what_was_done": "Left for the builder of the remedy (WR-flags-core-C1-2): FC-4 is the artifact rule's case-folding fact (H4) - on a folding filesystem a write to a file name differing only in case from an existing artifact lands in that file and validate refuses it afterwards, the flag register the exposed case (a tidy key and its folded spelling give one file; a measured platform fact, recorded in the widening's facts). The remedy to build is the artifacts rule stating the case-folding fact in its remedy sentence for a content mismatch on a folded path: the rule's lock and write checks live in next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py and next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py, and no flags-code change is part of it. The outcome 'fixed' this entry briefly carried was wrong - no rule text states the fact yet, and a fixed outcome would take the finding off H4's list. The where of the builder's entry (the scanner) is corrected here as before.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py; next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py"
+  },
+  {
+    "id": "WB-flags-core-9",
+    "outcome": "fixed",
+    "what_was_done": "Rewritten to bind (WR-flags-core-13, part 5): no source carries the id WB-flags-core-9 - the builder's sources stop at WB-flags-core-8 - so the entry as first written bound to nothing. The review defect this entry meant, the foreign cross test test_derive_joins_the_maps_critical_modules failing on the tree as built, is carried as WR-flags-core-F1-3 in sources/extra-widen-flags-core-fix.json. The record this entry also made stands unchanged: this builder's changes to files outside its paths.txt lines - next/plugins/vsdd-factory/templates/story.md (whose pre-existing lines this fix round restored byte for byte), next/tests/unit/test_artifacts_rule_lock.py (whose test_l_unplaced this round points at the encoded stem, restores the found lock value and whose dead glob_flag it deletes), next/tests/unit/test_records_locks_pred.py and next/tests/unit/test_config_set_schema.py (the builder's pins adapted to the flag kind and the loader's flags section) - and rewrite/spec/topics/state-layout.md, which the plan names but paths.txt did not. The orchestrator adds the paths.txt lines for these files.",
+    "where": "next/plugins/vsdd-factory/templates/story.md, next/tests/unit/test_artifacts_rule_lock.py, next/tests/unit/test_records_locks_pred.py, next/tests/unit/test_config_set_schema.py, rewrite/spec/topics/state-layout.md; the defect itself in rewrite/findings/sources/extra-widen-flags-core-fix.json as WR-flags-core-F1-3"
+  }
+]

@@ -30,11 +30,14 @@
 #
 # Columns - the format of hooks.md#2.11.3 plus the state design's extras: glob/id/dir (path,
 # identifier pattern, derived directory; schemes are held by [[table:identifiers]] in the design);
+# stem (the scheme that encodes the id into the file name, "percent" = percent_stem; the path is
+# then a function of the key and the id is read back with key_of_stem);
 # frontmatter (allowed keys, types, enumerated values; "" is a key the design lists with no type;
 # for TOML- and JSON-bodied kinds the design's description of the body); writer and lifecycle
 # (state.md#2.5); max_bytes, the size cap checked before the write, with cap_note carrying the
-# design's cap cell verbatim; lock ("spec" = spec_locked; "done" = artifact_locked); headings;
-# template (vsdd new). A write matching no kind gets [_unknown].
+# design's cap cell verbatim; lock ("spec" = spec_locked; "done" = artifact_locked; "removed" =
+# the flag record's computed state); headings; template (vsdd new). A write matching no kind gets
+# [_unknown].
 #
 # The story kinds: [[story-kind]] below holds, per kind, the tests stage and the implement stage
 # (agent and default method) and whether the kind has a red gate (BLUEPRINT.md#4.6; the kind table
@@ -109,6 +112,10 @@ demo = "bool?"                         # needs recorded demo evidence at the gre
 screens = "list[ref:screen]?"          # the screens the story implements
 repo = "str?"                          # the [[component]] repository, in a multi-repo project
 source = "str?"                        # the finding a fix story answers
+flag = "str?"                          # the key of the flag the story concerns or ships behind
+flag_change = ["enable", "remove", "withdraw", ""]  # what the story does to that flag
+flag_exempt = "str?"                   # why the story is not behind a flag flags.require asks for
+flag_irreversible = "str?"             # what stays changed after the flag is off again, and what restores it
 
 # A write under the state directory that matches no kind.
 [_unknown]
@@ -214,9 +221,9 @@ lifecycle = "draft. \"Active\" is computed from the approved specification set, 
 [toolchain]
 glob = ".factory/specs/architecture/toolchain.toml"
 format = "toml"
-frontmatter = "TOML: [commands], test_report, [paths], in the shapes of the [commands] and [paths] keys of the project configuration"
+frontmatter = "TOML: [commands], test_report, [paths], [flags], in the shapes of the [commands] and [paths] keys of the project configuration; the [flags] table is the flag system a proposal proposes (config:flags)"
 writer = "architect"
-max_bytes = 4000
+max_bytes = 12000
 template = "toolchain.toml"
 lifecycle = "Living. The commands and path globs the project uses. For an empty repository the architect chooses them in spec; for an existing one ingest recovers them. It is part of the specification set, so the spec decision approves it, and the next survey writes its values into the factory.toml keys that are still unset."
 
@@ -389,7 +396,7 @@ lifecycle = "Permanent, so rejected and deferred ideas are not proposed again. B
 [deferred-item]
 glob = ".factory/deferred/<slug>.md"
 frontmatter = { title = "str?", target = "a story, an epic or unscheduled", source = "", severity = "", decided = "date" }
-writer = "The main session through the defer skill, which only a person can invoke"
+writer = "The main session through the defer skill, which only a person can invoke; vsdd checkpoint, `flag-<stem>.md` for each live temporary flag"
 max_bytes = 2000
 max_files = 40
 template = "deferred-item.md"
@@ -404,6 +411,35 @@ frontmatter = { id = "str", title = "str?", status = ["queued", "active", "done"
 writer = "vsdd survey feature, for every request; settle_decision, for an amendment; vsdd import, for epics that were in flight; vsdd story new-fix --maintain, for a maintenance cycle"
 max_bytes = 8000
 lifecycle = "This is the only copy of a request: cycle.json names it. The briefing shows how many are queued. When the cycle closes the route starts feature with the oldest. An amendment request is not queued: it runs inside the open cycle. Body: the request as the person gave it, or for an amendment the gaps it covers."
+
+# The flag record (artifacts/flag.md; package F1): one file per flag, at the
+# path its key encodes (stem = "percent"), never deleted, so a key is never
+# reused. The id cell matches any text that is not whitespace at the edges -
+# the key is the code's own; the plan gate holds a new key to the tidy form
+# (table:flag-checks), and every key's path is the stem.
+[flag]
+glob        = ".factory/stories/flags/*.md"
+id          = '^\S(.*\S)?$'  # the flag key, as the code reads it; equals the frontmatter id
+stem        = "percent"  # the id with every character outside a-z0-9._- as %XX per UTF-8 byte
+writer      = "story-writer; vsdd survey, for the flags the code already reads"
+max_bytes   = 2000
+template    = "flag.md"
+lock        = "removed"  # frozen once the flag's computed state is removed
+lifecycle   = "Living until removed; then frozen. The file is never deleted, so a key is never reused."
+
+[flag.frontmatter]
+id = "str"                                 # the key the code reads
+title = "str"                              # what the flag controls, in one line
+status = ["active", "dropped"]             # dropped: its owning story was dropped before delivery
+type = ["boolean", "string", "number", "structure", "unknown"]
+default = "str?"                           # the value every read passes as its fallback
+origin = ["new", "inherited"]              # inherited: the code read it before a story introduced it
+story = "ref:story?"                       # the owning story: the one that introduces the flag
+lifetime = ["temporary", "permanent", "unknown"]
+remove_when = "str?"                       # date:<yyyy-mm-dd> or after:<story or epic id>
+permanent_because = "str?"                 # why the product keeps a permanent flag
+default_because = "str?"                   # why a permanent flag's default is the safe value
+repo = "str?"                              # the member repository, in a hub
 
 # Identified items: a file of kind `in` defines one with a level-2 heading
 # `## <id>: <title>`. next_id takes the item's mint with the highest n among

@@ -18,6 +18,10 @@ demo:
 screens: 
 repo: 
 source: 
+flag:
+flag_change:
+flag_exempt:
+flag_irreversible: 
 ---
 ## Acceptance criteria
 One line saying what belongs under Acceptance criteria.

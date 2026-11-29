@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-flags-core-1",
+    "outcome": "fixed",
+    "what_was_done": "The two rows the check named were added to _MALFORMED_ANSWERS: ('a negative start', matches [[0, -1, 6, 1, 1, {}]]) and ('a negative pattern index', matches [[-1, 0, 6, 1, 1, {}]]), both without an added map; the table now drives sixteen rows and every half of every guard of _shape_problem has its row. No product change: the guards at the mark (0 <= pattern < pattern_count, 0 <= start <= end) stand. The table test test_c5_a_table_answer_never_breaks_the_scan now runs scan in a daemon thread joined with a 20 s timeout, so a break that walks a range the answer chose fails the test instead of hanging it. Both breaks were seen in a scratch copy: dropping '0 <=' from either guard fails exactly the two new rows (2 failed, 26 passed), and the unconditional range walk alone fails the table's 10**15 row at the bound (1 failed) instead of hanging to the 120 s kill.",
+    "where": "next/tests/unit/test_flags_core_scanner.py (_MALFORMED_ANSWERS; TestC5FailedStarts::test_c5_a_table_answer_never_breaks_the_scan)"
+  },
+  {
+    "id": "widen-flags-core-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_v_unanswered_cell_keeps_the_one_lock_unreadable no longer stands in a row named flag: it adds a fixture row 'probe-unanswered' (glob .factory/probes/**, lock 'retired') to the cached registry and deletes that fixture row in finally, so no real row of the shipped policy table is ever removed from the cache and the flag cell the record stores answer stays answered. It plants .factory/probes/P-1.md and asserts exactly one lock_unreadable at .factory whose message names 'retired'. Seen: the test passes alone, and passes run before test_flags_core_records.py in one process (26 passed). Break seen: with the old flag/removed stand-in put back, tree_problems answers [] and the test fails.",
+    "where": "next/tests/unit/test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable (the orchestrating session adds flags-core hunk next/tests/unit/test_artifacts_rule_validate.py to wave-2/paths.txt, as the finding's resolution states; next/tests/unit/test_artifacts_rule_lock.py is already a hunk line and needed no change this round)"
+  },
+  {
+    "id": "widen-flags-core-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_recorded walks the smaller side: when end_line - lineno + 1 <= len(lines_of) it walks range(lineno, end_line + 1) probing the set, otherwise it walks the set probing the span, so the parent's work per match is O(min(span, |set|)) and stays bounded for the 10**15 row. The new deterministic test test_c3_recorded_walks_the_smaller_side passes an added map whose value is a frozenset subclass counting its __iter__ calls and scans 1,000 one-line rows against a 20,000-line set: zero iterations, all matches added. Both breaks were seen in a scratch copy: the set walk alone fails the count (the generator iterates, count > 0), and the range walk alone fails the table's huge row at the 20 s bound.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_recorded); next/tests/unit/test_flags_core_scanner.py (TestC3AddedLines::test_c3_recorded_walks_the_smaller_side)"
+  },
+  {
+    "id": "widen-flags-core-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The module docstring of gitrun no longer says every git call goes through :func:`git`: it now says every git call runs on _run, through git (text, stdout without its trailing newline) or git_bytes (raw bytes, plan D11), and keeps _run as the one home of the subprocess call and of the three GitError branches. The new test_the_module_docstring_names_both_doors in TestOneRunner asserts inspect.getdoc(gitrun) names git_bytes, no longer carries the old claim, and keeps the one-home sentence. Break seen: with the old sentence put back, the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (module docstring); next/tests/unit/test_flags_core_gitrun.py (TestOneRunner::test_the_module_docstring_names_both_doors)"
+  }
+]

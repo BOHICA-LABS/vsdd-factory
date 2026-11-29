@@ -62,8 +62,8 @@ the holdout evaluations — are defined in [[topic:machine-records]]. The artifa
 `stories/`, `holdout/`, `reviews/`, `demo/`, `analysis/`, `research/`, `requests/`, `ideas/`, `spikes/`
 and `deferred/` are the artifact kinds; each has its own file ([[table:artifacts]] lists them).
 
-Decision D31, built when the build widens: `stories/flags/<stem>.md` holds the flag register, in the class
-`stories`; the stem is the flag's key, encoded ([[artifact:flag]]). The tree above is unchanged until then.
+Decision D31, built: `stories/flags/<stem>.md` holds the flag register, in the class
+`stories`; the stem is the flag's key, encoded ([[artifact:flag]]).
 
 Decision D33, built when the build widens: `cycles/<cycle>/claims/<scope>.json` holds the work claims
 ([[record:work-claim]]) and `cycles/<cycle>/red/<story>.json` the red record that travels with a story

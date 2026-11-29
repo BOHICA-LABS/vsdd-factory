@@ -158,25 +158,30 @@ def test_pending_does_not_read_problems_state(monkeypatch):
     """``pending()`` builds from its own argument: the answer is the same
     before and after ``problems(samples=...)`` ran, and inside it the
     samples are the ones its own argument gave — never a module leftover of
-    a ``problems`` call (review WR-config-set-2)."""
-    before = PAR.pending()
-    assert before, "this test assumes something is still pending"
-    PAR.problems(samples=samples())
-    assert PAR.pending() == before
-    # Its own argument, not a module leftover, decides: watch the samples
-    # pending() hands its document builder. They must be its own, {} here —
-    # not the samples() of the problems() call above.
-    seen: dict = {}
-    real_still_pending = PAR._still_pending
+    a ``problems`` call (review WR-config-set-2). Every promised row has
+    landed, so the test manufactures the pending posture it guards: a
+    section the loader refuses as unknown, the team row removed as
+    STACK-team-core-1 removes it."""
+    with monkeypatch.context() as removal:
+        removal.delitem(SPECS, "team", raising=False)
+        before = PAR.pending()
+        assert before, "this test assumes something is still pending"
+        PAR.problems(samples=samples())
+        assert PAR.pending() == before
+        # Its own argument, not a module leftover, decides: watch the samples
+        # pending() hands its document builder. They must be its own, {} here —
+        # not the samples() of the problems() call above.
+        seen: dict = {}
+        real_still_pending = PAR._still_pending
 
-    def recording_still_pending():
-        seen["samples"] = dict(PAR._SAMPLES)
-        return real_still_pending()
+        def recording_still_pending():
+            seen["samples"] = dict(PAR._SAMPLES)
+            return real_still_pending()
 
-    monkeypatch.setattr(PAR, "_still_pending", recording_still_pending)
-    PAR.pending()
-    assert seen["samples"] == {}, seen["samples"]
-    assert PAR.pending(samples=samples()) == before
+        monkeypatch.setattr(PAR, "_still_pending", recording_still_pending)
+        PAR.pending()
+        assert seen["samples"] == {}, seen["samples"]
+        assert PAR.pending(samples=samples()) == before
     assert set(PAR.pending()) <= {"team", "flags", "repo.flags"}
 
 
@@ -196,15 +201,18 @@ def test_pending_paths(monkeypatch):
     """T9: ``pending()`` lies within PENDING, and the loader refuses the
     sections still without a row as unknown. Once ``SPECS`` has the
     promised rows of ``team``, its problems are empty and it is not
-    pending; a mistyped row is a disagreement."""
+    pending; a mistyped row is a disagreement. The ``flags`` section is
+    loaded by flags-core's hunk, so its legs below measure the loader's
+    answer where the test once proved the refusal."""
     assert set(PAR.pending()) <= {"team", "flags", "repo.flags"}
-    with pytest.raises(ConfigError):
-        loads("schema = 1\n[flags]\nenabled = true\n")
-    with pytest.raises(ConfigError):
-        loads(
-            'schema = 1\n[[repo]]\nname = "a"\npath = "p"\nurl = "u"\n'
-            '[repo.flags]\ninterface = []\n'
-        )
+    flags = loads("schema = 1\n[flags]\nenabled = true\n")
+    assert flags.data["flags"]["person"]["enabled"] is True
+    hub = loads(
+        'schema = 1\n[project]\nlayout = "hub"\n'
+        '[[repo]]\nname = "a"\npath = "p"\nurl = "u"\n'
+        '[repo.flags]\ninterface = []\n'
+    )
+    assert hub.data["flags"]["repo"]["a"]["interface"] == []
     monkeypatch.setitem(
         SPECS, "team", {"enabled": (False, config.BOOL), "min_plugin": ("", config.STR)}
     )

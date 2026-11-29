@@ -676,6 +676,17 @@ def _frozen_delivered(project, stem: str) -> bool:
     return story_done(project, stem)
 
 
+def _frozen_removed(project, stem: str) -> bool:
+    """The flag record's lock (plan D8): its computed state is ``removed``.
+    ``stem`` is the file stem, the encoded key the registry's stem scheme
+    decodes; a stem that is not canonical answers ``False`` — the file
+    cannot carry a key."""
+    from ..flags import records as RC
+    from . import artifacts as A
+
+    return RC.removed(project, A.key_of_stem(stem))
+
+
 #: The kinds artifact_locked freezes once and for all: kind -> the fact that
 #: answers for it. One key per row of the shipped policy table whose ``lock``
 #: is not ``spec`` (test pred::frozen_kinds_tie ties the two directions).
@@ -683,7 +694,25 @@ FROZEN_KINDS = {
     "adr": _frozen_accepted,
     "verification-property": _frozen_proven,
     "story": _frozen_delivered,
+    "flag": _frozen_removed,
 }
+
+def _project_rel(project, path) -> str | None:
+    """The project-relative posix spelling of ``path``, which the caller
+    named absolutely or project-relative: ``..`` and a symlinked root are
+    normalised away and the plain path answers. ``None`` for a path outside
+    the project, or one the filesystem refuses. The one normaliser of a
+    locked path (WR-flags-core-11)."""
+    try:
+        base = root_of(project).resolve()
+        candidate = Path(path)
+        candidate = candidate if candidate.is_absolute() else base / candidate
+        rel = candidate.resolve().relative_to(base)
+    except (OSError, ValueError):
+        return None
+    posix = rel.as_posix()
+    return posix if posix and posix != "." else None
+
 
 def _placed(project, path):
     """``(project-relative posix path, stem, kind)`` for a path the caller
@@ -698,16 +727,10 @@ def _placed(project, path):
     records-locks 5.4)."""
     from .artifacts import kind_of
 
-    try:
-        base = root_of(project).resolve()
-        candidate = Path(path)
-        candidate = candidate if candidate.is_absolute() else base / candidate
-        rel = candidate.resolve().relative_to(base)
-    except (OSError, ValueError):
+    posix = _project_rel(project, path)
+    if posix is None:
         return None
-    posix = rel.as_posix()
-    if not posix or posix == ".":
-        return None
+    rel = Path(posix)
     stem = rel.stem
     if not stem:
         return None
@@ -720,15 +743,40 @@ def _placed(project, path):
 
 def artifact_locked(project, path) -> bool:
     """Whether the artifact at ``path`` is frozen whatever the amendment
-    state: an accepted decision record, a proven property, or a done story
-    (topics/spec-lock.md). ``False`` when nothing there answers — no
-    ``.factory``, no decision or closure, a path of another kind — and
-    ``StoreCorrupt`` when a record the answer must read does not parse."""
+    state: an accepted decision record, a proven property, a done story, or
+    a flag record whose computed state is ``removed`` (topics/spec-lock.md).
+    ``False`` when nothing there answers — no ``.factory``, no decision or
+    closure, a path of another kind — and ``StoreCorrupt`` when a record the
+    answer must read does not parse."""
     placed = _placed(project, path)
     if placed is None:
-        return False
+        # flags-core (D8), first: a stem kind's key may hold characters the
+        # record stores' segment rule refuses (the % of the encoded key), so
+        # the refusal above must not read as "not locked" for one. A path of
+        # a kind with a stem cell answers from the relation; every other
+        # unplaced path answers False, as before.
+        return _stem_kind_locked(project, path)
     _posix, stem, kind = placed
     checker = FROZEN_KINDS.get(kind)
     if checker is None:
         return False
     return checker(project, stem)
+
+
+def _stem_kind_locked(project, path) -> bool:
+    """The stem-kind branch of :func:`artifact_locked` (plan D8): ``True``
+    from the kind's own frozen fact when ``path`` is a file of a kind with a
+    ``stem`` cell, else ``False``. Never raises but the predicates' own
+    ``StoreCorrupt``."""
+    from . import artifacts as A
+
+    rel = _project_rel(project, path)
+    if rel is None:
+        return False
+    kind_name = A.kind_of(rel)
+    row = A.registry().kinds.get(kind_name) if kind_name not in (None, "_unknown") else None
+    if row is None or not getattr(row, "stem", ""):
+        return False
+    from ..flags import records as RC
+
+    return RC.frozen(project, rel)

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-flags-core-1",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "problem": "Rule broken: plan 3.5's path table, row 4 - when the worker ends early, answers out of turn or is not ready, the answer is measured False, matches (), stopped (), unreadable (), failed the reason; scan never raises and _result alone builds every answer. Parts: (1) End of output after the ready line: _answer returns (\"eof\", None) and scan sets failed = payload, which is None; the loop condition `not failed` still holds and `remaining` is not advanced, so a new child is started for the same files: files already recorded are scanned again (their matches appended twice) and a worker that dies on a file every time is restarted forever. Reproduced with the real worker: SC.scan(tree, [\"a.txt\", \"b\\x00c.txt\"], [\"x\"]) (read_bytes raises ValueError for the NUL, not OSError, so the worker dies) restarted the child more than 5 times and never returned until my counter aborted it; a stub worker that prints ready, answers the first file and exits gives the same. (2) A failure after a good answer keeps the earlier matches: a stub that answers a.txt and then a line for another path gives failed='the scanner answered out of turn for b.txt' with 1 match (row 4 says ()); a failure in a second child after a stopped file keeps the first child's matches and stopped. (3) There is no _result: the Scan is built inline at the end and never cleared on failure. (4) _recorded unpacks each match as a 6-tuple, so a worker answer of another shape raises out of scan, against 'never raises'. (5) The worker treats only OSError as unreadable, so a ValueError (a NUL in a name) or MemoryError ends it, which then lands in part (1). Tests: C5 covers only failures before the ready line; nothing covers end of output after ready, out of turn after a good answer, or the START_SECONDS bound. The plan's breaks for C1 ('keep matches when failed') and C5 ('measured true at end of output') describe the code as it stands.",
+    "proposed_resolution": "In scanner.scan: map the eof answer to a reason (\"the scanner ended while scanning <path>\"), and build every answer through one _result(matches, stopped, unreadable, failed) that returns Scan((), (), (), failed) whenever failed is not empty; turn a malformed answer in _recorded into failed (\"the scanner answered out of shape for <path>\") instead of an exception; in _worker catch (OSError, ValueError) around the read as unreadable. Tests in tests/unit/test_flags_core_scanner.py::TestC5FailedStarts, each with SC._BASE_CMD patched and put back: a stub that prints ready, answers file 1 and exits -> scan returns within 20 s, measured False, failed not empty, matches (); a stub that answers out of turn after one good answer -> matches (); START_SECONDS patched to 0.5 with a stub that sleeps -> failed names the bound; a file name holding NUL -> scan returns, measured False. Breaks: `failed = payload`; keep matches when failed.",
+    "packages": ["F1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-core-2",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py; next/plugins/vsdd-factory/py/vsdd/flags/records.py",
+    "problem": "Promised interfaces of plan 3.3 and 3.4 differ, and the account reports none of it as a departure. (1) parse always sets approved[\"repo\"] = {}, so with no [flags] data[\"flags\"][\"approved\"] is {\"repo\": {}} where 3.3's row 1 promises {}, and a valid table is not 'as written'; measured: `vsdd config --json` on a project with no [flags] prints approved {'repo': {}}. A reader asking whether anything is approved (bool(flags[\"approved\"])) gets True for every project. test_s1_no_section_off_with_defaults pins the departure. (2) The list keys' defaults in KEYS are tuples, so data[\"flags\"][\"values\"][\"interface\"] is () - not a plain JSON value as 3.3 promises: json.loads(json.dumps(d)) == d is False for the data of a project with no [flags], and ST.value(flags, \"interface\") == [] is False for the default while a written empty list is []; test_s6 pins == (). (3) records.TIDY_RE is re.compile(r\"[a-z0-9][a-z0-9._-]*\"), without the anchors 3.4 promises (^...$): RC.TIDY_RE.match(\"ok B\") is truthy, so a later reader (the plan gate's F-RECORD) that uses .match or .search as the promised pattern allows accepts an untidy key; only stamp's fullmatch is right today. (4) check(table, \"approved\") on an approved table that carries its repo subtable raises \"[flags.approved].repo: unknown kind 'table'\" (measured), while 3.3 says check returns the table as written once valid; F-CHOICE is to call it on a proposal's table. (5) RC.removes is promised but missing from records.__all__.",
+    "proposed_resolution": "settings.parse: keep approved as written (no repo key unless written; carry the approved repository map where value() reads it), and give the list rows list defaults copied per call (list(row.default)) so data[\"flags\"] holds only dict, list, str, int, bool and None; records.TIDY_RE = re.compile(r\"^[a-z0-9][a-z0-9._-]*\\Z\"); settings.check: for role approved, validate a repo subtable through the same REPO_KEYS loop parse uses (one helper, the declared names given), never _one_problem's unknown-kind fallthrough; add removes to __all__. Tests: S1 asserts approved == {} and json round-trip equality of data[\"flags\"]; S6 asserts value(flags, \"interface\") == []; a records test asserts TIDY_RE.match(\"ok B\") is None; S3 accepts check({\"repo\": {\"x\": {\"runbook\": \"\"}}}, \"approved\") with x declared. Breaks: re-add approved[\"repo\"] = {}; tuple defaults; drop the anchors.",
+    "packages": ["F1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-core-3",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (percent_stem, key_of_stem, Kind.expected_rel); next/plugins/vsdd-factory/py/vsdd/flags/records.py (rel_of)",
+    "problem": "Rule broken: plan 3.2 'neither raises' (percent_stem, key_of_stem), 3.4 'rel_of never raises', 5.4.1 'all else has no path'. (1) A key carrying a lone surrogate - exactly the key group the unit's own scanner yields from a source file that is not UTF-8, since D9 decodes with surrogateescape (C2's Latin-1 file) - makes percent_stem, Kind.expected_rel and RC.rel_of raise UnicodeEncodeError: A.percent_stem(b'caf\\xe9'.decode('utf-8', 'surrogateescape')) and RC.rel_of of the same key both raised 'surrogates not allowed' (measured). The survey's inherited records (F-FILL) will take keys from the scanner. (2) key_of_stem('%41\\udcff') raises UnicodeEncodeError (the stem[index].encode('utf-8') of a character after a %), so on Linux a file in .factory/stories/flags/ whose name holds a % and a byte that is not UTF-8 makes Kind.id_of - read by catalogue.index, list and validate - raise instead of answering None (macOS refuses such names with EILSEQ; measured on the function).",
+    "proposed_resolution": "artifacts.key_of_stem: answer None for a stem holding a character that does not encode (catch UnicodeEncodeError); percent_stem: encode each character with errors='surrogateescape' so it is total, and Kind.expected_rel's stem branch answers None unless key_of_stem(file stem) == ident, so a key that is not valid text has no path (rel_of then answers None). Tests: tests/unit/test_flags_core_records.py::TestR1Stem gains a surrogate key (rel_of is None, nothing raises) and key_of_stem('%41\\udcff') is None. Break: drop the guard.",
+    "packages": ["F1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-core-4",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_core_settings.py; next/tests/unit/test_flags_core_scanner.py; next/tests/unit/test_flags_core_records.py; next/tests/unit/test_flags_core_registry.py",
+    "problem": "Class: a guard, refusal or promised detail that no test fails for. Each break below was applied in a clone of the mark 197bc99c and the named file run from the clone's next/ with the worktree's interpreter; every one passed. (1) settings._one_problem kind adr: drop the adr id fullmatch -> test_flags_core_settings.py 18 passed (plan D4, decision matches the adr id cell). (2) kind contracts: `if name not in _CONTRACT_NAMES` -> `if False` -> 18 passed (D4, only its four names). (3) kind str: type check off -> 18 passed. (4) list kinds: the list type check off -> 18 passed (S4's 'one accept and one reject a kind' covers bool, int, choice and envs only). (5) scanner._file_matches: `match.group(name) or \"\"` -> `match.group(name)` -> test_flags_core_scanner.py 11 passed (3.5 'groups ... \"\" if unmatched'; C2 asserts matched groups only). (6) scanner._added_of_patch: the GitError for an @@ line outside D11 -> continue -> 11 passed (5.1 row 7). (7) [flag.frontmatter] default = \"str?\" -> default = \"\" -> TestR7 and test_flags_core_registry.py 14 passed: 1.4's refusal 'default: false unquoted' has no assertion of its own; R7's last validate (the 3,000-byte record) is exit 1 already from the status-live file, so neither the 2,000-byte cap nor 'a record at a path that is not its stem' is proven by R7; G1 'member for member' checks 6 of the 12 frontmatter cells. (8) artifacts.key_of_stem: drop `percent_stem(key) == stem` -> test_flags_core_records.py 16 passed (5.4.1: %61 carries no key; validate still refuses it by path, but write_lock and artifact_locked would place it as the key a). (9) artifacts._compile_kind: the unknown-stem RegistryError -> `if False` -> records, registry and test_policy.py 92 passed (3.2). (10) worker decode surrogateescape -> replace -> 11 passed (D9). (11) Plan 5.3: C4 keeps no second process of the test alive across the kill, so a kill that hits more than the child is not caught. (12) C6 has no file without a final newline (plan C6). (13) S7's policy tie is a loop that deletes its own variables and asserts literals: it ties neither requires_flag's ('feature', 'port') nor ('critical', 'high') to the policy rows.",
+    "proposed_resolution": "TestS4: a reject case each, first accepted, for decision = \"nope\", contracts = { other = \"x\" }, runbook = 3, interface = \"x\"; TestC2: (?P<key>a)?(?P<default>b) over \"b\" gives groups {\"key\": \"\", \"default\": \"b\"}, and a group capturing a Latin-1 byte carries '\\udce9'; TestC6: git_bytes patched to answer b\"@@ bad @@\\n\" raises GitError, and a file with no final newline; TestR7: one project per refusal row, each asserting its code (id_mismatch; frontmatter_invalid naming status; frontmatter_invalid naming default; size_cap); TestR1: key_of_stem of '%61', 'x%2f', '%C3', 'a b' is None; a registry test compiling a row with stem = \"nope\" raises RegistryError naming the row; TestC4: a sleeping child the test Popens is alive after the scan; TestS7: requires_flag's kinds are [[story-kind]] ids and its criticalities values of the story row's criticality cell. Each with the break above.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-5",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_core_scanner.py",
+    "problem": "The scanner tests are not isolated from other processes on the machine. (1) test_c4_the_child_is_gone_and_the_test_process_survives asserts that `pgrep -f \"flags/scanner.py --worker\"` finds nothing: any scanner worker on the machine - another worktree's run, a second run of the same file, a reviewer's break copy - fails it. Measured: my run of the decode-replace break failed C4 ('1 failed, 6 passed') only because a worker of my scratch clone was alive; with that worker gone the same break passed all 11. Up to eight units run here at once, and once flags-core lands every worktree carries this test. (2) test_c5_an_alone_worker_ends_by_its_alarm does not kill its Popen'd worker in a finally: when its assertion fails (the no-alarm break) the worker is left spinning on (a+)+$ with no alarm, which then fails part (1) elsewhere; I had to kill it by pid. (3) test_c1 sets mode 000 and expects the file unreadable without skipping when the suite runs as root (plan C1 'mode 000 when not root'), so it fails on a root runner.",
+    "proposed_resolution": "C4: look for this test's own tree only (pgrep -f with the scanned root's path, which the worker carries as its last argument) or record the child's pid through a patched _start and check that pid; C5: try/finally that kills and waits the worker; C1: skip the mode-000 leg when os.geteuid() == 0. Check: a sleeping process whose argv holds 'flags/scanner.py --worker' and another path no longer fails C4, while the break 'never kill' still does.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-6",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_core_registry.py; next/tests/unit/test_flags_core_settings.py",
+    "problem": "The unit's own tests pin the size of shipped tables, against the launch notes' rule (a test of yours never pins the number of kinds, keys, rows or files of a shipped table), and one pin breaks a unit stacked above. (1) TestG2StoryKeys::test_g2_four_keys_pinned asserts len(ARTIFACTS[\"story\"][\"frontmatter\"]) == 23: importer adds aliases to [story.frontmatter] (wave-2/ORDER.md R7: 'flags-core sets 23, importer, above it, 24'), and paths.txt gives importer only tests/unit/test_policy.py, so this test fails on importer's tree and importer may not edit it; test_policy.py already carries the count pin that R7 hands on. (2) TestS7RequiresFlag::test_s7_the_policy_tie asserts red == {\"feature\", \"fix\", \"port\"}, the exact set of red-gated story kinds: a later kind with a red gate fails it.",
+    "proposed_resolution": "G2 keeps the four key cells and drops the length assertion; S7 asserts {\"feature\", \"port\"} is a subset of the red-gated kinds (and, with WR-flags-core-4 part 13, that requires_flag's criticalities are values of the story row's criticality cell). Check: adding a fifth key to a copy of [story.frontmatter] leaves test_flags_core_registry.py green.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-7",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (added_lines)",
+    "problem": "added_lines counts unchanged lines as added when the person's git configuration sets diff.interHunkContext. Smallest reproduction: base f.txt holds l1..l10; head changes lines 3 and 5; added_lines gives [3, 5]; after `git config diff.interHunkContext 3` in that repository it gives [3, 4, 5], and line 4 is unchanged. The per-file command passes -U0 but not --inter-hunk-context=0, and D11 reads only the @@ counts, so the fused hunk's context line is counted. config/flags.md says 'only the lines the patch's hunks add are' added, and a key pattern then matches a line the story did not add (F-KEY). C6 builds its commits with GIT_CONFIG_GLOBAL=/dev/null, but added_lines runs under the person's configuration, so the test cannot see this.",
+    "proposed_resolution": "Pass --inter-hunk-context=0 beside -U0 in the per-file git diff of added_lines. Test: TestC6 sets diff.interHunkContext 3 in its repository and changes two lines with one unchanged line between them, asserting the unchanged line is not in the answer. Break: drop the option.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-8",
+    "origin": "widening flags-core, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-flags-core.json",
+    "problem": "Outcomes marked fixed that the plan holds left-for-builder, or whose parts have no failing test. (1) D31-3 is marked fixed; plan section 6 gives it left-for-builder with a remainder, and the remainder is not done: rewrite/spec/topics/project-configuration.md:256-258 still says 'Until package F1 adds the loader's rows, the loader rejects the section as an unknown key', false since this unit, and the annotated example still lacks [flags] (D31-3's resolution: 'add the section to the annotated example'); its part (4), accept and reject cases, lacks failing tests for adr, contracts, str and list values (WR-flags-core-4 parts 1 to 4). (2) D31-1 is marked fixed, but part (1)'s 'the stem cell and its check' and 'its frontmatter' have no test that fails on a break (WR-flags-core-4 parts 7 and 9). (3) D31-6 marked fixed is right - the identifiers row is in the tree (rewrite/spec/tables/identifiers.toml:215) - but its outcome text and WB-flags-core-1 say the row stays open, so the record contradicts the tree.",
+    "proposed_resolution": "Mark D31-3 left-for-builder with its remainder named (project-configuration.md's 'rejects' sentence and the annotated example, for the wave's spec pass, package C2); keep D31-1 fixed only once WR-flags-core-4's tests for the frontmatter cells and the stem check land; drop the identifiers-row remainder from D31-6's text and from WB-flags-core-1.",
+    "packages": ["F1", "C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-9",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/templates/story.md; next/tests/unit/test_artifacts_rule_lock.py; next/tests/unit/test_records_locks_pred.py; next/tests/unit/test_config_set_schema.py; rewrite/spec/topics/state-layout.md",
+    "problem": "Changed files outside the unit's lines of rewrite/plans/widen/wave-2/paths.txt. (1) templates/story.md (no unit's line): the four keys are forced by skeleton_problems (reported), but the hunk also strips the trailing space from three existing lines (`screens: `, `repo: `, `source: `) while `security: `, `ui: `, `demo: ` keep theirs and the new `flag_irreversible: ` gains one - a reflow of existing lines the plan forbids, in a file `vsdd new story` stamps on the story path. (2) test_records_locks_pred.py::test_frozen_kinds_tie (records-locks'; reported). (3) test_artifacts_rule_lock.py::test_l_unplaced (artifacts-rule's; reported): the edit weakens the leg 'a kind with a stem cell is placed by its id_of': it now uses the tidy path checkout-v2.md, which safe_segment places too, so the leg no longer tells the two placements apart (X2 covers a%2Fb.md, but cross tests are not part of a unit's run); it restores idea_row.lock = \"\" instead of the value it found; it leaves glob_flag() with no caller. (4) test_config_set_schema.py (config-set's; team-core's hunk line; reported). (5) rewrite/spec/topics/state-layout.md: named by plan section 6 (D31R-F-15 part 6), not by paths.txt.",
+    "proposed_resolution": "story.md: keep the three existing lines byte for byte and add the four keys in the same form; test_l_unplaced: use .factory/stories/flags/a%2Fb.md for the placement leg, save and restore the original idea_row.lock, delete glob_flag; the orchestrating session adds paths.txt lines for templates/story.md, state-layout.md and the three foreign test hunks.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-10",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_flag_state)",
+    "problem": "The flag status rows do not use the call's Context. (1) _flag_state's predicate calls RC.state(root, entry.frontmatter), which rebuilds catalogue.index and re-reads the story closures for each record and for each of the three rows it is tried in (up to three index passes per record) - the quadratic read Context exists to remove; plan D7 names ctx. (2) With one undecodable story in the project, `vsdd list flag --json` exits 2 with {\"ok\": false, \"error\": \"internal error: StoreCorrupt: .factory/stories/E-7/S-7.02.md: the story file cannot be read\"} and no rows, while `vsdd list story --json` exits 1 listing the rows with the file under unreadable - the Context's convention for statuses that lean on stories. 'internal error' misleads: it is a store fault with a remedy. (3) `vsdd validate --json` in the same project reports lock_unreadable at path .factory, 'the lock of the state directory cannot be read: ...', rather than naming the flag record whose lock was not measured.",
+    "proposed_resolution": "Give records a form that takes the call's stories and story_done (state(project, frontmatter, *, stories=None, done=None)), feed it from ctx.stories and ctx.story_done in _flag_state, compute each record's state once, and for an unreadable story call ctx.note_unreadable(rel) so list exits 1 naming it; RC.state without them keeps StoreCorrupt (R10). Test: list flag with one unreadable story exits 1 with the file in unreadable. Part (3) is the lock check's message in cmd_validate.py (artifacts-rule): name the artifact whose lock raised.",
+    "packages": ["F1", "H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-11",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/plugins/vsdd-factory/py/vsdd/flags/records.py; next/plugins/vsdd-factory/py/vsdd/state/gitrun.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "problem": "Second definitions and dead code. (1) settings._ENV_NAME_RE repeats config._LEAF_ENV_NAME_RE. (2) artifacts._TIDY_CHARS and _CANONICAL_RE spell the tidy alphabet that records.TIDY_RE spells again. (3) gitrun.git_bytes copies git()'s environment building and its TimeoutExpired and FileNotFoundError handling line for line. (4) decisions._stem_kind_locked repeats _placed's resolve and relative_to normalisation. (5) settings.pattern_problem compiles twice, and its second handler (`return None  # pragma: no cover`) is unreachable; settings.compiled then compiles every pattern a third time.",
+    "proposed_resolution": "One env-name pattern in config, imported by settings; the tidy alphabet defined once (artifacts) and TIDY_RE built from it; a private environment builder and runner in gitrun shared by git and git_bytes; one normalising helper used by _placed and _stem_kind_locked; pattern_problem keeps the pattern of its first compile and the dead branch goes.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-12",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_artifacts_rule__flags_core.py; next/tests/cross/test_config_set__flags_core.py; next/tests/unit/test_flags_core_records.py; next/tests/unit/test_flags_core_scanner.py",
+    "problem": "The default ruff rule set finds four problems in the unit's new files (wave-2/ORDER.md 7, rule 4): test_artifacts_rule__flags_core.py:18 F401 subprocess unused; test_config_set__flags_core.py:15 F401 pathlib.Path unused; test_flags_core_records.py:13 F401 pathlib.Path unused; test_flags_core_scanner.py:115 F841 `multi` assigned and never used. The edited files carry the same five findings as at the base (none added).",
+    "proposed_resolution": "Remove the three imports and the unused assignment; `uv run --no-sync ruff check --no-cache` over the unit's new files passes.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-13",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/flag.md; rewrite/spec/config/flags.md; rewrite/findings/sources/extra-widen-flags-core.json; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_check_identity)",
+    "problem": "Statements the tree does not support. (1) rewrite/spec/artifacts/flag.md:65 still says 'Package F1 adds four optional keys to the story's frontmatter', while the account's spec read-back says \"'Package F1 adds' are gone\" (plan section 2: '\"Package F1 adds...\" go'). (2) config/flags.md: 'The loader refuses a key in the table that does not own it: a proposal's key written in [flags]' - every override key is a proposal's key and [flags] takes it; the refused ones are the proposal keys with no override (detected, declined, source, decision, standard, contracts). (3) config/flags.md now says twice that a pattern that does not compile is a configuration error naming its key (the Syntax and the Compiling bullets), and the new 'One value for a key' paragraph restates the next paragraph's 'A check reads a key from [flags] when a person wrote it there and from [flags.approved] otherwise'. (4) WB-flags-core-1 says the identifiers table has no flag row and that artifacts/{story,toolchain,deferred-item}.md carry 'built when the build widens' sentences: identifiers.toml:215 holds the row and none of the three pages carries the phrase. (5) The account's foreign defect WB-flags-core-9 (tests/cross/test_wave_checks__gate_plan.py) is in no findings file of the tree. (6) WB-flags-core-8's where names flags/scanner.py for a fact about the artifacts rule. (7) The id_mismatch message for an over-long key reads \"'aaa...' does not match the flag identifier pattern '^\\\\S(.*\\\\S)?$'\" (measured with a 253-a key), but the key matches the pattern; its file name passes 255 bytes.",
+    "proposed_resolution": "flag.md:65: 'The story's frontmatter carries four optional keys'; flags.md: 'a key no person may write (one with no override) in [flags]', and one sentence each for the compile error and the read order; correct WB-flags-core-1 and -8 and add WB-flags-core-9 to extra-widen-flags-core.json; artifacts._check_identity: for a kind with a stem cell whose id matches id_re but has no path, say that its file name would pass 255 bytes.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-14",
+    "origin": "widening flags-core, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_BASE_CMD)",
+    "problem": "The worker is started as a script (sys.executable -B .../vsdd/flags/scanner.py --worker), so its sys.path[0] is the vsdd/flags/ directory: a later module of the flags package named like a standard-library module the worker or its imports load (json, re, signal, selectors, math, dataclasses' own imports such as inspect, copy or types) would be imported in its place, and the scanner would fail every scan. Later flag units add modules to that directory.",
+    "proposed_resolution": "Start the worker with -I (or -P, available from 3.11) so the script's directory is not on sys.path, keeping -B. Test in test_flags_core_scanner.py: the worker's sys.path, printed by a probe run with SC._BASE_CMD's interpreter flags, does not hold the flags directory. Break: drop the flag.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  }
+]

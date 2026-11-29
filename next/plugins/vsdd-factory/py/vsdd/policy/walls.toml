@@ -267,6 +267,7 @@ operator = ["doctor", "events", "obs", "export", "render", "hooks", "repos scan"
 "list asset" = ["spec-product", "spec-arch", "spec-ux"]   # .factory/specs/*/assets/ spans the three spec classes
 "list epic" = ["stories"]
 "list story" = ["stories"]
+"list flag" = ["stories"]
 "list holdout-scenario" = ["holdout"]
 "list review-report" = ["reviews"]
 "list holdout-evaluation" = ["holdout-evaluations"]

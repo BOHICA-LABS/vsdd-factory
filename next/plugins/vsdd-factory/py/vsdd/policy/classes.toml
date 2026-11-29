@@ -21,7 +21,8 @@ A person, in an editor or with vsdd config set in their own terminal. Code write
 cases, each announced in the next briefing: vsdd init and vsdd import create the file (including the
 [hooks] answers setup collected and, for a hub, the [[repo]] entries); vsdd repos split appends
 [[repo]] entries; and the survey fills [commands] and [paths] keys that are still unset from the
-toolchain file an approved spec decision covers."""
+toolchain file an approved spec decision covers. When the project's flags are approved, the survey
+also writes [flags.approved] and no key of [flags]."""
 route = "Project configuration is edited by a person. Show them the line to change."
 
 [control]
@@ -62,7 +63,7 @@ writer = "ux-designer"
 [stories]
 globs = [".factory/stories/**"]
 write = "tools"
-writer = "story-writer"
+writer = "story-writer; the survey, for inherited flag records"
 
 [holdout]
 globs = [".factory/holdout/**"]
@@ -108,7 +109,7 @@ writer = "vsdd survey feature; settle_decision for an amendment request; vsdd im
 [deferred]
 globs = [".factory/deferred/**"]
 write = "tools"
-writer = "the main session through the defer skill"
+writer = "the main session through the defer skill; vsdd checkpoint, for each live temporary flag's flag-<stem>.md"
 
 [ideas]
 globs = [".factory/ideas/**"]

@@ -410,7 +410,8 @@ def test_frozen_kinds_tie(tmp_path):
         if isinstance(row, dict) and row.get("lock", "spec") != "spec"
     }
     assert locked_rows <= set(FROZEN_KINDS)
-    assert set(FROZEN_KINDS) == {"adr", "verification-property", "story"}
+    # flags-core adds the flag kind's computed state (its row's lock cell).
+    assert set(FROZEN_KINDS) == {"adr", "verification-property", "story", "flag"}
     for kind in FROZEN_KINDS:
         assert kind in table, kind
     for kind in locked_rows:

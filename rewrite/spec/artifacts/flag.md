@@ -11,35 +11,13 @@ Built when the build widens past the thin slice ([[packaging:build-plan]]). Deci
 from end to end is [[topic:feature-flags]].
 
 One file per flag: what is recorded about it, for every flag the product reads. The files together are the
-flag register; there is no index. The kind is not yet a row of the shipped registry
-([[table:artifacts]]). Package F1 adds this row, its skeleton `flag.md`, its `[reveals]` entry, and the two
-things the registry's format lacks today: the `stem` cell, and the lock value `removed`.
-
-```toml
-[flag]
-glob        = ".factory/stories/flags/*.md"
-id          = '^\S(.*\S)?$'  # the flag key, as the code reads it; equals the frontmatter id
-stem        = "the id with `/`, `%` and whitespace percent-encoded, so the path is a function of the key"
-writer      = "story-writer; vsdd survey, for the flags the code already reads"
-max_bytes   = 2000
-template    = "flag.md"
-lock        = "removed"  # frozen once the flag's computed state is removed
-lifecycle   = "Living until removed; then frozen. The file is never deleted, so a key is never reused."
-
-[flag.frontmatter]
-id = "str"                                 # the key the code reads
-title = "str"                              # what the flag controls, in one line
-status = ["active", "dropped"]             # dropped: its owning story was dropped before delivery
-type = ["boolean", "string", "number", "structure", "unknown"]
-default = "str?"                           # the value every read passes as its fallback
-origin = ["new", "inherited"]              # inherited: the code read it before a story introduced it
-story = "ref:story?"                       # the owning story: the one that introduces the flag
-lifetime = ["temporary", "permanent", "unknown"]
-remove_when = "str?"                       # date:<yyyy-mm-dd> or after:<story or epic id>
-permanent_because = "str?"                 # why the product keeps a permanent flag
-default_because = "str?"                   # why a permanent flag's default is the safe value
-repo = "str?"                              # the member repository, in a hub
-```
+flag register; there is no index. The row is the shipped `[flag]` row of the artifact registry
+([[table:artifacts]]), which is the single definition of its cells, its skeleton `flag.md`, its
+`[reveals]` entry, and the `stem` cell this package introduced. The `stem` scheme is `percent`: the id
+with every character outside `a-z0-9._-` written as `%XX` for each byte of its UTF-8 form, upper-case
+hex, so the path is a function of the key; a key whose file name would pass 255 bytes has no path
+(id_mismatch), and a tidy key is its own stem. The `lock` value is `removed`: the record freezes once
+its computed state is removed.
 
 ## Where it lives, and why there
 
@@ -84,7 +62,7 @@ that story has closed: on in the repository's definitions, which is all the fact
 
 ## The story keys
 
-Package F1 adds four optional keys to the story's frontmatter ([[artifact:story]]):
+Four optional keys of the story's frontmatter ([[artifact:story]]):
 
 - `flag`: the key of the flag the story concerns. With no `flag_change` the story ships behind it: its
   new behaviour is reachable only with that flag on. Allowed for a boolean flag, on a story whose kind

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "widen-flags-core-r3-C1-1",
+    "origin": "widen-flags-core-r3, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable (lines 199-225)",
+    "problem": "Not caused by this round's fix. It comes from the unit's own change under the replay onto 0bd364c9 and is a red test in the unit's tree. The test was added by fix-artifacts-rule (42a374d1) for WR-artifacts-rule-C2-2. It stands in for 'a lock cell nothing answers for' with a registry row named flag (lock 'removed', glob .factory/flags/**). flags-core's decisions.FROZEN_KINDS['flag'] = _frozen_removed now answers that cell, so artifact_lock.tree_problems returns [] where the test expects one lock_unreadable. Measured: the test fails alone in the worktree (1 failed), at HEAD 2924a9c9 and at the mark 13ccadc5; at the base 0bd364c9 it passes (19 passed with tests/lint/test_lint_tree.py). Second part: its finally block runs `del registry_.kinds['flag']`, which deletes from the process's cached registry the real [flag] row that this unit ships. Any later test in the same process then has no flag kind. The full suite runs tests/unit in alphabetical order, so test_artifacts_rule_validate.py runs before test_flags_core_*.py. Measured in that order (this test, then test_flags_core_records.py, test_flags_core_registry.py and test_flags_core_settings.py in one process): 12 failed, 54 passed. This round's measured set ran the flags tests first, so it showed this test alone. So the full check of the commit that lands fails. The same class was settled by the unit at HEAD in test_artifacts_rule_lock.py::test_l_unplaced, which borrows the idea row with lock 'retired'; this second instance came with the replay. Neither file is in flags-core's lines of wave-2/paths.txt. Not on the path of ordinary use: the product answers the cell rightly, and the test's stand-in is stale.",
+    "proposed_resolution": "In test_v_unanswered_cell_keeps_the_one_lock_unreadable, stand in a kind that no record store answers and never remove a real row. Either a fixture row named 'probe-unanswered' (glob .factory/probes/**, lock 'retired', a file .factory/probes/P-1.md), deleted in finally because it is not a real row, or the idea row's lock set to 'retired' and put back, as test_l_unplaced does. Assert one lock_unreadable at .factory whose message names the cell ('retired'). Measured with the probe row: tree_problems gives exactly [('.factory', 'lock_unreadable', \"... the probe-unanswered row's lock cell 'retired' is answered by no record store\")]. Breaks: the stand-in set back to flag/removed fails the test, and running it before test_flags_core_records.py in one process then passes. The orchestrating session adds `flags-core  hunk next/tests/unit/test_artifacts_rule_validate.py` to wave-2/paths.txt, beside a hunk of next/tests/unit/test_artifacts_rule_lock.py, which the unit already edits.",
+    "packages": [
+      "F1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-core-r3-C1-2",
+    "origin": "widen-flags-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_recorded, line 270)",
+    "problem": "Caused by this round's fix of WR-flags-core-1 (part 4), as confirm-2's resolution worded it. _recorded now computes `added` as any(lineno <= n <= end_line for n in lines_of) for every match. That bounds the huge row, but the cost per match is the size of the file's added set, so the parent's work is O(matches x added lines). Before, it was O(span), one step for a one-line match. Measured through SC.scan with the real worker on a file of 2n lines, the first n added (added map {1..n}) and each of the last n a flag read the pattern matches. At the mark: n=5,000 takes 0.58 s, 10,000 takes 2.05 s, 20,000 takes 8.59 s. With HEAD's range walk the same files take 0.06, 0.08 and 0.13 s. With every line added (the walk stops early) 20,000 takes 3.87 s, against 0.13 s. This work happens in the parent, outside the per-file bound FILE_SECONDS that config/flags.md 'Patterns' states. Not on the path of ordinary use: it needs thousands of matches in one file with a large diff.",
+    "proposed_resolution": "In _recorded, walk the smaller side. With span = end_line - lineno + 1: when span <= len(lines_of), use any(n in lines_of for n in range(lineno, end_line + 1)); otherwise use any(lineno <= n <= end_line for n in lines_of). That is O(min(span, |set|)) per match, O(1) for a one-line match, and still bounded for the 10**15 row. Test in test_flags_core_scanner.py, deterministic and not timed: pass an added map whose value is a frozenset subclass that counts its __iter__ calls, scan (or call _recorded on) 1,000 one-line rows against a 20,000-line set, and assert the set is never iterated. The 10**15 row of the table stays. Breaks: this round's set walk alone fails the count; the range walk alone hangs the huge row.",
+    "packages": [
+      "F1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-core-r3-C1-3",
+    "origin": "widen-flags-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (the module docstring, lines 3-6)",
+    "problem": "Not caused by this round's fix. The module docstring still opens 'Every git call the product makes goes through :func:`git`, which runs on :func:`_run`'. git_bytes, which this unit added, calls _run directly and not git, so the two git calls of scanner.added_lines do not go through git. The rest of the sentence (_run as the one home of the three GitError branches) is now true. The class is WR-flags-core-11's: a docstring of this module claims what the code does not do. Not on the path of ordinary use.",
+    "proposed_resolution": "Reword the first sentence of gitrun's module docstring: 'Every git call the product makes runs on :func:`_run`, through :func:`git` (text, stdout without its trailing newline) or :func:`git_bytes` (raw bytes, plan D11), and _run is the one home of the subprocess call and of the three GitError branches.' Test in test_flags_core_gitrun.py::TestOneRunner: inspect.getdoc(gitrun) names git_bytes and no longer says every call 'goes through :func:`git`'. Break: the current sentence.",
+    "packages": [
+      "F1"
+    ],
+    "on_slice_path": false
+  }
+]

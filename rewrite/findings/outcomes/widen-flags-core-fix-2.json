@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-flags-core-1",
+    "outcome": "fixed",
+    "what_was_done": "The answer is guarded once, at the shape check. _shape_problem now walks every match row before _recorded runs: six items; the pattern, start, end, line and end-line numbers plain ints (a bool refused, a float such as Infinity with it); 1 <= line <= end line; groups a dict of str to str - so a row of five items, a non-integer number or a wrong-line row is 'answered out of shape', and _recorded, which no longer carries int() casts, cannot raise on what survives. _answer treats a line json.loads cannot read as one malformed answer: the except grew RecursionError beside ValueError and answers ('line', None), from which the shape check derives the failure. The try around _recorded in scan is gone with it. Four C5 tests, each returning within 20 s with failed set and matches == (): a stub whose first answer carries one real match and whose second is out of turn (the guard the review named - the earlier round's match is discarded, so a _result that kept matches fails it), a five-item row, a row whose end line is float('inf'), and a line of 100,000 nested arrays.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_answer, _shape_problem, _recorded, scan); next/tests/unit/test_flags_core_scanner.py::TestC5FailedStarts (test_c5_a_failure_after_a_real_match_keeps_nothing, test_c5_a_short_match_row_is_out_of_shape, test_c5_an_infinite_number_in_a_row_is_out_of_shape, test_c5_a_line_no_json_reader_holds_is_malformed)"
+  },
+  {
+    "id": "WR-flags-core-3",
+    "outcome": "fixed",
+    "what_was_done": "percent_stem is total over every str: a character surrogateescape refuses - any surrogate outside U+DC80..U+DCFF, so U+D800..U+D7FF and U+DD00..U+DFFF - falls back to errors='surrogatepass', and its three UTF-8 bytes ride as %XX escapes like any other byte. The docstring states the two ranges. expected_rel's round-trip check and key_of_stem's strict decode already answered None for such keys; no raise is left on the path. Test in R1: every code point from U+D800 to U+DFFF, alone and joined after 'a' - percent_stem returns a stem, and expected_rel and rel_of answer None, for 4,096 keys with no raise.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (percent_stem); next/tests/unit/test_flags_core_records.py::TestR1Stem::test_r1_every_surrogate_code_point_never_raises"
+  },
+  {
+    "id": "WR-flags-core-4",
+    "outcome": "fixed",
+    "what_was_done": "R7's size-cap leg: the oversize record now passes the cap in three lines of 900 characters, every line under the 1,000-character line limit, and the test asserts the problem's message names 'the cap is 2,000' beside 'would be' - with [flag] max_bytes broken to 20,000 the record validates and the test fails (checked by break: the cap edited, the test failed; restored after). S7's criticality tie: the test now asserts {'critical', 'high'} <= set(criticalities) of [story.frontmatter].criticality before it ties the table - with 'high' renamed in the policy row the subset assert fails (checked by break: the row edited, the test failed; restored after).",
+    "where": "next/tests/unit/test_flags_core_records.py::TestR7RecordRefusals::test_r7_a_record_over_the_size_cap; next/tests/unit/test_flags_core_settings.py::TestS7RequiresFlag::test_s7_the_policy_tie"
+  },
+  {
+    "id": "WR-flags-core-11",
+    "outcome": "fixed",
+    "what_was_done": "One private runner, gitrun._run(cwd, args, *, text, timeout, input, env), owns the subprocess call and two of the three GitError branches - the timeout (124, its detail normalised to decoded text whichever mode runs) and the missing binary (127); git and git_bytes raise the third branch (a non-zero exit) each under its own check spelling on top of it and read the stdout it returns. The duplicated environment construction, the copied try/except pair and the doubled timeout decoding are gone. Tests in a new file: an unknown commit through both doors raises the same returncode, message and stderr; a missing binary (subprocess.run replaced) raises 127 with equal messages twice; a timeout raises 124 with equal messages twice; and the plain calls still answer (status --porcelain, rev-parse HEAD as bytes).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (_run, git, git_bytes); next/tests/unit/test_flags_core_gitrun.py::TestOneRunner"
+  },
+  {
+    "id": "WR-flags-core-13",
+    "outcome": "fixed",
+    "what_was_done": "Part 4: the 'built when the build widens' clause for artifacts/{story,toolchain,deferred-item}.md is withdrawn - from WB-flags-core-1's outcome in widen-flags-core-fix.json and from WR-flags-core-F1-2's proposed_resolution in extra-widen-flags-core-fix.json, each with a note of the withdrawal (grep of the three pages finds no 'widen'). Part 5: the WB-flags-core-9 outcome entry is rewritten to bind - it now states that no source carries the id WB-flags-core-9 (the builder's sources stop at -8), that the review defect it meant is carried as WR-flags-core-F1-3, and that its record of files outside paths.txt stands. Part 6 (WB-flags-core-8) is WR-flags-core-C1-2, fixed separately below.",
+    "where": "rewrite/findings/outcomes/widen-flags-core-fix.json (WB-flags-core-1, WB-flags-core-9); rewrite/findings/sources/extra-widen-flags-core-fix.json (WR-flags-core-F1-2)"
+  },
+  {
+    "id": "WR-flags-core-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Every list-kind row of KEYS (list, patterns, regexes, envs) defaults to a tuple, so each frozen Key hashes again; _project_value projects a list-kind default as a fresh list(row.default) each call, and no load, value or ST._BY_NAME read hands out a shared mutable object. Tests (TestFreshDefaults): two loads give distinct objects, an append through one load leaves the next load's interface at [], the shipped defaults are the tuples (), and every Key hashes (a set of the rows is the rows). Checked by break: the projection temporarily returned row.default, and the two-loads test failed; reverted.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py (KEYS, _project_value); next/tests/unit/test_flags_core_settings.py::TestFreshDefaults"
+  },
+  {
+    "id": "WR-flags-core-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "WB-flags-core-8's outcome in widen-flags-core-fix.json is 'left-for-builder', its where next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py and next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py, and its what_was_done names H4 and the remedy to build: the artifacts rule states the case-folding fact in its remedy sentence for a content mismatch on a folded path (the flag register the exposed case; no flags-code change). The what_was_done also records why: no rule text states the fact yet, and an outcome 'fixed' would take the finding off H4's list in findings.py.",
+    "where": "rewrite/findings/outcomes/widen-flags-core-fix.json (WB-flags-core-8)"
+  },
+  {
+    "id": "WR-flags-core-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Both docstrings say what the code does. records.state: the stories parameter takes the catalogue Context's entries whole, the unreadable among them, an unreadable entry's empty frontmatter matching no key, the caller noting the entries it means to report. catalogue._flag_state: the entries go to the reader whole and the predicate notes every unreadable entry for the caller; the fault class (StoreCorrupt from records.state) is unchanged. R10's context-feed test now also asserts RC.state answers (planned/live/removed) when fed ctx.stories with the unreadable entry among them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/records.py (state), next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_flag_state); next/tests/unit/test_flags_core_records.py::TestR10CorruptRecordsAreLoud::test_r10_the_context_feed_notes_an_unreadable_story"
+  },
+  {
+    "id": "WR-flags-core-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "config.py gives the environment-name pattern a public name beside its private one - ENV_NAME_RE = _LEAF_ENV_NAME_RE, commented as the one home the flag keys read - inside this unit's named hunk of config.py; flags/settings.py imports ConfigError, ENV_NAME_RE (the underscore alias import is gone) and both env-name checks use it. Behaviour unchanged: the pattern object is the same compiled regular expression.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py (ENV_NAME_RE), next/plugins/vsdd-factory/py/vsdd/flags/settings.py (import, the two fullmatch reads)"
+  }
+]

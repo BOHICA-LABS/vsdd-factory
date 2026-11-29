@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-flags-core-C1-1",
+    "origin": "widening flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py (KEYS, _project_value, parse)",
+    "problem": "Caused by the fix of WR-flags-core-2. The eight list-kind rows of KEYS now default to one shared mutable list each. config.loads puts that module-level object itself into every data['flags']['values'], and value() returns it. Measured with python -B: two loads' values['interface'] are the same object as ST._BY_NAME['interface'].default. After one caller appends 'x' through one load's values, a fresh config.loads answers ['x'], and the KEYS default reads ['x'] too. The frozen dataclass Key is also no longer hashable: hash(ST.KEYS[2]) raises TypeError: unhashable type: 'list'. No caller mutates or hashes today, so this is a latent leak across loads in one process.",
+    "proposed_resolution": "Keep immutable tuple defaults in KEYS, so Key stays hashable. Have _project_value (and so parse's values and value()) return a fresh list(row.default) for the list kinds, so data['flags'] stays plain JSON and no load shares an object with KEYS or with another load. Test in TestS1ThePathTable: two loads' values['interface'] are distinct objects; appending to one leaves the next load's default [] and json-round-trips; hash(Key) works for every row. Break: return row.default itself.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-C1-2",
+    "origin": "widening flags-core, confirmation",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-flags-core-fix.json (the entry WB-flags-core-8)",
+    "problem": "Caused by the fix of WR-flags-core-13 part 6. To correct WB-flags-core-8's where, the fix file gives WB-flags-core-8 the outcome 'fixed'. In rewrite/tools/findings.py a status 'fixed' is not ACTIVE ({'open', 'not-fixed', 'left-for-builder'}), so the finding leaves H4's by-package list. Its remedy has not been built: the artifacts rule (H4) is to state the case-folding fact in its remedy for a write to a folded path. An outcome 'fixed' that is not. The corrected where (state/artifact_lock.py, rules/artifacts.py) also reaches no reader, since the sources entry keeps flags/scanner.py.",
+    "proposed_resolution": "Replace the outcome of WB-flags-core-8 with 'left-for-builder', with where next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py and next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py and what_was_done naming H4 and the remedy to build: the content-mismatch message on a case-folded path states that the platform folds case. The orchestrating session checks that the ledger then lists it under H4.",
+    "packages": ["F1", "H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-C1-3",
+    "origin": "widening flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_flag_state); next/plugins/vsdd-factory/py/vsdd/flags/records.py (state)",
+    "problem": "Caused by the fix of WR-flags-core-10: two docstrings say what the code no longer does. _flag_state's docstring says an unreadable story makes vsdd.flags.records.state raise StoreCorrupt, which the caller takes as lock_unreadable. Fed ctx.stories, RC.state never raises for an unreadable story: the predicate notes it and answers. Measured through bin/vsdd: list flag exits 1 with the story under 'unreadable' and the record's status computed. RC.state's docstring says the caller passes the context's story entries 'its unreadable ones left out'. The caller passes ctx.stories whole, and the answer is right only because an unreadable entry's frontmatter is empty.",
+    "proposed_resolution": "Reword _flag_state's docstring: the call's Context feeds the stories and the delivery fact, an unreadable story is noted in ctx.deps so the listing exits 1, and StoreCorrupt is left to the lock path (RC.frozen through decisions.artifact_locked). Either filter the unreadable entries in the predicate before the call, or reword RC.state's docstring to say unreadable entries may be passed and are skipped. Test: R10's context test also asserts that RC.state(root, fm, stories=ctx.stories, story_done=ctx.story_done) answers with an unreadable entry among the stories.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-C1-4",
+    "origin": "widening flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py:24",
+    "problem": "Caused by the fix of WR-flags-core-11. The env-name pattern's one home is reached by importing another module's underscore name: 'from ..config import ConfigError, _LEAF_ENV_NAME_RE as _ENV_NAME_RE'. REVIEW-CHECKLIST step 10 [K8] lists an import of another module's underscore names as something to find. The pattern itself agrees: [A-Za-z_][A-Za-z0-9_]*\\Z with fullmatch, the same answers as before.",
+    "proposed_resolution": "Give the pattern a public name at its home. In flags-core's named hunk of config.py, add 'ENV_NAME_RE = _LEAF_ENV_NAME_RE  # the environment-name shape, shared with vsdd.flags.settings' and import ENV_NAME_RE in settings. If config.py's owner prefers, rename the constant there and keep the old name as an alias. No behaviour change; ruff and S4's override_env and key_env tests stay green.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  }
+]

@@ -198,30 +198,34 @@ def test_v_unplaced_stem_keeps_the_other_rows(tmp_path):
 def test_v_unanswered_cell_keeps_the_one_lock_unreadable(tmp_path):
     """WR-artifacts-rule-C2-2: a lock cell nothing answers for keeps the
     whole-tree refusal — one lock_unreadable at .factory, naming the cell —
-    where weighing the path as unlocked would silence it."""
+    where weighing the path as unlocked would silence it. The stand-in is a
+    fixture row of its own, itself removed in the end: the real [flag] row
+    ships its own answered cell now (the widening's flags-core), so a row
+    named flag would answer and silence the refusal, and no real row is
+    ever deleted from the cached registry (widen-flags-core-r3-C1-1)."""
     from vsdd.globs import glob_regex
     from vsdd.state import artifact_lock
     from vsdd.state import artifacts as A
 
     root = locked_project(tmp_path)
     registry_ = A.registry()
-    registry_.kinds["flag"] = A.Kind(
-        name="flag",
+    registry_.kinds["probe-unanswered"] = A.Kind(
+        name="probe-unanswered",
         raw={},
-        patterns=(glob_regex(".factory/flags/**"),),
-        raw_glob=".factory/flags/**",
-        lock="removed",
+        patterns=(glob_regex(".factory/probes/**"),),
+        raw_glob=".factory/probes/**",
+        lock="retired",
     )
     try:
-        (root / ".factory/flags").mkdir()
-        (root / ".factory/flags/F-1.md").write_text("x\n", encoding="utf-8")
+        (root / ".factory/probes").mkdir()
+        (root / ".factory/probes/P-1.md").write_text("x\n", encoding="utf-8")
         found = artifact_lock.tree_problems(root, None, condition="ready")
     finally:
-        del registry_.kinds["flag"]
+        del registry_.kinds["probe-unanswered"]
     assert len(found) == 1, found
     assert found[0].code == "lock_unreadable", found
     assert found[0].rel == ".factory", found
-    assert "removed" in found[0].message, found
+    assert "retired" in found[0].message, found
 
 
 def test_v_deleted_done_story_is_weighed(tmp_path):

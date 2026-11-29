@@ -316,9 +316,10 @@ class TestStoryArtifactKind:
         # state.md 2.5's keys with the optional stage-method key split into
         # impl_method and tests_method, so one key names one stage; every key
         # carries a type the artifacts rule can check, "?" marking an optional
-        # key and the descriptions living in comments.
+        # key and the descriptions living in comments. Package F1 adds the
+        # four flag keys (23; the importer's aliases makes it 24).
         frontmatter = self.row["frontmatter"]
-        assert len(frontmatter) == 19
+        assert len(frontmatter) == 23
         assert all(value for value in frontmatter.values()), frontmatter
         assert set(frontmatter["kind"]) == {"feature", "fix", "port", "facade", "docs", "chore", "harness"}
 
@@ -328,7 +329,12 @@ class TestStoryArtifactKind:
         assert optional == {
             "impl_method", "tests_method", "depends_on", "properties", "points",
             "security", "ui", "demo", "screens", "repo", "source",
+            "flag", "flag_exempt", "flag_irreversible",
         }
+        assert frontmatter["flag"] == "str?"
+        assert frontmatter["flag_exempt"] == "str?"
+        assert frontmatter["flag_irreversible"] == "str?"
+        assert frontmatter["flag_change"] == ["enable", "remove", "withdraw", ""]
         assert frontmatter["id"] == "str"
         assert frontmatter["title"] == "str"
         assert frontmatter["cycle"] == "str"
@@ -618,6 +624,10 @@ class TestEveryKindRow:
             if not id_cell:
                 continue
             identified += 1
+            # A stem kind's key is any text the code reads (flags-core, plan
+            # D12): its file name is the encoded stem, never a minted id.
+            if row.get("stem"):
+                continue
             compiled = re.compile(id_cell)
             mint = row["mint"]
             group = row.get("group", "")
@@ -626,7 +636,7 @@ class TestEveryKindRow:
             assert compiled.fullmatch(rendered), (
                 f"{name}: mint {mint!r} renders {rendered!r}, no match for {id_cell!r}"
             )
-        assert identified == 12, identified
+        assert identified == 13, identified  # the flag key's row, no mint
 
     def test_no_string_frontmatter_cell_without_a_checked_format(self):
         for name, row in self._KINDS:

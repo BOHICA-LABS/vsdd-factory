@@ -156,6 +156,10 @@ SAMPLES = {
         ".factory/stories/E-7/S-7.01.md",
         "---\nid: \"S-7.01\"\ntitle: Ingest one\nstatus: draft\ncycle: c1\nkind: feature\npriority: P0\ncriticality: high\ncontracts: [BC-2.03.001]\n---\n\n## Acceptance criteria\n\n### AC-1 (BC-2.03.001)\n\nIt ingests.\n",
     ),
+    "flag": (
+        ".factory/stories/flags/checkout-v2.md",
+        "---\nid: \"checkout-v2\"\ntitle: New checkout\nstatus: active\ntype: boolean\ndefault: \"false\"\norigin: new\nstory: \"S-7.01\"\nlifetime: temporary\nremove_when: \"after:S-7.01\"\n---\n\nThe new checkout flow, behind its flag.\n",
+    ),
 }
 
 

@@ -1,0 +1,442 @@
+"""The flag pattern scanner (package F1; config/flags.md, "Patterns").
+
+One child process for a call (plan D10): it reads the patterns and the file
+list from standard input, prints ``{"ready": true}`` once they compile, then
+one JSON line a file, in order. The scan of one file is stopped after
+``limit`` seconds: the parent kills the child, records the file as stopped
+and starts a new child for the files after it, so the loop ends. The child
+arms ``signal.alarm`` per file, so an orphan of a killed scan ends too.
+
+A match is one of ``re.finditer`` over the file's text, no flag added, at
+least one character long (plan D9). The text is the bytes decoded as UTF-8
+with ``surrogateescape``. A match is added when a line from that of
+``start`` to that of ``end - 1`` is in the file's set of added lines; a
+newline belongs to the line it ends.
+
+:func:`scan` never raises. :func:`added_lines` raises
+:class:`~vsdd.state.gitrun.GitError`, also for output outside plan D11's
+grammar, and nothing else.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import selectors
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+__all__ = ["FILE_SECONDS", "START_SECONDS", "Match", "Scan", "added_lines", "scan"]
+
+#: The scan of one file is stopped after five seconds
+#: (config/flags.md, "Patterns").
+FILE_SECONDS = 5.0
+
+#: How long the first answer may take to come.
+START_SECONDS = 30.0
+
+#: How the worker is started. ``-I`` keeps the worker's script directory
+#: (``vsdd/flags/``) off ``sys.path``, so a later module there named like a
+#: standard-library module cannot shadow the real one (plan 5.4: the tree is
+#: data). Tests stand a substitute in for this one attribute (an absent
+#: interpreter, a worker that exits at once, one that prints another line)
+#: and put back what was there.
+_BASE_CMD = (sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker")
+
+
+@dataclass(frozen=True)
+class Match:
+    """One match of one pattern in one file: ``pattern`` an index in
+    ``patterns``; ``start`` and ``end`` character offsets; ``line`` that of
+    ``start``, from 1; ``groups`` each named group, ``""`` if unmatched;
+    ``added`` whether the match spans a character of an added line."""
+
+    path: str
+    pattern: int
+    start: int
+    end: int
+    line: int
+    groups: dict
+    added: bool
+
+
+@dataclass
+class Scan:
+    """The answer of one :func:`scan`: the matches by file, then ``start``,
+    then pattern; the files whose scan passed ``limit``; the files that
+    could not be read; the reason the scan failed, ``""`` when it did not."""
+
+    matches: tuple
+    stopped: tuple
+    unreadable: tuple
+    failed: str
+
+    @property
+    def measured(self) -> bool:
+        """False when a file was stopped, unreadable or the scan failed: a
+        check that cannot measure says so (the "cannot measure" rule)."""
+        return not self.stopped and not self.unreadable and not self.failed
+
+
+def scan(tree, files, patterns, *, added=None, limit=FILE_SECONDS) -> Scan:
+    """Match every pattern against every file of ``files``, relative to
+    ``tree``; ``added`` maps a file's relative path to the lines its diff
+    adds, from 1. Never raises."""
+    tree = Path(tree)
+    names = [Path(name).as_posix() for name in files]
+    pattern_texts = [str(pattern) for pattern in patterns]
+    matches: list[Match] = []
+    stopped: list[str] = []
+    unreadable: list[str] = []
+    failed = ""
+    added_map = added or {}
+    remaining = list(names)
+    while remaining and not failed:
+        proc = _start(tree, remaining, pattern_texts, limit)
+        if proc is None:
+            failed = "the scanner cannot start"
+            break
+        try:
+            ready = _ready(proc, START_SECONDS)
+            if not ready[0]:
+                failed = ready[1]
+                continue
+            index = 0
+            while index < len(remaining):
+                path = remaining[index]
+                kind, payload = _answer(proc, time.monotonic() + limit)
+                if kind == "line":
+                    problem = _shape_problem(path, payload, len(pattern_texts))
+                    if problem is None and payload.get("unreadable"):
+                        unreadable.append(path)
+                        index += 1
+                        continue
+                    if problem is None:
+                        # the answer's rows are already shaped, so
+                        # _recorded cannot raise
+                        matches.extend(_recorded(tree, path, payload, added_map))
+                    if problem is not None:
+                        failed = problem
+                        break
+                    index += 1
+                    continue
+                if kind == "timeout":
+                    _kill(proc)
+                    stopped.append(path)
+                    remaining = remaining[index + 1 :]
+                    break
+                failed = f"the scanner ended while scanning {path}"  # end of output
+                break
+            else:
+                remaining = []
+        finally:
+            _kill(proc)
+    return _result(matches, stopped, unreadable, failed)
+
+
+def _result(matches, stopped, unreadable, failed: str) -> Scan:
+    """The one builder of a :class:`Scan` (plan 3.5): a failed scan reports
+    its reason and nothing else — no match, stopped or unreadable file of
+    the whole call, whatever an earlier round already answered."""
+    if failed:
+        return Scan((), (), (), failed)
+    return Scan(tuple(matches), tuple(stopped), tuple(unreadable), "")
+
+
+def _shape_problem(path: str, payload: object, pattern_count: int) -> str | None:
+    """Why the answer for ``path`` is not one the path table takes, or
+    ``None`` when it is: one JSON line naming the file, carrying either a
+    truthy ``unreadable`` or a match list whose every row is six items --
+    the pattern index within ``pattern_count`` (``0 <= pattern``), the
+    start and end character offsets with ``0 <= start <= end``, the line
+    and end-line numbers with ``1 <= line <= end line`` all plain ints (a
+    bool is refused), and a groups mapping of str to str. The whole row
+    check runs here, so :func:`_recorded` cannot raise on what survives
+    it."""
+    if not isinstance(payload, dict) or payload.get("path") != path:
+        return f"the scanner answered out of turn for {path}"
+    if payload.get("unreadable"):
+        return None
+    rows = payload.get("matches")
+    if not isinstance(rows, list):
+        return f"the scanner answered out of shape for {path}"
+    for row in rows:
+        if not isinstance(row, list) or len(row) != 6:
+            return f"the scanner answered out of shape for {path}"
+        pattern, start, end, line, end_line, groups = row
+        for number in (pattern, start, end, line, end_line):
+            if isinstance(number, bool) or not isinstance(number, int):
+                return f"the scanner answered out of shape for {path}"
+        if not 1 <= line <= end_line:
+            return f"the scanner answered out of shape for {path}"
+        if not isinstance(groups, dict) or not all(
+            isinstance(name, str) and isinstance(text, str)
+            for name, text in groups.items()
+        ):
+            return f"the scanner answered out of shape for {path}"
+        if not 0 <= pattern < pattern_count:
+            return f"the scanner answered out of shape for {path}"
+        if not 0 <= start <= end:
+            return f"the scanner answered out of shape for {path}"
+    return None
+
+
+def _start(tree: Path, files: list[str], patterns: list[str], limit: float):
+    """The child of one round: its command, the spec on its standard input,
+    unbuffered answers on its own. ``None`` when it cannot start."""
+    try:
+        proc = subprocess.Popen(  # noqa: S603 - the scanner's own worker, by design
+            list(_BASE_CMD) + [str(tree)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        return None
+    spec = json.dumps({"patterns": patterns, "files": files, "limit": limit})
+    try:
+        proc.stdin.write(spec.encode("utf-8") + b"\n")
+        proc.stdin.flush()
+        proc.stdin.close()
+    except OSError:
+        _kill(proc)
+        return None
+    return proc
+
+
+def _ready(proc, seconds: float) -> tuple[bool, str]:
+    """``(True, "")`` once the child compiled the patterns and answered
+    ready; ``(False, reason)`` when it refused them, answered anything else,
+    ended, or is not ready in ``seconds``."""
+    kind, payload = _answer(proc, time.monotonic() + seconds)
+    if kind == "timeout":
+        return False, f"the scanner is not ready in {seconds:g} s"
+    if kind == "eof":
+        return False, "the scanner ended before it was ready"
+    if not isinstance(payload, dict) or payload.get("ready") is not True:
+        detail = payload.get("error") if isinstance(payload, dict) else repr(payload)
+        return False, f"the scanner did not start scanning: {detail}"
+    return True, ""
+
+
+def _answer(proc, deadline: float) -> tuple[str, object]:
+    """One line from the child before ``deadline``: ``("line", parsed)``,
+    ``("timeout", None)`` or ``("eof", None)``. Bytes read past the first
+    line are kept for the next answer: a fast child may have answered the
+    next file already."""
+    buffer = getattr(proc, "_scan_buffer", b"")
+    selector = selectors.DefaultSelector()
+    selector.register(proc.stdout, selectors.EVENT_READ)
+    try:
+        while True:
+            if b"\n" in buffer:
+                line, rest = buffer.split(b"\n", 1)
+                proc._scan_buffer = rest  # noqa: SLF001 - the same call's bookkeeping
+                try:
+                    return "line", json.loads(line.decode("utf-8", "replace"))
+                except (ValueError, RecursionError):
+                    # a line no JSON reader can hold is one malformed
+                    # answer, never an exception out of scan
+                    return "line", None
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return "timeout", None
+            events = selector.select(remaining)
+            if not events:
+                return "timeout", None
+            chunk = proc.stdout.read1(65536)
+            if not chunk:
+                return "eof", None
+            buffer += chunk
+    finally:
+        selector.close()
+
+
+def _recorded(tree: Path, path: str, line: dict, added_map: dict) -> list[Match]:
+    """The match objects of one file's answer, each carrying whether it
+    spans a character of an added line. The answer's rows are already
+    shaped (:func:`_shape_problem`), so nothing here raises."""
+    lines_of = added_map.get(path)
+    out: list[Match] = []
+    for pattern_index, start, end, lineno, end_line, groups in line.get("matches", ()):
+        # the parent's work per match is O(min(span, |set|)): the walk of
+        # range(lineno, end_line + 1) alone hangs on a stand-in row whose end
+        # line is huge (WR-flags-core-1c), the walk of the set alone costs
+        # one step per added line for every match (WR-flags-core-r3-C1-2)
+        if lines_of and end_line - lineno + 1 <= len(lines_of):
+            spans_added = any(
+                number in lines_of for number in range(lineno, end_line + 1)
+            )
+        else:
+            spans_added = bool(lines_of) and any(
+                lineno <= number <= end_line for number in lines_of
+            )
+        out.append(
+            Match(
+                path=path,
+                pattern=pattern_index,
+                start=start,
+                end=end,
+                line=lineno,
+                groups=dict(groups),
+                added=spans_added,
+            )
+        )
+    return out
+
+
+def _kill(proc: subprocess.Popen) -> None:
+    """End the child, whatever it is doing; reaped, never left."""
+    if proc.poll() is None:
+        proc.kill()
+    proc.wait()
+
+
+# ---------------------------------------------------------------- added lines
+
+
+_HUNK_RE = re.compile(rb"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+def added_lines(tree, base: str, head: str, files=None) -> dict[str, frozenset[int]]:
+    """Per file of ``head``, the lines it adds to ``base``, from 1: names
+    and statuses from one ``--name-status`` pass, each file's hunks from its
+    own patch (plan D11). ``files`` limits the answer to those paths. Raises
+    :class:`~vsdd.state.gitrun.GitError` for a git failure or output outside
+    the grammar, and nothing else."""
+    from ..state.gitrun import git_bytes
+
+    tree = Path(tree)
+    wanted = None if files is None else {Path(f).as_posix() for f in files}
+    raw = git_bytes(tree, "diff", "--name-status", "-z", "-M", "--diff-filter=AMR",
+                    str(base), str(head))
+    records = raw.split(b"\0")
+    answer: dict[str, frozenset[int]] = {}
+    index = 0
+    while index < len(records):
+        status = records[index]
+        if not status:
+            index += 1
+            continue
+        code = status[:1].decode("ascii", "replace")
+        index += 1
+        name: bytes = records[index]
+        index += 1
+        if code in ("R", "C"):
+            old = name
+            new = records[index]
+            index += 1
+        else:
+            old, new = b"", name
+        path = os.fsdecode(new)
+        if wanted is not None and path not in wanted:
+            continue
+        if code in ("R", "C"):
+            args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
+                    "-U0", "--inter-hunk-context=0", "--", path, os.fsdecode(old)]
+        else:
+            args = [str(base), str(head), "--no-color", "--no-ext-diff", "-M", "--text",
+                    "-U0", "--inter-hunk-context=0", "--", path]
+        patch = git_bytes(tree, "diff", *args)
+        answer[path] = _added_of_patch(patch)
+    return answer
+
+
+def _added_of_patch(patch: bytes) -> frozenset[int]:
+    """The added line numbers of one unified patch, read from its ``@@``
+    lines only (plan D11); an ``@@`` line outside the grammar is a fault."""
+    from ..state.gitrun import GitError
+
+    added: set[int] = set()
+    for line in patch.split(b"\n"):
+        if not line.startswith(b"@@"):
+            continue
+        match = _HUNK_RE.match(line)
+        if match is None:
+            raise GitError(f"hunk line outside the grammar: {line!r}", 0, line.decode("latin-1"))
+        start = int(match.group(1))
+        count = int(match.group(2)) if match.group(2) is not None else 1
+        added.update(range(start, start + count))
+    return frozenset(added)
+
+
+# --------------------------------------------------------------------- worker
+
+
+def _worker() -> None:
+    """The child's main: the spec's first line, ``{"ready": ...}``, then one
+    answer a file in order. ``signal.alarm`` per file ends an orphan."""
+    tree = Path(sys.argv[2])  # <scanner.py> --worker <tree>
+    spec = json.loads(sys.stdin.buffer.readline().decode("utf-8"))
+    limit = float(spec.get("limit", FILE_SECONDS))
+    backstop = max(1, int(math.ceil(limit))) + 2
+    compiled = []
+    for index, text in enumerate(spec["patterns"]):
+        try:
+            compiled.append(re.compile(text))
+        except (re.error, RecursionError, OverflowError) as exc:
+            _say({"ready": False, "error": f"pattern {index}: {exc}"})
+            return
+    _say({"ready": True})
+    for path in spec["files"]:
+        signal.alarm(backstop)
+        try:
+            data = (tree / path).read_bytes()
+        except (OSError, ValueError):
+            # ValueError: a name the filesystem refuses outright, a NUL among
+            # them — one file's answer is unreadable, the worker goes on
+            _say({"path": path, "unreadable": True})
+            continue
+        text = data.decode("utf-8", "surrogateescape")
+        _say({"path": path, "matches": _file_matches(text, compiled)})
+    signal.alarm(0)
+
+
+def _file_matches(text: str, compiled: list[re.Pattern]) -> list[list]:
+    """Every match of every pattern over one file's text, by ``start`` then
+    pattern; no zero-length match (plan D9)."""
+    newlines = [index for index, char in enumerate(text) if char == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect_count(newlines, offset) + 1
+
+    found = []
+    for index, pattern in enumerate(compiled):
+        for match in pattern.finditer(text):
+            start, end = match.span()
+            if end <= start:
+                continue  # a match is at least one character long
+            groups = {name: match.group(name) or "" for name in pattern.groupindex}
+            found.append((start, index, start, end, line_of(start), line_of(end - 1), groups))
+    found.sort(key=lambda item: (item[0], item[1]))
+    return [[item[1], item[2], item[3], item[4], item[5], item[6]] for item in found]
+
+
+def bisect_count(newlines: list[int], offset: int) -> int:
+    """How many newline offsets lie before ``offset``: the line number of
+    ``offset``, from 1, minus one."""
+    low, high = 0, len(newlines)
+    while low < high:
+        mid = (low + high) // 2
+        if newlines[mid] < offset:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+
+def _say(payload: dict) -> None:
+    """One JSON line to the parent, flushed: the parent's deadline is
+    running."""
+    sys.stdout.write(json.dumps(payload) + "\n")
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    _worker()

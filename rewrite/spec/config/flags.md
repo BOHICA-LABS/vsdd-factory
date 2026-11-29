@@ -23,9 +23,15 @@ Two tables of `factory.toml`, each with one writer.
   widens the third case of [[topic:project-configuration]]; the table is code's own, so no value a person
   set is ever rewritten.
 
-A check reads a key from `[flags]` when a person wrote it there and from `[flags.approved]` otherwise. So a
-flag system that a later approved proposal changes reaches the gates at the next survey, and a person can
-still correct one value in a line. `vsdd status` and the briefing list every override; what the next
+One value for a key, in this order: what a person wrote in `[flags]`, where the key is one a person may
+write; else the value in `[flags.approved]`; else the key's default. For a key a member repository may
+have its own value of, the `[[repo]]` entry's `flags` table is read first, then
+`[flags.approved.repo.<name>]`, then the project's value as above. The loader refuses a key in the table
+that does not own it: a proposal's key that is no override written in `[flags]`, or `require` in
+`[flags.approved]`, is a configuration error that names the line.
+
+So a flag system that a later approved proposal changes reaches the gates at the next survey, and a person
+can still correct one value in a line. `vsdd status` and the briefing list every override; what the next
 `spec` packet shows of them is in [[topic:flag-system-choice]]. No agent can set a key: no tool call can
 write the file.
 
@@ -39,9 +45,11 @@ Computed from the two tables, never written.
   is as in off, so no gate fails and an open cycle finishes. `vsdd status`, the briefing and the release
   packet say "flags requested, flag system not chosen", and the architect proposes the system the next
   time it writes architecture, in a `spec`, `ingest` or `feature` run. A person who wants it sooner files
-  the change request; it runs when the open cycle has closed, like any request.
+  the change request; it runs when the open cycle has closed, like any request. An approved proposal
+  whose `enabled` is true but whose decision the record does not name is also `requested`.
 - **On.** `enabled` is true and the approved proposal names the system (`flags.decision`). Every check
-  runs.
+  runs. An invalid value never turns the states off silently: the loader refuses the configuration, and
+  `vsdd config` exits 2 naming the key.
 
 The project has answered once `enabled` has a value from either table. An answer of false stands: no
 agent proposes flags again until a person asks for them in the brief, in a request, or by writing
@@ -73,14 +81,21 @@ Five keys hold regular expressions: `read_patterns`, `bypass_patterns`, `test_pa
 person approves them with the toolchain file, as `[paths]` is approved. The tool holds no language list
 and no vendor name.
 
-- **Syntax.** Python's `re` module, which is the tool's own. A named group is written `(?P<key>...)`.
+- **Syntax.** Python's `re` module, which is the tool's own. A named group is written `(?P<key>...)`. A
+  read, test or definition pattern carries the named group `key`; a bypass or key pattern may. A match
+  is one of `re.finditer` over the file's text, no flag added, and at least one character long, so `x*`
+  never matches empty and `^` holds only at the very start of the text. A pattern that does not
+  compile is a configuration error that names its key and its index in the list.
 - **Where.** A pattern is matched against the whole text of a file, so a match may span lines: read and
   bypass patterns in files of the path class `source`, test patterns in files of the class `tests`,
   definition patterns in files that match `flags.definitions`, key patterns in the lines a diff adds.
+  The text is the file's bytes decoded as UTF-8 with `surrogateescape`, so a file that is not UTF-8 is
+  scanned as it stands.
 - **Added lines.** A match belongs to a story's added lines when its span includes at least one
-  character of a line the story's diff adds ([[command:gate-green]]).
-- **Compiling.** The loader compiles every pattern when it reads the section. One that does not compile
-  is a configuration error that names its key.
+  character of a line the story's diff adds ([[command:gate-green]]). A newline belongs to the line it
+  ends. The added lines are read from git's diff: a renamed file's unchanged lines are not added, and
+  only the lines the patch's hunks add are, so a rename that changes nothing adds nothing.
+- **Compiling.** The loader compiles every pattern when it reads the section.
 - **Time.** The scan of one file is stopped after five seconds. The scanner runs outside the gate's own
   process so that it can be stopped.
 

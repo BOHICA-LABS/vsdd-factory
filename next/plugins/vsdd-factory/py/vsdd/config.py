@@ -255,8 +255,10 @@ SPECS: dict[str, dict[str, tuple]] = {
 
 #: The sections outside :data:`SPECS` that are still tables: whole sections
 #: or lists of tables a person edits in an editor (command:config-set names
-#: that remedy).
-_FREEFORM_SECTIONS = ("caps", "component", "reference", "repo", "discover")
+#: that remedy). ``flags`` is parsed by ``vsdd.flags.settings``, not by rows
+#: of :data:`SPECS` (plan D1): two tables and an unset ``enabled`` do not fit
+#: a leaf table.
+_FREEFORM_SECTIONS = ("caps", "component", "reference", "repo", "discover", "flags")
 
 _KILL_RATE_CRITICALITIES = ("critical", "high", "medium", "low")
 
@@ -777,6 +779,36 @@ def _apply_repo(data: dict, incoming: object, *, layout: str) -> None:
     data["repo"] = repos
 
 
+def _take_repo_flags(raw: dict) -> list:
+    """Each ``[[repo]]`` entry's ``flags``, taken out of ``raw`` with its
+    ``name`` (plan 3.3, the flags-core hunk), so the closed key check of
+    ``_apply_repo`` never sees the key. Pairs whose name is no string ride
+    to ``_apply_repo``'s own refusal of the entry."""
+    taken: list[tuple[str, object]] = []
+    entries = raw.get("repo")
+    if not isinstance(entries, list):
+        return taken
+    for entry in entries:
+        if not isinstance(entry, dict) or "flags" not in entry:
+            continue
+        flags = entry.pop("flags")
+        name = entry.get("name")
+        if isinstance(name, str) and name:
+            taken.append((name, flags))
+    return taken
+
+
+def _flags(raw: dict, repo_tables: list, data: dict) -> dict:
+    """The ``flags`` value of the merged data (plan 3.3): the raw ``[flags]``
+    table, parsed by ``vsdd.flags.settings`` with the repository tables and
+    the declared repository names. Imported here, so the loader carries no
+    flags code on its import."""
+    from .flags import settings as ST
+
+    repos = [entry.get("name") for entry in data.get("repo", []) if isinstance(entry, dict)]
+    return ST.parse(raw.get("flags", {}), repo_tables, repos, where="[flags]")
+
+
 def _check_placeholders(data: dict) -> None:
     """A fuzz command that is not empty holds the ``{seconds}`` hole, in
     ``[commands]``, a component or a repo (finding P3COV-04, decision D8):
@@ -864,6 +896,7 @@ def loads(text: str, path: Path | None = None) -> Config:
         if isinstance(project_given, dict)
         else "single"
     )
+    repo_flags = _take_repo_flags(raw)
     protected_given = isinstance(raw.get("delivery"), dict) and "protected_paths" in raw["delivery"]
     for section, incoming in raw.items():
         if section == "schema":
@@ -892,6 +925,7 @@ def loads(text: str, path: Path | None = None) -> Config:
             _apply_repo(data, incoming, layout=layout)
     if not protected_given:
         _refresh_protected_paths(data)
+    data["flags"] = _flags(raw, repo_flags, data)
     _check_placeholders(data)
     return Config(data, path)
 
@@ -924,6 +958,11 @@ class Leaf:
 
 _LEAF_RULE_RE = re.compile(r"[a-z][a-z0-9-]*\Z")
 _LEAF_ENV_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+
+#: The one environment-name pattern under its public name: the flag keys'
+#: ``env`` and ``envs`` kinds check against the same leaf rule
+#: (vsdd.flags.settings), and no module imports another's underscore name.
+ENV_NAME_RE = _LEAF_ENV_NAME_RE
 
 
 def _handled_key(section: str, name: str) -> bool:

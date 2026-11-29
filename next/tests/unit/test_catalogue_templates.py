@@ -22,7 +22,7 @@ def test_n38_the_skeletons_agree_with_the_rows():
         if isinstance(row, dict) and row.get("template")
     }
     files = {p.name for p in (_plugin_root() / "templates").iterdir() if p.is_file()}
-    assert shipped == files and len(shipped) == 25
+    assert shipped == files and len(shipped) == 26  # the flag's skeleton joined
 
 
 def test_n38_a_deleted_key_is_named(tmp_path):

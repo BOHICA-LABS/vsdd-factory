@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-flags-core-r3-C2-1",
+    "origin": "widen-flags-core-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (the module docstring, lines 3-7)",
+    "problem": "Met while confirming widen-flags-core-r3-C1-3. Its fix rewords the first sentence to 'Every git call the product makes runs on :func:`_run`, through :func:`git` (text ...) or :func:`git_bytes` (raw bytes, plan D11)'. The git/git_bytes half is now true. The scope 'every git call the product makes' is not: at least eight product modules start git with subprocess directly and never reach _run. Measured with grep over next/plugins/vsdd-factory/py: gates/env.py:85 (rev-parse HEAD), gates/planlib.py:396 and 456 (ls-tree, remote), state/surveys/settle.py:241, 252 and 269 (diff, ls-files, log), state/surveys/ingest.py:83 and state/surveys/routes.py:148 (ls-files), hooks/gitfs.py:134 (the hooks' one git subprocess per rule), delivery/pr.py:933 (patch-id). The scope comes from the base sentence (0bd364c9: 'Every git call the product makes goes through :func:`git`'). C1-3's resolution kept it, and the fixer followed that resolution. So this round's fix did not create the overclaim; its new sentence repeats it. This is the class of WR-flags-core-11 and C1-3: a docstring of this module claims what the code does not do. Not on the path of ordinary use.",
+    "proposed_resolution": "Limit the claim to this module. Reword the opening of gitrun's module docstring to 'Every git call made through this module runs on :func:`_run`, through :func:`git` (text, stdout without its trailing newline) or :func:`git_bytes` (raw bytes, plan D11)', and keep the rest. Do not move the other modules' calls: they live in other packages' files, and hooks/gitfs.py has its own budget rule. Test: extend test_flags_core_gitrun.py::TestOneRunner::test_the_module_docstring_names_both_doors to assert that the normalised docstring does not contain 'the product makes'. Break: put the current sentence back, and the extended assertion fails.",
+    "packages": [
+      "F1"
+    ],
+    "on_slice_path": false
+  }
+]

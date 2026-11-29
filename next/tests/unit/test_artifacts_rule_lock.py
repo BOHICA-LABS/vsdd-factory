@@ -180,9 +180,10 @@ def test_l_locks(tmp_path):
 
 def test_l_unplaced(tmp_path):
     """D4's two refusals: a ``lock`` cell no record store answers for (the
-    flag kind of P13 before flags-core lands), and a stem no record can
-    carry; a fixture kind placed by its ``id_of`` when the stem cell is
-    there."""
+    flag kind of P13 before flags-core lands - its stores answer ``removed``
+    now, so the fixture borrows the idea kind's row and names a cell that is
+    still unanswered), and a stem no record can carry; a fixture kind placed
+    by its ``id_of`` when the stem cell is there."""
     from vsdd.state import artifacts as A
 
     root = fx.make_project(tmp_path)
@@ -190,29 +191,22 @@ def test_l_unplaced(tmp_path):
     fx.approve_spec(root, accepted=("ADR-001",))
     registry_ = A.registry()
 
-    # A fixture registry row whose lock cell nothing answers for.
-    registry_.kinds["flag"] = A.Kind(
-        name="flag",
-        raw={},
-        patterns=(glob_flag(),),
-        raw_glob=".factory/flags/**",
-        lock="removed",
-    )
+    # A fixture registry row whose lock cell nothing answers for: the idea
+    # kind carries it, on its own real path.
+    idea_row = registry_.kinds["idea"]
+    found = idea_row.lock
+    idea_row.lock = "retired"
     try:
         with pytest.raises(LockUnmeasured) as exc_info:
-            AL.write_lock(root, ".factory/flags/F-1.md")
+            AL.write_lock(root, ".factory/ideas/ID-001.md")
         assert exc_info.value.cause == "unanswered_cell"
 
         # A kind with a stem cell is placed by the registry's own id reader:
-        # the story is placed and answered, not refused.
-        story_row = registry_.kinds["story"]
-        story_row.stem = "percent"
-        try:
-            assert AL.write_lock(root, STORY_OPEN) is None
-        finally:
-            del story_row.stem
+        # an encoded flag stem (%2F, which safe_segment cannot place) is
+        # placed and answered, not refused.
+        assert AL.write_lock(root, ".factory/stories/flags/a%2Fb.md") is None
     finally:
-        del registry_.kinds["flag"]
+        idea_row.lock = found
 
     # A stem no record can carry, of a locked kind: refused, never taken as
     # unlocked.
@@ -222,12 +216,6 @@ def test_l_unplaced(tmp_path):
     with pytest.raises(LockUnmeasured) as exc_info:
         AL.write_lock(root, tilted)
     assert exc_info.value.cause == "unplaced_stem"
-
-
-def glob_flag():
-    from vsdd.globs import glob_regex
-
-    return glob_regex(".factory/flags/**")
 
 
 def test_l_reasons(tmp_path):

@@ -79,6 +79,82 @@ class Artifact:
     body: str
 
 
+def percent_stem(key: str) -> str:
+    """The percent stem of a flag key (plan D5): every character outside
+    ``a-z0-9._-`` written as ``%XX`` for each byte of its UTF-8 form, upper
+    case hex. A tidy key is its own stem. Total: every ``str`` answers, a
+    lone surrogate among them (the scanner's reading of a source file that
+    is not UTF-8, plan D9) — one of ``surrogateescape``'s own range
+    (U+DC80 to U+DCFF) rides as the byte its escaped form carries, any
+    other surrogate (the rest of U+D800 to U+DFFF) through
+    ``surrogatepass``."""
+    out: list[str] = []
+    for char in key:
+        if char in _TIDY_CHARS:
+            out.append(char)
+        else:
+            try:
+                out.extend(
+                    f"%{byte:02X}" for byte in char.encode("utf-8", "surrogateescape")
+                )
+            except UnicodeEncodeError:
+                out.extend(
+                    f"%{byte:02X}" for byte in char.encode("utf-8", "surrogatepass")
+                )
+    return "".join(out)
+
+
+def key_of_stem(stem: str) -> str | None:
+    """The key a canonical percent stem carries: :func:`percent_stem`'s
+    inverse, ``None`` for any other text — a bad escape, lower case hex, a
+    non-canonical encoding (``%61`` for ``a``), bytes that are no UTF-8,
+    characters that cannot begin a file name of text at all (a lone
+    surrogate). Never raises."""
+    if "%" not in stem:
+        return stem if _CANONICAL_RE.fullmatch(stem) else None
+    pieces: list[bytes] = []
+    index = 0
+    while index < len(stem):
+        if stem[index] == "%":
+            pair = stem[index + 1 : index + 3]
+            if len(pair) != 2 or not _HEX_RE.fullmatch(pair):
+                return None
+            pieces.append(bytes((int(pair, 16),)))
+            index += 3
+        else:
+            try:
+                pieces.append(stem[index].encode("utf-8"))
+            except UnicodeEncodeError:  # a lone surrogate: no key carries it
+                return None
+            index += 1
+    try:
+        key = b"".join(pieces).decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return key if percent_stem(key) == stem else None
+
+
+_TIDY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789._-"
+_HEX_RE = re.compile("[0-9A-F]{2}")
+#: The tidy alphabet's two pattern classes, composed from
+#: :data:`_TIDY_CHARS` — the one home of the characters a key's own
+#: spelling may carry (records shares the tidy form's pattern).
+_TIDY_FIRST = "".join(char for char in _TIDY_CHARS if char.isalnum())
+_TIDY_REST = "".join(re.escape(char) for char in _TIDY_CHARS)
+_CANONICAL_RE = re.compile(f"(?:[{_TIDY_REST}]|%[0-9A-F]{{2}})*")
+
+#: A new key is held to the tidy form by the plan gate
+#: ([[table:flag-checks]]'s F-RECORD; artifacts/flag.md, "Who writes and
+#: who reads"), and ``vsdd new flag`` stamps only one (plan D12). Anchored,
+#: so ``match`` or ``search`` is the same test as ``fullmatch``; re-shared
+#: by :mod:`vsdd.flags.records`.
+TIDY_RE = re.compile(f"^[{_TIDY_FIRST}][{_TIDY_REST}]*\\Z")
+
+#: The stem schemes a row's ``stem`` cell may name. ``percent`` is the flag
+#: key's (plan D5); the cell is the name, so a later scheme is one row here.
+STEMS = {"percent": percent_stem}
+
+
 @dataclass
 class Kind:
     """One registry row, compiled."""
@@ -101,6 +177,7 @@ class Kind:
     max_files: int | None = None
     lock: str = ""
     template: str = ""
+    stem: str = ""
 
     def expected_rel(self, ident: str) -> str | None:
         """The path the kind's ``dir`` cell derives from an identifier.
@@ -123,6 +200,20 @@ class Kind:
         base = self.raw_glob.split(",", 1)[0].strip()
         segments = _WORD_PLACEHOLDER_RE.sub("*", base).split("/")
         dirs, file_part = segments[:-1], segments[-1]
+        if self.stem:
+            # A stem kind (plan D5, D6): the file name is the encoded key,
+            # whatever the row's file part spells; a name over 255 bytes has
+            # no path, so no existence test ever sees an OSError. A key that
+            # does not round-trip through its own stem — a lone surrogate
+            # among them (the scanner's reading of a file that is not
+            # UTF-8) — is no text a file name can carry: no path.
+            encode = STEMS[self.stem]
+            if key_of_stem(encode(ident)) != ident:
+                return None
+            file_name = encode(ident) + self.ext
+            if len(file_name.encode("utf-8", "surrogateescape")) > 255:
+                return None
+            return "/".join(dirs) + f"/{file_name}"
         if "*" in file_part:
             prefix = file_part.split("*", 1)[0]
             stem = ident[len(prefix) :] if ident.startswith(prefix) else ident
@@ -144,10 +235,14 @@ class Kind:
         name when the ``id`` cell matches that name (an epic lives at
         ``E-7/epic.md`` and its id is ``E-7``). A row with no ``id`` cell has
         no identifier of its own: the file stem stands in (the brief, the
-        toolchain), never the directory's name."""
+        toolchain), never the directory's name. A stem kind's id is the key
+        its file stem decodes to, ``None`` for a stem that is not
+        canonical."""
         posix = Path(rel).as_posix()
         if not any(pattern.fullmatch(posix) for pattern in self.patterns):
             return None
+        if self.stem:
+            return key_of_stem(Path(posix).stem)
         base = self.raw_glob.split(",", 1)[0].strip()
         file_part = _WORD_PLACEHOLDER_RE.sub("*", base).split("/")[-1]
         if "*" not in file_part and self.id_re is not None:
@@ -364,6 +459,9 @@ def _compile_kind(name: str, row: dict) -> Kind:
         _check_mint(name, mint, group_re, id_re)
     elif "group" in row:
         raise RegistryError(f"[{name}]: a group cell without a mint")
+    stem = str(row.get("stem", ""))
+    if stem and stem not in STEMS:
+        raise RegistryError(f"[{name}]: unknown stem scheme {stem!r}")
     return Kind(
         name=name,
         raw=row,
@@ -383,6 +481,7 @@ def _compile_kind(name: str, row: dict) -> Kind:
         max_files=max_files,
         lock=str(row.get("lock", "")),
         template=str(row.get("template", "")),
+        stem=stem,
     )
 
 
@@ -599,9 +698,16 @@ def kind_of(rel: str) -> str | None:
 
 
 def path_for(ident: str) -> tuple[str, str] | None:
-    """``(kind, rel)`` an identifier derives to, or None for an unknown shape."""
+    """``(kind, rel)`` an identifier derives to, or None for an unknown shape.
+
+    A stem kind is skipped: its ``id`` cell matches any text, so it would
+    derive a path for every identifier and answer first (plan 3.2). A stem
+    kind's file is found by its path, whose id :func:`load_artifact` and the
+    catalogue read with :meth:`Kind.id_of`."""
     registry_ = registry()
     for name, kind in registry_.kinds.items():
+        if kind.stem:
+            continue
         rel = kind.expected_rel(ident)
         if rel is not None:
             return name, rel
@@ -729,14 +835,21 @@ def _check_identity(kind: Kind, rel: str, frontmatter: dict) -> list[Problem]:
     ident = str(ident)
     expected = kind.expected_rel(ident)
     if expected is None:
-        problems.append(
-            Problem(
-                rel,
-                "id_mismatch",
-                f"{ident!r} does not match the {kind.name} identifier pattern {kind.id_re.pattern!r}",
-                "error",
+        if kind.stem:
+            # a stem kind's id cell matches any text: the only way the path
+            # is missing is the name limit (plan D6)
+            over = len((STEMS[kind.stem](ident) + kind.ext).encode("utf-8")) > 255
+            detail = (
+                f"{ident!r} has no path: its file name passes 255 bytes"
+                if over
+                else f"{ident!r} carries no key the {kind.name} path scheme encodes"
             )
-        )
+        else:
+            detail = (
+                f"{ident!r} does not match the {kind.name} identifier pattern "
+                f"{kind.id_re.pattern!r}"
+            )
+        problems.append(Problem(rel, "id_mismatch", detail, "error"))
     elif expected != Path(rel).as_posix():
         problems.append(
             Problem(

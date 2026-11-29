@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-flags-core-F1-1",
+    "origin": "widening flags-core, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "When a flag record's lock fact cannot be measured (a StoreCorrupt rising from vsdd.flags.records through decisions.artifact_locked), tree_problems folds everything into one lock_unreadable problem at '.factory' with the message 'the lock of the state directory cannot be read: ...'. The artifact whose lock was being measured - the flag record named in the caller's rel - is not named, so a validate run of a project with an undecodable story points at the state directory instead of the record and the story (review WR-flags-core-10, last part).",
+    "proposed_resolution": "In _unreadable (and the wrapper that calls it), name the artifact under measurement: thread the rel (or the rels of the batch) into the message and the problem's path, e.g. 'the lock of <rel> cannot be read: <cause>', keeping the store fault's own naming of the story file. H4 owns the file; flags-core took its own half (the Context-fed predicates of catalogue._flag_state, which keep `list flag` at exit 1 naming the story).",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-F1-2",
+    "origin": "widening flags-core, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/project-configuration.md",
+    "problem": "Lines 256-258 still say the loader rejects a [flags] section, and the annotated example carries no [flags] section, now that the flags-core hunk reads [flags], [flags.approved] and [[repo]] flags through vsdd.flags.settings (vsdd config --json answers flags on every project; S1 pins it). Reject cases for the section's own misconfigurations are shipped as failing tests in tests/unit/test_flags_core_settings.py (S3 to S5). This is the remainder of D31-3 and of WB-flags-core-1 named for the wave's spec pass (FC-3).",
+    "proposed_resolution": "The wave's spec pass (C2) rewrites lines 256-258 to 'the loader reads it' (the two tables and the repository flags table, config:flags) and adds the section to the annotated example. (An earlier text also had C2 re-read 'built when the build widens' sentences in artifacts/{story,toolchain,deferred-item}.md; no such sentence is there, so that clause is dropped, WR-flags-core-13.)",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-core-F1-3",
+    "origin": "widening flags-core, fixer round 1 (the measured pytest line)",
+    "severity": "major",
+    "where": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+    "problem": "The cross test fails on this tree, alone as in a full run (measured line 2026-11-29: 1 failed, 2384 passed). It writes its module map to <tmp>/.factory/modules.toml and expects FR._critical_modules to read it, but the reader's one home is the registry cell: vsdd.gates.checks.modules.map_path resolves load_policy('artifacts')['module-map']['glob'], which is .factory/specs/architecture/modules.toml, so the map the test wrote is never found ('the module map cannot be read (No such file or directory)'). With the map at the registry path the reader then needs <root>/.factory/factory.toml for the kill rates, which the bare tmp project does not carry ('the kill rates cannot be read (...)'). Neither feature_route, the checks module nor any file of flags-core is implicated; the test predates the shipped module-map glob location or assumed an earlier one.",
+    "proposed_resolution": "The wave-checks/gate-plan owners point the cross test at vsdd.gates.checks.modules.map_path(root) instead of a hand-written .factory/modules.toml, and seed the kill-rate configuration the reader loads (or have the fixture project carry it, as tests/unit/gate_plan_project.py's projects do), then re-run it stacked.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

@@ -1,9 +1,9 @@
 # sources: decisions.md#D31
-# Built when the build widens past the thin slice (package F1). Not read by anything on the slice path.
+# Built by package F1, which ships these rows as the loader's list
+# `vsdd.flags.settings.KEYS` and merges them into the configuration schema
+# and the loader.
 #
-# Every [flags] key, in the row shape of the configuration key table ([[table:config-keys]]). Package F1
-# merges these rows into that table, the configuration schema and the loader; until it does, the loader
-# rejects a [flags] section as it rejects any unknown key.
+# Every [flags] key, in the row shape of the configuration key table ([[table:config-keys]]).
 #
 # `set_by` says who gives a key its value; the two tables of factory.toml that hold them are in
 # [[config:flags]].
@@ -127,7 +127,7 @@ set_by = "proposal"
 override = true
 type = "integer"
 default = "none; required when enabled is true"
-meaning = "How soon a change to a flag's value takes effect in a running product, without a restart. The test of the `kill_switch` contract asserts it; the pull request body and the release packet print it."
+meaning = "How soon a change to a flag's value takes effect in a running product, without a restart; at least 0. The test of the `kill_switch` contract asserts it; the pull request body and the release packet print it."
 
 [[config_key]]
 key = "flags.removal"
@@ -143,7 +143,7 @@ set_by = "proposal"
 override = true
 type = "table"
 default = "none"
-meaning = "Hub layout only: a member repository whose language or layout differs gives its own values for `interface`, the four pattern lists, `definitions`, `definitions_check` and `runbook`. A person overrides them in that repository's `[[repo]]` entry, under `flags`."
+meaning = "Hub layout only: a member repository whose language or layout differs gives its own values for eight keys, `interface`, the four pattern lists `read_patterns`, `bypass_patterns`, `test_patterns` and `definition_patterns`, and `definitions`, `definitions_check` and `runbook` - these and nothing else. A person overrides them in that repository's `[[repo]]` entry, under `flags`."
 
 [[config_key]]
 key = "flags.detected"

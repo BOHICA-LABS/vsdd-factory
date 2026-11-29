@@ -1,0 +1,32 @@
+[
+  {
+    "id": "D31-1",
+    "outcome": "fixed",
+    "what_was_done": "(1) The [flag] row with stem = \"percent\" and lock = \"removed\", its [flag.frontmatter], the stem cell's compile-time check (an unknown scheme is a RegistryError naming the row), the skeleton templates/flag.md and the [reveals] entry \"list flag\" = [\"stories\"] (G1, G5, R1-R5, R9). (2) The four story keys flag, flag_change, flag_exempt, flag_irreversible at the end of [story.frontmatter], pinned in test_policy.py at 23 (G2, G6). (3) [toolchain] max_bytes = 12000 and the frontmatter description names the [flags] table (G3). (4) The [deferred-item] writer gains 'vsdd checkpoint, flag-<stem>.md for each live temporary flag' (G4). (5) The pins of test_policy.py hold. (6) SP/artifacts/flag.md's row block became a pointer at the shipped row, with the stem sentence as plan D5's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml, walls.toml, classes.toml; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (percent_stem, key_of_stem, STEMS, Kind.stem, expected_rel/id_of branches, path_for skip); next/plugins/vsdd-factory/templates/flag.md and story.md; tests/unit/test_flags_core_registry.py, test_flags_core_records.py, test_policy.py, test_catalogue_validate.py"
+  },
+  {
+    "id": "D31-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) The [reveals] entry \"list flag\" = [\"stories\"]. (2) The three writer texts: classes.toml [config] (the survey writes [flags.approved] and no key of [flags]), [stories] (the survey, for inherited flag records), [deferred] (vsdd checkpoint). (3) No class, wall row or grant was added beyond the plan's lines; the pins of test_policy.py hold unchanged where the plan holds them.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml, classes.toml; tests/unit/test_flags_core_registry.py::TestG4WriterTexts, TestG1RegistryRow"
+  },
+  {
+    "id": "D31-3",
+    "outcome": "fixed",
+    "what_was_done": "(1) Both tables' types, defaults, require's four values, compiled patterns, repo.flags and set_by: the loader hunk in config.py (data[\"flags\"] above _check_placeholders) through vsdd.flags.settings.check/parse (S1-S8). (2) Which table takes which key and the person's value winning: _membership_problem remedies and D2's order (S3, S6). (3) The three states: _state_of by plan D3 (S2). (4) The accept-and-reject cases of the plan's tables (S3-S5, S8). (5) An invalid value is never off: ConfigError naming <table>.<key>, vsdd config exits 2 (S5, S3). (6) The four empty keys valid with the states on (S4). The S1 remainder of the original finding - [flags] in the configuration schema - landed with config-set (promise P10); the cross test holds the schema, the loader and ST.KEYS against each other. The identifiers-row remainder stays on record as WB-flags-core-1 (FC-3, the wave's spec pass).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py, next/plugins/vsdd-factory/py/vsdd/config.py; tests/unit/test_flags_core_settings.py; tests/cross/test_config_set__flags_core.py"
+  },
+  {
+    "id": "D31-6",
+    "outcome": "fixed",
+    "what_was_done": "The key-to-path scheme as promised: percent_stem and key_of_stem (plan 3.2, upper-case hex per UTF-8 byte, canonical-only decode, no raise), Kind.expected_rel's 255-byte guard (plan D6), RC.rel_of through the kind's own stem scheme, and the new key's tidy form TIDY_RE held by vsdd new (plan D12). 500 seeded keys round-trip with no two sharing a stem case-folded (R2). The remainder - the row of SP/tables/identifiers.toml - stays on record as WB-flags-core-1 (FC-3, the wave's spec pass).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py, next/plugins/vsdd-factory/py/vsdd/flags/records.py; tests/unit/test_flags_core_records.py::TestR1Stem, TestR2StemAgreement, TestR5OversizeHasNoPath"
+  },
+  {
+    "id": "D31R-F-15",
+    "outcome": "fixed",
+    "what_was_done": "(1) Stem and path checks: percent_stem/key_of_stem with the id_mismatch refusals of every non-canonical or over-long placement, beside the accepted record (R1-R5). (2) The lock on a delivered remove or withdraw through decisions.artifact_locked and the rule's write_lock (R8, R9). (3) The fourth story key flag_irreversible and the two reasons behind and removes (R8). (4) The [deferred-item] writer names flag-<stem>.md (G4). (5) The toolchain cap 12000 (G3). (6) state-layout.md's flag-register sentence is marked built instead of 'unchanged until then' (line 65, named hunk).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py, decisions.py; next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml; rewrite/spec/topics/state-layout.md; tests/unit/test_flags_core_records.py, test_flags_core_registry.py"
+  }
+]

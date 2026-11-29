@@ -498,6 +498,40 @@ def _in_spec_set(root, entry, ctx) -> bool:
     return entry.rel in ctx.spec_files()
 
 
+def _flag_state(wanted: str):
+    """One flag record state's predicate (plan D7): the computed state of
+    the record equals ``wanted``. Computes through
+    :mod:`vsdd.flags.records`, fed from the call's one
+    :class:`~vsdd.state.catalogue.Context` — its story entries and its
+    delivery fact, read once per call, not once per record. The entries
+    go to the reader whole, the unreadable ones among them: an unreadable
+    entry's empty frontmatter matches no key, and the predicate notes
+    every unreadable entry for the caller, so a listing tells a story it
+    cannot read. A :class:`StoreCorrupt` out of
+    :func:`vsdd.flags.records.state` (an unparsable closure read through
+    ``ctx.story_done``) leaves :func:`catalogue.status` as the
+    :class:`StoreError` its docstring names; ``lock_unreadable`` belongs
+    to the lock path (:func:`vsdd.state.decisions.artifact_locked` through
+    :func:`vsdd.flags.records.frozen`)."""
+    from ..flags import records as RC
+
+    def predicate(root, entry, ctx) -> bool:
+        for story in ctx.stories:
+            if not story.readable:
+                ctx.note_unreadable(story.rel)
+        return (
+            RC.state(
+                root,
+                entry.frontmatter,
+                stories=ctx.stories,
+                story_done=ctx.story_done,
+            )
+            == wanted
+        )
+
+    return predicate
+
+
 _STATUS_ROWS: list | None = None
 
 
@@ -521,6 +555,11 @@ def _status_rows() -> list:
             (frozenset({"adr"}), "accepted", _accepted),
             (frozenset({"adr"}), "superseded", _superseded),
             (frozenset({"epic"}), "done", _epic_done),
+            # The flag record's computed states (plan D7; flags-core):
+            # nothing writes them, and exactly one holds per record.
+            (frozenset({"flag"}), "removed", _flag_state("removed")),
+            (frozenset({"flag"}), "live", _flag_state("live")),
+            (frozenset({"flag"}), "planned", _flag_state("planned")),
         ]
     return _STATUS_ROWS
 
@@ -957,12 +996,28 @@ def stamp(root, kind: str, name: str = "", values=None, *, config) -> dict:
                         return {"kind": kind, "id": ident, "path": rel, "created": False}
                     continue
             elif name:
-                rel = _segment_name(row, name)
-                if artifacts.kind_of(rel) != kind:
-                    raise ArtifactError(f"{name!r} is no path of a {kind}")
+                if getattr(row, "stem", ""):
+                    # flags-core (plan D12): a stem kind's name is the id,
+                    # held to the tidy key form; the path is the encoded
+                    # stem's, which the id cell of any text cannot derive.
+                    from ..flags.records import TIDY_RE
+
+                    if not TIDY_RE.fullmatch(name):
+                        raise ArtifactError(
+                            f"{name!r} is not a key of lowercase letters, digits, "
+                            "dots, dashes and underscores beginning with a letter or digit"
+                        )
+                    rel = row.expected_rel(name)
+                    if rel is None:
+                        raise ArtifactError(f"{name!r} has no path: its file name passes 255 bytes")
+                    ident = name
+                else:
+                    rel = _segment_name(row, name)
+                    if artifacts.kind_of(rel) != kind:
+                        raise ArtifactError(f"{name!r} is no path of a {kind}")
+                    ident = row.id_of(rel) or ""
                 if (root / rel).exists():
                     return {"kind": kind, "id": "", "path": rel, "created": False}
-                ident = row.id_of(rel) or ""
             else:
                 rel = _single_file_rel(row)
                 if "*" in Path(rel).name:

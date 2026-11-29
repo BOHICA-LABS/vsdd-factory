@@ -1,0 +1,82 @@
+[
+  {
+    "id": "WB-flags-core-1",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/identifiers.toml, rewrite/spec/topics/project-configuration.md, rewrite/spec/artifacts/{story,toolchain,deferred-item}.md",
+    "problem": "FC-3 (plan flags-core section 6): the identifiers table carries no flag row ('Flag key: any key existing code reads, ^[a-z0-9][a-z0-9._-]*$ for a new flag; the stem is plan D5's percent encoding; never reused; the encoded form is the key's encoded_form'); topics/project-configuration.md still says the loader rejects an unknown section where [flags] is now read; the 'built when the build widens' sentences of artifacts/{story,toolchain,deferred-item}.md are now stale.",
+    "proposed_resolution": "The wave's spec pass adds the identifiers row and updates the three artifact pages and the project-configuration topic.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-2",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/config_schema_parity.py",
+    "problem": "The parity helper's wrong-type walk over a sampled open-map member misplaces the mutation on the member's parent table: with samples naming flags.approved.repo.x, problems() reports 'flags.approved.repo.x.definitions_check: the loader takes a wrongly typed value' and the same for runbook, while the emitted document carries the int under [flags.approved] and the loader refuses the same document loaded directly. The static paths and repo.flags are measured soundly; only the open-map member paths inside a section node are affected. Demonstrated in tests/cross/test_config_set__flags_core.py, which isolates the two phantom findings.",
+    "proposed_resolution": "In _paths_of/_at (or the wrong-type block), walk a sampled open-map member's real parent for the mutation, or skip member paths under an open map that is itself a property of a section node.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-3",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/flags-core.md section 5.1, row 4",
+    "problem": "The plan's refusal table names the id_mismatch code for 'a record in a subdirectory' under the flag kind. As built, .factory/stories/flags/deep/foo.md matches no kind glob (the flag glob is one directory deep), so the registry's generic _unknown policy answers unknown_artifact_path - refused with exit 1 as the row intends, under a different code. Built behaviour kept; the row's wording is the only drift.",
+    "proposed_resolution": "The plan row's code cell is read as 'refused, exit 1'; no code change. Recorded so the wording does not send a later fixer chasing the id_mismatch code.",
+    "packages": ["F1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-4",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/settings.py",
+    "problem": "FC-1 (plan flags-core section 6, package H1): the [flags] section joins the configuration-fingerprinted sections by schema P11, but the fingerprint's section list and the loader's new section were never tied by a test on this stack beyond the parity helper; hook-core's fingerprint reads data['flags'] as plain JSON values, which the loader guarantees.",
+    "proposed_resolution": "hook-core (H1) takes FC-1: one assertion in the fingerprint tests that the fingerprinted section list and ST.KEYS's section stay in step when flags keys are added.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-5",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/config.py",
+    "problem": "FC-6 (plan flags-core section 6, package F5): config.leaf answers None for every flags.* key, by design until flags-plan (3) adds a fifth leaf form flags.<k> for k in ST.PERSON_KEYS; until then vsdd config set cannot set a flags key and the remedy sentence of a refusal should name the editor.",
+    "proposed_resolution": "flags-plan (F5) adds the leaf form at its build, with the cross test through the real loader.",
+    "packages": ["F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-6",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/records.py",
+    "problem": "FC-2 (plan flags-core section 6, close-out): the computed 'on' state of a live flag needs the fact 'the cycle that delivered the enabling story has closed'; the record stores of this stack answer story_done alone, so RC.state and the three STATUS_ROWS carry planned/live/removed and leave 'on' to the close-out unit.",
+    "proposed_resolution": "close-out (package-less finding) homes the cycle-closed fact and the flags units read it through RC.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-7",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py, next/plugins/vsdd-factory/py/vsdd/gates/diffpatch.py",
+    "problem": "FC-5 (plan flags-core section 6, package G2): diffpatch.write_patch reads a diff as text, so a story adding a file that is not UTF-8 raises UnicodeDecodeError (measured in the round's facts). git_bytes, which this unit added, mends the reading side; the write side of diffpatch stays a finding of G2.",
+    "proposed_resolution": "baseline (G2) reads the diff as bytes or with surrogateescape in diffpatch.write_patch, with a test that fails on the break.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-core-8",
+    "origin": "widening flags-core, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+    "problem": "FC-4 (plan flags-core section 6, package H4): where the platform folds case, a write to a file name that differs only in case from an existing artifact lands in that file and validate refuses it afterwards. The flag register is the exposed case (a tidy key and its folded spelling give one file). Measured platform fact, already recorded in the widening's facts; the rule's message is the remedy.",
+    "proposed_resolution": "The artifacts rule (H4) states the case-folding fact in its remedy for a content mismatch on a folded path; no flags-code change.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  }
+]
