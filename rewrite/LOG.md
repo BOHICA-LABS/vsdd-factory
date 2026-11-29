@@ -2777,4 +2777,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   a grammar closed toward refusal, held to `rg` by a differential test) and `fix-gate-plan` (`wpefrs20f`,
   `wf_b2160546-2e3`: a finding's key carries its subject; the test helper's `make_absent`). `fix-lint` is cut
   and waits for its launch, with `spike-bounds` and the spec round after it.
+- 00:27: `fix-lint` launched (`wbjoi6w73`, `wf_587a9a95-084`): the session hook measures the folder the tests'
+  `tmp_path` lives in, through pytest's own factory; the last git mapping gets its test; two small ones from
+  the replay round. Nine workflows run. Still to launch: `spike-bounds`, the spec round.
 
