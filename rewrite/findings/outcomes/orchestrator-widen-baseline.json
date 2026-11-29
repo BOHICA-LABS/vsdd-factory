@@ -24,6 +24,12 @@
   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-wave-checks)"
  },
  {
+  "id": "widen-baseline-r4-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same class as STACK-status-2, written by the confirmer of this unit's fourth round (reported 05:45 on 2026-11-29) from the order of its measured set: landed tests of survey-plan install a stand-in gate and then pop the gate names, which removes the real gates for the rest of the process once gate-plan is on the tree; two tests of gate-plan then fail when they run after them, and pass in the whole suite's order. For the seam fix-gate-registry (in flight; test files only): one fixture restores the registry after every test and fails the test that left it changed. Not this unit's files and not caused by its change.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-gate-registry)"
+ },
+ {
   "id": "WB-baseline-2",
   "outcome": "fixed",
   "what_was_done": "Settled by the fix of WR-baseline-16 in the first fix pass, confirmed: the retry texts name no command line a caller cannot run ('red at <sha> re-attaches by key: rerun the registered red gate'), and `at` is refused for any gate but red; test red::at_red_gate_only.",

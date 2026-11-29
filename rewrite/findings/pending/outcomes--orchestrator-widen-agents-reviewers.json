@@ -1,0 +1,80 @@
+[
+ {
+  "id": "WR-agents-reviewers-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's fix passes, and by this record the files it changed outside its lines are sanctioned: rules/read_walls.py (a word, or the target of an input redirect, that names a device carries no class: the reviewers' ordinary commands name /dev/null and the like, and the rule had refused them as the class outside for every caller that denies it), the rows for them in tests/hooks/cases/ordinary-commands.toml, and the sentence of rewrite/spec/rules/read-walls.md. It was a major on the path of ordinary use in H3's rule, found by this unit's review; the exemption's exact extent is settled by the unit's third round (WR-agents-reviewers-C2-1). Four hunk lines stand in rewrite/plans/widen/wave-2/paths.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; rewrite/plans/widen/wave-2/paths.txt"
+ },
+ {
+  "id": "WB-agents-reviewers-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W11 (the unit wf-maintain, wave 4, which owns the page): the sentence of rewrite/spec/workflows/maintain.md 'each returns sweep data' ends ', except `holdout-eval`, which returns holdout data', as the method holdout-eval is built.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 4, wf-maintain)"
+ },
+ {
+  "id": "WB-agents-reviewers-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product (the test's writes are made on a project whose specification is not yet approved), which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-reviewers-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product (the test's writes are made on a project whose specification is not yet approved), which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product (the test's writes are made on a project whose specification is not yet approved), which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-reviewers-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product (the test's writes are made on a project whose specification is not yet approved), which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WB-agents-reviewers-3",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-reviewers-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-reviewers-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "widen-agents-reviewers-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-20, written by the confirmer of the unit's third round from its own tree: the plugin's total size is over the cap of the lint check L-SIZE on this stack (it first crosses at agents-product). The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The round fix-size-cap is built for one of the three ways and lands only on the user's word; this unit lands after the answer.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Not on the path of ordinary use: lint code only. tests/lint/test_agents_reviewers_files.py keeps a second copy (_tools_in_order) of the expansion of an agent's tool sets that tests/lint/test_agent_files.py::_tools_expected holds. When lint-close takes the unit's rows into test_agent_files, _tools_expected returns the tools in order, t3 compares its set, the order check calls it, and the copy with its agreement test goes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, through the unit close-out (wave 6). Not caused by this unit and not on the path of ordinary use: other harmless data devices (/dev/urandom, /dev/zero, /dev/random) named as a word still read as the class outside for a caller that denies it. Whether the exemption becomes a rule (a character device by stat) in place of a list of names is a decision about a wall and is not taken in a fix round.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

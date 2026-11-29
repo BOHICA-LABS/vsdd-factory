@@ -198,6 +198,25 @@ names: all of 3.2 and 3.3. T4 ties `reads.contains` to `test_policy.nested_class
   name is refused, because such a glob overrides the skip of `.git/info/exclude` (measured with
   ripgrep). Open after the second round: the glob reader models `*` and `?` only (a bracket class is
   read as text), `fix-walls-read-r2-C1-2`, for the round `fix-walls-glob` on the trunk.
+  **Amended on 2026-11-29 by the orchestrating session**, after two passes of `fix-walls-glob` left the class
+  open twice (the Grep tool splits the field into several globs; ripgrep is anchored at more spellings than
+  the reader held; and a correction for reader agents let a search through that the pass before refused): a
+  `Grep` `glob` is judged by over-approximation, and every doubt refuses. (i) The field is split exactly as
+  the Grep tool splits it (at runs of whitespace; a piece holding `{` and `}` kept whole; every other piece
+  split at `,`), and every piece is judged. (ii) The anchor is every directory ripgrep may be started in or
+  given: the session's working directory and E, each lexical and physical; no single reading is chosen.
+  (iii) A wildcard, a class, a brace group and any construct the reader does not model are taken to match
+  whatever would let the piece reach the state directory. (iv) The proof is generated, not chosen: a
+  differential against rg, run both ways the tool spawns it (inside the search directory with `.`; from the
+  session's directory with the absolute path), over globs generated from every spelling of the state
+  directory's path (each suffix with `**/` in front, each proper prefix with `/**` after, each component
+  replaced by `*`, the class and brace forms of a component) and over the ordinary globs, at every placement
+  (the root; a subdirectory with `..` and with the absolute root; the parent by `..` and by its absolute
+  path; a story worktree with the root as path). The rule never allows a call for which rg prints a line
+  under the state directory: soundness, without exception. Every over-refusal is listed in the test by name,
+  and no ordinary glob (`*.rs`, `**/*.md`, `*.[ch]`, `*.{ts,tsx}`, `test_*.py`, `src/**`, `src/**/*.rs`,
+  `docs/**/*.md`) is refused from a placement an ordinary session uses. The confinement of a reader agent's
+  search to a glob's stem holds only where realpath(E) is realpath(cwd) and the field is one piece.
 - **D6.** The allowance above the state directory is measured: `<project root>/.git/info/exclude` has a
   line `.factory/`, `.factory`, `/.factory/` or `/.factory`.
 - **D7.** A `vsdd` call, read by `gate_guard.tool_call` on each segment, reveals: for `list`, the entry

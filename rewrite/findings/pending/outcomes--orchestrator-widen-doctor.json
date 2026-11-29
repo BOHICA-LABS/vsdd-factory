@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WR-doctor-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's second fix pass, confirmed (WR-doctor-C1-1's code part): two one-line hunks in landed tests that doctor's sanctioned files extend. tests/lint/test_lint_check_cmd.py::TestShellSources::test_the_real_tree lists py/vsdd/doctor/shim.sh beside the three shell sources, and tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 holds (\"api\",) in the pinned set; check.py static passes 30 of 30 and both tests pass on the unit's line; each fails on its break. Both hunks are sanctioned: two hunk lines for doctor stand in rewrite/plans/widen/wave-2/paths.txt. The withdrawal the finding asked for is made by this record: WR-doctor-F1-1 and WR-doctor-F1-2 have their outcomes below, so the ledger sends nothing to B0 or G4a for them.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of doctor)"
+ },
+ {
+  "id": "WR-doctor-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Withdrawn in favour of WR-doctor-C1-1 and done there: doctor's hunk lists py/vsdd/doctor/shim.sh in tests/lint/test_lint_check_cmd.py::TestShellSources::test_the_real_tree. Nothing remains for B0.",
+  "where": "next/tests/lint/test_lint_check_cmd.py"
+ },
+ {
+  "id": "WR-doctor-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "Withdrawn in favour of WR-doctor-C1-1 and done there: doctor's hunk holds (\"api\",) in the pinned set of tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2. Nothing remains for G4a.",
+  "where": "next/tests/unit/test_delivery_pr_double.py"
+ },
+ {
+  "id": "WB-doctor-4",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's second fix pass, confirmed (WR-doctor-C1-1's code part): two one-line hunks in landed tests that doctor's sanctioned files extend. tests/lint/test_lint_check_cmd.py::TestShellSources::test_the_real_tree lists py/vsdd/doctor/shim.sh beside the three shell sources, and tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 holds (\"api\",) in the pinned set; check.py static passes 30 of 30 and both tests pass on the unit's line; each fails on its break. Both hunks are sanctioned: two hunk lines for doctor stand in rewrite/plans/widen/wave-2/paths.txt. This is the builder's entry for the pin of the double's handler set.",
+  "where": "next/tests/unit/test_delivery_pr_double.py"
+ },
+ {
+  "id": "WB-doctor-5",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's second fix pass, confirmed (WR-doctor-C1-1's code part): two one-line hunks in landed tests that doctor's sanctioned files extend. tests/lint/test_lint_check_cmd.py::TestShellSources::test_the_real_tree lists py/vsdd/doctor/shim.sh beside the three shell sources, and tests/unit/test_delivery_pr_double.py::test_handlers_cover_d2 holds (\"api\",) in the pinned set; check.py static passes 30 of 30 and both tests pass on the unit's line; each fails on its break. Both hunks are sanctioned: two hunk lines for doctor stand in rewrite/plans/widen/wave-2/paths.txt. This is the builder's entry for the pin of the shipped shell sources.",
+  "where": "next/tests/lint/test_lint_check_cmd.py"
+ },
+ {
+  "id": "WR-doctor-8",
+  "outcome": "fixed",
+  "what_was_done": "The unit's first fix pass wrote the three left-for-builder entries; P3COV-12's is right, and the two whose remainder was worded wrongly are written again below (ORCH-7, P3COV-13). Those two entries are the last recorded for their ids and hold.",
+  "where": "rewrite/findings/pending/outcomes--orchestrator-widen-doctor.json"
+ },
+ {
+  "id": "ORCH-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here, by doctor: the branch lines (delivery.branches measures the integration and the release branch against the host's rules, decision D10, with every cause it cannot measure named and never read as protected) and the delivery.mode lines (local mode says that the two branches are guarded by merge-guard's text rule only). Remainder for K1 (skills-control, wave 3): setup's read-only check that the integration and release branches are protected on the host, said loudly when they are not, through host.protection; setup protects nothing on the host. Remainder for D2 (docs-user, wave 7): the user documents say that local mode is guarded by merge-guard's text rule only.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of skills-control)"
+ },
+ {
+  "id": "P3COV-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here, by doctor: the delivery.mode lines of the first alternative decision D38 implies (local mode's warning beside a configured remote, M2, naming the setting mode = \"pr\"; gone once pr is set). Remainder for K1 (skills-control, wave 3; the plan's F3): setup says that a person creates the remote and sets delivery.mode = \"pr\". A setup step that creates a remote or protects its branches is a new capability, the user's to ask for, and is not built.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (the line of skills-control)"
+ },
+ {
+  "id": "WB-doctor-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1, in the spec round the orchestrating session runs on the trunk after this unit has landed: rewrite/spec/commands/doctor.md gains one sentence: a later unit adds its row whole between the two markers of doctor/table.py, and the table is read afresh at each run. No code change.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WR-doctor-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B3, in the same spec round: rewrite/spec/packaging/python-package.md lists py/vsdd/doctor/ among the paths the shipped Python package carries.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-doctor-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G4a, through the unit close-out (wave 6): the gh double's lookup answers a one-word key for every path of that verb (HANDLERS.get(words) or HANDLERS.get(words[:1])), inside doctor's sanctioned hunk, and no test of the double's owner pins it. One sentence in the double's docstring and a test of the fallback; break: the fallback dropped, after which doctor's api answers fail.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-doctor-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1, through the unit close-out (wave 6): doctor/proc.py imports gates.junit.file_from_classname at call time, a dependency of the doctor package on the gates package that the layering rules do not name. Either the conventions bless a read-only import of a reader helper, or the helper moves to a shared module; one of the two, with the layering check level with it.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-doctor-F1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1, through the unit close-out (wave 6): init gives no warning when the test report is configured and readable but names no files, so the gate's red record cannot say which file a failed case is in. init warns, telling the person to record file=\"<path>\" in the report, and rewrite/spec/commands/gate-red.md says so. doctor's own line for the case (D7) is built.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WR-doctor-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For T1, through the unit close-out (wave 6). The unconditional unlink is gone and its break fails. Left: the error path of doctor/shim.py::_write unlinks the scratch file whenever its bytes are a prefix of the shim, and an empty file is a prefix of anything, so an empty .vsdd-<own pid>.tmp that stood before the install is removed after the install has refused (Errno 17). _write sets a flag once its own open(scratch, 'xb') has succeeded and unlinks on the error path only then; a test: an empty own-pid temporary makes the install refuse and the file stays; break: the prefix-only condition. rewrite/spec/packaging/terminal-shim.md says that a name carrying the installing process's own pid counts as a dead one. Not on the path of ordinary use: it needs a reused pid and loses an empty file.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

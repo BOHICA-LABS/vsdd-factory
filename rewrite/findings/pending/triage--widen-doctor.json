@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-7",
+  "unit": "skills-control"
+ },
+ {
+  "id": "P3COV-13",
+  "unit": "skills-control"
+ },
+ {
+  "id": "WB-doctor-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-doctor-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-doctor-F1-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-doctor-C1-3",
+  "unit": "close-out"
+ }
+]

@@ -42,6 +42,18 @@
   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
  },
  {
+  "id": "widen-status-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. From the unit's third round (reported 03:02 on 2026-11-29), not on the path of ordinary use: in state/status_report.py the answer False of _is_git_cmd lets a failed command other than git pass into the briefing as its own machine text, which topics/briefing.md says never happens; no producer and no test reaches it today. The git-only guard goes (any failed command is machine text, its raw text in detail; the not-a-repository words stay for git's exit 128), or the page says that another command keeps its text; the test and the break as the entry gives them.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
+  "id": "widen-status-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2c, in a round on the trunk after the unit's landing (fix-status; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. From the unit's third round, not on the path of ordinary use: _check_unpushed of state/status_checks.py builds its text from the error and the error's stderr, which the error's message already carries, so the problem line says git's error twice. The message alone; a test with no git on PATH expects the words once; break: the concatenation back.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-status)"
+ },
+ {
   "id": "WR-status-12",
   "outcome": "fixed",
   "what_was_done": "By this record: the two entries the finding names are recorded below as left-for-builder to H9 through the unit close-out, with the ledger's resolution text; the records of WSR-2, WB-gate-wave-7 and WB-status-3 stand as the unit wrote them.",

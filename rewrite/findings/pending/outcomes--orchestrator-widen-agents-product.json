@@ -36,6 +36,24 @@
   "where": "rewrite/STATE.md (Next actions, the spec round after agents-product)"
  },
  {
+  "id": "widen-agents-product-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Not on the path of ordinary use: a branch of a lint helper. In tests/lint/test_agents_product_files.py the guard of _fixed_places for a star in a later comma alternate is reached by no registry row and by no test (the placeholder half has its example). test_the_guards_of_fixed_places_have_examples gains the assertion the entry gives ('.factory/specs/product/supplements/a.md, b*.md' answers the one place); break: the star clause removed.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "widen-agents-product-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The same defect as STACK-wave-checks-1, met from this unit's tree, which stood on wave-checks' earlier commit: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks (widen-wave-checks-r3), which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "widen-agents-product-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The same defect once more, written by the round's second confirmation: fixed by the third round of wave-checks (widen-wave-checks-r3), as widen-agents-product-r3-C1-3.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
   "id": "WR-agents-product-F1-1",
   "outcome": "left-for-builder",
   "what_was_done": "For H6, in a round on the trunk (fix-gate-guard; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use of this unit; the unit lands with it open. The tool_only fix line of rules/gate_guard.py names the accepted form of an argument with a space (single quotes), since a double-quoted argument is refused with gate-guard/tool_only and the line as shipped cannot tell an agent what to change; the rule's test asserts the wording. The round does not change the grammar (caller.ARGUMENT_PATTERN): whether a double-quoted literal with no $, backtick, backslash or ! is admitted is a question for H1 or H6, and the round writes it as a finding if it measures a reason.",

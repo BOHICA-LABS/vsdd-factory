@@ -54,6 +54,12 @@
   "where": "next/tests/unit/test_gate_wave_cli.py; rewrite/plans/widen/wave-2/paths.txt"
  },
  {
+  "id": "widen-wave-checks-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in a round on the trunk after the landing of this unit and of fix-gate-plan (fix-plan-schedule; a hunk line stands for it). Not this unit's code and not on the path of ordinary use: gate-plan's cross test tests/cross/test_wave_checks__gate_plan.py still falls back to a stand-in when the reader of the module map cannot be imported, and with this unit on every tree that half runs on no healthy tree and would hide a broken import of the reader. The reader is imported without the fallback and the stand-in half goes; the stand-in path stays measured by tests/unit/test_gate_plan_route.py.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)"
+ },
+ {
   "id": "WB-wave-checks-7",
   "outcome": "fixed",
   "what_was_done": "By the unit's fix of WR-wave-checks-1, which replaced this entry and was confirmed: treejob._plan_of records the cwd it builds for every command (the detached tree for a command that runs in its own tree, the integration tree for a shared one) and _judge_all stamps each Ran with it, so a report whose file keys are absolute under the tree the command ran in is read (U7, through TJ.run_checks and through bin/vsdd gate wave).",

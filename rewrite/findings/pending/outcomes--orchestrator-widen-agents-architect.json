@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-agents-architect-10",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' stands in rewrite/plans/widen/wave-2/paths.txt with its reason (the launch note's second numbered line asked the unit for the sentence: a module row carries the highest criticality of the capabilities it serves).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt; rewrite/spec/artifacts/module-map.md"
+ },
+ {
+  "id": "WR-agents-architect-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "Sanctioned by the orchestrating session before the seal: the hunk line 'agents-architect  hunk rewrite/spec/artifacts/module-map.md' stands in rewrite/plans/widen/wave-2/paths.txt with its reason (the launch note's second numbered line asked the unit for the sentence: a module row carries the highest criticality of the capabilities it serves).",
+  "where": "rewrite/plans/widen/wave-2/paths.txt; rewrite/spec/artifacts/module-map.md"
+ },
+ {
+  "id": "WR-agents-architect-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Not on the path of ordinary use: the shared predicate schema_method_problems of tests/cross/test_schemas__agents_architect.py has two checks with a measure of their own and no test that fails when one is gutted (a required name in ## Result but outside the data clause; an optional property left unnamed), and its docstring claims a check that no longer exists. Two loudness tests through the predicate, as the entry gives them, and the docstring reworded; breaks: each check gutted in turn.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WR-agents-architect-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6 (the unit lint-close, wave 6). Not on the path of ordinary use: the fallback branch of fixed_place_problems in tests/lint/test_agents_architect_files.py (a stated place whose cited name no registry kind holds) is reached by no test; it works when probed by hand. The loudness test the entry gives; break: the branch made unreachable.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ },
+ {
+  "id": "WB-agents-architect-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For C1, through the unit close-out (wave 6): no unit of the order writes a schema for these fields. `feasibility` (with `ok` and `issues`), `clones_required`, `port_candidates` and `recommended` are read by the spec script and the packet and typed by no schema; until one types them they stay in `data` and are named in the methods' Result, which the unit lint holds. With WB-agents-product-1, the same matter for the product agents.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-agents-architect-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed: 'the story size limit' that methods/story.md's step 3 names has no key and no number in the spec. The page of `gate plan` states it as built (the plan gate's P-SIZE row and the configuration key it reads, with its default), and if the method must then cite the key, that sentence is a finding for a round on this unit's method file.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-agents-architect-3",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-architect-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-architect-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-architect-F2-3",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WR-agents-architect-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as widen-agents-product-r3-C1-1, met on this unit's tree as it was cut (on agents-product's earlier commit): the cross test of agents-product wrote a contract on a story-ready project, whose specification is approved, and the rule artifacts freezes those paths. Fixed and confirmed by the third round of agents-product, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_walls_read__agents_product.py"
+ },
+ {
+  "id": "WB-agents-architect-4",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-architect-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-architect-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-architect-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ },
+ {
+  "id": "WR-agents-architect-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The same failure as STACK-wave-checks-1, met on this unit's tree as it was cut: gate-plan's cross test wrote the module map at a place it typed. Fixed and confirmed by the third round of wave-checks, which is below this unit on the stack.",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py"
+ }
+]

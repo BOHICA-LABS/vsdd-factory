@@ -1,5 +1,9 @@
 [
  {
+  "id": "widen-wave-checks-r3-C1-2",
+  "unit": "fix-plan-schedule"
+ },
+ {
   "id": "WR-wave-checks-14",
   "unit": "fix-wave-checks"
  },

@@ -187,6 +187,14 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   every dimension of an idea's score, "least effort" as much as "best withstands challenge", because the discover
   script takes a geometric mean; `methods/score-ideas.md` says so and no spec page does. W10's spec page states it
   once ("10 best on every dimension; the script takes a geometric mean"), and `score-data.value` stays a number.
+- `skills-control` (K1): from the unit doctor (T1), which built its halves of three findings and left `setup`'s:
+  `ORCH-7`: `setup` checks, read-only and through `host.protection`, that the integration and the release branch are
+  protected on the host, and says so loudly when they are not; it protects nothing on the host (the decision on
+  ORCH-7 asks for a check, not a write). `P3COV-13` (the doctor plan's F3): `setup` says that a person creates the
+  remote and sets `delivery.mode = "pr"`; a step that creates a remote is a new capability and is not built.
+  `P3COV-12` (F3): `setup`'s step that registers the project's Storybook server under the name `storybook`.
+  `doctor`'s own lines for the three are built: read them (`doctor/checks_delivery.py`, `checks_project.py`) and
+  word `setup`'s sentences to them.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

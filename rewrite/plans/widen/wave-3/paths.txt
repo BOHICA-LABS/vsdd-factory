@@ -565,3 +565,6 @@ skills-tools  hunk rewrite/spec/skills/research.md
 skills-tools  hunk rewrite/spec/skills/retro.md
 skills-tools  hunk rewrite/spec/skills/observe.md
 skills-tools  hunk rewrite/spec/skills/export-pdf.md
+# Sanctioned at its close (2026-11-29): one sentence that said the main session runs `vsdd retire` in the research
+# skill; the skill is a fork, and the page takes the sentence of commands/retire.md (WR-skills-tools-7).
+skills-tools  hunk rewrite/spec/topics/artifact-rules.md

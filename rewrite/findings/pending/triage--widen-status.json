@@ -1,5 +1,13 @@
 [
  {
+  "id": "widen-status-r3-C2-1",
+  "unit": "fix-status"
+ },
+ {
+  "id": "widen-status-r3-C2-2",
+  "unit": "fix-status"
+ },
+ {
   "id": "WR-status-10",
   "unit": "fix-status"
  },

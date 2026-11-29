@@ -1,5 +1,9 @@
 [
  {
+  "id": "widen-baseline-r4-C1-1",
+  "unit": "fix-gate-registry"
+ },
+ {
   "id": "widen-baseline-r3-C1-1",
   "unit": "fix-wave-checks"
  },

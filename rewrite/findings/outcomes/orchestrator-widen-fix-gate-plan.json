@@ -1,0 +1,20 @@
+[
+ {
+  "id": "fix-gate-plan-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in a round on the trunk after this round has landed (fix-plan-schedule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not caused by this round: the code is the unit gate-plan's as landed. The schedule job (gates/schedule.py, work) judges the plan gate over the stored waves, of which a first schedule has none, so P-WAVES and P-SCEN are skipped, the job answers passed and stores a layout whose scenario coverage it never judged; the next plain 'gate plan' then fails with P-SCEN. No shipped file leads there yet (the plan workflow is wave 3's wf-plan, which gates on that job's result), so the round lands before wf-plan is cut. The job computes the layout first and evaluates the gate over it (gate_plan.evaluate takes the waves to judge), and stores that same layout only when that evaluation passes; the tests and the break as the entry gives them; plan-schedule.md's sentence 'only when the gate passes' then holds.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)"
+ },
+ {
+  "id": "fix-gate-plan-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, in a round on the trunk after this round has landed (fix-plan-schedule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Caused by this round's fix, not on the path of ordinary use: the subject of P-TEXT:empty_criterion is the whole heading line where the entry and the outcome say the criterion's id, the title lowercases the heading, and no test fails when the subject of P-TEXT:placeholder is dropped. The id as the subject, the title without capitalize(), and the two assertions the entry gives, each with its break.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-plan-schedule)"
+ },
+ {
+  "id": "WR-gate-plan-26",
+  "outcome": "fixed",
+  "what_was_done": "By the round's two passes, confirmed; and by this record the one file the round changed outside its lines is sanctioned: gates/gate_spec.py (one line of measure: the spec gate's finding carries the problem's message as its subject, so that two problems of one file and check are two keys; the twin test test_s_valid_two_unknown_keys_two_keys fails on its break). The round's notes had asked that the spec gate's keys stand as they were; the first confirmation measured that the spec gate breaks the same rule, and the rule is the package's. Keys that changed: P-CITE (located at the citing story, with the cited id), P-GRAPH:dangling (the dependency), P-SCEN (the wave), P-VALID and S-VALID (the message), P-TEXT (its subject). No stored record keys on a gate finding's key: the convergence store keys review-pass findings, and fix stories carry wave-gate keys (read by the round's fixer and named in its outcome). A hunk line stands in rewrite/plans/widen/wave-2/paths.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py; rewrite/plans/widen/wave-2/paths.txt"
+ }
+]

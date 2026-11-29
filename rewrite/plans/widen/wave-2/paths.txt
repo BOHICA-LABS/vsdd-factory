@@ -74,6 +74,48 @@ fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
 fix-gate-plan  hunk next/tests/unit/test_gate_plan_*.py
 fix-gate-plan  hunk next/tests/unit/gate_plan_project.py
 fix-gate-plan  hunk rewrite/spec/commands/gate-plan.md
+# Sanctioned at its close (2026-11-29): part 3 of WR-gate-plan-26 as its first confirmation measured it: the spec
+# gate's rows give two problems of one file and check one key; one line of gate_spec.measure, with a twin test.
+fix-gate-plan  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+
+# A round on the trunk after the landing of fix-gate-plan and wave-checks (2026-11-29, the orchestrating session):
+# the schedule job judges the plan gate over the layout it is about to store (fix-gate-plan-C2-2, a major in landed
+# code that no shipped file reaches yet), the subject of P-TEXT's two rows (fix-gate-plan-C2-1), and gate-plan's
+# cross test with the module map reader without its stand-in half (widen-wave-checks-r3-C1-2).
+fix-plan-schedule  own  rewrite/findings/outcomes/fix-plan-schedule*.json
+fix-plan-schedule  hunk next/plugins/vsdd-factory/py/vsdd/gates/schedule.py
+fix-plan-schedule  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-plan-schedule  hunk next/tests/unit/test_gate_plan_*.py
+fix-plan-schedule  hunk next/tests/cross/test_wave_checks__gate_plan.py
+fix-plan-schedule  hunk rewrite/spec/commands/plan-schedule.md
+
+# A round on the trunk prepared ahead of the user's answer to item 27 of rewrite/STATE.md (the plugin's size cap is
+# reached; ORCH-20). IT LANDS ONLY ON THE USER'S WORD; the number is theirs (2026-11-29, the orchestrating session).
+fix-size-cap  own  rewrite/findings/outcomes/fix-size-cap*.json
+fix-size-cap  hunk next/tests/lint/shipped_lint.py
+fix-size-cap  hunk next/tests/lint/test_lint_tree.py
+fix-size-cap  hunk rewrite/spec/tables/lint-checks.toml
+fix-size-cap  hunk rewrite/spec/packaging/repo-layout.md
+
+# A round on the trunk after the landing of skills-tools (wave 3; 2026-11-29, the orchestrating session): a test that
+# does not fail on its break, a lint pattern that misses a bare plugin variable, and one clause of two methods.
+fix-skills-tools  own  rewrite/findings/outcomes/fix-skills-tools*.json
+fix-skills-tools  hunk next/tests/unit/test_skills_tools_commands.py
+fix-skills-tools  hunk next/tests/lint/test_skills_tools_files.py
+fix-skills-tools  hunk next/plugins/vsdd-factory/methods/research.md
+fix-skills-tools  hunk next/plugins/vsdd-factory/methods/market-intel.md
+
+# A seam on the stack (2026-11-29, the orchestrating session): tests that install a stand-in gate and put the
+# registry back to an absence that no longer holds (STACK-status-2); test files only.
+fix-gate-registry  own  rewrite/findings/outcomes/fix-gate-registry*.json
+fix-gate-registry  own  next/tests/unit/test_gate_registry_*.py
+fix-gate-registry  hunk next/tests/conftest.py
+fix-gate-registry  hunk next/tests/unit/test_status_report.py
+fix-gate-registry  hunk next/tests/unit/test_survey_plan_done.py
+fix-gate-registry  hunk next/tests/unit/test_survey_plan_close.py
+fix-gate-registry  hunk next/tests/unit/test_survey_plan_fixture.py
+fix-gate-registry  hunk next/tests/cross/test_gate_plan__survey_plan.py
+fix-gate-registry  hunk next/tests/cross/test_baseline__survey_plan.py
 
 # The round on the trunk after the landing of schemas (2026-11-28, the orchestrating session): WR-schemas-2 (the
 # structural test compares the whole tree) and WB-gate-wave-8 (the evidence schema declares the wave record's fields).
@@ -313,6 +355,9 @@ status  hunk next/tests/cross/test_config_set__hook_core.py
 # second confirmation, none on the path of ordinary use (the mount repair's real cases; two repairs' proofs).
 fix-status  own  rewrite/findings/outcomes/fix-status*.json
 fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/status_fix.py
+# Two small findings of the unit's third round (widen-status-r3-C2-1, -C2-2).
+fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
 fix-status  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py
 fix-status  hunk next/tests/unit/test_status_*.py
 fix-status  hunk next/tests/hooks/test_status_*.py
@@ -728,6 +773,9 @@ baseline  hunk next/tests/cross/test_baseline__gate_plan.py
 baseline  hunk next/tests/cross/test_baseline__gate_wave.py
 baseline  hunk next/tests/cross/test_baseline__survey_plan.py
 baseline  hunk rewrite/spec/schemas/baseline.schema.json
+# Its fourth round (2026-11-29): a landed test of survey-plan stands a hand-closed standing closure in for a
+# baseline record and fails once the route reads the real record (STACK-baseline-2).
+baseline  hunk next/tests/unit/test_route.py
 
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
 gate-wave  own  next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave*.py
@@ -879,6 +927,11 @@ doctor  hunk next/tests/doubles/gh/control.py
 doctor  hunk rewrite/spec/commands/doctor.md
 doctor  hunk rewrite/spec/packaging/sandbox-needs.md
 doctor  hunk rewrite/spec/packaging/terminal-shim.md
+# Two pins of landed tests that doctor's sanctioned files extend (WR-doctor-C1-1, sanctioned at its close,
+# 2026-11-29): the list of shipped shell sources gains py/vsdd/doctor/shim.sh; the gh double's handler set
+# gains ("api",).
+doctor  hunk next/tests/lint/test_lint_check_cmd.py
+doctor  hunk next/tests/unit/test_delivery_pr_double.py
 
 # tools/check.py but its schema lists (seam 2); the lint files other units do not own.
 lint  own  next/tools/check.py
@@ -1010,6 +1063,10 @@ agents-architect  hunk next/plugins/vsdd-factory/agents/architect.md
 agents-architect  hunk next/tests/hooks/cases/ordinary-commands.toml
 agents-architect  hunk rewrite/spec/agents/architect.md
 agents-architect  hunk rewrite/spec/agents/story-writer.md
+# Sanctioned at its close (2026-11-29), by its launch note's second numbered line: the module map's page says that a
+# module row carries the highest criticality of the capabilities it serves (the architect's half of
+# WB-agents-product-2; WR-agents-architect-10).
+agents-architect  hunk rewrite/spec/artifacts/module-map.md
 
 agents-builders  own  next/plugins/vsdd-factory/methods/ui-tests.md
 agents-builders  own  next/plugins/vsdd-factory/methods/e2e-tests.md
@@ -1084,3 +1141,10 @@ agents-reviewers  hunk rewrite/spec/agents/code-reviewer.md
 agents-reviewers  hunk rewrite/spec/agents/adversary.md
 agents-reviewers  hunk rewrite/spec/agents/scenario-reviewer.md
 agents-reviewers  hunk rewrite/spec/agents/security-reviewer.md
+# Sanctioned at its close (2026-11-29): the reviewers' ordinary commands name a device as a word (/dev/null and the
+# like), which the read-walls rule read as the class outside and refused (WR-agents-reviewers-1, a major on the path
+# of ordinary use, in H3's rule): the exemption, its corpus rows and its spec sentence; the tests for its third round.
+agents-reviewers  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+agents-reviewers  hunk next/tests/hooks/cases/ordinary-commands.toml
+agents-reviewers  hunk rewrite/spec/rules/read-walls.md
+agents-reviewers  hunk next/tests/hooks/test_walls_read_*.py

@@ -1,5 +1,9 @@
 [
  {
+  "id": "widen-agents-product-r3-C1-2",
+  "unit": "lint-close"
+ },
+ {
   "id": "WB-agents-product-1",
   "unit": "close-out"
  },

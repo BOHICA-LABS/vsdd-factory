@@ -38,6 +38,9 @@ and `P/methods/arbitrate.md` are the planner's frame as built. `AF`, for ten age
 | W4 | `list <kind> --json`, `refs <id>`, `coverage --include-walled` (PO), and the closing `gate spec --only <part> --wait 540 --json`, as PO and as UX | L5, X1 |
 | W5 | PO writes a contract, `prd.md`, `brief.md` and a scenario, and reads one; UX writes a screen and a design-system file; both read `P/templates/`, `P/assets/design-system/` and start the spike runner | X2 |
 | W6 | A direct dispatch (skills `brief`, `author`): the body's `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md` (F1) | L2 |
+| W7 | The architect's half of `intake` step 2: the architecture overview and the module map are written at the places the registry gives (`overview.md` and `modules.toml` under the architecture directory), which the method states; a write there passes the hooks and `validate` knows the path (added by hand on 2026-11-29, from the unit's third round: `WR-agents-product-C1-1`) | L6 (`test_the_stated_places_equal_the_required_set`: the stated set equals the set derived from `policy/artifacts.toml`) |
+| W8 | The supplements of `requirements` step 1 and `intake` step 2: `supplements/nfr.md`, `supplements/errors.md` and `supplements/interfaces.md` under the product directory, as the method states them; none is guessed (added by hand with W7) | L6 |
+| W5, corrected | W5's writes are made on a project whose specification is not yet approved: on a story-ready project the rule `artifacts` freezes the spec paths (added by hand with W7; `widen-agents-product-r3-C1-1`) | X2 |
 
 | # | Must be refused | Test |
 |---|---|---|

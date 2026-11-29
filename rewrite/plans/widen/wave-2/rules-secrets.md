@@ -298,6 +298,25 @@ open list). A web tool's input: every string at any depth. `secret_globs`: `glob
 the exception and the permit. A second checker, written from SPEC's sentence with `urlsplit`, and a
 differential test over generated calls (T18).
 
+**Amended on 2026-11-29** (by the orchestrating session, from findings of the build and of the fourth
+round; the sentences above stand where this note does not name them).
+
+- *`urlsplit` and `urllib.parse.quote` (3.3, D4, row 7 of the table; `WB-rules-secrets-1`).* Shipped
+  Python imports nothing of `urllib`: the offline lint of `tools/check.py`
+  (`shipped_python_is_offline_stdlib`) refuses it in every module under the plugin's `py/`. The rule
+  therefore carries two spellings of its own. The host of an address is read by `_AUTHORITY_RE` of
+  `SEC` (the text between `http://` or `https://` and the first `/`, `?`, `#` or blank). The
+  percent-encoded value of D4 is `events._percent_encode`, byte for byte
+  `urllib.parse.quote(value, safe="")`, and a test holds the two equal. The tests, S5's second checker
+  among them, may import `urllib`; they are not shipped. The encoder is private to `events` and `SEC`
+  calls it across the module line: a public name for it is H1's, through `close-out`
+  (`WR-rules-secrets-F2-1`).
+- *Files (section 2; `widen-rules-secrets-r4-C1-6`).* New, and the unit's own:
+  `TH/fixtures/rules-secrets/`, the recorded help texts of the two programs
+  (`curl-8.5.0-help-all.txt`, `curl-8.5.0-requires-parameter.txt`, `wget-1.25.0-help.txt`), from which
+  the fourth round's tests take every option they try. Their line in `paths.txt` is
+  `rules-secrets  own  next/tests/hooks/fixtures/rules-secrets/*`.
+
 ## 6. Findings
 
 **`P3OPS-16`** (assigned). 1, the ten credential paths: `SECRET_FILES` (T1). 2, kept as data with a

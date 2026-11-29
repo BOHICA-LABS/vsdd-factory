@@ -19,7 +19,7 @@ Proposed resolution: The feature, wave, verify and maintain surveys return, and 
 
 ## P3OPS-12 (major; review pass 3; left-for-builder)
 
-Earlier outcome: Not at slice depth: closure records gained the plain-object baseline field the ingest and import packages extend (G7), and the store is ready for the inherited-test list through closure records. G7 and G2 deliver the rest.
+Earlier outcome: Built here: part 1 (the identities the baseline measures, and the gates judge only their own and the recorded ones: `grn::own_no_rerun`, `grn::takes_at_base`); part 3 (a fixed test is no longer inherited: `grn::fixed_then_regressed`, the reference being the story's base report). Remainder for G5: part 2 (one readiness condition); for S2a: the closure's list of fixed tests.
 
 Files: records/baseline.md, records/closure.md
 
@@ -113,7 +113,7 @@ Proposed resolution: Kept, narrowed: one table of record kind to cap (policy/ or
 
 ## WB-artifacts-rule-5 (minor; widening artifacts-rule, builder; left-for-builder)
 
-Earlier outcome: For H4, in a round on the trunk after the unit's landing (fix-artifacts-rule; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. F5 of the plan, in the same round: the five class names are public constants of state/digests.py and state/artifact_lock.py reads them; l::tie then holds the two modules without the names being spelled twice. A hunk line for state/digests.py stands for the round.
+Earlier outcome: For S1, through the unit close-out (wave 6). The names are public constants of state/digests.py and state/artifact_lock.py reads them; the tie test fails when a name is spelled again at module level. It does not fail when a class name is written as a literal at a call inside governs. The tie becomes one on behaviour: with each of artifact_lock's three names patched to a class no glob holds, the answer of governs moves for a guidance file, the brief and a set file; break: the inline literals. Not on the path of ordinary use.
 
 Files: 
 

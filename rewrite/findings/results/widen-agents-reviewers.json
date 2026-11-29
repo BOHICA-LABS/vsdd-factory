@@ -1,0 +1,294 @@
+{
+ "logs": [
+  "Review of agents-reviewers: Not done. Changes are needed before landing. Three majors on the path of ordinary use stay open for another round: WR-1 (owned by H3, with a missing 1.4 row in A6b's plan), WR-3 and WR-4. Four other findings stay open off the path: WR-2, WR-5 and WR-6 (major) and WR-7 and WR-8 (minor).\n\nTree: the working tree matches the mark d3a11d3b2 file for file. Every changed path is in the unit's paths.txt lines, or is one of its own record files under rewrite/findings. No changed file is git-ignored, and nothing points into the main checkout.\n\nWord-diff of the four extended files: the only words removed are in the adversary's list sentence.\n\nThe four 1.4 rows (W2, W3, W4, W5) hold where I ran them through the real entry points:\n- W2: env start, env stop and path pass gate-guard as the evaluator and the ui-reviewer. The real CLI answers ok false with error and log.\n- W3: a review-report Write passes for the adversary, code-reviewer, ui-reviewer and security-reviewer. It is blocked for the scenario-reviewer, which is evidence for WR-2.\n- W4: the lint and x3 hold.\n- W5: the story-path tests and the node suites pass.\nW1 also holds.\n\nDepartures:\n- The R5 departure the builder reported is not right (WR-2).\n- The R10 Finish wording the builder reported is right.\n- Departures not reported: review-diff and code-reviewer claim a story-loop step, ui-review uses the wrong location root, and R6's 'Fix anything' bullet is dropped (WR-6).\n\nInterfaces: 28 checked, 21 as promised.\n- 3.1: 5 of 6 (the code-reviewer's description is wrong).\n- 3.2: 8 of 10 (R5 is placed in two methods that have no lens; R6 is short a bullet).\n- 3.3: 8 of 12 (review-wave, review-scenarios, review-diff and ui-review differ).\n\nBreaks: I applied them in a clone of the last mark, in the scratchpad, as ORCHESTRATION section 3 gives it.\n- All twelve breaks the builder listed fail their tests (the plan's t1 to t8 and t10, plus x3).\n- Eleven breaks of my own pass silently. They back WR-3, WR-4 and WR-5. A twelfth (an ungranted vsdd command in review-specs.md) was caught only by a cross test, by accident.\n\nOutcomes: TOY-1 is confirmed. toy-build.js line 4298 has 'holdout-eval', and node test 6b fails when 'evaluate' is put back.\n\nBuilder's filed findings: WB-1 (W11, as the plan asks) is right. WB-2 (A2a) and WB-3 (G5) are right: both cross tests also fail on a clone of the base 6562de8d (2 failed, 3 passed, 1 skipped), so they are not this unit's.\n\nResults file: rewrite/findings/sources/extra-widen-agents-reviewers-review.json. 8 findings, 6 blocker or major.",
+  "Round 1 for agents-reviewers: 7 of 8 fixes confirmed, 4 still open.",
+  "Round 2 for agents-reviewers: 3 of 4 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-agents-reviewers",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/agents-reviewers",
+  "base": "6562de8d281f9344a180ff62f704fb4f8dac5aa3",
+  "marks": {
+   "built": "d3a11d3b2f1ac5387f5bcb80f413acb793ad0eb0",
+   "fix-1": "5b3b991558e4157c25c7fc128486da0aea356bb1",
+   "fix-2": "e6aaf8e8a3214dd75f29bd38894d50fe6bbe5b0c"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-agents-reviewers.json",
+    "widen-agents-reviewers-fix.json",
+    "widen-agents-reviewers-confirm.json",
+    "widen-agents-reviewers-fix-2.json",
+    "widen-agents-reviewers-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-agents-reviewers.json",
+    "rewrite/findings/sources/extra-widen-agents-reviewers-review.json",
+    "rewrite/findings/sources/extra-widen-agents-reviewers-fix.json",
+    "rewrite/findings/sources/extra-widen-agents-reviewers-confirm.json",
+    "rewrite/findings/sources/extra-widen-agents-reviewers-fix-2.json",
+    "rewrite/findings/sources/extra-widen-agents-reviewers-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the four reviewer agents (code-reviewer, holdout-evaluator, scenario-reviewer, ui-reviewer), the ten methods, additions to adversary.md, security-reviewer.md, review-story-diff.md and security-review.md (additions only; word-diff shows the one sanctioned removal, the list sentence), the unit lint t1-t10 with the loudness tests, cross tests x1 (real gate-guard hook runs; evaluator's `path` call blocked) and x3 (sweep-data against the four R9 carriers), and the six spec-agent edits. All 11 plan-exact breaks fail loudly. Checks: build --check clean; check.py static passed; pytest line 716 passed, 12 skipped, 1 xfailed, the only 2 failures pre-existing foreign cross tests (filed); node suites 132 pass; spec lint 0 problems. Ledger: no finding assigned; TOY-1 verified already fixed by the fence owner on this tree; maintain.md's W11 sentence filed for W11. Blocked: no.",
+   "mark": "d3a11d3b2f1ac5387f5bcb80f413acb793ad0eb0",
+   "files_changed": 29,
+   "tests": [
+    {
+     "test": "t1 test_frame (tests/lint/test_agents_reviewers_files.py)",
+     "state": "passed"
+    },
+    {
+     "test": "t2 test_methods_listed",
+     "state": "passed"
+    },
+    {
+     "test": "t3 test_tools",
+     "state": "passed"
+    },
+    {
+     "test": "t4 test_method_frame",
+     "state": "passed"
+    },
+    {
+     "test": "t5 test_result_names_the_data",
+     "state": "passed"
+    },
+    {
+     "test": "t6 test_commands_fit_the_row",
+     "state": "passed"
+    },
+    {
+     "test": "t7 test_report_sentence",
+     "state": "passed"
+    },
+    {
+     "test": "t8 test_finding_shape",
+     "state": "passed"
+    },
+    {
+     "test": "t9 test_broken_files_are_named (TestBrokenFilesAreNamed, 10 loudness tests)",
+     "state": "passed"
+    },
+    {
+     "test": "t10 test_score_ideas_serves_the_adversary",
+     "state": "passed"
+    },
+    {
+     "test": "x1 tests/cross/test_gate_guard__agents_reviewers.py (3 tests: commands pass as their agents through the real hook; vsdd path HS-001 as the evaluator blocked with gate-guard; the run set agrees with the shipped files)",
+     "state": "passed"
+    },
+    {
+     "test": "x3 tests/cross/test_schemas__agents_reviewers.py (3 tests: schema requires the three properties; each R9 carrier names them; the stripped-Result check is loud)",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "t1: ## Severity moved below ## Inputs (scratch copy)",
+     "test_that_failed": "t1 test_frame \u2014 'the frame sections are out of order'"
+    },
+    {
+     "applied": "t1: 'A method not in this list' dropped from code-reviewer.md",
+     "test_that_failed": "t1 test_frame \u2014 '## Method lacks the frame sentence'"
+    },
+    {
+     "applied": "t2: review-wave dropped from adversary.md's list",
+     "test_that_failed": "t2 test_methods_listed \u2014 lists [...] outside the plan's list"
+    },
+    {
+     "applied": "t3: Grep added to the holdout-evaluator's tools",
+     "test_that_failed": "t3 test_tools \u2014 'tools [...] do not write out its sets'"
+    },
+    {
+     "applied": "t3: Write given to the scenario-reviewer",
+     "test_that_failed": "t3 test_tools \u2014 same check, by name"
+    },
+    {
+     "applied": "t4: the id-to-path sentence added to holdout-eval.md",
+     "test_that_failed": "t4 test_method_frame \u2014 'carries an id sentence, but no owner is of that form'"
+    },
+    {
+     "applied": "t4: the screenshot sentence deleted from ui-review.md",
+     "test_that_failed": "t4 test_method_frame \u2014 'lacks the screenshot sentence'"
+    },
+    {
+     "applied": "t5: claim_checks dropped from ui-review.md",
+     "test_that_failed": "t5 test_result_names_the_data \u2014 '## Result does not name `claim_checks`'"
+    },
+    {
+     "applied": "t6: vsdd ... path HS-001 added to holdout-eval.md",
+     "test_that_failed": "t6 test_commands_fit_the_row \u2014 'no [callers] group of holdout-evaluator holds it'; x1's test_path_as_the_evaluator_is_blocked shows the same call really blocked"
+    },
+    {
+     "applied": "t7: `sha` written for `commit` in review-diff.md",
+     "test_that_failed": "t7 test_report_sentence \u2014 'does not name the frontmatter key `commit`'"
+    },
+    {
+     "applied": "t8: scenario-reviewer named as an owner in review-scenarios.md",
+     "test_that_failed": "t8 test_finding_shape \u2014 'the Shape step does not name the owner `product-owner`' and 'owner scenario-reviewer is not in the schema's enum'"
+    },
+    {
+     "applied": "x3: R9 stripped from review-scenarios.md",
+     "test_that_failed": "x3 test_a_method_without_the_sentence_is_named \u2014 problems name the method; also t9's fixture equivalents in TestBrokenFilesAreNamed"
+    }
+   ],
+   "spec_readback": "The six spec agent files read back against the files built, each addition under \"Is given\" or \"Returns\": holdout-evaluator.md \u2014 \"and where the scenario files are: a path each, or the scenario directory, in which a scenario's file is `<id>.md`\" (D5); ui-reviewer.md \u2014 \"its screenshots stay in the temporary directory and the report names them\" (D7) and \"`measurements` go in `summary`: review data has no such field\" (D6); code-reviewer.md \u2014 \"With no specification to cite, a critical or high finding of `review-diff` is anchored by `repro`\" (D8); adversary.md \u2014 \"`reviewed_sha` is copied from the task\" (D8); scenario-reviewer.md \u2014 \"`owner` is always `product-owner`; `summary` carries counts only. In `maintain` it fills sweep data when the step gives that schema\" (D6), its last sentence also in security-reviewer.md. spec_lint: 0 problems. The step-5 diff rule holds: git diff --word-diff of the four extended files removes one span only, the list sentence of adversary.md the plan sanctions. The maintain.md (W11) sentence is filed as a finding, not an edit, per the plan.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"30/30 checks passed ... check: static passed\" | pytest line: \"2 failed, 716 passed, 12 skipped, 1 xfailed in 313.32s (0:05:13)\"; the two failures are tests/cross/test_walls_read__agents_product.py::test_calls_pass and tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules, both failing identically on the base commit run alone before any change of mine (explicable, not load: the first is agents-product's cross test whose contract Write the landed artifacts rule freezes with tag artifacts/artifact_frozen; the second writes the module map at .factory/modules.toml while the reader reads the registry glob .factory/specs/architecture/modules.toml) \u2014 recorded as WB-agents-reviewers-2 and -3 | node --test: \"pass 132, fail 0, cancelled 0, skipped 0, todo 0\" | spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 106 topic, 12 workflow; 0 problem(s)\" | my 25 new tests: \"25 passed\" | unit.sh mark: \"d3a11d3b2f1ac5387f5bcb80f413acb793ad0eb0\"",
+   "tests_passed": 716,
+   "tests_failed": 2,
+   "findings_fixed": 1,
+   "findings_left": [],
+   "new_findings": 3,
+   "departures_from_plan": [
+    "review-scenarios.md carries R5 (the on-demand report step) although its 3.3 entry names no lens: the plan's own count \u2014 'The eight with a lens apply R5' over the ten new methods, pattern-sweep and holdout-eval excepted \u2014 puts review-scenarios among the eight, and t7's 'eight and no other' is checked that way (WITH_LENS/NO_REPORT in the lint).",
+    "The plan's R10 Finish line reads 'Stop it the same way: `vsdd -C <project dir> env stop`' and the built holdout-eval.md/ui-review.md carry it in those words; my lint pins the shipped sentence as its constant. (First build wrote 'Stop the product the same way'; corrected to the plan's words before the final mark.)"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/agents/code-reviewer.md",
+    "rewrite/spec/agents/holdout-evaluator.md",
+    "rewrite/spec/agents/scenario-reviewer.md",
+    "rewrite/spec/agents/ui-reviewer.md",
+    "rewrite/spec/agents/adversary.md",
+    "rewrite/spec/agents/security-reviewer.md"
+   ],
+   "deferred": [
+    "Step prompts and the review skill's prompt: the workflow units / skills-authoring (plan 1.3)",
+    "verdicts.REVIEW_METHODS beyond the story: verdicts-rest (plan 1.3)",
+    "The per-method rows of the 62 new methods move into test_agent_files at lint-close (wave 2 ORDER section 3; my rows stay in tests/lint/test_agents_reviewers_files.py until then)",
+    "Feature flags sections and hand:<12 hex> items: flags-duties and hand-commits; room kept (D9, plan 1.3)",
+    "The toy-build.js method name (B5): already changed by the fence owner to 'holdout-eval' on this tree; verified (TOY-1 recorded)"
+   ],
+   "needs": [
+    {
+     "from_unit": "rewrite/plans/widen/wave-2/ORDER.md",
+     "what": "No need beyond N1 to N5: seam 2's tables, agents-product's score-ideas.md line, schemas' sweep-data, gate-guard's decide_tool_call and jobs-rest's registered env start/stop were all on the base and were coded against as promised.",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-agents-reviewers-1",
+     "file": "rewrite/spec/workflows/maintain.md",
+     "package": "W11",
+     "blocking": false
+    },
+    {
+     "id": "WB-agents-reviewers-2",
+     "file": "next/tests/cross/test_walls_read__agents_product.py",
+     "package": "A2a",
+     "blocking": false
+    },
+    {
+     "id": "WB-agents-reviewers-3",
+     "file": "next/tests/cross/test_wave_checks__gate_plan.py",
+     "package": "G5",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [
+    "next/tests/cross/test_gate_guard__agents_reviewers.py",
+    "next/tests/cross/test_schemas__agents_reviewers.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Changes are needed before landing. Three majors on the path of ordinary use stay open for another round: WR-1 (owned by H3, with a missing 1.4 row in A6b's plan), WR-3 and WR-4. Four other findings stay open off the path: WR-2, WR-5 and WR-6 (major) and WR-7 and WR-8 (minor).\n\nTree: the working tree matches the mark d3a11d3b2 file for file. Every changed path is in the unit's paths.txt lines, or is one of its own record files under rewrite/findings. No changed file is git-ignored, and nothing points into the main checkout.\n\nWord-diff of the four extended files: the only words removed are in the adversary's list sentence.\n\nThe four 1.4 rows (W2, W3, W4, W5) hold where I ran them through the real entry points:\n- W2: env start, env stop and path pass gate-guard as the evaluator and the ui-reviewer. The real CLI answers ok false with error and log.\n- W3: a review-report Write passes for the adversary, code-reviewer, ui-reviewer and security-reviewer. It is blocked for the scenario-reviewer, which is evidence for WR-2.\n- W4: the lint and x3 hold.\n- W5: the story-path tests and the node suites pass.\nW1 also holds.\n\nDepartures:\n- The R5 departure the builder reported is not right (WR-2).\n- The R10 Finish wording the builder reported is right.\n- Departures not reported: review-diff and code-reviewer claim a story-loop step, ui-review uses the wrong location root, and R6's 'Fix anything' bullet is dropped (WR-6).\n\nInterfaces: 28 checked, 21 as promised.\n- 3.1: 5 of 6 (the code-reviewer's description is wrong).\n- 3.2: 8 of 10 (R5 is placed in two methods that have no lens; R6 is short a bullet).\n- 3.3: 8 of 12 (review-wave, review-scenarios, review-diff and ui-review differ).\n\nBreaks: I applied them in a clone of the last mark, in the scratchpad, as ORCHESTRATION section 3 gives it.\n- All twelve breaks the builder listed fail their tests (the plan's t1 to t8 and t10, plus x3).\n- Eleven breaks of my own pass silently. They back WR-3, WR-4 and WR-5. A twelfth (an ungranted vsdd command in review-specs.md) was caught only by a cross test, by accident.\n\nOutcomes: TOY-1 is confirmed. toy-build.js line 4298 has 'holdout-eval', and node test 6b fails when 'evaluate' is put back.\n\nBuilder's filed findings: WB-1 (W11, as the plan asks) is right. WB-2 (A2a) and WB-3 (G5) are right: both cross tests also fail on a clone of the base 6562de8d (2 failed, 3 passed, 1 skipped), so they are not this unit's.\n\nResults file: rewrite/findings/sources/extra-widen-agents-reviewers-review.json",
+   "tests_rerun": "- build.py --check: 'all generated copies are current'.\n- check.py static: '30/30 checks passed; SKIP gen_reference; check: static passed'.\n- pytest line, run as the task gives it (tests/cross included): '2 failed, 716 passed, 12 skipped, 1 xfailed in 313.69s'. The same counts as the builder. The two failures are tests/cross/test_walls_read__agents_product.py::test_calls_pass and tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules. Both also fail on a clone of the base 6562de8d, so they were already failing before this unit. Every target of the line exists; none was dropped.\n- node --test: 'pass 132, fail 0'.\n- spec_lint: '0 problem(s)'.\n- ruff F821/F822: clean.\n- ruff default rule set: 2 errors (F401 and E713, WR-8).\n- The unit's 25 tests under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and a TMPDIR symlink with a space: 25 passed.\n- build.py was not run without --check, because nothing changed.",
+   "interfaces_checked": 28,
+   "interfaces_as_promised": 21,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 8,
+   "blockers": 0,
+   "majors": 6
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All eight review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/agents-reviewers. Finding 1: read_walls.py's Bash word lookup now exempts /dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty and /dev/fd/<n> (no class, like the temp directory); all six curl/wget/playwright commands are corpus entries agents-reviewers-1..6, break proven. Finding 2: R5 deleted from review-wave.md and review-scenarios.md; WITH_LENS is the eight lens methods, NO_REPORT dropped. Finding 3: PINNED and AGENT_PINNED tables hold the untested 5.1/3.1/3.3 sentences, and the tools line is compared in order. Finding 4: t6 judges every (file, agent) pair via _command_pairs/LISTERS; x1 rebuilt on the same pairs. Finding 5: _data_problems, _report_problems and _method_problems report absent/empty required, frontmatter and METHOD_OWNERS keys by name. Finding 6: review-diff's When is 'The lens `diff [base]` of an on-demand review.' (agent description follows), ui-review's .factory rooting fixed, and all eight new review methods end ## Do not with 'Fix anything.'/'Report what you did not read.'. Finding 7: adversary spec adds score data, code-reviewer spec reads (sweep, findings, fixable); '(enforced)' marked only on enforced reads in ui-reviewer.md and holdout-evaluator.md, with git stated as row-refused. Finding 8: unused Path import dropped, positive-form predicates, one _sweep_field_problems for both x3 tests. Interface changes other units are built against: none \u2014 every promised name of plan section 3 keeps its shape; the lint's NO_REPORT constant is gone (WITH_LENS is its replacement) and _data_problems/_report_problems gained optional stand-in arguments, both additive. Hunks outside the unit's own paths.txt lines, each at the finding's direction: py/vsdd/rules/read_walls.py and tests/hooks/cases/ordinary-commands.toml (both belong to the read-walls rounds by line; the finding named them). The 1.4 plan row the finding asks for could not be written (rewrite/plans/ is closed to this unit); its proposed text is recorded in the outcomes file. Two foreign defects recorded; neither blocks this unit (agents-product's third round and fix-plan-schedule's sanctioned hunk own them). Mark: 5b3b991558e4157c25c7fc128486da0aea356bb1.",
+     "mark": "5b3b991558e4157c25c7fc128486da0aea356bb1",
+     "tests_passed": 726,
+     "tests_failed": 2,
+     "checks": "build.py --check: 'all generated copies are current' (exit 0). check.py static: '30/30 checks passed ... check: static passed' (exit 0). Pytest line in one process (tests/unit/test_e2e_probe.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/cross tests/lint): 726 passed, 12 skipped, 1 xfailed, 2 failed in 702s \u2014 the two failures are the foreign cross tests WR-agents-reviewers-F1-1 (test_walls_read__agents_product.py::test_calls_pass, product-owner Write of a new contract blocked artifacts/artifact_frozen; the agents-product round-3 meeting, unowned by this unit) and WR-agents-reviewers-F1-2 (test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules, the module-map reader cannot read the map at the place the test writes it; the fix-plan-schedule hunk paths.txt already sanctions), each reproduced alone, not load failures. No test of the set failed and passed on rerun, so no load finding. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 132 pass, 0 fail. rewrite/tools/spec_lint.py: '0 problem(s)'. Both findings JSON files parse as arrays. Ran as the pytest line's lint portion earlier: tests/lint alone 550 passed, 2 skipped, 1 xfailed. The whole-suite sentence was not run: this fixer ran only the named line, per the task.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-reviewers-F1-1",
+       "file": "next/tests/cross/test_walls_read__agents_product.py",
+       "package": "A2a",
+       "blocking": false
+      },
+      {
+       "id": "WR-agents-reviewers-F1-2",
+       "file": "next/tests/cross/test_wave_checks__gate_plan.py",
+       "package": "G6a",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark 5b3b9915. The worktree's changed and untracked files match the mark blob for blob. I ran each check myself:\n- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: '30/30 checks passed', gen_reference SKIP (D2 not built), 'check: static passed', exit 0.\n- node --test (workflows, conformance): 132 tests, 132 pass, 0 fail.\n- spec_lint.py: '0 problem(s)'.\n- ruff over the unit's three Python files and read_walls.py: 'All checks passed!' with --select F821,F822, with the repo config, and with --isolated. The reviewer's F401 and E713 are gone.\n\nThe pytest line as given ran in one process, tests/cross included: '2 failed, 726 passed, 12 skipped, 1 xfailed in 517.09s'. Every target exists, so none was dropped, and build.py was not run because I changed none of its sources. The two failures belong to other units:\n- tests/cross/test_walls_read__agents_product.py::test_calls_pass. The product-owner's Write of a contract exits 10 [artifacts/artifact_frozen]. The test is agents-product's (A2a); the rule is artifacts-rule's (H4).\n- tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules. The module map is written at .factory/modules.toml, but checks.modules reads the [module-map] glob. The test is gate-plan's (G5).\nBoth fail again when run alone, and both fail the same way on a clone of the base 6562de8d, so neither is load and neither comes from this unit. They are C1-5 and C1-6 in the sources file. The unit's own cross tests pass: 6 passed.\n\nBreaks, each in a clone of the mark run from its next/ with the unit's .venv python:\n- WR-1: with the exemption removed, test_ordinary_commands_run_unblocked fails, and each of agents-reviewers-1 to -6 exits 10 [read-walls/class_denied]. With it, all six exit 0. 'cat /dev/fd/../../etc/passwd' as the evaluator still exits 10 (abspath first).\n- WR-2: R5 put back into review-scenarios.md or review-wave.md fails t4, t7 and t9.\n- WR-3: each of the eight cuts (1) to (8) fails t4 or t1. The reversed tools line also fails test_a_reversed_tools_line_is_named.\n- WR-4: 'env start' added to review-specs.md, or 'gate wave' added to ui-reviewer.md, fails t6 and x1.\n- WR-5: renaming review-data's required fails t5; dropping [review-report].frontmatter fails t7; dropping review-diff from AF's code-reviewer row fails t4.\n- WR-6 (3): the cut Do-not bullets fail t4. WR-6 (1), the review-diff When revert, also fails t4.\n- WR-7: reverting either agent wording, or cutting the git sentence, fails t1.\n- WR-8: _sweep_field_problems returning [] fails test_a_method_without_the_sentence_is_named.\n\nStill not tested: the WR-6 (1) description and the WR-6 (2) rooting, which together gave 595 passed. The fixer's A6b plan row for 1.4 is recorded as text in its outcome file, because rewrite/plans is closed to it; it is for the orchestrating session.\n\nThe 1.4 rows W1 to W5 hold again:\n- W1, W3 and W4: t1 to t7, x3.\n- W2: x1, through run_hook.\n- W5: the story-path tests and the node suites are green, and test_agent_files is unchanged.\n\nOne mishap: my first break script, named breaks.py in the shared scratchpad, overwrote a file of that name that another session had put there; that session later rewrote it. I left it alone and kept my own scripts in a mktemp directory. All four scratch directories I made are removed.",
+     "checked": 8,
+     "confirmed": 7,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all four findings of the second round in /Users/jmagady/dev2/vsdd-factory-units/agents-reviewers. WR-6: the two unpinned texts are now pinned in next/tests/lint/test_agents_reviewers_files.py (PINNED['ui-review'] rooting sentence; AGENT_PINNED['code-reviewer'] description sentence); reverting either shipped sentence fails t4 or t1 by name (verified with scratch reverts). C1-1: '- Design the fix.' restored before '- Fix anything.' in next/plugins/vsdd-factory/methods/review-specs.md and pinned (PINNED['review-specs']); verified revert fails t4 naming the sentence. C1-2: the device sentence added to rewrite/spec/rules/read-walls.md's Bash bullet and four holdout-evaluator corpus entries (agents-reviewers-7..10: /dev/stdout, /dev/fd/2, /dev/tty, '< /dev/stdin') added to next/tests/hooks/cases/ordinary-commands.toml; break verified three ways by narrowing the exemption in read_walls.py (fails at entry 7, at 8 with the prefix dropped, at 10 with /dev/stdin dropped), then restored byte-identical. C1-3: _tools_in_order's unknown-name branch now delegates to af._tools_expected so the order check can no longer disagree with t3's set check on membership, with a new agreement test over every AGENT_TOOL_SETS row; the literal deletion of _tools_in_order stays gated on lint-close taking the 3.1 rows into test_agent_files (that file is the lint unit's), recorded in the docstring. Two files outside my paths.txt lines were changed as assigned fixes and are named hunks of this round: rewrite/spec/rules/read-walls.md (fix-walls-read's/fix-walls-glob's hunk; finding C1-2's spec sentence) and next/tests/hooks/cases/ordinary-commands.toml (hunks of other units; the four corpus entries C1-2 asks for). Every target of the pytest line exists; none dropped. The line ran in one process: 2 failed, 727 passed, 12 skipped, 1 xfailed \u2014 both failures are in cross tests of other units, fail alone too (not load), concern nothing my unit ships, and are reported as foreign defects WR-agents-reviewers-F2-1 (agents-product's cross test blocked by artifact_frozen) and -F2-2 (gate-plan's cross test writes the module map off the registry's [module-map].glob). None of the four known load-flaky tests failed. My unit's own tests are all green. The whole suite was not run, per this task's override; scratch files I made were removed. Mark recorded.",
+     "mark": "e6aaf8e8a3214dd75f29bd38894d50fe6bbe5b0c",
+     "tests_passed": 859,
+     "tests_failed": 2,
+     "checks": "build.py --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed; PASS event_schema_is_the_shipped_file; check: static passed'. Pytest line in one process (tests/unit/test_e2e_probe.py, test_story_ready.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/cross, tests/lint): '2 failed, 727 passed, 12 skipped, 1 xfailed in 388.70s' \u2014 the 2 failures are the foreign cross tests reported above, each reproduced alone and diagnosed in extra-widen-agents-reviewers-fix-2.json; every test of my unit and both my test files pass. Node suites: 'tests 132, pass 132, fail 0'. spec_lint.py: '0 problem(s)'. Both findings JSON files parse as arrays (outcomes/widen-agents-reviewers-fix-2.json, sources/extra-widen-agents-reviewers-fix-2.json). Mark: e6aaf8e8a3214dd75f29bd38894d50fe6bbe5b0c.",
+     "foreign_defects": [
+      {
+       "id": "WR-agents-reviewers-F2-1",
+       "file": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass",
+       "package": "A2a",
+       "blocking": true
+      },
+      {
+       "id": "WR-agents-reviewers-F2-2",
+       "file": "next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules",
+       "package": "G5",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree: the worktree matches the mark refs/widen/agents-reviewers/last = e6aaf8e8 (every tracked and untracked file compared). It has not changed since the mark, so that tree is the one judged, and the break clone was cut from it as ORCHESTRATION.md section 3 gives. I changed no source, so build.py was not run.\n\nResults of the checks:\n- build.py --check: 'build --check: all generated copies are current', exit 0.\n- check.py static: '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed', exit 0.\n- node --test (workflows and conformance): 'tests 132, pass 132, fail 0'.\n- spec_lint.py: '0 problem(s)', exit 0.\n- ruff check --select F821,F822 and default ruff over the unit's lint file, its two cross tests and read_walls.py: 'All checks passed!' both times.\n- The pytest line, run as given in one process, tests/cross included (the task says both that cross stays out and that the line holds it; I ran the line as written). No target was missing. Result: '2 failed, 727 passed, 12 skipped, 1 xfailed in 300.97s'.\n\nThe two failures are not this unit's, and neither is caused by this round's diff:\n- tests/cross/test_walls_read__agents_product.py::test_calls_pass: '[artifacts/artifact_frozen ...]' on the product-owner's Write.\n- tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules: 'the module map cannot be read (No such file or directory): no trivial route'.\nBoth fail again run alone in the worktree, and identically on a clone of the base 6562de8d. They are already recorded under WR-agents-reviewers-C1-5 and F2-1 (A2a/H4) and C1-6 and F2-2 (G5/G6a). I did not write them a second time.\n\nBeside the fix (corpus readers): five hook files read the corpus beside test_ordinary_commands: test_walls_read_corpus, test_gate_guard_bash, test_gate_guard_subcommands, test_auto_allow_inputs and test_walls_write_examples. Run in the clone, they gave '278 passed, 1 xfailed', so entries agents-reviewers-7 to -10 break no other rule.\n\nRows of 1.4: W1 to W4 hold (t1, t2, t4 to t7, x1 and x3 pass). The unit's two cross tests, test_agents_reviewers_files, test_agent_files and test_roster_lint gave '173 passed, 1 skipped'. The skip is roster_lint's E1 part 2. W5 holds: the story-path tests and the node suites pass, and this round did not touch review-story-diff.md or security-review.md.\n\nBreaks, each in the clone of the mark, run with the checkout's .venv python. Baseline of the lint file: '30 passed'.\n- WR-6 (2): ui-review step 4 put back to 'relative to the tree root, a file you read'. t4 fails with \"methods/ui-review.md: lacks the pinned sentence 'relative to the tree root, under `.factory/` relative to the project root'\".\n- WR-6 (1): code-reviewer description put back to \"Use for the story loop's `diff` lens ...\". t1 fails with \"agents/code-reviewer.md: lacks the pinned sentence 'Use for the lens `diff [base]` of an on-demand review'\".\n- C1-1: '- Design the fix.' cut from review-specs.md. t4 fails with \"methods/review-specs.md: lacks the pinned sentence 'Design the fix.'\". The plan's 3.3 'Not: design the fix.' holds, and the DO_NOT_ENDING check still passes.\n- C1-2: each device name dropped from _DEVICES in turn, and the /dev/fd/ prefix emptied. test_ordinary_commands fails each time at its own entry:\n  - /dev/null at agents-reviewers-1\n  - /dev/stdin at agents-reviewers-10\n  - /dev/stdout at agents-reviewers-7\n  - /dev/stderr at agents-reviewers-5\n  - /dev/tty at agents-reviewers-9\n  - the prefix at agents-reviewers-8\n  The spec sentence stands in read-walls.md as proposed.\n- C1-3: the fall-through put back to 'out.append(name)'. The lint file still gives '30 passed', the new agreement test included, so no test fails on the change.\n\nEvery file the clone's breaks changed was put back and compared with cmp against the worktree. Both scratch directories I made were removed by their exact paths, along with the probe script.\n\nHunks: read-walls.md and ordinary-commands.toml lie outside this unit's lines of paths.txt. The fixer named them as hunks, and they are for the orchestrating session to decide.\n\nFiles written:\n- rewrite/findings/outcomes/widen-agents-reviewers-confirm-2.json (C1-3)\n- rewrite/findings/sources/extra-widen-agents-reviewers-confirm-2.json (C2-1)\nBoth parse as arrays.",
+     "checked": 4,
+     "confirmed": 3,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-agents-reviewers-C1-3",
+    "severity": "minor",
+    "file": "next/tests/lint/test_agents_reviewers_files.py",
+    "problem": "Outcome 'fixed' is not true. _tools_in_order is still a second copy of af._tools_expected: it keeps its seven mirrored branches. The changed fall-through does nothing today, because af._tools_expected's own fall-through returns {name}. Reverting it to 'out.append(name)' in a clone of the mark gave '30 passed', so the new test_tools_order_expansion_agrees_with_the_frame does not fail on the change. The change also hides the finding's own case. When af gains a set name with an ordered expansion that only af knows, the agreement test now passes, and t1 checks that set's tools in sorted order, not in af's order. With the old fall-through, the agreement test would have failed and pointed at the missing branch. Off the path of ordinary use: lint code only.",
+    "proposed_fix": "Record it as left-for-builder for B6 (lint-close), as the finding first proposed. When lint-close takes the 3.1 rows into tests/lint/test_agent_files.py, have _tools_expected return the tools in order (a list), have t3 compare set() of it, and make _tools_order_problems call af._tools_expected. Then delete _tools_in_order and test_tools_order_expansion_agrees_with_the_frame; the latter also pins af's private fall-through for an unknown name. Break: give a row in AGENT_TOOL_SETS a set name only af knows; one function then carries it to both checks.",
+    "packages": [
+     "B6"
+    ]
+   },
+   {
+    "id": "WR-agents-reviewers-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+    "problem": "New. Caused by the fix of WR-1 (the code) and shown up by the fix of C1-2 (the spec sentence). The device exemption is wider than read-walls.md now states it. (1) The spec says '/dev/fd/<n>', but _DEVICE_PREFIXES = ('/dev/fd/',) exempts any path below it. (2) The spec says 'a word', but every read target is exempted, input-redirect targets included. Measured through the real hook as vsdd-factory:holdout-evaluator: 'cat /etc/hosts' exits 10 [read-walls/class_denied], while 'cat /dev/fd/3/etc/hosts', 'cat /dev/fd/x/secret' and 'grep -c item < /dev/fd/3/secret' each exit 0. On Linux, /dev/fd/<n>/<path> reads below an open directory descriptor. Off the path of ordinary use: it needs a descriptor opened first.",
+    "proposed_fix": "In _device_target, use re.fullmatch(r'/dev/fd/[0-9]+', target) in place of the prefix. In read-walls.md, make the sentence 'a word, or the target of an input redirect, naming /dev/null, /dev/stdin, /dev/stdout, /dev/stderr, /dev/tty or /dev/fd/<n> (n a descriptor number) carries no class'. Add a case to tests/hooks/test_walls_read_rule.py where 'cat /dev/fd/3/etc/hosts' as holdout-evaluator exits 10 with read-walls/class_denied, while corpus entries agents-reviewers-8 and -10 still pass. Break: put the prefix back and the case fails.",
+    "packages": [
+     "H3"
+    ]
+   }
+  ]
+ }
+}

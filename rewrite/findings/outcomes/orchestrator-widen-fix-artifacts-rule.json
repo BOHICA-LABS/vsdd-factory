@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WB-artifacts-rule-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S1, through the unit close-out (wave 6). The names are public constants of state/digests.py and state/artifact_lock.py reads them; the tie test fails when a name is spelled again at module level. It does not fail when a class name is written as a literal at a call inside governs. The tie becomes one on behaviour: with each of artifact_lock's three names patched to a class no glob holds, the answer of governs moves for a guidance file, the brief and a set file; break: the inline literals. Not on the path of ordinary use.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-artifacts-rule-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S2b, through the unit close-out (wave 6). state/commits.py was rightly left alone by the round. Git's D records now have two readers, changed_paths(root, deletions=True) and commits._deleted_paths with its own loop, whose docstring is true only of the default; the flush calls changed_paths with the keyword in place of the join and _deleted_paths goes; break: the keyword dropped from the flush's call fails test_flush_commits_deletions.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-artifacts-rule-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the spec round the orchestrating session runs on the trunk after this round has landed: 'The lock' of rewrite/spec/commands/validate.md says that a file deleted since the last state commit is weighed the same way in a whole-tree run and under --changed (a deleted frozen file, or a deleted file of the locked set while its approval no longer holds, is artifact_frozen; a deleted set file adds no row at .factory/specs), as two tests of the round hold it.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ }
+]

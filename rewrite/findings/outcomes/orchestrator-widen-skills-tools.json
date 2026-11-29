@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-skills-tools-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. tests/unit/test_skills_tools_commands.py::test_export_lines passes with the set-up line dropped: the double's not-set-up state comes from the environment, not from whether the set-up ran, so 'its set-up command, then the same command works' is measured only in name. The npx double writes a marker only on the set-up form; the test asserts the marker absent after the refusal, runs the set-up entry, and reruns under the state the marker gives. Break: the set-up line dropped, after which the rerun exits 2.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)"
+ },
+ {
+  "id": "WR-skills-tools-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. _framing_line_problems of tests/lint/test_skills_tools_files.py refuses only the braced form of a plugin variable; a defaulted or a bare one in a prose line passes. The pattern covers the braced, the defaulted and the bare form on every line, with the case the entry gives; break: the present pattern.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)"
+ },
+ {
+  "id": "WR-skills-tools-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3b, in a round on the trunk after the unit's landing (fix-skills-tools; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. For A3's two method files, taken into the same round: the Result section of methods/research.md and methods/market-intel.md says '`blocked`, `environment`: no topic or no input path', which, read alone, stops a typed research run of the skill (it is given no input path). The clause becomes 'no topic, no input named, and no collected inputs' in both, inside the frame the agent units' lint holds. Probe P10-2 (the orchestrating session's, after this unit has landed) measures the forked run end to end.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-skills-tools)"
+ },
+ {
+  "id": "WB-skills-tools-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B8, in the spec round the orchestrating session runs on the trunk after this unit has landed: item 89 of rewrite/spec/topics/platform-proven-7.md gains the sentence the check of probe round 9 supports ('The fork's SubagentStart, tool calls and SubagentStop carry agent_type <plugin>:<agent> and an agent_id, with the agent file's effort; the main session takes no turn after it.'), with the result of probe P10-2 when it is run.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WR-skills-tools-7",
+  "outcome": "fixed",
+  "what_was_done": "By the unit's first fix pass, confirmed; and by this record the one file it changed outside its lines is sanctioned: rewrite/spec/topics/artifact-rules.md, one sentence (the main session runs `vsdd retire` in the defer skill, and for a research report when the person asks), which is the sentence of commands/retire.md; the research skill is a fork and gives the main session no turn. A hunk line stands in rewrite/plans/widen/wave-3/paths.txt.",
+  "where": "rewrite/spec/topics/artifact-rules.md; rewrite/plans/widen/wave-3/paths.txt"
+ }
+]

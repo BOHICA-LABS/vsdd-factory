@@ -1,0 +1,18 @@
+[
+ {
+  "id": "widen-agents-reviewers-r3-C1-1",
+  "unit": "fix-size-cap"
+ },
+ {
+  "id": "WB-agents-reviewers-1",
+  "unit": "wf-maintain"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-3",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-agents-reviewers-C1-4",
+  "unit": "close-out"
+ }
+]
