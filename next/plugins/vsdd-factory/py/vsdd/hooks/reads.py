@@ -370,7 +370,7 @@ def glob_stem_path(tool: str, tool_input: dict, cwd: str) -> tuple[str, str]:
     first wildcard, brace or backslash component — joined to ``path`` or
     ``cwd`` as typed, its lexical and physical form. The path the glob's
     prefix spells, which the rule judges beside the search root, one
-    reading among the anchors ripgrep may be started in or given (finding
+    reading among the spellings the two spawns of rg give it (finding
     fix-walls-read-r2-C1-2). ``("", "")`` for a ``Glob`` (the
     pattern's prefix is the search root's own) and when the glob has no
     literal components. A field the tool splits into more than one piece has
@@ -415,11 +415,13 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     the gitignore-style filter of the files below ``path`` or ``cwd`` —
     ripgrep's ``--glob`` — so an absolute glob keeps ``path`` or ``cwd``
     for its base, its leading ``/`` is dropped (finding
-    fix-walls-read-r2-C1-1), and its literal prefix joins nothing: the
-    anchor of a glob that holds ``/`` is every directory ripgrep may be
-    started in or given — the working directory and the search root, each
-    lexical and physical, and the rule reads a spelling at each
-    (finding fix-walls-glob-r2-C1-1) — so E for a ``Grep`` stays ``path``
+    fix-walls-read-r2-C1-1), and its literal prefix joins nothing: a glob
+    that holds ``/`` is matched by ripgrep at the walked path, spelled by
+    the spawn — inside the search directory with target ``.``, or from the
+    session's directory with the absolute path — and the rule reads the
+    spelling of the state directory each spawn matches at, by ripgrep's own
+    strip (finding fix-walls-glob-r2-C2-1) — so E for a ``Grep`` stays
+    ``path``
     or ``cwd`` and the
     glob field is judged, split the way the tool splits it, by the rule's
     Grep branch (finding
@@ -477,8 +479,9 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
     if tool == "Grep":
         # a Grep glob's literal prefix joins no search root (finding
         # fix-walls-read-r2-C1-2): the root ripgrep searches is path or
-        # cwd, and its anchor is every directory it may be started in or
-        # given — working directory and search root alike — so joining the
+        # cwd, and a '/'-holding glob is matched at the walked path of the
+        # spawn — inside the search directory, or by name from the
+        # session's directory — so joining the
         # prefix would move the judged root
         # below a directory the glob's own text names — the glob field is
         # judged, split the way the tool splits it, by the rule's Grep

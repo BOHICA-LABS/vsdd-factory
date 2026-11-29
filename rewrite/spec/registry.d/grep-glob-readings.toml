@@ -1,0 +1,9 @@
+# Addition by the round fix-walls-anchor (2026-11-29): the reading of a Grep
+# glob moved out of [[rule:read-walls]] to its own file, to keep that file
+# under the size limit of the design's rules.
+# Same format as rewrite/spec/registry.toml.
+
+[topic.grep-glob-readings]
+summary = "How the read-walls rule reads a Grep glob field: the tool's own split, the gitignore reading of a piece, the strip of ripgrep's two spawns, the fail-closed readings, and the stem confinement."
+group = "rules"
+sources = ["hooks.md#2.10", "hooks.md#2.11.2"]

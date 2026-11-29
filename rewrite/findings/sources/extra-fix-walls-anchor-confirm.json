@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-walls-anchor-C1-1",
+  "origin": "fix-walls-anchor, confirmation",
+  "severity": "major",
+  "where": "rewrite/spec/rules/read-walls.md (the Grep, Glob bullet)",
+  "problem": "This round's change to the spec caused it: it dropped two facts about the Glob pattern split that the code still implements, with no code change behind the removal. (1) 'A leading `./` or `~` component is no mark: `./` is kept and resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the shell reader expands a home.' This is the ruling of fix-walls-read-C2-2, marked fixed and pinned in T9 as <base>/~/x. (2) The example '`src/link/../holdout/*.md`, with `src/link` a link into the state directory, only at the physical one', cut to '(`.factory/stories/../holdout/*.md` searches `.factory/holdout`)'. git diff HEAD shows both removals. reads.py's split is unchanged apart from docstrings. The file is now 16271 bytes, against spec_lint's MAX_BYTES of 16384, which suggests the lines were cut to make room. The spec no longer says what the code does for these patterns, a regression of a sentence an earlier pass confirmed. Not on the path of ordinary use.",
+  "proposed_resolution": "Restore both sentences verbatim in the Grep, Glob bullet of rewrite/spec/rules/read-walls.md. To stay under spec_lint's 16 KB limit, move the Grep glob reading (the split, the strip rule, the over-approximations, the cwd-empty rule and the stem confinement, now lines 69 to 107) into its own spec file, following the layout in rewrite/spec/README.md, with its registry entry, and link it from the bullet as [[topic:<its id>]]. Check: python3 -B rewrite/tools/spec_lint.py prints 0 problems, and the T9 rows of tests/hooks/test_walls_read_reads.py that pin './' and '~' still pass. Break: restoring the sentences without the split fails spec_lint's size check.",
+  "packages": [
+   "H3"
+  ],
+  "on_slice_path": false
+ }
+]

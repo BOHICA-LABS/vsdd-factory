@@ -478,38 +478,30 @@ def _grep_glob_form(forms, root: Path, tool_input, cwd) -> Path | None:
     directory's path makes the search read it whatever the exclude file
     holds. The glob is judged whatever the anchor (finding
     fix-walls-glob-C1-1), at every spelling ripgrep can match the walked
-    directories at — the anchor being every directory ripgrep may be started
-    in or given, the payload's working directory and E, each lexical and
-    physical, no single reading chosen, because the Grep tool spawns rg
-    inside the search directory with target ``.`` and, when rg is found by
-    name on PATH, from the session's directory with the absolute path (a
-    code reading of the installed tool, [[topic:hook-platform-facts]]);
-    measured with ripgrep 15.2.0, where ``rg -n attacker -g
-    'factory-project/**' factory-project`` run from the project's parent
-    prints the holdout line. The candidate spellings are the state
-    directory's bare name, which a glob without ``/`` matches at any depth
-    whatever the anchor is; its path relative to the payload's working
-    directory, when the state directory lies below it; the typed ``path``
-    joined with the state directory's parts below E; its path relative to E
-    itself, the anchor of the tool's ordinary spawn (finding
-    fix-walls-glob-C1-1); and, where the spawn can show rg an unstripped
-    absolute path (finding fix-walls-glob-r2-C1-1), the state directory's
-    parts below E joined to E's absolute parts — physical when
-    ``realpath(E)`` climbs out of the working directory, whose walked
-    spellings keep the target's ancestors — measured, where ``rg -n
-    attacker -g '**/factory-project/**'`` run from a subdirectory with the
-    absolute search root prints the holdout line — and lexical beside the
-    physical when E's lexical form differs from its physical form, a path
-    typed through a symlink. At a canonical E at or below the working
-    directory no absolute spelling is read: rg there matches a
-    ``/``-holding glob relative to the search root, so ``**/src/**`` from
-    the canonical root of a project under a directory ``src`` is an
-    ordinary search the tool cannot leak. A
-    glob that can match the state directory at any one spelling refuses.
-    Every brace expansion of the glob, escapes removed and read as a
-    gitignore glob — ``**`` matches any number of components, and ``*`` and
-    ``?`` match a leading ``.`` too — is judged at each spelling; unreadable
-    braces refuse, fail closed."""
+    directories at, computed by ripgrep's own strip (finding
+    fix-walls-glob-r2-C2-1): the Grep tool spawns rg inside the search
+    directory with target ``.`` and, when rg is found by name on PATH, from
+    the session's directory with the absolute path (a code reading of the
+    installed tool, [[topic:hook-platform-facts]]); the ordinary spawn
+    matches a glob at the state directory's parts below the search
+    directory, the by-name spawn at the walked path with rg's working
+    directory removed as a byte prefix where it begins it — measured with
+    ripgrep 15.2.0, where ``rg -n attacker -g 'factory-project/**'
+    factory-project`` run from the project's parent prints the holdout
+    line, and ``rg -n attacker -g '**/src/**'`` run at the canonical root
+    of a project under a directory ``src`` prints nothing. The by-name arm
+    matches relative to the working directory where the strip applies, and
+    as the whole lexical path where it does not; beside the rule, the bare
+    name, the working-directory relative path and the typed ``path`` stay
+    as stated over-approximations, and a payload without a working
+    directory reads both absolute spellings, and each absolute spelling's
+    walked text stripped at every byte offset — with no working directory
+    any byte offset may be the strip — fail closed (finding
+    fix-walls-glob-r2-C2-2). A glob that can match the state directory at
+    any one spelling refuses. Every brace expansion of the glob, escapes
+    removed and read as a gitignore glob — ``**`` matches any number of
+    components, and ``*`` and ``?`` match a leading ``.`` too — is judged
+    at each spelling; unreadable braces refuse, fail closed."""
     lexical, physical = str(forms[0]), str(forms[-1])
     for relative in _state_readings(root, cwd, tool_input, lexical, physical):
         if _glob_overrides(tool_input, relative):
@@ -517,30 +509,170 @@ def _grep_glob_form(forms, root: Path, tool_input, cwd) -> Path | None:
     return None
 
 
+def _components(text: str) -> tuple[str, ...]:
+    """The components of a walked path as rg's walker carries them: runs of
+    ``/`` as separators, a ``.`` component dropped (measured: a leading
+    ``./`` of the typed path is not walked), a ``..`` kept as the component
+    it spells, empties dropped."""
+    return tuple(part for part in text.split("/") if part and part != ".")
+
+
+def _components_kept(text: str) -> tuple[str, ...]:
+    """The components of a walked remainder with a ``.`` kept: rg drops only
+    a leading ``./`` of the candidate path, before its strip (finding
+    fix-walls-anchor-r2-C1-1), so a ``.`` the strip leaves at the
+    remainder's head, or one inside it, stays in the path the glob is
+    matched at — and ``*`` matches it. Read beside :func:`_components`,
+    which only drops; empties dropped, a ``..`` kept as the component it
+    spells."""
+    return tuple(part for part in text.split("/") if part)
+
+
+def _on_disk_spelling(real: str) -> str | None:
+    """The on-disk spelling of a resolved path — each component replaced by
+    the parent directory's entry that names it, the exact name when one
+    matches, else the entry :func:`os.path.samefile` identifies (finding
+    fix-walls-anchor-r2-C1-2). rg strips with ``getcwd``, which returns the
+    names on disk; on a case-insensitive file system the payload's cwd text
+    can hold a case the disk does not, and the real path read from the
+    payload keeps it, where the on-disk spelling is what rg's working
+    directory spells. ``None`` when a parent directory cannot be read or a
+    component is found in none of its entries: the walked path is kept
+    whole, fail closed."""
+    if real == "/":
+        return real
+    parts = real.split("/")
+    if not parts or parts[0] != "":
+        return None
+    current = ""
+    for index in range(1, len(parts)):
+        part = parts[index]
+        if not part:
+            return None
+        parent = current or "/"
+        try:
+            with os.scandir(parent) as entries:
+                names = [entry.name for entry in entries]
+        except OSError:
+            return None
+        if part not in names:
+            chosen = None
+            for name in names:
+                try:
+                    if os.path.samefile(
+                        os.path.join(parent, name), os.path.join(parent, part)
+                    ):
+                        chosen = name
+                        break
+                except OSError:
+                    continue
+            if chosen is None:
+                return None
+            part = chosen
+        current = os.path.join(parent, part)
+    return current
+
+
+def _byname_readings(
+    readings: list[tuple[str, ...]],
+    typed, cwd: str, lexical: str, physical: str, below: tuple[str, ...],
+) -> None:
+    """The by-name spawn's readings, one rule over every spelling the tool
+    may give rg for the search root (a code reading of the installed tool,
+    [[topic:hook-platform-facts]]): the walked path — the spelling joined
+    with the state directory's parts below it — with ripgrep's working
+    directory removed as a byte prefix where it begins the walked text, one
+    leading ``/`` removed, the remainder split at ``/``; the walked path's
+    parts kept whole wherever a base does not strip it (finding
+    fix-walls-glob-r2-C2-1). Each strip base is judged on its own, failing
+    closed: rg's override root is its working directory read by ``getcwd``,
+    the real path, and ``PWD`` is its fallback — so where the payload's cwd
+    text is a symlinked spelling, the walked path begins with the text and
+    not with the real path, rg matches it whole, and the whole reading
+    stands beside the text's stripped one. The strips are by bytes, not by
+    components — a working directory whose name is a byte prefix of a
+    sibling's leaves ``-project/.factory`` standing (measured). Read in
+    turn: the ``path`` as typed, not normalized (``sub/../alias`` is walked
+    as written, a leading ``./`` dropped, runs of ``/`` as given), the
+    working directory joined with a relative ``path``, raw and normalized,
+    and the real path of the spelling. Each stripped remainder is read with
+    its ``.`` components kept beside the reading that drops them — rg drops
+    only a leading ``./`` of the candidate path (finding
+    fix-walls-anchor-r2-C1-1) — and a third strip base stands beside the
+    real path and the cwd text: the on-disk spelling of the real path,
+    which is what ``getcwd`` answers and a case-insensitive file system
+    can distinguish from the payload's spelling (finding
+    fix-walls-anchor-r2-C1-2); unreadable, the walked path is kept whole,
+    fail closed."""
+    candidates: list[str] = []
+    if isinstance(typed, str) and typed:
+        if os.path.isabs(typed):
+            candidates.append(typed)
+        else:
+            candidates.append(os.path.join(cwd, typed))
+    candidates.extend([lexical, physical])
+    real = os.path.realpath(cwd)
+    on_disk = _on_disk_spelling(real)
+    forced_whole = on_disk is None
+    strips = [real, cwd]
+    if on_disk is not None and on_disk != real:
+        strips.insert(1, on_disk)
+    for candidate in candidates:
+        walked = candidate + "/" + "/".join(below)
+        stripped_all = True
+        for base in strips:
+            if walked.startswith(base):
+                rest = walked[len(base):]
+                if rest.startswith("/"):
+                    rest = rest[1:]
+                readings.append(_components(rest))
+                readings.append(_components_kept(rest))
+            else:
+                stripped_all = False
+        if not stripped_all or forced_whole:
+            readings.append(Path(walked).parts)
+
+
 def _state_readings(
     root: Path, cwd, tool_input, lexical: str = "", physical: str = ""
 ) -> list[tuple[str, ...]]:
     """The component tuples a ``--glob`` of the call can match the state
-    directory at (finding fix-walls-glob-C1-1): the bare name, judged
-    whatever the anchor; the path relative to the working directory when the
-    state directory lies below it; the typed ``path`` joined with the state
-    directory's parts below E when E is typed and the state directory lies
-    below it; the path relative to E, the anchor of the tool's ordinary
-    spawn, when the state directory lies below E; and — read only where the
-    spawn can show rg an unstripped absolute path (finding
-    fix-walls-glob-r2-C1-1) — the state directory's parts below E joined to
-    E's absolute parts, physical when ``realpath(E)`` is not at or below
-    ``realpath(cwd)`` (the tool's absolute target keeps its walked spelling
-    only where E climbs out of the working directory), lexical beside the
-    physical when E's lexical form differs from its physical form (a path
-    typed through a symlink is walked as it is spelled). At a canonical E at
-    or below the working directory the tool starts rg inside the canonical
-    search directory, or with the canonical absolute path whose walked
-    spellings rg matches relative to the search root, so no absolute
-    reading is added — a ``**``-glob naming an ancestor of the project
-    there, ``**/src/**`` for a project under a directory ``src``, is an
-    ordinary search the tool cannot leak. Each reading only adds refusals.
-    Duplicates dropped, order stable."""
+    directory at: one rule taken from ripgrep's own strip (finding
+    fix-walls-glob-r2-C2-1), read for each of the two spawns the Grep tool
+    makes (a code reading of the installed tool,
+    [[topic:hook-platform-facts]]). For the ordinary spawn, rg inside the
+    search directory with target ``.``, the state directory's parts below
+    the search directory. For the by-name spawn, rg from the session's
+    directory with the absolute path, the walked path — the spelling of the
+    search root joined with the state directory's parts below it — with
+    ripgrep's working directory removed as a byte prefix where it begins
+    the walked text, one leading ``/`` removed, split at ``/``; the walked
+    path's parts kept whole wherever a strip base does not strip it
+    (:func:`_byname_readings`). The state directory's parts below the
+    search root are read resolved, and, where a case-insensitive file
+    system makes the spellings differ, read again without case, in the
+    on-disk spelling the walker displays (finding
+    fix-walls-anchor-r2-C1-2). A canonical E at or below the working
+    directory is therefore read stripped to the state directory's path
+    relative to the working directory (its own name when E is the working
+    directory), so a ``**``-glob naming an ancestor of the project there,
+    ``**/src/**`` for a project under a directory ``src``, is an ordinary
+    search the tool cannot leak (measured, ripgrep 15.2.0); a path typed
+    through a link to the project, or to the project root inside it, is
+    walked as it is spelled and refuses. Kept beside the rule as stated
+    over-approximations: the bare name, which a glob without ``/`` matches
+    at any depth whatever the anchor is; the state directory's path
+    relative to the working directory; and the typed ``path``'s components
+    joined with the parts below E. A payload without a working directory is
+    failed closed (finding fix-walls-glob-r2-C2-2): the spawn's anchor is
+    then unknown — any byte offset of the walked text may be the strip the
+    unknown working directory removes — so both absolute spellings, the
+    lexical and the physical, are read wherever the state directory lies
+    below E, and each absolute spelling's walked text is read stripped at
+    every byte offset, the remainder one leading ``/`` removed and split at
+    ``/``, a ``.`` kept beside the drop (finding
+    fix-walls-anchor-r2-C1-1). Each reading only
+    adds refusals. Duplicates dropped, order stable."""
     readings: list[tuple[str, ...]] = [(".factory",)]
     relative = _state_relative(root, cwd)
     if relative is not None:
@@ -550,39 +682,62 @@ def _state_readings(
     )
     if isinstance(typed, str) and typed and not os.path.isabs(typed) and cwd:
         base = os.path.realpath(os.path.join(cwd, typed))
-        below = _resolved_parts(root / ".factory", Path(base))
-        if below:
+        below_typed = _resolved_parts(root / ".factory", Path(base))
+        if below_typed:
             readings.append(
-                tuple(part for part in typed.split("/") if part and part != ".")
-                + below
+                _components(typed)
+                + below_typed
             )
-    # the tool's ordinary spawn anchors the glob at the search directory:
-    # the state directory's parts relative to E (finding
+    # the tool's ordinary spawn anchors the glob at the search directory
+    # itself: the state directory's parts below E (finding
     # fix-walls-glob-C1-1); E's lexical and physical forms resolve to the
     # same parts, one reading
-    for form in (lexical, physical):
-        if not form:
-            continue
-        below = _resolved_parts(root / ".factory", Path(form))
-        if below:
-            readings.append(below)
-    # the absolute spellings, read only where the spawn can show rg an
-    # unstripped absolute path (finding fix-walls-glob-r2-C1-1): E's
-    # physical absolute parts when realpath(E) climbs out of the working
-    # directory, E's lexical parts beside them when the spelling differs —
-    # a path typed through a symlink (measured: '**/link/**' beside a path
-    # typed through a link to the project reads in, while '**/src/**' from
-    # the canonical root of a project under a directory 'src' prints
-    # nothing)
-    if lexical and physical and cwd:
-        real_cwd = os.path.realpath(cwd)
-        real_physical = os.path.realpath(physical)
-        below = _resolved_parts(root / ".factory", Path(real_physical))
-        if below is not None:
-            if _resolved_parts(Path(real_physical), Path(real_cwd)) is None:
-                readings.append(Path(physical).parts + below)
-            if Path(lexical).parts != Path(physical).parts:
-                readings.append(Path(lexical).parts + below)
+    below = (
+        _resolved_parts(root / ".factory", Path(physical))
+        if physical
+        else None
+    )
+    if below is None and physical:
+        # on a case-insensitive file system the payload's spelling of the
+        # working directory can differ in case from the state directory's
+        # on-disk ancestors, and the case-sensitive comparison above reads
+        # the state directory as outside the search root while rg, walking
+        # the target as the payload spells it, displays it below: the
+        # folded comparison keeps the readings, fail closed (finding
+        # fix-walls-anchor-r2-C1-2)
+        below = _folded_parts_below(root / ".factory", Path(physical))
+    if below:
+        readings.append(below)
+    if below is not None:
+        if not cwd:
+            # no working directory to strip with: the by-name spawn's
+            # anchor is unknown, and any byte offset of the walked text may
+            # be the strip rg's unknown working directory removes. Both
+            # absolute spellings read whole, and each absolute spelling's
+            # walked text read at every byte offset — the remainder, one
+            # leading '/' removed, split at '/' — fail closed (finding
+            # fix-walls-glob-r2-C2-2)
+            readings.append(Path(physical).parts + below)
+            readings.append(Path(lexical).parts + below)
+            walked_texts = [physical, lexical]
+            if isinstance(typed, str) and typed and os.path.isabs(typed):
+                walked_texts.append(typed)
+            for text in walked_texts:
+                walked = text + "/" + "/".join(below)
+                for offset in range(len(walked)):
+                    rest = walked[offset:]
+                    if rest.startswith("/"):
+                        rest = rest[1:]
+                    readings.append(_components(rest))
+                    # a '.' the offset leaves at the remainder's head, or
+                    # one inside it, stays in the path rg matches: rg drops
+                    # only a leading './' of the candidate path (finding
+                    # fix-walls-anchor-r2-C1-1)
+                    readings.append(_components_kept(rest))
+        else:
+            _byname_readings(
+                readings, typed, cwd, lexical, physical, below
+            )
     unique: list[tuple[str, ...]] = []
     for reading in readings:
         if reading not in unique:
@@ -592,13 +747,12 @@ def _state_readings(
 
 def _state_relative(root: Path, cwd: str) -> tuple[str, ...] | None:
     """The state directory's path relative to the working directory the
-    Grep tool runs in — one of the anchors, the working directory beside E,
-    each lexical and physical, that ripgrep may be started in or given
-    (finding fix-walls-read-r2-C1-2). ``None`` when no working directory is
-    given or the state directory is not below it; the other readings then
-    carry the spellings the walked paths can hold (finding
-    fix-walls-glob-C1-1, and fix-walls-glob-r2-C1-1 for where the absolute
-    spellings are read)."""
+    Grep tool runs in, kept as a stated over-approximation beside the
+    strip rule of :func:`_state_readings` (finding fix-walls-read-r2-C1-2).
+    ``None`` when no working directory is given or the state directory is
+    not below it; the other readings then carry the spellings the walked
+    paths can hold (finding fix-walls-glob-C1-1, and fix-walls-glob-r2-C2-1
+    for the one rule that reads them)."""
     if not cwd:
         return None
     try:
@@ -845,6 +999,24 @@ def _resolved_parts(inner: Path, outer: Path) -> tuple[str, ...] | None:
         ).parts
     except ValueError:
         return None
+
+
+def _folded_parts_below(inner: Path, outer: Path) -> tuple[str, ...] | None:
+    """The parts of ``inner`` below ``outer`` where a case-insensitive file
+    system makes the spellings differ (finding fix-walls-anchor-r2-C1-2):
+    the resolved parts compared without case, the tail given in the on-disk
+    spelling, which is what the walker displays below the target. ``None``
+    when the folded comparison also fails — the state directory is then
+    genuinely outside the search root."""
+    whole = Path(os.path.realpath(str(inner))).parts
+    prefix = Path(os.path.realpath(str(outer))).parts
+    if len(whole) < len(prefix):
+        return None
+    if [part.lower() for part in whole[: len(prefix)]] != [
+        part.lower() for part in prefix
+    ]:
+        return None
+    return whole[len(prefix):]
 
 
 def _same_or_below(inner: Path, outer: Path) -> bool:

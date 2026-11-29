@@ -37,7 +37,7 @@ instruction is a bonus.
 | Tool calls inside a workflow step carry the main session's `session_id` | Proven ([[topic:platform-proven]], item 28) | n/a. If a later release changes it: the lock is kept alive by calls that name the run or touch its worktrees ([[topic:run-lock]]). |
 | The permit is honoured for the `Workflow` tool | Proven in the default mode ([[topic:platform-proven]], item 30) | n/a. If a later release changes it: one static allow rule for this plugin's workflows. |
 | The payload `cwd` of a worktree-isolated agent is its worktree | Proven by the spike | n/a |
-| `Grep` skips a directory in `.git/info/exclude` | Probed 2026-11-23: a call without a `glob` skips it. Remeasured 2026-11-29: a `glob` reaching the directory's name overrides the skip, one holding `/` anchors where rg runs or at the path given, one reading only deeper files leaves it closed | n/a. If a release changes it, ancestor searches are blocked for walled callers ([[rule:read-walls]]). |
+| `Grep` skips a directory in `.git/info/exclude` | Probed 2026-11-23: a call without a `glob` skips it. Remeasured 2026-11-29: a `glob` reaching the directory's name overrides the skip; a `/`-holding glob is matched at the walked path, the strip the paragraph below states | n/a. If a release changes it, ancestor searches are blocked for walled callers ([[rule:read-walls]]). |
 | `isolation: worktree` in an agent file | Probed 2026-11-23: honoured for a dispatch with the Agent tool, ignored for a workflow step | Every workflow step that needs isolation passes it itself, which the spike wrapper does. |
 
 The 2026-11-29 remeasurement ran on the command line, to which the `Grep` tool's `glob` field maps,
@@ -55,7 +55,18 @@ it adds `--hidden`; it starts rg inside the canonical search directory with targ
 when rg is found by name on PATH does it run rg from the session's directory with the absolute path,
 spelled as the payload computes it, the lexical form — a target through a symlink is walked as it
 is spelled (measured: `rg -g '**/link/**' <link>` prints the holdout line). The rule reads the
-field with the same split and judges every piece and every brace expansion of it, reading an
-absolute spelling only where that spawn can show rg an unstripped absolute path — the search root
-climbed out of the working directory, or a lexical form different from the physical one
-([[rule:read-walls]]); the differential of [[rule:read-walls]] runs rg both ways this reading gives.
+field with the same split and judges every piece and every brace expansion of it, computing, by
+ripgrep's own strip, the spelling each spawn matches a glob at: the state directory's parts below
+the search directory for the spawn inside it; for the by-name spawn, the walked path — the
+spelling of the search root joined with the state directory's parts below it — with rg's working
+directory removed as a byte prefix where it begins it, one leading `/` removed, the remainder
+split at `/`, the walked path whole elsewhere; the strip read against the real path of the
+working directory, against its on-disk spelling — `getcwd` answers the names on disk, so on
+a case-insensitive file system a case variant of the payload's spelling is no strip for rg —
+and against its text, which rg's PWD fallback can use; the strip by bytes, the
+path as typed, a leading `./` dropped, a `.` the strip leaves in the walked remainder kept
+beside the drop, the state directory's parts below the search root folded where the case of
+the payload's spelling differs — a command-line measurement of rg 15.2.0 of 2026-11-29
+beside the reading of the tool's code ([[rule:read-walls]]); the differential of [[rule:read-walls]]
+runs rg both ways this reading gives, at a link typed absolute and relative, the link to the
+project root, the byte-prefix sibling, the climb and the canonical root among its placements.

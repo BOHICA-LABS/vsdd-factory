@@ -41,12 +41,12 @@ How "the paths the call would read" is found:
   one reading, any block winning — while a `Grep` `glob` filters the files below `path` or `cwd`
   (ripgrep's `--glob`, a gitignore-style filter, no search root), so an absolute glob keeps
   `path` or `cwd` for its base, its leading `/` is dropped, and its literal prefix joins no root: the
-  prefix is judged as the path it spells beside E, one anchor among all — every directory ripgrep
-  may be started in or given. A leading `./` or `~` component is
+  prefix is judged as the path it spells beside E, one spelling among those the walked paths carry — a
+  leading `./` or `~` component is
   no mark: `./` is kept and
   resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the
-  shell reader expands a home — only the
-  pattern's own last component left off when the whole pattern is literal, so a pattern ending in a
+  shell reader expands a home — only
+  the pattern's own last component left off when the whole pattern is literal, so a pattern ending in a
   wildcard is searched from its last literal component; a trailing `.` or `..` joins the prefix
   instead, for it names the searched directory itself, and the rest is empty. The joined text is
   resolved whole: E is judged at its lexical and its physical form, where a `..`
@@ -74,42 +74,19 @@ How "the paths the call would read" is found:
   brace expansion of the rest holds `**` or reaches as deep as the
   shortest denied-class prefix below E), or — a `Grep` that carries a `glob`, ripgrep's whitelist
   ahead of the ignore files and the hidden filter ([[topic:hook-platform-facts]]) —
-  the field is split exactly as the Grep tool splits it (runs of whitespace, a `{`/`}` piece kept
-  whole, every other piece at `,`, each piece its own `--glob`), every piece judged: some brace
-  expansion of the piece, escapes removed and read as a gitignore glob — read once
-  as written, the case-sensitive globset reading, and once without case, either
-  refusing (a glob
-  without `/` matches its name at any depth, `**` any number of components, and `*` and `?` a leading
-  `.` too; a wildcard, a class, a brace group and any construct the reader does not model — an
-  unclosed `[`, a POSIX class — are taken to match whatever would let the piece reach the state
-  directory, so every doubt refuses) — matched, whatever the anchor, against any spelling
-  the walked directories can carry, the anchor being every directory ripgrep may be started in or
-  given, the working directory and E, each lexical and physical:
-  the state directory's bare name, its path relative to the working directory, the typed `path`
-  joined with the state directory's parts below E,
-  its path relative to E — the anchor of the ordinary spawn, rg inside the search
-  directory with target `.`; by name on PATH, from the session's directory with
-  the absolute path (a code reading of the installed tool, not a run,
-  [[topic:hook-platform-facts]]) — and its absolute parts, read only where that spawn can show
-  rg an unstripped absolute path: physical when `realpath(E)` is not at or below `realpath(cwd)`,
-  lexical when the lexical form differs from the physical one, a symlinked spelling walked as
-  spelled, none at a canonical E at or below the working directory, rg there matching a
-  `/`-holding glob relative to the search root, `**/src/**` beside a project under a directory
-  `src` an ordinary search ("a Grep glob overrides the exclusion that hides the state
-  directory"; the fix narrows the path to a directory below E or names the files; measured with
-  ripgrep 15.2.0, [[topic:hook-platform-facts]]), or the
-  measured allowance (D6) fails. D6: `<project root>/.git/info/exclude` holds a line `.factory/`,
+  the field is split and judged as [[topic:grep-glob-readings]] states: the split of the field
+  the way the Grep tool splits it, the gitignore reading of every piece, the spelling of the
+  state directory each of the two rg spawns matches a piece at, read by ripgrep's own strip,
+  the fail-closed rule where no working directory is given, and the confinement of a search to
+  a glob's literal stem. A glob that can match the state directory at one of those readings is
+  an `ancestor_search` ("a Grep glob overrides the exclusion"; the fix narrows the path or
+  names the files; measured, ripgrep 15.2.0, [[topic:hook-platform-facts]]); so is any call above a
+  denied class for which the measured allowance (D6) fails. D6: `<project root>/.git/info/exclude` holds a line `.factory/`,
   `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` therefore passes
-  while its `glob`, where it carries one, cannot match the state directory at one of those readings —
+  while its `glob`, where it carries one, cannot match the state directory at those readings —
   a glob that can,
-  `*.*` as much as `**`, is refused with "narrow the path" —
-  and its root `Glob` only when the pattern can reach
-  the state directory. A `Grep` whose `glob` field splits to one piece that holds `/`, is not
-  negated, whose E is the working directory itself — `realpath(E)` is `realpath(cwd)` — and whose
-  literal stem, the path the glob's prefix spells, is at or below E reads only under the stem: the
-  product-ancestry branch is judged at the stem, every other branch keeps E. Several pieces, a
-  negated piece, a glob without `/`, a search root strictly below the working directory and a
-  climbing stem keep E, fail closed.
+  `*.*` as much as `**`, is refused — and its root `Glob` only when
+  the pattern can reach it.
 - **`Bash`** — the grammar and its limit: "In `Bash` the rule blocks what it can read: a word, an
   input redirect or a `file:` address that names a path in a denied class, that class's own path
   written out, a `vsdd` read command and, for a row denied product code, a recursive search
@@ -192,8 +169,8 @@ allowed by the D6 measurement — and a `Glob` from above the state directory li
 hides, so it is refused with "narrow the path" (item 75). The proof of the glob reading is a
 generated differential against rg, run both ways the tool spawns it, the field split for rg by the
 tool's own expression through node, not the production reader: its first assertion is soundness,
-its second lists every over-refusal by name, and its canaries pin the five readings — bare name,
-working-directory relative, typed, E relative, absolute — each measurable by its drop's failure.
+its second lists every over-refusal by name, and its canaries pin the rule's exact reading lists — dropping the ordinary-spawn reading, the stripped by-name reading, the unstripped one or a search-root
+spelling fails the soundness assertion.
 The weekly conformance tier re-checks the platform's behaviour; if it ever changes, D5's measured
 allowance changes with it.
 

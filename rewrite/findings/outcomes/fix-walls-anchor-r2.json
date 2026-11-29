@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-walls-anchor-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Closed the reading set in tests, per the proposed fix, in next/tests/hooks/test_walls_read_rule.py; rules/read_walls.py needed no change, every reading it returns agreeing with the measurements. (a) The differential gained three cwd-empty placements ('' with str(project), with str(cwdlink), and with str(tmp_path)+'/sub/../cwdlink'); for them the by-name spawn is measured from every ancestor directory of each spelling of the target (lexical, physical, typed, '/' included) in _rg_spawn_lines, the rule must refuse wherever any of those runs prints, and the globs are generated from the runs' chains, each printed line cut against the spelling and the ancestor it came from (_walked_chains gained the sweep's own suffix tails as cuts, so no run-shaped trunk reaches the generated globs). (b) The six hand canaries became one pin per placement, cwd-link included: the exact list _state_readings returns is asserted against _pinned_state_readings, the test's own statement of the rule (bare name, working-directory relative, typed join, parts below E, two strip bases with the whole fallback, and the cwd-empty byte-offset sweep with the typed spelling among the walked texts). (c) Three T12 rows added in test_search_verdicts, each refused for main with 'a Grep glob overrides the exclusion': cwd str(cwdlink), path str(project), '**/<tmp name>/**'; cwd '', path str(cwdlink), 'cwdlink/**'; cwd '', path str(tmp_path)+'/sub/../cwdlink', 'sub/**'. Each of the three breaks the entry names was shown failing a test in a scratch copy: strips = [os.path.realpath(cwd)] fails test_search_verdicts and the differential (cwd-link pin and row); walked_texts = [physical] fails the differential (the cwd-empty-climb pin loses the lexical walked text's offsets); the typed append removed fails test_search_verdicts (the 'sub/**' row) and the differential. The over-refusals the new placements produced are listed by name in CLOSED_AT_PLACEMENTS.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_grep_glob_differential_against_rg, _pinned_state_readings, _swept_spellings, _rg_spawn_lines, _walked_chains, CLOSED_AT_PLACEMENTS)"
+  },
+  {
+    "id": "fix-walls-glob-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Part (b): the cwd text is now pinned as a strip base. A T12 row in test_search_verdicts: cwd str(cwdlink), path str(project), glob '**/' + tmp_path.name + '/**', refused for main with 'a Grep glob overrides the exclusion', commented as holding rg's PWD fallback — the whole walked-path reading the cwd-text base's failure permits carries the temporary directory's name, and it exists only while the text base fails to strip. Shown in a scratch copy: the row passes at the round's HEAD and fails when strips = [os.path.realpath(cwd)]. The case is carried, with the change of approach, by fix-walls-anchor-C2-1's pins: the per-placement pin of the cwd-link placement asserts the exact two-base reading list.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, the cwd-link pin of test_grep_glob_differential_against_rg and _pinned_state_readings)"
+  },
+  {
+    "id": "fix-walls-anchor-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Removed 'cwd-link' from the ('factory-project/**', ...) entry of CLOSED_AT_PLACEMENTS: the rule allows that glob at cwd-link (measured, exit 0) and the entry claimed an over-refusal that does not happen. The differential's closed-list check is now two-way: each listed (label, glob) that is generated at its placement must be refused while rg prints nothing, so a stale entry can no longer hide behind the one-way check. The new check rejected two more entries and they were cleaned: the 'link-abs' label of 'diff-link/*' and of 'diff-link/.[f]actory' (the rule allows both there since the strip rule landed; allowed while rg prints nothing is no over-refusal). Shown in a scratch copy: putting 'cwd-link' back into the entry fails the differential with AssertionError ('cwd-link', 'factory-project/**', False).",
+    "where": "next/tests/hooks/test_walls_read_rule.py (CLOSED_AT_PLACEMENTS and the two-way check in test_grep_glob_differential_against_rg)"
+  },
+  {
+    "id": "fix-walls-anchor-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Both spec sentences rewritten as the entry words them. (1) rewrite/spec/rules/read-walls.md: 'A glob that can match the state directory at one of those readings is an `ancestor_search` (...) ; so is any call above a denied class for which the measured allowance (D6) fails.' — the choice between refusal and D6 failing is gone. (2) rewrite/spec/topics/grep-glob-readings.md: 'the walked path read whole wherever the real path or the text of the working directory is not a prefix (each a strip base: rg's `getcwd` and its `PWD` fallback), failing closed' — matching the code's stripped_all reading, where either base failing keeps the path whole. spec_lint prints 0 problem(s); read-walls.md is 14,488 bytes, under 16 KB.",
+    "where": "rewrite/spec/rules/read-walls.md (the Grep glob bullet), rewrite/spec/topics/grep-glob-readings.md (the strip paragraph)"
+  }
+]
