@@ -148,7 +148,8 @@ twice. Returns the units, `fixes` the group's keys, and a line per group not ser
 `AdmissionError`, `WorktreeError`, `ArtifactError` or `StoreError`); nothing leaves it.
 
 **3.5 Records.** Evidence: `{gate: "wave", subject, sha, passed, patch_id, flaky, diff_patch, base,
-table, checks, failed}`, the log and the JUnit report beside it. The wave closure, one `closure_update`
+table, checks, failed, skipped}` (`skipped` maps a check that was not due to the reason `due()` gave; as
+built, and declared in the evidence schema by the round `fix-schemas`), the log and the JUnit report beside it. The wave closure, one `closure_update`
 a measurement: `stages["gate-r<k>"] = {state: "done" | "failed", sha, at, run, round, stories, failed,
 needs, findings}`. An entry of this `run` with this `sha` is replaced under its number; else `k` is
 one more and `round` one more than the run's entries; another run's entry is never rewritten.

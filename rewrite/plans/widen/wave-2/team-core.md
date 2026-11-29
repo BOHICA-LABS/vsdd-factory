@@ -295,10 +295,14 @@ The clone record's one lock is `flush.lock`; `clone_new` reads, judges and write
 **5.4 Text the unit reads but does not control.**
 
 - **S1. The git directory's `config`.** Rests on it: `detect`'s `unmounted`, a report, which
-  `status`'s launcher follows; `init` decides with git. Grammar: a line `[remote "<name>"]`,
-  the word in any case, blanks around it,
-  `\"` and `\\` in the name; anything else is no remote. For the open list: a section with no
-  key, which git does not list. `r:holders`.
+  `status`'s launcher follows; `init` decides with git. Grammar, as built by the round `fix-team-core`
+  (2026-11-28): git's own config reader, ported as one character reader in `mount.remote_holders`
+  and stated in `rewrite/spec/topics/state-directory.md` ("The file grammar the twin follows is git's
+  own config reader"): continuations in any section, every escape of a quoted subsection, a second
+  header on a line, CRLF; a bad line is no holder. It is held to git by a generated differential
+  (`r:holders`), no longer by the three forms this line first gave. Still open, for `team-sync`: the
+  ref-name step and `init`'s loop where the twin names a holder git refuses (`WR-team-core-C1-1`,
+  `fix-team-core-C2-2`).
 - **S2. Versions:** `git --version`, the manifest, `min_plugin`. Rests on it: a grant, the join
   and later the push. Grammar: `git version N.N`, a third number optional; `N.N.N`, optionally
   `-` and dotted identifiers; anything else is `unmeasured` or `refused`. A second comparer,

@@ -110,6 +110,54 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   'missing value' is completed or replaced by the rule. `fix-team-core-C2-1`: a test for the guard around `_git_dirs`.
   `cmd_init` is on the path of the real story run. Texts: `rewrite/findings/outcomes/fix-team-core-confirm-2.json` and
   `rewrite/findings/sources/extra-fix-team-core-confirm-2.json` (on the trunk once the round has landed).
+- `story-rest` (W2): from the seam fix-story-methods (2026-11-28): **D9 is on the trunk already**, brought forward
+  because no agent unit of wave 2 could land beside the test as it was. In `tests/workflows/story.test.mjs` the test
+  `every method is dispatched by some scenario` (title kept) takes its expected set from the `tests_method` and
+  `implement_method` cells of the `[[story-kind]]` rows of `policy/artifacts.toml`, read by a line reader inside the
+  test, plus `test-fixes`, `fix-findings`, `review-story-diff`, `security-review`, `arbitrate` and `demo`; it also
+  asserts that every method a scenario dispatches is a shipped file of `methods/`. `spike` is not in the set: no
+  scenario dispatches it at the base, and the test pins that (`dispatched.has('spike')` is false), so your D9 row
+  ("drop `spikeServed` from the scenarios") finds the narrower set standing, and the day a scenario dispatches
+  `spike` the pin fails and you add it. Yours with it, in the same test: `fix-story-methods-C1-1` (the line reader
+  can lose a row that tomllib reads, and the expected set then loses a member while the test passes): (a) the test
+  asserts that the ids of the rows it read equal the kind enum of `schemas/story-unit.schema.json`, and
+  `tests/lint/test_story_workflow.py` gains a tomllib check that the ids of `load_policy('artifacts')['story-kind']`
+  equal that enum; (b) `keyLine` reads a quoted key; (c) the comment says what is true. Breaks: the header
+  `[[ story-kind ]]` on `port` with `kindPort` dropped fails naming `port`; a quoted `tests_method` key fails. Texts:
+  `rewrite/findings/sources/extra-fix-story-methods-confirm.json` and
+  `rewrite/findings/outcomes/fix-story-methods-confirm-2.json` (on the trunk once the seam has landed).
+- `story-rest` (W2): from the unit agents-builders (A4): `WB-agents-builders-3`: no screen and no property path
+  reaches a step; the ten methods of test-writer, implementer and verifier resolve an id with `vsdd path`, as built.
+  You decide whether the story unit's record gains the screen and property paths or the where text keeps to ids, and
+  `rewrite/spec/topics/story-script.md` says which.
+- `gate-release` (G6b): from the unit agents-builders (A4): the other half of `WB-agents-builders-3`: your file states
+  how the `formal` check learns that a property has a harness (the verifier's method `proofs` writes one per property
+  id under `paths.harness` of the project's configuration).
+
+- `prelude` (B4a, B5): from the unit agents-support (A5, A1): `WB-agents-support-2`: the stamped severity table and
+  finding-key rule are stamped by tier (every reviewer file), where what they mean is "this agent's result carries
+  findings": the technical-writer returns findings in its `docs-drift` sweep and gets neither, and the
+  holdout-evaluator gets both and assigns no severity. The regions `stamped:severity` and `stamped:keyrule` go to the
+  agents whose results carry findings (the reviewers and the technical-writer, at least), and the build's
+  `is_reviewer` test follows. With it the remainder of `probes-4-apply-C2-3`, part 5: the relay's line "This command
+  is a job.".
+- `gate-release` (G6b): from the round fix-schemas (C1): the evidence schema declares the wave record's fields now
+  (`base`, `table`, `checks` with `{passed, seconds, exit}` a check and the inner objects open, `failed`, `skipped`),
+  none required, and `failures` is gone from the design copy; your record's `checks` (`{passed, stamp, run, rows}`)
+  and `base` fit them as declared. Yours with your own fixture, `fix-schemas-C2-1`: in
+  `tests/unit/fixtures/schemas/evidence-record/valid_wave.json` the example `skipped: {build: 'not built yet'}` is a
+  reason no wave record carries (a record's reasons are `due()`'s, `commands.build is not configured` for the build
+  row); the fixture takes the real reason and `test_wave_record_fields_are_declared` of
+  `tests/unit/test_schemas_widen.py` asserts that `not built yet` is no value of the map (break: the old value back).
+- `wf-ingest` (W9): from the unit agents-analysis (A3): `WB-agents-analysis-1`: no step and no skill names the method
+  `ingest-synthesis`, the one method that writes `synthesis.md`; the unit ships it (its D9). A step of `ingest.js`
+  (or the map step's second pass) names it, and `rewrite/spec/tables/step-methods.toml` gains its row.
+- `skills-tools` (K3b): from the unit agents-analysis (A3): `WB-agents-analysis-2`: `rewrite/spec/skills/research.md`
+  still says the result carries `sources_count` and `tools_used`; the facts go in the summary (`Sources:`, `Tools:`),
+  and the skill body names the method and the research directory as the unit's D2 and D11 have them. And the skill's
+  half of `WB-agents-analysis-4`: `rewrite/spec/skills/retro.md` says who gathers a retrospective's facts (pass
+  counts, findings by perimeter, spikes, failures) and puts them inline in the task, since every wall row denies
+  the researcher the runs (the workflow's half is `wf-release`'s, wave 5).
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

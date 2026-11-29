@@ -75,6 +75,23 @@ fix-survey-plan  own  rewrite/findings/outcomes/fix-survey-plan*.json
 fix-survey-plan  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
 fix-survey-plan  hunk next/tests/unit/test_survey_plan_request.py
 
+# The round on the trunk after lint's landing (2026-11-28, the orchestrating session): WR-lint-2 part (b) with
+# ORCH-19's measuring half and WR-lint-C2-1 (the session hook measures the temporary root the tests' tmp_path lives
+# in, through pytest's own factory), and WR-lint-4's one branch (the second mapping of an absent git in
+# version_tagged has a test that fails on its break).
+fix-lint  own  rewrite/findings/outcomes/fix-lint*.json
+fix-lint  hunk next/tests/conftest.py
+fix-lint  hunk next/tools/check.py
+fix-lint  hunk next/tests/lint/shipped_lint.py
+fix-lint  hunk next/tests/lint/test_lint_cache.py
+fix-lint  hunk next/tests/lint/test_lint_check_cmd.py
+fix-lint  hunk next/tests/lint/test_lint_tree.py
+# With them, from the round in lint's stopped replay: widen-lint-r3-C1-1 (under env_only the launch helper lets a
+# CLAUDE_PROJECT_DIR given in env win, as its docstring says) and the test comment of widen-lint-r3-C1-3.
+fix-lint  hunk next/tests/hooks/runner_helpers.py
+fix-lint  hunk next/tests/hooks/test_hook_core_helpers.py
+fix-lint  hunk next/tests/unit/test_policy.py
+
 # A seam on the trunk before the first agent unit of wave 2 lands (2026-11-28, the orchestrating session, as the
 # owner of the fenced story harness until story-rest of wave 3 takes it): D9 of rewrite/plans/widen/wave-3/story-rest.md
 # brought forward. The node test 'every method is dispatched by some scenario' reads every file of methods/, and
@@ -835,6 +852,12 @@ agents-analysis  hunk rewrite/spec/agents/codebase-analyzer.md
 agents-analysis  hunk rewrite/spec/agents/researcher.md
 agents-analysis  hunk rewrite/spec/agents/spike-runner.md
 agents-analysis  hunk rewrite/spec/topics/research-and-browser-tools.md
+# Sanctioned by the orchestrating session before the seal (2026-11-28): risk 5 of the topic named `tools_used` as a
+# result field only the method defines; the unit's D5 moved the researcher's tools to the summary, so the example
+# becomes the module map's `modules` (the unit's review finding WR-agents-analysis-9, part 3). The unit's own
+# narrowing of the fenced tests/workflows/story.test.mjs was not sanctioned: the file was put back, and the seam
+# fix-story-methods is the one home of that change.
+agents-analysis  hunk rewrite/spec/topics/risks-agents.md
 
 agents-architect  own  next/plugins/vsdd-factory/agents/story-writer.md
 agents-architect  own  next/plugins/vsdd-factory/methods/architecture.md

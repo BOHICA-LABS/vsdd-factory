@@ -12364,6 +12364,126 @@
   }
  },
  {
+  "id": "fix-team-core-C2-1",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders: the OSError guard around _git_dirs); next/tests/unit/test_team_core_remotes.py (TestHolders; the comment on the line trace in test_differential_matches_git)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of fix-team-core-C1-2. The new guard `try: dirs = _git_dirs(root) except OSError: return []` is a branch that no test reaches. Removing it in a clone of the mark 9e12bc3c leaves all 29 tests of test_team_core_remotes.py passing (29 passed in 155.81s). The fix also took remote_holders out of the line trace. The comment it wrote there says 'The file shell's fault branches \u2014 an OSError of the tree \u2014 are exercised by their own tests, which fault it by hand', but only the probe's branch has such a test (test_a_tree_fault_counts_as_no_holder, which patches _ref_exists). The guard is needed on the floor. On Python 3.11 and 3.12, Path.is_dir swallows only ENOENT, ENOTDIR, EBADF and ELOOP, so a project root without search permission raises PermissionError out of _git_dirs. Python 3.13 and later swallow every OSError, so the suite's 3.14 never reaches the branch unless a test raises the fault by hand. Not on the path of ordinary use.",
+  "proposed_resolution": "In TestHolders add test_a_git_dir_fault_counts_as_no_holder: monkeypatch mount._git_dirs to raise PermissionError(13, 'Permission denied') and assert mount.remote_holders(root) == []. Correct the line-trace comment so it names both fault tests. Break: remove the guard around _git_dirs; the new test raises PermissionError.",
+  "packages": [
+   "M6"
+  ],
+  "unit": "team-sync",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-team-core-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. The guard around _git_dirs in remote_holders (an OSError counts as no holder; needed on Python 3.11 and 3.12, where Path.is_dir raises on EACCES) has no test: TestHolders gains test_a_git_dir_fault_counts_as_no_holder (mount._git_dirs patched to raise PermissionError: remote_holders answers []), the line-trace comment names both fault tests; break: the guard removed.",
+   "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)",
+   "recorded_in": "orchestrator-widen-fix-team-core.json"
+  }
+ },
+ {
+  "id": "fix-team-core-C2-2",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_run: the tip-is-None branch, `if condition == \"unmounted\"`); rewrite/spec/topics/state-directory.md (The git directory's configuration file: 'The twin's unmounted is then a report only; init still decides with git')",
+  "sections": [],
+  "spec_files": [
+   "topics/state-directory.md"
+  ],
+  "problem": "The spec sentence comes from the fix: the fix of WB-team-core-4 wrote it, following plan 5.4 S1 ('init decides with git'). It is false. The code is older. The refusal comes from the thin slice, and detect has fed it the twin's answer since team-core's build (D33-12 part 1; plan 3.7: 'only cmd_init reads that'). vsdd init decides with the twin through detect. _run takes condition = detect(root), and detect is 'unmounted' whenever remote_holders names a holder. _choose_remote then asks git (state_remotes), which finds none, so tip stays None. Then `if condition == \"unmounted\": raise Refuse(\"no state branch exists although the files said there was one; run vsdd init again\")`. The remedy loops. Measured through dispatch.main as an agent (no terminal, VSDD_CALLER set). (1) [remote \"a b\"] url = ../pool.git, with a loose ref written by hand at .git/refs/remotes/a b/factory-artifacts, gives remote_holders ['a b'], state_remotes [] and detect 'unmounted'. `vsdd init --auto-allow off` exits 2 with that message, and a second run does the same. (2) The stated limit [remote \"x\"] url = ../pool.git plus [core] editor (valueless), with refs/remotes/x/factory-artifacts present, gives twin ['x'], state_remotes [] (show-ref dies, and check=False reads that as not held) and init exit 2 with the same message. So the twin's 'unmounted' is more than a report wherever the twin and git disagree, and the limit sentences leave out that init refuses there. Not on the path of ordinary use: both cases need a hand-written config.",
+  "proposed_resolution": "Make init decide with git, as plan 5.4 S1 says. In cmd_init._run, in the branch where tip is None and condition == 'unmounted', call detect(root) once more. If it still says 'unmounted', the files and git disagree; there was no race. git has no state branch here (no local branch, state_remotes empty), so go on as 'none'. Keep the refusal and its 'run vsdd init again' only for the race, where the second detect no longer says 'unmounted'. If the builder prefers a refusal, its message must name the holders that remote_holders gives and state_remotes does not, and its remedy must be one that works ('correct .git/config, or remove refs/remotes/<name>/factory-artifacts'). Either way, replace the spec sentence with what init does. Test in test_team_core_join.py: case (1) above gives exit 0 and state 'ready', the same on a second run (or the new message twice). Break: restore the present condition; the run exits 2 with 'run vsdd init again'.",
+  "packages": [
+   "M6"
+  ],
+  "unit": "team-sync",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-team-core-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. Since team-core's build, init takes its condition from detect, and detect says 'unmounted' whenever the reader names a holder; where git then finds no state branch, init refuses with 'no state branch exists although the files said there was one; run vsdd init again', and the remedy loops (measured for a remote name git refuses and for a valueless core.editor). The sentence this round wrote into rewrite/spec/topics/state-directory.md ('The twin's unmounted is then a report only; init still decides with git') and plan 5.4 S1 say what init should do, not what it does. The remedy: in cmd_init._run, where tip is None and the condition is 'unmounted', detect is asked once more; if it still says 'unmounted' the files and git disagree and there was no race, so init goes on as 'none'; the refusal stays for the race alone; the spec sentence then holds. With it every remaining difference between the reader and git is a report only. cmd_init is on the path of the real story run: the change is tested through the story-ready fixture and run through the real story before it lands.",
+   "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)",
+   "recorded_in": "orchestrator-widen-fix-team-core.json"
+  }
+ },
+ {
+  "id": "fix-team-core-C1-1",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_scan_holders: key_line and the main loop's valued flag, the remote_holders docstring); next/tests/unit/test_team_core_remotes.py (TestGeneratedForms)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-team-core-C1-1. This is a regression: a remote section whose only key has no value is no longer listed. For '[remote \"x\"]\\n\\tauto\\n', and for the same text without the final newline, git 2.50.1 `git remote` lists x and state_remotes gives ['x'], with refs/remotes/x/factory-artifacts present. The twin gives [] and detect gives 'none'. At the base a55e5cf1 the twin gave ['x'] for both texts. The new rule, 'a key with no value counts nothing', comes from the fix. Its docstring and the new spec section state it, but git's remote.c calls make_remote for every key under remote.<name> before it reads the subkey. No test pins the rule: in a clone of the mark b9a55d9b, counting every key line, valued or not, leaves all 25 tests of test_team_core_remotes.py passing. The new corpus also dropped forms that the old TestHolderForms asserted for WR-team-core-11: a comment after ']', a key on the header line, '[remote.dot] url = v', '[remote.Sub \"Ext\"]', ';' and '#' inside a quoted name, and leading blanks. All of them still agree with git (measured), but none is asserted any more. Not on the path of ordinary use: git remote add always writes valued keys.",
+  "proposed_resolution": "In mount._scan_holders, count a section on any key line, valued or not: set the flag whether or not key_line read a value. T1's rule stays: a section with no key is unlisted. Correct the docstring of remote_holders, and the sentence in topics/state-directory.md (with WB-team-core-4). Test: in TestGeneratedForms, add the body ('\\tauto',) for every opener and the special '[remote \"x\"]\\n\\tauto' with no final newline; put back the dropped WR-team-core-11 forms as specials. Break: count only valued keys; the case remote_valueless_only fails.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-team-core-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "In _scan_holders the section counter no longer waits for a value: any key line, valued or not, sets the flag (the main loop calls key_line and marks the section keyed), so '[remote \"x\"]\\n\\tauto\\n' \u2014 with and without the final newline \u2014 lists x, as git 2.50.1 does (measured: git remote prints x; the rule comes from remote.c making the remote at every key before it reads the subkey). A section with no key line stays unlisted (T1). The remote_holders docstring and the spec sentence state the rule now. Test: the body ('\\tauto',) joined BODIES as valueless_only for every opener (label remote_valueless_only under the remote opener), the special valueless_only_no_final_newline carries the no-final-newline text, and the WR-team-core-11 forms the first differential dropped are specials again: a ';' comment after ']', a '#' comment after ']', a key on the header line, '[remote.dot] url = v', '[remote.Sub \"Ext\"]' (name sub.ext, seeded), ';' and '#' inside a quoted name (seeded a;b, a#b) and leading blanks. Break, in a scratch copy: key_line gated to valued keys only (return False on the newline, keyed only when True) fails the differential at ('remote_valueless_only', '[remote \"x\"]\\n\\tauto\\n', [] == ['x']).",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_scan_holders: key_line, keyed, close_section); next/tests/unit/test_team_core_remotes.py (TestGeneratedForms.BODIES, .SPECIALS)",
+   "recorded_in": "fix-team-core-2.json"
+  }
+ },
+ {
+  "id": "fix-team-core-C1-2",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of WR-team-core-C2-1. Plan 3.4 promises that remote_holders(root) uses 'file reads only, never raises'. The fix removed the twin's blanket handler as 'a branch no test could reach' and dropped 'never raising' from the docstring. The handler's path is reachable. Take a repository with [remote \"x\"] plus a url, and set .git/refs/remotes/x to mode 000. Under Python 3.12 remote_holders raises 'PermissionError: [Errno 13] Permission denied: .../.git/refs/remotes/x/factory-artifacts'; the floor is 3.11, and before 3.13 pathlib's is_file raises on EACCES. The base a55e5cf1 returned [] for the same tree. detect still answers 'none' through its own handler, so no caller changes today. The suite runs on 3.14, where is_file swallows the error, so no test sees it. Not on the path of ordinary use.",
+  "proposed_resolution": "Keep 3.4 without a broad handler (plan 5.1: broad handlers in row 5 only). In mount.remote_holders, catch OSError around the _git_dirs listing and around each _ref_exists probe, and count a fault as no holder; this extends 5.1 row 4's rule to the refs. Test, in test_team_core_remotes.py: monkeypatch mount._ref_exists to raise PermissionError, then assert remote_holders(root) == [] and detect(root) == 'none'. Break: remove the guard; the test raises.",
+  "packages": [
+   "M6"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-team-core-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "Plan 3.4's 'file reads only, never raises' holds again without a broad handler (5.1 row 5 untouched): remote_holders catches OSError around the _git_dirs listing (a fault returns no holder at all) and around each _ref_exists probe (a fault counts that holder out), extending 5.1 row 4's rule to the refs; the docstring says so, and 'never raising' is back in its first line. Test: TestHolders.test_a_tree_fault_counts_as_no_holder monkeypatches mount._ref_exists to raise PermissionError(13) \u2014 the suite's Python (3.14) swallows EACCES inside is_file, so the fault the floor (3.11) would see is raised by hand \u2014 and asserts remote_holders(root) == [] and detect(root) == 'none', detect through its own guard. Break, in a scratch copy: the guard around the probe removed; the test raises PermissionError at the first remote_holders call.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (remote_holders); next/tests/unit/test_team_core_remotes.py (TestHolders.test_a_tree_fault_counts_as_no_holder)",
+   "recorded_in": "fix-team-core-2.json"
+  }
+ },
+ {
+  "id": "fix-team-core-C1-3",
+  "origin": "fix-team-core, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (state_remotes)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Met on the way; not caused by team-core or by this round. state_remotes reads a failure of git show-ref as 'not held'. It runs `git show-ref --verify refs/remotes/<name>/factory-artifacts` with check=False and counts the name only when stdout is not empty, so any exit, 128 included, means 'no ref'. That breaks promise ID 3.3: 'Raises GitError when git fails'. Measured with git 2.50.1 on a team clone whose one remote, shared, holds the state, after adding '[core]\\n\\teditor\\n' to its .git/config: git remote lists shared (exit 0); git show-ref --verify exits 128 with \"fatal: bad config variable 'core.editor'\"; state_remotes gives []; remote_holders gives ['shared'] and detect gives 'unmounted'. `vsdd init --auto-allow off` then exited 2 on both runs with 'no state branch exists although the files said there was one; run vsdd init again'. The remedy does not work, and git's own line is lost. Not on the path of ordinary use: the configuration is written by hand.",
+  "proposed_resolution": "In mount.state_remotes, run `git show-ref --verify --quiet <ref>` with check=False and read the exit code: 0 means held, 1 means not held, and anything else raises GitError carrying git's stderr, so init refuses with 'cannot list the remotes: <git's line>'. With --quiet a missing ref exits 1 (measured), against 128 without it. Test: the core.editor text above makes state_remotes raise GitError, and vsdd init exits 2 naming git's line. Break: go back to reading stdout; the test fails.",
+  "packages": [
+   "S1"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-team-core-C1-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For S1 (the unit hub-state, a later wave, as the confirmation assigns it; with the unit close-out as the backstop): mount.state_remotes runs git show-ref with check=False, so a fatal of git (exit 128 on a valueless core.editor) reads as 'not held'; the call tells a refusal of git from an absent ref and raises GitError for the first. Not caused by this round and not on the path of ordinary use.",
+   "where": "rewrite/plans/widen/ORDER.md (hub-state; close-out)",
+   "recorded_in": "orchestrator-widen-fix-team-core.json"
+  }
+ },
+ {
   "id": "INST-3",
   "origin": "marketplace install check, independent check",
   "severity": "major",
@@ -41297,13 +41417,13 @@
   ],
   "unit": "fix-survey-plan",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-survey-plan-r3-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For S3, in a round on the trunk after the unit's landing (fix-survey-plan; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a lost race or a fault of the frame and, with it, a fault of the store; the unit lands with it open. Caused by the fix of widen-survey-plan-r3-C1-1: survey_begin's race branch drops the text clear_reserved_cycle now returns, so a store fault of the clear after a lost race is silent and the ended run keeps naming the reserved cycle. The branch keeps the text and appends '; the reserve could not be cleared: <text>' to the Stop's error; the T9 leg and its break as the entry gives them.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-survey-plan)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "In survey_begin's race branch (StoreRefused cycle_already_open or cycle_exists), the return value of clear_reserved_cycle is now kept \u2014 cleared = clear_reserved_cycle(ctx) \u2014 and when it is not empty, '; the reserve could not be cleared: <cleared>' is appended to the Stop's error, the same wording _fault uses. The queued answer of a lost race no longer swallows a store fault of the clear: the ended run may keep naming the reserved cycle on disk only when the answer says why. Test: test_t9_a_lost_race_appends_the_clears_fault_text, a T9 leg in test_survey_plan_request.py \u2014 cycle_open raises StoreRefused('cycle_exists') and write_record refuses a run.json record whose cycle is '' (StoreRefused busy). It asserts exit 1, 'queued: CR-', 'the reserve could not be cleared', 'the run record could not be written', run_id '' and lock_entries(root) == []. Break measured in a scratch copy of the fixed tree: with the return value dropped again, the leg fails \u2014 the error is the bare 'queued: CR-001 starts when cycle feature-1 closes: /vsdd-factory:feature CR-001' with no fault text.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (survey_begin's race branch); next/tests/unit/test_survey_plan_request.py::test_t9_a_lost_race_appends_the_clears_fault_text",
+   "recorded_in": "fix-survey-plan.json"
   }
  },
  {
@@ -41345,13 +41465,13 @@
   ],
   "unit": "fix-survey-plan",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "widen-survey-plan-r3-C1-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For S3, in a round on the trunk after the unit's landing (fix-survey-plan; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use: it needs a lost race or a fault of the frame and, with it, a fault of the store; the unit lands with it open. The read instance is fixed and tested (the frame's fault handler releases first, and a store fault of the reserve's read comes back as text). The write instance works and no test reaches it: test_survey_plan_request.py gains the T9 leg the second confirmation gives (write_record refusing the clear's write of a run.json whose cycle is '', cycle_open raising RuntimeError: exit 1, path H's message, 'the reserve could not be cleared', 'the run record could not be written', run_id '' and no lock entry), with its break (the unguarded write_record).",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-survey-plan)",
-   "recorded_in": "orchestrator-widen-survey-plan.json"
+   "outcome": "fixed",
+   "what_was_done": "The code was already guarded: clear_reserved_cycle catches the store's typed errors of run_read and write_record and returns them as fault text, and the frame machine's _fault releases first, then appends the text as '; the reserve could not be cleared: <text>'. What was missing was the leg reaching the guarded write_record, and it is added: test_t9_a_refused_clear_write_stays_path_h wraps vsdd.state.store.write_record to raise StoreRefused('busy', 'the run record is held') exactly for a run.json record whose cycle is '' \u2014 the clear's write; the release's run_end writes first, with the cycle still named \u2014 while vsdd.state.cycles.cycle_open raises RuntimeError('the cycle record is unreachable'). It asserts exit 1, 'the feature survey could not finish', 'the cycle record is unreachable', 'the reserve could not be cleared', 'the run record could not be written', 'the run record is held', run_id '' , lock_entries(root) == [] and one ended run record. Break measured in a scratch copy of the fixed tree: with the try/except removed around write_record (the unguarded write_record), the leg answers exit 2 \u2014 the dispatcher's internal error \u2014 and fails.",
+   "where": "next/tests/unit/test_survey_plan_request.py::test_t9_a_refused_clear_write_stays_path_h; the guarded instance it reaches is clear_reserved_cycle in next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+   "recorded_in": "fix-survey-plan.json"
   }
  },
  {
@@ -42237,13 +42357,13 @@
   ],
   "unit": "fix-team-core",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WR-team-core-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core), settled with WR-team-core-C1-1's character reader: the differential test reaches every branch of the scanner, each form where git stops with 'bad config line' among them, and wherever git fails to read the file the twin answers the empty list; a branch the differential cannot reach is removed.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py",
-   "recorded_in": "orchestrator-widen-team-core.json"
+   "outcome": "fixed",
+   "what_was_done": "The rebuilt reader has no unreachable branch: the differential runs with a line trace and asserts every line of remote_holders, _scan_holders, _holder_name and their nested helpers ran while the corpus ran. Each former gap is a corpus case: several blanks before the quote, no quote after the blank, an unclosed quote, blanks after the closing quote, a missing ']', a character no header may hold, '[remote x]', an escape inside a quoted value, a CRLF line end, and the escape that never runs past the line's end. Blanks after the closing quote now answer as git does: the reader demands ']' right against the extra's closing quote, so '[remote \"x\" ]' is a bad config line and the twin answers [] (state_remotes raises GitError there). The blanket except of the former twin is removed, and the configuration is read as bytes decoded by hand so the reader, like git, sees the carriage returns itself: read_text's universal newlines folded the CRLF pair before the reader could, which would have made the fold a dead branch. Break, in a scratch copy: accepting blanks after the closing quote fails the differential on blank_after_closing_quote.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (_scan_holders and its helpers extra, header, key_line, parse_value, escape_value, next_char); next/tests/unit/test_team_core_remotes.py (TestGeneratedForms)",
+   "recorded_in": "fix-team-core.json"
   }
  },
  {
@@ -42265,9 +42385,9 @@
   "outcome": {
    "id": "WR-team-core-C1-1",
    "outcome": "left-for-builder",
-   "what_was_done": "For M6, in a fix round of its own on the trunk after team-core has landed (the worktree fix-team-core, checked in full and landed like a unit): mount.remote_holders becomes one character reader that follows git's config reader, with a generated differential test against git, as the finding's change of approach gives it. Off the path of ordinary use: every case needs a configuration written by hand. The unit lands without it: it has had two fix passes and doctor waits for it.",
-   "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; next/tests/unit/test_team_core_remotes.py",
-   "recorded_in": "orchestrator-widen-team-core.json"
+   "what_was_done": "For M6 (the unit team-sync, wave 3: M1 and M6; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it and hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: it needs a git configuration or a ref written by hand; the round lands with it open. What landed: mount.remote_holders is one character reader ported from git's config reader, held to git by a generated differential that reaches every line of it (continuations in any section, every escape of a quoted subsection, a second header on a line, the bad-line forms answered as no holder, CRLF); parts (a) to (c) and most of (d) of the finding are closed and each break fails. What stands, as the round's second confirmation measured it: (d1) the name step: _holder_ref_valid drops only NUL and empty, '.' or '..' components, where git's show-ref refuses every ref check_refname_format refuses, so for a remote named 'a b', 'a..b', '.x', 'x.lock', 'a~b' and nine more forms, with a ref written by hand, the reader names a holder and git none; two docstrings and one spec bullet say otherwise. The remedy is one rule in place of a list: port check_refname_format for the whole ref refs/remotes/<name>/factory-artifacts, correct the three texts, and give the differential a slot inside the name with a seeded ref for each code the file system takes and the 14 measured names. (d2) the spec's list of value callbacks that make git stop with 'missing value' is incomplete (receivepack, uploadpack, proxy, vcs, branch.<n>.remote and .merge and more): the list is completed from git's source or replaced by the rule.",
+   "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (team-sync)",
+   "recorded_in": "orchestrator-widen-fix-team-core.json"
   }
  },
  {
@@ -42782,13 +42902,13 @@
   ],
   "unit": "fix-team-core",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-team-core-4",
-   "outcome": "left-for-builder",
-   "what_was_done": "For M6, in the same fix round on the trunk (fix-team-core): the grammar of the git configuration file that remote_holders reads gets one home in rewrite/spec/topics/state-directory.md, and T-JOIN's reads cell links it, written when the reader is rebuilt.",
-   "where": "rewrite/spec/topics/state-directory.md; rewrite/spec/tables/team-checks.toml",
-   "recorded_in": "orchestrator-widen-team-core.json"
+   "outcome": "fixed",
+   "what_was_done": "The section 'The git directory's configuration file' in topics/state-directory.md now opens with the readers: the team checks and vsdd init take the remotes from git itself (git remote, git show-ref) and init decides with that answer, while detect reads the file for the 'State exists but is not mounted' row and the SessionStart launcher line that follows it, the twin's 'unmounted' being a report only. The false valued-key rule is replaced: any key line, valued or not, lists the remote section (git's remote listing makes a remote at every key), a section with no key line stays unlisted. The blank sets are named: SP, HT and CR at the line start, around headers and after ']', only SP and HT after a key name, a VT or FF a bad config line. The empty base, the refname guard (a leading or trailing '/', an empty, '.' or '..' component) and the limits of WR-team-core-C1-1 (d) are stated, the limit cases held apart in the differential's TestStatedLimits. T-JOIN's reads cell in team-checks.toml is back to 'The remotes that hold the state branch, as git lists them', without the grammar link. python3 -B rewrite/tools/spec_lint.py: 0 problems; the topic file is 12,975 bytes, under the 16 KB cap. No break is named for this finding; the truths the section states are pinned by the differential and its sweep, and by TestStatedLimits.",
+   "where": "rewrite/spec/topics/state-directory.md (The git directory's configuration file); rewrite/spec/tables/team-checks.toml (T-JOIN reads)",
+   "recorded_in": "fix-team-core-2.json"
   }
  },
  {

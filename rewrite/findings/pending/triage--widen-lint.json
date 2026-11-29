@@ -16,6 +16,14 @@
   "unit": "fix-lint"
  },
  {
+  "id": "widen-lint-r3-C1-1",
+  "unit": "fix-lint"
+ },
+ {
+  "id": "widen-lint-r3-C1-3",
+  "unit": "fix-lint"
+ },
+ {
   "id": "WR-lint-15",
   "unit": "lint-close"
  },

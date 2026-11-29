@@ -1,11 +1,11 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 14:42: twenty-two levels of the widening are on
-the trunk and every unit of wave 1 has landed; `gate-plan`, `schemas` and the preview round are stacked above it
-and wait for the next full check (it starts when `gate-plan`'s round on one test is sealed); eleven workflows
-run on their measured sets, three of them trunk rounds for landed units; the record is committed through the
-cut of `agents-support`.
+needed to continue the 1.0 rewrite. Refreshed on 2026-11-28 at 18:00: twenty-seven levels of the widening are on
+the trunk and every unit of wave 1 has landed; a stack of two trunk rounds is in its full check; seven closed
+units and rounds of wave 2 are in a last round each and wait for the stack after it; fifteen workflows run on
+their measured sets; the record is committed through the landing of the round `fix-gate-wave` and the spec
+round that applied OV-1.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.
@@ -24,7 +24,7 @@ We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up bef
      sections 1, 2 and 8;
    - rewrite/plans/widen/wave-3/LAUNCH-NOTES.md;
    - decision D41 at the end of rewrite/spec/decisions-later-2.md;
-   - the last ten entries of rewrite/LOG.md (2026-11-28 from 13:18 on);
+   - the last ten entries of rewrite/LOG.md (2026-11-28 from 15:30 on);
    - rewrite/workflows/widen-fix-open.js, its head through the line that defines CHECKS_AT.
 3. Run these and read what they print:
    date '+%Y-%m-%d %H:%M' ; uptime

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-schemas-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G6b (the unit gate-release, wave 3, which adds its own evidence record and fixture beside this one; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it, and two hunk lines stand for it in wave-3/paths.txt at its cut). Not on the path of ordinary use: nothing is refused, since a reason is typed as a string. The fixture valid_wave.json shows `skipped: {build: 'not built yet'}`, a reason no wave record carries: a record's reasons are the ones due() gave ('commands.build is not configured' for the build row), because gate_wave._measured writes the record before _not_built adds its own to the output. The fixture takes the real reason; test_wave_record_fields_are_declared asserts that 'not built yet' is no value of the fixture's map, with a comment that says why; break: the old value put back fails the test.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (gate-release)"
+ }
+]

@@ -1716,7 +1716,7 @@ group = "agents"
 sources = ["agents-skills.md#2.4", "agents-skills.md#2.5", "agents-skills.md#2.6", "agents-skills.md#2.8", "BLUEPRINT.md#4.3"]
 
 [agent.devops]
-summary = "Builder. Chore stories: project scaffold, CI, repository and toolchain configuration; the observability stack."
+summary = "Builder. Chore stories: project scaffold, CI, repository and toolchain configuration; and the product's monitoring configuration."
 package = "A5"
 group = "agents"
 sources = ["agents-skills.md#2.4", "agents-skills.md#2.5", "agents-skills.md#2.6", "agents-skills.md#2.8", "BLUEPRINT.md#4.3"]

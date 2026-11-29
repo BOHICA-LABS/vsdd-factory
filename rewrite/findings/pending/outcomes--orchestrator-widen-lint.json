@@ -66,6 +66,18 @@
   "where": "rewrite/STATE.md (Next actions, the spec round)"
  },
  {
+  "id": "widen-lint-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Met beside the resolution of STACK-lint-1, in hook-core's code as the stack has it: under env_only, runner_helpers.launch assigns CLAUDE_PROJECT_DIR after the environment starts from env, so a CLAUDE_PROJECT_DIR given in env is overwritten, against the docstring ('a key given in env wins over all three') and WR-hook-core-12; latent, since the one env_only caller passes no such key. Under env_only the key is set with setdefault, as the other two already are; test_launch_env_only_and_env_wins of tests/hooks/test_hook_core_helpers.py gains an env_only call with CLAUDE_PROJECT_DIR in env that asserts the child saw it; break: the direct assignment under env_only put back. Two hunk lines stand for the round.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint)"
+ },
+ {
+  "id": "widen-lint-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, in a round on the trunk after the unit's landing (fix-lint; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; the unit lands with it open. Two sentences still name the design's tables/callers.toml as the copy that is read, where since this unit's GG-3 test_policy.py and tools/check.py read the code. (1) The round rewords the comment of test_person_only_subcommands_are_in_no_group in tests/unit/test_policy.py (near line 274): 'The HUMAN_ONLY constant of the tool's code (vsdd/rules/gate_guard.py; the design's copy in tables/callers.toml is held equal by the s4 tie)'; a hunk line stands for it. (2) The closing note of rewrite/spec/tables/callers.toml is the next spec round's (widen-spec-round-3): 'This file keeps the design's copy; test_s4_tables_tie and test_s4_governed_tie of tests/hooks/test_gate_guard_subcommands.py hold it equal to the code, which test_policy.py and tools/check.py read (GG-3).' Prose only: spec_lint stays at 0.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-lint); rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
   "id": "LINT-F3",
   "outcome": "left-for-builder",
   "what_was_done": "For B6 (the unit lint-close, wave 6, which owns tests/lint and tools/check.py then): the forms the lint's grammars do not read (a command named outside backticks or inside a script; the arguments after a command's words; a step name built by a helper): one entry a form into its widening, or each recorded as the stated limit of its check.",

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WR-agents-builders-1",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/. Measured by the round's confirmation in a clone of the unit with that narrowing: node suites 132 of 132, the unit's pytest line 281 passed, 2 skipped; and by the orchestrating session on the stack with the seam below the unit before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WR-agents-builders-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/. The seam left spike out of the set (no scenario dispatches it at the base) and pins that; the unit's witness of the defect, a strict expected failure, is removed by the unit's third round (STACK-agents-builders-1). Measured by the round's confirmation in a clone of the unit with that narrowing: node suites 132 of 132, the unit's pytest line 281 passed, 2 skipped; and by the orchestrating session on the stack with the seam below the unit before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WB-agents-builders-6",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/. Measured by the round's confirmation in a clone of the unit with that narrowing: node suites 132 of 132, the unit's pytest line 281 passed, 2 skipped; and by the orchestrating session on the stack with the seam below the unit before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WB-agents-builders-5",
+  "outcome": "fixed",
+  "what_was_done": "Settled in the build, as the entry says: the plan's config_keys break could not fail the test (commands.fuzz is shipped), so the break was made with commands.fromage, a token no base configuration prints, and the test failed under it.",
+  "where": "next/tests/lint/test_agents_builders.py (the config keys test)"
+ },
+ {
+  "id": "WB-agents-builders-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3, with LINT-F2, WB-gate-plan-1 to -3, WB-survey-plan-3 and the three wordings the second spec round left): in rewrite/spec/tables/step-methods.toml the story `implement` note names security-scan beside proofs, fuzzing, mutation, performance and clone-fidelity for the verifier (it is reached by impl_method, as L-METHOD's last clause says).",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-agents-builders-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W2 and G6b (the units story-rest and gate-release, wave 3; a line each of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it). As built (the unit's D9), no screen and no property path reaches a step: the ten methods resolve an id with `vsdd path`, which works. story-rest decides whether the story unit's record gains the screen and property paths or the where text keeps to ids, and says which in rewrite/spec/topics/story-script.md; gate-release states in its own file how the `formal` check learns that a property has a harness.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (story-rest; gate-release)"
+ },
+ {
+  "id": "WB-agents-builders-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, through the unit close-out (wave 6), since no unit after gate-plan holds the plan gate: `gate plan` holds a story's impl_method and tests_method to the methods the stage's agent file lists, read from the shipped agent files by one reader the lint shares. Until then the refusal is the agent's, as the ten method files and the three agent files state it: a step whose key names no listed method returns blocked.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

@@ -2355,3 +2355,103 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   the ledger rebuilt (1,948 findings: 1,585 fixed, 288 left-for-builder, 54 open, 19 rejected, 2 not-fixed);
   `LANDED`; package briefs, the source index, spec lint clean, `next.yml` current; on the main checkout
   `build.py --check` clean and `check.py static` 30 of 30.
+
+### 2026-11-28 18:00: `wave-checks` is cut; the two trunk rounds are in their full check; the lint round is prepared
+
+- Record commit `10022564` (17:54, signed, the scan clean): the landing of `fix-gate-wave`, the spec round's
+  eighteen files, the launch arguments of `wave-checks`. `fix-gate-wave`'s worktree is dropped.
+- `wave-checks` (G6a) cut from `10022564` and launched at 17:58 (`w3pgjr6s9`, `wf_58247f75-941`) with its set
+  from the build on: its own tests, every gate-wave test file, three cross tests, the story-path tests, the
+  lint suite. Its launch file names `8eb5d746` as the base; the arguments correct it and say that the record
+  commit above holds the spec round's text, `topics/gates.md` among it. `baseline` holds a hunk in
+  `gates/gate_wave.py` too.
+- `fix-survey-plan` (`3e4b2e0d`) and `fix-team-core` (`f78d8cfc`) replayed onto `10022564`; scope clean, build
+  check clean, 30 of 30. Their full check started at 17:58 (`U/.check/stack-8/full.txt`). No record commit
+  until it ends.
+- Prepared for after `lint`'s landing: seven path lines of `fix-lint` in `wave-2/paths.txt` and its row in
+  `U/.orch/fix_round.py` (four findings; the set holds the hooks suite, since the session hook will measure
+  the right folder for the first time). `land_record.py` knows the second result of `fix-walls-read`.
+- `rewrite/WARMUP.md` refreshed (it still said twenty-two levels).
+
+### 2026-11-28 18:20: four reports at 18:11: the seam, `agents-builders`, `agents-analysis`, `lint`'s replay round; three stacked above the check
+
+- **The seam `fix-story-methods`** (two passes): D9 of `story-rest`'s plan is made in the one test. Its expected
+  set is the story kinds' method cells of `policy/artifacts.toml` and six shared steps; `spike` is left out,
+  because no scenario dispatches it, and the test pins that. One minor left for `story-rest`: the test's line
+  reader can lose a row that tomllib reads (`fix-story-methods-C1-1`; note written, with the news that D9 is on
+  the trunk). Sealed, replayed onto `fix-team-core`: `af50870a`.
+- **`agents-builders`** (third round): the strict expected-failure witness of the fenced test's defect is
+  removed; two of two confirmed, nothing open. Owner record: seven entries (three settled by the seam; one to
+  the next spec round; `story-rest`, `gate-release`, close-out). Sealed, replayed above the seam: `8778b1b4`.
+  On the stack, one process: build check clean, 30 of 30, **node 132 of 132**, 352 passed, 7 skipped (18:19).
+- **`agents-analysis`** (build, review, two passes): the texts are confirmed. Its second fix pass had narrowed
+  the fenced `story.test.mjs` itself, on a reviewer's ruling that nobody sanctioned: the file is put back, the
+  seam being the one home of that change. One spec hunk sanctioned (`topics/risks-agents.md`). Two findings
+  left: its cross test with `baseline` reads a pending answer (`WR-agents-analysis-4`: measured and fixed on the
+  first stack that holds both), and one line for `release-tools`. Owner record: nine entries; notes for
+  `rules-order`, `spike-bounds`, `wf-ingest`, `skills-tools`. Sealed, replayed above `agents-builders` with no
+  conflict: `eb901b9c`. Its set runs on the stack.
+- **`lint`'s round in the stopped replay** (two passes): both conflicts resolved with both sides kept, each
+  break run; a third stack failure found by the round (`STACK-lint-3`: `gates/gate_wave.py` carries the
+  dropped name `wave-gate`, a fifth legitimate hit) and fixed in the unit's own list. On the replayed tree:
+  1,653 passed, none failed. `unit.sh continue lint`: `a7481205` on `delivery-pr`'s `f23c8622`. Two minors go
+  to the round `fix-lint` (its row and lines extended: six findings, ten path lines), one spec sentence to the
+  next spec round. It is replayed once more when `delivery-pr`'s fourth round is sealed.
+- This is the fifth unit whose reviewer or fixer changed a file outside its lines on a finding's word; `scope`
+  before the seal caught it. Eleven workflows remain; the full check of the two trunk rounds is at pytest.
+- 18:22: `agents-analysis` on the stack, one process: build check clean, 30 of 30, node 132 of 132, 450 passed,
+  9 skipped. 18:23 to 18:27: **the real story run from the top of the agent stack passed** (13 of 13 checks,
+  one attempt, 245 s, six agent starts, 0.42 USD; `results/widen-stack-9-story.json`).
+
+### 2026-11-28 18:33: the round `fix-schemas` reported; closed and stacked on the agent units
+
+- Two passes. `WR-schemas-2`: the structural test compares whole trees (annotations stripped at every depth,
+  a `properties` map's own names spared) against a schema expanded from the constraint table; 25 breaks each
+  fail it, the three that were open among them; no shipped schema changed. `WB-gate-wave-8`: the evidence
+  schema declares the wave record's fields, none required; the first confirmation found the fifth field the
+  code writes (`skipped`) and a stale `failures` in the design copy, both fixed in the second pass. Real wave
+  records are checked against the declarations by `evidence_write` (a wrong type fails two gate-wave tests).
+- One minor left (`fix-schemas-C2-1`: the fixture's example reason is one no record carries): to
+  `gate-release`, which adds its own evidence fixture; note written. By hand: plan `wave-2/gate-wave.md` 3.5
+  names `skipped`.
+- Sealed, replayed onto `agents-analysis`: `ffa9117d`, `scope` clean. Its set and a story run from the new top
+  are running. The stack above the check is now: the seam, `agents-builders`, `agents-analysis`, `fix-schemas`.
+- 18:37: the story run from `fix-schemas`' worktree, the new top, passed (13 of 13, one attempt, 213 s;
+  `results/widen-stack-9-story-2.json`). 18:53: its set on the stack, one process: build check clean, 30 of
+  30, node 132 of 132, 729 passed, 9 skipped, 1 expected failure.
+
+### 2026-11-28 18:58: `agents-support`'s third round reported; closed and stacked; five levels wait above the check
+
+- Two passes, held to the unit's own lint test file: the job rule is read by block, the git form as
+  `rules/auto-allow.md` gives it (no second list of git's options), and a data name with no schema and no
+  fallback is reported as not measurable. Three of three fixed and confirmed, each break run; the 21 shipped
+  methods stay clean. One minor left (`widen-agents-support-r3-C2-1`: two of the block reader's three cuts
+  have no test; losing one only adds reports): to `lint-close`.
+- Owner record: eleven entries. Four findings are settled by the seam. By hand, as `WR-agents-support-F1-1`
+  assigns it: the summary of `[agent.devops]` in `rewrite/spec/registry.toml` says "and the product's
+  monitoring configuration"; briefs regenerated; spec lint clean. Two wordings to the next spec round; notes
+  for `jobs-rest` and `prelude`.
+- Sealed, replayed onto `fix-schemas`: `4e3e815c` (the additive corpus file resolved by the tool), `scope`
+  clean. Its set and a story run from the new top are running. The stack above the check: the seam,
+  `agents-builders`, `agents-analysis`, `fix-schemas`, `agents-support`.
+- 19:00: the story run from `agents-support`'s worktree, the top of the five waiting levels, passed (13 of 13,
+  one attempt, 153 s; `results/widen-stack-9-story-3.json`). 19:02: its set on the stack, one process: build
+  check clean, 30 of 30, node 132 of 132, 430 passed, 9 skipped; its cross test with `schemas` ran for the
+  first time and passed.
+
+### 2026-11-28 19:29: the rounds `fix-survey-plan` and `fix-team-core` have landed (levels twenty-eight and twenty-nine)
+
+- Their full check ended green at 19:24 (started 17:58, beside eleven to fifteen workflows, four set runs and
+  three story runs): build check clean, 30 of 30, node suites, spec lint, pytest 3,438 passed, 12 skipped, 2
+  expected failures in 85 minutes, no load failure. Landed at 19:28: `3e4b2e0d`, `f78d8cfc`.
+- Record: `fix-team-core`'s owner record moved; `unit.sh order` with seven files; the ledger rebuilt (1,953
+  findings: 1,591 fixed, 287 left-for-builder, 54 open, 19 rejected, 2 not-fixed); no finding of the two
+  rounds left open; `LANDED`; package briefs, the source index, spec lint clean, `next.yml` current; on the
+  main checkout `build.py --check` clean and `check.py static` 30 of 30. By hand: plan `wave-2/team-core.md`
+  5.4 S1 names the grammar as built.
+- In the same commit: the six reports of 18:11 to 18:56 (results, owner records, launch-note lines, path
+  lines, the three story runs of the waiting stack), `wave-checks`' launch, the refreshed warm-up prompt.
+- **Free disk: 139 GB at 19:22, from 179 GB at 17:54.** About 27 GB an hour while full checks, sets and
+  builds run. Nothing is deleted; the question is the user's.
+- Next: the five waiting levels are replayed onto the record commit and their full check starts.
+

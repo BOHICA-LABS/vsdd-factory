@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-agents-analysis-12",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WR-agents-analysis-F1-1",
+  "unit": "rules-order"
+ },
+ {
+  "id": "WB-agents-analysis-1",
+  "unit": "wf-ingest"
+ },
+ {
+  "id": "WB-agents-analysis-2",
+  "unit": "skills-tools"
+ },
+ {
+  "id": "WB-agents-analysis-3",
+  "unit": "spike-bounds"
+ },
+ {
+  "id": "WB-agents-analysis-4",
+  "unit": "wf-release"
+ },
+ {
+  "id": "WR-agents-analysis-C2-1",
+  "unit": "release-tools"
+ },
+ {
+  "id": "PR3-4",
+  "unit": "spike-bounds"
+ },
+ {
+  "id": "S5P-N7",
+  "unit": "spike-bounds"
+ }
+]

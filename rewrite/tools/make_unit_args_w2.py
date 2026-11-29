@@ -21,7 +21,7 @@ OUT = Path(os.environ.get('UNIT_ARGS_DIR') or R / 'rewrite/plans/widen/launch')
 W2 = R / 'rewrite/plans/widen/wave-2'
 # What is on the trunk; the orchestrating session extends it at each landing.
 LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, the corpus of ordinary commands), init-detect, "
-          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, gate-guard, auto-allow, preview, walls-read (all of wave 1), config-set, gate-wave, team-core, schemas, hook-core, survey-plan, the round fix-gate-wave (one cutter of a finding's key, the check carried with the finding), seam 2 of this wave "
+          "records-locks, catalogue, session-rules, walls-write, registers-spikes, registers-ideas, cycles, observe, ci, export, gate-guard, auto-allow, preview, walls-read (all of wave 1), config-set, gate-wave, team-core, schemas, hook-core, survey-plan, the round fix-gate-wave (one cutter of a finding's key, the check carried with the finding), the rounds fix-survey-plan and fix-team-core (the reader of the git configuration follows git's own), seam 2 of this wave "
           "(rewrite/plans/widen/wave-2/ORDER.md section 3), seam 3 and the export tests round (eight tests that failed only under load, fixed)")
 
 COMMON = (

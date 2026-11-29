@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WB-agents-analysis-5",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner): the node test 'every method is dispatched by some scenario' takes its expected set from the story kinds' method cells of policy/artifacts.toml with the six methods of the story's own steps, not from every file of methods/. The unit's second fix pass had made a narrowing of its own in the fenced file, on a reviewer's ruling (WR-agents-analysis-1); the orchestrating session put tests/workflows/story.test.mjs back to the base before the seal, so that the seam is the one home of the change, and measured the unit's set on the stack above the seam.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WR-agents-analysis-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For A3, in a seam round on the first stack that holds this unit and baseline (the orchestrating session runs tests/cross/test_baseline__agents_analysis.py there, as step 4 of a report asks of every stacked unit; the row of baseline in rewrite/STATE.md carries it). Not on the path of ordinary use: it is a cross test's own call of the gate. The round's two parts are done (a live ingest run passed by id; cited 2, total 3, uncited ['src/silent.py'] asserted from the answer's fields). What stands: x2 calls ingested(root, '', run_id, wait=0, retry=0) once, and gate ingest is a job command, so the first answer is the pending object and the metric read raises; retry is an int where measure takes a string. The remedy: drive the gate as the clerk does, `gate ingest --run <id> --wait 540 --json` through vsdd.cli.dispatch as SP/workflows/ingest.md gives it (or the call repeated while the answer is pending, a bounded number of times), asserting on the first answer that is not pending; break: wait=0 written back fails at the cited names with the pending object in the message. The test skips, naming baseline and promise P28, while baseline is absent.",
+  "where": "rewrite/STATE.md (In flight, the row of baseline)"
+ },
+ {
+  "id": "WR-agents-analysis-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order, wave 2; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it). The unit's part is done and confirmed: methods/ingest-broad.md names the passing form (`git -C <project dir> ls-files -z | xargs -0 wc -l` as one whole command), so a session that follows the method meets no block. The rule's part is rules-order's: the two substitution forms the analyzer may improvise (`wc -l $(git ls-files src)`; the for loop over `$(git ls-files src)`) are refused as merge-guard/opaque_git at the project root.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (rules-order)"
+ },
+ {
+  "id": "WR-agents-analysis-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H5 (the unit rules-order, wave 2; the same line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md as WR-agents-analysis-12): both commands join the corpus with caller vsdd-factory:codebase-analyzer and a [[corpus_block]] naming merge-guard/opaque_git, or the rule reads a substitution whose only git segment is a read verb (ls-files, log, show, rev-parse, diff --stat) with no -C and no cd as plain.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (rules-order)"
+ },
+ {
+  "id": "WB-agents-analysis-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W9 (the unit wf-ingest, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): a step of the ingest workflow names the method ingest-synthesis (the one method that writes synthesis.md; shipped by this unit, plan decision D9), and rewrite/spec/tables/step-methods.toml gains its row.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (wf-ingest)"
+ },
+ {
+  "id": "WB-agents-analysis-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For K3b (the unit skills-tools, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): rewrite/spec/skills/research.md is rewritten with the skill: the reply's facts go in the summary (Sources:, Tools:), not in data fields sources_count and tools_used, and the skill body names the method and the research directory as this unit's D2 and D11 have them.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (skills-tools)"
+ },
+ {
+  "id": "WB-agents-analysis-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H8 (the unit spike-bounds, wave 2, which builds the bounds over the spike runner and adds its corpus entries; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it): the corpus's `where` takes root and worktree only, and the runner's working directory is the platform's throwaway worktree, which is neither; the unit's three entries stand at root. spike-bounds gives the corpus loader a third `where` for a spike worktree, or says in the corpus's head note that spike-runner entries stand at root as the nearest mount and why that does not understate its own rule.",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (spike-bounds)"
+ },
+ {
+  "id": "WB-agents-analysis-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For W7 and K3b (the units wf-release, wave 5, and skills-tools, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries the skill's half): a retrospective's facts (pass counts, findings by perimeter, spikes, failures) reach the researcher inline in the task, because every wall row denies runs; the release workflow's page says that its clerk assembles them before the researcher step starts, and the retro skill's page says the same of the person or the skill's clerk.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 5, wf-release); rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (skills-tools)"
+ },
+ {
+  "id": "WR-agents-analysis-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B0, through the unit release-tools (wave 5), which copies the design tables to next/tests/design and moves the tests that read rewrite/spec to design_path (CI-F2): tests/lint/test_agents_analysis_files.py::test_owner_table_matches_spec reads rewrite/spec/tables/step-methods.toml through test_agent_files.py's _spec_dir(); it joins CI-F2's list, and its call moves to design_path in the same change. On the stack with lint the helper still stands (lint keeps _spec_dir, resolved through design_path), so nothing breaks before then.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 5, release-tools)"
+ }
+]

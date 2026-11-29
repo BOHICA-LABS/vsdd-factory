@@ -343,6 +343,30 @@ The independent check's list, unit by unit, word for word:
   this call opened; a failure is a `notify.failed` event, never silence', and the D12 bullet becomes '- D12: when a
   decision opens, the configured channel sends one notification, as [[config:notify]] states.'
 
+- `jobs-rest` (G1): from the unit agents-support (A5, A1): `WB-agents-support-5`: in
+  `rewrite/spec/topics/long-commands.md`, the paragraph that begins "The platform's notice at that moment" says the
+  re-run rule is given "in the clerk's rules, where it applies to the job commands the clerk relays"; the clerk's two
+  shipped sentences cover `story deliver` only, and the clerk cannot know which other command is a job. The clause
+  becomes "`story deliver`, until the relay says which command is a job" (the unit's D7; the relay's own line is
+  `prelude`'s, wave 3).
+- `rules-order` (H5): from the unit agents-analysis (A3): `WR-agents-analysis-12` with `-F1-1`: two read-only commands
+  the codebase-analyzer may improvise to count the source files it covered are refused at the project root as
+  `merge-guard`/`opaque_git`, measured through the real hook runner with the full registry: `wc -l $(git ls-files
+  src)` and `for f in $(git ls-files src); do wc -l "$f"; done`. The pipe form `git -C <root> ls-files -z | xargs -0
+  wc -l` passes, and `methods/ingest-broad.md` names it. Your M2 lists `$(git ...)` substitutions as blocked by
+  design: either both commands join the corpus with caller `vsdd-factory:codebase-analyzer` and a `[[corpus_block]]`
+  naming `merge-guard`/`opaque_git`, or the reader takes a substitution whose only git segment is a read verb
+  (`ls-files`, `log`, `show`, `rev-parse`, `diff --stat`) with no `-C` and no `cd` as plain. Texts:
+  `rewrite/findings/sources/extra-widen-agents-analysis-review.json` and `-fix.json`.
+- `spike-bounds` (H8): from the unit agents-analysis (A3): `WB-agents-analysis-3`: the corpus's `where` takes `root`
+  and `worktree` only, and the spike runner's working directory is the platform's throwaway worktree, which is
+  neither; the three entries `agents-analysis-1` to `-3` stand at `root`. Give the corpus loader a third `where` for
+  a spike worktree (a hunk in seam 1's loader), or say in the corpus's head note that spike-runner entries stand at
+  root as the nearest mount and why that does not understate your rule. With it the remainders of `PR3-4` (the wall
+  probe that verifies the shell route) and `S5P-N7` (your bounds over the runner), and the cross test
+  `tests/cross/test_spike_bounds__agents_analysis.py`, which skips until your row is in the shipped registry and
+  first runs on your tree: make it pass as written, or say in your return why a line of it is wrong.
+
 ## The root workflow, for every unit that changes `next/.github/workflows/ci.yml`
 
 - The root `.github/workflows/next.yml` is generated from `ci.yml` by `rewrite/tools/gen_next_yml.py`, which the

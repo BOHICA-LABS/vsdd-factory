@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-agents-support-9",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/; in a clone with the six method files of this unit added, the seam's confirmation measured 78 of 78. Measured again by the orchestrating session on the stack with the seam below the unit, before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WB-agents-support-6",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/; in a clone with the six method files of this unit added, the seam's confirmation measured 78 of 78. Measured again by the orchestrating session on the stack with the seam below the unit, before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WR-agents-support-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/; in a clone with the six method files of this unit added, the seam's confirmation measured 78 of 78. Measured again by the orchestrating session on the stack with the seam below the unit, before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WR-agents-support-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "By the seam fix-story-methods, which lands below this unit (decision D9 of rewrite/plans/widen/wave-3/story-rest.md brought forward by the fence's owner, ORCHESTRATION.md 6.2): the node test 'every method is dispatched by some scenario' takes its expected set from the tests_method and implement_method cells of the [[story-kind]] rows of policy/artifacts.toml with test-fixes, fix-findings, review-story-diff, security-review, arbitrate and demo, and no longer from every file of methods/; in a clone with the six method files of this unit added, the seam's confirmation measured 78 of 78. Measured again by the orchestrating session on the stack with the seam below the unit, before its full check.",
+  "where": "next/tests/workflows/story.test.mjs (the seam fix-story-methods)"
+ },
+ {
+  "id": "WR-agents-support-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "By the orchestrating session, as the finding assigns it: the summary of [agent.devops] in rewrite/spec/registry.toml reads 'Builder. Chore stories: project scaffold, CI, repository and toolchain configuration; and the product's monitoring configuration.' (the reading of the unit's D1), and the briefs are generated again with rewrite/tools/gen_packages.py (rewrite/spec/packages/A5.md follows); spec_lint stays at 0 problems.",
+  "where": "rewrite/spec/registry.toml ([agent.devops]); rewrite/spec/packages/A5.md"
+ },
+ {
+  "id": "WB-agents-support-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G5, through the unit close-out (wave 6), with WB-agents-builders-4, the same need: `gate plan` holds a story's impl_method and tests_method to the methods the owning agent lists, refusing a name it does not list, the way it holds the kind. Until then the agent's blocked answer (the frame's Method sentence) is the guard, held by tests/unit/test_agents_support_story.py::TestUnknownMethod.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "WB-agents-support-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B4a (the unit prelude, wave 3; a line of rewrite/plans/widen/wave-3/LAUNCH-NOTES.md carries it): the stamped severity table and finding-key rule go to the agents whose results carry findings (the reviewers and the technical-writer, for its docs-drift sweep), not to the reviewer tier as such, and the build's is_reviewer test follows. Until then the sweep's severity rule and key form are held by the method text and by TestDocsDrift, which loads finding-key.md as its source.",
+  "where": "rewrite/plans/widen/wave-3/LAUNCH-NOTES.md (prelude)"
+ },
+ {
+  "id": "WB-agents-support-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): rewrite/spec/config/delivery.md says who sets delivery.ci after a CI chore: a person, on the line `ci = \"required\"` of [delivery] that the ci method names in its summary (devops cannot write factory.toml: its wall row grants no config write). The other remedy the entry names, delivery deriving ci_required from a closed chore story with impl_method ci, is not built and not planned.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-agents-support-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the next spec round the orchestrating session runs on the trunk (widen-spec-round-3): the six rows ci, toolchain, observability, docs-drift, claude-md and release-notes of rewrite/spec/tables/methods.toml gain their description cells, from the When headings of the six method files as the entry gives them.",
+  "where": "rewrite/STATE.md (Next actions, the next spec round)"
+ },
+ {
+  "id": "WB-agents-support-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "For G1 (the unit jobs-rest, wave 2, whose file rewrite/spec/topics/long-commands.md is this wave; a line of rewrite/plans/widen/wave-2/LAUNCH-NOTES.md carries it): the paragraph that begins 'The platform's notice at that moment' says the re-run rule is given 'in the clerk's rules, where it applies to the job commands the clerk relays'; the clerk's two shipped sentences cover story deliver only. The clause becomes 'story deliver, until the relay says which command is a job' (the unit's D7; the relay's line is prelude's part 5 of probes-4-apply-C2-3).",
+  "where": "rewrite/plans/widen/wave-2/LAUNCH-NOTES.md (jobs-rest)"
+ },
+ {
+  "id": "widen-agents-support-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B6, through the unit lint-close (wave 6), which owns tests/lint then. Not on the path of ordinary use, and it errs to the loud side: losing either cut adds reports and never hides one. In tests/lint/test_agents_support_files.py, _finish_blocks ends a block at a blank line and at each list item, and only the cut at a dash item is held by a test. TestFinishRerunRule gains test_blocks_end_at_a_blank_line_and_at_each_list_item (three Finish sections with no closing command: two paragraphs parted by a blank line, items '1.' and '2)', two '* ' items; _rule_problems returns [] for each); breaks: the blank-line branch flushing nothing, and LIST_ITEM_RE reduced to the dash. The comment of test_a_wrapped_bullet_hiding_the_gate_name_is_reported says 'clause (i) reads whole blocks, not physical lines'.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, lint-close)"
+ }
+]
