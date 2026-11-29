@@ -195,6 +195,14 @@ A bullet reaches a unit when its head (the text before the first colon) names th
   `P3COV-12` (F3): `setup`'s step that registers the project's Storybook server under the name `storybook`.
   `doctor`'s own lines for the three are built: read them (`doctor/checks_delivery.py`, `checks_project.py`) and
   word `setup`'s sentences to them.
+- `prelude` (B4a, B5): from the unit spike-bounds (H8): `WR-registers-spikes-14` and `WR-spike-bounds-2`: `runSpike`
+  labels a spike step `spike <n>: <step key>` and carries vsdd's run id (`RUN.id`, the form `r-YYYYMMDD-HHMM-xx`) in
+  the label, where today it carries the question's first 48 characters. The rule `spike-bounds` reads the step
+  journal for the step key only and does not compare runs: the platform's run directory (`wf_<8 hex>-<3 hex>`) is
+  not vsdd's run, and its third round took that comparison out. When your label carries the run, the rule's side
+  (parse the run from the label, compare it with the opening's `--run`, the code `asker_mismatch`) is a hunk of
+  `rules/spike_bounds.py` and of its spec page that you name in your return; the acceptance tests are the three of
+  `WR-registers-spikes-F1-1`, run against the shipped label with the journal in a platform-named run directory.
 
 ## Spec texts the spec pass did not apply (`RESOLUTIONS.md` section 4)
 

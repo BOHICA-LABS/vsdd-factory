@@ -78,8 +78,8 @@ Two mechanisms, both enforced by the hook runner from data and records.
    each class has one writer role. A class with `write = "code"` cannot be written by any tool call.
 2. **The lock.** The decision and closure records, through `spec_locked` and `artifact_locked`
    ([[topic:spec-lock]]): the specification set is locked as a whole, and individual files are frozen by
-   their lifecycle. `vsdd validate` checks the same lock for a whole tree: a locked or frozen file that
-   differs from what was approved is reported ([[command:validate]], 'The lock').
+   their lifecycle. `vsdd validate` carries the same lock over the files it checks: a file changed since
+   the last state commit, where the lock answers, is reported ([[command:validate]], 'The lock').
 
 ## Deletion
 

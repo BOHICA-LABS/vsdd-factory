@@ -3252,9 +3252,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The two full checks started at 05:59 were not touched by any of it (checked at 06:15).
 - The ten steps that were running at 06:00 get a closer read when they report.
 
-### 2026-11-29 06:26 — `rules-secrets`: the fourth round ended with eight open; a fifth takes mechanisms out
+### 2026-11-29 06:27 — `rules-secrets`: the fourth round ended with eight open; a fifth takes mechanisms out
 
-- `widen-rules-secrets-r4` reported at 06:26 after two passes (`results/widen-rules-secrets-r4.json`): the net
+- `widen-rules-secrets-r4` reported at 06:27 after two passes (`results/widen-rules-secrets-r4.json`): the net
   is built, the help fixtures are recorded, every command of its two entries is refused. Eight findings stand,
   five majors. (1) The net's safe positions rest on the option walk, so a table or an abbreviation still
   decides whether a word is judged: `curl --conf -oa.pem <address>` passes while curl reads `-oa.pem` as its
@@ -3291,9 +3291,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   neither sent nor printed. Also measured: curl 8.5.0 knows no `--name=value` form; wget knows no `file:`
   address.
 
-### 2026-11-29 06:47 — `doctor` closed; `origin-manifest` and `jobs-rest` cut from it
+### 2026-11-29 06:48 — `doctor` closed; `origin-manifest` and `jobs-rest` cut from it
 
-- The unit `doctor` (T1) reported at 06:47: build, a review of 19 findings, two fix passes (10 of 19, then 11 of
+- The unit `doctor` (T1) reported at 06:48: build, a review of 19 findings, two fix passes (10 of 19, then 11 of
   14 confirmed). Three findings stand, none on the path of ordinary use: the withdrawal of two entries that the
   unit's own hunks had settled (made by the owner record), two remainders for `setup` worded wrongly (written
   again by the owner record: `setup` checks branch protection read-only and protects nothing; a person creates
@@ -3345,3 +3345,168 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   researcher and called the stand-in server's two listed tools; its report was not written: the probe's
   project was not mounted on the state branch (the set-up's defect), and one line of the draft was 1,205
   characters against the report's cap of 1,000. A second leg in a properly prepared project is owed.
+
+### 2026-11-29 07:34 — `fix-wave-checks` launched; the second leg of P10-2
+
+- The record commit is `0bd364c9` (signed, 07:31); the six worktrees are dropped.
+- **`fix-wave-checks` launched** (07:34; `wq863ey6a`, `wf_6a4da1e3-f7e`), cut from the record commit: the cross
+  test that cannot tell the kind rule from the method rule; repro lines at a project path with a space; two
+  failure lines at a long project root; the meaning of `commands.mutation`; the two `judge_tests` calls of the
+  wave gate's suite baseline (from `baseline`'s third round).
+- P10-2: the sample repository as `make_sample_repo.sh` makes it is `partial` (its `.factory` is committed on
+  the main branch, not mounted), and the trunk has no `vsdd status --fix` yet (`status` has not landed). A
+  second project was made with the script's `-n` form through the loader's first step and then the product's
+  own `vsdd init`, which answered `ready`, `created`, `mounted`. The second leg runs there since 07:35.
+- The first leg, read from the platform's own records (tool names counted, nothing copied): the main session
+  made no tool call; the fork ran as `vsdd-factory:researcher` on the agent file's model with effort `xhigh`
+  and called the stand-in's `perplexity_search` three times and `perplexity_ask` once, `WebSearch` twice and
+  `WebFetch` thirteen times, with no `ToolSearch`. Part (b) of the probe is a yes.
+
+### 2026-11-29 07:38 — `fix-walls-glob` and `fix-gate-registry` reported; P10-2 answers yes; the fourth spec round
+
+- **`fix-walls-glob-r2` reported at 07:38** after two passes (`results/fix-walls-glob-r2.json`): its four findings
+  fixed and confirmed. Three findings of its confirmations stand, none on the path of ordinary use and none a
+  call that the trunk refuses: a path typed absolute through a symlink to the project with a glob anchored at
+  the link's name passes while rg prints a holdout file (ripgrep strips its working directory from the walked
+  path as a byte prefix); a payload without a working directory is let through by the second pass where the
+  first refused it; the differential's proof has two gaps. Sealed, replayed onto the tip (`9bb9a5d8` on
+  `0bd364c9`). **The story run from its worktree passed at 07:44** (13 of 13, 169 s); its set runs since 07:41
+  and **its full check since 07:44**. The three go to one more round on the trunk, `fix-walls-anchor`, with the
+  ruling that the list of anchors goes: a glob piece is judged against every suffix of the walked path.
+- **`fix-gate-registry` reported at 07:40** after two passes: `STACK-status-2` fixed and confirmed (the fixture,
+  the six files). Sealed on the old stack (`648116eb` on `0c227315`). A short second round was launched at
+  07:43 (`w0ju09zam`, `wf_4eab6269-5b4`) for three small findings in test files; the first would turn a test of
+  the seam red once `gate-release` registers the gate name `release`. Plan: the seam goes onto the trunk
+  without `status` (its change of `test_status_report.py` kept as a patch for `status`).
+- **Probe P10-2, second leg** (07:35 to 07:42, $2.98, in a project the product's own `vsdd init` mounted): the
+  report is on disk and validates. Both parts of the probe are a yes: the fork calls the MCP tools its agent
+  file lists, `WebSearch` and `WebFetch` without `ToolSearch`; its hook payloads carry `agent_type`
+  `vsdd-factory:researcher`, and its `Write` under `.factory/research/` passes. The record is
+  `rewrite/spike/probes-round-10/skills/P10-2/` (no transcript). One finding, `ORCH-21`: in both legs the first
+  `Write` was refused for a paragraph on one line over the cap of 1,000 characters, which nothing the
+  researcher reads names.
+- **`widen-spec-round-4` launched at 07:46** (`wsuk7xppm`, `wf_f2eb589d-678`): seven wordings of landed units
+  and the item of P10-2. Two wordings are held: their files are changed by rounds in flight.
+- **The ruling for `fix-walls-anchor` was measured before any round is written** (07:48 to 07:49, ripgrep
+  15.2.0, 31 commands in a scratch folder; `U/.orch/rgprobe-notes.txt`): every command that prints the holdout
+  file matches a suffix, by characters, of the path rg walks; rg strips its working directory as a byte prefix
+  (`-project/**` from a sibling directory `factory` prints), matches a path as typed and not normalized
+  (`sub/../alias/**` prints, `alias/**` does not), and drops a leading `./`.
+- **`fix-walls-glob`'s set on the tip was green at 07:59** (07:41 to 07:59: 1,737 passed, 7 skipped, 2 expected
+  failures).
+
+### 2026-11-29 08:11 — `fix-plan-schedule` reported; a short second round
+
+- `fix-plan-schedule` reported at 08:11 after two passes: its three findings fixed and confirmed. The schedule
+  job now computes its layout first, judges the plan gate over that layout and stores it only when the
+  evaluation passes; a first schedule whose scenarios do not cover a wave fails with the check's finding and
+  stores nothing. The first pass had made a major on the path (a ring or a dangling dependency crashed the job
+  where the base answered the P-GRAPH findings); the second pass fixed it and two minors, all confirmed.
+- One minor is left, made by the second pass: `metrics.scheduled` is true for a schedule that passes and stores
+  an empty layout. Sealed (`833d89fe` on `916cb25b`); **`fix-plan-schedule-r2` launched at 08:12**
+  (`w8gw4dide`, `wf_6dd77b15-aee`) for that one. `U/.orch/next_round.py` builds such a round from a worktree's
+  own findings.
+
+### 2026-11-29 08:18 — `fix-skills-tools` closed, nothing open
+
+- `fix-skills-tools` reported at 08:18 after two passes: its three findings fixed and confirmed (the export
+  skill's set-up measured by the marker its double writes; the lint refuses a plugin variable braced, defaulted
+  or bare, each form with its own case after the confirmation showed that one line held both; the blocked
+  clause of `methods/research.md` and `methods/market-intel.md`). One hunk outside its lines is sanctioned: the
+  lint test that pins the two methods' stop sentence. The plan row of `wave-2/agents-analysis.md` 3.4 is
+  amended by hand.
+- Sealed and replayed onto `fix-walls-glob` (`6910b999` on `9bb9a5d8`), `scope` clean; its set on that stack
+  was started at 08:19.
+- A third leg of probe P10-2 was started at 08:19 with the plugin as this round leaves it, in a fresh mounted
+  project: the new clause is read by real sessions, and only a real run shows how the researcher takes it.
+
+### 2026-11-29 08:22 — the every-suffix ruling for the read-walls rule is withdrawn before any round was written
+
+- The orchestrating session had ruled at 07:47 that the next read-walls round judge a Grep glob against every
+  suffix of the path rg walks, and had measured 31 commands that agreed with it. Reading the rule as round two
+  left it showed why an earlier confirmation had narrowed the absolute readings: an ordinary search. Six more
+  commands (08:22; a project under a directory `src`): `**/src/**` from the project's root, with `.` or with
+  the root's absolute path, prints no holdout file, and the every-suffix rule would refuse it; from above the
+  project the same glob prints the holdout file.
+- What holds in all 36 commands is ripgrep's own rule, which the round's confirmer had proposed: the path rg
+  walks, as typed, with its working directory removed as a byte prefix when it is one. The ruling is withdrawn
+  in the owner record, in STATE and in the notes file; `fix-walls-anchor` is written from the confirmer's fix
+  with the measurements beside it.
+- **`fix-walls-anchor` launched at 08:23** (`wtnz74qx0`, `wf_a66ea45f-bea`), cut from `fix-walls-glob`'s commit
+  `9bb9a5d8`: the three findings of the second round's confirmations, with the 36 measurements in its notes
+  and the instruction to run them again before building.
+
+### 2026-11-29 08:24 — `spike-bounds` reported; its replay stopped; a third round
+
+- The unit `spike-bounds` (H8, C2) reported at 08:24: build, review, two fix passes (3 of 13, then 10 of 15
+  confirmed). Six findings stand. Two are majors: the rule compares an opening's `--run` with the id of the
+  platform's run directory (they never agree; dormant while the shipped label names the question, and a
+  refusal of every spike opening in a workflow once the prelude labels steps with their key); and a spike
+  runner's shell redirect into the main checkout or a story worktree passes write-scopes (on the path of
+  ordinary use for a spike; the remedy lies in `rules/write_scopes.py`).
+- Two hunks outside its lines are sanctioned (the cross test of agents-analysis, which had asked the runner
+  without a root; the rule's own row of `tables/rules.toml`); one is granted for the round, one function of
+  `rules/write_scopes.py`. Sealed (`bd15d343`).
+- **The replay onto `fix-walls-glob` stopped at 08:25** on `rules/read_walls.py`: that round rewrote the search
+  branch, and the unit had made the deny list of the spike row the row's joined with its ledger entry's. The
+  finding `STACK-spike-bounds-1` says how the two are joined.
+- **`widen-spike-bounds-r3` launched at 08:29** (`wq6sm1caj`, `wf_ea4d6171-c1a`), with `stopped_sync`: the
+  stopped replay first, then five findings. The sixth is the prelude's label: a line in the wave 3 notes.
+- `fix-skills-tools`' set on the stack was green at 08:25 (681 passed, 7 skipped, 1 expected failure).
+- **The third leg of P10-2** (08:19 to 08:26, $2.92), with the plugin as `fix-skills-tools` leaves it: the
+  researcher did not stop blocked under the new clause and its report validates; its first write was refused
+  again for a paragraph on one line. `ORCH-21` holds in three legs of three.
+
+### 2026-11-29 08:44 — `flags-core`, the registry seam's second round and the fourth spec round reported
+
+- **`flags-core` (F1) reported at 08:44**: build, review, two fix passes (9 of 14, then 6 of 9 confirmed). Four
+  findings stand, none on the path of ordinary use: the scanner's guard against a malformed worker answer (a
+  row with an end line of 10 to the 15th runs past twenty seconds), cells of `policy/artifacts.toml` reworded
+  beyond the findings, a branch of the git runner typed twice, one docstring. Five hunks outside its lines are
+  sanctioned: the story template's four optional keys, three landed tests that rested on its absence, the
+  state layout page. Sealed and replayed onto the tip without conflict (`2924a9c9` on `0bd364c9`); the plugin
+  is 3,167,518 bytes there, 21,790 over the cap. **`widen-flags-core-r3` launched at 08:50** (`w4tg0i85h`,
+  `wf_f07ff954-a0d`) for the four.
+- **`fix-gate-registry-r2` reported at 08:44**, one pass, nothing open. **The seam went onto the trunk side
+  without `status`**: its replay onto `fix-skills-tools` stopped on `tests/unit/test_status_report.py`, which
+  the trunk does not hold; that change is kept as `U/.orch/status-registry.patch` (it applies in `U/status`),
+  the file was taken out of the seam's commit, and `unit.sh continue` ended the replay (`2a400797` on
+  `6910b999`). Its set on the stack runs since 08:47.
+- **`widen-spec-round-4` reported at 08:45** after two passes: the eight wordings are made, the trunk stayed
+  green. Its confirmation held the probe's record against the capture and was right twice: the effort key is
+  absent at `SubagentStart` (the record said "every hook payload"), and the legs ran with
+  `--strict-mcp-config`, so the plugin's own four servers were never loaded: what is shown is two tools of a
+  stand-in under the spelling `mcp__perplexity__`. Item 109 stands as `Unchecked`. The record is corrected;
+  the index places of item 109 are made by hand; an independent check of the probe by an Opus reader was
+  launched at 08:48; **a fourth leg** runs with four stand-in servers under the names a plugin's own servers
+  get, 33 tools in all. What a leg without the flag would show needs the user's own servers and keys: item 28.
+- **The fourth leg of P10-2** (08:51 to 08:55, $2.47): four stand-in servers under the names a plugin's own
+  servers get, 33 tools, no key of the user's. The fork called four tools by the plugin's spelling on three of
+  the servers, `WebSearch` and `WebFetch`, and never `ToolSearch`; the main session made no tool call; the
+  report validates; the first `Write` was refused for the line cap again (`ORCH-21` in four legs of four).
+  Unshown still: the servers as the plugin itself provides them (item 28).
+
+## 2026-11-29 09:09 — fix-walls-glob landed; the independent check of P10-2; the record
+
+- **`fix-walls-glob` landed at 09:01**, `9bb9a5d8`, by fast-forward: its full check ran 07:44 to 09:01 (build
+  check clean, static passed, node green, spec lint clean, 4,151 passed, 14 skipped, 2 expected failures, in
+  76 minutes). The trunk holds forty-six levels. Its record: nine outcome files ordered, the owner record and
+  the triage moved in, the ledger rebuilt (2,298 findings, 39 open), `LANDED` extended, the generators and
+  the main checkout's checks run.
+- **The independent check of P10-2 reported at 09:04** (`CHECK.md`; 61 claims: 46 supported, 10 partly, 2 not
+  supported, 3 without a verdict). The core result holds. What it corrected, and what was verified by hand
+  before the record was changed: the launchers' pattern cannot match `CLAUDECODE`, which stayed set in every
+  leg (an `awk` line shows it; `tests/e2e/probe.py` removes it by name, so the product's harness is right);
+  the first sample project's `.factory/` is ignored by git, not committed; `ToolSearch` was never offered to
+  the fork; the first drafts held up to eight lines over the cap and the block named one. `RESULTS.md` and
+  `legs.json` are corrected (the first leg's block text completed from the fork's record of the hook's own
+  message). Item 109 waits for the next spec round: its page is full. The check's head gives its own time as
+  08:30 to 09:05; it was launched at 08:48.
+- **`ORCH-22`** is written from the check (S1, minor): the `size_cap` refusal counts its line number from the
+  end of the front matter without saying so and returns at the first long line. Read on the trunk:
+  `_line_problem` enumerates the body's lines from 1. Owner with `ORCH-21`: a short trunk round after
+  `flags-core` closes.
+- **The owner record of `fix-gate-registry`** is written (four entries, pending until it lands).
+- **Record commit** at 09:09: the landing's record, the spec round's nine pages and index places, the probe's
+  folder with its check, the results and launch files since 07:31, `STATE.md`, `LOG.md`.
+

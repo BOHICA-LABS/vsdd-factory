@@ -56,6 +56,16 @@ fix-walls-glob  hunk next/tests/hooks/test_walls_read_*.py
 fix-walls-glob  hunk next/tests/hooks/cases/read-walls.toml
 fix-walls-glob  hunk rewrite/spec/rules/read-walls.md
 fix-walls-glob  hunk rewrite/spec/topics/hook-platform-facts.md
+# The third round on the read-walls rule's reading of a Grep glob (fix-walls-anchor, 2026-11-29): the spelling
+# by ripgrep's own strip of its working directory, a payload without a working directory, the differential's
+# proof. Cut from fix-walls-glob's commit; it lands after it.
+fix-walls-anchor  own  rewrite/findings/outcomes/fix-walls-anchor*.json
+fix-walls-anchor  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-anchor  hunk next/plugins/vsdd-factory/py/vsdd/hooks/reads.py
+fix-walls-anchor  hunk next/tests/hooks/test_walls_read_*.py
+fix-walls-anchor  hunk next/tests/hooks/cases/read-walls.toml
+fix-walls-anchor  hunk rewrite/spec/rules/read-walls.md
+fix-walls-anchor  hunk rewrite/spec/topics/hook-platform-facts.md
 
 # The round on the trunk after team-core's landing (2026-11-28, the orchestrating session): WR-team-core-C1-1 and
 # -C2-1 (one character reader of the git configuration with a generated differential test) and WB-team-core-4 (the
@@ -104,6 +114,9 @@ fix-skills-tools  hunk next/tests/unit/test_skills_tools_commands.py
 fix-skills-tools  hunk next/tests/lint/test_skills_tools_files.py
 fix-skills-tools  hunk next/plugins/vsdd-factory/methods/research.md
 fix-skills-tools  hunk next/plugins/vsdd-factory/methods/market-intel.md
+# The test that pins the two methods' stop sentence word for word, brought level with the new clause
+# (WR-skills-tools-F1-1; named by the fixer, sanctioned at the round's close, 2026-11-29).
+fix-skills-tools  hunk next/tests/lint/test_agents_analysis_files.py
 
 # A seam on the stack (2026-11-29, the orchestrating session): tests that install a stand-in gate and put the
 # registry back to an absence that no longer holds (STACK-status-2); test files only.
@@ -116,6 +129,8 @@ fix-gate-registry  hunk next/tests/unit/test_survey_plan_close.py
 fix-gate-registry  hunk next/tests/unit/test_survey_plan_fixture.py
 fix-gate-registry  hunk next/tests/cross/test_gate_plan__survey_plan.py
 fix-gate-registry  hunk next/tests/cross/test_baseline__survey_plan.py
+# Its second round (fix-gate-registry-C1-1): the last raw write to the gate registry in next/tests.
+fix-gate-registry  hunk next/tests/unit/test_state_gate_evidence.py
 
 # The round on the trunk after the landing of schemas (2026-11-28, the orchestrating session): WR-schemas-2 (the
 # structural test compares the whole tree) and WB-gate-wave-8 (the evidence schema declares the wave record's fields).
@@ -518,6 +533,16 @@ flags-core  hunk next/tests/unit/test_catalogue_*.py
 flags-core  hunk rewrite/spec/artifacts/flag.md
 flags-core  hunk rewrite/spec/config/flags.md
 flags-core  hunk rewrite/spec/tables/flag-config-keys.toml
+# Sanctioned at the unit's close (2026-11-29). The story template gains the four optional keys of the plan's
+# section 2 (it is the skeleton G5 holds level with the story row). Three landed tests rested on the flag kind's or
+# the [flags] section's absence and are corrected to make it absent themselves or to assert the loader's answer
+# (artifacts-rule's fixture of an unanswered lock cell; config-set's pending posture; the frozen kinds' tie). The
+# state layout page says the flag register is built.
+flags-core  hunk next/plugins/vsdd-factory/templates/story.md
+flags-core  hunk next/tests/unit/test_artifacts_rule_lock.py
+flags-core  hunk next/tests/unit/test_config_set_schema.py
+flags-core  hunk next/tests/unit/test_records_locks_pred.py
+flags-core  hunk rewrite/spec/topics/state-layout.md
 
 # ---------------------------------------------------------------- rules group
 
@@ -670,6 +695,15 @@ spike-bounds  hunk next/tests/hooks/test_ordinary_commands.py
 spike-bounds  hunk rewrite/spec/rules/spike-bounds.md
 spike-bounds  hunk rewrite/spec/records/spike-admission.md
 spike-bounds  hunk rewrite/spec/schemas/spike-admission.schema.json
+# Sanctioned at the unit's close (2026-11-29): the cross test of agents-analysis that first ran on this unit's
+# tree (WB-spike-bounds-4: it asked the runner without a root and dispatched from an asker that reads holdout);
+# the rule's own row of the rules table, made level with what is built.
+spike-bounds  hunk next/tests/cross/test_spike_bounds__agents_analysis.py
+spike-bounds  hunk rewrite/spec/tables/rules.toml
+# Granted for the unit's third round (WR-spike-bounds-8, WR-spike-bounds-F2-1): write-scopes' pass of an
+# unclassified Bash target is narrowed for the spike row, in _check_bash_unclassified and nowhere else in the
+# file; rules-order holds the file and meets the hunk on replay.
+spike-bounds  hunk next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py
 
 rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/rules/secrets.py
 rules-secrets  own  next/plugins/vsdd-factory/py/vsdd/hooks/webcalls.py

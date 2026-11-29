@@ -37,6 +37,6 @@ group = "index"
 sources = ["BLUEPRINT.md#10"]
 
 [topic.platform-proven-8]
-summary = "Round-10 platform probes as their independent check left them (items 100 to 108, indexed at its head): $ARGUMENTS in a skill, a script's budget, the width of parallel(), an open data object, a variable from shell start-up files, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label in a run, the legs not run; evidence in rewrite/spike/probes-round-10/."
+summary = "Round-10 platform probes as their independent check left them (items 100 to 108) and item 109, unchecked: $ARGUMENTS in a skill, a script's budget, parallel()'s width, an open data object, shell start-up variables, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label, the built plugin's typed fork, legs not run; evidence in rewrite/spike/probes-round-10/."
 group = "index"
 sources = ["BLUEPRINT.md#10"]

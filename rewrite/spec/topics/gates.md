@@ -39,6 +39,8 @@ tree's commands run in table order, as two toolchain commands in one working tre
 `--only <check>` answers and records under `<subject>.<check>`, so the record of one check never stands
 for the whole gate. `--only` on a check that is not due passes, names the reason in `metrics.skipped` and
 writes that record.
+The exception is `ingest`: `vsdd gate ingest` takes no `--only`, because it answers under one subject,
+`ingest`, at the integration head ([[command:gate-ingest]]).
 
 ## A story gate measures a commit
 

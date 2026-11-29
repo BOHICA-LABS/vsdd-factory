@@ -40,6 +40,10 @@ A whole-tree run adds one row of its own: the set locked, its decision read stal
 set among the changed paths — the change is already committed — reported at `.factory/specs` as "the
 specification changed after \<id\> approved it, and the change is committed". With `--changed` or
 explicit paths the row is not added: the check speaks of the files it was given.
+A file deleted since the last state commit (a `D` record of git status) is weighed the same way in a
+whole-tree run and under `--changed`: a deleted frozen file, or a deleted file of the locked set while
+its approval no longer holds, is `artifact_frozen` with the lock's sentence; and a deleted set file is a
+file of the set among the changed paths, so it adds no row at `.factory/specs`.
 
 When the state directory is not mounted, nothing says what changed: one `lock_unreadable` error. The
 same answer carries a record the lock must read that does not parse, and a git fault: the lock is

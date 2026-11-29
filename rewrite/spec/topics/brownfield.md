@@ -39,6 +39,10 @@ Human decisions: the import command.
 What runs: the same routes. The first run schedules chore stories in the standing epic `E-0` for the
 missing test harness and CI before any other story. Delivery treats "this repository has no CI" as a
 recorded fact (`delivery.ci = "none"`), so a missing check is never a pass by accident.
+A part the baseline measured only as an exit status, and that failed there, announces in the gate
+result's notes that it cannot fail the gate
+(`<part> failed at the baseline and has no report: it cannot fail this gate`): the rule is
+[[record:baseline]]'s Judgement, and the green gate's notes are in [[command:gate-green]].
 Human decisions: the first CI story touches `.github/**`, so it waits once for a merge approval.
 
 ### Several repositories

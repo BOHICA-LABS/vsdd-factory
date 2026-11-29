@@ -1,0 +1,26 @@
+[
+ {
+  "id": "STACK-status-2",
+  "outcome": "fixed",
+  "what_was_done": "By the seam's two rounds, confirmed, for every file the trunk holds: the fixture gate_registry_standing of next/tests/conftest.py puts the gate registry and the loaded marks back after every test and fails the test that left a name of GATES added, removed or replaced; the registry writes of the survey-plan tests, the two cross tests and test_state_gate_evidence.py go through monkeypatch. One part travels with another unit. Its hunks of next/tests/unit/test_status_report.py are kept as /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (156 lines; it applies in the worktree of the unit status) and are applied and sealed there before status is replayed above the trunk: the file is the unit status's and the trunk does not hold it. Until then the order that failed cannot be run on the trunk, since it begins with that file.",
+  "where": "next/tests/conftest.py; /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch"
+ },
+ {
+  "id": "fix-gate-registry-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Made by the second round and confirmed (the unused import of line 631 removed), in a file that is not on the trunk. Its hunks of next/tests/unit/test_status_report.py are kept as /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (156 lines; it applies in the worktree of the unit status) and are applied and sealed there before status is replayed above the trunk: the file is the unit status's and the trunk does not hold it. ",
+  "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (the unit status)"
+ },
+ {
+  "id": "fix-gate-registry-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The same matter as ORCH-20, written by the round's second confirmer from the stack the round was first cut from (seven closed levels above the trunk, the base 0c227315): there the plugin's total size is over the cap of the lint check L-SIZE (3,317,933 bytes against 3,145,728). No file of this round is under next/plugins. The round was replayed before 08:47 onto the trunk's own stack (fix-walls-glob, fix-skills-tools), where the plugin is under the cap, and lands there. The cap is the user's decision (decision D40, answer 21) and the question is with them: rewrite/STATE.md, Waiting on the user, item 27. The round fix-size-cap is built for one of the three ways and lands only on the user's word.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 27)"
+ },
+ {
+  "id": "fix-gate-registry-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not caused by the round: the two lines are in the base. For S3, through the unit close-out (wave 6): next/tests/unit/test_state_gate_evidence.py lines 470 and 472 are dead code (a second import of vsdd.state.gate_evidence and an assignment nothing reads; ruff's default rule set reports F841). A test file only; no check of the tree runs that rule set, and the round's set and the full check pass with the lines in.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

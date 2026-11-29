@@ -1,0 +1,1 @@
+/vsdd-factory:research general semantic versioning of a public command line interface: what counts as a breaking change

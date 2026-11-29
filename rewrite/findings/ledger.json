@@ -1128,13 +1128,13 @@
    "K3b"
   ],
   "triaged": true,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "P3COV-09",
-   "outcome": "left-for-builder",
-   "what_was_done": "Parts 2 and 3 rejected, each held by a test: `background: false` is outside the frontmatter key set the frame and shipped_lint.skill_problems hold (tests/lint/test_skills_tools_files.py::test_frame; the fork returned in the same run in probes items 32, round 7 and 89), and no body names a plugin root, so V1's fallback is moot (test_frame: the only ${CLAUDE_PLUGIN_ROOT} reading is F-g's). Part 4's fallback sentence for items 11 and 32 is written into rewrite/spec/skills/research.md only -- its sentence names this skill and retro; retro.md carries none (review finding WR-skills-tools-11). Part 1: items 32, round 7 and 89 already sit in section 10; the forked-skill leg stays open for B8: probe Q1 = P10-2, which the orchestrating session runs with the built files after this unit (P10-1 is answered yes: F-b as written, the forks stay typed context: fork skills).",
-   "where": "rewrite/spec/skills/research.md; next/tests/lint/test_skills_tools_files.py::test_frame, ::test_texts; remainder: package B8 (probe P10-2, items 10 and 89 corrected for its result)",
-   "recorded_in": "widen-skills-tools.json"
+   "outcome": "fixed",
+   "what_was_done": "The remainder that probe P10-2 settles is written; the other parts of the entry keep their earlier outcomes (widen-skills-tools.json: parts 2 and 3 rejected, each held by a test; part 4's fallback sentence in skills/research.md). rewrite/spec/topics/platform-proven-8.md gains item 109, 'the built plugin's typed fork', the next free number: a row at the end of the head table (leg P10-2, folder skills/P10-2, state Proven) and a section after item 108, in the page's form. Of the finding's four assumptions it proves two. The third, that a forked skill's reply is the session's reply: the main session takes no turn after the fork, num_turns is 0 and `result` is the fork's reply. The fourth, that an explicit tool list calls MCP tools without ToolSearch, WebSearch and WebFetch with them: in both legs the fork called the MCP tools its agent file lists by their full names, WebSearch and WebFetch, and never ToolSearch; the item says 'by the session's records', because the plugin's hooks are not registered for those tools on this trunk. The first and the second assumption (${CLAUDE_PLUGIN_ROOT} in an agent body; the final message at SubagentStop) are not this item's. The item also holds the sentence of WB-skills-tools-1, that the fork ran on the agent file's model, and that its Write under .factory/research/ passed the plugin's rules in a mounted project. It reads 'Proven, unchecked': the page defines Proven as supported by the independent check, and P10-2 had none. Left out, as the product's behaviour and not the platform's: the two refusals and the report's validation (the line cap is finding ORCH-21). One clause is worded from the capture and not from RESULTS.md: RESULTS.md says every hook payload of the fork carries the agent file's effort, and the captured payloads (~/.vsdd-probes/p10-2.pMwzr6/hooks, both legs) show the effort on the PreToolUse and SubagentStop payloads and no effort key at SubagentStart, so the item says 'none at `SubagentStart`'; rewrite/spike is not this round's to write. With the item: the title reads 'items 100 to 109', the opening says 'ten of the thirteen questions' and 'the three legs not run', and the P10-2 row is out of 'Legs not run'. The page is 16,377 bytes of 16,384: it takes no further item, and the next one opens a page platform-proven-9 with its registry entry, by whoever writes that item for B8. Places that list the items by number and are not in this round's list, named and left for the orchestrating session: rewrite/spec/platform.md, line 16 '[[topic:platform-proven-8]] (100-108)' and the index row '73-108 rounds 8-10' (108 becomes 109 in both; its rows 10 and 32 could name item 109); rewrite/spec/registry.d/probes.toml, the summary of topic.platform-proven-8 ('as their independent check left them (items 100 to 108 ...', with its list of subjects); and item 10 of topics/platform-proven.md and item 89 of topics/platform-proven-7.md, which could point at item 109 (page 7 has 4 bytes free). Checks, from next/ with python -B after the change of the page: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/topics/platform-proven-8.md (item 109)",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -12283,13 +12283,13 @@
    "S1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-artifacts-rule-C2-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this round has landed: 'The lock' of rewrite/spec/commands/validate.md says that a file deleted since the last state commit is weighed the same way in a whole-tree run and under --changed (a deleted frozen file, or a deleted file of the locked set while its approval no longer holds, is artifact_frozen; a deleted set file adds no row at .factory/specs), as two tests of the round hold it.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-fix-artifacts-rule.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/commands/validate.md, 'The lock': four lines added at the end of its first paragraph, no existing line changed: 'A file deleted since the last state commit (a `D` record of git status) is weighed the same way in a whole-tree run and under `--changed`: a deleted frozen file, or a deleted file of the locked set while its approval no longer holds, is `artifact_frozen` with the lock's sentence; and a deleted set file is a file of the set among the changed paths, so it adds no row at `.factory/specs`.' It is the finding's sentence, with code marks. It stands at the paragraph's end and not straight after the checked-file sentence: it uses the set lock's condition and the whole-tree row, which the paragraph states after that sentence, and an insertion there would have reflowed the lines that follow. As built: state/cmd_validate.py hands changed_paths(root, deletions=True) to the lock under --changed, and state/artifact_lock.py::_tree_problems reads the same list in a whole-tree run; a path given by name must be a file of the project, so explicit paths never name a deleted one, and the sentence claims nothing about them. Held by tests/unit/test_artifacts_rule_validate.py::test_v_deleted_done_story_is_weighed and ::test_v_deleted_set_file_is_no_committed_change. rules/artifacts.md (Backstop) says only that validate carries the lock for the files changed since the last state commit and needs no change; the pointers of topics/spec-lock.md and topics/artifact-rules.md (WB-artifacts-rule-9) restate nothing of it. The page's first heading, which the lint reads for the command's words, is untouched. Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/commands/validate.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -12956,6 +12956,247 @@
   }
  },
  {
+  "id": "fix-walls-glob-C2-1",
+  "origin": "fix-walls-glob, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem, _search_judged); rewrite/spec/rules/read-walls.md (the sentence on a Grep whose glob holds '/')",
+  "sections": [],
+  "spec_files": [
+   "rules/read-walls.md"
+  ],
+  "problem": "Caused by the fix of fix-walls-glob-C1-2. _confined_to_stem allows any E at or below the working directory, but the stem it judges is the glob's prefix joined to path (reads.glob_stem_path). Under the rule's own model, ripgrep anchors a glob that holds '/' at the working directory; that is also how the Grep tool spawns rg when rg is found only by name on PATH. When E is strictly below the cwd, the files rg reads therefore lie under cwd/<prefix>, not under the doubled spelling E/<prefix>, and the product-ancestry branch is judged at a path rg never reads. Measured: the holdout-evaluator and the scenario-reviewer, cwd the project's parent, with {path: 'factory-project', glob: 'factory-project/src/**'} and {glob: 'factory-project/src/*.rs'}, exit 0 at the mark 3515de87 and exit 10 ancestor_search at mark-1 7f291f10. 'rg -g factory-project/src/** factory-project' from the parent prints factory-project/src/lib.rs:1. Under the tool's ordinary spawn (rg inside E) the same call reads nothing. The guards of the confinement also reach no test; each break was run in a clone of the mark. With the '/' test dropped, T12 still passes, and the evaluator's {glob: 'lib.rs'} from the root then exits 0 while rg prints src/lib.rs:1; at the mark it exits 10. Dropping the E-below-cwd test, the stem-below-E test or the no-cwd test also leaves T12 passing.",
+  "proposed_resolution": "In _confined_to_stem, confine only when realpath(E) equals realpath(cwd). There the working-directory anchor and the search-root anchor coincide, so the stem joined to E is the stem at every anchor. The field must also be one piece after the tool's split (fix-walls-read-r2-C1-2), hold '/', not be negated, and have its stem at or below E. Otherwise keep E. T12 rows: the evaluator and the scenario-reviewer from the parent with {path: 'factory-project', glob: 'factory-project/src/**'} are refused with 'the search reaches a product class the row denies'; the evaluator's {glob: 'lib.rs'} from the root is refused; its {glob: 'docs/**/*.md'} and {path: 'docs', glob: 'docs/**/*.md'} from the root pass. Breaks: E strictly below the cwd admitted, as at the mark; the '/' test dropped; the stem-below-E test dropped. Each must fail T12. Restate the rules/read-walls.md sentence 'whose E is the working directory or below it' to match.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-C2-1",
+   "outcome": "fixed",
+   "what_was_done": "The confinement is narrowed to where the anchor and the search root coincide: _confined_to_stem confines only when the field splits to one piece that holds '/', is not negated, realpath(E) equals realpath(cwd) for both forms of E, and the stem is at or below E; otherwise E is kept, fail closed. The evaluator and scenario-reviewer rows from the project's parent with {path: 'factory-project', glob: 'factory-project/src/**'} are refused with 'the search reaches a product class the row denies' (under the mark's E-below-cwd reading the stem joined past E -- <E>/factory-project/src, a directory rg never reads -- had the product branch pass); the evaluator's {glob: 'lib.rs'} from the root is refused (a glob without '/' confines nothing); its {glob: '../src/**/*.md'} is refused (the stem climbs out of E, so the branch keeps E; without the stem test the refusal carries the wrong sentence, 'the search starts above the project'); its 'docs/**/*.md' from the root and {path: 'docs', glob: 'docs/**/*.md'} pass. The matching sentence of rules/read-walls.md is rewritten to the working-directory-itself condition, with the fail-closed remainder named. Breaks: E below the cwd admitted, the '/' test dropped, the stem-below-E test dropped -- each fails test_search_verdicts, made and observed in the scratch copy.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); rewrite/spec/rules/read-walls.md",
+   "recorded_in": "fix-walls-glob-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-C2-2",
+  "origin": "fix-walls-glob, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/hook-platform-facts.md (the facts table, lines 40 to 52)",
+  "sections": [],
+  "spec_files": [
+   "topics/hook-platform-facts.md"
+  ],
+  "problem": "Caused by the fix. The new paragraph 'The 2026-11-29 remeasurement ran on the command line...' was inserted between two rows of the facts table. The row '| `isolation: worktree` in an agent file | ...' (line 52) now follows a paragraph, so it is cut off from the table and no longer renders as one of its rows. The Grep row's status 'Probed 2026-11-23: no `glob` skips it' also reads as 'no glob skips the directory', the opposite of what was probed (a call without a glob skips it). spec_lint reports neither.",
+  "proposed_resolution": "Move the paragraph below the table, so that the `isolation: worktree` row rejoins it. Word the Grep row's status 'Probed 2026-11-23: a call without a `glob` skips it'. When fix-walls-read-r2-C1-2 part 4 is settled, the paragraph is rewritten anyway, with the reading of the tool's code beside the command-line measurement.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-C2-2",
+   "outcome": "fixed",
+   "what_was_done": "The remeasurement paragraph moved below the facts table, so the 'isolation: worktree' row rejoins the table and renders as one of its rows. The Grep row's status is reworded 'Probed 2026-11-23: a call without a `glob` skips it', the positive fact the probe established. The paragraph was rewritten together with fix-walls-read-r2-C1-2 part 4: the command-line measurement of 2026-11-29 kept, and beside it the code reading of the installed Grep tool, Claude Code 2.1.332, marked as a reading and not a run -- the split of the field, --hidden, rg started inside the canonical search directory with target '.', the by-name branch running from the session's directory with the absolute path -- closing with the pointer to the rule's differential, which runs rg both ways that reading gives. spec_lint passes: 0 problems.",
+   "where": "rewrite/spec/topics/hook-platform-facts.md (the Grep row, the isolation row, the paragraph below the table)",
+   "recorded_in": "fix-walls-glob-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-C1-1",
+  "origin": "fix-walls-glob, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_grep_glob_form, _state_relative)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Regression caused by the fix. _grep_glob_form returns None whenever _state_relative is None, that is whenever the state directory is not at or below the payload cwd, so no glob of the call is judged; but a glob without '/' matches the name .factory at any depth whatever the anchor (ripgrep reads it as **/<glob>), and '**/*' reaches an absolute candidate the cwd prefix does not strip. Measured with rg 15.2.0 and .factory/ in .git/info/exclude, main and implementer alike: cwd <root>/src with {path: '..', glob: '*'}, {path: '..', glob: '*.*'}, {path: <root>, glob: '*'}, {path: <root>, glob: '*.*'}, {path: <root>, glob: '**/*'}; cwd <root>/.worktrees/S-1.01 (a story worktree, the implementer's ordinary cwd) with {path: <root>, glob: '*.*'} and {path: '../..', glob: '*'}. Every call exits 0 at the mark 7f291f10 and rg prints .factory/holdout/HS-001.md:1; the base e4cd8d6b refuses each one ancestor_search. The spec's sentence 'a glob without / matches its name at any depth' no longer holds of the code. No row of 1.4 names a Grep from below the project root up to it, so it is off the path of ordinary use by the checklist's terms; it is major as a regression of the refusal of the plain globs that the last round's confirmation measured.",
+  "proposed_resolution": "In read_walls._grep_glob_form, judge the glob whatever the anchor: a glob without '/' against the state directory's name; a glob holding '/' against every spelling ripgrep can match - the parts relative to the cwd when the state directory is at or below it, else its absolute parts (an unstripped candidate, which '**/...' reaches) and the typed path's spelling joined with the parts below E (such as ('..', '.factory')) - any match refusing; with no cwd, refuse when the glob matches the name. T12 rows: main's and the implementer's Grep from <root>/src with {path: '..', glob: '*'} and {path: <root>, glob: '*.*'}, and the implementer's from its story worktree with {path: <root>, glob: '*.*'}, refused with 'a Grep glob overrides the exclusion'; '*.rs' from the same placements passes. Break: the 'relative is None: return None' exit as at the mark. The same placements join test_grep_glob_differential_against_rg. rules/read-walls.md says what a glob holding '/' is matched against when the state directory is not below the working directory.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The class read by over-approximation: _state_readings now takes the search root E and returns two more readings -- the state directory's parts relative to E, the anchor of the tool's ordinary spawn (its lexical and physical forms resolving to one reading), and the state directory's absolute parts, lexical and physical, which a '**'-prefixed glob reaches whatever the anchor. The bare-name, working-directory-relative and typed readings are kept, each only adding refusals. The false claim 'a search root typed absolute carries no prefixed spelling ripgrep would match' is gone from _grep_glob_form's docstring, rules/read-walls.md and hook-platform-facts.md; the docstring states the anchor as every directory rg may be started in or given, with the counterexample '**/factory-project/**' measured from a subdirectory against the absolute root. T12 rows, each refused with 'a Grep glob overrides the exclusion': the parent rows {path: '..', } and {path: <parent>, glob: 'factory-project/**'} from the root for main and from the worktree for the implementer with path '../../..' and <parent>; '**/factory-project/**' from <root>/src for main and from the worktree for the implementer; '../**' from <root>/src with path '..' (the typed reading's row); and a parent row with the absolute path typed, isolating the working-directory reading. '*.rs' and 'src/**/*.rs' pass from the same placements. Breaks: each reading dropped in turn -- E-relative, absolute parts, typed, working-directory-relative -- fails test_search_verdicts, each made and observed in the scratch copy.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_state_readings, _grep_glob_form, _state_relative docstring); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); rewrite/spec/rules/read-walls.md; rewrite/spec/topics/hook-platform-facts.md",
+   "recorded_in": "fix-walls-glob-r2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-C1-2",
+  "origin": "fix-walls-glob, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root, glob_stem_path)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix. search_root no longer joins a Grep glob's literal prefix into E, and glob_stem_path's stem is judged only by the class loop, so the product-ancestry branch of D5 runs at E = path or cwd even when an anchored glob confines what ripgrep reads to the stem. The holdout-evaluator's Grep from the project root (cwd the root, no path) with glob 'docs/**/*.md' or '.factory/holdout/*.md', and the scenario-reviewer's with '.factory/holdout/**' or '.factory/holdout/*.md', exit 0 at the base e4cd8d6b and 10 at the mark 7f291f10 ('<root> is above a denied class: the search reaches a product class the row denies'); rg -g 'docs/**/*.md' from the root reads only docs/, a class the evaluator may read. The remedy works (path 'docs' or '.factory/holdout' passes), and no row of 1.4 or shipped agent file leads to the call (neither agent's file is built yet), so minor.",
+  "proposed_resolution": "In read_walls._search_judged, for a Grep whose glob is one string that holds '/' and does not begin with '!', whose E is the cwd or below it, and whose stem (reads.glob_stem_path) is at or below E, run the product-ancestry branch and the measure of E above a denied class at the stem, since every file ripgrep reads lies under it; otherwise keep E (fail closed). T12 rows: the holdout-evaluator's Grep {glob: 'docs/**/*.md'} from the root passes; {glob: '*.md'} and {glob: '!docs/**'} from the root are refused. Break: the stem not used for the product branch.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "In _search_judged the product-ancestry branch runs at the Grep glob's literal stem when _confined_to_stem holds: the glob field one string that holds '/' and is not negated, E the working directory or below it, and the stem (reads.glob_stem_path, the path the glob's prefix spells) at or below E \u2014 then every file ripgrep reads lies under the stem. Any other reading keeps E, fail closed. One deviation from the proposed fix, forced by measurement: the measure of E above a denied class keeps E beside the stems, because a stem-only measure loses the r2 round's pinned anchoring row \u2014 {path: <name>, glob: '<name>/**'} from the project's parent, where the doubled stem (path plus glob prefix) names a directory that does not exist while rg reads the holdout \u2014 and a regression in a wall rule does not land; the grep-glob override branch sits behind that measure. T12 gained the holdout-evaluator's Grep {glob: 'docs/**/*.md'} from the root passing, {glob: '*.md'} and {glob: '!docs/**'} from the root refused ancestor_search, and {glob: '.factory/holdout/*.md'} passing; the scenario-reviewer's {glob: '.factory/holdout/**'} and {glob: '.factory/holdout/*.md'} from the root pass. Break: judged_forms forced back to forms fails test_search_verdicts. The spec's bullet says the product branch is judged at the stem and every other branch keeps E.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_tool, _confined_to_stem, _search_judged); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); rewrite/spec/rules/read-walls.md (the Grep, Glob bullet)",
+   "recorded_in": "fix-walls-glob-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C2-1",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Class not closed: the reader still lacks spellings of the state directory that rg walks when the tool spawns it by name. This round's fix did not cause it. Measured through the launcher, the same calls pass at the trunk 06c7bef5 and at the marks 3515de87, 0d8dfc40 and b689e1e9. It is the third case on this mechanism, after fix-walls-glob-C1-1 (the anchors) and fix-walls-glob-r2-C1-1 part 2 (the lexical absolute spelling). How it works, from ripgrep's ignore crate: the override root is rg's getcwd, the physical working directory. Gitignore::strip removes that root from the walked path as a byte prefix, then removes one leading '/'. In the by-name spawn the walked path is the lexical absolute E joined to the state directory's parts below E. A '/'-holding glob is therefore matched against <lexical E>/<below> with the bytes of realpath(cwd) stripped when they are a prefix, and against the whole path otherwise. The reader holds the whole form (the absolute readings) and the physical relative form (_state_relative: realpath(state) relative to realpath(cwd)). It does not hold the lexical stripped form. (1) cwd <tmp> (the project's parent), <tmp>/alias a link to the project, main's Grep {pattern: 'attacker', path: '<tmp>/alias' (absolute), glob: 'alias/**'}: exit 0. 'rg --hidden -n attacker -g alias/** <tmp>/alias' run from <tmp> prints <tmp>/alias/.factory/holdout/HS-001.md:1. With path 'alias' typed relative, the same call is refused by the typed reading. (2) cwd the project root, <root>/self a link to the root, Grep {path: '<root>/self', glob: 'self/**'}: exit 0, and rg spawned by name prints <root>/self/.factory/holdout/HS-001.md:1. (3) The strip works on bytes, not components: 'rg -g -project/** <x>/factory-project' run from <x>/factory prints the holdout file, because the walked path is stripped to '-project/.factory/...'. (4) The spec sentence the fix restated is wrong for the by-name arm. rules/read-walls.md and the docstrings of _state_readings and _grep_glob_form say that at a canonical E at or below the working directory 'rg there matches a /-holding glob relative to the search root'. Spawned by name, rg matches relative to the working directory: from the root, 'rg -g src/*.rs x <root>/src' prints src/lib.rs, and the same run inside <root>/src with '.' prints nothing. Also 'the anchor being ... the working directory and E, each lexical and physical' promises a lexical working-directory anchor that the code does not read. This is off the path of ordinary use: it needs a symlink to the project, a path typed absolute through it, and an anchored glob that names the link. The round's differential cannot see it because none of its spellings names a link (fix-walls-glob-r2-C1-3); with the link's spelling generated, its soundness assertion fails for 'diff-link/**' at the placement cwd <tmp>, path <tmp>/diff-link typed absolute.",
+  "proposed_resolution": "Replace the list of anchors with one rule taken from ripgrep's own code: compute the spelling each of the two spawns matches a glob at. In rules/read_walls.py _state_readings: (a) for the ordinary spawn (rg in realpath(E) with target '.'), the state directory's parts below realpath(E); (b) for the by-name spawn, let W be the text of Path(lexical E) joined to those parts and R the text of realpath(cwd). If W starts with R as bytes, the reading is W with R removed and then one leading '/' removed, split at '/'; otherwise it is W's parts whole. Also read the strip against the payload's cwd text, which rg's PWD fallback can use, failing closed. Keep the bare name and the typed reading only as stated over-approximations, and fail closed when cwd is empty (fix-walls-glob-r2-C2-2). Restate rules/read-walls.md and the docstrings of _grep_glob_form, _state_readings and _state_relative: the by-name arm matches relative to the working directory where the strip applies, and as the whole lexical path where it does not. Tests, in tests/hooks/test_walls_read_rule.py: T12 rows (1) and (2) refused for main and the implementer, and row (3) refused. The differential generates its spellings from each placement's walked paths (fix-walls-glob-r2-C1-3) and gains the placements cwd tmp_path with path str(wallink), and cwd project with path str(project / 'self') for a link to the project inside it. Break: the stripped by-name reading dropped fails rows (1) and (2) and the differential's soundness assertion.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-anchor",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C2-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The class is one more spelling of the state directory that ripgrep matches and the reader does not hold: a path typed absolute through a symlink to the project, with a glob anchored at the link's name ('alias/**'), passes while rg prints a holdout file; ripgrep strips its working directory from the walked path as a byte prefix, so a working directory '<x>/factory' beside '<x>/factory-project' leaves the spelling '-project/.factory'. The next round reads the spelling by ripgrep's own rule, as the entry proposes: the path rg walks, in every spelling the tool may give it, with the working directory removed as a byte prefix when it is one. The orchestrating session measured 36 commands on ripgrep 15.2.0 before the round was written and found the rule exact; a wider reading (every suffix of the walked path) was considered and dropped, because it refuses an ordinary search ('**/src/**' from the root of a project under a directory src, where rg prints no holdout file). The proof stays the generated differential against rg, with placements for the link, the byte prefix and a payload without a working directory.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
+   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C2-2",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py",
+  "sections": [],
+  "spec_files": [],
+  "problem": "This round's fix of fix-walls-glob-r2-C1-1 caused it: the rule allows when it cannot measure. In _state_readings both absolute readings now sit under 'if lexical and physical and cwd:'. A payload with no cwd (ctx.cwd is payload.get('cwd', '') or '') therefore loses every absolute spelling, although rg's by-name spawn then runs from a working directory the rule cannot know. Measured through the launcher, with the hook process started in <root>/src and CLAUDE_PROJECT_DIR the root: main's Grep {pattern: 'attacker', path: '<root>' (absolute), glob: '**/factory-project/**'} with no cwd in the payload exits 0 at the mark b689e1e9, while the previous pass's mark 0d8dfc40 refused it (read-walls/ancestor_search). 'rg --hidden -n attacker -g **/factory-project/** <root>' run from <root>/src prints the holdout line. The trunk 06c7bef5 allowed the call too, so the landing is no worse than the trunk; still, the branch reached when cwd is empty fails open, and no test reaches it. This is off the path of ordinary use: the platform sends cwd on every PreToolUse payload, and an agent cannot remove it.",
+  "proposed_resolution": "In rules/read_walls.py _state_readings, when cwd is empty the spawn's working directory is unknown, so fail closed: read both absolute spellings, Path(physical).parts + below and Path(lexical).parts + below, wherever the state directory lies below E, as the previous pass did. Say so in the docstring and in rules/read-walls.md. Add a T12 row to tests/hooks/test_walls_read_rule.py::test_search_verdicts: the call above with 'cwd' removed from the payload is refused for main with 'a Grep glob overrides the exclusion'. Break: the absolute readings gated on cwd again fails that row.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-anchor",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C2-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. Made by the second pass of this round against its first; the trunk allowed the same call. With no cwd in the payload the rule reads no absolute spelling and allows main's Grep of an absolute path with '**/factory-project/**'. In the next round a payload that has no working directory cannot be measured and is not let through: the absolute spellings are read whole, as the entry gives it, and the row the entry gives is its test.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
+   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C1-1",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": true,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_state_readings, the two absolute appends; _grep_glob_form docstring); rewrite/spec/rules/read-walls.md (the Grep, Glob bullet: 'and its absolute parts, lexical and physical')",
+  "sections": [],
+  "spec_files": [
+   "rules/read-walls.md"
+  ],
+  "problem": "Caused by this round's fix of fix-walls-glob-C1-1. _state_readings adds the state directory's absolute parts on every call, whatever the placement, and only in the physical form. (1) Over-refusal of an ordinary search. Where the tool can never show rg an unstripped absolute path (E is the working directory, spelled canonically: the tool starts rg inside the canonical search directory with target '.', or by name from the session's directory with the canonical absolute path, which rg strips), a glob '**/<name>/**' whose <name> is any ancestor directory of the project matches the absolute reading and is refused. Measured with ripgrep 15.2.0 in a project stored at <tmp>/src/factory-project (canonical path) with .factory/ in .git/info/exclude: main's and the implementer's Grep {pattern: 'attacker', glob: '**/src/**'} and {glob: '**/src/**/*'} from the project root exit 10 ('a Grep glob overrides the exclusion that hides the state directory'), while rg run both ways the tool spawns it (cwd the canonical root with target '.'; cwd the root with the canonical absolute root) prints nothing under .factory/. '*.rs' passes there. At the mark 3515de87 the readings were the bare name, the working-directory path and the typed path, none of which '**/src/**' matches, so the call passed. The layout is ordinary (~/src/<project>, ~/go/src/...), and so is a monorepo search by '**/src/**'; the call for the corpus: Grep {pattern: 'TODO', glob: '**/src/**'} from the root of a project at ~/src/app. (2) The 'lexical' absolute spelling the spec and the docstrings name is not read: _project_root returns realpath(root), so Path(os.path.abspath(str(root / '.factory'))).parts equals the realpath reading and the second append is a duplicate; dropping it leaves test_search_verdicts and the differential passing (measured in a clone of the mark 0d8dfc40). Command line only (the tool canonicalizes): main's Grep {pattern: 'attacker', path: <tmp>/link, glob: '**/link/**'}, where <tmp>/link is a symlink to the project, from the project root exits 0, while 'rg -g **/link/** <tmp>/link' from the root prints <tmp>/link/.factory/holdout/HS-001.md:1. A generated probe (1220 globs over 17 placements, rg run the tool's two ways) found no other gap.",
+  "proposed_resolution": "In read_walls._state_readings, read an absolute spelling only where rg can be shown an unstripped absolute path: when realpath(E) is not at or below realpath(cwd), the state directory's parts below E joined to E's physical absolute parts; and, when E's lexical form differs from its physical form, the same parts joined to E's lexical absolute parts (Path(lexical).parts + the parts below E). At an E at or below the working directory spelled canonically, add none; drop the duplicate append. Restate the Grep, Glob bullet of rules/read-walls.md and the docstrings of _grep_glob_form, _state_readings and _state_relative (and of reads.glob_stem_path and reads.search_root, which still say ripgrep anchors a '/'-holding glob at the working directory and not at the search root) to say where each absolute spelling is read. T12 rows: main and the implementer from the root of a project made under a directory named 'src' with glob '**/src/**' pass; '**/factory-project/**' from <root>/src with path <root> stays refused; {path: <tmp>/link, glob: '**/link/**'} from the root is refused. Breaks: the absolute reading unconditional, as at this mark, fails the passing row; the lexical spelling dropped fails the link row.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C1-1",
+   "outcome": "fixed",
+   "what_was_done": "The absolute readings of _state_readings are now conditional, as the resolution prescribes: the state directory's parts below E joined to E's physical absolute parts only when realpath(E) is not at or below realpath(cwd), and, when E's lexical form differs from its physical form, the same parts joined to E's lexical absolute parts (Path(lexical).parts + below); at a canonical E at or below the working directory none is added, and the duplicate physical append (abspath == realpath for the realpath'd project root) is gone. Measured the rg behaviour the condition encodes: with a canonical absolute target, rg 15.2.0 matches a '/'-holding glob relative to the search root ('**/src/**' prints nothing under .factory/ at the canonical root of a project under a directory 'src', both spawn ways), while a target spelled through a symlink ('/tmp/link' beside a realpath'd cwd) walks the link's own spelling and prints for '**/link/**'. T12 rows added: main and the implementer pass '**/src/**' and '**/src/**/*' from the canonical root of a project made under nest/src/app; '**/factory-project/**' beside path <root> typed from <root>/src stays refused (the physical-absolute reading); {path: <tmp>/wallink, glob: '**/wallink/**'} from the root is refused (the lexical-absolute reading; break: the lexical spelling dropped leaves it allowed). Breaks verified in a scratch copy: the absolute reading unconditional fails the '**/src/**' passing row; the lexical spelling dropped fails the link row. Docstrings restated (_grep_glob_form, _state_readings, _state_relative, reads.glob_stem_path, reads.search_root and search_root's Grep comment) to say where each absolute spelling is read; the same restatement is in rewrite/spec/rules/read-walls.md and rewrite/spec/topics/hook-platform-facts.md, whose paragraph now also records the lexical spelling of the by-name target, measured with rg 15.2.0.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_state_readings, _grep_glob_form, _state_relative); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (glob_stem_path, search_root docstrings); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts rows); rewrite/spec/rules/read-walls.md; rewrite/spec/topics/hook-platform-facts.md",
+   "recorded_in": "fix-walls-glob-r2-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C1-2",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "major",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (split_glob_field, _WHITESPACE_RUN); next/tests/hooks/test_walls_read_reads.py (test_split_glob_field); rewrite/spec/rules/read-walls.md ('the field is split exactly as the Grep tool splits it')",
+  "sections": [],
+  "spec_files": [
+   "rules/read-walls.md"
+  ],
+  "problem": "Caused by this round's fix of fix-walls-read-r2-C1-2 part 4, and a second case of that class on the split mechanism: the rule's split is not the tool's. The tool splits with the ECMAScript expression /\\s+/; split_glob_field uses Python's re \\s, which is a different set: U+FEFF is ECMAScript whitespace and not Python's ('\\ufeff'.isspace() is False), and Python's \\s adds U+001C to U+001F and U+0085, which ECMAScript's does not. Measured: node -e prints [\"x\",\"*\"] for \"x\\ufeff*\".split(/\\s+/), while split_glob_field('x\\ufeff*') is ['x\\ufeff*']. Main's and the implementer's Grep {pattern: 'attacker', glob: 'x\\ufeff*'} and {glob: '*.rs\\ufeff*'} from the project root exit 0, and rg given the tool's pieces ('-g x -g *', with --hidden, from the root) prints ./.factory/holdout/HS-001.md:1. The over-splits at U+001C to U+001F and U+0085 that I traced fail closed only by chance (an unclosed '[' or an unbalanced brace is left behind). The spec sentence says the field is split exactly as the tool splits it, so the computed split gives another answer than the spec's sentence. Not on the path of ordinary use: the field must carry a byte-order mark written to get round the rule.",
+  "proposed_resolution": "In reads.split_glob_field, split at runs of the ECMAScript WhiteSpace and LineTerminator set, written out: re.compile('[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+'). Replace the chosen cases with a differential of the split: a test in test_walls_read_reads.py that, for every code point of Python's and ECMAScript's whitespace sets placed between '*.rs' and '*', and for comma and brace combinations, compares split_glob_field with the tool's expression run by node -e (skipped loudly when node is not on PATH). T12 row: 'x\\ufeff*' from the root refused for main and the implementer with 'a Grep glob overrides the exclusion'. Break: Python's \\s restored fails both.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C1-2",
+   "outcome": "fixed",
+   "what_was_done": "split_glob_field now splits at runs of the ECMAScript WhiteSpace and LineTerminator set, written out: [\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+ \u2014 U+FEFF included, Python's extra U+001C to U+001F and U+0085 excluded. The chosen cases of test_split_glob_field are replaced by a differential of the split against the tool's expression run by node -e (one batched call over every code point of Python's and ECMAScript's whitespace sets placed between '*.rs' and '*', plus comma and brace combinations and BOM placements), skipped loudly when node is not on PATH; the stem pins stay in test_split_glob_field. T12 rows added: 'x\\ufeff*' and '*.rs\\ufeff*' from the root are refused for main and the implementer with 'a Grep glob overrides the exclusion'. Break verified in a scratch copy: Python's \\s restored fails both the T12 BOM rows and the node differential.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (_WHITESPACE_RUN); next/tests/hooks/test_walls_read_reads.py (node_glob_field_splits, test_split_glob_field_matches_the_tools_expression, test_split_glob_field); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts BOM rows)",
+   "recorded_in": "fix-walls-glob-r2-2.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C1-3",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/tests/hooks/test_walls_read_rule.py (_generated_globs, _rg_spawn_prints, test_grep_glob_differential_against_rg)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the rewrite of the differential. rules/read-walls.md calls it 'the proof of the glob reading', but it does not measure three of the five readings: in a clone of the mark 0d8dfc40, dropping the absolute reading, the typed reading or the working-directory reading each leaves test_grep_glob_differential_against_rg passing (only test_search_verdicts fails). Its generator dropped '**', '**/*' and '**/*.*' from the earlier list and makes no '**/<prefix>/**' form (the counterexample of fix-walls-glob-C1-1 part 2); it splits the field for rg with the production reader reads.split_glob_field, so a defect of the split is invisible to it (fix-walls-glob-r2-C1-2 passes it); and its placements hold no path typed through a symlink and no project stored below a directory a glob names (fix-walls-glob-r2-C1-1).",
+  "proposed_resolution": "In test_walls_read_rule.py: _generated_globs adds '**', '**/*', '**/*.*' and, for each spelling, '**/' + each proper prefix + '/**'; _rg_spawn_prints splits the field with an independent reading of the tool's split (the node expression of fix-walls-glob-r2-C1-2) instead of reads.split_glob_field; the placements add a path typed through a symlink to the project and a project made under a directory named 'src', with '**/src/**' in ORDINARY_GLOBS. Break: each of the five readings dropped in turn fails the differential.",
+  "packages": [
+   "H3"
+  ],
+  "unit": "fix-walls-anchor",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C1-3",
+   "outcome": "left-for-builder",
+   "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The differential's proof has two gaps: the symlink placement names no glob with the link's name, and three of the readings are pinned by canaries that compare lists, not measured against rg. In the next round the spellings are generated from the paths rg walks in each placement, the three placements the entry gives are added, and each family of spellings fails the soundness assertion when it is dropped, with the canaries' asserts removed; the two wrong comments and the spec's sentence on the canaries are corrected.",
+   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)",
+   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+  }
+ },
+ {
+  "id": "fix-walls-glob-r2-C1-4",
+  "origin": "fix-walls-glob-r2, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem, 'if len(pieces) != 1: return False')",
+  "sections": [],
+  "spec_files": [],
+  "problem": "Caused by the fix of fix-walls-glob-C2-1: a branch no test reaches. _search_tool calls _confined_to_stem only when reads.glob_stem_path returned a stem, and glob_stem_path returns one for a one-piece field alone, so the guard on the number of pieces can never fire. Measured in a clone of the mark 0d8dfc40: with the guard replaced by 'if False', test_search_verdicts and test_split_glob_field pass.",
+  "proposed_resolution": "Remove the guard and say in _confined_to_stem's docstring that reads.glob_stem_path gives a field of several pieces no stem; or keep it and pin it with a unit test calling _confined_to_stem with the field '*.rs,docs/**/*.md' and a non-empty stem, expecting False. Break: the guard dropped fails that test.",
+  "packages": [
+   "H3"
+  ],
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "fix-walls-glob-r2-C1-4",
+   "outcome": "fixed",
+   "what_was_done": "The one-piece guard of _confined_to_stem is kept and pinned by a unit test, test_confinement_multi_piece_guard: it calls _confined_to_stem directly with the field '*.rs,docs/**/*.md' and a non-empty stem, expecting False, and with the field 'docs/**/*.md,*.rs' whose first piece holds '/', where a dropped guard falls through the piece checks and answers True \u2014 so dropping the guard fails the test (verified in a scratch copy). The docstring says why the guard is unreachable through _search_tool: reads.glob_stem_path gives a field of several pieces no stem, so the confinement is tried only when a stem was read.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_confined_to_stem); next/tests/hooks/test_walls_read_rule.py (test_confinement_multi_piece_guard)",
+   "recorded_in": "fix-walls-glob-r2-2.json"
+  }
+ },
+ {
   "id": "fix-walls-read-C2-1",
   "origin": "fix-walls-read, confirmation",
   "severity": "major",
@@ -13236,13 +13477,13 @@
   ],
   "unit": "fix-walls-glob",
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "fix-walls-read-r2-C1-2",
-   "outcome": "left-for-builder",
-   "what_was_done": "For H3, in a round of its own on the trunk after this round's landing (fix-walls-glob; rewrite/workflows/widen-fix-open.js with checks_pytest, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not a regression and not on the path of ordinary use: the rule as it landed at 14:34 let every Grep glob through, and this round refuses the plain ones that match the state directory's name ('*', '*.*', '**', '**/*', '**/*.*', '{*.rs,*}'), because such a glob overrides the skip of .git/info/exclude (measured with ripgrep 15.2.0); ordinary globs ('*.rs', '**/*.md', '*.[ch]') pass. What stands: the hand-written matcher reads '*' and '?' only, so a bracket class that matches the directory's name ('*[a-z]', '[!_]*', '*[.]*') passes; a glob holding '/' is matched relative to the search root where ripgrep anchors it at its working directory; and several branches have no failing test. The remedy the confirmation gives is a change of approach: a grammar closed toward refusal (each component read by the glob grammar with bracket expressions; an unclosed '[' or anything the reader does not model counts as a match), the glob matched against the state directory's path relative to the payload's working directory, and a differential test against rg itself (skipped when rg is not on PATH) in place of chosen cases, with the breaks the entry names.",
-   "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-glob)",
-   "recorded_in": "orchestrator-widen-fix-walls-read.json"
+   "outcome": "fixed",
+   "what_was_done": "Part (4), the split and the tool's spawn, against the amendment. One reader now owns the field: reads.split_glob_field splits at runs of whitespace, keeps a piece holding both '{' and '}' whole, splits every other piece at ',', and drops empty pieces; _glob_overrides, reads.glob_stem_path and _confined_to_stem all call it. Every piece is judged as its own --glob ('*.rs,*' and '*.md *' refuse through their '*' piece); a field of more than one piece is never confined to a stem, and its stem is not judged. T12 rows: '*.rs,*', '*.md *' and '*.rs *' from the root are refused for main and the implementer with 'a Grep glob overrides the exclusion'; '*.ts,*.tsx' and '{*.rs,*.md}' pass. Unit pins for the split live in test_walls_read_reads.py::test_split_glob_field (lists, brace groups kept whole, one-brace pieces split, empties dropped, the stem of a multi-piece field empty). The differential now runs rg both ways the tool spawns it -- inside the canonical search directory with target '.', and from the session's directory with the absolute path (the by-name branch) -- over every generated glob, and passes --hidden, modelling the tool. hook-platform-facts.md: the 'not measured' sentence is replaced by the code reading of the installed Grep tool, Claude Code 2.1.332, marked as a code reading and not a run -- the split, --hidden, rg started in the search directory with '.', the by-name branch -- with the 2026-11-29 command-line measurement kept beside it (see also fix-walls-glob-C2-2). Break: the field read whole in _glob_overrides fails test_search_verdicts, made and observed in a scratch copy.",
+   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (split_glob_field, glob_stem_path, search_root docstring); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_glob_overrides, _confined_to_stem); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_grep_glob_differential_against_rg); next/tests/hooks/test_walls_read_reads.py (test_split_glob_field); rewrite/spec/topics/hook-platform-facts.md",
+   "recorded_in": "fix-walls-glob-r2.json"
   }
  },
  {
@@ -15664,6 +15905,62 @@
    "where": "next/tests/unit/test_route.py::test_unbuilt_state_is_loud (hunk, lines 120 to 147) and next/tests/unit/test_route.py::test_standing_import_without_a_record_routes_ingest (new, lines 168 to 184)",
    "recorded_in": "widen-baseline-r4.json"
   }
+ },
+ {
+  "id": "ORCH-21",
+  "origin": "the orchestrating session, from probe P10-2 (two real sessions of the typed research skill on the trunk commit 42a374d1, 07:24 to 07:42 on 2026-11-29; rewrite/spike/probes-round-10/skills/P10-2/legs.json)",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/methods/research.md; next/plugins/vsdd-factory/methods/market-intel.md; next/plugins/vsdd-factory/templates/research-report.md",
+  "sections": [],
+  "spec_files": [],
+  "problem": "In two of two real runs the researcher's first Write of its report was refused by the rule artifacts with the code size_cap: the draft's answer paragraph stood on one line of 1,205 and of 1,654 characters, and a body line of an artifact holds at most 1,000. Nothing the researcher reads says so: neither its agent file, nor the method research.md, nor the template research-report.md names the cap. The refusal is right and its text is enough to recover (in the second leg the researcher broke the line and wrote again, and the report validates), but every research run pays one refused write and one more turn of a model at the highest effort, and a run that stops at the first refusal leaves no report. On the path of ordinary use of the research skill; nothing is lost.",
+  "proposed_resolution": "One sentence where the researcher reads how the report is laid out, in the template research-report.md or in the Result or layout section of methods/research.md and methods/market-intel.md, inside the frame and line limit the agent units' lint holds: a body line holds at most 1,000 characters, so a long paragraph is broken into lines. If the same cap meets other writers of artifacts (the methods of the other agents that write a report or a page), say so in the finding's outcome and name them. Test: the lint that holds the method files' frame still passes; no code changes. Proof by a real run is the orchestrating session's (a third leg of P10-2 after the change: the first Write passes).",
+  "packages": [
+   "['A3']"
+  ],
+  "unit": "close-out",
+  "triaged": false,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "ORCH-21",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not of this round: a finding of probe P10-2 that the orchestrating session records with the next landing. For A3, through the unit close-out (wave 6), or sooner by a round that changes methods/research.md: one sentence where the researcher reads how its report is laid out (a body line holds at most 1,000 characters), since in two of two real runs its first Write was refused by artifacts/size_cap for a paragraph on one line.",
+   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)",
+   "recorded_in": "orchestrator-widen-fix-walls-glob.json"
+  }
+ },
+ {
+  "id": "ORCH-22",
+  "origin": "the orchestrating session, from the independent check of probe P10-2 (rewrite/spike/probes-round-10/skills/P10-2/CHECK.md, rows 30 and 31 and section 3; 2026-11-29) and a reading of the function on the trunk commit 9bb9a5d8",
+  "severity": "minor",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_line_problem, lines 775 to 790)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The refusal of a body line over the cap says less than it knows, twice. (1) Its line number is counted from the end of the front matter (the function enumerates the body's lines from 1) and the message does not say so: it reads '<path> line 7 is 1,438 characters', while that line is the file's line 12; a writer or a person who opens the file at line 7 finds another line. (2) It returns at the first long line. In the probe's second leg the refused draft held five lines over the cap and in the third eight (1,021 to 1,596 characters); the block named one. The forks broke every long line before they wrote again, so nothing was lost in these legs, but a writer who corrects only the line it was told of is refused once more for each further line, each time at the price of a turn. On the path of ordinary use of every writer of an artifact with a size cap; the refusal itself is right.",
+  "proposed_resolution": "In _line_problem: name the line by the file's own numbering (the body's offset added, as the reader of the front matter knows it) or say 'body line <n>' in the message; and count every line over the cap, naming the first and how many more ('... and <k> more lines over the cap'), in one problem so that the block stays one. Tests: a file with front matter whose long line is body line 7 is named by the number the message promises; a draft with three long lines is told of three; the break of each fails its test. The wording of the message is read by the texts that quote it (vsdd explain, the corpus of refusals, any test that pins the sentence): find them with a search for 'a body line is at most' and keep them level.",
+  "packages": [
+   "['S1']"
+  ],
+  "triaged": false,
+  "status": "open"
+ },
+ {
+  "id": "STACK-spike-bounds-1",
+  "origin": "the orchestrating session, from the replay of the unit spike-bounds onto the round fix-walls-glob (08:25 on 2026-11-29): unit.sh sync stopped on one hand-written file",
+  "severity": "major",
+  "on_slice_path": "False",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (three conflict regions: _search_tool, the head of _search_judged, its product-ancestry branch)",
+  "sections": [],
+  "spec_files": [],
+  "problem": "The replay of the unit spike-bounds onto the commit 9bb9a5d8 of the round fix-walls-glob stopped in next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py; every other file replayed (hooks/registry.py and tests/hooks/cases/ordinary-commands.toml were resolved by the tool as additive files, hooks/reads.py merged). Both sides changed the search branch of the rule. The round fix-walls-glob (HEAD's side of the markers) rewrote _search_tool for a Grep glob (the stems of the glob's pieces, the confinement of a reader agent's search), gave _search_judged the parameters stems and confined, and added _denies_shipped_globs(row), _confined_to_stem, _grep_glob_form, _state_readings and the judging of every piece of the glob field. The unit spike-bounds (the other side) made _deny_list take ctx, because the spike row's deny list is the row's joined with the read_deny of the ledger entry that the admission store records (the asker's walls); it added _JoinedDeny and _joined_row(ctx, row), reads reads.denies_product and reads.denies_state through _joined_row(ctx, row), gave _class_block a ctx, and removed the code spike_walls_unbuilt. In the three regions git could not join the two: _search_tool's body, the signature of _search_judged with the new _denies_shipped_globs above it, and the first line of the product-ancestry branch.",
+  "proposed_resolution": "HEAD's side is the base: the whole search branch of fix-walls-glob stays as it is, with its signatures, its stems and its confinement. The unit's join is applied to it: (1) every call of _deny_list in the file takes (ctx, row), _denies_shipped_globs among them, which is given ctx and gets it from each caller; (2) every reads.denies_product(row, ...) and reads.denies_state(row, ...) of the search branch and of the shell branch reads _joined_row(ctx, row), as the unit's own commit made it in the lines it had (git -C <worktree> diff 4f20a9b6 bd15d3431 -- next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py shows the unit's change of the file before the replay), the new lines of fix-walls-glob that read the row's denied classes among them: read each use of row in the code that round added and decide by what it asks (a denied class: the joined row; the row's own relief at the stop check: the row itself, as _row_deny_list has it); (3) _class_block keeps its ctx. After the edit no marker is left, the module imports, and the file's difference from 9bb9a5d8 is the unit's join and nothing else. Tests: tests/hooks/test_walls_read_*.py with the round's differential against rg, tests/hooks/test_spike_bounds_walls.py and the rest of the unit's files pass; one row is added where none holds it: a spike runner whose ledger entry carries the asker's holdout wall is refused a Grep whose glob reaches the state directory, exactly as the asker is (through the full registry), and passes the same search without the entry's wall. Break: one denies_product or _deny_list call of the round's new code left reading the bare row, after which that row fails. No git command that continues or ends the rebase is run: the orchestrating session finishes the replay with unit.sh continue when the round has closed.",
+  "packages": [
+   "['H8', 'H3']"
+  ],
+  "triaged": false,
+  "status": "open"
  },
  {
   "id": "ORCH-12",
@@ -31584,13 +31881,13 @@
    "H1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-artifacts-rule-8",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): the new_content row of rewrite/spec/topics/rule-model.md says what is built: Ctx.new_content is vsdd.hooks.edits.result of the call, computed once, its EditUnreadable raised again at each read.",
-   "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)",
-   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/rule-model.md, the `new_content` row of 'What a rule receives', reworded in place and shorter than it was (264 bytes for 268; the page is 15,450 bytes): 'For `Write` and `Edit`: the text the file would contain after the call. This is what lets validation run before the write. Computed once, by `vsdd.hooks.edits.result`; its `EditUnreadable`, a `ContextUnavailable`, is raised again at each read.' It is what is built: Ctx.new_content (next/plugins/vsdd-factory/py/vsdd/hooks/model.py) returns edits.result(self.tool, self.tool_input, self.target), keeps the value or the exception under one cache key and raises a kept exception again at each read; edits.result (hooks/edits.py) models Write and Edit and raises only EditUnreadable, a ContextUnavailable. A call of any other tool is its `not_an_edit`, the platform having no MultiEdit tool (item 86 of the platform facts), so the row no longer names MultiEdit. The row had lost the 'built later by H4' wording in the hook-core build (commit d89bdf14); what it still lacked was 'computed once' and the raise at each read. The same fact elsewhere: rules/artifacts.md says the rule validates ctx.new_content 'as vsdd.hooks.edits.result computes it' and restates nothing more, so it stands. Seen and left, outside the row: the `target` row and the RuleEntry example of the same page still name MultiEdit; and the docstrings of hooks/model.py (the module's, ContextUnavailable's and the text _NEW_CONTENT_ABSENT) still speak of new_content as a field its package has not built, which is H1's code under next/ and not this round's to write. No test or tool under next/ reads the page's text (tests/hooks/test_classes.py cites it in a comment). Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line of the guidance (tests/lint, tests/unit/test_policy.py, test_schema.py, test_schema_fixtures.py, tests/hooks/test_gate_guard_subcommands.py) ran once after the round's eight wording changes, none of which a test reads: '800 passed, 2 skipped, 2 xfailed'. The first three results stood before the first change.",
+   "where": "rewrite/spec/topics/rule-model.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -31634,13 +31931,13 @@
    "S1"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-artifacts-rule-9",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4): rewrite/spec/topics/spec-lock.md and rewrite/spec/topics/artifact-rules.md name validate's lock check ([[command:validate]], 'The lock') and take D8's wording of the size cap ('does not make an over-cap file larger').",
-   "where": "rewrite/STATE.md (Next actions, the spec round after artifacts-rule and verdicts-rest)",
-   "recorded_in": "orchestrator-widen-artifacts-rule.json"
+   "outcome": "fixed",
+   "what_was_done": "Both things the finding names were in the two pages when this round began, put there by wave 2's spec pass (commit e24d6eea, 2026-11-26), two days before the unit that wrote the finding was built: each page named validate's lock check with '([[command:validate]], 'The lock')', and the Size caps paragraph of topics/artifact-rules.md read 'A write that does not make an over-cap file larger is always allowed'. That sentence is the built rule and stands unchanged: state/artifacts.py::_cap_problem passes when the size is within the cap or not above the size the file has now, which rules/artifacts.py::_old_size gives it. topics/spec-lock.md holds no size-cap sentence and gets none. What this round changed is the clause of the pointer, which was written before the build and said more than validate does. 'checks the same lock for a whole tree: a locked or frozen file that differs from what was approved is reported' is now, in both pages, 'carries the same lock over the files it checks: a file changed since the last state commit, where the lock answers, is reported ([[command:validate]], 'The lock')'. Those are the words of commands/validate.md, 'The lock': the lock rides on a whole-tree run, on --changed and on explicit paths alike, and state/artifact_lock.py::_tree_problems weighs the paths git reports changed, so a frozen file that was changed and already committed is not reported, and only the set has a row for a committed change. Two lines changed in each page and nothing else; the sentence topics/artifact-rules.md gained from skills-tools (under Deletion) stands as it was. Seen and left, outside the finding: the example message of the Size caps paragraph ('S-7.03 would be 17,412 bytes; the cap is 16,000. Split the story.') is not the built wording ('<path> would be 17,412 bytes; the cap is 16,000. Make the file smaller or split it.'); the page gives it as an example. No test under next/ reads either page's text (tests/unit/test_records_locks_pred.py and test_artifacts_rule_lock.py cite topics/spec-lock.md in docstrings). A search of rewrite/spec for 'differs from what was approved' and for 'makes a file smaller' finds nothing. Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/topics/spec-lock.md; rewrite/spec/topics/artifact-rules.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -32708,13 +33005,13 @@
    "G5"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-baseline-SP-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): one sentence in rewrite/spec/commands/feature-route.md's brownfield route and in rewrite/spec/topics/brownfield.md: a baseline part measured only as an exit status announces in the gate result's notes that it cannot fail the gate.",
-   "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)",
-   "recorded_in": "orchestrator-widen-baseline.json"
+   "outcome": "fixed",
+   "what_was_done": "One sentence in each page, no existing line changed. rewrite/spec/topics/brownfield.md, 'A codebase with no tests, no JUnit report or no CI', after 'so a missing check is never a pass by accident.': 'A part the baseline measured only as an exit status, and that failed there, announces in the gate result's notes that it cannot fail the gate (`<part> failed at the baseline and has no report: it cannot fail this gate`): the rule is [[record:baseline]]'s Judgement, and the green gate's notes are in [[command:gate-green]].' rewrite/spec/commands/feature-route.md, a paragraph of its own after the readiness paragraph: 'On a project with a baseline, a part measured there only as an exit status, and that failed there, is announced by the measured gates: the notes of the gate's result say that it cannot fail the gate ([[topic:brownfield]]).' The note's wording stands once, in the topic, and the command page points at it. Both sentences say 'and that failed there', which the finding's sentence leaves out, because that is what is built: gates/baseline.py::judge_tests and ::judge_findings give the note only for a part in mode `exit` whose exit status at the baseline was not 0; a part that passed there on its exit status can still fail a gate by it. gates/gatelib.py::_with_baseline puts the notes into the green result's metrics.notes (test grn::exit_mode_note), and gates/gate_wave.py carries the same note as metrics.baseline_note. Not written, because it is not built: the readiness chore of P3OPS-11 part 3 (a chore for a command that has no report). planlib.READINESS holds scaffold, harness and ci only, and that part stays with G5 at the close-out, as the ledger entry of P3OPS-11 says; neither sentence says that the route does or does not schedule such a chore. tests/unit/test_gate_plan_route.py cites commands/feature-route.md in a docstring and reads none of its text; the page's first heading, which the lint reads for the command's words, is untouched. Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/topics/brownfield.md; rewrite/spec/commands/feature-route.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -32733,13 +33030,13 @@
    "G5"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-baseline-SP-4",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): rewrite/spec/topics/gates.md says that `gate ingest` takes no --only (one subject, the integration head).",
-   "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)",
-   "recorded_in": "orchestrator-widen-baseline.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/topics/gates.md, 'Checks inside a gate': two lines added after the paragraph on `--only <check>`, no existing line changed: 'The exception is `ingest`: `vsdd gate ingest` takes no `--only`, because it answers under one subject, `ingest`, at the integration head ([[command:gate-ingest]]).' The blueprint sentences quoted above it, which list `ingest` among the gates whose checks are selectable with --only, stand as quotations; the new sentence is the exception to them. As built: gates/cmd_gate_ingest.py registers --run alone ('The gate answers under the subject ingest whatever the caller passes (D11), so there is no --story and no --only'), and its evidence is {gate ingest, subject ingest, sha the integration head}. The finding's 'one subject, the integration head' is written as the subject `ingest` at the integration head, which is what the record holds. The home of the syntax stays commands/gate-ingest.md ('no `--only`'), which the sentence links; a search of rewrite/spec for --only beside ingest finds those two places and the quotation. No test or tool reads the page's text. Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/topics/gates.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -33396,13 +33693,13 @@
    "G7"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-baseline-3",
-   "outcome": "left-for-builder",
-   "what_was_done": "For the spec round the orchestrating session runs on the trunk after this unit has landed (with WB-verdicts-rest-1, -3 and -4 and WB-artifacts-rule-8 and -9): rewrite/spec/records/baseline.md gains the two built and tested facts: a record at a page's path that is no baseline page refuses the write (not_a_page), and pages beyond the summary's count, as a kill between pages leaves them, are not counted.",
-   "where": "rewrite/STATE.md (Next actions, the spec round after baseline, artifacts-rule and verdicts-rest)",
-   "recorded_in": "orchestrator-widen-baseline.json"
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/records/baseline.md, the opening paragraph: three lines added at its end, no existing line changed: 'A kill between pages, or between the pages and the summary, leaves such pages, and the next measure writes pages 1 to n again. A record at a page's path that is no baseline page refuses the write (`not_a_page`); it is left standing, for a person to move aside.' The paragraph already said 'a page beyond the summary's count is not counted' (the unit's own hunk); the first new sentence says where such pages come from and what repairs them, the second states the refusal. Both are built and tested: next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_write_pages writes pages 1 upward at every write, ::_refuse_foreign_page raises StoreRefused('not_a_page', 'a record that is no baseline page stands at ...; move it aside'), and ::_drop_pages_beyond leaves such a record standing; tests/unit/test_baseline_record.py::test_killed_between_pages and ::test_foreign_record_kept. `not_a_page` stood nowhere else in rewrite/spec, so the record's page is its one home. No test reads the page's text (the toy workflows cite record:baseline in a schema description). Checks, from next/ with python -B after this change: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/records/baseline.md",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -48102,13 +48399,13 @@
    "B8"
   ],
   "triaged": false,
-  "status": "left-for-builder",
+  "status": "fixed",
   "outcome": {
    "id": "WB-skills-tools-1",
-   "outcome": "left-for-builder",
-   "what_was_done": "For B8, in the spec round the orchestrating session runs on the trunk after this unit has landed: item 89 of rewrite/spec/topics/platform-proven-7.md gains the sentence the check of probe round 9 supports ('The fork's SubagentStart, tool calls and SubagentStop carry agent_type <plugin>:<agent> and an agent_id, with the agent file's effort; the main session takes no turn after it.'), with the result of probe P10-2 when it is run.",
-   "where": "rewrite/STATE.md (Next actions, the next spec round)",
-   "recorded_in": "orchestrator-widen-skills-tools.json"
+   "outcome": "fixed",
+   "what_was_done": "The sentence stands in the new item 109 of rewrite/spec/topics/platform-proven-8.md (see P3COV-09), as its first bullet: 'The fork's `SubagentStart`, tool calls and `SubagentStop` carry `agent_type` `<plugin>:<agent>` and an `agent_id`, with the agent file's effort (none at `SubagentStart`); the main session takes no turn after it: `num_turns` 0, `result` the fork's reply.' The words in brackets are added to the finding's sentence because both sets of logs show them: in the round-9 check's log k6-fsk.jsonl and in both legs of P10-2 the SubagentStart payload carries agent_type and agent_id and no effort key, while the tool calls and SubagentStop carry the effort. P10-2 is what proves 'the agent file's effort': its sessions ran with --effort medium and the payloads carry xhigh, the agent file's; in round 9 the session's and the agent's were both low. rewrite/spec/topics/platform-proven-7.md is not changed: the page is 16,380 bytes of 16,384, so item 89 can take neither the sentence nor a pointer to item 109. The link runs the other way: item 109 says 'Extends item 89 of [[topic:platform-proven-7]]'. Checks, from next/ with python -B after the change of the page: tools/build.py --check 'all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; rewrite/tools/spec_lint.py '0 problem(s)'. The pytest line ran once after the round's eight wording changes: '800 passed, 2 skipped, 2 xfailed'.",
+   "where": "rewrite/spec/topics/platform-proven-8.md (item 109)",
+   "recorded_in": "widen-spec-round-4.json"
   }
  },
  {
@@ -48310,6 +48607,105 @@
    "what_was_done": "rewrite/spec/tables/environment.toml, [environment.VSDD_EVENTS_DIR], the does cell and nothing else: 'Overrides the event log directory, for tests. The tool also sets it for processes it starts itself: vsdd hooks selftest for each case it runs through the launcher (the case project's own directory), and vsdd checkpoint for its detached notify worker (the directory it resolved; [[config:notify]]).' One clause more than proposed: the shipped code was searched for every place that sets the variable, and there is a second one beside the checkpoint (state/surveys/notify.py line 102): vsdd hooks selftest (cli/cmd_hooks.py line 204, in _run_case). The table's first line promises every variable the plugin sets, so the row names both. The readers are as before (events.py events_dir_of, launch.sh append_event, notify_worker.py). The who cell stays empty, as in the rows VSDD_PORT and VSDD_TEST_TIER, whose does cell names the setter. The line is 306 characters. The comment above the five worker rows and config/notify.md say the same of the checkpoint and were not changed. No program reads the table (two comments under next/plugins name it). Run after this change and the one of C1-4 together, and once more after the cell's last wording: build --check current; check.py static 30/30; pytest selection 502 passed, 2 skipped; spec_lint 0 problems.",
    "where": "rewrite/spec/tables/environment.toml",
    "recorded_in": "widen-spec-round-2-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-4-C1-1",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-8.md",
+  "sections": [],
+  "spec_files": [
+   "platform.md",
+   "topics/platform-proven-8.md"
+  ],
+  "problem": "Item 109's state is 'Proven' in the head table and 'Proven, unchecked' in its section. The page's States bullet defines Proven as 'the check supported the prober's result', and no independent check of P10-2 ran: rewrite/spike/probes-round-10/CHECK.md still reads 'Not run, rightly: P10-2', and by the page's Evidence bullet CHECK.md 'holds wherever they differ'. So the table cell claims a check that never happened, and 'Proven, unchecked' is not a state the page defines. The item's facts look right: a read of the hook captures under ~/.vsdd-probes/p10-2.pMwzr6/hooks/{r1,r2} and of the round-9 log k6-fsk.jsonl shows agent_type and agent_id on SubagentStart, on every PreToolUse and on SubagentStop, and effort {level: xhigh} on PreToolUse and SubagentStop but not on SubagentStart. That read is not a recorded independent check.",
+  "proposed_resolution": "B8, or the orchestrating session, has P10-2 checked independently the way round 10's CHECK.md was made (legs.json, the hook captures, the session records) and records the check beside the leg. Item 109 then reads Proven with no qualifier, and its section names the check. Until then its state must be one the page defines. The page is 16,377 of 16,384 bytes, so a fourth state ('Unchecked: the prober's result, no independent check') does not fit in the States bullet. B8 either moves item 109 to a new page platform-proven-9, indexed from platform.md, or trims the page to make room. No code changes.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-4-C1-1",
+   "outcome": "left-for-builder",
+   "what_was_done": "Half made, half left. Made, in rewrite/spec/topics/platform-proven-8.md: item 109's state is now one the page defines, and the same in both places. The States bullet gains a fourth state on a line of its own, after its last line: '*Unchecked*: the prober's result; no check ran.' The head table's cell reads 'Unchecked' (was 'Proven'), and the section opens 'Unchecked:' (was 'Proven, unchecked:'). Nothing on the page now claims a check of P10-2, and CHECK.md ('Not run, rightly: P10-2') no longer differs from the page on whether one ran. The page had 7 bytes free and no page 9 could be opened from this round's files (a new page needs a registry entry and the index, both outside them), so the page was trimmed, in this round's own lines only; no line of items 100 to 108, of the header bullets' existing text or of 'Legs not run' changed. The trims: the opening paragraph's 'thirteen questions (legs P10-1 to P10-13) that the planning of wave 3 left to a probe; the three legs' is 'thirteen legs (P10-1 to P10-13) the planning of wave 3 left to a probe; the three'; item 109's opening reads '`r1` and `r2` on 2026-11-29' for 'two sessions on 2026-11-29 (`r1`, `r2`)'; 'It ran on the agent file's model.' is 'It ran on that file's model.'; and the bullet 'Its `Write` under `.factory/research/` passed the plugin's rules in a mounted project.' is out. That bullet was the product's behaviour and not the platform's, as the two refusals and the report's validation were, which the first pass left out for that reason: the platform fact under it stays in the first bullet (the fork's tool calls carry agent_type <plugin>:<agent> and an agent_id), the product's half is held by next/tests/hooks/test_skills_tools_calls.py::test_fork_calls_report_write (a report Write by vsdd-factory:researcher into the research directory passes the shipped write-scopes and read-walls rows), and the run itself is in the leg's RESULTS.md, which the table names. So the outcome text of P3COV-09 in widen-spec-round-4.json is out of date in two clauses: the item no longer reads 'Proven, unchecked' and no longer holds the Write sentence. The sentence of WB-skills-tools-1 stands word for word. The page is 16,380 bytes of 16,384 and takes nothing more. Left for B8 (package 'Platform probes', which implements doc:platform; its probes are run by the orchestrating session): the independent check itself. It needs sessions and a record under rewrite/spike/probes-round-10/, and this round may start no session and write nothing there. B8 has P10-2 checked the way CHECK.md was made (legs.json, the hook captures under ~/.vsdd-probes/p10-2.pMwzr6/hooks/r1 and r2, the platform's records of the two sessions, and a rerun of one leg) and records the check beside the leg. Item 109's cell and opening word then become what that check supports: 'Proven', or 'As corrected' with the bullets reworded to what the check read; the index row of widen-spec-round-4-C1-4 follows; and the 'Unchecked' line of the States bullet goes out with its last user. Reviewer: the confirmer of the round that records the check. A read made for this round, which is not that check and is not recorded as one, agrees with the first bullet: in the captures of both legs SubagentStart carries agent_type vsdd-factory:researcher and an agent_id and no effort key, and every PreToolUse (Read, Glob, Write) and the SubagentStop carry them with effort {level: xhigh}. No test or tool under next/ reads the page (a search of next/tests and next/tools for its name finds nothing). Checks after the round's two changes, from next/ with python -B: tools/build.py --check 'build --check: all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; the pytest line of the guidance, once, '800 passed, 2 skipped, 2 xfailed in 36.67s'; from the top level, rewrite/tools/spec_lint.py '0 problem(s)'.",
+   "where": "rewrite/spec/topics/platform-proven-8.md (the States bullet, the head table's row 109, item 109)",
+   "recorded_in": "widen-spec-round-4-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-4-C1-2",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/topics/platform-proven-8.md",
+  "sections": [],
+  "spec_files": [
+   "platform.md"
+  ],
+  "problem": "Item 109's 'Not shown' line does not say what the MCP half of the leg left out. The MCP tools the fork called were the stand-in's, under the spelling mcp__perplexity__ that --mcp-config gives, with --strict-mcp-config; the session had two MCP tools in all. The plugin ships its own servers (.mcp.json: perplexity, tavily, context7, playwright), and the researcher's agent file lists their tools under mcp__plugin_vsdd-factory_. None of those was called: in legs.json the fork's tool counts hold only mcp__perplexity__perplexity_search and mcp__perplexity__perplexity_ask. The table's 'MCP and web tools, no ToolSearch' and the outcome's 'the fourth assumption is proven' read wider than what the leg showed. In particular, whether the platform would defer a fork's MCP tools when there are as many as the plugin ships is not shown.",
+  "proposed_resolution": "Add to item 109's 'Not shown' line: 'the plugin's own servers (mcp__plugin_vsdd-factory_...); more MCP tools than the stand-in's two'. It needs about 90 bytes, which the page does not have, so it goes in with the split or trim of widen-spec-round-4-C1-1 (B8). If the product depends on the plugin's own servers being callable from a typed fork without ToolSearch, B8 adds that leg to the probe list.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-4-C1-2",
+   "outcome": "left-for-builder",
+   "what_was_done": "Half made, half left. Made, in item 109 of rewrite/spec/topics/platform-proven-8.md: the 'Not shown' line now reads 'Not shown: the plugin's own servers (`mcp__plugin_\u2026`); more MCP tools; a fork in a step; an installed plugin.' The same narrowing is made wherever the item spoke wider than the leg: the opening says 'a two-tool stand-in MCP server' (was 'a stand-in MCP server'); the second bullet says 'it called both MCP tools as its agent file names them' (was 'its agent file's MCP tools by full name', which reads as every MCP tool the file lists); and the head table's result says 'two MCP tools, web tools, no `ToolSearch`' (was 'MCP and web tools'). The finding's words are cut to what the page holds (16,380 bytes of 16,384): `mcp__plugin_\u2026` for 'mcp__plugin_vsdd-factory_...' (item 88 of topics/platform-proven-7.md gives the spelling in full) and 'more MCP tools' for 'more MCP tools than the stand-in's two' (the opening gives the two). What this corrects in the record: the fourth assumption of P3COV-09 is shown for a session whose only MCP tools were a stand-in's two, under the user's spelling mcp__perplexity__, loaded by --mcp-config under --strict-mcp-config; the 'proven' of P3COV-09's outcome in widen-spec-round-4.json reads wider than that. Checked against the leg: legs.json counts only mcp__perplexity__perplexity_search and mcp__perplexity__perplexity_ask among the fork's MCP calls, and next/plugins/vsdd-factory/agents/researcher.md lists both of them beside the plugin's spelling. Decided on the finding's condition: yes, the product depends on it. topics/risks-agents.md, row V3, is the design's assumption that an agent listing an MCP tool can call it 'as a forked skill' and that 'no tool-search step is needed first'; topics/research-and-browser-tools.md has the plugin bundle four servers, so in an install where the person registered none of their own, every research tool the researcher lists resolves only under the plugin's spelling, in a session that holds the tools of four servers and not two. Nothing fails if they do not reach the fork (skills/research.md: the method falls back to WebSearch and WebFetch and the report names the tools used), but the bundled servers would then never serve a typed research, and V3's fallback (add the tool-search tool to the agents with MCP sets) would be owed. Left for B8: one leg more, which only a session can settle. B8 lists it under 'Items still open' of rewrite/spec/platform.md (its page, outside this round's files; 28 bytes free, so the block needs room made there) and runs it with its next probes: the built plugin, typed /vsdd-factory:research, without --strict-mcp-config, so that the plugin's own .mcp.json servers load under their four keys and the session holds at least as many MCP tools as they ship (stand-ins behind those keys serve; no key of the person's is used). The question: does the fork call a mcp__plugin_vsdd-factory_<server>__<tool> that its agent file lists, and is ToolSearch called, or the tool not seen, first? If it cannot call one: V3's fallback, already written. The result is the item after 109, on a new page, since this one is full. Reviewer: the independent check of that probe round. Checks after the round's two changes: as given under widen-spec-round-4-C1-1.",
+   "where": "rewrite/spec/topics/platform-proven-8.md (item 109 and its row)",
+   "recorded_in": "widen-spec-round-4-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-4-C1-3",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/records/baseline.md",
+  "sections": [],
+  "spec_files": [
+   "records/baseline.md"
+  ],
+  "problem": "Judgement says 'On a part measured only as an exit status only the story's own tests fail.' The code applies that only when the part failed at the baseline. In gates/baseline.py, judge_tests takes the story's-own-only branch, with its note, only when part.mode is exit and part.exit is not 0. With exit 0 it runs the full comparison on an empty list: a failing test that is not the story's own is rerun, and it is new if it fails again. This is the plan's D4: '(or exit with exit 0, an empty list)' (rewrite/plans/widen/wave-2/baseline.md). The round's new sentence in topics/brownfield.md says the part 'failed there' and names Judgement as 'the rule'. So the rule it cites states a wider condition than the sentence that cites it, and wider than what was built.",
+  "proposed_resolution": "Reword the Judgement sentence in place, with no reflow of its neighbours, to: 'On a part measured only as an exit status that failed there, only the story's own tests fail; one that passed there is compared as an empty list.' This is G7's spec text, worded for what is built (judge_tests, plan D4). No code changes.",
+  "triaged": false,
+  "status": "fixed",
+  "outcome": {
+   "id": "widen-spec-round-4-C1-3",
+   "outcome": "fixed",
+   "what_was_done": "rewrite/spec/records/baseline.md, Judgement: the sentence is reworded in place. 'On a part measured only as an exit status only the story's own tests fail.' is now 'On a part measured only as an exit status that failed there, only the story's own tests fail; one that passed there is compared as an empty list (a findings part: a non-zero exit fails).' The two lines that held the sentence became three and a fourth that starts 'A corrupted record', whose words and every line after it are as they were; nothing before the sentence changed. It is the finding's sentence with one clause added in brackets, because the old sentence spoke of 'a part' and so of lint, format and scan too, and the round's brownfield sentence that cites Judgement as 'the rule' is about any part: as built, a findings part measured as an exit status that passed at the baseline has no list to be compared with and fails on a non-zero exit, and one that failed there cannot fail the gate. Read against the code: next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::judge_tests takes the own-tests-only branch, with its note, only when part.mode is 'exit' and part.exit is not 0, and otherwise compares against part.ids, which is empty for such a part (plan D4, '(or `exit` with exit 0, an empty list)'); ::judge_findings in mode 'exit' answers failed = bool(exit_code) after a baseline exit 0 and nothing failed, with the note, after any other (plan D7). No code changes. The same fact elsewhere, searched and found consistent, so left: topics/brownfield.md and commands/feature-route.md ('and that failed there'), commands/gate-green.md ('A lint that failed at the baseline and has no report cannot fail this gate'). No test reads the page's text (the toy workflows cite record:baseline in a schema description). The page is 5,237 bytes. Checks after the round's two changes, from next/ with python -B: tools/build.py --check 'build --check: all generated copies are current'; tools/check.py static '30/30 checks passed', 'check: static passed'; the pytest line of the guidance, once, '800 passed, 2 skipped, 2 xfailed in 36.67s'; from the top level, rewrite/tools/spec_lint.py '0 problem(s)'.",
+   "where": "rewrite/spec/records/baseline.md (Judgement)",
+   "recorded_in": "widen-spec-round-4-2.json"
+  }
+ },
+ {
+  "id": "widen-spec-round-4-C1-4",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "on_slice_path": false,
+  "where": "rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml",
+  "sections": [],
+  "spec_files": [
+   "platform.md",
+   "registry.d/probes.toml"
+  ],
+  "problem": "The probe index still ends at item 108 while the page now holds 109. platform.md line 16 reads '[[topic:platform-proven-8]] (100-108)'. Its table row '73-108 rounds 8-10 | Checked' would mark 109 as checked if it were simply extended. The registry summary of topic.platform-proven-8 reads 'as their independent check left them (items 100 to 108, ...)'. The corrector named all three and left them, because they are outside the round's may_write. P3COV-09's outcome reads fixed, so nothing in the ledger carries them.",
+  "proposed_resolution": "The orchestrating session, or the next spec round with these files in may_write: platform.md line 16 reads '(100-109)'. Item 109 gets a row whose state says it is not checked, for example '| 109 round 10, 2026-11-29 | Unchecked | Item 109 of [[topic:platform-proven-8]] |', until the check of widen-spec-round-4-C1-1 runs. The probes.toml summary reads 'items 100 to 109', names 'the built plugin's typed fork', and drops or qualifies 'as their independent check left them'. If item 109 moves to a new page under C1-1, both places index that page instead.",
+  "packages": [
+   "B8"
+  ],
+  "triaged": true,
+  "status": "left-for-builder",
+  "outcome": {
+   "id": "widen-spec-round-4-C1-4",
+   "outcome": "left-for-builder",
+   "what_was_done": "Not made here: rewrite/spec/platform.md and rewrite/spec/registry.d/probes.toml are again outside this round's files. Nothing in it is a question about the product and no code is owed; it is left for B8, the package that implements doc:platform, with the wording decided so that whoever holds the two files only writes it. Item 109 stays on topics/platform-proven-8.md (widen-spec-round-4-C1-1 trimmed that page and opened no page 9), so both places index that page. Both are near their limits, and the wording below is measured to fit. (1) platform.md line 16: '[[topic:platform-proven-8]] (100-108)' becomes '(100-109)'. (2) platform.md, the index row '| 73-108 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]] |' becomes '| 73-109 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]], [[topic:platform-proven-7]] and [[topic:platform-proven-8]]; 109 is unchecked |'. That is 18 bytes more on a page of 16,356 bytes of 16,384; the row of its own that the finding proposes is about 70 bytes and does not fit unless the page is trimmed. The words '; 109 is unchecked' go out when the check of widen-spec-round-4-C1-1 is recorded and supports the item. (3) registry.d/probes.toml, the summary of [topic.platform-proven-8], a line of 394 characters against the limit of 400, becomes: 'Round-10 platform probes as their independent check left them (items 100 to 108) and item 109, unchecked: $ARGUMENTS in a skill, a script's budget, parallel()'s width, an open data object, shell start-up variables, Grep in a kept worktree, /clear under a workflow, typed arguments, a step's label, the built plugin's typed fork, legs not run; evidence in rewrite/spike/probes-round-10/.' With 'summary = ' and its quotes that line is 398 characters and parses as TOML (measured). ', unchecked' goes out with the check, as in (2). Not asked for and not needed: rows 10 and 32 of platform.md and item 10 of topics/platform-proven.md could point at item 109; they are right as they stand. A search of rewrite/spec for '100-108', '100 to 108' and '73-108' finds these three places and no other. The package briefs and the source index that carry the summary are generated, and the orchestrating session regenerates them. Reviewer: the confirmer of the round that writes the two files.",
+   "where": "rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml (neither written)",
+   "recorded_in": "widen-spec-round-4-2.json"
   }
  },
  {

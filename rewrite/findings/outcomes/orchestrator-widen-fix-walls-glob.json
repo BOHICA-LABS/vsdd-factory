@@ -1,0 +1,26 @@
+[
+ {
+  "id": "fix-walls-glob-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The class is one more spelling of the state directory that ripgrep matches and the reader does not hold: a path typed absolute through a symlink to the project, with a glob anchored at the link's name ('alias/**'), passes while rg prints a holdout file; ripgrep strips its working directory from the walked path as a byte prefix, so a working directory '<x>/factory' beside '<x>/factory-project' leaves the spelling '-project/.factory'. The next round reads the spelling by ripgrep's own rule, as the entry proposes: the path rg walks, in every spelling the tool may give it, with the working directory removed as a byte prefix when it is one. The orchestrating session measured 36 commands on ripgrep 15.2.0 before the round was written and found the rule exact; a wider reading (every suffix of the walked path) was considered and dropped, because it refuses an ordinary search ('**/src/**' from the root of a project under a directory src, where rg prints no holdout file). The proof stays the generated differential against rg, with placements for the link, the byte prefix and a payload without a working directory.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)"
+ },
+ {
+  "id": "fix-walls-glob-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. Made by the second pass of this round against its first; the trunk allowed the same call. With no cwd in the payload the rule reads no absolute spelling and allows main's Grep of an absolute path with '**/factory-project/**'. In the next round a payload that has no working directory cannot be measured and is not let through: the absolute spellings are read whole, as the entry gives it, and the row the entry gives is its test.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)"
+ },
+ {
+  "id": "fix-walls-glob-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H3, in a round on the trunk after this round has landed (fix-walls-anchor; rewrite/workflows/widen-fix-open.js, lines for the key in rewrite/plans/widen/wave-2/paths.txt). Not on the path of ordinary use; no call that the trunk refuses passes with it, so the round lands with it open. The differential's proof has two gaps: the symlink placement names no glob with the link's name, and three of the readings are pinned by canaries that compare lists, not measured against rg. In the next round the spellings are generated from the paths rg walks in each placement, the three placements the entry gives are added, and each family of spellings fails the soundness assertion when it is dropped, with the canaries' asserts removed; the two wrong comments and the spec's sentence on the canaries are corrected.",
+  "where": "rewrite/plans/widen/wave-2/paths.txt (the lines of fix-walls-anchor)"
+ },
+ {
+  "id": "ORCH-21",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not of this round: a finding of probe P10-2 that the orchestrating session records with the next landing. For A3, through the unit close-out (wave 6), or sooner by a round that changes methods/research.md: one sentence where the researcher reads how its report is laid out (a body line holds at most 1,000 characters), since in two of two real runs its first Write was refused by artifacts/size_cap for a paragraph on one line.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

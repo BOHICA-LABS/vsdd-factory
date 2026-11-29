@@ -1,0 +1,38 @@
+[
+ {
+  "id": "widen-spec-round-4-C1-1",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-8.md",
+  "problem": "Item 109's state is 'Proven' in the head table and 'Proven, unchecked' in its section. The page's States bullet defines Proven as 'the check supported the prober's result', and no independent check of P10-2 ran: rewrite/spike/probes-round-10/CHECK.md still reads 'Not run, rightly: P10-2', and by the page's Evidence bullet CHECK.md 'holds wherever they differ'. So the table cell claims a check that never happened, and 'Proven, unchecked' is not a state the page defines. The item's facts look right: a read of the hook captures under ~/.vsdd-probes/p10-2.pMwzr6/hooks/{r1,r2} and of the round-9 log k6-fsk.jsonl shows agent_type and agent_id on SubagentStart, on every PreToolUse and on SubagentStop, and effort {level: xhigh} on PreToolUse and SubagentStop but not on SubagentStart. That read is not a recorded independent check.",
+  "proposed_resolution": "B8, or the orchestrating session, has P10-2 checked independently the way round 10's CHECK.md was made (legs.json, the hook captures, the session records) and records the check beside the leg. Item 109 then reads Proven with no qualifier, and its section names the check. Until then its state must be one the page defines. The page is 16,377 of 16,384 bytes, so a fourth state ('Unchecked: the prober's result, no independent check') does not fit in the States bullet. B8 either moves item 109 to a new page platform-proven-9, indexed from platform.md, or trims the page to make room. No code changes.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-4-C1-2",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/platform-proven-8.md",
+  "problem": "Item 109's 'Not shown' line does not say what the MCP half of the leg left out. The MCP tools the fork called were the stand-in's, under the spelling mcp__perplexity__ that --mcp-config gives, with --strict-mcp-config; the session had two MCP tools in all. The plugin ships its own servers (.mcp.json: perplexity, tavily, context7, playwright), and the researcher's agent file lists their tools under mcp__plugin_vsdd-factory_. None of those was called: in legs.json the fork's tool counts hold only mcp__perplexity__perplexity_search and mcp__perplexity__perplexity_ask. The table's 'MCP and web tools, no ToolSearch' and the outcome's 'the fourth assumption is proven' read wider than what the leg showed. In particular, whether the platform would defer a fork's MCP tools when there are as many as the plugin ships is not shown.",
+  "proposed_resolution": "Add to item 109's 'Not shown' line: 'the plugin's own servers (mcp__plugin_vsdd-factory_...); more MCP tools than the stand-in's two'. It needs about 90 bytes, which the page does not have, so it goes in with the split or trim of widen-spec-round-4-C1-1 (B8). If the product depends on the plugin's own servers being callable from a typed fork without ToolSearch, B8 adds that leg to the probe list.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-4-C1-3",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/records/baseline.md",
+  "problem": "Judgement says 'On a part measured only as an exit status only the story's own tests fail.' The code applies that only when the part failed at the baseline. In gates/baseline.py, judge_tests takes the story's-own-only branch, with its note, only when part.mode is exit and part.exit is not 0. With exit 0 it runs the full comparison on an empty list: a failing test that is not the story's own is rerun, and it is new if it fails again. This is the plan's D4: '(or exit with exit 0, an empty list)' (rewrite/plans/widen/wave-2/baseline.md). The round's new sentence in topics/brownfield.md says the part 'failed there' and names Judgement as 'the rule'. So the rule it cites states a wider condition than the sentence that cites it, and wider than what was built.",
+  "proposed_resolution": "Reword the Judgement sentence in place, with no reflow of its neighbours, to: 'On a part measured only as an exit status that failed there, only the story's own tests fail; one that passed there is compared as an empty list.' This is G7's spec text, worded for what is built (judge_tests, plan D4). No code changes.",
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-4-C1-4",
+  "origin": "widen-spec-round-4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/platform.md; rewrite/spec/registry.d/probes.toml",
+  "problem": "The probe index still ends at item 108 while the page now holds 109. platform.md line 16 reads '[[topic:platform-proven-8]] (100-108)'. Its table row '73-108 rounds 8-10 | Checked' would mark 109 as checked if it were simply extended. The registry summary of topic.platform-proven-8 reads 'as their independent check left them (items 100 to 108, ...)'. The corrector named all three and left them, because they are outside the round's may_write. P3COV-09's outcome reads fixed, so nothing in the ledger carries them.",
+  "proposed_resolution": "The orchestrating session, or the next spec round with these files in may_write: platform.md line 16 reads '(100-109)'. Item 109 gets a row whose state says it is not checked, for example '| 109 round 10, 2026-11-29 | Unchecked | Item 109 of [[topic:platform-proven-8]] |', until the check of widen-spec-round-4-C1-1 runs. The probes.toml summary reads 'items 100 to 109', names 'the built plugin's typed fork', and drops or qualifies 'as their independent check left them'. If item 109 moves to a new page under C1-1, both places index that page instead.",
+  "on_slice_path": false
+ }
+]

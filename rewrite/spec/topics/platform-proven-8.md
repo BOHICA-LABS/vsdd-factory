@@ -4,12 +4,12 @@ id: platform-proven-8
 sources: [BLUEPRINT.md#10]
 ---
 
-# Round-10 platform probes (items 100 to 108)
+# Round-10 platform probes (items 100 to 109)
 
 Continuation of [[topic:platform-proven-7]] (items 84 to 99). Round 10 ran on 2026-11-27 in three
 groups; an independent check the same day read their folders and scratch logs, reran the legs of
-items 100, 101 and 108 and ran short legs for items 105 and 107. The items answer nine of the
-thirteen questions (legs P10-1 to P10-13) that the planning of wave 3 left to a probe; the four legs
+items 100, 101 and 108 and ran short legs for items 105 and 107. The items answer ten of the
+thirteen legs (P10-1 to P10-13) the planning of wave 3 left to a probe; the three
 not run are listed last. What follows for the design is in the ledger (PR10-steps-1, PR10-steps-2,
 PR10-session-1); nothing is settled here. For every item, unless it says otherwise:
 
@@ -28,6 +28,7 @@ PR10-session-1); nothing is settled here. For every item, unless it says otherwi
 - **States.** *Proven*: the check supported the prober's result. *As corrected*: in part, or not as
   concluded; the item holds what the logs show as the check read them. *Seen*: the prober gave no
   verdict; it is the check's, from the prober's log and a session of its own.
+  *Unchecked*: the prober's result; no check ran.
 
 | Item | Leg, folder | State | Result |
 |---|---|---|---|
@@ -40,6 +41,7 @@ PR10-session-1); nothing is settled here. For every item, unless it says otherwi
 | 106 `/clear` under a running workflow | P10-9, `session/P10-9` | As corrected | The step's next call carried the new session id, seconds after `SessionStart` |
 | 107 typed arguments with `--` and quotes | P10-10, `skills/P10-10` | Proven | Reach the script's `args` whole, as one string; models passed scripts of their own |
 | 108 a step's label during the run | P10-13, `steps/P10-13` | As corrected | No run record, no label in `SubagentStart`; the step journal and a meta file hold it |
+| 109 the built plugin's typed fork | P10-2, `skills/P10-2` | Unchecked | Its reply is the session's; two MCP tools, web tools, no `ToolSearch` |
 
 ## Item 100 — `$ARGUMENTS` in a plugin skill
 
@@ -209,11 +211,24 @@ can read a label while the step runs, does not. Goes beyond items 56 and 57 of
 - Not shown: steps started by one `parallel()`; an untyped step; a nested child's steps or a
   resumed run (items 59 and 65 there); a run that a `/clear` cut in two.
 
+## Item 109 — the built plugin's typed fork
+
+Unchecked: `r1` and `r2` on 2026-11-29, the built plugin at `42a374d1`, `--effort medium`, a
+two-tool stand-in MCP server, typed `/vsdd-factory:research`. Extends item 89 of
+[[topic:platform-proven-7]].
+
+- The fork's `SubagentStart`, tool calls and `SubagentStop` carry `agent_type` `<plugin>:<agent>` and
+  an `agent_id`, with the agent file's effort (none at `SubagentStart`); the main session takes no
+  turn after it: `num_turns` 0, `result` the fork's reply. It ran on that file's model.
+- By the session's records it called both MCP tools as its agent file names them, `WebSearch` and
+  `WebFetch`, never `ToolSearch`.
+- Not shown: the plugin's own servers (`mcp__plugin_…`); more MCP tools; a fork in a step; an
+  installed plugin.
+
 ## Legs not run
 
 | Leg | Question | Why not run |
 |---|---|---|
-| P10-2 | A forked researcher's MCP, `WebSearch` and `WebFetch` calls, and the `agent_type` of its `Write` | Needs the research skills, which are not built |
 | P10-3 | One real `drive` session over two workflows: a pause, a typed `decide`, the resume | Needs the `drive` skill and two workflows, which are not built |
 | P10-11 | What the CI image gives the jobs `git-floor` and `team`: git 2.34.1, an sshd, a root container | Needs a push, which waits for the user's word |
 | P10-12 | `gh pr close` of an open and of a closed pull request: the exit status and the state after | Needs a repository the user names |

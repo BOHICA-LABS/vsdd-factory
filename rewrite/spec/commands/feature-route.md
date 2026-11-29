@@ -66,6 +66,10 @@ arranged, `delivery.ci = "none"` alone while delivery-pr is not on the stack), e
 whose resolved method the lack's; and one `story` need of the kind the route tells the story-writer
 to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness."
 
+On a project with a baseline, a part measured there only as an exit status, and that failed there,
+is announced by the measured gates: the notes of the gate's result say that it cannot fail the gate
+([[topic:brownfield]]).
+
 ## Who may call it
 
 "`architect`, `clerk`" — the architect, "as the last act of its delta step".

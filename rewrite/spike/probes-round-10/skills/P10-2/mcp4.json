@@ -1,0 +1,48 @@
+{
+ "mcpServers": {
+  "plugin_vsdd-factory_perplexity": {
+   "command": "python3",
+   "args": [
+    "-B",
+    "<S>/stub_mcp4.py"
+   ],
+   "env": {
+    "P10_2_MCP_LOG": "<S>/logs/mcp-calls-r4.jsonl",
+    "P10_2_TOOLS": "perplexity_search,perplexity_ask,perplexity_research,perplexity_reason"
+   }
+  },
+  "plugin_vsdd-factory_tavily": {
+   "command": "python3",
+   "args": [
+    "-B",
+    "<S>/stub_mcp4.py"
+   ],
+   "env": {
+    "P10_2_MCP_LOG": "<S>/logs/mcp-calls-r4.jsonl",
+    "P10_2_TOOLS": "tavily_search,tavily_extract,tavily_crawl,tavily_map,tavily_research"
+   }
+  },
+  "plugin_vsdd-factory_context7": {
+   "command": "python3",
+   "args": [
+    "-B",
+    "<S>/stub_mcp4.py"
+   ],
+   "env": {
+    "P10_2_MCP_LOG": "<S>/logs/mcp-calls-r4.jsonl",
+    "P10_2_TOOLS": "resolve-library-id,query-docs"
+   }
+  },
+  "plugin_vsdd-factory_playwright": {
+   "command": "python3",
+   "args": [
+    "-B",
+    "<S>/stub_mcp4.py"
+   ],
+   "env": {
+    "P10_2_MCP_LOG": "<S>/logs/mcp-calls-r4.jsonl",
+    "P10_2_TOOLS": "browser_navigate,browser_click,browser_type,browser_snapshot,browser_take_screenshot,browser_close,browser_evaluate,browser_wait_for,browser_tabs,browser_hover,browser_drag,browser_select_option,browser_press_key,browser_fill_form,browser_file_upload,browser_handle_dialog,browser_resize,browser_console_messages,browser_network_requests,browser_navigate_back,browser_install,browser_run_code"
+   }
+  }
+ }
+}

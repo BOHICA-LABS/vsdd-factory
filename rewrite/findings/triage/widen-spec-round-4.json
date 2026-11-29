@@ -1,0 +1,34 @@
+[
+ {
+  "id": "widen-spec-round-4-C1-1",
+  "files": [
+   "topics/platform-proven-8.md",
+   "platform.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-4-C1-2",
+  "files": [
+   "platform.md"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-spec-round-4-C1-4",
+  "files": [
+   "platform.md",
+   "registry.d/probes.toml"
+  ],
+  "packages": [
+   "B8"
+  ],
+  "on_slice_path": false
+ }
+]

@@ -44,7 +44,7 @@ The individual declarations are in each rule file: [[rule:gate-guard]], [[rule:s
 | `target` | For file tools: the absolute path the call reads or writes, normalised, with symlinks resolved. The literal is `file_path` (`Read`, `Edit`, `Write`, `MultiEdit`), `notebook_path` (`NotebookEdit`) and `path` or `cwd` (`Grep`, `Glob`); `target` has symlinks resolved and `target_literal` does not. Class matching tests both the literal and the resolved path. |
 | `classes` | The path classes of `target` — see "Path classes" below. `()` when the call names no file. |
 | `command` | For `Bash`: the parsed command (segments, tokens, redirect targets, `cd` and `git -C` prefixes, command families). |
-| `new_content` | For `Write`, `Edit` and `MultiEdit`: the text the file would contain after the call. This is what lets validation run before the write. Computed by `vsdd.hooks.edits.result`; a call it cannot compute raises `EditUnreadable`, a `ContextUnavailable`. |
+| `new_content` | For `Write` and `Edit`: the text the file would contain after the call. This is what lets validation run before the write. Computed once, by `vsdd.hooks.edits.result`; its `EditUnreadable`, a `ContextUnavailable`, is raised again at each read. |
 | `prompt_command`, `prompt_args` | On `UserPromptExpansion`: the payload's `command_name` and `command_args`, the typed command; `""` when absent or no string. |
 | `where` | The call's effective directory, defined below. A `Bash` command has one per segment. |
 | `story` | The story whose branch is checked out in the worktree that contains `where`, if any; `story_at(dir)` answers for one segment's directory, `branch_at(dir)` reads that directory's branch. |

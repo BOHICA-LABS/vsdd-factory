@@ -220,6 +220,13 @@ is a finding, `inconclusive` or `refused`, never `needs_spike`.
 | The five researcher methods | the report path; `superseded` (list of paths: the checkpoint retires them); `Sources: <n>`, `Tools: <name> <count>, ...`, `Inconclusive:` | `blocked`, `environment`: no topic or no input path; `needs_spike`; `retrospective` never `blocked` |
 | `spike` | the whole result is `spike-finding`; no `step` | `verdict` `refused` or `inconclusive` |
 
+**Amended on 2026-11-29** (by the orchestrating session, from `WR-skills-tools-F1-1`, made by the round
+`fix-skills-tools`): for the methods `research` and `market-intel` the stop of the row above reads "`blocked`,
+`environment`: no topic, no input named, and no collected inputs", since a typed research run of the skill is
+given no input path and must not read itself blocked; `discovery`, `risk-sweep` and `retrospective` keep the
+row's wording. The lint's `STOP_SENTENCES` holds each method's sentence. Probe P10-2 ran the typed skill twice
+on the earlier wording and the researcher did not stop blocked.
+
 No remedy is printed. **Changed promises.** None.
 
 ## 4. Interfaces this unit needs

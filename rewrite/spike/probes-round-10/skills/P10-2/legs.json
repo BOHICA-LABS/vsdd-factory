@@ -1,0 +1,587 @@
+{
+ "r1": {
+  "project": "project",
+  "times": [
+   "started 07:24:48",
+   "ended 07:30:22"
+  ],
+  "rc": "0",
+  "result": {
+   "subtype": "success",
+   "is_error": false,
+   "num_turns": 0,
+   "total_cost_usd": 2.3301345299999996,
+   "duration_ms": 332014
+  },
+  "permission_denials": [
+   "Write"
+  ],
+  "removed_environment_names": [
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ],
+  "tool_calls_by_name": {
+   "main session": {},
+   "fork": {
+    "Glob": 1,
+    "Read": 3,
+    "WebFetch": 13,
+    "WebSearch": 2,
+    "Write": 1,
+    "mcp__perplexity__perplexity_ask": 1,
+    "mcp__perplexity__perplexity_search": 3
+   }
+  },
+  "fork": {
+   "agentType": "vsdd-factory:researcher",
+   "model": "claude-fable-5-2"
+  },
+  "hook_blocks_the_fork_was_shown": [
+   "vsdd-factory blocked this Write call. [write-scopes/state_unmounted b-83f043]\nWhy: the state directory is not mounted on the state branch (partial).\nInstead: Ask the person to run /vsdd-factory:status --fix.\nMore: vsdd explain b-83f043\nvsdd-factory blocked this Write call. [artifacts/size_cap b-8f0f1a]\nWhy: .factory/research/2026-11-29-semver-cli-breaking-changes.md line 7 is 1,205 characters; a body line is at most 1,000. Break it or split the file.\nInstead: Correct that and write the file again.\nMore: vsdd explain b-8f0f1a"
+  ],
+  "pretooluse_payloads_the_plugin_hooks_captured": [
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/factory.toml"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin/methods/research.md"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin/templates/research-report.md"
+   },
+   {
+    "tool": "Glob",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-semver-cli-breaking-changes.md"
+   }
+  ],
+  "other_captured_events": [
+   "SessionEnd",
+   "SessionStart",
+   "SubagentStart",
+   "SubagentStop"
+  ],
+  "report": [],
+  "read_by_the_independent_check": {
+   "source": "CHECK.md rows 14, 15, 22 and 37",
+   "tools_offered_to_the_fork": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write",
+    "Edit",
+    "Agent",
+    "WebSearch",
+    "WebFetch",
+    "mcp__perplexity__perplexity_ask",
+    "mcp__perplexity__perplexity_search"
+   ],
+   "none_deferred": true,
+   "ToolSearch_offered": false,
+   "fork_requests": 10,
+   "each_request": {
+    "model": "claude-fable-5-2",
+    "effort": "xhigh"
+   },
+   "requestShape": "foreground"
+  }
+ },
+ "r2": {
+  "project": "project2",
+  "times": [
+   "started 07:35:29",
+   "ended 07:42:32"
+  ],
+  "rc": "0",
+  "result": {
+   "subtype": "success",
+   "is_error": false,
+   "num_turns": 0,
+   "total_cost_usd": 2.9837388000000007,
+   "duration_ms": 422330
+  },
+  "permission_denials": [
+   "Write"
+  ],
+  "removed_environment_names": [
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ],
+  "tool_calls_by_name": {
+   "main session": {},
+   "fork": {
+    "Glob": 1,
+    "Read": 3,
+    "WebFetch": 22,
+    "WebSearch": 2,
+    "Write": 2,
+    "mcp__perplexity__perplexity_ask": 1,
+    "mcp__perplexity__perplexity_search": 1
+   }
+  },
+  "fork": {
+   "agentType": "vsdd-factory:researcher",
+   "model": "claude-fable-5-2"
+  },
+  "hook_blocks_the_fork_was_shown": [
+   "vsdd-factory blocked this Write call. [artifacts/size_cap b-de2e4d]\nWhy: .factory/research/2026-11-29-semver-public-cli-breaking-change.md line 7 is 1,654 characters; a body line is at most 1,000. Break it or split the file.\nInstead: Correct that and write the file again.\nMore: vsdd explain b-de2e4d"
+  ],
+  "pretooluse_payloads_the_plugin_hooks_captured": [
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/factory.toml"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin/methods/research.md"
+   },
+   {
+    "tool": "Glob",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin/templates/research-report.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-semver-public-cli-breaking-change.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-semver-public-cli-breaking-change.md"
+   }
+  ],
+  "other_captured_events": [
+   "SessionEnd",
+   "SessionStart",
+   "SubagentStart",
+   "SubagentStop"
+  ],
+  "report": [
+   {
+    "path": "<S>/project2/.factory/research/2026-11-29-semver-public-cli-breaking-change.md",
+    "bytes": 18840,
+    "lines": 198,
+    "longest_line": 494
+   }
+  ],
+  "read_by_the_independent_check": {
+   "source": "CHECK.md rows 14, 15, 22 and 37",
+   "tools_offered_to_the_fork": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write",
+    "Edit",
+    "Agent",
+    "WebSearch",
+    "WebFetch",
+    "mcp__perplexity__perplexity_ask",
+    "mcp__perplexity__perplexity_search"
+   ],
+   "none_deferred": true,
+   "ToolSearch_offered": false,
+   "fork_requests": 10,
+   "each_request": {
+    "model": "claude-fable-5-2",
+    "effort": "xhigh"
+   },
+   "requestShape": "foreground"
+  }
+ },
+ "r3": {
+  "project": "project3",
+  "plugin": "plugin3: a copy of the plugin as the round fix-skills-tools leaves it (its commit 6910b999 on fix-walls-glob 9bb9a5d8 on the trunk 0bd364c9)",
+  "times": [
+   "started 08:19:20",
+   "ended 08:26:02"
+  ],
+  "rc": "0",
+  "result": {
+   "subtype": "success",
+   "is_error": false,
+   "num_turns": 0,
+   "total_cost_usd": 2.91751814,
+   "duration_ms": 401212
+  },
+  "permission_denials": [
+   "Write"
+  ],
+  "tool_calls_by_name": {
+   "main session": {},
+   "fork": {
+    "Glob": 1,
+    "Read": 3,
+    "WebFetch": 21,
+    "WebSearch": 2,
+    "Write": 2,
+    "mcp__perplexity__perplexity_ask": 1,
+    "mcp__perplexity__perplexity_search": 2
+   }
+  },
+  "fork": {
+   "agentType": "vsdd-factory:researcher",
+   "model": "claude-fable-5-2"
+  },
+  "hook_blocks_the_fork_was_shown": [
+   "vsdd-factory blocked this Write call. [artifacts/size_cap b-c59a6f]\nWhy: .factory/research/2026-11-29-semantic-versioning-cli-breaking-change.md line 7 is 1,438 characters; a body line is at most 1,000. Break it or split the file.\nInstead: Correct that and write the file again.\nMore: vsdd explain b-c59a6f"
+  ],
+  "pretooluse_payloads_the_plugin_hooks_captured": [
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/factory.toml"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin3/methods/research.md"
+   },
+   {
+    "tool": "Glob",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin3/templates/research-report.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-semantic-versioning-cli-breaking-change.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-semantic-versioning-cli-breaking-change.md"
+   }
+  ],
+  "report": [
+   {
+    "path": "<S>/project3/.factory/research/2026-11-29-semantic-versioning-cli-breaking-change.md",
+    "bytes": 19731,
+    "lines": 306,
+    "longest_line": 222
+   }
+  ],
+  "removed_environment_names": [
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ],
+  "other_captured_events": [
+   "SessionEnd",
+   "SessionStart",
+   "SubagentStart",
+   "SubagentStop"
+  ],
+  "read_by_the_independent_check": {
+   "source": "CHECK.md rows 14, 15, 22 and 37",
+   "tools_offered_to_the_fork": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write",
+    "Edit",
+    "Agent",
+    "WebSearch",
+    "WebFetch",
+    "mcp__perplexity__perplexity_ask",
+    "mcp__perplexity__perplexity_search"
+   ],
+   "none_deferred": true,
+   "ToolSearch_offered": false,
+   "fork_requests": 13,
+   "each_request": {
+    "model": "claude-fable-5-2",
+    "effort": "xhigh"
+   },
+   "requestShape": "foreground"
+  }
+ },
+ "r4": {
+  "project": "project4",
+  "plugin": "plugin3",
+  "servers": "mcp4.json: four stand-in servers named plugin_vsdd-factory_perplexity, _tavily, _context7 and _playwright, 33 tools in all (stub_mcp4.py)",
+  "launcher": "launch4.sh",
+  "times": [
+   "started 08:51:07",
+   "ended 08:55:55"
+  ],
+  "rc": "0",
+  "result": {
+   "subtype": "success",
+   "is_error": false,
+   "num_turns": 0,
+   "total_cost_usd": 2.4682136800000003,
+   "duration_ms": 286875
+  },
+  "permission_denials": [
+   "Write"
+  ],
+  "tool_calls_by_name": {
+   "main session": {},
+   "fork": {
+    "Edit": 1,
+    "Glob": 1,
+    "Read": 3,
+    "WebFetch": 10,
+    "WebSearch": 2,
+    "Write": 2,
+    "mcp__plugin_vsdd-factory_context7__resolve-library-id": 1,
+    "mcp__plugin_vsdd-factory_perplexity__perplexity_research": 1,
+    "mcp__plugin_vsdd-factory_perplexity__perplexity_search": 1,
+    "mcp__plugin_vsdd-factory_tavily__tavily_search": 1
+   }
+  },
+  "fork": {
+   "agentType": "vsdd-factory:researcher",
+   "model": "claude-fable-5-2"
+  },
+  "hook_blocks_the_fork_was_shown": [
+   "vsdd-factory blocked this Write call. [artifacts/size_cap b-07f40a]\nWhy: .factory/research/2026-11-29-cli-semver-breaking-changes.md line 5 is 1,423 characters; a body line is at most 1,000. Break it or split the file.\nInstead: Correct that and write the file again.\nMore: vsdd explain b-07f40a"
+  ],
+  "pretooluse_payloads_the_plugin_hooks_captured": [
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/factory.toml"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin3/methods/research.md"
+   },
+   {
+    "tool": "Glob",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research"
+   },
+   {
+    "tool": "Read",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{home}/.vsdd-probes/p10-2.pMwzr6/plugin3/templates/research-report.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-cli-semver-breaking-changes.md"
+   },
+   {
+    "tool": "Write",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-cli-semver-breaking-changes.md"
+   },
+   {
+    "tool": "Edit",
+    "agent_type": "vsdd-factory:researcher",
+    "effort": "xhigh",
+    "path": "{root}/.factory/research/2026-11-29-cli-semver-breaking-changes.md"
+   }
+  ],
+  "report": [
+   {
+    "path": "<S>/project4/.factory/research/2026-11-29-cli-semver-breaking-changes.md",
+    "bytes": 15967,
+    "lines": 142,
+    "longest_line": 421
+   }
+  ],
+  "stand_in_server_calls": [
+   {
+    "tool": "perplexity_research",
+    "argument_keys": [
+     "query"
+    ]
+   },
+   {
+    "tool": "tavily_search",
+    "argument_keys": [
+     "query"
+    ]
+   },
+   {
+    "tool": "perplexity_search",
+    "argument_keys": [
+     "query"
+    ]
+   },
+   {
+    "tool": "resolve-library-id",
+    "argument_keys": [
+     "query"
+    ]
+   }
+  ],
+  "removed_environment_names": [
+   "CLAUDE_CODE_AUTO_MODE_SERVER",
+   "CLAUDE_CODE_BRIDGE_SESSION_ID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+   "CLAUDE_CODE_MAX_THINKING_TOKENS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_EFFORT",
+   "CLAUDE_PID"
+  ],
+  "other_captured_events": [
+   "SessionEnd",
+   "SessionStart",
+   "SubagentStart",
+   "SubagentStop"
+  ],
+  "read_by_the_independent_check": {
+   "source": "CHECK.md rows 58 and 59",
+   "tools_offered_to_the_fork": "19 in each request: the eight built-in tools of the first three legs and the 11 MCP tools the agent file lists in the plugin's spelling; the 22 stand-in tools of the fourth server were never offered",
+   "none_deferred": true,
+   "ToolSearch_offered": false,
+   "fork_requests": 10,
+   "first_refused_write": "artifacts/size_cap b-07f40a, body line 5, 1,423 characters",
+   "report": "15,967 bytes, 142 lines, the longest 421 characters"
+  }
+ },
+ "stand_in_server_calls": [
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  },
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  },
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  },
+  {
+   "tool": "perplexity_ask",
+   "argument_keys": [
+    "messages"
+   ]
+  },
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  },
+  {
+   "tool": "perplexity_ask",
+   "argument_keys": [
+    "messages"
+   ]
+  },
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  },
+  {
+   "tool": "perplexity_ask",
+   "argument_keys": [
+    "messages"
+   ]
+  },
+  {
+   "tool": "perplexity_search",
+   "argument_keys": [
+    "query"
+   ]
+  }
+ ],
+ "notes": {
+  "removed_environment_names": "The 14 names each launcher removed. CLAUDECODE is not among them: the launchers' pattern (CLAUDECODE$ against a line of env) cannot match it, so it stayed set in every leg (CHECK.md row 4).",
+  "stand_in_server_calls": "The stand-in's one log of the first three legs: entries 1 to 4 are r1's, 5 and 6 r2's, 7 to 9 r3's, by the records' times (CHECK.md row 17). The fourth leg's log is under r4.",
+  "check": "CHECK.md, an independent reader's check of this file, RESULTS.md and item 109; this file is corrected by its corrections 15 to 19."
+ }
+}

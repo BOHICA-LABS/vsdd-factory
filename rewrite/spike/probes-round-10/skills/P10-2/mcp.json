@@ -1,0 +1,14 @@
+{
+ "mcpServers": {
+  "perplexity": {
+   "command": "python3",
+   "args": [
+    "-B",
+    "<S>/stub_mcp.py"
+   ],
+   "env": {
+    "P10_2_MCP_LOG": "<S>/logs/mcp-calls.jsonl"
+   }
+  }
+ }
+}

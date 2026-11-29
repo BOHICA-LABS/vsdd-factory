@@ -14,6 +14,9 @@ in [[schema:baseline]]). Tracked. A cycle's `cycle.json` names its baseline; the
 capped at 16,000 bytes, so each list is cut into page records — closures of workflow `baseline-page`,
 subject `<name>-<part>-<NNN>`, closure state `baseline-page` — written before the summary and read only
 when the summary counts them; a page beyond the summary's count is not counted.
+A kill between pages, or between the pages and the summary, leaves such pages, and the next measure
+writes pages 1 to n again. A record at a page's path that is no baseline page refuses the write
+(`not_a_page`); it is left standing, for a person to move aside.
 
 ## What it holds
 
@@ -45,8 +48,10 @@ the diff from the base to the head adds or changes of class `tests`, or the red 
 flaky: after one more run of the suite it is `flaky` if it passed there, else new; an inherited failure
 is never rerun and never in `flaky`. A finding's identity is `tool|rule|path|` with the line's text,
 whitespace collapsed, hashed — the line read in the measured tree, `""` without one — and a new finding
-is the multiset now less the baseline's. On a part measured only as an exit status only the story's own
-tests fail. A corrupted record (a summary or page that fails [[schema:baseline]], a page missing, a
+is the multiset now less the baseline's. On a part measured only as an exit status that failed there,
+only the story's own tests fail; one that passed there is compared as an empty list (a findings part:
+a non-zero exit fails).
+A corrupted record (a summary or page that fails [[schema:baseline]], a page missing, a
 count or digest not met) is strict: the gate fails on everything, and says so in
 `metrics.baseline_error`; `gate ingest` measures again. (This rule is D5 of the unit's plan, as built.
 BLUEPRINT 4.13 words it as "an inherited test that fails and then passes when the gate runs the suite
