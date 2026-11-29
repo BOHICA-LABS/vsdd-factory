@@ -1,0 +1,22 @@
+[
+    {
+        "id": "WR-agents-product-C1-1",
+        "origin": "widening agents-product, confirmation",
+        "severity": "major",
+        "where": "next/plugins/vsdd-factory/methods/intake.md (## Steps, step 2)",
+        "problem": "Caused by the fix of WR-agents-product-6. Intake's new sentence 'A fixed-name file goes at the fixed place of its stage -- `prd.md` under the product directory, `architecture-overview.md` under the architecture directory' gives the architecture overview the template's name, not its path: the registry row architecture-overview (next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml, line 150) has glob `.factory/specs/architecture/overview.md`. Measured on a story-ready project with a space in its path: as vsdd-factory:architect, Write of `<P>/.factory/specs/architecture/architecture-overview.md` passes the whole registry through run_hook (exit 0); then `vsdd -C <P> validate .factory/specs/architecture/architecture-overview.md` exits 1 with `unknown_artifact_path` ('is under the state directory but matches no artifact kind'). An architect that follows the shipped intake method writes a file no kind owns, its Finish cannot make it valid without contradicting the method, and `covers` cannot name `architecture`. On the path of ordinary use: the shipped method leads the agent there (the plan's 1.4 has no row for the architect's intake, which is a gap of the plan). No test meets it: the unit lint holds cited `templates/` paths only.",
+        "proposed_resolution": "A2a: write '`overview.md` under the architecture directory' in intake.md. In next/tests/lint/test_agents_product_files.py add a check that every fixed-name file a method places ('`<name>` under the <stage> directory') is the last part of a registry glob without a placeholder, of a kind the method's owner writes (read from artifacts.toml and walls.toml, not retyped). Break: write `architecture-overview.md` back; the new check names it.",
+        "packages": ["A2a"],
+        "on_slice_path": true
+    },
+    {
+        "id": "WR-agents-product-C1-2",
+        "origin": "widening agents-product, confirmation",
+        "severity": "major",
+        "where": "next/tests/lint/test_agents_product_files.py (PLANNER_TEXT, planner_problems)",
+        "problem": "Caused by the fix of WR-agents-product-2: a check was dropped. Plan 3.3's P3 ends 'All end: \"You commit nothing: the tool commits state.\"', and before the fix test_p3_finish asserted that sentence in the writing methods' Finishes. The rewritten PLANNER_TEXT['P3'] stops at '... name it in `summary`.', no key holds the closing sentence, and no test reads it: deleting ' You commit nothing: the tool commits state.' from requirements.md leaves the unit lint, test_agent_files.py and the three agent lints of the frame green (161 passed, on a clone of the mark). The one home agents-architect reads therefore lacks a sentence of the planner text. Not on the path of ordinary use (the tool-only shell refuses a commit anyway).",
+        "proposed_resolution": "A2a: add a key P3_END = 'You commit nothing: the tool commits state.' to PLANNER_TEXT, asserted verbatim in the ## Finish of the nine writing methods and of brief, and list it in the docstring's key set for agents-architect. Break: delete the sentence from requirements.md; test_planner_text_verbatim fails.",
+        "packages": ["A2a"],
+        "on_slice_path": false
+    }
+]

@@ -26,8 +26,9 @@ Is given: method name; product spec paths; design system path; for a fix, the fi
 
 Writes: UX spec, design system.
 
-Returns in `data`: `screens`, `flows`, `components`; `resolutions` when fixing ([[schema:fix-data]]);
-`requests`.
+Returns in `data`: `resolutions` when fixing ([[schema:fix-data]]); `recommended` for variants; the rest
+of the role fields are labelled lines of `summary`. A variant is a section of its screen's file. The
+design system starts as a copy of `<plugin>/assets/design-system/`.
 
 Result schema: the common fields of [[schema:step-result]]. An agent that finishes with a gate puts the gate's
 JSON in `gates`; it does not report whether it passed.

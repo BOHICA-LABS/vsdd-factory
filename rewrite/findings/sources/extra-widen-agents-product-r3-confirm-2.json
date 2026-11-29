@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-agents-product-r3-C2-1",
+  "origin": "widen-agents-product-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py (test_derive_joins_the_maps_critical_modules)",
+  "problem": "This is widen-agents-product-r3-C1-3, measured again in this confirmation. It is not this unit's file, and no fix of this unit caused it: this round's fix touched only next/tests/cross/test_walls_read__agents_product.py and next/tests/lint/test_agents_product_files.py. The gate-plan cross test (G5) writes the module map at tmp_path/.factory/modules.toml. The real reader on the stack, wave-checks (vsdd.gates.checks.modules.map_path), reads the registry's cell, .factory/specs/architecture/modules.toml. So FR._critical_modules answers (set(), ['the module map cannot be read (No such file or directory): no trivial route']), and the assertion that 'app' is critical fails. In this round's pytest set the summary was '1 failed, 698 passed, 12 skipped, 1 xfailed in 258.40s', and this is the one failure. Run again by itself in the worktree, it failed again: '1 failed, 1 skipped in 0.11s'. Every landing above wave-checks has this cross test red.",
+  "proposed_resolution": "G5, in next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules: write the map at vsdd.gates.checks.modules.map_path(tmp_path) (the registry cell, one home), creating its parent, instead of at tmp_path/.factory/modules.toml. Break: write it back at .factory/modules.toml and the test fails with 'the module map cannot be read'.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

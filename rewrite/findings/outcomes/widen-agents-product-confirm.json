@@ -1,0 +1,20 @@
+[
+    {
+        "id": "WR-agents-product-2",
+        "outcome": "not-fixed",
+        "what_was_done": "P2 and P4 are split and asserted verbatim, and the reviewer's four drifts now fail (measured on a clone of the mark). The class is not closed for two entries where a method inserts its own words. (1) P6: PLANNER_TEXT['P6'] occurs verbatim in none of the eleven methods (measured count 0; every other key occurs in its whole set), because the Do-not bullets put a method's own bullet between its sentences; planner_problems checks the retyped tuple P6_FRAGMENTS, not the entry. Break: change PLANNER_TEXT['P6'] 'Delete or renumber an artifact.' to 'Delete an artifact.' -- tests/lint/test_agents_product_files.py 32 passed, so the home agents-architect reads can drift unseen. (2) P1 in score-ideas: the check takes P1_ID_CLAUSE, P1_NO_SHELL and P1_BLOCKED but not P1's head 'Use paths as given.'; break: delete it from score-ideas.md -- 77 passed over the unit lint and test_agent_files.py. The module docstring's claim that every entry is asserted verbatim in every method of its set is not true of P6. Not on the path of ordinary use. Resolution (A2a): split P6 into one key a sentence (P6a, P6b, P6c) or derive P6_FRAGMENTS by splitting PLANNER_TEXT['P6'] into its sentences, so the entry is the only copy; split P1 into P1a ('Use paths as given. ' + the id clause) and P1b (the blocked sentence) and assert both in score-ideas; record the key set in the docstring for agents-architect. Breaks: the two above, each must fail test_planner_text_verbatim.",
+        "where": "next/tests/lint/test_agents_product_files.py (PLANNER_TEXT, P6_FRAGMENTS, planner_problems)"
+    },
+    {
+        "id": "WR-agents-product-6",
+        "outcome": "not-fixed",
+        "what_was_done": "spec-delta's `origin: new` is pinned (removing it fails test_words_against_the_registry) and TEMPLATE_SPAN reads .toml (citing templates/module-maps.toml fails test_cited_templates). Two parts of the fix have no test that fails without them: removing intake's architect skeleton list ('; for the architect, `templates/architecture-overview.md`, ... `templates/module-map.toml`') and removing its new fixed-name sentence each leave the unit lint and test_agent_files.py green (77 passed each, on a clone of the mark). The fixed-name sentence is also wrong (WR-agents-product-C1-1). Not on the path of ordinary use by itself. Resolution (A2a): in test_agents_product_files.py, a check that intake's ## Steps cites the template cell of every registry kind the architect writes there (architecture-overview, subsystem, adr, assessment, verification-property, module-map: read from artifacts.toml, not retyped), and the fixed-name check of C1-1; breaks: delete the architect list from intake.md, and write `architecture-overview.md` as the overview's fixed place.",
+        "where": "next/plugins/vsdd-factory/methods/intake.md; next/tests/lint/test_agents_product_files.py"
+    },
+    {
+        "id": "WR-agents-product-12",
+        "outcome": "not-fixed",
+        "what_was_done": "The text is fixed: score-ideas' step 3 and brief's P5 step are gone, and the Results agree with score-data and with plan 3.4. No test fails without the fix: putting score-ideas' removed step 3 back passes the unit lint, test_agent_files.py and the schemas cross test (79 passed), and putting P5 back into brief passes the unit lint and test_agent_files.py (77 passed), on a clone of the mark. The cited test, test_planner_text_verbatim, asserts P5 only where it must be, never where it must not. Not on the path of ordinary use. Resolution (A2a): planner_problems names P5, and any `resolutions` entry, in a method outside WRITING_METHODS (brief, score-ideas), with a loudness test; break: restore score-ideas' step 3 ('When the task gives findings: one `resolutions` entry a key ...') and see test_planner_text_verbatim fail.",
+        "where": "next/tests/lint/test_agents_product_files.py (planner_problems); next/plugins/vsdd-factory/methods/score-ideas.md; next/plugins/vsdd-factory/methods/brief.md"
+    }
+]

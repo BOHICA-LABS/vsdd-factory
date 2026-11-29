@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-agents-product-1",
+    "origin": "widening agents-product, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/{domain-spec,requirements,holdout-scenarios,spec-delta,recover-contracts,brief,intake,ux-spec,design-system,design-variants}.md (## Finish, P3; ## Inputs, P1); next/tests/lint/test_agents_product_files.py (PLANNER_TEXT P1 and P3; TestGrants._filled); next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_FIX_LINES['tool_only'])",
+    "problem": "Rule broken: a method's shell instruction must name a form the owner's wall row lets through. P3 tells the agent to run `vsdd -C <project dir> validate <path> ...` with 'a path with a space quoted', and P1 and P2 give every call as `vsdd -C <project dir> ...`. For a tool_only row (product-owner, ux-designer, architect) the gate accepts only bare words and single-quoted strings (vsdd.hooks.caller.ARGUMENT_PATTERN). Any double-quoted argument is refused with gate-guard/tool_only, whether or not it holds a space. The fix line, 'Run it alone: vsdd -C <dir> <subcommand> ..., no cd, pipe or redirect.', does not name the quote, so an agent whose call is already alone cannot tell what to change. Measured through tests.hooks.runner_helpers.run_hook('gate', entries=registry.RULES) on story_ready.make_project, with the project under a directory with a space and again under one without: (1) product-owner `vsdd -C \"<P>\" validate .factory/specs/product/prd.md` -> 10, tool_only; (2) product-owner `vsdd -C '<P>' validate \"<P>/.factory/specs/product/prd.md\"` -> 10; (3) product-owner `vsdd -C \"<P>\" path BC-1.01.001 --json` -> 10, with no space in P too; (4) ux-designer, the same three -> 10. In contrast `vsdd -C '<P>' validate '<P>/.factory/specs/product/prd.md'` and the bare forms -> 0. No test meets this: L5 fills each placeholder with `x`, so it never quotes a path, and X quotes with shlex.quote, which writes single quotes. P2's own frontmatter clause ('a value holding a colon and a space goes in double quotes') points the agent towards double quotes.",
+    "proposed_resolution": "(a) A2a. P3 reads '... a path with a space in single quotes (`'<path>'`): a double-quoted argument is refused'. P1 says the same of `-C <project dir>`. PLANNER_TEXT and the ten methods follow. L5 gains two cases per span: the project directory holds a space and is single-quoted, verdict granted; the same in double quotes, verdict tool_only, kept as a pinned refusal. This ties the sentence to caller.ARGUMENT_PATTERN. Break: drop 'in single quotes' from P3 in one method, and L3 fails. (b) H6. gate_guard._FIX_LINES['tool_only'] names the form: '... no cd, pipe, redirect or double quote: put an argument with a space in single quotes.' Its rule test asserts the line. Corpus rows for tests/hooks/cases/ordinary-commands.toml, added through its owner: caller vsdd-factory:product-owner, `vsdd -C '{root}' validate '{root}/.factory/specs/product/prd.md'`, expected to pass. Also `vsdd -C \"{root}\" path BC-1.01.001 --json` as a corpus_block with tool_only, until H6 (or H1, the grammar's owner) decides whether a double-quoted literal with no $, backtick, backslash or ! joins the grammar.",
+    "packages": ["A2a", "H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-product-2",
+    "origin": "widening agents-product, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_product_files.py (PLANNER_TEXT; TestPlannerText; TestDataFields); next/plugins/vsdd-factory/methods/*.md",
+    "problem": "Plan 3.3, D3 and L3 make PLANNER_TEXT (a dict, keys P1 to P6) the one home of the planner text. L3 is to prove P1 to P6 word for word wherever 3.4 applies them, and agents-architect's L4 asserts 'P1 to P6 as PT.PLANNER_TEXT holds them, word for word'. As built: (1) none of the eleven methods holds PLANNER_TEXT['P2'] or ['P4'] verbatim. A whitespace-normalised substring search gives P1 in 10 methods, P2 in 0, P3 in 10, P3_CLOSE in 9, P4 in 0 and P5 in 10. P2 is split by each method's skeleton list and P4 by the method's own fields, and brief and score-ideas rewrite P4's head and gates sentences. (2) L3 checks P2 through six fragments and does not check P4 at all; L4 checks only the M4 stop sentence and the labels. The drift already on the tree therefore passes: spec-delta.md reads 'A new contract goes at the `path`' where P2 has 'The file goes at the `path`'. (3) A seventh key, P3_CLOSE, sits beside P1 to P6; the account does not report it. In a clone of the mark, four breaks fail no test of tests/lint (509 passed, 2 skipped, 1 xfailed): requirements.md 'never write over another file.' -> 'overwrite a file when needed.'; domain-spec.md 'The file goes at the `path`, under the project directory, that' -> 'The file goes at a path you choose, or the one that'; intake.md '`artifacts` lists every path you wrote.' -> '`artifacts` lists the paths you like.'; domain-spec.md, P4's head sentence -> '`head` is the current commit;'. The builder's departure note gives a reason for leaving design-system and design-variants out of P2. It gives no reason for pinning P2 by fragment, and it does not mention P4.",
+    "proposed_resolution": "Split each entry at the points where a method inserts its own words, so that every entry is a verbatim substring of every method it applies to. P2 becomes P2a ('A new file starts from its kind's skeleton') and P2b (from 'in the `templates` folder' to 'never write over another file.'), with the skeleton list between them. P4 becomes P4a (up to 'with neither, `{}`.') and P4b ('On a stop ... as labelled lines.'), with the method's fields between them, plus a P4_NOCLOSE variant for brief and score-ideas. Keep P3_CLOSE, record it in plan 3.3, and pass the key set on to agents-architect. spec-delta.md takes 'The file goes at the `path`' again. Test: TestPlannerText::test_every_entry_word_for_word[entry,method]. Breaks: the four above, each of which must fail it.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-3",
+    "origin": "widening agents-product, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_agents_product_files.py (TestGrants); next/tests/cross/test_walls_read__agents_product.py",
+    "problem": "Plan 1.4 R1 refuses two things: a method naming a vsdd call that an owner's row does not grant, and 'one that reveals a class the owner is denied' (tests L5 and X3). L5 judges each span with gate_guard.decide_tool_call only. That function grants `coverage --include-walled` to any row that holds the read group. X3 runs one fixed ux-designer command and reads no method file. So a method span that reveals holdout to an owner whose row denies holdout passes every test. Break in a clone of the mark: ux-spec.md step 3 gains 'Run `vsdd -C <project dir> coverage --include-walled` for the scenarios.' Result: tests/lint gives 509 passed, 2 skipped, 1 xfailed, and L, X and XS all pass. At run time the same call is refused with read-walls/reveal_denied (measured). The same gap holds for intake.md judged as the architect, whose read_deny holds holdout.",
+    "proposed_resolution": "X gains X4, test_method_spans_pass. It takes every vsdd and gate span of the eleven methods, fills the placeholders (the project directory quoted as WR-agents-product-1 settles), and runs each through helpers.run_hook('gate', entries=registry.RULES) as each owner in AF.METHOD_OWNERS that has a shell, expecting exit 0. Alternatively, L5 adds the read-walls judgement beside decide_tool_call through that rule's public entry. Break: the ux-spec.md line above makes X4 fail with read-walls/reveal_denied.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-4",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/{domain-spec,requirements,recover-contracts,spec-delta,intake,holdout-scenarios,ux-spec}.md (P2); next/tests/lint/test_agents_product_files.py PLANNER_TEXT['P2']; rewrite/spec/agents/product-owner.md ('Returns in `data`')",
+    "problem": "P2 says: 'A new identifier is one above the highest that `vsdd -C <project dir> list <kind> --json` shows; an item inside a file is a heading `## <id>: <title>`, numbered the same way.' The new spec hunk says 'a new identifier is one above the highest `vsdd list` shows'. But items are no kind. CAP-, ENT-, DI-, NFR- and E-<AREA>- are 'headings inside a domain file / a supplement' in tables/identifiers.toml. Measured through the launcher: `vsdd -C <P> list capability --json` exits 2 with 'no artifact kind named 'capability'; the kinds are: ...', and `vsdd -C <P> path CAP-001 --json` exits 1 with kind '' and path ''. So domain-spec (CAP-), requirements (NFR-, E-) and recover-contracts (CAP-) mint item identifiers with no instruction that works, and the agent's first try is a refused call.",
+    "proposed_resolution": "P2's item clause becomes: 'an item inside a file is a heading `## <id>: <title>`, one above the highest heading of its prefix that Grep finds in the kind's files (`## CAP-` under the domain directory)'. The product-owner spec sentence says the same of items. L3 pins the clause, and L8 adds `list capability --json` exiting 2 as the fact the sentence rests on. Break: restore 'numbered the same way', and L3 fails.",
+    "packages": ["A2a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-product-5",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/score-ideas.md (## Do not); next/tests/lint/test_agents_support_files.py (_do_not_problems)",
+    "problem": "Under '## Do not', the bullet '- Write no file: the step's result is the scores themselves.' reads as 'do not write no file', which is the opposite of plan 3.4 ('It writes nothing'). This is the class WR-agents-support-6 closed: a Do-not bullet states what not to do in the positive. Its check misses this spelling, because _do_not_problems flags only bullets that start with '- No ', '- Never ' or '- Write nothing'. The builder's departure note reports the rewording but not the double negative it made.",
+    "proposed_resolution": "A2a: the bullet becomes '- Write a file: the step's result is the scores themselves.', or the sentence moves to the end of ## Steps, as agents-support did with its own. B6 (lint-close): the check looks for a negation word in the bullet's first clause (' no ', ' nothing', ' never', ' not ') instead of matching three prefixes. Break: put '- Write no file' back, and the check fails.",
+    "packages": ["A2a", "B6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-agents-product-6",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/spec-delta.md (step 2); next/plugins/vsdd-factory/methods/intake.md (## Inputs, step 2); next/tests/lint/test_agents_product_files.py (FRONTMATTER_WORDS; TestCitedPaths.TEMPLATE_SPAN)",
+    "problem": "Plan 3.4 asks for words that the methods leave out, and L7's closed table leaves them out too. (1) spec-delta: plan 3.4 says 'add (`origin: new`)', but the method gives a new contract no `origin`. contract.origin is the enum [new, recovered] and the skeleton leaves it empty, so the agent learns the value only from a validate failure. (2) intake is written 'whole, for every owner' (D1), yet its skeleton list names only the product-owner's five kinds. For the architect, the other owner, it names no skeleton of architecture-overview, subsystem, adr, assessment, module-map.toml and the rest. Its architecture-directory sentence drops the plan's 'where its fixed-name files go'. L6's pattern reads only `.md` skeletons, so a cited `templates/module-map.toml` would go unchecked.",
+    "proposed_resolution": "spec-delta step 2: 'a new one, `origin: new`, starts from ...'. intake step 2 names the skeletons 'of your kinds' in the PLUGIN_DIR_PHRASE form: the product-owner's five, and the architect's (templates/architecture-overview.md, subsystem.md, adr.md, assessment.md, module-map.toml, ...). The Inputs sentence gains 'where its fixed-name files go'. FRONTMATTER_WORDS gains ('spec-delta', 'contract', 'origin', 'new'). TEMPLATE_SPAN also reads `.toml`. Break: drop `origin: new` from spec-delta, and L7 fails.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-7",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_product_files.py",
+    "problem": "Tests that cannot fail, or that pass when there is nothing to measure. (1) TestClosingLine.test_a_deleted_closing_line_is_reported removes the line and then asserts that it is absent, which is true whatever the files hold. (2) TestFrontmatterWords.test_an_off_registry_value_is_named asserts only that 'recover' is outside the registry's enum. It never shows that test_words_against_the_registry reports such a value. (3) _required() returns schema.get('required', []), so a schema with no required list makes test_fix_data_in_the_writing_methods and test_intake_data assert nothing. XS asserts that the list is non-empty; L does not. (4) L3's 120-line bound has no worked example of the plan's '120 passes, 121 fails'; only the live files (24 to 28 lines) are measured. (5) TestCommands uses tempfile.mkdtemp and rmtree(ignore_errors=True) where the plan says 'tmp_path only', and passes input='' where the plan says a closed standard input. (6) The section 7 names test_planner_text, test_data_fields, test_grants, test_cited_paths, test_frontmatter_words, test_commands and XS's test_score_data are classes or other names on the tree.",
+    "proposed_resolution": "(1) and (2): give each check one predicate (closing_line_problems(text), frontmatter_word_problems(texts, registry)) that both the live test and the loudness test call, and have the loudness test assert a named problem. (3) Assert that the required list is non-empty before the loop. (4) Run fixtures of 120 and 121 lines through the same predicate. (5) Use pytest's tmp_path and stdin=subprocess.DEVNULL. (6) Record the name mapping in plan section 7, or rename the tests. Break: replace either predicate's body with `return []`, and the loudness test fails.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-8",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_product_files.py (TestGrants._method_spans; TestDataFields.test_score_data_and_role_lines); next/tests/cross/test_schemas__agents_product.py; next/tests/cross/test_walls_read__agents_product.py",
+    "problem": "One home, and the providers. (1) L imports `_inline_spans` from tests.lint.shipped_lint. That is an underscore name of the lint package's module; plan 4 says 'no underscore name' and checklist K8 forbids such imports. L also loads that module a second time, beside AF's by-path copy. (2) L4's score-data check reads the shipped schema and asserts exactly what XS::test_result_names_every_required_field asserts, so one fact has two tests. Plan 5.1 instead has L4 hold the five names typed, so that L4 does not depend on the provider. (3) X and XS fail when their provider is absent ('a missing rule row fails, it does not skip'). The launch rule says a cross test whose other unit is absent skips, with a reason that names the unit and the promise.",
+    "proposed_resolution": "(1) B6 publishes a span reader (shipped_lint.inline_spans) and L calls it. (2) L4 types the five names, as the plan says, and XS alone reads the file. (3) X and XS skip, naming walls-read P12 and schemas P26, when the registry has no read-walls row or the schema file is absent. They still fail when the provider is present but wrong.",
+    "packages": ["A2a", "B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-9",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_walls_read__agents_product.py (test_calls_pass); next/tests/lint/test_agents_product_files.py (TestGrants.test_by_hand)",
+    "problem": "(1) X1 and L5's by-hand product-owner case run `gate spec --only contracts`. gate spec refuses that part ('unknown part 'contracts'', gates/gate_spec.py PARTS: product, architecture, ux, scenarios), so the closing command these tests exercise is not one a task would give. (2) W5's 'both read P/templates/, P/assets/design-system/' is tested only as the product-owner reading templates and the ux-designer reading assets. Two ux-designer calls have no row: reading a template, and the Glob of the assets folder that design-system.md orders ('with Glob, Read and Write'). Both pass today (measured, exit 0).",
+    "proposed_resolution": "Use `--only product` or `--only scenarios` for the product-owner and `--only ux` for the ux-designer. Add three rows: ux-designer Read templates/screen.md, ux-designer Glob {pattern: '**/*', path: <plugin>/assets/design-system}, and product-owner Read of an asset. Break: deny the plugin directory to the ux-designer, and X1 fails.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-10",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/design-system.md (## Steps)",
+    "problem": "Step 1 copies every starter file to the design system path with no condition. The 'when none exists' condition appears only in ## When and in step 3 ('extended in place'). The method also lacks P2's restart clause ('A file an earlier attempt left is continued ...; never write over another file'). An agent reading the steps in order would therefore copy the starter again over files it had already set to the product, either on a retry after a kill mid-copy or on a fix pass that is given findings.",
+    "proposed_resolution": "Step 1 starts 'When none exists: copy ...; a file already there is kept, never written again'. Step 3 becomes 'When one exists: extend it in place'. L3 pins both clauses for design-system. Break: drop 'When none exists', and L3 fails.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-11",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/product-owner.md; rewrite/findings/outcomes/widen-agents-product.json",
+    "problem": "(1) In product-owner.md, the sentence after the new hunk, 'the role fields above are the step data of [[schema:intake-data]] and, for scoring, [[schema:score-data]]', now contradicts the hunk: the other role fields are summary lines, and `resolutions` belongs to [[schema:fix-data]]. (2) P3BLD-24's remainder still lists item 4, 'settle T5's delivery of assets/ now that no shipped method cites it'. On this tree export (T5) delivers P/assets/ (wave-1 ORDER.md) and design-system.md cites it, so item 4 is settled.",
+    "proposed_resolution": "(1) 'Result schema: the common fields of [[schema:step-result]]; `data` is [[schema:fix-data]] when fixing, [[schema:intake-data]] after an intake and [[schema:score-data]] when scoring.' (2) The outcome's remainder names items 1 to 3 for B4a, H7 and the orchestrating session, and records item 4 as settled by T5 and A2a.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-agents-product-12",
+    "origin": "widening agents-product, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/brief.md (step 3); next/plugins/vsdd-factory/methods/score-ideas.md (step 3)",
+    "problem": "These steps are text beyond the plan. (1) brief.md carries P5, although plan 3.3 gives P5 to the writing methods only and brief is not one. L does not check it. (2) score-ideas.md step 3 tells the agent to return `resolutions` when given findings. The discover score step gives none, score-data holds only `scores`, and the method's own Result says '`data` holds the fields of the schema you were given and those this section names, no other', naming only `scores`. The step therefore contradicts the Result.",
+    "proposed_resolution": "Remove score-ideas step 3. Keep P5 in brief only if plan 3.4 is amended to say so, in which case L3 pins it there. Break: none needed for the removal; for brief, drop P5 and L3 fails once it is pinned.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  }
+]

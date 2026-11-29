@@ -1,0 +1,80 @@
+[
+    {
+        "id": "WR-agents-product-1",
+        "outcome": "fixed",
+        "what_was_done": "P1 and P3 now say 'a path with a space in single quotes; a double-quoted argument is refused': in PLANNER_TEXT (keys P1 and P3) and in the eleven method Inputs and the ten method Finishes. L5 fills every span with a spaced project directory in single quotes and judges it granted twice -- decide_tool_call and the caller grammar (CALL_TEXT_RE.fullmatch) -- and pins the double-quoted fill to the grammar's refusal, the form the hook answers with gate-guard/tool_only; the by-hand case uses `--only product`, a part gate spec grants. The H6 halves of the finding (the tool_only fix line, the corpus rows) are files this unit does not own: recorded as WR-agents-product-F1-1 and -F1-2 in extra-widen-agents-product-fix.json.",
+        "where": "next/plugins/vsdd-factory/methods/*.md (## Inputs, ## Finish); next/tests/lint/test_agents_product_files.py::TestGrants (test_the_spaced_directory_in_single_quotes, test_a_double_quoted_argument_is_refused, test_every_span_is_granted_to_its_owners)"
+    },
+    {
+        "id": "WR-agents-product-2",
+        "outcome": "fixed",
+        "what_was_done": "PLANNER_TEXT split where a method inserts its own words: P2a ('A new file starts from its kind's skeleton') and P2b (from 'in the `templates` folder' to 'never write over another file.'), P4a (the closing head, through `artifacts`), P4_NOCLOSE (brief's and score-ideas' head), P4_DATA_OPEN and P4_DATA_CLOSE around the method's own fields, P4_SUMMARY before the labels, plus P1_NO_SHELL for score-ideas' fallback. planner_problems asserts every entry verbatim (whitespace-normalised) in the section of every method of its set; P3 for the ten Finishes, P3_CLOSE for the nine writing methods (brief is P3 without the closing sentence; score-ideas has no Finish check), P5 verbatim in the nine. spec-delta took 'The file goes at the `path`' again and carries P2a's words. The four drifts the reviewer measured now fail: the loudness test mutates two P2 and two P4 words and expects each named. P3_CLOSE recorded: plan 3.3's key list grows from six to the key set of the module docstring, passed on to agents-architect, which reads PLANNER_TEXT from this file.",
+        "where": "next/tests/lint/test_agents_product_files.py::TestPlannerText (test_planner_text_verbatim, test_p2_and_p4_word_drifts_are_named); next/plugins/vsdd-factory/methods/spec-delta.md"
+    },
+    {
+        "id": "WR-agents-product-3",
+        "outcome": "fixed",
+        "what_was_done": "X4, test_method_spans_pass: every vsdd/gate span of the eleven methods, placeholders filled against a story-ready project whose path holds a space (shlex.quote, single quotes), through run_hook with the whole registry as each owner in METHOD_OWNERS that has a shell, expecting exit 0; 40-plus judgements asserted. The reviewer's break -- a `coverage --include-walled` span in ux-spec.md -- passes decide_tool_call (it grants the read group) and is caught only here, as ux-designer, with read-walls/reveal_denied, which X3 pins.",
+        "where": "next/tests/cross/test_walls_read__agents_product.py::test_method_spans_pass"
+    },
+    {
+        "id": "WR-agents-product-4",
+        "outcome": "fixed",
+        "what_was_done": "P2's item clause now reads 'an item inside a file is a heading `## <id>: <title>`, one above the highest heading of its prefix that Grep finds in the kind's files' (PLANNER_TEXT P2b, verbatim in the seven P2 methods by L3). The spec hunk gains the same carve-out with the reason: item ids (CAP-, NFR-, E-) are no kind of the registry. L8 holds the exit-2 fact on the shipped launcher: `vsdd -C <root> list capability --json` exits 2 naming 'no artifact kind', and `path CAP-001 --json` answers kind '' and path '' -- the item identifier is minted from the files' headings, not from `list`.",
+        "where": "next/plugins/vsdd-factory/methods/*.md (P2b set); rewrite/spec/agents/product-owner.md; next/tests/lint/test_agents_product_files.py::TestCommands::test_items_are_no_kind_of_the_list"
+    },
+    {
+        "id": "WR-agents-product-5",
+        "outcome": "fixed",
+        "what_was_done": "score-ideas' Do-not bullet reads '- Write a file: the step's result is the scores themselves.', the prohibitive-positive of the house style. B6's half (the check looking for negation words in the bullet's first clause, in the agents-support lint) is a file this unit does not own: recorded as WR-agents-product-F1-4 in extra-widen-agents-product-fix.json.",
+        "where": "next/plugins/vsdd-factory/methods/score-ideas.md (## Do not)"
+    },
+    {
+        "id": "WR-agents-product-6",
+        "outcome": "fixed",
+        "what_was_done": "spec-delta step 2 carries 'A new contract carries `origin: new`;' beside the retire clause, and FRONTMATTER_WORDS pins ('spec-delta', 'contract', 'origin', 'new') against the registry's enum. intake names the architect's skeletons -- templates/architecture-overview.md, templates/subsystem.md, templates/adr.md, templates/assessment.md, templates/verification-property.md, templates/module-map.toml, each a registry template cell on disk -- and states where the fixed-name files go ('a fixed-name file goes at the fixed place of its stage: prd.md under the product directory, architecture-overview.md under the architecture directory'). L6's TEMPLATE_SPAN reads .toml beside .md, so a cited toml skeleton is held to the disk and the registry too.",
+        "where": "next/plugins/vsdd-factory/methods/spec-delta.md; next/plugins/vsdd-factory/methods/intake.md; next/tests/lint/test_agents_product_files.py (FRONTMATTER_WORDS, TestCitedPaths.TEMPLATE_SPAN)"
+    },
+    {
+        "id": "WR-agents-product-7",
+        "outcome": "fixed",
+        "what_was_done": "One predicate per check, each called by a live and a loudness test: closing_line_problems (a deleted line is now named, not merely restated), frontmatter_problems (the off-registry value is named by the checker over a stub registry), planner_problems and design_system_problems (the word-drift and condition loudness tests), over_lines with 120- and 121-line fixtures. The required lists of fix-data and intake-data are asserted non-empty, so a vacuous [] cannot pass. TestCommands is rebuilt on pytest's tmp_path_factory (no mkdtemp/rmtree of our own) and runs the launcher with stdin=DEVNULL. The plan-section-7 name mapping (L1 to L8 onto the classes) is recorded in the module docstring.",
+        "where": "next/tests/lint/test_agents_product_files.py (TestClosingLine, TestPlannerText, TestFrontmatterWords, TestCommands)"
+    },
+    {
+        "id": "WR-agents-product-8",
+        "outcome": "fixed",
+        "what_was_done": "L4 holds the five score-data names typed (SCORE_DATA_NAMES: scores, idea, dimension, evidence, value) and no longer reads the shipped schema, which is the XS cross test's measure. X and XS skip, naming the unit and the promise (walls-read P12; schemas P26), when their provider is absent: the read-walls row and module for X, the shipped score-data file for XS. The publish of shipped_lint.inline_spans stays with B6 (WR-agents-product-F1-3 in extra-widen-agents-product-fix.json); until it lands, the underscore import sits in one helper of this unit's lint file (method_spans), which the cross test reads.",
+        "where": "next/tests/lint/test_agents_product_files.py (SCORE_DATA_NAMES, method_spans); next/tests/cross/test_walls_read__agents_product.py (pytestmark); next/tests/cross/test_schemas__agents_product.py (pytestmark)"
+    },
+    {
+        "id": "WR-agents-product-9",
+        "outcome": "fixed",
+        "what_was_done": "X1's product-owner closing call runs `gate spec --only product --wait 540 --json`, a real part (the parts are product, architecture, ux, scenarios), and L5's by-hand case uses --only product too. Added the rows W5 promises: the ux-designer's template Read (templates/screen.md), the ux-designer's Glob of assets/design-system/**, and the product-owner's asset Read (assets/design-system/constraints.yaml).",
+        "where": "next/tests/cross/test_walls_read__agents_product.py::test_calls_pass; next/tests/lint/test_agents_product_files.py::TestGrants::test_by_hand"
+    },
+    {
+        "id": "WR-agents-product-10",
+        "outcome": "fixed",
+        "what_was_done": "design-system step 1 is conditional ('When none exists: copy every file under `assets/design-system/` ... -- a file already there is kept, never written over'), and step 3 reads 'When one exists: extend it in place, never forked.', so a retry or a fix pass cannot copy the starter over product-set files. L3 pins all three clauses and names a missing one.",
+        "where": "next/plugins/vsdd-factory/methods/design-system.md; next/tests/lint/test_agents_product_files.py::TestPlannerText (test_design_system_conditions, test_a_missing_condition_is_named)"
+    },
+    {
+        "id": "WR-agents-product-11",
+        "outcome": "fixed",
+        "what_was_done": "The Result-schema sentence now agrees with the hunk before it: `resolutions` is the step data of [[schema:fix-data]], `covers` of [[schema:intake-data]] and, for scoring, `scores` of [[schema:score-data]]. P3BLD-24's remainder item 4 (T5's delivery of assets/) is settled -- the starter ships and the unit's L6 holds it -- recorded in the P3BLD-24 entry of this file.",
+        "where": "rewrite/spec/agents/product-owner.md (## Is given / writes / returns)"
+    },
+    {
+        "id": "WR-agents-product-12",
+        "outcome": "fixed",
+        "what_was_done": "score-ideas' step 3 (the `resolutions` sentence) is removed: the Result keeps no field but the `scores` entries, as score-data types them. brief's P5 step is removed -- plan 3.4 stands unamended, so brief applies P1, P3 without the closing sentence, P4 and P6 only -- and nothing pins P5 in brief (the planner checks hold P5 for the nine writing methods).",
+        "where": "next/plugins/vsdd-factory/methods/score-ideas.md; next/plugins/vsdd-factory/methods/brief.md"
+    },
+    {
+        "id": "P3BLD-24",
+        "outcome": "left-for-builder",
+        "what_was_done": "Update to the builder's outcome, whose remainder listed items 1 to 4 for A5, B4a, H7 and the orchestrating session: item 4 (T5's delivery of assets/design-system/) is now settled -- the starter ships under next/plugins/vsdd-factory/assets/design-system/ (components, constraints.yaml, patterns, tokens) and the unit's L6 (TestCitedPaths::test_design_system_assets) holds it to a file besides .gitkeep. The remainder narrows to items 1 to 3 (the H7 dependency on S3, the [reveals] owner, the A1/B4a shared-block claim) for A5, B4a, H7 and the orchestrating session.",
+        "where": "next/plugins/vsdd-factory/assets/design-system/; next/tests/lint/test_agents_product_files.py::TestCitedPaths::test_design_system_assets"
+    }
+]

@@ -1,0 +1,42 @@
+[
+    {
+        "id": "WR-agents-product-F1-1",
+        "origin": "widening agents-product, fixer round 1",
+        "severity": "minor",
+        "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py (_FIX_LINES['tool_only'])",
+        "problem": "The tool_only fix line ('Run it alone: vsdd -C <dir> <subcommand> ..., no cd, pipe or redirect.') does not name quoting. A double-quoted argument is refused with gate-guard/tool_only because caller.ARGUMENT_PATTERN reads bare words and single-quoted strings only (measured through run_hook with the whole registry: `vsdd -C \"<P>\" path BC-1.01.001 --json` exits 10 with and without a space in P, the single-quoted and bare forms exit 0). An agent whose call is already alone is sent to a line that cannot tell it what to change.",
+        "proposed_resolution": "H6 makes the tool_only fix line name the accepted form, for instance 'Run it alone: vsdd -C <dir> <subcommand> ..., an argument with a space in single quotes; no cd, pipe or redirect.' -- and its rule test asserts the wording.",
+        "packages": ["H6"],
+        "on_slice_path": false
+    },
+    {
+        "id": "WR-agents-product-F1-2",
+        "origin": "widening agents-product, fixer round 1",
+        "severity": "minor",
+        "where": "next/tests/hooks/cases/ordinary-commands.toml",
+        "problem": "The corpus of ordinary commands holds no product-owner rows for the quoted forms of WR-agents-product-1: the single-quoted validate call passes the whole registry and the double-quoted path call is refused with gate-guard/tool_only, and no corpus row pins either, so a regression of the tool-only grammar's reading of quotes is not held beside the other units' rows.",
+        "proposed_resolution": "H6 adds, through its ownership of the corpus file, a product-owner row that passes (`vsdd -C '<root>' validate .factory/specs/product/prd.md`) and a corpus_block row (`vsdd -C \"<root>\" path BC-1.01.001 --json`, gate-guard/tool_only), until H6 or H1 rules on admitting a double-quoted literal with no $, backtick, backslash or ! into the grammar.",
+        "packages": ["H6"],
+        "on_slice_path": false
+    },
+    {
+        "id": "WR-agents-product-F1-4",
+        "origin": "widening agents-product, fixer round 1",
+        "severity": "minor",
+        "where": "next/tests/lint/test_agents_support_files.py (_do_not_problems, WR-agents-support-6's check)",
+        "problem": "The double-negative check of the agents-support lint flags only the bullet prefixes '- No ', '- Never ' and '- Write nothing', so a Do-not bullet of the '- Write no file: ...' spelling passes (WR-agents-product-5 found one in methods/score-ideas.md, now reworded). Negation in the first clause is the class the check hunts.",
+        "proposed_resolution": "B6 widens the check to the bullet's first clause: a negation word (no, not, never, nothing, none) before the clause's colon or sentence end is the finding, so '- Write no file: ...' is named wherever it recurs.",
+        "packages": ["B6"],
+        "on_slice_path": false
+    },
+    {
+        "id": "WR-agents-product-F1-3",
+        "origin": "widening agents-product, fixer round 1",
+        "severity": "minor",
+        "where": "next/tests/lint/shipped_lint.py",
+        "problem": "shipped_lint publishes no public inline-span reader, so consumers of another unit's prose must import shipped_lint._inline_spans, an underscore name of a foreign module (WR-agents-product-8): tests/lint/test_agents_product_files.py holds it in one helper (method_spans), and the walls-read cross test reads that helper.",
+        "proposed_resolution": "B6 publishes inline_spans as a public alias of _inline_spans in shipped_lint.py's public surface; this unit's consumers then import the public name.",
+        "packages": ["B6"],
+        "on_slice_path": false
+    }
+]

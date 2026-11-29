@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-agents-product-1",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/product-owner.md; rewrite/spec/agents/ux-designer.md",
+    "problem": "S5P-N2's part (C1): the field a script reads and no schema types yet has no typed home. `recommended` (design-variants; the packet reads it) is returned in `data` and named in the method's Result, and 'whether new scenarios are needed' (spec-delta's `Scenarios:` line) is a summary line; neither has a schema, so the packet reads them by agreement, not by type.",
+    "proposed_resolution": "When a schema for the packets is written (C1 or a later package), type `recommended` as an array of '<screen id>: <letter>' strings and settle whether the 'scenarios needed' answer belongs in a schema beside delta-data.",
+    "packages": ["C1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-product-2",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/artifacts/prd.md; rewrite/spec/tables/methods.toml (the architecture row)",
+    "problem": "D8's two spec sentences are not yet written: SP/artifacts/prd.md does not say that it states each capability's criticality (the `## Criticality` section requirements.md pins), and the architect's side - each [[module]] row of modules.toml carrying the highest criticality of the capabilities it serves - is built by agents-architect (A2b) and named by no spec file.",
+    "proposed_resolution": "The spec pass (S1) adds 'It states each capability's criticality' to SP/artifacts/prd.md; agents-architect's plan and the module-map spec carry the per-row criticality rule.",
+    "packages": ["S1", "A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-product-3",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/product-owner.md",
+    "problem": "The `covers` words (S3): the spec's intake row says `covers` (stage names) without naming the stage list. The built method pins them: from `domain`, `contracts` and `scenarios` as the product-owner, from `architecture` and `assessments` as the architect, a partly filled stage left out and its lack in `summary`.",
+    "proposed_resolution": "S3's spec pass (or the survey-plan rows) writes the stage list once, where the checkpoint reads it.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-product-4",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/ux-designer.md; next/plugins/vsdd-factory/methods/score-ideas.md",
+    "problem": "D12's dimension sense: 10 is best on every dimension (the discover script takes a geometric mean), and `score-data.value` is typed `number` by the shipped schema. The spec file says only 'a number from 1 to 10'; the sense that 10 best holds 'least effort' as much as 'best withstands challenge' is written in the method and in no spec file (package W10).",
+    "proposed_resolution": "W10's spec file (discover scoring) states '10 best on every dimension; the script takes a geometric mean' once.",
+    "packages": ["W10"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-product-5",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-spec.md",
+    "problem": "G5: SP/commands/gate-spec.md names no part (`--only`), yet the nine writing methods close with `gate spec --only <part>` and the walls' [callers] row grants `gate spec --only`. The command file's form and the granted form agree; the spec is the one place without it.",
+    "proposed_resolution": "G5's spec pass adds the `--only <part>` form to SP/commands/gate-spec.md.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-agents-product-6",
+    "origin": "widening agents-product, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md",
+    "problem": "F7 (question 1 of the plan): whether an agent with an explicit, quoted `tools` list gets an MCP tool named in both spellings and the bare `mcp__storybook__<tool>` name. Probe round 9's row 5 answered yes (both spellings resolve, the plugin spelling for the plugin's server, the bare spelling when the project or user registers the same server), so the tools lines stay quoted with both spellings and PR9-agents-1 is withdrawn; the spec file still reads as if a 'no' were possible.",
+    "proposed_resolution": "B8 records the probe's answer in SP/topics/research-and-browser-tools.md and drops the fallback wording the 'no' would have needed.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  }
+]

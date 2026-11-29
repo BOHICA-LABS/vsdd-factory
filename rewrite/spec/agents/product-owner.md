@@ -32,12 +32,17 @@ and claims, which only it receives.
 Writes: domain spec, requirements, behavioral contracts and supplements; hidden scenarios; the final text of
 the brief.
 
-Returns in `data`: `ids_added`, `ids_changed`, `ids_retired` (contract identifiers); `resolutions` when fixing
-(`key`, `resolution`, `commit`, `note`); `covers` after an intake (stage names); `requests` (work for another
-role).
+Returns in `data`: the fields of the step's schema (`resolutions`, `covers`, `scores`); the other role
+fields are labelled lines of `summary`. It holds no `author` group: a new identifier is one above the
+highest `vsdd list` shows; an item inside a file takes one above the highest heading of its prefix that
+Grep finds in the kind's files, for item ids (`CAP-`, `NFR-`, `E-`) are no kind of the registry.
+`requirements` states each capability's criticality in `prd.md`; the architect
+carries it to the module map. A scenario seed an ingest writes is a holdout scenario with
+`must_pass: false`.
 
-Result schema: the common fields of [[schema:step-result]]; the role fields above are the step data of
-[[schema:intake-data]] and, for scoring, [[schema:score-data]]. An agent that finishes with a gate puts the
+Result schema: the common fields of [[schema:step-result]]; `resolutions` is the step data of
+[[schema:fix-data]], `covers` of [[schema:intake-data]] and, for scoring, `scores` of
+[[schema:score-data]]. An agent that finishes with a gate puts the
 gate's JSON in `gates`; it does not report whether it passed.
 
 ## Walls

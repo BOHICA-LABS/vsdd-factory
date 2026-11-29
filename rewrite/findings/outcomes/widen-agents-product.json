@@ -1,0 +1,8 @@
+[
+  {
+    "id": "P3BLD-24",
+    "outcome": "left-for-builder",
+    "what_was_done": "The A2a part only: methods/design-system.md cites `assets/design-system/` (the assets the export package ships, next/plugins/vsdd-factory/assets/design-system/), and the unit lint's TestCitedPaths holds every cited templates/<file> to the registry's template cells and the disk, and the assets folder to a starter file. The remainder is for A5, B4a, H7 and the orchestrating session: items 1 to 4 of the earlier outcome (the H7 dependency on S3, the [reveals] owner, the A1/B4a shared-block claim, T5's delivery of assets/). Moving design-system/ to A2a was rejected: ORDER.md gives P/assets/ to export.",
+    "where": "next/plugins/vsdd-factory/methods/design-system.md; next/tests/lint/test_agents_product_files.py::TestCitedPaths"
+  }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-agents-product-r3-C1-1",
+  "origin": "widen-agents-product-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_walls_read__agents_product.py (test_calls_pass, X1 and X2)",
+  "problem": "Met on the way; not caused by this round's fix (the cross test is unchanged since the build), caused by the stack the unit now sits on. The unit's own cross test of row W5 is red on the stack: the artifacts-rule level below it (664b1d83, H4/S1) freezes the specification paths once the spec is approved, and test_calls_pass builds its project with story_ready.make_project, whose spec is approved. The product-owner's W5 Write of .factory/specs/product/contracts/1.01/BC-1.01.001.md exits 10 with [artifacts/artifact_frozen] ('... it changes in an amendment run'). Measured in this round's pytest set (2 failed, 696 passed, 12 skipped, 1 xfailed) and again by itself (fails). So W5 of plan 1.4 has no passing test on the stack, and the unit's check cannot pass. The row itself holds at the stage the methods write: on a project built by the real init (tests.unit._repo.make_project, a space in its path), the PO's Writes of a contract, prd.md, brief.md and a scenario and the UX's Writes of a screen and a design-system file, each with frontmatter its registry row accepts, pass the whole registry (exit 0), and 38 of 38 measured rows of W1 to W6, R4 and X3 hold. Swapping only the builder is not enough: on the spec-stage project the test's content 'The contract.' is refused [artifacts/frontmatter_invalid] (measured in a clone of the mark).",
+  "proposed_resolution": "A2a, in next/tests/cross/test_walls_read__agents_product.py::test_calls_pass: run the W5 writes on a project at the spec stage, built by tests.unit._repo.make_project(tmp_path / 'my proj') (real init, no approved spec), each Write carrying content its registry row accepts: the contract with id BC-1.01.001, title, status: draft, subsystem, capability, origin: new and its six headings; prd.md and brief.md from their templates; HS-001 with id, title, status: active, contracts: [BC-1.01.001], category, must_pass; SCR-001 with id, title, status: active. The W4 shell calls and X3 may stay on story_ready. Breaks, each of which must fail: build the W5 project with story_ready.make_project again (artifact_frozen); write 'The contract.' as the contract's content (frontmatter_invalid).",
+  "packages": ["A2a"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-agents-product-r3-C1-2",
+  "origin": "widen-agents-product-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_agents_product_files.py (_fixed_places, fixed_name_problems, TestCitedPaths.test_fixed_name_files_sit_where_the_registry_says, TestCitedPaths.test_the_stated_places_equal_the_required_set)",
+  "problem": "Beside this round's fix. (1) The docstring of test_fixed_name_files_sit_where_the_registry_says still says a stated place 'is the last part of a registry glob without a placeholder', the rule part 3 of WR-agents-product-C1-1 replaced (the full relative path; the stated set equals the required set). Caused by the fix. (2) _fixed_places guards a glob of fewer than four parts and a placeholder or star in a later comma alternate; no registry row reaches either branch (the ten placeholder-free globs of artifacts.toml have four or five parts, and only supplement has alternates, none with a placeholder) and no test feeds the helper a glob of its own. Carried from the second round's code into the new helper. (3) test_the_stated_places_equal_the_required_set re-parses the stated set with FIXED_NAME_SPAN and FIXED_NAME_FILES, the parse fixed_name_problems does inline: a second home that agrees today. Caused by the fix.",
+  "proposed_resolution": "A2a, in next/tests/lint/test_agents_product_files.py: (1) rewrite the docstring to the rule as built; (2) add a test that calls _fixed_places on synthetic globs ('.factory/x.md' gives [], '.factory/specs/product/supplements/a.md, <x>.md' gives one place), or drop the two guards; (3) one function stated_fixed_places(text) -> set, used by fixed_name_problems and by the differential test. Break for (2): remove a guard and the new test fails.",
+  "packages": ["A2a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-agents-product-r3-C1-3",
+  "origin": "widen-agents-product-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_wave_checks__gate_plan.py (test_derive_joins_the_maps_critical_modules)",
+  "problem": "Met on the way; not this unit's file and not caused by its change (the unit touches no file under py/vsdd/gates or py/vsdd/policy). The gate-plan cross test (c1d3d7a0, G5) writes the module map at tmp_path/.factory/modules.toml, while the real reader on the stack (wave-checks, f6e5dadac: vsdd.gates.checks.modules.map_path) reads the registry's cell, .factory/specs/architecture/modules.toml. With wave-checks below, _provider() returns the real reader and FR._critical_modules answers (set(), ['the module map cannot be read (No such file or directory): no trivial route']), so the assertion that 'app' is critical fails. Measured in this round's pytest set and again by itself in the worktree (fails). Every landing above wave-checks has this cross test red. Product code agrees with itself: the reader and the registry name one path.",
+  "proposed_resolution": "G5, in next/tests/cross/test_wave_checks__gate_plan.py::test_derive_joins_the_maps_critical_modules: write the map at vsdd.gates.checks.modules.map_path(tmp_path) (the registry cell, one home), creating its parent, instead of tmp_path/.factory/modules.toml. Break: write it back at .factory/modules.toml and the test fails with 'the module map cannot be read'.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]
