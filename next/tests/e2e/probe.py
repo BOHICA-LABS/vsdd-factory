@@ -868,6 +868,22 @@ def _plugin_copy(run_dir: Path, opts: dict) -> Path:
     return plugin
 
 
+#: The ``--settings`` value every session of the driver is started with.
+#: The Bash sandbox is off: it refuses every write under ``.git/worktrees/``,
+#: so no step could commit in the story worktree (platform item 41). The two
+#: attribution keys are empty: with no attribution key the model ends the
+#: message of a commit it writes with the platform's ``Co-Authored-By:
+#: Claude …`` trailer, and empty keys remove it; ``--settings`` outranks the
+#: project's settings file (platform item 93). With ``--user-settings`` the
+#: order of this value against a person's own settings file is not shown
+#: (item 93, "Not shown"): such a run is reported, not relied on -- nothing
+#: here is built for it.
+SESSION_SETTINGS = {
+    "sandbox": {"enabled": False},
+    "attribution": {"commit": "", "pr": ""},
+}
+
+
 def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
              opts: dict) -> list[str]:
     project = run_dir / "project"
@@ -877,7 +893,7 @@ def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: 
         "--plugin-dir", str(plugin),
         "--permission-mode", "default",
         "--allowedTools", probe.allowed_tools,
-        "--settings", json.dumps({"sandbox": {"enabled": False}}),
+        "--settings", json.dumps(SESSION_SETTINGS),
         "--output-format", "json",
         "--model", _session_model(probe, evidence_tier_of(run_dir)),
         "--effort", "medium",

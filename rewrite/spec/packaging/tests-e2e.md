@@ -23,6 +23,10 @@ and servers out of the run. Assertions are made on the exit code, the JSON resul
 on disk, the sample project's git log and the hook runner's event log. No assertion reads model prose, except for a
 fixed token that a prompt asks for.
 
+The driver also passes `--settings` with the sandbox off (item 41 of [[topic:platform-proven-2]]) and the two
+attribution keys empty (item 93 of [[topic:platform-proven-7]]), so that a commit a step writes carries no trailer
+of the platform's.
+
 A probe is a prompt, a fixture name, the allowed tools, a budget and a Python assertion over the result, the files,
 the git log and the event log. Other subsystems add probes by adding files.
 

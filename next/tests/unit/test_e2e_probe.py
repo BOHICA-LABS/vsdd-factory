@@ -277,7 +277,12 @@ def test_command_line_and_environment(template, tmp_path):
         assert argv[argv.index("--plugin-dir") + 1] == str(run.dir / "plugin")
         assert argv[argv.index("--permission-mode") + 1] == "default"
         assert argv[argv.index("--allowedTools") + 1] == ALLOWED_TOOLS
-        assert json.loads(argv[argv.index("--settings") + 1]) == {"sandbox": {"enabled": False}}
+        # The whole value: the sandbox off (item 41) and both attribution
+        # keys empty (item 93), compared key for key and string for string.
+        assert json.loads(argv[argv.index("--settings") + 1]) == {
+            "sandbox": {"enabled": False},
+            "attribution": {"commit": "", "pr": ""},
+        }
         assert argv[argv.index("--setting-sources") + 1] == "project,local"
         assert "--strict-mcp-config" in argv
         assert argv[argv.index("--output-format") + 1] == "json"

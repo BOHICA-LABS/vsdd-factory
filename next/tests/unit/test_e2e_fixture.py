@@ -173,6 +173,22 @@ def test_loader_builds_a_ready_project(project, tmp_path):
     assert not unmet, unmet
 
 
+def test_loader_writes_no_attribution_settings(project):
+    """The story-ready project carries no settings file that names an
+    attribution key: the driver gives the session the two empty attribution
+    keys through `--settings` (platform item 93), and a project's
+    `.claude/settings.local.json` outranks the project's file, so the
+    loader must write none."""
+    assert not (project / ".claude" / "settings.local.json").exists()
+    claude = project / ".claude"
+    if claude.is_dir():
+        for path in sorted(claude.rglob("*")):
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            assert "attribution" not in text, f"{path} names an attribution key"
+
+
 def test_survey_admits_the_fixture_story(project, tmp_path):
     """The real survey admits the fixture story: its unit is `feature` with
     four criteria, and with `VSDD_TEST_TIER` in its environment the answer
