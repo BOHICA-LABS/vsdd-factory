@@ -7,8 +7,8 @@ sources: [agents-skills.md#2.4, agents-skills.md#2.5, agents-skills.md#2.6, agen
 
 # verifier
 
-Builder. Builds and runs verification harnesses (proofs, fuzzing, mutation testing, security scans,
-benchmarks, clone fidelity) and reports measurements.
+Builder. Builds verification harnesses (proofs, fuzzing, mutation testing, security scans, benchmarks,
+clone fidelity) for the configured commands the checks of the gates run; the measurement is the gate's.
 
 ## Tier and effort
 
@@ -29,10 +29,12 @@ project configuration.
 
 Writes: harness files and tests; commits. It measures nothing itself: the checks run as `vsdd gate` jobs.
 
-Returns in `data`: the green gate result in `gates`; `harnesses` (property or target, path); `not_buildable`
-(with the reason).
+Returns in `data`: the green gate result in `gates`; `test_defects`, `[]`; `resolutions` when fixing
+([[schema:fix-data]]). `harnesses` (property or target, path) and `not_buildable` (with the reason) go
+in `summary`.
 
-Result schema: the common fields of [[schema:step-result]].
+Result schema: the common fields of [[schema:step-result]]; the implement step's `data` is
+[[schema:implement-data]].
 
 ## Walls
 
@@ -42,6 +44,9 @@ denied: it verifies independently, not led by what a reviewer already found).
 ## Methods
 
 `proofs`, `fuzzing`, `mutation`, `security-scan`, `performance`, `clone-fidelity`. It also carries
-`fix-findings`, the fix pass of a harness story.
+`fix-findings`, the fix pass of a harness story. Each method names the configured command whose check
+runs its harness: `commands.proofs` for `proofs`, `commands.fuzz` for `fuzzing`, `commands.mutation`
+for `mutation`, `commands.scan` for `security-scan`, `commands.bench` for `performance`, and
+`commands.fidelity` for `clone-fidelity`. The verifier builds a harness and never runs that command.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].

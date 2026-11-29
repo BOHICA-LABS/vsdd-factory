@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-agents-builders-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Nothing further was owed in this worktree, and none of it was done twice: next/tests/workflows/story.test.mjs is fenced (wave-2/ORDER.md section 1, ORCHESTRATION.md 6.2), the fix is story-rest's D9 narrowing, made by the fence's owner (the orchestrating session, package W2) before this unit lands, and it stands recorded as WR-agents-builders-F1-1 in rewrite/findings/sources/extra-widen-agents-builders-fix.json. Verified on the mark, unchanged from the confirmation's numbers: the shipped test still reads every file of methods/ (story.test.mjs:645), the node suite prints tests 132, pass 131, fail 1, the one failure being 'no scenario dispatches the method clone-fidelity' (story.test.mjs:647), and tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails with it in the line -- this finding, not new work. The unit's witness test_a_scenario_dispatches_each_of_the_ten ran the named node test under the strict xfail and the line reported 1 xfailed. Its mark now also carries raises=AssertionError (WR-agents-builders-C1-1), and its reason states the removal condition: the mark comes off at replay, in the same stroke as the D9 change, exactly as the finding prescribes.",
+    "where": "next/tests/workflows/story.test.mjs (fenced, read only); next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten; rewrite/findings/sources/extra-widen-agents-builders-fix.json (WR-agents-builders-F1-1)"
+  },
+  {
+    "id": "WR-agents-builders-2",
+    "outcome": "fixed",
+    "what_was_done": "The one untested part now has its test: TestAgentsBuilders::test_sentences asserts, against the ## Steps section of clone-fidelity.md, the sentence '`commands.fidelity` is that harness, and it exits non-zero on a mismatch.' Break shown: deleting ', and it exits non-zero on a mismatch' from clone-fidelity.md step 2 fails test_sentences (1 failed); restored, the test is green again. The other four parts were already guarded and stay green in the line run: the commands.fidelity key (test_config_keys), the C5 bullet naming commands.fidelity (test_no_measure), the write line (test_write_lines), and the sibling sentences (test_siblings).",
+    "where": "next/tests/lint/test_agents_builders.py::test_sentences; next/plugins/vsdd-factory/methods/clone-fidelity.md"
+  },
+  {
+    "id": "WR-agents-builders-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The witness's strict xfail now carries raises=AssertionError, so a run that never measured -- FileNotFoundError with node absent, TimeoutExpired past the 900 s -- propagates as a failure instead of counting as the expected one, while the test's own AssertionError remains the expected failure and strict=True keeps an unexpected pass loud. A second test holds the mark to that promise: test_witness_xfail_is_narrow asserts that the single xfail mark of test_a_scenario_dispatches_each_of_the_ten names AssertionError and is strict. Breaks shown: with the node directory off PATH the witness prints '1 failed' with FileNotFoundError (it would have printed '1 xfailed' before); with the raises= line removed, test_witness_xfail_is_narrow fails. Both restorations verified green.",
+    "where": "next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten, ::test_witness_xfail_is_narrow"
+  },
+  {
+    "id": "WR-agents-builders-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "fuzzing.md's ## Inputs now introduces the command as 'the fuzz command `commands.fuzz`, which holds `{seconds}`, the time box the runner fills', matching the launcher's rule (config.py: a non-empty commands.fuzz carries the {seconds} hole, filled from limits.fuzz_seconds; the message measured by the confirmation is exactly the refusal this sentence pre-empts). test_sentences asserts the clause. Break shown: dropping the clause from fuzzing.md fails test_sentences (1 failed); restored, green. The file stays at 29 of the 60-line budget and the line run keeps test_frame, test_siblings, test_config_keys and test_words green.",
+    "where": "next/plugins/vsdd-factory/methods/fuzzing.md; next/tests/lint/test_agents_builders.py::test_sentences"
+  }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-agents-builders-F1-1",
+  "origin": "widening agents-builders, fixer round 1",
+  "severity": "blocker",
+  "where": "next/tests/workflows/story.test.mjs",
+  "problem": "The node test 'every method is dispatched by some scenario' enumerates every file of plugins/vsdd-factory/methods/ and asserts that a scenario dispatches each; with the ten methods of A4 shipped it fails ('no scenario dispatches the method clone-fidelity'), so the node suite prints tests 132, pass 131, fail 1 and tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node is red, for this unit and for every agent unit of the wave that lands after it. The file is fenced (wave-2/ORDER.md section 1: TW/), and no wave 2 unit writes it; the unit stops and reports, and the fence's owner makes the change (ORCHESTRATION.md 6.2).",
+  "proposed_resolution": "Make story-rest's D9 change (wave-3/story-rest.md 231-234) before agents-builders lands: the test checks a set instead of every file of methods/ -- the tests_method and implement_method of each [[story-kind]] row of policy/artifacts.toml, plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike. Break: remove the scenario that dispatches one kind's default method, and the test fails. The six agent units are replayed on the change; tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten (a strict xfail running the named node test) then passes, and its mark is removed in the same stroke.",
+  "packages": ["W2"],
+  "on_slice_path": true
+ }
+]

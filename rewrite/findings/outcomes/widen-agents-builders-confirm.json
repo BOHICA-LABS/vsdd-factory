@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-agents-builders-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Still red on the mark 75aa2647 (the working tree equals it): the node suite prints tests 132, pass 131, fail 1 ('every method is dispatched by some scenario': 'no scenario dispatches the method clone-fidelity', story.test.mjs:647), and the pytest line has tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node failing; run alone it fails again (1 failed in 0.88s), so the failure comes from the unit's ten method files and not from load. The fixer changed nothing in the fenced file, which is what wave-2/ORDER.md section 1 and ORCHESTRATION.md 6.2 tell it to do. The resolution is recorded as WR-agents-builders-F1-1 (W2), and the unit's witness test_a_scenario_dispatches_each_of_the_ten now runs that exact node test under xfail(strict=True). Checked in a clone of the mark: with the D9 narrowing written into story.test.mjs, the witness turns into [XPASS(strict)] FAILED. What remains is the fence owner's change, which must land before this unit: story-rest's D9 narrowing (the tests_method and implement_method of each [[story-kind]] row plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo, spike), then a replay of this unit with the xfail mark removed in the same stroke.",
+  "where": "next/tests/workflows/story.test.mjs"
+ },
+ {
+  "id": "WR-agents-builders-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The text is fixed in every part: fuzzing.md names `commands.fuzz` and `paths.harness` and its C5 names `commands.fuzz`; clone-fidelity.md names `commands.fidelity` in Inputs, says in step 2 that it is the harness and exits non-zero on a mismatch, and has C5 right after C2; spec agents/verifier.md maps fuzzing to `commands.fuzz` and clone-fidelity to `commands.fidelity`; KEYS and test_no_measure follow; WB-agents-builders-1 is narrowed. Run through the real launcher, `config --json` prints both keys (empty by default) and shows them once set. Each break in a clone of the mark fails a test: C5 back to `commands.proofs` fails test_no_measure and test_write_lines, clone-fidelity's C5 removed fails both, either Inputs key removed or reverted fails test_config_keys. One part has no test. Part (2)'s clause, that the harness exits non-zero on a mismatch, is not held: deleting ', and it exits non-zero on a mismatch' from clone-fidelity.md in the clone leaves test_agents_builders.py at '14 passed, 1 xfailed'. Resolution: tb::sentences asserts that clone-fidelity.md's step 2 holds '`commands.fidelity` is that harness, and it exits non-zero on a mismatch.'. Break: delete the clause, and test_sentences fails. Major only because a part of a finding has no test. It is off the path of ordinary use, since the shipped text is right.",
+  "where": "next/tests/lint/test_agents_builders.py"
+ }
+]

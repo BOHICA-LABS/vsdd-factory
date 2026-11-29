@@ -29,8 +29,8 @@ Is given: method name; story path; worktree path; contract paths; for a fix, the
 Writes: test files and the stubs they need; commits.
 
 Returns in `data`: the red gate result in `gates` (and, after a fix, the re-freeze and green results);
-`tests_added`; `criteria_covered`; `criteria_uncovered` (with the reason); `resolutions` when fixing
-([[schema:fix-data]]).
+`resolutions` when fixing ([[schema:fix-data]]). `tests_added`, `criteria_covered` and
+`criteria_uncovered` (with the reason) go in `summary`.
 
 Result schema: the common fields of [[schema:step-result]].
 
@@ -49,7 +49,8 @@ takes one method), `regression-test`,
 `test-fixes` (fixing findings of category `test` or `coverage`: strengthening a test that cannot fail, adding
 the test for an uncovered criterion; it ends with `vsdd gate red --refreeze` and then runs the green gate,
 whose result it returns whether or not it passes: a strengthened test that fails on the current code is
-re-frozen, and the implementer makes it pass), `ui-tests`, `e2e-tests`.
+re-frozen, and the implementer makes it pass), `ui-tests`, `e2e-tests` (journeys through the running
+product, which the tests start themselves).
 
 What the gates read from its work is fixed in the gate files, and its methods repeat it: a test covering
 `AC-<N>` carries `ac<N>` in its name, a test that passes by design carries `green_by_design` or `wiring`, a

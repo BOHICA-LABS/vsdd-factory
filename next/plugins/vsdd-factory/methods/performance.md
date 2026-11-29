@@ -1,0 +1,29 @@
+# performance
+
+## When
+The `implement` step of a story whose `impl_method` is `performance`. Benchmarks per budget, under the harness glob.
+
+## Inputs
+The story path; the worktree path; the property identifiers; the thresholds from project configuration; the harness globs and commands, the harness glob `paths.harness` and the benchmark command `commands.bench`, from `vsdd -C <project dir> config --json`; run that command as the whole command of its own Bash call. Project commands run as `cd <worktree> && ...`. Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only; no attribution line in a commit message; a write refused with `Operation not permitted` means `blocked`, kind `environment`, naming the Bash sandbox and git's line. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call. An id the tool cannot place means `blocked`, kind `spec_gap`, naming the id. A required input that is missing means `blocked`, not a substitute.
+
+## Steps
+1. Read the story and each budget it names.
+2. Per budget a benchmark under the harness glob that measures what the budget names, on inputs of fixed size and seed, the set-up outside the measured part.
+3. It reports numbers and holds no threshold: the gate compares.
+4. Run the configured build, test and lint commands; they pass. Commit.
+A command or glob missing from `factory.toml`: `blocked`, kind `environment`, naming the line to add.
+
+## Do not
+- Write outside `paths.harness` and `paths.tests` (enforced).
+- Run `commands.bench` yourself: a gate runs it as a job.
+- Shape the input to meet a budget.
+- Edit product source.
+
+## Finish
+- Commit everything: a story gate measures a clean worktree at its head.
+- Run the closing command as given (`gate green`); again while it prints state `pending`.
+- If the call is moved to the background, run the same command again: it re-attaches to the job already running and is not a second copy; do not wait for or read the background task.
+- On `passed: false` act on `failures`, commit and run again, twice at most; return the last output.
+
+## Result
+`step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data` holds `test_defects`, `[]`. `harnesses` (property, path) and any `not_buildable` with its reason go in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.

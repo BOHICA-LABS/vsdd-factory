@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-agents-builders-C1-1",
+  "origin": "widening agents-builders, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten",
+  "problem": "Caused by the fix of WR-agents-builders-7. The witness now runs node in a subprocess under @pytest.mark.xfail(strict=True) with no raises=. Any exception therefore counts as the expected failure: FileNotFoundError when node is absent, subprocess.TimeoutExpired after 900 s (plausible at this machine's load), or the name assertion when the pattern matches nothing. So once the D9 narrowing lands, a run that measured nothing is still reported as xfailed, and the witness stays silent in exactly the case it exists for. Reproduced in a clone of the mark: with the narrowing written into story.test.mjs and PATH=/usr/bin:/bin (no node), the test prints '1 xfailed'. With node on PATH the same change gives [XPASS(strict)] FAILED, as intended.",
+  "proposed_resolution": "Give the mark raises=AssertionError, and assert the node outcome only after a run that completed: let FileNotFoundError and TimeoutExpired propagate as errors, or call pytest.fail with the output. Break: run with PATH lacking node after the narrowing; the test must then error or fail rather than xfail.",
+  "packages": ["A4"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-agents-builders-C1-2",
+  "origin": "widening agents-builders, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/methods/fuzzing.md",
+  "problem": "Caused by the fix of WR-agents-builders-2. fuzzing.md now names `commands.fuzz`, and C1 makes the verifier stop on an unset key, naming the line to add. The file never says that the fuzz command must hold {seconds}. config refuses a fuzz command without it. Measured through launch.sh cli in a make_project project: with commands.fuzz = 'make fuzz', config --json exits 2 with 'commands.fuzz must hold {seconds} for limits.fuzz_seconds; an unbounded fuzz run never ends, got 'make fuzz''. So the line the verifier names can be refused. The refusal's message is clear and its remedy works.",
+  "proposed_resolution": "In fuzzing.md's Inputs write 'the fuzz command `commands.fuzz`, which holds `{seconds}`, the time box the runner fills', so a blocked line names the hole. Extend tb::sentences to assert the clause. Break: drop it, and test_sentences fails.",
+  "packages": ["A4"],
+  "on_slice_path": false
+ }
+]

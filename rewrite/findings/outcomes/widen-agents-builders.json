@@ -1,0 +1,8 @@
+[
+  {
+    "id": "L2-b6-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: A4's ten methods held within their agents' grants by tb::write_lines; no need row changes. Remainder for A5 (agents-support): the same check over its six methods. Remainder for B6 (lint): part 2, the third reader moving the need rows into a shipped table.",
+    "where": "next/tests/lint/test_agents_builders.py::TestAgentsBuilders::test_write_lines (one home: write_line_problems, reading walls.toml, never the need rows)"
+  }
+]

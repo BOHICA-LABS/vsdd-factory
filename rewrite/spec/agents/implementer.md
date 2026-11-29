@@ -29,8 +29,8 @@ repair, the delivery state and detail.
 Writes: source files and manifests; commits.
 
 Returns in `data`: the green gate result in `gates`; `resolutions` when fixing (`key`, `resolution`: `fixed`
-or `disputed`, `commit`, `note`) ([[schema:fix-data]]); `spec_gaps`; `test_defects` (tests it believes are
-wrong and may not edit); `concerns`.
+or `disputed`, `commit`, `note`) ([[schema:fix-data]]); `test_defects` (tests it believes are wrong and
+may not edit). `spec_gaps` and `concerns` go in `summary`.
 
 Result schema: the common fields of [[schema:step-result]]; the implement step's `data` is
 [[schema:implement-data]].
@@ -47,7 +47,7 @@ project code only inside a story worktree.
 ## Methods
 
 `tdd`, `fix-findings` (includes root-cause debugging), `port-translation`, `ui-implementation`,
-`data-migration`, `sdk-generation`, `service-clone`.
+`data-migration` (a new versioned migration with its way back), `sdk-generation`, `service-clone`.
 
 Every method file and its owner: [[table:methods]]. The method of every workflow step: [[table:step-methods]].
 

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "WR-agents-builders-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Stopped and reported, as wave-2/ORDER.md section 1 directs a unit whose fix lies in a fenced file: next/tests/workflows/story.test.mjs (TW/) is fenced, and the change is the fence's owner's. Recorded as foreign defect WR-agents-builders-F1-1 (blocker, package W2) in rewrite/findings/sources/extra-widen-agents-builders-fix.json, with story-rest's D9 narrowing as the resolution: the test checks the tests_method and implement_method of each [[story-kind]] row of policy/artifacts.toml plus test-fixes, fix-findings, review-story-diff, security-review, arbitrate, demo and spike, instead of every file of methods/. WB-agents-builders-6 is restated as a blocker on the path (own object below). The unit's witness is test_a_scenario_dispatches_each_of_the_ten, now running the named node test under a strict xfail (WR-agents-builders-7), so the mark comes off loudly when the change lands. Until then the node suite prints tests 132, pass 131, fail 1, and tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node fails with it; both are this finding, not new work.",
+  "where": "rewrite/findings/sources/extra-widen-agents-builders-fix.json; next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten"
+ },
+ {
+  "id": "WR-agents-builders-2",
+  "outcome": "fixed",
+  "what_was_done": "fuzzing.md's keys are `commands.fuzz` and `paths.harness`, and its C5 names `commands.fuzz`; clone-fidelity.md names `commands.fidelity` in Inputs, says in step 2 that `commands.fidelity` is the harness and it exits non-zero on a mismatch, and carries its C5 after C2. rewrite/spec/agents/verifier.md maps `commands.fuzz` to fuzzing and `commands.fidelity` to clone-fidelity. tb: KEYS changed, and test_no_measure covers the five methods each with its own key. Break shown: `commands.proofs` restored in fuzzing.md's C5 fails test_no_measure. The D3 premise the reviewer challenged ('no other key fits'; 'nothing names a fidelity command') is indeed false at the base -- config-keys.toml ships commands.fidelity and commands.fuzz, gate_wave.py's DESIGN_CHECKS lists fidelity -- so the files now follow the shipped keys; whether D40's adoption covers the plan's D3 stays the orchestrating session's call. WB-agents-builders-1 narrowed accordingly (own object below).",
+  "where": "next/plugins/vsdd-factory/methods/fuzzing.md, next/plugins/vsdd-factory/methods/clone-fidelity.md, rewrite/spec/agents/verifier.md; next/tests/lint/test_agents_builders.py::test_no_measure, ::test_config_keys"
+ },
+ {
+  "id": "WR-agents-builders-3",
+  "outcome": "fixed",
+  "what_was_done": "clone-fidelity.md's step 1 is 'Read the story, the service's contract, the recording, the fake.', as the plan's 3.4 gives it. tb::sentences now holds each of the ten's first step as 3.4 gives it (FIRST_STEP, asserted against the first line of ## Steps). Break shown: restoring proofs' step 1 in clone-fidelity.md fails test_sentences.",
+  "where": "next/plugins/vsdd-factory/methods/clone-fidelity.md; next/tests/lint/test_agents_builders.py::test_sentences"
+ },
+ {
+  "id": "WR-agents-builders-4",
+  "outcome": "fixed",
+  "what_was_done": "The six guard branches are reached and asserted. test_write_lines: fuzzing.md with the write line removed ('found 0') and with it doubled ('found 2'); a table without the verifier's row; and the verifier line naming only paths.tests, now asserted exactly as 'not the agent's write line of the plan's 3.3'. test_grants: a table without [callers]; a verifier row whose vsdd key is gone; a table without the verifier's row. Branch mutations shown to fail the tests: silencing the no-[callers] return fails test_grants; disabling the one-write-line check fails test_write_lines.",
+  "where": "next/tests/lint/test_agents_builders.py::test_write_lines, ::test_grants"
+ },
+ {
+  "id": "WR-agents-builders-5",
+  "outcome": "fixed",
+  "what_was_done": "test_write_lines asserts that the first Do-not bullet equals C2_WRITE[agent] word for word for each of the ten, and that the second bullet equals C5 with the method's key for the five with a key. Break shown: ui-tests.md's C2 rewritten without 'before the red gate' and '(enforced)' fails test_write_lines (the mutation.md move and the C5 swap fail the same assertion).",
+  "where": "next/tests/lint/test_agents_builders.py::test_write_lines"
+ },
+ {
+  "id": "WR-agents-builders-6",
+  "outcome": "fixed",
+  "what_was_done": "test_table's read-backs are dropped; it now asserts, for each of the ten that af's shipped tables hold, that the METHOD_GATE row equals GATES and the METHOD_DATA row equals DATAS, so a row lint-close adds ahead of the seal is held to the plan's 3.1. Break shown: a wrong 'fuzzing': 'red' row added to af.METHOD_GATE fails test_table.",
+  "where": "next/tests/lint/test_agents_builders.py::test_table"
+ },
+ {
+  "id": "WR-agents-builders-7",
+  "outcome": "fixed",
+  "what_was_done": "test_a_scenario_dispatches_each_of_the_ten no longer greps story.test.mjs for 'Method: <name>'; it runs the named node test (node --test --test-name-pattern 'every method is dispatched by some scenario' over tests/workflows/story.test.mjs), asserts the name appeared and the exit is 0, and is marked xfail(strict=True) naming WR-agents-builders-1 and WB-agents-builders-6. Run: 14 passed, 1 xfailed. The mark is removed when the D9 narrowing lands; a pass before that is an error, not a silent one.",
+  "where": "next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten"
+ },
+ {
+  "id": "WR-agents-builders-8",
+  "outcome": "fixed",
+  "what_was_done": "The head of ## Inputs in all ten files keeps the sibling's commands item ('the test file globs and commands', 'the commands and path globs', 'the harness globs and commands') and adds the KEYS after it, so each names the build, test and lint commands its steps run; mutation.md now says 'the kill-rate floors'. tb::siblings asserts the item is present in each of the ten. Break shown: dropping 'and commands' from fuzzing.md fails test_siblings.",
+  "where": "the ten files under next/plugins/vsdd-factory/methods/; next/tests/lint/test_agents_builders.py::test_siblings"
+ },
+ {
+  "id": "WR-agents-builders-9",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/agents/verifier.md: the opening sentence no longer says the verifier runs harnesses or reports measurements ('Builds verification harnesses ... for the configured commands the checks of the gates run; the measurement is the gate's'); 'Returns in data' gains '`resolutions` when fixing ([[schema:fix-data]])'; the Result schema sentence gains 'the implement step's `data` is [[schema:implement-data]]'. spec_lint prints 0.",
+  "where": "rewrite/spec/agents/verifier.md; rewrite/tools/spec_lint.py"
+ },
+ {
+  "id": "WB-agents-builders-1",
+  "outcome": "fixed",
+  "what_was_done": "Narrowed. What the finding asked for is built: clone-fidelity.md gains its key `commands.fidelity` and its C5. The finding's wording was too strong -- the design does state how the fidelity check finds and runs a harness (config-keys.toml's commands.fidelity row, gate_wave.py's DESIGN_CHECKS, the wave-checks plan's WC-1) -- so the design gap is withdrawn; what remained was this unit's method text, now fixed under WR-agents-builders-2.",
+  "where": "next/plugins/vsdd-factory/methods/clone-fidelity.md, rewrite/spec/agents/verifier.md"
+ },
+ {
+  "id": "WB-agents-builders-6",
+  "outcome": "not-fixed",
+  "what_was_done": "Restated as a blocker on the path, per WR-agents-builders-1: the node test's failure sits on this unit's landing path and on every agent unit's, not minor and off it. The change is the fenced file's owner's (story-rest, W2); its specification is WR-agents-builders-F1-1 in rewrite/findings/sources/extra-widen-agents-builders-fix.json. The unit's witness test now runs the named node test under a strict xfail, so the change cannot land silently.",
+  "where": "rewrite/findings/sources/extra-widen-agents-builders-fix.json; next/tests/lint/test_agents_builders.py::test_a_scenario_dispatches_each_of_the_ten"
+ }
+]

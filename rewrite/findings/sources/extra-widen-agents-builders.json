@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WB-agents-builders-1",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/agents-builders.md section 6 (N2); rewrite/spec/commands/gate-wave.md",
+    "problem": "N2: nothing says how the fidelity check of `gate wave` finds and runs a harness.",
+    "proposed_resolution": "gate-wave.md states it; clone-fidelity.md then gains its key and C5.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-builders-2",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml, the story `implement` note",
+    "problem": "N3: the `implement` note lists proofs, fuzzing, mutation, performance and clone-fidelity for the verifier, but lacks security-scan.",
+    "proposed_resolution": "Add security-scan to the note when B6 edits the table (D1: security-scan is reached as L-METHOD's last clause, by impl_method).",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-builders-3",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/story-script.md; rewrite/spec/tables/artifacts.toml",
+    "problem": "N4: the story unit carries no screen and no property paths, as S5P-N1 found for the conventions; and nothing says how `formal` (gate release) learns that a property has a harness.",
+    "proposed_resolution": "The story unit's record gains the screen and property paths, or the methods keep resolving ids with `vsdd path`; `formal`'s harness discovery is stated in gate-release's file.",
+    "packages": ["S3", "W2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-builders-4",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/agents-builders.md section 3.2 (N5)",
+    "problem": "N5: `impl_method` and `tests_method` are free strings; nothing holds each to the list in the stage's agent file.",
+    "proposed_resolution": "`gate plan` holds each key to the list in the stage's agent file; until then a step whose key names no listed method returns blocked, as the ten's files state.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-builders-5",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-2/agents-builders.md section 7, the config_keys break",
+    "problem": "The plan's config_keys break (write `commands.fuzz` in fuzzing.md) cannot fail the test: commands.fuzz is shipped and printed by the base's config (config.py lists it; measured in a make_project config --json).",
+    "proposed_resolution": "Settled in the build by breaking with `commands.fromage`, a token no base config prints; the test failed under that break.",
+    "packages": ["A4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-agents-builders-6",
+    "origin": "widening agents-builders, builder",
+    "severity": "minor",
+    "where": "next/tests/workflows/story.test.mjs, 'every method is dispatched by some scenario'",
+    "problem": "The scenario test enumerates every shipped method file and requires a scenario that dispatches each. With the ten method files of A4 shipped, no scenario dispatches them (they are reached only through the story's tests_method and impl_method keys), so tests/lint/test_story_workflow.py::test_story_scenarios_pass_in_node is red on this stack. The plan's section 1.3 assigns the dispatching scenario to story-rest (W2), and T/workflows is fenced: no hunk for this unit.",
+    "proposed_resolution": "story-rest (W2) adds the harness scenario(s) dispatching the ten, or the fence's owner scopes the enumeration to the methods a shipped scenario dispatches until then.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]
