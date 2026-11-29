@@ -30,30 +30,60 @@ a symlink at an allowed name to a file outside stays denied.
 
 How "the paths the call would read" is found:
 
-- **`Read`** — `file_path`, literal and with symlinks resolved.
-- **`Grep`, `Glob`** — the search root E and the verdicts (D5): E is `path` or `cwd`, joined with
-  the leading components of the pattern (`Glob` `pattern`, `Grep` `glob`) that hold no `*`, `?`, `[`
-  or `{` — only the pattern's own last component left off, so a pattern ending in a wildcard is
-  searched from its last literal component. A `..` in the pattern is resolved before the stem is
-  split, and only when every component before it, back to the base, is literal: it removes the
-  literal component before it, and a `..` with nothing before it climbs the base one level
-  (`.factory/stories/../holdout/*.md` searches `.factory/holdout`). E is judged at its literal and
-  its resolved form, as a `Read` path is. A `..` that follows a component holding a wildcard — `*`
-  as much as `**`, which matches zero components too — is not resolved, because where it leads
-  cannot be read: it stays in the rest, the only case a rest holds a `..`, and the call is an
-  `ancestor_search` ("the pattern climbs with .. out of a wildcard component, so where it leads
-  cannot be read"; the fix names the directory the pattern climbs to) whenever the row denies a
-  class with shipped globs. In order: check 5; E denied; for a row that denies a product
-  class, E above the project, or on one line of ancestry with a configured glob of such a class, is
-  an `ancestor_search`; for E above a denied class with shipped globs, the climb-out-of-a-wildcard
-  refusal; then the call is an
+- **`Read`** — `file_path`, literal and with symlinks resolved; when the typed `file_path` holds a
+  `..` component, the physical form of the text as typed — the resolved path, where the `..` binds
+  to a symlink's target — is judged beside them, and a denial of any form blocks.
+- **`Grep`, `Glob`** — the search root E and the verdicts (D5): the pattern is split at its first
+  component that holds a `*`, `?`, `[`, `{` or a `\` escape, and the literal prefix is joined to
+  `path` or `cwd` as typed, its `.` and `..` components kept and nothing normalised. An absolute
+  `Glob` pattern's literal prefix replaces `path` or `cwd` — joined as typed, an absolute prefix
+  names itself whichever base the join starts from, so a `path` field beside it is judged at that
+  one reading, any block winning — while a `Grep` `glob` filters the files below `path` or `cwd`
+  (ripgrep's `--glob`, a gitignore-style filter, no search root), so an absolute glob keeps
+  `path` or `cwd` for its base and its leading `/` is dropped. A leading `./` or `~` component is
+  no mark: `./` is kept and
+  resolved whole like any `.` component, and `~` joins as the literal name it spells, for only the
+  shell reader expands a home — only the
+  pattern's own last component left off when the whole pattern is literal, so a pattern ending in a
+  wildcard is searched from its last literal component; a trailing `.` or `..` joins the prefix
+  instead, for it names the searched directory itself, and the rest is empty. The joined text is
+  resolved whole by the operating
+  system: E is judged at its lexical form and at its physical form, the resolved path where a `..`
+  after a symlinked component binds to the link's target (`.factory/stories/../holdout/*.md`
+  searches `.factory/holdout` at both forms; `src/link/../holdout/*.md`, with `src/link` a link
+  into the state directory, only at the physical one); any block wins. A `..` the split leaves in
+  the rest — after a component holding a wildcard, `*` as much as `**`, which matches zero
+  components too, inside a brace or bracket alternative, or built by a brace standing beside a `.`
+  — is a climb that cannot be read: any component of any brace expansion of the rest, escapes
+  removed, that is or holds `..` is one (nested groups expanded, comma alternatives, at most 256
+  expansions; an unbalanced brace, or a pattern past the cap, is refused in its own words instead —
+  "the pattern's braces cannot be read (unbalanced, or past 256 expansions), so where it leads
+  cannot be read", with the alternatives written out as separate patterns), and the call is an
+  `ancestor_search` ("the pattern
+  climbs with .. out of a wildcard component below <E>, so where it leads cannot be read"; the fix names the
+  directory the pattern climbs to) whenever the row denies a class with shipped globs — for a spike
+  row the same refusals are `spike_walls_unbuilt`, the braces sentence and the climb sentence alike,
+  judged before the spike row's tmp-and-plugin test,
+  so a climb that stays inside `tmp` is refused too. In order:
+  check 5; E denied; for a row that denies a product class, E above the project, or on one line of
+  ancestry with a configured glob of such a class, is an `ancestor_search`; for a row that denies
+  a class with shipped globs, the climb refusal; then, for E above a denied class with shipped
+  globs, the call is an
   `ancestor_search` when E is the state directory or under it, or the rest of the pattern holds
   `.factory` in any case, or the platform's `Glob` would list the state directory from above
-  (item 75: a `Glob` from above lists what the exclusion hides from `Grep` — judged only when the
-  rest of the pattern can reach a denied class below E: it holds `**` or a brace expansion, or it
-  is at least as deep as the shortest denied-class prefix below E), or the measured
+  (item 75: a `Glob` from above lists what the exclusion hides from `Grep` — judged only when some
+  brace expansion of the rest, escapes removed, holds `**` or reaches at least as deep as the
+  shortest denied-class prefix below E), or — a `Grep` that carries a `glob`, which ripgrep applies
+  as a whitelist ahead of the ignore files and the hidden filter ([[topic:hook-platform-facts]]) —
+  some brace expansion of the glob, escapes removed and read as a gitignore glob (a glob without `/`
+  matches its name at any depth, `**` any number of components, and `*` and `?` a leading `.` too),
+  matches the state directory's path relative to E ("a Grep glob overrides the exclusion that hides
+  the state directory"; the fix narrows the path to a directory below E or names the files), or the
+  measured
   allowance (D6) fails. D6: `<project root>/.git/info/exclude` holds a line `.factory/`,
-  `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` therefore passes,
+  `.factory`, `/.factory/` or `/.factory`. The main session's project-wide `Grep` therefore passes
+  while its `glob`, where it carries one, cannot match the state directory's name — a glob that can,
+  `*.*` as much as `**`, is refused with "narrow the path" —
   and its `Glob` from the root is refused with "narrow the path" only when the pattern can reach
   the state directory.
 - **`Bash`** — the grammar and its limit: "In `Bash` the rule blocks what it can read: a word, an
@@ -115,7 +145,8 @@ like a path's. A kind with no entry reveals every class the caller is denied, so
 kind is refused for a walled caller instead of passing.
 
 The block codes, in the order the rule answers them (3.1): `spike_walls_unbuilt` (a spike row reads
-only `tmp` and the plugin until spike-bounds builds, D11), `config_invalid` (with an invalid
+only `tmp` and the plugin until spike-bounds builds, D11, and its climb and braces refusals are
+those sentences of the `Grep`, `Glob` bullet, judged before the tmp-and-plugin test), `config_invalid` (with an invalid
 configuration no product class can be computed: a row that denies one is blocked from every path
 outside the state directory, D12), `stray_state_path` (check 5 of [[rule:write-scopes]] — a
 `.factory` path inside a linked worktree — with the correct absolute path printed, for reads too),
@@ -130,7 +161,8 @@ a `[reveals]` entry the rule reads that is not a list of strings.
 
 The main session may not read `holdout`, but it searches from the project root all the time, and
 blocking that would be unusable. The state design keeps `holdout` where a recursive search from the
-project root does not reach it: the state directory is in `.git/info/exclude` and `Grep` skips it,
+project root does not reach it: the state directory is in `.git/info/exclude` and `Grep` whose
+`glob`, where it carries one, cannot match the state directory's name skips it,
 which the platform probe confirmed. The main session's project-wide searches are therefore allowed
 by the D6 measurement — and a `Glob` from above the state directory lists what the exclusion hides,
 so it is refused with "narrow the path" (item 75). The weekly conformance tier re-checks the

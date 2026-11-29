@@ -45,3 +45,35 @@ project = "develop-checkout"
 payload = "PreToolUse/walls-read-agent.json"
 set = { "agent_type" = "vsdd-factory:clerk", "cwd" = "{root}" }
 expect = { outcome = "block", rule = "read-walls", code = "dispatch_denied" }
+
+# The ordinary absolute forms (finding fix-walls-read-C2-2): an absolute
+# pattern or path is judged where the relative spelling is, so these rows
+# cannot be turned into blocks again unnoticed.
+
+[[case]]
+name = "the main session's glob with an absolute pattern under the project passes"
+project = "develop-checkout"
+payload = "PreToolUse/walls-read-glob.json"
+set = { "tool_input.pattern" = "{root}/src/*.rs" }
+expect = { outcome = "allow", rule = "read-walls" }
+
+[[case]]
+name = "the implementer's grep with an absolute path under the project passes"
+project = "story-after-red"
+payload = "PreToolUse/grep-relative.json"
+set = { "agent_type" = "vsdd-factory:implementer", "tool_input.path" = "{root}/src" }
+expect = { outcome = "allow", rule = "read-walls" }
+
+[[case]]
+name = "the implementer's glob with an absolute pattern under the state directory passes"
+project = "story-after-red"
+payload = "PreToolUse/walls-read-glob.json"
+set = { "agent_type" = "vsdd-factory:implementer", "tool_input.pattern" = "{root}/.factory/specs/**/*.md" }
+expect = { outcome = "allow", rule = "read-walls" }
+
+[[case]]
+name = "the main session's grep with an absolute path under the state directory passes"
+project = "develop-checkout"
+payload = "PreToolUse/grep-relative.json"
+set = { "tool_input.path" = "{root}/.factory/specs" }
+expect = { outcome = "allow", rule = "read-walls" }

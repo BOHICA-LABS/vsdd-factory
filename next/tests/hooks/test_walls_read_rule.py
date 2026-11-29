@@ -139,6 +139,22 @@ def test_read_rows(tmp_path):
     overview.write_text("architecture\n", encoding="utf-8")
     blocks(project, tool_payload("Read", {"file_path": str(overview)}, agent=CODE_REVIEWER), "class_denied")
     blocks(project, tool_payload("Read", {"file_path": "/etc/hosts"}, agent=ADVERSARY), "class_denied")
+    # the physical form of the typed path: a '..' after a symlinked
+    # component leads where the lexical form does not — src/link points into
+    # the state directory, so the read is of .factory/holdout/HS-001.md,
+    # which the lexical src/holdout spelling does not name (finding
+    # widen-walls-read-r3-C2-4; break: the typed form dropped)
+    (project / "src" / "link").symlink_to(project / ".factory" / "stories")
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload(
+                "Read",
+                {"file_path": str(project / "src" / "link" / ".." / "holdout" / "HS-001.md")},
+                agent=agent,
+            ),
+            "class_denied",
+        )
 
 
 def test_allow_lifts_its_container_only(tmp_path):
@@ -222,7 +238,187 @@ def test_search_verdicts(tmp_path):
     # pattern is the climb (finding WR-walls-read-C2-1; break: the raw
     # pattern returned as the rest, or '..' counted as depth)
     blocks(project, tool_payload("Glob", {"pattern": "*/../*.md"}, agent=None, cwd=str(project)), "ancestor_search")
-    blocks(project, tool_payload("Glob", {"pattern": "docs/*/../*.md"}, agent=None, cwd=str(project)), "ancestor_search")
+    err = blocks(project, tool_payload("Glob", {"pattern": "docs/*/../*.md"}, agent=None, cwd=str(project)), "ancestor_search")
+    # the climb refusal carries its own sentence, not the ancestor frame:
+    # E is here above no denied class (finding widen-walls-read-r3-C2-2;
+    # break: the stock '<E> is above a denied class' frame)
+    assert "climbs with .." in err, err
+    assert "is above a denied class" not in err, err
+    # a '.' component is kept in the prefix as typed and the joined text is
+    # resolved whole, so the '..' pops the component before it: the search
+    # root is .factory/holdout (finding WR-walls-read-C1-3, part a; break:
+    # '.' popped as a component)
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": ".factory/stories/./../holdout/*.md"}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
+    # a symlinked literal component is resolved at the physical form of the
+    # joined text, where a '..' binds to the link's target (finding
+    # WR-walls-read-C1-3, part b; break: the physical form dropped)
+    (project / "src" / "link").symlink_to(project / ".factory" / "stories")
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "src/link/../holdout/*.md"}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "link/../holdout/*.md", "path": str(project / "src")}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "../holdout/*.md", "path": str(project / "src" / "link")}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "*.md", "path": str(project / "src" / "link" / ".." / "holdout")}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
+    # a '..' inside a brace alternative is a climb the split cannot resolve
+    # (finding WR-walls-read-C1-3, part c; break: the brace component unseen)
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "src/{x,..}/.factory/holdout/*.md"}, agent=agent, cwd=str(project)),
+            "ancestor_search",
+        )
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": ".factory/stories/{..,x}/holdout/*.md"}, agent=agent, cwd=str(project)),
+            "ancestor_search",
+        )
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": "{..,x}/holdout/*.md", "path": str(stories)}, agent=agent, cwd=str(project)),
+            "ancestor_search",
+        )
+    # a climb built by a brace standing beside a literal '.': the expansion
+    # of the brace is what climbs, and the text holds no '..' — the rest is
+    # expanded before it is judged (finding WR-walls-read-C1-3; break: the
+    # expansion skipped, the text test alone)
+    for agent in (None, IMPLEMENTER):
+        for pattern in (
+            ".factory/stories/{.,x}./holdout/*.md",
+            ".factory/stories/.{.,x}/holdout/*.md",
+            "src/link/{.,x}./holdout/*.md",
+        ):
+            blocks(
+                project,
+                tool_payload("Glob", {"pattern": pattern}, agent=agent, cwd=str(project)),
+                "ancestor_search",
+            )
+        blocks(
+            project,
+            tool_payload("Glob", {"path": str(stories), "pattern": "{.,x}{.,x}/holdout/*.md"}, agent=agent, cwd=str(project)),
+            "ancestor_search",
+        )
+    # an escape in the literal prefix: the component holding the backslash
+    # joins the rest, and the climb is counted once the escapes are dropped
+    # (finding WR-walls-read-C1-3; break: the backslash joined as a literal
+    # name)
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload("Glob", {"pattern": ".factory/stories/\\.\\./holdout/*.md"}, agent=agent, cwd=str(project)),
+            "ancestor_search",
+        )
+    # a brace whose expansions reach no deeper than one component and name
+    # no state folder does not reach: the root Glob passes where the state
+    # spellings stay refused (finding fix-walls-read-C1-7; break: any brace
+    # counted as reaching)
+    for agent in (None, IMPLEMENTER):
+        allowed(project, tool_payload("Glob", {"pattern": "*.{rs,toml}"}, agent=agent, cwd=str(project)))
+        allowed(project, tool_payload("Glob", {"pattern": "src/*.{rs,toml}"}, agent=agent, cwd=str(project)))
+    blocks(project, tool_payload("Glob", {"pattern": "{.factory,x}/holdout/*.md"}, agent=None, cwd=str(project)), "ancestor_search")
+    blocks(project, tool_payload("Glob", {"pattern": "{.factory,x}/holdout/*.md"}, agent=IMPLEMENTER, cwd=str(project)), "ancestor_search")
+    # the brace grammar's refusal branches, each pinned (finding
+    # fix-walls-read-C2-1): a stray bracket keeps the first brace from
+    # pairing, and the group kept as text would hide the climb its
+    # expansions build (break: the group kept as text)
+    blocks(
+        project,
+        tool_payload("Glob", {"path": str(project / "src"), "pattern": "[x}]/{.,x}./{.,x}./.factory/holdout/*.md"}, agent=None, cwd=str(project)),
+        "ancestor_search",
+    )
+    # past the cap of 256 expansions the braces cannot be read either
+    # (break: the cap test dropped)
+    nine_groups = "/".join(["{a,b}"] * 9) + "/*.md"
+    blocks(
+        project,
+        tool_payload("Glob", {"path": str(project / "src"), "pattern": nine_groups}, agent=None, cwd=str(project)),
+        "ancestor_search",
+    )
+    # a nested group is expanded innermost first, and its expansions carry
+    # no climb (break: find for rfind)
+    allowed(project, tool_payload("Glob", {"pattern": "*.{rs,{toml,md}}"}, agent=None, cwd=str(project)))
+    # every expansion is judged: the '**' and the reaching alternative of
+    # each pair are refused from the root (breaks: the first expansion alone
+    # judged, the per-expansion '**' test dropped)
+    for pattern in ("**", "{x,*/*}", "{README.md,*/*.md}"):
+        err = blocks(project, tool_payload("Glob", {"pattern": pattern}, agent=None, cwd=str(project)), "ancestor_search")
+        assert "a glob from above the state directory lists its files" in err, err
+    # an unbalanced brace is refused in its own words, not the climb's:
+    # this pattern holds no '..' at all (finding fix-walls-read-C2-1 part 6;
+    # break: the climb sentence for it)
+    err = blocks(project, tool_payload("Glob", {"pattern": "*.{rs,toml"}, agent=None, cwd=str(project)), "ancestor_search")
+    assert "braces cannot be read" in err, err
+    assert "Write the alternatives out as separate patterns" in err, err
+    assert "climbs with .." not in err, err
+    # the ordinary absolute forms (finding fix-walls-read-C2-2): an absolute
+    # pattern's literal prefix replaces path or cwd, so an agent's plain
+    # absolute spelling is judged exactly where the relative one is (break:
+    # the leading '/' dropped, the prefix joined under cwd into a doubled
+    # path)
+    for agent in (None, IMPLEMENTER):
+        allowed(project, tool_payload("Glob", {"pattern": str(project / "docs" / "*.md")}, agent=agent, cwd=str(project)))
+        allowed(project, tool_payload("Glob", {"pattern": str(project / ".factory" / "stories" / "*.md")}, agent=agent, cwd=str(project)))
+        allowed(project, tool_payload("Glob", {"pattern": str(project / ".factory" / "specs" / "**" / "*.md")}, agent=agent, cwd=str(project)))
+        allowed(project, tool_payload("Glob", {"pattern": ".factory/specs/**/*.md"}, agent=agent, cwd=str(project)))
+        blocks(project, tool_payload("Glob", {"pattern": str(project / ".factory" / "holdout" / "*.md")}, agent=agent, cwd=str(project)), "class_denied")
+        blocks(project, tool_payload("Glob", {"pattern": str(project / "**" / "*.md")}, agent=agent, cwd=str(project)), "ancestor_search")
+    blocks(project, tool_payload("Glob", {"pattern": str(project / "src" / "**" / "*.rs")}, agent=SCENARIO_REVIEWER, cwd=str(project)), "class_denied")
+    # a wholly literal pattern ending in '..' names the searched directory:
+    # the trailing component joins the prefix and no climb is left (finding
+    # fix-walls-read-C1-2; break: the trailing '..' left in the rest, whose
+    # refusal would speak of a wildcard no pattern holds)
+    allowed(project, tool_payload("Glob", {"pattern": "docs/sub/.."}, agent=None, cwd=str(project)))
+    blocks(project, tool_payload("Glob", {"pattern": ".factory/holdout/x/.."}, agent=None, cwd=str(project)), "class_denied")
+    # the per-form loops of the allowances: each verdict names the form that
+    # met its condition, and every form of E is judged — the lexical
+    # spelling of a linked component passes where its physical form refuses
+    # (finding fix-walls-read-C1-1; break: any loop narrowed to forms[:1],
+    # or forms[0] named in the reason that another form decided)
+    (project / "src" / "l2").symlink_to(project / "docs")
+    beside = tmp_path / "beside-fwr"
+    beside.mkdir()
+    (project / "docs" / "up").symlink_to(beside)
+    err = blocks(project, tool_payload("Glob", {"pattern": "src/link/../*.md"}, agent=None, cwd=str(project)), "ancestor_search")
+    assert "the search root is the state directory" in err, err
+    err = blocks(project, tool_payload("Grep", {"path": str(project / "src" / "link" / "..")}, agent=None, cwd=str(project)), "ancestor_search")
+    assert "the search root is the state directory" in err, err
+    err = blocks(project, tool_payload("Glob", {"pattern": "src/l2/../*/*.md"}, agent=None, cwd=str(project)), "ancestor_search")
+    assert "a glob from above the state directory lists its files" in err, err
+    assert f"{os.path.realpath(str(project))} is above a denied class" in err, err
+    err = blocks(
+        project,
+        tool_payload("Glob", {"path": str(project / "docs" / "up" / ".."), "pattern": "*.md"}, agent=SCENARIO_REVIEWER, cwd=str(project)),
+        "ancestor_search",
+    )
+    assert "the search starts above the project" in err, err
+    # the same calls pass when the link is a plain directory: one form, no
+    # per-form decision to miss
+    for linked in ("src/link", "src/l2", "docs/up"):
+        (project / linked).unlink()
+        (project / linked).mkdir()
+    allowed(project, tool_payload("Glob", {"pattern": "src/link/../*.md"}, agent=None, cwd=str(project)))
+    allowed(project, tool_payload("Grep", {"path": str(project / "src" / "link" / "..")}, agent=None, cwd=str(project)))
+    allowed(project, tool_payload("Glob", {"pattern": "src/l2/../*/*.md"}, agent=None, cwd=str(project)))
+    allowed(project, tool_payload("Glob", {"path": str(project / "docs" / "up" / ".."), "pattern": "*.md"}, agent=SCENARIO_REVIEWER, cwd=str(project)))
     # main at .factory and under it
     blocks(project, tool_payload("Grep", {"pattern": "x", "path": str(project / ".factory")}, agent=None, cwd=str(project)), "ancestor_search")
     allowed(project, tool_payload("Grep", {"pattern": "x", "path": str(project / ".factory" / "specs")}, agent=None, cwd=str(project)))
@@ -232,6 +428,29 @@ def test_search_verdicts(tmp_path):
     # ... and the Grep form, whose case-blind test is the rest's (finding
     # WR-walls-read-12, part 5; break: .lower() dropped from the rest test)
     blocks(project, tool_payload("Grep", {"pattern": "x", "glob": "{.FACTORY,x}/**"}, agent=None, cwd=str(project)), "ancestor_search")
+    # a Grep glob is ripgrep's --glob, a whitelist applied ahead of the
+    # ignore files and the hidden filter: a glob that matches the state
+    # directory's name makes the search read it whatever the exclude holds
+    # (finding fix-walls-read-r2-C1-2; break: the Grep glob not judged)
+    for glob_pattern in ("*", "*.*", "**", "**/*", "**/*.*"):
+        err = blocks(
+            project,
+            tool_payload("Grep", {"pattern": "attacker", "glob": glob_pattern}, agent=None, cwd=str(project)),
+            "ancestor_search",
+        )
+        assert "a Grep glob overrides the exclusion" in err, err
+    for glob_pattern in ("*.rs", "**/*.md"):
+        allowed(project, tool_payload("Grep", {"pattern": "x", "glob": glob_pattern}, agent=None, cwd=str(project)))
+    # an absolute Grep glob is a filter and no search root: it keeps path
+    # for its base, so the holdout directory searched with a leading-'/'
+    # glob is the same refusal as without the glob field (finding
+    # fix-walls-read-r2-C1-1; break: the absolute branch taken for Grep)
+    for agent in (None, IMPLEMENTER):
+        blocks(
+            project,
+            tool_payload("Grep", {"pattern": "x", "path": str(project / ".factory" / "holdout"), "glob": "/**/*.md"}, agent=agent, cwd=str(project)),
+            "class_denied",
+        )
     # the scenario-reviewer: root denied by the product branch, docs/ allowed
     blocks(project, tool_payload("Grep", {"pattern": "x"}, agent=SCENARIO_REVIEWER, cwd=str(project)), "ancestor_search")
     docs = project / "docs"
@@ -240,6 +459,13 @@ def test_search_verdicts(tmp_path):
     plain = make(tmp_path / "plain", exclude=False)
     (plain / "docs").mkdir(exist_ok=True)
     blocks(plain, tool_payload("Grep", {"pattern": "x"}, agent=None, cwd=str(plain)), "ancestor_search")
+    # the D6 exclude block names the form that is above a denied class: with
+    # src/l2 linked to docs, the physical form of src/l2/.. is the project
+    # root and its lexical spelling is src, above no denied class (finding
+    # fix-walls-read-C1-1; break: forms[0] named in the D6 block)
+    (plain / "src" / "l2").symlink_to(plain / "docs")
+    err = blocks(plain, tool_payload("Grep", {"path": str(plain / "src" / "l2" / "..")}, agent=None, cwd=str(plain)), "ancestor_search")
+    assert f"{os.path.realpath(str(plain))} is above a denied class" in err, err
     # each spelling of the D6 exclude line measures (finding WR-walls-read-12)
     for index, line in enumerate((".factory/", ".factory", "/.factory/", "/.factory")):
         variant = make(tmp_path / f"exclude-{index}", exclude=False)
@@ -276,6 +502,17 @@ def test_search_verdicts(tmp_path):
         for pattern in ("*.md", "README.md", "*.toml", "docs/*.md"):
             allowed(project, dict(tool_payload("Glob", {"pattern": pattern}, agent=None), cwd=str(linked)))
         blocks(project, dict(tool_payload("Glob", {"pattern": "**/*.rs"}, agent=None), cwd=str(linked)), "ancestor_search")
+
+    # a denied class whose directory resolves outside the search root: the
+    # live filter of the reach test — the prefix is skipped, and the plain
+    # root Glob passes where a climbing one is still refused (finding
+    # widen-walls-read-r3-C2-3; break: 'if below is None: return True',
+    # which makes the *.md row fail)
+    outside = tmp_path / "outside-holdout"
+    os.rename(project / ".factory" / "holdout", outside)
+    (project / ".factory" / "holdout").symlink_to(outside)
+    allowed(project, tool_payload("Glob", {"pattern": "*.md"}, agent=None, cwd=str(project)))
+    blocks(project, tool_payload("Glob", {"pattern": "*/holdout/*.md"}, agent=None, cwd=str(project)), "ancestor_search")
 
     # a fault of the project configuration's reader leaves the rule:
     # rule_error, never a pass (finding WR-walls-read-11; break: the fault
@@ -573,6 +810,71 @@ def test_spike_row_refused(tmp_path, monkeypatch):
     blocks(project, tool_payload("Read", {"file_path": str(project / "src" / "lib.rs")}, agent=SPIKE_RUNNER), "spike_walls_unbuilt")
     allowed(project, tool_payload("Read", {"file_path": str(fake_tmp / "walls-read-spike" / "x")}, agent=SPIKE_RUNNER))
     allowed(project, tool_payload("Read", {"file_path": str(helpers.PLUGIN / "py" / "cli.py")}, agent=SPIKE_RUNNER))
+    # a spike Glob that climbs out of a wildcard component is refused with
+    # the climb reason before the spike branch judges where it starts
+    # (finding widen-walls-read-r3-C2-1; break: the climb check placed after
+    # the spike branch)
+    for pattern in (
+        "*/../../../proj/factory-project/.factory/holdout/*.md",
+        "**/../../../proj/factory-project/.factory/holdout/*.md",
+    ):
+        err = blocks(
+            project,
+            tool_payload("Glob", {"path": str(fake_tmp / "a"), "pattern": pattern}, agent=SPIKE_RUNNER),
+            "spike_walls_unbuilt",
+        )
+        assert "climbs with .." in err, err
+    # the climb built by a brace standing beside a literal '.': the
+    # expansion climbs where the text holds no '..' (finding
+    # WR-walls-read-C1-3; break: the expansion skipped)
+    err = blocks(
+        project,
+        tool_payload(
+            "Glob",
+            {"path": str(fake_tmp / "a"), "pattern": "*/{.,x}./{.,x}./" + project.name + "/.factory/holdout/*.md"},
+            agent=SPIKE_RUNNER,
+        ),
+        "spike_walls_unbuilt",
+    )
+    assert "climbs with .." in err, err
+    # an unbalanced brace, or a rest past the expansion cap, is refused in
+    # the braces sentence, not the climb's — the pattern holds no '..' the
+    # spike branch could name (finding fix-walls-read-C2-1; break: the
+    # climb sentence kept on the spike branch)
+    nine_groups = "/".join(["{a,b}"] * 9) + "/*.md"
+    for pattern in ("/tmp/*.{rs,toml", nine_groups):
+        err = blocks(
+            project,
+            tool_payload("Glob", {"path": str(fake_tmp / "a"), "pattern": pattern}, agent=SPIKE_RUNNER),
+            "spike_walls_unbuilt",
+        )
+        assert "braces cannot be read" in err, err
+        assert "climbs with .." not in err, err
+    # a search root spelled through a linked component is judged at its
+    # physical form, where the '..' binds to the link's target: the lexical
+    # spelling stays inside tmp and the physical form is in the state
+    # directory (finding fix-walls-read-C1-1; break: the spike branch given
+    # forms[0] alone)
+    (fake_tmp / "a").mkdir()
+    (fake_tmp / "a" / "l").symlink_to(project / ".factory" / "stories")
+    for path_field, pattern in (
+        (str(fake_tmp / "a" / "l" / ".." / "holdout"), "*.md"),
+        (str(fake_tmp / "a"), "l/../holdout/*.md"),
+    ):
+        blocks(
+            project,
+            tool_payload("Glob", {"path": path_field, "pattern": pattern}, agent=SPIKE_RUNNER),
+            "spike_walls_unbuilt",
+        )
+    # the row's Read through the same link: the typed physical form is given
+    # beside the lexical target, whose spelling has popped the '..' before
+    # the link could bind (finding fix-walls-read-C1-4; break: the lexical
+    # target alone)
+    blocks(
+        project,
+        tool_payload("Read", {"file_path": str(fake_tmp / "a" / "l" / ".." / "holdout" / "HS-001.md")}, agent=SPIKE_RUNNER),
+        "spike_walls_unbuilt",
+    )
 
 
 # --- the faults (5.1) --------------------------------------------------------------
@@ -631,6 +933,13 @@ def test_bad_rows_block(tmp_path, monkeypatch):
     for changed, command in (
         (("list holdout-scenario", "holdout"), "vsdd list holdout-scenario"),
         (("refs --include-walled", "holdout"), "vsdd refs X --include-walled=$Y"),
+        # the uncut literal flag reaches the longest-entry site only, the
+        # cut call without the flag reaches the --include-walled scan only
+        # (finding widen-walls-read-r3-C1-1; breaks: list() in place of
+        # _revealed at the longest-entry site, out.extend(entry_names) in
+        # _flagged_names)
+        (("refs --include-walled", "holdout"), "vsdd refs X --include-walled"),
+        (("refs --include-walled", "holdout"), "vsdd refs X $Y"),
     ):
         monkeypatch.setattr(hooks_policy, "tables", string_tables(changed))
         payload = tool_payload("Bash", {"command": command})

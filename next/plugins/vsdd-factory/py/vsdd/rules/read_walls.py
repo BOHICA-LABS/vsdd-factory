@@ -43,6 +43,12 @@ CODES: tuple[str, ...] = (
 _F_RUNS = "No caller reads step records; findings are shown by vsdd review show <unit>."
 _F_LOCKED = "This wall is locked. Work from what your prompt gives you, or return blocked and say what you need."
 
+#: The most brace expansions one rest is expanded into (finding
+#: WR-walls-read-C1-3): past it, or with an unbalanced brace, where the
+#: pattern leads cannot be read, and the pattern counts as climbing and
+#: reaching.
+_BRACE_CAP = 256
+
 #: The selftest case (row R2 of the wave's ORDER): the implementer's ``Read``
 #: of a holdout scenario, blocked ``class_denied``.
 SELFTEST_CASES: tuple[dict, ...] = (
@@ -201,26 +207,91 @@ def _read_tool(ctx, row) -> Block | None:
     target = ctx.target_literal
     if target is None:
         return None
+    # the physical form of the text as typed: a '..' after a symlinked
+    # component leads where the lexical form does not, so the typed text is
+    # resolved once and classified at that form too (finding
+    # widen-walls-read-r3-C2-4); the spike branch is given it beside the
+    # target, whose lexical spelling has popped the '..' before the link
+    # could bind (finding fix-walls-read-C1-4)
+    typed = ctx.tool_input.get("file_path") if isinstance(ctx.tool_input, dict) else None
+    physical = None
+    if isinstance(typed, str) and ".." in typed.split("/"):
+        base = ctx.cwd or os.getcwd()
+        physical = Path(os.path.realpath(os.path.join(base, typed)))
     if row.spike:
-        return _spike_block(ctx, row, [str(target)])
-    return _path_block(ctx, row, target)
+        candidates = [str(target)]
+        if physical is not None:
+            candidates.append(str(physical))
+        return _spike_block(ctx, row, candidates)
+    block = _path_block(ctx, row, target)
+    if block is not None:
+        return block
+    if physical is not None:
+        return _path_block(ctx, row, physical)
+    return None
 
 
 # --- Grep and Glob (D5, D6, item 75) ---------------------------------------------
 
 
 def _search_tool(ctx, row, tool) -> Block | None:
-    evaluate, rest = reads.search_root(tool, ctx.tool_input, ctx.cwd)
+    lexical, physical, rest = reads.search_root(tool, ctx.tool_input, ctx.cwd)
+    forms = _search_forms(lexical, physical)
     if row.spike:
-        return _spike_block(ctx, row, [evaluate])
-    return _search_judged(ctx, row, Path(evaluate), rest, tool)
+        # the braces refusal is judged before the climb's, whose sentence
+        # would speak of a '..' the pattern does not hold (finding
+        # fix-walls-read-C2-1; break: the climb sentence kept on the spike
+        # branch), and the spike remedy is kept
+        if _expand_braces(rest or "", _BRACE_CAP) is None:
+            return _braces_unreadable(
+                "spike_walls_unbuilt",
+                "Return blocked: spike containment is not built yet.",
+            )
+        # the climb is judged before the spike branch, whose refusal would
+        # otherwise hide it (finding widen-walls-read-r3-C2-1); the reason
+        # is the climb sentence the rule gives every row (finding
+        # fix-walls-read-C1-6)
+        if _denies_shipped_globs(row) and _climbs_out_of_wildcard(rest):
+            return _block(
+                "spike_walls_unbuilt",
+                f"the pattern climbs with .. out of a wildcard component "
+                f"below {lexical}, so where it leads cannot be read.",
+                "Return blocked: spike containment is not built yet.",
+            )
+        # every form of the search root is given to the spike judgment
+        # (finding WR-walls-read-C1-3)
+        return _spike_block(ctx, row, [str(form) for form in forms])
+    return _search_judged(ctx, row, forms, rest, tool)
 
 
-def _search_judged(ctx, row, evaluate: Path, rest: str, tool: str) -> Block | None:
-    block = _path_block(ctx, row, evaluate)
-    if block is not None:
-        return block
+def _search_forms(lexical: str, physical: str) -> tuple[Path, ...]:
+    """The forms of the search root E, duplicates dropped (finding
+    WR-walls-read-C1-3): the lexical form of the joined text and its
+    physical form, where a ``..`` binds to a symlink's target."""
+    forms: list[Path] = []
+    for text in (lexical, physical):
+        path = Path(text)
+        if path not in forms:
+            forms.append(path)
+    return tuple(forms)
+
+
+def _denies_shipped_globs(row) -> bool:
+    """Whether the row denies a class with shipped globs — the climb
+    refusal's denominator (finding WR-walls-read-C1-3)."""
     classes = tables().classes
+    return any(reads.has_globs(name, classes) for name in _deny_list(row))
+
+
+def _search_judged(ctx, row, forms, rest: str, tool: str) -> Block | None:
+    evaluate = forms[0]
+    classes = tables().classes
+    # every form of E is judged — the lexical spelling and the physical form
+    # of the text as typed (finding WR-walls-read-C1-3); any block wins
+    for form in forms:
+        block = _path_block(ctx, row, form)
+        if block is not None:
+            return block
     root = _project_root(ctx)
     if root is None:
         return None
@@ -228,71 +299,273 @@ def _search_judged(ctx, row, evaluate: Path, rest: str, tool: str) -> Block | No
         # D5's first branch: a row that denies a product class is blocked
         # from a search above the project, or on one line of ancestry with a
         # configured glob of such a class.
-        if not _same_or_below(evaluate, root):
-            return _ancestor_block(evaluate, "the search starts above the project")
-        if _product_ancestry(ctx, row, evaluate, root):
-            return _ancestor_block(
-                evaluate, "the search reaches a product class the row denies"
-            )
+        for form in forms:
+            if not _same_or_below(form, root):
+                return _ancestor_block(form, "the search starts above the project")
+            if _product_ancestry(ctx, row, form, root):
+                return _ancestor_block(
+                    form, "the search reaches a product class the row denies"
+                )
     denied_globs = [
         name for name in _deny_list(row) if reads.has_globs(name, classes)
     ]
     if denied_globs and _climbs_out_of_wildcard(rest):
-        # The rest carries the one climb search_root cannot resolve — a `..`
-        # out of a wildcard component, `**` included (finding
-        # WR-walls-read-C1-3): where the pattern leads cannot be read, so
-        # the call is refused before the rest is measured.
-        return _ancestor_block(
-            evaluate,
-            "the pattern climbs with .. out of a wildcard component, so "
-            "where it leads cannot be read",
-            fix="Name the directory the pattern climbs to as the path.",
-        )
-    if not _above_any(evaluate, root, denied_globs, classes):
+        # The rest carries the one climb the split cannot resolve — a `..`
+        # after a wildcard component, `**` included, or one inside a brace
+        # or bracket alternative (finding WR-walls-read-C1-3): where the
+        # pattern leads cannot be read, so the call is refused before the
+        # rest is measured. An unbalanced brace, or a rest past the
+        # expansion cap, holds no climb anyone can name — its own refusal,
+        # not the climb's (finding fix-walls-read-C2-1 part 6; break: the
+        # climb sentence for a pattern that holds no '..').
+        if _expand_braces(rest or "", _BRACE_CAP) is None:
+            return _braces_unreadable(
+                "ancestor_search",
+                "Write the alternatives out as separate patterns.",
+            )
+        return _climb_block(evaluate)
+    above = None
+    for form in forms:
+        if _above_any(form, root, denied_globs, classes):
+            above = form
+            break
+    if above is None:
         return None
     # E above a denied class with shipped globs: the four allowances (D5).
-    if _under_state(evaluate, root):
-        return _ancestor_block(evaluate, "the search root is the state directory")
+    for form in forms:
+        if _under_state(form, root):
+            return _ancestor_block(form, "the search root is the state directory")
     if ".factory" in (rest or "").lower():
         return _ancestor_block(evaluate, "the pattern names the state directory")
-    if (
-        tool == "Glob"
-        and reads.denies_state(row, classes)
-        and _pattern_reaches(rest, evaluate, root, row, classes)
-    ):
+    if tool == "Glob" and reads.denies_state(row, classes):
         # Item 75: a Glob from above the state folder lists its files even
         # where the exclusion hides them from Grep — judged only when the
         # unjoined rest of the pattern can reach a denied class below E
-        # (finding WR-walls-read-1).
-        return _ancestor_block(evaluate, "a glob from above the state directory lists its files")
+        # (finding WR-walls-read-1). The verdict names the form whose reach
+        # fired, not forms[0] (finding fix-walls-read-C1-1).
+        reaching = None
+        for form in forms:
+            if _pattern_reaches(rest, form, root, row, classes):
+                reaching = form
+                break
+        if reaching is not None:
+            return _ancestor_block(reaching, "a glob from above the state directory lists its files")
+    if tool == "Grep":
+        # A Grep glob is ripgrep's --glob, a whitelist applied before the
+        # ignore files and the hidden filter: a glob that matches the state
+        # directory's name brings the search into it whatever the exclude
+        # file holds, so the glob is judged before the D6 allowance
+        # (finding fix-walls-read-r2-C1-2; break: the Grep glob not judged).
+        firing = _grep_glob_form(forms, root, ctx.tool_input)
+        if firing is not None:
+            return _block(
+                "ancestor_search",
+                f"{firing} is above a denied class: a Grep glob overrides "
+                "the exclusion that hides the state directory.",
+                f"Narrow the path to a directory below {firing}, or name "
+                "the files, as in *.rs.",
+            )
     if not _exclude_ok(root):
         return _ancestor_block(
-            evaluate,
+            above,
             "the project's .git/info/exclude does not hide the state directory",
             fix="Add the line .factory/ to .git/info/exclude, or narrow the path.",
         )
     return None
 
 
+def _climb_block(evaluate) -> Block:
+    """The climb refusal, in its own sentence and not the ancestor frame
+    (finding widen-walls-read-r3-C2-2): E here is above no denied class the
+    stock frame would name."""
+    return _block(
+        "ancestor_search",
+        f"the pattern climbs with .. out of a wildcard component below "
+        f"{evaluate}, so where it leads cannot be read.",
+        "Name the directory the pattern climbs to as the path.",
+    )
+
+
+def _braces_unreadable(code: str, fix: str) -> Block:
+    """The refusal of a rest whose braces cannot be read — unbalanced, or
+    past the expansion cap — one helper for both branches of the search row
+    (finding fix-walls-read-C2-1): the sentence is the rule's own, the code
+    and the remedy are the caller's."""
+    return _block(
+        code,
+        f"the pattern's braces cannot be read (unbalanced, or past "
+        f"{_BRACE_CAP} expansions), so where it leads cannot be read.",
+        fix,
+    )
+
+
+def _grep_glob_form(forms, root: Path, tool_input) -> Path | None:
+    """The first form of E whose state directory a Grep glob whitelists, or
+    ``None`` (finding fix-walls-read-r2-C1-2): the glob field becomes
+    ripgrep's ``--glob``, a whitelist applied before the ignore files and
+    the hidden filter, so a glob that matches the state directory's path
+    relative to E makes the search read it whatever the exclude file holds.
+    Every brace expansion of the glob, escapes removed and read as a
+    gitignore glob — a glob without ``/`` matches its name at any depth,
+    ``**`` matches any number of components, and ``*`` and ``?`` match a
+    leading ``.`` too — is judged; unreadable braces refuse, fail closed."""
+    for form in forms:
+        relative = _resolved_parts(root / ".factory", form)
+        if relative is None:
+            continue
+        if _glob_overrides(tool_input, relative):
+            return form
+    return None
+
+
+def _glob_overrides(tool_input, relative: tuple[str, ...]) -> bool:
+    """Whether the call's ``glob`` field — one string or a list of them,
+    what the one reader of :func:`search_root` reads — whitelists the path
+    ``relative`` names (finding fix-walls-read-r2-C1-2)."""
+    glob_field = tool_input.get("glob") if isinstance(tool_input, dict) else None
+    globs = (
+        [glob_field]
+        if isinstance(glob_field, str)
+        else [g for g in glob_field if isinstance(g, str)]
+        if isinstance(glob_field, list)
+        else []
+    )
+    for glob in globs:
+        expansions = _expand_braces(glob, _BRACE_CAP)
+        if expansions is None:
+            return True
+        for expansion in expansions:
+            if _gitignore_match(expansion.replace("\\", ""), relative):
+                return True
+    return False
+
+
+def _gitignore_match(pattern: str, parts: tuple[str, ...]) -> bool:
+    """Whether one gitignore glob matches the components of the path
+    relative to the search root: a pattern holding ``/`` is matched whole,
+    one without matches the last component at any depth."""
+    if "/" in pattern:
+        return _parts_match(
+            [part for part in pattern.split("/") if part], list(parts)
+        )
+    if not parts:
+        return False
+    return _wildmatch(pattern, parts[-1])
+
+
+def _parts_match(pattern_parts: list[str], parts: list[str]) -> bool:
+    """Whether the pattern's components match the path's, ``**`` matching
+    zero or more components in one step."""
+    if not pattern_parts:
+        return not parts
+    head = pattern_parts[0]
+    if head == "**":
+        return any(
+            _parts_match(pattern_parts[1:], parts[index:])
+            for index in range(len(parts) + 1)
+        )
+    if not parts:
+        return False
+    if _wildmatch(head, parts[0]):
+        return _parts_match(pattern_parts[1:], parts[1:])
+    return False
+
+
+def _wildmatch(pattern: str, text: str) -> bool:
+    """Whether one component matches: ``*`` any run of characters, ``?`` one
+    character, a leading ``.`` included — the ignore files hold the
+    dotfile rule, the glob does not."""
+    pattern_index = text_index = 0
+    star = -1
+    mark = 0
+    while text_index < len(text):
+        if pattern_index < len(pattern) and (
+            pattern[pattern_index] == "?" or pattern[pattern_index] == text[text_index]
+        ):
+            pattern_index += 1
+            text_index += 1
+        elif pattern_index < len(pattern) and pattern[pattern_index] == "*":
+            star = pattern_index
+            pattern_index += 1
+            mark = text_index
+        elif star >= 0:
+            pattern_index = star + 1
+            mark += 1
+            text_index = mark
+        else:
+            return False
+    while pattern_index < len(pattern) and pattern[pattern_index] == "*":
+        pattern_index += 1
+    return pattern_index == len(pattern)
+
+
+def _expand_braces(text: str, cap: int = _BRACE_CAP) -> list[str] | None:
+    """The brace expansions of ``text``: the comma alternatives of every
+    group, a nested group expanded before the group around it. ``None``
+    when a brace is unbalanced or the expansions pass ``cap`` (finding
+    WR-walls-read-C1-3)."""
+    groups = [text]
+    while True:
+        outgoing: list[str] = []
+        changed = False
+        for group in groups:
+            close = group.find("}")
+            if close >= 0:
+                opener = group.rfind("{", 0, close)
+            else:
+                opener = group.rfind("{")
+            if close >= 0 and opener >= 0:
+                for option in group[opener + 1 : close].split(","):
+                    outgoing.append(group[:opener] + option + group[close + 1 :])
+                changed = True
+            elif close < 0 and opener < 0:
+                outgoing.append(group)
+            else:
+                # a brace without its pair: where the pattern leads cannot
+                # be read
+                return None
+        groups = outgoing
+        if not changed:
+            return groups
+        if len(groups) > cap:
+            return None
+
+
 def _climbs_out_of_wildcard(rest: str) -> bool:
-    """Whether the unjoined rest holds a ``..``: search_root leaves a climb
-    in the rest only when it cannot resolve it — a climb out of a wildcard
-    component, ``**`` included (finding WR-walls-read-C1-3)."""
-    return ".." in (rest or "").split("/")
+    """Whether any component of any brace expansion of the unjoined rest is
+    or holds ``..``, backslash escapes dropped — a bare climb after a
+    wildcard component, or one written inside a brace or bracket
+    alternative, or built by a brace standing beside a ``.`` (finding
+    WR-walls-read-C1-3): search_root leaves in the rest every climb the
+    split cannot resolve, and an unbalanced brace, or an expansion past the
+    cap, cannot be read either."""
+    expansions = _expand_braces(rest or "", _BRACE_CAP)
+    if expansions is None:
+        return True
+    return any(
+        ".." in part
+        for expansion in expansions
+        for part in expansion.replace("\\", "").split("/")
+    )
 
 
 def _pattern_reaches(rest: str, evaluate: Path, root: Path, row, classes) -> bool:
     """Whether the unjoined rest of the pattern can descend into a denied
-    class below the search root E (finding WR-walls-read-1): a ``**`` or a
-    brace expansion reaches anywhere, and a plain rest reaches as deep as
-    the shortest denied-class prefix below E. The parts are read once, from
-    :func:`_resolved_parts` (finding WR-walls-read-C2-2)."""
-    text = rest or ""
-    if "**" in text or "{" in text:
-        return True
-    depth = len([part for part in text.split("/") if part])
-    if not depth:
-        return False
+    class below the search root E (finding WR-walls-read-1): each brace
+    expansion of the rest — escapes dropped — is judged by the same rule,
+    a ``**`` reaching anywhere, a plain expansion reaching as deep as the
+    shortest denied-class prefix below E (finding fix-walls-read-C1-7).
+    The expansions are always readable here: the climb refusal above
+    answered every rest whose braces cannot be read, so there is no
+    ``None`` case to judge (finding fix-walls-read-C2-1 part 5). The parts
+    are read once, from :func:`_resolved_parts` (finding
+    WR-walls-read-C2-2)."""
+    expansions = _expand_braces(rest or "", _BRACE_CAP)
+    depths: list[int] = []
+    for expansion in expansions:
+        if "**" in expansion:
+            return True
+        depths.append(len([part for part in expansion.split("/") if part]))
     for name in _deny_list(row):
         for prefix in reads.prefixes(name, classes):
             candidate = root.joinpath(*prefix.split("/"))
@@ -303,7 +576,7 @@ def _pattern_reaches(rest: str, evaluate: Path, root: Path, row, classes) -> boo
             below = _resolved_parts(candidate, evaluate)
             if below is None:
                 continue
-            if depth >= len(below):
+            if any(depth >= len(below) for depth in depths):
                 return True
     return False
 
@@ -413,7 +686,7 @@ def _recursive_root(ctx, row, root_text: str) -> Block | None:
     if not root_text:
         return None
     evaluate = Path(os.path.abspath(root_text))
-    return _search_judged(ctx, row, evaluate, "", "Bash")
+    return _search_judged(ctx, row, (evaluate,), "", "Bash")
 
 
 def _product_ancestry(ctx, row, evaluate: Path, root: Path) -> bool:

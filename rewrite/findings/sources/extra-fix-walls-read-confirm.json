@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fix-walls-read-C1-1",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, _search_tool); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts, test_spike_row_refused)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use: each case needs a symlink written into the project or the temporary root. The fix judges both forms of E, lexical and physical, at every verdict of _search_judged, and gives both to the spike branch. Only the class test, the loop over _path_block, has a test (narrowing it to forms[:1] fails T12). Every other per-form judgment decides a real refusal and has none. Measured at mark 5baedcee with entries=(the read-walls row,): (1) _under_state per form. With src/link -> .factory/stories, main's Grep {path: <project>/src/link/..} and main's Glob src/link/../*.md exit 10 ancestor_search 'the search root is the state directory'; only the physical form, <project>/.factory, is the state directory. (2) _above_any over the forms decides the same two cases. (3) _pattern_reaches over the forms: with src/l2 -> docs, main's Glob src/l2/../*/*.md exits 10 'a glob from above the state directory lists its files'; the physical E is the project root. (4) The loop for a row that denies a product class: with docs/up -> a directory beside the project, the scenario-reviewer's Glob {path: <project>/docs/up/.., pattern: *.md} exits 10 'the search starts above the project'. (5) The forms given to the spike branch: with <tmp>/a/l -> <project>/.factory/stories, the spike runner's Glob {path: <tmp>/a/l/../holdout, pattern: *.md} and its Glob {path: <tmp>/a, pattern: l/../holdout/*.md} exit 10 spike_walls_unbuilt. In a clone of the mark, each judgment was narrowed to forms[:1] ([str(forms[0])] for the spike). Cases (1) to (4) then exit 0, and the rule, reads, corpus and rule-tables tests still pass (67 passed) for each of the five narrowings. (6) A verdict after these loops names evaluate = forms[0], even where another form decided it. Case (3)'s reason is '<project>/src is above a denied class: a glob from above the state directory lists its files', but src is above no denied class.",
+    "proposed_resolution": "T12 (test_search_verdicts) gains the fixture: src/link -> .factory/stories, src/l2 -> docs, and docs/up -> a directory beside the project. It gains rows (1) to (4), each refused ancestor_search with the reason given above, and each passing when the symlink is a plain directory. T21 (test_spike_row_refused) gains the two Globs of (5), each spike_walls_unbuilt. In read_walls._search_judged, a verdict names the form that decided it: the item-75 and D6 blocks are built from the form that met the condition, not from forms[0] (the '.factory'-in-rest block may keep the lexical E). T12 asserts that the reason of (3) names the project root. Breaks: each of the four loops narrowed to forms[:1]; the spike branch given [forms[0]]; forms[0] named in the item-75 reason.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-2",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3. Not on the path of ordinary use. The new split leaves the last component of a wholly literal pattern in the rest even when that component is '..', so the climb refusal fires on a pattern that has no wildcard, and its reason is untrue. Main's Glob docs/sub/.. from the project root exits 10 ancestor_search: 'the pattern climbs with .. out of a wildcard component below <project>/docs/sub, so where it leads cannot be read.' It exited 0 at a55e5cf1. The remedy works ({path: <project>/docs, pattern: *.md} exits 0).",
+    "proposed_resolution": "In reads.search_root, when the whole pattern is literal and its last component is '.' or '..', join that component into the prefix and return the rest as ''. T9: docs/sub/.. -> ('/proj/docs', '/proj/docs', ''). T12: main's Glob docs/sub/.. passes, and .factory/holdout/x/.. is refused class_denied. Break: the trailing '..' left in the rest.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-3",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_read_tool); next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_forms)",
+    "problem": "Caused by the fixes of widen-walls-read-r3-C2-4 and WR-walls-read-C1-3: a second and a third derivation of one fact, which agree today. Both entries named paths.forms_of(..., raw=<typed>) (WR-walls-write-8) as the computation of the physical form of a typed path. The fix computes it again. _read_tool tests '..' in typed.split('/') and takes os.path.realpath(os.path.join(ctx.cwd or os.getcwd(), typed)). reads.search_root takes os.path.realpath(typed). Both sit beside paths._forms' raw branch, which tests '..' in PurePath(raw).parts and takes os.path.realpath(raw if absolute else os.path.join(where or os.getcwd(), raw)).",
+    "proposed_resolution": "Give the raw branch of paths._forms one home: a helper paths.physical_form(raw, where) -> Path | None. It returns the realpath of the typed text joined to where, or None when the text holds no '..' component. paths._forms, read_walls._read_tool and reads.search_root (for the joined search-root text) all call it. The existing rows pin the behaviour: T10's Read of <project>/src/link/../holdout/HS-001.md, T12's src/link rows, and walls-write's raw test. Break: the helper's '..' test dropped fails all three.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-4",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_read_tool, _spike_block)",
+    "problem": "Not caused by the fix: it also exited 0 at a55e5cf1. The fix of widen-walls-read-r3-C2-4 left it as it was. Not on the path of ordinary use: it needs a symlink written into the temporary root. The spike walls are an accepted limit until spike-bounds, but the limit is that a spike row 'reads only tmp and the plugin', and this case breaks it. _read_tool returns at the spike branch with only the lexical target, before the typed physical form is judged. The search branch now gets every form (WR-walls-read-C1-3). With <tmp>/a/l -> <project>/.factory/stories, the spike runner's Read of <tmp>/a/l/../holdout/HS-001.md exits 0, and that path is physically <project>/.factory/holdout/HS-001.md. The Glob {path: <tmp>/a/l/../holdout, pattern: *.md} exits 10 spike_walls_unbuilt.",
+    "proposed_resolution": "When spike-bounds removes _spike_block and its calls (wave-2/spike-bounds.md, the RW hunk), the early return in read_walls._read_tool must go with it, so that the spike row's Read reaches the typed physical form like every other row's. Until then, _read_tool gives _spike_block the typed physical form beside the target. Test: test_spike_row_by_its_row (T21 today) gains this Read, refused (class_denied once the row's read_deny is joined; spike_walls_unbuilt before). Break: the spike row given the lexical target only.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-5",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); rewrite/plans/widen/wave-3/spike-walled.md (section 4, walls-read seam; 5.4 S2)",
+    "problem": "Caused by the fix of WR-walls-read-C1-3: a promise of section 3 has changed. The departure is right, because the entry prescribed it, and the account gives the new return value, but not as a changed promise. Plan wave-1/walls-read.md 3.2 promises search_root(tool, tool_input, cwd) -> tuple[str, str] (E, rest). It now returns (lexical, physical, rest). spike-walled's plan reads the old promise: its section 4 seam gives 'RD.search_root(tool, tool_input, cwd) -> tuple[str, str]', and its 5.4 S2 row judges 'RD.search_root(...)[0]; every form'. As planned, it would take the lexical form alone. PA.forms_of of that form never yields the physical form of the typed text, so a spike Glob through a linked component followed by '..' would be judged where it does not lead.",
+    "proposed_resolution": "The orchestrating session records the departure of walls-read 3.2 and passes it to spike-walled. spike-walled's seam line becomes 'RD.search_root(tool, tool_input, cwd) -> tuple[str, str, str]' (lexical, physical, rest), and its S2 row judges both [0] and [1], each at every form. spike-walled's S2 test gains a spike Glob {path: <tmp>/a/l/../holdout, pattern: *.md}, with <tmp>/a/l -> <project>/.factory/stories, refused. Break: [0] alone judged.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-6",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/read-walls.md (the Grep, Glob bullet; the block-code paragraph)",
+    "problem": "Caused by the fixes of widen-walls-read-r3-C2-2 and widen-walls-read-r3-C2-1: two spec sentences no longer say what the code does. (1) The spec quotes the climb reason as 'the pattern climbs with .. out of a wildcard component, so where it leads cannot be read'. The reason _climb_block builds is 'the pattern climbs with .. out of a wildcard component below <E>, so where it leads cannot be read.' (2) For a spike row, the climb refusal is spike_walls_unbuilt with that reason, not ancestor_search, and it also refuses a climbing Glob that stays inside tmp. The spec's block-code paragraph gives spike_walls_unbuilt only as 'a spike row reads only tmp and the plugin'. The Grep, Glob bullet says the climb is an ancestor_search 'whenever the row denies a class with shipped globs', and the spike row is such a row.",
+    "proposed_resolution": "rules/read-walls.md: quote the reason with 'below <E>'. In the Grep, Glob bullet, say that for a spike row the climb refusal is spike_walls_unbuilt with the same reason, judged before the spike row's tmp-and-plugin test. Add the same to the spike_walls_unbuilt item of the block-code paragraph. No test is owed (T12 and T21 already assert both reasons).",
+    "packages": ["H3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-walls-read-C1-7",
+    "origin": "fix-walls-read, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches); rewrite/spec/rules/read-walls.md (item 75 sentence)",
+    "problem": "Not caused by the fix: the same verdicts at a55e5cf1. It is met beside the proposed change of approach for WR-walls-read-C1-3. The spec states it ('a brace expansion' reaches), which is why it is marked off the path of ordinary use; W2 holds for every form its test names. _pattern_reaches counts any brace in the rest as reaching anywhere. So main's and the implementer's Glob *.{rs,toml} from the project root exit 10 ancestor_search 'a glob from above the state directory lists its files', although no expansion is deeper than one component and none names .factory. src/*.{rs,toml} passes. The remedy the block names, 'Narrow the path to a directory below <root>', cannot help for files at the root; two Globs, *.rs and *.toml, do.",
+    "proposed_resolution": "Use the brace expander proposed for WR-walls-read-C1-3. In read_walls._pattern_reaches, judge each expansion of the rest by the existing rule (** reaches; otherwise its depth against the shortest denied-class prefix below E), and keep the '.factory'-in-rest test on every expansion. Past the expansion cap, count the pattern as reaching. Restate the item-75 sentence of rules/read-walls.md to match. T12: main's Glob *.{rs,toml} from the root passes, while {.FACTORY,x}/** and {.factory,x}/holdout/*.md are still refused. Break: any brace counted as reaching.",
+    "packages": ["H3"],
+    "on_slice_path": false
+  }
+]

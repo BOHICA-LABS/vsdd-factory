@@ -196,89 +196,221 @@ def test_file_address_forms():
 
 
 def test_search_root():
-    """T9: E for twenty pattern shapes, the unjoined rest beside it. Only the
-    pattern's own last component is left off: a trailing literal is the file
-    beside the searched directory, a trailing wildcard is not (break: the
-    old stem rule, the last literal component dropped — finding
+    """T9: E for twenty pattern shapes, in both forms and with the unjoined
+    rest beside it. The pattern is split at its first wildcard component and
+    the literal prefix is joined to the base as typed; only the pattern's
+    own last component is left off when the whole pattern is literal (break:
+    the old stem rule, the last literal component dropped — finding
     WR-walls-read-1)."""
     assert reads.search_root("Glob", {"pattern": ".factory/holdout/*.md"}, "/proj") == (
         "/proj/.factory/holdout",
+        "/proj/.factory/holdout",
         "*.md",
     )
-    assert reads.search_root("Glob", {"pattern": "**/*.rs"}, "/proj") == ("/proj", "**/*.rs")
+    assert reads.search_root("Glob", {"pattern": "**/*.rs"}, "/proj") == (
+        "/proj",
+        "/proj",
+        "**/*.rs",
+    )
     assert reads.search_root("Glob", {"pattern": "src/**/*.rs"}, "/proj") == (
+        "/proj/src",
         "/proj/src",
         "**/*.rs",
     )
     assert reads.search_root("Glob", {"pattern": "docs/*.md"}, "/proj") == (
         "/proj/docs",
+        "/proj/docs",
         "*.md",
     )
     assert reads.search_root("Glob", {"pattern": "{.FACTORY,x}/**"}, "/proj") == (
+        "/proj",
         "/proj",
         "{.FACTORY,x}/**",
     )
     assert reads.search_root("Glob", {"pattern": "docs/a.md"}, "/proj") == (
         "/proj/docs",
+        "/proj/docs",
         "a.md",
     )
     assert reads.search_root("Glob", {"pattern": "docs/**/*.md"}, "/proj") == (
         "/proj/docs",
+        "/proj/docs",
         "**/*.md",
     )
-    assert reads.search_root("Glob", {"pattern": "a.md"}, "/proj") == ("/proj", "a.md")
-    assert reads.search_root("Grep", {}, "/proj/src") == ("/proj/src", "")
+    assert reads.search_root("Glob", {"pattern": "a.md"}, "/proj") == (
+        "/proj",
+        "/proj",
+        "a.md",
+    )
+    assert reads.search_root("Grep", {}, "/proj/src") == ("/proj/src", "/proj/src", "")
     assert reads.search_root("Grep", {"path": "/w", "glob": "x?.md"}, "/proj") == (
+        "/w",
         "/w",
         "x?.md",
     )
-    # a climb resolves only where every component before it is literal, and
-    # then E is where the pattern leads (finding WR-walls-read-C1-3; break:
-    # the '..' kept in the rest)
+    # the literal prefix is joined to the base as typed and resolved whole,
+    # so a '..' pops the component before it and a '.' component is no
+    # obstacle (finding WR-walls-read-C1-3, part a; break: '.' popped as a
+    # component)
     assert reads.search_root(
         "Glob", {"pattern": ".factory/stories/../holdout/*.md"}, "/proj"
-    ) == ("/proj/.factory/holdout", "*.md")
-    # a climb out of a wildcard component — `*` or `**`, which matches zero
-    # components too — is not resolved: E keeps the literal stem and the rest
-    # holds the climb, which the rule refuses (findings WR-walls-read-C1-3
-    # and WR-walls-read-C2-1; break: `**` popped by a `..`, a climb out of a
+    ) == (
+        "/proj/.factory/holdout",
+        "/proj/.factory/holdout",
+        "*.md",
+    )
+    assert reads.search_root(
+        "Glob", {"pattern": ".factory/stories/./../holdout/*.md"}, "/proj"
+    ) == (
+        "/proj/.factory/holdout",
+        "/proj/.factory/holdout",
+        "*.md",
+    )
+    # a '..' inside a brace alternative is no component of its own: the
+    # split happens at the brace, and the climb stays in the rest (finding
+    # WR-walls-read-C1-3, part c; break: the brace component unseen)
+    assert reads.search_root("Glob", {"pattern": "{..,x}/holdout/*.md"}, "/proj") == (
+        "/proj",
+        "/proj",
+        "{..,x}/holdout/*.md",
+    )
+    # a climb after a wildcard component is not resolved: E keeps the literal
+    # stem, and the rest — from the first wildcard component on — holds the
+    # climb, which the rule refuses (findings WR-walls-read-C1-3 and
+    # WR-walls-read-C2-1; break: `**` popped by a `..`, a climb out of a
     # wildcard resolved lexically, the raw pattern returned as the rest)
     assert reads.search_root(
         "Glob", {"pattern": ".factory/stories/*/../../holdout/*.md"}, "/proj"
-    ) == ("/proj/.factory/stories", "../../holdout/*.md")
+    ) == (
+        "/proj/.factory/stories",
+        "/proj/.factory/stories",
+        "*/../../holdout/*.md",
+    )
     assert reads.search_root(
         "Glob", {"pattern": "src/*/../../.factory/holdout/*.md"}, "/proj"
-    ) == ("/proj/src", "../../.factory/holdout/*.md")
+    ) == (
+        "/proj/src",
+        "/proj/src",
+        "*/../../.factory/holdout/*.md",
+    )
     assert reads.search_root(
         "Glob",
         {"path": "/proj/.factory/stories", "pattern": "*/../../holdout/*.md"},
         "/proj",
-    ) == ("/proj/.factory/stories", "../../holdout/*.md")
+    ) == (
+        "/proj/.factory/stories",
+        "/proj/.factory/stories",
+        "*/../../holdout/*.md",
+    )
     assert reads.search_root(
         "Glob",
         {"path": "/proj/.factory/stories", "pattern": "**/../holdout/*.md"},
         "/proj",
-    ) == ("/proj/.factory/stories", "../holdout/*.md")
+    ) == (
+        "/proj/.factory/stories",
+        "/proj/.factory/stories",
+        "**/../holdout/*.md",
+    )
     assert reads.search_root(
         "Glob", {"pattern": ".factory/stories/**/../holdout/*.md"}, "/proj"
-    ) == ("/proj/.factory/stories", "../holdout/*.md")
+    ) == (
+        "/proj/.factory/stories",
+        "/proj/.factory/stories",
+        "**/../holdout/*.md",
+    )
     assert reads.search_root("Glob", {"pattern": "**/../holdout/*.md"}, "/proj") == (
         "/proj",
-        "../holdout/*.md",
+        "/proj",
+        "**/../holdout/*.md",
     )
-    # a climb out of the pattern's first wildcard component: no literal stem,
-    # E is the base, and the rest is the tail from the climb, not the raw
-    # pattern (finding WR-walls-read-C2-1; break: '..' counted as depth)
+    # a climb out of the pattern's first wildcard component: no literal
+    # prefix, E is the base (finding WR-walls-read-C2-1; break: '..' counted
+    # as depth)
     assert reads.search_root("Glob", {"pattern": "*/../*.md"}, "/proj") == (
         "/proj",
-        "../*.md",
+        "/proj",
+        "*/../*.md",
     )
     assert reads.search_root(
         "Glob",
         {"path": "/proj/src", "pattern": "../*/x/../*.md"},
         "/proj",
-    ) == ("/proj", "../*.md")
+    ) == ("/proj", "/proj", "*/x/../*.md")
     assert reads.search_root("Glob", {"pattern": "docs/*/../*.md"}, "/proj") == (
         "/proj/docs",
-        "../*.md",
+        "/proj/docs",
+        "*/../*.md",
+    )
+    # a backslash escape is a split mark: the component holding it joins the
+    # rest, so the escape is never read as path text — and the climb it
+    # writes is seen once the escapes are dropped (finding
+    # WR-walls-read-C1-3; break: the backslash joined as a literal name)
+    assert reads.search_root(
+        "Glob", {"pattern": ".factory/stories/\\.\\./holdout/*.md"}, "/proj"
+    ) == (
+        "/proj/.factory/stories",
+        "/proj/.factory/stories",
+        "\\.\\./holdout/*.md",
+    )
+    # a wholly literal pattern whose last component is '.' or '..' joins that
+    # component into the prefix and the rest is empty: no wildcard, no climb
+    # (finding fix-walls-read-C1-2; break: the trailing '..' left in the rest)
+    assert reads.search_root("Glob", {"pattern": "docs/sub/.."}, "/proj") == (
+        "/proj/docs",
+        "/proj/docs",
+        "",
+    )
+    # the absolute forms (finding fix-walls-read-C2-2; break: the leading '/'
+    # dropped, the prefix joined under cwd): an absolute pattern's literal
+    # prefix replaces path or cwd, and a path field beside it is judged at
+    # that one reading — a join that keeps the text as typed names the same
+    # absolute path whichever base it starts from, any block winning
+    assert reads.search_root(
+        "Glob", {"pattern": "/proj/.factory/holdout/*.md"}, "/elsewhere"
+    ) == (
+        "/proj/.factory/holdout",
+        "/proj/.factory/holdout",
+        "*.md",
+    )
+    assert reads.search_root("Glob", {"pattern": "/proj/docs/a.md"}, "/elsewhere") == (
+        "/proj/docs",
+        "/proj/docs",
+        "a.md",
+    )
+    assert reads.search_root(
+        "Glob", {"pattern": "/proj/**/*.md", "path": "/w"}, "/elsewhere"
+    ) == (
+        "/proj",
+        "/proj",
+        "**/*.md",
+    )
+    # a Grep glob is a gitignore-style filter over the files below path or
+    # cwd, not a search root: an absolute glob keeps path or cwd for its
+    # base and its leading '/' is dropped (finding fix-walls-read-r2-C1-1;
+    # break: the absolute branch taken for Grep)
+    assert reads.search_root("Grep", {"glob": "/proj/src/**/*.rs"}, "/elsewhere") == (
+        "/elsewhere/proj/src",
+        "/elsewhere/proj/src",
+        "**/*.rs",
+    )
+    assert reads.search_root(
+        "Grep", {"path": "/proj/.factory/holdout", "glob": "/**/*.md"}, "/elsewhere"
+    ) == (
+        "/proj/.factory/holdout",
+        "/proj/.factory/holdout",
+        "**/*.md",
+    )
+    # a leading './' is no mark: it is kept as typed and resolved whole like
+    # any '.' component
+    assert reads.search_root("Glob", {"pattern": "./src/*.md"}, "/proj") == (
+        "/proj/src",
+        "/proj/src",
+        "*.md",
+    )
+    # '~' is no mark either: the tilde joins as the literal name it spells,
+    # for only the shell reader expands a home
+    assert reads.search_root("Glob", {"pattern": "~/x/*.md"}, "/proj") == (
+        "/proj/~/x",
+        "/proj/~/x",
+        "*.md",
     )

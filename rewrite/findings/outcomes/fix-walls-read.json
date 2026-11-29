@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-walls-read-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The change of approach, in place of a fourth way of popping components. reads.search_root now splits the pattern at its first component that holds a wildcard character (*, ?,[ or {), joins the literal prefix to the path field as typed — its '.' and '..' components kept, nothing normalised, the base itself left unnormalised until the join — and answers three values: the lexical form (os.path.abspath of the joined text) and the physical form (os.path.realpath of it, where a '..' after a symlinked component binds to the link's target, as the write rule's paths.forms_of judges a typed path) of the search root E, and the unjoined rest from the first wildcard component on. The wholly literal pattern keeps D5's trailing-literal reading (the last component is the rest). The popping code is deleted. read_walls._search_judged now takes the forms and judges each: _path_block, the product branch, the state branches and _pattern_reaches all run per form, any block winning, and the pass-side filters require every form to pass. The climb refusal now fires whenever any component of the rest holds the text '..' — a bare climb after a wildcard, or one inside a brace or bracket alternative (_climbs_out_of_wildcard substring reading) — for every row that denies a class with shipped globs. Measured: Glob .factory/stories/./../holdout/*.md, the four src/link spellings with src/link -> .factory/stories, and the three brace forms are all refused (class_denied or ancestor_search) for main and the implementer; the '**/..' Globs and the round-2 root Globs stay refused. T9 gains .factory/stories/./../holdout/*.md and {..,x}/holdout/*.md and restates the climb rows in the new three-value shape; T12 gains the dot, symlink and brace rows. Spec rules/read-walls.md restated: the split, the typed join, both forms, the '..'-holding rest, and the 'In order' sentence fixed to 'for a row that denies a class with shipped globs, the climb refusal; then, for E above a denied class with shipped globs, ...' (spec lint clean). Breaks: '.' popped as a component (T9 fails); the physical form dropped (T12's link rows fail); a '..' inside a brace unseen (T12's brace rows fail).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/reads.py (search_root); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_tool, _search_judged, _search_forms, _climb_block, _climbs_out_of_wildcard, _recursive_root); rewrite/spec/rules/read-walls.md; next/tests/hooks/test_walls_read_reads.py (test_search_root); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts)"
+  },
+  {
+    "id": "widen-walls-read-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The behaviour held (each [reveals] site already raises PolicyInvalid through _revealed); the missing tests are added. T27 (test_bad_rows_block) gains two calls through the same monkeypatched tables, with 'refs --include-walled' = \"holdout\" (a bare string), each policy_invalid for the implementer: vsdd refs X --include-walled (uncut, reaches the longest-entry site only) and vsdd refs X $Y (cut with no flag written, reaches the --include-walled scan only). Verified breaks: list(reveals[key]) in place of _revealed at the longest-entry site of _vsdd fails the test on the first new row; out.extend(entry_names) in _flagged_names fails it on the second.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_bad_rows_block); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_vsdd, _flagged_names — unchanged, already on _revealed)"
+  },
+  {
+    "id": "widen-walls-read-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In read_walls._search_tool the climb test now runs before the spike branch: a spike row whose rest holds '..' (bare or inside a brace alternative) and whose row denies a class with shipped globs — the spike runner denies holdout, reviews and runs — is refused spike_walls_unbuilt with the climb reason 'the pattern climbs with .. out of a wildcard component, so where it leads cannot be read.', instead of being judged at the literal stem. After the change of approach of WR-walls-read-C1-3 the spike branch is given every form of E. T21 (test_spike_row_refused) gains the two measured Globs, {path: <faketmp>/a, pattern: */../../../proj/factory-project/.factory/holdout/*.md} and the same with **, each spike_walls_unbuilt with the climb reason. Break: the climb check placed after the spike branch — verified, the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_tool); next/tests/hooks/test_walls_read_rule.py (test_spike_row_refused)"
+  },
+  {
+    "id": "widen-walls-read-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The climb refusal has its own builder, _climb_block, keeping the tag: _block('ancestor_search', f'the pattern climbs with .. out of a wildcard component below {evaluate}, so where it leads cannot be read.', 'Name the directory the pattern climbs to as the path.') — the stock '<E> is above a denied class' frame is no longer used for it, and the untrue wording is gone while the remedy stands. T12 asserts that main's docs/*/../*.md reason holds 'climbs with ..' and does not hold 'is above a denied class'. Break: the stock frame — verified, the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_search_judged, _climb_block); next/tests/hooks/test_walls_read_rule.py (test_search_verdicts)"
+  },
+  {
+    "id": "widen-walls-read-r3-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "T12 gains the fixture: .factory/holdout renamed outside the project (tmp_path/outside-holdout) and linked back. Main's Glob *.md from the root passes — the prefix of holdout resolves outside the root, so 'below is None: continue' skips it and no other denied prefix is shallow enough — and main's Glob */holdout/*.md is refused ancestor_search (the runs prefix supplies the depth). Break: 'if below is None: return True' in _pattern_reaches — verified, the test fails on the allowed *.md row.",
+    "where": "next/tests/hooks/test_walls_read_rule.py (test_search_verdicts); next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_pattern_reaches — unchanged, the branch now reached and pinned)"
+  },
+  {
+    "id": "widen-walls-read-r3-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "In read_walls._read_tool, after the lexical target passes, the typed file_path is read from tool_input, and when it holds a '..' component one more form is classified: os.path.realpath of the typed text joined to the call's cwd — the physical form paths.forms_of(path, project, where, raw=<typed>) computes for the write rule (WR-walls-write-8). A denied class of any form blocks. T10 (test_read_rows) gains main's and the implementer's Read of <project>/src/link/../holdout/HS-001.md with src/link -> .factory/stories, each class_denied: lexically the path is src/holdout/HS-001.md, which passes, so only the typed physical form refuses it. Break: the typed form dropped — verified, the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_read_tool); next/tests/hooks/test_walls_read_rule.py (test_read_rows)"
+  }
+]

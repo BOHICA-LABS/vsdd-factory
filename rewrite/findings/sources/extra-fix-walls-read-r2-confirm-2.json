@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-walls-read-r2-C2-1",
+    "origin": "fix-walls-read-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_spike_block)",
+    "problem": "This was not caused by this round: the same line is at a55e5cf1. It was met while checking the neighbour of the fix for fix-walls-read-C2-1. _spike_block resolves each candidate path (os.path.realpath) but tests it against the unresolved Path('/tmp'). On macOS /tmp is a link to /private/tmp, so the /tmp allowance never holds there. Measured through the full registry at the mark e52eecd3 on macOS: the spike runner's Read {file_path: '/tmp/x'}, Read {file_path: '/private/tmp/x'}, Glob {path: '/tmp', pattern: '*.md'} and Glob {pattern: '/tmp/*.{rs,toml}'} each exit 10 spike_walls_unbuilt with '<path> is outside the temporary directory and the plugin'. D11 says a spike row reads only tmp and the plugin. The resolved /tmp already has one home, paths._slash_tmp(). T21 runs with a fake temporary root and never reads /tmp. Not on the path of ordinary use: plan 1.3 accepts that no spike works before spike-bounds, the system temporary directory (paths.tmp_root()) is allowed, and the remedy works.",
+    "proposed_resolution": "In _spike_block, test the resolved /tmp: os.path.realpath('/tmp'), the same as paths._slash_tmp() (give that helper a public name, so the rule does not import another module's underscore name). spike-bounds replaces _spike_block, so its replacement carries the same rule. T21 gains the spike runner's Read {file_path: '/tmp/walls-read-spike/x'}, which passes. Break: Path('/tmp') left unresolved, which fails on macOS. On Linux, also make a link to the temporary root and read through it, so the break fails there too.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

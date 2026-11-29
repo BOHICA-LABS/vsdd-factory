@@ -49,6 +49,13 @@ __all__ = [
 _GLOB_MARKS = ("*", "?", "[")
 _MAX_EXPANDED = 200
 
+#: The marks that end the literal prefix of a search pattern: the wildcard
+#: characters, the brace that groups alternatives — and the backslash, whose
+#: escape must never join the prefix as path text (finding
+#: WR-walls-read-C1-3). One home for :func:`search_root`; the reader's own
+#: glob-expansion test (:data:`_GLOB_MARKS`) and ``glob_stem`` keep theirs.
+_SEARCH_SPLIT_MARKS = _GLOB_MARKS + ("{", "\\")
+
 #: The programs whose `-c` string is code, never a path the call reads
 #: (5.4 S1: the string is not a token that resolves into a path).
 _CODE_INTERPRETERS = frozenset({"python", "python3", "pypy3", "node", "perl", "ruby"})
@@ -314,23 +321,38 @@ def file_address(text: str) -> str | None:
 # --- the search root of Grep and Glob (D5) ----------------------------------------
 
 
-def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str]:
-    """The search root E and the unjoined rest of the pattern (D5): E is the
-    ``path`` (or ``cwd``) joined with the leading components of the pattern
-    (`Glob` ``pattern``, `Grep` ``glob``) that hold no ``*``, ``?``, ``[``
-    or ``{``. A ``..`` in the pattern is resolved before the stem split, and
-    only when every component before it, back to the base, is literal: it
-    removes the literal component before it, and a ``..`` with nothing
-    before it climbs the base one level (finding WR-walls-read-C1-3). The
-    rule judges E at its literal and its resolved form, as a ``Read`` path
-    is judged. A ``..`` that follows a component holding ``*``, ``?``, ``[``
-    or ``{`` is not resolved — ``**`` matches zero components too, so where
-    the pattern leads cannot be read — and stays in the rest, which the rule
-    refuses (findings WR-walls-read-C1-3 and WR-walls-read-C2-1); the rest
-    holds a ``..`` only for such an unresolved climb. Only the pattern's own
-    last component is left off: a trailing literal component names a path
-    beside the searched directory, while a pattern ending in a wildcard is
-    searched from its last literal component (finding WR-walls-read-1)."""
+def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str, str]:
+    """The two forms of the search root E and the unjoined rest of the
+    pattern (D5). The pattern is split at its first component that holds a
+    wildcard character (``*``, ``?``, ``[`` or ``{``) or a backslash escape
+    (finding WR-walls-read-C1-3); the literal prefix is joined to the
+    ``path`` (or ``cwd``) as typed — its ``.`` and ``..`` components kept,
+    nothing normalised — and an absolute ``Glob`` pattern is judged at
+    itself, its prefix joined under the root it starts with, since a join
+    that keeps the text as typed names the same absolute path whichever
+    base it starts from (finding fix-walls-read-C2-2; a leading ``~`` is no
+    mark: it joins as the literal name it spells, for only the shell reader
+    expands a home). A ``Grep`` ``glob`` is no search root but the
+    gitignore-style filter of the files below ``path`` or ``cwd`` —
+    ripgrep's ``--glob`` — so an absolute glob keeps ``path`` or ``cwd``
+    for its base and its leading ``/`` is dropped (finding
+    fix-walls-read-r2-C1-1) — and the joined text is resolved whole by the
+    operating system (finding WR-walls-read-C1-3): the first form is
+    ``os.path.abspath`` of that text, the lexical one, the second is
+    ``os.path.realpath`` of it, the physical one, where a ``..`` after a
+    symlinked component binds to the link's target, as the write rule's
+    ``paths.forms_of`` judges a typed path. The rule judges every form; any
+    block wins. Only the pattern's own last component is left off when the
+    whole pattern is literal: a trailing literal component names a path
+    beside the searched directory (finding WR-walls-read-1) — a trailing
+    ``.`` or ``..`` instead joins the prefix, for it names the searched
+    directory itself, and the rest is empty (finding fix-walls-read-C1-2).
+    Everything from the first wildcard component on is the rest, and any
+    component of the rest that holds ``..`` — a bare one after a wildcard,
+    ``**`` included, which matches zero components too, or one inside a
+    brace or bracket alternative — is a climb the split cannot resolve: it
+    stays in the rest, which the rule refuses (findings WR-walls-read-C1-3
+    and WR-walls-read-C2-1)."""
     field = "pattern" if tool == "Glob" else "glob"
     pattern = tool_input.get(field) if isinstance(tool_input, dict) else None
     pattern = pattern if isinstance(pattern, str) else ""
@@ -338,44 +360,40 @@ def search_root(tool: str, tool_input: dict, cwd: str) -> tuple[str, str]:
     base = base if isinstance(base, str) and base else (cwd or "")
     if base and not os.path.isabs(base):
         base = os.path.join(cwd or "", base)
-    base = os.path.abspath(base) if base else ""
+    if tool == "Glob" and os.path.isabs(pattern):
+        # an absolute Glob pattern's literal prefix replaces path or cwd:
+        # joined as typed, an absolute prefix names itself whichever base
+        # the join starts from, so a path field beside it is judged at that
+        # one reading, any block winning (finding fix-walls-read-C2-2). A
+        # Grep glob is a filter, not a search root: it keeps path or cwd,
+        # and the leading '/' of an absolute glob is dropped — the split
+        # below keeps the text as typed (finding fix-walls-read-r2-C1-1)
+        base = os.sep
     components = [part for part in pattern.split("/") if part]
-    # a climb is resolved only where every component before it, back to the
-    # base, is literal (finding WR-walls-read-C1-3): a `**` matches zero
-    # components too, so a climb out of a wildcard component cannot be read
-    resolved: list[str] = []
-    climb: int | None = None  # the index of the first unresolved climb
+    # the split at the first wildcard component: the literal prefix before
+    # it is joined to the base as typed (finding WR-walls-read-C1-3)
+    split = len(components)
     for index, part in enumerate(components):
-        if part != "..":
-            resolved.append(part)
-            continue
-        if any(mark in item for item in resolved for mark in _GLOB_MARKS + ("{",)):
-            climb = index
+        if any(mark in part for mark in _SEARCH_SPLIT_MARKS):
+            split = index
             break
-        if resolved:
-            resolved.pop()
-        elif base:
-            base = os.path.abspath(os.path.join(base, ".."))
-    if climb is not None:
-        # E keeps the literal stem the pattern stands on; the rest is the
-        # pattern from the climb on, verbatim, and the rule refuses the call
-        stem: list[str] = []
-        for part in resolved:
-            if any(mark in part for mark in _GLOB_MARKS + ("{",)):
-                break
-            stem.append(part)
-        evaluate = os.path.abspath(os.path.join(base, *stem)) if stem else base
-        return evaluate, "/".join(components[climb:])
-    clean: list[str] = []
-    for part in resolved:
-        if any(mark in part for mark in _GLOB_MARKS + ("{",)):
-            break
-        clean.append(part)
-    if clean:
-        stem = clean if len(clean) < len(resolved) else clean[:-1]
-        rest = "/".join(resolved[len(stem):]) if stem else "/".join(resolved)
-        return os.path.abspath(os.path.join(base, *stem)), rest
-    return base, "/".join(resolved)
+    if split == len(components):
+        # no wildcard component: the pattern's own last component is the
+        # rest, the trailing literal component of D5 (finding WR-walls-read-1);
+        # a trailing '.' or '..' names the searched directory itself, so it
+        # joins the prefix and the rest is empty (finding fix-walls-read-C1-2)
+        prefix = components[:-1] if components else []
+        rest = components[-1] if components else ""
+        if rest in (".", ".."):
+            prefix = components
+            rest = ""
+    else:
+        prefix = components[:split]
+        rest = "/".join(components[split:])
+    typed = os.path.join(base, *prefix) if prefix else base
+    lexical = os.path.abspath(typed) if typed else ""
+    physical = os.path.realpath(typed) if typed else ""
+    return lexical, physical, rest
 
 
 # --- the wall arithmetic (D3, D4, D14) ---------------------------------------------
