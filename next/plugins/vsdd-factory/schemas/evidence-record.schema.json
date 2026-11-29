@@ -44,6 +44,37 @@
     "diff_patch": {
       "type": "string",
       "description": "Green records: the absolute path of the patch file the gate wrote — the whole base-to-head patch, also after --since (a range patch lives beside it)."
+    },
+    "base": {
+      "type": "string",
+      "description": "Wave records: the base the wave measured from — the stories' delivery base that is an ancestor of all the others, else the head."
+    },
+    "table": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wave records: the names of the wave's check table, in table order."
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "passed": { "type": "boolean" },
+          "seconds": { "type": "number" },
+          "exit": { "type": "integer" }
+        }
+      },
+      "description": "Wave records: what the judge wrote per check — passed, seconds, exit, with the check's own counts beside them."
+    },
+    "failed": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Wave records: the wave's failure lines, cut the way gatelib.capped_failures cuts them."
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Wave records: the checks of the table that did not run, each with the reason due() gave."
     }
   },
   "required": ["schema", "gate", "sha", "at", "passed", "seq"]

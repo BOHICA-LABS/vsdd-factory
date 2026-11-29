@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "gate": "wave",
+  "subject": "W-02",
+  "sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "at": "2026-11-24T11:30:00Z",
+  "seq": 3,
+  "passed": true,
+  "patch_id": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+  "diff_patch": "/factory/demo/.factory/local/evidence/W-02/diff.1a2b3c4d5e6f.patch",
+  "flaky": [],
+  "base": "0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e",
+  "table": ["suite", "lint", "build"],
+  "checks": {
+    "suite": { "passed": true, "seconds": 481.7, "exit": 0, "tests": 3428, "failed": 0 },
+    "lint": { "passed": true, "seconds": 6.2, "exit": 0 }
+  },
+  "failed": [],
+  "skipped": { "build": "not built yet" }
+}

@@ -22,7 +22,11 @@ written within the same second keep their write order and not the accident of th
 `refreeze: true`. The `red` record carries `frozen`, one entry per frozen file with its SHA-256, `tests`, the
 new test identities, and `criteria`, the map from acceptance criterion to test
 identities ([[command:gate-red]]). The green record's `flaky` list is copied into the unit's closure record,
-because evidence is not kept (see [[record:closure]] and [[topic:evidence-lookup]]). The report of a base
+because evidence is not kept (see [[record:closure]] and [[topic:evidence-lookup]]). The wave record carries
+`base`, the base the wave measured from — the stories' delivery base that is an ancestor of all the others,
+else the head — `table`, the names of its check table, `checks`, what the judge wrote per check,
+`skipped`, the checks of the table that did not run, each with the reason that held it, and
+`failed`, its capped failure lines ([[command:gate-wave]]). The report of a base
 commit, `local/evidence/_base/<sha12>.xml`, is kept beside the records and is not a record.
 
 The sweep keeps each command check's output beside its record, and each check's sweep data under

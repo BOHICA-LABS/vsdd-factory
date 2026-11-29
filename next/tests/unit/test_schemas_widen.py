@@ -23,7 +23,7 @@ import pytest
 from vsdd.cli.dispatch import empty_of
 from vsdd.config import ConfigError
 from vsdd.config import loads as config_loads
-from vsdd.schema import load_registry, validate
+from vsdd.schema import ANNOTATION_KEYWORDS, load_registry, validate
 
 NEXT = Path(__file__).resolve().parents[2]
 SCHEMAS = NEXT / "plugins" / "vsdd-factory" / "schemas"
@@ -300,72 +300,72 @@ def test_every_field_is_typed_and_required():
                 )
 
 
-#: Keywords of a property or items schema that carry no constraint of their
-#: own: `description` is prose, and `properties` and `required` on a nested
-#: object are that node's own row in the table (WR-schemas-2).
-_UNCONSTRAINING = ("description", "properties", "required")
+#: The annotation keywords, as the shipped checker's own set names them:
+#: identity, display and prose, none of them a constraint. WR-schemas-2
+#: strips them at every depth; everywhere else the shipped schema must equal
+#: the table's expansion. The strip spares a `properties` map's keys: an
+#: annotation keyword there is a property's name (outline-data's `title`),
+#: not an annotation.
+_ANNOTATIONS = ANNOTATION_KEYWORDS
 
 
-def _carved(node: dict) -> dict:
-    """The constraint keywords of a property or items schema, freed of the
-    unconstraining ones."""
-    return {key: value for key, value in node.items() if key not in _UNCONSTRAINING}
+def _stripped(node: object) -> object:
+    """A copy of the schema without its annotation keywords, at every depth."""
+    if isinstance(node, dict):
+        return {
+            key: _named_properties(value) if key == "properties" else _stripped(value)
+            for key, value in node.items()
+            if key not in _ANNOTATIONS
+        }
+    if isinstance(node, list):
+        return [_stripped(item) for item in node]
+    return node
 
 
-def _constraint_problems(name: str, wanted_nodes: dict) -> list[str]:
-    """Where the shipped schema departs from the hand-typed table, in both
-    directions (WR-schemas-2): a keyword the table names and the file lacks
-    or carries at another value, and a constraint the file carries that the
-    table does not name. Each property is compared whole: its keyword set
-    minus the unconstraining ones must equal the table's, and every value
-    with it; an object's nested node is checked as its own row."""
-    nodes = dict(_typed_nodes(raw_of(name)))
-    problems: list[str] = []
-    for path, want in wanted_nodes.items():
-        if path not in nodes:
-            problems.append(f"{name}: no node {path}")
+def _named_properties(properties: dict) -> dict:
+    """A properties map with each of its subschemas stripped; the names stay."""
+    return {name: _stripped(sub) for name, sub in properties.items()}
+
+
+def _expected_node(rows: dict, path: str) -> dict:
+    """The schema node the table's row at `path` describes: an object with
+    every property of its row, required as designed, objects open (D2). A
+    property whose own node has its row of the table — an array's object
+    items, or a nested object as survey's holdout — takes that row's node
+    whole, so the comparison reaches every depth (WR-schemas-2)."""
+    row = rows[path]
+    properties = {}
+    for key, fragment in row["properties"].items():
+        child = f"{path}.{key}" if path else key
+        if child in rows:
+            properties[key] = _expected_node(rows, child)
             continue
-        node = nodes[path]
-        want_props = want["properties"]
-        if list(node["properties"]) != list(want_props):
-            problems.append(f"{name}{path}: properties {list(node['properties'])} != {list(want_props)}")
-        if sorted(node.get("required", [])) != sorted(want["required"]):
-            problems.append(f"{name}{path}: required {node.get('required', [])} != {want['required']}")
-        if "additionalProperties" in node:
-            problems.append(f"{name}{path}: additionalProperties must be absent (objects stay open)")
-        for key, fragment in want_props.items():
-            sub = node["properties"][key]
-            carried = set(sub) - set(_UNCONSTRAINING)
-            if carried != set(fragment):
-                problems.append(f"{name}{path}.{key}: keywords {sorted(carried)} != {sorted(fragment)}")
-                continue
-            for keyword, wanted_value in fragment.items():
-                if keyword == "items":
-                    items_carved = _carved(sub.get("items", {}))
-                    if items_carved != wanted_value:
-                        problems.append(f"{name}{path}.{key}: items {items_carved!r} != {wanted_value!r}")
-                elif sub[keyword] != wanted_value:
-                    problems.append(f"{name}{path}.{key}: {keyword} {sub[keyword]!r} != {wanted_value!r}")
-    return problems
+        node = dict(fragment)
+        items_path = f"{child}[]"
+        if items_path in rows:
+            node["items"] = _expected_node(rows, items_path)
+        properties[key] = node
+    expected = {"type": "object", "properties": properties}
+    if row["required"]:
+        expected["required"] = list(row["required"])
+    return expected
 
 
 def test_constraints_match_the_designs():
-    """T3 as a structural walk, the whole constraint tree both ways
-    (WR-schemas-2): at every node of the seven and of survey.config, the
-    property list, each property's full keyword set with every value (type,
-    enum, minimum, maximum, the carved items), the required list and the
-    absence of additionalProperties; and no node the table does not name."""
-    for name, wanted_nodes in CONSTRAINTS.items():
-        problems = _constraint_problems(name, wanted_nodes)
-        assert not problems, f"{name}: " + "; ".join(problems)
+    """T3 as whole-tree equality, the change of approach WR-schemas-2 asks:
+    each of the seven shipped files, and the config member of survey, with
+    the annotations ($schema, $id, title, description) stripped at every
+    depth, equals the schema expanded from the CONSTRAINTS table. A keyword
+    anywhere the table does not name — a combinator at a root or beside a
+    type, an unnamed property or node, a constraint added or moved, a closed
+    object — breaks the equality, at the roots and nested alike."""
     for name in SEVEN:
-        unnamed = {path for path, _ in _typed_nodes(raw_of(name))} - set(CONSTRAINTS[name])
-        assert not unnamed, f"{name}: nodes the table does not name: {sorted(unnamed)}"
-    config_nodes = {
-        path for path, _ in _typed_nodes(raw_of("survey")) if path == "config" or path.startswith("config.")
-    }
-    unnamed = config_nodes - set(CONSTRAINTS["survey"])
-    assert not unnamed, f"survey: config nodes the table does not name: {sorted(unnamed)}"
+        shipped = _stripped(raw_of(name))
+        expected = _expected_node(CONSTRAINTS[name], "")
+        assert shipped == expected, f"{name}: the shipped schema departs from the table"
+    config = _stripped(raw_of("survey")["properties"]["config"])
+    expected = _expected_node(CONSTRAINTS["survey"], "config")
+    assert config == expected, "survey: config departs from the table"
 
 
 # ---------------------------------------------------------------------- T4
@@ -719,3 +719,44 @@ def test_ref_and_proven_are_declared():
     proven_as_text = {**verified, "proven": "VP-9.01.001"}
     errors = validate(proven_as_text, schema_of("closure-record"), REGISTRY)
     assert any("expected array, got string" in str(e) for e in errors)
+
+
+# ------------------------------------------------------------ WB-gate-wave-8
+
+
+def test_wave_record_fields_are_declared():
+    """The wave gate's own record fields (WB-gate-wave-8; plan gate-wave.md
+    3.5) are declared by the evidence schema, typed as `gate_wave` writes
+    them: `base`, the base the wave measured from; `table`, the check names
+    in table order; `checks`, the judge's per-check metrics — passed,
+    seconds, exit, a check's own counts beside them, its objects open;
+    `skipped`, the checks that did not run, each with the reason that held
+    it; and `failed`, the capped failure lines. None is required: a red or
+    green record, which carries no wave field, stays valid."""
+    properties = _stripped(raw_of("evidence-record")["properties"])
+    assert properties["base"] == {"type": "string"}
+    assert properties["table"] == {"type": "array", "items": {"type": "string"}}
+    checks = properties["checks"]
+    assert checks["type"] == "object"
+    assert checks["additionalProperties"] == {
+        "type": "object",
+        "properties": {
+            "passed": {"type": "boolean"},
+            "seconds": {"type": "number"},
+            "exit": {"type": "integer"},
+        },
+    }
+    assert properties["failed"] == {"type": "array", "items": {"type": "string"}}
+    assert properties["skipped"] == {"type": "object", "additionalProperties": {"type": "string"}}
+    required = raw_of("evidence-record")["required"]
+    for key in ("base", "table", "checks", "failed", "skipped"):
+        assert key not in required, key
+
+    wave = json.loads((FIXTURES / "evidence-record" / "valid_wave.json").read_text(encoding="utf-8"))
+    assert wave["skipped"], "the wave fixture shows a populated skipped map"
+    assert all(isinstance(reason, str) for reason in wave["skipped"].values()), wave["skipped"]
+    assert not validate(wave, schema_of("evidence-record"), REGISTRY)
+    for name in ("red", "green"):
+        record = json.loads((FIXTURES / "evidence-record" / f"valid_{name}.json").read_text(encoding="utf-8"))
+        assert not any(key in record for key in ("base", "table", "checks", "failed", "skipped")), name
+        assert not validate(record, schema_of("evidence-record"), REGISTRY), name

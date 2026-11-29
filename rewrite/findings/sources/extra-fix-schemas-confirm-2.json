@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-schemas-C2-1",
+    "origin": "fix-schemas, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fixtures/schemas/evidence-record/valid_wave.json",
+    "problem": "Caused by the fix of fix-schemas-C1-1. The wave fixture's populated `skipped` map holds a reason that no wave record carries: `\"skipped\": {\"build\": \"not built yet\"}`, with `build` in `table`. gate_wave._measured writes the record's `skipped` as `dict(measured.metrics[\"skipped\"])` (gate_wave.py:686): the reasons treejob._judge_all took from each row's due() (treejob.py:342). For the build row that reason is `commands.build is not configured` (gate_wave._due_when_configured, gate_wave.py:1410-1412). `not built yet` is gate_wave._not_built's reason for a design name that has no row at all (DESIGN_CHECKS, gate_wave.py:87). It is added to the output's metrics only, after the record is written (gate_wave.py:706) and on the cached path (gate_wave.py:554). It never reaches a record, and it never applies to `build`, which has a row. The gate-wave unit's own test states the rule (tests/unit/test_gate_wave_cli.py::test_cached_keeps_skipped_reasons, WR-gate-wave-17: \"'not built yet' is only for a design name with no row at all\"; it expects `commands.build is not configured` for build). The fixture therefore contradicts the description the fix gave the field (\"each with the reason due() gave\") and the fixer's account (\"the code's own 'not built yet' reason\"). A later reader of the record would take from it a value the record never holds. Nothing is refused: the schema types the reasons as strings, and every check passes.",
+    "proposed_resolution": "In next/tests/unit/fixtures/schemas/evidence-record/valid_wave.json, make the map `\"skipped\": {\"build\": \"commands.build is not configured\"}`. In next/tests/unit/test_schemas_widen.py::test_wave_record_fields_are_declared, after the assertion that the map is populated, add `assert \"not built yet\" not in wave[\"skipped\"].values()`, with a comment that a record's reasons are due()'s, because gate_wave._measured writes the record before _not_built runs. Break: put `not built yet` back in the fixture, and the test fails.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  }
+]
