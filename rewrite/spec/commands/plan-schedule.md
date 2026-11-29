@@ -25,7 +25,15 @@ integration branch; for an empty repository it records 'no suite yet' and requir
 Readiness: "The plan gate requires `chore` stories in `E-0` for what the project lacks ... `vsdd plan
 schedule` puts the scaffold story alone in the first wave, so every other story starts after the build and
 test commands exist." The wave map is stored once, in the plan's closure record
-([[topic:stored-and-derived]], [[record:closure]]) — and only when the gate passes. The layering
+([[topic:stored-and-derived]], [[record:closure]]) — and only when the gate passes. The gate is judged
+over the layout the job is about to store: the job layers the plan first and evaluates the plan gate on
+those waves, stored or not — a first schedule has none stored — so a wave whose contracts no scenario
+covers fails `P-SCEN` there, before anything is stored (fix-gate-plan-C2-2). A plan no wave can take is
+judged as it lies: the gate fails on the graph findings the checks name — a ring, a dependency neither in
+the cycle nor done — nothing is stored, and the layering's refusal to the job layer stands only when every
+check passed (fix-plan-schedule-C1-1). A job killed between its
+evaluation and its store leaves nothing written; the next run layers, evaluates and stores the same
+layout again. The layering
 (D11) copies every wave with a closure record and every story's place in `moved`, then puts each
 unplaced `repo-setup` chore alone, then each `toolchain` chore alone, by id; then a wave takes
 the stories whose dependencies are done or placed earlier, by priority then id, up to
@@ -35,7 +43,10 @@ a wave with no scenario is explained when its stories cite no contract or a late
 cites one. The estimate (D5): a story counts 4, 1 for a tests stage, one per pass of the configured
 `convergence.passes`, 1 if `demo`; plus 3 a wave. The job is keyed by the plan's digest: a plan edited while the
 job runs is named inside the closure's write, and nothing is stored ([[command:gate-plan]] 3.3's
-staleness is its cure).
+staleness is its cure). The write layers the plan again before it stores: the digest covers the story
+files, not the layering's other inputs — `moved`, the stored waves, the wave closures, `admitted_by`,
+the deliveries, `limits.stories_per_wave_run` — and a layout other than the judged one refuses
+(`plan_moved`) (fix-plan-schedule-C1-3).
 
 ## Who may call it
 

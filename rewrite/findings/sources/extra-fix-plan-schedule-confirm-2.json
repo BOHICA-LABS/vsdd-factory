@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-plan-schedule-C2-1",
+  "origin": "fix-plan-schedule, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work, metrics['scheduled'])",
+  "problem": "Caused by this round's fix for fix-plan-schedule-C1-2. The rule broken: metrics.scheduled has one meaning, gate-plan.md 3.3's 'waves stored and current', and gate_plan.evaluate computes it as bool(waves) with no P-WAVES finding. schedule.work now sets metrics['scheduled'] = bool(passed), so a schedule that passes and stores an empty layout answers scheduled true, and the plain gate plan that follows answers scheduled false over the same stored state. Measured on the tree at the mark 14d1a6f3, through the unit's _work (base_cases stand-in): gp.project with its one story S-1.01 admitted by another run (closure_update(root, 'c-1', 'story', 'S-1.01', admitted_by='r-other')) and the covering scenario HS-001 answered 'work: ok True passed True scheduled True waves {} []'. The stored waves were {}. Then dispatch.main(['gate', 'plan', '--json']) answered 'exit 0, passed True, scheduled False'. At the mark 2361e338 the job took evaluate's bool(layout), which is False there, so its answer agreed with gate plan's. This needs a cycle whose stories are all done or admitted by other runs. It is off the path of ordinary use.",
+  "proposed_resolution": "In schedule.work, set metrics['scheduled'] = bool(passed and metrics.get('waves')) after the store branch. On the pass path, metrics['waves'] is the stored map that _store_waves returns, so the metric is true only when this run stored a non-empty layout, which evaluate would then also call scheduled. The failing path stays false. Test in test_gate_plan_schedule.py: gp.project, then closure_update story S-1.01 admitted_by 'r-other', then _covering_scenario. _work should answer passed True and metrics.scheduled False, and dispatch.main gate plan afterwards should answer metrics.scheduled False too. Keep the two assertions test_t22_work_judges_the_layout_it_stores already makes. Break: bool(passed) alone. The new test then fails, answering True.",
+  "packages": ["G5"],
+  "on_slice_path": false
+ }
+]

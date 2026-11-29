@@ -357,11 +357,15 @@ def _p_text(ctx) -> list[dict]:
                     if not under:
                         # the criterion's id is the subject: two empty
                         # criteria are two findings with two keys, and the
-                        # failure lines name which one to write
-                        criterion = stripped.rstrip(":")
+                        # failure lines name which one to write — the id as
+                        # the story writes it, never the whole heading line
+                        # with its hashes and cited contract, and never
+                        # capitalized out of the story's own casing
+                        # (fix-gate-plan-C2-1)
+                        criterion = stripped.lstrip("#").strip().split()[0].rstrip(":")
                         findings.append(PL.finding(
                             story["rel"], "P-TEXT:empty_criterion",
-                            f"{story['id']} has an {criterion.capitalize()} "
+                            f"{story['id']} has a criterion {criterion} "
                             "with no text under it", PL.owner_of("stories"),
                             category="traceability", subject=criterion))
                 continue
@@ -584,14 +588,20 @@ def _run_checks(ctx, scopes: tuple[str, ...]) -> tuple[list[dict], list[str]]:
 
 
 def evaluate(project, cycle: str, *, for_schedule: bool = False,
-             measured_suite: str = "") -> tuple[bool, list[dict], list[str], dict]:
+             measured_suite: str = "",
+             waves: dict | None = None) -> tuple[bool, list[dict], list[str], dict]:
     """The plan checks over the whole cycle (plan gate-plan.md 3.3): passed,
     the findings, the failure lines, and the metrics but for
     ``findings_total``. Shared by the command and the schedule job; the job
     evaluates ``for_schedule``, which silences the staleness finding its own
     run is about to cure, and passes the baseline suite it measured, which
     the readiness lacks read (D9: a measured suite ``none`` or
-    ``no_report`` is the harness lack)."""
+    ``no_report`` is the harness lack). ``waves`` — the schedule job passes
+    the layout it is about to store — is judged instead of the stored waves,
+    which a first schedule has none of: the wave rows, the stories by wave
+    and the scenario assignment read it, so P-SCEN measures the coverage of
+    the layout that will be stored, not of a layout that is not there
+    (fix-gate-plan-C2-2)."""
     from ..state.decisions import story_done
     from ..state.store import root_of
 
@@ -599,7 +609,8 @@ def evaluate(project, cycle: str, *, for_schedule: bool = False,
     config = _config(root)
     stories = PL.stories_of(root, cycle)
     closure = _plan_closure(root, cycle)
-    waves = (closure.get("waves") or {}) if closure else {}
+    if waves is None:
+        waves = (closure.get("waves") or {}) if closure else {}
     from .schedule import scenario_assignment, scenario_contracts_by_id
     from .schedule import stories_by_wave
 

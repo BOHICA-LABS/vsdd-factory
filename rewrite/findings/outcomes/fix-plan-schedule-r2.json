@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-plan-schedule-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In schedule.work the job's own metrics.scheduled is set to bool(passed and metrics.get('waves')) after the store branch, so the metric keeps its one meaning, gate-plan.md 3.3's 'waves stored and current' as gate_plan.evaluate computes it (bool(waves) with no P-WAVES finding). Past the store, metrics.waves holds the stored map _store_waves read back, so the metric is true only when this run judged the plan gate and stored a layout that holds a wave; the failing path stays false, which keeps fix-plan-schedule-C1-2, and a passing schedule that stores an empty layout now answers false, agreeing with the plain gate plan that reads the same stored state. The two assertions test_t22_work_judges_the_layout_it_stores makes are unchanged and hold. rewrite/spec/commands/plan-schedule.md was checked and says nothing about the scheduled metric that would now read otherwise, so it is untouched.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_empty_layout_answers_not_scheduled, new: gp.project, closure_update story S-1.01 admitted_by 'r-other', the covering scenario HS-001; the work answers ok True, passed True, waves {} and scheduled False, and dispatch.main gate plan --json after it answers exit 0, passed True, scheduled False. Proven against the break on a scratch copy of the tree with bool(passed) alone: the new test failed there, assert True is False; it passes in the worktree, and the whole test_gate_plan_schedule.py file is 18 passed."
+  }
+]

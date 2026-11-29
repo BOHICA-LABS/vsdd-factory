@@ -49,6 +49,18 @@ def _work(root, run: str = "r-1", *, digest: str | None = None,
         return schedule.work(ctx)
 
 
+def _covering_scenario(root) -> None:
+    """The holdout scenario covering the contract the stories cite: the job
+    judges the layout it stores, so its wave checks run on a first schedule
+    too and the fixtures carry the scenario (fix-gate-plan-C2-2)."""
+    from tests.unit.state_fixtures import spec_file
+
+    spec_file(root, ".factory/holdout/HS-001.md",
+              "---\nid: HS-001\ntitle: The scenario\nstatus: active\n"
+              "contracts: [BC-1.01.001]\ncategory: ui\nmust_pass: true\n---\n\n"
+              "## The scenario\nIt holds.\n")
+
+
 def test_t22_real_job_pending_then_stored(tmp_path):
     """1.4 row 3 through the real job: ``--wait 0`` is pending at once; a
     run whose plan is not there yet is keyed by its digest; the failing
@@ -60,7 +72,10 @@ def test_t22_real_job_pending_then_stored(tmp_path):
 
     root = gp.project(tmp_path)
     set_keys(root, "limits", stories_per_wave_run=1)
-    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    # S-1.02 cites nothing: its wave is self-sufficient (D13) and only W-01
+    # needs the covering scenario
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[]))
+    _covering_scenario(root)
     record = run_begin(root, scope="plan", workflow="plan", subject="",
                        session=gp.SESSION, cycle="c-1")
     begun_run = record["run"]
@@ -99,6 +114,112 @@ def test_t22_failing_gate_stores_nothing(tmp_path):
 
     record = evidence_read(root, "plan", "plan", output["sha"])
     assert record is not None and record["passed"] is False
+
+
+def test_t22_work_judges_the_layout_it_stores(tmp_path):
+    """The first schedule (fix-gate-plan-C2-2): the work layers the plan
+    first and judges the plan gate over that layout — the waves it is about
+    to store, not the stored ones it has none of — so a wave whose contracts
+    no scenario covers answers ``passed`` false with the P-SCEN finding for
+    the wave, and stores nothing; with the covering scenario the same work
+    passes and stores. The break evaluates over the stored waves again: the
+    first schedule skips the wave checks, answers ``passed`` true and
+    stores anyway."""
+    from vsdd.state.cycles import closure_read
+
+    root = gp.project(tmp_path)
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    output = _work(root)
+    assert output["passed"] is False, output["failures"]
+    # the job's metric says what its run did, not what the evaluation saw:
+    # a failing first schedule scheduled nothing (fix-plan-schedule-C1-2)
+    assert output["metrics"]["scheduled"] is False, output["metrics"]
+    assert any(one["key"] == "P-SCEN:uncovered:.factory/holdout:W-01"
+               for one in output["findings"]), output["findings"]
+    assert any("no scenario covers" in one for one in output["failures"])
+    assert not ((closure_read(root, "c-1", "plan", "") or {}).get("waves"))
+    # the covering scenario the product-owner writes: the same job now
+    # passes and stores the layout it judged
+    _covering_scenario(root)
+    output = _work(root, "r-2")
+    assert output["passed"] is True, output["failures"]
+    assert output["metrics"]["scheduled"] is True, output["metrics"]
+    stored = closure_read(root, "c-1", "plan", "")["waves"]
+    assert stored and "W-01" in stored, stored
+
+
+def test_t22_empty_layout_answers_not_scheduled(tmp_path):
+    """``metrics.scheduled`` keeps its one meaning — gate-plan.md 3.3's waves
+    stored and current (fix-plan-schedule-C2-1): a cycle whose only story is
+    admitted by another run layers into no wave, so the job passes, stores
+    the empty layout, and answers ``scheduled`` false, as the plain gate plan
+    over the same stored state does. The break, ``bool(passed)`` alone,
+    answers true."""
+    import io
+    import json
+
+    from vsdd.cli import dispatch
+    from vsdd.state.cycles import closure_update
+
+    root = gp.project(tmp_path)
+    closure_update(root, "c-1", "story", "S-1.01",
+                   lambda record: record.update(admitted_by="r-other"))
+    _covering_scenario(root)
+    output = _work(root)
+    assert output["ok"] is True, output
+    assert output["passed"] is True, output["failures"]
+    assert output["metrics"]["waves"] == {}, output["metrics"]
+    assert output["metrics"]["scheduled"] is False, output["metrics"]
+
+    # the plain gate plan after the job answers the same over the stored state
+    out, err = io.StringIO(), io.StringIO()
+    code = dispatch.main(["-C", str(root), "gate", "plan", "--json"],
+                         stdout=out, stderr=err, stdin_tty=True,
+                         environ={"HOME": str(Path(root).parent)})
+    assert code == 0, err.getvalue()
+    answer = json.loads(out.getvalue())
+    assert answer["passed"] is True, answer["failures"]
+    assert answer["metrics"]["scheduled"] is False, answer["metrics"]
+
+
+def test_t22_unlayerable_plan_is_judged_not_crashed(tmp_path):
+    """The plan that does not layer is a gate failure with its findings, not
+    a job crash (fix-plan-schedule-C1-1): a ring in ``depends_on`` and a
+    dependency on a story neither in the cycle nor done come out as the
+    P-GRAPH findings, with a failing evidence record and no stored waves —
+    the fixes route back to the story-writer. The break calls ``layer_now``
+    outside the handler: the ValueError then crashes the work and the test
+    fails with it."""
+    from vsdd.state.cycles import closure_read
+    from vsdd.state.gate_evidence import evidence_read
+
+    root = gp.project(tmp_path)
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02",
+                                               depends_on=["S-1.01"]))
+    gp.write_story(root, "S-1.01", gp.story_md("S-1.01",
+                                               depends_on=["S-1.02"]))
+    _covering_scenario(root)
+    output = _work(root)
+    assert output["ok"] is True, output
+    assert output["passed"] is False
+    assert any(one["key"] == "P-GRAPH:ring:ring: S-1.01 -> S-1.02 -> S-1.01"
+               for one in output["findings"]), output["findings"]
+    record = evidence_read(root, "plan", "plan", output["sha"])
+    assert record is not None and record["passed"] is False
+    assert not ((closure_read(root, "c-1", "plan", "") or {}).get("waves"))
+
+    # a dependency on a story the cycle does not hold: named, and nothing
+    # stored
+    root = gp.project(tmp_path / "dangling")
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02",
+                                               depends_on=["S-1.77"]))
+    _covering_scenario(root)
+    output = _work(root)
+    assert output["ok"] is True and output["passed"] is False
+    assert any(one["key"] ==
+               "P-GRAPH:dangling:.factory/stories/E-1/S-1.02.md:S-1.77"
+               for one in output["findings"]), output["findings"]
+    assert not ((closure_read(root, "c-1", "plan", "") or {}).get("waves"))
 
 
 def test_t22_real_job_names_the_base_cases_refusal(tmp_path):
@@ -164,6 +285,7 @@ def test_t24_baseline_suite_rows(tmp_path):
 
     root = gp.project(tmp_path)
     set_keys(root, "commands", test="true", test_report="junit:build/junit.xml")
+    _covering_scenario(root)
     output = _work(root)
     assert output["metrics"]["baseline"]["suite"] == "passing"
     assert output["metrics"]["baseline"]["tests"] == 2
@@ -259,6 +381,7 @@ def test_t25_break_edit_between_outside_check_and_write(tmp_path, monkeypatch):
 
     root = gp.project(tmp_path)
     gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    _covering_scenario(root)
     config = _config(root)
     job = schedule.job_spec(cycle="c-1", plan_digest=gate_plan.plan_sha(root, "c-1"),
                             run="r-1", sha=gate_plan.plan_sha(root, "c-1"))
@@ -357,6 +480,7 @@ def test_t25_plan_edited_under_the_job(tmp_path):
 
     root = gp.project(tmp_path)
     gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    _covering_scenario(root)
     stale = schedule.job_spec(cycle="c-1", plan_digest="0" * 16, run="r-1",
                               sha="0" * 16)
     log = Path(root) / ".factory" / "local" / "tmp" / "s2.log"
@@ -386,6 +510,34 @@ def test_t25_plan_edited_under_the_job(tmp_path):
     first = json.dumps(closure_read(root, "c-1", "plan", ""), sort_keys=True)
     _work(root, "r-2")
     assert json.dumps(closure_read(root, "c-1", "plan", ""), sort_keys=True) == first
+
+
+def test_t25_store_relayers_inside_the_lock(tmp_path, monkeypatch):
+    """The store refuses a layout the gate did not judge
+    (fix-plan-schedule-C1-3): the digest covers the story files only, so
+    the closure's write layers the plan again — a limit changed under the
+    evaluation leaves the judged layout stale, the write refuses and
+    nothing is stored. The break drops the comparison: the stale layout is
+    stored."""
+    from tests.unit._repo import set_keys
+    from vsdd.state.cycles import closure_read
+
+    root = gp.project(tmp_path)
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    _covering_scenario(root)
+    real_evaluate = gate_plan.evaluate
+
+    def evaluate_then_limit(*args, **kwargs):
+        # the change lands under the evaluation, after its inputs were read
+        result = real_evaluate(*args, **kwargs)
+        set_keys(root, "limits", stories_per_wave_run=1)
+        return result
+
+    monkeypatch.setattr(gate_plan, "evaluate", evaluate_then_limit)
+    with pytest.raises(PlanRefused) as excinfo:
+        _work(root)
+    assert "changed during scheduling" in str(excinfo.value)
+    assert not ((closure_read(root, "c-1", "plan", "") or {}).get("waves"))
 
 
 def test_t23_delivered_dependency_layers(tmp_path):
@@ -455,7 +607,10 @@ def test_t23_fixed_wave_is_copied_as_stored(tmp_path):
 
     root = gp.project(tmp_path)
     set_keys(root, "limits", stories_per_wave_run=1)
-    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    # S-1.02 cites nothing: its wave is self-sufficient (D13), W-01 is the
+    # covered one
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[]))
+    _covering_scenario(root)
     output = _work(root)
     assert output["passed"] is True, output["failures"]
     stored = closure_read(root, "c-1", "plan", "")["waves"]
@@ -494,7 +649,10 @@ def test_p4_move_stories(tmp_path):
 
     root = gp.project(tmp_path)
     set_limits(root, 1)
-    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    # S-1.02 cites nothing: its wave is self-sufficient (D13), W-01 is the
+    # covered one
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[]))
+    _covering_scenario(root)
     _work(root)
     moved = schedule.move_stories(root, "c-1", "W-01", ["S-1.01"])
     assert moved == "W-02"

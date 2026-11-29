@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-plan-schedule-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In schedule.work the layout is now layered inside a try/except ValueError: on a ValueError the unlayered exception is kept and the evaluation runs with waves={} — the empty layout skips only the wave-scoped checks, so P-GRAPH still names the ring ('P-GRAPH:ring:ring: S-1.01 -> S-1.02 -> S-1.01') and the dangling dependency ('P-GRAPH:dangling:.factory/stories/E-1/S-1.02.md:S-1.77') — the gate answers passed false with those findings, the failing evidence record is written and nothing is stored. Only when the evaluation passed does the work re-raise the layering's ValueError (test_t23_delivered_dependency_layers' pytest.raises row keeps holding: the admitted-and-not-delivered story produces no P-GRAPH finding, so the job still fails the way the job layer turns into the job's error). The job no longer answers the worker's crash shape for a plan the story-writer must fix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_unlayerable_plan_is_judged_not_crashed (ring: ok true, passed false, the ring key, a failing evidence record, no stored waves; dangling: the dangling key, no stored waves). Break verified in a scratch copy: layer_now called outside the handler fails the test with ValueError ('the plan does not layer; no wave can take: S-1.01, S-1.02')."
+  },
+  {
+    "id": "fix-plan-schedule-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In schedule.work the job's own metric now answers what the run did: metrics['scheduled'] = bool(passed) is set after the store branch, so a failing first schedule answers scheduled false (nothing was stored, whatever the evaluation's bool(waves) said) and a covered store answers scheduled true. evaluate's metric is untouched for the gate command's path.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (work); test next/tests/unit/test_gate_plan_schedule.py::test_t22_work_judges_the_layout_it_stores now asserts metrics.scheduled is False on the failing first schedule and True after the covered store. Break verified in a scratch copy: the assignment dropped fails the first assertion ('assert True is False')."
+  },
+  {
+    "id": "fix-plan-schedule-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Inside _store_waves's mutate, after the digest check, the plan is layered again (layer_now(root, cycle)) and a layout other than the judged one raises PlanRefused('plan_moved', 'the plan changed during scheduling; run this again'); the docstring no longer claims the digest guarantees the layering — it names what else the layering reads (moved, the stored waves, the wave closures, admitted_by, story_done, stories_per_wave_run). The spec page rewrite/spec/commands/plan-schedule.md now says the write layers the plan again before it stores and refuses when the layout is not the judged one. Heals overlap through the plan_moved refusal instead of storing an unjudged layout.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py (_store_waves); test next/tests/unit/test_gate_plan_schedule.py::test_t25_store_relayers_inside_the_lock wraps gate_plan.evaluate so it sets limits.stories_per_wave_run=1 after evaluating a two-story plan, and asserts PlanRefused and no stored waves. Break verified in a scratch copy: the comparison dropped fails with 'DID NOT RAISE PlanRefused'."
+  }
+]

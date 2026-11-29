@@ -2,8 +2,10 @@
 (D11), the scenario assignment (D13), the estimate (D5), the baseline check,
 and the two names ``gate wave`` consumes (P4).
 
-The heavy half runs as the job's work (:func:`work`): it measures the plan
-gate again in the worker, stores the waves once the plan's digest still
+The heavy half runs as the job's work (:func:`work`): it layers the plan
+first and measures the plan gate over that layout in the worker — the waves
+the job is about to store, judged even when nothing is stored yet
+(fix-gate-plan-C2-2) —, stores those waves once the plan's digest still
 equals the job's (5.2, T25), and records the baseline suite measured at the
 integration head. :func:`layer` and :func:`estimate` are pure.
 """
@@ -407,10 +409,19 @@ def attach(root, job, *, wait, retry):
 def work(ctx) -> dict:
     """The job's work (plan gate-plan.md 3.4): the baseline suite measured
     first — a failing baseline fails the job before anything is stored —
-    then the plan gate's checks with the measured suite (D9's harness lack
-    reads it), the waves stored when the gate passes and the plan's digest
-    still equals the job's (5.2), and the one evidence record last. A killed
-    worker is restarted by ``attach`` and writes the same (T25)."""
+    then the layout computed and the plan gate's checks judged over it, the
+    waves the job is about to store and not the stored ones a first
+    schedule has none of (fix-gate-plan-C2-2), with the measured suite the
+    readiness lacks read (D9); the same layout stored when the gate passes
+    and the plan's digest still equals the job's (5.2), and the one
+    evidence record last. A plan no wave can take is judged as it lies: the
+    checks name it — P-GRAPH's ring, a dependency neither in the cycle nor
+    done — the gate fails on their findings and nothing is stored, and the
+    layering's ``ValueError`` is raised only when every check passed
+    (fix-plan-schedule-C1-1). The job's kill point sits between the
+    evaluation and the store: a killed worker leaves nothing stored and no
+    record, and the next run layers, evaluates and stores the same layout
+    again — ``attach`` restarts it and it writes the same (T25)."""
     from ..config import load
     from ..state.store import root_of
 
@@ -422,13 +433,30 @@ def work(ctx) -> dict:
     head, baseline = _baseline(root, config, ctx)
     from . import gate_plan
 
-    result = gate_plan.evaluate(root, cycle, for_schedule=True,
+    layout, unlayered = {}, None
+    try:
+        layout = layer_now(root, cycle)
+    except ValueError as exc:
+        # a plan no wave can take is judged as it lies: the checks name it
+        # (P-GRAPH's ring, a dependency neither in the cycle nor done) and
+        # the gate fails with their findings (fix-plan-schedule-C1-1)
+        unlayered = exc
+    result = gate_plan.evaluate(root, cycle, for_schedule=True, waves=layout,
                                 measured_suite=str(baseline.get("suite", "")))
     passed, findings, failures, metrics = result
+    if unlayered is not None and passed:
+        raise unlayered
     if passed:
-        stored = _store_waves(root, cycle, digest_at_key, config)
+        stored = _store_waves(root, cycle, digest_at_key, config, layout)
         metrics.update(stored)
         metrics["baseline"] = {"head": head, **baseline}
+    # the job's own answer: ``scheduled`` keeps its one meaning — gate-plan.md
+    # 3.3's waves stored and current, what ``evaluate`` computes as
+    # ``bool(waves)`` (C1-2: a failing job scheduled nothing). Past the store
+    # the metric holds the stored map ``_store_waves`` read back, so a layout
+    # that holds no wave answers false, as the plain gate plan over the same
+    # stored state does (fix-plan-schedule-C2-1)
+    metrics["scheduled"] = bool(passed and metrics.get("waves"))
     record_sha = str(ctx.args.get("sha", ""))
     evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=record_sha, passed=passed)
     output = PL.gate_result(
@@ -443,10 +471,17 @@ def work(ctx) -> dict:
     return output
 
 
-def _store_waves(root, cycle: str, digest_at_key: str, config) -> dict:
+def _store_waves(root, cycle: str, digest_at_key: str, config,
+                 layout: dict) -> dict:
     """Waves inside ``closure_update`` once the digest computed there equals
-    the job's (5.2); nothing stored when the gate fails is enforced by the
-    caller. Raises :class:`PlanRefused` when the plan changed."""
+    the job's (5.2); the layout stored is the one the gate judged — the
+    digest covers the story files only, so inside the lock the plan is
+    layered again (the layering also reads ``moved``, the stored waves, the
+    wave closures, ``admitted_by``, ``story_done`` and the
+    stories-per-wave limit) and a layout other than the judged one refuses
+    (fix-plan-schedule-C1-3). Nothing stored when the gate fails is
+    enforced by the caller. Raises :class:`PlanRefused` when the plan
+    changed."""
     from ..state import digests
     from ..state.cycles import closure_update
 
@@ -457,8 +492,10 @@ def _store_waves(root, cycle: str, digest_at_key: str, config) -> dict:
         if current != digest_at_key:
             raise PL.PlanRefused("plan_moved", "the plan changed during scheduling; "
                                  "run this again")
-        layout = layer_now(root, cycle)
-        record["waves"] = layout
+        if layer_now(root, cycle) != layout:
+            raise PL.PlanRefused("plan_moved", "the plan changed during scheduling; "
+                                 "run this again")
+        record["waves"] = dict(layout)
         record["digest"] = current
 
     closure_update(root, cycle, "plan", "", mutate)

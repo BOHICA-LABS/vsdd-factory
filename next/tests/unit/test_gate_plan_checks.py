@@ -212,7 +212,7 @@ def test_t10_points(tmp_path):
     assert "S-1.03" not in ids and "S-1.04" not in ids
 
 
-def test_t11_placeholder_text(tmp_path):
+def test_t11_placeholder_text(tmp_path, monkeypatch):
     """T11: P-TEXT — the skeleton line, an empty criterion, an empty title;
     the words as a heading pass (the break strips ``#`` first)."""
     root = gp.project(tmp_path)
@@ -255,6 +255,26 @@ def test_t11_placeholder_text(tmp_path):
     assert any("S-1.06" in one["key"] for one in empties), empties
     assert not any("S-1.07" in one["key"] for one in empties), empties
     assert not any("S-1.08" in one["key"] for one in empties), empties
+    # the placeholder's subject is the skeleton line itself, so a template
+    # of two placeholder lines gives two findings with two distinct keys —
+    # no shipped input shows it (the template has one non-heading line), the
+    # two lines stand in (fix-gate-plan-C2-1 part 2)
+    monkeypatch.setattr(gate_plan, "_SKELETON_LINES",
+                        ("First placeholder line.", "Second placeholder line."))
+    gp.write_story(root, "S-1.09", gp.story_md(
+        "S-1.09", title="The ninth",
+        extra="First placeholder line.\nSecond placeholder line.\n"))
+    passed, findings, _, _ = _evaluated(root)
+    placeholders = [one for one in findings
+                    if "P-TEXT:placeholder" in one["key"]
+                    and "S-1.09" in one["key"]]
+    assert len(placeholders) == 2, placeholders
+    keys = {one["key"] for one in placeholders}
+    assert len(keys) == 2, placeholders
+    assert any(one["key"].endswith(":First placeholder line.")
+               for one in placeholders), placeholders
+    assert any(one["key"].endswith(":Second placeholder line.")
+               for one in placeholders), placeholders
 
 
 def test_t12_lacks(tmp_path, monkeypatch):
@@ -433,6 +453,16 @@ def test_two_subjects_two_findings_two_keys(tmp_path):
         for subject in subs:
             assert any(subject in one["key"] for one in rows), (check_id, rows)
         assert all(one["location"]["path"] for one in rows), (check_id, rows)
+    # P-TEXT:empty_criterion's subject is the criterion's id, not the whole
+    # heading line, and the title names the criterion as the story writes it
+    # (fix-gate-plan-C2-1)
+    empty = [one for one in findings
+             if one["key"].startswith("P-TEXT:empty_criterion:")]
+    assert len(empty) == 2, empty
+    for ident in ("AC-2", "AC-3"):
+        row = next(one for one in empty if one["key"].endswith(f":{ident}"))
+        assert ident in row["title"], (ident, row)
+        assert f"criterion {ident} with no text under it" in row["title"], row
     # P-CITE: one finding per citing story and unknown id — three here; the
     # one id cited by both stories carries two keys, and the failure lines
     # are pairwise distinct, each naming the story to fix
@@ -484,20 +514,31 @@ def _run_schedule(root, run: str = "r-1"):
 
 
 def test_t13_waves_current_and_stale(tmp_path):
-    """T13: without waves ``scheduled`` is false; the schedule stores them
-    and the plan gate is current; a dependency gained afterwards stales the
+    """T13: without waves ``scheduled`` is false; the schedule judges the
+    layout it is about to store over the covering scenario, stores it, and
+    the plan gate is current (rows 3 and 4: ``passed`` and
+    ``metrics.scheduled``); a dependency gained afterwards stales the
     stored layout."""
     from tests.unit._repo import set_keys
+    from tests.unit.state_fixtures import spec_file
 
     root = gp.project(tmp_path)
     set_keys(root, "limits", stories_per_wave_run=1)
-    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[gp.CONTRACT]))
+    # S-1.02 cites nothing: its wave is self-sufficient (D13); W-01 cites
+    # the contract, and the scenario that covers it is judged over the
+    # fresh layout before the job stores anything (fix-gate-plan-C2-2)
+    gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[]))
+    spec_file(root, ".factory/holdout/HS-001.md",
+              "---\nid: HS-001\ntitle: The scenario\nstatus: active\n"
+              "contracts: [BC-1.01.001]\ncategory: ui\nmust_pass: true\n---\n\n"
+              "## The scenario\nIt holds.\n")
     passed, findings, failures, metrics = _evaluated(root)
     assert metrics["scheduled"] is False
     output = _run_schedule(root)
     assert output["passed"] is True, output["failures"]
     assert output["metrics"]["waves"], output["metrics"]
     result = gate_plan.measure(root, "", "")
+    assert result["passed"] is True, result["failures"]
     assert result["metrics"]["scheduled"] is True, result["failures"]
     # a dependency gained afterwards stales the stored layout: S-1.01 now
     # waits for S-1.02, so the stored W-01 is wrong
@@ -514,6 +555,7 @@ def test_t14_scenarios(tmp_path):
     waves; a wave whose contracts no scenario cites; ids sorted; the counts
     carry no id."""
     from tests.unit.state_fixtures import spec_file
+    from vsdd.state.cycles import closure_update
 
     root = gp.project(tmp_path)
     set_limits(root, 1)
@@ -554,7 +596,12 @@ def test_t14_scenarios(tmp_path):
               gp.CONTRACT_MD.replace("BC-1.01.001", "BC-1.01.003"))
     approve_spec(root, "c-1")
     gp.write_story(root, "S-1.04", gp.story_md("S-1.04", contracts=["BC-1.01.003"]))
-    _work(root)
+    # the job judges the layout before it stores (fix-gate-plan-C2-2), so
+    # the uncovered wave is stored by no schedule: the stored waves the
+    # plain gate judges are seeded with the layout the layering computes
+    closure_update(root, "c-1", "plan", "", lambda record: record.update(
+        waves={"W-01": ["S-1.01"], "W-02": ["S-1.02"], "W-03": ["S-1.03"],
+               "W-04": ["S-1.04"]}))
     passed, findings, failures, _ = _evaluated(root)
     assert passed is False
     assert any("no scenario covers" in one for one in failures), failures
