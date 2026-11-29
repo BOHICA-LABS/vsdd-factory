@@ -687,6 +687,10 @@ rules-order  hunk next/tests/hooks/cases/read-walls.toml
 rules-order  hunk next/tests/hooks/cases/tests-first.toml
 rules-order  hunk next/tests/hooks/test_gate_guard_subcommands.py
 rules-order  hunk next/tests/hooks/test_step_results.py
+# Sanctioned at the close of its third round (2026-11-29): the lint test of quoted placeholders reads the corpus's
+# command fields too (WR-rules-order-12); it stays an expected failure until lint-close quotes the nine rows of
+# other units that are left.
+rules-order  hunk next/tests/lint/test_lint_xref.py
 
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/rules/artifacts.py
 artifacts-rule  own  next/plugins/vsdd-factory/py/vsdd/hooks/edits.py

@@ -3652,4 +3652,34 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
   five pending owner records, the launch files and results since 09:09, `paths.txt`, both launch notes, three
   plan amendments, the two workflow scripts (an agent may read its launch file and the paths file in the
   main checkout), `STATE.md`, `LOG.md`.
+- **After the record** (`ce6c858e`, signed, 11:53; 127 ahead of the remote, nothing pushed): the four landed
+  worktrees dropped. `fix-paths-long` replayed onto the record commit (`d45ca141`); **its full check runs
+  since 11:54**. `rules-secrets` replayed onto the tip (`9b2a852d`; the corpus file resolved additively);
+  with it the plugin is 3,203,010 bytes; its set and a story run started at 11:54.
+- **The real story run from `rules-secrets`'s worktree passed** (11:54 to 11:58: 13 of 13, one attempt, 253 s,
+  $0.47; `results/widen-rules-secrets-r6-story.json`).
+- **A second stack on the trunk's tip**: `flags-core` replayed at 11:59 (`badecc91`) and `spike-bounds` onto
+  it (`fe325e37`), no conflict, build check clean; their set runs on it since 11:59.
+- **`spike-walled` (wave 3) cut from that top and launched at 12:01**: its After units are both closed. Its
+  notes name what `spike-bounds` built in place of its promises and three matters that are not the unit's.
+- **`rules-secrets`'s set on the trunk's tip** ended at 12:11: 1,800 passed, 7 skipped, 2 expected failures,
+  and the one failure that is the size cap (item 27). Nothing of the unit's fails.
+- **The set of `flags-core` and `spike-bounds` on their new stack** ended at 12:27: 2,575 passed, 6 skipped, 2
+  expected failures, and the one failure that is the size cap. The two units meet without a failure of their
+  own, and the base `spike-walled` is built on is sound.
+- **`widen-rules-order-r3` reported at 12:37**, two passes: the three majors on the path of ordinary use are
+  closed and confirmed through the full registry; three findings are left on the rebase piece (the git
+  directory of a place read by the unit's own rule, which fails for a worktree with a relative gitdir; two
+  test findings). One hunk sanctioned, the round sealed (`db510900`), **a short fourth round launched at
+  12:38**.
+- **`fix-paths-long` landed at 13:15** (`d45ca141`) on its own full check (11:54 to 13:15: 4,225 passed, 13
+  skipped, 2 expected failures, in 81 minutes, nothing rerun). The trunk holds fifty-one levels; `ORCH-25` is
+  fixed on it; the plugin is 3,132,686 bytes, 13,042 under the cap.
+- **Measured on the trunk after the landing** (13:21 to 13:25): the 53 rows pass when the machine is not
+  starved, but four of them answered `runner_timeout` once right after the static check had run. A profile
+  of a word of 500 path components shows 700 `lstat` calls under `os.path.realpath` for a path that does not
+  exist from its first component, 2.5 of 3 seconds on a first call under load: `ORCH-27` (minor, open; a
+  short trunk round next).
+- **Record commit** at 13:26: the landing's record, the results and launch files since 11:53, `paths.txt`,
+  `STATE.md`, `LOG.md`.
 
