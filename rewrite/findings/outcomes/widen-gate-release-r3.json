@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-gate-release-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "A phase's log is appended once. _merge took an append_log flag (default true, so the route-skip merges and the baseline phase's single merge are unchanged); the second phase's loop in _measured passes append_log only for its first merge (append_log=index == 0), and a merge that appends nothing rewrites the kept log unchanged. The dead `logs` list in _measured is gone. The record's log for a full call is the baseline phase's lines, one footer, the second phase's lines, one footer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_merge, _measured); test next/tests/unit/test_gate_release_cli.py::test_log_and_report_kept"
+  },
+  {
+    "id": "WR-gate-release-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Settled with WR-gate-release-C1-2. test_log_and_report_kept now sets the sample up so the proofs row runs (property, harness path and file, proofs and fuzz commands) and asserts two footers, one a phase, and each non-footer line of the log once (no repeated row line). It keeps its two breaks (_kept_log answering '' leaves one footer; report=None leaves no .xml) and the docstring names the append in every merge as the third. Break run: with the append in every merge back, the test failed, 4 footers instead of 2, '# proofs: passed' three times.",
+    "where": "next/tests/unit/test_gate_release_cli.py::test_log_and_report_kept"
+  },
+  {
+    "id": "WR-gate-release-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "One helper, _skip_reasons(rows), gives a check's not-passed not-failed row reasons de-duplicated in row order (dict.fromkeys); _served and _measured's skipped loop both answer from it, so the first call and the served repeat answer the same text. The stale comment above the route-skip loop now says the reason stands in every row of the entry (it no longer claims the entry is recorded passed with no rows). test_route_skip_reason extends with --only formal on the trivial route: the entry holds three rows with the reason and the served repeat's metrics.skipped.formal equals the first call's 'the route trivial keeps no row of it'. Break run: the join without de-duplication failed the test with the reason said three times.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_skip_reasons, _served, _measured); test next/tests/unit/test_gate_release_cli.py::test_route_skip_reason"
+  },
+  {
+    "id": "WR-gate-release-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "test_drives_the_paths reads rounds = gr.review_rounds(ns.root, '') before the H call, asserts it is non-empty (G's failed round is recorded) and asserts the same list after the H call. The hollow assert gr.review_rounds(ns.root, ns.cycle) == [] is gone; a comment records why the subject is '' (record_round writes units/verify.json, so the cycle id as subject reads a file that is never written). Break run: with _finish's ok-false guard dropped, the H call came back with metrics filled ('needs' among them) and the test failed.",
+    "where": "next/tests/unit/test_gate_release_cli.py::test_drives_the_paths"
+  },
+  {
+    "id": "WR-gate-release-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The production code was already the right one (_ui_due answers not release_rows.UI.due(scope), whose rule asks the review when project.ui is true or a story has ui); what stood missing was the test. New rounds test test_needs_ui_asks_the_project_flag: project.ui true, no ui story (the sample's story carries no ui key), the standard route, ui_check 'true'; after the passing full call the recorded round's needs.ui is true. Break run: with _ui_due reading the stories alone, the test failed (needs.ui False is True).",
+    "where": "next/tests/unit/test_gate_release_rounds.py::test_needs_ui_asks_the_project_flag"
+  },
+  {
+    "id": "WR-gate-release-16",
+    "outcome": "fixed",
+    "what_was_done": "The remaining half: the store-fault handlers in _base_of, _delivered_ids and _delivered_units now word the fault after the file the store names: 'a closure record does not load: <file>' (was 'the story closure does not load'), so a corrupt units/verify.json blames no story closure. test_closure_faults asserts, for the story case and the verify case, that the error does not contain 'story closure' and names the file at fault. Break run: with the old label back in _delivered_units, the test failed on the verify case.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_base_of, _delivered_ids, _delivered_units); test next/tests/unit/test_gate_release_cli.py::test_closure_faults"
+  },
+  {
+    "id": "WR-gate-release-19",
+    "outcome": "fixed",
+    "what_was_done": "_routes_from_table reads the cycle routes from their one shipped declaration: the route enum of next/plugins/vsdd-factory/schemas/route-data.schema.json, without the empty value. The regex over rewrite/spec/tables/routes.toml and the typed fallback are gone (with the unused import re). The Q3 test asserts the routes read are exactly that enum's non-empty values, read independently in the test body, so a reader that misses one route fails. The test stays skipped until survey-build is on the stack: collected (2 items of the file), skipped with 'survey-build is not landed: survey-build promise: worktrees.target_of ... and surveys.verify.required_checks (wave-3/ORDER.md 6.1, promises 2 and 3)'. When it runs it asserts, per declared route, that surveys.verify.required_checks(route, 'feature', False).checks carries security, ui-review and scenarios exactly when GR.reviews(route) does. Break: shown against the assertion the test makes - a reader that drops hotfix fails it (('standard', 'trivial', 'bugfix') != the four), the real reader ('standard', 'trivial', 'bugfix', 'hotfix') holds.",
+    "where": "next/tests/cross/test_survey_build__gate_release.py (_routes_from_table, test_required_checks_follow_reviews)"
+  }
+]

@@ -1262,3 +1262,17 @@ name = "spike-bounds-5"
 command = "python3 -m pytest -q </dev/null"
 where = "root"
 caller = "vsdd-factory:spike-runner"
+
+# --- gate-release: the clerk's two gate commands (wave-3) --------------------
+
+[[entry]]
+name = "gate-release-1"
+command = "vsdd -C {root} gate release --only baseline --run r-1 --wait 540"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "gate-release-2"
+command = "vsdd -C {root} gate release --run r-1"
+where = "root"
+caller = "vsdd-factory:clerk"

@@ -765,6 +765,9 @@ def test_wave_record_fields_are_declared():
     wave = json.loads((FIXTURES / "evidence-record" / "valid_wave.json").read_text(encoding="utf-8"))
     assert wave["skipped"], "the wave fixture shows a populated skipped map"
     assert all(isinstance(reason, str) for reason in wave["skipped"].values()), wave["skipped"]
+    assert all(reason != "not built yet" for reason in wave["skipped"].values()), \
+        "a wave record's reasons are due()'s, never the plan placeholder " \
+        "(fix-schemas-C2-1; break: the old value back)"
     assert not validate(wave, schema_of("evidence-record"), REGISTRY)
     for name in ("red", "green"):
         record = json.loads((FIXTURES / "evidence-record" / f"valid_{name}.json").read_text(encoding="utf-8"))

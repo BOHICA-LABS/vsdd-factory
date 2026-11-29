@@ -1,0 +1,14 @@
+[
+  {
+    "id": "STACK-gate-release-1",
+    "outcome": "fixed",
+    "what_was_done": "Added test_command_row_repro_carries_the_command_text to next/tests/unit/test_gate_release_repro.py, the test the check found missing. On a release project under a directory whose name holds a space ('a project'), with commands.docs_check 'exit 3' (set by the fixture) and commands.fuzz 'test {seconds} -eq 999 || exit 5' plus limits.fuzz_seconds 30 and a stamped fuzz property in range, it drives the merged command_row's judge directly three ways: (1) the DOCS row (plain commands.<key> row, shell=None) judged with a failed Ran(exit 3) — its line 202 repro ends with ' && exit 3' and holds the root as one quoted word; (2) the FUZZ row (the shell-callable row) judged with a failed Ran(exit 5) — its line 202 repro ends with ' && test 30 -eq 999 || exit 5', {seconds} filled; (3) the DOCS row judged with ran={} — the not-run line 182 repro ends with ' && exit 3' on the scope's tree. The two failed-command lines are pasted to sh from another directory (tmp_path) and exit 3 and 5 as the commands did. Both halves of the break are proven: with line 202 of gates/checks/__init__.py put to shell=shell the test fails ('cd ... && None' on the docs row), and with line 182 put to shell=shell it fails again (not-run line reads ' && None'); both lines restored afterwards.",
+    "where": "next/tests/unit/test_gate_release_repro.py::test_command_row_repro_carries_the_command_text (guards next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py lines 182 and 202)"
+  },
+  {
+    "id": "widen-gate-release-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In formal.py _harness_judge the vsdd-kind repro now reads the registry's kind in its singular form, 'list verification-property' (as properties.py reads it and policy/walls.toml line 259 grants it), in place of the plural 'list verification-properties' that exited 2 with \"no artifact kind named 'verification-properties'\". test_harness_repro_spaced_root was flipped accordingly: it now asserts the line names the singular kind and not the plural, and that pasted by sh from another directory it exits 0 and its output names VP-001 (the stamped property), where it before asserted the exit 2 and the plural. Break proven: with the plural put back in formal.py the test fails; restored afterwards. Row R1 of plan 1.4 is untouched.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/formal.py::_harness_judge and next/tests/unit/test_gate_release_repro.py::test_harness_repro_spaced_root"
+  }
+]

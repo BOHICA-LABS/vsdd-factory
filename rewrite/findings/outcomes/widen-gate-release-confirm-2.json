@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-gate-release-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 and 3 hold: _delivered_ids catches StoreCorrupt and refuses path B naming the file, and test_closure_faults fails when the catch is removed (measured in a clone of the mark: a raw StoreCorrupt out of measure at test_gate_release_cli.py:449). Part 2 is half done. A corrupt units/verify.json now names verify.json, but _delivered_units' StoreError handler still calls every store fault 'the story closure'. Measured through dispatch on the sample: exit 1, error 'the story closure does not load: .../.factory/cycles/c-1/units/verify.json: does not parse: ...'. The cycle's verify closure is not a story closure, so the label still points at the story. Remedy: in gate_release._delivered_units (and the two lines of _base_of and _delivered_ids that share the text), word the store fault after the file, for example 'a closure record does not load: <the file the store names>'. In test_closure_faults, assert that the verify case's error does not contain 'story closure'. Break: the old label back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+  },
+  {
+    "id": "WR-gate-release-19",
+    "outcome": "not-fixed",
+    "what_was_done": "The main part holds. With the sample's own test command, the body run in a clone of the mark with a stand-in worktrees.target_of passed: exit 0, passed true, sha the hotfix branch head. With the old commands.test 'true' and test_report 'junit:x.xml' put back, it fails with 'the test command wrote no JUnit report at x.xml'. The finding's second sentence was not dealt with. _routes_from_table still pulls the four typed words trivial|bugfix|hotfix|standard out of rewrite/spec/tables/routes.toml by regex. That file is the project-state route table and names the cycle routes only in its comments, so a route added anywhere else is never checked, and the docstring's 'reads them, it does not type them' is not true. Remedy: _routes_from_table reads the cycle routes from their one shipped declaration. That is the enum of the route field in plugins/vsdd-factory/schemas/route-data.schema.json, the routes vsdd feature route can write, without the empty value. The test asserts that the routes it reads are exactly that enum's non-empty values. Break: the regex reader back with one word removed, so a route goes missing and the assertion fails.",
+    "where": "next/tests/cross/test_survey_build__gate_release.py"
+  }
+]

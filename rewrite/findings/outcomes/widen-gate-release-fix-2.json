@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-gate-release-6",
+    "outcome": "fixed",
+    "what_was_done": "_harness_due is due when properties.due(scope).props or its problems is not empty, so a project whose only property file does not parse measures the harness row and _harness_judge fails naming the file — formal can no longer pass blind. The new test drives the whole path through dispatch: gate release --only formal with one unreadable VP-001.md exits 1 and the answer's failures carry 'formal: the property file .../VP-001.md does not load'. Break made again in a scratch copy: the props-alone due rule back, the test fails (the row answers not-due and the gate exits 0).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/formal.py (_harness_due); next/tests/unit/test_gate_release_formal.py::test_unreadable_property_through_dispatch"
+  },
+  {
+    "id": "WR-gate-release-7",
+    "outcome": "fixed",
+    "what_was_done": "All six parts. (1) perf::test_kill_in_reference spawns a real worker (announced by its own PID, killed by that PID only), kills it inside the reference run (commands.bench sleeps at the base), asserts no .bench is kept in evidence/_base and that the next run finds no .worktrees/_tmp-bench-<key> and completes. (2) serve::test_two_writers rebuilt: two processes run the read-merge-write of _merge for the worker's and the command side's entry, with no delivery lock between them, three seconds of overlapping critical section; it asserts both entries survive and that the record's log holds exactly every merge's appended line. Break made in a scratch copy: gate-release.lock a nullcontext at both sites, the test fails. (4)+(20) scan: the differential's rules now sit under tool.driver.rules, and test_level_examples gained the case of a result with no level, a ruleId the driver does not list and a ruleIndex naming an error rule, answered severe. Break made in a scratch copy: the ruleIndex branch of _resolved_level dropped, both test_level_examples and test_level_differential fail. (8) formal::test_commands runs the fuzz row through run_checks with commands.fuzz 'test {seconds} -eq 300' and asserts the row passes; break made in a scratch copy: shell=_fuzz_shell dropped from FUZZ, the literal {seconds} reaches sh and the test fails. (9) job::test_cannot_measure covers 5.1 e one case each with gate-wave's line: the delivery lock busy (a holder thread plus a 3 s job deadline answers 'a delivery holds .worktrees/_integration' with the job's sha), the sandbox (set_integration refused, the library's 'sandbox: denied' line), the integration worktree not the tool's (a plain directory, the remedy line). (11) rows::test_rows_cannot_measure gained a due proofs row with commands.proofs unset: it fails with 'commands.proofs is not configured, and the check is due'.",
+    "where": "next/tests/unit/test_gate_release_perf.py::test_kill_in_reference; next/tests/unit/test_gate_release_serve.py::test_two_writers; next/tests/unit/test_gate_release_scan.py (::test_level_examples, ::test_level_differential); next/tests/unit/test_gate_release_formal.py::test_commands; next/tests/unit/test_gate_release_job.py::test_cannot_measure; next/tests/unit/test_gate_release_rows.py::test_rows_cannot_measure"
+  },
+  {
+    "id": "WR-gate-release-8",
+    "outcome": "fixed",
+    "what_was_done": "test_never_in_green_gate writes the module map after set_keys (wave_checks_project.write_modules(ns_root, MAP)), so the green take could really measure mutation and the marker command proves the story_parts filter. Measured with the map the test passes unbroken. Break made again in a scratch copy: the story_parts wrap removed from gatelib._baseline_prepare — the green gate's take runs commands.mutation, the marker file exists and the test fails at the marker assertion (line 190 as edited), exactly the guard BL-1 part 1 asks for.",
+    "where": "next/tests/unit/test_gate_release_part.py::test_never_in_green_gate (with next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_baseline_prepare as the break)"
+  },
+  {
+    "id": "WR-gate-release-9",
+    "outcome": "fixed",
+    "what_was_done": "The route-skip _merge carries the reason into the entry's rows (rows_extra, one reason per row of the check), and _served derives metrics.skipped from the stored entries' rows, so the served repeat call answers the reason too — D8's passed-with-its-reasons. test_route_skip_reason asserts the merged record's entry (passed true, the reason in its rows) and the served call (cached true, the reason in metrics.skipped). Break made in a scratch copy: rows {} back, the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measured's route-skip, _merge's rows_extra, _served); next/tests/unit/test_gate_release_cli.py::test_route_skip_reason"
+  },
+  {
+    "id": "WR-gate-release-10",
+    "outcome": "fixed",
+    "what_was_done": "cli::paths (test_drives_the_paths) now drives a worker H through measure: with .worktrees/_integration a plain directory the worker refuses, and the ok-false answer comes back unchanged — metrics {} with no needs, and review_rounds empty, the ok-false guard of _finish proven. The new test_log_and_report_kept measures both phases through measure (the baseline, then the rest) and reads the merged record: the log holds exactly the four merges' lines (the baseline phase's lines survive the second phase's merges) and the suite's JUnit report sits beside the record as release.<head>.xml. Breaks made in a scratch copy, each failing the test: _finish's ok-false guard dropped, _kept_log answering '', report=None at the merge.",
+    "where": "next/tests/unit/test_gate_release_cli.py (::test_drives_the_paths, ::test_log_and_report_kept), against next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_finish, _kept_log, _merge's report)"
+  },
+  {
+    "id": "WR-gate-release-15",
+    "outcome": "fixed",
+    "what_was_done": "The second _ROW_CHECKS (the one built from CHECKS_TABLE) is deleted; the one home is the line built from ROWS beside _ROWFUL, same mapping either way and no test changed. The underscore uses are recorded as left-for-builder to G6a in rewrite/findings/sources/extra-widen-gate-release-fix-2.json (WR-gate-release-F2-1: gate_wave._rotation, ._Refused, ._trim_rounds called by gate_release.py's _rotation and record_round; WR-gate-release-F2-2: mutation._thresholds read by checks/baseline_part.py) — public names in gate_wave.py and checks/mutation.py are G6a's to add, as WR-gate-release-F1-1 and F1-2 propose. No test accompanies them: the names work today; the debt is the private names crossing packages, and a test would only pin today's spellings against G6a's remedy.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (the deleted line); rewrite/findings/sources/extra-widen-gate-release-fix-2.json"
+  },
+  {
+    "id": "WR-gate-release-16",
+    "outcome": "fixed",
+    "what_was_done": "_delivered_ids catches StoreCorrupt at its closure_read and refuses (path B) with 'the story closure does not load: <the file the store names>', so a corrupt units/story.S-9.01.json can no longer ride raw out of measure as exit 2 'internal error: StoreCorrupt'; _delivered_units' store-fault answer names the file the exception names too, no longer the story. test_closure_faults corrupts each closure in turn: the story's closure answers B naming story.S-9.01.json, the cycle's verify closure answers B naming verify.json and not the story. Break made in a scratch copy: the catch removed, StoreCorrupt rides out of measure and the test fails.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_delivered_ids, _delivered_units, _base_of's message); next/tests/unit/test_gate_release_cli.py::test_closure_faults"
+  },
+  {
+    "id": "WR-gate-release-19",
+    "outcome": "fixed",
+    "what_was_done": "The cross test's rp.make keeps the sample's own test command (tools/junit_runner.py, test_report junit:build/junit.xml), which writes its JUnit report in the measured tree; the stand-in 'true' command with 'junit:x.xml' it never wrote is gone, so the baseline's suite row passes and `gate release --only baseline` exits 0. Two more faults of the test's own side fell out of the stand-in run and are fixed: _deliver named the delivered file 'hotfix/fix.py', which `git mktree` refuses (a slashed path), now 'hotfix-fix.py'; and _mktree rebuilt the branch tree flat from `git ls-tree -r`, refused the same way for every nested path — it now builds through a temporary index (GIT_INDEX_FILE, read-tree --empty, update-index --cacheinfo, write-tree). Verified with a stand-in target_of on this tree (survey-build is not landed, the cross test itself skips): the body run against the stand-in answers exit 0, passed true, sha the hotfix branch's head. The _routes_from_table reader of rewrite/spec/tables/routes.toml is unchanged.",
+    "where": "next/tests/cross/test_survey_build__gate_release.py (test_hotfix_cycle_delivery_target's sample)"
+  },
+  {
+    "id": "WR-gate-release-20",
+    "outcome": "fixed",
+    "what_was_done": "The ruleIndex resolution now has tests that fail without it: test_level_examples gained the documented case — no level, a ruleId the driver does not list ('MISSING'), a ruleIndex naming the error-level rule — answered severe (severe == 1, the failure naming MISSING); and the differential's generated rules moved under tool.driver.rules, where _rules_of and the independent second reader both read them, so the differential exercises ruleIndex over 300 reports. Break made in a scratch copy: the ruleIndex branch of scan._resolved_level dropped, both tests fail.",
+    "where": "next/tests/unit/test_gate_release_scan.py (::test_level_examples, ::test_level_differential), against next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py::_resolved_level"
+  }
+]

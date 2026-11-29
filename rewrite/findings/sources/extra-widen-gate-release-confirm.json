@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-release-C1-1",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_needs_of, _ui_due)",
+    "problem": "The fix of WR-gate-release-1 rewrote _ui_due to call release_rows.UI.due, but no test reaches needs.ui. With _ui_due put back to a predicate over the stories alone (return any(unit.get('ui') is True for unit in stories)), test_gate_release_rounds.py and test_gate_release_cmds.py pass, 8 of 8. A project with project.ui true and no ui story would then have needs.ui false, and its verify round would not ask the ui review.",
+    "proposed_resolution": "A rounds test: project.ui true, no ui story, the standard route, ui_check 'true'. After a passing `gate release --run R` the round's needs.ui is true. Break: _ui_due reading the stories alone.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-C1-2",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_merge, _measured)",
+    "problem": "The log-append fix of WR-gate-release-10 appends _worker_log(answer) on every _merge. The second phase merges once per check (formal, perf, ui) with the same answer, so the merged record's log holds the second phase's lines three times and the footer '# outputs in .factory/local/tmp/' once per merge. One full call measured in a clone of the mark gave four copies of the footer in an 8-line log. That log is what test_output gives the caller.",
+    "proposed_resolution": "Append each phase's log once: in the first merge of the phase, or by writing the log after the phase. A test: one full call whose proofs row runs, and the record's log holds each row line once. Break: the append in every merge.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-C1-3",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/baseline.md (the part list and 'Every key is always there')",
+    "problem": "The page lists the parts as 'today tests, lint, format, scan; a later release adds mutation' and says every key is always there. This unit adds the mutation part to PARTS. The fix of WR-gate-release-12 makes baseline.read answer a summary without a part that no story gate takes as mode none, with the reason 'the part is newer than this record', where before it was corrupt. The page states neither. The file is G7's, and the unit's spec file is commands/gate-release.md alone.",
+    "proposed_resolution": "records/baseline.md names mutation among today's parts and adds a sentence: a summary taken before a part that no story gate takes reads that part as none, and the next take measures it. Checked by spec_lint and a read-back against baseline.read.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

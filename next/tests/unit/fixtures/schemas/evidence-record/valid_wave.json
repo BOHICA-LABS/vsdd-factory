@@ -16,5 +16,5 @@
     "lint": { "passed": true, "seconds": 6.2, "exit": 0 }
   },
   "failed": [],
-  "skipped": { "build": "not built yet" }
+  "skipped": { "build": "commands.build is not configured" }
 }

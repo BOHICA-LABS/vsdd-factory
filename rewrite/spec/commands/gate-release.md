@@ -29,11 +29,54 @@ checks run in parallel inside the tool; `--only <check>` selects one." It blocks
 fuzz target crashes, or a property has no harness (fixed by a `harness` story that the verifier builds); a
 regression beyond the budget; a UI check fails."
 
-Required checks by the cycle's route: "standard and first release, all that apply; `trivial`, baseline
-only; `bugfix`, baseline, one adversarial pass over the delta, scenarios for the regression subset,
-security when the module is critical or high, formal for affected properties; `hotfix`, baseline and one
-adversarial pass." "Evidence is tied to the commit, so after a fix round the tool reports which checks are
-out of date and only those run again."
+Required checks by the cycle's route: "standard and first release, all that apply; `trivial`, the suite
+and traceability (decision D40, answer 3); `bugfix`, baseline, one adversarial pass over the delta,
+scenarios for the regression subset, security when the module is critical or high, formal for affected
+properties; `hotfix`, baseline and one adversarial pass." "Evidence is tied to the commit, so after a fix
+round the tool reports which checks are out of date and only those run again."
+
+## What the build decides (wave 3; decisions D1 to D13, RG3 Q1 to Q5, Q11)
+
+The subject is the run's cycle; the head is the cycle's delivery target's — for a hotfix cycle the
+`hotfix/<version>` branch, made at the release tag when absent ([[topic:worktrees]]), read in one place,
+`_target`, by `measure` and by `standing`. The base is the `delivery.base` among the cycle's delivered
+story closures that is an ancestor of all the others, else the head; two diverged bases are refused.
+`--only` names a check, never a row (decision D2). The job runs each route's table: the baseline's rows
+(build, suite, lint, traceability, mutation, coverage, scan, docs) first, alone (decision D3) — the rest
+only when they passed, the reason in `metrics.skipped`. The rows run in the integration worktree; the
+worker measures under the local delivery lock with gate-wave's proof and records the merged check by
+check (decision D8) under `gate-release.lock`.
+
+A check *stands* at the head when the record there holds it passed with today's stamp (decision D4): 16
+hex digits of the SHA-256 of `<row>⇥<due answer>` over the check's rows and, for `formal`,
+`<id>⇥<method>` of the formal set. A pass is served while the commit and what is due are unchanged; a
+failure never (decision D5). A full call's `passed` is `standing`'s complete; an `--only` call answers
+and records under `<subject>.<check>` and merges into the record the full call reads (RG3 Q4).
+`standing` ([[workflow:verify]] closes a verify round on it) answers
+`{ok, error, cycle, sha, base, route, required, checks, out_of_date, complete, proven, flaky}` and never
+raises; a required check with no entry at the head is `due`, so `complete` waits for every required
+check's measurement; `review_rounds` answers the release perimeter's measured rounds, which the command writes into
+the cycle's `verify` closure when it answers a measured or served call and a required check is failed or
+`standing` is complete (RG3 Q1); the round's own entry carries `proven` as a list of ids, and freezes nothing — the closure's frozen `proven` key is survey-build's to write (plan 1.3).
+
+Coverage is never measured: a floor in `coverage.min` fails the baseline with the remedy to remove it
+(decision D10, D40 answer 5). A scan result is severe when its SARIF level is `error`; the baseline's
+scan part decides which severe results are new, and a report that cannot be read leaves the exit code
+deciding (decision D11). The formal set: properties neither withdrawn nor retired, of method `proof`,
+`model-check` or `fuzz`, whose module the range touched or cannot be told (decision D12) — a property
+has a harness when a tracked `harness`-class file names its id as a whole token, the `harness`
+frontmatter key has no reader; `commands.proofs` runs for proof and model-check, `commands.fuzz` for
+fuzz with `{seconds}` filled from `limits.fuzz_seconds`; `unit`, `property` and `manual` properties are
+listed, never proven. `commands.bench` names `{report}` and writes a JSON array of `name` and `value`,
+lower is better (decision D13, RG3 Q5); the reference is the same command at the cycle's base, taken
+once per command text and kept beside the base reports; a benchmark fails when
+`head × 100 > base × (100 + perf.regression_pct)`, exactly.
+
+The baseline's `mutation` part (RG3 Q11, BL-1): the ingest take and the release measure it — one
+identity `<module> <detected>/<valid>` per module under its kill rate — and a module whose failing
+identity the part holds is inherited at the release, so only what is new blocks a brownfield project
+([[record:baseline]]); the green gate never takes it. Findings follow the checks' tables
+([[schema:finding]]); a result carries at most 12, the rest counted.
 
 ## Who may call it
 

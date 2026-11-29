@@ -1,0 +1,92 @@
+[
+  {
+    "id": "GR-1",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/verify.md, section Required checks by the cycle's route",
+    "problem": "The verify page still says '`trivial`, baseline only', the sentence D40 answer 3 changed: the suite and traceability only. commands/gate-release.md carries the corrected sentence; this page's copy is now stale.",
+    "proposed_resolution": "Replace the clause with '`trivial`, the suite and traceability (decision D40, answer 3)' at the next spec pass.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-2",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/fuzzing.md and next/plugins/vsdd-factory/methods/proofs.md",
+    "problem": "fuzzing.md names commands.proofs as the runner of a fuzz target; in the gate commands.fuzz runs it, with {seconds} filled from limits.fuzz_seconds, and proofs.md does not tell the verifier to name each property id in its harness file, which is how the formal check ties a harness to a property.",
+    "proposed_resolution": "fuzzing.md: '`commands.fuzz` runs the target, in a gate'. proofs.md and fuzzing.md each gain 'Name each property id in its harness file.'",
+    "packages": ["A4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-3",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/config-keys.toml, the commands.bench row",
+    "problem": "The key's page does not state the one grammar the gate reads: commands.bench must name {report}, unquoted, where the command takes the path of its report, and writes a JSON array of objects with a unique name and a value of 0 or more, lower is better.",
+    "proposed_resolution": "Add D13's grammar to the commands.bench row's description.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-4",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "the verification-property artifact row (next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml, frontmatter harness) and its proven lock",
+    "problem": "The frontmatter key harness has no reader anywhere: the formal check learns of a harness from tracked harness-class files whose bytes name the property id. And the frozen 'proven' set excludes properties of method unit, property and manual, which the artifact page does not say.",
+    "proposed_resolution": "State on the artifact page that the harness key is informative only and that proven lists the proof, model-check and fuzz properties the verify closure's proven key holds.",
+    "packages": ["C2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-5",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "vsdd/gates/gate_wave.py (the integration-worktree set under the delivery lock) and vsdd/gates/checks/mutation.py (the placeholder constant)",
+    "problem": "The release gate re-uses gate-wave's lock-and-setIntegration proof and mutation's placeholder; a shared context manager for 'the integration worktree under LOCK' and a home for the placeholder outside the wave-checks module would keep the third gate (sweep) from a third copy.",
+    "proposed_resolution": "G6a or the close-out extracts both into gatelib or a shared module at the next touch of either file.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-6",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "schemas/evidence-record.schema.json, the description of checks",
+    "problem": "The evidence-record schema's description says what wave records carry; a release record's checks hold {passed, stamp, run, rows} per check and the record carries base, route, patch_id and flaky. The fields fit the schema as declared (the per-check objects are open), but the description does not name the release record.",
+    "proposed_resolution": "Extend the description: 'wave and release records'.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "GR-7",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "vsdd/gates/checks/{bench,scan}.py, plan gate-release.md 5.4",
+    "problem": "Declared limits of the two report grammars: a benchmark report where higher is better is refused as under 0 or judged wrongly if it parses; other report forms are refused. A SARIF report's security-severity field is not read (only the level decides). D5's carry of a pass across a fix round is by commit, never by patch id, though the record stores one.",
+    "proposed_resolution": "One ledger entry per limit at the close-out; none blocks the 1.0 slice.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-gate-release-9",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/test_baseline_record.py::test_paths (line 40)",
+    "problem": "The test pins the summary's parts set as exactly {tests, lint, format, scan}; the mutation row joins PARTS at the end (RG3 Q11, the row this unit owns through baseline_part.ROW), so the assertion fails once the row lands. DESIGN_PARTS already names mutation (baseline.py line 119); only the pinned set lags.",
+    "proposed_resolution": "The baseline package amends the assertion to the parts its own PARTS holds (a set over [row.name for row in BL.PARTS], or the literal with mutation added). Deterministic failure, seen in the unit's own line: 2 failed, 1166 passed (2026-11-29).",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "GR-8",
+    "origin": "widening gate-release, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/gates.md, section Checks inside a gate",
+    "problem": "The topic does not carry Q4's sentences, which neither gate unit owns there: '`--only <check>` answers and records under `<subject>.<check>`, so the record of one check never stands for the whole gate. `--only` on a check that is not due passes, names the reason in metrics.skipped and writes that record.'",
+    "proposed_resolution": "Add the two sentences to the topic at the next spec pass.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-gate-release-r3-C1-1",
+    "origin": "widen-gate-release-r3, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_base_of)",
+    "problem": "No test reaches _base_of's StoreCorrupt handler, and only a race can. It was not made by this round's fix: it has stood since the second fix round, and this round changed only its wording. _base_of calls _delivered_ids first. _delivered_ids reads the closure of every story of the cycle and refuses a corrupt one. _base_of then reads the delivered stories' closures a second time, so its own handler fires only when a file goes bad between the two reads. Measured in a clone of the mark: with the old label 'the story closure does not load' put back in _base_of's handler alone, test_closure_faults still passes (1 passed). The same label put back in _delivered_ids or in _delivered_units fails the test, on the story case and on the verify case. Checklist rule: a branch that no test reaches is tested or removed.",
+    "proposed_resolution": "Read each closure once. Make _delivered_ids answer the closures it read: a helper _delivered_closures(root, cycle) -> list of (id, closure), with _delivered_ids returning the ids. _base_of then takes delivery.base from those closures and reads none itself, so its handler goes. test_closure_faults stays as it is and guards the one read that remains. Its break is the existing one, the catch in _delivered_ids removed: StoreCorrupt then escapes measure and the test fails.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-gate-release-r3-C1-2",
+    "origin": "widen-gate-release-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__gate_release.py (module docstring, test_required_checks_follow_reviews, _routes_from_table)",
+    "problem": "The fix of WR-gate-release-19 left two docstrings out of date. The reader now takes the cycle routes from the route enum of next/plugins/vsdd-factory/schemas/route-data.schema.json. The module docstring (lines 10-13) and the docstring of test_required_checks_follow_reviews (lines 193-195) still say the test covers 'the routes the spec's route table names'. The helper is still called _routes_from_table, though it reads no table. Before the fix the words matched what the code did.",
+    "proposed_resolution": "Change both docstrings to 'the cycle routes the route-data schema declares (its route enum, without the empty value)', and rename _routes_from_table to _declared_routes along with its one caller. This changes text only, so no test or break goes with it.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

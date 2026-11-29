@@ -1,0 +1,20 @@
+[
+  {
+    "id": "P3COV-04",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here of the seven parts: 2, commands.fuzz runs with {seconds} filled from limits.fuzz_seconds (checks/formal.py, test_gate_release_formal.py::test_commands); 4, perf.regression_pct against the same benchmarks at the cycle's base, judged exactly (checks/perf.py, test_gate_release_perf.py::test_worked_examples); a budget file of absolute numbers would be a new artifact kind and is not built. Part 1 (clone fidelity) the wave-checks unit built (checks/fidelity.py); part 6 (the config keys) config-set landed (config/perf.md, config/coverage.md registered). Remainder: parts 3 and 7 (coverage by criticality, a service's behaviour recorded again) belong to close-out, with coverage.min deliberately refused by the release's coverage row (D10) until then; part 5 (commands.integration) belongs to the hub units of G7/G4.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/{formal,perf,release_rows}.py; next/tests/unit/test_gate_release_{formal,perf,rows}.py"
+  },
+  {
+    "id": "BL-1",
+    "outcome": "fixed",
+    "what_was_done": "The baseline's mutation part: PartRow gained story_gate (default true) with its reader baseline.story_parts; the row joins PARTS at the end from checks/baseline_part.py, whose measure runs mutation.CHECK's commands in the take's tree and reads mutation.scores (ids with one identity <module> <detected>/<valid> per module under its kill rate, exit on Unmeasured, none without the command). The green gate's prepare leaves a story_gate-false part out (the one condition in gatelib._baseline_prepare); the release's mutation row judges through judge_findings, so only a new failing identity blocks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{baseline,gatelib}.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/{baseline_part,release_rows}.py; next/tests/unit/test_gate_release_part.py (test_mutation_part, test_never_in_green, test_inherited)"
+  },
+  {
+    "id": "N4-agents-builders-A4",
+    "outcome": "fixed",
+    "what_was_done": "How the formal check learns that a property has a harness: the verifier's method writes one tracked file per property id under paths.harness, and properties.harnessed reads every tracked harness-class file at the measured commit over its bytes, holding the id as a whole token (the harness frontmatter key has no reader; GR-4). A property without one fails the harness row naming the file, with 3.9's line.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/{properties,formal}.py; next/tests/unit/test_gate_release_formal.py (test_token_examples, test_harness_row)"
+  }
+]

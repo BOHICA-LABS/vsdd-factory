@@ -1,0 +1,14 @@
+[
+ {
+  "id": "widen-gate-release-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Each story closure is now read once, by a new helper _delivered_closures(root, cycle) that answers (id, closure) pairs for the delivered stories and holds the one StoreCorrupt handler (a closure record does not load: <the file the store names>). _delivered_ids returns the ids of those pairs, delegating to the helper. _base_of iterates the pairs and reads no closure itself, so its duplicate read and its own StoreCorrupt handler are gone; the module keeps the wording that a store fault is worded after the file. test_closure_faults stays as it is and now guards the one read that remains: measured in a clone of the work, with the catch removed from _delivered_closures the test fails (StoreCorrupt: .../units/story.S-9.01.json: does not parse — it escapes measure), and with the catch back it passes (1 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_delivered_closures new, _delivered_ids, _base_of); guard next/tests/unit/test_gate_release_cli.py::test_closure_faults"
+ },
+ {
+  "id": "widen-gate-release-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Both docstrings now say the Q3 test covers 'the cycle routes the route-data schema declares (its route enum, without the empty value)': the module docstring and the docstring of test_required_checks_follow_reviews (which previously said 'the routes the spec's route table names'). The helper _routes_from_table is renamed _declared_routes along with its one caller. Text only, as the finding gives: no test or break goes with it. The file's two tests are collected and skip with their reason (survey-build is not landed) until that unit is on the stack.",
+  "where": "next/tests/cross/test_survey_build__gate_release.py (module docstring, test_required_checks_follow_reviews docstring, _routes_from_table -> _declared_routes)"
+ }
+]

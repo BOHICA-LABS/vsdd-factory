@@ -1,0 +1,1257 @@
+"""The release gate (commands/gate-release.md): the verify workflow's
+measured checks as one job over a table of rows (plan gate-release.md).
+
+One measurement, one evidence record a commit, merged check by check (D8):
+the baseline's rows first, alone (D3), then the measured checks the route
+keeps. ``standing`` is the one reader for a grant (3.5); ``review_rounds``
+answers the release perimeter's measured rounds (Q1), which the command —
+never the worker — writes when it answers a measured or served call, by
+``record_round``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from pathlib import Path
+
+from ..cli.dispatch import empty_of
+from ..state.gate_evidence import evidence_read, evidence_write, register_gate
+from ..state.store import locked, root_of
+from . import gatelib, treejob
+from .treejob import Scope
+
+__all__ = [
+    "CHECKS_TABLE",
+    "COMMAND_WORDS",
+    "DESIGN_CHECKS",
+    "LOCK_WAIT",
+    "ROUTES",
+    "ROWS",
+    "measure",
+    "record_round",
+    "required",
+    "result",
+    "review_rounds",
+    "reviews",
+    "standing",
+    "work",
+]
+
+#: Seconds the worker waits for the local delivery lock (D1, gate-wave's
+#: proof of the number).
+LOCK_WAIT = 120
+
+#: The command words of the job (D1: the key is command, subject, commit).
+COMMAND_WORDS = "gate release"
+
+#: The gate's name in the records.
+GATE = "release"
+
+#: Findings stored in the result, the rest counted (D6).
+RESULT_FINDINGS = 12
+
+#: The rows the job runs, one line a row, ``(<check>, <row>, <target>)`` in
+#: run order (3.3), every row between the markers. The wave rows' targets
+#: are ``gate_wave.CHECKS``' own, never retyped.
+_WAVE = dict(__import__("vsdd.gates.gate_wave", fromlist=["CHECKS"]).CHECKS)
+
+ROWS = (
+    # >>> release checks
+    ("baseline", "build", _WAVE["build"]),
+    ("baseline", "suite", _WAVE["suite"]),
+    ("baseline", "lint", _WAVE["lint"]),
+    ("baseline", "traceability", "vsdd.gates.checks.traceability:CHECK"),
+    ("baseline", "mutation", "vsdd.gates.checks.release_rows:MUTATION"),
+    ("baseline", "coverage", "vsdd.gates.checks.release_rows:COVERAGE"),
+    ("baseline", "scan", "vsdd.gates.checks.scan:CHECK"),
+    ("baseline", "docs", "vsdd.gates.checks.release_rows:DOCS"),
+    ("formal", "harness", "vsdd.gates.checks.formal:HARNESS"),
+    ("formal", "proofs", "vsdd.gates.checks.formal:PROOFS"),
+    ("formal", "fuzz", "vsdd.gates.checks.formal:FUZZ"),
+    ("perf", "perf", "vsdd.gates.checks.perf:CHECK"),
+    ("ui", "ui", "vsdd.gates.checks.release_rows:UI"),
+    # <<< release checks
+)
+
+#: The checks the design names for the release (3.3). A name with no row is
+#: reported ``not built yet`` in ``metrics.skipped``.
+DESIGN_CHECKS = ("baseline", "formal", "perf", "ui", "flags")
+
+#: The rows of each check that has one, in table order (3.3), derived from
+#: :data:`ROWS` — never retyped. A design check with no row (``flags``) is
+#: not here.
+def _checks_table() -> dict:
+    built: dict = {}
+    for check, row, _target in ROWS:
+        built.setdefault(check, []).append(row)
+    return {check: tuple(rows) for check, rows in built.items()}
+
+
+CHECKS_TABLE = _checks_table()
+
+# The checks a row exists for (3.3): ``--only`` refuses any other name.
+_ROW_CHECKS = {row: check for check, row, _target in ROWS}
+_ROWFUL = frozenset(_ROW_CHECKS.values())
+
+#: What each route keeps (3.3, D2, D40 answer 3): named rows for ``trivial``,
+#: named checks for ``hotfix`` and ``bugfix``, and the reviews the rounds
+#: ask (Q3). Any other route runs every row.
+ROUTES = {
+    "trivial": {"rows": ("suite", "traceability"), "reviews": ()},
+    "hotfix": {"checks": ("baseline",), "reviews": ()},
+    "bugfix": {"checks": ("baseline", "formal"), "reviews": ("security", "scenarios")},
+}
+
+_ALL_REVIEWS = ("security", "ui", "scenarios")
+
+#: Errors a caller causes; the command answers them with exit 2 (R2).
+USAGE_ERRORS = (
+    "the configuration could not be loaded:",
+    "the project layout is a hub",
+    "is not a check of the release gate",
+)
+
+def _table(route: str) -> tuple:
+    """The loaded rows of one route's table: a broken row raises
+    :class:`treejob.TreeJobError` here — a loud path H before anything is
+    measured."""
+    names = set(_route_rows(route))
+    return treejob.load([(name, target) for _check, name, target in ROWS
+                         if name in names])
+
+
+def _route_rows(route: str) -> tuple:
+    row = ROUTES.get(route)
+    if row is None:
+        return tuple(name for _check, name, _target in ROWS)
+    if "rows" in row:
+        return tuple(name for _check, name, _target in ROWS if name in row["rows"])
+    return tuple(name for check, name, _target in ROWS if check in row["checks"])
+
+
+def required(route: str) -> tuple:
+    """The checks with a row left under the route (3.3, Q3): the one home of
+    the gate's half of what a route requires."""
+    names = set(_route_rows(route))
+    return tuple(check for check in DESIGN_CHECKS
+                 if check in CHECKS_TABLE and any(row in names for row in CHECKS_TABLE[check]))
+
+
+def reviews(route: str) -> frozenset:
+    """The reviews the rounds ask under the route (Q3): a subset of
+    ``security``, ``ui``, ``scenarios``; a route without a row, all three."""
+    row = ROUTES.get(route)
+    return frozenset(row["reviews"]) if row and "reviews" in row else frozenset(_ALL_REVIEWS)
+
+
+# ---------------------------------------------------------------------------
+# The result shapes (3.2): one builder, A to H.
+
+
+def result(subject: str = "", **fields) -> dict:
+    """A release-gate answer: the ``gate-result`` shape, empty where the path
+    names nothing, overruled by ``fields``. ``error`` and ``failures`` name
+    each other when only one is given."""
+    out = empty_of("gate-result")
+    out["gate"] = GATE
+    out["subject"] = subject
+    out["ok"] = True
+    out["passed"] = False
+    out["sha"] = ""
+    out["evidence"] = ""
+    out["test_output"] = ""
+    out["flaky"] = []
+    out["findings"] = []
+    out["failures"] = []
+    out["metrics"] = {}
+    out.update(fields)
+    out["failures"] = gatelib.capped_failures(out["failures"])
+    if out.get("error") and not out["failures"]:
+        out["failures"] = [out["error"]]
+    if out["failures"] and not out.get("error"):
+        out["error"] = out["failures"][0]
+    return out
+
+
+def _not_attempted(subject: str, reason: str, sha: str = "") -> dict:
+    return result(
+        subject,
+        ok=False,
+        passed=False,
+        sha=sha,
+        error=reason,
+        failures=[reason],
+    )
+
+
+class _Refused(Exception):
+    """A not-attempted answer under construction (path B); the object rides
+    out of :func:`measure` as the answer, its first argument."""
+
+
+# ---------------------------------------------------------------------------
+# Measurement
+
+
+def measure(project, subject: str, run: str, *, wait=None, retry: str = "",
+            only: str = "", session_id=None) -> dict:
+    """The one path to a release result: refuse what a caller causes (path
+    B), serve a standing record at the head (path F) and otherwise attach
+    the gate's job (path D, then the worker's E, G or H). ``subject`` is the
+    caller's and is ignored (D1): the run's cycle is the subject. Raises for
+    nothing a caller causes."""
+    root = root_of(project)
+    try:
+        return _measure(root, run, wait=wait, retry=retry, only=str(only or ""),
+                        session_id=session_id)
+    except _Refused as exc:
+        return exc.args[0]
+
+
+def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
+    config = _configuration(root)
+    _no_hub(config)
+    if only and only not in _ROWFUL:
+        raise _Refused(_not_attempted(
+            "", f"--only {only!r} is not a check of the release gate"))
+    cycle = _cycle_of(root, run)
+    record_cycles = _cycle_record(root, cycle)
+    route = str(record_cycles.get("route", "") or "")
+    require_commands(config)
+    branch, head = _target(root, config, record_cycles)
+    base = _base_of(root, cycle, head)
+    stories = _delivered_units(root, cycle)
+    scope = _scope(root, config, cycle, base, head, stories)
+    selected = _selected(route, only)
+    try:
+        _table(route)  # a broken row is path H here (5.1 h)
+    except treejob.TreeJobError as exc:
+        raise _Refused(_not_attempted(cycle, str(exc), sha=head))
+    dues = _dues(scope, route)
+    stamps = {check: _stamp(dues, route, check, scope) for check in selected}
+    stored = _record_at(root, cycle, head)
+    stands = _stands_of(stored, selected, stamps)
+    if all(stands.values()):
+        output = _served(root, cycle, route, head, base, selected, stored, only)
+    else:
+        spec = _spec(cycle, run, head, base, only, session_id)
+        if not retry:
+            retry = f"vsdd {COMMAND_WORDS}{' --only ' + only if only else ''} --run {run}"
+        from .jobs import attach
+
+        try:
+            outcome = attach(root, spec, wait=wait, retry=retry)
+        except ValueError as exc:  # a malformed spec: nothing written (5.1 f)
+            raise _Refused(_not_attempted(
+                cycle, f"the gate job cannot start: {exc}", sha=head))
+        if outcome.pending:
+            return dict(outcome.output)
+        output = gatelib.serve_own_run(root, spec, outcome.output, run, wait=wait,
+                                       retry=retry)
+        if isinstance(output, dict) and output.get("state") == "pending":
+            return dict(output)
+        if isinstance(output, dict) and output.get("ok") is False \
+                and "passed" not in output:
+            # A job-layer failure (limit, crash, lost twice): the gate shape (H).
+            error = str(output.get("error", "the gate job failed"))
+            raise _Refused(_not_attempted(cycle, error, sha=head))
+    return _finish(root, cycle, route, run, head, base, output, selected, only)
+
+
+def _cycle_of(root, run: str) -> str:
+    from ..state.runs import run_require
+    from ..state.store import StoreRefused
+
+    try:
+        record = run_require(root, run)
+    except StoreRefused as exc:
+        raise _Refused(_not_attempted("", f"the run cannot be used: {exc}"))
+    return str(record.get("cycle", ""))
+
+
+def _cycle_record(root, cycle: str) -> dict:
+    from ..state.cycles import cycle_read
+
+    try:
+        record = cycle_read(root, cycle)
+    except Exception as exc:  # a record that does not load: B naming it (5.1 b)
+        raise _Refused(_not_attempted(
+            cycle, f"the cycle record of {cycle} does not load: {exc}"))
+    if record is None:
+        raise _Refused(_not_attempted(cycle, f"the cycle record of {cycle} does not exist"))
+    return record
+
+
+def _configuration(root):
+    from ..config import ConfigError, load
+
+    try:
+        return load(root / ".factory" / "factory.toml")
+    except ConfigError as exc:
+        raise _Refused(_not_attempted("", f"the configuration could not be loaded: {exc}"))
+
+
+def _no_hub(config) -> None:
+    data = getattr(config, "data", config)
+    layout = (data or {}).get("project", {}).get("layout", "single") \
+        if isinstance(data, dict) else "single"
+    if layout == "hub":
+        raise _Refused(_not_attempted(
+            "", "the project layout is a hub; the release gate is per repository "
+            "and a hub's repositories are not built yet"))
+
+
+def require_commands(config) -> None:
+    """``commands.test`` and a ``junit:`` report path, as ``gate_wave``
+    checks them (3.1 (3)): not a CLI usage error but path B."""
+    if not config.command("test"):
+        raise _Refused(_not_attempted(
+            "", "commands.test is not configured; the gate cannot measure"))
+    if not gatelib.report_relative(config):
+        raise _Refused(_not_attempted(
+            "", "commands.test_report must be junit:<path inside the worktree>"))
+
+
+def _target(root, config, cycle_record: dict) -> tuple:
+    """The branch and head a cycle's stories are delivered to (Q2): survey
+    3.5's ``target_of`` when the state module has it; otherwise the
+    integration branch's head, and for a hotfix cycle path B — the
+    integration branch is never measured for one."""
+    from ..state import worktrees
+
+    ident = str(cycle_record.get("id", ""))
+    target_of = getattr(worktrees, "target_of", None)
+    if target_of is not None:
+        try:
+            return target_of(root, config, cycle_record)
+        except worktrees.WorktreeError as exc:
+            raise _Refused(_not_attempted(ident, str(exc)))
+    if str(cycle_record.get("route", "")) == "hotfix" \
+            or str(cycle_record.get("kind", "")) == "hotfix":
+        raise _Refused(_not_attempted(ident, "worktrees.target_of is not built"))
+    try:
+        return worktrees.target_head(root, config)
+    except worktrees.WorktreeError as exc:
+        raise _Refused(_not_attempted(ident, str(exc)))
+
+
+def _base_of(root, cycle: str, head: str) -> str:
+    """The cycle's base (D7): the ``delivery.base`` among the cycle's story
+    closures with a ``merged_sha`` that is an ancestor of all the others;
+    with none, the head. Two diverged bases are refused (5.1 c). It reads no
+    closure: ``_delivered_closures`` read them once each."""
+    from ..state import worktrees
+
+    bases = []
+    for _story, closure in _delivered_closures(root, cycle):
+        value = (closure.get("delivery") or {}).get("base", "")
+        if value:
+            bases.append(value)
+    unique = sorted(set(bases))
+    if not unique:
+        return head
+    base = ""
+    for candidate in unique:
+        if all(one == candidate or worktrees.is_ancestor(root, candidate, one)
+               for one in unique):
+            base = candidate
+            break
+    if not base:
+        raise _Refused(_not_attempted(
+            cycle, "no base of the cycle's stories is an ancestor of the others: "
+            + ", ".join(one[:12] for one in unique)))
+    if not worktrees.is_ancestor(root, base, head):
+        raise _Refused(_not_attempted(
+            cycle, f"the head {head[:12]} is not a descendant of the base {base[:12]}"))
+    return base
+
+
+def _delivered_closures(root, cycle: str) -> list:
+    """The cycle's delivered stories as (id, closure) pairs: each story
+    closure is read once, here and nowhere else. A closure file that does
+    not load is refused naming the file the store names — never a raw
+    StoreCorrupt through ``measure`` (5.1 b)."""
+    from ..state.cycles import closure_read
+    from ..state.store import StoreCorrupt
+    from .planlib import stories_of
+
+    out = []
+    for story in stories_of(root, cycle):
+        try:
+            closure = closure_read(root, cycle, "story", story["id"]) or {}
+        except StoreCorrupt as exc:
+            raise _Refused(_not_attempted(
+                cycle, f"a closure record does not load: {exc}"))
+        if (closure.get("delivery") or {}).get("merged_sha", ""):
+            out.append((story["id"], closure))
+    return out
+
+
+def _delivered_ids(root, cycle: str) -> list:
+    """The delivered stories' ids; a closure file that does not load is
+    refused naming the file the store names — never a raw StoreCorrupt
+    through ``measure`` (5.1 b)."""
+    return [story for story, _closure in _delivered_closures(root, cycle)]
+
+
+def _delivered_units(root, cycle: str) -> list:
+    """The delivered stories as units (3.1 (4)); a story file that does not
+    load is refused with its name — a store fault is answered with the file
+    the store names, a file fault with the story (5.1 b)."""
+    from ..state import story_unit
+    from ..state.store import StoreError
+
+    units = []
+    for story in _delivered_ids(root, cycle):
+        try:
+            units.append(story_unit.build(root, cycle, story))
+        except StoreError as exc:
+            raise _Refused(_not_attempted(
+                cycle, f"a closure record does not load: {exc}"))
+        except Exception as exc:
+            raise _Refused(_not_attempted(cycle, f"the story {story} does not load: {exc}"))
+    return units
+
+
+def _scope(root, config, cycle: str, base: str, head: str, stories: list) -> Scope:
+    from ..state import worktrees
+
+    return Scope(
+        root=root,
+        gate=GATE,
+        subject=cycle,
+        cycle=cycle,
+        base=base,
+        head=head,
+        tree=worktrees.integration_path(root),
+        config=config,
+        stories=stories,
+        key="",
+    )
+
+
+def _dues(scope: Scope, route: str) -> dict:
+    """Every row's due answer over the scope (D4's stamp reads them); a due
+    rule that raises is a loud crash the frame answers (5.1 f)."""
+    out = {}
+    for check in treejob.load([(name, target) for _check, name, target in ROWS
+                               if name in set(_route_rows(route))]):
+        out[check.name] = check.due(scope) or ""
+    return out
+
+
+def _selected(route: str, only: str) -> tuple:
+    """The checks the call measures, in design order (Q4): without ``--only``
+    every check with a row in the route's table; with it, the one named."""
+    if only:
+        return (only,)
+    names = set(_route_rows(route))
+    return tuple(check for check in DESIGN_CHECKS
+                 if check in CHECKS_TABLE and any(row in names for row in CHECKS_TABLE[check]))
+
+
+def _stamp(dues: dict, route: str, check: str, scope: Scope | None = None) -> str:
+    """D4's stamp: 16 hex of the SHA-256 of ``<row>\\t<due answer>`` over the
+    check's rows and, for ``formal``, ``<id>\\t<method>`` of the D12 set."""
+    lines = [f"{row}\t{dues.get(row, '')}" for row in CHECKS_TABLE.get(check, ())]
+    if check == "formal" and scope is not None:
+        for ident, method, _rel in _formal_set(scope):
+            lines.append(f"{ident}\t{method}")
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
+
+
+def _formal_set(scope):
+    from .checks.properties import due as formal_due
+
+    return formal_due(scope).props
+
+
+def _record_at(root, cycle, head) -> dict | None:
+    """The record at the head; a corrupt one is path B or H (5.1 d)."""
+    try:
+        return evidence_read(root, cycle, GATE, head)
+    except Exception as exc:
+        raise _Refused(_not_attempted(
+            cycle, f"the evidence record was refused: {_code_of(exc)}", sha=head))
+
+
+def _code_of(exc) -> str:
+    code = getattr(exc, "code", "")
+    return str(code) if code else "corrupt"
+
+
+def _stands_of(stored: dict | None, selected: tuple, stamps: dict) -> dict:
+    """Which selected checks stand at the head (D4): recorded passed with
+    today's stamp. A failure never stands (D5)."""
+    out = {}
+    entries = (stored or {}).get("checks") or {}
+    for check in selected:
+        entry = entries.get(check) or {}
+        out[check] = bool(entry) and entry.get("passed") is True \
+            and entry.get("stamp") == stamps[check]
+    return out
+
+
+def _served(root, cycle, route, head, base, selected, stored, only="") -> dict:
+    """Path F: served from the record, every selected check standing. An
+    ``--only`` call answers under ``<C>.<check>`` with that record's entry
+    (Q4), the merged record's evidence beside it."""
+    entries = (stored or {}).get("checks") or {}
+    entry = (entries.get(only) or {}) if only else {}
+    subject = f"{cycle}.{only}" if only else cycle
+    skipped = {check: "not built yet" for check in DESIGN_CHECKS
+               if check not in CHECKS_TABLE}
+    for check in selected:  # the reasons the record's entries carry (D8)
+        reasons = _skip_reasons((entries.get(check) or {}).get("rows"))
+        if reasons:
+            skipped[check] = "; ".join(reasons)
+    metrics = {
+        "only": only,
+        "route": route,
+        "required": list(required(route)),
+        "measured": [],
+        "out_of_date": [],
+        "checks": {check: "passed" for check in selected},
+        "rows": {},
+        "skipped": skipped,
+        "seconds": 0.0,
+        "cached": True,
+        "findings_total": 0,
+    }
+    del base
+    return result(
+        subject,
+        ok=True,
+        passed=bool(entry.get("passed", True)) if only else True,
+        sha=head,
+        evidence=gatelib.absolute(gatelib.record_path(root, subject, GATE, head)),
+        test_output=_log_of(root, cycle, head),
+        flaky=list((stored or {}).get("flaky") or []),
+        findings=[],
+        metrics=metrics,
+    )
+
+
+def _spec(cycle, run, head, base, only, session_id):
+    from .jobs import JobSpec
+
+    words = COMMAND_WORDS + (f" --only {only}" if only else "")
+    return JobSpec(
+        command=words,
+        subject=cycle,
+        commit=head,
+        work="vsdd.gates.gate_release:work",
+        args={"cycle": cycle, "run": run, "head": head, "base": base, "only": only},
+        error_shape={"gate": GATE, "subject": cycle},
+        session_id=session_id,
+    )
+
+
+# ---------------------------------------------------------------------------
+# The command's part: the Q4 record, the rotation and the round (Q1)
+
+
+def _finish(root, cycle, route, run, head, base, output, selected, only) -> dict:
+    """The command's part of a measured or served answer (Q4, Q1): the
+    sub-record, the ``needs`` and holdout metrics, the round. An ok-false
+    answer (paths B and H) is returned unchanged — the round speaks only of
+    a call the gate answered."""
+    if not isinstance(output, dict) or not output.get("ok") \
+            or "metrics" not in output:
+        return output
+    from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
+
+    try:
+        _ensure_q4(root, cycle, route, head, base, selected, only)
+        st = standing(root, cycle, head=head)
+        if not st.get("ok"):
+            # the round cannot be judged where the gate cannot read the
+            # cycle: the cannot-be-written case of Q1, path H
+            raise _RotationBroken(st.get("error") or "the gate cannot read the cycle")
+        needs = _needs_of(root, cycle, route)
+        if output.get("passed") is True:
+            holdout, batches = _rotation(root, cycle, head)
+        else:
+            holdout, batches = {"seed": "", "contracts": {}}, []
+        output["metrics"]["needs"] = needs
+        output["metrics"]["holdout_batches"] = batches
+        output["metrics"]["holdout"] = holdout
+        output["metrics"]["proven"] = len(st.get("proven") or [])
+        failed_required = [one for one in st.get("checks", {})
+                           if st["checks"][one] == "failed"]
+        if st.get("ok") and (failed_required or st.get("complete")):
+            record_round(
+                root, cycle, run, head,
+                state="done" if st.get("complete") else "failed",
+                failed=failed_required, needs=needs, batches=len(batches),
+                holdout=holdout, findings=list(output.get("findings") or []),
+                proven=list(st.get("proven", [])))
+    except (_RotationBroken, StoreRefused, StoreBusy, StoreCorrupt) as exc:
+        return _not_attempted(cycle, f"the round could not be recorded: {exc}", sha=head)
+    return output
+
+
+def _ensure_q4(root, cycle, route, head, base, selected, only) -> None:
+    """Q4 (2): the record of an ``--only`` call under ``<C>.<check>``, from
+    the merged record; the worker wrote it at the merge, and a served call
+    writes it when it is missing."""
+    if not only:
+        return
+    from ..state.store import StoreRefused
+
+    with locked(root, "gate-release.lock", wait=30.0):
+        record = _record_at(root, cycle, head) or {}
+        entry = (record.get("checks") or {}).get(only)
+        if entry is None:
+            return
+        subject = f"{cycle}.{only}"
+        if evidence_read(root, subject, GATE, head) is not None:
+            return
+        sub = {
+            "gate": GATE,
+            "subject": subject,
+            "sha": head,
+            "passed": entry.get("passed") is True,
+            "patch_id": record.get("patch_id", ""),
+            "base": base,
+            "route": route,
+            "flaky": list(record.get("flaky") or []),
+            "checks": {only: dict(entry)},
+        }
+        try:
+            evidence_write(root, sub)
+        except StoreRefused:
+            pass  # the sub-record is a convenience; the merged record stands
+
+
+class _RotationBroken(Exception):
+    """The rotation cannot be drawn (Q1's cannot-be-written cases)."""
+
+
+def _rotation(root, cycle, head):
+    """The sample drawn through ``gate-wave``'s own rotation, called with the
+    cycle as its subject (Q1)."""
+    from . import gate_wave
+
+    try:
+        return gate_wave._rotation(root, cycle, cycle, head, 0)
+    except gate_wave._Refused as exc:
+        inner = exc.args[0] if exc.args else {}
+        raise _RotationBroken(str(inner.get("error", "the rotation cannot be drawn")))
+    except Exception as exc:
+        raise _RotationBroken(str(exc))
+
+
+def _needs_of(root, cycle: str, route: str) -> dict:
+    """Q1's ``needs``: the reviews the route asks, and for ``security`` on
+    ``bugfix`` gate-wave's rule (a story is critical, high or security).
+    ``ui`` is the ``ui`` row's own due rule (3.6) — one predicate, never
+    two."""
+    rev = reviews(route)
+    security = "security" in rev
+    if security and route == "bugfix":
+        security = any(unit.get("criticality") in ("critical", "high")
+                       or unit.get("security") is True
+                       for unit in _delivered_units(root, cycle))
+    ui = "ui" in rev and _ui_due(root, cycle)
+    return {"security": security, "ui": ui}
+
+
+def _ui_due(root, cycle: str) -> bool:
+    """The ``ui`` row's due rule over a scope of the cycle (F1: the row of
+    ``ROWS``, ``release_rows.UI``, is the one predicate)."""
+    from ..config import ConfigError, load
+    from ..state import worktrees
+    from .checks import release_rows
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+    except ConfigError:
+        return False
+    try:
+        stories = _delivered_units(root, cycle)
+    except _Refused:
+        return False
+    scope = Scope(
+        root=root, gate=GATE, subject=cycle, cycle=cycle, base="", head="",
+        tree=worktrees.integration_path(root), config=config, stories=stories,
+        key="",
+    )
+    return not release_rows.UI.due(scope)
+
+
+# ---------------------------------------------------------------------------
+# The worker
+
+
+def work(ctx) -> dict:
+    """The worker's body: measure the check table in the integration worktree
+    under the local delivery lock (D1), the baseline's rows first, alone
+    (D3), and record it. ``StoreBusy`` is answered only when it is the
+    delivery lock that is busy; a busy ``flush.lock`` inside the measurement
+    is the job layer's error."""
+    from ..delivery.local import LOCK
+    from ..state.store import StoreBusy
+
+    try:
+        wait = min(max(ctx.remaining(), 0.0), LOCK_WAIT)
+    except AttributeError:
+        wait = LOCK_WAIT
+    lock = locked(ctx.root, LOCK, wait=wait)
+    try:
+        lock.__enter__()
+    except StoreBusy as exc:
+        return _not_attempted(
+            str(ctx.args.get("cycle", "")),
+            f"a delivery holds .worktrees/_integration; run the same command again ({exc})",
+            sha=str(ctx.args.get("head", "")))
+    try:
+        return _measured(ctx)
+    except _Refused as exc:
+        return exc.args[0]
+    finally:
+        lock.__exit__(None, None, None)
+
+
+def _measured(ctx) -> dict:
+    root, args = ctx.root, ctx.args
+    cycle, run = str(args["cycle"]), str(args["run"])
+    head, base = str(args["head"]), str(args["base"])
+    only = str(args.get("only", ""))
+    from ..state import worktrees
+    from ..state.cycles import cycle_read
+
+    own, what = _integration_is_ours(root)
+    if not own:
+        return _not_attempted(
+            cycle, f".worktrees/_integration is not the tool's worktree ({what})", sha=head)
+    record_cycles = cycle_read(root, cycle) or {}
+    route = str(record_cycles.get("route", "") or "")
+    try:
+        worktrees.set_integration(root, head)
+    except worktrees.WorktreeError as exc:
+        return _not_attempted(cycle, str(exc), sha=head)
+    started = time.monotonic()
+    try:
+        table = _table(route)
+    except treejob.TreeJobError as exc:
+        return _not_attempted(cycle, str(exc), sha=head)
+    stories = _delivered_units(root, cycle)
+    scope = _scope(root, ctx.config, cycle, base, head, stories)
+    scope.key = ctx.key
+    dues = _dues(scope, route)
+    selected = _selected(route, only)
+    stamps = {check: _stamp(dues, route, check, scope) for check in selected}
+    record = _record_at(root, cycle, head)
+    to_measure = [check for check in selected
+                  if not _stands_of(record, (check,), stamps)[check]]
+    findings: list = []
+    failures: list = []
+    flaky: list = []
+    rows: dict = {}
+    skipped: dict = {check: "not built yet" for check in DESIGN_CHECKS
+                     if check not in CHECKS_TABLE}
+    # a check the route keeps no row of (D8): skipped naming the route, its
+    # reason standing in every row of the entry, so the served repeat
+    # answers it once
+    route_rows = set(_route_rows(route))
+
+    def _in_route(check: str) -> bool:
+        return any(row in route_rows for row in CHECKS_TABLE.get(check, ()))
+
+    for check in [one for one in to_measure if not _in_route(one)]:
+        reason = f"the route {route or 'standard'} keeps no row of it"
+        skipped[check] = reason
+        # D8: the reason stands in the entry's rows, so the served repeat
+        # answers it and the record shows why no row ran
+        _merge(ctx, cycle, run, head, base, route, check, None, dues, scope,
+               rows_extra={row: reason for row in CHECKS_TABLE.get(check, ())})
+    to_measure = [one for one in to_measure if _in_route(one)]
+    measured: list = []
+    baseline_failed = False
+    if "baseline" in to_measure:
+        answer = _phase(ctx, scope, table, "baseline", None)
+        _collect(answer, findings, failures, flaky, rows)
+        measured.append("baseline")
+        _merge(ctx, cycle, run, head, base, route, "baseline", answer, dues, scope)
+        baseline_failed = not answer.passed
+        to_measure = [one for one in to_measure if one != "baseline"]
+    if "baseline" in selected and baseline_failed:
+        for check in to_measure:
+            skipped[check] = "the baseline failed"
+        to_measure = []
+    if to_measure:
+        from .checks import perf
+
+        # the reference runs only when perf itself is measured and due
+        # (D3, D13): no base benchmark beside or before other checks' work
+        if "perf" in to_measure and perf.CHECK.due(scope) == "":
+            try:
+                scope.bench_reference = perf.Reference(
+                    values=perf.reference(ctx, scope))
+            except perf.ReferenceError as exc:
+                scope.bench_reference = perf.Reference(error=str(exc))
+        answer = _phase(ctx, scope, table, None, to_measure)
+        _collect(answer, findings, failures, flaky, rows)
+        measured.extend(to_measure)
+        for index, check in enumerate(to_measure):
+            # the phase's log is appended once, with its first merge: the
+            # same answer merges once per check (the confirmation's finding
+            # C1-2), and a merge that appends nothing writes the log kept
+            _merge(ctx, cycle, run, head, base, route, check, answer, dues,
+                   scope, append_log=index == 0)
+    for check in selected:
+        reasons = _skip_reasons({row: value for row, value in rows.items()
+                                 if _ROW_CHECKS.get(row) == check})
+        if reasons:
+            skipped[check] = "; ".join(reasons)
+    st = standing(root, cycle, head=head)
+    passed_complete = bool(st.get("ok") and st.get("complete"))
+    seconds = round(time.monotonic() - started, 3)
+    record = _record_at(root, cycle, head) or {}
+    if only:
+        _write_sub_record(root, cycle, head, only, route, base, record)
+        entries = (record or {}).get("checks") or {}
+        passed = (entries.get(only) or {}).get("passed") is True
+        subject = f"{cycle}.{only}"
+    else:
+        passed = passed_complete
+        subject = cycle
+    return result(
+        subject,
+        ok=True,
+        passed=passed,
+        sha=head,
+        evidence=gatelib.absolute(gatelib.record_path(root, subject, GATE, head)),
+        test_output=_log_of(root, cycle, head),
+        flaky=sorted(set(flaky)),
+        findings=findings[:RESULT_FINDINGS],
+        error=failures[0] if failures else "",
+        failures=failures,
+        metrics={
+            "only": only,
+            "route": route,
+            "required": list(required(route)),
+            "measured": measured,
+            "out_of_date": [one for one in st.get("required", [])
+                            if st.get("checks", {}).get(one) != "passed"],
+            "checks": _outcome_words(record, selected),
+            "rows": rows,
+            "skipped": skipped,
+            "seconds": seconds,
+            "cached": False,
+            "findings_total": len(findings),
+            "proven": len(st.get("proven") or []),
+        },
+    )
+
+
+def _outcome_words(record: dict, selected: tuple) -> dict:
+    entries = (record or {}).get("checks") or {}
+    words = {}
+    for check in selected:
+        entry = entries.get(check) or {}
+        if not entry:
+            words[check] = "not measured"
+        else:
+            words[check] = "passed" if entry.get("passed") is True else "failed"
+    return words
+
+
+def _phase(ctx, scope, table, check: str | None, leave=None):
+    """One ``run_checks`` over the phase's rows (D3): the baseline check's
+    rows first, alone, then the rest — no benchmark runs beside another
+    command."""
+    if check is not None:
+        wanted = [one for one in table if _ROW_CHECKS[one.name] == check]
+    else:
+        wanted = [one for one in table if _ROW_CHECKS[one.name] in (leave or [])]
+    return treejob.run_checks(ctx, scope, wanted)
+
+
+def _collect(answer, findings, failures, flaky, rows) -> None:
+    findings.extend(answer.findings)
+    failures.extend(answer.failures)
+    flaky.extend(answer.flaky)
+    for name, row in (answer.metrics or {}).get("checks", {}).items():
+        rows[name] = "passed" if row.get("passed") else "failed"
+    for name, reason in (answer.metrics or {}).get("skipped", {}).items():
+        rows[name] = reason
+
+
+def _merge(ctx, cycle, run, head, base, route, check, answer, dues, scope,
+           rows_extra: dict | None = None, append_log: bool = True) -> None:
+    """Read the record, merge one check's entry, write it back (3.4), all
+    under ``gate-release.lock``; worker and command meet there (5.2). The
+    full record's ``passed`` is ``standing``'s complete (Q4 (1)). The log is
+    appended, never overwritten; a phase's log is appended once, with the
+    phase's first merge (``append_log`` false for the others — the same
+    answer merges once per check), and the suite's JUnit report is kept
+    beside the record (3.4). ``rows_extra`` carries the reasons a check was
+    not measured by a row — a route that keeps no row of it (D8) — into the
+    entry's ``rows``."""
+    from ..state.store import StoreRefused
+
+    with locked(ctx.root, "gate-release.lock", wait=30.0):
+        record = _record_at(ctx.root, cycle, head) or {}
+        rows_map = _rows_of_answer(answer, check) if answer is not None else {}
+        if rows_extra:
+            rows_map.update(rows_extra)
+        entry = {
+            # a not-due reason is not a failure (D8): only a failed row is
+            "passed": "failed" not in rows_map.values(),
+            "stamp": _stamp(dues, route, check, scope),
+            "run": run,
+            "rows": rows_map,
+        }
+        checks = dict(record.get("checks") or {})
+        checks[check] = entry
+        stamps = {name: (one.get("stamp", "") if isinstance(one, dict) else "")
+                  for name, one in checks.items()}
+        built = {
+            "gate": GATE,
+            "subject": cycle,
+            "sha": head,
+            "passed": _complete(dues, route, checks, stamps, scope, ctx),
+            "patch_id": _patch_of(scope, base, head),
+            "base": base,
+            "route": route,
+            "flaky": sorted(set(record.get("flaky") or ())
+                            | set(answer.flaky if answer is not None else ())),
+            "checks": checks,
+        }
+        kept = _kept_log(ctx.root, cycle, head)
+        added = _worker_log(answer) if append_log else ""
+        log = (kept.rstrip("\n") + "\n" + added) if kept else added
+        try:
+            evidence_write(ctx.root, built, log=log,
+                           report=_junit_report(scope))
+        except StoreRefused as exc:
+            raise _Refused(_not_attempted(
+                cycle, f"the evidence record was refused: {_code_of(exc)}", sha=head))
+
+
+def _write_sub_record(root, cycle, head, check, route, base, record) -> None:
+    """Q4 (2): an ``--only`` call also records under ``<C>.<check>``: the
+    record of one check never stands for the whole gate. The worker writes
+    it after the merges; a served call writes it when it is missing
+    (:func:`_ensure_q4`)."""
+    from ..state.store import StoreRefused
+
+    entry = ((record or {}).get("checks") or {}).get(check)
+    if entry is None:
+        return
+    sub = {
+        "gate": GATE,
+        "subject": f"{cycle}.{check}",
+        "sha": head,
+        "passed": entry.get("passed") is True,
+        "patch_id": record.get("patch_id", ""),
+        "base": base,
+        "route": route,
+        "flaky": list(record.get("flaky") or []),
+        "checks": {check: dict(entry)},
+    }
+    try:
+        evidence_write(root, sub)
+    except StoreRefused:
+        pass  # the sub-record is a relay's convenience; the merged record stands
+
+
+def _skip_reasons(rows: dict | None) -> list:
+    """A check's not-passed, not-failed row reasons, de-duplicated in row
+    order (the confirmation's finding C2-1): a route-skip reason stands in
+    every row of the entry and is answered once."""
+    return list(dict.fromkeys(value for value in (rows or {}).values()
+                              if value not in ("passed", "failed")))
+
+
+def _rows_of_answer(answer, check: str) -> dict:
+    rows_map: dict = {}
+    for name, row in (answer.metrics or {}).get("checks", {}).items():
+        if _ROW_CHECKS.get(name) == check:
+            rows_map[name] = "passed" if row.get("passed") else "failed"
+    for name, reason in (answer.metrics or {}).get("skipped", {}).items():
+        if _ROW_CHECKS.get(name) == check:
+            rows_map[name] = reason
+    return rows_map
+
+
+def _complete(dues, route, checks: dict, stamps: dict, scope, ctx) -> bool:
+    """Every required check stands (Q4 (1)): recorded passed with its
+    current stamp."""
+    for check in required(route):
+        entry = checks.get(check) or {}
+        if not entry or entry.get("passed") is not True:
+            return False
+        if entry.get("stamp") != _stamp(dues, route, check, scope):
+            return False
+    return True
+
+
+def _patch_of(scope, base, head) -> str:
+    from ..state.gate_evidence import patch_id
+    from ..state.store import StoreRefused
+
+    try:
+        return patch_id(scope.tree, base, head)
+    except (StoreRefused, OSError, ValueError):
+        return ""  # no patch id is a cosmetic loss, never a silent gate
+
+
+def _integration_is_ours(root) -> tuple:
+    from .gate_wave import integration_is_ours
+
+    return integration_is_ours(root)
+
+
+def _worker_log(answer) -> str:
+    log = answer.log if answer is not None else ""
+    lines = [line for line in (log, "# outputs in .factory/local/tmp/") if line]
+    return "\n".join(lines)
+
+
+def _kept_log(root, cycle: str, head: str) -> str:
+    """The record's log so far (3.4): a merge appends its phase's lines, so
+    the baseline phase's log survives the second phase's merge."""
+    try:
+        return Path(_log_of(root, cycle, head)).read_text(encoding="utf-8",
+                                                          errors="replace")
+    except OSError:
+        return ""
+
+
+def _junit_report(scope):
+    """The suite's JUnit report at the measured tree (3.4): kept beside the
+    record as its ``.xml``; ``None`` when there is none yet."""
+    relative = gatelib.report_relative(scope.config)
+    if not relative:
+        return None
+    candidate = Path(str(scope.tree)) / relative
+    return candidate if candidate.is_file() else None
+
+
+def _log_of(root, cycle, head) -> str:
+    from ..state.gate_evidence import evidence_dir
+
+    return str(evidence_dir(root, cycle) / f"{GATE}.{str(head)[:12]}.log")
+
+
+# ---------------------------------------------------------------------------
+# Standing (3.5), and the rounds (Q1)
+
+
+def standing(project, cycle: str, *, head: str = "") -> dict:
+    """The one reader for a grant (3.5): what is out of date at the cycle's
+    head. It runs no project command and never raises; ``head=''`` reads
+    ``_target``."""
+    out = {
+        "ok": False, "error": "", "cycle": cycle, "sha": "", "base": "", "route": "",
+        "required": [], "checks": {}, "out_of_date": [], "complete": False,
+        "proven": [], "flaky": [],
+    }
+    try:
+        return _standing(project, cycle, head, out)
+    except _Refused as exc:
+        refused = exc.args[0]
+        out["error"] = str(refused.get("error", "the gate cannot answer"))
+        out["sha"] = str(refused.get("sha", ""))
+        out["complete"] = False
+        return out
+    except Exception as exc:  # a grant reader is never crashed by the gate
+        out["error"] = str(exc)
+        return out
+
+
+def _standing(project, cycle, head, out) -> dict:
+    from ..config import load
+    from ..state.cycles import cycle_read
+
+    root = root_of(project)
+    record_cycles = cycle_read(root, cycle)
+    if record_cycles is None:
+        raise _Refused(_not_attempted(cycle, f"the cycle {cycle!r} is unknown"))
+    route = str(record_cycles.get("route", "") or "")
+    config = load(root / ".factory" / "factory.toml")
+    if head:
+        sha = head
+    else:
+        _branch, sha = _target(root, config, record_cycles)
+    base = _base_of(root, cycle, sha)
+    stories = _delivered_units(root, cycle)
+    scope = _scope(root, config, cycle, base, sha, stories)
+    dues = _dues(scope, route)
+    required_checks = required(route)
+    stored = _record_at(root, cycle, sha)
+    entries = (stored or {}).get("checks") or {}
+    statuses: dict = {}
+    for check in required_checks:
+        entry = entries.get(check) or {}
+        stamp = _stamp(dues, route, check, scope)
+        if not entry:
+            # never measured at this head: the release waits for the
+            # measurement, whether or not a row is due today (3.5)
+            statuses[check] = "due"
+        elif entry.get("stamp") != stamp:
+            statuses[check] = "due"  # what is due has moved since the record
+        else:
+            statuses[check] = "passed" if entry.get("passed") is True else "failed"
+    out["ok"] = True
+    out["sha"] = sha
+    out["base"] = base
+    out["route"] = route
+    out["required"] = list(required_checks)
+    out["checks"] = statuses
+    out["out_of_date"] = [one for one in required_checks if statuses[one] == "due"]
+    out["complete"] = all(state not in ("due", "failed")
+                          for state in statuses.values())
+    out["proven"] = _proven(scope, statuses) if out["complete"] else []
+    out["flaky"] = list((stored or {}).get("flaky") or [])
+    return out
+
+
+def _proven(scope, statuses: dict) -> list:
+    """D12's set, when the formal check stands (3.5)."""
+    if statuses.get("formal") != "passed":
+        return []
+    props = _formal_set(scope)
+    return [one[0] for one in props] if props else []
+
+
+def review_rounds(project, subject: str) -> list:
+    """The release perimeter's measured rounds (Q1), in number order, as
+    ``verdicts-rest``'s ``ROUND_SOURCES["release"]`` reads them. ``[]``
+    without the closure; what ``closure_find`` raises leaves it."""
+    from ..state.cycles import closure_find
+
+    closure = closure_find(project, "verify", subject)
+    if closure is None:
+        return []
+    stages = closure.get("stages") or {}
+    out = []
+
+    def number(key: str) -> int:
+        try:
+            return int(key[len("gate-r"):])
+        except ValueError:
+            return 0
+
+    for key in sorted((k for k in stages if k.startswith("gate-r")), key=number):
+        entry = stages[key]
+        if not isinstance(entry, dict):
+            continue
+        out.append({
+            "run": str(entry.get("run", "")),
+            "round": int(entry.get("round", 0)),
+            "sha": str(entry.get("sha", "")),
+            "passed": entry.get("state", "") == "done",
+            "findings": list(entry.get("findings") or []),
+            "needs": dict(entry.get("needs") or {}),
+            "batches": int(entry.get("batches", 0)),
+            "holdout": dict(entry.get("holdout") or {"seed": "", "contracts": {}}),
+            "proven": list(entry.get("proven") or []),
+        })
+    return out
+
+
+def record_round(root, cycle: str, run: str, head: str, *, state: str, failed: list,
+                 needs: dict, batches: int, holdout: dict, findings: list,
+                 proven: list) -> int:
+    """One ``closure_update`` a measurement (Q1): an entry of this ``run``
+    with this ``sha`` is replaced under its number; else the key is one more
+    and ``round`` one more than the run's entries; another run's entry is
+    never rewritten. Past rounds shrink, oldest first, so the record stays
+    under the closure cap (P7). The write carries ``proven`` in the round's
+    own entry; it freezes nothing (plan 1.3 leaves the closure's ``proven``
+    to survey-build) — the closure's frozen key is never written here."""
+    import json
+
+    from ..state.cycles import CLOSURE_CAP, closure_update
+    stamp = _now_stamp()
+    budget = CLOSURE_CAP - 512
+
+    def _size(record: dict) -> int:
+        return len(json.dumps(record, indent=2, ensure_ascii=False).encode("utf-8")) + 1
+
+    def mutate(record: dict) -> None:
+        stages = record.setdefault("stages", {})
+        numbers = sorted(
+            int(key[len("gate-r"):]) for key in stages if key.startswith("gate-r")
+            and key[len("gate-r"):].isdigit())
+        number = (numbers[-1] if numbers else 0) + 1
+        run_entries = [
+            entry for entry in stages.values()
+            if isinstance(entry, dict) and entry.get("run") == run
+        ]
+        round_number = len(run_entries) + 1
+        for key, entry in stages.items():
+            if (isinstance(entry, dict) and entry.get("run") == run
+                    and entry.get("sha") == head):
+                number = int(key[len("gate-r"):])
+                round_number = int(entry.get("round", round_number))
+                break
+        stages[f"gate-r{number}"] = {
+            "state": state,
+            "sha": head,
+            "at": stamp,
+            "run": run,
+            "round": round_number,
+            "failed": list(failed),
+            "needs": dict(needs),
+            "batches": int(batches),
+            "holdout": {"seed": str(holdout.get("seed", "")),
+                        "contracts": dict(holdout.get("contracts") or {})},
+            "findings": _cut_findings(findings),
+            "proven": list(proven),
+        }
+        from .gate_wave import _trim_rounds
+
+        _trim_rounds(record, stages, budget, _size)
+
+    closure_update(root, cycle, "verify", "", mutate)
+    return _round_of(root, cycle, run, head)
+
+
+def _cut_findings(findings: list, count: int = 8) -> list:
+    """P7's cut of a stored finding: key, severity, category, scope, owner,
+    location path and 80 characters of title; the other required strings
+    empty."""
+    cut = []
+    for one in findings[:count]:
+        location = one.get("location") or {}
+        cut.append({
+            "key": str(one.get("key", "")),
+            "title": str(one.get("title", ""))[:80],
+            "severity": str(one.get("severity", "")),
+            "category": str(one.get("category", "")),
+            "scope": str(one.get("scope", "")),
+            "owner": str(one.get("owner", "")),
+            "location": {"path": str(location.get("path", ""))
+                         if isinstance(location, dict) else ""},
+            "spec_ref": "",
+            "repro": "",
+            "observed": "",
+            "expected": "",
+            "suggestion": "",
+        })
+    return cut
+
+
+def _round_of(root, cycle: str, run: str, head: str) -> int:
+    from ..state.cycles import closure_read
+
+    closure = closure_read(root, cycle, "verify", "") or {}
+    for entry in (closure.get("stages") or {}).values():
+        if isinstance(entry, dict) and entry.get("run") == run and entry.get("sha") == head:
+            return int(entry.get("round", 0))
+    return 0
+
+
+def _now_stamp() -> str:
+    from ..state.store import now as stamp
+
+    return stamp()
+
+
+register_gate(GATE, measure)

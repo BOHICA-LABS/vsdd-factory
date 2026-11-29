@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-gate-release-r4-C1-1",
+    "origin": "widen-gate-release-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/formal.py (_harness_judge, line 54); next/tests/unit/test_gate_release_repro.py (test_harness_repro_spaced_root, lines 147 to 152)",
+    "problem": "The harness row's repro names the method, not the registry kind: repro('vsdd', root=..., shell='list verification-properties'), while the registry's kind is 'verification-property' (properties.py line 134 reads entries(root, 'verification-property'); policy/walls.toml line 259 grants 'list verification-property'). Pasted from another directory on a project under 'spaced B/b project', the line vsdd -C '<root>' list verification-properties exits 2 with \"vsdd list: no artifact kind named 'verification-properties'; the kinds are: ...\", on any project path; vsdd -C '<root>' list verification-property exits 0 and lists VP-001 and VP-002. The text is older than this round (the build wrote it as an f-string, the round only moved it to the builder). What this round added: test_harness_repro_spaced_root asserts returncode == 2 and the plural in the output, so the new test guards the broken line and would fail the fix. The round's fixer saw it and wrote it into its outcome text, not as a finding. Row R1 of the plan's 1.4 still holds (exit 1, a failure and a finding with a working suggestion).",
+    "proposed_resolution": "In formal.py _harness_judge, shell='list verification-property'. In test_gate_release_repro.py::test_harness_repro_spaced_root, assert the pasted line exits 0 and that its output names the property's id (VP-001), in place of the exit 2 and the plural. Break: the plural put back, the test fails.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

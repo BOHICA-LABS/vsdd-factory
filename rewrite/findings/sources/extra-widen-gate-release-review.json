@@ -1,0 +1,212 @@
+[
+  {
+    "id": "WR-gate-release-1",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (ROWS, _ui_due); next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py (UI); next/tests/unit/test_gate_release_cmds.py (test_ui_due_table)",
+    "problem": "The release table's ui row is wave-checks' row, not the release one. GR.ROWS has (\"ui\", \"vsdd.gates.checks.ui:CHECK\"), whose due rule is 'a story of the wave has ui'; release_rows.UI, which 3.3 and 3.6 give the row (due when project.ui is true or a delivered story has ui), is built and reached by no table. Rule broken: 3.6's ui row, R1 'a failing ui_check'. Reproduction, run in a clone of the mark through dispatch: rp.make(commands={build,lint:true, ui_check:'exit 3'}), set project.ui = true, `vsdd gate release --only ui --run R` gave exit 0, passed true, metrics.skipped.ui 'no story of the wave has ui', and commands.ui_check never ran. A UI product with no story flagged ui passes its release UI check unmeasured. cmds::ui_due_table loads release_rows:UI directly, so it cannot see the table; the builder's break (project.ui ignored in release_rows._ui_due) fails that test and says nothing about the gate. Part 2: Q1's needs.ui reads a second predicate, gate_release._ui_due (project.ui or a ui story), so needs.ui is true while the row is skipped.",
+    "proposed_resolution": "In GR.ROWS make the row (\"ui\", \"vsdd.gates.checks.release_rows:UI\"); have _needs_of read release_rows.UI.due(scope) == \"\" in place of gate_release._ui_due, and delete _ui_due. Test, through dispatch.main: project.ui true, no ui story, ui_check 'exit 3': `gate release --only ui` exits 1 with the ui failure and a finding; with ui_check 'true' it passes and metrics.rows.ui is 'passed'. Break: the wave target back in ROWS.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-2",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py (_commands, _judge, _severe_results, _tracked_report, _result_path); next/tests/unit/test_gate_release_scan.py; rewrite/spec/commands/gate-release.md",
+    "problem": "The scan row departs from D11, the shipped keys and the baseline's identities. Rule broken: D11 ('With commands.scan_report, a result is critical or high when its SARIF level is error ... With no key, or no readable report, the exit code decides'), 3.6 (the finding's path is the result's file when it is in the tree), 5.3 and 3.9. Parts: (1) The row demands that commands.scan name {report} and never reads commands.scan_report (sarif:<path>), the form tables/config-keys.toml documents and the baseline's scan part reads (baseline.py PARTS row scan/scan_report). Reproduction: commands.scan = \"cp <sarif> out.sarif\", commands.scan_report = \"sarif:out.sarif\": `gate release --only baseline` gave exit 1, 'scan: commands.scan does not name {report}: put {report}, unquoted, ...'. A project configured as documented fails its release baseline; a project that puts {report} in commands.scan has its ingest scan part run the literal text. (2) _severe_results calls baseline.read_sarif(path, tree) with tree = the report's parent (.factory/local/tmp), not the measured tree: a relative uri gets no line hash (identity tool|rule|path|), a file: uri under the integration tree is a ReportError and every result becomes 'unknown unknown'. Reproduction: one result {ruleId OLD, level error, uri src/module.py, startLine 1}, its identity read by read_sarif against the tree ('semgrep|OLD|src/module.py|e143e5f6659bcb8a') held by an ids scan part: _judge answered 'scan: semgrep reports OLD at critical or high' — an inherited severe result fails as new, against 'only what is new blocks'. (3) The finding path is always .factory/factory.toml (_result_path looks under .factory/local/tmp). (4) 3.9's tracked-report line cannot fire: git ls-files --error-unmatch is asked about a path outside the worktree, fails, and the broad except answers False; no test runs it. (5) Every scan test calls _judge directly with results that carry no locations, so none of (1) to (4) can fail; the tests' own KEYS set scan_report and the code ignores it.",
+    "proposed_resolution": "Build D11 as written: the report path is baseline.sarif_relative(config, \"scan_report\") inside scope.tree; before the command runs it is unlinked only when `git ls-files --error-unmatch` fails for it (5.3), and a tracked one gives 3.9's line; identities come from read_sarif(<tree>/<rel>, scope.tree) — the one reader with the take's tree rule; the finding path is the result's path when (scope.tree / path) exists, else F; with no key, or a report that does not read, the exit decides and an ids part fails. Drop the {report} grammar from the scan row (Q5 gives it to commands.bench only) and keep the spec's D11 sentence, adding that the report is commands.scan_report's. Tests through run_checks with a real command: the documented configuration passes; a located inherited result passes and a located new one fails with its file as the finding path; a tracked report gives 3.9's line and the remedy run; no key: exit 3 fails. Breaks: the report's parent as the tree; the {report} requirement back.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-3",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py (_commands); next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measured, _phase); next/tests/unit/test_gate_release_job.py (test_baseline_first); rewrite/spec/commands/gate-release.md",
+    "problem": "The benchmark runs beside other commands. Rule broken: D3 ('The rows run in IT in table order: no benchmark runs beside another command') and section 7's job::baseline_first ('no bench overlaps a command'). perf's Cmd is treejob.Cmd(\"perf\", ..., tree=treejob.OWN), and treejob.run_checks runs an OWN lane at the same time as the shared lane, which holds proofs, fuzz and ui. Reproduction, through dispatch in a clone of the mark: commands.proofs and commands.bench each a python command that sleeps 2 s and appends its start and end times; one proof property with a harness; `gate release --run R` passed and the times file read 'proofs 1795963000.242558 1795963002.243898' and 'bench 1795963000.245147 1795963002.249003' — the head benchmark ran wholly beside the proof run, so its values carry another command's load and a regression can be reported, or hidden, by the overlap. No test measures overlap. The spec file's sentence 'The rows run in the integration worktree' is not what perf does (it runs in a detached tree perf-<key>).",
+    "proposed_resolution": "In gate_release._measured run perf in a phase of its own after the other measured rows (one more run_checks over the perf row alone), or make perf's Cmd SHARED so it runs in the shared lane in table order; either way no other lane is open while it runs. Test in test_gate_release_job.py: commands.proofs and commands.bench write start and end stamps; assert the intervals do not overlap and that the bench ran in the integration worktree (or say in the spec where it runs). Break: perf's command back to OWN in the same phase.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-4",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_served, _measure)",
+    "problem": "A served --only call answers under the wrong subject, and its relay is blocked. Rule broken: Q4 (2) ('An --only <check> call answers under S.<check> (the result's subject; evidence names that record)'), 1.4 O2 ('either again at that head: served'). _served always answers result(cycle, ...) with evidence the merged record and metrics.only \"\". Reproduction through dispatch: `gate release --only baseline --run R` twice at one head: the first answered subject 'c-1.baseline', evidence .../evidence/c-1.baseline/release.<sha12>.json, metrics.only 'baseline'; the second, served, answered subject 'c-1', evidence .../evidence/c-1/release.<sha12>.json, metrics.only ''. Relaying the second answer unchanged through the real step-results (_gate_blocks) gave Block(code='gate_result_mismatch'), because the merged record's passed is standing's complete (false while formal, perf, ui are due). A clerk who repeats the verify workflow's baseline step at the same head (a retried or resumed step) cannot relay its result.",
+    "proposed_resolution": "Pass only into _served: with only, answer subject f\"{C}.{only}\", evidence the C.<check> record (written by _ensure_q4 first), passed that record's passed, metrics.only the check; without only, as now. Test cli::served_only: --only baseline twice; the second is cached, its subject is C.baseline, and relaying it unchanged through step-results is accepted; break: _served answers under C.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-5",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (record_round); rewrite/spec/commands/gate-release.md",
+    "problem": "record_round freezes proven properties, which the plan leaves to survey-build. Rule broken: plan 1.3 ('The verify survey and checkpoint, verify.json, the closure's proven; fix stories' are survey-build's and delivery-governed's), Q1's entry list (record_round sets stages[\"gate-r<k>\"] only), and the builder's own deferred list, which names 'the closure's proven freeze' as survey-build's. record_round writes record[\"proven\"] in the cycle's verify closure on every done round, and record.delivery.base besides. decisions.proven_properties reads exactly that key (decisions.PROVEN_KEY) and the artifacts rule treats a proven property as frozen. Reproduction through dispatch: one proof property with a harness, `gate release --run R` passed; the verify closure then held proven ['VP-001'] and delivery {'base': ...}, and decisions.proven_properties answered ['VP-001'] — the property is frozen after the gate alone, before any review of the round and before survey-build's verify close, whose own tests (fr::no_proven) expect proven unwritten when that close does not hold. The spec file now says 'the write carries proven, which is what freezes proven properties', a sentence the plan does not give. The literal \"proven\" also stands beside decisions.PROVEN_KEY.",
+    "proposed_resolution": "Delete the record[\"proven\"] and record[\"delivery\"] writes from record_round (each stage entry keeps its own proven list, which review_rounds answers); strike the spec clause ', the write carries proven, which is what freezes proven properties'. Test in test_gate_release_rounds.py: after a passing measured call with a proven property the round's proven is ['VP-001'], the verify closure has no proven key and decisions.proven_properties is empty; break: the closure write back.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-6",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py (_properties, due); next/tests/unit/test_gate_release_formal.py (test_due_examples)",
+    "problem": "A property file that does not load makes formal pass. Rule broken: 5.1 h ('a property file unreadable or of an unknown method: every active property is due; harness fails naming the file'). _properties keeps only entries whose readable is true and answers [] when catalogue.entries raises ArtifactError; its docstring says the caller recovers unreadable entries 'through catalogue problems', and no code does. Reproduction through dispatch: commands.proofs 'exit 0', paths.harness, one property file whose frontmatter does not parse (title: [unclosed): `gate release --only formal --run R` gave exit 0, passed true, rows harness 'no verification property of the range is due', proofs and fuzz not due. A check passes where it cannot measure. Part 2: test_due_examples asserts a subset (<=) of ids and stamps no withdrawn property, so the withdrawn/retired exclusion and the docstring's 'no map, due' case are untested.",
+    "proposed_resolution": "In properties.due: for every verification-property entry that is not readable, and for an ArtifactError from entries, append a problem line naming the file and make every active property due (5.1 h), so the harness row fails naming it. Tests in formal::due_examples: an unreadable property file gives a problem naming it and formal fails; a withdrawn and a retired property are not in ids (exact set equality); a broken module map leaves every active property due. Breaks: the readable filter dropping silently; the status filter removed.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-7",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_release_job.py; next/tests/unit/test_gate_release_serve.py; next/tests/unit/test_gate_release_cli.py; next/tests/unit/test_gate_release_perf.py; next/tests/unit/test_gate_release_formal.py; next/tests/unit/test_gate_release_rows.py",
+    "problem": "Tests the plan names are missing, and tests that exist cannot fail on their break. Rule broken: checklist step 7 and section 7 ('a refusal first accepted with its cause absent'; each row's break fails its test). Parts, each break applied in a clone of the mark and run there: (1) 5.2's kill tests are absent: job::kill_mid_measure, job::kill_between_phases, job::kill_before_result, perf::kill_in_reference; test_kill_points kills nothing and ends 'assert output[\"metrics\"][\"cached\"] is False or output[\"passed\"] is True'. (2) serve::two_writers passed with gate-release.lock removed from _merge (contextlib.nullcontext in its place): the two workers are serialized by the delivery LOCK, so the merge lock is never contended, and the command's writer (_ensure_q4) is not in the test. (3) 5.3's job::ownership is absent (a branch on .worktrees/_integration with an untracked file stays; an old report is a regular file of this key; the scan report; _tmp-other stays). (4) 5.4's grammar and differential tests are absent for all three grants: perf::grammar, perf::differential, scan::grammar, scan::differential, formal::grammar, formal::differential. (5) serve::standing_examples passed with the plan's break 'complete from passed' (out[\"complete\"] = bool(stored and stored.get(\"passed\"))): no case has a stamp that moved after a complete record. (6) cli::hotfix_target passed with _target reading worktrees.target_head when target_of exists: the stand-in answers the same head as the integration branch, so 'sha is that branch's head though the integration branch has moved on' is untested, and the 'absent with a standard cycle, measured' case is missing. (7) perf::no_reference passed with the plan's break 'pass with no reference' (the judge answering Outcome() on primed.error): the test asserts only that perf.reference raises; 'or is killed' is untested. (8) formal::commands passed with FUZZ's shell= dropped: it calls _fuzz_shell directly and never runs the fuzz row (P3COV-04 part 2's test). (9) job::cannot_measure tests none of 5.1 e (LOCK busy, IT not the tool's, the sandbox); cli::bad_config accepts 'not mounted' as well as the configuration line and does not test a missing commands.test as its docstring says. (10) rows::odd_names runs --only baseline, so its 600 properties are never measured, and the cycle named spec, 'no contract, property or story' and base H are not asserted. (11) rows::cannot_measure covers only the missing placeholder: 'no report', 'an old one', 'one outside its grammar' and 'a due row's command unset' are missing, the old-report case writes a file and asserts nothing, and Q5's remedy is not run. (12) test_stamp_examples lacks 'failed at H' and 'a property added since', and does not assert that the served call measured nothing.",
+    "proposed_resolution": "Write each missing test with its break, as the plan names it: kill tests that end a worker process at each kill point of 5.2 and show the next call finishes (served, or measured again, IT forced); two_writers with two processes, one the worker merging and one the command's _ensure_q4, the delivery LOCK held by neither; job::ownership a case each; the six grammar/differential tests (a second reader from each D sentence over 300 generated texts); standing with a property added after a complete record (complete false, formal due); hotfix_target with the integration branch moved past the stand-in's head, plus the standard-cycle case; perf::no_reference through run_checks with a failing and a killed reference; formal::commands through the fuzz row with {seconds} in the command; cannot_measure a case each of 5.1 e; bad_config on a mounted project, and a missing commands.test; odd_names through the full call; cannot_measure a case each of 5.1 g. Breaks: as listed in the parts.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-8",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py (_mutation_judge, _inherited); next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py (harnessed); next/tests/unit/test_gate_release_part.py (test_never_in_green); next/tests/unit/test_gate_release_formal.py; rewrite/findings/outcomes/widen-gate-release.json",
+    "problem": "Two outcomes marked fixed have parts no test guards, and one says what the code does not do. Rule broken: checklist step 8 (every part built and failing on its break). (1) BL-1: the one changed condition on the story path, gatelib._baseline_prepare wrapping risable_parts in baseline.story_parts, can be removed (list(...) in its place) and no test fails: test_gate_release_part.py passes, and baseline's own tests/unit/test_baseline_green.py passed 21 of 21. test_never_in_green calls bl.story_parts on a list and runs no green gate, though Q11 asks 'after that ingest a green gate at a story's base runs no mutation command and leaves the part as it was'. Without the condition every story's green gate would run the mutation tool at its base. (2) BL-1's what_was_done says 'the release's mutation row judges through judge_findings, so only a new failing identity blocks'; _mutation_judge never calls judge_findings, it compares identities by set membership in _inherited (Q11: 'judge_findings(part, ...) leaves only the new ones failing'), and zips failures with findings by position. (3) N4-agents-builders-A4: harnessed's rule 'a tracked harness-class file at H' is unguarded: with tracked_of_class replaced by every file of the tree, test_gate_release_formal.py passed 5 of 5. The other breaks of these outcomes did fail their tests: story_gate=True (test_never_in_green), the part skipped (test_inherited), the part measured as none (test_mutation_part), a substring token (test_token_examples).",
+    "proposed_resolution": "(1) part::never_in_green runs a real green gate (gatelib's story path) at a story's base after a real ingest with commands.mutation set to a command that writes a marker file, and asserts the marker is absent and the stored mutation part unchanged; break: the condition in _baseline_prepare removed. (2) _mutation_judge computes the failing identities '<module> <detected>/<valid>' and asks bl.judge_findings(part, exit_code=..., now=identities) which ones are new, keeping the failures whose module is new by name, not by position; or the outcome text is corrected to what is built. (3) formal::harness_row adds an untracked file and a tracked file outside paths.harness that name the id: neither is a harness; break: every file of the tree read. Then the two outcomes are confirmed again.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-9",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure, _measured, _merge)",
+    "problem": "--only flags passes and records a pass of a check that is not built. Rule broken: 3.1 (1) ('only is \"\" or a check of ROWS'), 1.3 (flags is 'not built yet'), and the severity rule 'a check that passes when it cannot measure'. _measure accepts any name of DESIGN_CHECKS; flags has no row, so the worker's phase runs nothing, _merge writes an entry with rows {} and passed true, and the Q4 record is written. Reproduction through dispatch: `gate release --only flags --run R` gave exit 0, passed true, subject 'c-1.flags'; the merged record gained checks.flags {passed: true, stamp: 'e3b0c44298fc1c14' (the digest of nothing), rows: {}} and the record c-1.flags has passed true, which step-results accepts for a relayed pass. Part 2, the same mechanism: --only on a check the route keeps no row of (--only formal on trivial or hotfix) records passed with no reason, where D8 wants 'passed with its reasons'.",
+    "proposed_resolution": "In _measure refuse --only naming a check with no row in GR.ROWS (exit 2, 'is not a check of the release gate'; flags joins when flags-jobs adds its rows), and for a check with no row left in the route answer passed with the reason 'the route <r> keeps no row of <check>' in metrics.skipped and in the entry's rows (D8). Tests: cli::usage, --only flags exits 2 and writes no record; --only formal on trivial names the reason. Break: the DESIGN_CHECKS membership back.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-10",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measured, _served, _finish, _merge); next/tests/unit/test_gate_release_cli.py (test_paths)",
+    "problem": "The path table and the record differ from the promise. Rule broken: 3.2 (E's metrics hold proven (a count) and findings_total; F 'as E'; B and H have metrics {}) and 3.4 ('the log and the JUnit report beside it'). Parts, measured through dispatch in a clone of the mark: (1) path E's metrics keys were cached, checks, findings_total, holdout, holdout_batches, measured, needs, only, out_of_date, required, route, rows, seconds, skipped — no proven; (2) path F's had neither proven nor findings_total; (3) an H answer of the worker passes through _finish, which adds needs, holdout_batches and holdout to its metrics (gr._finish on _not_attempted(...) answered metrics {'needs': {...}, 'holdout_batches': [], 'holdout': {...}}), and _finish can record a round for an H answer when the stored record at H holds a failed required check; (4) the record keeps no JUnit report (evidence_write is called with log only), and each merge overwrites the log, so after the measured phase the baseline phase's log is gone; (5) cli::paths feeds hand-chosen fields to result() and brings about no path, so none of (1) to (3) can fail.",
+    "proposed_resolution": "E and F metrics carry proven = len(standing(...)['proven']) and F findings_total 0; _finish returns an output whose ok is false unchanged and writes no round for it; _merge passes report= the suite row's JUnit file, and the log keeps both phases (appended, or one log per phase named in test_output). cli::paths brings about B, D, E, F, G and H through measure and compares each key set with 3.2's; break: B without findings (the plan's) and E without proven.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-11",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (ROWS, CHECKS_TABLE)",
+    "problem": "GR.ROWS is not in the promised form, and the departure is not reported. Rule broken: 3.3 ('GR.ROWS, a line a row, (\"<check>\", \"<row>\", \"<module>:<ATTR>\"), between # >>> release checks and # <<< release checks, in run order'). As built ROWS holds pairs (row, target), each row's check lives in a second table CHECKS_TABLE, and the end marker stands after the eight baseline rows, so harness, proofs, fuzz, perf and ui lie outside the marked block. A unit that adds rows to the table (flags-jobs, for the flags check of 1.3) must edit two tables and cannot append before the end marker without landing its rows in the middle of the run order.",
+    "proposed_resolution": "ROWS as 3-tuples (check, row, target), every row between the two markers in run order; CHECKS_TABLE and _ROW_CHECKS derived from ROWS. rows::table asserts the 3-tuple form, that every row lies between the markers, and that CHECKS_TABLE is ROWS' projection; break: a row outside the markers.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-12",
+    "origin": "widening gate-release, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_baseline_record.py (test_paths, line 40); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read); rewrite/findings/sources/extra-widen-gate-release.json (WB-gate-release-9)",
+    "problem": "The unit leaves a test of its own line failing. Rule broken: checklist 'a failure is this unit's, a broken test of an earlier unit included' and 'Done: every check passes in its tree'. tests/unit/test_baseline_record.py::test_paths asserts set(baseline['parts']) == {'tests', 'lint', 'format', 'scan'}; Q11's row at the end of PARTS adds mutation, so it fails deterministically (run alone: 'Extra items in the left set: mutation'). The builder recorded it as WB-gate-release-9 for G7, but the failure is caused by this unit's hunk, and a commit that lands with it fails its full check. Part 2: baseline.read refuses a summary without a part of every PARTS row (BaselineError corrupt), so a baseline record taken before this row lands now reads as corrupt and the green gate goes strict (metrics.baseline_error); no spec sentence says a record must be ingested again.",
+    "proposed_resolution": "The orchestrating session grants gate-release one hunk in tests/unit/test_baseline_record.py: the assertion becomes set(baseline['parts']) == {'tests', 'lint', 'format', 'scan', 'mutation'} (names it means, not a listing of PARTS); break: the mutation row left out of PARTS fails it. Part 2: either read a missing mutation part as mode none (the part is newer than the record) in baseline.read, with a test that a four-part record reads, or write in rewrite/spec/records/baseline.md that a record without it is refused and ingested again; WB-gate-release-9 is withdrawn in favour of this entry.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-13",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-gate-release.json",
+    "problem": "Two ledger entries assigned to the unit have no outcome. (1) WB-config-set-6 (unit gate-release, left-for-builder; launch note [1]): the spec files config/coverage.md and config/perf.md, which already exist at the base and are registered (registry.toml [config.coverage], spec pass e24d6eeaf); the outcome file says nothing of it. (2) fix-schemas-C2-1 (unit gate-release, left-for-builder; launch note [4]): tests/unit/fixtures/schemas/evidence-record/valid_wave.json still holds skipped {build: 'not built yet'}, and test_wave_record_fields_are_declared does not assert that 'not built yet' is no value of the map; the builder neither built it, asked for the hunk (both files are outside its lines of paths.txt), nor deferred it.",
+    "proposed_resolution": "Add an outcome for WB-config-set-6 ('fixed' by the spec pass, naming the two files and the registry rows) and one for fix-schemas-C2-1: either the orchestrating session grants the two-file hunk (the fixture takes the real reason 'commands.build is not configured', the test asserts 'not built yet' is no value; break: the old value back), or left-for-builder to C1 with that resolution.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-14",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); the builder's account (departures_from_plan, first entry)",
+    "problem": "The account answers the orchestrating session's question wrongly. It says the reader of PartRow.story_gate lies in baseline.py (story_parts) and that 'flags-story need not wait for gatelib.py', yet the unit holds a hunk in gates/gatelib.py: _baseline_prepare's risable list is wrapped in _bl.story_parts. With a hunk there, flags-story stays After gate-release for that file (wave-3/ORDER.md, the gatelib.py row).",
+    "proposed_resolution": "Record that the unit's gatelib.py hunk is one changed condition in _baseline_prepare and that flags-story is cut After gate-release for gatelib.py, as ORDER.md says; or move the filter into baseline.risable_parts (a story_gate keyword the green gate passes) so that gatelib.py keeps no hunk, and say so.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-15",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py",
+    "problem": "One home: the unit imports other modules' underscore names and keeps second definitions. Parts: (1) gate_release imports gate_wave._rotation, gate_wave._Refused and gate_wave._trim_rounds; (2) baseline_part calls mutation._thresholds; (3) perf calls gatelib._retain_old_base_reports; (4) the ui predicate is defined twice (gate_release._ui_due and release_rows._ui_due); (5) the closure key 'proven' is typed beside decisions.PROVEN_KEY; (6) release_rows._inherited is a second identity comparison beside baseline.judge_findings (see WR-gate-release-8 part 2). GR-5 names part of (1) only.",
+    "proposed_resolution": "Give gate_wave a public rotation(root, subject, unit, head, offset) and trim_rounds, mutation a public thresholds(scope, mods) and gatelib a public retain_old_base_reports, each a rename with its old callers changed (a hunk each, to be granted, or GR-5 widened for G6a); read the ui due rule from release_rows.UI; use decisions.PROVEN_KEY; one comparison through judge_findings.",
+    "packages": ["G6b", "G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-16",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_ensure_q4, _write_sub_record, _ui_due, _patch_of, _finish, _delivered_units); next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py (_tracked_report)",
+    "problem": "Broad excepts answer defaults silently, and Q1's cannot-be-written cases are not all caught. Parts: (1) _ensure_q4 'except Exception: pass' and _write_sub_record 'except StoreRefused: pass': the C.<check> record a relay needs can fail to be written and the answer says nothing, so the relay is later blocked with no cause given; (2) _ui_due 'except Exception: pass'; (3) _patch_of 'except Exception: return \"\"' writes patch_id '' without a word; (4) scan._tracked_report 'except Exception: return False' (also WR-gate-release-2 part 4); (5) _finish catches _RotationBroken and StoreRefused only: StoreBusy (gate-release.lock in _ensure_q4) and StoreCorrupt (a corrupt verify closure in closure_update) leave measure, which promises to raise for nothing a caller causes; (6) a corrupt verify closure answers B 'the story S-9.01 does not load: .../units/verify.json does not parse' — the line names a story, not the file at fault. None of these is a row of 5.1.",
+    "proposed_resolution": "Narrow each except to the store's own errors and answer path H with the line ('the evidence record of <C>.<check> could not be written: <code>', 'the patch id cannot be computed: ...'); catch StoreBusy and StoreCorrupt in _finish as Q1's 'the round could not be recorded: <cause>'; in _delivered_units name the file the error names. Tests: a refused sub-record write, a busy gate-release.lock and a corrupt verify closure each give H with its line; break: the broad except back.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-17",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measured)",
+    "problem": "The base benchmark runs when perf is not measured. _measured calls perf.reference whenever any non-baseline check is to be measured, so `--only formal`, `--only ui`, and a bugfix route (which keeps no perf row) each run commands.bench in a fresh detached tree at the base when it is set and no reference is kept: a full benchmark run nobody asked for, whose failure is dropped.",
+    "proposed_resolution": "Call perf.reference only when perf is in to_measure and its row is due (dues['perf'] == ''). Test: --only formal with commands.bench set runs no bench command (a marker file stays absent); break: the unconditional call.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-18",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_release_rows.py (tmp_path_factory helper, test_route_examples); next/tests/unit/test_gate_release_part.py (_printer)",
+    "problem": "Two tests make directories outside pytest's tmp_path and never remove them: test_route_examples builds a whole git project under tempfile.mkdtemp(prefix='gr-rows-') through a module-level helper named tmp_path_factory, and test_gate_release_part._printer writes under tempfile.mkdtemp(). Every run of the unit's tests leaves them in the temp folder of a machine whose disk is short, where no one may remove them by a pattern.",
+    "proposed_resolution": "Use pytest's tmp_path / tmp_path_factory fixtures in both (test_route_examples takes tmp_path; _printer takes the test's tmp_path); delete the module-level helper.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-19",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__gate_release.py",
+    "problem": "The cross test will fail on its own side when survey-build lands, and it tests less than Q2 asks. (1) It opens the hotfix cycle with cycles.cycle_open(ns.root, kind='hotfix', title=..., request='', id='hotfix-1.0.1', baseline='v1.0.0'); cycle_open's _check_request refuses any non-product kind whose request is not a queued or active change-request id (StoreRefused bad_request), so the test errors before it reaches target_of. (2) Q2's cross test delivers a story to hotfix/<v> and runs `gate release --only baseline`, asserting sha and base; this one reads standing only. (3) The Q3 test types four routes instead of reading them.",
+    "proposed_resolution": "Open a change request first with the requests module's writer and pass its id; deliver one story to hotfix/1.0.1; run `gate release --only baseline --run <R>` through dispatch.main and assert sha == the hotfix head and base an ancestor of it; take the routes from the table the routes live in. It stays skipped until survey-build is stacked.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-20",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/bench.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py (token_re); next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py (_levels)",
+    "problem": "Open list for G6b (the three grants of 5.4), measured once. Bench (5.4: 'D13's array and nothing else'): [{\"name\":\"a\",\"value\":1,\"unit\":\"ms\"}] is accepted as {a: 1}; [{\"name\":\"a\",\"value\":5,\"value\":1}] is accepted as {a: 1} (a duplicate key, last wins); [{\"name\":\"a\",\"name\":\"b\",\"value\":1}] is accepted as {b: 1}; BenchError is an Exception, not the ValueError subclass 3.6 promises (issubclass(BenchError, ValueError) is False). Id token (D12 'a whole token'): token_re('VP-012') finds 'VP-012a ok', '_VP-012', 'VP-012_x' and 'VP-012-1', none a whole token VP-012 (the plan's pattern allows them). SARIF levels: a result whose rule is named only by ruleIndex, with the rule's defaultConfiguration.level 'error', falls to 'warning' (the default is looked up by ruleId alone), so a severe result is not severe. The change of approach that closes the class: parse each grant with object_pairs_hook refusing duplicate and unknown keys, define the token by the id grammar's own character class on both sides, and resolve a rule by ruleId or ruleIndex.",
+    "proposed_resolution": "class BenchError(ValueError); bench.read with object_pairs_hook refusing duplicates and keys other than name and value; token_re with (?<![A-Za-z0-9_-]) and (?![A-Za-z0-9_]) after the id, and the plan's 4 amended to say so; _levels resolving the rule by ruleId or by ruleIndex into driver.rules. Each case above becomes a row of the grammar tests WR-gate-release-7 part 4 asks for.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-21",
+    "origin": "widening gate-release, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/routes.toml (line 41); rewrite/findings/sources/extra-widen-gate-release.json (GR-1)",
+    "problem": "GR-1 names the stale 'trivial, baseline only' in workflows/verify.md but not its second copy: the comment at line 41 of rewrite/spec/tables/routes.toml carries '\"baseline only\"' as an unresolved sentence, which D40 answer 3 settled.",
+    "proposed_resolution": "Widen GR-1 to name routes.toml line 41: the comment says the sentence is settled by D40 answer 3 ('trivial, the suite and traceability').",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]

@@ -1035,8 +1035,9 @@ def _baseline_prepare(ctx, spec: dict, metrics: dict):
         record = _bl.load(ctx.root, spec["cycle"])
         if record is None:
             return None
-        risable = _bl.risable_parts(ctx.root, record, spec["config"], spec["base"],
-                                    tests_need_kept_report=True)
+        risable = _bl.story_parts(
+            _bl.risable_parts(ctx.root, record, spec["config"], spec["base"],
+                              tests_need_kept_report=True))
         if risable:
             _bl.take(ctx, record.name, spec["base"], config=spec["config"],
                      outputs=[], parts=risable)
@@ -1329,5 +1330,6 @@ def base_cases(ctx, spec: dict, report_rel: str, outputs: list[str]) -> dict:
 
 coded_command = _coded_command
 file_of = _file_of
+retain_old_base_reports = _retain_old_base_reports
 
-__all__ += ["base_cases", "coded_command", "file_of"]
+__all__ += ["base_cases", "coded_command", "file_of", "retain_old_base_reports"]

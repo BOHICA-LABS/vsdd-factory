@@ -26,6 +26,23 @@ def _created(tmp_path, name="ingest", **kwargs):
     return root
 
 
+def test_mutation_part_is_legacy(tmp_path):
+    """A record taken before the ``mutation`` part landed reads as ``none``
+    for it — not corrupt (the review's finding 12; the release's hunk): the
+    next take measures the part, the stored lines of the others stand."""
+    root = _created(tmp_path)
+
+    def mutate(record):
+        record["baseline"]["parts"].pop("mutation")
+
+    from vsdd.state.cycles import closure_update
+
+    closure_update(root, "_standing", "ingest", "", mutate)
+    record = BL.read(root, "ingest")
+    assert record is not None
+    assert record.parts["mutation"].mode == "none"
+
+
 def test_paths(tmp_path):
     """Each row of 3.2, keys and types against the schema: the summary and
     its refusal first accepted, then read."""
@@ -37,7 +54,8 @@ def test_paths(tmp_path):
     assert baseline["facts"] == {"suite": None, "junit": None, "ci": baseline["facts"]["ci"]}
     assert isinstance(baseline["facts"]["ci"], bool)
     assert baseline["contracts"] == {"count": 0, "pages": 0, "digest": BL.digest_of([])}
-    assert set(baseline["parts"]) == {"tests", "lint", "format", "scan"}
+    assert set(baseline["parts"]) == {"tests", "lint", "format", "scan",
+                                      "mutation"}
     row = baseline["parts"]["tests"]
     assert row["mode"] == "none" and row["exit"] is None and row["count"] == 0
     record = BL.read(root, "ingest")

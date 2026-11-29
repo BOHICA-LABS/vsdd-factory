@@ -70,13 +70,17 @@ MODES = ("none", "exit", "ids")
 class PartRow:
     """One measured part: its name, the ``commands`` key of its command, the
     ``commands`` key of its report path, and the reader of that report
-    (``junit`` or ``sarif``)."""
+    (``junit`` or ``sarif``). ``story_gate`` says whether a story gate's
+    take lists the part (RG3 Q11): the ``mutation`` part is the release
+    baseline's and the ingest take's, never the green gate's."""
 
-    def __init__(self, name: str, command: str, report: str, measure: str):
+    def __init__(self, name: str, command: str, report: str, measure: str,
+                 story_gate: bool = True):
         self.name = name
         self.command = command
         self.report = report
-        self.measure = measure  # the report's reader: "junit" or "sarif"
+        self.measure = measure  # the report's reader: "junit" or "sarif" or "mutation"
+        self.story_gate = story_gate
 
     def __repr__(self) -> str:  # pragma: no cover - diagnostics only
         return f"PartRow({self.name!r})"
@@ -445,11 +449,20 @@ def read(project, name: str) -> Baseline | None:
     for row in PARTS:
         # A record without a part row cannot serve: the gate would drop the
         # lines of a check it cannot measure, and a check may not pass for
-        # that (the review's finding C1-1).
+        # that (the review's finding C1-1). A part the record predates — a
+        # row no story gate takes (the mutation part, RG3 Q11) — reads as
+        # none: the next take measures it, the record is not corrupt (the
+        # review's finding 12).
         if not isinstance(stored_parts.get(row.name), dict):
-            raise BaselineError(
-                "corrupt", f"the baseline summary's {row.name} part is missing"
-            )
+            if getattr(row, "story_gate", True):
+                raise BaselineError(
+                    "corrupt", f"the baseline summary's {row.name} part is missing"
+                )
+            stored_parts[row.name] = {
+                "mode": "none", "at": "", "exit": None, "count": 0,
+                "pages": 0, "digest": digest_of([]), "sample": [],
+                "reason": "the part is newer than this record",
+            }
     parts: dict[str, Part] = {}
     for part_name, row in baseline["parts"].items():
         items = _read_part_items(root, name, part_name, row)
@@ -683,6 +696,8 @@ def risable_parts(root, record, config, base: str, *,
 def _risable_today(root, row: PartRow, old, config, base: str,
                    tests_need_kept_report: bool) -> bool:
     command = config.command(row.command)
+    if row.measure == "mutation":
+        return bool(command)  # the part reads scores; no report key of its own
     report_rel = _report_relative(config, row)
     if not command or not report_rel:
         return False  # nothing can rise today: the stored part stands
@@ -727,6 +742,10 @@ def _measure_part(ctx, row: PartRow, tree, config, outputs, commit: str) -> tupl
     answer is ``ids`` with the identity items, ``exit`` with the exit code and
     a reason — never an empty ``ids`` (5.1) — or ``none`` when the command or
     its report is not configured (D2)."""
+    if row.measure == "mutation":
+        from .checks import baseline_part
+
+        return baseline_part.measure(ctx, tree, config, outputs, commit)
     command = config.command(row.command)
     report_rel = _report_relative(config, row)
     if not command or not report_rel:
@@ -1272,3 +1291,31 @@ def _release_tag(root, commit: str, tag_format: str = "v{version}") -> str:
                    commit).strip()
     except StoreRefused:
         return ""
+
+
+# --------------------------------------------------------------------------
+# The mutation part (RG3 Q11, finding BL-1): the row the release baseline
+# and the ingest take measure, at the end of PARTS. The row itself is the
+# checks package's (one home of the measurement over ``mutation.scores``);
+# it is joined here, where every reader of PARTS sees it, through an import
+# that runs after this module's names exist.
+
+
+def story_parts(names) -> list:
+    """The names among ``names`` whose rows take in a story gate's baseline
+    (RG3 Q11, the reader of ``PartRow.story_gate``): a row whose
+    ``story_gate`` is false — the ``mutation`` part — is the release
+    baseline's and the ingest take's, never the green gate's, which would
+    block a story on kill rates the cycle did not touch."""
+    rows = {row.name: row for row in PARTS}
+    return [one for one in names if getattr(rows.get(one), "story_gate", True)]
+
+
+def _parts_with_mutation() -> tuple:
+    from .checks.baseline_part import ROW  # the checks package imports this module
+
+    return PARTS + (ROW,)
+
+
+PARTS = _parts_with_mutation()
+del _parts_with_mutation

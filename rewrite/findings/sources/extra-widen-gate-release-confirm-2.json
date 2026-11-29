@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-release-C2-1",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "Caused by the fix of WR-gate-release-9. The route-skip _merge now writes the reason once into every row of the check (rows_extra), and _served joins the entry's row reasons with '; ' without removing repeats. A check with three rows is therefore answered differently on its first call and on its served repeat. Measured in a clone of the mark: route trivial, `gate release --only formal --run R` twice. The first call gave metrics.skipped.formal 'the route trivial keeps no row of it'. The served repeat (cached true) gave 'the route trivial keeps no row of it; the route trivial keeps no row of it; the route trivial keeps no row of it'. The record entry's rows were {harness, proofs, fuzz} each holding the reason. A second effect: the comment above the route-skip loop in _measured (gate_release.py lines 754-755) still says the entry is 'recorded passed with no rows', which the fix made untrue.",
+    "proposed_resolution": "Add one helper in gate_release.py that gives a check's not-passed, not-failed row reasons de-duplicated in row order (list(dict.fromkeys(...))). Use it in _measured's skipped loop and in _served, so both answer the same text, and correct the comment at lines 754-755. Test: extend tests/unit/test_gate_release_cli.py::test_route_skip_reason with --only formal on the trivial route, asserting that the served repeat's metrics.skipped.formal equals the first call's, 'the route trivial keeps no row of it'. Break: the join without de-duplication.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-C2-2",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_release_cli.py",
+    "problem": "Caused by the fix of WR-gate-release-10. The new H case of test_drives_the_paths asserts `gr.review_rounds(ns.root, ns.cycle) == []`, and that assertion can never fail. record_round writes the release rounds into the verify closure with subject '' (closure_update(root, cycle, 'verify', ''), that is units/verify.json), and test_gate_release_rounds.py reads them with review_rounds(root, ''). Called with the cycle id as subject, review_rounds looks for units/verify.c-1.json and answers [] whatever was recorded. Measured in a clone of the mark on the same sample: after the failing G call, review_rounds(root, ns.cycle) was [] while review_rounds(root, '') held round 1 (failed, 1 finding). With _finish's ok-false guard dropped, the H call rewrote that round to 0 findings and the cycle-subject assertion still passed. Only the metrics == {} assertion catches the guard today; the 'no round recorded' half of the fix is hollow.",
+    "proposed_resolution": "In test_drives_the_paths, read rounds = gr.review_rounds(ns.root, '') before the H call and assert the same list after it. Break: _finish's `not output.get(\"ok\")` guard dropped, so the H call rewrites G's round and the lists differ (measured: 1 finding becomes 0).",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-gate-release-C2-3",
+    "origin": "widening gate-release, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_release_cli.py",
+    "problem": "Caused by the fix of WR-gate-release-10. The new test_log_and_report_kept asserts that the merged record's log holds the footer '# outputs in .factory/local/tmp/' exactly 4 times: one merge of the baseline phase, then one per check of the second phase (formal, perf, ui), each appending the same phase log. WR-gate-release-C1-2 (minor, G6b, from the first confirmation) names exactly that triplication as the defect: the second phase's lines appear three times in the log that test_output gives the caller, and its resolution appends each phase's log once. Measured in a clone of the mark on the test's own sample (--only baseline, then the full call): the log is '# build: passed', '# suite: passed', '# lint: passed', '# traceability: passed', then the footer four times. Three of those footers come from the one second phase, whose rows were not due. So the new test pins the defect, and C1-2's fix will turn it red.",
+    "proposed_resolution": "Settle it together with WR-gate-release-C1-2. _merge, or the phase's caller in _measured, appends a phase's log once. test_log_and_report_kept then asserts two footers, one per phase, and each row line of each phase once. It keeps the breaks it guards today (_kept_log answering '' gives one footer; report=None leaves no .xml) and adds the append in every merge as a third break.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  }
+]

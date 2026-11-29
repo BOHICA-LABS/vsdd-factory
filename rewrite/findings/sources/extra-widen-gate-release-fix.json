@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-gate-release-F1-1",
+    "origin": "widening gate-release, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "The release job calls gate-wave's rotation, its refusal and its rounds trimming under underscore names — gate_wave._rotation, gate_wave._Refused, gate_wave._trim_rounds (gate_release.py's _rotation and record_round). Private names of another unit stand in the release's import lines; the review's finding 15 asks for public names and this unit holds no hunk in gate_wave.py.",
+    "proposed_resolution": "Gate-wave publishes rotation = _rotation, Refused = _Refused and trim_rounds = _trim_rounds (the gatelib.py pattern: coded_command = _coded_command), and the release imports the public names; a one-landing hunk for whoever replays the release row after gate-wave's next round.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-F1-2",
+    "origin": "widening gate-release, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+    "problem": "The baseline's mutation part (checks/baseline_part.py, this unit's) reads mutation._thresholds — a private name of the wave-checks package — to hold each module's rate against its threshold (the review's finding 15).",
+    "proposed_resolution": "Wave-checks publishes thresholds = _thresholds (or moves the rule into its public surface) and baseline_part.measure calls the public name; a one-landing hunk beside the wave-checks round that already touches the file.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-gate-release-F1-3",
+    "origin": "widening gate-release, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/routes.toml (the comment above the fixtures, line 41)",
+    "problem": "The second stale copy the review's finding 21 names: the routes.toml comment still carries the trivial route's 'baseline only' disagreement as carried unresolved, while decision D40 answer 3 settled it (trivial runs the suite and traceability). The file is survey-build's hunk, so this unit reverted its own draft of the wording.",
+    "proposed_resolution": "Survey-build (W7's widening of GR-1) replaces the sentence with: 'the disagreement over the trivial route's verify (2.4 \"suite and traceability only\" against 2.9.6 \"baseline only\") is settled by decision D40, answer 3: trivial runs the suite and traceability (verify.md 2 and commands/gate-release.md agree).'",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]

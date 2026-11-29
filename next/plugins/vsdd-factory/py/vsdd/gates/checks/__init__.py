@@ -39,6 +39,8 @@ def repro(kind: str, *, root="", where="", shell="", head="", rng="", key=""):
 
     - ``config`` — the effective configuration of ``root``;
     - ``range`` — the files ``rng`` (``<base>..<head>``) touch at ``root``;
+    - ``vsdd`` — ``shell``, another command of the cli, read at ``root``
+      through ``vsdd -C``;
     - ``at`` — ``shell`` in ``where``, a check's tree or a command's cwd;
     - ``measured`` — ``shell`` in a fresh detached worktree of ``root`` at
       ``head``, for a command that rewrites source; ``key`` (a safe segment)
@@ -52,6 +54,8 @@ def repro(kind: str, *, root="", where="", shell="", head="", rng="", key=""):
     if kind == "range":
         return (f"git -C {shlex.quote(str(root))} log --no-renames --name-only "
                 f"{shlex.quote(str(rng))}")
+    if kind == "vsdd":
+        return f"vsdd -C {shlex.quote(str(root))} {shell}"
     if kind == "at":
         return f"cd {shlex.quote(str(where))} && {shell}"
     template = shlex.quote(f"{root}/.worktrees/_repro-{key}.XXXXXX")
@@ -60,23 +64,67 @@ def repro(kind: str, *, root="", where="", shell="", head="", rng="", key=""):
             f"&& cd \"$T\" && {shell}")
 
 
-def command_row(check: str, key: str, due) -> treejob.Check:
+def command_row(
+    check: str,
+    key: str,
+    due,
+    *,
+    category: str = "integration",
+    owner: str = "implementer",
+    shell=None,
+) -> treejob.Check:
     """A check that is one configured command (plan 3.4): due is the caller's
     rule, the command is ``commands.<key>`` run once in the shared tree, and
     the verdict is the command's exit. The judge reads a ``[[component]]``
     that sets the key first (sentence 5 of the command's page: the check
     fails naming it, top-level key set or not), then the not-configured case,
     then the exit. ``ui.CHECK`` and ``fidelity.CHECK`` are a due rule and
-    this; ``gate-release`` reuses them."""
+    this; ``gate-release`` reuses them. With ``shell`` the command text is
+    ``shell(scope)`` instead of ``commands.<key>`` — a ``ValueError`` it
+    raises fails the row with the error's text, nothing run (RG3 Q5) — and
+    the failing-command finding takes ``category`` and ``owner``."""
 
     def commands(scope) -> list:
-        shell = scope.config.command(key)
-        if not shell:
+        if shell is not None:
+            try:
+                text = shell(scope)
+            except ValueError:
+                return []  # the judge answers the refused command text
+            if not text:
+                return []
+            return [treejob.Cmd(check, text)]
+        shell_text = scope.config.command(key)
+        if not shell_text:
             return []
-        return [treejob.Cmd(check, shell)]
+        return [treejob.Cmd(check, shell_text)]
 
     def judge(scope, ran) -> treejob.Outcome:
-        shell = scope.config.command(key)
+        text = ""
+        if shell is not None:
+            try:
+                text = shell(scope)
+            except ValueError as exc:
+                line = f"{check}: {exc}"
+                return treejob.Outcome(
+                    failures=[line],
+                    findings=[
+                        treejob.finding(
+                            scope,
+                            check,
+                            title=f"commands.{key} is not usable",
+                            observed=line,
+                            repro=repro("config", root=root_of(scope.root)),
+                            clause="shell",
+                            category="spec",
+                            level="spec",
+                            owner="architect",
+                            expected=f"commands.{key} holds the command the check runs",
+                            suggestion="fix the command's form in .factory/factory.toml",
+                        )
+                    ],
+                )
+        else:
+            text = scope.config.command(key)
         if component_sets(scope.config, key):
             line = f"{check}: a [[component]] sets commands.{key}: component commands are not built"
             return treejob.Outcome(
@@ -98,7 +146,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                     )
                 ],
             )
-        if not shell:
+        if not text:
             line = (f"{check}: commands.{key} is not configured, and the check is due: "
                     "set it in .factory/factory.toml")
             return treejob.Outcome(
@@ -131,7 +179,7 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"commands.{key} did not run",
                         observed=line,
-                        repro=repro("at", where=scope.tree, shell=shell),
+                        repro=repro("at", where=scope.tree, shell=text),
                         clause="not-run",
                         category="integration",
                         level="integration",
@@ -151,11 +199,11 @@ def command_row(check: str, key: str, due) -> treejob.Check:
                         check,
                         title=f"commands.{key} failed",
                         observed=line,
-                        repro=repro("at", where=entry.cwd, shell=shell),
+                        repro=repro("at", where=entry.cwd, shell=text),
                         clause=key,
-                        category="integration",
+                        category=category,
                         level="integration",
-                        owner="implementer",
+                        owner=owner,
                         expected=f"commands.{key} exits 0 on the integration head",
                         suggestion="read the command's output at .factory/local/tmp/",
                     )

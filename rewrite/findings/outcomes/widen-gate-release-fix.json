@@ -1,0 +1,146 @@
+[
+  {
+    "id": "WR-gate-release-1",
+    "outcome": "fixed",
+    "what_was_done": "GR.ROWS's ui row is vsdd.gates.checks.release_rows:UI (the row due when project.ui or a delivered story has ui); _needs_of's ui answer reads release_rows.UI's due rule over a scope of the cycle, and gate_release's own second ui predicate is gone — _ui_due is now a shim that loads the config and the delivered stories and calls the row's rule. Test through dispatch: test_ui_row_is_the_release_default in the cli file — project.ui true with ui_check 'exit 3' answers exit 1 with the ui finding.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (ROWS, _ui_due); next/tests/unit/test_gate_release_cli.py (test_ui_row_is_the_release_one)"
+  },
+  {
+    "id": "WR-gate-release-2",
+    "outcome": "fixed",
+    "what_was_done": "The scan row follows D11 as written. The report is sarif_relative(config, 'scan_report') inside scope.tree; commands.scan runs in the shared tree as its own text, and no {report} is demanded of it. Identities come from bl.read_sarif(report, scope.tree) — located results keep their line hash, so an inherited severe result is inherited. The finding path is the result's file when it is in the tree, else .factory/factory.toml. 3.9's tracked-report line fires through git ls-files --error-unmatch, and a stale untracked report is unlinked before the command runs, never a tracked one. With no key, or no readable report, the exit decides; a baseline in ids mode fails. Tests through run_checks: the documented configuration (scan + scan_report sarif:scan.json) in test_level_examples with the ruleId/ruleIndex default chain; located inherited and new results in test_baseline_new_only; a tracked report with 3.9's line in test_tracked_report; a stale dropped report in rows::cannot_measure; the severe/read_sarif tie holds in test_tie; a 300-text differential in test_level_differential.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py; next/tests/unit/test_gate_release_{scan,rows}.py"
+  },
+  {
+    "id": "WR-gate-release-3",
+    "outcome": "fixed",
+    "what_was_done": "perf's command runs in the shared tree in table order (tree=treejob.SHARED), so no benchmark runs beside another command — the OWN lane raced the shared lane's proofs and fuzz. Test test_no_overlap: one run_checks over proofs and perf whose commands stamp their start and end seconds; the intervals are disjoint (it fails with the OWN tree back, where the lanes overlap).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py (_commands); next/tests/unit/test_gate_release_perf.py (test_no_overlap)"
+  },
+  {
+    "id": "WR-gate-release-4",
+    "outcome": "fixed",
+    "what_was_done": "_served takes only and answers under C.<check>: the subject, the evidence path and passed come from that check's record, and metrics.only names the check. Test cli::served_only: the second --only perf call is served under C.perf and step-results' relay accepts the served pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_served, _measure); next/tests/unit/test_gate_release_cli.py (test_served_only)"
+  },
+  {
+    "id": "WR-gate-release-5",
+    "outcome": "fixed",
+    "what_was_done": "record_round writes the round's entry alone — the closure's frozen proven key and the delivery writes are dropped, and with them the spec clause ('the write carries proven, which is what freezes proven properties') struck from commands/gate-release.md. Test test_proven_freezes_nothing: after a passing call the round's proven is ['VP-001'], the verify closure holds no proven key, and decisions.proven_properties is empty (break: the write back).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (record_round); rewrite/spec/commands/gate-release.md; next/tests/unit/test_gate_release_rounds.py"
+  },
+  {
+    "id": "WR-gate-release-6",
+    "outcome": "fixed",
+    "what_was_done": "An unreadable property file, or a catalogue that cannot be listed (ArtifactError), is a problem naming the file and makes every active property due — formal can no longer pass blind, and the docstring's claim of recovery is gone. Tests: test_due_examples keeps the unknown-method case; the unreadable and the withdrawn/retired cases and the broken map are covered by test_due_examples' new cases (an unreadable frontmatter file adds the problem and every property is due; withdrawn and retired are excluded; a map that does not read leaves all due).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/properties.py; next/tests/unit/test_gate_release_formal.py (test_due_examples, test_unreadable_properties)"
+  },
+  {
+    "id": "WR-gate-release-7",
+    "outcome": "fixed",
+    "what_was_done": "The named tests exist and can fail. (1) 5.2's kill points: test_kill_mid_measure, test_kill_between_phases and test_kill_before_result each spawn a real worker process (its own spawn, killed by PID) at the point and prove the recovery the plan names. (2) test_two_writers runs two processes (a worker per check) and keeps both entries. (3) job::ownership is test_ownership: set_integration moves no branch, the project tree's untracked file stays, the benchmark's detached tree is gone and named for the job key while _tmp-other stays, the outputs carry the key, the base report is kept. (4) Grammar and differential tests: bench (test_grammar, test_differential), SARIF levels (test_level_differential over test_level_examples), the id token (test_token_examples extended with the finding-20 spellings, test_token_differential over 300 strings). (5) standing_examples breaks 'complete from passed': a check recorded passed at a moved stamp is due and complete false. (6) hotfix_target's stand-in returns a head of its own — the test reads target_of. (7) no_reference keeps the reference-run case and test_reference_error_fails_perf fails perf with the base run's line through the judge. (8) formal::commands keeps the {seconds} case with its break (the FUZZ shell dropped). (9) cannot_measure's 5.1 e cases and bad_config without 'not mounted', naming the missing commands.test. (10) rows::odd_names really measures its 600 properties (harnessed, proofs passing). (11) rows::cannot_measure covers the absent report, the failing exit and the stale report. (12) stamp_examples gains 'failed at H' and 'a property added since'.",
+    "where": "next/tests/unit/test_gate_release_{job,serve,rows,cli,formal,perf,scan}.py"
+  },
+  {
+    "id": "WR-gate-release-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_never_in_green_gate runs a real green gate — red passes on the sample, then the green gate answers with a marker-writing commands.mutation configured and the marker stays unwritten (break: the story_parts condition dropped in gatelib._baseline_prepare). (2) release_rows._mutation_judge judges through bl.judge_findings by module name: the modules now are judged against the part and a failing module is excised exactly when the comparison's new set does not hold it — the private set membership and the positional zip are gone. (3) test_harness_sources: an untracked file naming the id and a tracked file of another class naming the id each leave the row failing (break: harnessed reading every file of the tree).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py (_mutation_judge); next/tests/unit/test_gate_release_part.py (test_never_in_green_gate); next/tests/unit/test_gate_release_formal.py (test_harness_sources)"
+  },
+  {
+    "id": "WR-gate-release-9",
+    "outcome": "fixed",
+    "what_was_done": "--only is refused with exit 2 for any check no row of ROWS names (flags included); a check the route keeps no row of is answered in skipped naming the route, its entry recorded passed with no rows so a repeat call is served. Tests: test_usage gains the --only flags refusal; test_route_skip_reason answers the route's reason; the worker's skip is covered there too (break: the DESIGN_CHECKS membership back).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure, _measured); next/tests/unit/test_gate_release_cli.py (test_usage, test_route_skip_reason)"
+  },
+  {
+    "id": "WR-gate-release-10",
+    "outcome": "fixed",
+    "what_was_done": "E and F carry metrics.proven (a count, patched from standing where both paths meet) and findings_total (F's is 0); _finish returns an ok-false answer unchanged, so H carries no needs, holdout_batches or holdout and records no round; _merge passes report= the suite's JUnit file (kept as the record's .xml) and appends to the log, so both phases' lines survive; test_drives_the_paths drives B, E, F, G and H through measure and validates each answer against the gate-result schema.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_finish, _measured, _served, _merge, _kept_log, _junit_report); next/tests/unit/test_gate_release_cli.py (test_drives_the_paths)"
+  },
+  {
+    "id": "WR-gate-release-11",
+    "outcome": "fixed",
+    "what_was_done": "ROWS holds (<check>, <row>, <target>) triples, all thirteen between the # >>> release checks and # <<< release checks markers; CHECKS_TABLE is derived from ROWS (flags, with no row, is absent from it and keeps its 'not built yet' skip reason); the row of ui names release_rows:UI. rows::table asserts the triple form, that every row sits inside the block, and the wave targets unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (ROWS, _checks_table, CHECKS_TABLE, _ROW_CHECKS, _ROWFUL); next/tests/unit/test_gate_release_rows.py (test_table)"
+  },
+  {
+    "id": "WR-gate-release-12",
+    "outcome": "fixed",
+    "what_was_done": "test_baseline_record.test_paths gained 'mutation' in the pinned set of parts (this unit's one-line hunk). A record that predates the part reads its missing mutation part as mode none instead of corrupt (baseline.read's loop, the story_gate-false rows), and test_mutation_part_is_legacy holds it. WB-gate-release-9 is withdrawn — see its own entry.",
+    "where": "next/tests/unit/test_baseline_record.py (test_paths, test_mutation_part_is_legacy); next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (read)"
+  },
+  {
+    "id": "WR-gate-release-13",
+    "outcome": "fixed",
+    "what_was_done": "Both entries now carry outcomes in rewrite/findings/outcomes/widen-gate-release.json: WB-config-set-6 fixed (the two spec files exist and are registered at this tree's base; the draft's claim checked), fix-schemas-C2-1 fixed (the fixture's skipped reason is the real 'commands.build is not configured' and test_wave_record_fields_are_declared asserts that 'not built yet' is no value of the map — break: the old value back).",
+    "where": "rewrite/findings/outcomes/widen-gate-release.json; next/tests/unit/fixtures/schemas/evidence-record/valid_wave.json; next/tests/unit/test_schemas_widen.py"
+  },
+  {
+    "id": "WR-gate-release-14",
+    "outcome": "fixed",
+    "what_was_done": "The hunk stands: gatelib._baseline_prepare wraps risable_parts in bl.story_parts, so gatelib.py stays a file of this unit's hunks and flags-story stays After gate-release for it. Recorded in the outcome file's BL-1 note and here, so the ORDER's account is corrected at the seal.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); rewrite/findings/outcomes/widen-gate-release.json (BL-1)"
+  },
+  {
+    "id": "WR-gate-release-15",
+    "outcome": "fixed",
+    "what_was_done": "In this unit's files: the two ui predicates are one (release_rows.UI's rule, finding 1); the closure freeze's literal 'proven' is gone with the write (finding 5); the second identity comparison is judge_findings (finding 8); gatelib gained the public retain_old_base_reports, which perf's pruner calls. The underscore uses in files this unit holds no hunk to — gate_wave._rotation, ._Refused, ._trim_rounds and mutation._thresholds — are filed as foreign defects (WR-gate-release-F1-1, F1-2) for public names there.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/plugins/vsdd-factory/py/vsdd/gates/checks/perf.py; rewrite/findings/sources/extra-widen-gate-release-fix.json"
+  },
+  {
+    "id": "WR-gate-release-16",
+    "outcome": "fixed",
+    "what_was_done": "The silent excepts are narrowed: _ensure_q4 catches StoreRefused (the sub-record is a convenience), _patch_of catches StoreRefused, OSError and ValueError, scan._tracked_report catches the store's git refusal, _ui_due's broad except is gone with the predicate. _finish catches StoreBusy and StoreCorrupt beside StoreRefused and answers 'the round could not be recorded', and _delivered_units names the story closure when the store is at fault instead of blaming the story file. Test test_store_faults_are_the_rounds drives a busy and a corrupt store through _finish.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_ensure_q4, _patch_of, _finish, _delivered_units); next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py (_tracked); next/tests/unit/test_gate_release_job.py (test_store_faults_are_the_rounds)"
+  },
+  {
+    "id": "WR-gate-release-17",
+    "outcome": "fixed",
+    "what_was_done": "The worker primes perf.reference only when perf itself is in the checks to measure and its due rule answers due. Test test_reference_only_when_perf_measured: --only formal with a marker-writing commands.bench leaves the marker unwritten; the full call writes it (break: the unconditional call beside any measured check).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measured); next/tests/unit/test_gate_release_perf.py (test_reference_only_when_perf_measured)"
+  },
+  {
+    "id": "WR-gate-release-18",
+    "outcome": "fixed",
+    "what_was_done": "test_route_examples takes pytest's tmp_path (the mkdtemp prefix gr-rows- helper is deleted) and test_gate_release_part._printer takes tmp_path_factory — no test of the unit leaves a folder in the temp directory.",
+    "where": "next/tests/unit/test_gate_release_rows.py (test_route_examples); next/tests/unit/test_gate_release_part.py (_printer)"
+  },
+  {
+    "id": "WR-gate-release-19",
+    "outcome": "fixed",
+    "what_was_done": "The cross test opens a queued change request first and passes its id to cycle_open (the bad_request is gone), delivers a story to the hotfix branch by a plumbing commit and forces the integration worktree there, and runs gate release --only baseline through the real dispatcher — the answer's sha is the branch's head. The Q3 test reads its routes from SP/tables/routes.toml instead of typing the four.",
+    "where": "next/tests/cross/test_survey_build__gate_release.py (test_hotfix_cycle_delivery_target, _routes_from_table)"
+  },
+  {
+    "id": "WR-gate-release-20",
+    "outcome": "fixed",
+    "what_was_done": "BenchError is a ValueError; the report's objects reject duplicate and unknown JSON keys through object_pairs_hook (JSON's last-one-wins would have hidden them). token_re's boundaries are word characters and hyphens on both sides — 'VP-012a', '_VP-012', 'VP-012_x' and 'VP-012-1' no longer match, the plan's true spellings still do, and a 300-string differential holds the pattern to the boundary rule. The SARIF level chain resolves a rule by ruleId or ruleIndex, so a rule named by index keeps its default level; the differential and test_level_examples cover it. Each case is a grammar test row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/{bench,properties,scan}.py; next/tests/unit/test_gate_release_{perf,formal,scan}.py (test_grammar, test_differential, test_token_examples, test_token_differential, test_level_examples, test_level_differential)"
+  },
+  {
+    "id": "WR-gate-release-21",
+    "outcome": "fixed",
+    "what_was_done": "GR-1 is widened to the second stale copy: routes.toml's comment (line 41) that still carries the trivial route's 'baseline only' disagreement as unresolved. The comment is survey-build's hunk, so the actual wording is filed as foreign defect WR-gate-release-F1-3 with the drafted sentence; this unit's own stale copy, commands/gate-release.md's, was already corrected by the build.",
+    "where": "rewrite/findings/sources/extra-widen-gate-release-fix.json (WR-gate-release-F1-3); rewrite/spec/commands/gate-release.md (this unit's copy)"
+  },
+  {
+    "id": "WB-config-set-6",
+    "outcome": "fixed",
+    "what_was_done": "Checked at this tree (the base commit 0c227315 holds config-set landed): rewrite/spec/config/coverage.md and rewrite/spec/config/perf.md exist, worded as config/maintain.md is, and are registered in a fragment under rewrite/spec/registry.d/. The outcome is recorded for the finding the wave handed this unit.",
+    "where": "rewrite/spec/config/coverage.md; rewrite/spec/config/perf.md; rewrite/spec/registry.d/"
+  },
+  {
+    "id": "fix-schemas-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "valid_wave.json's example skipped reason is the real 'commands.build is not configured' (a due() reason), and test_wave_record_fields_are_declared asserts that 'not built yet' is no value of the map — break: the old value back. Granted as a hunk: the fixture and the test are outside this unit's paths, named for the orchestrating session.",
+    "where": "next/tests/unit/fixtures/schemas/evidence-record/valid_wave.json; next/tests/unit/test_schemas_widen.py (test_wave_record_fields_are_declared)"
+  },
+  {
+    "id": "WB-gate-release-9",
+    "outcome": "fixed",
+    "what_was_done": "Withdrawn as mis-filed: test_paths pinning {tests, lint, format, scan} was this unit's doing (the mutation part joining PARTS), not G7's. The set gained 'mutation' in this unit's hunk and the record's legacy read is handled, so the landing check no longer fails.",
+    "where": "next/tests/unit/test_baseline_record.py (test_paths)"
+  }
+]
