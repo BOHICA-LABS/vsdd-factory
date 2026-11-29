@@ -1,0 +1,434 @@
+{
+ "logs": [
+  "Review of prelude: Not done. Two findings hold the unit for a fix round. WR-prelude-1 is a blocker: the UNIVERSAL profile that the five workflow units are built on is only half read. UT applies neither its `survey` nor its `free`; tests 2-3, 7 and 13 never run a shipped script by profile; and test 6's promised \"export UNIVERSAL\" message does not exist (u0 builds the string itself and asserts on it). WR-prelude-2 is a major on the story path: after arbitration, converge hands the fixer the pre-arbitration list. Measured: the base fixer gets [code:b], the unit's fixer gets [code:a, code:b] with code:a dismissed. With holder:true, a walled claim is also sent twice. Six more majors are off the path: CL-R3 is marked fixed but E2's unit rule fails no test and s6 cannot fail; tests p11, p8, s4b, p9, p13 and p14 do not fail on their breaks; L2-catchup-fix-2 is marked fixed but UT still hand-stamps 4 tests; the four prelude topics keep the base's code blocks, including the relay text probes-4-apply-C2-3 replaced; build-step.md's D36-5 sentence lost its subject, its manifest row has the columns swapped, and the [reveals] row is written twice; WB-verdicts-rest-2 (launch note [2]) was neither built nor reported. Everything else (8 minors) has an owner in the findings file. Rows of 1.4 that hold, run by me: 1 (build --check is clean, the 400 lines are held, static fails only L-SIZE), 2, 3 (through bin/vsdd: started exit 0 with the three members; refused exit 1 and `survey nosuch` exit 2 both print null/''/zeros), 4, 5, 7, 8, 9, 10. Row 6 does not hold (WR-prelude-1). Departures: RW P9 comments tightened: reported, but the statement joins were not (WR-12). H2 reads run.error: right. s6's synthesized shape: not right (WR-3). The l09 and STEP_WORKFLOWS hunks: right. The label without the run id: reported, and right only in part (WR-11). One changed file, state/surveys/__init__.py, has no line in paths.txt and was not named as a hunk (WR-14). The tree equals mark 6e19df7f and I judged that tree. Nothing in the diff refers to the main checkout. I removed my scratch directories, and the only file I wrote is rewrite/findings/sources/extra-widen-prelude-review.json.. 16 findings, 8 blocker or major.",
+  "Round 1 for prelude: 16 of 21 fixes confirmed, 8 still open.",
+  "Round 2 for prelude: 6 of 8 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "unit": "widen-prelude",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/prelude",
+  "base": "ee81d28e852922e70737d943be5e09e44bb8eee9",
+  "marks": {
+   "built": "6e19df7f8f5611038f1e0c2b5f35d809e69da659",
+   "fix-1": "15b3e29b4d6589915e30b400e02d59d77da58d7b",
+   "fix-2": "cecaa311f524ecee8cc88e93d1a878be15ff8189"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-prelude.json",
+    "widen-prelude-fix.json",
+    "widen-prelude-confirm.json",
+    "widen-prelude-fix-2.json",
+    "widen-prelude-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-prelude.json",
+    "rewrite/findings/sources/extra-widen-prelude-review.json",
+    "rewrite/findings/sources/extra-widen-prelude-fix.json",
+    "rewrite/findings/sources/extra-widen-prelude-confirm.json",
+    "rewrite/findings/sources/extra-widen-prelude-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the prelude unit on ee81d28e: typed survey.config (oneOf null/{model,effort}, three required members, fixtures, both empty builders), gated(each) E1-E4 with differential, direct after the cap, walled()/c.holder, the relay's job line on JOB_COMMANDS, runSpike's step-key label and named form, notOnPath hoisted into the prelude (H10), runStories share/charge, holdoutFindings without silent thresholds, the universal profile (UNIVERSAL, surveyConfig, stampedTempWorkflow, HOLDERS, shippedWorkflows, universalProfile), generated CLOSE_RESERVE, the ## Severity heading as reviewer mark, universal tests 1-13 on every shipped script, three step-methods rows, seven spec pages. PT p1-p14, b1-b4, s1-s7. Tests: pytest line 1237 passed/1 failed (L-SIZE, not mine; plugin 3,248,573 bytes), node 147/147, spec_lint clean. Departure: RW P9's over-cap comments tightened, not cut (400 exactly). Hunks beyond paths.txt: conformance l09 case (RW P3 changed the claim shape) and the agents-analysis STEP_WORKFLOWS literal (my new table rows). Named load-flaky: test_every_registered_check passes alone.",
+   "mark": "6e19df7f8f5611038f1e0c2b5f35d809e69da659",
+   "files_changed": 41,
+   "tests": [
+    {
+     "test": "p1 emptyOf (survey config empties to null/''/three zeros; no schema, no throw)",
+     "state": "passed"
+    },
+    {
+     "test": "p2 gated each, RW section 6's eleven worked rows",
+     "state": "passed"
+    },
+    {
+     "test": "p3 gated each, the differential over 25 attempt combinations against a second checker",
+     "state": "passed"
+    },
+    {
+     "test": "p4 gated single: first entry, sha held to head; not in each mode",
+     "state": "passed"
+    },
+    {
+     "test": "p5 direct: one more round, no arbiter (used 2/3/0, clean and kept)",
+     "state": "passed"
+    },
+    {
+     "test": "p6 the job line: each JOB_COMMANDS carries it; survey/checkpoint/gate demo/gate plan/releasex do not",
+     "state": "passed"
+    },
+    {
+     "test": "p7 runSpike: empty key leaves --step out; key labels `spike 1: <key>` with no word of the question",
+     "state": "passed"
+    },
+    {
+     "test": "p8 runStories: charge reads counts, then result, then full budget",
+     "state": "passed"
+    },
+    {
+     "test": "p9 holdoutFindings: throws naming the first absent/non-number threshold; floor semantics",
+     "state": "passed"
+    },
+    {
+     "test": "p10 stampedTempWorkflow: body runs with the prelude; bad name throws; one marker pair",
+     "state": "passed"
+    },
+    {
+     "test": "p11 oneOf: exactly one branch, the message, minimal first, alternate last, anyOf/type-lists throw",
+     "state": "passed"
+    },
+    {
+     "test": "p12 the relay prompt and clerk.md's Rules bullet agree word for word",
+     "state": "passed"
+    },
+    {
+     "test": "p13 the named spike: open/close prompts, schema, label, null on a dead runner, refusals before counters",
+     "state": "passed"
+    },
+    {
+     "test": "p14 walled() 14 cases and the holder rule (fixer withheld, held claim, cap)",
+     "state": "passed"
+    },
+    {
+     "test": "u0 the universal profile: export steers, default is story's, loud message pinned",
+     "state": "passed"
+    },
+    {
+     "test": "u1-u7, u11-u13 over shippedWorkflows() by profile, beside their toy cases",
+     "state": "passed"
+    },
+    {
+     "test": "u10 the walls over toy and every shipped script: two plants, HOLDERS spike exemption, labels clean",
+     "state": "passed"
+    },
+    {
+     "test": "b1 the reserve: generated from V/config.py, declared nowhere else, bad values are build problems",
+     "state": "passed"
+    },
+    {
+     "test": "b2 the heading: stamps follow ## Severity, stable under re-stamp, tier still counts",
+     "state": "passed"
+    },
+    {
+     "test": "b3/b4 the ties: HOLDERS is the walls table through Node; JOB_COMMANDS vs AF.JOB_GATE_NAMES",
+     "state": "passed"
+    },
+    {
+     "test": "s1/s2/s3 the survey through bin/vsdd: started prints the three members; refused and usage-error print the empty config",
+     "state": "passed"
+    },
+    {
+     "test": "s4/s4b empty_of never raises on a union without a null branch",
+     "state": "passed"
+    },
+    {
+     "test": "s5 empty_of(name) equals emptyOf(S_*) in Node for every shipped output schema",
+     "state": "passed"
+    },
+    {
+     "test": "s6 a gate plan --story result through gated(each) in Node",
+     "state": "passed"
+    },
+    {
+     "test": "s7 every path the tool holds walled, walled() reads as one (40+ location paths)",
+     "state": "passed"
+    },
+    {
+     "test": "H2's two ST statements (deliver regex; tier_override refusal names config)",
+     "state": "passed"
+    },
+    {
+     "test": "H9 (test_schemas_widen refusal pin) and CONSTRAINTS survey rows",
+     "state": "passed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "p1: dropped the null clause from S_SURVEY's tier_override oneOf in a scratch copy \u2014 emptyOf gave '' instead of null",
+     "test_that_failed": "PT p1b (assertion in p1)"
+    },
+    {
+     "applied": "p2 rows: first-instead-of-last entry (E1), sha held to head (E2), no answered-again (E3), no metrics.missing (E4)",
+     "test_that_failed": "PT p2 (rows 5, 6, 3, 9)"
+    },
+    {
+     "applied": "p3: checker and gated disagree by dropping E1-E4 one at a time",
+     "test_that_failed": "PT p3 (masked combinations)"
+    },
+    {
+     "applied": "p4: held each mode's sha to head (E2 in both modes)",
+     "test_that_failed": "PT p4"
+    },
+    {
+     "applied": "p5: called the arbiter under direct; granted no extra pass",
+     "test_that_failed": "PT p5 (seen.arbitrate, seen.review)"
+    },
+    {
+     "applied": "p6: dropped the job line / dropped the separating space",
+     "test_that_failed": "PT p6"
+    },
+    {
+     "applied": "p7: always passed --step; labelled by the question",
+     "test_that_failed": "PT p7"
+    },
+    {
+     "applied": "p8: ignored r.counts / charged a flat 1",
+     "test_that_failed": "PT p8"
+    },
+    {
+     "applied": "p9: restored ?? 0.85 defaults",
+     "test_that_failed": "PT p9"
+    },
+    {
+     "applied": "p10: left the prelude out of the temporary workflow",
+     "test_that_failed": "PT p10"
+    },
+    {
+     "applied": "p11: passed on any match (>= 1 branch)",
+     "test_that_failed": "PT p11"
+    },
+    {
+     "applied": "p12: rewrote either sentence",
+     "test_that_failed": "PT p12"
+    },
+    {
+     "applied": "p13: passed --step on the named form; one schema for both modes",
+     "test_that_failed": "PT p13"
+    },
+    {
+     "applied": "p14: tested the category alone; dropped converge's filter",
+     "test_that_failed": "PT p14"
+    }
+   ],
+   "spec_readback": "Section 2's spec read-back: rewrite/spec/packaging/build-step.md says seven things (was six), 'From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:', the generated-files table gains the py/vsdd/hooks/workflow-scripts.toml row and the CLOSE_RESERVE/reveals rows, and the severity row now covers every agent file whose text carries the ## Severity heading; rewrite/spec/topics/prelude.md names CLOSE_RESERVE among the generated constants; prelude-steps.md gains 'The gated step with each' (E1-E4, D2) and 'The token floor' (reads the platform's budget; the survey returns no token key); prelude-converge.md gains 'c.direct and c.holder'; prelude-run-spike.md gains the step-key label and the named form (RW P2); prelude-run-stories.md gains the share, the charge, and the missing tool's home (RW P5); tests-workflows.md names oneOf in the validator row, the helpers (surveyConfig, stampedTempWorkflow, shippedWorkflows, universalProfile, HOLDERS), the UNIVERSAL profile, and u10's third plant and labels; step-methods.toml gains RW P8's three rows (plan/review, ingest/synthesize, the story repair row's note and the test-defects-in-a-delivery-round row); rewrite/spec/schemas/survey.schema.json's pointer names the typed config. spec_lint: 0 problems.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: 30 PASS lines, then 'FAILED tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree', '1 failed, 534 passed, 2 skipped, 1 deselected, 1 xfailed', 'FAIL pytest: the test run failed', 'check: static failed' \u2014 its assertion: \\\"'the plugin is 3248573 bytes in all, over the 3145728-byte cap (icon included)'\\\"; the 400-line prelude tier passes ('prelude_respects_platform_constraints' in the PASS lines). pytest line: '1 failed, 1237 passed, 7 skipped, 1 xfailed in 756.24s', sole FAILED test_lint_tree.py::TestSizeExamples::test_the_real_tree. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 147, pass 147, fail 0'. spec_lint: '0 problem(s)'. Mark command printed: 6e19df7f8f5611038f1e0c2b5f35d809e69da659.",
+   "tests_passed": 1237,
+   "tests_failed": 1,
+   "findings_fixed": 10,
+   "findings_left": [
+    "SL1-22: remainder for e2e-smoke (wave 4) \u2014 question 1's probe, whether a script sees budget.total in a real run",
+    "L2-catchup-fix-1: remainder for wf-wave (wave 4, W3) \u2014 wave.js passes s.config.holdout to holdoutFindings",
+    "P3REQ-09: parts 2-4 for spike-walled; part 5's runner-prompt exemption rests on spike-walled D2, D3",
+    "P3REQ-11: part 2 (spike.js's call) for wf-spike-discover; part 3's schema edit is H8",
+    "D33-32: part 2 (the survey's batch function reading config.CLOSE_RESERVE) for team-claims (wave 4, M2)"
+   ],
+   "new_findings": 8,
+   "departures_from_plan": [
+    "RW P9's over-cap remedy: rather than cutting whole-line comments in the named order, 21 comment lines were tightened (facts kept, wording compressed) and three base literals reflowed; the cap is met at exactly 400 lines by check.py's own measure and no statement, comment block or header name was dropped",
+    "H2's second statement reads run.error (the harness refuses the untyped config at the clerk) instead of the plan's 'asserts that run.error names config' on a blocked close, because with the typed schema the harness raises before the script's tier check; the test keeps its name",
+    "s6 synthesizes the promised N3 gate-plan shape when the story_ready fixture cannot answer gate plan --story (WB-prelude-1); the real-call half of the test is in place and takes the real answer whenever the fixture grows a plan cycle",
+    "L09 of the conformance suite (another unit's file, named hunk): its expectation now carries RW P3's held claim ({resolution: 'held', commit: ''}) and the withheld fixer list, which the prelude's new rule changes; the case's name and about text are untouched"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/build-step.md",
+    "rewrite/spec/packaging/tests-workflows.md",
+    "rewrite/spec/schemas/survey.schema.json",
+    "rewrite/spec/tables/step-methods.toml",
+    "rewrite/spec/topics/prelude.md",
+    "rewrite/spec/topics/prelude-steps.md",
+    "rewrite/spec/topics/prelude-converge.md",
+    "rewrite/spec/topics/prelude-run-spike.md",
+    "rewrite/spec/topics/prelude-run-stories.md"
+   ],
+   "deferred": [
+    "story.js passing direct (story-rest, S4)",
+    "spike.js calling runSpike (wf-spike-discover)",
+    "feature.js passing each (wf-feature, wave 4)",
+    "wave.js passing s.config.holdout and holder (wf-wave, wave 4); the survey's batch function with config.CLOSE_RESERVE (team-claims, wave 4)",
+    "## Severity in technical-writer.md and the tier clause's removal (close-out, lint-close; F2, F3)",
+    "the walled spike's parts 2-4 (spike-walled)",
+    "the rule's side of the spike step label: rules/spike_bounds.py parses the run from the First run line's --run (or a label form extended with the run) in a round after both units land (WB-prelude-8)",
+    "whether a script sees budget.total: probe for e2e-smoke (SL1-22 part 3)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-prelude-1",
+     "file": "next/tests/unit/story_ready.py",
+     "package": "G5",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-2",
+     "file": "rewrite/spec/topics/result-schemas.md",
+     "package": "C1",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-3",
+     "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
+     "package": "A5",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-4",
+     "file": "rewrite/spec/tables/step-methods.toml",
+     "package": "B6",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-5",
+     "file": "next/plugins/vsdd-factory/workflows/story.js",
+     "package": "W2",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-6",
+     "file": "rewrite/spec/topics/long-commands.md",
+     "package": "G1",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-7",
+     "file": "rewrite/plans/widen/wave-3/prelude.md",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "WB-prelude-8",
+     "file": "rewrite/spec/rules/spike-bounds.md",
+     "package": "H8",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Two findings hold the unit for a fix round. WR-prelude-1 is a blocker: the UNIVERSAL profile that the five workflow units are built on is only half read. UT applies neither its `survey` nor its `free`; tests 2-3, 7 and 13 never run a shipped script by profile; and test 6's promised \"export UNIVERSAL\" message does not exist (u0 builds the string itself and asserts on it). WR-prelude-2 is a major on the story path: after arbitration, converge hands the fixer the pre-arbitration list. Measured: the base fixer gets [code:b], the unit's fixer gets [code:a, code:b] with code:a dismissed. With holder:true, a walled claim is also sent twice. Six more majors are off the path: CL-R3 is marked fixed but E2's unit rule fails no test and s6 cannot fail; tests p11, p8, s4b, p9, p13 and p14 do not fail on their breaks; L2-catchup-fix-2 is marked fixed but UT still hand-stamps 4 tests; the four prelude topics keep the base's code blocks, including the relay text probes-4-apply-C2-3 replaced; build-step.md's D36-5 sentence lost its subject, its manifest row has the columns swapped, and the [reveals] row is written twice; WB-verdicts-rest-2 (launch note [2]) was neither built nor reported. Everything else (8 minors) has an owner in the findings file. Rows of 1.4 that hold, run by me: 1 (build --check is clean, the 400 lines are held, static fails only L-SIZE), 2, 3 (through bin/vsdd: started exit 0 with the three members; refused exit 1 and `survey nosuch` exit 2 both print null/''/zeros), 4, 5, 7, 8, 9, 10. Row 6 does not hold (WR-prelude-1). Departures: RW P9 comments tightened: reported, but the statement joins were not (WR-12). H2 reads run.error: right. s6's synthesized shape: not right (WR-3). The l09 and STEP_WORKFLOWS hunks: right. The label without the run id: reported, and right only in part (WR-11). One changed file, state/surveys/__init__.py, has no line in paths.txt and was not named as a hunk (WR-14). The tree equals mark 6e19df7f and I judged that tree. Nothing in the diff refers to the main checkout. I removed my scratch directories, and the only file I wrote is rewrite/findings/sources/extra-widen-prelude-review.json.",
+   "tests_rerun": "build.py --check: 'all generated copies are current'. check.py static: 30 PASS, the pytest tier fails only tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE: 'the plugin is 3248573 bytes in all, over the 3145728-byte cap'; 1 failed, 534 passed, 2 skipped, 1 deselected, 1 xfailed), so check exits 1 for that reason only. pytest line with tests/cross dropped, as the task says (every other target exists): 1 failed (the same L-SIZE test), 1141 passed, 2 skipped, 1 xfailed in 686s. The builder's 1237 passed, 7 skipped included tests/cross. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 147 pass, 0 fail. spec_lint: 0 problems. ruff F821,F822 over the unit's Python files: clean. Default ruff: 3 E731 in tests/lint/test_agent_files.py (lines 157, 609, 635), all already there at the base. Environment run of PT, UT, ST and the unit's Python tests (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): 121 node pass, 47 pytest pass. Breaks in a clone of refs/widen/prelude/last: E1 fails p2; E3 fails p3; the job line, its prefix and the clerk bullet fail p6 and p12; the helper without the prelude fails p5-p10; the survey's config without required fails 4 tests; the held claim fails l09; converge's filter dropped fails p14 and u10. Breaks that fail nothing: E2's unit rule (147/147), p11's 'any match', p8's share, s4 (dropping isinstance in empty_of), and s6 under both renames of missing.",
+   "interfaces_checked": 30,
+   "interfaces_as_promised": 26,
+   "outcomes_checked": 10,
+   "outcomes_confirmed": 6,
+   "findings": 16,
+   "blockers": 1,
+   "majors": 7
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round for unit prelude (wave 3, packages B4a/B5) in /Users/jmagady/dev2/vsdd-factory-units/prelude: 16 findings resolved, 14 fixed, WR-prelude-11 deliberately not fixed (label stays 'spike <n>: <stepKey>' until the rule's round, which changes it to 'spike <n> <run>: <key>' together with rules/spike_bounds.py and its spec page, against WR-registers-spikes-F1-1), and WR-prelude-6's clerk spec-page part recorded as a foreign defect. Convergence.replay's holder drift (G3, WR-prelude-F1-1) leaves tests/conformance/test_conformance.py::test_case[l09-claims-shape] failing on this tree and is pinned by a strict expected failure in tests/unit/test_prelude_tool.py. Interface notes for the units built against this one: converge's fix input is now recomputed from open after the rulings and the holder no longer duplicates walled findings (behavior only, signatures unchanged); gated's E4 reads every entry of the attempt, not the last entry of a subject (restated in prelude-steps.md); universalProfile surfaces a declared free argument and names the module when a scenario module throws (additions); stampedTempWorkflow normalizes the prelude's trailing newline. Hunk for the orchestrator to add to paths.txt: 'prelude hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py' (WR-prelude-14). The plugin is 3,248,140 bytes in all with this unit's files. Scratch directories and files removed. Mark: 15b3e29b4d6589915e30b400e02d59d77da58d7b.",
+     "mark": "15b3e29b4d6589915e30b400e02d59d77da58d7b",
+     "tests_passed": 1387,
+     "tests_failed": 1,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: \"build --check: all generated copies are current\". cd next && uv run --no-sync python -B -m pytest -q -p no:cacheprovider <the unit's line>: \"1 failed, 1238 passed, 7 skipped, 2 xfailed in 525.00s\" \u2014 the one failure is tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE, the known cap question, not this unit's). cd next && node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 149 tests, 149 pass, 0 fail. cd next && uv run --no-sync python tools/check.py static: \"30/30 checks passed\", then the pytest tier's single L-SIZE failure (\"the plugin is 3,248,140 bytes in all, over the 3,145,728-byte cap (icon included)\") and \"check: static failed\" for that one reason. cd /Users/jmagady/dev2/vsdd-factory-units/prelude && python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\". Mark command: \"sh rewrite/tools/unit.sh mark prelude fix-1\" printed 15b3e29b4d6589915e30b400e02d59d77da58d7b. Both JSON files parse as arrays (outcomes/widen-prelude-fix.json, sources/extra-widen-prelude-fix.json).",
+     "foreign_defects": [
+      {
+       "id": "WR-prelude-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+       "package": "G3",
+       "blocking": true
+      },
+      {
+       "id": "WR-prelude-F1-2",
+       "file": "rewrite/spec/agents/clerk.md",
+       "package": "A5",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-prelude-11",
+       "outcome": "not-fixed",
+       "what_was_done": "Deliberate: the label stays 'spike <n>: <stepKey>' (WB-prelude-8's report stands against 9.3's regex group). The rule's round, after this unit and spike-bounds land, changes the label to carry vsdd's run id while keeping the step group (form 'spike <n> <run>: <key>'), together with rules/spike_bounds.py and its spec page, against WR-registers-spikes-F1-1's three acceptance tests. No file of that unit was written.",
+       "test": "node --test tests/workflows/prelude.test.mjs (p7 unchanged, still green)"
+      },
+      {
+       "id": "WB-verdicts-rest-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Left-for-builder for S3 (survey-story): the survey hands the script the expanded words of each walled waiver - the findings' own keys - built from the tool's walled:<12 hex> waiver words; judge() needs none of it. Pinned by conformance cases j10 and j11.",
+       "test": "node --test tests/conformance/conformance.test.mjs (j10, j11)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "Judged at the mark refs/widen/prelude/last = 15b3e29b. The working tree is byte-identical to it: tracked files equal and every untracked file matches. tools/build.py was not run because I changed none of its sources. (1) build.py --check: 'all generated copies are current', exit 0. (2) check.py static: 30/30 checks passed, including build_is_current and prelude_respects_platform_constraints; the hand-written prelude is exactly 400 lines. Its pytest tier gives 1 failed, 535 passed, 2 skipped, 1 deselected, 1 xfailed, and the run exits 1 for one reason: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (L-SIZE). The plugin is 3,248,140 bytes against the 3,145,728 cap; that is the user's open question, not this unit's, and no finding was written for it. (3) The pytest line, run as given (it names tests/cross, which ran and skipped where the crossed unit is absent; no target was dropped, all exist): 1 failed (the same L-SIZE test), 1238 passed, 7 skipped, 2 xfailed, in 13m46s. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 149 tests, 149 pass, 0 fail. (5) spec_lint: 0 problems. Ruff: --select F821,F822 over the unit's Python files passes. The default rule set finds 3 E731 in tests/lint/test_agent_files.py, the same 3 as at the base, so none was added. Outside the line: tests/conformance/test_conformance.py gives 1 failed, 51 passed, and the failure is test_case[l09-claims-shape] (trace fix [holdout:HS-1, code:a] != [code:a]). The builder's edit of l09, a file of verdicts-rest, caused it: WR-prelude-C1-1. The fixer's strict expected failure for it fails with FileNotFoundError (tests/unit/conformance/... does not exist; checked with --runxfail): WR-prelude-C1-2. Breaks were made in a clone of the mark (mktemp -d, ORCHESTRATION.md section 3), each restored and checked with cmp before the next. These fail their tests: B1, the pre-arbitration list to the fixer (p14); E1, E2, E3 and E4 to the last entry (p2, p3); s6 with 'missing' renamed throughout gate_plan.py and with it renamed in gated (s6); p11 with hits<1; p8 with Math.max alone; p13's tier and line-6 wording; p14's held claim and arbiter input; a hand stamp back in UT (p10); the prelude without its final newline plus the helper without normalising (p10); walled() without its '..' rule and missing absolute paths (s7); _generate_tables outside the try (TestReserve; build.py --check with -1 prints ERROR and exits 1, with 31 it prints DRIFT); judge not waiving a holdout finding (j10). These pass every test: holder concat (prelude 14/14, node 149/149); shippedSeed ignoring profile.survey and u11 ignoring free (universal 29/29); either isinstance guard of empty_of dropped alone (s4b); 'score <= FLOOR' (p9). Renaming only gate_plan.py's line 824 also passes s6, because evaluate() writes 'missing' too; the plan's break, renaming missing, fails. Scratch directories were removed by their exact paths. No __pycache__ was left under next/plugins. Files written: rewrite/findings/outcomes/widen-prelude-confirm.json and rewrite/findings/sources/extra-widen-prelude-confirm.json; both parse as arrays.",
+     "checked": 21,
+     "confirmed": 16,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 for unit prelude (worktree /Users/jmagady/dev2/vsdd-factory-units/prelude, branch widen/prelude): all eight findings resolved \u2014 six fixed, one deliberately not-fixed (WB-verdicts-rest-2, left for S3 as its own proposed fix prescribes), none rejected. WR-prelude-1: the seed and u11's argument builder are now seedFor(file, profile)/argsFor(file, profile, text) in next/tests/workflows/universal.test.mjs, and u0 runs a stamped temporary workflow under a temporary profile whose survey adds a unit and whose free is 'request', asserting the added unit reached the run and the special-character text rode --request percent-encoded; both breaks (ignore survey; ignore free) proven to fail u0. WR-prelude-2: p14's holder run now asserts seen.fix[1] == ['holdout:h1','code:k1'] and that the third review's claims carry each key once (JSON-form comparisons \u2014 the run's arrays are cross-realm and fail deepStrictEqual on the realm alone); the concat-under-holder break fails p14. WR-prelude-4: s4b gains a oneOf that is the number 3 and a oneOf list ['x',{type:'string'},3], so either guard dropped alone fails it, and p9's floor row is a real boundary row (0.6 makes no finding, 0.59 makes one; the old case stays as atMean); the score<=FLOOR break fails p9. WR-prelude-11 (this unit's side, per the launch notes' seventh correction): runSpike's unnamed spike-step label now carries RUN.id \u2014 exact form 'spike <n> <run>: <stepKey>' (r-YYYYMMDD-HHMM-xx) \u2014 with p7, the universal spike-wrapper assertion and rewrite/spec/topics/prelude-run-spike.md updated; left for the rule's round: in rules/spike_bounds.py and its spec page, parse the run from that label and hold it against the opening's --run (asker_mismatch), acceptance-tested by WR-registers-spikes-F1-1's three tests against the shipped label with the journal in a platform-named run directory; no file of that unit written. WR-prelude-C1-1: option (a) \u2014 the sanctioned hunk of next/plugins/vsdd-factory/py/vsdd/state/convergence.py (a private _walled mirroring the prelude's reading; the trace's fix list carries non-walled keys alone; walled claims are {key, resolution:'held', commit:''}); l09 is green and the trace-only break proven; the orchestrating session still owes the 'prelude hunk' lines for l09, j10 and j11 in paths.txt before the seal. WR-prelude-C1-2: the mispathed xfail test removed, the l09 conformance case being the test. WR-prelude-C1-3: 'The callbacks' prose under prelude-converge.md's code block states the four return contracts (the litmus search for 'c.arbitrate(open, pass, notes)' finds it), and walled()'s comment states the reading as built. Because the label and comment edits added hand lines, four comment blocks were compressed to hold the prelude at exactly its 400-line cap (facts kept; build re-run so stamps and the manifest follow). Named hunks beyond paths.txt: convergence.py only. Checks: build.py --check clean; the pytest line in one process gave 1238 passed, 7 skipped, 1 xfailed, 1 failed \u2014 the one failure is the known L-SIZE (tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree: the plugin is 3,249,989 bytes over the 3,145,728-byte cap, the question with the user, not this unit's defect); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs 149/149 (149 before the round); tools/check.py static passes every check except the same L-SIZE (prelude_respects_platform_constraints PASS); spec_lint 0 problems. No test failed transiently under load; every glob of the pytest line hit files, so nothing was dropped; both findings JSONs parse as arrays; no foreign defect found. Mark: cecaa311f524ecee8cc88e93d1a878be15ff8189.",
+     "mark": "cecaa311f524ecee8cc88e93d1a878be15ff8189",
+     "tests_passed": 1238,
+     "tests_failed": 1,
+     "checks": "build.py --check: all generated copies are current. pytest line, one process (tests/unit/test_prelude_*.py, test_schema*, test_survey*, test_config*, test_origin_manifest_*, test_e2e_probe, test_story_ready, test_e2e_fixture, tests/hooks/test_step_results.py, tests/hooks/test_ordinary_commands.py, tests/cross, tests/lint): 1238 passed, 7 skipped, 1 xfailed, 1 failed \u2014 the failure is the known L-SIZE, tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree (plugin 3,249,989 bytes over the 3,145,728-byte cap; the user's question, not a unit defect; no file shrunk and no cap changed). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 149 passed, 0 failed (149 before the round). tools/check.py static: 30/30 checks PASS including prelude_respects_platform_constraints (400 hand lines), with the lint tier's pytest run failing only the same L-SIZE test. spec_lint.py: 0 problems; the litmus search for 'c.arbitrate(open, pass, notes)' finds the new prose. Both rewrite/findings JSONs parse as arrays; the extra-defects file holds an empty array. Mark command printed cecaa311f524ecee8cc88e93d1a878be15ff8189.",
+     "foreign_defects": [],
+     "rejected": [
+      {
+       "id": "WB-verdicts-rest-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Deliberately left for S3 (survey-story), as the finding's own proposed fix prescribes: the story survey is to replace each walled:<12 hex> waiver with the walled finding's own key before the script reads waived, its test asserting a waived walled finding reaches converge() as advisory; the break is handing the raw waiver words. This round touched no survey.py code; the contract stays pinned in both copies and green.",
+       "test": "next/tests/conformance/cases/j10-walled-waiver-expanded.json and j11-walled-waiver-raw-hash.json pass inside the 52 conformance tests"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I judged the unit's last mark, refs/widen/prelude/last = cecaa311. The worktree's tracked files match it, and every untracked file is byte-identical to the mark's blob. I read the whole diff 15b3e29b..cecaa311. The plugin is 3,249,851 bytes.\n\n1. build.py --check: 'all generated copies are current', exit 0. I changed no source, so build.py was not run.\n2. check.py static: 30/30 checks pass, prelude_respects_platform_constraints (400 lines) included. The pytest tier fails for one reason only, L-SIZE, which is not this unit's: tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree, 'the plugin is 3249851 bytes in all, over the 3145728-byte cap'. That tier gives 1 failed, 535 passed, 2 skipped, 1 deselected, 1 xfailed. gen_reference is SKIP. Exit 1.\n3. Pytest line, run as given in one process with tests/cross included (the task also says cross stays out; nothing there failed): 1 failed (the same L-SIZE test), 1238 passed, 7 skipped, 1 xfailed, in 20m24s. Every target exists, so none was dropped. The xfail is tests/lint/test_lint_xref.py, WR-gate-guard-F2-1, another unit's known item.\n4. Node suites (node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs): 149 tests, 149 pass, 0 fail.\n5. spec_lint: 0 problems.\n\nRuff: F821/F822 is clean over the unit's Python files. The default rule set finds the three E731s in test_agent_files.py, which are at the base (3 = 3), and one new F401 in test_prelude_tool.py; that F401 is WR-prelude-C2-1.\n\nOutside the line, for WR-prelude-C1-1 only: tests/conformance/test_conformance.py gives 52 passed.\n\nBreaks, made in a clone of the last mark as ORCHESTRATION.md section 3 gives it. Each was restored, and the file was green again after:\n- seedFor ignoring the survey fails u0 ('survey addition did not reach the run'). argsFor ignoring free fails u0 ('--request  --json'). universal.test.mjs is 29/29 after.\n- The concat of walled findings back under holder fails p14 ('the holder fixed a walled finding twice').\n- In empty_of, dropping the list guard alone fails 5 tests. The gentler form, 'branches and' in place of isinstance, fails s4b on u4, while the fix-1 s4b passes under it. Dropping the dict guard alone fails s4b on u5.\n- 'score <= FLOOR' fails p9 ('exactly at must_pass_min').\n- The fix trace without its walled filter fails test_case[l09-claims-shape], and so does dropping _claims_for's held claim.\n- The old spike label fails p7.\n- A Python judge() that does not waive walled findings fails j10.\n\nThe new spec section 'The callbacks' matches the base's four contracts, and searching rewrite/spec for 'c.arbitrate(open, pass, notes)' finds it. walled()'s comment states the reading as built. Every row of 1.4 holds through its tests; s1 to s3 drive the real launcher on a made project.\n\nProbes for C2-2 and C2-3 ran each loop through the clone's converge() (the conformance driver) and convergence.replay.\n\nNotes for the orchestrating session:\n- rewrite/plans/widen/wave-3/paths.txt, read again after it changed, still has no prelude line for next/plugins/vsdd-factory/py/vsdd/state/convergence.py (this round's hunk under C1-1's option (a)) or for tests/conformance/cases/l09, j10 and j11.\n- The fixer re-wrapped the comments of gated() and JOB_COMMANDS in prelude.js. The copies in rewrite/spec/topics/prelude-steps.md keep the old line breaks; the words are the same, so I wrote no finding.\n\nScratch directories, both removed by their exact paths: the clone at /var/folders/56/f6gp627172q66y8qbg6hvbd80000gn/T/tmp.KmDoN9AGUP and the logs at /var/folders/56/f6gp627172q66y8qbg6hvbd80000gn/T/tmp.IwHr4etwlT. Both background runs, PIDs 58413 and 59070, had ended. Files written: rewrite/findings/outcomes/widen-prelude-confirm-2.json and rewrite/findings/sources/extra-widen-prelude-confirm-2.json; both parse as arrays.",
+     "checked": 8,
+     "confirmed": 6,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-prelude-11",
+    "severity": "minor",
+    "file": "next/workflow-lib/prelude.js; rules/spike_bounds.py (not on this tree)",
+    "problem": "The prelude's side is built and held. The unnamed-form label is exactly 'spike <n> <run>: <stepKey>', with <run> = RUN.id, and p7 fails when the old form is put back (measured). The rule's side is not built and cannot be on this tree. Until it is, a spike-bounds rule that parses 'spike <n>: <key>' reads no step key from the new label once the two units are stacked.",
+    "proposed_fix": "Left for builder in H8's rule round, after prelude and spike-bounds land. rules/spike_bounds.py parses 'spike <n> <run>: <stepKey>' and leaves the named form 'spike <mode> <name>' alone. It compares <run> with the opening's --run, refuses with asker_mismatch when they differ, and its spec page states the form. Acceptance: WR-registers-spikes-F1-1's three tests against the shipped label, with the journal in a platform-named run directory (wf_<8 hex>-<3 hex>). Break: compare against the platform's run directory in place of the label's run.",
+    "packages": [
+     "H8"
+    ]
+   },
+   {
+    "id": "WB-verdicts-rest-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/survey.py",
+    "problem": "Unchanged, and left on purpose. judge() matches waiver words to keys, and the survey still hands the script the raw walled:<12 hex> words. j10 and j11 pass in both copies, and j10 fails when judge() stops waiving a walled finding (measured in Python).",
+    "proposed_fix": "Left for builder in S3 (survey-story). The story survey replaces each walled:<12 hex> waiver with the walled finding's own key before the script reads waived. Its test asserts that a waived walled finding reaches converge() as advisory. Break: hand the raw waiver words.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-prelude-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_prelude_tool.py",
+    "problem": "Caused by this round's fix. Removing the expected failure (WR-prelude-C1-2) left 'import pytest' at line 15 with no use. Ruff reports F401 there; the same file at the fix-1 mark is clean, and it is a new file of this unit.",
+    "proposed_fix": "Delete the import. Test: 'uv run --no-sync ruff check --no-cache tests/unit/test_prelude_tool.py' is clean. Break: add the import back.",
+    "packages": [
+     "B4a"
+    ]
+   },
+   {
+    "id": "WR-prelude-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/convergence.py",
+    "problem": "Class not closed: replay still does not mirror converge()'s holder rule (RW P3), which this unit introduced. C1-1's fix covered the fix list and the held claims; the measured cases are elsewhere. (1) At the cap with a walled and a plain finding open, the arbiter's keys are JS [code:a] and Py [code:w, code:a]. The open list after the rulings, and so the next claims and a failed verdict's blocking list, come out in the opposite order. (2) With only walled findings open at the cap, replay records an arbitration and fix [] that converge() never makes. (3) Below the cap with only walled findings open, replay records fix [] and reads the absent fix record as failed for that pass, where converge() goes on. (4) _walled raises AttributeError on a null or numeric path, despite 'Never raises'; verdicts' validation keeps this out of the product. (5) Latent: replay's arbitration can dismiss a disputed walled finding. The outcome matched in every measured case; the trace and the order differ.",
+    "proposed_fix": "Replay arbitrates only over the non-walled open findings: none means extra = 1 without arbitrating, and after the rulings open_ = upheld + walled. It writes a fix entry, and reads the fix record, only when non-walled findings are open; otherwise the pass's fix is {ok: true, resolutions: []}. _walled reads a non-string path as String(x || '') does. Add conformance cases l17 to l19 from the probes, in both copies. Change of approach: a generated differential in tests/conformance that runs composed loops with walled findings through both copies and compares the verdict and the trace. Breaks: arbitrate over open_; write a fix entry for an empty list. A paths line for convergence.py is needed under option (a); under option (b) it is G3's.",
+    "packages": [
+     "B4a",
+     "G3"
+    ]
+   },
+   {
+    "id": "WR-prelude-C2-3",
+    "severity": "minor",
+    "file": "next/workflow-lib/prelude.js",
+    "problem": "Not caused by this round's fix; caused by the unit's earlier rounds. prelude-converge.md says that without holder a walled finding 'never enters disputed'. converge()'s claims map runs the dispute branch before its walled check, so a walled key that a fixer disputes enters disputed and the notes Map the arbiter receives. Measured: arbiter keys [code:a], notes [[code:w, 'scenario text'], [code:a, 'n']]. _claims_for has the same order. It needs a fixer that names a key it was never shown.",
+    "proposed_fix": "Return the held claim for '!c.holder && walled(f)' before the dispute branch, in converge() and in convergence._claims_for. This costs no prelude line. Test: a run of p14 without holder, whose fixer disputes the walled key, asserts that the arbiter's notes carry no walled key and that the walled finding is never dismissed; a conformance case pins it in both copies. Break: the dispute branch before the walled check.",
+    "packages": [
+     "B4a"
+    ]
+   }
+  ]
+ }
+}

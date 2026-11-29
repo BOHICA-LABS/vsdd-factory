@@ -69,6 +69,18 @@ prelude  hunk rewrite/spec/topics/prelude-run-spike.md
 prelude  hunk rewrite/spec/topics/prelude-run-stories.md
 # RW P8: the rows asked by wf-plan, wf-ingest and story-rest.
 prelude  hunk rewrite/spec/tables/step-methods.toml
+# Sanctioned by the orchestrating session before the seal (2026-11-29), each named in the unit's returns: the
+# survey's empty builder as survey-plan moved it (the plan's H6 names S/survey.py: WR-prelude-14); the tool's replay
+# of converge(), which must hold walled findings as the prelude's new holder rule does (WR-prelude-F1-1, -C1-1,
+# -C2-2, -C2-3), with the conformance cases that pin both copies; one literal of the agents-analysis lint for a new
+# row of step-methods.toml; and, for the unit's third round, two spec sentences it found behind
+# (WR-prelude-F1-2, WB-prelude-2).
+prelude  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+prelude  hunk next/plugins/vsdd-factory/py/vsdd/state/convergence.py
+prelude  hunk next/tests/conformance/cases/*.json
+prelude  hunk next/tests/lint/test_agents_analysis_files.py
+prelude  hunk rewrite/spec/agents/clerk.md
+prelude  hunk rewrite/spec/topics/result-schemas.md
 
 # After delivery-pr, spike-bounds, agents-analysis; After prelude.
 story-rest  own  next/plugins/vsdd-factory/workflows/story.js

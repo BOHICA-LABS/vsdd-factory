@@ -414,6 +414,40 @@ the units (its section 6), unit by unit.
   (configured, dependency or protected_path). Its cross test `tests/cross/test_survey_build__delivery_governed.py`
   is collected and skips until you are on the tree: it asserts `descope`'s answer (`state` `descoped`) and the
   closure (`state` `closed`, `descoped` the decision `merge.<story>@<cycle>`), your D2; make it run.
+- `story-rest` (W2): from the unit prelude (B4a, B5), closed on 2026-11-29 and below you. Read as built before you
+  write: `workflow-lib/prelude.js` (`converge` with `direct`, `holder` and `walled()`; `gated()` with `each`; `relay`
+  and `JOB_COMMANDS`; `runSpike`; `notOnPath` and `NOT_ON_PATH_SUMMARY`, which are the prelude's now: their
+  declarations left `story.js` with hunk H10), and `tests/workflows/{harness,story_scenario,story.test,universal.test}.mjs`
+  as its hunks H1, H2 and the universal profile left them (`UNIVERSAL`, `surveyConfig`, `stampedTempWorkflow`,
+  `shippedWorkflows`, `universalProfile`, `seedFor`, `argsFor`). Passing `direct` is yours (your S4), as planned. As
+  built: `converge`'s fix input is taken again from the open findings after the rulings; without `holder` a walled
+  finding is withheld from the fixer and claimed `held`; `gated`'s E4 reads every entry of the attempt. `WB-prelude-5`
+  is yours: through the typed `survey.config` the harness refuses a config of another shape before the script reads
+  it, so the shape test of `story.js`'s `tier_override` block is dead; read the typed members directly, and H2's
+  test, which reads `run.error` now, stays as it is.
+- `survey-build` (S3): from the unit prelude (B4a, B5). The survey's `config` is typed: `tier_override` is `null` or
+  `{model, effort}`, three members are required, and both empty builders (`state/survey.py::_empty`,
+  `state/surveys/__init__.py::_survey_empty`) take it from `cli/dispatch.empty_of("survey")["config"]`; every survey
+  your frames answer returns that shape, and `schemas/survey.schema.json` refuses another. `WB-prelude-7` is yours:
+  the survey returns a directed unit's open findings, so that `converge`'s `direct` can run the fix first without a
+  review pass (the premise of the prelude's D1). `WB-verdicts-rest-2` is yours (verdicts-rest left it for S3 and
+  survey-story closed without it): the story survey replaces each waiver word `walled:<12 hex>` with the walled
+  finding's own key before the script reads `waived`; test: a waived walled finding reaches `converge()` as advisory;
+  break: hand the raw waiver words. The conformance cases `j10` and `j11` hold `judge()`'s side of it.
+- `wf-spec` (W4), `wf-plan` (W5), `wf-ingest` (W9), `wf-spike-discover` (W1, W10): from the unit prelude (B4a, B5),
+  below you. Your plan was written against its promises; the code holds. Read as built before you write:
+  `workflow-lib/prelude.js` whole, `tests/workflows/harness.mjs` (its validator reads a `oneOf` of `null` and one
+  other type; `surveyConfig`, `stampedTempWorkflow`, `shippedWorkflows`, `universalProfile`, `HOLDERS`) and
+  `tests/workflows/universal.test.mjs` (the profile `UNIVERSAL`; tests u1 to u13 run over every shipped script by its
+  profile entry, with `seedFor(file, profile)` and `argsFor(file, profile, text)`: your script joins by adding its
+  entry, and u10 plants in it too). As built: `gated()` takes `each` (E1 to E4; E4 reads every entry of the attempt);
+  the relay's job line follows `JOB_COMMANDS`; `runSpike`'s unnamed label is `spike <n> <run>: <stepKey>` and its
+  named form `spike <mode> <name>`; `CLOSE_RESERVE` is generated from `config.py`; `rewrite/spec/tables/step-methods.toml`
+  holds three more rows (plan/review, ingest/synthesize, test defects in a delivery round), and the lint literal
+  `STEP_WORKFLOWS` of `tests/lint/test_agents_analysis_files.py` names the workflow of a method's step: a row you
+  add there is a named hunk. The prelude is at its cap of 400 lines by `check.py`'s measure: you add no line to it;
+  what your script needs of it and does not find is a finding with the text, not an edit. For `wf-spike-discover`:
+  `spike.js`'s call of `runSpike` is yours (`P3REQ-11` part 2).
 - `gate-sweep` (wave 3): from the unit gate-release (G6b), `GR-5`: the release gate re-uses gate-wave's proof
   that the integration worktree is set under the delivery lock (`gates/gate_wave.py`) and the mutation check's
   placeholder constant (`gates/checks/mutation.py`). You are the third gate: do not make a third copy. Take

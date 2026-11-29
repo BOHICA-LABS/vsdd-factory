@@ -3804,3 +3804,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The full check of the stack's top is past the ten-minute mark and running (4 percent at 17:04).
 - **`skills-authoring` (K2; wave 3) cut from `e810dabd` at 17:08 and launched at 17:09** (`wqjdtvp7g`): its After
   units stand on the stack or the trunk. Its notes carry what the review and the fix round of `skills-tools` found.
+- **`prelude` reported at 17:11** (B4a, B5; wave 3; built, reviewed with 16 findings, two fix rounds, 6 of 8
+  confirmed in the second; `results/widen-prelude.json`): five minors left. Six hunks sanctioned (the survey's empty
+  builder as `survey-plan` moved it, the tool's replay of `converge`, three conformance cases, one lint literal),
+  sealed at 17:13, **replayed onto the top of the waiting stack at 17:14 without a conflict (`9c35d0a4`)**. Its set
+  on the stack and its real story run started at 17:14. Launch notes written for `story-rest`, `survey-build` and
+  the four workflow units. A short third round follows its set (`WR-prelude-C2-1` to `-C2-3` and two spec sentences).
